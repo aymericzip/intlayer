@@ -1,12 +1,12 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer live: синхронизация контента CMS в рантайме"
-description: "Используйте Live Sync в Intlayer, чтобы применять изменения из CMS к работающему приложению без пересборки и повторного деплоя."
+title: "intlayer live: синхронизация контента Studio в рантайме"
+description: "Используйте Live Content в Intlayer, чтобы применять изменения из Studio к работающему приложению без пересборки и повторного деплоя."
 keywords:
-  - Live Sync
-  - CMS
+  - Live Content
+  - Studio
   - Runtime
   - CLI
   - Intlayer
@@ -18,11 +18,11 @@ slugs:
 author: aymericzip
 ---
 
-# Команды Live Sync
+# Команды Live Content
 
-Live Sync позволяет вашему приложению отражать изменения контента CMS во время выполнения. Пересборка или повторное развертывание не требуются. При включении обновления передаются на сервер Live Sync, который обновляет словари, используемые вашим приложением. Подробнее смотрите в разделе [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md).
+Live Content позволяет вашему приложению отражать изменения контента Studio во время выполнения. Пересборка или повторное развертывание не требуются. При включении обновления передаются на сервер Live Content, который обновляет словари, используемые вашим приложением. Подробнее смотрите в разделе [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md).
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 ```json fileName="package.json"
 "scripts": {

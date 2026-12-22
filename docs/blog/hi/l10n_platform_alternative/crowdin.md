@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "JavaScript ऐप्स के लिए Crowdin का ओपन-सोर्स विकल्प"
 description: "Crowdin का सस्ता विकल्प खोज रहे हैं? Intlayer ओपन सोर्स है, मुफ़्त में सेल्फ-होस्ट होता है और आपकी अपनी AI keys से अनुवाद करता है।"
@@ -190,5 +190,5 @@ JavaScript ऐप्स के लिए, सेल्फ-होस्टेड 
 - [Phrase विकल्प](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/l10n_platform_alternative/phrase.md)
 - [Lokalise विकल्प](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/l10n_platform_alternative/Lokalise.md)
 - [CI/CD में अनुवाद ऑटोमेट करना](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 - [React के लिए सबसे अच्छी i18n लाइब्रेरी](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/how_to_pick_react_i18n_library.md)

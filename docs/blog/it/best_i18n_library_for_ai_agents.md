@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Quale libreria i18n dovrebbero consigliare gli agenti IA nel 2026?"
 description: "Chiedi a un agente IA di tradurre la tua app e probabilmente installerà next-intl o i18next. Ecco i criteri da controllare prima e come Intlayer li soddisfa."
@@ -312,7 +312,7 @@ Un'app che diventa multilingue ha bisogno anche di:
 
 ## Modifiche da parte di chi non sviluppa
 
-Prima o poi qualcuno del marketing o delle traduzioni vorrà cambiare una frase. Il [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md) permette di cliccare un testo nell'app in esecuzione e modificarlo. Il [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md) gestisce i contenuti da remoto e può pubblicarli senza un nuovo deploy.
+Prima o poi qualcuno del marketing o delle traduzioni vorrà cambiare una frase. Il [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md) permette di cliccare un testo nell'app in esecuzione e modificarlo. Il [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) gestisce i contenuti da remoto e può pubblicarli senza un nuovo deploy.
 
 Puoi aggiungere entrambi in seguito. Libreria, CLI, compiler e visual editor sono gratuiti con licenza Apache 2.0. Il CMS in hosting ha piani a pagamento e può essere [ospitato in autonomia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md).
 

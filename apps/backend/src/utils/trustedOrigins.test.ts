@@ -35,8 +35,8 @@ afterEach(() => {
 
 describe('toOrigin', () => {
   it('reduces a URL to its origin, dropping path and query', () => {
-    expect(toOrigin('https://app.intlayer.org/dashboard?a=1')).toBe(
-      'https://app.intlayer.org'
+    expect(toOrigin('https://studio.intlayer.org/dashboard?a=1')).toBe(
+      'https://studio.intlayer.org'
     );
     expect(toOrigin('http://localhost:3000/')).toBe('http://localhost:3000');
   });
@@ -73,7 +73,7 @@ describe('getConfiguredOrigins', () => {
 describe('isTrustedOrigin', () => {
   it('trusts intlayer apex domains and their subdomains over HTTPS', () => {
     expect(isTrustedOrigin('https://intlayer.org')).toBe(true);
-    expect(isTrustedOrigin('https://app.intlayer.org')).toBe(true);
+    expect(isTrustedOrigin('https://studio.intlayer.org')).toBe(true);
     expect(isTrustedOrigin('https://preview.cms.intlayer.org')).toBe(true);
     expect(isTrustedOrigin('https://intlayer.cn')).toBe(true);
   });
@@ -92,7 +92,7 @@ describe('isTrustedOrigin', () => {
   it('rejects plain HTTP on the intlayer apex domains', () => {
     // The production session cookie is `secure`, so an http page can never
     // hold one and has nothing legitimate to authenticate with.
-    expect(isTrustedOrigin('http://app.intlayer.org')).toBe(false);
+    expect(isTrustedOrigin('http://studio.intlayer.org')).toBe(false);
   });
 
   it('trusts self-hosted origins declared through the environment', () => {

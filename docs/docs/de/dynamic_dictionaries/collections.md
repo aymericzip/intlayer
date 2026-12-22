@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Collections: lokalisierte Listen nach Position oder ID"
 description: "Erstellen Sie lokalisierte Listen in Intlayer mit einer Inhaltsdatei pro Eintrag: FAQs, Blogartikel oder Datenbankeinträge, ausgewählt nach Position oder ID, mit Metadaten für Listenseiten."
@@ -321,7 +321,7 @@ title: First post
 
 In einer `.content.ts`-Datei setzen Sie das Feld `metadata`, zum Beispiel `metadata: { id: "65f1c0a2b3c4d5e6f7a8b9c0", date: "2026-11-24" }`. Bei einer mehrsprachigen Deklaration gilt es für alle Locales.
 
-Im visuellen Editor und im CMS bearbeitet der Tab **Metadata** eines Wörterbuchs diese Felder und speichert sie in der Deklarationsdatei.
+Im visuellen Editor und in Intlayer Studio bearbeitet der Tab **Metadata** eines Wörterbuchs diese Felder und speichert sie in der Deklarationsdatei.
 
 ### Listen- und Detailseiten
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer パッケージのドキュメント"
 description: The core package of Intlayer, providing the base functions and types for internationalization.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "非推奨のエクスポートを削除"
   - version: 9.11.0
     date: 2026-12-12
     changes: "非推奨の `getIntlayerAsync` の代わりに `await getIntlayer` を使用"
@@ -62,13 +65,11 @@ bun add intlayer
 import "intlayer";
 ```
 
-| 変数               | 型                     | 説明                                                                                             | 関連ドキュメント                                                                                                        |
-| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | Intlayer の設定オブジェクト。                                                                    | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | Intlayer の設定オブジェクトを返します。(**非推奨**: 代わりに `configuration` を使用してください) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | サポートされているすべてのロケールの一覧。                                                       | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | 必須のすべてのロケールの一覧。                                                                   | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | デフォルトのロケール。                                                                           | -                                                                                                                       |
+| 変数              | 型          | 説明                                       | 関連ドキュメント |
+| ----------------- | ----------- | ------------------------------------------ | ---------------- |
+| `locales`         | `Locales[]` | サポートされているすべてのロケールの一覧。 | -                |
+| `requiredLocales` | `Locales[]` | 必須のすべてのロケールの一覧。             | -                |
+| `defaultLocale`   | `Locales`   | デフォルトのロケール。                     | -                |
 
 ### 型
 
@@ -78,15 +79,14 @@ import "intlayer";
 import "intlayer";
 ```
 
-| 型                    | 説明                                                       |
-| --------------------- | ---------------------------------------------------------- |
-| `Dictionary`          | 辞書の構造を定義するために使用される `Dictionary` 型。     |
-| `DeclarationContent`  | (**非推奨**) 代わりに `Dictionary<T>` を使用してください。 |
-| `IntlayerConfig`      | Intlayer の設定を定義する型。                              |
-| `ContentNode`         | 辞書コンテンツのノード。                                   |
-| `Locale`              | ロケールを表す型。                                         |
-| `LocalesValues`       | ロケールの取り得る値。                                     |
-| `StrictModeLocaleMap` | 厳密な型チェックを行うロケールのマップ。                   |
+| 型                    | 説明                                                   |
+| --------------------- | ------------------------------------------------------ |
+| `Dictionary`          | 辞書の構造を定義するために使用される `Dictionary` 型。 |
+| `IntlayerConfig`      | Intlayer の設定を定義する型。                          |
+| `ContentNode`         | 辞書コンテンツのノード。                               |
+| `Locale`              | ロケールを表す型。                                     |
+| `LocalesValues`       | ロケールの取り得る値。                                 |
+| `StrictModeLocaleMap` | 厳密な型チェックを行うロケールのマップ。               |
 
 ### コンテンツ関数
 
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | 辞書のようなオブジェクト（キー、コンテンツ）を処理します。`t()` 翻訳、列挙などを処理します。                                                       | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | ロケールごとのローダーマップから辞書の単一ロケールチャンクを読み込み、処理します。                                                                 | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | `getDictionary` に基づいていますが、生成された宣言から最適化された辞書バージョンを挿入します。`await` すると要求されたロケールのみをロードします。 | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | v9.11 以降は非推奨です。`await getIntlayer` を使用してください。                                                                                   | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayerAsync.md)     |
 
 ### ローカリゼーションユーティリティ
 
@@ -144,12 +143,12 @@ Import:
 import "intlayer";
 ```
 
-| 関数                   | 型         | 説明                                 |
-| ---------------------- | ---------- | ------------------------------------ |
-| `getBrowserLocale`     | `Function` | ブラウザの優先ロケールを検出します。 |
-| `getCookie`            | `Function` | クッキーの値を取得します。           |
-| `getLocaleFromStorage` | `Function` | ストレージからロケールを取得します。 |
-| `setLocaleInStorage`   | `Function` | ストレージにロケールを保存します。   |
+| 関数                                                        | 型         | 説明                                 |
+| ----------------------------------------------------------- | ---------- | ------------------------------------ |
+| `getBrowserLocale`                                          | `Function` | ブラウザの優先ロケールを検出します。 |
+| `getCookie`                                                 | `Function` | クッキーの値を取得します。           |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | ストレージからロケールを取得します。 |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | ストレージにロケールを保存します。   |
 
 ### フォーマッター
 

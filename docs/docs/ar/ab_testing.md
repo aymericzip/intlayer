@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "اختبارات A/B: تجارب على المحتوى باستخدام feature flags"
 description: "شغّل اختبارات A/B على محتواك مع Intlayer: عرّف تجربة في intlayer.config.ts وقدّم متغيّر قاموس لكل فرع في React وNext.js وVue وSvelte وSolid وPreact وAngular وLit أو vanilla JS، دون وميض أو عدم تطابق في hydration."
@@ -281,7 +281,7 @@ getFlagDecision("cta-copy");
 - **إعادة تسمية `experiment`** تعيد توزيع كل الفروع: لا تفعل ذلك إلا للبدء من الصفر.
 - **استخدام اسم `experiment` نفسه في اثنين من الـ flags** مع الفروع نفسها يضع الزائر في الفرع نفسه لكليهما. استخدم ذلك لاختبار تغيير يشمل عدة flags.
 
-تتغيّر التجارب المعرّفة في `intlayer.config.ts` مع rebuild. أما التجارب التي تُشغَّل من لوحة التحكم فتصل إلى تطبيقك عبر [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) دون rebuild، ويتضمنها `intlayer build` التالي الذي يملك مفتاح وصول.
+تتغيّر التجارب المعرّفة في `intlayer.config.ts` مع rebuild. أما التجارب التي تُشغَّل من لوحة التحكم فتصل إلى تطبيقك عبر [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) دون rebuild، ويتضمنها `intlayer build` التالي الذي يملك مفتاح وصول.
 
 ## إنهاء تجربة
 
@@ -314,9 +314,9 @@ getFlagDecision("cta-copy");
 نعم. توزّع كل تجربة الزوار بشكل مستقل، لذا لا يدلّ فرع الزائر في تجربة على فرعه في تجربة أخرى.
 
 </Question>
-<Question title="هل يمكنني بدء تجربة أو إيقافها من الـ CMS؟">
+<Question title="هل يمكنني بدء تجربة أو إيقافها من الـ Studio؟">
 
-نعم، من صفحة **Experiments** في لوحة التحكم. يستقبل تطبيقك التغيير عبر [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) (`intlayer live`)، دون rebuild. وتُطبَّق تجربة لوحة التحكم قبل قواعد `intlayer.config.ts`. من دون `intlayer live`، يطبّق التغيير `intlayer build` التالي الذي يملك مفتاح وصول.
+نعم، من صفحة **Experiments** في لوحة التحكم. يستقبل تطبيقك التغيير عبر [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md) (`intlayer live`)، دون rebuild. وتُطبَّق تجربة لوحة التحكم قبل قواعد `intlayer.config.ts`. من دون `intlayer live`، يطبّق التغيير `intlayer build` التالي الذي يملك مفتاح وصول.
 
 </Question>
 <Question title="هل يمكن أن يكون الهدف صفحةً بدلًا من نقرة؟">

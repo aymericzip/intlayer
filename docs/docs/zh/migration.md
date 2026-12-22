@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "从 i18next、next-intl、react-intl、Lingui、vue-i18n 等迁移到 Intlayer"
 description: "无需重写翻译调用即可将现有应用迁移到 Intlayer。compat adapter 保留 i18next、react-i18next、next-intl、react-intl、Lingui、vue-i18n、svelte-i18n 和 ngx-translate 的 API。"
@@ -38,7 +38,7 @@ author: aymericzip
 2. **保留你的消息文件。** [sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)（或 [sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)）读取你现有的文件，并将翻译写回其中。
 3. **替换打包工具插件。** 每个 adapter 都附带一个插件，用于构建你的字典，并将原库的 import 重定向到 adapter。无需修改任何 import。
 
-你将获得类型化的键、按页面加载字典、通过 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md) 进行 AI 翻译、[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 和 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)。之后可以逐个组件迁移到原生的 `.content.ts` 文件。
+你将获得类型化的键、按页面加载字典、通过 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md) 进行 AI 翻译、[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) 和 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)。之后可以逐个组件迁移到原生的 `.content.ts` 文件。
 
 > 想了解这些库的由来，请阅读 [JavaScript i18n 的历史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/history_of_i18n.md)。
 

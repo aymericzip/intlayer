@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "İçerik kuralları: Intlayer çevirilerinizi nerede okur ve yazar"
 description: "İçeriğin nerede olduğunu içerik kurallarıyla yapılandırın: .content dosyaları, next-intl, i18next, vue-i18n, react-intl veya Lingui mesaj dosyaları, çıkarma hedefleri ve AI fill hedefleri."
@@ -18,6 +18,9 @@ slugs:
   - concept
   - content-rules
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Kurallara `system.excludedPath` yerine geçen `exclude` eklendi; nelerin dışarıda kalacağına en kesin kural karar verir. `code`, proje dışındaki veya bir paketteki kodu belirtir ve `system.codeDir` yerine geçer"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`content.contentDir`, `compiler.output`, `dictionary.fill` ve sync eklentilerinin yerini alan içerik kuralları eklendi"
@@ -62,7 +65,38 @@ export default config;
 
 `content` olmadan Intlayer projedeki tüm `.content.*` dosyalarını (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) okur ve compiler her bileşenin yanına `./{{fileName}}.content.ts` yazar (TypeScript olmayan bir projede `.content.js`).
 
-`.content.*` dosyaları, hangi kuralları eklerseniz ekleyin her zaman okunur.
+`.content.*` dosyaları, hangi kuralları eklerseniz ekleyin her zaman okunur. `node_modules`, build çıktıları (`dist`, `build`, `.next`…) ve test dosyaları varsayılan olarak hariç tutulur.
+
+## Bir design system ekleme
+
+Projenin dışında bulunan bir design system'in bileşenlerini kullanmak için kodunu belirten bir kural ekleyin. Projenin geri kalanı için varsayılan davranış korunur.
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+Design system bileşenlerinin yanındaki `.content` dosyaları da okunur ve compiler bunların içeriğini yanlarına çıkarır. Kurulu bir paket de aynı şekilde çalışır: `{ code: "@my-org/design-system/dist/**" }`. `dist` veya `node_modules` içine derlenmiş `.content` dosyaları okunmaz, böylece hiçbir sözlük iki kez tanımlanmaz.
+
+## Dosyaları hariç tutma
+
+`exclude`, bir kuralın kodu ve içeriği için dışarıda bıraktığı yolları listeler. Verilmezse varsayılan liste geçerlidir.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // Projenin geri kalanı
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // Design system varsayılan listeyi korur
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- `exclude` ayarlamak, o kural için varsayılan listenin yerini alır.
+- `code` içermeyen kurallar, projenin geri kalanının dışarıda bıraktıklarını belirler.
+- Bir `.gitignore` gibi, bir ad (`generated`) herhangi bir derinlikte, bir yol (`src/legacy/**`) proje kökünden itibaren geçerlidir.
+- Bir `code` veya `content` glob'unun başladığı klasör, hariç tutulan bir klasörün içinde olsa bile okunur (`node_modules/@my-org/ui`). Hariç tutmalar onun altında geçerlidir.
+- Birden fazla kural bir dosyayla eşleşirse en kesin olanı uygulanır ve onun `exclude` alanı karar verir. Daha geniş bir kural veya projenin geri kalanı, dışarıda bıraktığı bir dosyayı asla geri almaz.
+- Bir klasörü ayrı ele almak için ona kendi kuralını verin: `{ code: "src/**", exclude: ["src/admin"] }` varken `{ code: "src/admin/public/**" }` eklemek bu klasörü geri getirir.
+- `code` `!` kalıplarını kabul etmez: bu yolları `exclude` içinde listeleyin.
 
 ## Kabul edilen biçimler
 
@@ -77,18 +111,19 @@ Bir projenin `content` alanı, [preset](https://github.com/aymericzip/intlayer/b
 
 ## Kural alanları
 
-| Alan        | Açıklama                                                                                                                   | Varsayılan                 |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `code`      | Çıkarılan içeriği bu kurala uyan bileşenlerin glob'u (veya glob listesi).                                                  | yok: kural yalnızca okunur |
-| `content`   | İçeriğin yolu veya glob'u.                                                                                                 | `format` kuralı            |
-| `fill`      | AI çevirilerinin gittiği yer. `false`, kural veya tek bir locale için fill'i devre dışı bırakır.                           | `content` veya aynı dosya  |
-| `key`       | Sözlük anahtarı, örneğin `` ({ key }) => `shop-${key}` `` veya `'common'`.                                                 | bileşen adına göre         |
-| `format`    | Dosyaların yazıldığı kütüphane: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.       | `intlayer`                 |
-| `locale`    | Yolu `{{locale}}` içermeyen bir dosyanın locale'i.                                                                         | `defaultLocale`            |
-| `readOnly`  | Bu dosyaları asla yeniden yazma. Bu durumda çevirilerin bir `fill` yoluna ihtiyacı vardır.                                 | `false`                    |
-| `priority`  | Birden fazla kaynak aynı anahtarı tanımladığında birleştirme sırası.                                                       | `0`                        |
-| `name`      | Loglarda ve CMS'te kaynağın adı.                                                                                           | yoldan türetilir           |
-| `splitKeys` | Dosyanın her üst düzey anahtarının ayrı bir sözlük olup olmadığı. `'key-prefix'` Lingui id'lerini ilk segmente göre böler. | `format` kuralı            |
+| Alan        | Açıklama                                                                                                                   | Varsayılan                         |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `code`      | Çıkarılan içeriği bu kurala uyan bileşenlerin glob'u (veya glob listesi). Proje dışında veya bir paketin içinde olabilir.  | yok: kural yalnızca okunur         |
+| `content`   | İçeriğin yolu veya glob'u.                                                                                                 | `format` kuralı                    |
+| `fill`      | AI çevirilerinin gittiği yer. `false`, kural veya tek bir locale için fill'i devre dışı bırakır.                           | `content` veya aynı dosya          |
+| `key`       | Sözlük anahtarı, örneğin `` ({ key }) => `shop-${key}` `` veya `'common'`.                                                 | bileşen adına göre                 |
+| `format`    | Dosyaların yazıldığı kütüphane: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.       | `intlayer`                         |
+| `locale`    | Yolu `{{locale}}` içermeyen bir dosyanın locale'i.                                                                         | `defaultLocale`                    |
+| `readOnly`  | Bu dosyaları asla yeniden yazma. Bu durumda çevirilerin bir `fill` yoluna ihtiyacı vardır.                                 | `false`                            |
+| `priority`  | Birden fazla kaynak aynı anahtarı tanımladığında birleştirme sırası.                                                       | `0`                                |
+| `name`      | Loglarda ve Studio'te kaynağın adı.                                                                                        | yoldan türetilir                   |
+| `splitKeys` | Dosyanın her üst düzey anahtarının ayrı bir sözlük olup olmadığı. `'key-prefix'` Lingui id'lerini ilk segmente göre böler. | `format` kuralı                    |
+| `exclude`   | Kuralın kodundan ve içeriğinden hariç tutulan yollar. Ayarlanırsa varsayılan listenin yerini alır.                         | `node_modules`, build'ler, testler |
 
 ## Yollar ve değişkenler
 
@@ -295,19 +330,21 @@ npx intlayer@latest upgrade
 
 Paketleriniz zaten v10'daysa `npx intlayer config migrate` yalnızca yapılandırmayı taşır. `content` içermeyen bir yapılandırmanın kurala ihtiyacı yoktur: varsayılan olarak tüm `.content.*` dosyaları okunur.
 
-| v9                                                          | v10                                          |
-| ----------------------------------------------------------- | -------------------------------------------- |
-| `content.contentDir`                                        | `code` içermeyen, glob içeren kural          |
-| `content.fileExtensions`                                    | kaldırıldı: tüm uzantılar okunur             |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…       |
-| `compiler.output`                                           | `{ code: '**/*', content }`                  |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``      |
-| `compiler.noMetadata`                                       | kaldırıldı: mesaj dosyaları metadata taşımaz |
-| `dictionary.fill`                                           | kuralın `fill` alanı                         |
-| `syncJSON({ source, format })`                              | `{ content, format }`                        |
-| `syncPO({ source })`                                        | `.po` yolu ile `{ content }`                 |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`                |
-| eklentinin `location` alanı                                 | `name`                                       |
+| v9                               | v10                                                     |
+| -------------------------------- | ------------------------------------------------------- |
+| `content.contentDir`             | `code` içermeyen, glob içeren kural                     |
+| `content.fileExtensions`         | kaldırıldı: tüm uzantılar okunur                        |
+| `content.codeDir`                | `code` içeren kural, örneğin `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | kuralların `exclude` alanı                              |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`                    |
+| `compiler.output`                | `{ code: '**/*', content }`                             |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``                 |
+| `compiler.noMetadata`            | kaldırıldı: mesaj dosyaları metadata taşımaz            |
+| `dictionary.fill`                | kuralın `fill` alanı                                    |
+| `syncJSON({ source, format })`   | `{ content, format }`                                   |
+| `syncPO({ source })`             | `.po` yolu ile `{ content }`                            |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                           |
+| eklentinin `location` alanı      | `name`                                                  |
 
 Sync eklentileri v10'da bir uyarıyla hâlâ çalışır ve v11'de silinecek. [v10 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v10.md) bakın.
 

@@ -95,6 +95,26 @@ describe('addIntlayerConfigContentRule', () => {
     });
   });
 
+  it('turns a single rule into a list', () => {
+    const rule = { content: '/messages/{{locale}}.json' };
+    const updated = addIntlayerConfigContentRule(
+      `export default { content: { exclude: ['**/*.stories.*'] } };`,
+      'mjs',
+      rule
+    );
+
+    expect(updated).toContain("content: [{ exclude: ['**/*.stories.*'] }, {");
+    expect(
+      JSON.parse(
+        addIntlayerConfigContentRule(
+          JSON.stringify({ content: { format: 'icu', exclude: ['dist'] } }),
+          'json',
+          rule
+        )
+      )
+    ).toEqual({ content: [{ format: 'icu', exclude: ['dist'] }, rule] });
+  });
+
   it('is idempotent', () => {
     const rule = { content: '/locales/{{locale}}/{{key}}.json' };
     const once = addIntlayerConfigContentRule(TS_CONFIG, 'ts', rule);

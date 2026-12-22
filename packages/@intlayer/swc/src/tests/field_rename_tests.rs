@@ -326,21 +326,21 @@ fn field_rename_runs_before_the_optimize_transform() {
 }
 
 #[test]
-fn renames_fields_read_through_an_awaited_async_getter() {
-    // `getIntlayerAsync` hands its content back through an `await`, which the
+fn renames_fields_read_through_an_awaited_getter() {
+    // `getIntlayer` hands its content back through an `await`, which the
     // rename walk must look through exactly like a parenthesis.
     test_rename(
         r#"
-        import { getIntlayerAsync } from "intlayer";
+        import { getIntlayer } from "intlayer";
         export const load = async (locale) => {
-            const { title, subtitle } = await getIntlayerAsync("about", locale);
+            const { title, subtitle } = await getIntlayer("about", locale);
             return title + subtitle;
         };
         "#,
         r#"
-        import { getIntlayerAsync } from "intlayer";
+        import { getIntlayer } from "intlayer";
         export const load = async (locale) => {
-            const { d: title, c: subtitle } = await getIntlayerAsync("about", locale);
+            const { d: title, c: subtitle } = await getIntlayer("about", locale);
             return title + subtitle;
         };
         "#,
@@ -348,15 +348,15 @@ fn renames_fields_read_through_an_awaited_async_getter() {
 }
 
 #[test]
-fn renames_member_access_on_an_awaited_async_getter() {
+fn renames_member_access_on_an_awaited_getter() {
     test_rename(
         r#"
-        import { getIntlayerAsync } from "intlayer";
-        export const load = async (locale) => (await getIntlayerAsync("about", locale)).section.title;
+        import { getIntlayer } from "intlayer";
+        export const load = async (locale) => (await getIntlayer("about", locale)).section.title;
         "#,
         r#"
-        import { getIntlayerAsync } from "intlayer";
-        export const load = async (locale) => (await getIntlayerAsync("about", locale)).b.b;
+        import { getIntlayer } from "intlayer";
+        export const load = async (locale) => (await getIntlayer("about", locale)).b.b;
         "#,
     );
 }
@@ -367,25 +367,25 @@ fn renames_elements_destructured_from_promise_all() {
     // at the same index; `fetchData()` and the hole keep their positions.
     test_rename(
         r#"
-        import { getIntlayerAsync } from "intlayer";
+        import { getIntlayer } from "intlayer";
         export const load = async (locale) => {
             const [data, , about, { section: { title } }] = await Promise.all([
                 fetchData(),
-                getIntlayerAsync("about", locale),
-                getIntlayerAsync("about", locale),
-                getIntlayerAsync("about", locale),
+                getIntlayer("about", locale),
+                getIntlayer("about", locale),
+                getIntlayer("about", locale),
             ]);
             return [data, about.subtitle, title];
         };
         "#,
         r#"
-        import { getIntlayerAsync } from "intlayer";
+        import { getIntlayer } from "intlayer";
         export const load = async (locale) => {
             const [data, , about, { b: { b: title } }] = await Promise.all([
                 fetchData(),
-                getIntlayerAsync("about", locale),
-                getIntlayerAsync("about", locale),
-                getIntlayerAsync("about", locale),
+                getIntlayer("about", locale),
+                getIntlayer("about", locale),
+                getIntlayer("about", locale),
             ]);
             return [data, about.c, title];
         };
@@ -397,16 +397,16 @@ fn renames_elements_destructured_from_promise_all() {
 fn leaves_promise_all_elements_after_a_rest_element_untouched() {
     test_rename(
         r#"
-        import { getIntlayerAsync } from "intlayer";
+        import { getIntlayer } from "intlayer";
         export const load = async () => {
-            const [...contents] = await Promise.all([getIntlayerAsync("about")]);
+            const [...contents] = await Promise.all([getIntlayer("about")]);
             return contents[0].title;
         };
         "#,
         r#"
-        import { getIntlayerAsync } from "intlayer";
+        import { getIntlayer } from "intlayer";
         export const load = async () => {
-            const [...contents] = await Promise.all([getIntlayerAsync("about")]);
+            const [...contents] = await Promise.all([getIntlayer("about")]);
             return contents[0].title;
         };
         "#,

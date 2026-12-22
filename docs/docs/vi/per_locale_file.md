@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "File khai báo nội dung theo từng locale"
 description: Tìm hiểu cách khai báo nội dung theo từng ngôn ngữ trong Intlayer. Theo dõi tài liệu để hiểu các định dạng và trường hợp sử dụng khác nhau.
@@ -40,9 +40,9 @@ Sự linh hoạt này cho phép:
 Định dạng này phù hợp cho:
 
 - Lặp nhanh trong code.
-- Tích hợp liền mạch với CMS.
+- Tích hợp liền mạch với Studio.
 
-Đây là phương pháp được khuyến nghị cho hầu hết các trường hợp sử dụng. Nó tập trung các bản dịch, giúp dễ dàng lặp lại và tích hợp với CMS.
+Đây là phương pháp được khuyến nghị cho hầu hết các trường hợp sử dụng. Nó tập trung các bản dịch, giúp dễ dàng lặp lại và tích hợp với Studio.
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -185,7 +185,7 @@ Bạn có thể kết hợp cả hai cách khai báo cho cùng một khóa nội
 Cấu hình này đặc biệt hữu ích khi:
 
 - Bạn muốn định nghĩa cấu trúc nội dung ban đầu trong code.
-- Bạn dự định bổ sung hoặc hoàn thiện các bản dịch sau này bằng cách sử dụng CMS hoặc các công cụ tự động.
+- Bạn dự định bổ sung hoặc hoàn thiện các bản dịch sau này bằng cách sử dụng Studio hoặc các công cụ tự động.
 
 ```bash codeFormat="typescript"
 .

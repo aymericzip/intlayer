@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Integrazione CI/CD di Intlayer per le traduzioni"
 description: Scopri come integrare Intlayer nella tua pipeline CI/CD per la gestione e il deployment automatizzato dei contenuti.
@@ -31,9 +31,9 @@ Intlayer consente la generazione automatica delle traduzioni per i tuoi file di 
 
 <TOC/>
 
-## Utilizzo del CMS
+## Utilizzo di Studio
 
-Con Intlayer, puoi adottare un flusso di lavoro in cui viene dichiarata localmente una sola lingua, mentre tutte le traduzioni sono gestite da remoto tramite il CMS. Questo permette che contenuti e traduzioni siano completamente separati dal codice, offrendo maggiore flessibilità agli editor di contenuti e abilitando il caricamento dinamico dei contenuti (senza bisogno di ricostruire l'applicazione per applicare le modifiche).
+Con Intlayer, puoi adottare un flusso di lavoro in cui viene dichiarata localmente una sola lingua, mentre tutte le traduzioni sono gestite da remoto tramite Studio. Questo permette che contenuti e traduzioni siano completamente separati dal codice, offrendo maggiore flessibilità agli editor di contenuti e abilitando il caricamento dinamico dei contenuti (senza bisogno di ricostruire l'applicazione per applicare le modifiche).
 
 ### Configurazione di Esempio
 
@@ -47,12 +47,12 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    applicationURL: process.env.APPLICATION_URL, // URL dell'applicazione usato dal CMS
+    applicationURL: process.env.APPLICATION_URL, // URL dell'applicazione usato dal Studio
 
-    clientId: process.env.INTLAYER_CLIENT_ID, // Credenziali del CMS
+    clientId: process.env.INTLAYER_CLIENT_ID, // Credenziali di Studio
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     dictionaryPriorityStrategy: "distant_first", // Il contenuto remoto ha la priorità
   },
   ai: {
@@ -63,9 +63,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Per saperne di più sul CMS, consulta la [documentazione ufficiale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md).
+Per saperne di più sul Studio, consulta l[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md).
 
-- [CMS di Intlayer: esternalizza i contenuti multilingue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 
 ## Uso di Husky
 

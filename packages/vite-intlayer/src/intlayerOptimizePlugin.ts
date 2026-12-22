@@ -94,8 +94,7 @@ export const intlayerOptimize = async (
     const { optimize, purge, minify } = intlayerConfig.build;
     const editorEnabled = intlayerConfig.editor.enabled;
 
-    const importMode =
-      intlayerConfig.build.importMode ?? intlayerConfig.dictionary?.importMode;
+    const importMode = intlayerConfig.dictionary?.importMode;
     // Mirrors the condition under which `intlayerVueAsyncPlugin` awaits calls
     const isVueAwaitInjected =
       importMode === 'dynamic' || importMode === 'fetch';
@@ -107,6 +106,7 @@ export const intlayerOptimize = async (
       fetchDictionariesDir,
       mainDir,
       baseDir,
+      cacheDir,
     } = intlayerConfig.system;
 
     const dictionariesEntryPath = normalizePath(
@@ -179,7 +179,7 @@ export const intlayerOptimize = async (
     // keyPath-neutral part of minification stay active while the editor is on.
     // Live sync serves content with the original field names.
     const isFieldRenameEnabled =
-      !editorEnabled && !intlayerConfig.liveSync.enabled && !!minify;
+      !editorEnabled && !intlayerConfig.liveContent.enabled && !!minify;
 
     const isAnalysisEnabled = (_config: unknown, env: { command: string }) =>
       (!!purge || !!minify) && isBuildOptimizeEnabled(_config, env);
@@ -347,11 +347,11 @@ export const intlayerOptimize = async (
                 | null = null;
 
               try {
-                const vueCompiler = await import('vue-intlayer/compiler');
+                const vueCompiler = await import('@intlayer/vue-compiler');
                 extractVueIntlayerFieldUsage =
                   vueCompiler.extractVueIntlayerFieldUsage;
               } catch {
-                // vue-intlayer/compiler not installed – fall back to 'all'
+                // @intlayer/vue-compiler not installed – fall back to 'all'
               }
 
               for (const [filePath, entries] of vuePending) {
@@ -392,11 +392,12 @@ export const intlayerOptimize = async (
                 | null = null;
 
               try {
-                const svelteCompiler = await import('svelte-intlayer/compiler');
+                const svelteCompiler =
+                  await import('@intlayer/svelte-compiler');
                 extractSvelteIntlayerFieldUsage =
                   svelteCompiler.extractSvelteIntlayerFieldUsage;
               } catch {
-                // svelte-intlayer/compiler not installed – fall back to 'all'
+                // @intlayer/svelte-compiler not installed – fall back to 'all'
               }
 
               for (const [filePath, entries] of sveltePending) {
@@ -560,12 +561,7 @@ export const intlayerOptimize = async (
 
             if (partiallyMinifiedDictionariesCount > 0) {
               runOnce(
-                join(
-                  baseDir,
-                  '.intlayer',
-                  'cache',
-                  'intlayer-partial-minify-summary.lock'
-                ),
+                join(cacheDir, 'intlayer-partial-minify-summary.lock'),
                 () => {
                   logger([
                     `Partially minified`,
@@ -593,12 +589,7 @@ export const intlayerOptimize = async (
           if (!isBuildCommand || !isEnabled) return false;
 
           runOnce(
-            join(
-              baseDir,
-              '.intlayer',
-              'cache',
-              'intlayer-optimize-plugin-enabled.lock'
-            ),
+            join(cacheDir, 'intlayer-optimize-plugin-enabled.lock'),
             () => {
               logger([
                 `Build optimization ${colorize('enabled', ANSIColors.GREEN)}`,

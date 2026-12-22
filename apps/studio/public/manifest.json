@@ -1,0 +1,23 @@
+{
+  "short_name": "Intlayer Studio",
+  "name": "Intlayer Studio",
+  "scope": "/",
+  "start_url": "/",
+  "description": "Manage translations and databases, and track project analytics in Intlayer Studio.",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "display": "fullscreen",
+  "orientation": "portrait-primary",
+  "theme_color": "#FFFFFF",
+  "background_color": "#000000"
+}

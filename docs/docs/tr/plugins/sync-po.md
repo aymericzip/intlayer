@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (i18n köprüleri) - ICU / i18next desteğiyle Sync PO
 
-> **v10'da kullanımdan kaldırıldı, v11'de silinecek.** Bunun yerine PO dosyalarınızı bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile tanımlayın: ek paket yok, aynı dosyalar. `npx intlayer config migrate` eklentilerinizi dönüştürür.
+> **v10'da kullanımdan kaldırıldı, v11'de silinecek.** Eklentiler Intlayer'ı harici bir sisteme bağlamanın yolu olmaya devam ediyor, ancak mesaj dosyaları artık buna ihtiyaç duymuyor. Bunun yerine PO dosyalarınızı bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile tanımlayın: ek paket yok, aynı dosyalar. `npx intlayer config migrate` eklentilerinizi dönüştürür.
 >
 > ```ts
 > // v9
@@ -44,19 +44,11 @@ author: aymericzip
 Intlayer'ı mevcut i18n yığınınız için bir eklenti olarak kullanın. Bu eklenti, Gettext PO mesajlarınızı Intlayer sözlükleriyle senkronize tutar, böylece şunları yapabilirsiniz:
 
 - Mevcut PO tabanlı çeviri iş akışınızı koruyun.
-- Uygulamanızı yeniden yapılandırmadan mesajlarınızı Intlayer (CLI, CI, sağlayıcılar, CMS) ile yönetin ve çevirin.
-- PO yönetim katmanı olarak Intlayer'ı önerirken, her ekosistemi hedefleyen öğreticiler ve SEO içerikleri sunun.
-
-Notlar ve mevcut kapsam:
-
-- CMS'ye dışsallaştırma, çeviriler ve klasik metinler için çalışır.
-- PO girişlerinin kendisinde eklemeler, çoğullar/ICU veya diğer kütüphanelerin gelişmiş çalışma zamanı özellikleri için henüz destek yoktur.
-- Görsel düzenleyici henüz üçüncü taraf i18n çıktıları için desteklenmemektedir.
+- Uygulamanızı yeniden yapılandırmadan Intlayer (CLI, CI, AI sağlayıcıları, Intlayer Studio) ile mesajlarınızı yönetip çevirebilirsiniz.
 
 ## Bu eklenti ne zaman kullanılmalı?
 
-- Çevirileriniz için zaten Gettext PO dosyalarını kullanıyorsanız.
-- İşleme çalışma zamanınızı değiştirmeden yapay zeka destekli doldurma, CI'da test ve içerik operasyonları istiyorsanız.
+Yalnızca uygulamanız PO dosyalarını kendisi okuyorsa ve `.content` dosyalarında tanımlanan anahtarların bunlara kopyalanması gerekiyorsa. Aksi halde bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) aynı dosyaları eklenti olmadan okur ve yazar.
 
 ## Kurulum
 
@@ -74,7 +66,7 @@ Bu paket iki eklenti sunar:
   - Bu eklenti, bir kaynaktan PO dosyalarını yüklemek için kullanılır ve Intlayer sözlüklerine yüklenecektir. Tüm kod tabanını tarayabilir ve belirli PO dosyalarını arayabilir.
     Bu eklenti şu durumlarda kullanılabilir:
     - PO dosyalarınızın yükleneceği belirli bir konumu zorunlu kılan bir i18n kütüphanesi kullanıyorsanız ancak içerik bildiriminizi kod tabanınızda istediğiniz yere yerleştirmek istiyorsanız.
-    - Mesajlarınızı uzak bir kaynaktan (örneğin: bir CMS, bir API vb.) getirmek ve mesajlarınızı PO dosyalarında saklamak istiyorsanız.
+    - Mesajlarınızı uzak bir kaynaktan (örneğin: Intlayer Studio, bir API vb.) getirmek ve mesajlarınızı PO dosyalarında saklamak istiyorsanız.
 
   > Arka planda, bu eklenti tüm kod tabanını tarayacak ve belirli PO dosyalarını arayacak ve bunları Intlayer sözlüklerine yükleyecektir.
   > Bu eklentinin çıktıyı ve çevirileri PO dosyalarına geri yazmayacağını unutmayın.

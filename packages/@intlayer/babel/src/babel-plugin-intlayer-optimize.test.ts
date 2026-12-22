@@ -620,33 +620,11 @@ describe('babel-plugin-intlayer-optimize', () => {
     });
   });
 
-  describe('getIntlayerAsync', () => {
-    it('should pass the bundled dictionary in static mode', () => {
-      const code = `
-        import { getIntlayerAsync } from "intlayer";
-        const t = await getIntlayerAsync("app", locale);
-      `;
-      const output = transform(
-        code,
-        { importMode: 'static' },
-        '/app/src/page.tsx'
-      );
-      expect(output).not.toContain('dynamic_dictionaries');
-      expect(output).toContain(
-        'import _dicHash2 from "../.intlayer/dictionaries/app.json" with { type: "json" };'
-      );
-      expect(output).toContain(
-        'import { getDictionaryAsync as getIntlayerAsync } from "intlayer";'
-      );
-      expect(output).toContain(
-        'await getIntlayerAsync(_dicHash2, "app", locale)'
-      );
-    });
-
+  describe('awaited getIntlayer per dictionary import mode', () => {
     it('should read the per-locale loader of a dynamic dictionary in static mode', () => {
       const code = `
-        import { getIntlayerAsync } from "intlayer";
-        const t = await getIntlayerAsync("app", locale);
+        import { getIntlayer } from "intlayer";
+        const t = await getIntlayer("app", locale);
       `;
       const output = transform(
         code,
@@ -657,14 +635,14 @@ describe('babel-plugin-intlayer-optimize', () => {
         'import _dicHash2_dyn from "../.intlayer/dynamic_dictionaries/app.mjs";'
       );
       expect(output).toContain(
-        'await getIntlayerAsync(_dicHash2_dyn, "app", locale)'
+        'await _getDictionaryAsync(_dicHash2_dyn, "app", locale)'
       );
     });
 
     it('should pass the bundled dictionary of a static dictionary in dynamic mode', () => {
       const code = `
-        import { getIntlayerAsync } from "intlayer";
-        const t = await getIntlayerAsync("app", locale);
+        import { getIntlayer } from "intlayer";
+        const t = await getIntlayer("app", locale);
       `;
       const output = transform(
         code,
@@ -673,32 +651,14 @@ describe('babel-plugin-intlayer-optimize', () => {
       );
       expect(output).not.toContain('dynamic_dictionaries');
       expect(output).toContain(
-        'await getIntlayerAsync(_dicHash2, "app", locale)'
-      );
-    });
-
-    it('should read the per-locale loader in dynamic mode', () => {
-      const code = `
-        import { getIntlayerAsync } from "intlayer";
-        const t = await getIntlayerAsync("app", locale);
-      `;
-      const output = transform(
-        code,
-        { importMode: 'dynamic' },
-        '/app/src/page.tsx'
-      );
-      expect(output).toContain(
-        'import _dicHash2_dyn from "../.intlayer/dynamic_dictionaries/app.mjs";'
-      );
-      expect(output).toContain(
-        'await getIntlayerAsync(_dicHash2_dyn, "app", locale)'
+        'await _getDictionaryAsync(_dicHash2, "app", locale)'
       );
     });
 
     it('should read the fetch loader for a fetch dictionary', () => {
       const code = `
-        import { getIntlayerAsync } from "intlayer";
-        const t = await getIntlayerAsync("app", locale);
+        import { getIntlayer } from "intlayer";
+        const t = await getIntlayer("app", locale);
       `;
       const output = transform(
         code,
@@ -709,33 +669,7 @@ describe('babel-plugin-intlayer-optimize', () => {
         'import _dicHash2_fetch from "../.intlayer/fetch_dictionaries/app.mjs";'
       );
       expect(output).toContain(
-        'await getIntlayerAsync(_dicHash2_fetch, "app", locale)'
-      );
-    });
-
-    it('should keep the static helper of a sibling getIntlayer call', () => {
-      const code = `
-        import { getIntlayer, getIntlayerAsync } from "intlayer";
-        const a = getIntlayer("locale-switcher");
-        const b = await getIntlayerAsync("app", locale);
-      `;
-      const output = transform(
-        code,
-        { importMode: 'static' },
-        '/app/src/page.tsx'
-      );
-      expect(output).toContain(
-        'import { getDictionary as getIntlayer, getDictionaryAsync as getIntlayerAsync } from "intlayer";'
-      );
-      expect(output).toContain(
-        'import _dicHash from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };'
-      );
-      expect(output).toContain(
-        'import _dicHash2 from "../.intlayer/dictionaries/app.json" with { type: "json" };'
-      );
-      expect(output).toContain('const a = getIntlayer(_dicHash);');
-      expect(output).toContain(
-        'await getIntlayerAsync(_dicHash2, "app", locale)'
+        'await _getDictionaryAsync(_dicHash2_fetch, "app", locale)'
       );
     });
 
@@ -758,8 +692,8 @@ describe('babel-plugin-intlayer-optimize', () => {
 
     it('should leave a non-static key untouched', () => {
       const code = `
-        import { getIntlayerAsync } from "intlayer";
-        const t = await getIntlayerAsync(key, locale);
+        import { getIntlayer } from "intlayer";
+        const t = await getIntlayer(key, locale);
       `;
       const output = transform(
         code,
@@ -767,7 +701,7 @@ describe('babel-plugin-intlayer-optimize', () => {
         '/app/src/page.tsx'
       );
       expect(output).not.toContain('dynamic_dictionaries');
-      expect(output).toContain('await getIntlayerAsync(key, locale)');
+      expect(output).toContain('await getIntlayer(key, locale)');
     });
   });
 
@@ -904,6 +838,44 @@ describe('babel-plugin-intlayer-optimize', () => {
       expect(output).toContain(
         'const u = useIntlayer(_dicHash2_fetch, "app");'
       );
+    });
+
+    it('should read a static dictionary with useDictionary in a file with dynamic overrides', () => {
+      const code = `
+        import { useIntlayer } from "react-intlayer";
+        const t = useIntlayer("locale-switcher");
+        const u = useIntlayer("app");
+      `;
+      const output = transform(
+        code,
+        { importMode: 'static', dictionaryModeMap: { app: 'dynamic' } },
+        '/app/src/page.tsx'
+      );
+      expect(output).toContain(
+        'import { useDictionaryDynamic as useIntlayer } from "react-intlayer";'
+      );
+      expect(output).toContain(
+        'import { useDictionary as _useDictionary } from "react-intlayer";'
+      );
+      expect(output).toContain('const t = _useDictionary(_dicHash);');
+      expect(output).toContain('const u = useIntlayer(_dicHash2_dyn, "app");');
+    });
+
+    it('should read a static override with useDictionary in dynamic mode', () => {
+      const code = `
+        import { useIntlayer } from "vue-intlayer";
+        const t = useIntlayer("locale-switcher");
+        const u = useIntlayer("app");
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic', dictionaryModeMap: { app: 'static' } },
+        '/app/src/page.tsx'
+      );
+      expect(output).toContain(
+        'const t = useIntlayer(_dicHash_dyn, "locale-switcher");'
+      );
+      expect(output).toContain('const u = _useDictionary(_dicHash2);');
     });
 
     it('should keep the dynamic helper on SSR when a fetch override taints the package', () => {

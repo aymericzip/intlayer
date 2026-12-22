@@ -4,11 +4,11 @@ import { getAlias } from './alias';
 
 const configuration = {
   system: {
+    outputFormat: ['esm', 'cjs'],
     baseDir: '/project',
     mainDir: '/project/.intlayer/main',
     configDir: '/project/.intlayer/config',
   },
-  build: { outputFormat: ['esm', 'cjs'] },
 } as IntlayerConfig;
 
 describe('getAlias', () => {

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature flags: типизированные флаги, которые вы переключаете из CMS без rebuild"
-description: "Объявляйте boolean- и string-feature flags в intlayer.config.ts, читайте их через useFlag в React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit или vanilla JS и переключайте из CMS Intlayer без rebuild."
+title: "Feature flags: типизированные флаги, которые вы переключаете из Studio без rebuild"
+description: "Объявляйте boolean- и string-feature flags в intlayer.config.ts, читайте их через useFlag в React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit или vanilla JS и переключайте из Intlayer Studio без rebuild."
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -11,8 +11,8 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
-  - CMS
+  - Live Content
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Feature flags Intlayer
 
-Feature flags позволяют включать и отключать функцию или выбирать вариант, не меняя код. Вы объявляете каждый флаг в `intlayer.config.ts`, читаете его через `useFlag` и переключаете из [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md). Запущенные приложения получают новое значение в течение нескольких секунд через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md).
+Feature flags позволяют включать и отключать функцию или выбирать вариант, не меняя код. Вы объявляете каждый флаг в `intlayer.config.ts`, читаете его через `useFlag` и переключаете из [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md). Запущенные приложения получают новое значение в течение нескольких секунд через [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md).
 
 > Feature flags находятся в превью: их API ещё может измениться.
 
@@ -59,12 +59,12 @@ Boolean-флаг возвращает `boolean`. String-флаг возвращ�
 </Accordion>
 <Accordion header="Переключение без rebuild">
 
-Измените значение в CMS, и каждое приложение, запущенное с `intlayer live`, применит его в течение нескольких секунд. Используйте это, чтобы постепенно выкатывать функцию или отключать сломанную в production.
+Измените значение в Studio, и каждое приложение, запущенное с `intlayer live`, применит его в течение нескольких секунд. Используйте это, чтобы постепенно выкатывать функцию или отключать сломанную в production.
 
 </Accordion>
-<Accordion header="Работает без CMS">
+<Accordion header="Работает без Studio">
 
-Значения хранятся в JSON-файле вашего проекта. Без ключа доступа редактируйте этот файл, и приложение его прочитает. CMS лишь добавляет удалённое редактирование и обновления в реальном времени.
+Значения хранятся в JSON-файле вашего проекта. Без ключа доступа редактируйте этот файл, и приложение его прочитает. Studio лишь добавляет удалённое редактирование и обновления в реальном времени.
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ const isNewCheckout = getFlag("new-checkout"); // boolean
 Компоненты, использующие `useFlag`, рендерятся заново при изменении значения.
 
 </Step>
-<Step number={3} title="Отправьте флаги в CMS">
+<Step number={3} title="Отправьте флаги в Studio">
 
-Создайте ключ доступа в [CMS Intlayer](https://app.intlayer.org/projects#access-keys) (новые ключи по умолчанию могут читать и записывать флаги), добавьте его в `.env`, затем отправьте конфигурацию:
+Создайте ключ доступа в [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) (новые ключи по умолчанию могут читать и записывать флаги), добавьте его в `.env`, затем отправьте конфигурацию:
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,12 +307,12 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Флаги появятся на странице **Feature flags** в CMS со значением по умолчанию. У каждого окружения CMS свои значения.
+Флаги появятся на странице **Feature flags** в Studio со значением по умолчанию. У каждого окружения Studio свои значения.
 
 </Step>
 <Step number={4} title="Применяйте изменения в реальном времени">
 
-Включите Live Sync, затем запустите приложение рядом с `intlayer live`:
+Включите Live Content, затем запустите приложение рядом с `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -336,9 +336,9 @@ const config: IntlayerConfig = {
 }
 ```
 
-Переключите флаг в CMS: страница обновится без перезагрузки.
+Переключите флаг в Studio: страница обновится без перезагрузки.
 
-`intlayer live 3000:4143` отдаёт ваше приложение на порту `3000` и live-маршруты под `/_intlayer`. См. [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md) для Next.js и других серверов.
+`intlayer live 3000:4143` отдаёт ваше приложение на порту `3000` и live-маршруты под `/_intlayer`. См. [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md) для Next.js и других серверов.
 
 </Step>
 </Steps>
@@ -352,7 +352,7 @@ const config: IntlayerConfig = {
 | `type`        | `"boolean" \| "string"` | Обязательно.                                                                       |
 | `values`      | `string[]`              | Обязательно для флага `string`: допустимые значения, минимум одно, без дубликатов. |
 | `default`     | `boolean \| string`     | Значение, пока его никто не изменил. По умолчанию `false` или первое из `values`.  |
-| `description` | `string`                | Отображается в CMS.                                                                |
+| `description` | `string`                | Отображается в Studio.                                                             |
 
 String-флаг принимает только объявленные значения: произвольный текст не поддерживается, поэтому каждое значение, которое обрабатывает ваш код, известно заранее.
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 Пошаговый A/B-тест, от объявления до результатов, описан в разделе [A/B-тестирование](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/ab_testing.md).
 
-> Правила из CMS применяются раньше правил из `intlayer.config.ts`. Они попадают в приложение через `intlayer live` или при следующем `intlayer build` с ключом доступа.
+> Правила из Studio применяются раньше правил из `intlayer.config.ts`. Они попадают в приложение через `intlayer live` или при следующем `intlayer build` с ключом доступа.
 
 ## Флаги, которые выбирают контент
 
@@ -520,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer выбирает первое допустимое значение в таком порядке:
 
-1. Значение из CMS для окружения, пока `intlayer live` запущен с ключом доступа, или полученное `intlayer build` с ключом доступа.
+1. Значение из Studio для окружения, пока `intlayer live` запущен с ключом доступа, или полученное `intlayer build` с ключом доступа.
 2. `.intlayer/flag/flags.json`, который можно редактировать вручную.
 3. `default` из объявления.
 
@@ -532,7 +532,7 @@ Intlayer выбирает первое допустимое значение в 
 }
 ```
 
-Без ключа доступа `intlayer build` читает только файл и значения по умолчанию. С ключом он также получает значения и правила из CMS и записывает их в сборку, но никогда в `flags.json`. Значение, не соответствующее объявлению (опечатка в JSON, удалённое string-значение), игнорируется с предупреждением в терминале, и применяется значение по умолчанию. Сам файл остаётся таким, каким вы его написали.
+Без ключа доступа `intlayer build` читает только файл и значения по умолчанию. С ключом он также получает значения и правила из Studio и записывает их в сборку, но никогда в `flags.json`. Значение, не соответствующее объявлению (опечатка в JSON, удалённое string-значение), игнорируется с предупреждением в терминале, и применяется значение по умолчанию. Сам файл остаётся таким, каким вы его написали.
 
 Коммитьте `flags.json`, если команде нужны одинаковые локальные значения, или добавьте его в игнор, чтобы у каждого разработчика были свои. `npx intlayer build --clean` его сохраняет.
 
@@ -542,17 +542,17 @@ Intlayer выбирает первое допустимое значение в 
 
 > Не трогайте `.intlayer`, пока приложение не собрано: бандлер разрешает флаги через неё. Не удаляйте её и не исключайте из контекста сборки (`.dockerignore`, кэш CI) между `intlayer build` и сборкой вашего приложения.
 
-Собранное приложение хранит значения своей сборки. Чтобы переключать флаги без rebuild, запускайте его с `intlayer live` и включённым Live Sync ([шаг 4](#настроика)):
+Собранное приложение хранит значения своей сборки. Чтобы переключать флаги без rebuild, запускайте его с `intlayer live` и включённым Live Content ([шаг 4](#настроика)):
 
 - **Браузеры** слушают `intlayer live` и обновляют открытые страницы.
 - **Ваш сервер** (серверный рендеринг, API-маршруты) обновляет значения в фоне, не чаще раза в секунду.
 - **Обычный сервер Node** (без бандлера) читает значения, сгенерированные в `.intlayer/main`: разверните эту папку вместе с ним.
 
-В режиме прокси (`intlayer live 3000:4143`) ваше приложение и Live Sync используют один порт: поддомен и дополнительный маршрут не нужны. См. [Деплой Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md#деплои-live-sync).
+В режиме прокси (`intlayer live 3000:4143`) ваше приложение и Live Content используют один порт: поддомен и дополнительный маршрут не нужны. См. [Деплой Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md#деплои-live-content).
 
-## Переключение флагов из CMS
+## Переключение флагов из Studio
 
-Страница **Feature flags** в CMS перечисляет флаги выбранного окружения. Меняйте окружение в верхней панели.
+Страница **Feature flags** в Studio перечисляет флаги выбранного окружения. Меняйте окружение в верхней панели.
 
 - Переключатель меняет boolean-флаг, список меняет string-флаг.
 - Изменение в production сначала запрашивает подтверждение.
@@ -565,24 +565,24 @@ Intlayer выбирает первое допустимое значение в 
 
 <FAQ>
 
-<Question title="Нужен ли мне CMS Intlayer?">
+<Question title="Нужен ли мне Intlayer Studio?">
 
-Нет. Без ключа доступа редактируйте `.intlayer/flag/flags.json`, и приложение его прочитает. При включённом Live Sync и запущенном `npx intlayer live` редактирование файла также обновляет открытые страницы.
+Нет. Без ключа доступа редактируйте `.intlayer/flag/flags.json`, и приложение его прочитает. При включённом Live Content и запущенном `npx intlayer live` редактирование файла также обновляет открытые страницы.
 
 </Question>
 <Question title="Можно ли таргетировать пользователя, локаль или процент посетителей?">
 
-Да, с помощью `experiments`: локаль, страна, URL, устройство, процент посетителей или A/B-тест. См. [Таргетинг и эксперименты](#таргетинг-и-эксперименты). A/B-тест можно запустить и из CMS: см. [A/B-тестирование](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/ab_testing.md).
+Да, с помощью `experiments`: локаль, страна, URL, устройство, процент посетителей или A/B-тест. См. [Таргетинг и эксперименты](#таргетинг-и-эксперименты). A/B-тест можно запустить и из Studio: см. [A/B-тестирование](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/ab_testing.md).
 
 </Question>
 <Question title="Применяется ли изменение флага к уже развёрнутому приложению?">
 
-Да, если приложение запущено с `intlayer live` и включён Live Sync: открытые страницы и серверный рендеринг следуют за изменением. Приложение, запущенное без него, хранит значения своей сборки до следующей сборки. См. [В production](#в-production).
+Да, если приложение запущено с `intlayer live` и включён Live Content: открытые страницы и серверный рендеринг следуют за изменением. Приложение, запущенное без него, хранит значения своей сборки до следующей сборки. См. [В production](#в-production).
 
 </Question>
 <Question title="Увеличивают ли флаги мой бандл?">
 
-Почти нет. Значения представляют собой небольшой объект в сгенерированном модуле. Live-соединение открывается только тогда, когда компонент читает флаг и включён Live Sync.
+Почти нет. Значения представляют собой небольшой объект в сгенерированном модуле. Live-соединение открывается только тогда, когда компонент читает флаг и включён Live Content.
 
 </Question>
 <Question title="Что происходит при серверном рендеринге?">

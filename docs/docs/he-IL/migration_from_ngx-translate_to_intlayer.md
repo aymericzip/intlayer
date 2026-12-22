@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "מעבר מ-ngx-translate ל-Intlayer"
 description: "העבירו אפליקציית Angular מ-ngx-translate ל-Intlayer שלב אחר שלב. ה-pipe ‏translate, הדירקטיבה translate ו-TranslateService ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/ngx-translate."
@@ -51,12 +51,12 @@ ngx-translate מורידה קובצי locale בזמן ריצה דרך `Translate
 </Accordion>
 <Accordion header="אוטומציה">
 
-תרגמו הודעות חסרות ב-pipeline של CI/CD עם ה-LLM שתבחרו, או ברקע דרך [פלטפורמת הווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md).
+תרגמו הודעות חסרות ב-pipeline של CI/CD עם ה-LLM שתבחרו, או ברקע דרך [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="התרחבות עם אנשים שאינם מפתחים">
 
-Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)** באירוח עצמי ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)** כדי שמתרגמים וכותבי תוכן יערכו תוכן בזמן אמת.
+Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)** באירוח עצמי ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** כדי שמתרגמים וכותבי תוכן יערכו תוכן בזמן אמת.
 
 </Accordion>
 </AccordionGroup>
@@ -103,7 +103,7 @@ bunx intlayer init --interactive
 - מפנה את ה-targets `build`, `serve` ו-`test` ב-`angular.json` ל-builders של Intlayer, עם התוסף של ngx-translate
 - לא נוגעת ב-routes, ב-providers וב-layouts שלכם
 
-עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-Studio.
 
 > סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
 

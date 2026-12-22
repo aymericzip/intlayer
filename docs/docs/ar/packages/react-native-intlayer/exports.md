@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: وثائق حزمة react-native-intlayer
 description: دعم React Native لـ Intlayer، يوفر موفّرين وخطافات وpolyfills وتكوين Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "إزالة التصديرات المهملة"
   - version: 9.12.0
     date: 2026-12-12
     changes: "إضافة المسار الفرعي navigation والخيار navigation في configMetroIntlayer"
@@ -64,7 +67,7 @@ import { IntlayerProvider } from "react-native-intlayer";
 | `useIntl`                                                                       | كائن `Intl` مرتبط باللغة الحالية، لتنسيق الأرقام والتواريخ والقوائم. |
 | `t`                                                                             | مساعد الترجمة المضمّن.                                               |
 | `getIntlayer`, `getDictionary`                                                  | أدوات استرجاع المحتوى الأمرية.                                       |
-| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | مساعدات استمرارية اللغة.                                            |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleStorage`                     | مساعدات استمرارية اللغة.                                            |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";

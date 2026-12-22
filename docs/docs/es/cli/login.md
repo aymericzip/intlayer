@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login: autenticarse en el CMS"
-description: Aprende a usar el comando login del CLI de Intlayer para autenticarte con el CMS de Intlayer y obtener credenciales de acceso.
+title: "intlayer login: autenticarse en Studio"
+description: Aprende a usar el comando login del CLI de Intlayer para autenticarte con Intlayer Studio y obtener credenciales de acceso.
 keywords:
   - CLI
   - Login
   - Authentication
-  - CMS
+  - Studio
   - Intlayer
   - Credentials
 slugs:
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Descripción
 
-El comando `login` del CLI de Intlayer te permite autenticarte con el CMS de Intlayer. Este comando abre automáticamente tu navegador por defecto para completar el proceso de autenticación y recibir las credenciales necesarias (Client ID y Client Secret) para usar los servicios de Intlayer.
+El comando `login` del CLI de Intlayer te permite autenticarte con Intlayer Studio. Este comando abre automáticamente tu navegador por defecto para completar el proceso de autenticación y recibir las credenciales necesarias (Client ID y Client Secret) para usar los servicios de Intlayer.
 
 ## Uso
 
@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Opciones
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
-Especifica la URL del CMS de Intlayer con la que conectarse para la autenticación.
+Especifica la URL de Intlayer Studio con la que conectarse para la autenticación.
 
 - **Tipo**: `string`
-- **Por defecto**: El valor configurado en `intlayer.config.*` o `https://intlayer.org`
+- **Por defecto**: El valor configurado en `studio.url` o `https://studio.intlayer.org`
 - **Ejemplo**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Opciones de configuración
@@ -87,10 +87,10 @@ También puedes usar las opciones de configuración comunes:
 
 ## Cómo funciona
 
-1. **Inicio del servidor local**: El comando inicia un servidor HTTP local en un puerto aleatorio para recibir credenciales del CMS
-2. **Apertura del navegador**: El comando abre automáticamente tu navegador predeterminado en la URL de inicio de sesión del CMS
+1. **Inicio del servidor local**: El comando inicia un servidor HTTP local en un puerto aleatorio para recibir credenciales de Studio
+2. **Apertura del navegador**: El comando abre automáticamente tu navegador predeterminado en la URL de inicio de sesión de Studio
 3. **Autenticación**: Completa la autenticación en el navegador usando tu cuenta de Intlayer
-4. **Recepción de credenciales**: El servidor local recibe el Client ID y el Client Secret desde el CMS
+4. **Recepción de credenciales**: El servidor local recibe el Client ID y el Client Secret desde Studio
 5. **Instrucciones**: El comando muestra instrucciones para configurar las credenciales en tu proyecto
 
 ## Salida
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -153,22 +153,22 @@ Si el navegador no se abre automáticamente, puedes visitar manualmente la URL q
 
 ## Ejemplos
 
-### Iniciar sesión con URL de CMS personalizada
+### Iniciar sesión con URL de Studio personalizada
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Iniciar sesión con archivo de entorno específico
@@ -217,7 +217,7 @@ Si el navegador no se abre automáticamente, copia la URL que se muestra en el t
 
 Si encuentras problemas de conexión, verifica:
 
-1. Que la URL del CMS sea correcta
+1. Que la URL de Studio sea correcta
 2. Que tu conexión a internet funcione correctamente
 3. Que no haya firewalls que bloqueen la conexión
 
@@ -243,4 +243,4 @@ Después de completar el inicio de sesión:
 
 - [Documentación del CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md)
 - [Configuración de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)

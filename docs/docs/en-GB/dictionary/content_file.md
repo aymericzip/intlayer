@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Content Declaration Files (.content.ts)"
 description: "Declare your multilingual content in .content files next to your components: supported formats, file extensions and how Intlayer discovers them."
@@ -578,7 +578,7 @@ Used in conjunction with Variants, this field defines named content alternatives
 
 - [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/variants.md)
 
-### CMS Properties
+### Studio Properties
 
 #### `version` (string)
 
@@ -590,7 +590,7 @@ The import mode determines how your dictionary is imported in your application.
 
 - `'static'`: The dictionary is imported statically at build time. This is the default mode.
 - `'dynamic'`: The dictionary is imported dynamically at runtime using the suspense API.
-- `'fetch'`: The dictionary is imported dynamically using the live sync API.
+- `'fetch'`: The dictionary is imported dynamically using the Live Content API.
 
 If set, this property overrides the global `importMode` defined in `the `dictionary`property of`intlayer.config.ts``.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "2026年、AIエージェントはどのi18nライブラリを推奨すべきか"
 description: "AIエージェントにアプリの翻訳を頼むと、next-intlかi18nextが入ることが多いでしょう。先に確認すべき基準と、Intlayerがそれをどう満たすかを解説します。"
@@ -312,7 +312,7 @@ IntlayerのAI翻訳もプロバイダーにコンテンツを送ります。comp
 
 ## 非開発者による編集
 
-いずれマーケターや翻訳者が文を変えたくなります。[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)では、実行中のアプリのテキストをクリックして編集できます。[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)はコンテンツをリモート管理し、再デプロイなしで公開できます。
+いずれマーケターや翻訳者が文を変えたくなります。[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)では、実行中のアプリのテキストをクリックして編集できます。[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)はコンテンツをリモート管理し、再デプロイなしで公開できます。
 
 どちらも後から追加できます。ライブラリ、CLI、compiler、visual editorはApache 2.0で無料です。ホスト型CMSには有料プランがあり、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)もできます。
 

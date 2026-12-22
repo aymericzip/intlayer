@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "AdonisJS i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer в AdonisJS: визначення локалі для кожного запиту через middleware, переклад відповідей API та представлень, типізований контент."
@@ -86,7 +86,7 @@ bunx intlayer init --interactive
 - додає типи Intlayer до `tsconfig.json` і `.intlayer` до `.gitignore`
 - підключає плагіни Intlayer для лінтера та Prettier, якщо проєкт використовує ESLint, oxlint або Prettier
 
-З прапорцем `--interactive` вона також питає, як ви оголошуєте контент, а потім пропонує додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+З прапорцем `--interactive` вона також питає, як ви оголошуєте контент, а потім пропонує додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і Studio.
 
 > ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
 
@@ -353,7 +353,7 @@ export default config;
 <Question title="Які є різні рішення для інтернаціоналізації додатків AdonisJS?">
 
 - **`@adonisjs/i18n`**: офіційний пакет AdonisJS.
-- **`Intlayer`**: інтеграція як для бекенду, так і для сучасного фронтенду, повна типізація TypeScript, AI переклад та підтримка CMS.
+- **`Intlayer`**: інтеграція як для бекенду, так і для сучасного фронтенду, повна типізація TypeScript, AI переклад та підтримка Intlayer Studio.
 
 Головна причина інтернаціоналізації бекенду полягає в тому, що значна частина тексту, який бачить користувач, ніколи не проходить через фронтенд: повідомлення про помилки API, транзакційні електронні листи, push-сповіщення, SMS та експорт у PDF. Вони потребують мови одержувача, яка визначається для кожного запиту, а не для всієї сесії.
 
@@ -473,9 +473,9 @@ export default config;
 </Question>
 <Question title="Чи є Intlayer безкоштовним та відкритим кодом?">
 
-Так, за ліцензією Apache 2.0, включно з комерційним використанням. Хмарна [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md) - це необов'язковий платний сервіс, який також можна [розгорнути на власному сервері](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
+Так, за ліцензією Apache 2.0, включно з комерційним використанням. Хмарна [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) - це необов'язковий платний сервіс, який також можна [розгорнути на власному сервері](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 - [розгортання на власному сервері](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md)
 
 </Question>

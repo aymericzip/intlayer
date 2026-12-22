@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "AdonisJS i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong AdonisJS: nhận diện locale theo từng request bằng middleware, dịch phản hồi API và view, giữ nội dung có kiểu."
@@ -86,7 +86,7 @@ Lệnh này phát hiện AdonisJS và trình quản lý gói của bạn, sau đ
 - thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
 - đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
 
-Với `--interactive`, lệnh còn hỏi bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+Với `--interactive`, lệnh còn hỏi bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và Studio.
 
 > AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
 
@@ -353,7 +353,7 @@ Khuyến nghị bỏ qua các tệp được tạo bởi Intlayer. Điều này 
 <Question title="Những giải pháp khác nhau nào có sẵn để quốc tế hóa ứng dụng AdonisJS?">
 
 - **`@adonisjs/i18n`**: gói chính thức của AdonisJS.
-- **`Intlayer`**: tích hợp cho cả backend và frontend hiện đại, kiểu dữ liệu TypeScript đầy đủ, dịch thuật AI và CMS.
+- **`Intlayer`**: tích hợp cho cả backend và frontend hiện đại, kiểu dữ liệu TypeScript đầy đủ, dịch thuật AI và Intlayer Studio.
 
 Lý do chính để quốc tế hóa backend là vì một phần lớn văn bản mà người dùng đọc không bao giờ đi qua frontend: thông báo lỗi API, email giao dịch, thông báo đẩy, SMS và xuất file PDF. Những nội dung này cần ngôn ngữ của người nhận, được phân giải theo từng yêu cầu thay vì theo phiên.
 
@@ -473,9 +473,9 @@ Có, và đó là cách thiết lập thông thường. `adonis-intlayer` hoạt
 </Question>
 <Question title="Intlayer có phải là mã nguồn mở và miễn phí không?">
 
-Có, theo giấy phép Apache 2.0, bao gồm cả sử dụng thương mại. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) được host là một dịch vụ trả phí tùy chọn và cũng có thể [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
+Có, theo giấy phép Apache 2.0, bao gồm cả sử dụng thương mại. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) được host là một dịch vụ trả phí tùy chọn và cũng có thể [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 - [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 
 </Question>

@@ -266,7 +266,7 @@ const getMonorepoCredentialsBlock = (isMonorepo?: boolean): string =>
  *
  * AI access is required for `fill`. The workflow exposes both options:
  * - a provider API key (`AI_API_KEY` secret), forwarded via CLI flags, or
- * - Intlayer CMS access keys (`INTLAYER_CLIENT_ID` / `INTLAYER_CLIENT_SECRET`).
+ * - Intlayer Studio access keys (`INTLAYER_CLIENT_ID` / `INTLAYER_CLIENT_SECRET`).
  */
 const generateFillWorkflow = (
   packageManager: PackageManager,
@@ -304,7 +304,7 @@ jobs:
       AI_MODEL: gpt-5.6-terra
       AI_API_KEY: \${{ secrets.AI_API_KEY }}
       #
-      # Option 2 — Use Intlayer CMS access keys instead of your own AI key.
+      # Option 2 — Use Intlayer Studio access keys instead of your own AI key.
       # Wire them in your intlayer.config and uncomment the lines below:
       # INTLAYER_CLIENT_ID: \${{ secrets.INTLAYER_CLIENT_ID }}
       # INTLAYER_CLIENT_SECRET: \${{ secrets.INTLAYER_CLIENT_SECRET }}${getMonorepoCredentialsBlock(options.isMonorepo)}
@@ -321,7 +321,7 @@ ${setupSteps}
         run: ${execCommand} build --ci
       - name: 🤖 Fill missing translations
         # Skip when no AI credentials are configured, so the workflow stays green
-        # until an \`AI_API_KEY\` (or Intlayer CMS access keys) secret is added.
+        # until an \`AI_API_KEY\` (or Intlayer Studio access keys) secret is added.
         if: \${{ env.AI_API_KEY != '' || env.INTLAYER_CLIENT_ID != '' }}
         run: ${execCommand} fill --ci --git-diff --mode complete --provider $AI_PROVIDER --model $AI_MODEL --api-key $AI_API_KEY
       - name: 📤 Commit and push changes

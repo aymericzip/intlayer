@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "بديل مفتوح المصدر لـ Phrase Strings لتطبيقات JS"
 description: "مقارنة بين Phrase Strings وIntlayer لتطبيقات JavaScript: نموذج التسعير، وسير عمل المطور، والترجمة بالذكاء الاصطناعي بمفاتيحك، والاستضافة الذاتية والحدود."
@@ -145,4 +145,4 @@ Intlayer مرخص بـ Apache-2.0 من البداية إلى النهاية: ا�
 - [بديل Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/l10n_platform_alternative/crowdin.md)
 - [بديل Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/l10n_platform_alternative/Lokalise.md)
 - [أتمتة الترجمات في CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)

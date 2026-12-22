@@ -163,6 +163,8 @@ export const loadMarkdownFiles = async (): Promise<void> => {
 
   const files = { ...docs, ...blogs, ...frequentQuestions }; // Combine docs and blogs into a single object
 
+  const outdatedFileKeys: string[] = [];
+
   // Iterate over each file key (identifier) in the combined files
   for await (const fileKey of Object.keys(files)) {
     // Get the metadata of the file
@@ -198,10 +200,7 @@ export const loadMarkdownFiles = async (): Promise<void> => {
 
     // If chunk count differs, we need to regenerate embeddings for this file
     if (currentChunkCount !== previousChunkCount) {
-      logger.info(
-        `File "${fileKey}" chunk count changed: ${previousChunkCount} -> ${currentChunkCount}. Regenerating embeddings.`
-      );
-
+      outdatedFileKeys.push(fileKey);
       shouldRegenerateFileEmbeddings = !skipDocEmbeddingsIndex;
     }
 
@@ -209,7 +208,6 @@ export const loadMarkdownFiles = async (): Promise<void> => {
     let resultForFile: Record<string, number[] | undefined> = {};
     for await (const chunkIndex of Object.keys(fileChunks)) {
       const chunkNumber = Number(chunkIndex) + 1; // Chunk number starts at 1
-      const chunksNumber = fileChunks.length;
 
       const fileChunk = fileChunks[
         chunkIndex as keyof typeof fileChunks
@@ -239,9 +237,17 @@ export const loadMarkdownFiles = async (): Promise<void> => {
         docName: fileMetadata.title,
         priority: fileMetadata.priority,
       });
-
-      logger.info(`- Loaded: ${fileKey}/${chunkKeyName}/${chunksNumber}`);
     }
+  }
+
+  logger.info(
+    `Doc embeddings loaded: ${Object.keys(files).length} files, ${vectorStore.length} chunks`
+  );
+
+  if (outdatedFileKeys.length > 0) {
+    logger.warn(
+      `Doc embeddings outdated for ${outdatedFileKeys.length} files (chunk count changed): ${outdatedFileKeys.join(', ')}`
+    );
   }
 };
 

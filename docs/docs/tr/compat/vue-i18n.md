@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 7
 title: "@intlayer/vue-i18n: vue-i18n için uyumluluk adaptörü"
 description: "vue-i18n kodunuzu koruyun ve Intlayer ile sunun: @intlayer/vue-i18n paketini kurun, import'lar için alias tanımlayın ve adaptörün arka planda neyi değiştirdiğini görün."
@@ -56,7 +56,7 @@ export default defineConfig({
 - **Global & Yerel Durum:** `global.locale`, Intlayer client'ı tarafından desteklenen bir `WritableComputedRef`'e eşleştirilmiştir, böylece reaktivite tamamen beklenildiği gibi davranır (örneğin `locale.value = 'fr'`).
 - **Direktifler:** `v-t` direktifi kaydedilir ve normal şekilde çalışır.
 
-Uygulamanız, içerik Intlayer sözlükleri tarafından desteklendiği için, yazılı kontrol güvenliği, daha iyi bundle optimizasyonu ve sorunsuz CMS entegrasyonu sayesinde tam olarak eskisi gibi render edilmeye devam eder.
+Uygulamanız, içerik Intlayer sözlükleri tarafından desteklendiği için, yazılı kontrol güvenliği, daha iyi bundle optimizasyonu ve sorunsuz Studio entegrasyonu sayesinde tam olarak eskisi gibi render edilmeye devam eder.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 

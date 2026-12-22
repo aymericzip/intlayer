@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Inhaltsregeln: wo Intlayer Ihre Übersetzungen liest und schreibt"
 description: "Legen Sie mit Inhaltsregeln fest, wo Ihre Inhalte liegen: .content-Dateien, Nachrichtendateien von next-intl, i18next, vue-i18n, react-intl oder Lingui, Extraktionsziele und Ziele des KI-Fill."
@@ -18,6 +18,9 @@ slugs:
   - concept
   - content-rules
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`exclude` zu den Regeln hinzufügen, das `system.excludedPath` ersetzt; die genaueste Regel entscheidet, was ausgeschlossen wird. `code` nennt Code außerhalb des Projekts oder in einem Paket und ersetzt `system.codeDir`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Inhaltsregeln hinzugefügt, die `content.contentDir`, `compiler.output`, `dictionary.fill` und die Sync-Plugins ersetzen"
@@ -62,7 +65,38 @@ export default config;
 
 Ohne `content` liest Intlayer jede `.content.*`-Datei des Projekts (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…), und der Compiler schreibt `./{{fileName}}.content.ts` neben jede Komponente (`.content.js` in einem Projekt ohne TypeScript).
 
-`.content.*`-Dateien werden immer gelesen, egal welche Regeln Sie hinzufügen.
+`.content.*`-Dateien werden immer gelesen, egal welche Regeln Sie hinzufügen. `node_modules`, Build-Ausgaben (`dist`, `build`, `.next`…) und Testdateien werden standardmäßig ausgeschlossen.
+
+## Ein Design-System hinzufügen
+
+Um die Komponenten eines Design-Systems zu verwenden, das außerhalb des Projekts liegt, fügen Sie eine Regel hinzu, die dessen Code nennt. Für den Rest des Projekts bleibt das Standardverhalten bestehen.
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+Die `.content`-Dateien neben den Komponenten des Design-Systems werden ebenfalls gelesen, und der Compiler extrahiert ihren Inhalt neben sie. Ein installiertes Paket funktioniert genauso: `{ code: "@my-org/design-system/dist/**" }`. Die in `dist` oder `node_modules` kompilierten `.content`-Dateien werden nicht gelesen, sodass kein Wörterbuch doppelt deklariert wird.
+
+## Dateien ausschließen
+
+`exclude` listet die Pfade auf, die eine Regel ausschließt, für ihren Code und ihren Inhalt. Ohne dieses Feld gilt die Standardliste.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // Der Rest des Projekts
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // Das Design-System behält die Standardliste
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- Das Setzen von `exclude` ersetzt die Standardliste für diese Regel.
+- Die Regeln ohne `code` legen fest, was der Rest des Projekts ausschließt.
+- Wie in einer `.gitignore` gilt ein Name (`generated`) in jeder Tiefe, ein Pfad (`src/legacy/**`) ab der Projektwurzel.
+- Der Ordner, bei dem ein `code`- oder `content`-Glob beginnt, wird auch innerhalb eines ausgeschlossenen Ordners gelesen (`node_modules/@my-org/ui`). Die Ausschlüsse gelten darunter.
+- Treffen mehrere Regeln auf eine Datei zu, gilt die genaueste, und ihr `exclude` entscheidet. Eine breitere Regel oder der Rest des Projekts holt nie eine Datei zurück, die sie ausschließt.
+- Um einen Ordner getrennt zu behandeln, geben Sie ihm eine eigene Regel: Mit `{ code: "src/**", exclude: ["src/admin"] }` holt das Hinzufügen von `{ code: "src/admin/public/**" }` diesen Ordner zurück.
+- `code` akzeptiert keine `!`-Muster: Listen Sie diese Pfade in `exclude` auf.
 
 ## Zulässige Formen
 
@@ -77,18 +111,19 @@ Das `content` eines Projekts ersetzt das seines [Presets](https://github.com/aym
 
 ## Felder einer Regel
 
-| Feld        | Beschreibung                                                                                                                                 | Standard                           |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `code`      | Glob (oder Liste von Globs) der Komponenten, deren extrahierter Inhalt dieser Regel folgt.                                                   | keiner: die Regel wird nur gelesen |
-| `content`   | Pfad oder Glob des Inhalts.                                                                                                                  | Konvention von `format`            |
-| `fill`      | Wohin KI-Übersetzungen gehen. `false` deaktiviert Fill, für die Regel oder für eine Locale.                                                  | `content` oder dieselbe Datei      |
-| `key`       | Wörterbuchschlüssel, zum Beispiel `` ({ key }) => `shop-${key}` `` oder `'common'`.                                                          | nach der Komponente benannt        |
-| `format`    | Bibliothek, für die die Dateien geschrieben werden: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.     | `intlayer`                         |
-| `locale`    | Locale einer Datei, deren Pfad kein `{{locale}}` enthält.                                                                                    | `defaultLocale`                    |
-| `readOnly`  | Diese Dateien nie überschreiben. Übersetzungen brauchen dann einen `fill`-Pfad.                                                              | `false`                            |
-| `priority`  | Reihenfolge der Zusammenführung, wenn mehrere Quellen denselben Schlüssel deklarieren.                                                       | `0`                                |
-| `name`      | Name der Quelle in den Logs und im CMS.                                                                                                      | aus dem Pfad abgeleitet            |
-| `splitKeys` | Ob jeder Schlüssel der obersten Ebene einer Datei ein eigenes Wörterbuch ist. `'key-prefix'` teilt Lingui-Ids nach ihrem ersten Segment auf. | Konvention von `format`            |
+| Feld        | Beschreibung                                                                                                                                          | Standard                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `code`      | Glob (oder Liste von Globs) der Komponenten, deren extrahierter Inhalt dieser Regel folgt. Er kann außerhalb des Projekts oder in einem Paket liegen. | keiner: die Regel wird nur gelesen |
+| `content`   | Pfad oder Glob des Inhalts.                                                                                                                           | Konvention von `format`            |
+| `fill`      | Wohin KI-Übersetzungen gehen. `false` deaktiviert Fill, für die Regel oder für eine Locale.                                                           | `content` oder dieselbe Datei      |
+| `key`       | Wörterbuchschlüssel, zum Beispiel `` ({ key }) => `shop-${key}` `` oder `'common'`.                                                                   | nach der Komponente benannt        |
+| `format`    | Bibliothek, für die die Dateien geschrieben werden: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.              | `intlayer`                         |
+| `locale`    | Locale einer Datei, deren Pfad kein `{{locale}}` enthält.                                                                                             | `defaultLocale`                    |
+| `readOnly`  | Diese Dateien nie überschreiben. Übersetzungen brauchen dann einen `fill`-Pfad.                                                                       | `false`                            |
+| `priority`  | Reihenfolge der Zusammenführung, wenn mehrere Quellen denselben Schlüssel deklarieren.                                                                | `0`                                |
+| `name`      | Name der Quelle in den Logs und in Studio.                                                                                                            | aus dem Pfad abgeleitet            |
+| `splitKeys` | Ob jeder Schlüssel der obersten Ebene einer Datei ein eigenes Wörterbuch ist. `'key-prefix'` teilt Lingui-Ids nach ihrem ersten Segment auf.          | Konvention von `format`            |
+| `exclude`   | Pfade, die vom Code und vom Inhalt der Regel ausgeschlossen werden. Das Setzen ersetzt die Standardliste.                                             | `node_modules`, Builds, Tests      |
 
 ## Pfade und Variablen
 
@@ -295,19 +330,21 @@ npx intlayer@latest upgrade
 
 Sind Ihre Pakete bereits auf v10, migriert `npx intlayer config migrate` nur die Konfiguration. Eine Konfiguration ohne `content` braucht keine Regel: Jede `.content.*`-Datei wird standardmäßig gelesen.
 
-| v9                                                          | v10                                                    |
-| ----------------------------------------------------------- | ------------------------------------------------------ |
-| `content.contentDir`                                        | eine Regel ohne `code`, mit einem Glob                 |
-| `content.fileExtensions`                                    | entfernt: jede Endung wird gelesen                     |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…                 |
-| `compiler.output`                                           | `{ code: '**/*', content }`                            |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``                |
-| `compiler.noMetadata`                                       | entfernt: Nachrichtendateien enthalten keine Metadaten |
-| `dictionary.fill`                                           | `fill` einer Regel                                     |
-| `syncJSON({ source, format })`                              | `{ content, format }`                                  |
-| `syncPO({ source })`                                        | `{ content }` mit einem `.po`-Pfad                     |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`                          |
-| `location` eines Plugins                                    | `name`                                                 |
+| v9                               | v10                                                    |
+| -------------------------------- | ------------------------------------------------------ |
+| `content.contentDir`             | eine Regel ohne `code`, mit einem Glob                 |
+| `content.fileExtensions`         | entfernt: jede Endung wird gelesen                     |
+| `content.codeDir`                | eine Regel mit `code`, etwa `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | `exclude` der Regeln                                   |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`                   |
+| `compiler.output`                | `{ code: '**/*', content }`                            |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``                |
+| `compiler.noMetadata`            | entfernt: Nachrichtendateien enthalten keine Metadaten |
+| `dictionary.fill`                | `fill` einer Regel                                     |
+| `syncJSON({ source, format })`   | `{ content, format }`                                  |
+| `syncPO({ source })`             | `{ content }` mit einem `.po`-Pfad                     |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                          |
+| `location` eines Plugins         | `name`                                                 |
 
 Die Sync-Plugins funktionieren in v10 weiterhin, mit einer Warnung, und werden in v11 entfernt. Siehe die [Release Notes zu v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v10.md).
 

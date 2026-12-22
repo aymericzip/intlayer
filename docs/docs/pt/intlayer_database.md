@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: tabelas multilíngues traduzidas por IA"
 description: "Armazene produtos, artigos e conteúdo dos usuários em tabelas tipadas declaradas com Zod. O Auto Fill traduz os campos multilíngues e cada usuário pode editar os próprios registros pelo navegador ou por um app React Native."
@@ -12,7 +12,7 @@ keywords:
   - Registros dos usuários
   - Testes A/B
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-O Intlayer Database armazena os dados do seu app (produtos, artigos e páginas de restaurantes) em tabelas tipadas. O [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/autoFill.md) traduz os campos multilíngues. Você declara as tabelas com Zod em `intlayer.config.ts`, usa o cliente `@intlayer/db` para ler e gravar dados e edita as tabelas no [CMS do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md).
+O Intlayer Database armazena os dados do seu app (produtos, artigos e páginas de restaurantes) em tabelas tipadas. O [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/autoFill.md) traduz os campos multilíngues. Você declara as tabelas com Zod em `intlayer.config.ts`, usa o cliente `@intlayer/db` para ler e gravar dados e edita as tabelas no [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md).
 
 > O Intlayer Database está em prévia. O pacote `@intlayer/db` ainda não foi publicado no npm e a API pode mudar.
 
@@ -40,9 +40,9 @@ O Intlayer Database armazena os dados do seu app (produtos, artigos e páginas d
 <AccordionGroup>
 <Accordion header="Conteúdo e dados no mesmo lugar">
 
-Você declara os textos da interface no código, em [dicionários](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md). Já os produtos, os artigos e as publicações dos usuários mudam todos os dias e precisam ficar fora do código. Em geral, isso exige outro CMS ou um banco de dados próprio, com um fluxo de tradução separado.
+Você declara os textos da interface no código, em [dicionários](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md). Já os produtos, os artigos e as publicações dos usuários mudam todos os dias e precisam ficar fora do código. Em geral, isso exige outro Studio ou um banco de dados próprio, com um fluxo de tradução separado.
 
-Com o Intlayer Database, tudo fica no mesmo projeto e compartilha os mesmos locales, CMS, Auto Fill e chave de acesso.
+Com o Intlayer Database, tudo fica no mesmo projeto e compartilha os mesmos locales, Studio, Auto Fill e chave de acesso.
 
 </Accordion>
 <Accordion header="Tradução automática">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Configure a chave de acesso">
 
-Crie uma chave de acesso no [CMS do Intlayer](https://app.intlayer.org/projects#access-keys) e adicione-a ao arquivo `.env`.
+Crie uma chave de acesso no [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) e adicione-a ao arquivo `.env`.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Adicione `--dry-run` para conferir as alterações sem aplicá-las. Cada ambiente do CMS tem tabelas e dados próprios.
+Adicione `--dry-run` para conferir as alterações sem aplicá-las. Cada ambiente do Studio tem tabelas e dados próprios.
 
 </Step>
 <Step number={5} title="Crie o cliente">
@@ -307,7 +307,7 @@ Opções de `createDB`
 | `variant`                  | Variante padrão para todas as leituras (veja [Variantes de registros](#variantes-de-registros))                  |
 | `schemas`                  | Schemas do Zod usados para validar as gravações localmente antes do envio, incluindo `refine` e `transform`      |
 | `auth`                     | Usuário autenticado fornecido por `createEndUserAuth()` (veja [Registros dos usuários](#registros-dos-usuarios)) |
-| `backendURL`               | URL do backend, por padrão `cms.backendURL`                                                                      |
+| `backendURL`               | URL do backend, por padrão `studio.backendURL`                                                                   |
 | `clientId`, `clientSecret` | Chave de acesso, por padrão `auth.clientId` e `INTLAYER_CLIENT_SECRET`                                           |
 
 ## Registros dos usuários
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Opção de `translatable()`                       | Efeito                                                                         |
 | ----------------------------------------------- | ------------------------------------------------------------------------------ |
-| `format` com `'text'`, `'markdown'` ou `'html'` | Define o editor no CMS e a instrução enviada à IA                              |
+| `format` com `'text'`, `'markdown'` ou `'html'` | Define o editor no Studio e a instrução enviada à IA                           |
 | `autoFill: false`                               | Um valor por locale, preenchido apenas manualmente, como nos slugs localizados |
 
 Com `locale`, um campo traduzível é uma `string`. Sem esse parâmetro, é um objeto com um valor por locale.

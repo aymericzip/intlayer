@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n: 동일한 API, 다른 Bundle"
 description: "Vue 3 앱이 vue-i18n 호출을 유지한 채 @intlayer/vue-i18n 어댑터로 제공됩니다. 페이지별 JavaScript, 런타임과 컴포넌트 크기, 누출을 측정했습니다."
@@ -286,9 +286,9 @@ export const i18n = createI18n({ locale: "en" });
 </Accordion>
 <Accordion header="런타임 메시지 로딩 제거됨">
 
-`setLocaleMessage()` 및 `mergeLocaleMessage()`는 경고를 표시하고 반환합니다. 런타임에 CMS에서 가져오는 번역은 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md) 또는 `intlayer pull` / `push` 명령어가 필요합니다.
+`setLocaleMessage()` 및 `mergeLocaleMessage()`는 경고를 표시하고 반환합니다. 런타임에 CMS에서 가져오는 번역은 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md) 또는 `intlayer pull` / `push` 명령어가 필요합니다.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="messages는 폴백일 뿐, 무료가 아님">
@@ -392,7 +392,7 @@ export const i18n = createI18n({ locale: "en" });
 - [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
 - [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 - [AI 번역](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md)
 
 > 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.

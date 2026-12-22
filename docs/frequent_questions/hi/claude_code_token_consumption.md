@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 4
 title: "अनुवाद करते समय Claude Code टोकन कम करें"
 description: "Claude Code से अनुवाद करने में बहुत टोकन क्यों लगते हैं, Intlayer इसके बजाय क्या करता है, और अनुवाद के लिए अपनी Claude सदस्यता कैसे इस्तेमाल करें।"
@@ -139,15 +139,15 @@ CLAUDE_CODE_OAUTH_TOKEN=... claude -p "Run npx intlayer extract on src/component
 
 यह सत्र केवल उस प्रॉम्प्ट और कमांड आउटपुट को वहन करेगा, न कि आपकी पूरी बातचीत को। यही टोकन प्रत्येक पुल अनुरोध पर `intlayer fill` चलाने के लिए [Claude Code GitHub Action](https://github.com/anthropics/claude-code-action) में काम करता है।
 
-> `claude setup-token` द्वारा जारी टोकन केवल Claude Code को प्रमाणित करता है। इसका उपयोग `ai.apiKey` में Anthropic API कुंजी के रूप में नहीं किया जा सकता है। अनुवाद के लिए, `intlayer fill` आपके [Intlayer खाते](https://app.intlayer.org) (मुफ्त स्तर शामिल) या [`ai`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#ai-configuration) में कॉन्फ़िगर की गई आपकी अपनी प्रदाता कुंजी का उपयोग करता है।
+> `claude setup-token` द्वारा जारी टोकन केवल Claude Code को प्रमाणित करता है। इसका उपयोग `ai.apiKey` में Anthropic API कुंजी के रूप में नहीं किया जा सकता है। अनुवाद के लिए, `intlayer fill` आपके [Intlayer खाते](https://studio.intlayer.org) (मुफ्त स्तर शामिल) या [`ai`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#ai-configuration) में कॉन्फ़िगर की गई आपकी अपनी प्रदाता कुंजी का उपयोग करता है।
 
 ## सारांश
 
-| कार्य                              | कौन करता है              | एजेंट संदर्भ में टोकन    |
-| ---------------------------------- | ------------------------ | ------------------------ |
-| क्या स्थानीयकृत करना है यह तय करना | Claude Code              | कम                       |
-| स्ट्रिंग्स निकालना                 | `intlayer extract`       | कोई नहीं                 |
-| सामग्री का अनुवाद करना             | `intlayer fill`          | कोई नहीं                 |
-| प्रलेखन का अनुवाद करना             | `intlayer doc translate` | कोई नहीं                 |
-| प्रलेखन अद्यतन करना                | `intlayer doc review`    | कोई नहीं                 |
-| कमांड चलाना                        | हेडलेस Claude Code       | प्रॉम्प्ट + कमांड आउटपुट |
+| कार्य                           | कौन करता है               | एजेंट संदर्भ में टोकन     |
+| ------------------------------ | ------------------------ | ------------------- |
+| क्या स्थानीयकृत करना है यह तय करना | Claude Code              | कम                  |
+| स्ट्रिंग्स निकालना                 | `intlayer extract`       | कोई नहीं             |
+| सामग्री का अनुवाद करना           | `intlayer fill`          | कोई नहीं             |
+| प्रलेखन का अनुवाद करना            | `intlayer doc translate` | कोई नहीं             |
+| प्रलेखन अद्यतन करना               | `intlayer doc review`    | कोई नहीं             |
+| कमांड चलाना                     | हेडलेस Claude Code         | प्रॉम्प्ट + कमांड आउटपुट |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "Intlayer kararlı ve production'a hazır mı?"
 description: "Intlayer hangi geliştirme aşamasında? Intlayer v9'dan beri kararlı; React, Next.js, Vue, Svelte, Solid, Angular ve vanilla JS için tamamen işlevsel ve planlanmış kırıcı bir API değişikliği yok."
@@ -44,7 +44,7 @@ Intlayer'ı v9'dan itibaren yeniden yazma kaygısı olmadan kullanabilirsiniz. Y
 Çekirdek kararlı olduğundan geliştirme onu çevreleyen araçlara odaklanıyor:
 
 - **Geliştirici araçları**: [MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md), [VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md), [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md), [ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md) ve [Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/prettier.md) eklentileri.
-- **[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)**, geliştirici olmayanların da içeriği ekibin geri kalanıyla birlikte düzenleyebilmesi için.
+- **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)**, geliştirici olmayanların da içeriği ekibin geri kalanıyla birlikte düzenleyebilmesi için.
 - **[Derleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) ve [uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md)**, içeriği otomatik olarak çıkarmak ve diğer i18n kütüphanelerinden daha az çabayla geçiş yapmak için.
 - **Yeni platform özellikleri**: blog yönetimi, analitik ve A/B testleri.
 

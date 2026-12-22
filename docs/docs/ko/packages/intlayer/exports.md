@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: intlayer 패키지 문서
 description: Intlayer의 핵심 패키지로, 국제화용 기본 함수와 타입을 제공합니다.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "더 이상 사용되지 않는 export 제거"
   - version: 9.11.0
     date: 2026-12-12
     changes: "지원 중단된 `getIntlayerAsync` 대신 `await getIntlayer` 사용"
@@ -62,13 +65,11 @@ bun add intlayer
 import "intlayer";
 ```
 
-| 변수               | 타입                   | 설명                                                                                | 관련 문서                                                                                                               |
-| ------------------ | ---------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | Intlayer 구성 객체.                                                                 | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | Intlayer 구성 객체를 반환합니다. (**사용 중단**: 대신 `configuration`을 사용하세요) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | 지원되는 모든 로케일 목록입니다.                                                    | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | 필수 로케일 목록입니다.                                                             | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | 기본 로케일.                                                                        | -                                                                                                                       |
+| 변수              | 타입        | 설명                             | 관련 문서 |
+| ----------------- | ----------- | -------------------------------- | --------- |
+| `locales`         | `Locales[]` | 지원되는 모든 로케일 목록입니다. | -         |
+| `requiredLocales` | `Locales[]` | 필수 로케일 목록입니다.          | -         |
+| `defaultLocale`   | `Locales`   | 기본 로케일.                     | -         |
 
 ### 타입
 
@@ -81,7 +82,6 @@ import "intlayer";
 | 타입                  | 설명                                                      |
 | --------------------- | --------------------------------------------------------- |
 | `Dictionary`          | 사전의 구조를 정의하는 데 사용되는 Dictionary 타입입니다. |
-| `DeclarationContent`  | (**Deprecated**) 대신 `Dictionary<T>`를 사용하세요.       |
 | `IntlayerConfig`      | Intlayer 구성을 정의하는 타입입니다.                      |
 | `ContentNode`         | 딕셔너리 콘텐츠의 노드입니다.                             |
 | `Locale`              | 로케일을 나타내는 타입입니다.                             |
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | 사전과 같은 객체(키, 콘텐츠)를 처리합니다. `t()` 번역, 열거형 등을 처리합니다.                                             | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | 로케일별 로더 맵에서 사전의 단일 로케일 청크를 로드한 다음 처리합니다.                                                     | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | `getDictionary`를 기반으로 하지만 생성된 선언에서 최적화된 사전 버전을 주입합니다. `await`하면 요청된 로케일만 로드합니다. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | v9.11부터 지원 중단: `await getIntlayer`를 사용하세요.                                                                     | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayerAsync.md)     |
 
 ### 로컬라이제이션 유틸리티
 
@@ -144,12 +143,12 @@ import "intlayer";
 import "intlayer";
 ```
 
-| 함수                   | 유형       | 설명                                 |
-| ---------------------- | ---------- | ------------------------------------ |
-| `getBrowserLocale`     | `Function` | 브라우저의 선호 로케일을 감지합니다. |
-| `getCookie`            | `Function` | 쿠키 값을 가져옵니다.                |
-| `getLocaleFromStorage` | `Function` | 스토리지에서 로케일을 가져옵니다.    |
-| `setLocaleInStorage`   | `Function` | 스토리지에 로케일을 저장합니다.      |
+| 함수                                                        | 유형       | 설명                                 |
+| ----------------------------------------------------------- | ---------- | ------------------------------------ |
+| `getBrowserLocale`                                          | `Function` | 브라우저의 선호 로케일을 감지합니다. |
+| `getCookie`                                                 | `Function` | 쿠키 값을 가져옵니다.                |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | 스토리지에서 로케일을 가져옵니다.    |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | 스토리지에 로케일을 저장합니다.      |
 
 ### 포맷터
 

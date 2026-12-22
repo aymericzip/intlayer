@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "svelte-i18n से Intlayer पर माइग्रेट करें"
 description: "Svelte या SvelteKit ऐप को चरण-दर-चरण svelte-i18n से Intlayer पर माइग्रेट करें। compat adapter @intlayer/svelte-i18n के साथ $_, $date और $number stores काम करते रहते हैं।"
@@ -49,12 +49,12 @@ Keys आपकी डिक्शनरी के हिसाब से **ट�
 </Accordion>
 <Accordion header="ऑटोमेशन">
 
-अपनी पसंद के LLM से CI/CD पाइपलाइन में छूटे हुए मैसेज ट्रांसलेट करें, या [वेब प्लेटफ़ॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) के साथ बैकग्राउंड में।
+अपनी पसंद के LLM से CI/CD पाइपलाइन में छूटे हुए मैसेज ट्रांसलेट करें, या [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) के साथ बैकग्राउंड में।
 
 </Accordion>
 <Accordion header="नॉन-डेवलपर्स के साथ स्केल करना">
 
-Intlayer एक self-hosted **[विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और **[पूरा CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)** देता है, ताकि ट्रांसलेटर और कॉपीराइटर रियल-टाइम में कंटेंट एडिट कर सकें।
+Intlayer एक self-hosted **[विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** देता है, ताकि ट्रांसलेटर और कॉपीराइटर रियल-टाइम में कंटेंट एडिट कर सकें।
 
 </Accordion>
 </AccordionGroup>
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - `vite.config.ts` में `svelteI18nVitePlugin` जोड़ता है
 - आपके routes, providers और layouts को नहीं छूता
 
-`--interactive` के साथ, आप वैकल्पिक टूल भी जोड़ सकते हैं: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+`--interactive` के साथ, आप वैकल्पिक टूल भी जोड़ सकते हैं: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और Studio।
 
 > AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
 

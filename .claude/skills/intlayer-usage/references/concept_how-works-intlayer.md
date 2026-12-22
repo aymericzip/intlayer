@@ -90,11 +90,11 @@ This hook will manage the locale detection for you and will return the content f
 
 ## Distant content
 
-Intlayer allows you to declare content locally, and then export them to the CMS to make it editable by your non-technical team.
+Intlayer allows you to declare content locally, and then export them to Studio to make it editable by your non-technical team.
 
-So you will be able to push and pull content from the CMS to your application, in a similar way to what you do with Git for your code.
+So you will be able to push and pull content from Studio to your application, in a similar way to what you do with Git for your code.
 
-For externalized dictionaries using the CMS, Intlayer performs a basic fetch operation to retrieve distant dictionaries and merges them with your local ones. If configured on your project, Intlayer will automatically manage the fetching of the content from the CMS when the application starts (dev) / builds (prod).
+For externalized dictionaries using Studio, Intlayer performs a basic fetch operation to retrieve distant dictionaries and merges them with your local ones. If configured on your project, Intlayer will automatically manage the fetching of the content from Studio when the application starts (dev) / builds (prod).
 
 ## Visual editor
 
@@ -327,7 +327,7 @@ The `@intlayer/api` package is an API SDK to interact with the backend.
 
 ### @intlayer/design-system
 
-The `@intlayer/design-system` package is used to share design elements between the CMS and Visual editor.
+The `@intlayer/design-system` package is used to share design elements between Studio and Visual editor.
 
 ### @intlayer/backend
 
@@ -409,9 +409,9 @@ From the sources listed in `routing.storage`, in order: the URL prefix when `rou
 </Question>
 <Question title="What is the difference between local and remote dictionaries?">
 
-A local dictionary is declared in your code base and compiled with your application. A remote dictionary is managed in the [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) and resolved at runtime, so it can change without a deployment. Both are read through the same hooks, and remote content falls back to the local declaration when it is unavailable.
+A local dictionary is declared in your code base and compiled with your application. A remote dictionary is managed in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) and resolved at runtime, so it can change without a deployment. Both are read through the same hooks, and remote content falls back to the local declaration when it is unavailable.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Question>
 <Question title="Does Intlayer work without TypeScript?">
@@ -445,9 +445,9 @@ Keep the provider for interactive apps that switch locale in place or render on 
 </Question>
 <Question title="Do I need to rebuild when I add a translation?">
 
-In development, no: the plugin watches your content files and rebuilds the affected dictionaries on save. In production the dictionaries are part of the build, unless the content is remote, in which case the [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) and [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md) apply the change without a deployment.
+In development, no: the plugin watches your content files and rebuilds the affected dictionaries on save. In production the dictionaries are part of the build, unless the content is remote, in which case [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) and [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md) apply the change without a deployment.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 - [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
 
 </Question>

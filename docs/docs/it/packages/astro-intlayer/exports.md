@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: Documentazione del pacchetto astro-intlayer
 description: Integrazione Astro per Intlayer, che fornisce configurazione per il routing basato su locale, middleware, hook, store client e gestione dei dizionari.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Rimozione degli export deprecati"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Aggiunto il subpath `astro-intlayer/navigation`"
@@ -113,14 +116,11 @@ import {
   useDictionaryDynamic,
   useLocale,
   useLocaleStorage,
-  useLocaleCookie,
   getIntlayer,
   getDictionary,
   installIntlayer,
   setLocaleInStorage,
-  setLocaleCookie,
   localeInStorage,
-  localeCookie,
 } from "astro-intlayer/client";
 ```
 

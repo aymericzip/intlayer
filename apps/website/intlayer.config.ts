@@ -94,7 +94,7 @@ const config: CustomIntlayerConfig = {
     enabled: true,
     url: import.meta.env.VITE_EDITOR_URL,
   },
-  cms: {
+  studio: {
     url: import.meta.env.VITE_CMS_URL,
     backendURL: import.meta.env.VITE_BACKEND_URL,
   },

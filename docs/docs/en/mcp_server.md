@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-12-16
+updatedAt: 2026-12-20
 priority: 6
 title: "Intlayer MCP Server for AI Assistants"
 description: "Connect the Intlayer MCP server to Cursor, VS Code or Claude Desktop so your AI assistant can read the docs and help set up Intlayer."
@@ -59,8 +59,8 @@ By enabling the Intlayer MCP Server in your IDE, you unlock:
 
   > View the full list of commands and options in the [Intlayer CLI documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
 
-- **CMS and Analytics Access**
-  With an access key, your AI assistant can manage the dictionaries of your Intlayer CMS project and analyze its audience: traffic per locale and page, content exposure, conversions and A/B tests.
+- **Studio and Analytics Access**
+  With an access key, your AI assistant can manage the dictionaries of your Intlayer Studio project and analyze its audience: traffic per locale and page, content exposure, conversions and A/B tests.
 
 ## Local server (stdio) vs Remote server (Streamable HTTP)
 
@@ -79,7 +79,7 @@ This server is the recommended way to use the MCP server. As it integrates all t
 
 The MCP server can also be used remotely, using the Streamable HTTP transport method. This server is hosted by Intlayer, and is available at https://mcp.intlayer.org. This server can be accessed publicly, without any authentication, and is free to use.
 
-Note that the remote server does not integrate CLI tools, AI autocompletion, etc. Without credentials, it exposes the documentation tools only. Send an access key to also use the CMS and analytics tools, see [Analytics tools](#analytics-tools).
+Note that the remote server does not integrate CLI tools, AI autocompletion, etc. Without credentials, it exposes the documentation tools only. Send an access key to also use Studio and analytics tools, see [Analytics tools](#analytics-tools).
 
 > Due to server hosting costs, the availability of the remote server cannot be guaranteed. We limit the number of simultaneous connections. We recommend using the local server (stdio) transport method for the most reliable experience.
 
@@ -298,7 +298,7 @@ npx @intlayer/mcp
 
 ## Analytics tools
 
-The MCP server can answer questions such as "which locales grew this month?", "which pages do French visitors land on?" or "why did conversions drop last week?" using the analytics collected by your Intlayer CMS project.
+The MCP server can answer questions such as "which locales grew this month?", "which pages do French visitors land on?" or "why did conversions drop last week?" using the analytics collected by your Intlayer Studio project.
 
 | Tool                                     | Use it for                                                                                    |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------- |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 4
 title: Çerezlerden / başlıklardan locale nasıl alınır?
 description: "Intlayer ile geçerli locale'i çerezlerden veya istek başlıklarından okuyun; sunucuda ya da middleware'de doğru dili render edin."
@@ -11,7 +11,6 @@ keywords:
   - locale
   - hook
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -56,8 +55,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-Sadece çerez değerini çözen bir `useLocaleCookie` hook'u da vardır.
 
 ## Manuel Çerez Yapılandırması
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: Documentation du plugin Vite intlayerProxy | vite-intlayer
 description: Middleware de routage par langue pour les serveurs dev/preview de Vite et le SSR en production. Gère la détection de la langue, les redirections d'URL et les réécritures internes.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Suppression des exports dépréciés"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Fusion de configOptions dans un seul objet d'options ; proxy intégré dans intlayer()"
@@ -166,7 +169,6 @@ Le gestionnaire Nitro utilise le modèle d'événement Web Fetch API d'h3 v2 (pa
 
 ## Alias obsolètes
 
-| Export obsolète            | Remplacement    |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| Export obsolète      | Remplacement    |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

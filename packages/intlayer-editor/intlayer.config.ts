@@ -34,7 +34,6 @@ const config: IntlayerConfig = {
   build: {
     minify: false,
     purge: false,
-    codeDir: ['./client/src', '@intlayer/design-system'],
   },
   content: [
     {
@@ -42,6 +41,9 @@ const config: IntlayerConfig = {
     },
     {
       content: '@intlayer/design-system/**/*.content.*',
+    },
+    {
+      code: '@intlayer/design-system/dist/**',
     },
   ],
 };

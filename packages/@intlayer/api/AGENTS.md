@@ -1,6 +1,6 @@
 ## What
 
-Typed fetch client wrapping every Intlayer backend endpoint. Published as `@intlayer/api`. Used by end-user CLI tools and wrapped by `@intlayer/design-system/api` (TanStack Query hooks) for `apps/app`.
+Typed fetch client wrapping every Intlayer backend endpoint. Published as `@intlayer/api`. Used by end-user CLI tools and wrapped by `@intlayer/design-system/api` (TanStack Query hooks) for `apps/studio`.
 
 ## Commands
 

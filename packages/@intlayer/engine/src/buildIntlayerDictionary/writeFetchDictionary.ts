@@ -33,14 +33,29 @@ const resolveFallbackLoaders = (
 ): string => (format === 'esm' ? `(await ${identifier}())` : identifier);
 
 /**
- * Template literal of the live route of a dictionary. Without
- * `liveSync.url`, it resolves on the origin of the page.
+ * Relative import prefix from one directory to another, starting with `.`.
+ *
+ * @example
+ * toRelativeImportPrefix('/app/.intlayer/fetch', '/app/.intlayer/config'); // '../config'
  */
-const liveDictionaryURL = (key: string, locale: string): string =>
-  `\`\${liveSync.url ?? ''}${LIVE_ROUTE_PREFIX}/dictionaries/${key}/${locale}\``;
+const toRelativeImportPrefix = (
+  fromDirectory: string,
+  toDirectory: string
+): string => {
+  const relativePath = normalizePath(relative(fromDirectory, toDirectory));
+
+  return relativePath.startsWith('.') ? relativePath : `./${relativePath}`;
+};
 
 /**
- * Fetches one dictionary for a locale from the live-sync server, falling back
+ * Template literal of the live route of a dictionary. Without
+ * `liveContent.url`, it resolves on the origin of the page.
+ */
+const liveDictionaryURL = (key: string, locale: string): string =>
+  `\`\${liveContent.url ?? ''}${LIVE_ROUTE_PREFIX}/dictionaries/${key}/${locale}\``;
+
+/**
+ * Fetches one dictionary for a locale from the Live Content server (`intlayer live`), falling back
  * to its own build-time dynamic chunk when the request fails.
  *
  * `fallbackLoader` must be the loader of `key` itself — a nest target falling
@@ -74,13 +89,16 @@ const buildLiveFetchExpression = (
  * @param relativePrefix - Relative path to the dynamic dictionaries directory.
  * @param format - Output module format.
  * @param nestedKeys - Keys referenced through `nest()`, transitively.
+ * @param configurationPrefix - Relative path to the built configuration
+ * directory, which holds `liveContent`.
  */
 export const generateDictionaryEntryPoint = (
   key: string,
   locales: string[],
   relativePrefix: string,
   format: 'cjs' | 'esm' = 'esm',
-  nestedKeys: string[] = []
+  nestedKeys: string[] = [],
+  configurationPrefix = '../config'
 ): string => {
   const extension = format === 'cjs' ? 'cjs' : 'mjs';
   const sortedNestedKeys = [...nestedKeys].sort((a, b) => a.localeCompare(b));
@@ -140,7 +158,7 @@ export const generateDictionaryEntryPoint = (
 
   if (format === 'esm') {
     return (
-      `import { liveSync } from 'intlayer';\n` +
+      `import { liveContent } from '${configurationPrefix}/configuration.${extension}';\n` +
       `const dynContent = () => import('${relativePrefix}/${key}.${extension}').then((module) => module.default);\n` +
       `${nestedImports}\n\n` +
       `const content = {\n${localeEntries}\n};\n\n` +
@@ -148,7 +166,7 @@ export const generateDictionaryEntryPoint = (
     );
   }
   return (
-    `const { liveSync } = require('intlayer');\n` +
+    `const { liveContent } = require('${configurationPrefix}/configuration.${extension}');\n` +
     `const dynContent = require('${relativePrefix}/${key}.${extension}');\n` +
     `${nestedImports}\n\n` +
     `module.exports = {\n${localeEntries}\n};\n`
@@ -177,16 +195,18 @@ export const writeFetchDictionary = async (
   formats: ('cjs' | 'esm')[] = OUTPUT_FORMAT,
   nestedDictionaryGraph: Map<string, Set<string>> = new Map()
 ): Promise<LocalizedDictionaryOutput> => {
-  const { fetchDictionariesDir, dynamicDictionariesDir } = configuration.system;
+  const { fetchDictionariesDir, dynamicDictionariesDir, configDir } =
+    configuration.system;
   const { locales } = configuration.internationalization;
 
-  // Compute relative path from fetch dir to dynamic dir
-  let relativePrefix = normalizePath(
-    relative(fetchDictionariesDir, dynamicDictionariesDir)
+  const relativePrefix = toRelativeImportPrefix(
+    fetchDictionariesDir,
+    dynamicDictionariesDir
   );
-  if (!relativePrefix.startsWith('.')) {
-    relativePrefix = `./${relativePrefix}`;
-  }
+  const configurationPrefix = toRelativeImportPrefix(
+    fetchDictionariesDir,
+    configDir
+  );
 
   await mkdir(resolve(fetchDictionariesDir), { recursive: true });
 
@@ -203,7 +223,8 @@ export const writeFetchDictionary = async (
         locales,
         relativePrefix,
         format,
-        [...(nestedDictionaryGraph.get(key) ?? [])]
+        [...(nestedDictionaryGraph.get(key) ?? [])],
+        configurationPrefix
       );
 
       const fetchEntryPath = resolve(

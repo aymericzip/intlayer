@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Thư viện Vue i18n và Nuxt i18n tốt nhất năm 2027"
 description: "So sánh vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide và Intlayer cho Vue 3 và Nuxt: kích thước bundle, kiểu key và SSR, kèm dữ liệu benchmark."
@@ -469,14 +469,14 @@ Catalog chỉ phình ra. Bước build của Intlayer loại bỏ các field kh�
 
 **Trải nghiệm developer.**
 
-Hãy tìm một [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md) hoặc [extension VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md) hiển thị bản dịch khi hover, một [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md) để điền và kiểm tra nội dung, một [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) trích xuất các strings viết cứng, và một cách để người không phải developer chỉnh sửa nội dung ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)) mà không cần pull request.
+Hãy tìm một [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md) hoặc [extension VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md) hiển thị bản dịch khi hover, một [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md) để điền và kiểm tra nội dung, một [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) trích xuất các strings viết cứng, và một cách để người không phải developer chỉnh sửa nội dung ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)) mà không cần pull request.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)
 - [Extension VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
 - [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 - [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 ## Câu hỏi thường gặp
 

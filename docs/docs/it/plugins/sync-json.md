@@ -42,7 +42,7 @@ author: aymericzip
 
 # Sync JSON (ponti i18n) - Sync JSON con supporto ICU / i18next
 
-> **Deprecato nella v10, rimosso nella v11.** Dichiara invece i tuoi file JSON con una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md): nessun pacchetto in più, stessi file. `npx intlayer config migrate` converte i tuoi plugin.
+> **Deprecato nella v10, rimosso nella v11.** I plugin restano il modo per collegare Intlayer a un sistema esterno, ma i file di messaggi non ne hanno più bisogno. Dichiara invece i tuoi file JSON con una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md): nessun pacchetto in più, stessi file. `npx intlayer config migrate` converte i tuoi plugin.
 >
 > ```ts
 > // v9
@@ -61,19 +61,11 @@ author: aymericzip
 Usa Intlayer come componente aggiuntivo al tuo stack i18n esistente. Questo plugin mantiene i tuoi messaggi JSON sincronizzati con i dizionari Intlayer così puoi:
 
 - Mantenere i18next, next-intl, react-intl, vue-i18n, next-translate, nuxt-i18n, Solid-i18next, svelte-i18n, ecc.
-- Gestire e tradurre i tuoi messaggi con Intlayer (CLI, CI, provider, CMS), senza rifattorizzare la tua app.
-- Pubblicare tutorial e contenuti SEO mirati a ogni ecosistema, suggerendo Intlayer come livello di gestione JSON.
-
-Note e ambito attuale:
-
-- L’esternalizzazione verso il CMS funziona per traduzioni e testo classico.
-- Non è ancora supportato l’uso di inserimenti, plurali/ICU o funzionalità runtime avanzate di altre librerie.
-- L’editor visuale non è ancora supportato per output i18n di terze parti.
+- Gestire e tradurre i tuoi messaggi con Intlayer (CLI, CI, provider di IA, Intlayer Studio), senza rifattorizzare la tua app.
 
 ## Quando usare questo plugin
 
-- Usi già una libreria i18n e memorizzi i messaggi in file JSON.
-- Vuoi un completamento assistito da AI, test in CI e operazioni sui contenuti senza modificare il runtime di rendering.
+Solo quando la tua app legge da sé i file JSON e ha bisogno che le chiavi dichiarate nei file `.content` vi siano copiate. Altrimenti, una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) legge e scrive gli stessi file senza plugin.
 
 ## Installazione
 
@@ -91,7 +83,7 @@ Questo pacchetto fornisce due plugin:
   - Questo plugin viene utilizzato per caricare file JSON da una sorgente e verrà caricato nei dizionari Intlayer. Può scansionare l'intera codebase e cercare file JSON specifici.
     Questo plugin può essere utilizzato
     - se utilizzi una libreria i18n che impone una posizione specifica per il caricamento dei tuoi JSON (es: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, ecc.), ma vuoi posizionare la dichiarazione del tuo contenuto dove vuoi nella tua codebase.
-    - Può anche essere utilizzato se vuoi recuperare i tuoi messaggi da una sorgente remota (es: un CMS, un'API, ecc.) e memorizzare i tuoi messaggi in file JSON.
+    - Può anche essere utilizzato se vuoi recuperare i tuoi messaggi da una sorgente remota (es: Intlayer Studio, un'API, ecc.) e memorizzare i tuoi messaggi in file JSON.
 
   > Sotto il cofano, questo plugin scansionerà l'intera codebase e cercherà file JSON specifici e li caricherà nei dizionari Intlayer.
   > Nota che questo plugin non scriverà l'output e le traduzioni nei file JSON.

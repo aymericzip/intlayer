@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: Sinkronisasi langsung | Refleksikan perubahan konten CMS saat runtime
-description: Biarkan aplikasi Anda merefleksikan perubahan konten Intlayer CMS saat runtime, tanpa perlu build ulang atau deploy ulang.
+title: Live Content | Perbarui konten aplikasi Anda di produksi tanpa rebuild
+description: Perbarui konten aplikasi yang sedang berjalan, termasuk di produksi, dari Intlayer Studio atau visual editor, tanpa build ulang atau deploy ulang.
 keywords:
   - Sinkronisasi langsung
-  - Live Sync
-  - CMS
+  - Live Content
+  - Studio
   - Editor Visual
   - Internasionalisasi
   - Dokumentasi
@@ -21,6 +21,9 @@ slugs:
   - concept
   - live-sync
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Mengganti nama konfigurasi `liveSync` menjadi `liveContent`"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Mode proxy (`intlayer live 3000:4143`), rute live di bawah `/_intlayer`, `liveSyncURL` opsional (hanya origin), halaman diperbarui tanpa reload di setiap mode import, tidak ada yang ditulis ke `.intlayer`"
@@ -36,17 +39,17 @@ history:
 author: aymericzip
 ---
 
-# Sinkronisasi langsung
+# Intlayer Live Content
 
-Live Sync menerapkan perubahan dari [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) ke aplikasi yang sedang berjalan, tanpa rebuild atau redeploy. Halaman yang terbuka diperbarui tanpa reload, dan server Anda me-render konten baru.
+Live Content memperbarui konten aplikasi yang sedang berjalan, termasuk di produksi, tanpa rebuild atau redeploy: perubahan yang dibuat di [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) atau visual editor sampai ke aplikasi. Halaman yang terbuka diperbarui tanpa reload, dan server Anda merender konten baru.
 
-Aplikasi Anda mempertahankan konten dari build-nya. `intlayer live` berjalan di sampingnya, menyimpan perubahan CMS di memori, dan hanya menyajikan dictionary yang berubah sejak build. Ia tidak pernah menulis ke `.intlayer`, sehingga dapat berjalan di container read-only.
+Aplikasi Anda mempertahankan konten dari build-nya. `intlayer live` berjalan di sampingnya, menyimpan perubahan Studio di memori, dan hanya menyajikan dictionary yang berubah sejak build. Ia tidak pernah menulis ke `.intlayer`, sehingga dapat berjalan di container read-only.
 
 ## Daftar Isi
 
 <TOC/>
 
-## Mengaktifkan Live Sync
+## Mengaktifkan Live Content
 
 <Steps>
 <Step number={1} title="Aktifkan di konfigurasi Anda">
@@ -56,11 +59,11 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // Access key proyek Anda, untuk menerima perubahan CMS
+    // Access key proyek Anda, untuk menerima perubahan Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
 };
@@ -68,9 +71,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Build ulang aplikasi Anda setelah perubahan ini: setiap dictionary membawa revisi yang dibandingkan oleh Live Sync. Live Sync bekerja dengan setiap `importMode`.
+Build ulang aplikasi Anda setelah perubahan ini: setiap dictionary membawa revisi yang dibandingkan oleh Live Content. Live Content bekerja dengan setiap `importMode`.
 
-Rute live selalu berada di bawah `/_intlayer`. Tanpa `liveSync.url`, halaman mencarinya di origin aplikasi Anda: mode proxy di bawah menyajikannya di sana, sehingga bekerja di domain mana pun tanpa perubahan CORS atau CSP.
+Rute live selalu berada di bawah `/_intlayer`. Tanpa `liveContent.url`, halaman mencarinya di origin aplikasi Anda: mode proxy di bawah menyajikannya di sana, sehingga bekerja di domain mana pun tanpa perubahan CORS atau CSP.
 
 </Step>
 <Step number={2} title="Jalankan aplikasi Anda di belakang intlayer live">
@@ -120,7 +123,7 @@ Untuk server yang dibangun oleh TanStack Start, React Router, Nuxt, SvelteKit, S
   </Tab>
   <Tab label="React Native" value="react-native">
 
-Aplikasi berjalan di perangkat, bukan di belakang proxy: jalankan `intlayer live` sendiri dan arahkan `liveSync.url` ke IP komputer Anda.
+Aplikasi berjalan di perangkat, bukan di belakang proxy: jalankan `intlayer live` sendiri dan arahkan `liveContent.url` ke IP komputer Anda.
 
 ```json5 fileName="package.json"
 {
@@ -131,7 +134,7 @@ Aplikasi berjalan di perangkat, bukan di belakang proxy: jalankan `intlayer live
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://192.168.1.20:4000", // 10.0.2.2 di emulator Android
 },
@@ -140,7 +143,7 @@ liveSync: {
   </Tab>
 </Tabs>
 
-Tanpa port, `intlayer live` berjalan sendiri dan tidak menyajikan aplikasi Anda. Atur `liveSync.url` ke origin-nya, tanpa path: `intlayer live` mendengarkan port dari URL ini (`4000` jika tidak ada).
+Tanpa port, `intlayer live` berjalan sendiri dan tidak menyajikan aplikasi Anda. Atur `liveContent.url` ke origin-nya, tanpa path: `intlayer live` mendengarkan port dari URL ini (`4000` jika tidak ada).
 
 ```json5 fileName="package.json"
 {
@@ -151,18 +154,18 @@ Tanpa port, `intlayer live` berjalan sendiri dan tidak menyajikan aplikasi Anda.
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://localhost:4000",
 },
 ```
 
-`intlayer live` berhenti saat startup ketika `liveSync.url` lokal tidak menunjuk ke port yang didengarkannya, seperti `http://localhost:4000` dengan `intlayer live 3000:4143`. Di belakang reverse proxy, tempat URL publik memiliki port lain, atur `liveSync.port` ke port yang didengarkan `intlayer live`.
+`intlayer live` berhenti saat startup ketika `liveContent.url` lokal tidak menunjuk ke port yang didengarkannya, seperti `http://localhost:4000` dengan `intlayer live 3000:4143`. Di belakang reverse proxy, tempat URL publik memiliki port lain, atur `liveContent.port` ke port yang didengarkan `intlayer live`.
 
 </Step>
-<Step number={3} title="Edit dictionary di CMS">
+<Step number={3} title="Edit dictionary di Studio">
 
-Buka aplikasi Anda dan simpan perubahan di CMS: komponen yang menampilkan dictionary ini diperbarui dalam hitungan detik.
+Buka aplikasi Anda dan simpan perubahan di Studio: komponen yang menampilkan dictionary ini diperbarui dalam hitungan detik.
 
 </Step>
 </Steps>
@@ -170,7 +173,7 @@ Buka aplikasi Anda dan simpan perubahan di CMS: komponen yang menampilkan dictio
 ## Bagaimana konten diperbarui
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,9 +192,9 @@ Setiap framework me-render perubahan dengan cara berikut:
 | Halaman Astro, loader, rute API (`getIntlayer`)           | Membaca konten baru.                                                                                       | Island mengikuti framework-nya di atas.                                        |
 | React Native                                              | Tidak ada.                                                                                                 | Menampilkan konten baru.                                                       |
 
-[Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md) menggunakan koneksi yang sama. Tanpa Live Sync, `intlayer build` menyertakan nilai flag dan eksperimen dari CMS saat access key dikonfigurasi.
+[Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md) menggunakan koneksi yang sama. Tanpa Live Content, `intlayer build` menyertakan nilai flag dan eksperimen dari Studio saat access key dikonfigurasi.
 
-## Men-deploy Live Sync
+## Men-deploy Live Content
 
 <Steps>
 <Step number={1} title="Buka satu port">
@@ -206,7 +209,7 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 </Step>
 <Step number={3} title="Izinkan akses ke backend Intlayer">
 
-`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `cms.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan CMS. Izinkan koneksi keluar ini.
+`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `studio.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan Studio. Izinkan koneksi keluar ini.
 
 </Step>
 </Steps>
@@ -214,9 +217,9 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 ## Catatan dan batasan
 
 - Halaman Next.js yang di-render saat build (statis) mempertahankan konten build-nya di Server Components: jadikan dinamis untuk menampilkan perubahan. Komponen client diperbarui di setiap halaman.
-- `liveSync.url` di origin yang berbeda dari situs Anda harus diizinkan di `connect-src` kebijakan keamanan (CSP) Anda.
+- `liveContent.url` di origin yang berbeda dari situs Anda harus diizinkan di `connect-src` kebijakan keamanan (CSP) Anda.
 - Jika `intlayer live` tidak dapat dijangkau, halaman yang terbuka mempertahankan konten terakhir yang diterima dan tersambung kembali dengan sendirinya.
-- Route `/_intlayer` bersifat publik dan hanya-baca. Konten dan flag hanya berubah di CMS, dengan akun atau access key yang punya izin menulis. `clientSecret` tidak pernah sampai ke browser.
+- Route `/_intlayer` bersifat publik dan hanya-baca. Konten dan flag hanya berubah di Studio, dengan akun atau access key yang punya izin menulis. `clientSecret` tidak pernah sampai ke browser.
 - Pengunjung dapat membaca semua flag dan kamus yang disajikan. Jangan pernah menaruh secret di dalamnya, dan periksa izin di server Anda, bukan dengan flag.
 
 ## FAQ
@@ -225,17 +228,17 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 
 <Question title="Apakah intlayer live menulis ke folder .intlayer?">
 
-Tidak. Ia membaca `.intlayer` saat startup dan menyimpan perubahan CMS di memori. Container Anda dapat me-mount-nya sebagai read-only.
+Tidak. Ia membaca `.intlayer` saat startup dan menyimpan perubahan Studio di memori. Container Anda dapat me-mount-nya sebagai read-only.
 
 </Question>
-<Question title="Apakah Live Sync membuat halaman saya lebih lambat?">
+<Question title="Apakah Live Content membuat halaman saya lebih lambat?">
 
-Tidak. Komponen tidak pernah menunggu Live Sync: sampai dictionary yang berubah dimuat, mereka menampilkan konten sebelumnya. Hanya dictionary yang berubah sejak build yang dimuat. Build tanpa `liveSync` menghapus kode Live Sync dari bundle.
+Tidak. Komponen tidak pernah menunggu Live Content: sampai dictionary yang berubah dimuat, mereka menampilkan konten sebelumnya. Hanya dictionary yang berubah sejak build yang dimuat. Build tanpa `liveContent` menghapus kode Live Content dari bundle.
 
 </Question>
 <Question title="Apakah saya membutuhkan importMode: 'fetch'?">
 
-Tidak. Setiap mode import mengikuti perubahan CMS.
+Tidak. Setiap mode import mengikuti perubahan Studio.
 
 </Question>
 
@@ -243,7 +246,7 @@ Tidak. Setiap mode import mengikuti perubahan CMS.
 
 ## Tautan berguna
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 - [Editor Visual Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Referensi Konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 - [Panduan Self-Hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)

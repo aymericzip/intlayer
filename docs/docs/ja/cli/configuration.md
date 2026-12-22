@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration：設定の取得とプッシュ"
-description: "Intlayer CLI で解決済みの設定を表示し、Intlayer CMS にプッシュして、ダッシュボードとプロジェクトを同期させます。"
+description: "Intlayer CLI で解決済みの設定を表示し、Intlayer Studio にプッシュして、ダッシュボードとプロジェクトを同期させます。"
 keywords:
   - 設定
   - コンフィグ
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` のフォルダを置き換える `system.dir` を記載"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`configuration migrate` で `codeDir` と `excludedPath` をコンテンツルールの `code` と `exclude` に変換"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`configuration migrate` で `content`、`compiler`、`dictionary.fill`、sync プラグインをコンテンツルールに変換し、`configuration explain` を追加"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## 設定のプッシュ
 
-`configuration push` コマンドは、設定をIntlayer CMSおよびエディターにアップロードします。このステップは、Intlayer Visual Editorで遠隔辞書を使用可能にするために必要です。
+`configuration push` コマンドは、設定をIntlayer Studioおよびエディターにアップロードします。このステップは、Intlayer Visual Editorで遠隔辞書を使用可能にするために必要です。
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: キャッシュを無効にします。
 - **`--ci`**: モノレポ内のすべての Intlayer プロジェクトでコマンドを実行します（プロジェクトディレクトリ内から実行した場合はそのプロジェクトのみ）。プロジェクトごとの資格情報は、プロジェクトパスを `{ "clientId", "clientSecret" }` に対応付ける JSON オブジェクト `INTLAYER_PROJECT_CREDENTIALS` から挿入できます。
 
-設定をプッシュすることで、プロジェクトはIntlayer CMSと完全に統合され、チーム間での辞書管理がシームレスに行えるようになります。
+設定をプッシュすることで、プロジェクトはIntlayer Studioと完全に統合され、チーム間での辞書管理がシームレスに行えるようになります。
 
 ## 設定の移行
 
@@ -103,8 +109,11 @@ bun x intlayer configuration push
 
 v9 からの場合は、代わりに `npx intlayer@latest upgrade` を実行してください：パッケージを更新してから、この移行を実行します。
 
-- `editor` のキーは `auth`、`cms`、`liveSync` に移動します。
-- `content.contentDir`、`compiler.output`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` は[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)になります。`content.codeDir`、`excludedPath`、`watch`、`formatCommand` は `build` に移動します。
+- マイグレーションは `cms` を `studio` に、`liveSync` を `liveContent` に名前変更します。両方のセクションがある場合は、手動でマージできるようそのまま残します。
+- `build.outputFormat` は `system` に移動します。`content`、`build`、`system` にある `codeDir` と `excludedPath` は、コンテンツルールの `code` と `exclude` になります：プロジェクト外のコードのディレクトリだけがルールになり、それ以外はプロジェクトが常に読み込まれるため削除されます。
+- `system` のフォルダ（`dictionariesDir`、`mainDir`、`cacheDir`…）は、同じ親を共有する場合は `system.dir` になり、デフォルト値のままなら削除されます。
+- `editor` のキーは `auth`、`studio`、`liveContent` に移動します。
+- `content.contentDir`、`compiler.output`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` は[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)になります。`watch` と `formatCommand` は `build` に移動します。
 - `syncJSON`、`syncPO`、`loadJSON`、`loadPO` プラグインはコンテンツルールになり、その import は削除され、アンインストールすべきパッケージが一覧表示されます。`format: 'icu'` は、`next-intl`、`react-intl`、`lingui` のうち 1 つだけがインストールされている場合、それに置き換わります。
 - 実行時に計算される `contentDir` など、変換できないものはそのまま残され、理由とともに報告されます。
 

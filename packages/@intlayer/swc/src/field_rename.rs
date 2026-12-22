@@ -110,7 +110,7 @@ impl<'a> FieldRenameContext<'a> {
             Expr::TsTypeAssertion(ts_type_assertion) => {
                 self.resolve_value_map(&ts_type_assertion.expr)
             }
-            // `await getIntlayerAsync('key')` resolves to the content the call
+            // `await getIntlayer('key')` resolves to the content the call
             // returns, so the await is transparent to the rename walk.
             Expr::Await(await_expr) => self.resolve_value_map(&await_expr.arg),
             Expr::Ident(ident) => self.bindings.get(&ident.to_id()).copied(),
@@ -272,7 +272,7 @@ impl Visit for BindingCollector<'_, '_> {
             return;
         };
 
-        // `const [a, { b }] = await Promise.all([getIntlayerAsync('a'), …])`
+        // `const [a, { b }] = await Promise.all([getIntlayer('a'), …])`
         if let Pat::Array(pattern) = &declarator.name {
             for (index, rename_map) in self.context.promise_all_element_maps(pattern, init) {
                 if let Some(Some(element)) = pattern.elems.get(index) {
@@ -462,7 +462,7 @@ impl VisitMut for FieldRenameVisitor<'_> {
                         self.rename_object_pattern(pattern, rename_map);
                     }
                 }
-                // `const [a, { b }] = await Promise.all([getIntlayerAsync('a'), …])`
+                // `const [a, { b }] = await Promise.all([getIntlayer('a'), …])`
                 Pat::Array(pattern) => {
                     for (index, rename_map) in self.context.promise_all_element_maps(pattern, init)
                     {

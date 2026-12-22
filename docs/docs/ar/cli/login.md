@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login: تسجيل الدخول إلى CMS"
+title: "intlayer login: تسجيل الدخول إلى Studio"
 description: تعلم كيفية استخدام أمر login في Intlayer CLI للمصادقة مع نظام إدارة المحتوى Intlayer والحصول على بيانات الاعتماد.
 keywords:
   - CLI
   - تسجيل الدخول
   - المصادقة
-  - CMS
+  - Studio
   - Intlayer
   - بيانات الاعتماد
 slugs:
@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## الخيارات
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
-حدد عنوان URL الخاص بـ Intlayer CMS للاتصال به لإجراء المصادقة.
+حدد عنوان URL الخاص بـ Intlayer Studio للاتصال به لإجراء المصادقة.
 
 - **النوع**: `string`
-- **الافتراضي**: القيمة المكوّنة في `intlayer.config.*` أو `https://intlayer.org`
+- **الافتراضي**: القيمة المكوّنة في `studio.url` أو `https://studio.intlayer.org`
 - **مثال**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### خيارات التكوين
@@ -87,10 +87,10 @@ bun x intlayer login --cms-url https://intlayer.org
 
 ## كيف يعمل
 
-1. **بدء خادم محلي**: يقوم الأمر بتشغيل خادم HTTP محلي على منفذ عشوائي لاستقبال بيانات الاعتماد من الـ CMS
-2. **فتح المتصفح**: يقوم الأمر تلقائيًا بفتح متصفحك الافتراضي إلى عنوان تسجيل الدخول الخاص بالـ CMS
+1. **بدء خادم محلي**: يقوم الأمر بتشغيل خادم HTTP محلي على منفذ عشوائي لاستقبال بيانات الاعتماد من الـ Studio
+2. **فتح المتصفح**: يقوم الأمر تلقائيًا بفتح متصفحك الافتراضي إلى عنوان تسجيل الدخول الخاص بالـ Studio
 3. **المصادقة**: أكمل عملية المصادقة في المتصفح باستخدام حساب Intlayer الخاص بك
-4. **استلام بيانات الاعتماد**: يستقبل الخادم المحلي معرف العميل (Client ID) وسر العميل (Client Secret) من الـ CMS
+4. **استلام بيانات الاعتماد**: يستقبل الخادم المحلي معرف العميل (Client ID) وسر العميل (Client Secret) من الـ Studio
 5. **التعليمات**: يعرض الأمر تعليمات لتكوين بيانات الاعتماد في مشروعك
 
 ## المخرجات
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -143,7 +143,7 @@ export default config;
 - `clientSecret` **تم حذفه من الإعدادات التي ينقلها bundler الخاص بك**، لذا لا يمكن أن يصل إلى حزمة متصفح مهما كان التكامل الإطار الذي تستخدمه. يتم قراءته فقط من جانب الخادم، في وقت التشغيل، من البيئة.
 - `clientId` مختلف: فهو **المفتاح العام** للمشروع، آمن للشحن، وتستخدمه [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md#configuration) للحصول على رمز قصير العمر وحصري للإدخال.
 
-التعليق على `clientId` كافٍ لتعطيل كل السلوك المفوّض، جلب القاموس عن بعد، والوصول إلى CMS، والتحليلات، حتى عندما تكون متغيرات البيئة محددة.
+التعليق على `clientId` كافٍ لتعطيل كل السلوك المفوّض، جلب القاموس عن بعد، والوصول إلى Studio، والتحليلات، حتى عندما تكون متغيرات البيئة محددة.
 
 بالنسبة لـ CI pipelines، فضّل علامة `--ci`، التي تحقن بيانات الاعتماد لمدة تشغيل واحد بدلاً من الاستمرار فيها.
 
@@ -153,22 +153,22 @@ export default config;
 
 ## أمثلة
 
-### تسجيل الدخول باستخدام عنوان CMS مخصص
+### تسجيل الدخول باستخدام عنوان Studio مخصص
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### تسجيل الدخول باستخدام ملف بيئة محدد
@@ -217,7 +217,7 @@ bun x intlayer login --verbose
 
 إذا واجهت مشاكل في الاتصال، فتأكد من:
 
-1. أن عنوان URL الخاص بالـ CMS صحيح
+1. أن عنوان URL الخاص بالـ Studio صحيح
 2. أن اتصال الإنترنت لديك يعمل بشكل صحيح
 3. أنه لا توجد جدران حماية تمنع الاتصال
 
@@ -244,4 +244,4 @@ bun x intlayer login --verbose
 
 - [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 - [تكوين Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
-- [نظام إدارة المحتوى Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)

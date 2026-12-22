@@ -1562,9 +1562,9 @@ const docDataContent: Dictionary = {
 
           default: getDocMetadata('./docs/en/intlayer_visual_editor.md'),
         },
-        cms: {
-          title: 'CMS',
-          default: getDocMetadata('./docs/en/intlayer_CMS.md'),
+        studio: {
+          title: 'Studio',
+          default: getDocMetadata('./docs/en/intlayer_studio.md'),
           subSections: {
             'self-hosting': {
               title: 'Self-hosting',

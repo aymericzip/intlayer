@@ -51,8 +51,8 @@ describe('getRawMarkdownPathname', () => {
   });
 
   it('keeps the locale prefix', () => {
-    expect(getRawMarkdownPathname('/fr/doc/concept/cms')).toBe(
-      '/fr/doc/raw/concept/cms'
+    expect(getRawMarkdownPathname('/fr/doc/concept/studio')).toBe(
+      '/fr/doc/raw/concept/studio'
     );
   });
 

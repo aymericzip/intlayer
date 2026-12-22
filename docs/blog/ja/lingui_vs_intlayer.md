@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 8
 title: "Lingui vs Intlayer: 2026年ベンチマーク＆機能比較"
 description: "コンパイラベースの 2 つの i18n ライブラリを Next.js と TanStack Start で計測：バンドル、コンテンツのリーク、コンポーネントサイズ、ハイドレーション、言語切り替え。"
@@ -412,10 +412,10 @@ export default defineConfig({
 </Accordion>
 <Accordion header="Intlayer を選ぶ理由">
 
-**コンポーネントスコープのコンテンツ**、**厳格な TypeScript**、**ビルド時のキー欠落エラー**、**設定不要のツリーシェイキングと遅延読み込み**、軽量なコンポーネント、高速なハイドレーション、即時のロケール切り替え、および組み込みの編集ツール（[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)、[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)、[AI 翻訳](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md)、[MCP サーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)）を求める場合。特に大規模でモジュール化されたコードベースやデザインシステムに適しています。
+**コンポーネントスコープのコンテンツ**、**厳格な TypeScript**、**ビルド時のキー欠落エラー**、**設定不要のツリーシェイキングと遅延読み込み**、軽量なコンポーネント、高速なハイドレーション、即時のロケール切り替え、および組み込みの編集ツール（[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)、[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)、[AI 翻訳](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md)、[MCP サーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)）を求める場合。特に大規模でモジュール化されたコードベースやデザインシステムに適しています。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 - [AI 翻訳](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md)
 - [MCP サーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)
 

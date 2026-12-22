@@ -19,14 +19,15 @@ export const SKILLS_METADATA = {
   BundleOptimization:
     'Purge, minify and import modes; writing code the bundle optimizer can follow',
   DynamicDictionaries:
-    'Collections (item) and variants (A/B tests, CMS records, ambient variant)',
-  RemoteContent: 'How to use Intlayer with Remote/CMS/Server-side content',
+    'Collections (item) and variants (A/B tests, database records, ambient variant)',
+  RemoteContent:
+    'How to use Intlayer with remote content (Intlayer Studio) and server-side content',
   Database:
     'Intlayer Database: typed multilingual tables, Auto Fill, user-owned records',
   Analytics:
     'Intlayer Analytics: page views, content exposure, A/B tests and conversions',
   FeatureFlags:
-    'Typed feature flags: useFlag / getFlag, switched from the CMS without a rebuild',
+    'Typed feature flags: useFlag / getFlag, switched from Intlayer Studio without a rebuild',
   DevTools: 'ESLint, LSP, VS Code & Chrome extensions, MCP server and CI/CD',
   Compat:
     'Migrate from i18next, next-intl, react-intl, vue-i18n, Lingui… keeping their API',

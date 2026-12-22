@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Çeviri Yönetim Sistemi (TMS) Nedir? 2027 Rehberi"
 description: "Bir çeviri yönetim sistemi ne yapar, TMS fiyatlandırması nasıl işler, hangi TMS'ler açık kaynaktır ve AI ile çeviri yapan bir geliştirici ekibi ne zaman TMS'siz yapabilir."
@@ -116,9 +116,9 @@ CAT (bilgisayar destekli çeviri) aracı, çevirmenin içinde çalıştığı ed
 
 <Question title="TMS ile CMS arasındaki fark nedir?">
 
-CMS içeriği yönetir: sayfalar, makaleler, ürün verileri, genellikle önce tek bir dilde. TMS ise başka bir yerde duran içeriğin çevirisini yönetir. Intlayer CMS gibi yerleşik yerelleştirmeye sahip headless CMS'ler, uygulama içeriği için bu sınırı bulanıklaştırır.
+CMS içeriği yönetir: sayfalar, makaleler, ürün verileri, genellikle önce tek bir dilde. TMS ise başka bir yerde duran içeriğin çevirisini yönetir. Intlayer Studio gibi yerleşik yerelleştirmeye sahip headless CMS'ler, uygulama içeriği için bu sınırı bulanıklaştırır.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Question>
 

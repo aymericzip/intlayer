@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: قراءة الإعدادات وإرسالها"
-description: "استخدم واجهة سطر أوامر Intlayer لعرض إعداداتك النهائية وإرسالها إلى Intlayer CMS لتبقى لوحة التحكم والمشروع متزامنين."
+description: "استخدم واجهة سطر أوامر Intlayer لعرض إعداداتك النهائية وإرسالها إلى Intlayer Studio لتبقى لوحة التحكم والمشروع متزامنين."
 keywords:
   - التكوين
   - الإعداد
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "توثيق `system.dir` الذي يحل محل مجلدات `system`"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "تحويل `codeDir` و`excludedPath` إلى `code` و`exclude` في قواعد المحتوى ضمن `configuration migrate`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "تحويل `content` و`compiler` و`dictionary.fill` وإضافات sync إلى قواعد محتوى في `configuration migrate`، وإضافة `configuration explain`"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## دفع التكوين
 
-يقوم الأمر `configuration push` بتحميل تكوينك إلى نظام إدارة المحتوى (CMS) ومحرر Intlayer. هذه الخطوة ضرورية لتمكين استخدام القواميس البعيدة في محرر Intlayer المرئي.
+يقوم الأمر `configuration push` بتحميل تكوينك إلى نظام إدارة المحتوى (Studio) ومحرر Intlayer. هذه الخطوة ضرورية لتمكين استخدام القواميس البعيدة في محرر Intlayer المرئي.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -103,8 +109,11 @@ bun x intlayer configuration push
 
 عند الترقية من v9، شغّل بدلًا من ذلك `npx intlayer@latest upgrade`: فهو يرقّي الحزم ثم ينفّذ هذا الترحيل.
 
-- تنتقل مفاتيح `editor` إلى `auth` و`cms` و`liveSync`.
-- تصبح `content.contentDir` و`compiler.output` و`compiler.dictionaryKeyPrefix` و`dictionary.fill` [قواعد محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md). وتنتقل `content.codeDir` و`excludedPath` و`watch` و`formatCommand` إلى `build`.
+- تعيد الهجرة تسمية `cms` إلى `studio` و`liveSync` إلى `liveContent`. إذا وُجد القسمان معًا، فإنها تتركهما كما هما لتدمجهما يدويًا.
+- تنتقل `build.outputFormat` إلى `system`. أما `codeDir` و`excludedPath`، في `content` أو `build` أو `system`، فتصبحان `code` و`exclude` في قواعد المحتوى: لا تتحول إلى قواعد إلا مجلدات الكود الموجودة خارج المشروع، وتُحذف البقية لأن المشروع يُقرأ دائمًا.
+- تصبح مجلدات `system` (`dictionariesDir` و`mainDir` و`cacheDir`…) `system.dir` عندما تشترك في المجلد الأب نفسه، وتُحذف عندما تبقى على قيمتها الافتراضية.
+- تنتقل مفاتيح `editor` إلى `auth` و`studio` و`liveContent`.
+- تصبح `content.contentDir` و`compiler.output` و`compiler.dictionaryKeyPrefix` و`dictionary.fill` [قواعد محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md). وينتقل `watch` و`formatCommand` إلى `build`.
 - تصبح إضافات `syncJSON` و`syncPO` و`loadJSON` و`loadPO` قواعد محتوى، وتُحذف عمليات import الخاصة بها، وتُعرض قائمة بالحزم الواجب إزالتها. تصبح `format: 'icu'` هي `next-intl` أو `react-intl` أو `lingui` عندما تكون واحدة فقط منها مثبّتة.
 - ما لا يمكن تحويله، مثل `contentDir` المحسوب وقت التشغيل، يبقى في مكانه ويُبلَّغ عنه مع السبب.
 

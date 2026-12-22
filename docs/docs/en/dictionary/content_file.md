@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Content Declaration Files (.content.ts)"
 description: "Declare your multilingual content in .content files next to your components: supported formats, file extensions and how Intlayer discovers them."
@@ -456,7 +456,7 @@ export default aboutPageMetaContent;
 Indicates the location of the dictionary. This property can be set to control where the dictionary is sourced from:
 
 - `'local'`: Local dictionary (from content files)
-- `'remote'`: Remote dictionary (from external source/CMS)
+- `'remote'`: Remote dictionary (managed in Intlayer Studio)
 - `'hybrid'`: Dictionary that exists both locally and remotely
 - `'plugin'`: Dictionary provided by a plugin
 
@@ -585,7 +585,7 @@ Used in conjunction with [Variants](https://github.com/aymericzip/intlayer/blob/
 
 - [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/variants.md)
 
-### CMS Properties
+### Studio Properties
 
 #### `version` (string)
 
@@ -597,7 +597,7 @@ The import mode determines how your dictionary is imported in your application.
 
 - `'static'`: The dictionary is imported statically at build time. This is the default mode.
 - `'dynamic'`: The dictionary is imported dynamically at runtime using the suspense API.
-- `'fetch'`: The dictionary is imported dynamically using the live sync API.
+- `'fetch'`: The dictionary is imported dynamically using the Live Content API.
 
 If set, this property overrides the global `importMode` defined in the `dictionary` property of `intlayer.config.ts`.
 

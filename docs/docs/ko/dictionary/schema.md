@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "스키마로 딕셔너리 검증하기 (Zod)"
 description: "intlayer.config.ts에 Zod 스키마를 선언하고 딕셔너리에 연결해, 빌드 시 모든 로케일을 검증하고 에디터에서 콘텐츠 타입을 지정하세요."
@@ -33,7 +33,7 @@ author: aymericzip
 - 딕셔너리를 빌드할 때 모든 로케일에 대해 딕셔너리를 **검증**하고, 각 오류를 로케일과 필드 경로와 함께 보고합니다.
 - 에디터에서 딕셔너리 콘텐츠에 **타입을 지정**하므로, 누락되었거나 타입이 잘못된 필드를 빌드 전에 발견할 수 있습니다.
 
-스키마는 여러 딕셔너리가 같은 구조를 공유해야 할 때(SEO 메타데이터, 상품 카드, CMS 형태의 항목 등)나, 각 번역의 최대 길이처럼 TypeScript로는 표현할 수 없는 제약을 콘텐츠에 적용해야 할 때 유용합니다.
+스키마는 여러 딕셔너리가 같은 구조를 공유해야 할 때(SEO 메타데이터, 상품 카드, Studio 형태의 항목 등)나, 각 번역의 최대 길이처럼 TypeScript로는 표현할 수 없는 제약을 콘텐츠에 적용해야 할 때 유용합니다.
 
 <AccordionGroup>
 <Accordion header="Markdown 프런트매터">
@@ -208,7 +208,7 @@ export default productCardContent;
 
 - **누락된 번역**: 기본 `strictMode`에서는 누락된 번역이 검증 전에 기본 로케일로 대체됩니다. `strictMode: "strict"`에서는 누락된 번역 때문에 필수 필드가 실패합니다.
 - **기타 콘텐츠 노드**: `enu()`, `plural()`, `cond()`, `gender()`, `select()`, `insert()`는 함수로, `md()`나 `html()`은 노드로 해석됩니다. 이런 필드는 `z.any()`로 선언하고, 제약은 일반 값으로 해석되는 필드에 두세요.
-- **검증되지 않는 항목**: 함수나 Promise가 제공하는 콘텐츠([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/function_fetching.md))와 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)에서 가져온 딕셔너리.
+- **검증되지 않는 항목**: 함수나 Promise가 제공하는 콘텐츠([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/function_fetching.md))와 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서 가져온 딕셔너리.
 
 ## 다른 검증 라이브러리 사용하기
 

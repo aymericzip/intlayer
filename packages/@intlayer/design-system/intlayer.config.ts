@@ -26,7 +26,6 @@ const config: CustomIntlayerConfig = {
     optimize: false,
     minify: false,
     purge: false,
-    codeDir: ['.'],
   },
 };
 

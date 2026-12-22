@@ -53,12 +53,12 @@ Treść obok komponentów **zmniejsza potrzebny kontekst** dla LLM. Intlayer udo
 </Accordion>
 <Accordion header="Automatyzacja">
 
-Tłumacz brakujące komunikaty w pipeline CI/CD za pomocą wybranego LLM albo w tle przez [platformę webową](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md).
+Tłumacz brakujące komunikaty w pipeline CI/CD za pomocą wybranego LLM albo w tle przez [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Skalowanie z osobami nietechnicznymi">
 
-Intlayer udostępnia self-hosted **[edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)** i **[pełny CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)**, dzięki którym tłumacze i copywriterzy edytują treść w czasie rzeczywistym.
+Intlayer udostępnia self-hosted **[edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)** i **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)**, dzięki którym tłumacze i copywriterzy edytują treść w czasie rzeczywistym.
 
 </Accordion>
 </AccordionGroup>
@@ -105,7 +105,7 @@ Wykrywa Lingui i podłącza za nią Intlayer, bez zmieniania Twoich komponentów
 - przekierowuje import pluginu Vite od Lingui na `@intlayer/lingui/plugin`
 - nie zmienia Twoich tras, providerów ani layoutów
 
-Z flagą `--interactive` możesz też dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i CMS.
+Z flagą `--interactive` możesz też dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i Studio.
 
 > Agenci AI i joby CI nie mogą odpowiadać na pytania w terminalu: uruchom `npx intlayer init` bez `--interactive`.
 

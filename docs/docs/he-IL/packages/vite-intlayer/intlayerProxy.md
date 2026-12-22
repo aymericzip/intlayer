@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-11-03
+updatedAt: 2026-12-21
 priority: 5
 title: תיעוד תוסף Vite intlayerProxy | vite-intlayer
 description: תוכנת תיווך לניתוב שפות עבור שרתי פיתוח/תצוגה מקדימה של Vite ו-SSR בייצור. מטפלת בזיהוי שפה, הפניות URL ושכתובים פנימיים.
@@ -22,6 +22,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "הסרת ה-exports שהוצאו משימוש"
   - version: 9.0.0
     date: 2026-06-25
     changes: "מיזוג configOptions לאובייקט אפשרויות יחיד; הפרוקסי מאוגד בתוך intlayer()"
@@ -168,7 +171,6 @@ export default fromNodeMiddleware(
 
 ## כינויים מיושנים (Deprecated aliases)
 
-| ייצוא מיושן                | תחליף           |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| ייצוא מיושן          | תחליף           |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

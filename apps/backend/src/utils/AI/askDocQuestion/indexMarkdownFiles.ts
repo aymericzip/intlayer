@@ -161,6 +161,9 @@ export const indexMarkdownFiles = async (): Promise<void> => {
 
   const files = { ...docs, ...blogs, ...frequentQuestions }; // Combine docs and blogs into a single object
 
+  let indexedChunkCount = 0;
+  let generatedChunkCount = 0;
+
   // Iterate over each file key (identifier) in the combined files
   for await (const fileKey of Object.keys(files)) {
     // Get the metadata of the file
@@ -178,9 +181,9 @@ export const indexMarkdownFiles = async (): Promise<void> => {
 
     // Iterate over each chunk within the current file
     let resultForFile: EmbeddingStore = {};
+    let generatedFileChunkCount = 0;
     for await (const chunkIndex of Object.keys(fileChunks)) {
       const chunkNumber = Number(chunkIndex) + 1; // Chunk number starts at 1
-      const chunksNumber = fileChunks.length;
 
       const fileChunk = fileChunks[
         chunkIndex as keyof typeof fileChunks
@@ -205,7 +208,7 @@ export const indexMarkdownFiles = async (): Promise<void> => {
         (chunkContentChanged && !skipDocEmbeddingsIndex)
       ) {
         embedding = await generateEmbedding(fileChunk); // Generate embedding if not present or content changed
-        logger.info(`- Generated new embedding: ${fileKey}/${chunkKeyName}`);
+        generatedFileChunkCount++;
       }
 
       const hasEmbedding = (embedding?.length ?? 0) > 0;
@@ -229,8 +232,16 @@ export const indexMarkdownFiles = async (): Promise<void> => {
           docName: fileMetadata.title,
         });
       }
+    }
 
-      logger.info(`- Indexed: ${fileKey}/${chunkKeyName}/${chunksNumber}`);
+    indexedChunkCount += fileChunks.length;
+    generatedChunkCount += generatedFileChunkCount;
+
+    // One line per regenerated file, as the generation can take minutes
+    if (generatedFileChunkCount > 0) {
+      logger.info(
+        `Generated embeddings: ${fileKey} (${generatedFileChunkCount}/${fileChunks.length} chunks)`
+      );
     }
 
     // Persist per-file embeddings if changed
@@ -244,4 +255,8 @@ export const indexMarkdownFiles = async (): Promise<void> => {
       logger.error(error);
     }
   }
+
+  logger.info(
+    `Doc embeddings indexed: ${Object.keys(files).length} files, ${indexedChunkCount} chunks, ${generatedChunkCount} generated`
+  );
 };

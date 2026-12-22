@@ -89,7 +89,9 @@ describe('getRawMarkdownPath', () => {
   });
 
   it('handles nested slugs', () => {
-    expect(getRawMarkdownPath('/doc/concept/cms')).toBe('/doc/raw/concept/cms');
+    expect(getRawMarkdownPath('/doc/concept/studio')).toBe(
+      '/doc/raw/concept/studio'
+    );
   });
 
   it.each(['blog', 'frequent-questions'])(
@@ -108,7 +110,7 @@ describe('getRawMarkdownPath', () => {
 
   it('ignores paths outside the negotiable sections', () => {
     expect(getRawMarkdownPath('/')).toBeUndefined();
-    expect(getRawMarkdownPath('/cms')).toBeUndefined();
+    expect(getRawMarkdownPath('/studio')).toBeUndefined();
     expect(getRawMarkdownPath('/fr/playground/anything')).toBeUndefined();
   });
 

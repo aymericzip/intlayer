@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "i18next vs @intlayer/i18next: Stessa API, Diverso Bundle"
 description: "Un'app React o Next.js mantiene le chiamate i18next, servite dagli adattatori @intlayer/i18next. JavaScript per pagina, dimensione dei componenti e leakage misurati."
@@ -347,9 +347,9 @@ export default defineConfig({
 <AccordionGroup>
 <Accordion header="Backend e rilevatori sono inerti">
 
-`i18n.use(HttpBackend)` chiama l'init del plugin e nient'altro. Se la tua app faceva affidamento sul recupero delle traduzioni da un CMS a runtime, tale flusso non esiste più; usa il [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md) o i comandi `intlayer pull` / `push`. Il rilevamento della lingua diventa la configurazione di routing di Intlayer (prefisso URL, cookie, header).
+`i18n.use(HttpBackend)` chiama l'init del plugin e nient'altro. Se la tua app faceva affidamento sul recupero delle traduzioni da un CMS a runtime, tale flusso non esiste più; usa il [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) o i comandi `intlayer pull` / `push`. Il rilevamento della lingua diventa la configurazione di routing di Intlayer (prefisso URL, cookie, header).
 
-- [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="resources viene ignorato, non unito">
@@ -474,7 +474,7 @@ Documentazione di riferimento:
 - [Bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/bundle_optimization.md)
 - [the Intlayer compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compiler.md)
 - [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 - [AI translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/autoFill.md)
 
 Compat adapters:

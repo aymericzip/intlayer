@@ -1,11 +1,10 @@
 import { Carousel } from '@intlayer/design-system/carousel';
-import { Container } from '@intlayer/design-system/container';
 import type { FC } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { AIABTestingSection } from './AIABTestingSection';
-import { CMSSection } from './CMSSection';
 import { FeatureFlagsSection } from './FeatureFlagsSection';
 import { I18nCodebaseSection } from './I18nCodebaseSection';
+import { StudioSection } from './StudioSection';
 import { TMSSection } from './TMSSection';
 import { TranslateSection } from './TranslateSection';
 
@@ -13,7 +12,7 @@ const PRODUCTS = [
   { Component: I18nCodebaseSection, key: 'i18n' },
   { Component: TranslateSection, key: 'translate' },
   { Component: TMSSection, key: 'tms' },
-  { Component: CMSSection, key: 'cms' },
+  { Component: StudioSection, key: 'studio' },
   { Component: FeatureFlagsSection, key: 'feature-flags' },
   { Component: AIABTestingSection, key: 'ab-testing' },
 ];

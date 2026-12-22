@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "htmx i18n - Hướng dẫn hoàn chỉnh dịch ứng dụng của bạn"
 description: "Dùng Intlayer với htmx: render đoạn HTML đã dịch trên server, nhận diện locale theo từng request và đổi ngôn ngữ không cần SPA."
@@ -307,7 +307,8 @@ Theo mặc định, locale được lấy từ cookie `INTLAYER_LOCALE`, sau đ�
 Viết các renderer fragment của bạn dưới dạng pure function của một locale, và truyền locale mà middleware đã phân giải. Truyền nó một cách rõ ràng giúp giữ một fragment được liên kết với request đã yêu cầu nó, bất kể bạn đang ở server nào.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
-import { currency, getIntlayer, type Locale } from "intlayer";
+import { getIntlayer, type Locale } from "intlayer";
+import { currency } from "intlayer/format";
 
 const HTML_ENTITIES: Record<string, string> = {
   "&": "&amp;",
@@ -662,9 +663,9 @@ Tiện ích mở rộng này cung cấp:
 
 ### Đi xa hơn
 
-Để đi xa hơn, bạn có thể ngoại hóa nội dung của mình bằng cách sử dụng [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md), vì vậy các nhà dịch có thể thay đổi nội dung mà không cần triển khai.
+Để đi xa hơn, bạn có thể ngoại hóa nội dung của mình bằng cách sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md), vì vậy các nhà dịch có thể thay đổi nội dung mà không cần triển khai.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 ## Các Câu Hỏi Thường Gặp
 
@@ -700,7 +701,7 @@ Phục vụ các trang của bạn dưới một tiền tố locale (`/fr/cart`)
 </Question>
 <Question title="Có phải tôi phải escape các giá trị được dịch không?">
 
-Có, đối với bất kỳ thứ gì bạn nội suy vào một template string, giống như đối với bất kỳ giá trị động nào khác. Nội dung đến từ CMS hoặc từ một người dịch không phải là markup mà bạn kiểm soát. Bước 5 cho thấy một hàm escape tối thiểu.
+Có, đối với bất kỳ thứ gì bạn nội suy vào một template string, giống như đối với bất kỳ giá trị động nào khác. Nội dung đến từ Intlayer Studio hoặc từ một người dịch không phải là markup mà bạn kiểm soát. Bước 5 cho thấy một hàm escape tối thiểu.
 
 </Question>
 <Question title="Nội dung tương tự có thể phục vụ cho các phản hồi API của tôi không?">
@@ -760,9 +761,9 @@ Năm phần, tất cả đều là tùy chọn:
 </Question>
 <Question title="Intlayer có phải là phần mềm tự do và mã nguồn mở không?">
 
-Có, theo giấy phép Apache 2.0, bao gồm cả sử dụng thương mại. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) được lưu trữ là một dịch vụ trả phí tùy chọn cũng có thể được [tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
+Có, theo giấy phép Apache 2.0, bao gồm cả sử dụng thương mại. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) được lưu trữ là một dịch vụ trả phí tùy chọn cũng có thể được [tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 - [tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 
 </Question>

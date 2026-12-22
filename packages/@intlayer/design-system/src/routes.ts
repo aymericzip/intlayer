@@ -6,8 +6,8 @@
 
 // `import.meta.env` is optional-chained: this module is also loaded by plain
 // Node (a `vite.config.ts` importing it, the CLI), where `env` is undefined.
-export const App_Origin = ((import.meta as any).env?.VITE_CMS_URL ||
-  'https://app.intlayer.org') as 'https://app.intlayer.org';
+export const Studio_Origin = ((import.meta as any).env?.VITE_CMS_URL ||
+  'https://studio.intlayer.org') as 'https://studio.intlayer.org';
 export const Backend_Origin = ((import.meta as any).env?.VITE_BACKEND_URL ||
   'https://back.intlayer.org') as 'https://back.intlayer.org';
 export const Showcase_Origin = 'https://showcase.intlayer.org' as const;
@@ -48,7 +48,7 @@ export const Website_Domain = 'intlayer.org' as const;
 export const Website_Origin = `https://${Website_Domain}` as const;
 
 // ============================================================
-// App paths — relative (app.intlayer.org)
+// Studio paths — relative (studio.intlayer.org)
 // ============================================================
 export const App_Home_Path = '/' as const;
 export const App_NotFound_Path = '/404' as const;
@@ -158,106 +158,111 @@ export const getAppOnboardingFlowRoute = (step: string) =>
   `${App_Onboarding_Path}/${step}` as const;
 
 // ============================================================
-// App absolute URLs — https://app.intlayer.org
+// Studio absolute URLs — https://studio.intlayer.org
 // ============================================================
-export const App_Dashboard = App_Origin;
+export const App_Dashboard = Studio_Origin;
 export const App_Dashboard_Editor =
-  `${App_Origin}${App_Dashboard_Editor_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Editor_Path}` as const;
 export const App_Dashboard_Translate =
-  `${App_Origin}${App_Dashboard_Translate_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Translate_Path}` as const;
 export const App_Dashboard_Dictionaries =
-  `${App_Origin}${App_Dashboard_Dictionaries_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Dictionaries_Path}` as const;
 export const App_Dashboard_Collections =
-  `${App_Origin}${App_Dashboard_Collections_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Collections_Path}` as const;
 export const App_Dashboard_Variants =
-  `${App_Origin}${App_Dashboard_Variants_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Variants_Path}` as const;
 export const App_Dashboard_Projects =
-  `${App_Origin}${App_Dashboard_Projects_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Projects_Path}` as const;
 export const App_Dashboard_Tags =
-  `${App_Origin}${App_Dashboard_Tags_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Tags_Path}` as const;
 export const App_Dashboard_Flags =
-  `${App_Origin}${App_Dashboard_Flags_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Flags_Path}` as const;
 export const App_Dashboard_Experiments =
-  `${App_Origin}${App_Dashboard_Experiments_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Experiments_Path}` as const;
 export const App_Dashboard_Experiments_New =
-  `${App_Origin}${App_Dashboard_Experiments_New_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Experiments_New_Path}` as const;
 export const App_Dashboard_Organization =
-  `${App_Origin}${App_Dashboard_Organization_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Organization_Path}` as const;
 export const App_Dashboard_Profile =
-  `${App_Origin}${App_Dashboard_Profile_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Profile_Path}` as const;
 export const App_Dashboard_IDE =
-  `${App_Origin}${App_Dashboard_IDE_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_IDE_Path}` as const;
 export const App_Dashboard_Scanner =
-  `${App_Origin}${App_Dashboard_Scanner_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Scanner_Path}` as const;
 export const App_Dashboard_Analytics =
-  `${App_Origin}${App_Dashboard_Analytics_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Analytics_Path}` as const;
 export const App_Dashboard_AI_Usage =
-  `${App_Origin}${App_Dashboard_AI_Usage_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_AI_Usage_Path}` as const;
 export const App_Dashboard_Database =
-  `${App_Origin}${App_Dashboard_Database_Path}` as const;
+  `${Studio_Origin}${App_Dashboard_Database_Path}` as const;
 
-export const App_Pricing = `${App_Origin}${App_Pricing_Path}` as const;
-export const App_Affiliation = `${App_Origin}${App_Affiliation_Path}` as const;
-export const App_Demo = `${App_Origin}${App_Demo_Path}` as const;
+export const App_Pricing = `${Studio_Origin}${App_Pricing_Path}` as const;
+export const App_Affiliation =
+  `${Studio_Origin}${App_Affiliation_Path}` as const;
+export const App_Demo = `${Studio_Origin}${App_Demo_Path}` as const;
 
 export const App_ReviewerMarketplace = Marketplace_Root;
 export const App_ReviewerMarketplace_Dashboard = Marketplace_Dashboard;
 
-export const App_Auth_SignIn = `${App_Origin}${App_Auth_SignIn_Path}` as const;
-export const App_Auth_SignUp = `${App_Origin}${App_Auth_SignUp_Path}` as const;
+export const App_Auth_SignIn =
+  `${Studio_Origin}${App_Auth_SignIn_Path}` as const;
+export const App_Auth_SignUp =
+  `${Studio_Origin}${App_Auth_SignUp_Path}` as const;
 export const App_Auth_TwoFactor =
-  `${App_Origin}${App_Auth_TwoFactor_Path}` as const;
+  `${Studio_Origin}${App_Auth_TwoFactor_Path}` as const;
 export const App_Auth_AskResetPassword =
-  `${App_Origin}${App_Auth_AskResetPassword_Path}` as const;
+  `${Studio_Origin}${App_Auth_AskResetPassword_Path}` as const;
 export const App_Auth_ResetPassword =
-  `${App_Origin}${App_Auth_ResetPassword_Path}` as const;
+  `${Studio_Origin}${App_Auth_ResetPassword_Path}` as const;
 export const App_Auth_ChangePassword =
-  `${App_Origin}${App_Auth_ChangePassword_Path}` as const;
+  `${Studio_Origin}${App_Auth_ChangePassword_Path}` as const;
 
-export const App_Admin = `${App_Origin}${App_Admin_Path}` as const;
-export const App_Admin_Users = `${App_Origin}${App_Admin_Users_Path}` as const;
+export const App_Admin = `${Studio_Origin}${App_Admin_Path}` as const;
+export const App_Admin_Users =
+  `${Studio_Origin}${App_Admin_Users_Path}` as const;
 export const App_Admin_Organizations =
-  `${App_Origin}${App_Admin_Organizations_Path}` as const;
+  `${Studio_Origin}${App_Admin_Organizations_Path}` as const;
 export const App_Admin_Projects =
-  `${App_Origin}${App_Admin_Projects_Path}` as const;
+  `${Studio_Origin}${App_Admin_Projects_Path}` as const;
 export const App_Admin_Dashboard =
-  `${App_Origin}${App_Admin_Dashboard_Path}` as const;
+  `${Studio_Origin}${App_Admin_Dashboard_Path}` as const;
 export const App_Admin_Management =
-  `${App_Origin}${App_Admin_Management_Path}` as const;
+  `${Studio_Origin}${App_Admin_Management_Path}` as const;
 export const App_Admin_Discussions =
-  `${App_Origin}${App_Admin_Discussions_Path}` as const;
-export const App_Admin_Scans = `${App_Origin}${App_Admin_Scans_Path}` as const;
+  `${Studio_Origin}${App_Admin_Discussions_Path}` as const;
+export const App_Admin_Scans =
+  `${Studio_Origin}${App_Admin_Scans_Path}` as const;
 export const App_Admin_BlogComments =
-  `${App_Origin}${App_Admin_BlogComments_Path}` as const;
+  `${Studio_Origin}${App_Admin_BlogComments_Path}` as const;
 export const App_Admin_Affiliate =
-  `${App_Origin}${App_Admin_Affiliate_Path}` as const;
+  `${Studio_Origin}${App_Admin_Affiliate_Path}` as const;
 export const App_Admin_PromoCodes =
-  `${App_Origin}${App_Admin_PromoCodes_Path}` as const;
+  `${Studio_Origin}${App_Admin_PromoCodes_Path}` as const;
 export const App_Admin_Reviewers =
-  `${App_Origin}${App_Admin_Reviewers_Path}` as const;
+  `${Studio_Origin}${App_Admin_Reviewers_Path}` as const;
 
-export const App_Onboarding = `${App_Origin}${App_Onboarding_Path}` as const;
+export const App_Onboarding = `${Studio_Origin}${App_Onboarding_Path}` as const;
 
 export const getAppAdminUserAbsoluteRoute = (id: string) =>
-  `${App_Origin}${App_Admin_Users_Path}/${id}` as const;
+  `${Studio_Origin}${App_Admin_Users_Path}/${id}` as const;
 export const getAppAdminOrganizationAbsoluteRoute = (id: string) =>
-  `${App_Origin}${App_Admin_Organizations_Path}/${id}` as const;
+  `${Studio_Origin}${App_Admin_Organizations_Path}/${id}` as const;
 export const getAppAdminProjectAbsoluteRoute = (id: string) =>
-  `${App_Origin}${App_Admin_Projects_Path}/${id}` as const;
+  `${Studio_Origin}${App_Admin_Projects_Path}/${id}` as const;
 export const getAppOnboardingFlowAbsoluteRoute = (
   step: string,
   plan: string,
   period?: string
 ) =>
   period
-    ? `${App_Origin}${App_Onboarding_Path}/${step}/${plan}/${period}`
-    : (`${App_Origin}${App_Onboarding_Path}/${step}/${plan}` as const);
+    ? `${Studio_Origin}${App_Onboarding_Path}/${step}/${plan}/${period}`
+    : (`${Studio_Origin}${App_Onboarding_Path}/${step}/${plan}` as const);
 
 // ============================================================
 // Website paths — relative (intlayer.org)
 // ============================================================
 export const Website_Home_Path = '/' as const;
-export const Website_CMS_Path = '/cms' as const;
+export const Website_Studio_Path = '/studio' as const;
 export const Website_TMS_Path = '/tms' as const;
 export const Website_Translate_Path = '/translate' as const;
 export const Website_Markdown_Path = '/markdown' as const;
@@ -287,7 +292,7 @@ export const Website_Doc_Search_Path = '/doc/search' as const;
 export const Website_Doc_Chat_Path = '/doc/chat' as const;
 export const Website_Doc_IntlayerVisualEditor_Path =
   '/doc/concept/editor' as const;
-export const Website_Doc_IntlayerCMS_Path = '/doc/concept/cms' as const;
+export const Website_Doc_IntlayerStudio_Path = '/doc/concept/studio' as const;
 export const Website_Doc_SelfHosting_Path = '/doc/self-hosting' as const;
 export const Website_Doc_Database_Path = '/doc/concept/database' as const;
 export const Website_Doc_Analytics_Path = '/doc/concept/analytics' as const;
@@ -390,7 +395,8 @@ export const Website_Contributors_Path = '/contributors' as const;
 // Website absolute URLs — https://intlayer.org
 // ============================================================
 export const Website_Home = `${Website_Origin}${Website_Home_Path}` as const;
-export const Website_CMS = `${Website_Origin}${Website_CMS_Path}` as const;
+export const Website_Studio =
+  `${Website_Origin}${Website_Studio_Path}` as const;
 export const Website_TMS = `${Website_Origin}${Website_TMS_Path}` as const;
 export const Website_Translate =
   `${Website_Origin}${Website_Translate_Path}` as const;
@@ -449,8 +455,8 @@ export const Website_Doc_Chat =
   `${Website_Origin}${Website_Doc_Chat_Path}` as const;
 export const Website_Doc_IntlayerVisualEditor =
   `${Website_Origin}${Website_Doc_IntlayerVisualEditor_Path}` as const;
-export const Website_Doc_IntlayerCMS =
-  `${Website_Origin}${Website_Doc_IntlayerCMS_Path}` as const;
+export const Website_Doc_IntlayerStudio =
+  `${Website_Origin}${Website_Doc_IntlayerStudio_Path}` as const;
 export const Website_Doc_SelfHosting =
   `${Website_Origin}${Website_Doc_SelfHosting_Path}` as const;
 export const Website_Doc_Markdown =
@@ -557,7 +563,7 @@ export const Doc_Why_Path = '/why' as const;
 export const Doc_Search_Path = '/search' as const;
 export const Doc_Chat_Path = '/chat' as const;
 export const Doc_IntlayerVisualEditor_Path = '/concept/editor' as const;
-export const Doc_IntlayerCMS_Path = '/concept/cms' as const;
+export const Doc_IntlayerStudio_Path = '/concept/studio' as const;
 
 export const Doc_ReleasesV6_Path = '/releases/v6' as const;
 export const Doc_ReleasesV7_Path = '/releases/v7' as const;

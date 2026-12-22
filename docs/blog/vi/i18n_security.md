@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "Bảo mật i18n: sửa đổi nội dung, XSS và rủi ro chuỗi cung ứng"
 description: "Ai có thể đổi văn bản trên website của bạn? Bề mặt tấn công, cảnh báo, tốc độ vá lỗi và chuỗi cung ứng của mười thư viện i18n, so với cách biên dịch của Intlayer."
@@ -202,7 +202,7 @@ Hàm [`file()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/di
 
 ### CMS và live sync
 
-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) đưa mô hình từ xa trở lại, với hai đường vào production:
+[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) đưa mô hình từ xa trở lại, với hai đường vào production:
 
 - **Kéo lúc build.** Khi build có thông tin xác thực CMS, từ điển từ xa được hợp nhất với cục bộ. Sửa đổi đến người dùng ở lần triển khai tiếp theo, không cần commit.
 - **Lấy lúc runtime.** Với `importMode: "fetch"` và server live sync, sửa đổi đến người dùng không cần build. Phục vụ live sync qua HTTPS và coi là hạ tầng production.

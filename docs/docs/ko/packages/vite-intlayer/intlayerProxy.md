@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: intlayerProxy Vite 플러그인 문서 | vite-intlayer
 description: Vite dev/preview 서버 및 프로덕션 SSR용 언어 라우팅 미들웨어입니다. 언어 감지, URL 리다이렉트 및 내부 재작성을 처리합니다.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "더 이상 사용되지 않는 export 제거"
   - version: 9.0.0
     date: 2026-06-25
     changes: "configOptions가 단일 options 객체로 병합됨; proxy가 intlayer()에 번들로 포함됨"
@@ -166,7 +169,6 @@ Nitro 핸들러는 h3 v2의 Web Fetch API 이벤트 모델( `fromNodeMiddleware`
 
 ## 사용되지 않는 별칭 (Deprecated)
 
-| 사용되지 않는 내보내기     | 대체품          |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| 사용되지 않는 내보내기 | 대체품          |
+| ---------------------- | --------------- |
+| `intlayerMiddleware`   | `intlayerProxy` |

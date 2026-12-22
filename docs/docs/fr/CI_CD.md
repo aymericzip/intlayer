@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intégration CI/CD d'Intlayer pour les traductions"
 description: Apprenez comment intégrer Intlayer dans votre pipeline CI/CD pour la gestion et le déploiement automatisés du contenu.
@@ -31,9 +31,9 @@ Intlayer permet la génération automatique des traductions pour vos fichiers de
 
 <TOC/>
 
-## Utilisation du CMS
+## Utilisation de Studio
 
-Avec Intlayer, vous pouvez adopter un flux de travail où une seule locale est déclarée localement, tandis que toutes les traductions sont gérées à distance via le CMS. Cela permet de détacher complètement le contenu et les traductions de la base de code, offrant plus de flexibilité aux éditeurs de contenu et permettant le rechargement dynamique du contenu (pas besoin de reconstruire l'application pour appliquer les modifications).
+Avec Intlayer, vous pouvez adopter un flux de travail où une seule locale est déclarée localement, tandis que toutes les traductions sont gérées à distance via Studio. Cela permet de détacher complètement le contenu et les traductions de la base de code, offrant plus de flexibilité aux éditeurs de contenu et permettant le rechargement dynamique du contenu (pas besoin de reconstruire l'application pour appliquer les modifications).
 
 ### Exemple de Configuration
 
@@ -47,12 +47,12 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    applicationURL: process.env.APPLICATION_URL, // URL de l'application utilisée par le CMS
+    applicationURL: process.env.APPLICATION_URL, // URL de l'application utilisée par Studio
 
-    clientId: process.env.INTLAYER_CLIENT_ID, // Identifiants du CMS
+    clientId: process.env.INTLAYER_CLIENT_ID, // Identifiants de Studio
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     dictionaryPriorityStrategy: "distant_first", // Le contenu distant a la priorité
   },
   ai: {
@@ -63,9 +63,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Pour en savoir plus sur le CMS, consultez la [documentation officielle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md).
+Pour en savoir plus sur Studio, consultez la [documentation officielle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md).
 
-- [CMS Intlayer : externaliser votre contenu multilingue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 
 ## Utilisation de Husky
 

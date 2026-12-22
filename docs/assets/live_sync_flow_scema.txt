@@ -1,6 +1,6 @@
 flowchart LR
   %% Sources
-  CMS[(Intlayer CMS)]
+  CMS[(Intlayer Studio)]
   BE[(Backend / Webhook Receiver)]
   LSS[Live Sync Server]
 

@@ -25,7 +25,7 @@ let savedAppUrl: string | undefined;
 
 beforeEach(() => {
   savedAppUrl = process.env.APP_URL;
-  process.env.APP_URL = 'https://app.intlayer.org';
+  process.env.APP_URL = 'https://studio.intlayer.org';
   app = buildApp();
 });
 
@@ -54,7 +54,10 @@ describe('csrfMiddleware', () => {
     const response = await app.inject({
       method: 'POST',
       url: '/api/dictionary',
-      headers: { cookie: SESSION_COOKIE, origin: 'https://app.intlayer.org' },
+      headers: {
+        cookie: SESSION_COOKIE,
+        origin: 'https://studio.intlayer.org',
+      },
     });
 
     expect(response.statusCode).toBe(200);

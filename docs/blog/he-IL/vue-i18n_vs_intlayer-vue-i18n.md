@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "vue-i18n מול @intlayer/vue-i18n: אותו API, חבילה שונה לחלוטין"
 description: "אפליקציית Vue 3 שומרת על קריאות ה-vue-i18n שלה, המוגשות דרך מתאם @intlayer/vue-i18n. מדידת גודל JavaScript לכל דף, משקל בזמן ריצה, גודל רכיבים ודליפת מחרוזות."
@@ -292,9 +292,9 @@ export const i18n = createI18n({ locale: "en" });
 </Accordion>
 <Accordion header="טעינת הודעות בזמן ריצה אינה נתמכת">
 
-`setLocaleMessage()` ו-`mergeLocaleMessage()` מציגות אזהרה ואינן פועלות. עבור תרגומים הנשלפים מ-CMS בזמן ריצה, יש להשתמש ב-[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md), או בפקודות `intlayer pull` ו-`push`.
+`setLocaleMessage()` ו-`mergeLocaleMessage()` מציגות אזהרה ואינן פועלות. עבור תרגומים הנשלפים מ-CMS בזמן ריצה, יש להשתמש ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md), או בפקודות `intlayer pull` ו-`push`.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="messages משמש כנסיגה, אינו חינמי">
@@ -397,7 +397,7 @@ export const i18n = createI18n({ locale: "en" });
 - [אופטימיזציית חבילה (Bundle optimization)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
 - [קומפיילר Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [תרגום באמצעות AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md)
 
 דוחות השוואת ביצועים:

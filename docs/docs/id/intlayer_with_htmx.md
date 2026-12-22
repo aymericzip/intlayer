@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "htmx i18n - Panduan lengkap untuk menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer dengan htmx: render fragmen HTML terjemahan di server, deteksi locale per request, dan ganti bahasa tanpa SPA."
@@ -307,7 +307,8 @@ Secara default, locale diambil dari cookie `INTLAYER_LOCALE`, kemudian header `x
 Tulis renderer fragment Anda sebagai fungsi murni dari sebuah locale, dan berikan locale yang telah diselesaikan middleware. Meneruskannya secara eksplisit membuat fragment tetap terikat pada permintaan yang memintanya, di server mana pun Anda berada.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
-import { currency, getIntlayer, type Locale } from "intlayer";
+import { getIntlayer, type Locale } from "intlayer";
+import { currency } from "intlayer/format";
 
 const HTML_ENTITIES: Record<string, string> = {
   "&": "&amp;",
@@ -663,9 +664,9 @@ Untuk detail lebih lanjut tentang cara menggunakan ekstensi, lihat [dokumentasi 
 
 ### Lanjutkan Lebih Jauh
 
-Untuk lanjutkan lebih jauh, Anda dapat meneksternalisasi konten Anda menggunakan [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md), sehingga penerjemah dapat mengubah teks tanpa deployment.
+Untuk lanjutkan lebih jauh, Anda dapat meneksternalisasi konten Anda menggunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md), sehingga penerjemah dapat mengubah teks tanpa deployment.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 ## Pertanyaan yang Sering Diajukan
 
@@ -701,7 +702,7 @@ Layani halaman Anda di bawah awalan lokal (`/fr/cart`) dan baca lokal dari jalur
 </Question>
 <Question title="Apakah saya harus escape nilai yang diterjemahkan?">
 
-Ya, untuk apa pun yang Anda interpolasi ke dalam template string, persis seperti nilai dinamis lainnya. Konten yang berasal dari CMS atau dari penerjemah bukanlah markup yang Anda kontrol. Langkah 5 menunjukkan escaper minimal.
+Ya, untuk apa pun yang Anda interpolasi ke dalam template string, persis seperti nilai dinamis lainnya. Konten yang berasal dari Intlayer Studio atau dari penerjemah bukanlah markup yang Anda kontrol. Langkah 5 menunjukkan escaper minimal.
 
 </Question>
 <Question title="Bisakah konten yang sama melayani respons API saya juga?">
@@ -761,9 +762,9 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Apakah Intlayer gratis dan open source?">
 
-Ya, di bawah lisensi Apache 2.0, penggunaan komersial termasuk. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) yang di-host adalah layanan berbayar opsional yang juga dapat [di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
+Ya, di bawah lisensi Apache 2.0, penggunaan komersial termasuk. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) yang di-host adalah layanan berbayar opsional yang juga dapat [di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 - [di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
 
 </Question>

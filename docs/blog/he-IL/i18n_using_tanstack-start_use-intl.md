@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "TanStack Start i18n עם use-intl: מדריך הגדרה מלא לשנת 2026"
 description: "תרגמו את אפליקציית ה-TanStack Start שלכם עם use-intl: ניתוב שפות, הודעות מוקלדות, SSR, hreflang, sitemap ו-robots.txt, כולל נתוני ביצועים (benchmark) של גודל ה-bundle."
@@ -1148,7 +1148,7 @@ export const getServerLocale = createServerFn().handler(() => {
 - **בדיקת תרגומים חסרים** ב-CI או בבדיקות יחידה. ראו [בדיקת תרגומים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/testing.md).
 - **תרגום באמצעות בינה מלאכותית (AI)** תוך שימוש במפתח API ובספק לבחירתכם: הפקודה `npx intlayer fill` מתרגמת מפתחות חסרים בהתבסס על הקשר האפליקציה. ראו [מילוי אוטומטי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md) ואת ה-[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
 - **שמרו את קבצי ה-JSON שלכם** כמקור האמת באמצעות [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
-- **עריכת תוכן ויזואלית** בעזרת [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) ו-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md), כך שחברי צוות שאינם מפתחים יוכלו לעדכן תרגומים.
+- **עריכת תוכן ויזואלית** בעזרת [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) ו-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md), כך שחברי צוות שאינם מפתחים יוכלו לעדכן תרגומים.
 - **הענקת הקשר לסוכני AI** באמצעות [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md) ו-[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md).
 - **סריקת האתר הפעיל שלכם** לזיהוי תגיות `hreflang` חסרות, קישורי canonical שגויים וזליגות שפה באמצעות [פקודת scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/scan.md).
 

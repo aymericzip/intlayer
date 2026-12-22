@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
-import { type CompatCallerConfig, createPruneContext } from '@intlayer/babel';
+import { createPruneContext } from '@intlayer/babel';
+import type { CallerDescriptor } from '@intlayer/config/callers';
 import { BLUE } from '@intlayer/config/colors';
 import {
   formatDictionarySelectorEnvVar,
@@ -70,7 +71,7 @@ export type IntlayerPluginOptions = GetConfigurationOptions & {
    * Defined by each compat adapter package; the core `vite-intlayer` package
    * ships with an empty default to stay framework-agnostic.
    */
-  compatCallers?: CompatCallerConfig[];
+  compatCallers?: CallerDescriptor[];
 
   /**
    * Options forwarded to the bundled locale-routing proxy (`intlayerProxy`).
@@ -125,9 +126,8 @@ export type IntlayerPluginOptions = GetConfigurationOptions & {
  * });
  *
  * ```
- * @deprecated Rename to intlayer instead
  */
-export const intlayerPlugin = (
+export const intlayer = (
   configOptions?: IntlayerPluginOptions
 ): PluginOption => {
   const { compatCallers, proxy, navigation, ...getConfigOptions } =
@@ -152,8 +152,8 @@ export const intlayerPlugin = (
         const isPreviewCommand =
           env.command === 'serve' && env.mode === 'production';
 
-        // But if liveSync is enabled, ensure the data are fresh
-        const isLiveSyncEnabled = intlayerConfig.liveSync.enabled;
+        // But if Live Content is enabled, ensure the data are fresh
+        const isLiveSyncEnabled = intlayerConfig.liveContent.enabled;
 
         return !isPreviewCommand || isLiveSyncEnabled;
       },
@@ -378,28 +378,3 @@ export const intlayerPlugin = (
 
   return plugins;
 };
-
-/**
- * A Vite plugin that integrates Intlayer configuration into the build process
- *
- * ```ts
- * // Example usage of the plugin in a Vite configuration
- * export default defineConfig({
- *   plugins: [ intlayer() ],
- * });
- * ```
- */
-export const intlayer = intlayerPlugin;
-/**
- * @deprecated Rename to intlayer instead
- *
- * A Vite plugin that integrates Intlayer configuration into the build process
- *
- * ```ts
- * // Example usage of the plugin in a Vite configuration
- * export default defineConfig({
- *   plugins: [ intlayer() ],
- * });
- * ```
- */
-export const intLayerPlugin = intlayerPlugin;

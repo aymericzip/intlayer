@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer CLI: बहुभाषी ऐप के लिए सभी कमांड"
 description: अपनी बहुभाषी वेबसाइट को प्रबंधित करने के लिए Intlayer CLI का उपयोग करने का तरीका जानें। मिनटों में अपना प्रोजेक्ट सेट करने के लिए इस ऑनलाइन दस्तावेज़ीकरण के चरणों का पालन करें।
@@ -138,7 +138,7 @@ Intlayer कई कॉन्फ़िगरेशन फ़ाइल प्र�
 
 ### प्रमाणीकरण (Authentication)
 
-- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/login.md)** - Intlayer CMS के साथ प्रमाणित हों और एक्सेस क्रेडेंशियल प्राप्त करें
+- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/login.md)** - Intlayer Studio के साथ प्रमाणित हों और एक्सेस क्रेडेंशियल प्राप्त करें
 
 > `intlayer login` एक **access key** (`clientId` / `clientSecret`) जारी करता है जिसका उपयोग हर credentialed command करता है। secret एक server-side credential है और कभी भी आपके client bundle तक नहीं पहुंचता, [Keeping the access key safe](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/login.md#keeping-the-access-key-safe) देखें।
 
@@ -176,10 +176,10 @@ Intlayer कई कॉन्फ़िगरेशन फ़ाइल प्र�
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/doc-review.md)
 
-### संपादक और लाइव सिंक (Editor and Live Sync)
+### संपादक और लाइव सिंक (Editor and Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
+- [Live Content कमांड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
 
 ### ऑडिटिंग और डायग्नोस्टिक्स
 

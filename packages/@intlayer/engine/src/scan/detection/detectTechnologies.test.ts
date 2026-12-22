@@ -228,7 +228,7 @@ describe('detectTechnologies', () => {
     ).toEqual([]);
   });
 
-  it('only reports the Intlayer CMS when the editor is enabled', () => {
+  it('only reports Intlayer Studio when the editor is enabled', () => {
     const config = (enabled: string) =>
       `const a="INTLAYER_NODE_TYPE_";backendURL:\`https://back.intlayer.org\`,port:8e3,enabled:${enabled}`;
     expect(detectedIds({ scripts: [config('!1')] })).not.toContain(

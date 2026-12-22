@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer scan: ביקורת i18n ו-SEO של אתר אינטרנט"
 description: למד כיצד להשתמש בפקודת scan של Intlayer CLI כדי למדוד את גודל הדף ולבצע ביקורת על תקינות ה-i18n וה-SEO של כל אתר אינטרנט.
@@ -157,30 +157,30 @@ Bundle locale weight:
 
 ## מחסנית טכנולוגית שזוהתה (Detected stack)
 
-פריימוורקים, ספריות i18n (כגון Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), מערכות ניהול תרגום (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer CMS) ושרתי פרוקסי לתרגום (Weglot, Localize, GTranslate…) מזוהים מתוך ה-HTML, המשאבים הנטענים ובאנדלי ה-JavaScript. מצב Deep בודק גם משתנים גלובליים על גבי window ועוגיות (cookies).
+פריימוורקים, ספריות i18n (כגון Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), מערכות ניהול תרגום (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer Studio) ושרתי פרוקסי לתרגום (Weglot, Localize, GTranslate…) מזוהים מתוך ה-HTML, המשאבים הנטענים ובאנדלי ה-JavaScript. מצב Deep בודק גם משתנים גלובליים על גבי window ועוגיות (cookies).
 
 ## מה נבדק
 
-| בדיקה                           | תיאור                                                                                  | משקל בציון |
-| ------------------------------- | -------------------------------------------------------------------------------------- | ---------- |
-| `html lang`                     | `<html lang>` קיים וכולל תגית BCP 47 חוקית                                             | 9          |
-| `html dir`                      | `dir="rtl"` מוגדר עבור שפות הנכתבות מימין לשמאל (`ltr` הוא ברירת המחדל)                | 3          |
-| `locale signals consistent`     | `<html lang>`, שפת ה-URL ורשומת ה-hreflang העצמית תואמות                               | 5          |
-| `og:locale`                     | `og:locale` מוגדר ותואם ל-`<html lang>`                                                | 3          |
-| `canonical`                     | קיים קישור קנוני ואינו מצביע על גרסת שפה אחרת                                          | 10         |
-| `hreflang`                      | קיימות תגיות hreflang, עם קודים חוקיים, כתובות מוחלטות, ללא כפילויות ועם הפניה עצמית   | 9          |
-| `x-default hreflang`            | קיימת חלופת hreflang מסוג `x-default`                                                  | 7          |
-| `hreflang alternates link back` | החלופות מחזירות תשובת 200, אינן מופנות מחדש, מקשרות בחזרה ומצהירות על השפה             | 8          |
-| `localized links`               | קישורים פנימיים מצביעים על שפת הדף                                                     | 8          |
-| `all links keep the locale`     | אין קישור פנימי שמחליף או משמיט את השפה                                                | 6          |
-| `language switcher`             | קיימים קישורי `<a href>` הניתנים לסריקה אל גרסאות השפה האחרות                          | 6          |
-| `robots.txt present`            | הקובץ `/robots.txt` מחזיר תשובת 200                                                    | 10         |
-| `robots.txt localized URLs`     | האתר או כתובות ה-URL המתורגמות שלו אינם חסומים עבור Googlebot                          | 8          |
+| בדיקה                           | תיאור                                                                                | משקל בציון |
+| ------------------------------- | ------------------------------------------------------------------------------------ | ---------- |
+| `html lang`                     | `<html lang>` קיים וכולל תגית BCP 47 חוקית                                           | 9          |
+| `html dir`                      | `dir="rtl"` מוגדר עבור שפות הנכתבות מימין לשמאל (`ltr` הוא ברירת המחדל)              | 3          |
+| `locale signals consistent`     | `<html lang>`, שפת ה-URL ורשומת ה-hreflang העצמית תואמות                             | 5          |
+| `og:locale`                     | `og:locale` מוגדר ותואם ל-`<html lang>`                                              | 3          |
+| `canonical`                     | קיים קישור קנוני ואינו מצביע על גרסת שפה אחרת                                        | 10         |
+| `hreflang`                      | קיימות תגיות hreflang, עם קודים חוקיים, כתובות מוחלטות, ללא כפילויות ועם הפניה עצמית | 9          |
+| `x-default hreflang`            | קיימת חלופת hreflang מסוג `x-default`                                                | 7          |
+| `hreflang alternates link back` | החלופות מחזירות תשובת 200, אינן מופנות מחדש, מקשרות בחזרה ומצהירות על השפה           | 8          |
+| `localized links`               | קישורים פנימיים מצביעים על שפת הדף                                                   | 8          |
+| `all links keep the locale`     | אין קישור פנימי שמחליף או משמיט את השפה                                              | 6          |
+| `language switcher`             | קיימים קישורי `<a href>` הניתנים לסריקה אל גרסאות השפה האחרות                        | 6          |
+| `robots.txt present`            | הקובץ `/robots.txt` מחזיר תשובת 200                                                  | 10         |
+| `robots.txt localized URLs`     | האתר או כתובות ה-URL המתורגמות שלו אינם חסומים עבור Googlebot                        | 8          |
 | `sitemap present`               | מפת אתר נמצאה (הוראות `Sitemap:` ב-robots.txt,‏ `/sitemap.xml`,‏ `/sitemap_index.xml`) | 10         |
-| `sitemap locale coverage`       | כל שפה רשומה, ורשומות עם חלופות רושמות גם את עצמן                                      | 9          |
-| `sitemap alternates`            | מפת האתר מכילה קישורי חלופה של `hreflang`                                              | 8          |
-| `sitemap x-default`             | מפת האתר מכילה `x-default` עבור hreflang                                               | 7          |
-| `unused bundle content`         | באנדל ה-JS הראשי אינו כולל תרגומים של שפות אחרות                                       | 8          |
+| `sitemap locale coverage`       | כל שפה רשומה, ורשומות עם חלופות רושמות גם את עצמן                                    | 9          |
+| `sitemap alternates`            | מפת האתר מכילה קישורי חלופה של `hreflang`                                            | 8          |
+| `sitemap x-default`             | מפת האתר מכילה `x-default` עבור hreflang                                             | 7          |
+| `unused bundle content`         | באנדל ה-JS הראשי אינו כולל תרגומים של שפות אחרות                                     | 8          |
 
 אזהרה מקבלת מחצית מהמשקל. הציון הסופי הוא הסכום המשוקלל של הבדיקות שרצו, מבוטא באחוזים (0 עד 100). בדיקות שנכשלות מדפיסות את הבעיות הראשונות שנמצאו; השתמש ב-`--json` לפרטים המלאים.
 

@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login: đăng nhập vào CMS"
-description: Tìm hiểu cách sử dụng lệnh login của Intlayer CLI để xác thực với Intlayer CMS và lấy thông tin truy cập.
+title: "intlayer login: đăng nhập vào Studio"
+description: Tìm hiểu cách sử dụng lệnh login của Intlayer CLI để xác thực với Intlayer Studio và lấy thông tin truy cập.
 keywords:
   - CLI
   - Login
   - Authentication
-  - CMS
+  - Studio
   - Intlayer
   - Credentials
 slugs:
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Mô tả
 
-Lệnh `login` của Intlayer CLI cho phép bạn xác thực với Intlayer CMS. Lệnh này tự động mở trình duyệt mặc định của bạn để hoàn tất quá trình xác thực và nhận các thông tin xác thực cần thiết (Client ID và Client Secret) để sử dụng dịch vụ Intlayer.
+Lệnh `login` của Intlayer CLI cho phép bạn xác thực với Intlayer Studio. Lệnh này tự động mở trình duyệt mặc định của bạn để hoàn tất quá trình xác thực và nhận các thông tin xác thực cần thiết (Client ID và Client Secret) để sử dụng dịch vụ Intlayer.
 
 ## Cách sử dụng
 
@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Tùy chọn
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
-Chỉ định URL của Intlayer CMS để kết nối và thực hiện xác thực.
+Chỉ định URL của Intlayer Studio để kết nối và thực hiện xác thực.
 
 - **Loại**: `string`
-- **Mặc định**: Giá trị cấu hình trong `intlayer.config.*` hoặc `https://intlayer.org`
+- **Mặc định**: Giá trị cấu hình trong `studio.url` hoặc `https://studio.intlayer.org`
 - **Ví dụ**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Tùy chọn cấu hình
@@ -87,10 +87,10 @@ Bạn cũng có thể sử dụng các tùy chọn cấu hình chung:
 
 ## Cách hoạt động
 
-1. **Khởi động máy chủ cục bộ**: Lệnh khởi động một HTTP server cục bộ trên một cổng ngẫu nhiên để nhận thông tin xác thực từ CMS
+1. **Khởi động máy chủ cục bộ**: Lệnh khởi động một HTTP server cục bộ trên một cổng ngẫu nhiên để nhận thông tin xác thực từ Studio
 2. **Mở trình duyệt**: Lệnh tự động mở trình duyệt mặc định của bạn tới URL đăng nhập của CMS
 3. **Xác thực**: Hoàn tất xác thực trong trình duyệt bằng tài khoản Intlayer của bạn
-4. **Nhận thông tin xác thực**: Máy chủ cục bộ nhận Client ID và Client Secret từ CMS
+4. **Nhận thông tin xác thực**: Máy chủ cục bộ nhận Client ID và Client Secret từ Studio
 5. **Hướng dẫn**: Lệnh hiển thị hướng dẫn để cấu hình thông tin xác thực trong dự án của bạn
 
 ## Đầu ra
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
     clientId: process.env.INTLAYER_CLIENT_ID,
@@ -147,7 +147,7 @@ Intlayer thực thi điều này thay vì chỉ ghi tài liệu:
 - `clientSecret` bị **loại bỏ khỏi cấu hình mà bundler của bạn inline**, do đó nó không thể đến được browser bundle cho dù bạn sử dụng framework integration nào. Nó chỉ được đọc phía máy chủ, tại runtime, từ môi trường.
 - `clientId` khác: nó là **public** project key, an toàn để ship, và được sử dụng bởi [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md#configuration) để lấy một token có thời hạn ngắn, chỉ dùng cho ingest.
 
-Chỉ cần comment `clientId` là đủ để vô hiệu hóa mọi hành vi có xác thực (fetching từ điển từ xa, truy cập CMS, analytics) thậm chí khi các biến môi trường vẫn được định nghĩa.
+Chỉ cần comment `clientId` là đủ để vô hiệu hóa mọi hành vi có xác thực (fetching từ điển từ xa, truy cập Studio, analytics) thậm chí khi các biến môi trường vẫn được định nghĩa.
 
 Đối với CI pipelines, hãy ưu tiên cờ `--ci`, nó chèn các thông tin xác thực trong suốt một lần chạy duy nhất thay vì duy trì chúng.
 
@@ -157,22 +157,22 @@ Nếu trình duyệt không tự mở, bạn có thể truy cập thủ công UR
 
 ## Ví dụ
 
-### Đăng nhập với URL CMS tùy chỉnh
+### Đăng nhập với URL Studio tùy chỉnh
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Đăng nhập với file môi trường cụ thể
@@ -247,4 +247,4 @@ Sau khi hoàn tất đăng nhập:
 
 - [Tài liệu CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)
 - [Cấu hình Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
-- [CMS của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)

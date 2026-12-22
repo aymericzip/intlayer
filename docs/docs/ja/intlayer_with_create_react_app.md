@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 3
 title: "Create React App の i18n：翻訳の完全ガイド"
 description: "Create React App プロジェクトに Intlayer を導入：コンポーネント隣の型付きコンテンツ、言語切り替え、ロケールごとに読み込まれる翻訳。"
@@ -79,9 +79,9 @@ Intlayerは、**コンポーネントレベルのコンテンツスコーピン�
 </Accordion>
 <Accordion header="自動化">
 
-自前の AI プロバイダーの API 利用料のみで、好みの LLM を使って CI/CD パイプライン内で翻訳を自動化します。 Intlayer は、コンテンツ抽出を自動化する **コンパイラー** と、**バックグラウンド翻訳**を支援する [Web プラットフォーム](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md) も提供します。
+自前の AI プロバイダーの API 利用料のみで、好みの LLM を使って CI/CD パイプライン内で翻訳を自動化します。 Intlayer は、コンテンツ抽出を自動化する **コンパイラー** と、**バックグラウンド翻訳**を支援する [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) も提供します。
 
-- [Web プラットフォーム](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Web プラットフォーム](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="パフォーマンス">
@@ -91,10 +91,10 @@ Intlayerは、**コンポーネントレベルのコンテンツスコーピン�
 </Accordion>
 <Accordion header="非エンジニアとの連携・スケール">
 
-Intlayer は単なる i18n ソリューションではなく、**セルフホスト可能な[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)** と **[完全な CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)** を提供します。 **リアルタイム**で多言語コンテンツを管理できるようになり、翻訳者、コピーライター、その他のチームメンバーとのコラボレーションがシームレスになります。コンテンツはローカルおよび/またはリモートに保存できます。
+Intlayer は単なる i18n ソリューションではなく、**セルフホスト可能な[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)** と **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)** を提供します。 **リアルタイム**で多言語コンテンツを管理できるようになり、翻訳者、コピーライター、その他のチームメンバーとのコラボレーションがシームレスになります。コンテンツはローカルおよび/またはリモートに保存できます。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
-- [完全な CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -129,7 +129,7 @@ bunx intlayer init --interactive
 - Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
 - プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
 
-`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、Studio。
 
 > AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
 
@@ -356,7 +356,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> デフォルトでは、デフォルトロケールにはルートがプレフィックスされません。デフォルトロケールをプレフィックスしたい場合は、設定で`middleware.prefixDefault`オプションを`true`に設定できます。詳細については、[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+> デフォルトでは、デフォルトロケールにはルートがプレフィックスされません。デフォルトロケールをプレフィックスしたい場合は、設定で`routing.mode`オプションを`'prefix-all'`に設定できます。詳細については、[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
@@ -365,7 +365,13 @@ const LocaleSwitcher = () => {
 ```tsx fileName="src/components/LocaleRouter.tsx"  codeFormat="typescript"
 // 必要な依存関係と関数をインポート
 // 必要な依存関係と関数をインポート
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // 'intlayer'からのユーティリティ関数と型
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // 'intlayer'からのユーティリティ関数と型
+import { routing } from "@intlayer/config/built";
 import type { FC, PropsWithChildren } from "react"; // Reactの型
 import { IntlayerProvider } from "react-intlayer"; // 国際化コンテキスト用プロバイダー
 import {
@@ -376,9 +382,8 @@ import {
   useLocation,
 } from "react-router-dom"; // ナビゲーション管理用のルーターコンポーネント
 
-// Intlayerからの設定を分解
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// デフォルトロケールにプレフィックスが付くのは `prefix-all` ルーティングモードのみ
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * ローカライズを処理し、適切なロケールコンテキストで子要素をラップするコンポーネント。
@@ -399,9 +404,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * middleware.prefixDefaultがtrueの場合、デフォルトロケールは常にプレフィックスされるべきです。
+   * prefixDefaultがtrueの場合、デフォルトロケールは常にプレフィックスされるべきです。
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // ロケールを検証
     if (!locale || !locales.includes(locale)) {
       // 更新されたパスでデフォルトロケールにリダイレクト
@@ -419,7 +424,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * middleware.prefixDefaultがfalseの場合、デフォルトロケールはプレフィックスされない。
+     * prefixDefaultがfalseの場合、デフォルトロケールはプレフィックスされない。
      * 現在のロケールが有効であり、デフォルトロケールでないことを確認。
      */
     if (
@@ -449,9 +454,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // ロケールをキャプチャするルートパターン（例：/en/、/fr/）とその後のすべてのパスを一致
@@ -463,7 +466,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // デフォルトロケールのプレフィックスが無効な場合、ルートパスで直接子要素をレンダリング
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={
@@ -798,10 +801,10 @@ Intlayer を使った開発体験を向上させるために、公式の **Intla
 
 ### さらに進むには
 
-さらに進みたい場合は、[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を実装するか、[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)を使ってコンテンツを外部化することができます。
+さらに進みたい場合は、[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を実装するか、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を使ってコンテンツを外部化することができます。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 ## よくある質問
 
@@ -811,7 +814,7 @@ Intlayer を使った開発体験を向上させるために、公式の **Intla
 
 - **`react-i18next` / `i18next`**: 最も普及しており、実行時にJSONネームスペースがロードされます。
 - **`react-intl`** および **`Lingui`**: ICUメッセージ形式で、抽出ベースです。
-- **`Intlayer`**: 最も先進的なソリューションです。コンテンツはコードベースのどこにでも宣言でき（[各コンポーネントの隣または一元化](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)）、`react-scripts-intlayer`を介してビルド時にコンパイルされ、完全な型安全性を備えており、AI翻訳、ビジュアルエディター、CMSを備えています。
+- **`Intlayer`**: 最も先進的なソリューションです。コンテンツはコードベースのどこにでも宣言でき（[各コンポーネントの隣または一元化](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)）、`react-scripts-intlayer`を介してビルド時にコンパイルされ、完全な型安全性を備えており、AI翻訳、ビジュアルエディター、Intlayer Studioを備えています。
 
 Create React Appは独自のwebpack設定をラップしているため、統合は自分で登録するプラグインではなく、`react-scripts`のドロップイン代替である`react-scripts-intlayer`を介して行われます。[Intlayerの利点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)をご覧ください。
 
@@ -918,15 +921,15 @@ Create React Appは独自のwebpack設定をラップしているため、統合
 </Question>
 <Question title="翻訳者はコードに触れることなくコンテンツを編集できますか？">
 
-[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を介して可能です。これは独自のインフラストラクチャで動作し、実行中のアプリで誰でもテキストをその場で編集できます。または、[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)を使用すると、コンテンツを外部化してデプロイなしで変更できます。
+[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を介して可能です。これは独自のインフラストラクチャで動作し、実行中のアプリで誰でもテキストをその場で編集できます。または、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を使用すると、コンテンツを外部化してデプロイなしで変更できます。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 </Question>
 <Question title="Intlayerは無料でオープンソースですか？">
 
-はい、Apache 2.0ライセンスの下で、商用利用も含まれます。ホスト型CMSはオプションの有料サービスですが、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)することも可能です。
+はい、Apache 2.0ライセンスの下で、商用利用も含まれます。ホスト型Studioはオプションの有料サービスですが、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)することも可能です。
 
 - [セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)
 

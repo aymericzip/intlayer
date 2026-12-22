@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: Konfiguration lesen und pushen"
-description: "Geben Sie mit der Intlayer CLI Ihre aufgelöste Konfiguration aus und pushen Sie sie ins Intlayer CMS, damit Dashboard und Projekt synchron bleiben."
+description: "Geben Sie mit der Intlayer CLI Ihre aufgelöste Konfiguration aus und pushen Sie sie ins Intlayer Studio, damit Dashboard und Projekt synchron bleiben."
 keywords:
   - Konfiguration
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system.dir` dokumentieren, das die `system`-Ordner ersetzt"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`codeDir` und `excludedPath` in `configuration migrate` in `code` und `exclude` der Inhaltsregeln umwandeln"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`content`, `compiler`, `dictionary.fill` und die Sync-Plugins in `configuration migrate` in Inhaltsregeln umwandeln und `configuration explain` hinzufügen"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## Konfiguration hochladen
 
-Der Befehl `configuration push` lädt Ihre Konfiguration in das Intlayer CMS und den Editor hoch. Dieser Schritt ist notwendig, um die Verwendung entfernter Wörterbücher im Intlayer Visual Editor zu ermöglichen.
+Der Befehl `configuration push` lädt Ihre Konfiguration in Intlayer Studio und den Editor hoch. Dieser Schritt ist notwendig, um die Verwendung entfernter Wörterbücher im Intlayer Visual Editor zu ermöglichen.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Deaktiviert den Cache.
 - **`--ci`**: Führt den Befehl in jedem Intlayer-Projekt des Monorepos aus (oder nur im aktuellen, wenn er aus einem Projektverzeichnis gestartet wird). Projektspezifische Zugangsdaten können über `INTLAYER_PROJECT_CREDENTIALS` eingefügt werden, ein JSON-Objekt, das jedem Projektpfad `{ "clientId", "clientSecret" }` zuordnet.
 
-Durch das Hochladen der Konfiguration ist Ihr Projekt vollständig in das Intlayer CMS integriert, was eine nahtlose Verwaltung von Wörterbüchern über Teams hinweg ermöglicht.
+Durch das Hochladen der Konfiguration ist Ihr Projekt vollständig in Intlayer Studio integriert, was eine nahtlose Verwaltung von Wörterbüchern über Teams hinweg ermöglicht.
 
 ## Konfiguration migrieren
 
@@ -103,8 +109,11 @@ Der Befehl `configuration migrate` verschiebt die v9-Schlüssel Ihrer Konfigurat
 
 Führen Sie von v9 aus stattdessen `npx intlayer@latest upgrade` aus: Der Befehl aktualisiert die Pakete und führt danach diese Migration aus.
 
-- Die Schlüssel von `editor` wandern nach `auth`, `cms` und `liveSync`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` und `dictionary.fill` werden zu [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md). `content.codeDir`, `excludedPath`, `watch` und `formatCommand` wandern nach `build`.
+- Die Migration benennt `cms` in `studio` und `liveSync` in `liveContent` um. Existieren beide Abschnitte, lässt sie diese zum manuellen Zusammenführen unverändert.
+- `build.outputFormat` wandert nach `system`. `codeDir` und `excludedPath`, in `content`, `build` oder `system`, werden zu `code` und `exclude` der Inhaltsregeln: Nur die Code-Verzeichnisse außerhalb des Projekts werden zu Regeln, die anderen entfallen, da das Projekt immer gelesen wird.
+- Die `system`-Ordner (`dictionariesDir`, `mainDir`, `cacheDir`…) werden zu `system.dir`, wenn sie denselben übergeordneten Ordner haben, und entfallen, wenn sie ihren Standardwert behalten.
+- Die Schlüssel von `editor` wandern nach `auth`, `studio` und `liveContent`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` und `dictionary.fill` werden zu [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md). `watch` und `formatCommand` wandern nach `build`.
 - Die Plugins `syncJSON`, `syncPO`, `loadJSON` und `loadPO` werden zu Inhaltsregeln, ihre Imports werden entfernt und die zu deinstallierenden Pakete aufgelistet. `format: 'icu'` wird zu `next-intl`, `react-intl` oder `lingui`, wenn nur eines davon installiert ist.
 - Was sich nicht umwandeln lässt, etwa ein zur Laufzeit berechnetes `contentDir`, bleibt stehen und wird mit Begründung gemeldet.
 

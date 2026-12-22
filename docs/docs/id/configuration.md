@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Konfigurasi Intlayer (intlayer.config.ts)"
 description: Pelajari cara mengonfigurasi Intlayer untuk aplikasi Anda. Pahami berbagai pengaturan dan opsi yang tersedia untuk menyesuaikan Intlayer sesuai kebutuhan Anda.
@@ -16,14 +16,20 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-21
+    changes: "Mengganti folder `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) dengan `system.dir`: setiap folder yang dihasilkan diturunkan darinya. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi"
+  - version: 10.0.0
     date: 2026-12-20
-    changes: "`build.excludedPath` secara default mengecualikan `out` dan output build lainnya, membaca nama seperti `.gitignore`, dan juga berlaku untuk ekstraksi"
+    changes: "Mengganti `system.codeDir` dan `system.excludedPath` dengan `code` dan `exclude` pada aturan konten"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Memindahkan `codeDir`, `excludedPath`, dan `outputFormat` ke `system`, mengganti nama `liveSync` menjadi `liveContent`. `excludedPath` secara default mengecualikan `out` dan output build lainnya, membaca nama seperti `.gitignore`, dan juga berlaku untuk ekstraksi. Mendokumentasikan `flags`, `experiments`, dan `database`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`, dan plugin sync digantikan oleh aturan konten. `codeDir`, `excludedPath`, `watch`, dan `formatCommand` dipindahkan ke `build`"
+    changes: "Mengganti `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`, dan plugin sinkronisasi dengan aturan konten. `codeDir` dan `excludedPath` pindah ke `system`, `watch` dan `formatCommand` ke `build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` dipecah menjadi `auth`, `editor`, `cms`, dan `liveSync`: kredensial dan `applicationURL` pindah ke `auth`, `cmsURL` dan `backendURL` ke `cms`, field `liveSync*` ke `liveSync`, dan `editorURL` menjadi `editor.url`. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi"
+    changes: "`editor` dipecah menjadi `auth`, `editor`, `studio`, dan `liveContent`: kredensial dan `applicationURL` pindah ke `auth`, `cmsURL` dan `backendURL` ke `studio`, field `liveSync*` ke `liveContent`, dan `editorURL` menjadi `editor.url`. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` bersifat opsional dan hanya menerima origin: rute live berada di bawah `/_intlayer`, pada origin halaman jika tidak diatur. `liveSyncPort` secara default memakai port dari `liveSyncURL`"
@@ -218,16 +224,27 @@ const config: IntlayerConfig = {
      * Mengontrol bagaimana kamus diimpor.
      * - "static": Diimpor secara statis pada saat build.
      * - "dynamic": Diimpor secara dinamis menggunakan Suspense.
-     * - "fetch": Diambil secara dinamis melalui API sinkronisasi langsung (live sync).
+     * - "fetch": Diambil saat runtime dari Live Content.
      * Default: "static"
      */
     importMode: "static",
 
     /**
+     * Format pesan default dari dictionary.
+     * - "intlayer": format native Intlayer.
+     * - "icu": format pesan ICU (next-intl, react-intl…).
+     * - "i18next": format interpolasi i18next.
+     * - "vue-i18n": format vue-i18n.
+     * - "po": format GNU gettext.
+     * Default: "intlayer"
+     */
+    format: "intlayer",
+
+    /**
      * Lokasi fisik file kamus.
      * - "local": Disimpan di sistem file lokal.
-     * - "remote": Disimpan di Intlayer CMS.
-     * - "hybrid": Disimpan di sistem file lokal dan Intlayer CMS.
+     * - "remote": Disimpan di Intlayer Studio.
+     * - "hybrid": Disimpan di sistem file lokal dan Intlayer Studio.
      * - "plugin" (atau string kustom lainnya): Disediakan oleh plugin atau sumber kustom.
      * Default: "local"
      */
@@ -318,6 +335,12 @@ const config: IntlayerConfig = {
       format: "next-intl",
       content: ({ locale }) => `/messages/${locale}.json`,
       key: "common",
+      // Path yang dikecualikan. Mengaturnya menggantikan daftar default
+      exclude: ["**/node_modules/**", "**/*.stories.*"],
+    },
+    {
+      // Kode di luar proyek, seperti design system
+      code: "../../packages/design-system/src/**",
     },
   ],
 
@@ -325,6 +348,12 @@ const config: IntlayerConfig = {
    * Kredensial yang menghubungkan proyek ke platform Intlayer.
    */
   auth: {
+    /**
+     * Access key proyek, dari Intlayer Studio.
+     */
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
     /**
      * URL aplikasi Anda untuk validasi asal (origin).
      * Default: ""
@@ -356,28 +385,43 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Konfigurasi Intlayer CMS.
+   * Konfigurasi Intlayer Studio.
    */
-  cms: {
+  studio: {
     /**
-     * URL Intlayer CMS.
-     * Default: "https://app.intlayer.org"
+     * Memuat dictionary Intlayer Studio saat build.
+     * Default: true
      */
-    url: "https://app.intlayer.org",
+    enabled: true,
+
+    /**
+     * URL Intlayer Studio.
+     * Default: "https://studio.intlayer.org"
+     */
+    url: "https://studio.intlayer.org",
 
     /**
      * URL Back-end API.
      * Default: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+
+    /**
+     * Sisi mana yang menang ketika dictionary ada secara lokal dan di Studio.
+     * Default: "local_first"
+     */
+    dictionaryPriorityStrategy: "local_first",
   },
 
   /**
-   * Konfigurasi Live Sync.
+   * Konfigurasi Live Content.
+   *
+   * Perbarui konten aplikasi Anda di produksi
+   * tanpa build ulang atau deploy ulang.
    */
-  liveSync: {
+  liveContent: {
     /**
-     * Apakah akan mengaktifkan sinkronisasi konten real-time.
+     * Apakah pembaruan konten saat runtime diaktifkan.
      * Default: false
      */
     enabled: true,
@@ -463,18 +507,6 @@ const config: IntlayerConfig = {
     mode: "auto",
 
     /**
-     * Direktori tempat kode sumber berada.
-     * Digunakan untuk optimasi build dan transformasi kode.
-     * Default: ["."]
-     */
-    codeDir: ["src"],
-
-    /**
-     * Pola yang dikecualikan dari pencarian konten dan pemindaian kode.
-     */
-    excludedPath: ["**/node_modules/**"],
-
-    /**
      * Apakah akan memantau perubahan dan membangun ulang kamus dalam pengembangan.
      * Default: true dalam pengembangan
      */
@@ -535,12 +567,6 @@ const config: IntlayerConfig = {
     dictionariesPreload: true,
 
     /**
-     * Format output untuk file kamus yang dihasilkan.
-     * Default: ['cjs', 'esm']
-     */
-    outputFormat: ["cjs", "esm"],
-
-    /**
      * Menunjukkan apakah build harus memeriksa tipe TypeScript.
      * Default: false
      */
@@ -572,39 +598,16 @@ const config: IntlayerConfig = {
    */
   system: {
     /**
-     * Direktori untuk menyimpan kamus lokalisasi.
+     * Format entry point dictionary yang dihasilkan.
+     * Default: ["esm", "cjs"]
      */
-    dictionariesDir: ".intlayer/dictionary",
+    outputFormat: ["esm", "cjs"],
 
     /**
-     * Direktori untuk augmentasi modul.
+     * Direktori semua file yang dihasilkan Intlayer, relatif terhadap `baseDir`.
+     * Default: ".intlayer"
      */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Direktori untuk menyimpan kamus yang tidak digabungkan.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Direktori untuk menyimpan tipe kamus.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Direktori tempat file aplikasi utama disimpan.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Direktori tempat file konfigurasi disimpan.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Direktori tempat file cache disimpan.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -630,35 +633,52 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Skema kustom untuk memvalidasi isi kamus.
+   * Skema Zod, berdasarkan nama.
+   * - Memvalidasi konten dictionary (field `schema`-nya).
+   * - Mendefinisikan tabel Intlayer Database (lihat `database`).
    */
   schemas: {
     "my-schema": z.object({
       title: z.string(),
     }),
+    product: z.object({
+      name: z.string(),
+      price: z.number(),
+    }),
   },
 
   /**
-   * Konfigurasi kamus.
+   * Intlayer Database: skema yang menjadi tabel, beserta opsinya.
    */
-  dictionary: {
-    /**
-     * Mengontrol cara kamus diimpor.
-     * - "static": Diimpor secara statis pada waktu build.
-     * - "dynamic": Diimpor secara dinamis menggunakan Suspense.
-     * - "fetch": Diambil secara dinamis melalui live sync API.
-     */
-    importMode: "static",
+  database: {
+    tables: {
+      product: { indexes: [["price"]], autoFill: true, publicRead: true },
+    },
+  },
 
-    /**
-     * Format pesan default untuk semua kamus dalam proyek.
-     * - 'intlayer': Format intlayer asli (default).
-     * - 'icu': Format pesan ICU.
-     * - 'i18next': Format i18next.
-     * - 'vue-i18n': Format Vue I18n.
-     * - 'po': Format GNU Gettext PO.
-     */
-    format: "icu",
+  /**
+   * Feature flag, berdasarkan key. Baca dengan `useFlag` atau `getFlag`.
+   */
+  flags: {
+    "new-checkout": { type: "boolean", default: false },
+    "cta-copy": { type: "string", values: ["default", "urgent"] },
+  },
+
+  /**
+   * Eksperimen pada flag: siapa mendapat nilai apa,
+   * serta dictionary dan tabel yang mengikuti flag.
+   */
+  experiments: {
+    "cta-copy": {
+      flag: "cta-copy",
+      dictionaries: ["cta"],
+      rules: [
+        {
+          kind: "experiment",
+          arms: [{ value: "default" }, { value: "urgent" }],
+        },
+      ],
+    },
   },
 };
 
@@ -682,13 +702,13 @@ Mendefinisikan pengaturan yang terkait dengan internasionalisasi, termasuk local
 
 ### Konfigurasi Auth (Auth)
 
-Mendefinisikan kredensial yang menghubungkan proyek ke platform Intlayer (CMS, Live Sync, Intlayer Database, analytics) dan URL aplikasi.
+Mendefinisikan kredensial yang menghubungkan proyek ke platform Intlayer (Studio, Live Content, Intlayer Database, feature flag, analytics) dan URL aplikasi.
 
-| Bidang           | Deskripsi                                                                                                                                                                                | Tipe                              | Default     | Contoh                                                                                          | Catatan                                                                                                                                       |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `clientId`       | Memungkinkan paket intlayer untuk melakukan autentikasi dengan backend menggunakan oAuth2. Untuk mendapatkan token akses, buka [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Jaga kerahasiaannya; simpan dalam variabel lingkungan.                                                                                        |
-| `clientSecret`   | Memungkinkan paket intlayer untuk melakukan autentikasi dengan backend menggunakan oAuth2. Untuk mendapatkan token akses, buka [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Jaga kerahasiaannya; simpan dalam variabel lingkungan.                                                                                        |
-| `applicationURL` | URL aplikasi.                                                                                                                                                                            | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Digunakan untuk membatasi asal (origin) editor karena alasan keamanan.<br/>• Jika diatur ke `'*'`, editor dapat diakses dari asal mana pun. |
+| Bidang           | Deskripsi                                                                                                                                                                             | Tipe                              | Default     | Contoh                                                                                          | Catatan                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clientId`       | Memungkinkan paket intlayer untuk melakukan autentikasi dengan backend menggunakan oAuth2. Untuk mendapatkan token akses, buk[Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Jaga kerahasiaannya; simpan dalam variabel lingkungan.                                                                                        |
+| `clientSecret`   | Memungkinkan paket intlayer untuk melakukan autentikasi dengan backend menggunakan oAuth2. Untuk mendapatkan token akses, buk[Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Jaga kerahasiaannya; simpan dalam variabel lingkungan.                                                                                        |
+| `applicationURL` | URL aplikasi.                                                                                                                                                                         | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Digunakan untuk membatasi asal (origin) editor karena alasan keamanan.<br/>• Jika diatur ke `'*'`, editor dapat diakses dari asal mana pun. |
 
 ### Konfigurasi Editor (Editor)
 
@@ -700,26 +720,26 @@ Mendefinisikan pengaturan yang terkait dengan editor terintegrasi, termasuk port
 | `port`    | Port yang digunakan oleh server visual editor.                 | `number`  | `8000`                    |                                                                                                 |                                                                                                                                                                                                                           |
 | `url`     | URL server editor.                                             | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Digunakan untuk membatasi asal yang dapat berinteraksi dengan aplikasi.<br/>• Jika diatur ke `'*'`, dapat diakses dari asal mana pun.<br/>• Harus diatur jika port diubah atau editor dihosting di domain yang berbeda. |
 
-### Konfigurasi CMS (CMS)
+### Konfigurasi Intlayer Studio
 
-Mendefinisikan di mana Intlayer CMS berjalan dan bagaimana kamusnya digabungkan dengan kamus lokal.
+Mendefinisikan di mana Intlayer Studio berjalan dan bagaimana kamusnya digabungkan dengan kamus lokal.
 
-| Bidang                       | Deskripsi                                                                 | Tipe      | Default                      | Contoh                       | Catatan                                                                                                                           |
-| ---------------------------- | ------------------------------------------------------------------------- | --------- | ---------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`                    | Memuat kamus CMS saat build.                                              | `boolean` | `true`                       | `false`                      | Memerlukan `auth.clientId` dan `auth.clientSecret`.                                                                               |
-| `url`                        | URL Intlayer CMS.                                                         | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                                   |
-| `backendURL`                 | URL server backend.                                                       | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                                   |
-| `dictionaryPriorityStrategy` | Strategi untuk memprioritaskan kamus saat ada kamus lokal dan jarak jauh. | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: memprioritaskan jarak jauh daripada lokal.<br/>• `'local_first'`: memprioritaskan lokal daripada jarak jauh. |
+| Bidang                       | Deskripsi                                                                 | Tipe      | Default                         | Contoh                          | Catatan                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------- | --------- | ------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | Memuat kamus Studio saat build.                                           | `boolean` | `true`                          | `false`                         | Memerlukan `auth.clientId` dan `auth.clientSecret`.                                                                               |
+| `url`                        | URL Intlayer Studio.                                                      | `string`  | `'https://studio.intlayer.org'` | `'https://studio.intlayer.org'` |                                                                                                                                   |
+| `backendURL`                 | URL server backend.                                                       | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                                                                   |
+| `dictionaryPriorityStrategy` | Strategi untuk memprioritaskan kamus saat ada kamus lokal dan jarak jauh. | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: memprioritaskan jarak jauh daripada lokal.<br/>• `'local_first'`: memprioritaskan lokal daripada jarak jauh. |
 
-### Konfigurasi Live Sync (Live Sync)
+### Konfigurasi Live Content (Live Content)
 
-Mendefinisikan Live Sync, yang mengirim perubahan CMS ke aplikasi yang sedang berjalan tanpa rebuild. Lihat [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md).
+Live Content memperbarui konten aplikasi yang sedang berjalan, termasuk di produksi, tanpa build ulang atau deploy ulang. Perubahan yang dibuat di Intlayer Studio atau visual editor sampai ke halaman yang terbuka. Lihat [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md).
 
-| Bidang    | Deskripsi                                                                                                                                                    | Tipe      | Default                       | Contoh                    | Catatan                                                                                                                                                                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ----------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | Menunjukkan apakah server aplikasi harus memuat ulang konten secara panas (hot reload) saat terdeteksi perubahan pada CMS <br/> Visual Editor <br/> Backend. | `boolean` | `false`                       | `true`                    | • Saat kamus ditambahkan/diperbarui, aplikasi memperbarui konten halaman.<br/>• Sinkronisasi langsung mengeksternalisasi konten ke server lain, yang mungkin sedikit berdampak pada performa.<br/>• Direkomendasikan untuk menghosting keduanya di mesin yang sama. |
-| `port`    | Port yang didengarkan `intlayer live` saat dijalankan tanpa port (tanpa proxy).                                                                              | `number`  | port `url`, jika tidak `4000` | `4000`                    |                                                                                                                                                                                                                                                                     |
-| `url`     | Origin dari `intlayer live`, tanpa path. Rute live selalu berada di bawah `/_intlayer`.                                                                      | `string`  | `undefined` (origin halaman)  | `'http://localhost:4000'` | • Biarkan tidak diatur dengan mode proxy (`intlayer live 3000:4143`).<br/>• Atur saat `intlayer live` berjalan di port sendiri, dan untuk React Native.                                                                                                             |
+| Bidang    | Deskripsi                                                                                    | Tipe      | Default                       | Contoh                    | Catatan                                                                                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------- | --------- | ----------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Memperbarui halaman yang terbuka saat konten berubah di Studio, visual editor, atau backend. | `boolean` | `false`                       | `true`                    | • Build tanpa Live Content membuang kodenya dari bundle.<br/>• Halaman membaca konten dari `intlayer live`: host di dekat aplikasi.                     |
+| `port`    | Port yang didengarkan `intlayer live` saat dijalankan tanpa port (tanpa proxy).              | `number`  | port `url`, jika tidak `4000` | `4000`                    |                                                                                                                                                         |
+| `url`     | Origin dari `intlayer live`, tanpa path. Rute live selalu berada di bawah `/_intlayer`.      | `string`  | `undefined` (origin halaman)  | `'http://localhost:4000'` | • Biarkan tidak diatur dengan mode proxy (`intlayer live 3000:4143`).<br/>• Atur saat `intlayer live` berjalan di port sendiri, dan untuk React Native. |
 
 ### Konfigurasi Analitik (Analytics)
 
@@ -947,22 +967,19 @@ content: [
 ],
 ```
 
+Untuk memakai design system yang berada di luar proyek tanpa mengubah perilaku default, sebutkan kodenya: `content: [{ code: "../../packages/design-system/src/**" }]`. `exclude` mengecualikan path dari sebuah aturan, kodenya, dan kontennya.
+
 Lihat [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) untuk semua field, variabel path, format, dan resep.
 
 ### Konfigurasi Sistem
 
-Pengaturan yang terkait dengan path internal dan hasil output dari Intlayer. Pengaturan ini biasanya bersifat internal dan tidak perlu diubah oleh pengguna.
+Path yang dibaca dan ditulis Intlayer. Path ini bersifat internal dan jarang diubah. Untuk membaca kode di luar proyek atau mengecualikan folder, gunakan `code` dan `exclude` pada [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 
-| Field                     | Description                                                                                    | Type     | Default                           | Example              | Note                                                            |
-| ------------------------- | ---------------------------------------------------------------------------------------------- | -------- | --------------------------------- | -------------------- | --------------------------------------------------------------- |
-| `baseDir`                 | Direktori dasar untuk proyek.                                                                  | `string` | `process.cwd()`                   | `'/path/to/project'` | Digunakan untuk menyelesaikan semua direktori terkait Intlayer. |
-| `dictionariesDir`         | Path direktori untuk menyimpan kamus lokalisasi.                                               | `string` | `'.intlayer/dictionary'`          |                      |                                                                 |
-| `moduleAugmentationDir`   | Direktori untuk augmentasi modul, memungkinkan saran IDE yang lebih baik dan pemeriksaan tipe. | `string` | `'.intlayer/types'`               | `'intlayer-types'`   | Pastikan ini disertakan dalam `tsconfig.json`.                  |
-| `unmergedDictionariesDir` | Direktori untuk menyimpan kamus yang belum digabungkan.                                        | `string` | `'.intlayer/unmerged_dictionary'` |                      |                                                                 |
-| `typesDir`                | Direktori untuk menyimpan tipe kamus.                                                          | `string` | `'.intlayer/types'`               |                      |                                                                 |
-| `mainDir`                 | Direktori tempat file aplikasi utama disimpan.                                                 | `string` | `'.intlayer/main'`                |                      |                                                                 |
-| `configDir`               | Direktori tempat file konfigurasi disimpan.                                                    | `string` | `'.intlayer/config'`              |                      |                                                                 |
-| `cacheDir`                | Direktori tempat file cache disimpan.                                                          | `string` | `'.intlayer/cache'`               |                      |                                                                 |
+| Field          | Description                                                                     | Type                     | Default          | Example              | Note                                                                          |
+| -------------- | ------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ----------------------------------------------------------------------------- |
+| `baseDir`      | Direktori dasar untuk proyek.                                                   | `string`                 | `process.cwd()`  | `'/path/to/project'` | Digunakan untuk menyelesaikan semua direktori terkait Intlayer.               |
+| `dir`          | Direktori semua file yang dihasilkan Intlayer: kamus, tipe, entry point, cache. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Tambahkan ke `.gitignore`. Folder di dalamnya tetap.                          |
+| `outputFormat` | Format entry point dictionary yang dihasilkan.                                  | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Simpan hanya format yang dibaca bundler Anda agar menulis lebih sedikit file. |
 
 ### Konfigurasi Kamus (Dictionary)
 
@@ -977,20 +994,17 @@ Untuk informasi lebih lanjut tentang file deklarasi konten dan bagaimana nilai k
 
 - [Dokumentasi File Konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
-| Field                       | Deskripsi                                                                                                                                                                  | Tipe                                                                                                     | Default         | Contoh                   | Catatan                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `description`               | Membantu editor dan CMS memahami tujuan kamus. Juga digunakan sebagai konteks untuk pembuatan terjemahan AI.                                                               | `string`                                                                                                 | `undefined`     | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `locale`                    | Mengalihkan kamus ke format khusus untuk locale tertentu. Setiap bidang yang dideklarasikan menjadi node terjemahan. Jika hilang, kamus dianggap berisi banyak terjemahan. | `LocalesValues`                                                                                          | `undefined`     | `'en'`                   | Gunakan ini jika kamus didedikasikan untuk bahasa tertentu, daripada berisi banyak terjemahan.                                                                                                                                                                                                                                                                                                       |
-| `contentAutoTransformation` | Apakah akan secara otomatis mengubah string konten menjadi node bertipe (Markdown, HTML, atau sisipan).                                                                    | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`         | `true`                   | • Markdown : `### Title` → `md('### Title')` .<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` .<br/>• Sisipan : `Hello {{name}}` → `insert('Hello {{name}}')` .                                                                                                                                                                                                                        |
-| `location`                  | Menunjukkan lokasi penyimpanan file kamus dan bagaimana file tersebut disinkronkan dengan CMS.                                                                             | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`      | `'local'`                | • `'local'`: Hanya manajemen lokal.<br/>• `'remote'`: Hanya manajemen jarak jauh (CMS).<br/>• `'hybrid'`: Manajemen lokal dan jarak jauh.<br/>• `'plugin'` atau string kustom: Dikelola melalui plugin atau sumber kustom.                                                                                                                                                                           |
-| `importMode`                | Mengontrol bagaimana kamus diimpor.                                                                                                                                        | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`      | `'dynamic'`              | • `'static'`: Impor statis.<br/>• `'dynamic'`: Impor dinamis melalui Suspense.<br/>• `'fetch'`: Pengambilan melalui API LIVE Sync; fallback ke `'dynamic'` jika gagal.<br/>• Memerlukan plugin `@intlayer/babel` dan `@intlayer/swc`.<br/>• Kunci harus dideklarasikan secara statis.<br/>• Diabaikan jika `optimize` dinonaktifkan.<br/>• Tidak berdampak pada `getIntlayer`, `getDictionary`, dll. |
-| `format`                    | Format pesan default untuk semua kamus dalam proyek.                                                                                                                       | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'`    | `'icu'`                  | • `'intlayer'`: Format intlayer asli.<br/>• `'icu'`: Format pesan ICU.<br/>• `'i18next'`: Format i18next.<br/>• `'vue-i18n'`: Format Vue I18n.<br/>• `'po'`: Format GNU Gettext PO.                                                                                                                                                                                                                  |
-| `priority`                  | Prioritas kamus. Saat menyelesaikan konflik antar kamus, nilai yang lebih tinggi akan didahulukan daripada yang lebih rendah.                                              | `number`                                                                                                 | `undefined`     | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `live`                      | DEPRECATED - gunakan `importMode: 'fetch'`. Sebelumnya menunjukkan apakah akan mengambil konten kamus secara dinamis melalui API Live Sync.                                | `boolean`                                                                                                | `undefined`     |                          | Diganti namanya menjadi `importMode: 'fetch'` di v8.0.0.                                                                                                                                                                                                                                                                                                                                             |
-| `schema`                    | Dibuat secara otomatis oleh Intlayer untuk validasi skema JSON.                                                                                                            | `'https://intlayer.org/schema.json'`                                                                     | Dibuat otomatis |                          | Jangan mengedit secara manual.                                                                                                                                                                                                                                                                                                                                                                       |
-| `title`                     | Membantu mengidentifikasi kamus di editor dan CMS.                                                                                                                         | `string`                                                                                                 | `undefined`     | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `tags`                      | Mengklasifikasikan kamus dan memberikan konteks atau instruksi untuk editor dan AI.                                                                                        | `string[]`                                                                                               | `undefined`     | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `version`                   | Versi kamus jarak jauh; membantu melacak versi yang sedang digunakan.                                                                                                      | `string`                                                                                                 | `undefined`     | `'1.0.0'`                | • Dikelola di CMS.<br/>• Jangan mengedit secara lokal.                                                                                                                                                                                                                                                                                                                                               |
+| Field                       | Deskripsi                                                                                                                                                                  | Tipe                                                                                                     | Default      | Contoh                   | Catatan                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `description`               | Membantu editor dan Studio memahami tujuan kamus. Juga digunakan sebagai konteks untuk pembuatan terjemahan AI.                                                            | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `locale`                    | Mengalihkan kamus ke format khusus untuk locale tertentu. Setiap bidang yang dideklarasikan menjadi node terjemahan. Jika hilang, kamus dianggap berisi banyak terjemahan. | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | Gunakan ini jika kamus didedikasikan untuk bahasa tertentu, daripada berisi banyak terjemahan.                                                                                                                                                                                                                                                                                                           |
+| `contentAutoTransformation` | Apakah akan secara otomatis mengubah string konten menjadi node bertipe (Markdown, HTML, atau sisipan).                                                                    | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown : `### Title` → `md('### Title')` .<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` .<br/>• Sisipan : `Hello {{name}}` → `insert('Hello {{name}}')` .                                                                                                                                                                                                                            |
+| `location`                  | Menunjukkan lokasi penyimpanan file kamus dan bagaimana file tersebut disinkronkan dengan Studio.                                                                          | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: Hanya manajemen lokal.<br/>• `'remote'`: Hanya manajemen jarak jauh (Studio).<br/>• `'hybrid'`: Manajemen lokal dan jarak jauh.<br/>• `'plugin'` atau string kustom: Dikelola melalui plugin atau sumber kustom.                                                                                                                                                                            |
+| `importMode`                | Mengontrol bagaimana kamus diimpor.                                                                                                                                        | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: Impor statis.<br/>• `'dynamic'`: Impor dinamis melalui Suspense.<br/>• `'fetch'`: diambil saat runtime dari Live Content; kembali ke `'dynamic'` jika gagal.<br/>• Memerlukan plugin `@intlayer/babel` dan `@intlayer/swc`.<br/>• Kunci harus dideklarasikan secara statis.<br/>• Diabaikan jika `optimize` dinonaktifkan.<br/>• Tidak berdampak pada `getIntlayer`, `getDictionary`, dll. |
+| `format`                    | Format pesan default untuk semua kamus dalam proyek.                                                                                                                       | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: Format intlayer asli.<br/>• `'icu'`: Format pesan ICU.<br/>• `'i18next'`: Format i18next.<br/>• `'vue-i18n'`: Format Vue I18n.<br/>• `'po'`: Format GNU Gettext PO.                                                                                                                                                                                                                      |
+| `priority`                  | Prioritas kamus. Saat menyelesaikan konflik antar kamus, nilai yang lebih tinggi akan didahulukan daripada yang lebih rendah.                                              | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `title`                     | Membantu mengidentifikasi kamus di editor dan Studio.                                                                                                                      | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `tags`                      | Mengklasifikasikan kamus dan memberikan konteks atau instruksi untuk editor dan AI.                                                                                        | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ### Konfigurasi Logger (Log)
 
@@ -1005,10 +1019,10 @@ Pengaturan untuk menyesuaikan output log Intlayer.
 
 Pengaturan untuk mengelola fitur-fitur AI dalam Intlayer, termasuk penyedia, model, dan kunci API.
 
-Konfigurasi ini bersifat opsional jika Anda mendaftar dengan kunci akses di [Intlayer Dashboard](https://app.intlayer.org/project). Intlayer secara otomatis akan mengelola solusi AI yang paling hemat biaya dan efisien untuk kebutuhan Anda. Menggunakan pengaturan default memastikan dukungan jangka panjang terbaik karena Intlayer terus diperbarui untuk menggunakan model-model terbaru.
+Konfigurasi ini bersifat opsional jika Anda mendaftar dengan kunci akses di [Intlayer Studio](https://studio.intlayer.org/projects). Intlayer secara otomatis akan mengelola solusi AI yang paling hemat biaya dan efisien untuk kebutuhan Anda. Menggunakan pengaturan default memastikan dukungan jangka panjang terbaik karena Intlayer terus diperbarui untuk menggunakan model-model terbaru.
 
 Jika Anda lebih suka menggunakan kunci API Anda sendiri atau model tertentu, Anda dapat mendefinisikan konfigurasi AI Anda sendiri.
-Konfigurasi AI ini akan digunakan secara global di seluruh lingkungan Intlayer Anda. Perintah CLI seperti `fill` akan menggunakan pengaturan ini sebagai default, begitu juga dengan SDK, Visual Editor, dan CMS. Anda dapat mengesampingkan default ini untuk kasus penggunaan tertentu menggunakan parameter perintah.
+Konfigurasi AI ini akan digunakan secara global di seluruh lingkungan Intlayer Anda. Perintah CLI seperti `fill` akan menggunakan pengaturan ini sebagai default, begitu juga dengan SDK, Visual Editor, dan Studio. Anda dapat mengesampingkan default ini untuk kasus penggunaan tertentu menggunakan parameter perintah.
 
 Intlayer mendukung berbagai penyedia AI untuk memastikan fleksibilitas maksimal. Penyedia yang saat ini didukung meliputi:
 
@@ -1050,21 +1064,19 @@ Pengaturan build berlaku untuk plugin `@intlayer/babel` dan `@intlayer/swc`.
 
 > Selama optimasi, Intlayer mengganti panggilan kamus dengan optimasi pemisahan kode (chunking) sehingga bundel akhir hanya mengimpor kamus yang benar-benar digunakan.
 
-| Field                 | Deskripsi                                                                                                                        | Tipe                             | Default                                                                                                                                                                                                                      | Contoh                                                                                                                                                                                                                                                 | Catatan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`                | Mengontrol mode eksekusi build.                                                                                                  | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                                                                     | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: Build dipicu secara otomatis selama build aplikasi.<br/>• `'manual'`: Hanya dijalankan melalui perintah build eksplisit.<br/>• Dapat berguna untuk mencegah build kamus (misalnya: untuk menghindari eksekusi di lingkungan Node.js).                                                                                                                                                                                                                                                                                                                                               |
-| `optimize`            | Mengontrol apakah optimasi build dilakukan.                                                                                      | `boolean`                        | `undefined`                                                                                                                                                                                                                  | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • Jika tidak ditentukan, ini akan dipicu selama build framework (Vite/Next.js).<br/>• `true` memaksakan optimasi bahkan dalam mode pengembangan.<br/>• `false` menonaktifkannya.<br/>• Jika diaktifkan, mengganti panggilan kamus dengan optimasi chunking.<br/>• Memerlukan plugin `@intlayer/babel` dan `@intlayer/swc`.                                                                                                                                                                                                                                                                      |
-| `minify`              | Minifikasikan kamus untuk mengurangi ukuran bundle.                                                                              | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • Apakah bundel harus diminifikasi.<br/>• Default: `false` dalam produksi.<br/>• Opsi ini akan diabaikan jika `optimize` dinonaktifkan.<br/>• Opsi ini akan diabaikan jika `editor.enabled` adalah true.                                                                                                                                                                                                                                                                                                                                                                                        |
-| `purge`               | Bersihkan kunci yang tidak digunakan dalam kamus.                                                                                | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • Apakah bundel harus dibersihkan.<br/>• Default: `false` dalam produksi.<br/>• Opsi ini akan diabaikan jika `optimize` dinonaktifkan.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `checkTypes`          | Menunjukkan apakah build harus memeriksa tipe TypeScript dan mencatat error.                                                     | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | Dapat memperlambat performa build.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `chunkGrouping`       | Menentukan apakah potongan kamus per lokal harus dikelompokkan berdasarkan batas pemisahan kode yang menggunakannya.             | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • Tanpa pengelompokan, halaman yang tersusun dari banyak komponen mengirim satu permintaan per kamus.<br/>• Kamus yang dijangkau dari beberapa batas dipindahkan ke potongan bersama, sehingga tidak ada halaman yang membawa konten halaman lain.<br/>• Hanya berlaku untuk kamus yang menggunakan `importMode: 'dynamic'`.<br/>• Hanya berlaku untuk build klien, dan hanya saat bundling (bukan di mode dev).                                                                                                                                                                                |
-| `dictionariesPreload` | Menentukan apakah kamus harus dimuat bersama potongan yang menggunakannya, alih-alih diambil setelah potongan tersebut dirender. | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • Titik masuk yang dihasilkan menunggu lokal penjelajahan di tingkat teratas, sehingga rute yang dimuat secara lazy tidak dianggap dimuat sampai kontennya tersedia.<br/>• Pembacaan dirender secara sinkron alih-alih ditangguhkan, sehingga navigasi tidak lagi menampilkan kedipan status pemuatan.<br/>• Hanya lokal yang telah ditentukan yang ditunggu, sehingga halaman hanya mengunduh bahasa yang ditampilkannya.<br/>• Hanya berlaku untuk kamus yang menggunakan `importMode: 'dynamic'`, pada build klien.<br/>• Memerlukan bundler yang mendukung top-level await (Vite, esbuild). |
-| `outputFormat`        | Mengontrol format output kamus.                                                                                                  | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                                                             | `['cjs']`                                                                                                                                                                                                                                              |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `traversePattern`     | Pola untuk file yang akan dipindai selama optimasi.                                                                              | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']`                                            | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • Meningkatkan performa build dengan membatasi optimasi ke file yang relevan.<br/>• Diabaikan jika `optimize` dinonaktifkan.<br/>• Menggunakan pola glob.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `codeDir`             | Path direktori tempat kode sumber berada, relatif terhadap direktori dasar.                                                      | `string[]`                       | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • Digunakan untuk memantau file kode yang akan ditransformasi (prune, optimize).<br/>• Tidak digunakan untuk memilih komponen yang akan diekstrak: lihat `code` dari aturan konten.                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `excludedPath`        | Pola glob yang dikecualikan dari pencarian konten dan pemindaian kode.                                                           | `string[]`                       | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • File yang cocok tidak dibaca sebagai konten, dan baik compiler, `intlayer extract`, maupun ekstensi VS Code tidak mengekstrak konten darinya.<br/>• Seperti `.gitignore`, sebuah nama (`generated`) atau `**/generated/**` berlaku di kedalaman mana pun, dan sebuah path (`src/legacy/**`) dimulai dari root proyek.<br/>• Folder yang disebut oleh aturan konten atau `codeDir` tetap dibaca meskipun berada di dalam folder yang dikecualikan.<br/>• Mengatur nilai akan menggantikan daftar default.                                                                                      |
-| `watch`               | Menunjukkan apakah Intlayer harus memantau perubahan pada file deklarasi konten untuk membangun kembali kamus.                   | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `formatCommand`       | Perintah untuk memformat file konten saat Intlayer menulisnya secara lokal.                                                      | `string`                         | `undefined`                                                                                                                                                                                                                  | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` diganti dengan path file.<br/>• Jika tidak ditentukan, Intlayer akan mencoba mendeteksi secara otomatis (menguji prettier, biome, eslint).                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Field                 | Deskripsi                                                                                                                        | Tipe                             | Default                                                                                                                                                                           | Contoh                                                                                                                                                                                                                                                 | Catatan                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                | Mengontrol mode eksekusi build.                                                                                                  | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                          | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: Build dipicu secara otomatis selama build aplikasi.<br/>• `'manual'`: Hanya dijalankan melalui perintah build eksplisit.<br/>• Dapat berguna untuk mencegah build kamus (misalnya: untuk menghindari eksekusi di lingkungan Node.js).                                                                                                                                                                                                                                                                                                                                               |
+| `optimize`            | Mengontrol apakah optimasi build dilakukan.                                                                                      | `boolean`                        | `undefined`                                                                                                                                                                       | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • Jika tidak ditentukan, ini akan dipicu selama build framework (Vite/Next.js).<br/>• `true` memaksakan optimasi bahkan dalam mode pengembangan.<br/>• `false` menonaktifkannya.<br/>• Jika diaktifkan, mengganti panggilan kamus dengan optimasi chunking.<br/>• Memerlukan plugin `@intlayer/babel` dan `@intlayer/swc`.                                                                                                                                                                                                                                                                      |
+| `minify`              | Minifikasikan kamus untuk mengurangi ukuran bundle.                                                                              | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • Apakah bundel harus diminifikasi.<br/>• Default: `false` dalam produksi.<br/>• Opsi ini akan diabaikan jika `optimize` dinonaktifkan.<br/>• Opsi ini akan diabaikan jika `editor.enabled` adalah true.                                                                                                                                                                                                                                                                                                                                                                                        |
+| `purge`               | Bersihkan kunci yang tidak digunakan dalam kamus.                                                                                | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • Apakah bundel harus dibersihkan.<br/>• Default: `false` dalam produksi.<br/>• Opsi ini akan diabaikan jika `optimize` dinonaktifkan.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `cache`               | Menyimpan cache build di disk (`.intlayer/cache`) di antara proses.                                                              | `boolean`                        | `true`                                                                                                                                                                            | `false`                                                                                                                                                                                                                                                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `checkTypes`          | Menunjukkan apakah build harus memeriksa tipe TypeScript dan mencatat error.                                                     | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | Dapat memperlambat performa build.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `chunkGrouping`       | Menentukan apakah potongan kamus per lokal harus dikelompokkan berdasarkan batas pemisahan kode yang menggunakannya.             | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • Tanpa pengelompokan, halaman yang tersusun dari banyak komponen mengirim satu permintaan per kamus.<br/>• Kamus yang dijangkau dari beberapa batas dipindahkan ke potongan bersama, sehingga tidak ada halaman yang membawa konten halaman lain.<br/>• Hanya berlaku untuk kamus yang menggunakan `importMode: 'dynamic'`.<br/>• Hanya berlaku untuk build klien, dan hanya saat bundling (bukan di mode dev).                                                                                                                                                                                |
+| `dictionariesPreload` | Menentukan apakah kamus harus dimuat bersama potongan yang menggunakannya, alih-alih diambil setelah potongan tersebut dirender. | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • Titik masuk yang dihasilkan menunggu lokal penjelajahan di tingkat teratas, sehingga rute yang dimuat secara lazy tidak dianggap dimuat sampai kontennya tersedia.<br/>• Pembacaan dirender secara sinkron alih-alih ditangguhkan, sehingga navigasi tidak lagi menampilkan kedipan status pemuatan.<br/>• Hanya lokal yang telah ditentukan yang ditunggu, sehingga halaman hanya mengunduh bahasa yang ditampilkannya.<br/>• Hanya berlaku untuk kamus yang menggunakan `importMode: 'dynamic'`, pada build klien.<br/>• Memerlukan bundler yang mendukung top-level await (Vite, esbuild). |
+| `traversePattern`     | Pola untuk file yang akan dipindai selama optimasi.                                                                              | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']` | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • Meningkatkan performa build dengan membatasi optimasi ke file yang relevan.<br/>• Diabaikan jika `optimize` dinonaktifkan.<br/>• Menggunakan pola glob.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `watch`               | Menunjukkan apakah Intlayer harus memantau perubahan pada file deklarasi konten untuk membangun kembali kamus.                   | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `formatCommand`       | Perintah untuk memformat file konten saat Intlayer menulisnya secara lokal.                                                      | `string`                         | `undefined`                                                                                                                                                                       | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` diganti dengan path file.<br/>• Jika tidak ditentukan, Intlayer akan mencoba mendeteksi secara otomatis (menguji prettier, biome, eslint).                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ### Konfigurasi Kompiler (Compiler)
 
@@ -1073,7 +1085,7 @@ Ke mana konten hasil ekstraksi ditulis diatur oleh [aturan konten](https://githu
 
 | Field                   | Deskripsi                                                                                                                                                   | Tipe                                  | Default     | Contoh                    | Catatan                                                                                                                                                                                |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`               | Menunjukkan apakah kompiler harus aktif untuk mengumpulkan kamus.                                                                                           | `boolean` &#124; <br/> `'build-only'` | `true`      | `'build-only'`            | `'build-only'` melewati kompiler selama pengembangan untuk waktu mulai yang lebih cepat; hanya dijalankan selama perintah build.                                                       |
+| `enabled`               | Menunjukkan apakah kompiler harus aktif untuk mengumpulkan kamus.                                                                                           | `boolean` &#124; <br/> `'build-only'` | `false`     | `'build-only'`            | `'build-only'` melewati kompiler selama pengembangan untuk waktu mulai yang lebih cepat; hanya dijalankan selama perintah build.                                                       |
 | `saveComponents`        | Menunjukkan apakah komponen harus disimpan setelah diubah.                                                                                                  | `boolean`                             | `false`     |                           | • Jika `true`, file asli akan ditimpa dengan versi yang telah diubah.<br/>• Memungkinkan kompiler dijalankan sekali, lalu dihapus.                                                     |
 | `extractAttributes`     | Atribut yang diekstrak pada setiap elemen, selain `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`.                                  | `string[]`                            | `undefined` | `['subtitle', 'tooltip']` | • Berlaku untuk komponen React, Vue, dan Svelte.                                                                                                                                       |
 | `extractComponentProps` | Juga mengekstrak props string komponen yang berupa teks (`<SettingsRow hint="Shown in the sidebar" />`).                                                    | `boolean`                             | `false`     | `true`                    | • Hanya pada elemen berhuruf kapital, untuk nilai dua kata atau lebih.<br/>• Props identifier dan gaya tidak pernah diekstrak: `className`, `variant`, `href`, `*Id`, `data-*`, `on*`… |
@@ -1081,15 +1093,98 @@ Ke mana konten hasil ekstraksi ditulis diatur oleh [aturan konten](https://githu
 
 ### Skema Kustom (Custom Schemas)
 
-| Bidang    | Deskripsi                                                                     | Tipe                        |
-| --------- | ----------------------------------------------------------------------------- | --------------------------- |
-| `schemas` | Memungkinkan Anda menentukan skema Zod untuk memvalidasi struktur kamus Anda. | `Record<string, ZodSchema>` |
+| Bidang    | Deskripsi                                                                                                                                                                     | Tipe                        |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `schemas` | Skema Zod bernama. Kaitkan satu ke dictionary lewat field `schema`-nya untuk memvalidasi konten setiap locale, atau daftarkan di `database.tables` untuk menjadikannya tabel. | `Record<string, ZodSchema>` |
+
+Skema yang sama memvalidasi dictionary dan mendefinisikan field tabel Intlayer Database, sehingga konten dan record berbagi satu sumber kebenaran. Lihat [Validasi dictionary dengan skema](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/schema.md) dan [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_database.md).
+
+### Konfigurasi Database
+
+`database` mengubah skema menjadi tabel [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_database.md): record multibahasa yang dikelola di Studio, dibaca dan ditulis dengan `@intlayer/db`. Setiap key `database.tables` adalah nama sebuah skema di `schemas`. Jalankan `npx intlayer config push` untuk membuat atau memperbarui tabel.
+
+```ts
+schemas: {
+  product: z.object({ name: z.string(), price: z.number() }),
+},
+database: {
+  tables: {
+    product: { indexes: [["price"]], autoFill: true, publicRead: true },
+  },
+},
+```
+
+| Field           | Deskripsi                                                                                       | Tipe                                  | Default             | Catatan                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------- |
+| `tables`        | Tabel yang akan dibuat, dengan key berupa nama skemanya di `schemas`.                           | `Record<string, DatabaseTableConfig>` | `undefined`         | Lihat opsi tabel di bawah.                                                                   |
+| `auth`          | Penerbit token pengguna akhir (`{ jwt: { jwksURL, issuer, audience } }`), untuk aturan `owner`. | `DatabaseAuthConfig`                  | `undefined`         | Beberapa penerbit dalam array saat mengganti penyedia autentikasi.                           |
+| `migrationsDir` | Direktori file migrasi, relatif terhadap root proyek.                                           | `string`                              | `'./db/migrations'` |                                                                                              |
+| `functions`     | Modul yang mengekspor fungsi `query` dan `mutation`, relatif terhadap root proyek.              | `string`                              | `undefined`         | Dipanggil dengan `functions.<name>()` dari `@intlayer/db`, baik di server maupun di browser. |
+
+Opsi tabel (`database.tables.<name>`):
+
+| Field        | Deskripsi                                                                                                   | Tipe                                                           | Default     |
+| ------------ | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
+| `indexes`    | Indeks tabel.                                                                                               | `(string[] &#124; { fields: string[] })[]`                     | `undefined` |
+| `autoFill`   | Menerjemahkan field multibahasa dengan AI setelah setiap penulisan.                                         | `boolean` &#124; <br/> `{ locales?, mode?, overwriteManual? }` | `false`     |
+| `publicRead` | Mengizinkan browser membaca tabel dengan token publik. Bentuk objek membatasi record dan field.             | `boolean` &#124; <br/> `{ where?, fields? }`                   | `false`     |
+| `owner`      | Mengizinkan pengguna akhir membaca dan menulis record mereka sendiri (`{ field, allow, writableFields? }`). | `DatabaseOwnerConfig`                                          | `undefined` |
+| `relations`  | Relasi bernama yang dapat dimuat oleh `include`.                                                            | `Record<string, { table?, field }>`                            | `undefined` |
+| `variants`   | Varian record (A/B test, kampanye, override per tenant).                                                    | `boolean` &#124; <br/> `{ names?, objects? }`                  | `false`     |
+| `tags`       | Tag yang mengelompokkan tabel di Studio.                                                                    | `string[]`                                                     | `undefined` |
+
+### Konfigurasi Feature Flag
+
+`flags` mendeklarasikan [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md) proyek, berdasarkan key. Baca dengan `useFlag` (`react-intlayer/flags`, …) atau `getFlag` (`intlayer/flags`), dan ubah dari Studio tanpa rebuild saat Live Content aktif. Nilai saat ini berada di `.intlayer/flag/flags.json`.
+
+```ts
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"] },
+},
+```
+
+| Field         | Deskripsi                                                         | Tipe                          | Default                                  |
+| ------------- | ----------------------------------------------------------------- | ----------------------------- | ---------------------------------------- |
+| `type`        | Tipe nilai.                                                       | `'boolean'` &#124; `'string'` |                                          |
+| `values`      | Nilai yang diizinkan untuk flag bertipe string.                   | `string[]`                    | Wajib untuk `type: 'string'`             |
+| `default`     | Nilai yang disajikan ketika tidak ada yang menetapkan nilai lain. | `boolean` &#124; `string`     | `false`, atau yang pertama dari `values` |
+| `description` | Tujuan flag, ditampilkan di Studio.                               | `string`                      | `undefined`                              |
+
+### Konfigurasi Eksperimen
+
+`experiments` menentukan, per pengunjung, nilai flag mana yang disajikan dan konten mana yang mengikutinya: targeting, rollout bertahap, dan [A/B test](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md). Aturan dicoba berurutan; yang pertama berlaku akan menang.
+
+```ts
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      { kind: "target", when: { countries: ["FR"] }, value: "urgent" },
+      { kind: "experiment", arms: [{ value: "default" }, { value: "urgent" }] },
+    ],
+  },
+},
+```
+
+| Field          | Deskripsi                                                                                                                                                                            | Tipe       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| `flag`         | Key flag (`flags.<key>`) yang diatur eksperimen.                                                                                                                                     | `string`   |
+| `dictionaries` | Dictionary yang variannya mengikuti flag. Flag string menyajikan varian yang namanya sama dengan nilainya, flag boolean menyajikan varian yang bernama sama dengan flag saat `true`. | `string[]` |
+| `database`     | Tabel database yang varian record-nya mengikuti flag.                                                                                                                                | `string[]` |
+| `rules`        | Aturan per pengunjung: `target` (sebuah audiens), `rollout` (porsi pengunjung yang stabil), atau `experiment` (arm yang dibandingkan di analytics).                                  | `Rule[]`   |
+| `description`  | Tujuan eksperimen.                                                                                                                                                                   | `string`   |
+
+Sebuah audiens (`when`) dapat mencocokkan `locales`, `countries`, `urlPatterns` (`/blog/*`), dan `devices`. Aturan `experiment` menerima `arms` (`{ value, weight? }`, yang pertama adalah kontrol) dan `allocation` dari 0 sampai 100.
 
 ### Plugin (Plugins)
 
-| Field     | Deskripsi                                                                                                                                                                                       | Tipe               |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `plugins` | Plugin Intlayer yang akan diaktifkan. Plugin `syncJSON` dan `syncPO` sudah deprecated: gunakan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md). | `IntlayerPlugin[]` |
+| Field     | Deskripsi                                                                                                   | Tipe               |
+| --------- | ----------------------------------------------------------------------------------------------------------- | ------------------ |
+| `plugins` | Plugin yang membawa dictionary dari sumber lain, atau menulisnya di tempat lain, di sekitar build Intlayer. | `IntlayerPlugin[]` |
+
+Sebuah plugin menghubungkan Intlayer ke sistem luar, seperti platform terjemahan. Untuk membaca atau menulis file pesan sebuah library (JSON, PO, katalog Lingui…), gunakan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md): `content: { format: "next-intl" }` sudah cukup untuk sebuah proyek. Plugin [`syncJSON`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) dan [`syncPO`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md) tetap berfungsi dan mempertahankan perilaku v9.
 
 ## Pertanyaan yang Sering Diajukan
 
@@ -1125,10 +1220,9 @@ Ya, dan ada dua jalur. Anda dapat memigrasikan konten secara bertahap dengan [pa
 </Question>
 <Question title="Bisakah saya menyimpan file terjemahan JSON yang sudah ada?">
 
-Ya. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) menjaga file `/messages/{locale}/{namespace}.json` Anda sebagai sumber kebenaran dan menghasilkan kamus Intlayer darinya, di kedua arah. Plugin [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md) melakukan hal yang sama untuk katalog gettext, dan [file per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md) memungkinkan Anda membagi konten berdasarkan bahasa daripada mengelompokkan lokal dalam satu file.
+Ya. Sebuah [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membacanya di tempatnya: `content: { format: "next-intl" }` untuk `/messages/{locale}.json`, dan sama untuk katalog `i18next`, `react-intl`, `vue-i18n`, atau `lingui` (JSON dan PO). File tetap menjadi sumber kebenaran: konten yang diekstrak compiler dan terjemahan AI dari `fill` ditulis kembali ke dalamnya. [File per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md) juga memungkinkan Anda memisahkan file `.content` per bahasa.
 
-- [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
-- [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md)
+- [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 - [file per locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md)
 
 </Question>
@@ -1181,7 +1275,7 @@ Mengontrol proxy routing locale, middleware yang menyelesaikan prefix dan redire
 </Question>
 <Question title="Apa perbedaan antara importMode static, dynamic dan fetch?">
 
-`"static"`, nilai default, mengimpor kamus secara statis sehingga dibundel dan dibaca secara sinkron. `"dynamic"` mengimpornya melalui Suspense, sehingga sebuah locale hanya diunduh ketika komponen merendernya, yang Anda butuhkan untuk kumpulan konten yang besar. `"fetch"` mengambilnya dari API live sync dan kembali ke `"dynamic"` jika gagal. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md).
+`"static"`, default-nya, mengimpor dictionary secara statis sehingga dibundel dan dibaca secara sinkron. `"dynamic"` mengimpornya melalui Suspense, sehingga sebuah locale hanya diunduh saat komponen merendernya, yang cocok untuk kumpulan konten besar. `"fetch"` mengambilnya saat runtime dari Live Content dan kembali ke `"dynamic"` jika gagal. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [dictionary dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md).
 
 - [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
 - [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)

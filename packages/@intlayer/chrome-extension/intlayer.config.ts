@@ -18,7 +18,6 @@ const config: IntlayerConfig = {
   build: {
     minify: false,
     purge: false,
-    codeDir: ['./src', '@intlayer/design-system'],
   },
 };
 

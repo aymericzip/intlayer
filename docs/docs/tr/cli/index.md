@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer CLI: çok dilli uygulamalar için tüm komutlar"
 description: Çok dilli web sitenizi yönetmek için Intlayer CLI'yı nasıl kullanacağınızı keşfedin. Projenizi birkaç dakika içinde kurmak için bu çevrimiçi belgelerdeki adımları izleyin.
@@ -138,7 +138,7 @@ Mevcut dillerin veya diğer parametrelerin nasıl yapılandırılacağını öğ
 
 ### Kimlik Doğrulama
 
-- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/login.md)** - Intlayer CMS ile kimlik doğrulaması yapın ve erişim kimlik bilgilerini alın
+- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/login.md)** - Intlayer Studio ile kimlik doğrulaması yapın ve erişim kimlik bilgilerini alın
 
 > `intlayer login` bir **erişim anahtarı** (`clientId` / `clientSecret`) verir ve her kimlik bilgili komut bu anahtarı kullanır. Gizli anahtar, sunucu tarafı bir kimlik bilgisidir ve hiçbir zaman istemci paketinize ulaşmaz, [Erişim anahtarını güvenli tutma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/login.md#keeping-the-access-key-safe) bölümüne bakın.
 
@@ -176,10 +176,10 @@ Mevcut dillerin veya diğer parametrelerin nasıl yapılandırılacağını öğ
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/doc-review.md)
 
-### Düzenleyici ve Canlı Senkronizasyon (Live Sync)
+### Düzenleyici ve Canlı Senkronizasyon (Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
+- [Live Content komutları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
 
 ### Denetim & Teşhis
 

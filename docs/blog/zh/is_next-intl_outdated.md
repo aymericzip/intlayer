@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 8
 title: 2026 年，next-intl 已经过时了吗？
 description: next-intl 已成为 Next.js App Router 的主流国际化方案。然而，其运行时打包体积开销以及繁琐的手动命名空间拆分依然是不可忽视的短板。
@@ -321,9 +321,9 @@ Intlayer 将这些能力原生地内置于开源工具链中：
 
 **支持私有化部署的可视化 CMS：**
 
-利用 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)，非技术人员可以直接在网页上可视修改并即时推送到 Git 仓库。
+利用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)，非技术人员可以直接在网页上可视修改并即时推送到 Git 仓库。
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 **纯粹的开源协议：**
 

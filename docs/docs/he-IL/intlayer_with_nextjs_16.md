@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 10
 title: "Next.js 16 i18n, מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Next.js 16 App Router: ניתוב שפות באמצעות proxy,‏ Server ו-Client Components, מטא-דאטה מקומית, sitemap ודפים סטטיים."
@@ -133,9 +133,9 @@ Intlayer מותאם לעבודה עם **Server Components** לרינדור יע�
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמשו באוטומציה כדי לתרגם בצינור ה-CI/CD שלכם באמצעות ה-LLM לבחירתכם, בעלות ספק ה-AI שלכם. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, וכן [פלטפורמת אינטרנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) המסייעת **לתרגם ברקע**.
+השתמשו באוטומציה כדי לתרגם בצינור ה-CI/CD שלכם באמצעות ה-LLM לבחירתכם, בעלות ספק ה-AI שלכם. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, וכן [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המסייעת **לתרגם ברקע**.
 
-- [פלטפורמת אינטרנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [פלטפורמת אינטרנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
@@ -145,10 +145,10 @@ Intlayer מותאם לעבודה עם **Server Components** לרינדור יע�
 </Accordion>
 <Accordion header="הרחבת היקף העבודה עם צוותים שאינם מפתחים">
 
-יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי (self-hosted)** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)** כדי לעזור לכם לנהל את התוכן הרב-לשוני שלכם **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי (self-hosted)** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** כדי לעזור לכם לנהל את התוכן הרב-לשוני שלכם **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -185,7 +185,7 @@ bunx intlayer init --interactive
 - יוצרת את `proxy.ts` ועוטפת את ה-layout ב-`IntlayerProvider`, ומעבירה את הדפים אל `app/[locale]` כשה-locale הוא חלק מה-URL
 - רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
 
-עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-Studio.
 
 > סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
 
@@ -1434,10 +1434,10 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 
 ### להעמיק עוד
 
-כדי להעמיק עוד, תוכלו ליישם את ה[עורך הויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלכם לניהול חיצוני באמצעות ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md).
+כדי להעמיק עוד, תוכלו ליישם את ה[עורך הויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלכם לניהול חיצוני באמצעות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 ## שאלות נפוצות
 
@@ -1449,7 +1449,7 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 
 - **`next-intl`**, **`i18next` / `next-i18next`** ו-**`react-intl`**: האפשרויות ההיסטוריות, המבוססות על קטלוגי הודעות JSON או ICU הנטענים לפי namespace.
 - **`Lingui`**: מונחה חילוץ (extraction driven), עם הודעות ICU המהודרות בזמן בנייה.
-- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלכם ([לצד כל רכיב או באופן מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)), מהודר בזמן בנייה למילונים נפרדים לכל רכיב, בעל טיפוסיות מלאה, עם תרגום מבוסס AI, עורך ויזואלי ו-CMS כלולים.
+- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלכם ([לצד כל רכיב או באופן מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)), מהודר בזמן בנייה למילונים נפרדים לכל רכיב, בעל טיפוסיות מלאה, עם תרגום מבוסס AI, עורך ויזואלי ו-Intlayer Studio כלולים.
 
 ההבדל המעשי הוא מה שמגיע לדפדפן. ספריות מבוססות namespace שולחות קטלוגי JSON שלמים לדף, בעוד ש-Intlayer שולח רק את התוכן שהרכיבים המרונדרים צורכים בפועל, מה שמפחית את גודל ה-bundle והדף בעד 50%. ראו [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) ואת [מבחן הביצועים של i18n ב-Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md).
 
@@ -1562,11 +1562,11 @@ Intlayer תומך ב-Next.js 12, 13, 14, 15 ו-16. מדריך זה עוסק ב-N
 </Question>
 <Question title="כיצד מתרגמים ומשתמשים שאינם מפתחים יכולים לערוך את התוכן?">
 
-שתי אפשרויות, שתיהן אופציונליות. ה-[עורך הויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) פועל על התשתית שלכם ומאפשר לכל אחד ללחוץ על הטקסט באתר שלכם כדי לערוך אותו במקום. ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) מחצין את התוכן כך שניתן לעדכנו ללא פריסה, כאשר [סנכרון חי (live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) משקף שינויים בזמן ריצה.
+שתי אפשרויות, שתיהן אופציונליות. ה-[עורך הויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) פועל על התשתית שלכם ומאפשר לכל אחד ללחוץ על הטקסט באתר שלכם כדי לערוך אותו במקום. ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) מחצין את התוכן כך שניתן לעדכנו ללא פריסה, כאשר [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) משקף שינויים בזמן ריצה.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
-- [סנכרון חי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
 
 </Question>
 <Question title="מהי העלות של העורך הויזואלי? האם זה מכביד אם אינני זקוק לו?">
@@ -1575,7 +1575,7 @@ Intlayer תומך ב-Next.js 12, 13, 14, 15 ו-16. מדריך זה עוסק ב-N
 
 - [עורך ויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 
-אם הוא מופעל, ההשפעה קלה במיוחד (+5 KB, נטען דינמית רק בעת הפעלה) מכיוון שהלוגיקה הראשית מנוהלת על ידי עורך השרת ב-[app.intlayer.org](https://app.intlayer.org) או דרך חבילת `intlayer-editor`. אם אתם זקוקים להגדרת תרגום פשוטה בלבד ללא עריכה ויזואלית, Intlayer אינו מוסיף שום עומס לאפליקציה שלכם.
+אם הוא מופעל, ההשפעה קלה במיוחד (+5 KB, נטען דינמית רק בעת הפעלה) מכיוון שהלוגיקה הראשית מנוהלת על ידי עורך השרת ב-[studio.intlayer.org](https://studio.intlayer.org) או דרך חבילת `intlayer-editor`. אם אתם זקוקים להגדרת תרגום פשוטה בלבד ללא עריכה ויזואלית, Intlayer אינו מוסיף שום עומס לאפליקציה שלכם.
 
 </Question>
 <Question title="כיצד אוכל לתפוס תרגומים חסרים לפני עלייה לפרודקשן?">
@@ -1589,7 +1589,7 @@ Intlayer תומך ב-Next.js 12, 13, 14, 15 ו-16. מדריך זה עוסק ב-N
 </Question>
 <Question title="האם Intlayer חינמי ובקוד פתוח?">
 
-כן. Intlayer הוא קוד פתוח תחת רישיון Apache 2.0, וכל הספרייה, ה-CLI, העורך הויזואלי והמהדר חינמיים לשימוש, כולל שימוש מסחרי. ה-CMS המאוחסן הוא שירות אופציונלי בתשלום, וניתן גם [לארח אותו עצמאית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
+כן. Intlayer הוא קוד פתוח תחת רישיון Apache 2.0, וכל הספרייה, ה-CLI, העורך הויזואלי והמהדר חינמיים לשימוש, כולל שימוש מסחרי. ה-Studio המאוחסן הוא שירות אופציונלי בתשלום, וניתן גם [לארח אותו עצמאית](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
 
 - [אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
 

@@ -21,9 +21,12 @@ const createConfiguration = (plugins: Plugin[]): IntlayerConfig =>
       unmergedDictionariesDir: join(baseDir, '.intlayer/unmerged'),
     },
     internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-    content: [],
+    content: {
+      rules: [],
+      exclude: ['**/node_modules/**', '**/.intlayer/**'],
+      codeDirectories: [],
+    },
     plugins,
-    build: { excludedPath: ['**/node_modules/**', '**/.intlayer/**'] },
     dictionary: { location: 'hybrid' },
     log: { mode: 'disabled' },
   }) as unknown as IntlayerConfig;

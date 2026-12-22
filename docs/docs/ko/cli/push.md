@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer push: 사전을 CMS에 푸시"
-description: "로컬 Intlayer 사전을 비주얼 에디터와 CMS에 업로드하여 번역가와 콘텐츠 관리자가 편집할 수 있게 합니다."
+title: "intlayer push: 사전을 Studio에 푸시"
+description: "로컬 Intlayer 사전을 비주얼 에디터와 Studio에 업로드하여 번역가와 콘텐츠 관리자가 편집할 수 있게 합니다."
 keywords:
   - 푸시
   - 사전
   - CLI
   - Intlayer
   - 에디터
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-[intlayer 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)가 설치되어 있다면, 사전을 에디터로도 푸시할 수 있습니다. 이 명령어는 사전을 [에디터](https://app.intlayer.org/)에서 사용할 수 있도록 합니다. 이를 통해 팀과 사전을 공유하고 애플리케이션 코드를 수정하지 않고도 콘텐츠를 편집할 수 있습니다.
+[intlayer 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)가 설치되어 있다면, 사전을 에디터로도 푸시할 수 있습니다. 이 명령어는 사전을 [에디터](https://studio.intlayer.org/)에서 사용할 수 있도록 합니다. 이를 통해 팀과 사전을 공유하고 애플리케이션 코드를 수정하지 않고도 콘텐츠를 편집할 수 있습니다.
 
 - [intlayer 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 

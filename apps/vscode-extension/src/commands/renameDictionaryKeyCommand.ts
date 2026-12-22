@@ -360,7 +360,7 @@ const renameDictionaryKey = async (
       ? 'The running Intlayer watcher rebuilds the dictionaries.'
       : 'Dictionaries rebuilt.',
     hasRemoteCopy
-      ? `The CMS copy keeps the "${dictionaryKey}" key until you push.`
+      ? `The copy in Studio keeps the "${dictionaryKey}" key until you push.`
       : '',
   ]
     .filter(Boolean)

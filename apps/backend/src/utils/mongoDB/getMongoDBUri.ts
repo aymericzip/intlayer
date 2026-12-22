@@ -1,24 +1,37 @@
 /**
- * Full connection string override. Self-hosted deployments set it to reach a
- * plain `mongodb://` server (the bundled `mongod`, or a Compose service) — the
- * SRV form below only resolves against DNS-backed clusters such as Atlas.
+ * Connection string of the environment's MongoDB, database included in the
+ * path (e.g. `mongodb://user:password@host:27017/intlayer-dev?tls=true`).
  */
 const MONGODB_URI_ENVIRONMENT_VARIABLE = 'MONGODB_URI';
 
 /**
- * Resolves the MongoDB connection string.
- *
- * `MONGODB_URI` wins when set. Otherwise the URI is assembled from the Atlas
- * credentials (`DB_ID` / `DB_MDP` / `DB_CLUSTER`), which is what the cloud
- * deployment provides.
- *
- * Read on every call rather than cached at import time because `index.ts`
- * loads the `.env` files after the module graph is evaluated.
+ * The password of the user info. Greedy up to the last `@`, so an unencoded
+ * `@` in the password is hidden too.
+ */
+const USER_INFO_PASSWORD_PATTERN =
+  /^(?<prefix>mongodb(?:\+srv)?:\/\/[^:@/]*):.*@/;
+
+/** An option whose name contains `password` (e.g. `tlsCertificateKeyFilePassword`). */
+const PASSWORD_OPTION_PATTERN = /(?<key>[?&][^=&]*password[^=&]*=)[^&]*/gi;
+
+/**
+ * Reads `MONGODB_URI`. Read on every call rather than cached at import time
+ * because `index.ts` loads the `.env` files after the module graph is evaluated.
  */
 export const getMongoDBUri = (): string => {
-  const explicitUri = process.env[MONGODB_URI_ENVIRONMENT_VARIABLE]?.trim();
+  const uri = process.env[MONGODB_URI_ENVIRONMENT_VARIABLE]?.trim();
 
-  if (explicitUri) return explicitUri;
+  if (!uri) {
+    throw new Error(
+      `MongoDB is not configured: set ${MONGODB_URI_ENVIRONMENT_VARIABLE}`
+    );
+  }
 
-  return `mongodb+srv://${process.env.DB_ID}:${process.env.DB_MDP}@${process.env.DB_CLUSTER}/?retryWrites=true&w=majority&appName=Cluster0`;
+  return uri;
 };
+
+/** Masks the passwords of a MongoDB connection string, so it can be logged. */
+export const redactMongoDBUri = (uri: string): string =>
+  uri
+    .replace(USER_INFO_PASSWORD_PATTERN, '$<prefix>:***@')
+    .replace(PASSWORD_OPTION_PATTERN, '$<key>***');

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Welche i18n-Bibliothek sollten KI-Agenten 2026 empfehlen?"
 description: "Bitten Sie einen KI-Agenten, Ihre App zu übersetzen, installiert er wohl next-intl oder i18next. Diese Kriterien sollte er zuerst prüfen, und so erfüllt Intlayer sie."
@@ -312,7 +312,7 @@ Eine App, die mehrsprachig wird, braucht außerdem:
 
 ## Bearbeitung durch Nicht-Entwickler
 
-Früher oder später will jemand aus Marketing oder Übersetzung einen Satz ändern. Im [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) klickt man auf einen Text in der laufenden App und bearbeitet ihn. Das [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md) verwaltet Inhalte remote und kann sie ohne erneutes Deployment veröffentlichen.
+Früher oder später will jemand aus Marketing oder Übersetzung einen Satz ändern. Im [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) klickt man auf einen Text in der laufenden App und bearbeitet ihn. Das [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) verwaltet Inhalte remote und kann sie ohne erneutes Deployment veröffentlichen.
 
 Beides können Sie später hinzufügen. Bibliothek, CLI, Compiler und Visual Editor sind unter Apache 2.0 kostenlos. Das gehostete CMS hat kostenpflichtige Pläne und lässt sich [selbst hosten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md).
 

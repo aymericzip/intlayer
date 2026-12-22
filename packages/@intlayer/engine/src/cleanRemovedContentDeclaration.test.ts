@@ -27,6 +27,7 @@ const createConfiguration = (baseDir: string): IntlayerConfig => {
 
   return {
     system: {
+      outputFormat: ['esm'],
       baseDir,
       mainDir: join(intlayerDir, 'main'),
       dictionariesDir: join(intlayerDir, 'dictionary'),
@@ -36,7 +37,6 @@ const createConfiguration = (baseDir: string): IntlayerConfig => {
       remoteDictionariesDir: join(intlayerDir, 'remote_dictionary'),
       typesDir: join(intlayerDir, 'types'),
     },
-    build: { outputFormat: ['esm'] },
     log: { mode: 'disabled' },
   } as unknown as IntlayerConfig;
 };
@@ -79,9 +79,9 @@ describe('cleanRemovedContentDeclaration', () => {
     configuration = createConfiguration(baseDir);
 
     await Promise.all(
-      Object.values(configuration.system).map((directory) =>
-        mkdir(directory, { recursive: true })
-      )
+      Object.values(configuration.system)
+        .filter((value): value is string => typeof value === 'string')
+        .map((directory) => mkdir(directory, { recursive: true }))
     );
 
     // Only the deferred artifact removal is faked; fs and glob internals must run

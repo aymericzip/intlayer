@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Biến thể: A/B test và nội dung thay thế"
 description: "Khai báo các lựa chọn nội dung có tên bằng biến thể Intlayer cho A/B test, banner theo mùa, feature flag hoặc văn bản theo người dùng."
@@ -10,7 +10,7 @@ keywords:
   - Feature Flag
   - Nội dung động
   - Bản ghi động
-  - CMS
+  - Studio
   - Intlayer
   - Quốc tế hóa
 slugs:
@@ -43,7 +43,7 @@ Một **biến thể** là một tập hợp các tệp nội dung dùng chung `
 Giá trị `variant` có thể có **hai dạng**:
 
 - **Một chuỗi**: một lựa chọn được đặt tên duy nhất (thử nghiệm A/B, banner theo mùa, feature flag).
-- **Một đối tượng**: một bộ phân biệt có cấu trúc được định địa chỉ bằng một tập hợp trường (bản ghi CMS, nội dung riêng theo người dùng, bất kỳ nội dung nào được khóa bằng một ID mờ). Toàn bộ đối tượng chính là danh tính: bộ chọn phải cung cấp một đối tượng **bằng nhau** để phân giải mục.
+- **Một đối tượng**: một bộ phân biệt có cấu trúc được định địa chỉ bằng một tập hợp trường (bản ghi Studio, nội dung riêng theo người dùng, bất kỳ nội dung nào được khóa bằng một ID mờ). Toàn bộ đối tượng chính là danh tính: bộ chọn phải cung cấp một đối tượng **bằng nhau** để phân giải mục.
 
 > Dạng đối tượng thay thế trường `meta` trước đây. Ở bất cứ đâu trước kia bạn viết `meta: { id, … }`, hãy viết `variant: { id, … }`, và chọn nó bằng `{ variant: { id, … } }`.
 
@@ -281,7 +281,7 @@ const content = useIntlayer("hero-banner", {
 
 ## Biến thể đối tượng (có cấu trúc)
 
-Một biến thể đối tượng định địa chỉ nội dung bằng một tập hợp cặp khóa-giá trị tùy ý được khai báo trong trường `variant`, giúp mô hình hóa bản ghi CMS, nội dung riêng theo người dùng, hoặc bất kỳ nội dung nào có khóa là một ID mờ. **Toàn bộ đối tượng** chính là danh tính: bộ chọn phải cung cấp một đối tượng bằng nhau để mục được phân giải.
+Một biến thể đối tượng định địa chỉ nội dung bằng một tập hợp cặp khóa-giá trị tùy ý được khai báo trong trường `variant`, giúp mô hình hóa bản ghi Studio, nội dung riêng theo người dùng, hoặc bất kỳ nội dung nào có khóa là một ID mờ. **Toàn bộ đối tượng** chính là danh tính: bộ chọn phải cung cấp một đối tượng bằng nhau để mục được phân giải.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -724,6 +724,6 @@ Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/doc
 - Banner theo mùa hoặc khuyến mãi
 - Thông điệp gắn feature flag
 - Chiến dịch tiếp thị riêng theo locale
-- Nội dung tiếp thị theo từng sản phẩm được quản lý trong CMS
+- Nội dung tiếp thị theo từng sản phẩm được quản lý trong Studio
 - Nội dung riêng theo người dùng hoặc tài khoản
 - Bất kỳ nội dung nào được khóa bằng một ID mờ trong thời gian chạy

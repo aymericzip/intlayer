@@ -57,7 +57,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## 概要
 
-Intlayerは、ネイティブの`Intl` APIの上に構築された軽量なヘルパー群と、重いフォーマッターを繰り返し構築することを避けるためのキャッシュされた`Intl`ラッパーを提供します。これらのユーティリティは完全にロケール対応しており、メインの`intlayer`パッケージから利用可能です。
+Intlayerは、ネイティブの`Intl` APIの上に構築された軽量なヘルパー群と、重いフォーマッターを繰り返し構築することを避けるためのキャッシュされた`Intl`ラッパーを提供します。これらのユーティリティは完全にロケール対応しており、`intlayer/format`から利用可能です。
 
 ## どのロケールが使われますか？
 
@@ -69,7 +69,7 @@ Intlayerは、ネイティブの`Intl` APIの上に構築された軽量なヘ�
 4. 設定の **`defaultLocale`**。
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // 保存されたロケール: fr
 number(1234.5); // "1 234,5"
@@ -162,12 +162,12 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 
 ## フォーマッター
 
-以下のすべてのヘルパーは `intlayer` からエクスポートされています。
+以下のすべてのヘルパーは `intlayer/format` からエクスポートされています。
 
 ### `percentage(value, options?)`
 
 ```ts
-import { percentage } from "intlayer";
+import { percentage } from "intlayer/format";
 
 percentage(0.25); // "25%"
 percentage(25); // "25%"
@@ -284,10 +284,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## キャッシュされた Intl
 
-`intlayer` からエクスポートされた `Intl` は、グローバル `Intl` のキャッシュされたラッパーです。フォーマッター インスタンス（`NumberFormat`、`DateTimeFormat` など）をメモ化して、繰り返しの構築を避け、パフォーマンスを向上させます。
+`intlayer/format` からエクスポートされた `Intl` は、グローバル `Intl` のキャッシュされたラッパーです。フォーマッター インスタンス（`NumberFormat`、`DateTimeFormat` など）をメモ化して、繰り返しの構築を避け、パフォーマンスを向上させます。
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // 数値のフォーマット
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -317,7 +317,7 @@ pluralRules.select(2); // "other"
 言語、地域、通貨、スクリプトのローカライズされた名前の場合:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -331,7 +331,7 @@ regionNames.of("US"); // "États-Unis"
 ロケール対応の文字列比較とソート:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -347,7 +347,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 異なるロケールで複数形を決定するため:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -364,7 +364,7 @@ pluralRules.select(11); // "many"
 例:
 
 ```ts
-import { units } from "intlayer";
+import { units } from "intlayer/format";
 
 units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
 units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"（ロケール依存）
@@ -386,7 +386,7 @@ getLocaleLang("fr-CA"); // "fr"
 例:
 
 ```ts
-import { compact } from "intlayer";
+import { compact } from "intlayer/format";
 
 compact(1200); // "1.2K"
 compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
@@ -408,7 +408,7 @@ getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
 例:
 
 ```ts
-import { list } from "intlayer";
+import { list } from "intlayer/format";
 
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
 list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"

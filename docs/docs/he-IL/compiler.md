@@ -138,9 +138,9 @@ export default defineConfig({
 
 - **React / JSX / TSX**: מטופל באופן טבעי (native).
 
-- **Vue**: מטופל על ידי `vue-intlayer/compiler`, הכלול ב-`vue-intlayer`.
+- **Vue**: מטופל על ידי `@intlayer/vue-compiler`, הכלול ב-`vue-intlayer`.
 
-- **Svelte**: מטופל על ידי `svelte-intlayer/compiler`, הכלול ב-`svelte-intlayer`.
+- **Svelte**: מטופל על ידי `@intlayer/svelte-compiler`, הכלול ב-`svelte-intlayer`.
 
 - **Vue עם Pug** (`<template lang="pug">`): נקרא דרך החבילה `pug` שהפרויקט שלכם כבר מתקין כדי לקמפל אותו.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 5
 title: Tài liệu hàm getTranslation | intlayer
 description: "Dùng getTranslation (bí danh t) để chọn nội dung của một locale từ bảng dịch, có dự phòng về locale mặc định."
@@ -20,17 +20,20 @@ slugs:
   - intlayer
   - getTranslation
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Xóa các export đã lỗi thời"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Khởi tạo lịch sử"
 author: aymericzip
 ---
 
-# Tài liệu: Hàm `getTranslationContent` trong `intlayer`
+# Tài liệu: Hàm `getTranslation` trong `intlayer`
 
 ## Mô tả
 
-Hàm `getTranslationContent` lấy nội dung tương ứng với một locale cụ thể từ một tập hợp nội dung ngôn ngữ có thể tùy chỉnh. Nếu locale được chỉ định không được tìm thấy, hàm sẽ mặc định trả về nội dung của locale mặc định được cấu hình trong dự án.
+Hàm `getTranslation` lấy nội dung tương ứng với một locale cụ thể từ một tập hợp nội dung ngôn ngữ có thể tùy chỉnh. Nếu locale được chỉ định không được tìm thấy, hàm sẽ mặc định trả về nội dung của locale mặc định được cấu hình trong dự án.
 
 Để biết thêm chi tiết về cách khai báo translations, hãy xem [tài liệu Translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/translation.md).
 
@@ -57,9 +60,9 @@ Hàm `getTranslationContent` lấy nội dung tương ứng với một locale c
 ### Sử dụng cơ bản
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const content = getTranslationContent(
+const content = getTranslation(
   {
     en: "Hello",
     fr: "Bonjour",
@@ -73,9 +76,9 @@ console.log(content); // Kết quả: "Bonjour"
 ### Thiếu Locale:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const content = getTranslationContent(
+const content = getTranslation(
   {
     en: "Hello",
     fr: "Bonjour",
@@ -89,9 +92,9 @@ console.log(content); // Kết quả: "Hello" (nội dung locale mặc định)
 ### Sử dụng các loại nội dung tùy chỉnh:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const customContent = getTranslationContent<Record<string, string>>(
+const customContent = getTranslation<Record<string, string>>(
   {
     en: { greeting: "Hello" },
     fr: { greeting: "Bonjour" },

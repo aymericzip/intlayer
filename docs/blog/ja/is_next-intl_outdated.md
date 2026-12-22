@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: 2026年においてnext-intlは時代遅れなのか？
 description: next-intlはNext.js App Routerの定番となりました。しかし、ランタイムによるバンドルの肥大化や手動での名前空間管理という課題は残されています。
@@ -321,9 +321,9 @@ Intlayerはオープンなアプローチを基本に据えています。
 
 **セルフホスト可能なビジュアルCMS:**
 
-[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)を導入すれば、非エンジニアのメンバーがWeb上で文言を直接編集し、変更をGitへ反映できます。
+[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を導入すれば、非エンジニアのメンバーがWeb上で文言を直接編集し、変更をGitへ反映できます。
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 **オープンなライセンス:**
 

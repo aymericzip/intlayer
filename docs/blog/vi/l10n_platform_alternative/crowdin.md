@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Giải pháp thay thế Crowdin mã nguồn mở cho ứng dụng JavaScript"
 description: "Bạn đang tìm giải pháp rẻ hơn Crowdin? Intlayer là mã nguồn mở, tự host miễn phí và dịch bằng khóa AI của chính bạn. Giá, giới hạn, cách chuyển đổi."
@@ -190,5 +190,5 @@ Có. Các adapter tương thích giữ nguyên API của chúng, nên bạn có 
 - [Giải pháp thay thế Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/l10n_platform_alternative/phrase.md)
 - [Giải pháp thay thế Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/l10n_platform_alternative/Lokalise.md)
 - [Tự động hóa bản dịch trong CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 - [Thư viện i18n tốt nhất cho React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/how_to_pick_react_i18n_library.md)

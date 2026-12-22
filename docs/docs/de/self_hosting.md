@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer mit Docker selbst hosten"
 description: "Betreiben Sie Intlayer auf eigener Infrastruktur: als Desktop-App, All-in-one-Docker-Container oder Docker-Compose-Stack, ohne Cloud-Konto."
@@ -10,7 +10,7 @@ keywords:
   - Docker Compose
   - Desktop-App
   - Intlayer
-  - CMS
+  - Studio
   - Installation
   - Infrastruktur
 slugs:
@@ -51,7 +51,7 @@ Das Installationsprogramm fragt nach dem gewünschten Setup, prüft die Vorausse
 <Tabs group="mode">
 <Tab label="Desktop-App" value="desktop">
 
-Das Intlayer-Dashboard als native Anwendung, erstellt mit Tauri. Es meldet sich bei der Intlayer Cloud (`https://app.intlayer.org`) an, sodass nichts gehostet werden muss. Es ist die richtige Wahl, wenn Sie einen lokalen Client statt eines Browser-Tabs bevorzugen.
+Intlayer Studio als native Anwendung, erstellt mit Tauri. Es meldet sich bei der Intlayer Cloud (`https://studio.intlayer.org`) an, sodass nichts gehostet werden muss. Es ist die richtige Wahl, wenn Sie einen lokalen Client statt eines Browser-Tabs bevorzugen.
 
 ### Installation
 
@@ -110,7 +110,7 @@ Alles läuft im einzelnen `intlayer/cms-all`-Container, überwacht von [s6-overl
 
 | Dienst      | Host-Port(s)     | Zweck                                                     |
 | ----------- | ---------------- | --------------------------------------------------------- |
-| **app**     | `3000`           | Dashboard (CMS-Benutzeroberfläche)                        |
+| **app**     | `3000`           | Dashboard (Studio-Benutzeroberfläche)                     |
 | **backend** | `3100`           | REST-API (`/health`-Endpunkt)                             |
 | **mongo**   | intern           | MongoDB 8, Single-Node-Replica-Set `rs0`                  |
 | **redis**   | intern           | Job-Warteschlangen (BullMQ) und Caching                   |
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 Das Installationsprogramm fragt nach (drücken Sie Enter, um einen Vorschlag zu übernehmen; jede Antwort kann später in der Datei geändert werden):
 
-- **Der Domain**, unter der Intlayer bereitgestellt wird. Leer lassen, um bei `localhost` zu bleiben. Bei einer Domain wie `example.org` schlägt es `https://cms.example.org` für das Dashboard und `https://back.example.org` für die API vor und schreibt `DOMAIN`, `APP_URL` und `BACKEND_URL`. Siehe [Benutzerdefinierte Domain](#benutzerdefinierte-domain) für die weiteren Schritte.
+- **Der Domain**, unter der Intlayer bereitgestellt wird. Leer lassen, um bei `localhost` zu bleiben. Bei einer Domain wie `example.org` schlägt es `https://studio.example.org` für das Dashboard und `https://back.example.org` für die API vor und schreibt `DOMAIN`, `APP_URL` und `BACKEND_URL`. Siehe [Benutzerdefinierte Domain](#benutzerdefinierte-domain) für die weiteren Schritte.
 - **Dem Mailer**: Resend (API-Schlüssel) oder ein SMTP-Relay (Host, Port, Zugangsdaten) sowie die Absenderadresse. Dieser Schritt kann übersprungen und später von Hand erledigt werden.
 - Einem optionalen **OpenAI-API-Schlüssel** für die KI-Funktionen.
 
@@ -444,7 +444,7 @@ Das Backend liest seine öffentlichen URLs zur Laufzeit, das Dashboard hat sie j
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,14 +457,14 @@ Das Backend liest seine öffentlichen URLs zur Laufzeit, das Dashboard hat sie j
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Stellen Sie anschließend einen Reverse Proxy mit TLS vor den Container: `cms.example.org` → Port `3000`, `back.example.org` → `3100`. Beide Hosts müssen das `DOMAIN`-Suffix teilen, da das Session-Cookie darauf beschränkt ist.
+Stellen Sie anschließend einen Reverse Proxy mit TLS vor den Container: `studio.example.org` → Port `3000`, `back.example.org` → `3100`. Beide Hosts müssen das `DOMAIN`-Suffix teilen, da das Session-Cookie darauf beschränkt ist.
 
 ### Optional (Funktionen fallen ohne sie sauber aus)
 
@@ -551,10 +551,10 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     /**
-     * URL of the self-hosted CMS dashboard.
-     * Default: https://app.intlayer.org
+     * URL of the self-hosted Studio.
+     * Default: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
@@ -593,7 +593,7 @@ const cms = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     backendURL: process.env.INTLAYER_BACKEND_URL, // http://localhost:3100
   },
 });
@@ -610,9 +610,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Nützliche Links
 
-- [Intlayer CMS-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 - [Konfigurationsreferenz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [Releases der Desktop-App](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub: [`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all), [`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend), [`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend), gespiegelt auf GHCR unter `ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost): Dockerfile, `docker-compose.yml` und `.env.template`

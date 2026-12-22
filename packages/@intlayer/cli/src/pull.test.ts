@@ -76,8 +76,8 @@ beforeEach(() => {
       unmergedDictionariesDir: join(baseDir, '.intlayer/unmerged'),
     },
     internationalization: { locales: ['en', 'fr', 'de'], defaultLocale: 'en' },
-    content: [{ format: 'next-intl' }],
-    build: { excludedPath: [], formatCommand: 'true' },
+    content: { rules: [{ format: 'next-intl' }] },
+    build: { formatCommand: 'true' },
     dictionary: {},
     log: { mode: 'disabled' },
   } as unknown as IntlayerConfig;

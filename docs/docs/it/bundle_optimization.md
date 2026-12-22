@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: Ottimizzazione delle dimensioni e delle prestazioni del bundle i18n
 description: Riduci le dimensioni del bundle della tua applicazione ottimizzando i contenuti di internazionalizzazione (i18n). Scopri come sfruttare il tree shaking e il lazy loading per i dizionari con Intlayer.
@@ -67,7 +67,7 @@ Una soluzione i18n appesantisce il bundle in cinque modi. Intlayer affronta cias
 
 4. **Contenuto inutilizzato e prolisso.** Su Vite e Next.js, Intlayer [elimina](#purging-rimozione-dei-campi-non-usati) i campi del dizionario che il codice non legge mai e [minimizza](#minificazione-ridenominazione-chiave-dei-campi) le chiavi rimanenti.
 
-5. **Contenuto duplicato.** I dizionari che condividono la stessa chiave, sia che provengano da più file `.content` o da sorgenti locali e remote ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)), vengono uniti in un unico dizionario.
+5. **Contenuto duplicato.** I dizionari che condividono la stessa chiave, sia che provengano da più file `.content` o da sorgenti locali e remote ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)), vengono uniti in un unico dizionario.
 
 ## Come Funziona
 
@@ -509,7 +509,7 @@ const content = useDictionaryAsync({
 
 ### 3. Modalità Fetch
 
-Svolge iter analogo ed affine per conformità di intenti, mirando piuttosto all'ottenimento delle medesime procedure avvalendosi delle chiamate API da Intlayer Live Sync. Per far risaltare flussi tempestivi dinamici su ambienti reattivi con riciclo d'informazioni in live updates e di ripiego sulla tipologia dinamic.
+Svolge iter analogo ed affine per conformità di intenti, mirando piuttosto all'ottenimento delle medesime procedure avvalendosi delle chiamate API da Intlayer Live Content. Per far risaltare flussi tempestivi dinamici su ambienti reattivi con riciclo d'informazioni in live updates e di ripiego sulla tipologia dinamic.
 
 **Esempio in Fetch:**
 
@@ -530,9 +530,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Ulteriori verifiche presso il riferimento ai supporti per la documentazione CMS: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+> Ulteriori verifiche presso il riferimento ai supporti per la documentazione Studio: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 
 > Nella struttura fetch le ottimizzazioni relative a minify o purge passano sempre inosservate al fine di favorire la corrispondenza lato server in nome delle relative comunicazioni.
 

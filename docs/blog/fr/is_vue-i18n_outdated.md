@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: vue-i18n est-il obsolète en 2026 ?
 description: vue-i18n est la référence des applications Vue et Nuxt depuis dix ans. Pourtant, nos benchmarks révèlent qu'il s'agit du runtime i18n le plus lourd du web. Explications.
@@ -294,9 +294,9 @@ Complète automatiquement les traductions absentes grâce à vos clés API OpenA
 
 **CMS visuel auto-hébergeable :**
 
-Déployez le [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md) pour permettre aux équipes éditoriales de modifier le contenu avec validation directe dans Git.
+Déployez [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md) pour permettre aux équipes éditoriales de modifier le contenu avec validation directe dans Git.
 
-- [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 
 **Licence libre et ouverte :**
 

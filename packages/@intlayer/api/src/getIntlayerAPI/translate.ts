@@ -6,11 +6,10 @@ import type {
   TranslationRoutes,
   translationContract,
 } from '@intlayer/backend-contract/translation';
-import { cms } from '@intlayer/config/built';
-import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
+import { getBackendURL } from '../getBackendURL';
 
 export type { TranslateDictionariesBody, TranslateDictionariesResult };
 
@@ -37,8 +36,7 @@ export const getTranslateAPI = (
   authAPIOptions: FetcherOptions = {},
   intlayerConfig?: IntlayerConfig
 ) => {
-  const backendURL =
-    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
+  const backendURL = getBackendURL(intlayerConfig);
 
   const translateDictionaries = async (
     body: TranslateDictionariesBody,
@@ -146,7 +144,7 @@ export const getTranslateAPI = (
 };
 
 /**
- * Authenticated `translate` endpoint bound to an Intlayer CMS authenticator.
+ * Authenticated `translate` endpoint bound to an Intlayer Studio authenticator.
  *
  * Pass an authenticator created with `createIntlayerCMS`, or omit it to use
  * the build-time configuration (`@intlayer/config/built`).

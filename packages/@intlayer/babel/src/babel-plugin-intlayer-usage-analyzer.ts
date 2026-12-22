@@ -48,20 +48,6 @@ export {
 export { unwrapAwait } from './staticAstReaders';
 
 /**
- * Configuration entry for a single compat namespace caller.
- *
- * @deprecated Alias kept for backward compatibility — use the shared
- * {@link CallerDescriptor} from `@intlayer/config/callers` instead.
- */
-export type CompatCallerConfig = CallerDescriptor;
-
-/**
- * @deprecated Always empty. Compat callers are injected per build through
- * `options.compatCallers`; there is no default registry to fall back to.
- */
-export const DEFAULT_COMPAT_CALLERS: CallerDescriptor[] = [];
-
-/**
  * Creates a Babel plugin that traverses source files and records which
  * top-level dictionary fields each `useIntlayer` / `getIntlayer` call-site
  * accesses. Results are accumulated into `pruneContext`.

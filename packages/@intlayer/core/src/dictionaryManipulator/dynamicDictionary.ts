@@ -244,14 +244,22 @@ export const loadDynamicDictionary = async <T extends Dictionary>(
  *
  * @param params.loadChunk - Reads a started chunk, suspending until it resolves.
  * @param params.peekChunk - Returns a chunk already available, without loading.
+ * @param params.startChunk - Starts a chunk's loader once per cache key and
+ *   returns its promise. A render suspended on a pending chunk runs again, so
+ *   without it every render calls the loader: a new request in fetch mode.
  */
 export const resolveDynamicContent = <Content>(
   params: DynamicReadParams<Content> & {
     loadChunk: (cacheKey: string, promise: Promise<Dictionary>) => Dictionary;
     peekChunk?: (cacheKey: string) => Dictionary | undefined;
+    startChunk?: (
+      cacheKey: string,
+      loader: () => Promise<Dictionary>
+    ) => Promise<Dictionary>;
   }
 ): DynamicContent<Content> => {
-  const { loaderMap, key, locale, selector, loadChunk, peekChunk } = params;
+  const { loaderMap, key, locale, selector, loadChunk, peekChunk, startChunk } =
+    params;
 
   const collected = collectDynamicChunks(loaderMap, key, locale, selector);
 
@@ -263,7 +271,9 @@ export const resolveDynamicContent = <Content>(
     return {
       chunk,
       available,
-      promise: available ? undefined : chunk.loader(),
+      promise: available
+        ? undefined
+        : (startChunk?.(chunk.cacheKey, chunk.loader) ?? chunk.loader()),
     };
   });
 
@@ -531,6 +541,8 @@ export const loadingContentPlaceholder: any = /* @__PURE__ */ new Proxy(
 );
 
 type SuspenseEntry = {
+  /** The load the entry was started from. */
+  promise: Promise<unknown>;
   /** Settles — never rejects — once the entry has left `pending`. */
   settled: Promise<void>;
   read: () => unknown;
@@ -554,6 +566,7 @@ const createSuspenseEntry = (promise: Promise<unknown>): SuspenseEntry => {
   );
 
   return {
+    promise,
     settled,
     read: () => {
       if (status === 'pending') throw settled;
@@ -574,6 +587,11 @@ export type ChunkSuspenseCache = {
    * pending promise (Suspense) or the rejection until it resolves.
    */
   read: <T>(cacheKey: string, promise: Promise<T>) => T;
+  /**
+   * Starts `cacheKey` from `loader` unless it holds an entry, and returns the
+   * entry's load: a pending chunk is requested once, however many renders.
+   */
+  start: <T>(cacheKey: string, loader: () => Promise<T>) => Promise<T>;
   /**
    * Starts `cacheKey` ahead of render. The returned promise settles — never
    * rejects — once a `read` no longer suspends.
@@ -608,6 +626,8 @@ export const createChunkSuspenseCache = (): ChunkSuspenseCache => {
     has: (cacheKey) => entries.has(cacheKey),
     read: <T>(cacheKey: string, promise: Promise<T>) =>
       getEntry(cacheKey, () => promise).read() as T,
+    start: <T>(cacheKey: string, loader: () => Promise<T>) =>
+      getEntry(cacheKey, loader).promise as Promise<T>,
     preload: (cacheKey, loader) => getEntry(cacheKey, loader).settled,
     peek: <T>(cacheKey: string) =>
       entries.get(cacheKey)?.peek() as T | undefined,

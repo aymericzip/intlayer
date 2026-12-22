@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+  <title>Read the home title in a React component</title>
+  <defs>
+    <radialGradient id="light" cx=".5" cy=".25" r=".78">
+      <stop stop-color="#2c2c2c"/>
+      <stop offset="1" stop-color="#090909"/>
+    </radialGradient>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="5" r="1" fill="white" opacity=".15"/>
+    </pattern>
+    <linearGradient id="edge" x2=".24" y2="1">
+      <stop stop-color="#a2a2a2"/>
+      <stop offset=".5" stop-color="#626262"/>
+      <stop offset="1" stop-color="#393939"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <rect width="480" height="280" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="480" height="280" fill="url(#light)"/>
+    <rect width="480" height="280" fill="url(#grid)"/>
+    <g transform="translate(15 15) scale(1)">
+      <rect x="0" y="0" width="450" height="250" rx="14" fill="#131313" stroke="url(#edge)"/>
+      <path d="M0 47H450" stroke="#383838" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="22" cy="24" r="4.5" fill="#ddd"/>
+      <circle cx="37" cy="24" r="4.5" fill="#888"/>
+      <circle cx="52" cy="24" r="4.5" fill="#555"/>
+      <text x="241" y="30" font-size="17" fill="#ddd" text-anchor="middle" font-weight="500">Home.tsx</text>
+    </g>
+    <text xml:space="preserve" x="29" y="95" font-size="15.6" fill="#e5e5e5"><tspan fill="#fa97b0">import</tspan> { <tspan fill="#ffce8c">useIntlayer</tspan> } <tspan fill="#fa97b0">from</tspan> <tspan fill="#a7e7bf">"react-intlayer"</tspan></text>
+    <text xml:space="preserve" x="29" y="124" font-size="17.6" fill="#e5e5e5"/>
+    <text xml:space="preserve" x="29" y="153" font-size="17.6" fill="#e5e5e5"><tspan fill="#fa97b0">export</tspan> <tspan fill="#fa97b0">const</tspan> Home = () =&gt; {</text>
+    <text xml:space="preserve" x="29" y="182" font-size="17.6" fill="#e5e5e5">  <tspan fill="#fa97b0">const</tspan> { <tspan fill="#90d5ff">title</tspan> } = <tspan fill="#ffce8c">useIntlayer</tspan>(<tspan fill="#a7e7bf">"home"</tspan>)</text>
+    <text xml:space="preserve" x="29" y="211" font-size="17.6" fill="#e5e5e5">  <tspan fill="#fa97b0">return</tspan> &lt;<tspan fill="#cbb1ff">h1</tspan>&gt;{<tspan fill="#90d5ff">title</tspan>}&lt;/<tspan fill="#cbb1ff">h1</tspan>&gt;</text>
+    <text xml:space="preserve" x="29" y="240" font-size="17.6" fill="#e5e5e5">}</text>
+  </g>
+  <rect x=".5" y=".5" width="479" height="279" rx="17.5" stroke="#444" fill="none"/>
+</svg>

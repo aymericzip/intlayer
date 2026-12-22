@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 4
 title: Comment récupérer la locale depuis les cookies / headers ?
 description: "Lisez la locale courante depuis les cookies ou les en-têtes de requête avec Intlayer, côté serveur ou dans un middleware, pour afficher la bonne langue."
@@ -11,7 +11,6 @@ keywords:
   - locale
   - hook
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -56,8 +55,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-Il existe également un hook `useLocaleCookie` qui ne résout que la valeur du cookie.
 
 ## Configuration manuelle du cookie
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: Оптимізація розміру бандлу та продуктивності i18n
 description: Зменште розмір бандлу вашого застосунку завдяки оптимізації контенту інтернаціоналізації (i18n). Дізнайтеся, як використовувати tree shaking та ліниве завантаження (lazy loading) для словників за допомогою Intlayer.
@@ -67,7 +67,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 4. **Невикористаний та надлишковий вміст.** У Vite та Next.js Intlayer [очищає](#очищення-видалення-невикористаних-полів) поля словника, які ваш код ніколи не читає, і [мініфікує](#мініфікація-перейменування-ключів-полів) ключі, що залишилися.
 
-5. **Дубльований вміст.** Словники зі спільним ключем — незалежно від того, походять вони з кількох файлів `.content` чи з локальних та віддалених ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)) джерел — об'єднуються в єдиний словник.
+5. **Дубльований вміст.** Словники зі спільним ключем — незалежно від того, походять вони з кількох файлів `.content` чи з локальних та віддалених ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)) джерел — об'єднуються в єдиний словник.
 
 ## Як це працює
 
@@ -511,7 +511,7 @@ const content = useDictionaryAsync({
 
 ### 3. Режим Fetch (Fetch Mode)
 
-Працює подібно до динамічного режиму, але спершу намагається завантажити словники за допомогою Intlayer Live Sync API. Якщо API-виклик не вдається здійснити або контент не позначено для живого оновлення, система повертається до динамічного імпорту.
+Працює подібно до динамічного режиму, але спершу намагається завантажити словники за допомогою Intlayer Live Content API. Якщо API-виклик не вдається здійснити або контент не позначено для живого оновлення, система повертається до динамічного імпорту.
 
 **Приклад трансформованого коду:**
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Більше інформації можна знайти у документації до CMS: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+> Більше інформації можна знайти у документації до Studio: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
 > У режимі `fetch` етапи очищення (`purge`) та мініфікації (`minify`) не застосовуються, адже JSON обслуговується віддаленим API, що використовує оригінальні імена полів.
 

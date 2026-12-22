@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Міграція на Intlayer з i18next, next-intl, react-intl, Lingui, vue-i18n та інших"
 description: "Перенесіть наявний застосунок на Intlayer, не переписуючи виклики перекладу. Compat adapters зберігають API i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n та ngx-translate."
@@ -38,7 +38,7 @@ author: aymericzip
 2. **Збережіть файли повідомлень.** [Плагін sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md) (або [плагін sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-po.md)) читає ваші наявні файли та записує в них переклади назад.
 3. **Замініть плагін бандлера.** Кожен adapter постачається з плагіном, який збирає ваші словники та перенаправляє імпорти початкової бібліотеки на adapter. Змінювати імпорти не потрібно.
 
-Ви отримуєте типізовані ключі, завантаження словників для кожної сторінки, переклад за допомогою ШІ через [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md), [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) і [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md). Потім можна переходити на нативні файли `.content.ts`, по одному компоненту за раз.
+Ви отримуєте типізовані ключі, завантаження словників для кожної сторінки, переклад за допомогою ШІ через [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md), [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) і [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md). Потім можна переходити на нативні файли `.content.ts`, по одному компоненту за раз.
 
 > Щоб зрозуміти, звідки з'явилися ці бібліотеки, прочитайте [історію i18n у JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/history_of_i18n.md).
 

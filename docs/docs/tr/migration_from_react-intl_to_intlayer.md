@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "react-intl'den (FormatJS) Intlayer'a geçiş"
 description: "Bir React uygulamasını adım adım react-intl'den Intlayer'a taşıyın. useIntl, FormattedMessage ve tüm Formatted* bileşenleri @intlayer/react-intl compat adapter'ı ile çalışmaya devam eder."
@@ -50,12 +50,12 @@ Bileşenlerin yanındaki içerik, LLM'ler için **gereken bağlamı azaltır**. 
 </Accordion>
 <Accordion header="Otomasyon">
 
-Eksik mesajları CI/CD pipeline'ınızda seçtiğiniz LLM ile ya da arka planda [web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) ile çevirin.
+Eksik mesajları CI/CD pipeline'ınızda seçtiğiniz LLM ile ya da arka pland[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ile çevirin.
 
 </Accordion>
 <Accordion header="Geliştirici olmayanlarla ölçeklenme">
 
-Intlayer, çevirmenlerin ve metin yazarlarının içeriği gerçek zamanlı düzenleyebilmesi için self-hosted bir **[görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[tam bir CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)** sunar.
+Intlayer, çevirmenlerin ve metin yazarlarının içeriği gerçek zamanlı düzenleyebilmesi için self-hosted bir **[görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** sunar.
 
 </Accordion>
 </AccordionGroup>
@@ -102,7 +102,7 @@ Komut `react-intl` kütüphanesini algılar ve bileşenlerinizi değiştirmeden 
 - `reactIntlVitePlugin` öğesini `vite.config.ts` dosyasına ekler
 - route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
 
-`--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+`--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve Studio.
 
 > AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
 

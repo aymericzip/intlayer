@@ -1,6 +1,10 @@
 import type { AiProviderModelMap } from './aiModels';
 import type { Locale } from './allLocales';
-import type { ContentConfig, ContentRule } from './contentRule';
+import type {
+  ContentConfig,
+  ContentRule,
+  ResolvedContentConfig,
+} from './contentRule';
 import type {
   ContentAutoTransformation,
   DictionaryFormat,
@@ -11,7 +15,7 @@ import type { LocalesValues, StrictModeLocaleMap } from './module_augmentation';
 import type { Plugin } from './plugin';
 
 export type * from './aiModels';
-export type { ContentConfig, ContentRule } from './contentRule';
+export type { ContentConfig, ContentRule, ResolvedContentConfig };
 
 /**
  * Structural type for schema validation, compatible with Zod and other
@@ -420,8 +424,8 @@ export type CustomRoutingConfig = Omit<RoutingConfig, 'storage'> & {
 };
 
 /**
- * Credentials connecting the project to the Intlayer platform (CMS, Live
- * Sync, Database, analytics, flags).
+ * Credentials connecting the project to the Intlayer platform (Studio, Live
+ * Content, Database, analytics, flags).
  */
 export type AuthConfig = {
   /**
@@ -429,7 +433,7 @@ export type AuthConfig = {
    * packages with the backend using OAuth2. Analytics also uses it alone, as a
    * public key, to identify the project from the browser.
    *
-   * Create a key from the project page of the CMS: https://app.intlayer.org/project
+   * Create a key from the project page of Intlayer Studio: https://studio.intlayer.org/projects
    *
    * Example: `process.env.INTLAYER_CLIENT_ID`
    *
@@ -450,7 +454,7 @@ export type AuthConfig = {
 
   /**
    * URL of the application. Restricts the origins allowed to talk to the
-   * application (visual editor, CMS preview) for security reasons.
+   * application (visual editor, Studio preview) for security reasons.
    *
    * Default: `undefined`
    */
@@ -497,12 +501,12 @@ export type EditorConfig = {
 };
 
 /**
- * Configuration of the Intlayer CMS: where it runs and how its dictionaries
+ * Configuration of Intlayer Studio: where it runs and how its dictionaries
  * merge with the local ones.
  */
-export type CmsConfig = {
+export type StudioConfig = {
   /**
-   * Loads the dictionaries of the CMS at build time. Needs `auth.clientId`
+   * Loads dictionaries from Studio at build time. Needs `auth.clientId`
    * and `auth.clientSecret`.
    *
    * Default: `true`
@@ -510,25 +514,25 @@ export type CmsConfig = {
   enabled: boolean;
 
   /**
-   * URL of the Intlayer CMS. Change it when you self-host the CMS.
+   * URL of Intlayer Studio. Change it when you self-host Studio.
    *
-   * Default: `'https://app.intlayer.org'`
+   * Default: `'https://studio.intlayer.org'`
    */
   url?: URLType;
 
   /**
-   * URL of the Intlayer backend API. Change it when you self-host the CMS.
+   * URL of the Intlayer backend API. Change it when you self-host Studio.
    *
    * Default: `'https://back.intlayer.org'`
    */
   backendURL?: URLType;
 
   /**
-   * Strategy applied when a dictionary exists both locally and in the CMS and
+   * Strategy applied when a dictionary exists both locally and in Studio and
    * a field is defined in both.
    *
    * - `'local_first'`: the local field wins.
-   * - `'distant_first'`: the CMS field wins.
+   * - `'distant_first'`: the Studio field wins.
    *
    * Default: `'local_first'`
    */
@@ -536,13 +540,13 @@ export type CmsConfig = {
 };
 
 /**
- * Configuration of Live Sync: pushes CMS changes to running applications
- * without a rebuild.
+ * Live Content: updates the content of a running application, in production
+ * too, without rebuilding or redeploying it.
  */
-export type LiveSyncConfig = {
+export type LiveContentConfig = {
   /**
-   * Updates open pages when content changes in the CMS. A build without Live
-   * Sync drops its code from the bundle.
+   * Updates open pages when content changes in Intlayer Studio. A build
+   * without Live Content drops its code from the bundle.
    *
    * Default: `false`
    */
@@ -762,36 +766,6 @@ export type BuildConfig = {
   optimize?: boolean;
 
   /**
-   * Indicates the mode of import to use for the dictionaries.
-   *
-   * Available modes:
-   * - "static": The dictionaries are imported statically.
-   *   In that case, Intlayer will replace all calls to `useIntlayer` with `useDictionary`.
-   * - "dynamic": The dictionaries are imported dynamically in a synchronous component using the suspense API.
-   *   In that case, Intlayer will replace all calls to `useIntlayer` with `useDictionaryDynamic`.
-   * - "fetch": The dictionaries are imported dynamically using the live sync API.
-   *   In that case, Intlayer will replace all calls to `useIntlayer` with `useDictionaryDynamic`.
-   *   Fetch mode will use the live sync API to fetch the dictionaries. If the API call fails, the dictionaries will be imported dynamically as "dynamic" mode.
-   *
-   * Default: "static"
-   *
-   * By default, when a dictionary is loaded, it imports content for all locales as it's imported statically.
-   *
-   * Note:
-   * - Dynamic imports rely on Suspense and may slightly impact rendering performance.
-   * - If desabled all locales will be loaded at once, even if they are not used.
-   * - This option relies on the `@intlayer/babel` and `@intlayer/swc` plugins.
-   * - Ensure all keys are declared statically in the `useIntlayer` calls. e.g. `useIntlayer('navbar')`.
-   * - This option will be ignored if `optimize` is disabled.
-   * - This option will not impact the `getIntlayer`, `getDictionary`, `useDictionary`, `useDictionaryAsync` and `useDictionaryDynamic` functions. You can still use them to refine you code on manual optimization.
-   * - The "fetch" allows to sync the dictionaries to the live sync server.
-   * - Require static key to work. Example of invalid code: `const navbarKey = "my-key"; useIntlayer(navbarKey)`.
-   *
-   * @deprecated Use `dictionary.importMode` instead.
-   */
-  importMode?: 'static' | 'dynamic' | 'fetch';
-
-  /**
    * Minify the dictionaries to reduce the bundle size.
    *
    * Default: false
@@ -878,17 +852,6 @@ export type BuildConfig = {
   traversePattern: string[];
 
   /**
-   * Output format of the dictionaries
-   *
-   * Default: ['cjs', 'esm']
-   *
-   * The output format of the dictionaries. It can be either 'cjs' or 'esm'. Even if dictionaries are written in JSON, entry point to access the dictionaries are generated.
-   * This function will use the output format defined using this option.
-   * The default format is 'cjs' as it allows better interoperability with other libraries, scripts, and applications. But some build tools, such as Vite, require ES modules.
-   */
-  outputFormat: ('cjs' | 'esm')[];
-
-  /**
    * Indicates if the cache should be enabled
    *
    * Default: true
@@ -926,30 +889,6 @@ export type BuildConfig = {
    * Note: This can slow down the build.
    */
   checkTypes: boolean;
-
-  /**
-   * Directory where the code is stored, relative to the base directory
-   *
-   * Default: ['.']
-   *
-   * Derived code directory based on the base configuration.
-   *
-   * Note: This is used to watch for code files to transform.
-   */
-  codeDir: string[];
-
-  /**
-   * Glob patterns excluded from content processing
-   *
-   * Default: ['**\/node_modules/**', '**\/dist/**', '**\/out/**', '**\/.next/**', '**\/*.test.*', '**\/*.spec.*', ...]
-   *
-   * Applied to the lookup of the content files, and to the code files content
-   * is extracted from (compiler, `intlayer extract`, VS Code extension).
-   *
-   * A name (`generated`) or `**\/generated/**` applies at any depth, a path
-   * (`src/legacy/**`) from the project root.
-   */
-  excludedPath: string[];
 
   /**
    * Indicates if Intlayer should watch for changes in the content declaration files in the app to rebuild the related dictionaries.
@@ -1239,7 +1178,7 @@ export type DatabaseTableConfig = {
   variants?: DatabaseVariantsConfig;
   /**
    * Keys of the dictionary tags attached to the table, to group and filter
-   * tables in the CMS.
+   * tables in Intlayer Studio.
    */
   tags?: string[];
 };
@@ -1280,7 +1219,7 @@ export type CustomIntlayerConfig = {
    *   resolved from there through the package's `exports`.
    * - With several presets, later ones override earlier ones.
    * - Objects are deep merged; arrays are replaced, not concatenated.
-   * - Paths inside a preset (e.g. `build.codeDir`) are resolved from the
+   * - Paths inside a preset (e.g. a `code` glob) are resolved from the
    *   inheriting project's `baseDir`.
    *
    * Example: `preset: '../../shared/intlayer.config.ts'` or
@@ -1329,6 +1268,21 @@ export type CustomIntlayerConfig = {
    *   },
    * ]
    * ```
+   *
+   * @example
+   * ```ts
+   * // Adds a design system, the rest of the project as by default
+   * content: [{ code: '../../packages/design-system/src/**' }]
+   * ```
+   *
+   * @example
+   * ```ts
+   * content: {
+   *   code: ['src/**', '../../packages/design-system/src/**'],
+   *   content: './{{fileName}}.content.ts',
+   *   exclude: ['**\/node_modules/**', '**\/*.stories.*'],
+   * }
+   * ```
    */
   content?: ContentConfig;
 
@@ -1353,14 +1307,15 @@ export type CustomIntlayerConfig = {
   editor?: Partial<EditorConfig>;
 
   /**
-   * Intlayer CMS configuration
+   * Intlayer Studio configuration
    */
-  cms?: Partial<CmsConfig>;
+  studio?: Partial<StudioConfig>;
 
   /**
-   * Live Sync configuration
+   * Live Content configuration: update the content in production without
+   * rebuilding or redeploying.
    */
-  liveSync?: Partial<LiveSyncConfig>;
+  liveContent?: Partial<LiveContentConfig>;
 
   /**
    * Custom analytics configuration
@@ -1390,7 +1345,7 @@ export type CustomIntlayerConfig = {
   /**
    * Custom system configuration
    */
-  system?: Partial<SystemConfig>;
+  system?: CustomSystemConfig;
 
   /**
    * Custom schemas to validate the dictionaries content.
@@ -1430,7 +1385,7 @@ export type CustomIntlayerConfig = {
   /**
    * Feature flags of the project, by key. Read with `getFlag` (`intlayer/flags`)
    * or `useFlag` (`react-intlayer/flags`, …). The current value lives in
-   * `.intlayer/flag/flags.json`, editable by hand or from the CMS.
+   * `.intlayer/flag/flags.json`, editable by hand or from Intlayer Studio.
    *
    * Example:
    * ```ts
@@ -1476,7 +1431,7 @@ export type CustomIntlayerConfig = {
 
 export type DictionaryConfig = {
   /**
-   * The description of the dictionary. Helps to understand the purpose of the dictionary in the editor, and the CMS.
+   * The description of the dictionary. Helps to understand the purpose of the dictionary in the visual editor and Intlayer Studio.
    * The description is also used as context for translations generation.
    *
    * Example:
@@ -1557,7 +1512,7 @@ export type DictionaryConfig = {
    */
   importMode?: 'static' | 'dynamic' | 'fetch';
   /**
-   * The title of the dictionary. Helps to identify the dictionary in the editor, and the CMS.
+   * The title of the dictionary. Helps to identify the dictionary in the visual editor and Intlayer Studio.
    *
    * Example:
    * ```json
@@ -1582,11 +1537,11 @@ export type DictionaryConfig = {
    */
   tags?: string[];
   /**
-   * Indicates the location of the dictionary and controls how it synchronizes with the CMS.
+   * Indicates the location of the dictionary and controls how it synchronizes with Intlayer Studio.
    *
-   * - 'hybrid': The dictionary is managed locally and remotely. Once pushed on the CMS, it will be synchronized from the local one. The local dictionary will be pulled from the CMS.
-   * - 'remote': The dictionary is managed remotely only. Once pushed on the CMS, it will be detached from the local one. At content load time, the remote dictionary will be pulled from the CMS. A '.content' file with remote location will be ignored.
-   * - 'local': The dictionary is managed locally. It will not be pushed to the remote CMS.
+   * - 'hybrid': The dictionary is managed locally and remotely. Once pushed to Intlayer Studio, it will be synchronized from the local one. The local dictionary will be pulled from Intlayer Studio.
+   * - 'remote': The dictionary is managed remotely only. Once pushed to Intlayer Studio, it will be detached from the local one. At content load time, the remote dictionary will be pulled from Intlayer Studio. A '.content' file with remote location will be ignored.
+   * - 'local': The dictionary is managed locally. It will not be pushed to Intlayer Studio.
    * - 'plugin' (or any custom string): The dictionary is managed by a plugin, or a custom source. When you will try to push it, the system will ask an action to the user.
    */
   location?: DictionaryLocation;
@@ -1627,9 +1582,10 @@ export type IntlayerConfig = {
   routing: RoutingConfig;
 
   /**
-   * Rules of the content, in the order they are declared
+   * Rules of the content, in the order they are declared, and the
+   * directories of the code
    */
-  content: ContentRule[];
+  content: ResolvedContentConfig;
 
   /**
    * System configuration
@@ -1647,14 +1603,14 @@ export type IntlayerConfig = {
   editor: EditorConfig;
 
   /**
-   * Intlayer CMS configuration
+   * Intlayer Studio configuration
    */
-  cms: CmsConfig;
+  studio: StudioConfig;
 
   /**
-   * Live Sync configuration
+   * Live Content configuration
    */
-  liveSync: LiveSyncConfig;
+  liveContent: LiveContentConfig;
 
   /**
    * Intlayer analytics configuration
@@ -1707,122 +1663,90 @@ export type IntlayerConfig = {
   plugins?: Plugin[];
 };
 
+/**
+ * System options set in the configuration file. Every generated folder is
+ * derived from `dir`.
+ */
+export type CustomSystemConfig = Partial<
+  Pick<SystemConfig, 'baseDir' | 'dir' | 'outputFormat'>
+>;
+
+/**
+ * Resolved system configuration: absolute paths of the project and of the
+ * folders Intlayer generates under `dir`.
+ */
 export type SystemConfig = {
   /**
-   * Absolute path of the project's base directory
+   * Absolute path of the project's base directory, from which the other paths
+   * are resolved. Set in the configuration file, a relative path is read from
+   * the directory of that file; the `baseDir` option of the CLI and plugins
+   * takes precedence.
    *
    * Default: process.cwd()
-   *
-   * The root directory of the project, typically used for resolving other paths.
    */
   baseDir: string;
 
   /**
-   * Directory for module augmentation, relative to the base directory
+   * Directory of every file Intlayer generates, relative to the base
+   * directory. Add it to `.gitignore`.
    *
-   * Default: .intlayer/types
-   *
-   * Defines the derived path for module augmentation.
+   * Default: .intlayer
    */
+  dir: string;
+
+  /** Module augmentation types: `<dir>/types`. */
   moduleAugmentationDir: string;
 
-  /**
-   * Directory where unmerged dictionaries are stored, relative to the result directory
-   *
-   * Default: .intlayer/unmerged_dictionary
-   *
-   * Specifies the derived path for unmerged dictionaries relative to the result directory.
-   */
+  /** Dictionaries before the merge of their locales: `<dir>/unmerged_dictionary`. */
   unmergedDictionariesDir: string;
 
-  /**
-   * Directory where remote dictionaries are stored, relative to the result directory
-   *
-   * Default: .intlayer/remote_dictionary
-   *
-   * Specifies the derived path for remote dictionaries relative to the result directory.
-   */
+  /** Dictionaries fetched from Intlayer Studio: `<dir>/remote_dictionary`. */
   remoteDictionariesDir: string;
 
-  /**
-   * Directory where final dictionaries are stored, relative to the result directory
-   *
-   * Default: .intlayer/dictionary
-   *
-   * Specifies the derived path for dictionaries relative to the result directory.
-   */
+  /** Final dictionaries: `<dir>/dictionary`. */
   dictionariesDir: string;
 
-  /**
-   * Directory where dynamic dictionaries are stored, relative to the result directory
-   *
-   * Default: .intlayer/dynamic_dictionary
-   *
-   * Specifies the derived path for dynamic dictionaries relative to the result directory.
-   */
+  /** Per-locale dictionaries of the `dynamic` import mode: `<dir>/dynamic_dictionary`. */
   dynamicDictionariesDir: string;
 
-  /**
-   * Directory where fetch dictionaries are stored, relative to the result directory
-   *
-   * Default: .intlayer/fetch_dictionary
-   *
-   * Specifies the derived path for fetch dictionaries relative to the result directory.
-   */
+  /** Dictionaries of the `fetch` import mode: `<dir>/fetch_dictionary`. */
   fetchDictionariesDir: string;
 
-  /**
-   * Directory where dictionary types are stored, relative to the result directory
-   *
-   * Default: .intlayer/types
-   *
-   * Specifies the derived path for dictionary types relative to the result directory.
-   */
+  /** Dictionary types: `<dir>/types`. */
   typesDir: string;
 
-  /**
-   * Directory where the main files are stored, relative to the result directory
-   *
-   * Default: .intlayer/main
-   *
-   * Specifies the derived path for the main files relative to the result directory.
-   */
+  /** Generated entry points: `<dir>/main`. */
   mainDir: string;
 
-  /**
-   * Directory where the configuration files are stored, relative to the result directory
-   *
-   * Default: .intlayer/config
-   *
-   * Specifies the derived path for the configuration files relative to the result directory.
-   */
+  /** Built configuration: `<dir>/config`. */
   configDir: string;
 
-  /**
-   * Directory where the cache files are stored, relative to the result directory
-   *
-   * Default: .intlayer/cache
-   *
-   * Specifies the derived path for the cache files relative to the result directory.
-   */
+  /** Cache, kept by a clean build: `<dir>/cache`. */
   cacheDir: string;
 
-  /**
-   * Directory where the temp files are stored, relative to the result directory
-   *
-   * Default: .intlayer/tmp
-   *
-   * Specifies the derived path for the tmp files relative to the result directory.
-   */
+  /** Temporary files: `<dir>/tmp`. */
   tempDir: string;
 
   /**
-   * Directory where the current feature flag values are stored, relative to
-   * the base directory. Kept by a clean build: its `flags.json` is editable.
-   *
-   * Default: .intlayer/flag
+   * Current feature flag values, kept by a clean build: its `flags.json` is
+   * editable. `<dir>/flag`.
    */
   flagsDir: string;
+
+  /**
+   * Localized navigation modules served as files (webpack, Turbopack, Metro):
+   * `<dir>/navigation`. Not inside `mainDir`, which builds clean in other
+   * processes.
+   */
+  navigationDir: string;
+
+  /**
+   * Formats of the generated entry points of the dictionaries. The
+   * dictionaries are JSON; their entry points are written once per format.
+   *
+   * Default: ['esm', 'cjs']
+   */
+  outputFormat: ('cjs' | 'esm')[];
 };
 
 export type LogFunctions = {

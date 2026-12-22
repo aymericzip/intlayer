@@ -10,7 +10,7 @@ vi.mock('@intlayer/api', () => ({
 
 vi.mock('@intlayer/config/built', () => ({
   auth: { clientId: 'env-client-id' },
-  cms: {},
+  studio: {},
 }));
 
 vi.mock('@intlayer/config/secrets', () => ({

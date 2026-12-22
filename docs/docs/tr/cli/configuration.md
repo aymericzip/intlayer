@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: yapılandırmayı alın ve gönderin"
-description: "Intlayer CLI ile çözümlenmiş yapılandırmanızı görüntüleyin ve Intlayer CMS'e gönderin; panel ile projeniz senkron kalsın."
+description: "Intlayer CLI ile çözümlenmiş yapılandırmanızı görüntüleyin ve Intlayer Studio'e gönderin; panel ile projeniz senkron kalsın."
 keywords:
   - Yapılandırma
   - Konfigürasyon
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` klasörlerinin yerini alan `system.dir` belgelendi"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`configuration migrate` içinde `codeDir` ve `excludedPath`'i içerik kurallarının `code` ve `exclude` alanlarına dönüştürme"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`configuration migrate` içinde `content`, `compiler`, `dictionary.fill` ve sync eklentilerini içerik kurallarına dönüştürme ve `configuration explain` ekleme"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## Yapılandırmayı Gönder
 
-`configuration push` komutu, yapılandırmanızı Intlayer CMS ve editörüne yükler. Bu adım, Intlayer Görsel Editörü'nde uzak sözlüklerin kullanılabilmesini sağlamak için gereklidir.
+`configuration push` komutu, yapılandırmanızı Intlayer Studio ve editörüne yükler. Bu adım, Intlayer Görsel Editörü'nde uzak sözlüklerin kullanılabilmesini sağlamak için gereklidir.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Önbelleği devre dışı bırakın.
 - **`--ci`**: Komutu monorepo'nun her Intlayer projesinde çalıştırır (bir proje dizininden çalıştırıldığında yalnızca mevcut projede). Proje başına kimlik bilgileri, proje yolunu `{ "clientId", "clientSecret" }` ile eşleyen bir JSON nesnesi olan `INTLAYER_PROJECT_CREDENTIALS` aracılığıyla eklenebilir.
 
-Yapılandırmayı göndererek, projeniz Intlayer CMS ile tamamen entegre olur ve ekipler arasında sorunsuz sözlük yönetimi sağlar.
+Yapılandırmayı göndererek, projeniz Intlayer Studio ile tamamen entegre olur ve ekipler arasında sorunsuz sözlük yönetimi sağlar.
 
 ## Yapılandırmayı Taşı
 
@@ -103,8 +109,11 @@ Yapılandırmayı göndererek, projeniz Intlayer CMS ile tamamen entegre olur ve
 
 v9'dan yükseltiyorsanız bunun yerine `npx intlayer@latest upgrade` çalıştırın: paketleri yükseltir, ardından bu migration'ı çalıştırır.
 
-- `editor` anahtarları `auth`, `cms` ve `liveSync`'e taşınır.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ve `dictionary.fill` [içerik kurallarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) dönüşür. `content.codeDir`, `excludedPath`, `watch` ve `formatCommand` `build`'e taşınır.
+- Taşıma, `cms` bölümünü `studio` ve `liveSync` bölümünü `liveContent` olarak yeniden adlandırır. İki bölüm de varsa, birleştirmeniz için olduğu gibi bırakır.
+- `build.outputFormat` `system`'e taşınır. `content`, `build` veya `system` içindeki `codeDir` ve `excludedPath`, içerik kurallarının `code` ve `exclude` alanlarına dönüşür: yalnızca proje dışındaki kod dizinleri kural olur, diğerleri proje her zaman okunduğu için bırakılır.
+- `system` klasörleri (`dictionariesDir`, `mainDir`, `cacheDir`…) aynı üst klasörü paylaştıklarında `system.dir` olur, varsayılan değerlerinde bırakıldıklarında kaldırılır.
+- `editor` anahtarları `auth`, `studio` ve `liveContent`'e taşınır.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ve `dictionary.fill` [içerik kurallarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) dönüşür. `watch` ve `formatCommand` `build`'e taşınır.
 - `syncJSON`, `syncPO`, `loadJSON` ve `loadPO` eklentileri içerik kurallarına dönüşür, import'ları silinir ve kaldırılması gereken paketler listelenir. `next-intl`, `react-intl` veya `lingui`'den yalnızca biri kuruluysa `format: 'icu'` ona dönüşür.
 - Runtime'da hesaplanan bir `contentDir` gibi dönüştürülemeyen şeyler yerinde kalır ve nedeniyle birlikte raporlanır.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "从 svelte-i18n 迁移到 Intlayer"
 description: "分步将 Svelte 或 SvelteKit 应用从 svelte-i18n 迁移到 Intlayer。借助 compat adapter @intlayer/svelte-i18n，$_、$date 和 $number store 照常工作。"
@@ -49,12 +49,12 @@ svelte-i18n 在启动时注册完整的 locale 文件。Intlayer 只发送每个
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中使用你选择的 LLM 翻译缺失的消息，或通过 [Web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 在后台完成翻译。
+在 CI/CD 流水线中使用你选择的 LLM 翻译缺失的消息，或通过 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 在后台完成翻译。
 
 </Accordion>
 <Accordion header="与非开发人员协作扩展">
 
-Intlayer 提供可自托管的 **[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 和 **[完整的 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)**，让译者和文案人员实时编辑内容。
+Intlayer 提供可自托管的 **[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 和 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**，让译者和文案人员实时编辑内容。
 
 </Accordion>
 </AccordionGroup>
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - 将 `svelteI18nVitePlugin` 添加到 `vite.config.ts`
 - 不改动你的路由、provider 和 layout
 
-使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 Studio。
 
 > AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
 

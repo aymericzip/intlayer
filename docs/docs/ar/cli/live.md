@@ -1,12 +1,12 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer live: مزامنة محتوى CMS أثناء التشغيل"
-description: "استخدم Live Sync في Intlayer لتطبيق تغييرات CMS على تطبيقك أثناء تشغيله دون إعادة البناء أو النشر."
+title: "intlayer live: مزامنة محتوى Studio أثناء التشغيل"
+description: "استخدم Live Content في Intlayer لتطبيق تغييرات Studio على تطبيقك أثناء تشغيله دون إعادة البناء أو النشر."
 keywords:
   - المزامنة الحية
-  - CMS
+  - Studio
   - وقت التشغيل
   - CLI
   - Intlayer
@@ -18,11 +18,11 @@ slugs:
 author: aymericzip
 ---
 
-# أوامر المزامنة الحية
+# أوامر Live Content
 
-تتيح لك المزامنة الحية أن يعكس تطبيقك تغييرات محتوى CMS أثناء وقت التشغيل. لا حاجة لإعادة البناء أو إعادة النشر. عند التفعيل، يتم بث التحديثات إلى خادم المزامنة الحية الذي يقوم بتحديث القواميس التي يقرأها تطبيقك. راجع [نظام إدارة المحتوى Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) لمزيد من التفاصيل.
+تتيح لك المزامنة الحية أن يعكس تطبيقك تغييرات محتوى Studio أثناء وقت التشغيل. لا حاجة لإعادة البناء أو إعادة النشر. عند التفعيل، يتم بث التحديثات إلى خادم المزامنة الحية الذي يقوم بتحديث القواميس التي يقرأها تطبيقك. راجع [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) لمزيد من التفاصيل.
 
-- [نظام إدارة المحتوى Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 ```json fileName="package.json"
 "scripts": {

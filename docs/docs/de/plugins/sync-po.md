@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (i18n Brücken) - Sync PO mit ICU / i18next Unterstützung
 
-> **Veraltet in v10, entfernt in v11.** Deklarieren Sie Ihre PO-Dateien stattdessen mit einer [Inhaltsregel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md): kein zusätzliches Paket, dieselben Dateien. `npx intlayer config migrate` wandelt Ihre Plugins um.
+> **Veraltet in v10, entfernt in v11.** Plugins bleiben der Weg, Intlayer mit einem externen System zu verbinden, aber Nachrichtendateien brauchen dafür keines mehr. Deklarieren Sie Ihre PO-Dateien stattdessen mit einer [Inhaltsregel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md): kein zusätzliches Paket, dieselben Dateien. `npx intlayer config migrate` wandelt Ihre Plugins um.
 >
 > ```ts
 > // v9
@@ -44,19 +44,11 @@ author: aymericzip
 Verwenden Sie Intlayer als Add-on zu Ihrem bestehenden i18n-Stack. Dieses Plugin hält Ihre Gettext PO-Nachrichten mit Intlayer-Wörterbüchern synchron, damit Sie:
 
 - Ihren bestehenden PO-basierten Übersetzungs-Workflow beibehalten können.
-- Ihre Nachrichten mit Intlayer (CLI, CI, Anbieter, CMS) verwalten und übersetzen können, ohne Ihre App zu refaktorisieren.
-- Tutorials und SEO-Inhalte für jedes Ökosystem bereitstellen können, während Sie Intlayer als PO-Verwaltungsebene vorschlagen.
-
-Hinweise und aktueller Umfang:
-
-- Externalisierung in das CMS funktioniert für Übersetzungen und klassischen Text.
-- Noch keine Unterstützung für Platzhalter, Plurale/ICU oder fortgeschrittene Laufzeitfunktionen anderer Bibliotheken innerhalb der PO-Einträge selbst.
-- Der visuelle Editor wird für i18n-Ausgaben von Drittanbietern noch nicht unterstützt.
+- Ihre Nachrichten mit Intlayer (CLI, CI, KI-Anbieter, Intlayer Studio) verwalten und übersetzen, ohne Ihre App umzustrukturieren.
 
 ## Wann Sie dieses Plugin verwenden sollten
 
-- Sie verwenden bereits Gettext PO-Dateien für Ihre Übersetzungen.
-- Sie möchten KI-gestütztes Ausfüllen, Tests in der CI und Content-Ops nutzen, ohne Ihre Rendering-Laufzeit zu ändern.
+Nur wenn Ihre App die PO-Dateien selbst liest und die in `.content`-Dateien deklarierten Schlüssel dort hinein kopiert werden müssen. Andernfalls liest und schreibt eine [Inhaltsregel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) dieselben Dateien ohne Plugin.
 
 ## Installation
 
@@ -74,7 +66,7 @@ Dieses Paket bietet zwei Plugins:
   - Dieses Plugin wird verwendet, um PO-Dateien aus einer Quelle zu laden und in Intlayer-Wörterbücher zu integrieren. Es kann die gesamte Codebasis scannen und nach spezifischen PO-Dateien suchen.
     Dieses Plugin kann verwendet werden:
     - wenn Sie eine i18n-Bibliothek verwenden, die einen bestimmten Ort für das Laden Ihrer PO-Dateien vorschreibt, Sie aber Ihre Inhaltsdeklaration an einer beliebigen Stelle in Ihrer Codebasis platzieren möchten.
-    - Es kann auch verwendet werden, wenn Sie Ihre Nachrichten von einer Remote-Quelle (z. B. einem CMS, einer API usw.) abrufen und Ihre Nachrichten in PO-Dateien speichern möchten.
+    - Es kann auch verwendet werden, wenn Sie Ihre Nachrichten von einer Remote-Quelle (z. B. Intlayer Studio, einer API usw.) abrufen und Ihre Nachrichten in PO-Dateien speichern möchten.
 
   > Unter der Haube scannt dieses Plugin die gesamte Codebasis, sucht nach spezifischen PO-Dateien und lädt sie in Intlayer-Wörterbücher.
   > Beachten Sie, dass dieses Plugin die Ausgabe und Übersetzungen nicht zurück in die PO-Dateien schreibt.

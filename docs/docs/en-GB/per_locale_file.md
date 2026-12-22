@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "Per-Locale Content Declaration Files"
 description: Discover how to declare content per locale in Intlayer. Follow the documentation to understand the different formats and use cases.
@@ -40,9 +40,9 @@ This flexibility enables:
 This format is ideal for:
 
 - Quick iteration in code.
-- Seamless integration with the CMS.
+- Seamless integration with Studio.
 
-This is the recommended approach for most use cases. It centralises translations, making it easy to iterate and integrate with the CMS.
+This is the recommended approach for most use cases. It centralises translations, making it easy to iterate and integrate with Studio.
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -184,7 +184,7 @@ You can combine both declaration approaches for the same content key. For exampl
 This setup is especially useful when:
 
 - You want to define the initial content structure in code.
-- You plan to enrich or complete translations later using the CMS or automated tools.
+- You plan to enrich or complete translations later using Studio or automated tools.
 
 ```bash codeFormat="typescript"
 .

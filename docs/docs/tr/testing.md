@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-10-27
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer ile çevirilerinizi test edin"
 description: "Intlayer içeriğinizi test edin: eksik çevirileri tespit edin, sözlükleri CI'da doğrulayın ve birim testlerinde bileşenleri locale başına render edin."
@@ -8,7 +8,7 @@ keywords:
   - Test Etme
   - Intlayer
   - Uluslararasılaştırma
-  - CMS
+  - Studio
   - İçerik Yönetim Sistemi
   - Görsel Editör
 slugs:

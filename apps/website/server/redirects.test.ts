@@ -53,6 +53,15 @@ describe('redirects middleware', () => {
     );
   });
 
+  it('redirects the intlayer function docs removed in v10', () => {
+    expect(
+      getRedirectLocation('/fr/doc/packages/intlayer/getIntlayerAsync')
+    ).toBe('/fr/doc/packages/intlayer/getIntlayer');
+    expect(getRedirectLocation('/doc/packages/intlayer/getConfiguration')).toBe(
+      '/doc/concept/configuration'
+    );
+  });
+
   it('matches paths carrying a query string or trailing slash', () => {
     expect(getRedirectLocation('/blog/i18n-meaning?utm_source=x')).toBe(
       '/blog/what-is-internationalization?utm_source=x'
@@ -62,12 +71,28 @@ describe('redirects middleware', () => {
     );
   });
 
-  it('keeps the query string on app-domain redirects', () => {
+  it('permanently redirects CMS pages and Markdown links to Studio', () => {
+    for (const [source, destination] of [
+      ['/cms', '/studio'],
+      ['/cms.md', '/studio'],
+      ['/fr/cms/?ref=home', '/fr/studio?ref=home'],
+      ['/en-GB/doc/concept/cms', '/en-GB/doc/concept/studio'],
+      ['/doc/concept/cms.md', '/doc/concept/studio.md'],
+      ['/ar/doc/raw/concept/cms', '/ar/doc/raw/concept/studio'],
+    ] as const) {
+      const response = redirects({ path: source });
+      expect(response?.status).toBe(301);
+      expect(response?.headers.get('Location')).toBe(destination);
+      expect(redirects({ path: destination })).toBeUndefined();
+    }
+  });
+
+  it('keeps the query string on links to the Studio application', () => {
     expect(getRedirectLocation('/fr/pricing?plan=team')).toBe(
-      'https://app.intlayer.org/pricing?plan=team'
+      'https://studio.intlayer.org/pricing?plan=team'
     );
     expect(getRedirectLocation('/dashboard/projects?tab=1')).toBe(
-      'https://app.intlayer.org/projects?tab=1'
+      'https://studio.intlayer.org/projects?tab=1'
     );
   });
 

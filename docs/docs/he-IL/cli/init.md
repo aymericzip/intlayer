@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer init: הגדרת Intlayer בפרויקט שלך"
 description: "הרץ את intlayer init כדי להוסיף את Intlayer לפרויקט קיים: הפקודה מזהה את הפריימוורק או את ספריית ה-i18n הנוכחית שלך, מתקינה את החבילות, כותבת את התצורה ומחברת את הבאנדלר."
@@ -69,7 +69,7 @@ bunx intlayer init
 
 `intlayer init` מוסיפה את Intlayer לפרויקט קיים. היא מזהה את הפריימוורק, את מנהל החבילות ואת ספריית ה-i18n שבה אתה כבר משתמש, ואז מתקינה את החבילות וכותבת עבורך את ההגדרות. בסיום, עקוב אחר המדריך של הפריימוורק שלך כדי להצהיר על התוכן.
 
-כל השאר (תרגום עם AI, workflows של CI, skills לסוכנים, שרת MCP, כלים לעורך, CMS, עורך ויזואלי, אנליטיקס, מסד נתונים, תשתית) אופציונלי: בחר אותו [ברשימה של `--interactive`](#מצב-אינטראקטיבי), או הרץ את [פקודת המשנה הייעודית](#הגדרה-שלב-אחר-שלב).
+כל השאר (תרגום עם AI, workflows של CI, skills לסוכנים, שרת MCP, כלים לעורך, Studio, עורך ויזואלי, אנליטיקס, מסד נתונים, תשתית) אופציונלי: בחר אותו [ברשימה של `--interactive`](#מצב-אינטראקטיבי), או הרץ את [פקודת המשנה הייעודית](#הגדרה-שלב-אחר-שלב).
 
 ## תוכן עניינים
 
@@ -129,7 +129,7 @@ npx intlayer init --interactive
    - **Codebase**: חבילות, הגדרת הפרויקט, תרגום עם AI, workflows של GitHub Actions
    - **DevTools**: תוסף VS Code, כללי lint, פלאגין Prettier, תוסף Chrome
    - **עוזר קוד**: skills של AI, שרת MCP, LSP לעורך
-   - **CMS**: התחברות ל-CMS, עורך ויזואלי מקומי, אנליטיקס, מסד נתונים, מאגר git, תשתית (אפליקציית דסקטופ או אירוח עצמי)
+   - **Studio**: התחברות ל-Studio, עורך ויזואלי מקומי, אנליטיקס, מסד נתונים, מאגר git, תשתית (אפליקציית דסקטופ או אירוח עצמי)
 2. **ניתוב לפי שפה (routing)** של אפליקציות web, כמו עם `--routing`.
 3. **האופן שבו אתה מצהיר על התוכן**, כמו עם `--content`: המבנה, הפורמט שלו, ובקטלוגים של JSON, תחביר ההודעות.
 
@@ -177,11 +177,11 @@ npx intlayer init --interactive
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | התיעוד של Intlayer כ-skills לסוכני AI                                              |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | שרת ה-MCP של Intlayer                                                              |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | פותחת את דף החנות של תוסף הדפדפן של Intlayer                                       |
-| `intlayer init cms`                                                            | מחברת אותך ל-CMS של Intlayer דרך הדפדפן ושומרת את פרטי ההתחברות ב-`.env`           |
+| `intlayer init studio`                                                         | מחברת אותך ל-Studio של Intlayer דרך הדפדפן ושומרת את פרטי ההתחברות ב-`.env`        |
 | `intlayer init editor`                                                         | מתקינה את `intlayer-editor` כתלות פיתוח ומפעילה את העורך בתצורה                    |
 | `intlayer init analytics`                                                      | מתקינה את `@intlayer/analytics` כדי לעקוב אחרי התוכן שמוצג ולהריץ עליו בדיקות A/B  |
 | `intlayer init database`                                                       | מתקינה את `@intlayer/db` ואת `zod` כדי לשמור את נתוני האפליקציה בטבלאות רב־לשוניות |
-| `intlayer init repository`                                                     | מחברת את מאגר ה-git שלך לפרויקט ה-CMS ומגדירה את הגדרות ה-build שלו, דרך הדפדפן    |
+| `intlayer init repository`                                                     | מחברת את מאגר ה-git שלך לפרויקט ה-Studio ומגדירה את הגדרות ה-build שלו, דרך הדפדפן |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | אפליקציית הדסקטופ או stack באירוח עצמי                                             |
 
 ### מסוכן AI או מ-job של CI

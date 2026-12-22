@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "Intlayer Agent Skills cho agent lập trình AI"
 description: "Trang bị kỹ năng Intlayer cho agent lập trình AI của bạn: hướng dẫn thiết lập nội dung, metadata, sitemap và server actions."
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- Cho phép agent tích hợp và quản lý nội dung từ xa, cho phép nó xử lý việc đồng bộ hóa trực tiếp và quy trình dịch thuật từ xa thông qua Intlayer CMS.
+- Cho phép agent tích hợp và quản lý nội dung từ xa, cho phép nó xử lý việc đồng bộ hóa trực tiếp và quy trình dịch thuật từ xa thông qua Intlayer Studio.
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Hướng dẫn agent khai báo feature flag có kiểu dữ liệu trong `intlayer.config.ts`, đọc giá trị bằng `useFlag` hoặc `getFlag` trong mọi framework và thay đổi giá trị từ CMS qua Live Sync mà không cần build lại.
+- Hướng dẫn agent khai báo feature flag có kiểu dữ liệu trong `intlayer.config.ts`, đọc giá trị bằng `useFlag` hoặc `getFlag` trong mọi framework và thay đổi giá trị từ Studio qua Live Content mà không cần build lại.

@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (pontes i18n) - Sync PO com suporte a ICU / i18next
 
-> **Obsoleto na v10, removido na v11.** Declare seus arquivos PO com uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md): sem pacote extra, os mesmos arquivos. `npx intlayer config migrate` converte seus plugins.
+> **Obsoleto na v10, removido na v11.** Os plugins continuam sendo o jeito de conectar o Intlayer a um sistema externo, mas os arquivos de mensagens não precisam mais de um. Declare seus arquivos PO com uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md): sem pacote extra, os mesmos arquivos. `npx intlayer config migrate` converte seus plugins.
 >
 > ```ts
 > // v9
@@ -44,19 +44,11 @@ author: aymericzip
 Use o Intlayer como um complemento à sua stack de i18n existente. Este plugin mantém suas mensagens Gettext PO em sincronia com os dicionários Intlayer para que você possa:
 
 - Manter seu fluxo de trabalho de tradução baseado em PO existente.
-- Gerenciar e traduzir suas mensagens com o Intlayer (CLI, CI, provedores, CMS), sem refatorar seu aplicativo.
-- Enviar tutoriais e conteúdo de SEO direcionados a cada ecossistema, sugerindo o Intlayer como a camada de gerenciamento de PO.
-
-Notas e escopo atual:
-
-- A externalização para o CMS funciona para traduções e texto clássico.
-- Ainda não há suporte para inserções, plurais/ICU ou recursos avançados de tempo de execução de outras bibliotecas dentro das próprias entradas PO.
-- O editor visual ainda não é suportado para saídas i18n de terceiros.
+- Gerenciar e traduzir suas mensagens com o Intlayer (CLI, CI, provedores de IA, Intlayer Studio), sem precisar refatorar seu aplicativo.
 
 ## Quando usar este plugin
 
-- Você já usa arquivos Gettext PO para suas traduções.
-- Você deseja preenchimento assistido por IA, testes em CI e operações de conteúdo sem alterar seu tempo de execução de renderização.
+Somente quando seu aplicativo lê os arquivos PO por conta própria e precisa que as chaves declaradas nos arquivos `.content` sejam copiadas para eles. Caso contrário, uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) lê e grava os mesmos arquivos sem plugin.
 
 ## Instalação
 
@@ -74,7 +66,7 @@ Este pacote fornece dois plugins:
   - Este plugin é usado para carregar arquivos PO de uma fonte e eles serão carregados nos dicionários Intlayer. Ele pode escanear toda a base de código e procurar por arquivos PO específicos.
     Este plugin pode ser usado:
     - se você usa uma biblioteca i18n que impõe um local específico para que seus arquivos PO sejam carregados, mas você deseja colocar sua declaração de conteúdo onde preferir em sua base de código.
-    - Também pode ser usado se você desejar buscar suas mensagens de uma fonte remota (ex: um CMS, uma API, etc.) e armazenar suas mensagens em arquivos PO.
+    - Também pode ser usado se você desejar buscar suas mensagens de uma fonte remota (ex: Intlayer Studio, uma API, etc.) e armazenar suas mensagens em arquivos PO.
 
   > Por baixo dos panos, este plugin escaneará toda a base de código e procurará por arquivos PO específicos e os carregará nos dicionários Intlayer.
   > Observe que este plugin não gravará a saída e as traduções de volta nos arquivos PO.

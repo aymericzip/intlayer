@@ -1,16 +1,16 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login: אימות מול ה-CMS"
-description: למד כיצד להשתמש בפקודת התחברות (login) של Intlayer CLI כדי לבצע אימות מול Intlayer CMS ולקבל אישורי גישה.
+title: "intlayer login: אימות מול ה-Studio"
+description: למד כיצד להשתמש בפקודת התחברות (login) של Intlayer CLI כדי לבצע אימות מול Intlayer Studio ולקבל אישורי גישה.
 keywords:
   - CLI
   - Login
   - התחברות
   - Authentication
   - אימות
-  - CMS
+  - Studio
   - Intlayer
   - Credentials
   - אישורים
@@ -26,7 +26,7 @@ author: aymericzip
 
 ## תיאור
 
-פקודת `login` של ה-Intlayer CLI מאפשרת לך לבצע אימות מול ה-Intlayer CMS. פקודה זו פותחת אוטומטית את דפדפן ברירת המחדל שלך כדי להשלים את תהליך האימות ולקבל את אישורי הגישה הנדרשים (Client ID ו-Client Secret) לשימוש בשירותי Intlayer.
+פקודת `login` של ה-Intlayer CLI מאפשרת לך לבצע אימות מול ה-Intlayer Studio. פקודה זו פותחת אוטומטית את דפדפן ברירת המחדל שלך כדי להשלים את תהליך האימות ולקבל את אישורי הגישה הנדרשים (Client ID ו-Client Secret) לשימוש בשירותי Intlayer.
 
 ## שימוש
 
@@ -54,28 +54,28 @@ intlayer login [options]
 
 ## אפשרויות
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
-ציון כתובת ה-URL של Intlayer CMS שאליה יש להתחבר לאימות.
+ציון כתובת ה-URL של Intlayer Studio שאליה יש להתחבר לאימות.
 
 - **סוג**: `string`
-- **ברירת מחדל**: הערך המוגדר ב-`intlayer.config.*` או `https://intlayer.org`
+- **ברירת מחדל**: הערך המוגדר ב-`studio.url` או `https://studio.intlayer.org`
 - **דוגמה**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### אפשרויות תצורה
@@ -90,10 +90,10 @@ bun x intlayer login --cms-url https://intlayer.org
 
 ## כיצד זה עובד
 
-1. **הפעלת שרת מקומי**: הפקודה מפעילה שרת HTTP מקומי בפורט אקראי לקבלת האישורים מה-CMS
-2. **פתיחת הדפדפן**: הפקודה פותחת אוטומטית את דפדפן ברירת המחדל שלך לכתובת ההתחברות של ה-CMS
+1. **הפעלת שרת מקומי**: הפקודה מפעילה שרת HTTP מקומי בפורט אקראי לקבלת האישורים מה-Studio
+2. **פתיחת הדפדפן**: הפקודה פותחת אוטומטית את דפדפן ברירת המחדל שלך לכתובת ההתחברות של ה-Studio
 3. **אימות**: השלמת האימות בדפדפן באמצעות חשבון ה-Intlayer שלך
-4. **קבלת האישורים**: השרת המקומי מקבל את ה-Client ID וה-Client Secret מה-CMS
+4. **קבלת האישורים**: השרת המקומי מקבל את ה-Client ID וה-Client Secret מה-Studio
 5. **הנחיות**: הפקודה מציגה הנחיות להגדרת האישורים בפרויקט שלך
 
 ## פלט
@@ -116,8 +116,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -146,7 +146,7 @@ Intlayer אוכף זאת מעבר לתיעוד גרידא:
 - `clientSecret` **מוסר מהתצורה שהבאנדלר שלך מטמיע**, כך שהוא לעולם אינו יכול להגיע לבאנדל של הדפדפן בכל שילוב פריימוורק שבו תשתמש. הוא נקרא אך ורק בצד השרת, בזמן ריצה, מתוך משתני הסביבה.
 - `clientId` שונה: זהו מפתח הפרויקט ה**ציבורי**, בטוח להפצה, ומשמש את [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md#configuration) כדי לקבל אסימון קצר-מועד לקליטת נתונים בלבד (ingest-only).
 
-הערת שורה (commenting out) על `clientId` מספיקה כדי להשבית כל התנהגות הדורשת אישורים (אחזור מילונים מרוחקים, גישת CMS, אנליטיקה) גם כאשר משתני הסביבה עדיין מוגדרים.
+הערת שורה (commenting out) על `clientId` מספיקה כדי להשבית כל התנהגות הדורשת אישורים (אחזור מילונים מרוחקים, גישת Studio, אנליטיקה) גם כאשר משתני הסביבה עדיין מוגדרים.
 
 עבור צינורות CI, העדף להשתמש בדגל `--ci`, שמזריק את האישורים למשך הריצה הבודדת במקום לשמור אותם בקובץ.
 
@@ -156,22 +156,22 @@ Intlayer אוכף זאת מעבר לתיעוד גרידא:
 
 ## דוגמאות
 
-### התחברות עם כתובת CMS מותאמת אישית
+### התחברות עם כתובת Studio מותאמת אישית
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### התחברות עם קובץ סביבה ספציפי
@@ -220,7 +220,7 @@ bun x intlayer login --verbose
 
 אם נתקלת בבעיות חיבור, ודא:
 
-1. שכתובת ה-URL של ה-CMS נכונה
+1. שכתובת ה-URL של ה-Studio נכונה
 2. שחיבור האינטרנט שלך פועל כראוי
 3. שאין חומות אש (firewalls) החוסמות את החיבור
 
@@ -247,4 +247,4 @@ bun x intlayer login --verbose
 
 - [תיעוד CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 - [תצורת Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)

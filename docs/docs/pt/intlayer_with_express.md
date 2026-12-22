@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "Express i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no Express: detecte o locale por requisição com middleware, traduza respostas de API e erros, tipado de ponta a ponta."
@@ -92,7 +92,7 @@ Ele detecta o Express e seu gerenciador de pacotes e, em seguida:
 - registra o middleware do Intlayer no arquivo de entrada do seu servidor (`app.use(intlayer())`)
 - registra os plugins de lint e Prettier do Intlayer se o seu projeto usa ESLint, oxlint ou Prettier
 
-Com `--interactive`, ele também pergunta como você declara seu conteúdo, e depois permite adicionar ferramentas opcionais: tradução com IA, workflows do GitHub Actions, skills para agentes, servidor MCP, extensão do VS Code e CMS.
+Com `--interactive`, ele também pergunta como você declara seu conteúdo, e depois permite adicionar ferramentas opcionais: tradução com IA, workflows do GitHub Actions, skills para agentes, servidor MCP, extensão do VS Code e Studio.
 
 > Agentes de IA e jobs de CI não conseguem responder a prompts: execute `npx intlayer init` sem `--interactive`.
 
@@ -316,7 +316,7 @@ Para isso, você pode adicionar as seguintes instruções ao seu arquivo `.gitig
 
 <Question title="Quais são as diferentes soluções disponíveis para internacionalizar um backend Express?">
 
-A opção histórica é o `i18next` com o `i18next-http-middleware`, que carrega catálogos JSON por namespace e armazena o locale no objeto da requisição. A alternativa é o `Intlayer` através do `express-intlayer`, que declara o conteúdo em arquivos tipados compartilhados com o seu frontend, resolve o locale por requisição e inclui tradução por IA e CMS.
+A opção histórica é o `i18next` com o `i18next-http-middleware`, que carrega catálogos JSON por namespace e armazena o locale no objeto da requisição. A alternativa é o `Intlayer` através do `express-intlayer`, que declara o conteúdo em arquivos tipados compartilhados com o seu frontend, resolve o locale por requisição e inclui tradução por IA e Intlayer Studio.
 
 A principal razão para internacionalizar o backend é que grande parte do texto lido pelo usuário nunca passa pelo frontend: mensagens de erro da API, e-mails transacionais, notificações push, SMS e geração de PDFs. Todos esses casos exigem o idioma do destinatário, resolvido por requisição em vez de por sessão.
 
@@ -431,9 +431,9 @@ Sim, e essa é a configuração típica. O `express-intlayer` funciona lado a la
 </Question>
 <Question title="O Intlayer é gratuito e de código aberto?">
 
-Sim, sob a licença Apache 2.0, uso comercial incluído. O [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md) hospedado é um serviço opcional pago que também pode ser [auto hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
+Sim, sob a licença Apache 2.0, uso comercial incluído. O [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) hospedado é um serviço opcional pago que também pode ser [auto hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
 - [auto hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md)
 
 </Question>

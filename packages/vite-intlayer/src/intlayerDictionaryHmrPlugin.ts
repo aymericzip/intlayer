@@ -102,10 +102,11 @@ export const intlayerDictionaryHmr = (
     dictionariesDir,
     unmergedDictionariesDir,
     remoteDictionariesDir,
+    dir,
   } = intlayerConfig.system;
 
   const mainEntryDir = normalizePath(mainDir);
-  const intlayerDir = normalizePath(dirname(mainDir));
+  const intlayerDir = normalizePath(dir);
 
   /** Directories holding one `<key>.json` per dictionary. */
   const dictionaryJsonDirs = new Set(

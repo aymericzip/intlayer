@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "כללי תוכן: איפה Intlayer קורא וכותב את התרגומים שלכם"
 description: "הגדירו איפה נמצא התוכן באמצעות כללי תוכן: קבצי .content, קבצי ההודעות של next-intl, i18next, vue-i18n, react-intl או Lingui, יעדי חילוץ ויעדי AI fill."
@@ -18,6 +18,9 @@ slugs:
   - concept
   - content-rules
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "הוספת `exclude` לכללים, במקום `system.excludedPath`; הכלל המדויק ביותר קובע מה מוחרג. ‏`code` מציין קוד מחוץ לפרויקט או בתוך חבילה, במקום `system.codeDir`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "הוספת כללי תוכן שמחליפים את `content.contentDir`, `compiler.output`, `dictionary.fill` ותוספי sync"
@@ -62,7 +65,38 @@ export default config;
 
 ללא `content`, Intlayer קורא את כל קבצי `.content.*` בפרויקט (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) וה-compiler כותב `./{{fileName}}.content.ts` ליד כל רכיב (`.content.js` בפרויקט ללא TypeScript).
 
-קבצי `.content.*` תמיד נקראים, לא משנה אילו כללים תוסיפו.
+קבצי `.content.*` תמיד נקראים, לא משנה אילו כללים תוסיפו. `node_modules`, פלטי build (‏`dist`, ‏`build`, ‏`.next`…) וקבצי בדיקות מוחרגים כברירת מחדל.
+
+## הוספת design system
+
+כדי להשתמש ברכיבים של design system שנמצא מחוץ לפרויקט, הוסיפו כלל שמציין את הקוד שלו. ברירת המחדל נשארת בתוקף לשאר הפרויקט.
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+גם קבצי ה-`.content` שלצד הרכיבים של ה-design system נקראים, וה-compiler מחלץ את התוכן שלהם לצידם. חבילה מותקנת עובדת באותו אופן: `{ code: "@my-org/design-system/dist/**" }`. קבצי `.content` שעברו קומפילציה אל `dist` או אל `node_modules` לא נקראים, כך שאף מילון לא מוצהר פעמיים.
+
+## הוצאת קבצים
+
+`exclude` מפרט את הנתיבים שהכלל מוציא, מהקוד שלו ומהתוכן שלו. בלעדיו חלה רשימת ברירת המחדל.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // שאר הפרויקט
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // ה-design system שומר על רשימת ברירת המחדל
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- הגדרת `exclude` מחליפה את רשימת ברירת המחדל של אותו כלל.
+- כללים ללא `code` קובעים מה שאר הפרויקט מוציא.
+- כמו ב-`.gitignore`, שם (`generated`) חל בכל עומק, ונתיב (`src/legacy/**`) חל משורש הפרויקט.
+- התיקייה שממנה מתחיל glob של `code` או של `content` נקראת גם בתוך תיקייה מוחרגת (`node_modules/@my-org/ui`). ההחרגות חלות מתחתיה.
+- כשכמה כללים תואמים לקובץ, חל הכלל המדויק ביותר וה-`exclude` שלו קובע. כלל רחב יותר, או שאר הפרויקט, לעולם לא מחזירים קובץ שהוא מוציא.
+- כדי לטפל בתיקייה בנפרד, תנו לה כלל משלה: עם `{ code: "src/**", exclude: ["src/admin"] }`, הוספת `{ code: "src/admin/public/**" }` מחזירה את התיקייה הזו.
+- `code` לא מקבל תבניות `!`: פרטו את הנתיבים האלה ב-`exclude`.
 
 ## צורות מקובלות
 
@@ -77,18 +111,19 @@ export default config;
 
 ## שדות הכלל
 
-| שדה         | תיאור                                                                                                              | ברירת מחדל              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| `code`      | Glob (או רשימת glob) של הרכיבים שהתוכן שחולץ מהם כפוף לכלל זה.                                                     | אין: הכלל לקריאה בלבד   |
-| `content`   | נתיב או glob של התוכן.                                                                                             | המוסכמה של `format`     |
-| `fill`      | לאן הולכים תרגומי ה-AI. `false` משבית את ה-fill עבור הכלל או עבור שפה אחת.                                         | `content`, או אותו קובץ |
-| `key`       | מפתח המילון, למשל `` ({ key }) => `shop-${key}` `` או `'common'`.                                                  | לפי שם הרכיב            |
-| `format`    | הספרייה שעבורה הקבצים נכתבים: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`. | `intlayer`              |
-| `locale`    | השפה של קובץ שהנתיב שלו לא כולל `{{locale}}`.                                                                      | `defaultLocale`         |
-| `readOnly`  | לעולם לא לכתוב מחדש את הקבצים האלה. התרגומים צריכים אז נתיב `fill`.                                                | `false`                 |
-| `priority`  | סדר המיזוג כשכמה מקורות מצהירים על אותו מפתח.                                                                      | `0`                     |
-| `name`      | שם המקור ביומנים וב-CMS.                                                                                           | נגזר מהנתיב             |
-| `splitKeys` | האם כל מפתח על בקובץ הוא מילון נפרד. `'key-prefix'` מפצל מזהי Lingui לפי המקטע הראשון.                             | המוסכמה של `format`     |
+| שדה         | תיאור                                                                                                              | ברירת מחדל                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| `code`      | Glob (או רשימת glob) של הרכיבים שהתוכן שחולץ מהם כפוף לכלל זה. הוא יכול להיות מחוץ לפרויקט או בתוך חבילה.          | אין: הכלל לקריאה בלבד          |
+| `content`   | נתיב או glob של התוכן.                                                                                             | המוסכמה של `format`            |
+| `fill`      | לאן הולכים תרגומי ה-AI. `false` משבית את ה-fill עבור הכלל או עבור שפה אחת.                                         | `content`, או אותו קובץ        |
+| `key`       | מפתח המילון, למשל `` ({ key }) => `shop-${key}` `` או `'common'`.                                                  | לפי שם הרכיב                   |
+| `format`    | הספרייה שעבורה הקבצים נכתבים: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`. | `intlayer`                     |
+| `locale`    | השפה של קובץ שהנתיב שלו לא כולל `{{locale}}`.                                                                      | `defaultLocale`                |
+| `readOnly`  | לעולם לא לכתוב מחדש את הקבצים האלה. התרגומים צריכים אז נתיב `fill`.                                                | `false`                        |
+| `priority`  | סדר המיזוג כשכמה מקורות מצהירים על אותו מפתח.                                                                      | `0`                            |
+| `name`      | שם המקור ביומנים וב-Studio.                                                                                        | נגזר מהנתיב                    |
+| `splitKeys` | האם כל מפתח על בקובץ הוא מילון נפרד. `'key-prefix'` מפצל מזהי Lingui לפי המקטע הראשון.                             | המוסכמה של `format`            |
+| `exclude`   | נתיבים שמוחרגים מהקוד ומהתוכן של הכלל. הגדרתו מחליפה את רשימת ברירת המחדל.                                         | `node_modules`, builds, בדיקות |
 
 ## נתיבים ומשתנים
 
@@ -295,19 +330,21 @@ npx intlayer@latest upgrade
 
 אם החבילות שלכם כבר ב-v10, `npx intlayer config migrate` מעביר רק את התצורה. תצורה ללא `content` לא צריכה אף כלל: כל קבצי `.content.*` נקראים כברירת מחדל.
 
-| v9                                                          | v10                                     |
-| ----------------------------------------------------------- | --------------------------------------- |
-| `content.contentDir`                                        | כלל ללא `code`, עם glob                 |
-| `content.fileExtensions`                                    | הוסר: כל הסיומות נקראות                 |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…  |
-| `compiler.output`                                           | `{ code: '**/*', content }`             |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` `` |
-| `compiler.noMetadata`                                       | הוסר: קבצי הודעות לא נושאים metadata    |
-| `dictionary.fill`                                           | ה-`fill` של הכלל                        |
-| `syncJSON({ source, format })`                              | `{ content, format }`                   |
-| `syncPO({ source })`                                        | `{ content }` עם נתיב `.po`             |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`           |
-| ה-`location` של התוסף                                       | `name`                                  |
+| v9                               | v10                                           |
+| -------------------------------- | --------------------------------------------- |
+| `content.contentDir`             | כלל ללא `code`, עם glob                       |
+| `content.fileExtensions`         | הוסר: כל הסיומות נקראות                       |
+| `content.codeDir`                | כלל עם `code`, כמו `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | ה-`exclude` של הכללים                         |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`          |
+| `compiler.output`                | `{ code: '**/*', content }`                   |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``       |
+| `compiler.noMetadata`            | הוסר: קבצי הודעות לא נושאים metadata          |
+| `dictionary.fill`                | ה-`fill` של הכלל                              |
+| `syncJSON({ source, format })`   | `{ content, format }`                         |
+| `syncPO({ source })`             | `{ content }` עם נתיב `.po`                   |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                 |
+| ה-`location` של התוסף            | `name`                                        |
 
 תוספי ה-sync עדיין עובדים ב-v10, עם אזהרה, ויוסרו ב-v11. ראו את [הערות השחרור של v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md).
 

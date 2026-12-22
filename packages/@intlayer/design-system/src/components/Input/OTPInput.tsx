@@ -154,13 +154,9 @@ export const usePasswordManagerBadge = ({
   const [done, setDone] = useState(false);
 
   const willPushPWMBadge =
-    pushPasswordManagerStrategy === 'none'
-      ? false
-      : (pushPasswordManagerStrategy === 'increase-width' ||
-          // TODO: remove 'experimental-no-flickering' support in 2.0.0
-          pushPasswordManagerStrategy === 'experimental-no-flickering') &&
-        hasPWMBadge &&
-        hasPWMBadgeSpace;
+    pushPasswordManagerStrategy === 'increase-width' &&
+    hasPWMBadge &&
+    hasPWMBadgeSpace;
 
   const trackPWMBadge = () => {
     const container = containerRef.current;

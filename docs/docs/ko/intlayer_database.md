@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database로 다국어 테이블을 AI로 번역하기"
 description: "Zod로 선언한 타입이 있는 테이블에 상품, 글, 사용자 콘텐츠를 저장하세요. Auto Fill이 다국어 필드를 번역하고 사용자는 브라우저나 React Native 앱에서 자신의 레코드를 편집할 수 있습니다."
@@ -12,7 +12,7 @@ keywords:
   - 사용자 소유 레코드
   - A/B 테스트
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database는 상품, 글, 음식점 페이지 같은 앱 데이터를 타입이 있는 테이블에 저장합니다. 다국어 필드는 [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md)이 번역합니다. `intlayer.config.ts`에서 Zod로 테이블을 선언하고 `@intlayer/db` 클라이언트로 데이터를 읽고 쓰며 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)에서 편집할 수 있습니다.
+Intlayer Database는 상품, 글, 음식점 페이지 같은 앱 데이터를 타입이 있는 테이블에 저장합니다. 다국어 필드는 [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md)이 번역합니다. `intlayer.config.ts`에서 Zod로 테이블을 선언하고 `@intlayer/db` 클라이언트로 데이터를 읽고 쓰며 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서 편집할 수 있습니다.
 
 > Intlayer Database는 현재 미리 보기 단계입니다. `@intlayer/db`는 아직 npm에 게시되지 않았으며 API가 변경될 수 있습니다.
 
@@ -40,9 +40,9 @@ Intlayer Database는 상품, 글, 음식점 페이지 같은 앱 데이터를 �
 <AccordionGroup>
 <Accordion header="콘텐츠와 데이터를 한곳에서 관리">
 
-인터페이스 문구는 코드베이스에 [사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)으로 선언합니다. 상품, 글, 사용자 게시물처럼 매일 바뀌는 데이터는 코드에 넣기 어렵습니다. 보통 별도 CMS나 자체 데이터베이스에 저장하고 번역 절차도 따로 마련해야 합니다.
+인터페이스 문구는 코드베이스에 [사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)으로 선언합니다. 상품, 글, 사용자 게시물처럼 매일 바뀌는 데이터는 코드에 넣기 어렵습니다. 보통 별도 Studio나 자체 데이터베이스에 저장하고 번역 절차도 따로 마련해야 합니다.
 
-Intlayer Database를 쓰면 두 가지를 같은 프로젝트에 두고 로케일, CMS, Auto Fill, 액세스 키를 공유합니다.
+Intlayer Database를 쓰면 두 가지를 같은 프로젝트에 두고 로케일, Studio, Auto Fill, 액세스 키를 공유합니다.
 
 </Accordion>
 <Accordion header="자동 번역">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="액세스 키 설정">
 
-[Intlayer CMS](https://app.intlayer.org/projects#access-keys)에서 액세스 키를 만들고 `.env` 파일에 추가하세요.
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys)에서 액세스 키를 만들고 `.env` 파일에 추가하세요.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-`--dry-run`을 추가하면 변경 사항을 적용하기 전에 미리 확인할 수 있습니다. CMS 환경마다 테이블과 데이터가 따로 있습니다.
+`--dry-run`을 추가하면 변경 사항을 적용하기 전에 미리 확인할 수 있습니다. Studio 환경마다 테이블과 데이터가 따로 있습니다.
 
 </Step>
 <Step number={5} title="클라이언트 생성">
@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | 읽을 때마다 사용하는 기본 변형([레코드 변형](#레코드-변형) 참고)                               |
 | `schemas`                  | Zod 스키마. 쓰기 전에 `refine`과 `transform`까지 포함해 로컬에서 먼저 검증                     |
 | `auth`                     | `createEndUserAuth()`에서 가져온 로그인 사용자([사용자 소유 레코드](#사용자-소유-레코드) 참고) |
-| `backendURL`               | 백엔드 URL. 기본값은 `cms.backendURL`                                                          |
+| `backendURL`               | 백엔드 URL. 기본값은 `studio.backendURL`                                                       |
 | `clientId`, `clientSecret` | 액세스 키. 기본값은 `auth.clientId`와 `INTLAYER_CLIENT_SECRET`                                 |
 
 ## 사용자 소유 레코드
@@ -420,10 +420,10 @@ content: translatable(z.string(), { format: 'markdown' }),
 slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 ```
 
-| `translatable()` 옵션                                | 기능                                          |
-| ---------------------------------------------------- | --------------------------------------------- |
-| `format`에 `'text'`, `'markdown'` 또는 `'html'` 지정 | CMS에서 사용할 편집기와 AI에 전달할 지침 결정 |
-| `autoFill: false`                                    | 로케일마다 값을 직접 작성(현지화한 슬러그 등) |
+| `translatable()` 옵션                                | 기능                                             |
+| ---------------------------------------------------- | ------------------------------------------------ |
+| `format`에 `'text'`, `'markdown'` 또는 `'html'` 지정 | Studio에서 사용할 편집기와 AI에 전달할 지침 결정 |
+| `autoFill: false`                                    | 로케일마다 값을 직접 작성(현지화한 슬러그 등)    |
 
 `locale`을 지정하면 번역 가능한 필드의 타입은 `string`입니다. 생략하면 로케일별 값이 담긴 객체입니다.
 

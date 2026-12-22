@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-22
+updatedAt: 2026-12-20
 priority: 1
 title: Intlayer 隐私声明
 description: 了解 Intlayer 如何处理通过我们的网站和 CMS 收集的信息。请参阅文档以了解不同的格式和使用场景。
@@ -43,7 +43,7 @@ author: aymericzip
 
 ## 认证和用户数据
 
-访问 Intlayer CMS 需要用户认证。我们提供电子邮件/密码认证以及通过 **Google** 和 **GitHub** 的第三方登录。
+访问 Intlayer Studio 需要用户认证。我们提供电子邮件/密码认证以及通过 **Google** 和 **GitHub** 的第三方登录。
 
 在认证过程中，我们会收集：
 

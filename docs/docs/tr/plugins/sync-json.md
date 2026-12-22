@@ -42,7 +42,7 @@ author: aymericzip
 
 # JSON Senkronizasyonu (i18n köprüleri) - ICU / i18next desteği ile JSON Senkronizasyonu
 
-> **v10'da kullanımdan kaldırıldı, v11'de silinecek.** Bunun yerine JSON dosyalarınızı bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile tanımlayın: ek paket yok, aynı dosyalar. `npx intlayer config migrate` eklentilerinizi dönüştürür.
+> **v10'da kullanımdan kaldırıldı, v11'de silinecek.** Eklentiler Intlayer'ı harici bir sisteme bağlamanın yolu olmaya devam ediyor, ancak mesaj dosyaları artık buna ihtiyaç duymuyor. Bunun yerine JSON dosyalarınızı bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile tanımlayın: ek paket yok, aynı dosyalar. `npx intlayer config migrate` eklentilerinizi dönüştürür.
 >
 > ```ts
 > // v9
@@ -61,19 +61,11 @@ author: aymericzip
 Intlayer'ı mevcut i18n yapınıza bir eklenti olarak kullanın. Bu eklenti, JSON mesajlarınızı Intlayer sözlükleriyle senkronize tutar, böylece:
 
 - i18next, next-intl, react-intl, vue-i18n, next-translate, nuxt-i18n, Solid-i18next, svelte-i18n vb. kullanmaya devam edebilirsiniz.
-- Uygulamanızı yeniden yapılandırmadan Intlayer (CLI, CI, sağlayıcılar, CMS) ile mesajlarınızı yönetip çevirebilirsiniz.
-- Her ekosistemi hedefleyen eğitimler ve SEO içerikleri sunabilir, aynı zamanda Intlayer'ı JSON yönetim katmanı olarak önerebilirsiniz.
-
-Notlar ve mevcut kapsam:
-
-- CMS'ye dışa aktarma, çeviriler ve klasik metinler için çalışır.
-- Henüz eklemeler, çoğullar/ICU veya diğer kütüphanelerin gelişmiş çalışma zamanı özellikleri desteklenmemektedir.
-- Görsel editör, üçüncü taraf i18n çıktıları için henüz desteklenmemektedir.
+- Uygulamanızı yeniden yapılandırmadan Intlayer (CLI, CI, AI sağlayıcıları, Intlayer Studio) ile mesajlarınızı yönetip çevirebilirsiniz.
 
 ## Bu eklenti ne zaman kullanılmalı
 
-- Zaten bir i18n kütüphanesi kullanıyor ve mesajları JSON dosyalarında saklıyorsunuz.
-- Rendering çalışma zamanınızı değiştirmeden AI destekli doldurma, CI'da test ve içerik operasyonları yapmak istiyorsunuz.
+Yalnızca uygulamanız JSON dosyalarını kendisi okuyorsa ve `.content` dosyalarında tanımlanan anahtarların bunlara kopyalanması gerekiyorsa. Aksi halde bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) aynı dosyaları eklenti olmadan okur ve yazar.
 
 ## Kurulum
 
@@ -91,7 +83,7 @@ Bu paket iki eklenti sağlar:
   - Bu eklenti, bir kaynaktan JSON dosyalarını yüklemek için kullanılır ve Intlayer sözlüklerine yüklenecektir. Tüm kod tabanını tarayabilir ve belirli JSON dosyalarını arayabilir.
     Bu eklenti şu durumlarda kullanılabilir:
     - JSON'larınızın belirli bir konumda yüklenmesini zorunlu kılan bir i18n kütüphanesi kullanıyorsanız (örn: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, vb.), ancak içerik bildirimlerinizi kod tabanınızda istediğiniz yere yerleştirmek istiyorsanız.
-    - Mesajlarınızı uzak bir kaynaktan (örn: bir CMS, bir API, vb.) almak ve mesajlarınızı JSON dosyalarında saklamak istiyorsanız da kullanılabilir.
+    - Mesajlarınızı uzak bir kaynaktan (örn: Intlayer Studio, bir API, vb.) almak ve mesajlarınızı JSON dosyalarında saklamak istiyorsanız da kullanılabilir.
 
   > Arka planda, bu eklenti tüm kod tabanını tarayacak ve belirli JSON dosyalarını arayacak ve bunları Intlayer sözlüklerine yükleyecektir.
   > Bu eklentinin çıktıyı ve çevirileri JSON dosyalarına geri yazmayacağını unutmayın.

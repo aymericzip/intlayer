@@ -49,7 +49,7 @@ const isClientReadyPayload = (data: unknown): data is ClientReadyPayload =>
   typeof (data as ClientReadyPayload).isActivated === 'boolean';
 
 type EditorConfig = Pick<IntlayerConfig, 'editor'> &
-  Partial<Pick<IntlayerConfig, 'auth' | 'cms' | 'internationalization'>>;
+  Partial<Pick<IntlayerConfig, 'auth' | 'studio' | 'internationalization'>>;
 
 const sharedEditedContent =
   createSharedWindowState<DictionaryContent>('edited_content');

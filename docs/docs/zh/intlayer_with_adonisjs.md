@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "AdonisJS i18n - 翻译你的应用的完整指南"
 description: "在 AdonisJS 中配置 Intlayer：通过中间件按请求检测语言，翻译 API 响应和视图，并保持内容类型安全。"
@@ -86,7 +86,7 @@ bunx intlayer init --interactive
 - 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
 - 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
 
-使用 `--interactive` 时，它还会询问你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+使用 `--interactive` 时，它还会询问你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 Studio。
 
 > AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
 
@@ -351,7 +351,7 @@ export default config;
 
 <Question title="国际化 AdonisJS 后端有哪些不同的解决方案？">
 
-AdonisJS 提供了 `@adonisjs/i18n`，它涵盖了 `resources/lang` 文件中的 ICU 消息，并带有请求作用域的服务。另一种替代方案是通过 `adonis-intlayer` 使用 `Intlayer`，它在与前端共享的类型化文件中声明内容，按请求解析语言环境，并提供 AI 翻译、缺失翻译检查和 CMS 功能。
+AdonisJS 提供了 `@adonisjs/i18n`，它涵盖了 `resources/lang` 文件中的 ICU 消息，并带有请求作用域的服务。另一种替代方案是通过 `adonis-intlayer` 使用 `Intlayer`，它在与前端共享的类型化文件中声明内容，按请求解析语言环境，并提供 AI 翻译、缺失翻译检查和 Intlayer Studio。
 
 后端国际化的核心原因在于，用户阅读的大量文本并不经过前端：API 错误消息、事务性邮件、推送通知、短信以及导出的 PDF 文件。这些内容都需要根据接收者的语言进行解析，且应针对每个请求独立解析，而非按会话存储。
 
@@ -471,9 +471,9 @@ AdonisJS 提供了 `@adonisjs/i18n`，它涵盖了 `resources/lang` 文件中的
 </Question>
 <Question title="Intlayer 是免费且开源的吗？">
 
-是的，基于 Apache 2.0 许可证开源，包含商业用途。托管版 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 是可选的付费服务，同时完全支持 [自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
+是的，基于 Apache 2.0 许可证开源，包含商业用途。托管版 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 是可选的付费服务，同时完全支持 [自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 - [自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)
 
 </Question>

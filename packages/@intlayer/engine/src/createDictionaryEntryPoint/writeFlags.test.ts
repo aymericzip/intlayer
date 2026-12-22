@@ -30,11 +30,11 @@ const getConfiguration = (
 ) =>
   ({
     system: {
+      outputFormat: ['esm', 'cjs'],
       baseDir,
       mainDir: join(baseDir, '.intlayer', 'main'),
       flagsDir: join(baseDir, '.intlayer', 'flag'),
     },
-    build: { outputFormat: ['esm', 'cjs'] },
     log: { mode: 'disabled' },
     flags,
     experiments,

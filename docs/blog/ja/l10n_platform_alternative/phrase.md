@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "JS アプリ向けのオープンソースな Phrase Strings 代替"
 description: "JavaScript アプリで Phrase Strings と Intlayer を比較：料金モデル、開発者のワークフロー、自分のキーでの AI 翻訳、セルフホスト、制約。"
@@ -145,4 +145,4 @@ JavaScript アプリなら、Intlayer が Phrase Strings の代わりになり�
 - [Crowdin の代替](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/l10n_platform_alternative/crowdin.md)
 - [Lokalise の代替](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/l10n_platform_alternative/Lokalise.md)
 - [CI/CD での翻訳の自動化](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)

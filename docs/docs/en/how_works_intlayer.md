@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "How Intlayer Works: Architecture Overview"
 description: Learn how Intlayer operates internally. Understand the architecture and components that make Intlayer powerful.
@@ -99,11 +99,11 @@ This hook will manage the locale detection for you and will return the content f
 
 ## Distant content
 
-Intlayer allows you to declare content locally, and then export them to the CMS to make it editable by your non-technical team.
+Intlayer allows you to declare content locally, and then export them to Studio to make it editable by your non-technical team.
 
-So you will be able to push and pull content from the CMS to your application, in a similar way to what you do with Git for your code.
+So you will be able to push and pull content from Studio to your application, in a similar way to what you do with Git for your code.
 
-For externalized dictionaries using the CMS, Intlayer performs a basic fetch operation to retrieve distant dictionaries and merges them with your local ones. If configured on your project, Intlayer will automatically manage the fetching of the content from the CMS when the application starts (dev) / builds (prod).
+For externalized dictionaries using Studio, Intlayer performs a basic fetch operation to retrieve distant dictionaries and merges them with your local ones. If configured on your project, Intlayer will automatically manage the fetching of the content from Studio when the application starts (dev) / builds (prod).
 
 ## Visual editor
 
@@ -399,7 +399,7 @@ The `@intlayer/editor` package provides the utilities related to the dictionary 
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-The `@intlayer/design-system` package shares the UI components between the CMS and the visual editor. It also provides the React states, contexts and hooks that connect an application to the visual editor, from `@intlayer/design-system/editor`.
+The `@intlayer/design-system` package shares the UI components between Studio and the visual editor. It also provides the React states, contexts and hooks that connect an application to the visual editor, from `@intlayer/design-system/editor`.
 
   </Tab>
 </Tabs>
@@ -577,9 +577,9 @@ From the sources listed in `routing.storage`, in order: the URL prefix when `rou
 </Question>
 <Question title="What is the difference between local and remote dictionaries?">
 
-A local dictionary is declared in your code base and compiled with your application. A remote dictionary is managed in the [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) and resolved at runtime, so it can change without a deployment. Both are read through the same hooks, and remote content falls back to the local declaration when it is unavailable.
+A local dictionary is declared in your code base and compiled with your application. A remote dictionary is managed in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) and resolved at runtime, so it can change without a deployment. Both are read through the same hooks, and remote content falls back to the local declaration when it is unavailable.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Question>
 <Question title="Does Intlayer work without TypeScript?">
@@ -613,10 +613,10 @@ Keep the provider for interactive apps that switch locale in place or render on 
 </Question>
 <Question title="Do I need to rebuild when I add a translation?">
 
-In development, no: the plugin watches your content files and rebuilds the affected dictionaries on save. In production the dictionaries are part of the build, unless the content is remote, in which case the [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) and [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md) apply the change without a deployment.
+In development, no: the plugin watches your content files and rebuilds the affected dictionaries on save. In production the dictionaries are part of the build, unless the content is remote, in which case [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) and [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md) apply the change without a deployment.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
-- [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
 
 </Question>
 

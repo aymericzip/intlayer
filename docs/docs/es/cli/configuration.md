@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: obtener y subir la config"
-description: "Usa la CLI de Intlayer para mostrar tu configuración resuelta y subirla al CMS de Intlayer, para que el panel y tu proyecto estén sincronizados."
+description: "Usa la CLI de Intlayer para mostrar tu configuración resuelta y subirla a Intlayer Studio, para que el panel y tu proyecto estén sincronizados."
 keywords:
   - Configuración
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Documentar `system.dir`, que reemplaza las carpetas de `system`"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Convertir `codeDir` y `excludedPath` en `code` y `exclude` de las reglas de contenido en `configuration migrate`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Convertir `content`, `compiler`, `dictionary.fill` y los plugins sync en reglas de contenido en `configuration migrate`, y añadir `configuration explain`"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## Enviar Configuración
 
-El comando `configuration push` sube tu configuración al CMS y editor de Intlayer. Este paso es necesario para habilitar el uso de diccionarios remotos en el Editor Visual de Intlayer.
+El comando `configuration push` sube tu configuración a Studio y editor de Intlayer. Este paso es necesario para habilitar el uso de diccionarios remotos en el Editor Visual de Intlayer.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Desactiva la caché.
 - **`--ci`**: Ejecuta el comando en cada proyecto Intlayer del monorepo (o solo en el actual si se ejecuta desde un directorio de proyecto). Se pueden inyectar credenciales por proyecto mediante `INTLAYER_PROJECT_CREDENTIALS`, un objeto JSON que asocia cada ruta de proyecto a `{ "clientId", "clientSecret" }`.
 
-Al enviar la configuración, tu proyecto queda completamente integrado con el CMS de Intlayer, permitiendo una gestión fluida de diccionarios entre equipos.
+Al enviar la configuración, tu proyecto queda completamente integrado con Intlayer Studio, permitiendo una gestión fluida de diccionarios entre equipos.
 
 ## Migrar la Configuración
 
@@ -103,8 +109,11 @@ El comando `configuration migrate` mueve las claves v9 de tu archivo de configur
 
 Desde la v9, ejecuta en su lugar `npx intlayer@latest upgrade`: actualiza los paquetes y después ejecuta esta migración.
 
-- Las claves de `editor` pasan a `auth`, `cms` y `liveSync`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` y `dictionary.fill` se convierten en [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md). `content.codeDir`, `excludedPath`, `watch` y `formatCommand` pasan a `build`.
+- La migración renombra `cms` a `studio` y `liveSync` a `liveContent`. Si existen ambas secciones, las deja como están para que las fusiones a mano.
+- `build.outputFormat` pasa a `system`. `codeDir` y `excludedPath`, en `content`, `build` o `system`, pasan a ser `code` y `exclude` de las reglas de contenido: solo los directorios de código fuera del proyecto se convierten en reglas, los demás se descartan porque el proyecto siempre se lee.
+- Las carpetas de `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) se convierten en `system.dir` cuando comparten un mismo padre, y se eliminan cuando conservan su valor por defecto.
+- Las claves de `editor` pasan a `auth`, `studio` y `liveContent`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` y `dictionary.fill` se convierten en [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md). `watch` y `formatCommand` pasan a `build`.
 - Los plugins `syncJSON`, `syncPO`, `loadJSON` y `loadPO` se convierten en reglas de contenido, se eliminan sus imports y se listan los paquetes que hay que desinstalar. `format: 'icu'` pasa a ser `next-intl`, `react-intl` o `lingui` cuando solo uno de ellos está instalado.
 - Lo que no se puede convertir, como un `contentDir` calculado en runtime, se deja en su sitio y se indica el motivo.
 

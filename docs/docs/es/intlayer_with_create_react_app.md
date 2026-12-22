@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 3
 title: "i18n en Create React App: guía completa de traducción"
 description: "Configura Intlayer en un proyecto Create React App: contenido tipado junto a los componentes, selector de idioma y traducciones cargadas por locale."
@@ -79,9 +79,9 @@ Co-localizar contenido **reduce el contexto necesario** para los Modelos de Leng
 </Accordion>
 <Accordion header="Automatización">
 
-Utiliza automatización para traducir en tu pipeline de CI/CD usando el LLM de tu elección al costo de tu proveedor de IA. Intlayer también ofrece un **compilador** para automatizar la extracción de contenido, así como una [plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md) para ayudarte a **traducir en segundo plano**.
+Utiliza automatización para traducir en tu pipeline de CI/CD usando el LLM de tu elección al costo de tu proveedor de IA. Intlayer también ofrece un **compilador** para automatizar la extracción de contenido, así como un[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) para ayudarte a **traducir en segundo plano**.
 
-- [plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Rendimiento">
@@ -91,10 +91,10 @@ Conectar archivos JSON masivos a componentes puede causar problemas de rendimien
 </Accordion>
 <Accordion header="Escalando sin ningún desarrollador">
 
-Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** y un **[CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
+Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
 
 - [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
-- [CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -129,7 +129,7 @@ Detecta tu framework y tu gestor de paquetes, y luego:
 - añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
 - registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
 
-Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y Studio.
 
 > Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
 
@@ -355,7 +355,7 @@ Ejemplo:
 - https://example.com/fr/about
 ```
 
-> Por defecto, las rutas no tienen prefijo para la configuración regional predeterminada. Si deseas agregar un prefijo para la configuración regional predeterminada, puedes establecer la opción `middleware.prefixDefault` en `true` en tu configuración. Consulta la [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md) para más información.
+> Por defecto, las rutas no tienen prefijo para la configuración regional predeterminada. Si deseas agregar un prefijo para la configuración regional predeterminada, puedes establecer la opción `routing.mode` en `'prefix-all'` en tu configuración. Consulta la [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md) para más información.
 
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
@@ -363,7 +363,13 @@ Para agregar enrutamiento por localeizado a tu aplicación, puedes crear un comp
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // Importando las dependencias y funciones necesarias
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // Funciones y tipos de utilidad de 'intlayer'
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // Funciones y tipos de utilidad de 'intlayer'
+import { routing } from "@intlayer/config/built";
 // Funciones y tipos de utilidad de 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Tipos de React para componentes funcionales y props
 import { IntlayerProvider } from "react-intlayer"; // Proveedor para el contexto de internacionalización
@@ -375,9 +381,8 @@ import {
   useLocation,
 } from "react-router-dom"; // Componentes del enrutador para gestionar la navegación
 
-// Desestructurando configuración de Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// La locale por defecto solo lleva prefijo en el modo de routing `prefix-all`
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * Un componente que maneja la localización y envuelve a los hijos con el contexto de local adecuado.
@@ -398,9 +403,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * Si middleware.prefixDefault es true, el local predeterminado siempre debe estar prefijado.
+   * Si prefixDefault es true, el local predeterminado siempre debe estar prefijado.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // Validar el local
     if (!locale || !locales.includes(locale)) {
       // Redirigir al local predeterminado con la ruta actualizada
@@ -418,7 +423,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * Cuando middleware.prefixDefault es falso, el local predeterminado no está prefijado.
+     * Cuando prefixDefault es falso, el local predeterminado no está prefijado.
      * Asegurarse de que el local actual sea válido y no el local predeterminado.
      */
     if (
@@ -448,9 +453,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // Patrón de ruta para capturar el local (por ejemplo, /en/, /fr/) y coincidir con todas las rutas subsecuentes
@@ -462,7 +465,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // Si el prefijo del local predeterminado está deshabilitado, renderiza los hijos directamente en la ruta raíz
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={
@@ -795,10 +798,10 @@ Para más detalles sobre cómo usar la extensión, consulta la [documentación d
 
 ### Ir más allá
 
-Para ir más allá, puedes implementar el [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) o externalizar tu contenido usando el [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md).
+Para ir más allá, puedes implementar el [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) o externalizar tu contenido usando [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md).
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 ## Preguntas frecuentes
 
@@ -808,7 +811,7 @@ Para ir más allá, puedes implementar el [editor visual](https://github.com/aym
 
 - **`react-i18next` / `i18next`**: la más extendida, con espacios de nombres JSON cargados en tiempo de ejecución.
 - **`react-intl`** y **`Lingui`**: formato de mensajes ICU, basado en extracción.
-- **`Intlayer`**: contenido declarado junto a cada componente y compilado en tiempo de compilación mediante `react-scripts-intlayer`, totalmente tipado, con traducción con IA, un editor visual y un CMS.
+- **`Intlayer`**: contenido declarado junto a cada componente y compilado en tiempo de compilación mediante `react-scripts-intlayer`, totalmente tipado, con traducción con IA, un editor visual e Intlayer Studio.
 
 Create React App envuelve su propia configuración de webpack, así que la integración se hace mediante el reemplazo directo `react-scripts-intlayer` de `react-scripts` en lugar de un plugin que registres tú mismo. Consulta [por qué Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/interest_of_intlayer.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/index.md).
 
@@ -915,15 +918,15 @@ Sí: [formas plurales](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 </Question>
 <Question title="¿Cómo pueden los traductores editar el contenido sin tocar el código?">
 
-A través del [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md), que se ejecuta en tu propia infraestructura y permite que cualquiera edite texto en su sitio en la aplicación en ejecución, o del [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md), que externaliza el contenido para que pueda cambiar sin un despliegue.
+A través del [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md), que se ejecuta en tu propia infraestructura y permite que cualquiera edite texto en su sitio en la aplicación en ejecución, o de [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md), que externaliza el contenido para que pueda cambiar sin un despliegue.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Question>
 <Question title="¿Es Intlayer gratuito y de código abierto?">
 
-Sí, bajo la licencia Apache 2.0, uso comercial incluido. El CMS alojado es un servicio de pago opcional que también puede [autoalojarse](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md).
+Sí, bajo la licencia Apache 2.0, uso comercial incluido. Studio alojado es un servicio de pago opcional que también puede [autoalojarse](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md).
 
 - [autoalojarse](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md)
 

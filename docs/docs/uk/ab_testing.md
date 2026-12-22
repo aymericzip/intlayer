@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B-тестування: експерименти з контентом на feature flags"
 description: "Запускайте A/B-тести контенту з Intlayer: оголосіть експеримент в intlayer.config.ts і показуйте свій варіант словника в кожній гілці в React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit або vanilla JS, без мерехтіння й помилок гідратації."
@@ -281,7 +281,7 @@ getFlagDecision("cta-copy");
 - **Перейменування `experiment`** заново розподіляє всі гілки: робіть це, лише щоб почати з нуля.
 - **Два прапорці з однаковим ім'ям `experiment`** та однаковими гілками поміщають відвідувача в ту саму гілку обох. Так можна протестувати зміну, що охоплює кілька прапорців.
 
-Експерименти з `intlayer.config.ts` змінюються під час перезбірки. Експерименти, запущені з дашборду, потрапляють у застосунок через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) без перезбірки, а наступний `intlayer build` з ключем доступу включає їх.
+Експерименти з `intlayer.config.ts` змінюються під час перезбірки. Експерименти, запущені з дашборду, потрапляють у застосунок через [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) без перезбірки, а наступний `intlayer build` з ключем доступу включає їх.
 
 ## Завершення експерименту
 
@@ -314,9 +314,9 @@ getFlagDecision("cta-copy");
 Так. Кожен експеримент розподіляє відвідувачів незалежно, тому гілка в одному експерименті нічого не говорить про гілку в іншому.
 
 </Question>
-<Question title="Чи можна запустити або зупинити експеримент із CMS?">
+<Question title="Чи можна запустити або зупинити експеримент із Studio?">
 
-Так, на сторінці **Experiments** дашборду. Застосунок отримує зміну через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) (`intlayer live`), без перезбірки. Експеримент із дашборду застосовується раніше за правила з `intlayer.config.ts`. Без `intlayer live` зміну застосує наступний `intlayer build` з ключем доступу.
+Так, на сторінці **Experiments** дашборду. Застосунок отримує зміну через [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) (`intlayer live`), без перезбірки. Експеримент із дашборду застосовується раніше за правила з `intlayer.config.ts`. Без `intlayer live` зміну застосує наступний `intlayer build` з ключем доступу.
 
 </Question>
 <Question title="Чи може ціллю бути сторінка, а не клік?">

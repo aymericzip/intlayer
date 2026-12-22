@@ -6,13 +6,13 @@ import { loadPrompts } from './loadPrompts';
 export type InitAnalyticsOptions = {
   /** Version to install `@intlayer/analytics` at (the running CLI version). */
   intlayerVersion?: string;
-  /** Leaves out the CMS reminder, when the CMS step runs in the same flow. */
-  hasCmsStep?: boolean;
+  /** Leaves out the Studio reminder, when the Studio step runs in the same flow. */
+  hasStudioStep?: boolean;
 };
 
-/** Reminds that analytics reports to the CMS project of `auth.clientId`. */
+/** Reminds that analytics reports to the Studio project of `auth.clientId`. */
 export const ANALYTICS_CMS_MESSAGE =
-  'Analytics sends its events to your Intlayer CMS project and stays off until `auth.clientId` is set. Run `intlayer init cms` if the project is not connected yet.';
+  'Analytics sends its events to your Intlayer Studio project and stays off until `auth.clientId` is set. Run `intlayer init studio` if the project is not connected yet.';
 
 /**
  * Turns analytics on: installs `@intlayer/analytics`, which is all it takes
@@ -28,7 +28,7 @@ export const initAnalytics = async (
     options.intlayerVersion
   );
 
-  if (options.hasCmsStep) return;
+  if (options.hasStudioStep) return;
 
   const p = await loadPrompts();
 

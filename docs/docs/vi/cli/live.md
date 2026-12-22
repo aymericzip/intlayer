@@ -1,12 +1,12 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer live: đồng bộ nội dung CMS khi chạy"
-description: "Dùng Live Sync của Intlayer để áp dụng thay đổi từ CMS vào ứng dụng đang chạy mà không cần build lại hay deploy lại."
+title: "intlayer live: đồng bộ nội dung Studio khi chạy"
+description: "Dùng Live Content của Intlayer để áp dụng thay đổi từ Studio vào ứng dụng đang chạy mà không cần build lại hay deploy lại."
 keywords:
-  - Live Sync
-  - CMS
+  - Live Content
+  - Studio
   - Runtime
   - CLI
   - Intlayer
@@ -18,11 +18,11 @@ slugs:
 author: aymericzip
 ---
 
-# Lệnh Live Sync
+# Lệnh Live Content
 
-Live Sync cho phép ứng dụng của bạn phản ánh các thay đổi nội dung CMS trong thời gian chạy. Không cần xây dựng lại hoặc triển khai lại. Khi được bật, các cập nhật sẽ được truyền đến một máy chủ Live Sync để làm mới các từ điển mà ứng dụng của bạn đọc. Xem thêm [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) để biết chi tiết.
+Live Content cho phép ứng dụng của bạn phản ánh các thay đổi nội dung Studio trong thời gian chạy. Không cần xây dựng lại hoặc triển khai lại. Khi được bật, các cập nhật sẽ được truyền đến một máy chủ Live Content để làm mới các từ điển mà ứng dụng của bạn đọc. Xem thêm [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để biết chi tiết.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 ```json fileName="package.json"
 "scripts": {

@@ -479,7 +479,7 @@ Dictionary<{ title: string; description?: string }>; // Generic describing conte
 Core Metadata
 
 - key: The identifier for the dictionary (e.g., `about-page-meta`). AI can ensure consistent naming conventions.
-- title: A human-readable name for identification in the CMS or editor.
+- title: A human-readable name for identification in Studio or editor.
 - description: Provides context for the dictionary. AI uses this to understand the purpose and generate better translations or content.
 - tags: Categorization strings (e.g., `metadata`, `SEO`) to help organize and filter dictionaries.
 
@@ -493,7 +493,7 @@ Behaviorals Settings
 
 - priority: A numeric value used to resolve conflicts during merge of dictionaries under a same key.
 - importMode: Defines how content is loaded (`static`, `dynamic`, or `fetch`). AI can recommend the best mode based on performance needs.
-- location: Controls CMS synchronization (`hybrid`, `remote`, `local`). AI can manage where the source of truth resides.
+- location: Controls Studio synchronization (`hybrid`, `remote`, `local`). AI can manage where the source of truth resides.
 - schema: string that use zod schema declared in config file to validate data
 
 ## References

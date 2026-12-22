@@ -18,9 +18,8 @@ let baseDir: string;
 const createConfiguration = (rule: ContentRule): IntlayerConfig =>
   ({
     internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-    content: [{ code: 'src/**', ...rule }],
+    content: { rules: [{ code: 'src/**', ...rule }] },
     compiler: {},
-    build: { excludedPath: [] },
     dictionary: {},
     editor: { enabled: false },
     log: { mode: 'disabled' },

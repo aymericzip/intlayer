@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 10
 title: "Pierwsze kroki z Intlayer: i18n dla każdego frameworka"
 description: Dowiedz się, jak działa Intlayer. Zobacz kroki, których używa Intlayer w Twojej aplikacji. Sprawdź, co robią poszczególne pakiety.
@@ -115,9 +115,9 @@ Wspólne umiejscowienie (co-locating) kodu i treści **zmniejsza kontekst wymaga
 </Accordion>
 <Accordion header="Automatyzacja">
 
-Skorzystaj z automatyzacji, by tłumaczyć w Twoim potoku CI/CD, używając wybranego modelu LLM zgodnie z kosztem Twojego dostawcy AI. Intlayer oferuje również **kompilator**, aby automatyzować wyciąganie treści, a także [platformę webową](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md), by pomóc **tłumaczyć w tle**.
+Skorzystaj z automatyzacji, by tłumaczyć w Twoim potoku CI/CD, używając wybranego modelu LLM zgodnie z kosztem Twojego dostawcy AI. Intlayer oferuje również **kompilator**, aby automatyzować wyciąganie treści, a także [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md), by pomóc **tłumaczyć w tle**.
 
-- [platformę webową](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [platformę webową](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Wydajność (Performance)">
@@ -127,10 +127,10 @@ Podłączanie ogromnych plików JSON do komponentów może prowadzić do problem
 </Accordion>
 <Accordion header="Skalowanie bez angażowania programistów (Scaling with non-dev)">
 
-Więcej niż rozwiązanie i18n, Intlayer dostarcza **samodzielnie hostowany [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)** oraz **[w pełni wyposażony system CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)**, który pomaga zarządzać Twoimi wielojęzycznymi treściami **w czasie rzeczywistym**, umożliwiając bezproblemową współpracę między tłumaczami, twórcami treści i pozostałymi członkami zespołu. Treść można przechowywać lokalnie i/lub zdalnie.
+Więcej niż rozwiązanie i18n, Intlayer dostarcza **samodzielnie hostowany [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)** oraz **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)**, który pomaga zarządzać Twoimi wielojęzycznymi treściami **w czasie rzeczywistym**, umożliwiając bezproblemową współpracę między tłumaczami, twórcami treści i pozostałymi członkami zespołu. Treść można przechowywać lokalnie i/lub zdalnie.
 
 - [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
-- [w pełni wyposażony system CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -343,10 +343,10 @@ Nie. Opcja `routing.mode` przyjmuje `"prefix-no-default"` (domyślnie: `/about` 
 </Question>
 <Question title="Jak tłumacze i edytorzy treści mogą pracować bez dotykania kodu?">
 
-Edytor wizualny działa na Twojej własnej infrastrukturze i pozwala każdemu klikać w tekst działającej aplikacji w celu jego edycji, zapisując zmiany z powrotem do bazy kodu. CMS wyodrębnia treść, dzięki czemu można ją modyfikować bez ponownego wdrażania, a funkcja synchronizacji na żywo (live sync) aplikuje aktualizacje w locie. Zobacz [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) oraz [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md).
+Edytor wizualny działa na Twojej własnej infrastrukturze i pozwala każdemu klikać w tekst działającej aplikacji w celu jego edycji, zapisując zmiany z powrotem do bazy kodu. Studio wyodrębnia treść, dzięki czemu można ją modyfikować bez ponownego wdrażania, a funkcja synchronizacji na żywo (live sync) aplikuje aktualizacje w locie. Zobacz [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) oraz [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md).
 
 - [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 - [intlayer live: synchronizacja treści CMS w runtime](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md)
 
 </Question>

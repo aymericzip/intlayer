@@ -424,19 +424,16 @@ export const stripeWebhook = async (
     // Handle specific event types
     switch (event.type) {
       case 'customer.subscription.created': {
-        logger.info(`Handled event type ${event.type}`);
         // Process a new subscription creation event
         await handleSubscriptionEvent(event.data.object as Stripe.Subscription);
         break;
       }
       case 'customer.subscription.updated': {
-        logger.info(`Handled event type ${event.type}`);
         // Process a subscription update event
         await handleSubscriptionEvent(event.data.object as Stripe.Subscription);
         break;
       }
       case 'customer.subscription.deleted': {
-        logger.info(`Handled event type ${event.type}`);
         const subscription = event.data
           .object as unknown as Stripe.Subscription;
         const customerId = subscription.customer as string;
@@ -462,12 +459,10 @@ export const stripeWebhook = async (
         break;
       }
       case 'invoice.payment_succeeded': {
-        logger.info(`Handled event type ${event.type}`);
         await handleInvoiceEvent(event.data.object as Stripe.Invoice, 'active');
         break;
       }
       case 'invoice_payment.paid': {
-        logger.info(`Handled event type ${event.type}`);
         // The invoice_payment.paid object is InvoicePayment, not Invoice.
         // Fetch the full invoice to reuse the same handler.
         const invoicePayment = event.data.object as any;
@@ -482,7 +477,6 @@ export const stripeWebhook = async (
         break;
       }
       case 'invoice.payment_failed': {
-        logger.info(`Handled event type ${event.type}`);
         // Handle failed invoice payment
         await handleInvoiceEvent(
           event.data.object as Stripe.Invoice,
@@ -492,13 +486,11 @@ export const stripeWebhook = async (
       }
       case 'charge.succeeded':
       case 'charge.updated': {
-        logger.info(`Handled event type ${event.type}`);
         // Handle charge events (e.g. one-time payments)
         await handleChargeEvent(event.data.object as Stripe.Charge);
         break;
       }
       case 'account.updated': {
-        logger.info(`Handled event type ${event.type}`);
         const account = event.data.object as Stripe.Account;
         if (
           account.charges_enabled &&
@@ -513,7 +505,8 @@ export const stripeWebhook = async (
           if (affiliate) {
             const user = await getUserById(String(affiliate.userId));
             if (user) {
-              const appUrl = process.env.APP_URL ?? 'https://app.intlayer.org';
+              const appUrl =
+                process.env.APP_URL ?? 'https://studio.intlayer.org';
               const referralLink = `${appUrl}/pricing?ref=${affiliate.referralCode}`;
               await emailService.sendEmail({
                 type: 'affiliateActivated',

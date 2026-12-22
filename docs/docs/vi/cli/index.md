@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 8
 title: "CLI Intlayer: mọi lệnh cho ứng dụng đa ngôn ngữ"
 description: Tìm hiểu cách sử dụng Intlayer CLI để quản lý trang web đa ngôn ngữ của bạn. Làm theo các bước trong tài liệu trực tuyến này để thiết lập dự án của bạn trong vài phút.
@@ -138,7 +138,7 @@ Intlayer chấp nhận nhiều định dạng tệp cấu hình khác nhau:
 
 ### Xác thực
 
-- **[Đăng nhập](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/login.md)** - Xác thực với Intlayer CMS và nhận thông tin xác thực truy cập
+- **[Đăng nhập](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/login.md)** - Xác thực với Intlayer Studio và nhận thông tin xác thực truy cập
 
 > `intlayer login` cấp một **access key** (`clientId` / `clientSecret`) mà mọi lệnh có xác thực đều sử dụng. Secret là một thông tin xác thực phía server và không bao giờ được gửi tới client bundle của bạn, xem [Keeping the access key safe](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/login.md#keeping-the-access-key-safe).
 
@@ -176,10 +176,10 @@ Intlayer chấp nhận nhiều định dạng tệp cấu hình khác nhau:
 - [Dịch tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/doc-translate.md)
 - [Đánh giá tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/doc-review.md)
 
-### Trình chỉnh sửa và Đồng bộ trực tiếp (Live Sync)
+### Trình chỉnh sửa và Đồng bộ trực tiếp (Live Content)
 
 - [Các lệnh trình chỉnh sửa](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/editor.md)
-- [Các lệnh đồng bộ trực tiếp](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
+- [Các lệnh Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
 
 ### Kiểm toán & Chẩn đoán
 

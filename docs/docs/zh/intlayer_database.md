@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database：用 AI 翻译多语言数据表"
 description: "用 Zod 声明带类型的数据表，存储商品、文章和用户内容。Auto Fill 自动翻译多语言字段，用户可在浏览器或 React Native 应用中编辑自己的记录。"
@@ -12,7 +12,7 @@ keywords:
   - 用户自己的记录
   - A/B 测试
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database 将应用数据（商品、文章、餐厅页面等）存入带类型的数据表，由 [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md) 翻译多语言字段。你可以在 `intlayer.config.ts` 中用 Zod 声明表，通过 `@intlayer/db` 客户端读写数据，并在 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 中编辑。
+Intlayer Database 将应用数据（商品、文章、餐厅页面等）存入带类型的数据表，由 [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md) 翻译多语言字段。你可以在 `intlayer.config.ts` 中用 Zod 声明表，通过 `@intlayer/db` 客户端读写数据，并在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中编辑。
 
 > Intlayer Database 目前处于预览阶段。`@intlayer/db` 尚未发布到 npm，API 仍可能变动。
 
@@ -40,9 +40,9 @@ Intlayer Database 将应用数据（商品、文章、餐厅页面等）存入�
 <AccordionGroup>
 <Accordion header="集中管理内容和数据">
 
-界面文案以[字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)的形式声明在代码中。商品、文章和用户帖子等数据每天都在变化，不适合写在代码里。通常还得用另一个 CMS 或自建数据库来存储这些数据，并单独安排翻译流程。
+界面文案以[字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)的形式声明在代码中。商品、文章和用户帖子等数据每天都在变化，不适合写在代码里。通常还得用另一个 Studio 或自建数据库来存储这些数据，并单独安排翻译流程。
 
-借助 Intlayer Database，两者可以放在同一个项目里，共用语言区域设置、CMS、Auto Fill 和访问密钥。
+借助 Intlayer Database，两者可以放在同一个项目里，共用语言区域设置、Studio、Auto Fill 和访问密钥。
 
 </Accordion>
 <Accordion header="自动翻译">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="设置访问密钥">
 
-在 [Intlayer CMS](https://app.intlayer.org/projects#access-keys) 中创建访问密钥并写入 `.env` 文件。
+在 [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) 中创建访问密钥并写入 `.env` 文件。
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-添加 `--dry-run` 即可预览变更而不应用。每个 CMS 环境都有独立的表和数据。
+添加 `--dry-run` 即可预览变更而不应用。每个 Studio 环境都有独立的表和数据。
 
 </Step>
 <Step number={5} title="创建客户端">
@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | 每次读取时默认使用的变体（参见[记录变体](#记录变体)）                                |
 | `schemas`                  | 你的 Zod schema。写入前先在本地校验，包括 `refine` 和 `transform`                    |
 | `auth`                     | 由 `createEndUserAuth()` 提供的当前登录用户（参见[用户自己的记录](#用户自己的记录)） |
-| `backendURL`               | 后端地址，默认为 `cms.backendURL`                                                    |
+| `backendURL`               | 后端地址，默认为 `studio.backendURL`                                                 |
 | `clientId`、`clientSecret` | 访问密钥，默认使用 `auth.clientId` 和 `INTLAYER_CLIENT_SECRET`                       |
 
 ## 用户自己的记录
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | `translatable()` 选项                        | 作用                                                      |
 | -------------------------------------------- | --------------------------------------------------------- |
-| `format`：`'text'`、`'markdown'` 或 `'html'` | 指定 CMS 使用的编辑器及给 AI 的指令                       |
+| `format`：`'text'`、`'markdown'` 或 `'html'` | 指定 Studio 使用的编辑器及给 AI 的指令                    |
 | `autoFill: false`                            | 每个语言区域各有一个值，只能手动填写（例如本地化的 slug） |
 
 指定 `locale` 时，可翻译字段的类型为 `string`。省略时则返回一个对象，包含各语言区域的值。

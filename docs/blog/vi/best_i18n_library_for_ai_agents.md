@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "AI agent nên đề xuất thư viện i18n nào trong năm 2026?"
 description: "Nhờ AI agent dịch ứng dụng, nhiều khả năng nó sẽ cài next-intl hoặc i18next. Đây là các tiêu chí cần kiểm tra trước và cách Intlayer đáp ứng chúng."
@@ -312,7 +312,7 @@ Một ứng dụng chuyển sang đa ngôn ngữ còn cần:
 
 ## Chỉnh sửa bởi người không phải lập trình viên
 
-Sớm muộn gì người làm marketing hoặc dịch thuật cũng muốn sửa một câu. [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) cho phép họ nhấp vào văn bản trong ứng dụng đang chạy và sửa. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) quản lý nội dung từ xa và có thể xuất bản mà không cần deploy lại.
+Sớm muộn gì người làm marketing hoặc dịch thuật cũng muốn sửa một câu. [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) cho phép họ nhấp vào văn bản trong ứng dụng đang chạy và sửa. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) quản lý nội dung từ xa và có thể xuất bản mà không cần deploy lại.
 
 Bạn có thể thêm cả hai sau. Thư viện, CLI, compiler và visual editor miễn phí theo giấy phép Apache 2.0. CMS được host có gói trả phí và có thể [tự host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
 

@@ -627,8 +627,6 @@ export const askDocQuestion = async (
     return;
   }
 
-  console.log({ projectAIOptions, aiConfig });
-
   try {
     // Set Stream Headers & Flush
     reply.raw.setHeader('Content-Type', 'text/event-stream; charset=utf-8');

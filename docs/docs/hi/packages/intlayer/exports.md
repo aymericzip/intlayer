@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: intlayer पैकेज प्रलेखन
 description: Intlayer का कोर पैकेज, जो अंतरराष्ट्रीयकरण के लिए बुनियादी फंक्शंस और टाइप्स प्रदान करता है।
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "deprecated exports हटाए गए"
   - version: 9.11.0
     date: 2026-12-12
     changes: "deprecated `getIntlayerAsync` की जगह `await getIntlayer` का उपयोग"
@@ -62,13 +65,11 @@ bun add intlayer
 import "intlayer";
 ```
 
-| वेरिएबल             | प्रकार                  | विवरण                                                                                     | संबंधित दस्तावेज़                                                                                                            |
-| ------------------ | ---------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | Intlayer कॉन्फ़िगरेशन ऑब्जेक्ट।                                                                 | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | Intlayer कॉन्फ़िगरेशन ऑब्जेक्ट लौटाता है। (**Deprecated**: इसके बजाय `configuration` का उपयोग करें) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | सभी समर्थित लोकल्स की सूची।                                                                  | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | सभी आवश्यक लोकल्स की सूची।                                                                   | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | डिफ़ॉल्ट locale.                                                                            | -                                                                                                                       |
+| वेरिएबल            | प्रकार       | विवरण                    | संबंधित दस्तावेज़ |
+| ----------------- | ----------- | ------------------------ | ------------ |
+| `locales`         | `Locales[]` | सभी समर्थित लोकल्स की सूची। | -            |
+| `requiredLocales` | `Locales[]` | सभी आवश्यक लोकल्स की सूची।  | -            |
+| `defaultLocale`   | `Locales`   | डिफ़ॉल्ट locale.           | -            |
 
 ### प्रकार
 
@@ -81,7 +82,6 @@ import "intlayer";
 | प्रकार                 | विवरण                                                                        |
 | --------------------- | ---------------------------------------------------------------------------- |
 | `Dictionary`          | डिक्शनरी की संरचना को परिभाषित करने के लिए उपयोग किया जाने वाला Dictionary प्रकार। |
-| `DeclarationContent`  | (**Deprecated**) इसके स्थान पर `Dictionary<T>` का उपयोग करें।                    |
 | `IntlayerConfig`      | Intlayer कॉन्फ़िगरेशन को परिभाषित करने वाला प्रकार।                               |
 | `ContentNode`         | डिक्शनरी सामग्री में एक नोड।                                                     |
 | `Locale`              | एक locale का प्रतिनिधित्व करने वाला प्रकार।                                      |
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | शब्दकोश जैसी वस्तुओं (कुंजी, सामग्री) को संसाधित करता है। यह `t()` अनुवाद, गणना आदि को संसाधित करता है।                                     | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | प्रति-लोकेल लोडर मैप से शब्दकोश के एकल लोकेल भाग को लोड करता है, फिर इसे संसाधित करता है।                                                 | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | `getDictionary` पर आधारित है, लेकिन उत्पन्न घोषणा से शब्दकोश का अनुकूलित संस्करण इंजेक्ट करता है। `await` के साथ केवल अनुरोधित लोकेल लोड करता है। | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | v9.11 से deprecated: `await getIntlayer` का उपयोग करें।                                                                           | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayerAsync.md)     |
 
 ### स्थानीयकरण उपयोगिताएँ
 
@@ -144,12 +143,12 @@ import "intlayer";
 import "intlayer";
 ```
 
-| Function               | Type       | Description                             |
-| ---------------------- | ---------- | --------------------------------------- |
-| `getBrowserLocale`     | `Function` | ब्राउज़र की पसंदीदा locale का पता लगाता है। |
-| `getCookie`            | `Function` | कुकी का मान प्राप्त करता है।                |
-| `getLocaleFromStorage` | `Function` | स्टोरेज से locale प्राप्त करता है।            |
-| `setLocaleInStorage`   | `Function` | locale को स्टोरेज में सेव करता है।            |
+| Function                                                    | Type       | Description                             |
+| ----------------------------------------------------------- | ---------- | --------------------------------------- |
+| `getBrowserLocale`                                          | `Function` | ब्राउज़र की पसंदीदा locale का पता लगाता है। |
+| `getCookie`                                                 | `Function` | कुकी का मान प्राप्त करता है।                |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | स्टोरेज से locale प्राप्त करता है।            |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | locale को स्टोरेज में सेव करता है।            |
 
 ### फ़ॉर्मेटर्स
 

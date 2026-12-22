@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "كيف يعمل Intlayer: نظرة عامة على البنية"
 description: تعلم كيف يعمل Intlayer داخليًا. افهم البنية والمكونات التي تجعل Intlayer قويًا.
@@ -100,7 +100,7 @@ const MyComponent = () => {
 
 ## المحتوى البعيد
 
-يسمح لك Intlayer بإعلان المحتوى محليًا، ثم تصديره إلى نظام إدارة المحتوى (CMS) لجعله قابلاً للتعديل من قبل فريقك غير التقني.
+يسمح لك Intlayer بإعلان المحتوى محليًا، ثم تصديره إلى نظام إدارة المحتوى (Studio) لجعله قابلاً للتعديل من قبل فريقك غير التقني.
 
 لذا ستتمكن من دفع وسحب المحتوى من نظام إدارة المحتوى إلى تطبيقك، بطريقة مشابهة لما تفعله مع Git للكود الخاص بك.
 
@@ -581,9 +581,9 @@ const MyComponent = () => {
 </Question>
 <Question title="ما الفرق بين القواميس المحلية والقواميس البعيدة (remote)؟">
 
-يتم الإعلان عن القاموس المحلي في قاعدة التعليمات البرمجية الخاصة بك ويتم تجميعه مع تطبيقك. أما القاموس البعيد فتتم إدارته في [نظام إدارة المحتوى (CMS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) ويتم حله وقت التشغيل، لذا يمكن أن يتغير دون الحاجة إلى نشر جديد. تتم قراءة كليهما عبر نفس الخطافات (hooks)، ويعود المحتوى البعيد إلى التعريف المحلي عندما يكون غير متاح.
+يتم الإعلان عن القاموس المحلي في قاعدة التعليمات البرمجية الخاصة بك ويتم تجميعه مع تطبيقك. أما القاموس البعيد فتتم إدارته في [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) ويتم حله وقت التشغيل، لذا يمكن أن يتغير دون الحاجة إلى نشر جديد. تتم قراءة كليهما عبر نفس الخطافات (hooks)، ويعود المحتوى البعيد إلى التعريف المحلي عندما يكون غير متاح.
 
-- [نظام إدارة المحتوى (CMS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 </Question>
 <Question title="هل يعمل Intlayer بدون TypeScript؟">
@@ -617,10 +617,10 @@ const MyComponent = () => {
 </Question>
 <Question title="هل أحتاج إلى إعادة البناء عند إضافة ترجمات؟">
 
-في بيئة التطوير لا: يراقب المكون الإضافي ملفات المحتوى الخاصة بك ويعيد بناء القواميس المتأثرة عند الحفظ. في الإنتاج تكون القواميس جزءًا من البناء، إلا إذا كان المحتوى بعيدًا، ففي هذه الحالة يطبق [نظام إدارة المحتوى (CMS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) و[المزامنة الحية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md) التغيير دون الحاجة إلى نشر جديد.
+في بيئة التطوير لا: يراقب المكون الإضافي ملفات المحتوى الخاصة بك ويعيد بناء القواميس المتأثرة عند الحفظ. في الإنتاج تكون القواميس جزءًا من البناء، إلا إذا كان المحتوى بعيدًا، ففي هذه الحالة يطبق [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) و[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md) التغيير دون الحاجة إلى نشر جديد.
 
-- [نظام إدارة المحتوى (CMS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
-- [المزامنة الحية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md)
 
 </Question>
 

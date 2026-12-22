@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "AI کوڈنگ ایجنٹس کے لیے Intlayer Agent Skills"
 description: "اپنے AI کوڈنگ ایجنٹ کو Intlayer کی اسکلز دیں تاکہ وہ ان کی ہدایات پر عمل کر کے آپ کے پروجیکٹ میں مواد، میٹا ڈیٹا، سائٹ میپس اور سرور ایکشنز ترتیب دے سکے۔"
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- ایجنٹ کو ریموٹ مواد شامل کرنے اور سنبھالنے دیتی ہے تاکہ وہ Intlayer CMS کے ذریعے لائیو سنک اور ریموٹ ترجمے کا عمل چلا سکے۔
+- ایجنٹ کو ریموٹ مواد شامل کرنے اور سنبھالنے دیتی ہے تاکہ وہ Intlayer Studio کے ذریعے لائیو سنک اور ریموٹ ترجمے کا عمل چلا سکے۔
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- ایجنٹ کو `intlayer.config.ts` میں فیچر فلیگز کی ٹائپ متعین کر کے ان کا اعلان کرنا، ہر فریم ورک میں `useFlag` یا `getFlag` سے ان کی قدریں پڑھنا اور دوبارہ بلڈ کیے بغیر Live Sync کے ذریعے CMS سے ان کی قدریں بدلنا سکھاتی ہے۔
+- ایجنٹ کو `intlayer.config.ts` میں فیچر فلیگز کی ٹائپ متعین کر کے ان کا اعلان کرنا، ہر فریم ورک میں `useFlag` یا `getFlag` سے ان کی قدریں پڑھنا اور دوبارہ بلڈ کیے بغیر Live Content کے ذریعے Studio سے ان کی قدریں بدلنا سکھاتی ہے۔

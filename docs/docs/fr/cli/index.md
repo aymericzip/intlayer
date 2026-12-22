@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 8
 title: "CLI Intlayer : toutes les commandes pour vos apps multilingues"
 description: Découvrez comment utiliser le CLI Intlayer pour gérer votre site multilingue. Suivez les étapes de cette documentation en ligne pour configurer votre projet en quelques minutes.
@@ -138,7 +138,7 @@ Pour voir comment configurer les locales disponibles ou d'autres paramètres, re
 
 ### Authentification
 
-- **[Connexion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/login.md)** - S'authentifier auprès du CMS Intlayer et obtenir les identifiants d'accès
+- **[Connexion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/login.md)** - S'authentifier auprès d’Intlayer Studio et obtenir les identifiants d'accès
 
 > `intlayer login` génère une **clé d'accès** (`clientId` / `clientSecret`) que chaque commande authentifiée utilise. Le secret est une credential côté serveur et n'atteint jamais votre client bundle, voir [Keeping the access key safe](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/login.md#keeping-the-access-key-safe).
 
@@ -176,10 +176,10 @@ Pour voir comment configurer les locales disponibles ou d'autres paramètres, re
 - [Traduire un document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/doc-translate.md)
 - [Réviser un document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/doc-review.md)
 
-### Éditeur & Live Sync
+### Éditeur & Live Content
 
 - [Commandes de l'éditeur](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/editor.md)
-- [Commandes Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/live.md)
+- [Commandes Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/live.md)
 
 ### Audit & Diagnostics
 

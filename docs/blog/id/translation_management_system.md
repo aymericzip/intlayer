@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Apa Itu Sistem Manajemen Terjemahan (TMS)? Panduan 2027"
 description: "Apa yang dilakukan sistem manajemen terjemahan, bagaimana harga TMS bekerja, TMS mana yang open source, dan kapan tim developer yang menerjemahkan dengan AI bisa tanpa TMS."
@@ -116,9 +116,9 @@ CAT tool (computer-assisted translation) adalah editor tempat penerjemah bekerja
 
 <Question title="Apa bedanya TMS dengan CMS?">
 
-CMS mengelola konten: halaman, artikel, data produk, biasanya dalam satu bahasa terlebih dahulu. TMS mengelola terjemahan konten yang berada di tempat lain. Headless CMS dengan lokalisasi bawaan, seperti Intlayer CMS, mengaburkan batas ini untuk konten aplikasi.
+CMS mengelola konten: halaman, artikel, data produk, biasanya dalam satu bahasa terlebih dahulu. TMS mengelola terjemahan konten yang berada di tempat lain. Headless CMS dengan lokalisasi bawaan, seperti Intlayer Studio, mengaburkan batas ini untuk konten aplikasi.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Question>
 

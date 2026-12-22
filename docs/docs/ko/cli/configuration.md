@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: 설정 조회와 푸시"
-description: "Intlayer CLI로 해석된 설정을 출력하고 Intlayer CMS에 푸시하여 대시보드와 프로젝트를 동기화합니다."
+description: "Intlayer CLI로 해석된 설정을 출력하고 Intlayer Studio에 푸시하여 대시보드와 프로젝트를 동기화합니다."
 keywords:
   - 구성
   - 설정
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` 폴더를 대체하는 `system.dir` 문서화"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`configuration migrate`에서 `codeDir`와 `excludedPath`를 콘텐츠 규칙의 `code`와 `exclude`로 변환"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`configuration migrate`에서 `content`, `compiler`, `dictionary.fill`, sync 플러그인을 콘텐츠 규칙으로 변환하고 `configuration explain` 추가"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## 구성 푸시
 
-`configuration push` 명령어는 구성을 Intlayer CMS 및 에디터에 업로드합니다. 이 단계는 Intlayer Visual Editor에서 원격 사전을 사용할 수 있도록 하는 데 필요합니다.
+`configuration push` 명령어는 구성을 Intlayer Studio 및 에디터에 업로드합니다. 이 단계는 Intlayer Visual Editor에서 원격 사전을 사용할 수 있도록 하는 데 필요합니다.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: 캐시를 비활성화합니다.
 - **`--ci`**: 모노레포의 모든 Intlayer 프로젝트에서 명령어를 실행합니다(프로젝트 디렉터리 안에서 실행하면 해당 프로젝트만). 프로젝트별 자격 증명은 프로젝트 경로를 `{ "clientId", "clientSecret" }`에 매핑하는 JSON 객체인 `INTLAYER_PROJECT_CREDENTIALS`를 통해 주입할 수 있습니다.
 
-구성을 푸시하면 프로젝트가 Intlayer CMS와 완전히 통합되어 팀 간 원활한 사전 관리를 가능하게 합니다.
+구성을 푸시하면 프로젝트가 Intlayer Studio와 완전히 통합되어 팀 간 원활한 사전 관리를 가능하게 합니다.
 
 ## 구성 마이그레이션
 
@@ -103,8 +109,11 @@ bun x intlayer configuration push
 
 v9에서 올라온다면 대신 `npx intlayer@latest upgrade`를 실행하세요: 패키지를 업그레이드한 뒤 이 마이그레이션을 실행합니다.
 
-- `editor` 키는 `auth`, `cms`, `liveSync`로 이동합니다.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`은 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 됩니다. `content.codeDir`, `excludedPath`, `watch`, `formatCommand`는 `build`로 이동합니다.
+- 마이그레이션은 `cms`를 `studio`로, `liveSync`를 `liveContent`로 이름을 바꿉니다. 두 섹션이 모두 있으면 직접 병합할 수 있도록 그대로 둡니다.
+- `build.outputFormat`은 `system`으로 이동합니다. `content`, `build`, `system`의 `codeDir`와 `excludedPath`는 콘텐츠 규칙의 `code`와 `exclude`가 됩니다: 프로젝트 밖의 코드 디렉터리만 규칙이 되고, 나머지는 프로젝트가 항상 읽히므로 삭제됩니다.
+- `system` 폴더(`dictionariesDir`, `mainDir`, `cacheDir`…)는 같은 상위 폴더를 공유하면 `system.dir`이 되고, 기본값 그대로이면 제거됩니다.
+- `editor` 키는 `auth`, `studio`, `liveContent`로 이동합니다.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`은 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 됩니다. `watch`와 `formatCommand`는 `build`로 이동합니다.
 - `syncJSON`, `syncPO`, `loadJSON`, `loadPO` 플러그인은 콘텐츠 규칙이 되고, 해당 import는 제거되며, 제거할 패키지 목록이 표시됩니다. `format: 'icu'`는 `next-intl`, `react-intl`, `lingui` 중 하나만 설치된 경우 그것으로 바뀝니다.
 - 런타임에 계산되는 `contentDir`처럼 변환할 수 없는 항목은 그대로 두고 이유와 함께 보고합니다.
 

@@ -13,7 +13,7 @@ import { EditorStateProvider } from './EditorStateContext';
 export type EditorProviderProps = {
   configuration: Pick<
     IntlayerConfig,
-    'auth' | 'cms' | 'editor' | 'internationalization'
+    'auth' | 'studio' | 'editor' | 'internationalization'
   >;
   postMessage: (data: any) => void;
   allowedOrigins: string[];

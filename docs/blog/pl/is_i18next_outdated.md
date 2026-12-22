@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Czy i18next jest przestarzały w 2026 roku?
 description: i18next napędza miliony stron internetowych, ale jego architektura runtime z 2011 roku zaczyna odstawać od standardów. Spojrzenie na rozmiar bundle, ograniczenia tree-shakingu i spowolniony rozwój.
@@ -275,7 +275,7 @@ Locize to komercyjna usługa prowadzona przez twórców i18next. Zrównoważone 
 Intlayer stawia na otwarte podejście:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/autoFill.md) uzupełnia brakujące teksty w terminalu lub CI przy użyciu Twoich kluczy API OpenAI, Anthropic, Mistral lub Gemini.
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md) jest projektem open source i można go uruchomić lokalnie przez Docker Compose.
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) jest projektem open source i można go uruchomić lokalnie przez Docker Compose.
 - Kompilator, CLI, edytor i CMS są udostępniane na licencji Apache 2.0.
 
 ## Gdzie i18next nadal ma rację bytu?

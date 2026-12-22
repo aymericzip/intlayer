@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Open-source альтернатива Crowdin для JavaScript-застосунків"
 description: "Шукаєте дешевшу альтернативу Crowdin? Intlayer з відкритим кодом, безкоштовно розгортається у вас і перекладає з вашими ключами ШІ."
@@ -190,5 +190,5 @@ Intlayer починався як i18n-бібліотека, навколо як�
 - [Альтернатива Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/l10n_platform_alternative/phrase.md)
 - [Альтернатива Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/l10n_platform_alternative/Lokalise.md)
 - [Автоматизація перекладів у CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 - [Найкраща i18n-бібліотека для React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/how_to_pick_react_i18n_library.md)

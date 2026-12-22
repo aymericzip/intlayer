@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra: Intlayer CMS'i kendiniz barındırın"
-description: "Intlayer masaüstü uygulamasını kurun veya Intlayer CMS'i Docker ile, hepsi bir arada konteyner ya da Docker Compose olarak kendiniz barındırın."
+title: "intlayer init infra: Intlayer Studio'i kendiniz barındırın"
+description: "Intlayer masaüstü uygulamasını kurun veya Intlayer Studio'i Docker ile, hepsi bir arada konteyner ya da Docker Compose olarak kendiniz barındırın."
 keywords:
   - CLI
   - Altyapı
@@ -11,7 +11,7 @@ keywords:
   - Masaüstü uygulaması
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -119,7 +119,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Bir alan adı verildiğinde (örneğin `example.org`), yükleyici gösterge paneli, API ve nesne depolama için `https://cms.example.org`, `https://back.example.org` ve `https://s3.example.org/intlayer` adreslerini önerir, bunları ortam dosyasına yazar ve yayınlanan gösterge paneli imajı yalnızca `localhost` üzerinde çalıştığı için başlatma komutunu depodan derlemeye geçirir. Bkz. [Özel alan adı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md#custom-domain).
+Bir alan adı verildiğinde (örneğin `example.org`), yükleyici gösterge paneli, API ve nesne depolama için `https://studio.example.org`, `https://back.example.org` ve `https://s3.example.org/intlayer` adreslerini önerir, bunları ortam dosyasına yazar ve yayınlanan gösterge paneli imajı yalnızca `localhost` üzerinde çalıştığı için başlatma komutunu depodan derlemeye geçirir. Bkz. [Özel alan adı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md#custom-domain).
 
 - [Özel alan adı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md#custom-domain)
 
@@ -166,4 +166,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [Kendi sunucunuzda barındırma kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)
 - [Intlayer'ı Başlat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)

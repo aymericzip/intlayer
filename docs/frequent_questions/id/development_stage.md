@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "Apakah Intlayer Stabil dan Siap untuk Produksi?"
 description: "Di tahap pengembangan mana Intlayer berada? Intlayer stabil sejak v9, berfungsi penuh untuk React, Next.js, Vue, Svelte, Solid, Angular dan vanilla JS, tanpa rencana perubahan API yang merusak."
@@ -44,7 +44,7 @@ Anda dapat mengadopsi Intlayer mulai v9 tanpa khawatir harus menulis ulang kode.
 Dengan inti yang sudah stabil, pengembangan berfokus pada hal-hal di sekitarnya:
 
 - **Alat developer**: [server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md), [ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md), [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md), plugin [ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md) dan [Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/prettier.md).
-- **[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)**, agar non-developer dapat mengedit konten bersama anggota tim lainnya.
+- **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)**, agar non-developer dapat mengedit konten bersama anggota tim lainnya.
 - **[Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) dan [adaptor kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md)**, untuk mengekstrak konten secara otomatis dan bermigrasi dari library i18n lain dengan lebih mudah.
 - **Fitur platform baru**: manajemen blog, analitik dan A/B testing.
 

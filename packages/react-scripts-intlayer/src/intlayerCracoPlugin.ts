@@ -5,10 +5,7 @@ import type {
   CracoPlugin,
   WebpackConfigOverride,
 } from '@craco/types';
-import {
-  getNavigationAliasesDir,
-  type NavigationAlias,
-} from '@intlayer/config/navigationAliases';
+import { type NavigationAlias } from '@intlayer/config/navigationAliases';
 import { getConfiguration } from '@intlayer/config/node';
 import { getAlias } from '@intlayer/config/utils';
 import { IntlayerPlugin } from '@intlayer/webpack';
@@ -74,9 +71,7 @@ export const overrideWebpackConfig = ({
 
   // The localized router modules are generated outside of `src/`
   if (navigation.length > 0) {
-    const navigationAliasesDir = getNavigationAliasesDir(
-      intlayerConfig.system.mainDir
-    );
+    const navigationAliasesDir = intlayerConfig.system.navigationDir;
 
     for (const plugin of webpackConfig.resolve?.plugins ?? []) {
       if (isModuleScopePlugin(plugin)) {

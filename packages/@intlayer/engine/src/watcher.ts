@@ -2,7 +2,6 @@ import { existsSync, watch as fsWatch } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, extname, resolve } from 'node:path';
 import * as ANSIColor from '@intlayer/config/colors';
-import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import { transpileTSToCJS } from '@intlayer/config/file';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import {
@@ -18,7 +17,6 @@ import {
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { getContentFileMatcher } from './contentFiles';
-import { getExclusionGlobs } from './contentRules/excludedPath';
 import { writeFlags } from './createDictionaryEntryPoint/writeFlags';
 import { handleAdditionalContentDeclarationFile } from './handleAdditionalContentDeclarationFile';
 import { handleContentDeclarationFilesChange } from './handleContentDeclarationFileChange';
@@ -135,9 +133,9 @@ export const watch = async (options?: WatchOptions) => {
       .map(normalizePath)
   );
 
-  const { mainDir, baseDir } = configuration.system;
+  const { mainDir, baseDir, dir } = configuration.system;
   const normalizedMainDir = normalizePath(mainDir);
-  const normalizedIntlayerDir = normalizePath(dirname(mainDir));
+  const normalizedIntlayerDir = normalizePath(dir);
 
   const subscriptions: { unsubscribe: () => Promise<void> }[] = [];
 
@@ -443,9 +441,7 @@ export const watch = async (options?: WatchOptions) => {
         directory,
         await subscribe(directory, contentHandler, {
           // Relative to the watched directory, as the matcher of the events
-          ignore: getExclusionGlobs(
-            configuration.build.excludedPath ?? EXCLUDED_PATHS
-          ),
+          ignore: contentFileMatcher.ignore,
         })
       );
     }

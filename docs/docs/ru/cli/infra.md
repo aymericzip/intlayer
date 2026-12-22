@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra: самостоятельный хостинг Intlayer CMS"
-description: "Установите десктопное приложение Intlayer или разверните Intlayer CMS у себя в Docker: единым контейнером или стеком Docker Compose."
+title: "intlayer init infra: самостоятельный хостинг Intlayer Studio"
+description: "Установите десктопное приложение Intlayer или разверните Intlayer Studio у себя в Docker: единым контейнером или стеком Docker Compose."
 keywords:
   - CLI
   - Инфраструктура
@@ -11,7 +11,7 @@ keywords:
   - Десктопное приложение
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -119,7 +119,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Если указан домен (например, `example.org`), установщик предлагает `https://cms.example.org`, `https://back.example.org` и `https://s3.example.org/intlayer` для панели управления, API и объектного хранилища, записывает их в файл окружения и переключает команду запуска на сборку из репозитория, поскольку опубликованный образ панели управления работает только на `localhost`. См. [Пользовательский домен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md#custom-domain).
+Если указан домен (например, `example.org`), установщик предлагает `https://studio.example.org`, `https://back.example.org` и `https://s3.example.org/intlayer` для панели управления, API и объектного хранилища, записывает их в файл окружения и переключает команду запуска на сборку из репозитория, поскольку опубликованный образ панели управления работает только на `localhost`. См. [Пользовательский домен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md#custom-domain).
 
 - [Пользовательский домен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md#custom-domain)
 
@@ -166,4 +166,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [Руководство по самостоятельному хостингу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md)
 - [Инициализация Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)

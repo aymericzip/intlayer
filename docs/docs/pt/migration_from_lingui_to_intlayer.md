@@ -53,12 +53,12 @@ O conteúdo co-localizado **reduz o contexto necessário** para os LLMs. O Intla
 </Accordion>
 <Accordion header="Automação">
 
-Traduza as mensagens em falta no seu pipeline de CI/CD com o LLM da sua escolha, ou em segundo plano com a [plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md).
+Traduza as mensagens em falta no seu pipeline de CI/CD com o LLM da sua escolha, ou em segundo plano com [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Escalar com não desenvolvedores">
 
-O Intlayer oferece um **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)** self-hosted e um **[CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)** para que tradutores e redatores editem o conteúdo em tempo real.
+O Intlayer oferece um **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)** self-hosted e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)** para que tradutores e redatores editem o conteúdo em tempo real.
 
 </Accordion>
 </AccordionGroup>
@@ -105,7 +105,7 @@ Ele detecta Lingui e conecta o Intlayer por trás, sem alterar seus componentes:
 - faz o import do plugin Vite do Lingui apontar para `@intlayer/lingui/plugin`
 - mantém intactos suas rotas, providers e layouts
 
-Com `--interactive`, você também pode adicionar ferramentas opcionais: tradução com IA, workflows do GitHub Actions, skills para agentes, servidor MCP, extensão do VS Code e CMS.
+Com `--interactive`, você também pode adicionar ferramentas opcionais: tradução com IA, workflows do GitHub Actions, skills para agentes, servidor MCP, extensão do VS Code e Studio.
 
 > Agentes de IA e jobs de CI não conseguem responder a prompts: execute `npx intlayer init` sem `--interactive`.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 10
 title: "Next.js 16 i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Next.js 16 App Router: định tuyến locale qua proxy, Server và Client Components, metadata bản địa hóa, sitemap và trang tĩnh."
@@ -130,9 +130,9 @@ Nội dung cùng định vị **giảm ngữ cảnh cần thiết** của Mô h�
 </Accordion>
 <Accordion header="Tự động hóa">
 
-Sử dụng tính năng tự động hóa để dịch trong quy trình CI/CD của bạn bằng cách sử dụng LLM mà bạn chọn với chi phí do nhà cung cấp AI của bạn chi trả. Intlayer cũng cung cấp **trình biên dịch** để tự động trích xuất nội dung cũng như [nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) để giúp **dịch ở chế độ nền**.
+Sử dụng tính năng tự động hóa để dịch trong quy trình CI/CD của bạn bằng cách sử dụng LLM mà bạn chọn với chi phí do nhà cung cấp AI của bạn chi trả. Intlayer cũng cung cấp **trình biên dịch** để tự động trích xuất nội dung cũng như [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để giúp **dịch ở chế độ nền**.
 
-- [nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Hiệu suất">
@@ -142,10 +142,10 @@ Việc kết nối các tệp JSON lớn với các thành phần có thể dẫ
 </Accordion>
 <Accordion header="Mở rộng quy mô không có nhà phát triển">
 
-Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)** và **[CMS đầy đủ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)** để giúp bạn quản lý nội dung đa ngôn ngữ của mình trong **thời gian thực**, giúp việc cộng tác với người dịch, người viết quảng cáo và các thành viên khác trong nhóm trở nên liền mạch. Nội dung có thể được lưu trữ cục bộ và/hoặc từ xa.
+Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)** và **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để giúp bạn quản lý nội dung đa ngôn ngữ của mình trong **thời gian thực**, giúp việc cộng tác với người dịch, người viết quảng cáo và các thành viên khác trong nhóm trở nên liền mạch. Nội dung có thể được lưu trữ cục bộ và/hoặc từ xa.
 
 - [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
-- [CMS đầy đủ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -182,7 +182,7 @@ Lệnh này phát hiện framework và trình quản lý gói của bạn, sau �
 - tạo `proxy.ts` và bọc layout của bạn bằng `IntlayerProvider`, đồng thời chuyển các trang vào `app/[locale]` khi locale là một phần của URL
 - đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
 
-Với `--interactive`, lệnh còn hỏi locale xuất hiện thế nào trong URL và bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+Với `--interactive`, lệnh còn hỏi locale xuất hiện thế nào trong URL và bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và Studio.
 
 > AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
 
@@ -1423,10 +1423,10 @@ Tiện ích mở rộng này cung cấp:
 
 ### Đi Xa Hơn
 
-Để đi xa hơn, bạn có thể triển khai [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc bên ngoài hóa nội dung của bạn bằng cách sử dụng [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md).
+Để đi xa hơn, bạn có thể triển khai [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc bên ngoài hóa nội dung của bạn bằng cách sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
 
 - [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 ## Các Câu Hỏi Thường Gặp
 
@@ -1438,7 +1438,7 @@ Next.js không có lớp thông báo tích hợp kể từ khi trường `i18n` 
 
 - **`next-intl`**: thư viện tin nhắn phổ biến cho App Router, tải tệp JSON ở runtime.
 - **`next-i18next`**: giải pháp truyền thống cho Pages Router.
-- **`Intlayer`**: giải pháp tiên tiến nhất. Khai báo nội dung ngay cạnh component, biên dịch tại thời điểm build, kiểu dữ liệu TypeScript nghiêm ngặt, dịch thuật AI, visual editor, và CMS.
+- **`Intlayer`**: giải pháp tiên tiến nhất. Khai báo nội dung ngay cạnh component, biên dịch tại thời điểm build, kiểu dữ liệu TypeScript nghiêm ngặt, dịch thuật AI, visual editor, và Intlayer Studio.
 
 Khai báo theo từng component đảm bảo trang chỉ tải các chuỗi mà nó hiển thị thay vì toàn bộ catalog. Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
 
@@ -1551,11 +1551,11 @@ Có. Khai báo nội dung hỗ trợ [dạng số nhiều](https://github.com/ay
 </Question>
 <Question title="Người dịch và những người không phải lập trình viên có thể chỉnh sửa nội dung như thế nào?">
 
-Có hai lựa chọn, cả hai đều không bắt buộc. [Trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) chạy trên hạ tầng của riêng bạn và cho phép bất kỳ ai nhấp vào văn bản trên trang web để chỉnh sửa trực tiếp. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) đưa nội dung ra bên ngoài để có thể cập nhật mà không cần deploy, với [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md) phản ánh các thay đổi tại runtime.
+Có hai lựa chọn, cả hai đều không bắt buộc. [Trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) chạy trên hạ tầng của riêng bạn và cho phép bất kỳ ai nhấp vào văn bản trên trang web để chỉnh sửa trực tiếp. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) đưa nội dung ra bên ngoài để có thể cập nhật mà không cần deploy, với [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md) phản ánh các thay đổi tại runtime.
 
 - [Trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
-- [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
 
 </Question>
 <Question title="Chi phí của trình chỉnh sửa trực quan là bao nhiêu? Nó có dư thừa nếu tôi không cần đến không?">
@@ -1564,7 +1564,7 @@ Có hai lựa chọn, cả hai đều không bắt buộc. [Trình chỉnh sửa
 
 - [Trình chỉnh sửa trực quan của Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 
-Nếu được bật, chi phí cực kỳ nhẹ (+5 KB, chỉ được tải động khi kích hoạt) vì logic chính được xử lý bởi server editor trên [app.intlayer.org](https://app.intlayer.org) hoặc thông qua package `intlayer-editor`. Nếu bạn chỉ cần một thiết lập dịch đơn giản mà không cần chỉnh sửa trực quan, Intlayer không thêm bất kỳ chi phí nào vào ứng dụng của bạn.
+Nếu được bật, chi phí cực kỳ nhẹ (+5 KB, chỉ được tải động khi kích hoạt) vì logic chính được xử lý bởi server editor trên [studio.intlayer.org](https://studio.intlayer.org) hoặc thông qua package `intlayer-editor`. Nếu bạn chỉ cần một thiết lập dịch đơn giản mà không cần chỉnh sửa trực quan, Intlayer không thêm bất kỳ chi phí nào vào ứng dụng của bạn.
 
 </Question>
 <Question title="Làm cách nào để phát hiện bản dịch còn thiếu trước khi phát hành?">
@@ -1578,7 +1578,7 @@ Chạy `npx intlayer test` trong CI. Lệnh này làm build thất bại khi m�
 </Question>
 <Question title="Intlayer có phải là mã nguồn mở và miễn phí không?">
 
-Có. Intlayer là mã nguồn mở theo giấy phép Apache 2.0, và toàn bộ thư viện, CLI, trình chỉnh sửa trực quan và compiler đều miễn phí sử dụng, kể cả cho mục đích thương mại. CMS được lưu trữ là một dịch vụ trả phí tùy chọn, và cũng có thể được [tự lưu trữ (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
+Có. Intlayer là mã nguồn mở theo giấy phép Apache 2.0, và toàn bộ thư viện, CLI, trình chỉnh sửa trực quan và compiler đều miễn phí sử dụng, kể cả cho mục đích thương mại. Studio được lưu trữ là một dịch vụ trả phí tùy chọn, và cũng có thể được [tự lưu trữ (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
 
 - [tự lưu trữ (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 

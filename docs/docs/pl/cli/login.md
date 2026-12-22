@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login: logowanie do CMS"
-description: Dowiedz się, jak użyć polecenia login w Intlayer CLI, aby uwierzytelnić się w Intlayer CMS i uzyskać dane dostępowe.
+title: "intlayer login: logowanie do Studio"
+description: Dowiedz się, jak użyć polecenia login w Intlayer CLI, aby uwierzytelnić się w Intlayer Studio i uzyskać dane dostępowe.
 keywords:
   - CLI
   - Login
   - Authentication
-  - CMS
+  - Studio
   - Intlayer
   - Credentials
 slugs:
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Opis
 
-Polecenie `login` w Intlayer CLI umożliwia uwierzytelnienie w Intlayer CMS. Polecenie to automatycznie otwiera domyślną przeglądarkę, aby dokończyć proces uwierzytelniania i otrzymać niezbędne dane dostępowe (Client ID i Client Secret) do korzystania z usług Intlayer.
+Polecenie `login` w Intlayer CLI umożliwia uwierzytelnienie w Intlayer Studio. Polecenie to automatycznie otwiera domyślną przeglądarkę, aby dokończyć proces uwierzytelniania i otrzymać niezbędne dane dostępowe (Client ID i Client Secret) do korzystania z usług Intlayer.
 
 ## Użycie
 
@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Opcje
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
-Określa URL Intlayer CMS, z którym należy się połączyć w celu uwierzytelnienia.
+Określa URL Intlayer Studio, z którym należy się połączyć w celu uwierzytelnienia.
 
 - **Typ**: `string`
-- **Domyślnie**: Wartość skonfigurowana w `intlayer.config.*` lub `https://intlayer.org`
+- **Domyślnie**: Wartość skonfigurowana w `studio.url` lub `https://studio.intlayer.org`
 - **Przykład**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Opcje konfiguracyjne
@@ -87,10 +87,10 @@ Możesz również użyć ogólnych opcji konfiguracyjnych:
 
 ## Jak to działa
 
-1. **Uruchomienie lokalnego serwera**: Polecenie uruchamia lokalny serwer HTTP na losowym porcie, aby odebrać dane dostępowe od CMS
+1. **Uruchomienie lokalnego serwera**: Polecenie uruchamia lokalny serwer HTTP na losowym porcie, aby odebrać dane dostępowe od Studio
 2. **Otwieranie przeglądarki**: Polecenie automatycznie otworzy domyślną przeglądarkę do adresu logowania CMS
 3. **Uwierzytelnianie**: Ukończ proces uwierzytelniania w przeglądarce, używając konta Intlayer
-4. **Odbiór poświadczeń**: Serwer lokalny otrzymuje Client ID i Client Secret od CMS
+4. **Odbiór poświadczeń**: Serwer lokalny otrzymuje Client ID i Client Secret od Studio
 5. **Instrukcje**: Polecenie wyświetla instrukcje konfiguracji poświadczeń w Twoim projekcie
 
 ## Wyjście
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
     clientId: process.env.INTLAYER_CLIENT_ID,
@@ -147,7 +147,7 @@ Intlayer wymusza to zamiast tylko tego dokumentować:
 - `clientSecret` jest **usuwany z konfiguracji, którą bundler встраивает**, więc nie może dotrzeć do bundle'a przeglądarki niezależnie od używanej integracji frameworka. Jest odczytywany tylko po stronie serwera, w czasie wykonania, ze środowiska.
 - `clientId` jest inny: to **publiczny** klucz projektu, bezpieczny do wysyłki i używany przez [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/analytics.md#configuration) do uzyskania krótkotrwałego tokenu tylko do pozyskiwania danych.
 
-Zakomentowanie `clientId` wystarczy, aby wyłączyć każde zachowanie wymagające uwierzytelnienia (pobieranie słowników zdalnych, dostęp do CMS, analizę) nawet gdy zmienne środowiskowe są jeszcze zdefiniowane.
+Zakomentowanie `clientId` wystarczy, aby wyłączyć każde zachowanie wymagające uwierzytelnienia (pobieranie słowników zdalnych, dostęp do Studio, analizę) nawet gdy zmienne środowiskowe są jeszcze zdefiniowane.
 
 W przypadku potoków CI preferuj flagę `--ci`, która wstrzykuje poświadczenia na czas pojedynczego uruchomienia zamiast ich utrwalania.
 
@@ -157,22 +157,22 @@ Jeśli przeglądarka nie otworzy się automatycznie, możesz ręcznie odwiedzić
 
 ## Przykłady
 
-### Logowanie z niestandardowym URL CMS
+### Logowanie z niestandardowym URL Studio
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Logowanie z określonym plikiem środowiskowym
@@ -221,7 +221,7 @@ Jeśli przeglądarka nie otworzy się automatycznie, skopiuj URL wyświetlony w 
 
 Jeśli wystąpią problemy z połączeniem, sprawdź:
 
-1. Czy adres URL CMS jest poprawny
+1. Czy adres URL Studio jest poprawny
 2. Czy połączenie internetowe działa poprawnie
 3. Czy żadne zapory sieciowe (firewalle) nie blokują połączenia
 4. Że Twoje połączenie z internetem działa poprawnie
@@ -250,4 +250,4 @@ Po zakończeniu logowania:
 
 - [Dokumentacja CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
 - [Konfiguracja Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra：自托管 Intlayer CMS"
-description: "安装 Intlayer 桌面应用，或使用 Docker 自托管 Intlayer CMS，可选一体化容器或 Docker Compose 部署。"
+title: "intlayer init infra：自托管 Intlayer Studio"
+description: "安装 Intlayer 桌面应用，或使用 Docker 自托管 Intlayer Studio，可选一体化容器或 Docker Compose 部署。"
 keywords:
   - CLI
   - 基础设施
@@ -11,7 +11,7 @@ keywords:
   - 桌面应用
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -119,7 +119,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-给定一个域名（例如 `example.org`），安装程序会为控制面板、API 和对象存储分别建议 `https://cms.example.org`、`https://back.example.org` 和 `https://s3.example.org/intlayer`，将它们写入环境文件，并将启动命令切换为从仓库构建，因为已发布的控制面板镜像只能在 `localhost` 上运行。请参阅 [自定义域名](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md#custom-domain)。
+给定一个域名（例如 `example.org`），安装程序会为控制面板、API 和对象存储分别建议 `https://studio.example.org`、`https://back.example.org` 和 `https://s3.example.org/intlayer`，将它们写入环境文件，并将启动命令切换为从仓库构建，因为已发布的控制面板镜像只能在 `localhost` 上运行。请参阅 [自定义域名](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md#custom-domain)。
 
 - [自定义域名](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md#custom-domain)
 
@@ -166,4 +166,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [自行托管指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)
 - [初始化 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)

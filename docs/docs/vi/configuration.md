@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Cấu hình Intlayer (intlayer.config.ts)"
 description: Tìm hiểu cách cấu hình Intlayer cho ứng dụng của bạn. Hiểu các cài đặt và tùy chọn khác nhau có sẵn để tùy chỉnh Intlayer theo nhu cầu của bạn.
@@ -16,14 +16,20 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-21
+    changes: "Thay thế các thư mục của `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) bằng `system.dir`: mọi thư mục được tạo đều suy ra từ nó. Chạy `npx intlayer config migrate` để cập nhật tệp cấu hình"
+  - version: 10.0.0
     date: 2026-12-20
-    changes: "`build.excludedPath` mặc định loại trừ `out` và các output build khác, đọc tên như `.gitignore` và cũng áp dụng cho việc trích xuất"
+    changes: "Thay `system.codeDir` và `system.excludedPath` bằng `code` và `exclude` của content rules"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Chuyển `codeDir`, `excludedPath` và `outputFormat` sang `system`, đổi tên `liveSync` thành `liveContent`. `excludedPath` mặc định loại trừ `out` và các output build khác, đọc tên như một `.gitignore` và cũng áp dụng cho việc trích xuất. Ghi tài liệu cho `flags`, `experiments` và `database`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` và các plugin sync được thay bằng content rules. `codeDir`, `excludedPath`, `watch` và `formatCommand` chuyển sang `build`"
+    changes: "Thay `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` và các plugin sync bằng content rules. `codeDir` và `excludedPath` chuyển sang `system`, `watch` và `formatCommand` sang `build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` được tách thành `auth`, `editor`, `cms` và `liveSync`: thông tin xác thực và `applicationURL` chuyển sang `auth`, `cmsURL` và `backendURL` sang `cms`, các trường `liveSync*` sang `liveSync`, và `editorURL` trở thành `editor.url`. Chạy `npx intlayer config migrate` để cập nhật file cấu hình"
+    changes: "`editor` được tách thành `auth`, `editor`, `studio` và `liveContent`: thông tin xác thực và `applicationURL` chuyển sang `auth`, `cmsURL` và `backendURL` sang `studio`, các trường `liveSync*` sang `liveContent`, và `editorURL` trở thành `editor.url`. Chạy `npx intlayer config migrate` để cập nhật file cấu hình"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` là tùy chọn và chỉ nhận một origin: các route live nằm dưới `/_intlayer`, trên origin của trang khi không đặt. `liveSyncPort` mặc định là port của `liveSyncURL`"
@@ -218,16 +224,27 @@ const config: IntlayerConfig = {
      * Kiểm soát cách các dictionary được import.
      * - "static": Import tĩnh tại thời điểm build.
      * - "dynamic": Import động bằng cách sử dụng Suspense.
-     * - "fetch": Lấy dữ liệu động thông qua Live Sync API.
+     * - "fetch": Được lấy khi chạy từ Live Content.
      * Mặc định: "static"
      */
     importMode: "static",
 
     /**
+     * Định dạng thông điệp mặc định của các dictionary.
+     * - "intlayer": định dạng Intlayer gốc.
+     * - "icu": định dạng thông điệp ICU (next-intl, react-intl…).
+     * - "i18next": định dạng nội suy của i18next.
+     * - "vue-i18n": định dạng vue-i18n.
+     * - "po": định dạng GNU gettext.
+     * Mặc định: "intlayer"
+     */
+    format: "intlayer",
+
+    /**
      * Vị trí vật lý của các tệp dictionary.
      * - "local": Được lưu trữ trong hệ thống tệp cục bộ.
-     * - "remote": Được lưu trữ trong Intlayer CMS.
-     * - "hybrid": Được lưu trữ cả cục bộ và trong Intlayer CMS.
+     * - "remote": Được lưu trữ trong Intlayer Studio.
+     * - "hybrid": Được lưu trữ cả cục bộ và trong Intlayer Studio.
      * - "plugin" (hoặc bất kỳ chuỗi tùy chỉnh nào): Được cung cấp bởi một plugin hoặc nguồn tùy chỉnh.
      * Mặc định: "local"
      */
@@ -317,6 +334,12 @@ const config: IntlayerConfig = {
       format: "next-intl",
       content: ({ locale }) => `/messages/${locale}.json`,
       key: "common",
+      // Các đường dẫn bị loại trừ. Đặt giá trị sẽ thay thế danh sách mặc định
+      exclude: ["**/node_modules/**", "**/*.stories.*"],
+    },
+    {
+      // Code nằm ngoài dự án, chẳng hạn một design system
+      code: "../../packages/design-system/src/**",
     },
   ],
 
@@ -324,6 +347,12 @@ const config: IntlayerConfig = {
    * Thông tin xác thực kết nối dự án với nền tảng Intlayer.
    */
   auth: {
+    /**
+     * Access key của dự án, lấy từ Intlayer Studio.
+     */
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
     /**
      * URL ứng dụng của bạn để xác thực origin.
      * Mặc định: ""
@@ -355,28 +384,43 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Cấu hình Intlayer CMS.
+   * Cấu hình Intlayer Studio.
    */
-  cms: {
+  studio: {
     /**
-     * URL của Intlayer CMS.
-     * Mặc định: "https://app.intlayer.org"
+     * Tải các dictionary của Intlayer Studio khi build.
+     * Mặc định: true
      */
-    url: "https://app.intlayer.org",
+    enabled: true,
+
+    /**
+     * URL của Intlayer Studio.
+     * Mặc định: "https://studio.intlayer.org"
+     */
+    url: "https://studio.intlayer.org",
 
     /**
      * URL của máy chủ API backend.
      * Mặc định: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+
+    /**
+     * Bên nào thắng khi một dictionary tồn tại cả ở local lẫn trong Studio.
+     * Mặc định: "local_first"
+     */
+    dictionaryPriorityStrategy: "local_first",
   },
 
   /**
-   * Cấu hình Live Sync.
+   * Cấu hình Live Content.
+   *
+   * Cập nhật nội dung ứng dụng của bạn trên production
+   * mà không cần build lại hay deploy lại.
    */
-  liveSync: {
+  liveContent: {
     /**
-     * Liệu có bật đồng bộ hóa nội dung thời gian thực.
+     * Có bật cập nhật nội dung khi chạy hay không.
      * Mặc định: false
      */
     enabled: true,
@@ -462,18 +506,6 @@ const config: IntlayerConfig = {
     mode: "auto",
 
     /**
-     * Thư mục mã nguồn.
-     * Được sử dụng để tối ưu hóa build và chuyển đổi mã.
-     * Mặc định: ["."]
-     */
-    codeDir: ["src"],
-
-    /**
-     * Các mẫu bị loại khỏi tìm kiếm nội dung và quét code.
-     */
-    excludedPath: ["**/node_modules/**"],
-
-    /**
      * Liệu có theo dõi các thay đổi và tạo lại các dictionary trong quá trình phát triển (development).
      * Mặc định: true trong chế độ development
      */
@@ -532,12 +564,6 @@ const config: IntlayerConfig = {
     dictionariesPreload: true,
 
     /**
-     * Định dạng đầu ra cho các tệp dictionary được tạo.
-     * Mặc định: ['cjs', 'esm']
-     */
-    outputFormat: ["cjs", "esm"],
-
-    /**
      * Liệu có thực hiện kiểm tra kiểu dữ liệu TypeScript trong quá trình build.
      * Mặc định: false
      */
@@ -569,39 +595,16 @@ const config: IntlayerConfig = {
    */
   system: {
     /**
-     * Thư mục lưu trữ các dictionary đã được địa phương hóa.
+     * Định dạng của các entry point dictionary được tạo.
+     * Mặc định: ["esm", "cjs"]
      */
-    dictionariesDir: ".intlayer/dictionary",
+    outputFormat: ["esm", "cjs"],
 
     /**
-     * Thư mục cho module augmentation (bổ sung module).
+     * Thư mục chứa mọi tệp do Intlayer tạo ra, tương đối với `baseDir`.
+     * Mặc định: ".intlayer"
      */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Thư mục lưu trữ các dictionary chưa được hợp nhất (unmerged).
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Thư mục lưu trữ các kiểu dữ liệu dictionary.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Nơi chứa các tệp chính của ứng dụng.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Thư mục chứa các tệp cấu hình đã được biên dịch.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Thư mục cho các tệp cache.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -627,35 +630,52 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Các schema tùy chỉnh để xác thực nội dung dictionary.
+   * Các schema Zod, theo tên.
+   * - Xác thực nội dung của một dictionary (trường `schema` của nó).
+   * - Định nghĩa các bảng của Intlayer Database (xem `database`).
    */
   schemas: {
     "my-schema": z.object({
       title: z.string(),
     }),
+    product: z.object({
+      name: z.string(),
+      price: z.number(),
+    }),
   },
 
   /**
-   * Cấu hình từ điển.
+   * Intlayer Database: các schema trở thành bảng và các tùy chọn của chúng.
    */
-  dictionary: {
-    /**
-     * Kiểm soát cách các từ điển được nhập.
-     * - "static": Nhập tĩnh tại thời điểm xây dựng.
-     * - "dynamic": Nhập động sử dụng Suspense.
-     * - "fetch": Tìm nạp động qua API đồng bộ trực tiếp.
-     */
-    importMode: "static",
+  database: {
+    tables: {
+      product: { indexes: [["price"]], autoFill: true, publicRead: true },
+    },
+  },
 
-    /**
-     * Định dạng tin nhắn mặc định cho tất cả các từ điển trong dự án.
-     * - 'intlayer': Định dạng intlayer gốc (mặc định).
-     * - 'icu': Định dạng tin nhắn ICU.
-     * - 'i18next': Định dạng i18next.
-     * - 'vue-i18n': Định dạng Vue I18n.
-     * - 'po': Định dạng GNU Gettext PO.
-     */
-    format: "icu",
+  /**
+   * Feature flag, theo key. Đọc chúng bằng `useFlag` hoặc `getFlag`.
+   */
+  flags: {
+    "new-checkout": { type: "boolean", default: false },
+    "cta-copy": { type: "string", values: ["default", "urgent"] },
+  },
+
+  /**
+   * Các thử nghiệm trên flag: ai nhận giá trị nào,
+   * cùng các dictionary và bảng đi theo flag.
+   */
+  experiments: {
+    "cta-copy": {
+      flag: "cta-copy",
+      dictionaries: ["cta"],
+      rules: [
+        {
+          kind: "experiment",
+          arms: [{ value: "default" }, { value: "urgent" }],
+        },
+      ],
+    },
   },
 };
 
@@ -679,13 +699,13 @@ Xác định các cài đặt liên quan đến quốc tế hóa, bao gồm các
 
 ### Cấu hình Auth (Auth)
 
-Xác định thông tin xác thực kết nối dự án với nền tảng Intlayer (CMS, Live Sync, Intlayer Database, analytics) và URL của ứng dụng.
+Định nghĩa các thông tin xác thực kết nối dự án với nền tảng Intlayer (Studio, Live Content, Intlayer Database, feature flag, analytics) và URL của ứng dụng.
 
-| Trường           | Mô tả                                                                                                                                                             | Kiểu dữ liệu                      | Mặc định    | Ví dụ                                                                                           | Nhận xét                                                                                                                                        |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `clientId`       | Cho phép các gói intlayer xác thực với backend thông qua oAuth2. Truy cập [intlayer.org/project](https://app.intlayer.org/project) để lấy token truy cập của bạn. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Phải được giữ bí mật; sử dụng biến môi trường.                                                                                                  |
-| `clientSecret`   | Cho phép các gói intlayer xác thực với backend thông qua oAuth2. Truy cập [intlayer.org/project](https://app.intlayer.org/project) để lấy token truy cập của bạn. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Phải được giữ bí mật; sử dụng biến môi trường.                                                                                                  |
-| `applicationURL` | URL ứng dụng của bạn.                                                                                                                                             | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Được sử dụng để hạn chế origin của editor vì lý do bảo mật.<br/>• Nếu được đặt thành `'*'`, editor có thể truy cập được từ bất kỳ origin nào. |
+| Trường           | Mô tả                                                                                                                                                            | Kiểu dữ liệu                      | Mặc định    | Ví dụ                                                                                           | Nhận xét                                                                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clientId`       | Cho phép các gói intlayer xác thực với backend thông qua oAuth2. Truy cập [Intlayer Studio](https://studio.intlayer.org/projects) để lấy token truy cập của bạn. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Phải được giữ bí mật; sử dụng biến môi trường.                                                                                                  |
+| `clientSecret`   | Cho phép các gói intlayer xác thực với backend thông qua oAuth2. Truy cập [Intlayer Studio](https://studio.intlayer.org/projects) để lấy token truy cập của bạn. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Phải được giữ bí mật; sử dụng biến môi trường.                                                                                                  |
+| `applicationURL` | URL ứng dụng của bạn.                                                                                                                                            | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Được sử dụng để hạn chế origin của editor vì lý do bảo mật.<br/>• Nếu được đặt thành `'*'`, editor có thể truy cập được từ bất kỳ origin nào. |
 
 ### Cấu hình Editor (Editor)
 
@@ -697,26 +717,26 @@ Xác định cài đặt cho visual editor, bao gồm cổng máy chủ và tr�
 | `port`    | Cổng của máy chủ visual editor.                             | `number`     | `8000`                    |                                                                                                 |                                                                                                                                                                                                                                             |
 | `url`     | URL của máy chủ editor.                                     | `string`     | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Được sử dụng để hạn chế các origin có thể giao tiếp với ứng dụng.<br/>• Nếu được đặt thành `'*'`, nó có thể truy cập được từ bất kỳ origin nào.<br/>• Cần thiết nếu cổng bị thay đổi hoặc nếu editor được lưu trữ trên một tên miền khác. |
 
-### Cấu hình CMS (CMS)
+### Cấu hình Intlayer Studio
 
-Xác định nơi Intlayer CMS chạy và cách các dictionary của nó được hợp nhất với các dictionary cục bộ.
+Xác định nơi Intlayer Studio chạy và cách các dictionary của nó được hợp nhất với các dictionary cục bộ.
 
-| Trường                       | Mô tả                                                                          | Kiểu dữ liệu | Mặc định                     | Ví dụ                        | Nhận xét                                                                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------ | ------------ | ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`                    | Tải các dictionary của CMS trong lúc build.                                    | `boolean`    | `true`                       | `false`                      | Cần `auth.clientId` và `auth.clientSecret`.                                                                                                 |
-| `url`                        | URL của Intlayer CMS.                                                          | `string`     | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                                             |
-| `backendURL`                 | URL của máy chủ backend.                                                       | `string`     | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                                             |
-| `dictionaryPriorityStrategy` | Chiến lược ưu tiên dictionary khi cả dictionary cục bộ và từ xa đều hiện diện. | `string`     | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: Ưu tiên dictionary từ xa hơn dictionary cục bộ.<br/>• `'local_first'`: Ưu tiên dictionary cục bộ hơn dictionary từ xa. |
+| Trường                       | Mô tả                                                                          | Kiểu dữ liệu | Mặc định                        | Ví dụ                           | Nhận xét                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------ | ------------ | ------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | Tải các dictionary của CMS trong lúc build.                                    | `boolean`    | `true`                          | `false`                         | Cần `auth.clientId` và `auth.clientSecret`.                                                                                                 |
+| `url`                        | URL của Intlayer Studio.                                                       | `string`     | `'https://studio.intlayer.org'` | `'https://studio.intlayer.org'` |                                                                                                                                             |
+| `backendURL`                 | URL của máy chủ backend.                                                       | `string`     | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                                                                             |
+| `dictionaryPriorityStrategy` | Chiến lược ưu tiên dictionary khi cả dictionary cục bộ và từ xa đều hiện diện. | `string`     | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: Ưu tiên dictionary từ xa hơn dictionary cục bộ.<br/>• `'local_first'`: Ưu tiên dictionary cục bộ hơn dictionary từ xa. |
 
-### Cấu hình Live Sync (Live Sync)
+### Cấu hình Live Content (Live Content)
 
-Xác định Live Sync, gửi các thay đổi từ CMS đến các ứng dụng đang chạy mà không cần rebuild. Xem [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md).
+Live Content cập nhật nội dung của một ứng dụng đang chạy, kể cả trên production, mà không cần build lại hay deploy lại. Các chỉnh sửa trong Intlayer Studio hoặc trình chỉnh sửa trực quan sẽ đến được các trang đang mở. Xem [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md).
 
-| Trường    | Mô tả                                                                                                                                    | Kiểu dữ liệu | Mặc định                             | Ví dụ                     | Nhận xét                                                                                                                                                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------ | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | Liệu máy chủ ứng dụng có tải lại nội dung ngay lập tức khi phát hiện thay đổi trong <br/> CMS <br/> Visual Editor <br/> Máy chủ Backend. | `boolean`    | `false`                              | `true`                    | • Làm mới nội dung trang ứng dụng khi các dictionary được thêm/cập nhật.<br/>• Live Sync chấp nhận nội dung từ một máy chủ khác, điều này có thể ảnh hưởng nhẹ đến hiệu suất.<br/>• Khuyên dùng lưu trữ cả hai trên cùng một máy. |
-| `port`    | Port mà `intlayer live` lắng nghe khi khởi động không kèm port (không có proxy).                                                         | `number`     | port của `url`, nếu không thì `4000` | `4000`                    |                                                                                                                                                                                                                                   |
-| `url`     | Origin của `intlayer live`, không có path. Các route live luôn nằm dưới `/_intlayer`.                                                    | `string`     | `undefined` (origin của trang)       | `'http://localhost:4000'` | • Không đặt khi dùng chế độ proxy (`intlayer live 3000:4143`).<br/>• Đặt khi `intlayer live` chạy trên port riêng, và cho React Native.                                                                                           |
+| Trường    | Mô tả                                                                                                  | Kiểu dữ liệu | Mặc định                             | Ví dụ                     | Nhận xét                                                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------------------ | ------------ | ------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `enabled` | Cập nhật các trang đang mở khi nội dung thay đổi trong Studio, trình chỉnh sửa trực quan hoặc backend. | `boolean`    | `false`                              | `true`                    | • Một bản build không có Live Content sẽ loại code của nó khỏi bundle.<br/>• Các trang đọc nội dung từ `intlayer live`: hãy đặt nó gần ứng dụng. |
+| `port`    | Port mà `intlayer live` lắng nghe khi khởi động không kèm port (không có proxy).                       | `number`     | port của `url`, nếu không thì `4000` | `4000`                    |                                                                                                                                                  |
+| `url`     | Origin của `intlayer live`, không có path. Các route live luôn nằm dưới `/_intlayer`.                  | `string`     | `undefined` (origin của trang)       | `'http://localhost:4000'` | • Không đặt khi dùng chế độ proxy (`intlayer live 3000:4143`).<br/>• Đặt khi `intlayer live` chạy trên port riêng, và cho React Native.          |
 
 ### Cấu hình Phân tích (Analytics)
 
@@ -944,22 +964,19 @@ content: [
 ],
 ```
 
+Để dùng một design system nằm ngoài dự án mà vẫn giữ hành vi mặc định, hãy chỉ ra code của nó: `content: [{ code: "../../packages/design-system/src/**" }]`. `exclude` loại các đường dẫn khỏi một rule, code và nội dung của nó.
+
 Xem [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) để biết tất cả các trường, biến đường dẫn, định dạng và công thức.
 
 ### Cấu hình Hệ thống
 
-Các cài đặt liên quan đến các đường dẫn nội bộ và kết quả đầu ra của Intlayer. Các cài đặt này thường là nội bộ và không cần phải được sửa đổi bởi người dùng.
+Các đường dẫn mà Intlayer đọc và ghi. Chúng là nội bộ và hiếm khi thay đổi. Để đọc code nằm ngoài dự án hoặc loại trừ thư mục, hãy dùng `code` và `exclude` của [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
 
-| Field                     | Description                                                                   | Type     | Default                           | Example              | Note                                                                  |
-| ------------------------- | ----------------------------------------------------------------------------- | -------- | --------------------------------- | -------------------- | --------------------------------------------------------------------- |
-| `baseDir`                 | Thư mục cơ sở cho dự án.                                                      | `string` | `process.cwd()`                   | `'/path/to/project'` | Được sử dụng để giải quyết tất cả các thư mục liên quan đến Intlayer. |
-| `dictionariesDir`         | Đường dẫn thư mục để lưu trữ từ điển bản địa hóa.                             | `string` | `'.intlayer/dictionary'`          |                      |                                                                       |
-| `moduleAugmentationDir`   | Thư mục để tăng cường module, cho phép có gợi ý IDE tốt hơn và kiểm tra loại. | `string` | `'.intlayer/types'`               | `'intlayer-types'`   | Hãy chắc chắn bao gồm điều này trong `tsconfig.json`.                 |
-| `unmergedDictionariesDir` | Thư mục để lưu trữ các từ điển chưa được hợp nhất.                            | `string` | `'.intlayer/unmerged_dictionary'` |                      |                                                                       |
-| `typesDir`                | Thư mục để lưu trữ các loại từ điển.                                          | `string` | `'.intlayer/types'`               |                      |                                                                       |
-| `mainDir`                 | Thư mục nơi lưu trữ các tệp ứng dụng chính.                                   | `string` | `'.intlayer/main'`                |                      |                                                                       |
-| `configDir`               | Thư mục nơi lưu trữ các tệp cấu hình.                                         | `string` | `'.intlayer/config'`              |                      |                                                                       |
-| `cacheDir`                | Thư mục nơi lưu trữ các tệp bộ nhớ đệm.                                       | `string` | `'.intlayer/cache'`               |                      |                                                                       |
+| Field          | Description                                                                 | Type                     | Default          | Example              | Note                                                                  |
+| -------------- | --------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | --------------------------------------------------------------------- |
+| `baseDir`      | Thư mục cơ sở cho dự án.                                                    | `string`                 | `process.cwd()`  | `'/path/to/project'` | Được sử dụng để giải quyết tất cả các thư mục liên quan đến Intlayer. |
+| `dir`          | Thư mục chứa mọi tệp do Intlayer tạo ra: từ điển, kiểu, entry point, cache. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Thêm nó vào `.gitignore`. Các thư mục bên trong là cố định.           |
+| `outputFormat` | Định dạng của các entry point dictionary được tạo.                          | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Chỉ giữ định dạng mà bundler của bạn đọc để ghi ít file hơn.          |
 
 ### Cấu hình Dictionary (Dictionary)
 
@@ -974,20 +991,17 @@ Cấu hình từ điển này phục vụ hai mục đích chính:
 
 - [Tài liệu Tệp Nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
-| Trường                      | Mô tả                                                                                                                                                      | Kiểu dữ liệu                                                                                             | Mặc định     | Ví dụ                    | Nhận xét                                                                                                                                                                                                                                                                                                                                                                                   |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `description`               | Giúp editor và CMS hiểu được mục đích của dictionary. Cũng được sử dụng làm ngữ cảnh để tạo các bản dịch bằng AI.                                          | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                            |
-| `locale`                    | Chuyển đổi dictionary thành định dạng cho một locale cụ thể. Mỗi trường đã khai báo trở thành một nút dịch. Nếu thiếu, dictionary được coi là đa ngôn ngữ. | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | Sử dụng tính năng này nếu dictionary dành cho một locale cụ thể thay vì chứa các bản dịch đa ngôn ngữ.                                                                                                                                                                                                                                                                                     |
-| `contentAutoTransformation` | Liệu có tự động chuyển đổi các chuỗi nội dung thành các nút có kiểu (Markdown, HTML hoặc chèn biến).                                                       | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown : `### Title` → `md('### Title')` .<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` .<br/>• Chèn biến : `Hello {{name}}` → `insert('Hello {{name}}')` .                                                                                                                                                                                                            |
-| `location`                  | Chỉ ra nơi lưu trữ các tệp dictionary và cách chúng được đồng bộ hóa với CMS.                                                                              | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: Chỉ quản lý cục bộ.<br/>• `'remote'`: Chỉ quản lý từ xa (CMS).<br/>• `'hybrid'`: Cả quản lý cục bộ và từ xa.<br/>• `'plugin'` hoặc các chuỗi tùy chỉnh: Quản lý thông qua plugin hoặc nguồn tùy chỉnh.                                                                                                                                                                        |
-| `importMode`                | Kiểm soát cách các dictionary được import.                                                                                                                 | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: Import tĩnh.<br/>• `'dynamic'`: Import động thông qua Suspense.<br/>• `'fetch'`: Lấy dữ liệu thông qua Live Sync API; dự phòng về `'dynamic'` nếu thất bại.<br/>• Yêu cầu các plugin `@intlayer/babel` và `@intlayer/swc`.<br/>• Các khóa (keys) phải được khai báo tĩnh.<br/>• Bị bỏ qua nếu `optimize` tắt.<br/>• Không ảnh hưởng đến `getIntlayer`, `getDictionary`, v.v. |
-| `format`                    | Định dạng tin nhắn mặc định cho tất cả các từ điển trong dự án.                                                                                            | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: Định dạng intlayer gốc.<br/>• `'icu'`: Định dạng tin nhắn ICU.<br/>• `'i18next'`: Định dạng i18next.<br/>• `'vue-i18n'`: Định dạng Vue I18n.<br/>• `'po'`: Định dạng GNU Gettext PO.                                                                                                                                                                                       |
-| `priority`                  | Độ ưu tiên của dictionary. Khi giải quyết xung đột giữa các dictionary, giá trị cao hơn sẽ giành chiến thắng trước các giá trị thấp hơn.                   | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                            |
-| `live`                      | ĐÃ LỖI THỜI - sử dụng `importMode: 'fetch'`. Từng biểu thị nội dung dictionary có nên được lấy dữ liệu động thông qua Live Sync API hay không.             | `boolean`                                                                                                | `undefined`  |                          | Được đổi tên thành `importMode: 'fetch'` trong v8.0.0.                                                                                                                                                                                                                                                                                                                                     |
-| `schema`                    | Được tạo tự động bởi Intlayer để xác thực JSON schema.                                                                                                     | `'https://intlayer.org/schema.json'`                                                                     | Tự động tạo  |                          | Không chỉnh sửa thủ công.                                                                                                                                                                                                                                                                                                                                                                  |
-| `title`                     | Giúp xác định các dictionary trong editor và CMS.                                                                                                          | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                            |
-| `tags`                      | Phân loại các dictionary và cung cấp ngữ cảnh hoặc hướng dẫn cho editor và AI.                                                                             | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                            |
-| `version`                   | Phiên bản của dictionary từ xa; giúp theo dõi phiên bản hiện đang được sử dụng.                                                                            | `string`                                                                                                 | `undefined`  | `'1.0.0'`                | • Được quản lý trong CMS.<br/>• Đừng chỉnh sửa cục bộ.                                                                                                                                                                                                                                                                                                                                     |
+| Trường                      | Mô tả                                                                                                                                                      | Kiểu dữ liệu                                                                                             | Mặc định     | Ví dụ                    | Nhận xét                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `description`               | Giúp editor và Studio hiểu được mục đích của dictionary. Cũng được sử dụng làm ngữ cảnh để tạo các bản dịch bằng AI.                                       | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                      |
+| `locale`                    | Chuyển đổi dictionary thành định dạng cho một locale cụ thể. Mỗi trường đã khai báo trở thành một nút dịch. Nếu thiếu, dictionary được coi là đa ngôn ngữ. | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | Sử dụng tính năng này nếu dictionary dành cho một locale cụ thể thay vì chứa các bản dịch đa ngôn ngữ.                                                                                                                                                                                                                                                                               |
+| `contentAutoTransformation` | Liệu có tự động chuyển đổi các chuỗi nội dung thành các nút có kiểu (Markdown, HTML hoặc chèn biến).                                                       | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown : `### Title` → `md('### Title')` .<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` .<br/>• Chèn biến : `Hello {{name}}` → `insert('Hello {{name}}')` .                                                                                                                                                                                                      |
+| `location`                  | Chỉ ra nơi lưu trữ các tệp dictionary và cách chúng được đồng bộ hóa với Studio.                                                                           | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: Chỉ quản lý cục bộ.<br/>• `'remote'`: Chỉ quản lý từ xa (Studio).<br/>• `'hybrid'`: Cả quản lý cục bộ và từ xa.<br/>• `'plugin'` hoặc các chuỗi tùy chỉnh: Quản lý thông qua plugin hoặc nguồn tùy chỉnh.                                                                                                                                                               |
+| `importMode`                | Kiểm soát cách các dictionary được import.                                                                                                                 | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: Import tĩnh.<br/>• `'dynamic'`: Import động thông qua Suspense.<br/>• `'fetch'`: được lấy khi chạy từ Live Content; quay về `'dynamic'` nếu thất bại.<br/>• Yêu cầu các plugin `@intlayer/babel` và `@intlayer/swc`.<br/>• Các khóa (keys) phải được khai báo tĩnh.<br/>• Bị bỏ qua nếu `optimize` tắt.<br/>• Không ảnh hưởng đến `getIntlayer`, `getDictionary`, v.v. |
+| `format`                    | Định dạng tin nhắn mặc định cho tất cả các từ điển trong dự án.                                                                                            | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: Định dạng intlayer gốc.<br/>• `'icu'`: Định dạng tin nhắn ICU.<br/>• `'i18next'`: Định dạng i18next.<br/>• `'vue-i18n'`: Định dạng Vue I18n.<br/>• `'po'`: Định dạng GNU Gettext PO.                                                                                                                                                                                 |
+| `priority`                  | Độ ưu tiên của dictionary. Khi giải quyết xung đột giữa các dictionary, giá trị cao hơn sẽ giành chiến thắng trước các giá trị thấp hơn.                   | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                      |
+| `title`                     | Giúp xác định các dictionary trong editor và Studio.                                                                                                       | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                      |
+| `tags`                      | Phân loại các dictionary và cung cấp ngữ cảnh hoặc hướng dẫn cho editor và AI.                                                                             | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### Cấu hình Logger (Log)
 
@@ -1002,10 +1016,10 @@ Các tham số để tùy chỉnh đầu ra log của Intlayer.
 
 Cài đặt điều khiển các tính năng AI của Intlayer, bao gồm nhà cung cấp, model và khóa API.
 
-Cấu hình này là tùy chọn nếu bạn đăng ký với một khóa truy cập (access key) trên [Intlayer Dashboard](https://app.intlayer.org/project). Intlayer sẽ tự động quản lý giải pháp AI tiết kiệm chi phí và hiệu quả nhất cho nhu cầu của bạn. Sử dụng các tùy chọn mặc định đảm bảo hỗ trợ lâu dài tốt nhất vì Intlayer liên tục được cập nhật để sử dụng các model mới nhất.
+Cấu hình này là tùy chọn nếu bạn đăng ký với một khóa truy cập (access key) trên [Intlayer Studio](https://studio.intlayer.org/projects). Intlayer sẽ tự động quản lý giải pháp AI tiết kiệm chi phí và hiệu quả nhất cho nhu cầu của bạn. Sử dụng các tùy chọn mặc định đảm bảo hỗ trợ lâu dài tốt nhất vì Intlayer liên tục được cập nhật để sử dụng các model mới nhất.
 
 Nếu bạn thích sử dụng khóa API riêng hoặc một model cụ thể, bạn có thể tự định nghĩa cấu hình AI cho mình.
-Cấu hình AI này sẽ được sử dụng toàn cầu trong môi trường Intlayer của bạn. Các lệnh CLI như `fill` sẽ sử dụng các cài đặt này theo mặc định, cũng như SDK, Visual Editor và CMS. Bạn có thể ghi đè các giá trị mặc định này trong các trường hợp cụ thể thông qua các tham số lệnh.
+Cấu hình AI này sẽ được sử dụng toàn cầu trong môi trường Intlayer của bạn. Các lệnh CLI như `fill` sẽ sử dụng các cài đặt này theo mặc định, cũng như SDK, Visual Editor và Studio. Bạn có thể ghi đè các giá trị mặc định này trong các trường hợp cụ thể thông qua các tham số lệnh.
 
 Intlayer hỗ trợ đa dạng các nhà cung cấp AI để mang lại sự linh hoạt tối đa. Các nhà cung cấp được hỗ trợ hiện tại bao gồm:
 
@@ -1047,21 +1061,19 @@ Các tùy chọn build được áp dụng cho các plugin `@intlayer/babel` và
 
 > Trong quá trình tối ưu hóa, Intlayer sẽ thay thế các lời gọi dictionary để tối ưu hóa việc phân tách mã (chunking) sao cho gói kết quả chỉ import những dictionary thực sự được sử dụng.
 
-| Trường                | Mô tả                                                                                                                | Kiểu dữ liệu                     | Mặc định                                                                                                                                                                                                                     | Ví dụ                                                                                                                                                                                                                                                  | Nhận xét                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`                | Kiểm soát chế độ build.                                                                                              | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                                                                     | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: Quá trình build được khởi chạy tự động trong quá trình build ứng dụng.<br/>• `'manual'`: Chỉ được thực thi thông qua một lệnh build rõ ràng.<br/>• Có thể được sử dụng để ngăn chặn quá trình build dictionary (ví dụ: để tránh chạy trong môi trường Node.js).                                                                                                                                                                                                                           |
-| `optimize`            | Kiểm soát liệu các tối ưu hóa build có nên được thực hiện hay không.                                                 | `boolean`                        | `undefined`                                                                                                                                                                                                                  | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • Nếu chưa được định nghĩa, quá trình tối ưu hóa được khởi chạy trong quá trình build framework (Vite/Next.js).<br/>• `true` buộc thực hiện tối ưu hóa ngay cả trong chế độ dev.<br/>• `false` vô hiệu hóa nó.<br/>• Nếu bật, nó sẽ thay thế các lệnh gọi dictionary để phục vụ tối ưu hóa chunking.<br/>• Yêu cầu các plugin `@intlayer/babel` và `@intlayer/swc`.                                                                                                                                   |
-| `minify`              | Nén (Minify) các từ điển để giảm kích thước bundle.                                                                  | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • Cho biết bundle có nên được rút gọn không.<br/>• Mặc định: `true` trong production.<br/>• Tùy chọn này sẽ bị bỏ qua nếu `optimize` bị tắt.<br/>• Tùy chọn này sẽ bị bỏ qua nếu `editor.enabled` là true.                                                                                                                                                                                                                                                                                            |
-| `purge`               | Loại bỏ (Purge) các khóa không sử dụng trong từ điển.                                                                | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • Cho biết bundle có nên được loại bỏ các khóa không sử dụng không.<br/>• Mặc định: `true` trong production.<br/>• Tùy chọn này sẽ bị bỏ qua nếu `optimize` bị tắt.                                                                                                                                                                                                                                                                                                                                   |
-| `checkTypes`          | Biểu thị liệu build có nên kiểm tra các kiểu dữ liệu TypeScript và ghi nhật ký lỗi hay không.                        | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | Có thể làm chậm quá trình build.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `chunkGrouping`       | Xác định có nhóm các phần từ điển theo ngôn ngữ dựa trên ranh giới tách mã sử dụng chúng hay không.                  | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • Không nhóm, một trang gồm nhiều thành phần sẽ gửi một yêu cầu cho mỗi từ điển.<br/>• Các từ điển được truy cập từ nhiều ranh giới sẽ chuyển sang phần dùng chung, nên không trang nào mang nội dung của trang khác.<br/>• Chỉ áp dụng cho các từ điển dùng `importMode: 'dynamic'`.<br/>• Chỉ áp dụng cho bản build phía client, và chỉ khi đóng gói (không phải ở chế độ dev).                                                                                                                     |
-| `dictionariesPreload` | Xác định từ điển có được tải cùng với phần mã sử dụng nó hay không, thay vì được lấy về sau khi phần mã đó render.   | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • Điểm vào được tạo sẽ chờ ngôn ngữ duyệt ở cấp cao nhất, nên một route tải lười chưa được coi là đã tải cho đến khi có nội dung.<br/>• Việc đọc được render đồng bộ thay vì bị treo, nên điều hướng không còn nhấp nháy trạng thái đang tải.<br/>• Chỉ ngôn ngữ đã xác định mới được chờ, nên trang chỉ tải đúng ngôn ngữ mà nó hiển thị.<br/>• Chỉ áp dụng cho các từ điển dùng `importMode: 'dynamic'`, ở bản build phía client.<br/>• Yêu cầu bộ đóng gói hỗ trợ top-level await (Vite, esbuild). |
-| `outputFormat`        | Kiểm soát định dạng đầu ra cho các dictionary.                                                                       | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                                                             | `['cjs']`                                                                                                                                                                                                                                              |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `traversePattern`     | Pattern chỉ rõ các tệp cần quét trong quá trình tối ưu hóa.                                                          | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']`                                            | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • Hạn chế tối ưu hóa cho các tệp có liên quan để cải thiện hiệu suất build.<br/>• Bị bỏ qua nếu `optimize` tắt.<br/>• Sử dụng các pattern glob.                                                                                                                                                                                                                                                                                                                                                       |
-| `codeDir`             | Thư mục đường dẫn nơi đặt mã nguồn, tương đối với thư mục cơ sở.                                                     | `string[]`                       | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • Dùng để theo dõi các file code cần transform (prune, optimize).<br/>• Không dùng để chọn component cần trích xuất: xem `code` của content rules.                                                                                                                                                                                                                                                                                                                                                    |
-| `excludedPath`        | Các glob pattern bị loại khỏi việc tìm kiếm nội dung và quét mã nguồn.                                               | `string[]`                       | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • Các file khớp không được đọc như nội dung, và cả compiler, `intlayer extract` lẫn extension VS Code đều không trích xuất nội dung từ chúng.<br/>• Giống `.gitignore`, một tên (`generated`) hoặc `**/generated/**` áp dụng ở mọi độ sâu, còn một đường dẫn (`src/legacy/**`) bắt đầu từ thư mục gốc dự án.<br/>• Thư mục được chỉ định bởi một content rule hoặc `codeDir` vẫn được đọc ngay cả khi nằm trong thư mục bị loại trừ.<br/>• Đặt giá trị sẽ thay thế danh sách mặc định.                |
-| `watch`               | Biểu thị liệu Intlayer có nên theo dõi các thay đổi trong các tệp khai báo nội dung để tạo lại dictionary hay không. | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `formatCommand`       | Lệnh định dạng các tệp nội dung khi Intlayer ghi chúng cục bộ.                                                       | `string`                         | `undefined`                                                                                                                                                                                                                  | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` sẽ được thay thế bằng đường dẫn tệp.<br/>• Nếu chưa được định nghĩa, Intlayer sẽ cố gắng suy luận (thử nghiệm prettier, biome, eslint).                                                                                                                                                                                                                                                                                                                                                  |
+| Trường                | Mô tả                                                                                                                | Kiểu dữ liệu                     | Mặc định                                                                                                                                                                          | Ví dụ                                                                                                                                                                                                                                                  | Nhận xét                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                | Kiểm soát chế độ build.                                                                                              | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                          | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: Quá trình build được khởi chạy tự động trong quá trình build ứng dụng.<br/>• `'manual'`: Chỉ được thực thi thông qua một lệnh build rõ ràng.<br/>• Có thể được sử dụng để ngăn chặn quá trình build dictionary (ví dụ: để tránh chạy trong môi trường Node.js).                                                                                                                                                                                                                           |
+| `optimize`            | Kiểm soát liệu các tối ưu hóa build có nên được thực hiện hay không.                                                 | `boolean`                        | `undefined`                                                                                                                                                                       | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • Nếu chưa được định nghĩa, quá trình tối ưu hóa được khởi chạy trong quá trình build framework (Vite/Next.js).<br/>• `true` buộc thực hiện tối ưu hóa ngay cả trong chế độ dev.<br/>• `false` vô hiệu hóa nó.<br/>• Nếu bật, nó sẽ thay thế các lệnh gọi dictionary để phục vụ tối ưu hóa chunking.<br/>• Yêu cầu các plugin `@intlayer/babel` và `@intlayer/swc`.                                                                                                                                   |
+| `minify`              | Nén (Minify) các từ điển để giảm kích thước bundle.                                                                  | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • Cho biết bundle có nên được rút gọn không.<br/>• Mặc định: `true` trong production.<br/>• Tùy chọn này sẽ bị bỏ qua nếu `optimize` bị tắt.<br/>• Tùy chọn này sẽ bị bỏ qua nếu `editor.enabled` là true.                                                                                                                                                                                                                                                                                            |
+| `purge`               | Loại bỏ (Purge) các khóa không sử dụng trong từ điển.                                                                | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • Cho biết bundle có nên được loại bỏ các khóa không sử dụng không.<br/>• Mặc định: `true` trong production.<br/>• Tùy chọn này sẽ bị bỏ qua nếu `optimize` bị tắt.                                                                                                                                                                                                                                                                                                                                   |
+| `cache`               | Giữ cache build trên đĩa (`.intlayer/cache`) giữa các lần chạy.                                                      | `boolean`                        | `true`                                                                                                                                                                            | `false`                                                                                                                                                                                                                                                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `checkTypes`          | Biểu thị liệu build có nên kiểm tra các kiểu dữ liệu TypeScript và ghi nhật ký lỗi hay không.                        | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | Có thể làm chậm quá trình build.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `chunkGrouping`       | Xác định có nhóm các phần từ điển theo ngôn ngữ dựa trên ranh giới tách mã sử dụng chúng hay không.                  | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • Không nhóm, một trang gồm nhiều thành phần sẽ gửi một yêu cầu cho mỗi từ điển.<br/>• Các từ điển được truy cập từ nhiều ranh giới sẽ chuyển sang phần dùng chung, nên không trang nào mang nội dung của trang khác.<br/>• Chỉ áp dụng cho các từ điển dùng `importMode: 'dynamic'`.<br/>• Chỉ áp dụng cho bản build phía client, và chỉ khi đóng gói (không phải ở chế độ dev).                                                                                                                     |
+| `dictionariesPreload` | Xác định từ điển có được tải cùng với phần mã sử dụng nó hay không, thay vì được lấy về sau khi phần mã đó render.   | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • Điểm vào được tạo sẽ chờ ngôn ngữ duyệt ở cấp cao nhất, nên một route tải lười chưa được coi là đã tải cho đến khi có nội dung.<br/>• Việc đọc được render đồng bộ thay vì bị treo, nên điều hướng không còn nhấp nháy trạng thái đang tải.<br/>• Chỉ ngôn ngữ đã xác định mới được chờ, nên trang chỉ tải đúng ngôn ngữ mà nó hiển thị.<br/>• Chỉ áp dụng cho các từ điển dùng `importMode: 'dynamic'`, ở bản build phía client.<br/>• Yêu cầu bộ đóng gói hỗ trợ top-level await (Vite, esbuild). |
+| `traversePattern`     | Pattern chỉ rõ các tệp cần quét trong quá trình tối ưu hóa.                                                          | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']` | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • Hạn chế tối ưu hóa cho các tệp có liên quan để cải thiện hiệu suất build.<br/>• Bị bỏ qua nếu `optimize` tắt.<br/>• Sử dụng các pattern glob.                                                                                                                                                                                                                                                                                                                                                       |
+| `watch`               | Biểu thị liệu Intlayer có nên theo dõi các thay đổi trong các tệp khai báo nội dung để tạo lại dictionary hay không. | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `formatCommand`       | Lệnh định dạng các tệp nội dung khi Intlayer ghi chúng cục bộ.                                                       | `string`                         | `undefined`                                                                                                                                                                       | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` sẽ được thay thế bằng đường dẫn tệp.<br/>• Nếu chưa được định nghĩa, Intlayer sẽ cố gắng suy luận (thử nghiệm prettier, biome, eslint).                                                                                                                                                                                                                                                                                                                                                  |
 
 ### Cấu hình Compiler (Compiler)
 
@@ -1070,7 +1082,7 @@ Nơi nội dung trích xuất được ghi được đặt bằng [content rules
 
 | Trường                  | Mô tả                                                                                                                                                  | Kiểu dữ liệu                          | Mặc định    | Ví dụ                     | Nhận xét                                                                                                                                                                                              |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- | ----------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`               | Cho biết liệu compiler có nên hoạt động để thu thập các từ điển hay không.                                                                             | `boolean` &#124; <br/> `'build-only'` | `true`      | `'build-only'`            | `'build-only'` bỏ qua trình biên dịch trong quá trình phát triển để xây dựng nhanh hơn; chỉ chạy trong quá trình thực hiện các lệnh build.                                                            |
+| `enabled`               | Cho biết liệu compiler có nên hoạt động để thu thập các từ điển hay không.                                                                             | `boolean` &#124; <br/> `'build-only'` | `false`     | `'build-only'`            | `'build-only'` bỏ qua trình biên dịch trong quá trình phát triển để xây dựng nhanh hơn; chỉ chạy trong quá trình thực hiện các lệnh build.                                                            |
 | `saveComponents`        | Liệu các component có nên được lưu sau khi chúng đã được chuyển đổi hay không.                                                                         | `boolean`                             | `false`     |                           | • Nếu `true`, các tệp gốc sẽ bị ghi đè bởi phiên bản đã được chuyển đổi.<br/>• Cho phép gỡ bỏ trình biên dịch sau khi đã chạy nó một lần.                                                             |
 | `extractAttributes`     | Các thuộc tính được trích xuất trên mọi phần tử, ngoài `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`.                          | `string[]`                            | `undefined` | `['subtitle', 'tooltip']` | • Áp dụng cho các component React, Vue và Svelte.                                                                                                                                                     |
 | `extractComponentProps` | Trích xuất thêm các props dạng chuỗi văn bản của component (`<SettingsRow hint="Shown in the sidebar" />`).                                            | `boolean`                             | `false`     | `true`                    | • Chỉ trên các phần tử viết hoa chữ cái đầu, với giá trị từ hai từ trở lên.<br/>• Các props định danh và style không bao giờ được trích xuất: `className`, `variant`, `href`, `*Id`, `data-*`, `on*`… |
@@ -1078,15 +1090,98 @@ Nơi nội dung trích xuất được ghi được đặt bằng [content rules
 
 ### Các Schema Tùy chỉnh (Custom Schemas)
 
-| Trường    | Mô tả                                                                           | Kiểu dữ liệu                |
-| --------- | ------------------------------------------------------------------------------- | --------------------------- |
-| `schemas` | Cho phép bạn định nghĩa các Zod schema để xác thực cấu trúc bộ từ điển của bạn. | `Record<string, ZodSchema>` |
+| Trường    | Mô tả                                                                                                                                                                             | Kiểu dữ liệu                |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `schemas` | Các schema Zod có tên. Gắn một schema vào dictionary bằng trường `schema` để xác thực nội dung của mọi locale, hoặc liệt kê nó trong `database.tables` để biến nó thành một bảng. | `Record<string, ZodSchema>` |
+
+Cùng một schema vừa xác thực dictionary vừa định nghĩa các trường của một bảng Intlayer Database, nên nội dung và bản ghi dùng chung một nguồn sự thật. Xem [Xác thực dictionary bằng schema](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/schema.md) và [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_database.md).
+
+### Cấu hình Database
+
+`database` biến các schema thành bảng của [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_database.md): các bản ghi đa ngôn ngữ được quản lý trong Studio, đọc và ghi bằng `@intlayer/db`. Mỗi key của `database.tables` là tên của một schema trong `schemas`. Chạy `npx intlayer config push` để tạo hoặc cập nhật các bảng.
+
+```ts
+schemas: {
+  product: z.object({ name: z.string(), price: z.number() }),
+},
+database: {
+  tables: {
+    product: { indexes: [["price"]], autoFill: true, publicRead: true },
+  },
+},
+```
+
+| Trường          | Mô tả                                                                                                     | Kiểu dữ liệu                          | Mặc định            | Nhận xét                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------- |
+| `tables`        | Các bảng cần tạo, theo tên schema của chúng trong `schemas`.                                              | `Record<string, DatabaseTableConfig>` | `undefined`         | Xem các tùy chọn bảng bên dưới.                                                              |
+| `auth`          | Bên phát hành token của người dùng cuối (`{ jwt: { jwksURL, issuer, audience } }`), cho các rule `owner`. | `DatabaseAuthConfig`                  | `undefined`         | Nhiều bên phát hành trong một mảng khi đang đổi nhà cung cấp xác thực.                       |
+| `migrationsDir` | Thư mục chứa các file migration, tính từ gốc dự án.                                                       | `string`                              | `'./db/migrations'` |                                                                                              |
+| `functions`     | Module export các hàm `query` và `mutation`, tính từ gốc dự án.                                           | `string`                              | `undefined`         | Được gọi bằng `functions.<name>()` của `@intlayer/db`, cả trên server lẫn trong trình duyệt. |
+
+Các tùy chọn bảng (`database.tables.<name>`):
+
+| Trường       | Mô tả                                                                                           | Kiểu dữ liệu                                                   | Mặc định    |
+| ------------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
+| `indexes`    | Các index của bảng.                                                                             | `(string[] &#124; { fields: string[] })[]`                     | `undefined` |
+| `autoFill`   | Dịch các trường đa ngôn ngữ bằng AI sau mỗi lần ghi.                                            | `boolean` &#124; <br/> `{ locales?, mode?, overwriteManual? }` | `false`     |
+| `publicRead` | Cho phép trình duyệt đọc bảng bằng token công khai. Dạng object giới hạn bản ghi và trường.     | `boolean` &#124; <br/> `{ where?, fields? }`                   | `false`     |
+| `owner`      | Cho phép người dùng cuối đọc và ghi bản ghi của chính họ (`{ field, allow, writableFields? }`). | `DatabaseOwnerConfig`                                          | `undefined` |
+| `relations`  | Các quan hệ có tên mà `include` có thể tải.                                                     | `Record<string, { table?, field }>`                            | `undefined` |
+| `variants`   | Các biến thể của bản ghi (A/B test, chiến dịch, ghi đè theo tenant).                            | `boolean` &#124; <br/> `{ names?, objects? }`                  | `false`     |
+| `tags`       | Các tag nhóm bảng trong Studio.                                                                 | `string[]`                                                     | `undefined` |
+
+### Cấu hình Feature Flag
+
+`flags` khai báo các [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md) của dự án, theo key. Đọc chúng bằng `useFlag` (`react-intlayer/flags`, …) hoặc `getFlag` (`intlayer/flags`), và bật tắt từ Studio mà không cần rebuild khi Live Content được bật. Các giá trị hiện tại nằm trong `.intlayer/flag/flags.json`.
+
+```ts
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"] },
+},
+```
+
+| Trường        | Mô tả                                                 | Kiểu dữ liệu                  | Mặc định                                    |
+| ------------- | ----------------------------------------------------- | ----------------------------- | ------------------------------------------- |
+| `type`        | Kiểu của giá trị.                                     | `'boolean'` &#124; `'string'` |                                             |
+| `values`      | Các giá trị được phép của một flag kiểu string.       | `string[]`                    | Bắt buộc với `type: 'string'`               |
+| `default`     | Giá trị được trả về khi không có gì khác đặt giá trị. | `boolean` &#124; `string`     | `false`, hoặc giá trị đầu tiên của `values` |
+| `description` | Mục đích của flag, hiển thị trong Studio.             | `string`                      | `undefined`                                 |
+
+### Cấu hình Experiment
+
+`experiments` quyết định, cho từng khách truy cập, giá trị nào của một flag được trả về và nội dung nào đi theo nó: nhắm mục tiêu, rollout dần và [A/B test](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md). Các rule được thử theo thứ tự; rule đầu tiên áp dụng sẽ thắng.
+
+```ts
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      { kind: "target", when: { countries: ["FR"] }, value: "urgent" },
+      { kind: "experiment", arms: [{ value: "default" }, { value: "urgent" }] },
+    ],
+  },
+},
+```
+
+| Trường         | Mô tả                                                                                                                                                                 | Kiểu dữ liệu |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `flag`         | Key của flag (`flags.<key>`) mà experiment đặt.                                                                                                                       | `string`     |
+| `dictionaries` | Các dictionary có biến thể đi theo flag. Flag string trả về biến thể có tên trùng giá trị của nó, flag boolean trả về biến thể có tên trùng tên flag khi là `true`.   | `string[]`   |
+| `database`     | Các bảng database có biến thể bản ghi đi theo flag.                                                                                                                   | `string[]`   |
+| `rules`        | Các rule theo khách truy cập: `target` (một nhóm đối tượng), `rollout` (một tỷ lệ ổn định khách truy cập) hoặc `experiment` (các nhánh được so sánh trong analytics). | `Rule[]`     |
+| `description`  | Mục đích của experiment.                                                                                                                                              | `string`     |
+
+Một nhóm đối tượng (`when`) có thể khớp `locales`, `countries`, `urlPatterns` (`/blog/*`) và `devices`. Rule `experiment` nhận `arms` (`{ value, weight? }`, nhánh đầu tiên là nhóm đối chứng) và `allocation` từ 0 đến 100.
 
 ### Plugin (Plugins)
 
-| Trường    | Mô tả                                                                                                                                                                                   | Kiểu dữ liệu       |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `plugins` | Các plugin Intlayer cần bật. Các plugin `syncJSON` và `syncPO` đã deprecated: hãy dùng [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md). | `IntlayerPlugin[]` |
+| Trường    | Mô tả                                                                                                       | Kiểu dữ liệu       |
+| --------- | ----------------------------------------------------------------------------------------------------------- | ------------------ |
+| `plugins` | Các plugin đưa dictionary từ nguồn khác vào, hoặc ghi chúng ra nơi khác, xung quanh bản build của Intlayer. | `IntlayerPlugin[]` |
+
+Một plugin kết nối Intlayer với một hệ thống bên ngoài, chẳng hạn một nền tảng dịch thuật. Để đọc hoặc ghi các file thông điệp của một thư viện (JSON, PO, catalog Lingui…), hãy dùng [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md): `content: { format: "next-intl" }` là đủ cho một dự án. Các plugin [`syncJSON`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) và [`syncPO`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md) vẫn hoạt động và giữ hành vi của v9.
 
 ## Các Câu Hỏi Thường Gặp
 
@@ -1122,10 +1217,9 @@ Có, theo hai cách. Bạn có thể di chuyển nội dung dần dần bằng [
 </Question>
 <Question title="Tôi có thể giữ các tệp dịch JSON hiện có của mình không?">
 
-Có. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) giữ cho các tệp `/messages/{locale}/{namespace}.json` của bạn là nguồn sự thật duy nhất và tạo các từ điển Intlayer từ chúng theo cả hai hướng. Plugin [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md) làm điều tương tự cho các catalog gettext, và [các tệp theo locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md) cho phép bạn chia nội dung theo ngôn ngữ thay vì nhóm các locale trong một tệp.
+Có. Một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) đọc chúng ngay tại chỗ: `content: { format: "next-intl" }` cho `/messages/{locale}.json`, và tương tự cho catalog của `i18next`, `react-intl`, `vue-i18n` hoặc `lingui` (JSON và PO). Các file vẫn là nguồn sự thật: nội dung do compiler trích xuất và bản dịch AI từ `fill` được ghi ngược lại vào chúng. [File theo locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md) cũng cho phép bạn tách các file `.content` theo ngôn ngữ.
 
-- [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
-- [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md)
+- [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 - [các tệp theo locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/per_locale_file.md)
 
 </Question>
@@ -1178,7 +1272,7 @@ Kiểm soát proxy định tuyến locale, middleware xử lý tiền tố và c
 </Question>
 <Question title="Sự khác biệt giữa importMode static, dynamic và fetch là gì?">
 
-`"static"`, giá trị mặc định, import từ điển tĩnh để chúng được đóng gói và đọc đồng bộ. `"dynamic"` import chúng thông qua Suspense, vì vậy một locale chỉ được tải xuống khi một component render nó, đây là lựa chọn phù hợp cho các tập nội dung lớn. `"fetch"` lấy chúng từ API live sync và quay về `"dynamic"` khi thất bại. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md).
+`"static"`, giá trị mặc định, import dictionary một cách tĩnh để chúng được đóng gói vào bundle và đọc đồng bộ. `"dynamic"` import chúng qua Suspense, nên một locale chỉ được tải khi một component render nó, rất phù hợp với các tập nội dung lớn. `"fetch"` lấy chúng khi chạy từ Live Content và quay về `"dynamic"` nếu thất bại. Xem [tối ưu bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [dictionary động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md).
 
 - [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
 - [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)

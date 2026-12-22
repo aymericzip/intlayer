@@ -29,7 +29,7 @@ export type RelatedContentFile =
  * @param dictionaries - Built unmerged dictionaries of the project.
  * @param componentFilePath - Component path, as the compiler stores it.
  * @param baseDir - Project root, against which `filePath` is resolved.
- * @param cmsURL - `cms.url`, base of the remote dictionary links.
+ * @param cmsURL - `studio.url`, base of the remote dictionary links.
  */
 export const getRelatedContentFiles = (
   dictionaries: Dictionary[],

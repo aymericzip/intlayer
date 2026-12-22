@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-21
 priority: 5
 title: תיעוד חבילת vite-intlayer
 description: תוסף Vite עבור Intlayer, המספק כינויי מילון (aliases), מעקבים (watchers), ניתוב שפות ואופטימיזציות בנייה.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "הסרת ה-exports שהוצאו משימוש"
   - version: 9.0.0
     date: 2026-06-25
     changes: "עדכון אינדקס ייצואים – ה-proxy וה-compiler מאוגדים כעת בתוך intlayer(); נוסף תיעוד עבור intlayerProxy, intlayerCompiler, intlayerMinify"
@@ -49,17 +52,14 @@ npm install vite-intlayer
 import { ... } from "vite-intlayer";
 ```
 
-| ייצוא                      | תיאור                                                                                                                             | תיעוד קשור                                                                                                                      |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `intlayer`                 | תוסף Vite הראשי. מכין מילונים, מגדיר כינויים, מפעיל מעקבים בשרת הפיתוח, ומאגד (החל מגרסה 9) את ה-proxy וה-compiler.               | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayer.md)                 |
-| `intlayerPlugin`           | (**מיושן**) כינוי עבור `intlayer`.                                                                                                | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayer.md)                 |
-| `intLayerPlugin`           | (**מיושן**) כינוי עבור `intlayer`.                                                                                                | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayer.md)                 |
-| `intlayerProxy`            | תוסף תוכנת תיווך לניתוב שפות (זיהוי, הפניה מחדש, שכתוב). החל מגרסה 9 הוא מאוגד בתוך `intlayer()` – יש לרשום בנפרד רק במקרה הצורך. | [intlayerProxy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerProxy.md)       |
-| `intlayerMiddleware`       | (**מיושן**) כינוי עבור `intlayerProxy`.                                                                                           | [intlayerProxy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerProxy.md)       |
-| `intLayerMiddlewarePlugin` | (**מיושן**) כינוי עבור `intlayerProxy`.                                                                                           | [intlayerProxy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerProxy.md)       |
-| `intlayerCompiler`         | מחלץ הצהרות תוכן מוטבעות מתוך רכיבים וכותב אותן למילונים. החל מגרסה 9 הוא מאוגד בתוך `intlayer()`.                                | [intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerCompiler.md) |
-| `intlayerPrune`            | מסיר שדות מילון שאינם בשימוש (Tree-shaking) מחבילת הייצור (production bundle).                                                    | [intlayerPrune](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerPrune.md)       |
-| `intlayerMinify`           | מבצע דחיסה (minification) לקובצי JSON של מילונים מהודרים ובאופן אופציונלי מקצר שמות שדות (mangling).                              | [intlayerMinify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerMinify.md)     |
+| ייצוא                | תיאור                                                                                                                             | תיעוד קשור                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `intlayer`           | תוסף Vite הראשי. מכין מילונים, מגדיר כינויים, מפעיל מעקבים בשרת הפיתוח, ומאגד (החל מגרסה 9) את ה-proxy וה-compiler.               | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayer.md)                 |
+| `intlayerProxy`      | תוסף תוכנת תיווך לניתוב שפות (זיהוי, הפניה מחדש, שכתוב). החל מגרסה 9 הוא מאוגד בתוך `intlayer()` – יש לרשום בנפרד רק במקרה הצורך. | [intlayerProxy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerProxy.md)       |
+| `intlayerMiddleware` | (**מיושן**) כינוי עבור `intlayerProxy`.                                                                                           | [intlayerProxy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerProxy.md)       |
+| `intlayerCompiler`   | מחלץ הצהרות תוכן מוטבעות מתוך רכיבים וכותב אותן למילונים. החל מגרסה 9 הוא מאוגד בתוך `intlayer()`.                                | [intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerCompiler.md) |
+| `intlayerPrune`      | מסיר שדות מילון שאינם בשימוש (Tree-shaking) מחבילת הייצור (production bundle).                                                    | [intlayerPrune](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerPrune.md)       |
+| `intlayerMinify`     | מבצע דחיסה (minification) לקובצי JSON של מילונים מהודרים ובאופן אופציונלי מקצר שמות שדות (mangling).                              | [intlayerMinify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerMinify.md)     |
 
 ### כלי עזר (Utilities)
 

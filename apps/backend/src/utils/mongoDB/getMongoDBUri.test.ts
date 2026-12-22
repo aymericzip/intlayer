@@ -1,60 +1,65 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { getMongoDBUri } from './getMongoDBUri';
+import { getMongoDBUri, redactMongoDBUri } from './getMongoDBUri';
 
-const ENVIRONMENT_KEYS = [
-  'MONGODB_URI',
-  'DB_ID',
-  'DB_MDP',
-  'DB_CLUSTER',
-] as const;
-
-let savedEnvironment: Partial<
-  Record<(typeof ENVIRONMENT_KEYS)[number], string>
->;
+let savedUri: string | undefined;
 
 beforeEach(() => {
-  savedEnvironment = Object.fromEntries(
-    ENVIRONMENT_KEYS.map((key) => [key, process.env[key]])
-  );
-  for (const key of ENVIRONMENT_KEYS) delete process.env[key];
+  savedUri = process.env.MONGODB_URI;
+  delete process.env.MONGODB_URI;
 });
 
 afterEach(() => {
-  for (const key of ENVIRONMENT_KEYS) {
-    const value = savedEnvironment[key];
-    if (value === undefined) delete process.env[key];
-    else process.env[key] = value;
-  }
+  if (savedUri === undefined) delete process.env.MONGODB_URI;
+  else process.env.MONGODB_URI = savedUri;
 });
 
 describe('getMongoDBUri', () => {
-  it('assembles the Atlas SRV URI from DB_ID / DB_MDP / DB_CLUSTER', () => {
-    process.env.DB_ID = 'user';
-    process.env.DB_MDP = 'secret';
-    process.env.DB_CLUSTER = 'cluster0.abcde.mongodb.net';
+  it('returns MONGODB_URI unchanged, trimmed', () => {
+    process.env.MONGODB_URI =
+      ' mongodb://user:secret@10.0.0.1:27017/intlayer-dev?tls=true ';
 
     expect(getMongoDBUri()).toBe(
-      'mongodb+srv://user:secret@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0'
+      'mongodb://user:secret@10.0.0.1:27017/intlayer-dev?tls=true'
     );
   });
 
-  it('prefers MONGODB_URI over the Atlas credentials', () => {
-    process.env.DB_ID = 'user';
-    process.env.DB_MDP = 'secret';
-    process.env.DB_CLUSTER = 'cluster0.abcde.mongodb.net';
-    process.env.MONGODB_URI = 'mongodb://mongo:27017/intlayer?replicaSet=rs0';
+  it('throws when MONGODB_URI is unset or blank', () => {
+    expect(() => getMongoDBUri()).toThrow('set MONGODB_URI');
 
-    expect(getMongoDBUri()).toBe(
-      'mongodb://mongo:27017/intlayer?replicaSet=rs0'
+    process.env.MONGODB_URI = ' ';
+
+    expect(() => getMongoDBUri()).toThrow('set MONGODB_URI');
+  });
+});
+
+describe('redactMongoDBUri', () => {
+  it('masks the password and keeps the user, host and options', () => {
+    expect(
+      redactMongoDBUri(
+        'mongodb://user:p%40ss@10.0.0.1:27017/intlayer-dev?tls=true'
+      )
+    ).toBe('mongodb://user:***@10.0.0.1:27017/intlayer-dev?tls=true');
+  });
+
+  it('masks an unencoded @ in the password', () => {
+    expect(
+      redactMongoDBUri('mongodb+srv://user:p@ss@cluster0.mongodb.net/')
+    ).toBe('mongodb+srv://user:***@cluster0.mongodb.net/');
+  });
+
+  it('masks password options', () => {
+    expect(
+      redactMongoDBUri(
+        'mongodb://host:27017/?tls=true&tlsCertificateKeyFilePassword=secret&w=1'
+      )
+    ).toBe(
+      'mongodb://host:27017/?tls=true&tlsCertificateKeyFilePassword=***&w=1'
     );
   });
 
-  it('ignores a blank MONGODB_URI', () => {
-    process.env.DB_ID = 'user';
-    process.env.DB_MDP = 'secret';
-    process.env.DB_CLUSTER = 'cluster0.abcde.mongodb.net';
-    process.env.MONGODB_URI = '   ';
-
-    expect(getMongoDBUri()).toMatch(/^mongodb\+srv:\/\/user:secret@/);
+  it('leaves a URI without credentials unchanged', () => {
+    expect(redactMongoDBUri('mongodb://localhost:27017/intlayer')).toBe(
+      'mongodb://localhost:27017/intlayer'
+    );
   });
 });

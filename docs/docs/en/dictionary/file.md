@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "File Content: Embed External Files"
 description: "Embed external files such as markdown or text into your Intlayer dictionaries with the file() function, kept in sync with the source file."
@@ -26,11 +26,11 @@ author: aymericzip
 
 # File Content / Embedding Files in Intlayer
 
-In Intlayer, the `file` function allows embedding external file content into a dictionary. This approach ensures that Intlayer recognizes the source file, enabling seamless integration with the Intlayer Visual Editor and CMS.
+In Intlayer, the `file` function allows embedding external file content into a dictionary. This approach ensures that Intlayer recognizes the source file, enabling seamless integration with the Intlayer Visual Editor and Studio.
 
 ## Why using `file` instead of `import`, `require`, or `fs`?
 
-Unlike `import`, `require`, or `fs` file reading methods, using `file` associates the file with the dictionary, allowing Intlayer to track and update the content dynamically when the file is edited. As a result, using file will offer better integration with the Intlayer Visual Editor and CMS.
+Unlike `import`, `require`, or `fs` file reading methods, using `file` associates the file with the dictionary, allowing Intlayer to track and update the content dynamically when the file is edited. As a result, using file will offer better integration with the Intlayer Visual Editor and Studio.
 
 ## Setting Up File Content
 
@@ -256,7 +256,7 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-This setup allows the content to be dynamically retrieved based on the user's language preference. When used in the Intlayer Visual Editor or CMS, the system will recognize that the content comes from the specified Markdown files and ensure they remain editable.
+This setup allows the content to be dynamically retrieved based on the user's language preference. When used in the Intlayer Visual Editor or Studio, the system will recognize that the content comes from the specified Markdown files and ensure they remain editable.
 
 ## Different types of paths
 
@@ -268,7 +268,7 @@ When using the `file` function, you can use different types of paths to specify 
 
 ## How Intlayer Handles File Content
 
-The `file` function is based on Node.js' `fs` module to read the content of the specified file and insert it into the dictionary. When used in conjunction with the Intlayer Visual Editor or CMS, Intlayer can track the relationship between the dictionary and the file. This allows Intlayer to:
+The `file` function is based on Node.js' `fs` module to read the content of the specified file and insert it into the dictionary. When used in conjunction with the Intlayer Visual Editor or Studio, Intlayer can track the relationship between the dictionary and the file. This allows Intlayer to:
 
 - Recognize that the content originates from a specific file.
 - Automatically update the dictionary content when the linked file is edited.

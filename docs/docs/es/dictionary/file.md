@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "Contenido de archivo: incrustar archivos externos"
 description: "Incrusta archivos externos como markdown o texto en tus diccionarios de Intlayer con la función file(), sincronizados con el archivo de origen."
@@ -26,11 +26,11 @@ author: aymericzip
 
 # Contenido de Archivo / Integración de Archivos en Intlayer
 
-En Intlayer, la función `file` permite incrustar contenido de archivos externos en un diccionario. Este enfoque garantiza que Intlayer reconozca el archivo fuente, permitiendo una integración fluida con el Editor Visual de Intlayer y CMS.
+En Intlayer, la función `file` permite incrustar contenido de archivos externos en un diccionario. Este enfoque garantiza que Intlayer reconozca el archivo fuente, permitiendo una integración fluida con el Editor Visual de Intlayer y Studio.
 
 ## Cómo Funciona la Incrustación de Archivos
 
-En Intlayer, la función `file` permite incrustar contenido de archivos externos en un diccionario. Este enfoque asegura que Intlayer reconozca el archivo fuente, facilitando una integración fluida con el Editor Visual de Intlayer y el CMS. A diferencia de los métodos directos de lectura de archivos como `import`, `require` o `fs`, el uso de `file` asocia el archivo con el diccionario, permitiendo que Intlayer rastree y actualice el contenido dinámicamente cuando el archivo es editado.
+En Intlayer, la función `file` permite incrustar contenido de archivos externos en un diccionario. Este enfoque asegura que Intlayer reconozca el archivo fuente, facilitando una integración fluida con el Editor Visual de Intlayer y Studio. A diferencia de los métodos directos de lectura de archivos como `import`, `require` o `fs`, el uso de `file` asocia el archivo con el diccionario, permitiendo que Intlayer rastree y actualice el contenido dinámicamente cuando el archivo es editado.
 
 ## Configuración del Contenido de Archivo
 
@@ -256,7 +256,7 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-Esta configuración permite que el contenido se recupere dinámicamente según la preferencia de idioma del usuario. Cuando se utiliza en el Editor Visual de Intlayer o en el CMS, el sistema reconocerá que el contenido proviene de los archivos Markdown especificados y garantizará que permanezcan editables.
+Esta configuración permite que el contenido se recupere dinámicamente según la preferencia de idioma del usuario. Cuando se utiliza en el Editor Visual de Intlayer o en Studio, el sistema reconocerá que el contenido proviene de los archivos Markdown especificados y garantizará que permanezcan editables.
 
 ## Diferentes tipos de rutas
 
@@ -268,7 +268,7 @@ Cuando uses la función `file`, puedes usar diferentes tipos de rutas para espec
 
 ## Cómo Intlayer Maneja el Contenido de Archivos
 
-La función `file` se basa en el módulo `fs` de Node.js para leer el contenido del archivo especificado e insertarlo en el diccionario. Cuando se usa junto con el Editor Visual de Intlayer o el CMS, Intlayer puede rastrear la relación entre el diccionario y el archivo. Esto permite a Intlayer:
+La función `file` se basa en el módulo `fs` de Node.js para leer el contenido del archivo especificado e insertarlo en el diccionario. Cuando se usa junto con el Editor Visual de Intlayer o Studio, Intlayer puede rastrear la relación entre el diccionario y el archivo. Esto permite a Intlayer:
 
 - Reconocer que el contenido se origina de un archivo específico.
 - Actualizar automáticamente el contenido del diccionario cuando se edita el archivo vinculado.

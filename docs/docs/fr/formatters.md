@@ -57,7 +57,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Vue d'ensemble
 
-Intlayer fournit un ensemble d'aides légères construites sur les API natives `Intl`, ainsi qu'un wrapper `Intl` mis en cache pour éviter de reconstruire à plusieurs reprises des formatteurs lourds. Ces utilitaires sont entièrement sensibles à la locale et peuvent être utilisés depuis le package principal `intlayer`.
+Intlayer fournit un ensemble d'aides légères construites sur les API natives `Intl`, ainsi qu'un wrapper `Intl` mis en cache pour éviter de reconstruire à plusieurs reprises des formatteurs lourds. Ces utilitaires sont entièrement sensibles à la locale et peuvent être utilisés depuis `intlayer/format`.
 
 ## Quelle locale est utilisée ?
 
@@ -69,7 +69,7 @@ Lorsque vous passez une option `locale`, elle est toujours prioritaire. Sinon, l
 4. **La `defaultLocale`** de votre configuration.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Locale stockée : fr
 number(1234.5); // "1 234,5"
@@ -134,7 +134,7 @@ getHTMLTextDir("he"); // "rtl"
 ### `number(value, options?)`
 
 ```ts
-import { number } from "intlayer";
+import { number } from "intlayer/format";
 
 number(123456.789); // "123,456.789" (en en-US)
 number("1000000", { locale: "fr" }); // "1 000 000"
@@ -152,7 +152,7 @@ Formate une valeur en devise localisée. Par défaut en `USD` avec deux chiffres
 ### `date(date, optionsOrPreset?)`
 
 ```ts
-import { date } from "intlayer";
+import { date } from "intlayer/format";
 
 date(new Date(), "short"); // ex. : "08/02/25, 14:30"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
@@ -167,7 +167,7 @@ date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); /
   - L’`unit` par défaut est `"second"`.
 
 ```ts
-import { relativeTime } from "intlayer";
+import { relativeTime } from "intlayer/format";
 
 const now = new Date();
 const in3Days = new Date(now.getTime() + 3 * 864e5);
@@ -179,12 +179,12 @@ relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "il y a 2 
 
 ## Vanilla JS / Node.js Formatters
 
-Pour les contextes sans framework, importez les formatters directement depuis `intlayer`. L'option `locale` est facultative : sans elle, la locale de la requête, puis la locale stockée, puis la `defaultLocale` est utilisée.
+Pour les contextes sans framework, importez les formatters directement depuis `intlayer/format`. L'option `locale` est facultative : sans elle, la locale de la requête, puis la locale stockée, puis la `defaultLocale` est utilisée.
 
 ### `units(value, options?)`
 
 ```ts
-import { units } from "intlayer";
+import { units } from "intlayer/format";
 
 units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
 units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (dépendant de la locale)
@@ -300,10 +300,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Intl en cache
 
-L'`Intl` exporté depuis `intlayer` est un wrapper en cache autour de l'`Intl` global. Il mémoïse les instances de formateurs (`NumberFormat`, `DateTimeFormat`, etc.) pour éviter de les construire à plusieurs reprises, améliorant ainsi les performances.
+L'`Intl` exporté depuis `intlayer/format` est un wrapper en cache autour de l'`Intl` global. Il mémoïse les instances de formateurs (`NumberFormat`, `DateTimeFormat`, etc.) pour éviter de les construire à plusieurs reprises, améliorant ainsi les performances.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Formatage des nombres
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -333,7 +333,7 @@ pluralRules.select(2); // "other"
 Pour les noms localisés des langues, régions, devises et écritures :
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -347,7 +347,7 @@ regionNames.of("US"); // "États-Unis"
 Pour la comparaison et le tri de chaînes sensibles à la locale :
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -363,7 +363,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Pour déterminer les formes plurielles dans différentes locales :
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -451,7 +451,7 @@ getHTMLTextDir("he"); // "rtl"
 Exemples :
 
 ```ts
-import { compact } from "intlayer";
+import { compact } from "intlayer/format";
 
 compact(1200); // "1.2K"
 compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
@@ -462,7 +462,7 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 Exemples :
 
 ```ts
-import { list } from "intlayer";
+import { list } from "intlayer/format";
 
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
 list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Analytics: içerik görünürlüğü ve A/B testleri"
 description: "@intlayer/analytics'in sayfa/yerel ayar görünümlerini ve içerik gösterimini nasıl izlediğini ve Intlayer içeriğiniz üzerinde A/B testleri çalıştırmak için onu nasıl kullanacağınızı keşfedin."
@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // Analytics proje anahtarı olarak da kullanılır
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // Analytics veri alma uç noktası (ingestion endpoint) olarak da kullanılır
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: yutulan her olaya atfedilen genel proje anahtarı. Aynı zamanda bir **etkinleştirme anahtarı (enable switch)** işlevi görür: `clientId` yapılandırılana kadar analizler tamamen devre dışı bırakılır (ve ölü kod olarak atılır (tree-shaken), aşağıya bakın).
 
-Intlayer'ı kendi başınıza barındırıyorsanız (self-host), analiz otomatik olarak `cms.backendURL`'yi paylaştığı için kendi örneğinize (instance) işaret eder.
+Intlayer'ı kendi başınıza barındırıyorsanız (self-host), analiz otomatik olarak `studio.backendURL`'yi paylaştığı için kendi örneğinize (instance) işaret eder.
 
 ### Devre dışı bırakma
 
@@ -438,7 +438,7 @@ Intlayer görsel editöründeki oturumlar asla sayılmaz.
 
 ## Gösterge Paneli (Dashboard): Analytics sayfası
 
-Projeniz olayları topladıktan sonra, [Intlayer gösterge paneli (dashboard)](https://app.intlayer.org/analytics) içindeki **Analytics** sayfası (bir proje seçildikten sonra kenar çubuğunda (sidebar) görünür) şunları gösterir:
+Projeniz olayları topladıktan sonra, [Intlayer Studio](https://studio.intlayer.org/analytics) içindeki **Analytics** sayfası (bir proje seçildikten sonra kenar çubuğunda (sidebar) görünür) şunları gösterir:
 
 - **Aktif kullanıcılar**: seçilen hareketli penceredeki (7 / 30 / 90 gün) benzersiz (distinct) ziyaretçiler.
 - **Bugünkü kullanıcılar** ve **son 7 gündeki kullanıcılar**.
@@ -450,7 +450,7 @@ Projeniz olayları topladıktan sonra, [Intlayer gösterge paneli (dashboard)](h
 ## Faydalı bağlantılar (Useful links)
 
 - [Dinamik Sözlükler - Koleksiyonlar ve Varyantlar (Dynamic Dictionaries)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
-- [Intlayer CMS - CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 - [Intlayer Görsel Düzenleyici (Visual Editor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Yapılandırma Referansı (Configuration Reference)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 - [Kendi Başına Barındırma (Self-Hosting) Kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)

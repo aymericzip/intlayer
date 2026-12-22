@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra: власний хостинг Intlayer CMS"
-description: "Встановіть десктопний застосунок Intlayer або розгорніть Intlayer CMS у себе в Docker: єдиним контейнером або стеком Docker Compose."
+title: "intlayer init infra: власний хостинг Intlayer Studio"
+description: "Встановіть десктопний застосунок Intlayer або розгорніть Intlayer Studio у себе в Docker: єдиним контейнером або стеком Docker Compose."
 keywords:
   - CLI
   - Інфраструктура
@@ -11,7 +11,7 @@ keywords:
   - Десктопний застосунок
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -119,7 +119,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Якщо вказано домен (наприклад, `example.org`), інсталятор пропонує `https://cms.example.org`, `https://back.example.org` і `https://s3.example.org/intlayer` для панелі керування, API та об’єктного сховища, записує їх у файл середовища та перемикає команду запуску на збірку з репозиторію, оскільки опублікований образ панелі керування працює лише на `localhost`. Див. [Власний домен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md#custom-domain).
+Якщо вказано домен (наприклад, `example.org`), інсталятор пропонує `https://studio.example.org`, `https://back.example.org` і `https://s3.example.org/intlayer` для панелі керування, API та об’єктного сховища, записує їх у файл середовища та перемикає команду запуску на збірку з репозиторію, оскільки опублікований образ панелі керування працює лише на `localhost`. Див. [Власний домен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md#custom-domain).
 
 - [Власний домен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md#custom-domain)
 
@@ -166,4 +166,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [Посібник із власного хостингу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md)
 - [Ініціалізація Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)

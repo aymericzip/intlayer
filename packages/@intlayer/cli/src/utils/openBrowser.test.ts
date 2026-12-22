@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { getOpenBrowserCommand } from './openBrowser';
 
 describe('getOpenBrowserCommand', () => {
-  const url = 'https://app.intlayer.org/auth?a=1&b=2';
+  const url = 'https://studio.intlayer.org/auth?a=1&b=2';
 
   it('passes an empty window title to `start` on Windows', () => {
     expect(getOpenBrowserCommand(url, 'win32')).toBe(`start "" "${url}"`);

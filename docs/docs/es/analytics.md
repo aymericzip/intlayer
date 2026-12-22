@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Analytics: exposición de contenido y tests A/B"
 description: Descubre cómo @intlayer/analytics rastrea las vistas de páginas/configuraciones regionales y la exposición del contenido, y cómo usarlo para ejecutar pruebas A/B en tu contenido de Intlayer.
@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // También usado como clave de proyecto de analíticas
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // También usado como endpoint de ingesta de analíticas
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`: la URL base a la que se envían los eventos de analíticas (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: la URL base a la que se envían los eventos de analíticas (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: la clave pública del proyecto atribuida a cada evento ingerido. También actúa como el **interruptor de encendido**: las analíticas permanecen totalmente desactivadas (y eliminadas del código final) hasta que se configura el `clientId`.
 
-Si autoalojas Intlayer, las analíticas apuntan automáticamente a tu propia instancia, ya que comparte `cms.backendURL`.
+Si autoalojas Intlayer, las analíticas apuntan automáticamente a tu propia instancia, ya que comparte `studio.backendURL`.
 
 ### Cómo desactivarlas
 
@@ -438,7 +438,7 @@ Las sesiones dentro del editor visual de Intlayer nunca se cuentan.
 
 ## Panel de control: Página de Analíticas
 
-Una vez que tu proyecto haya recopilado eventos, la página de **Analytics** en el [panel de control de Intlayer](https://app.intlayer.org/analytics) (visible en la barra lateral una vez que se selecciona un proyecto) muestra:
+Una vez que tu proyecto haya recopilado eventos, la página de **Analytics** en [Intlayer Studio](https://studio.intlayer.org/analytics) (visible en la barra lateral una vez que se selecciona un proyecto) muestra:
 
 - **Usuarios activos**: visitantes únicos durante el período móvil seleccionado (7 / 30 / 90 días).
 - **Usuarios hoy** y **usuarios en los últimos 7 días**.
@@ -450,7 +450,7 @@ Una vez que tu proyecto haya recopilado eventos, la página de **Analytics** en 
 ## Enlaces útiles
 
 - [Diccionarios Dinámicos - Colecciones y Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md)
-- [CMS de Intlayer - SDK del CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [Intlayer Studio - SDK de Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 - [Editor Visual de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Referencia de Configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 - [Guía de Autoalojamiento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md)

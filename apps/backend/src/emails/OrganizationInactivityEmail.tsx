@@ -281,8 +281,8 @@ export const createOrganizationInactivityEmail = (locale?: Locale) => {
     username: 'aymericzip',
     organizationName: 'Acme',
     deletionDate: '2026-12-20T10:00:00.000Z',
-    loginUrl: 'https://app.intlayer.org/auth/login',
-    supportUrl: 'https://app.intlayer.org/support',
+    loginUrl: 'https://studio.intlayer.org/auth/login',
+    supportUrl: 'https://studio.intlayer.org/support',
   } satisfies OrganizationInactivityEmailProps;
 
   return OrganizationInactivityEmail;

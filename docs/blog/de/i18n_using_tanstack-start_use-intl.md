@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "TanStack Start i18n mit use-intl: Vollständiger Leitfaden 2026"
 description: "Übersetzen Sie Ihre TanStack Start-App mit use-intl: Locale-Routing, typisierte Nachrichten, SSR, hreflang, Sitemap und robots.txt sowie echte Benchmark-Daten zur Bundle-Größe."
@@ -1149,7 +1149,7 @@ use-intl rendert Übersetzungen, hilft Ihnen jedoch nicht bei deren **Erstellung
 - **Fehlende Übersetzungen testen** in CI oder Unit-Tests. Siehe [Übersetzungen testen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/testing.md).
 - **Mit KI übersetzen** unter Verwendung Ihres eigenen API-Schlüssels und Providers: `npx intlayer fill` übersetzt fehlende Schlüssel unter Berücksichtigung des Kontexts Ihrer App. Siehe [Auto-Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/autoFill.md) und das [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md).
 - **Behalten Sie Ihre JSON-Dateien** als Source of Truth mit den [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md).
-- **Inhalte visuell bearbeiten** mit dem [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) und dem [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md), sodass auch Nicht-Entwickler Übersetzungen pflegen können.
+- **Inhalte visuell bearbeiten** mit dem [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) und dem [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md), sodass auch Nicht-Entwickler Übersetzungen pflegen können.
 - **Ihrem KI-Agenten Kontext bereitstellen** mit dem [MCP-Server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md) und [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md).
 - **Ihre veröffentlichte Website scannen** auf fehlende `hreflang`-Tags, fehlerhafte Canonicals und Sprachlecks mit dem [Scan-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/scan.md).
 

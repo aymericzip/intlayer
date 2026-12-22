@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - Guia completo para traduzir seu app Next.js no Vite"
 description: "Configure o Intlayer com o vinext, a API do Next.js sobre o Vite: roteamento por idioma com proxy.ts, Server e Client Components, metadados localizados, sitemap e deploy no Cloudflare Workers."
 keywords:
@@ -74,17 +74,17 @@ Manter o conteúdo junto do componente **reduz o contexto necessário** para os 
 </Accordion>
 <Accordion header="Automação">
 
-Traduza no seu pipeline de CI/CD com o LLM de sua escolha, com o custo no seu provedor de IA. O Intlayer também oferece um **compilador** para automatizar a extração de conteúdo e uma [plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md) para **traduzir em segundo plano**.
+Traduza no seu pipeline de CI/CD com o LLM de sua escolha, com o custo no seu provedor de IA. O Intlayer também oferece um **compilador** para automatizar a extração de conteúdo e um[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) para **traduzir em segundo plano**.
 
-- [Plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)
+- [Plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Escalando com quem não é desenvolvedor">
 
-O Intlayer oferece um **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) auto-hospedado** e um **[CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)** para gerenciar conteúdo multilíngue em **tempo real** com tradutores e redatores. O conteúdo pode ser armazenado localmente e/ou remotamente.
+O Intlayer oferece um **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) auto-hospedado** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)** para gerenciar conteúdo multilíngue em **tempo real** com tradutores e redatores. O conteúdo pode ser armazenado localmente e/ou remotamente.
 
 - [Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)
-- [CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Instale a **[extensão oficial do Intlayer para VS Code](https://marketplace.vis
 
 ### Indo além
 
-Adicione o [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) ou externalize seu conteúdo com o [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md).
+Adicione o [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) ou externalize seu conteúdo com o [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md).
 
 - [Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
 
 ## Perguntas frequentes
 
@@ -1091,7 +1091,7 @@ Execute `npx intlayer test` na CI. Ele falha o build quando falta conteúdo em u
 </Question>
 <Question title="O Intlayer é gratuito e de código aberto?">
 
-Sim. O Intlayer é de código aberto sob a licença Apache 2.0, e a biblioteca, a CLI, o editor visual e o compilador são gratuitos, inclusive para uso comercial. O CMS hospedado é um serviço pago opcional e também pode ser [auto-hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
+Sim. O Intlayer é de código aberto sob a licença Apache 2.0, e a biblioteca, a CLI, o editor visual e o compilador são gratuitos, inclusive para uso comercial. O Studio hospedado é um serviço pago opcional e também pode ser [auto-hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md).
 
 - [Auto-hospedado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md)
 

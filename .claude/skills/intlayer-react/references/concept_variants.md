@@ -10,7 +10,7 @@ keywords:
   - Feature Flags
   - Dynamic Content
   - Dynamic Records
-  - CMS
+  - Studio
   - Intlayer
   - Internationalization
 slugs:
@@ -43,7 +43,7 @@ A **variant** is a set of content files that share the same dictionary `key` but
 The `variant` value can take **two forms**:
 
 - **A string**: a single named alternative (A/B tests, seasonal banners, feature flags).
-- **An object**: a structured discriminator addressed by a set of fields (CMS records, user-specific copy, any content keyed by an opaque ID). The whole object is the identity: the selector must provide an **equal** object to resolve the entry.
+- **An object**: a structured discriminator addressed by a set of fields (Studio records, user-specific copy, any content keyed by an opaque ID). The whole object is the identity: the selector must provide an **equal** object to resolve the entry.
 
 > The object form replaces the former `meta` field. Anywhere you previously wrote `meta: { id, … }`, write `variant: { id, … }`, and select it with `{ variant: { id, … } }`.
 
@@ -281,7 +281,7 @@ const content = useIntlayer("hero-banner", {
 
 ## Object (structured) variants
 
-An object variant addresses content by an arbitrary set of key-value pairs declared in the `variant` field, making it possible to model CMS records, user-specific copy, or any content whose key is an opaque ID. The **whole object** is the identity: the selector must provide an equal object for the entry to resolve.
+An object variant addresses content by an arbitrary set of key-value pairs declared in the `variant` field, making it possible to model Studio records, user-specific copy, or any content whose key is an opaque ID. The **whole object** is the identity: the selector must provide an equal object for the entry to resolve.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";

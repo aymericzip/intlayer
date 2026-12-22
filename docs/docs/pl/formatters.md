@@ -58,19 +58,19 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Przegląd
 
-Intlayer dostarcza zestaw lekkich helperów opartych na natywnych API `Intl`, oraz opakowanie `Intl` z pamięcią podręczną, które zapobiega wielokrotnemu tworzeniu ciężkich formatterów. Te narzędzia są w pełni świadome lokalizacji i mogą być używane z głównego pakietu `intlayer`.
+Intlayer dostarcza zestaw lekkich helperów opartych na natywnych API `Intl`, oraz opakowanie `Intl` z pamięcią podręczną, które zapobiega wielokrotnemu tworzeniu ciężkich formatterów. Te narzędzia są w pełni świadome lokalizacji i mogą być używane z `intlayer/format`.
 
 **W przypadku React, Vue i innych frameworków**, użyj hooks/composables specyficznych dla danego frameworku, które automatycznie wiążą się z kontekstem locale Twojej aplikacji:
 
-| Framework                | Import                         |
-| ------------------------ | ------------------------------ |
-| **React** (client)       | `react-intlayer/format`        |
-| **React** (server)       | `react-intlayer/server/format` |
-| **Next.js** (client)     | `next-intlayer/client/format`  |
-| **Next.js** (server)     | `next-intlayer/server/format`  |
-| **Vue**                  | `vue-intlayer/format`          |
-| **Preact**               | `preact-intlayer/format`       |
-| **Vanilla JS / Node.js** | `intlayer` (bez providera)     |
+| Framework                | Import                            |
+| ------------------------ | --------------------------------- |
+| **React** (client)       | `react-intlayer/format`           |
+| **React** (server)       | `react-intlayer/server/format`    |
+| **Next.js** (client)     | `next-intlayer/client/format`     |
+| **Next.js** (server)     | `next-intlayer/server/format`     |
+| **Vue**                  | `vue-intlayer/format`             |
+| **Preact**               | `preact-intlayer/format`          |
+| **Vanilla JS / Node.js** | `intlayer/format` (bez providera) |
 
 ## Która lokalizacja jest używana?
 
@@ -82,7 +82,7 @@ Gdy przekazujesz opcję `locale`, ma ona zawsze pierwszeństwo. W przeciwnym raz
 4. **`defaultLocale`** z Twojej konfiguracji.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Zapisana lokalizacja: fr
 number(1234.5); // "1 234,5"
@@ -99,15 +99,6 @@ Poza providerem lub integracją serwerową serwer formatuje z `defaultLocale`, a
 
 ```ts
 import {
-  Intl,
-  number,
-  percentage,
-  currency,
-  date,
-  relativeTime,
-  units,
-  compact,
-  list,
   getLocaleName,
   getLocaleLang,
   getLocaleFromPath,
@@ -118,6 +109,17 @@ import {
   getTranslation,
   getIntlayer,
 } from "intlayer";
+import {
+  Intl,
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+} from "intlayer/format";
 ```
 
 ### Dostępne Hooks
@@ -330,7 +332,7 @@ const languageName = displayNames.of("fr"); // "French" (lub zlokalizowana nazwa
 
 ## Vanilla JS / Node.js Formatters
 
-W kontekstach bez frameworka, importuj formatters bezpośrednio z `intlayer`. Opcja `locale` jest opcjonalna: bez niej używana jest lokalizacja żądania, następnie zapisana lokalizacja, a na końcu `defaultLocale`.
+W kontekstach bez frameworka, importuj formatters bezpośrednio z `intlayer/format`. Opcja `locale` jest opcjonalna: bez niej używana jest lokalizacja żądania, następnie zapisana lokalizacja, a na końcu `defaultLocale`.
 
 ### Funkcje formatujące
 
@@ -442,10 +444,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-Eksportowany `Intl` z `intlayer` jest buforowanym wrapperem wokół globalnego `Intl`. Memoizuje instancje formaterów (`NumberFormat`, `DateTimeFormat`, itp.) aby uniknąć wielokrotnego ich konstruowania, co poprawia wydajność.
+Eksportowany `Intl` z `intlayer/format` jest buforowanym wrapperem wokół globalnego `Intl`. Memoizuje instancje formaterów (`NumberFormat`, `DateTimeFormat`, itp.) aby uniknąć wielokrotnego ich konstruowania, co poprawia wydajność.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Formatowanie liczb
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -475,7 +477,7 @@ pluralRules.select(2); // "other"
 Dla zlokalizowanych nazw języków, regionów, walut i skryptów:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -489,7 +491,7 @@ regionNames.of("US"); // "États-Unis"
 Do porównywania i sortowania ciągów znaków z uwzględnieniem locale:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -505,7 +507,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Do określania form liczby mnogiej w różnych ustawieniach regionalnych:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"

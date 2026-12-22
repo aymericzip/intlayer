@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "NestJS i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in NestJS einrichten: Locale pro Request erkennen, Controller-Antworten und Validierungsmeldungen übersetzen, durchgehend typisiert."
@@ -81,7 +81,7 @@ Er erkennt NestJS und Ihren Paketmanager und führt dann Folgendes aus:
 - registriert die Intlayer-Middleware in `src/main.ts` (`app.use(intlayer())`)
 - registriert die Lint- und Prettier-Plugins von Intlayer, wenn Ihr Projekt ESLint, oxlint oder Prettier verwendet
 
-Mit `--interactive` fragt er außerdem, wie Sie Ihre Inhalte deklarieren, und bietet dann optionale Tools an: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und CMS.
+Mit `--interactive` fragt er außerdem, wie Sie Ihre Inhalte deklarieren, und bietet dann optionale Tools an: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und Studio.
 
 > KI-Agenten und CI-Jobs können keine Prompts beantworten: Führen Sie `npx intlayer init` ohne `--interactive` aus.
 
@@ -289,7 +289,7 @@ Um dies zu tun, können Sie die folgenden Anweisungen zu Ihrer `.gitignore`-Date
 
 <Question title="Welche verschiedenen Lösungen gibt es, um ein NestJS-Backend zu internationalisieren?">
 
-NestJS hat `nestjs-i18n`, was die übliche Wahl ist und JSON- oder YAML-Kataloge mit einem anfragebezogenen Service abdeckt. Die Alternative ist `Intlayer` über `express-intlayer`, das denselben deklarierten Inhalt wie Ihr Frontend verwendet, gegen Ihre Wörterbücher typisiert ist und mit KI-Übersetzung und einem CMS kommt.
+NestJS hat `nestjs-i18n`, was die übliche Wahl ist und JSON- oder YAML-Kataloge mit einem anfragebezogenen Service abdeckt. Die Alternative ist `Intlayer` über `express-intlayer`, das denselben deklarierten Inhalt wie Ihr Frontend verwendet, gegen Ihre Wörterbücher typisiert ist und mit KI-Übersetzung und Intlayer Studio kommt.
 
 Der Grund, das Backend überhaupt zu internationalisieren, ist, dass ein großer Teil des Textes, den ein Nutzer liest, nie durch das Frontend läuft: API-Fehlermeldungen, Transaktions-E-Mails, Push-Benachrichtigungen, SMS und PDF-Exporte. Diese brauchen die Sprache des Empfängers, aufgelöst pro Anfrage statt pro Sitzung.
 
@@ -404,9 +404,9 @@ Ja, und das ist das übliche Setup. `express-intlayer` funktioniert zusammen mit
 </Question>
 <Question title="Ist Intlayer kostenlos und Open Source?">
 
-Ja, unter der Apache-2.0-Lizenz, kommerzielle Nutzung eingeschlossen. Das gehostete [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md) ist ein optionaler kostenpflichtiger Dienst, der auch [selbst gehostet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md) werden kann.
+Ja, unter der Apache-2.0-Lizenz, kommerzielle Nutzung eingeschlossen. Das gehostete [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) ist ein optionaler kostenpflichtiger Dienst, der auch [selbst gehostet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md) werden kann.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 - [selbst gehostet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md)
 
 </Question>

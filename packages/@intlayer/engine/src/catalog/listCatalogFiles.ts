@@ -1,15 +1,11 @@
 import { basename, extname, resolve } from 'node:path';
-import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import { colorizePath, getAppLogger } from '@intlayer/config/logger';
 import { camelCaseToKebabCase, escapeRegExp } from '@intlayer/config/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import fg from 'fast-glob';
 import { applyKeyPattern } from '../contentRules/componentRule';
-import {
-  getExclusionGlobs,
-  isPathExcluded,
-} from '../contentRules/excludedPath';
+import { getExclusionGlobs } from '../contentRules/excludedPath';
 import {
   type ContentFileMatch,
   findRuleForContentFile,
@@ -164,45 +160,45 @@ export const listCatalogFiles = async (
   configuration: IntlayerConfig
 ): Promise<CatalogFile[]> => {
   const rules = await resolveContentRules(configuration);
-  const patterns = new Set(
-    getCatalogPaths(rules).flatMap(({ contentPath }) =>
-      contentPath.patterns.map(({ source }) => source)
-    )
-  );
+  const catalogPaths = getCatalogPaths(rules);
 
-  if (patterns.size === 0) return [];
+  if (catalogPaths.length === 0) return [];
 
   const { baseDir } = configuration.system;
-  const excludedPath = configuration.build?.excludedPath ?? EXCLUDED_PATHS;
-  const ignore = getExclusionGlobs(excludedPath);
-  const globsByDirectory = new Map<string, string[]>();
+  // One walk per directory and exclusion list, whatever the number of rules
+  const walks = new Map<
+    string,
+    { directory: string; exclude: string[]; globs: Set<string> }
+  >();
 
   // An explicit directory wins over the exclusion that contains it (`dist`)
-  for (const pattern of patterns) {
-    const directory = getStaticDirectory(pattern);
-    const globs = globsByDirectory.get(directory) ?? [];
+  for (const { rule, contentPath } of catalogPaths) {
+    for (const { source } of contentPath.patterns) {
+      const directory = getStaticDirectory(source);
+      const walkKey = JSON.stringify([directory, rule.exclude]);
+      const walk = walks.get(walkKey) ?? {
+        directory,
+        exclude: rule.exclude,
+        globs: new Set<string>(),
+      };
 
-    globs.push(
-      toGlob(directory ? pattern.slice(directory.length + 1) : pattern)
-    );
-    globsByDirectory.set(directory, globs);
+      walk.globs.add(
+        toGlob(directory ? source.slice(directory.length + 1) : source)
+      );
+      walks.set(walkKey, walk);
+    }
   }
 
   const filePaths = await Promise.all(
-    [...globsByDirectory].map(async ([relativeDirectory, globs]) => {
-      const directory = resolve(baseDir, relativeDirectory);
-      const directoryFilePaths = await fg(globs, {
-        cwd: directory,
-        ignore,
-        absolute: true,
-        dot: true,
-      });
-
-      return directoryFilePaths.filter(
-        (filePath) =>
-          !isPathExcluded(filePath, { baseDir, directory, excludedPath })
-      );
-    })
+    [...walks.values()].map(
+      ({ directory: relativeDirectory, exclude, globs }) =>
+        fg([...globs], {
+          cwd: resolve(baseDir, relativeDirectory),
+          ignore: getExclusionGlobs(exclude),
+          absolute: true,
+          dot: true,
+        })
+    )
   );
 
   const files = [...new Set(filePaths.flat())].sort().flatMap((filePath) => {

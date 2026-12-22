@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "Intlayer Agent Skills для ШІ-агентів розробки"
 description: "Дайте своєму ШІ-агенту навички Intlayer: посібники з налаштування контенту, метаданих, sitemap і server actions."
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- Дозволяє агенту інтегрувати та керувати віддаленим контентом, забезпечуючи живу синхронізацію та робочі проекти віддаленого перекладу через Intlayer CMS.
+- Дозволяє агенту інтегрувати та керувати віддаленим контентом, забезпечуючи живу синхронізацію та робочі проекти віддаленого перекладу через Intlayer Studio.
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Навчає агента оголошувати типізовані прапорці функцій у `intlayer.config.ts`, читати їхні значення за допомогою `useFlag` або `getFlag` у будь-якому фреймворку й змінювати їх із CMS через Live Sync без повторної збірки.
+- Навчає агента оголошувати типізовані прапорці функцій у `intlayer.config.ts`, читати їхні значення за допомогою `useFlag` або `getFlag` у будь-якому фреймворку й змінювати їх із Studio через Live Content без повторної збірки.

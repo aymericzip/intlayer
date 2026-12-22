@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Arquivos de declaração de conteúdo (.content.ts)"
 description: "Declare seu conteúdo multilíngue em arquivos .content ao lado dos componentes: formatos suportados, extensões e como o Intlayer os encontra."
@@ -591,7 +591,7 @@ O modo de importação determina como seu dicionário é importado em sua aplica
 
 - `'static'`: O dicionário é importado estaticamente no momento da compilação. Este é o modo padrão.
 - `'dynamic'`: O dicionário é importado dinamicamente em tempo de execução usando a API de suspense.
-- `'fetch'`: O dicionário é importado dinamicamente usando a API de sincronização ao vivo.
+- `'fetch'`: O dicionário é importado dinamicamente usando a API do Live Content.
 
 Se definido, esta propriedade substitui o `importMode` global definido em `the `dictionary`property of`intlayer.config.ts``.
 

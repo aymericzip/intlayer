@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: intlayer 包 文档
 description: Intlayer 的核心包，为国际化提供基础函数和类型，用于多语言内容管理。
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "移除已弃用的导出"
   - version: 9.11.0
     date: 2026-12-12
     changes: "使用 `await getIntlayer` 取代已弃用的 `getIntlayerAsync`"
@@ -62,13 +65,11 @@ bun add intlayer
 import "intlayer";
 ```
 
-| 变量               | 类型                   | 说明                                                         | 相关文档                                                                                                                |
-| ------------------ | ---------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | Intlayer 的配置对象。                                        | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | 返回 Intlayer 配置对象。(**已弃用**：请改用 `configuration`) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | 所有受支持的 locales 列表。                                  | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | 所有必需的 locales 列表。                                    | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | 默认语言/区域设置。                                          | -                                                                                                                       |
+| 变量              | 类型        | 说明                        | 相关文档 |
+| ----------------- | ----------- | --------------------------- | -------- |
+| `locales`         | `Locales[]` | 所有受支持的 locales 列表。 | -        |
+| `requiredLocales` | `Locales[]` | 所有必需的 locales 列表。   | -        |
+| `defaultLocale`   | `Locales`   | 默认语言/区域设置。         | -        |
 
 ### 类型
 
@@ -78,15 +79,14 @@ import "intlayer";
 import "intlayer";
 ```
 
-| 类型                  | 描述                                   |
-| --------------------- | -------------------------------------- |
-| `Dictionary`          | 用于定义字典结构的字典类型。           |
-| `DeclarationContent`  | （**已弃用**）请改用 `Dictionary<T>`。 |
-| `IntlayerConfig`      | 定义 Intlayer 配置的类型。             |
-| `ContentNode`         | 字典内容中的节点。                     |
-| `Locale`              | 表示 locale 的类型。                   |
-| `LocalesValues`       | locale 的可能取值。                    |
-| `StrictModeLocaleMap` | 具有严格类型检查的 locale 映射。       |
+| 类型                  | 描述                             |
+| --------------------- | -------------------------------- |
+| `Dictionary`          | 用于定义字典结构的字典类型。     |
+| `IntlayerConfig`      | 定义 Intlayer 配置的类型。       |
+| `ContentNode`         | 字典内容中的节点。               |
+| `Locale`              | 表示 locale 的类型。             |
+| `LocalesValues`       | locale 的可能取值。              |
+| `StrictModeLocaleMap` | 具有严格类型检查的 locale 映射。 |
 
 ### 内容函数
 
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | 处理类似字典的对象（键、内容）。处理 `t()` 翻译、枚举等。                                       | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | 从按区域设置加载器映射中加载字典的单个区域设置块，然后进行处理。                                | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | 基于 `getDictionary`，但从生成的声明中注入字典的优化版本。使用 `await` 时仅加载请求的区域设置。 | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | 自 v9.11 起已弃用：请使用 `await getIntlayer`。                                                 | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayerAsync.md)     |
 
 ### 本地化实用工具
 
@@ -144,12 +143,12 @@ import "intlayer";
 import "intlayer";
 ```
 
-| 函数                   | 类型       | 描述                       |
-| ---------------------- | ---------- | -------------------------- |
-| `getBrowserLocale`     | `Function` | 检测浏览器的首选区域设置。 |
-| `getCookie`            | `Function` | 检索 cookie 值。           |
-| `getLocaleFromStorage` | `Function` | 从存储中检索区域设置。     |
-| `setLocaleInStorage`   | `Function` | 将区域设置保存到存储中。   |
+| 函数                                                        | 类型       | 描述                       |
+| ----------------------------------------------------------- | ---------- | -------------------------- |
+| `getBrowserLocale`                                          | `Function` | 检测浏览器的首选区域设置。 |
+| `getCookie`                                                 | `Function` | 检索 cookie 值。           |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | 从存储中检索区域设置。     |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | 将区域设置保存到存储中。   |
 
 ### 格式化器
 

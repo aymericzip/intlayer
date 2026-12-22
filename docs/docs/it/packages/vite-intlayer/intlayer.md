@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: Documentazione del plugin Vite intlayer | vite-intlayer
 description: Scopri come utilizzare il plugin intlayer per il pacchetto vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Rimozione degli export deprecati"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Il compilatore non ha più bisogno di `compiler.output`"
@@ -165,10 +168,3 @@ Durante una build di produzione il plugin aggiunge:
 - **intlayerMinify** – compatta il JSON del dizionario e facoltativamente offusca i nomi dei campi.
 
 Questi sono inattivi in modalità di sviluppo.
-
-## Alias deprecati
-
-| Esportazione deprecata | Sostituzione |
-| ---------------------- | ------------ |
-| `intlayerPlugin`       | `intlayer`   |
-| `intLayerPlugin`       | `intlayer`   |

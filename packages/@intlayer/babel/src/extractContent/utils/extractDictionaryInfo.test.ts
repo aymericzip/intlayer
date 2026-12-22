@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { ContentRule } from '@intlayer/types/contentRule';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { resolveContentFilePaths } from './extractDictionaryInfo';
 
@@ -29,9 +28,13 @@ const baseDir = '/project';
 const configuration = {
   system: { baseDir },
   internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-  content: [
-    { code: 'src/**', content: '/src/i18n/{{locale}}/{{key}}.content.json' },
-  ],
+  content: {
+    rules: [
+      { code: 'src/**', content: '/src/i18n/{{locale}}/{{key}}.content.json' },
+    ],
+    exclude: [],
+    codeDirectories: [],
+  },
 } as unknown as IntlayerConfig;
 
 const mockExistingDictionaries = (dictionaries: Dictionary[]) =>
@@ -115,13 +118,17 @@ describe('resolveContentFilePaths', () => {
   it('gives a module-scope dictionary its own file when the pattern ignores the key', async () => {
     const fileNameConfiguration = {
       ...configuration,
-      content: [
-        {
-          code: 'src/**',
-          content: ({ fileName, locale }) =>
-            `/locales/${locale}/${fileName}.content.json`,
-        },
-      ] satisfies ContentRule[],
+      content: {
+        rules: [
+          {
+            code: 'src/**',
+            content: ({ fileName, locale }) =>
+              `/locales/${locale}/${fileName}.content.json`,
+          },
+        ],
+        exclude: [],
+        codeDirectories: [],
+      } satisfies IntlayerConfig['content'],
     } as unknown as IntlayerConfig;
 
     const component = await resolveContentFilePaths(

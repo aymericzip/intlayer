@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: توثيق حزمة react-intlayer
 description: تنفيذ خاص بـ React لـ Intlayer، يوفّر hooks و providers لتطبيقات React.
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "إزالة التصديرات المهملة"
   - version: 10.0.0
     date: 2026-06-23
     changes: "إضافة أداة usePathname"
@@ -44,11 +47,11 @@ npm install react-intlayer
 import "react-intlayer";
 ```
 
-| المكوّن                   | الوصف                                                                                     | المستند ذي الصلة                                                                                                              |
-| ------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `IntlayerProvider`        | المزود الرئيسي الذي يلف تطبيقك ويوفر سياق Intlayer. يتضمن دعم المحرر بشكل افتراضي.        | [IntlayerProvider](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/IntlayerProvider.md) |
+| المكوّن                    | الوصف                                                                                  | المستند ذي الصلة                                                                                                              |
+| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `IntlayerProvider`        | المزود الرئيسي الذي يلف تطبيقك ويوفر سياق Intlayer. يتضمن دعم المحرر بشكل افتراضي.     | [IntlayerProvider](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/IntlayerProvider.md) |
 | `IntlayerProviderContent` | مكوّن مزود يركّز على المحتوى بدون ميزات المحرر. استخدمه عندما لا تحتاج إلى المحرر البصري. | -                                                                                                                             |
-| `HTMLProvider`            | مزود لإعدادات التدويل المتعلقة بـ HTML. يسمح بتجاوز المكونات الخاصة بعناصر HTML.          | -                                                                                                                             |
+| `HTMLProvider`            | مزود لإعدادات التدويل المتعلقة بـ HTML. يسمح بتجاوز المكونات الخاصة بعناصر HTML.        | -                                                                                                                             |
 
 ### هوكس
 
@@ -58,25 +61,24 @@ import "react-intlayer";
 import "react-intlayer";
 ```
 
-| Hook                   | الوصف                                                                                                                           | المستند المرتبط                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `useHTMLRenderer`      | هوك للحصول على دالة عرض HTML مُكوّنة مسبقًا.                                                                                    | -                                                                                                                       |
-| `useMarkdownRenderer`  | هوك للحصول على دالة عرض Markdown مُكوّنة مسبقًا.                                                                                | -                                                                                                                       |
-| `useIntlayer`          | Hook على جانب العميل يختار قاموسًا واحدًا بواسطة مفتاحه ويُعيد محتواه. يستخدم قيمة locale من السياق إذا لم تُزوَّد.             | [useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useIntlayer.md)     |
-| `useDictionary`        | هو Hook يقوم بتحويل كائن القاموس ويعيد المحتوى للـlocale الحالي. يعالج ترجمات `t()`، والـenumerations، وما إلى ذلك.             | [useDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useDictionary.md) |
-| `useDictionaryAsync`   | هو Hook يتعامل مع القواميس غير المتزامنة. يقبل خريطة قواميس معتمدة على Promise ويحلّها للـlocale الحالي.                        | -                                                                                                                       |
-| `useDictionaryDynamic` | هوك يتعامل مع القواميس الديناميكية التي تُحمّل بواسطة المفتاح. يستخدم React Suspense داخليًا لحالات التحميل.                    | -                                                                                                                       |
-| `useLocale`            | هوك على جهة العميل للحصول على الـlocale الحالية، الـlocale الافتراضية، الـlocales المتاحة، ودالة لتحديث الـlocale.              | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useLocale.md)         |
-| `useLocaleBase`        | Hook للحصول على اللغة الحالية وجميع الحقول المتعلقة بها (locale, defaultLocale, availableLocales, setLocale) من السياق.         | -                                                                                                                       |
-| `usePathname`          | خطاف (Hook) يعيد مسار الرابط (pathname) الحالي مع إزالة جزء الإعداد المحلي. يتفاعل مع تنقل المتصفح عبر `popstate`.              | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/usePathname.md)     |
+| Hook                   | الوصف                                                                                                                         | المستند المرتبط                                                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `useHTMLRenderer`      | هوك للحصول على دالة عرض HTML مُكوّنة مسبقًا.                                                                                     | -                                                                                                                       |
+| `useMarkdownRenderer`  | هوك للحصول على دالة عرض Markdown مُكوّنة مسبقًا.                                                                                 | -                                                                                                                       |
+| `useIntlayer`          | Hook على جانب العميل يختار قاموسًا واحدًا بواسطة مفتاحه ويُعيد محتواه. يستخدم قيمة locale من السياق إذا لم تُزوَّد.                 | [useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useIntlayer.md)     |
+| `useDictionary`        | هو Hook يقوم بتحويل كائن القاموس ويعيد المحتوى للـlocale الحالي. يعالج ترجمات `t()`، والـenumerations، وما إلى ذلك.           | [useDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useDictionary.md) |
+| `useDictionaryAsync`   | هو Hook يتعامل مع القواميس غير المتزامنة. يقبل خريطة قواميس معتمدة على Promise ويحلّها للـlocale الحالي.                       | -                                                                                                                       |
+| `useDictionaryDynamic` | هوك يتعامل مع القواميس الديناميكية التي تُحمّل بواسطة المفتاح. يستخدم React Suspense داخليًا لحالات التحميل.                      | -                                                                                                                       |
+| `useLocale`            | هوك على جهة العميل للحصول على الـlocale الحالية، الـlocale الافتراضية، الـlocales المتاحة، ودالة لتحديث الـlocale.             | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useLocale.md)         |
+| `useLocaleBase`        | Hook للحصول على اللغة الحالية وجميع الحقول المتعلقة بها (locale, defaultLocale, availableLocales, setLocale) من السياق.       | -                                                                                                                       |
+| `usePathname`          | خطاف (Hook) يعيد مسار الرابط (pathname) الحالي مع إزالة جزء الإعداد المحلي. يتفاعل مع تنقل المتصفح عبر `popstate`.             | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Hook على جانب العميل لإدارة إعادة كتابة عناوين URL. إذا وُجدت قاعدة إعادة كتابة للمسار الحالي والlocale، فسيتم تحديث عنوان URL. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useRewriteURL.md) |
-| `useI18n`              | هوك يوفر دالة ترجمة `t()` للوصول إلى محتوى متداخل عبر المفتاح. يحاكي نمط i18next/next-intl.                                     | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useI18n.md)             |
-| `useIntl`              | هوك يوفر كائن `Intl` مربوط بالـ locale. يقوم بحقن الـ locale الحالي تلقائيًا ويستخدم تخزينًا مؤقتًا محسّنًا.                    | -                                                                                                                       |
-| `useLocaleStorage`     | هوك يوفر ثبات اللغة في التخزين المحلي أو في الكوكيز. يعيد دوال getter و setter.                                                 | -                                                                                                                       |
-| `useLocaleCookie`      | Deprecated. استخدم `useLocaleStorage` بدلاً منه. هوك يدير ثبات اللغة في الكوكيز.                                                | -                                                                                                                       |
+| `useI18n`              | هوك يوفر دالة ترجمة `t()` للوصول إلى محتوى متداخل عبر المفتاح. يحاكي نمط i18next/next-intl.                                   | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useI18n.md)             |
+| `useIntl`              | هوك يوفر كائن `Intl` مربوط بالـ locale. يقوم بحقن الـ locale الحالي تلقائيًا ويستخدم تخزينًا مؤقتًا محسّنًا.                       | -                                                                                                                       |
+| `useLocaleStorage`     | هوك يوفر ثبات اللغة في التخزين المحلي أو في الكوكيز. يعيد دوال getter و setter.                                               | -                                                                                                                       |
 | `useLoadDynamic`       | خطاف لتحميل القواميس الديناميكية باستخدام React Suspense. يقبل مفتاحًا ووعدًا، ويخزن النتائج في ذاكرة التخزين المؤقت.           | -                                                                                                                       |
-| `useIntlayerContext`   | خطاف يوفر قيم سياق عميل Intlayer الحالية (locale, setLocale، إلخ).                                                              | -                                                                                                                       |
-| `useHTMLContext`       | Hook للوصول إلى تجاوزات مكونات HTML من سياق `HTMLProvider`.                                                                     | -                                                                                                                       |
+| `useIntlayerContext`   | خطاف يوفر قيم سياق عميل Intlayer الحالية (locale, setLocale، إلخ).                                                            | -                                                                                                                       |
+| `useHTMLContext`       | Hook للوصول إلى تجاوزات مكونات HTML من سياق `HTMLProvider`.                                                                   | -                                                                                                                       |
 
 ### الدوال
 
@@ -86,17 +88,15 @@ import "react-intlayer";
 import "react-intlayer";
 ```
 
-| الدالة               | الوصف                                                                                                                 | الوثيقة ذات الصلة                                                                                  |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `renderHTML`         | أداة مستقلة لعرض HTML خارج المكونات.                                                                                  | -                                                                                                  |
-| `renderMarkdown`     | أداة مستقلة لعرض Markdown خارج المكونات.                                                                              | -                                                                                                  |
-| `t`                  | دالة ترجمة على جانب العميل تُرجع الترجمة للمحتوى متعدد اللغات المزوَّد. تستخدم لغة السياق إذا لم تُحدد.               | [الترجمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/translation.md) |
+| الدالة               | الوصف                                                                                                                | الوثيقة ذات الصلة                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `renderHTML`         | أداة مستقلة لعرض HTML خارج المكونات.                                                                                 | -                                                                                                  |
+| `renderMarkdown`     | أداة مستقلة لعرض Markdown خارج المكونات.                                                                             | -                                                                                                  |
+| `t`                  | دالة ترجمة على جانب العميل تُرجع الترجمة للمحتوى متعدد اللغات المزوَّد. تستخدم لغة السياق إذا لم تُحدد.                  | [الترجمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/translation.md) |
 | `getDictionary`      | يقوم بمعالجة كائنات القاموس ويُعيد المحتوى للـ locale المحددة. يعالج ترجمات `t()`، enumerations، Markdown، HTML، إلخ. | -                                                                                                  |
-| `getIntlayer`        | يسترجع قاموسًا بواسطة مفتاحه من التصريح المُولد ويُعيد محتواه للـ locale المحددة. إصدار مُحسّن من `getDictionary`.    | -                                                                                                  |
+| `getIntlayer`        | يسترجع قاموسًا بواسطة مفتاحه من التصريح المُولد ويُعيد محتواه للـ locale المحددة. إصدار مُحسّن من `getDictionary`.        | -                                                                                                  |
 | `setLocaleInStorage` | يضبط locale في التخزين (local storage أو cookie بناءً على التكوين).                                                   | -                                                                                                  |
-| `setLocaleCookie`    | مُهمل. استخدم `setLocaleInStorage` بدلاً من ذلك. يضبط locale في cookie.                                               | -                                                                                                  |
-| `localeInStorage`    | يسترجع الـ locale من التخزين (local storage أو cookie).                                                               | -                                                                                                  |
-| `localeCookie`       | مهمل. استخدم `localeInStorage` بدلاً منه. يسترجع الـ locale من cookie.                                                | -                                                                                                  |
+| `localeInStorage`    | يسترجع الـ locale من التخزين (local storage أو cookie).                                                              | -                                                                                                  |
 
 ### المكونات
 
@@ -112,7 +112,7 @@ import "react-intlayer";
 import "react-intlayer/markdown";
 ```
 
-| المكوّن            | الوصف                                                                                                    | المستند المرتبط                                                                                                               |
+| المكوّن             | الوصف                                                                                                    | المستند المرتبط                                                                                                               |
 | ------------------ | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `HTMLRenderer`     | يعرض محتوى HTML مع مكونات مخصصة.                                                                         | -                                                                                                                             |
 | `MarkdownProvider` | مزود لسياق عرض Markdown. يتيح تجاوز المكونات المخصصة لعناصر Markdown.                                    | -                                                                                                                             |
@@ -126,8 +126,8 @@ Import:
 import "react-intlayer";
 ```
 
-| النوع          | الوصف                                                                                  |
-| -------------- | -------------------------------------------------------------------------------------- |
+| النوع          | الوصف                                                                                |
+| -------------- | ------------------------------------------------------------------------------------ |
 | `IntlayerNode` | نوع يمثل عقدة في شجرة محتوى Intlayer. يستخدم للتعامل مع المحتوى مع ضمان سلامة الأنواع. |
 
 ### جانب الخادم (react-intlayer/server)
@@ -141,7 +141,7 @@ import "react-intlayer/server";
 | التصدير                  | النوع       | الوصف                                                      |
 | ------------------------ | ----------- | ---------------------------------------------------------- |
 | `IntlayerServerProvider` | `Component` | مزود لعملية العرض على جانب الخادم (server-side rendering). |
-| `IntlayerServer`         | `Component` | غلاف على جانب الخادم لمحتوى Intlayer.                      |
+| `IntlayerServer`         | `Component` | غلاف على جانب الخادم لمحتوى Intlayer.                       |
 | `t`                      | `Function`  | نسخة على جانب الخادم من دالة الترجمة.                      |
 | `useLocale`              | `Hook`      | هوك للوصول إلى اللغة (locale) على جانب الخادم.             |
 | `useIntlayer`            | `Hook`      | نسخة على جانب الخادم من `useIntlayer`.                     |

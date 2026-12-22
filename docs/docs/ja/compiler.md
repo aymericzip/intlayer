@@ -136,9 +136,9 @@ Viteプラグインは自動的に異なるファイルタイプを検出し処�
 
 - **React / JSX / TSX**: ネイティブに対応。
 
-- **Vue**: `vue-intlayer` に含まれる `vue-intlayer/compiler` が処理します。
+- **Vue**: `vue-intlayer` に含まれる `@intlayer/vue-compiler` が処理します。
 
-- **Svelte**: `svelte-intlayer` に含まれる `svelte-intlayer/compiler` が処理します。
+- **Svelte**: `svelte-intlayer` に含まれる `@intlayer/svelte-compiler` が処理します。
 
 - **Pug を使う Vue**（`<template lang="pug">`）: コンパイル用にプロジェクトがすでにインストールしている `pug` パッケージ経由で読み取ります。
 

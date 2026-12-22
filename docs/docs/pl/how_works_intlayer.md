@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Jak działa Intlayer: przegląd architektury"
 description: Dowiedz się, jak Intlayer działa wewnętrznie. Poznaj architekturę i komponenty, które czynią Intlayer potężnym.
@@ -99,11 +99,11 @@ Ten hook zajmie się wykrywaniem lokalizacji za Ciebie i zwróci zawartość dla
 
 ## Zdalna zawartość
 
-Intlayer pozwala na deklarowanie zawartości lokalnie, a następnie eksportowanie jej do CMS, aby mogła być edytowana przez Twój nietechniczny zespół.
+Intlayer pozwala na deklarowanie zawartości lokalnie, a następnie eksportowanie jej do Studio, aby mogła być edytowana przez Twój nietechniczny zespół.
 
-Dzięki temu będziesz mógł przesyłać zawartość do CMS i pobierać ją z CMS do swojej aplikacji, podobnie jak robisz to z kodem za pomocą Git.
+Dzięki temu będziesz mógł przesyłać zawartość do Studio i pobierać ją z Studio do swojej aplikacji, podobnie jak robisz to z kodem za pomocą Git.
 
-Dla zewnętrznych słowników korzystających z CMS, Intlayer wykonuje podstawową operację fetch, aby pobrać zdalne słowniki i scala je z lokalnymi. Jeśli jest to skonfigurowane w Twoim projekcie, Intlayer automatycznie zarządza pobieraniem zawartości z CMS podczas uruchamiania aplikacji (dev) lub budowania (prod).
+Dla zewnętrznych słowników korzystających z Studio, Intlayer wykonuje podstawową operację fetch, aby pobrać zdalne słowniki i scala je z lokalnymi. Jeśli jest to skonfigurowane w Twoim projekcie, Intlayer automatycznie zarządza pobieraniem zawartości z Studio podczas uruchamiania aplikacji (dev) lub budowania (prod).
 
 ## Edytor wizualny
 
@@ -399,7 +399,7 @@ Pakiet `@intlayer/editor` dostarcza narzędzia związane z edytorem słowników.
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-Pakiet `@intlayer/design-system` udostępnia komponenty UI współdzielone przez CMS i edytor wizualny. Dostarcza też stany, konteksty i hooki React, które łączą aplikację z edytorem wizualnym, z `@intlayer/design-system/editor`.
+Pakiet `@intlayer/design-system` udostępnia komponenty UI współdzielone przez Studio i edytor wizualny. Dostarcza też stany, konteksty i hooki React, które łączą aplikację z edytorem wizualnym, z `@intlayer/design-system/editor`.
 
   </Tab>
 </Tabs>
@@ -577,9 +577,9 @@ Ze źródeł wymienionych w `routing.storage`, w kolejności: prefiks adresu URL
 </Question>
 <Question title="Jaka jest różnica między słownikami lokalnymi a zdalnymi?">
 
-Słownik lokalny jest deklarowany w bazie kodu i kompilowany razem z aplikacją. Słownik zdalny jest zarządzany w [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md) i rozwiązywany w czasie działania, więc może się zmieniać bez wdrożenia. Oba są odczytywane przez te same hooki, a treść zdalna wraca do deklaracji lokalnej, gdy jest niedostępna.
+Słownik lokalny jest deklarowany w bazie kodu i kompilowany razem z aplikacją. Słownik zdalny jest zarządzany w [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) i rozwiązywany w czasie działania, więc może się zmieniać bez wdrożenia. Oba są odczytywane przez te same hooki, a treść zdalna wraca do deklaracji lokalnej, gdy jest niedostępna.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 </Question>
 <Question title="Czy Intlayer działa bez TypeScriptu?">
@@ -613,10 +613,10 @@ Zostaw provider w interaktywnych aplikacjach, które zmieniają locale na miejsc
 </Question>
 <Question title="Czy muszę przebudowywać aplikację po dodaniu tłumaczenia?">
 
-W środowisku deweloperskim nie: wtyczka obserwuje pliki z treścią i przebudowuje zmienione słowniki przy zapisie. Na produkcji słowniki są częścią builda, chyba że treść jest zdalna - wtedy [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md) i [synchronizacja na żywo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md) wprowadzają zmianę bez wdrożenia.
+W środowisku deweloperskim nie: wtyczka obserwuje pliki z treścią i przebudowuje zmienione słowniki przy zapisie. Na produkcji słowniki są częścią builda, chyba że treść jest zdalna - wtedy [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) i [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md) wprowadzają zmianę bez wdrożenia.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
-- [synchronizacja na żywo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md)
 
 </Question>
 

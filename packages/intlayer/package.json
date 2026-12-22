@@ -92,6 +92,9 @@
       "flags": [
         "./dist/types/flags/index.d.ts"
       ],
+      "format": [
+        "./dist/types/format/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -117,6 +120,11 @@
       "types": "./dist/types/flags/index.d.ts",
       "require": "./dist/cjs/flags/index.cjs",
       "import": "./dist/esm/flags/index.mjs"
+    },
+    "./format": {
+      "types": "./dist/types/format/index.d.ts",
+      "require": "./dist/cjs/format/index.cjs",
+      "import": "./dist/esm/format/index.mjs"
     },
     "./package.json": "./package.json"
   },

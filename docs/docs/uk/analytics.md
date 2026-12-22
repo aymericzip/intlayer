@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Analytics: покази контенту та A/B-тести"
 description: Дізнайтеся, як @intlayer/analytics відстежує перегляди сторінок/локалей та покази контенту, і як використовувати це для проведення A/B-тестування вашого контенту в Intlayer.
@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // Також використовується як ключ проекту аналітики
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // Також використовується як кінцева точка для збору аналітики
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`: базовий URL, на який надсилаються події аналітики (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: базовий URL, на який надсилаються події аналітики (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: публічний ключ проекту, що присвоюється кожній прийнятій події. Він також діє як **перемикач увімкнення**: аналітика залишається повністю вимкненою (і видаляється при tree-shaking, див. нижче), доки не налаштовано `clientId`.
 
-Якщо ви самостійно розміщуєте (self-host) Intlayer, аналітика автоматично вказує на ваш власний екземпляр, оскільки вона використовує спільний `cms.backendURL`.
+Якщо ви самостійно розміщуєте (self-host) Intlayer, аналітика автоматично вказує на ваш власний екземпляр, оскільки вона використовує спільний `studio.backendURL`.
 
 ### Як вимкнути
 
@@ -438,7 +438,7 @@ export default config;
 
 ## Дашборд: Сторінка Analytics
 
-Як тільки ваш проект збере події, сторінка **Analytics** у [дашборді Intlayer](https://app.intlayer.org/analytics) (видна в бічній панелі після вибору проекту) покаже:
+Як тільки ваш проект збере події, сторінка **Analytics** у [Intlayer Studio](https://studio.intlayer.org/analytics) (видна в бічній панелі після вибору проекту) покаже:
 
 - **Активні користувачі**: унікальні відвідувачі за вибране ковзне вікно (7 / 30 / 90 днів).
 - **Користувачі сьогодні** та **користувачі за останні 7 днів**.
@@ -450,7 +450,7 @@ export default config;
 ## Корисні посилання
 
 - [Динамічні словники - Колекції та варіанти](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md)
-- [Intlayer CMS - CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Intlayer Studio SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 - [Візуальний редактор Intlayer (Visual Editor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 - [Довідник з конфігурації (Configuration Reference)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 - [Посібник із самостійного хостингу (Self-Hosting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md)

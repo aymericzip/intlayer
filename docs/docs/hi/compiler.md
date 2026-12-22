@@ -134,9 +134,9 @@ Vite प्लगइन स्वचालित रूप से विभि�
 
 - **React / JSX / TSX**: मूल रूप से संभाला जाता है।
 
-- **Vue**: `vue-intlayer/compiler` द्वारा संभाला जाता है, जो `vue-intlayer` में शामिल है।
+- **Vue**: `@intlayer/vue-compiler` द्वारा संभाला जाता है, जो `vue-intlayer` में शामिल है।
 
-- **Svelte**: `svelte-intlayer/compiler` द्वारा संभाला जाता है, जो `svelte-intlayer` में शामिल है।
+- **Svelte**: `@intlayer/svelte-compiler` द्वारा संभाला जाता है, जो `svelte-intlayer` में शामिल है।
 
 - **Pug के साथ Vue** (`<template lang="pug">`): इसे कंपाइल करने के लिए आपके प्रोजेक्ट में पहले से इंस्टॉल `pug` पैकेज के ज़रिए पढ़ा जाता है।
 

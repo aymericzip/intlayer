@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "콘텐츠 선언 파일 (.content.ts)"
 description: "컴포넌트 옆의 .content 파일에 다국어 콘텐츠를 선언하세요: 지원 형식, 파일 확장자, Intlayer가 파일을 찾는 방식."
@@ -591,7 +591,7 @@ export default aboutPageMetaContent;
 
 - `'static'`: 사전이 빌드 시 정적으로 가져옵니다. 이것이 기본 모드입니다.
 - `'dynamic'`: 사전이 suspense API를 사용하여 런타임에 동적으로 가져옵니다.
-- `'fetch'`: 사전이 라이브 동기화 API를 사용하여 동적으로 가져옵니다.
+- `'fetch'`: 사전이 Live Content API를 사용하여 동적으로 가져옵니다.
 
 설정하면 이 속성은 `intlayer.config.ts`에 정의된 전역 `importMode`를 재정의합니다.
 

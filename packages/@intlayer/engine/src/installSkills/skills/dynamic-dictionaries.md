@@ -1,6 +1,6 @@
 ---
 name: intlayer-dynamic-dictionaries
-description: Declares several content files under one dictionary key with Intlayer collections (`item`) and variants (`variant`). Use when the user asks to "build an FAQ / list from separate files", "A/B test copy", "add a seasonal banner", "feature-flag content", "serve CMS / per-user content by id", or set an ambient `variant` on the provider.
+description: Declares several content files under one dictionary key with Intlayer collections (`item`) and variants (`variant`). Use when the user asks to "build an FAQ / list from separate files", "A/B test copy", "add a seasonal banner", "feature-flag content", "serve Studio / per-user content by id", or set an ambient `variant` on the provider.
 metadata:
   author: Intlayer
   url: https://intlayer.org
@@ -25,7 +25,7 @@ Several content files can share the same dictionary `key`. A **top-level metadat
 Both compose with `locale` and with `importMode`. When a key declares both, they resolve in the order `variant → item`.
 
 - **Collections**: ordered list of items managed in separate files (FAQ entries, pricing tiers, slides).
-- **Variants**: alternatives of the same content. A **string** for A/B tests, seasonal banners or feature flags; an **object** for CMS records or user-specific copy addressed by fields.
+- **Variants**: alternatives of the same content. A **string** for A/B tests, seasonal banners or feature flags; an **object** for Studio records or user-specific copy addressed by fields.
 
 ## Collections
 

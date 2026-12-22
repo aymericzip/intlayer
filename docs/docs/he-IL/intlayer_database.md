@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database עם טבלאות רב־לשוניות בתרגום בינה מלאכותית"
 description: "שמרו מוצרים, מאמרים ותוכן משתמשים בטבלאות עם טיפוסים מוגדרים ב־Zod. ‏Auto Fill מתרגם שדות רב־לשוניים וכל משתמש יכול לערוך את הרשומות שלו מהדפדפן או מאפליקציית React Native."
@@ -12,7 +12,7 @@ keywords:
   - רשומות בבעלות משתמשים
   - בדיקות A/B
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database שומר את נתוני האפליקציה שלכם, כמו מוצרים, מאמרים ודפי מסעדות, בטבלאות עם טיפוסים מוגדרים. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md) מתרגם את השדות הרב־לשוניים. הגדירו את הטבלאות בעזרת Zod בקובץ `intlayer.config.ts`, קראו וכתבו נתונים באמצעות הלקוח `@intlayer/db` וערכו אותם ב־[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md).
+Intlayer Database שומר את נתוני האפליקציה שלכם, כמו מוצרים, מאמרים ודפי מסעדות, בטבלאות עם טיפוסים מוגדרים. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md) מתרגם את השדות הרב־לשוניים. הגדירו את הטבלאות בעזרת Zod בקובץ `intlayer.config.ts`, קראו וכתבו נתונים באמצעות הלקוח `@intlayer/db` וערכו אותם ב־[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
 > Intlayer Database זמין בגרסת תצוגה מקדימה. החבילה `@intlayer/db` עדיין לא פורסמה ב־npm וה־API שלה עשוי להשתנות.
 
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="הגדירו מפתח גישה">
 
-צרו מפתח גישה ב־[Intlayer CMS](https://app.intlayer.org/projects#access-keys) והוסיפו אותו לקובץ `.env`.
+צרו מפתח גישה ב־[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) והוסיפו אותו לקובץ `.env`.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-הוסיפו `--dry-run` כדי לראות את השינויים בלי להחיל אותם. לכל סביבת CMS טבלאות ונתונים משלה.
+הוסיפו `--dry-run` כדי לראות את השינויים בלי להחיל אותם. לכל סביבת Studio טבלאות ונתונים משלה.
 
 </Step>
 <Step number={5} title="צרו את הלקוח">
@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | גרסת ברירת המחדל לכל קריאה (ראו [גרסאות של רשומות](#גרסאות-של-רשומות))                             |
 | `schemas`                  | סכמות Zod שלכם. הכתיבות נבדקות תחילה מקומית, כולל `refine` ו־`transform`                           |
 | `auth`                     | המשתמש המחובר שמתקבל מ־`createEndUserAuth()` (ראו [רשומות בבעלות משתמשים](#רשומות-בבעלות-משתמשים)) |
-| `backendURL`               | כתובת השרת, כברירת מחדל `cms.backendURL`                                                           |
+| `backendURL`               | כתובת השרת, כברירת מחדל `studio.backendURL`                                                        |
 | `clientId`, `clientSecret` | מפתח הגישה, כברירת מחדל `auth.clientId` ו־`INTLAYER_CLIENT_SECRET`                                 |
 
 ## רשומות בבעלות משתמשים
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | אפשרות של `translatable()`                       | השפעה                                                       |
 | ------------------------------------------------ | ----------------------------------------------------------- |
-| `format` בערך `'text'`, `'markdown'` או `'html'` | העורך שמשמש ב־CMS וההנחיה שניתנת למודל                      |
+| `format` בערך `'text'`, `'markdown'` או `'html'` | העורך שמשמש ב־Studio וההנחיה שניתנת למודל                   |
 | `autoFill: false`                                | ערך לכל שפה שנכתב ידנית בלבד, למשל מזהי כתובות מותאמים לשפה |
 
 עם `locale`, שדה שניתן לתרגם הוא `string`. בלעדיו מתקבל אובייקט עם ערך לכל שפה.

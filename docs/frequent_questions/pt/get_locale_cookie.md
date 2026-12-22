@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 4
 title: Como recuperar a localidade dos cookies / cabeçalhos?
 description: "Leia o locale atual dos cookies ou dos cabeçalhos da requisição com o Intlayer, no servidor ou em um middleware, para exibir o idioma certo."
@@ -11,7 +11,6 @@ keywords:
   - localidade
   - hook
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -56,8 +55,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-Também existe um hook `useLocaleCookie` que resolve apenas o valor do cookie.
 
 ## Configuração Manual do Cookie
 

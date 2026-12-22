@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: i18n Paket Boyutu ve Performans Optimizasyonu
 description: Uluslararasılaştırma (i18n) içeriğini optimize ederek uygulama paket boyutunuzu küçültün. Intlayer ile sözlükler için tree shaking ve lazy loading'i nasıl kullanacağınızı öğrenin.
@@ -67,7 +67,7 @@ Bir i18n çözümü, paketinizin (bundle) boyutunu beş farklı şekilde artır�
 
 4. **Kullanılmayan ve ayrıntılı içerik.** Vite ve Next.js'de Intlayer, kodunuzun asla okumadığı sözlük alanlarını [temizler (purges)](#purging-kullanılmayan-alanların-silinmesi) ve kalan anahtarları [küçültür (minifies)](#minification-alan-anahtarını-yeniden-adlandırma).
 
-5. **Yinelenen içerik.** İster birden fazla `.content` dosyasından ister yerel ve uzak ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)) kaynaklardan gelsin, aynı anahtarı paylaşan sözlükler tek bir sözlükte birleştirilir.
+5. **Yinelenen içerik.** İster birden fazla `.content` dosyasından ister yerel ve uzak ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)) kaynaklardan gelsin, aynı anahtarı paylaşan sözlükler tek bir sözlükte birleştirilir.
 
 ## Nasıl Çalışır
 
@@ -511,7 +511,7 @@ const content = useDictionaryAsync({
 
 ### 3. Fetch Mode
 
-Dinamik modla fazlasıyla benzer şekilde çalışır ancak ilk olarak uzak sözlükleri bulup almak için Intlayer Live Sync API'ye başvurmaya çalışır. Uzak (Remote API) isteği başarısız olursa veya içeriğin anlık senkronizasyona tabi (live updates) olmadığı belirlenirse yedek (fallback) olan statik duruma, yani dinamik içe aktarım işlemine (dynamic import) geçer.
+Dinamik modla fazlasıyla benzer şekilde çalışır ancak ilk olarak uzak sözlükleri bulup almak için Intlayer Live Content API'ye başvurmaya çalışır. Uzak (Remote API) isteği başarısız olursa veya içeriğin anlık senkronizasyona tabi (live updates) olmadığı belirlenirse yedek (fallback) olan statik duruma, yani dinamik içe aktarım işlemine (dynamic import) geçer.
 
 **Dönüştürülmüş Kod Örneği:**
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> CMS (İçerik Yönetim Sistemi) için doküman detayına bakın: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+> Studio (İçerik Yönetim Sistemi) için doküman detayına bakın: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 > API tarafında verilerin tamamen orijinal alan (key) bilgisi barındırması gerektiği için uzak (fetch) çalışma alanlarında (minify) küçültme ve (purge) tamamen temizleme sistemleri uygulanmaz.
 

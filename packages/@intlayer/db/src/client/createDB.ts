@@ -1,7 +1,6 @@
 import { createAuthManager } from '@intlayer/api/cms';
-import { auth, cms } from '@intlayer/config/built';
+import { auth, studio } from '@intlayer/config/built';
 import { getClientSecret } from '@intlayer/config/secrets';
-import type { IntlayerConfig } from '@intlayer/types/config';
 import type {
   AuthorizationHeaders,
   IntlayerAdapterOptions,
@@ -29,7 +28,7 @@ export type CreateDBOptions = {
    * map keyed by table name (`{ item: 'school1', default: 'base' }`).
    */
   variant?: DefaultVariantOption;
-  /** Backend URL. Default: `cms.backendURL`. */
+  /** Backend URL. Default: `studio.backendURL`. */
   backendURL?: string;
   /** Access key id. Default: `auth.clientId`. */
   clientId?: string;
@@ -91,7 +90,7 @@ export type ServerConnection = Pick<
 
 /**
  * Resolves the backend and the project access key of the server: the options
- * first, then `cms.backendURL`, `auth.clientId` and
+ * first, then `studio.backendURL`, `auth.clientId` and
  * `INTLAYER_CLIENT_SECRET`.
  *
  * @param options - Backend URL and credentials.
@@ -100,7 +99,7 @@ export type ServerConnection = Pick<
 export const createServerConnection = (
   options: ServerConnectionOptions = {}
 ): ServerConnection => {
-  const backendURL = options.backendURL ?? cms?.backendURL;
+  const backendURL = options.backendURL ?? studio?.backendURL;
   const clientId = options.clientId ?? auth?.clientId;
   const clientSecret =
     options.clientSecret ?? (clientId ? getClientSecret() : undefined);
@@ -109,15 +108,15 @@ export const createServerConnection = (
     throw new DatabaseError(
       'MISSING_BACKEND',
       {},
-      'Set cms.backendURL in intlayer.config.ts to use Intlayer Database.'
+      'Set studio.backendURL in intlayer.config.ts to use Intlayer Database.'
     );
   }
 
   const authManager = createAuthManager(
     {
       auth: { clientId, clientSecret },
-      cms: { backendURL },
-    } as Pick<IntlayerConfig, 'auth' | 'cms'>,
+      studio: { backendURL },
+    },
     options.sessionToken ? { sessionToken: options.sessionToken } : {}
   );
 

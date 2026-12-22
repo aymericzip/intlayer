@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "Чи стабільний Intlayer і чи готовий він до продакшену?"
 description: "На якій стадії розробки перебуває Intlayer? Intlayer стабільний з v9, повністю працює з React, Next.js, Vue, Svelte, Solid, Angular і vanilla JS, ламаючих змін API не заплановано."
@@ -44,7 +44,7 @@ author: aymericzip
 Ядро стабільне, тож розробка зосереджена на тому, що його оточує:
 
 - **Інструменти розробника**: [MCP-сервер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md), [розширення VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md), [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/lsp.md), плагіни [ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/eslint.md) і [Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/prettier.md).
-- **[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)**, щоб не-розробники могли редагувати контент разом з рештою команди.
+- **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)**, щоб не-розробники могли редагувати контент разом з рештою команди.
 - **[Компілятор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md) та [адаптери сумісності](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/index.md)**, щоб витягувати контент автоматично й мігрувати з інших i18n-бібліотек з меншими зусиллями.
 - **Нові можливості платформи**: керування блогами, аналітика та A/B-тести.
 

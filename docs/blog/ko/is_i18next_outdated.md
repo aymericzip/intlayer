@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: 2026년에도 i18next를 계속 써야 할까요?
 description: i18next는 수많은 웹사이트를 지원하지만, 2011년에 설계된 런타임 아키텍처는 한계를 보이기 시작했습니다. 번들 크기, 트리 쉐이킹 제약, 정체된 혁신을 분석합니다.
@@ -275,7 +275,7 @@ Locize는 i18next 제작진이 운영하는 상용 서비스입니다. 오픈소
 Intlayer는 개방형 방식을 지향합니다.
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md)은 본인의 OpenAI, Anthropic, Mistral, Gemini API 키를 활용해 터미널이나 CI에서 누락된 번역을 자동으로 채워줍니다.
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)는 오픈소스로 제공되며 Docker Compose를 통해 자체 호스팅할 수 있습니다.
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 오픈소스로 제공되며 Docker Compose를 통해 자체 호스팅할 수 있습니다.
 - 컴파일러, CLI, 에디터, CMS 모두 Apache 2.0 라이선스로 배포됩니다.
 
 ## 지금도 i18next가 유효한 경우는?

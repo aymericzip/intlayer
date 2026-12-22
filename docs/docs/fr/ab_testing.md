@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B testing : testez votre contenu avec les feature flags"
 description: "Lancez des tests A/B sur votre contenu avec Intlayer : déclarez une expérience dans intlayer.config.ts et servez une variante de dictionnaire par bras dans React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ou vanilla JS, sans flash ni erreur d'hydratation."
@@ -279,7 +279,7 @@ Un visiteur garde son bras tant que l'expérience garde son nom, ses bras et leu
 - **Renommer `experiment`** réattribue tous les bras : ne le faites que pour repartir de zéro.
 - **Deux flags avec le même nom d'`experiment`** et les mêmes bras placent un visiteur dans le même bras pour les deux. Utilisez-le pour tester un changement qui touche plusieurs flags.
 
-Les expériences déclarées dans `intlayer.config.ts` changent avec un rebuild. Celles lancées depuis le dashboard arrivent dans votre application via [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) sans rebuild, et le prochain `intlayer build` avec une clé d'accès les inclut.
+Les expériences déclarées dans `intlayer.config.ts` changent avec un rebuild. Celles lancées depuis le dashboard arrivent dans votre application via [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) sans rebuild, et le prochain `intlayer build` avec une clé d'accès les inclut.
 
 ## Terminer une expérience
 
@@ -312,9 +312,9 @@ Le visiteur reçoit un nouvel id, il peut donc tomber dans un autre bras. Il en 
 Oui. Chaque expérience répartit les visiteurs de son côté : être dans un bras d'une expérience ne dit rien du bras d'une autre.
 
 </Question>
-<Question title="Puis-je démarrer ou arrêter une expérience depuis le CMS ?">
+<Question title="Puis-je démarrer ou arrêter une expérience depuis Studio ?">
 
-Oui, depuis la page **Experiments** du dashboard. Votre application reçoit le changement via [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) (`intlayer live`), sans rebuild. Une expérience du dashboard s'applique avant les règles de `intlayer.config.ts`. Sans `intlayer live`, le prochain `intlayer build` avec une clé d'accès l'applique.
+Oui, depuis la page **Experiments** du dashboard. Votre application reçoit le changement via [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) (`intlayer live`), sans rebuild. Une expérience du dashboard s'applique avant les règles de `intlayer.config.ts`. Sans `intlayer live`, le prochain `intlayer build` avec une clé d'accès l'applique.
 
 </Question>
 <Question title="Un objectif peut-il être une page plutôt qu'un clic ?">

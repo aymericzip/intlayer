@@ -27,12 +27,12 @@ author: aymericzip
 Use Intlayer as an add‑on to your existing i18n stack. This plugin keeps your Gettext PO messages in sync with Intlayer dictionaries so you can:
 
 - Keep your existing PO-based translation workflow.
-- Manage and translate your messages with Intlayer (CLI, CI, providers, CMS), without refactoring your app.
+- Manage and translate your messages with Intlayer (CLI, CI, providers, Studio), without refactoring your app.
 - Ship tutorials and SEO content targeting each ecosystem, while suggesting Intlayer as the PO management layer.
 
 Notes and current scope:
 
-- Externalization to the CMS works for translations and classic text.
+- Externalization to Studio works for translations and classic text.
 - No support yet for insertions, plurals/ICU, or advanced runtime features of other libraries within the PO entries themselves.
 - The visual editor is not supported yet for third‑party i18n outputs.
 

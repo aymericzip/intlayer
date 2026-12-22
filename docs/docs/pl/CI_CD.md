@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Integracja Intlayer z CI/CD dla tłumaczeń"
 description: Dowiedz się, jak zintegrować Intlayer z Twoim pipeline CI/CD do automatycznego zarządzania treścią i wdrażania.
@@ -31,9 +31,9 @@ Intlayer umożliwia automatyczne generowanie tłumaczeń dla Twoich plików dekl
 
 <TOC/>
 
-## Korzystanie z CMS
+## Korzystanie z Studio
 
-Z Intlayer możesz przyjąć workflow, w którym lokalnie deklarowany jest tylko jeden język, podczas gdy wszystkie tłumaczenia są zarządzane zdalnie przez CMS. Pozwala to na całkowite oddzielenie treści i tłumaczeń od bazy kodu, oferując większą elastyczność dla edytorów treści oraz umożliwiając Live Sync (brak konieczności przebudowy aplikacji, aby zastosować zmiany).
+Z Intlayer możesz przyjąć workflow, w którym lokalnie deklarowany jest tylko jeden język, podczas gdy wszystkie tłumaczenia są zarządzane zdalnie przez Studio. Pozwala to na całkowite oddzielenie treści i tłumaczeń od bazy kodu, oferując większą elastyczność dla edytorów treści oraz umożliwiając Live Content (brak konieczności przebudowy aplikacji, aby zastosować zmiany).
 
 ### Przykładowa konfiguracja
 
@@ -47,11 +47,11 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    // Dane uwierzytelniające CMS, jeśli używasz CMS
+    // Dane uwierzytelniające Studio, jeśli używasz Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   ai: {
@@ -62,9 +62,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Aby dowiedzieć się więcej o CMS, zapoznaj się z [oficjalną dokumentacją](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md).
+Aby dowiedzieć się więcej o Studio, zapoznaj się z [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md).
 
-- [Intlayer CMS: wyodrębnij wielojęzyczne treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 ## Używanie Husky
 

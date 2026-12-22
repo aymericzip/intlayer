@@ -51,8 +51,9 @@ const componentPath = join(baseDir, 'src', 'Home.tsx');
 
 const configuration = {
   internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-  content: [{ code: 'src/**', content: './{{fileName}}.content.json' }],
-  build: { excludedPath: [] },
+  content: {
+    rules: [{ code: 'src/**', content: './{{fileName}}.content.json' }],
+  },
   log: { mode: 'disabled' },
   system: {
     baseDir,
@@ -183,12 +184,14 @@ describe('writeExtractedContent', () => {
 describe('writeExtractedContent with a per-locale output', () => {
   const perLocaleConfiguration = {
     ...configuration,
-    content: [
-      {
-        code: 'src/**',
-        content: '/locales/{{locale}}/{{fileName}}.content.json',
-      },
-    ],
+    content: {
+      rules: [
+        {
+          code: 'src/**',
+          content: '/locales/{{locale}}/{{fileName}}.content.json',
+        },
+      ],
+    },
   } as unknown as IntlayerConfig;
 
   const englishPath = join(baseDir, 'locales', 'en', 'home.content.json');
@@ -285,13 +288,15 @@ describe('writeExtractedContent with a per-locale output', () => {
 describe('writeExtractedContent in a message format', () => {
   const messageConfiguration = {
     ...configuration,
-    content: [
-      {
-        code: 'src/**',
-        content: '/locales/{{locale}}/{{fileName}}.content.json',
-        format: 'i18next',
-      },
-    ],
+    content: {
+      rules: [
+        {
+          code: 'src/**',
+          content: '/locales/{{locale}}/{{fileName}}.content.json',
+          format: 'i18next',
+        },
+      ],
+    },
   } as unknown as IntlayerConfig;
 
   beforeEach(() => {

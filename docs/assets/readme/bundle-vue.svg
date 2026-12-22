@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="178" viewBox="0 0 480 178" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+  <title>Vue static build. Gzipped library size in KiB.</title>
+  <defs>
+    <radialGradient id="light" cx=".5" cy=".25" r=".78">
+      <stop stop-color="#2c2c2c"/>
+      <stop offset="1" stop-color="#090909"/>
+    </radialGradient>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="5" r="1" fill="white" opacity=".15"/>
+    </pattern>
+    <clipPath id="frame">
+      <rect width="480" height="178" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="480" height="178" fill="url(#light)"/>
+    <rect width="480" height="178" fill="url(#grid)"/>
+    <!-- https://github.com/intlayer-org/benchmark-i18n/blob/main/report/scripts/summarize-vite_vue-static.json: global.libSize.gzip / 1024 -->
+    <text x="20" y="29" font-size="23" fill="#fff" text-anchor="start" font-weight="700" font-family="Arial, Helvetica, sans-serif">Vue</text>
+    <text x="79" y="29" font-size="18" fill="#ccc" text-anchor="start" font-weight="500" font-family="Arial, Helvetica, sans-serif">Static</text>
+    <text x="460" y="29" font-size="19" fill="#ddd" text-anchor="end" font-weight="600" font-family="Arial, Helvetica, sans-serif">Gzip (KiB)</text>
+    <path d="M20 41H460" stroke="#555" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="21" y="63" font-size="17" fill="#ccc" text-anchor="start" font-weight="600" font-family="Arial, Helvetica, sans-serif">Library</text>
+    <text x="459" y="63" font-size="17" fill="#ccc" text-anchor="end" font-weight="600" font-family="Arial, Helvetica, sans-serif">Size</text>
+    <rect x="11" y="71" width="458" height="34" rx="7" fill="#fff" stroke="none"/>
+    <text x="21" y="94" font-size="18" fill="#111" text-anchor="start" font-weight="700" font-family="Arial, Helvetica, sans-serif">vue-intlayer</text>
+    <rect x="166" y="84" width="220" height="8" rx="4" fill="#d7d7d7" stroke="none"/>
+    <rect x="166" y="84" width="38.8" height="8" rx="4" fill="#111" stroke="none"/>
+    <text x="459" y="95" font-size="20" fill="#111" text-anchor="end" font-weight="700">5.3</text>
+    <text x="21" y="130" font-size="18" fill="#eee" text-anchor="start" font-weight="500" font-family="Arial, Helvetica, sans-serif">vue-i18n</text>
+    <rect x="166" y="120" width="220" height="8" rx="4" fill="#3b3b3b" stroke="none"/>
+    <rect x="166" y="120" width="200.1" height="8" rx="4" fill="#bbb" stroke="none"/>
+    <text x="459" y="131" font-size="20" fill="#eee" text-anchor="end" font-weight="500">27.3</text>
+    <path d="M20 144H460" stroke="#444" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="20" y="167" font-size="16" fill="#ccc" text-anchor="start" font-weight="500" font-family="Arial, Helvetica, sans-serif">github.com/intlayer-org/benchmark-i18n</text>
+    <text x="460" y="167" font-size="15" fill="#ccc" text-anchor="end" font-weight="500">2026-12-05</text>
+  </g>
+  <rect x=".5" y=".5" width="479" height="177" rx="17.5" stroke="#444" fill="none"/>
+</svg>

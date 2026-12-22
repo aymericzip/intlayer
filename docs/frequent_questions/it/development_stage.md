@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "Intlayer è stabile e pronto per la produzione?"
 description: "A che punto di sviluppo è Intlayer? Intlayer è stabile dalla v9, pienamente funzionante per React, Next.js, Vue, Svelte, Solid, Angular e JS vanilla, senza modifiche di API importanti previste."
@@ -44,7 +44,7 @@ Puoi adottare Intlayer dalla v9 in poi senza temere una riscrittura. Le note di 
 Con il nucleo stabile, lo sviluppo si concentra su ciò che lo circonda:
 
 - **Strumenti per sviluppatori**: [server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/mcp_server.md), [estensione VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md), [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/lsp.md), plugin [ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/eslint.md) e [Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/prettier.md).
-- **Il [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)**, perché chi non sviluppa possa modificare i contenuti insieme al resto del team.
+- **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)**, perché chi non sviluppa possa modificare i contenuti insieme al resto del team.
 - **Il [compilatore](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compiler.md) e gli [adattatori di compatibilità](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compat/index.md)**, per estrarre i contenuti automaticamente e migrare da altre librerie i18n con meno sforzo.
 - **Nuove funzionalità della piattaforma**: gestione dei blog, analytics e A/B test.
 

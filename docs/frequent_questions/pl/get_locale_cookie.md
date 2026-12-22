@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 4
 title: Jak pobrać locale z ciasteczek / nagłówków?
 description: "Odczytuj bieżące locale z cookies lub nagłówków żądania za pomocą Intlayer, na serwerze lub w middleware, aby wyświetlać właściwy język."
@@ -11,7 +11,6 @@ keywords:
   - locale
   - hook
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -56,8 +55,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-Istnieje również hook `useLocaleCookie`, który rozwiązuje tylko wartość ciasteczka.
 
 ## Ręczna konfiguracja ciasteczek
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 8
 title: "CLI de Intlayer: todos los comandos para apps multilingües"
 description: Descubra cómo usar Intlayer CLI para gestionar su sitio web multilingüe. Siga los pasos de esta documentación en línea para configurar su proyecto en pocos minutos.
@@ -138,7 +138,7 @@ Para ver cómo configurar los locales disponibles u otros parámetros, consulte 
 
 ### Autenticación
 
-- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/login.md)** - Autenticarse con el CMS de Intlayer y obtener credenciales de acceso
+- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/login.md)** - Autenticarse con Intlayer Studio y obtener credenciales de acceso
 
 > `intlayer login` emite una **clave de acceso** (`clientId` / `clientSecret`) que utiliza cada comando con credenciales. El secreto es una credencial del lado del servidor y nunca llega a tu paquete cliente, consulta [Keeping the access key safe](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/login.md#keeping-the-access-key-safe).
 
@@ -179,7 +179,7 @@ Para ver cómo configurar los locales disponibles u otros parámetros, consulte 
 ### Editor y Sincronización en vivo
 
 - [Comandos del editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/editor.md)
-- [Comandos de sincronización en vivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/live.md)
+- [Comandos de Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/live.md)
 
 ### Auditoría y Diagnósticos
 

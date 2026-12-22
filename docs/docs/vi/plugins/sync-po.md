@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (cầu nối i18n) - Đồng bộ hóa PO với hỗ trợ ICU / i18next
 
-> **Deprecated trong v10, sẽ bị xóa trong v11.** Thay vào đó hãy khai báo các file PO bằng một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md): không cần package bổ sung, cùng các file. `npx intlayer config migrate` chuyển đổi các plugin của bạn.
+> **Deprecated trong v10, sẽ bị xóa trong v11.** Plugin vẫn là cách kết nối Intlayer với một hệ thống bên ngoài, nhưng các file thông điệp không còn cần đến plugin nữa. Thay vào đó hãy khai báo các file PO bằng một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md): không cần package bổ sung, cùng các file. `npx intlayer config migrate` chuyển đổi các plugin của bạn.
 >
 > ```ts
 > // v9
@@ -44,19 +44,11 @@ author: aymericzip
 Sử dụng Intlayer như một tiện ích bổ sung cho ngăn xếp i18n hiện có của bạn. Plugin này giữ cho các tin nhắn Gettext PO của bạn đồng bộ với từ điển Intlayer để bạn có thể:
 
 - Giữ nguyên quy trình dịch thuật dựa trên PO hiện tại của bạn.
-- Quản lý và dịch các tin nhắn của bạn với Intlayer (CLI, CI, nhà cung cấp, CMS) mà không cần cấu trúc lại ứng dụng của bạn.
-- Cung cấp các hướng dẫn và nội dung SEO nhắm mục tiêu đến từng hệ sinh thái, đồng thời đề xuất Intlayer như một lớp quản lý PO.
-
-Ghi chú và phạm vi hiện tại:
-
-- Việc bên ngoài hóa sang CMS hoạt động cho các bản dịch và văn bản cổ điển.
-- Chưa hỗ trợ cho việc chèn, số nhiều/ICU hoặc các tính năng runtime nâng cao của các thư viện khác trong chính các mục nhập PO.
-- Trình chỉnh sửa trực quan chưa được hỗ trợ cho các đầu ra i18n của bên thứ ba.
+- Quản lý và dịch các thông điệp của bạn với Intlayer (CLI, CI, nhà cung cấp AI, Intlayer Studio), mà không cần tái cấu trúc ứng dụng của bạn.
 
 ## Khi nào nên sử dụng plugin này
 
-- Bạn đã sử dụng các tệp Gettext PO cho các bản dịch của mình.
-- Bạn muốn điền dữ liệu có hỗ trợ AI, kiểm tra trong CI và vận hành nội dung mà không cần thay đổi runtime kết xuất của mình.
+Chỉ khi ứng dụng của bạn tự đọc các file PO và cần các key được khai báo trong file `.content` được sao chép vào đó. Ngược lại, một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) đọc và ghi cùng các file mà không cần plugin.
 
 ## Cài đặt
 
@@ -74,7 +66,7 @@ Gói này cung cấp hai plugin:
   - Plugin này được sử dụng để tải các tệp PO từ một nguồn và sẽ được tải vào từ điển Intlayer. Nó có thể quét toàn bộ mã nguồn và tìm kiếm các tệp PO cụ thể.
     Plugin này có thể được sử dụng:
     - nếu bạn sử dụng một thư viện i18n áp đặt một vị trí cụ thể để tải các tệp PO của bạn, nhưng bạn muốn đặt khai báo nội dung của mình ở bất cứ đâu bạn muốn trong mã nguồn.
-    - Nó cũng có thể được sử dụng nếu bạn muốn tìm nạp các tin nhắn của mình từ một nguồn từ xa (ví dụ: CMS, API, v.v.) và lưu trữ các tin nhắn của bạn trong các tệp PO.
+    - Nó cũng có thể được sử dụng nếu bạn muốn tìm nạp các tin nhắn của mình từ một nguồn từ xa (ví dụ: Intlayer Studio, API, v.v.) và lưu trữ các tin nhắn của bạn trong các tệp PO.
 
   > Bên dưới, plugin này sẽ quét toàn bộ mã nguồn và tìm kiếm các tệp PO cụ thể và tải chúng vào từ điển Intlayer.
   > Lưu ý rằng plugin này sẽ không ghi kết quả đầu ra và các bản dịch ngược lại vào các tệp PO.

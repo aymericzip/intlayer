@@ -186,7 +186,7 @@ export const intlayerMinify = (
   // top-level metadata strip are keyPath-neutral and stay active.
   const isFieldRenameEnabled = !intlayerConfig.editor.enabled;
 
-  const { baseDir } = intlayerConfig.system;
+  const { cacheDir } = intlayerConfig.system;
   // Vite module ids use forward slashes, the configured dirs native separators
   const dictionariesDir = normalizePath(intlayerConfig.system.dictionariesDir);
   const dynamicDictionariesDir = normalizePath(
@@ -215,12 +215,7 @@ export const intlayerMinify = (
 
     if (!isFieldRenameEnabled) {
       runOnce(
-        join(
-          baseDir,
-          '.intlayer',
-          'cache',
-          'intlayer-minify-editor-warning.lock'
-        ),
+        join(cacheDir, 'intlayer-minify-editor-warning.lock'),
         () =>
           logger([
             'Dictionary field renaming is',
@@ -347,7 +342,7 @@ export const intlayerMinify = (
           content: parsedDict.content,
           // Kept for `{ metadataOnly: true }` reads.
           ...(metadata !== undefined && { metadata }),
-          // Written under `liveSync.enabled` only: compared with the live
+          // Written under `liveContent.enabled` only: compared with the live
           // revision so that only the dictionaries changed since the build load
           ...(typeof parsedDict.revision === 'string' && {
             revision: parsedDict.revision,

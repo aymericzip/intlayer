@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Tự host Intlayer bằng Docker"
 description: "Chạy Intlayer trên hạ tầng của bạn: ứng dụng desktop, container Docker all-in-one hoặc stack Docker Compose, không cần tài khoản cloud."
@@ -11,7 +11,7 @@ keywords:
   - Docker Compose
   - Ứng dụng Desktop
   - Intlayer
-  - CMS
+  - Studio
   - Cài đặt
   - Cơ sở hạ tầng
 slugs:
@@ -52,7 +52,7 @@ Trình cài đặt sẽ hỏi cấu hình bạn mong muốn, kiểm tra các đi
 <Tabs group="mode">
 <Tab label="Ứng dụng Desktop" value="desktop">
 
-Bảng điều khiển Intlayer dưới dạng ứng dụng gốc được xây dựng bằng Tauri. Đăng nhập vào Intlayer Cloud (`https://app.intlayer.org`), vì vậy không cần lưu trữ máy chủ. Đây là lựa chọn phù hợp khi bạn muốn dùng ứng dụng cục bộ thay vì tab trình duyệt.
+Intlayer Studio dưới dạng ứng dụng gốc được xây dựng bằng Tauri. Đăng nhập vào Intlayer Cloud (`https://studio.intlayer.org`), vì vậy không cần lưu trữ máy chủ. Đây là lựa chọn phù hợp khi bạn muốn dùng ứng dụng cục bộ thay vì tab trình duyệt.
 
 ### Cài đặt
 
@@ -111,7 +111,7 @@ Mọi thứ chạy bên trong một container `intlayer/cms-all` duy nhất, đ�
 
 | Dịch vụ     | Cổng máy chủ     | Mục đích                                                               |
 | ----------- | ---------------- | ---------------------------------------------------------------------- |
-| **app**     | `3000`           | Bảng điều khiển (Giao diện người dùng CMS)                             |
+| **app**     | `3000`           | Bảng điều khiển (Giao diện người dùng Studio)                          |
 | **backend** | `3100`           | REST API (endpoint `/health`)                                          |
 | **mongo**   | nội bộ           | MongoDB 8, replica-set nút đơn `rs0`                                   |
 | **redis**   | nội bộ           | Hàng đợi tác vụ (BullMQ) và bộ nhớ đệm                                 |
@@ -160,7 +160,7 @@ npx intlayer init infra --mode docker
 
 Trình cài đặt sẽ hỏi (nhấn Enter để chấp nhận giá trị gợi ý; mọi câu trả lời đều có thể thay đổi trong tệp sau này):
 
-- **Tên miền** phục vụ Intlayer. Để trống để giữ nguyên `localhost`. Với tên miền như `example.org`, trình cài đặt gợi ý `https://cms.example.org` cho bảng điều khiển và `https://back.example.org` cho API, rồi ghi `DOMAIN`, `APP_URL` và `BACKEND_URL`. Xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh) cho các bước tiếp theo.
+- **Tên miền** phục vụ Intlayer. Để trống để giữ nguyên `localhost`. Với tên miền như `example.org`, trình cài đặt gợi ý `https://studio.example.org` cho bảng điều khiển và `https://back.example.org` cho API, rồi ghi `DOMAIN`, `APP_URL` và `BACKEND_URL`. Xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh) cho các bước tiếp theo.
 - **Trình gửi thư**: Resend (khóa API) hoặc SMTP relay (máy chủ, cổng, thông tin xác thực), cùng với địa chỉ người gửi. Bước này có thể bỏ qua và thực hiện thủ công sau.
 - **Khóa API OpenAI** tùy chọn cho các tính năng AI.
 
@@ -445,7 +445,7 @@ Backend đọc các URL công khai của nó khi chạy, nhưng bảng điều k
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -458,14 +458,14 @@ Backend đọc các URL công khai của nó khi chạy, nhưng bảng điều k
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Sau đó đặt một reverse proxy có TLS phía trước container: `cms.example.org` → cổng `3000`, `back.example.org` → `3100`. Hai máy chủ phải có chung hậu tố `DOMAIN`, vì cookie phiên được giới hạn trong phạm vi đó.
+Sau đó đặt một reverse proxy có TLS phía trước container: `studio.example.org` → cổng `3000`, `back.example.org` → `3100`. Hai máy chủ phải có chung hậu tố `DOMAIN`, vì cookie phiên được giới hạn trong phạm vi đó.
 
 ### Tùy chọn (các tính năng sẽ giảm cấp nhẹ nhàng khi không được đặt)
 
@@ -552,10 +552,10 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     /**
-     * URL of the self-hosted CMS dashboard.
-     * Default: https://app.intlayer.org
+     * URL of the self-hosted Studio.
+     * Default: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
@@ -594,7 +594,7 @@ const cms = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     backendURL: process.env.INTLAYER_BACKEND_URL, // http://localhost:3100
   },
 });
@@ -611,9 +611,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Liên kết hữu ích
 
-- [Tài liệu Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 - [Tham chiếu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [Bản phát hành ứng dụng Desktop](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub: [`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all), [`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend), [`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend), mirror GHCR: `ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost): Dockerfile, `docker-compose.yml`, `.env.template`

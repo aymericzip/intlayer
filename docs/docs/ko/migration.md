@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n 등에서 Intlayer로 마이그레이션"
 description: "번역 호출을 다시 작성하지 않고 기존 앱을 Intlayer로 옮기세요. compat adapter는 i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n, ngx-translate의 API를 그대로 유지합니다."
@@ -38,7 +38,7 @@ author: aymericzip
 2. **메시지 파일도 그대로 유지합니다.** [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)(또는 [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md))이 기존 파일을 읽고 번역을 다시 해당 파일에 기록합니다.
 3. **번들러 플러그인을 교체합니다.** 각 adapter에는 사전을 빌드하고 원래 라이브러리의 import를 adapter로 리다이렉트하는 플러그인이 포함되어 있습니다. import를 변경할 필요가 없습니다.
 
-타입이 지정된 키, 페이지별 사전 로딩, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)를 통한 AI 번역, [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md), [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)를 사용할 수 있습니다. 이후 컴포넌트 단위로 네이티브 `.content.ts` 파일로 옮겨 갈 수 있습니다.
+타입이 지정된 키, 페이지별 사전 로딩, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)를 통한 AI 번역, [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md), [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)를 사용할 수 있습니다. 이후 컴포넌트 단위로 네이티브 `.content.ts` 파일로 옮겨 갈 수 있습니다.
 
 > 이 라이브러리들이 어디서 왔는지 알고 싶다면 [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)를 읽어 보세요.
 

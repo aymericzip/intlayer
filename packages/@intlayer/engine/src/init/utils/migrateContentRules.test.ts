@@ -30,14 +30,15 @@ export default config;
 
 const config: IntlayerConfig = {
   build: {
-    // Purged code
-    codeDir: ['./src', '../../packages/@intlayer/design-system/dist'],
     formatCommand: 'bun x oxfmt "{{file}}"',
   },
   content: [{
     content: '/src/**/*.content.*',
   }, {
     content: '@intlayer/design-system/**/*.content.*',
+  }, // Purged code
+  {
+    code: '../../packages/@intlayer/design-system/dist/**',
   }],
 };
 

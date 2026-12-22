@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { PluginObject, PluginPass } from '@babel/core';
 import { transformSync } from '@babel/core';
 import type * as BabelTypes from '@babel/types';
+import type { CallerDescriptor } from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { DYNAMIC_DICTIONARIES_JSON_SUBDIR } from '@intlayer/config/defaultValues';
 import {
@@ -19,7 +20,6 @@ import {
   getNestedRenameEntryAtPath,
 } from './babel-plugin-intlayer-field-rename';
 import {
-  type CompatCallerConfig,
   createPruneContext,
   type DictionaryFieldNames,
   makeUsageAnalyzerBabelPlugin,
@@ -83,7 +83,7 @@ export type PurgePluginOptions = {
 
   /**
    * When `true`, field renaming is skipped: content served by `intlayer live`
-   * keeps the original field names.  Mirrors `liveSync.enabled`.
+   * keeps the original field names.  Mirrors `liveContent.enabled`.
    */
   liveSyncEnabled?: boolean;
 
@@ -151,7 +151,7 @@ export type PurgePluginOptions = {
    *
    * Defaults to `[]` (no compat callers) when omitted.
    */
-  compatCallers?: CompatCallerConfig[];
+  compatCallers?: CallerDescriptor[];
 
   /**
    * Logging configuration used to report what the pipeline purged and
@@ -451,7 +451,7 @@ const analyzeCodeBlockSync = (
   code: string,
   sourceFilePath: string,
   pruneContext: PruneContext,
-  compatCallers?: CompatCallerConfig[]
+  compatCallers?: CallerDescriptor[]
 ): void => {
   try {
     transformSync(code, {
@@ -475,7 +475,7 @@ const analyzeCodeBlockSync = (
 const analyzeSourceFileSync = (
   sourceFilePath: string,
   pruneContext: PruneContext,
-  compatCallers?: CompatCallerConfig[]
+  compatCallers?: CallerDescriptor[]
 ): void => {
   let code: string;
   try {
@@ -903,7 +903,7 @@ const processAllDictionaryFiles = (
  */
 const logFieldRenameDisabled = (
   logger: PurgeLogger,
-  reason: 'editor.enabled' | 'liveSync.enabled'
+  reason: 'editor.enabled' | 'liveContent.enabled'
 ): void =>
   logger([
     'Dictionary field renaming is',
@@ -1013,7 +1013,7 @@ export const runIntlayerPurgePipeline = (
   if (minify && (editorEnabled || liveSyncEnabled)) {
     logFieldRenameDisabled(
       logger,
-      editorEnabled ? 'editor.enabled' : 'liveSync.enabled'
+      editorEnabled ? 'editor.enabled' : 'liveContent.enabled'
     );
   }
 

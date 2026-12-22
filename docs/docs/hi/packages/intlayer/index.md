@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-16
+updatedAt: 2026-12-20
 title: पैकेज दस्तावेज़ | intlayer
 description: intlayer पैकेज का उपयोग कैसे करें देखें
 keywords:
@@ -309,7 +309,7 @@ Intlayer एक CLI उपकरण प्रदान करता है ज�
 
 - आपकी सामग्री घोषणाओं का ऑडिट करता है और गायब अनुवादों को पूरा करता है
 - आपकी सामग्री घोषणाओं से शब्दकोश बनाता है
-- आपके CMS से दूरस्थ शब्दकोशों को आपके स्थानीय प्रोजेक्ट में पुश और पुल करता है
+- आपके Studio से दूरस्थ शब्दकोशों को आपके स्थानीय प्रोजेक्ट में पुश और पुल करता है
 
 अधिक जानकारी के लिए [@intlayer/cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) देखें।
 
@@ -335,7 +335,6 @@ Intlayer आपके एप्लिकेशन के लिए एक पै
 
 `intlayer` पैकेज कुछ फ़ंक्शन भी प्रदान करता है जो आपकी एप्लिकेशन को अंतरराष्ट्रीय बनाने में मदद करते हैं।
 
-- [`getConfiguration()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getConfiguration.md)
 - [`getTranslation()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getTranslation.md)
 - [`getEnumeration()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getEnumeration.md)
 - [`getLocaleName()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getLocaleName.md)

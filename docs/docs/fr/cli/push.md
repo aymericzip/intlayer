@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer push : envoyer les dictionnaires au CMS"
-description: "Envoyez vos dictionnaires Intlayer locaux vers l'éditeur visuel et le CMS pour que traducteurs et gestionnaires de contenu puissent les modifier."
+title: "intlayer push : envoyer les dictionnaires à Studio"
+description: "Envoyez vos dictionnaires Intlayer locaux vers l'éditeur visuel et Studio pour que traducteurs et gestionnaires de contenu puissent les modifier."
 keywords:
   - Pousser
   - Dictionnaires
   - CLI
   - Intlayer
   - Éditeur
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Si [l'éditeur intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) est installé, vous pouvez également pousser les dictionnaires vers l'éditeur. Cette commande permettra de rendre les dictionnaires disponibles dans [l'éditeur](https://app.intlayer.org/). De cette manière, vous pouvez partager vos dictionnaires avec votre équipe et éditer votre contenu sans modifier le code de votre application.
+Si [l'éditeur intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) est installé, vous pouvez également pousser les dictionnaires vers l'éditeur. Cette commande permettra de rendre les dictionnaires disponibles dans [l'éditeur](https://studio.intlayer.org/). De cette manière, vous pouvez partager vos dictionnaires avec votre équipe et éditer votre contenu sans modifier le code de votre application.
 
 - [l'éditeur intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)
 
@@ -84,7 +84,7 @@ Si [l'éditeur intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 
 **Options de sortie :**
 
-Par défaut, les dictionnaires sont hybrides. La commande conserve le fichier local et le synchronise avec le CMS. Elle propose de supprimer le fichier local uniquement après la création ou la mise à jour réussie d’un dictionnaire avec `location: "remote"`.
+Par défaut, les dictionnaires sont hybrides. La commande conserve le fichier local et le synchronise avec Studio. Elle propose de supprimer le fichier local uniquement après la création ou la mise à jour réussie d’un dictionnaire avec `location: "remote"`.
 
 - **`-r`, `--delete-locale-dictionary`** : Supprime les fichiers locaux de ces dictionnaires `remote` sans demander de confirmation.
 

@@ -37,7 +37,7 @@ npm install @intlayer/cli
 | `npx intlayer init skills --platform <p> --skills <s…>`   | The Intlayer skills for an AI agent                       |
 | `npx intlayer init mcp --platform <p> --transport stdio`  | The Intlayer MCP server, inside the project               |
 | `npx intlayer init extension --browser chrome`            | Opens the browser extension store page                    |
-| `npx intlayer init cms`                                   | CMS login through the browser (needs a person)            |
+| `npx intlayer init studio`                                | Studio login through the browser (needs a person)         |
 | `npx intlayer init analytics`                             | Installs `@intlayer/analytics` (content tracking, A/B)    |
 | `npx intlayer init infra --mode <desktop/docker/compose>` | Desktop app or self-hosted stack                          |
 
@@ -48,7 +48,7 @@ npm install @intlayer/cli
 - Never run `npx intlayer init --interactive`: its checklist needs a terminal. Without one it exits with code 1 and lists the sub-commands above.
 - Run `npx intlayer init`, then only the sub-commands the user asked for.
 - Pass the values as flags so nothing is prompted. When omitted without a terminal: `--skills` defaults to the project stack, `--platform` to the detected agent (e.g. `Claude` for Claude Code), `--transport` to `stdio`; `init infra` requires `--mode`.
-- Leave `init cms` and `init extension` to the user: both finish in their browser.
+- Leave `init studio` and `init extension` to the user: both finish in their browser.
 
 ## Main CLI Commands
 
@@ -57,7 +57,7 @@ npm install @intlayer/cli
 | `npx intlayer build`          | Builds the Intlayer dictionaries.                                                                       |
 | `npx intlayer audit`          | Audits the dictionaries for missing translations.                                                       |
 | `npx intlayer live-sync`      | Synchronizes dictionaries in real-time.                                                                 |
-| `npx intlayer pull`           | Pulls dictionaries from a remote source (e.g., Intlayer CMS).                                           |
+| `npx intlayer pull`           | Pulls dictionaries from a remote source (e.g., Intlayer Studio).                                        |
 | `npx intlayer push`           | Pushes dictionaries to a remote source.                                                                 |
 | `npx intlayer test`           | Runs tests on dictionaries.                                                                             |
 | `npx intlayer extract`        | Extract content from component to create dictionary.                                                    |
@@ -82,7 +82,7 @@ npm install @intlayer/cli
 - [Initialize Intlayer](https://intlayer.org/doc/concept/cli/init.md)
 - [List Content Declaration Files](https://intlayer.org/doc/concept/cli/list.md)
 - [List Intlayer Projects](https://intlayer.org/doc/concept/cli/list-projects.md)
-- [Live Sync Commands](https://intlayer.org/doc/concept/cli/live.md)
+- [Live Content Commands](https://intlayer.org/doc/concept/cli/live.md)
 - [Login](https://intlayer.org/doc/concept/cli/login.md)
 - [Pull Dictionaries](https://intlayer.org/doc/concept/cli/pull.md)
 - [Push Dictionaries](https://intlayer.org/doc/concept/cli/push.md)

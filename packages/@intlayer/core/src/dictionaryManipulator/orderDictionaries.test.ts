@@ -7,7 +7,7 @@ import { orderDictionaries } from './orderDictionaries';
 // Mock the configuration
 vi.mock('@intlayer/config/built', () => {
   const config = {
-    cms: { dictionaryPriorityStrategy: 'local_first' },
+    studio: { dictionaryPriorityStrategy: 'local_first' },
   };
   return {
     ...config,
@@ -97,7 +97,7 @@ describe('orderDictionaries', () => {
 
     // Create a custom configuration for this test
     const customConfig = {
-      cms: { dictionaryPriorityStrategy: 'distant_first' },
+      studio: { dictionaryPriorityStrategy: 'distant_first' },
       internationalization: {},
       middleware: {},
       content: {},
@@ -172,7 +172,7 @@ describe('orderDictionaries', () => {
 
     // Create a custom configuration for this test
     const customConfig = {
-      cms: { dictionaryPriorityStrategy: 'distant_first' },
+      studio: { dictionaryPriorityStrategy: 'distant_first' },
     } as CustomIntlayerConfig;
 
     const result = orderDictionaries(
@@ -323,7 +323,7 @@ describe('orderDictionaries', () => {
 
     // Create a custom configuration for this test
     const customConfig = {
-      cms: { dictionaryPriorityStrategy: 'distant_first' },
+      studio: { dictionaryPriorityStrategy: 'distant_first' },
     } as CustomIntlayerConfig;
 
     const result = orderDictionaries(
@@ -479,7 +479,7 @@ describe('orderDictionaries', () => {
     } satisfies Dictionary;
 
     const customConfig = {
-      cms: { dictionaryPriorityStrategy: 'distant_first' },
+      studio: { dictionaryPriorityStrategy: 'distant_first' },
     } as CustomIntlayerConfig;
 
     const ordered = orderDictionaries(

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Alternatif Phrase Strings Open Source untuk Aplikasi JS"
 description: "Perbandingan Phrase Strings dan Intlayer untuk aplikasi JavaScript: model harga, alur kerja developer, terjemahan AI dengan key Anda sendiri, self-hosting, dan batasannya."
@@ -145,4 +145,4 @@ Bisa. Intlayer dapat menulis kontennya ke file JSON atau PO, yang bisa diimpor o
 - [Alternatif Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/crowdin.md)
 - [Alternatif Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/Lokalise.md)
 - [Mengotomatisasi terjemahan di CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)

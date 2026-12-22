@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "Migrasi dari svelte-i18n ke Intlayer"
 description: "Migrasikan aplikasi Svelte atau SvelteKit dari svelte-i18n ke Intlayer langkah demi langkah. Store $_, $date, dan $number tetap berfungsi dengan compat adapter @intlayer/svelte-i18n."
@@ -49,12 +49,12 @@ Konten yang berdekatan dengan komponen **mengurangi konteks yang dibutuhkan** LL
 </Accordion>
 <Accordion header="Otomatisasi">
 
-Terjemahkan pesan yang hilang di pipeline CI/CD dengan LLM pilihan Anda, atau di latar belakang dengan [platform web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md).
+Terjemahkan pesan yang hilang di pipeline CI/CD dengan LLM pilihan Anda, atau di latar belakang dengan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Skalabilitas bersama non-developer">
 
-Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** self-hosted dan **[CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)** agar penerjemah dan copywriter dapat mengedit konten secara real-time.
+Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** self-hosted dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** agar penerjemah dan copywriter dapat mengedit konten secara real-time.
 
 </Accordion>
 </AccordionGroup>
@@ -101,7 +101,7 @@ Perintah ini mendeteksi `svelte-i18n` dan menghubungkan Intlayer di belakangnya,
 - menambahkan `svelteI18nVitePlugin` ke `vite.config.ts`
 - tidak mengubah route, provider, dan layout Anda
 
-Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan Studio.
 
 > Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
 

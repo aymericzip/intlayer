@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "面向 JS 应用的开源 Phrase Strings 替代方案"
 description: "从 JavaScript 应用角度对比 Phrase Strings 与 Intlayer：定价模式、开发者工作流、使用自己密钥的 AI 翻译、自托管与局限。"
@@ -145,4 +145,4 @@ Memsource 在 2021 年 1 月收购了 Phrase，两个品牌在 2022 年 9 月合
 - [Crowdin 替代方案](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/l10n_platform_alternative/crowdin.md)
 - [Lokalise 替代方案](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/l10n_platform_alternative/Lokalise.md)
 - [在 CI/CD 中自动化翻译](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)

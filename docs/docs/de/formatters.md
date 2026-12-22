@@ -61,19 +61,19 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Überblick
 
-Intlayer stellt eine Reihe von leichtgewichtigen Helfern bereit, die auf den nativen `Intl`-APIs aufbauen, sowie einen zwischengespeicherten `Intl`-Wrapper, um die wiederholte Erstellung schwerer Formatierer zu vermeiden. Diese Werkzeuge sind vollständig ortsabhängig und können aus dem Hauptpaket `intlayer` verwendet werden.
+Intlayer stellt eine Reihe von leichtgewichtigen Helfern bereit, die auf den nativen `Intl`-APIs aufbauen, sowie einen zwischengespeicherten `Intl`-Wrapper, um die wiederholte Erstellung schwerer Formatierer zu vermeiden. Diese Werkzeuge sind vollständig ortsabhängig und können aus `intlayer/format` verwendet werden.
 
 **Für React, Vue und andere Frameworks** verwenden Sie die Framework-spezifischen Hooks/Composables, die sich automatisch an den Locale-Kontext Ihrer App binden:
 
-| Framework                | Import                                  |
-| ------------------------ | --------------------------------------- |
-| **React** (client)       | `react-intlayer/format`                 |
-| **React** (server)       | `react-intlayer/server/format`          |
-| **Next.js** (client)     | `next-intlayer/client/format`           |
-| **Next.js** (server)     | `next-intlayer/server/format`           |
-| **Vue**                  | `vue-intlayer/format`                   |
-| **Preact**               | `preact-intlayer/format`                |
-| **Vanilla JS / Node.js** | `intlayer` (kein Provider erforderlich) |
+| Framework                | Import                                         |
+| ------------------------ | ---------------------------------------------- |
+| **React** (client)       | `react-intlayer/format`                        |
+| **React** (server)       | `react-intlayer/server/format`                 |
+| **Next.js** (client)     | `next-intlayer/client/format`                  |
+| **Next.js** (server)     | `next-intlayer/server/format`                  |
+| **Vue**                  | `vue-intlayer/format`                          |
+| **Preact**               | `preact-intlayer/format`                       |
+| **Vanilla JS / Node.js** | `intlayer/format` (kein Provider erforderlich) |
 
 ## Welche Locale wird verwendet?
 
@@ -85,7 +85,7 @@ Wenn Sie eine `locale`-Option übergeben, hat sie immer Vorrang. Andernfalls lö
 4. **Die `defaultLocale`** Ihrer Konfiguration.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Gespeicherte Locale: fr
 number(1234.5); // "1 234,5"
@@ -102,15 +102,6 @@ Außerhalb eines Providers oder einer Server-Integration formatiert der Server m
 
 ```ts
 import {
-  Intl,
-  number,
-  percentage,
-  currency,
-  date,
-  relativeTime,
-  units,
-  compact,
-  list,
   getLocaleName,
   getLocaleLang,
   getLocaleFromPath,
@@ -121,6 +112,17 @@ import {
   getTranslation,
   getIntlayer,
 } from "intlayer";
+import {
+  Intl,
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+} from "intlayer/format";
 ```
 
 ### Verfügbare Hooks
@@ -216,7 +218,7 @@ const MyComponent = () => {
 ### `Intl.DisplayNames`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "Französisch"
@@ -285,7 +287,7 @@ const unit = useUnit();
 Für lokalisierte Zeichenfolgenvergleiche und Sortierungen:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -298,12 +300,12 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 
 ## Vanilla JS / Node.js Formatters
 
-Importieren Sie die Formatter in Kontexten ohne Framework direkt aus `intlayer`. Die Option `locale` ist optional: ohne sie wird die Locale der Anfrage, dann die gespeicherte Locale, dann die `defaultLocale` verwendet.
+Importieren Sie die Formatter in Kontexten ohne Framework direkt aus `intlayer/format`. Die Option `locale` ist optional: ohne sie wird die Locale der Anfrage, dann die gespeicherte Locale, dann die `defaultLocale` verwendet.
 
 ### `Intl.PluralRules`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -423,10 +425,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-Das von `intlayer` exportierte `Intl` ist ein gecachter Wrapper um das globale `Intl`. Es speichert Formatter-Instanzen (`NumberFormat`, `DateTimeFormat`, usw.) im Cache, um zu vermeiden, dass diese wiederholt erstellt werden, was die Performance verbessert.
+Das von `intlayer/format` exportierte `Intl` ist ein gecachter Wrapper um das globale `Intl`. Es speichert Formatter-Instanzen (`NumberFormat`, `DateTimeFormat`, usw.) im Cache, um zu vermeiden, dass diese wiederholt erstellt werden, was die Performance verbessert.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Zahlenformatierung
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -456,7 +458,7 @@ pluralRules.select(2); // "other"
 Für lokalisierte Namen von Sprachen, Regionen, Währungen und Schriften:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -470,7 +472,7 @@ regionNames.of("US"); // "États-Unis"
 Für gebietsschemaabhängigen Stringvergleich und Sortierung:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -486,7 +488,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Zur Bestimmung von Pluralformen in verschiedenen Locales:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"

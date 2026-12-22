@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "Intlayer đã ổn định và sẵn sàng cho production chưa?"
 description: "Intlayer đang ở giai đoạn phát triển nào? Intlayer ổn định từ v9, hoạt động đầy đủ với React, Next.js, Vue, Svelte, Solid, Angular và vanilla JS, không có kế hoạch thay đổi API gây phá vỡ."
@@ -44,7 +44,7 @@ Bạn có thể sử dụng Intlayer từ v9 trở đi mà không lo phải vi�
 Khi phần lõi đã ổn định, việc phát triển tập trung vào những gì xung quanh:
 
 - **Công cụ cho developer**: [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md), [extension VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md), [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md), plugin [ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/eslint.md) và [Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/prettier.md).
-- **[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)**, để người không phải developer có thể chỉnh sửa nội dung cùng phần còn lại của nhóm.
+- **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)**, để người không phải developer có thể chỉnh sửa nội dung cùng phần còn lại của nhóm.
 - **[Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) và các [adapter tương thích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/index.md)**, để trích xuất nội dung tự động và chuyển từ các thư viện i18n khác dễ dàng hơn.
 - **Tính năng nền tảng mới**: quản lý blog, analytics và A/B testing.
 

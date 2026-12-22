@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Ist vue-i18n im Jahr 2026 veraltet?
 description: vue-i18n war ein Jahrzehnt lang der Standard für Vue- und Nuxt-Anwendungen. Doch in unseren Benchmarks erwies es sich als die schwerste i18n-Runtime im Web. Warum das so ist.
@@ -294,9 +294,9 @@ Ergänzt fehlende Übersetzungen mit eigenen API-Schlüsseln von OpenAI, Anthrop
 
 **Selbst hostbares visuelles CMS:**
 
-Nutzen Sie das [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md), damit Content-Teams Texte visuell bearbeiten und direkt in Git committen können.
+Nutzen Sie das [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md), damit Content-Teams Texte visuell bearbeiten und direkt in Git committen können.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
 **Freie Open-Source-Lizenz:**
 

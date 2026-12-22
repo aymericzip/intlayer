@@ -363,23 +363,12 @@ const startServer = async () => {
   const isDev = env === 'development';
   if (isDev) {
     app.addHook('onRequest', async (request) => {
-      const queryDetails = {
-        params: request.params,
-        query: request.query,
-        body: request.body,
-        session: {
-          userId: request.session?.user?.id,
-          userEmail: request.session?.user?.email,
-          organizationId: request.session?.organization?.id,
-          organizationName: request.session?.organization?.name,
-          projectId: request.session?.project?.id,
-          projectName: request.session?.project?.name,
-        },
-      };
-
-      logger.info(
-        `API Request - ${request.method} - ${request.url} - ${JSON.stringify(queryDetails, null, 2)}`
-      );
+      // The URL already holds the params and the query
+      logger.info(`${request.method} ${request.url}`, {
+        user: request.session?.user?.email,
+        organization: request.session?.organization?.name,
+        project: request.session?.project?.name,
+      });
     });
   }
 

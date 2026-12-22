@@ -1,7 +1,6 @@
 import { join, relative } from 'node:path';
-import * as ANSIColors from '@intlayer/config/colors';
 import { getEnvFilePath } from '@intlayer/config/env';
-import { colorize, getAppLogger } from '@intlayer/config/logger';
+import { getAppLogger } from '@intlayer/config/logger';
 import {
   type GetConfigurationOptions,
   getConfigurationAndFilePath,
@@ -9,21 +8,12 @@ import {
 import { formatPath, runOnce } from './utils';
 
 export const logConfigDetails = (options?: GetConfigurationOptions) => {
-  const {
-    configuration,
-    customConfiguration,
-    numCustomConfiguration,
-    configurationFilePath,
-  } = getConfigurationAndFilePath(options);
+  const { configuration, numCustomConfiguration, configurationFilePath } =
+    getConfigurationAndFilePath(options);
   const appLogger = getAppLogger(configuration);
 
   runOnce(
-    join(
-      configuration.system.baseDir,
-      '.intlayer',
-      'cache',
-      'intlayer-config-locaded.lock'
-    ),
+    join(configuration.system.cacheDir, 'intlayer-config-locaded.lock'),
     () => {
       if (numCustomConfiguration === 0) {
         appLogger(
@@ -51,15 +41,6 @@ export const logConfigDetails = (options?: GetConfigurationOptions) => {
             {
               isVerbose: true,
             }
-          );
-        }
-      }
-
-      // Schema issues are logged when the configuration is built.
-      if (customConfiguration) {
-        if (customConfiguration.build?.importMode) {
-          appLogger(
-            `${colorize('build.importMode', ANSIColors.BLUE)} is deprecated, use ${colorize('dictionary.importMode', ANSIColors.BLUE)} instead`
           );
         }
       }

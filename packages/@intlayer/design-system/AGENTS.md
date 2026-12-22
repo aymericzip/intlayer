@@ -1,6 +1,6 @@
 ## What
 
-Shared React UI library + TanStack Query API hooks. Used by `apps/app`, `apps/website`, visual editor. Published as `@intlayer/design-system`.
+Shared React UI library + TanStack Query API hooks. Used by `apps/studio`, `apps/website`, visual editor. Published as `@intlayer/design-system`.
 
 ## Commands
 

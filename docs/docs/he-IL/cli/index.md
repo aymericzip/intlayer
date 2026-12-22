@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer CLI: כל הפקודות עבור אפליקציות רב-לשוניות"
 description: גלה כיצד להשתמש ב-Intlayer CLI כדי לנהל את אתר האינטרנט הרב-לשוני שלך. עקוב אחר השלבים בתיעוד מקוון זה כדי להגדיר את הפרויקט שלך תוך מספר דקות.
@@ -138,7 +138,7 @@ Intlayer תומך במספר פורמטים של קובצי תצורה:
 
 ### אימות (Authentication)
 
-- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/login.md)**, התחבר ל-Intlayer CMS וקבל הרשאות גישה
+- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/login.md)**, התחבר ל-Intlayer Studio וקבל הרשאות גישה
 
 > `intlayer login` מנפיק **מפתח גישה** (`clientId` / `clientSecret`) שכל פקודה הדורשת הרשאות משתמשת בו. הסוד הוא אישור בצד השרת ולעולם אינו מגיע לבאנדל צד-הלקוח שלך. ראה [שמירה על בטיחות מפתח הגישה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/login.md#keeping-the-access-key-safe).
 
@@ -176,10 +176,10 @@ Intlayer תומך במספר פורמטים של קובצי תצורה:
 - [Translate Document (תרגום מסמך)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/doc-translate.md)
 - [Review Document (סקירת מסמך)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/doc-review.md)
 
-### עורך וסנכרון בזמן אמת (Editor & Live Sync)
+### עורך וסנכרון בזמן אמת (Editor & Live Content)
 
 - [Editor Commands (פקודות עורך)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/editor.md)
-- [Live Sync Commands (פקודות סנכרון חי)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
+- [פקודות Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
 
 ### ביקורת ואבחון
 

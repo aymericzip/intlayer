@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Apakah vue-i18n Sudah Ketinggalan Zaman di Tahun 2026?
 description: vue-i18n telah menjadi standar untuk Vue dan Nuxt selama satu dekade. Namun dalam pengujian tolok ukur kami, pustaka ini menjadi runtime i18n terberat di web. Simak ulasannya.
@@ -294,9 +294,9 @@ Menerjemahkan teks yang hilang menggunakan API key OpenAI, Anthropic, Mistral, a
 
 **CMS Visual yang Dapat Di-hosting Mandiri:**
 
-Terapkan [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) agar tim konten dapat mengedit terjemahan secara visual dengan sinkronisasi langsung ke Git.
+Terapkan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) agar tim konten dapat mengedit terjemahan secara visual dengan sinkronisasi langsung ke Git.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 **Lisensi Open Source:**
 

@@ -11,7 +11,7 @@ WORKDIR /workspace
 # Remove directories to keep the image slim
 COPY \
     --exclude=**/*.stories.* \
-    --exclude=apps/app \
+    --exclude=apps/studio \
     --exclude=apps/backend \
     --exclude=apps/showcase \
     --exclude=apps/vscode-extension \    

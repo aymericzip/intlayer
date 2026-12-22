@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Cách Intlayer hoạt động: tổng quan kiến trúc"
 description: Tìm hiểu cách Intlayer hoạt động bên trong. Hiểu kiến trúc và các thành phần làm cho Intlayer mạnh mẽ.
@@ -99,11 +99,11 @@ Hook này sẽ quản lý việc phát hiện locale cho bạn và trả về n�
 
 ## Nội dung từ xa
 
-Intlayer cho phép bạn khai báo nội dung cục bộ, sau đó xuất chúng sang CMS để đội ngũ không chuyên về kỹ thuật của bạn có thể chỉnh sửa.
+Intlayer cho phép bạn khai báo nội dung cục bộ, sau đó xuất chúng sang Studio để đội ngũ không chuyên về kỹ thuật của bạn có thể chỉnh sửa.
 
-Vì vậy, bạn sẽ có thể đẩy và kéo nội dung từ CMS về ứng dụng của mình, tương tự như cách bạn làm với Git cho mã nguồn của mình.
+Vì vậy, bạn sẽ có thể đẩy và kéo nội dung từ Studio về ứng dụng của mình, tương tự như cách bạn làm với Git cho mã nguồn của mình.
 
-Đối với các từ điển được externalize sử dụng CMS, Intlayer thực hiện một thao tác fetch cơ bản để lấy các từ điển từ xa và hợp nhất chúng với các từ điển cục bộ của bạn. Nếu được cấu hình trong dự án, Intlayer sẽ tự động quản lý việc lấy nội dung từ CMS khi ứng dụng khởi động (dev) / build (prod).
+Đối với các từ điển được externalize sử dụng Studio, Intlayer thực hiện một thao tác fetch cơ bản để lấy các từ điển từ xa và hợp nhất chúng với các từ điển cục bộ của bạn. Nếu được cấu hình trong dự án, Intlayer sẽ tự động quản lý việc lấy nội dung từ Studio khi ứng dụng khởi động (dev) / build (prod).
 
 ## Trình chỉnh sửa trực quan
 
@@ -577,9 +577,9 @@ Từ các nguồn được liệt kê trong `routing.storage`, theo thứ tự: 
 </Question>
 <Question title="Sự khác biệt giữa từ điển cục bộ và từ điển từ xa (remote) là gì?">
 
-Từ điển cục bộ được khai báo trong codebase của bạn và được biên dịch cùng ứng dụng. Từ điển từ xa được quản lý trong [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) và được phân giải khi chạy, vì vậy nó có thể thay đổi mà không cần triển khai lại. Cả hai đều được đọc thông qua cùng các hook, và nội dung từ xa sẽ quay về khai báo cục bộ khi không khả dụng.
+Từ điển cục bộ được khai báo trong codebase của bạn và được biên dịch cùng ứng dụng. Từ điển từ xa được quản lý trong [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) và được phân giải khi chạy, vì vậy nó có thể thay đổi mà không cần triển khai lại. Cả hai đều được đọc thông qua cùng các hook, và nội dung từ xa sẽ quay về khai báo cục bộ khi không khả dụng.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Question>
 <Question title="Intlayer có hoạt động mà không cần TypeScript không?">
@@ -613,10 +613,10 @@ Giữ provider cho các ứng dụng tương tác đổi locale tại chỗ ho�
 </Question>
 <Question title="Tôi có cần rebuild khi thêm bản dịch không?">
 
-Trong môi trường phát triển thì không: plugin theo dõi các tệp nội dung của bạn và build lại các từ điển bị ảnh hưởng khi lưu. Trong production, các từ điển là một phần của bản build, trừ khi nội dung là từ xa, khi đó [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) và [đồng bộ trực tiếp](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md) áp dụng thay đổi mà không cần triển khai lại.
+Trong môi trường phát triển thì không: plugin theo dõi các tệp nội dung của bạn và build lại các từ điển bị ảnh hưởng khi lưu. Trong production, các từ điển là một phần của bản build, trừ khi nội dung là từ xa, khi đó [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) và [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md) áp dụng thay đổi mà không cần triển khai lại.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
-- [đồng bộ trực tiếp](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
 
 </Question>
 

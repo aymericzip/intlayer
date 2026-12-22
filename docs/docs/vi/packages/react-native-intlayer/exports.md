@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: Tài liệu gói react-native-intlayer
 description: Hỗ trợ React Native cho Intlayer, cung cấp provider, hook, polyfill và cấu hình Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Xóa các export đã lỗi thời"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Thêm subpath navigation và tùy chọn navigation của configMetroIntlayer"
@@ -64,7 +67,7 @@ Các mục này được tái xuất từ `react-intlayer`, vì vậy bạn có 
 | `useIntl`                                                                       | Đối tượng `Intl` gắn với locale hiện tại, để định dạng số, ngày và danh sách. |
 | `t`                                                                             | Trợ lý dịch inline.                                                           |
 | `getIntlayer`, `getDictionary`                                                  | Các hàm lấy nội dung theo kiểu mệnh lệnh.                                     |
-| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Các trợ lý lưu trữ locale.                                                    |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleStorage`                     | Các trợ lý lưu trữ locale.                                                    |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";

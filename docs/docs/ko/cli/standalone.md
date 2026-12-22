@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer standalone: 어떤 페이지에서도 Intlayer 사용"
 description: "Intlayer와 필요한 패키지를 하나의 JavaScript 번들로 만들어 패키지 매니저나 번들러가 없는 페이지에서 사용합니다."
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

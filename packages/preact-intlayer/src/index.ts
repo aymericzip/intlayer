@@ -14,8 +14,6 @@ export {
   IntlayerProvider,
   IntlayerProviderContent,
   type IntlayerProviderProps,
-  localeCookie,
-  setLocaleCookie,
   setLocaleInStorage,
   t,
   useDictionary,
@@ -26,7 +24,6 @@ export {
   useLoadDynamic,
   useLocale,
   useLocaleBase,
-  useLocaleCookie,
   useLocaleStorage,
   usePathname,
 } from './client/index';

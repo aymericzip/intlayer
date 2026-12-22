@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "Міграція з svelte-i18n на Intlayer"
 description: "Покроково перенесіть застосунок Svelte або SvelteKit з svelte-i18n на Intlayer. Stores $_, $date і $number продовжують працювати з compat adapter @intlayer/svelte-i18n."
@@ -49,12 +49,12 @@ svelte-i18n реєструє цілі файли локалей під час з
 </Accordion>
 <Accordion header="Автоматизація">
 
-Перекладайте відсутні повідомлення в CI/CD-пайплайні за допомогою обраної вами LLM або у фоні через [вебплатформу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md).
+Перекладайте відсутні повідомлення в CI/CD-пайплайні за допомогою обраної вами LLM або у фоні через [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Масштабування з не-розробниками">
 
-Intlayer надає self-hosted **[візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)** і **[повноцінну CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)**, щоб перекладачі й копірайтери редагували контент у реальному часі.
+Intlayer надає self-hosted **[візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)** і **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)**, щоб перекладачі й копірайтери редагували контент у реальному часі.
 
 </Accordion>
 </AccordionGroup>
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - додає `svelteI18nVitePlugin` до `vite.config.ts`
 - не чіпає ваші маршрути, провайдери та layouts
 
-З прапорцем `--interactive` можна також додати додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+З прапорцем `--interactive` можна також додати додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і Studio.
 
 > ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
 

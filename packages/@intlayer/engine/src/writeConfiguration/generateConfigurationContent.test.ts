@@ -13,6 +13,7 @@ const configuration = {
   internationalization: { locales: ['en'], defaultLocale: 'en' },
   editor: { enabled: false },
   analytics: { enabled: true },
+  studio: { backendURL: 'https://api.example.com' },
 } as unknown as IntlayerConfig;
 
 describe('generateConfigurationContent', () => {
@@ -32,6 +33,17 @@ describe('generateConfigurationContent', () => {
       expect(content).toContain(`module.exports.${key} = ${key};`);
     }
     expect(content).not.toContain('export {');
+  });
+
+  it('exposes only the Studio section in both module formats', () => {
+    for (const format of ['esm', 'cjs'] as const) {
+      const content = generateConfigurationContent(configuration, format);
+
+      expect(content).toContain(
+        `const studio = ${JSON.stringify(configuration.studio, null, 2)};`
+      );
+      expect(content).not.toContain('const cms =');
+    }
   });
 
   it('serializes provided section values as JSON', () => {

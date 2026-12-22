@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "File di dichiarazione dei contenuti per locale"
 description: Scopri come dichiarare contenuti per locale in Intlayer. Segui la documentazione per comprendere i diversi formati e casi d'uso.
@@ -40,9 +40,9 @@ Questa flessibilità consente:
 Questo formato è ideale per:
 
 - Iterazioni rapide nel codice.
-- Integrazione senza soluzione di continuità con il CMS.
+- Integrazione senza soluzione di continuità con Studio.
 
-Questo è l'approccio consigliato per la maggior parte dei casi d'uso. Centralizza le traduzioni, rendendo facile iterare e integrare con il CMS.
+Questo è l'approccio consigliato per la maggior parte dei casi d'uso. Centralizza le traduzioni, rendendo facile iterare e integrare con Studio.
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -185,7 +185,7 @@ Puoi combinare entrambi gli approcci di dichiarazione per la stessa chiave di co
 Questa configurazione è particolarmente utile quando:
 
 - Vuoi definire la struttura iniziale del contenuto nel codice.
-- Hai intenzione di arricchire o completare le traduzioni successivamente utilizzando il CMS o strumenti automatizzati.
+- Hai intenzione di arricchire o completare le traduzioni successivamente utilizzando Studio o strumenti automatizzati.
 
 ```bash codeFormat="typescript"
 .

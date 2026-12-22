@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer 的工作原理：架构概览"
 description: 了解Intlayer的内部运作方式。理解使Intlayer强大的架构和组件。
@@ -99,11 +99,11 @@ const MyComponent = () => {
 
 ## 远程内容
 
-Intlayer 允许您在本地声明内容，然后将其导出到 CMS，以便您的非技术团队可以编辑它。
+Intlayer 允许您在本地声明内容，然后将其导出到 Studio，以便您的非技术团队可以编辑它。
 
-因此，您可以像使用 Git 管理代码一样，从 CMS 推送和拉取内容到您的应用。
+因此，您可以像使用 Git 管理代码一样，从 Studio 推送和拉取内容到您的应用。
 
-对于使用 CMS 外部化的字典，Intlayer 会执行基本的获取操作以检索远程字典，并将其与本地字典合并。如果在您的项目中进行了配置，Intlayer 会在应用启动（开发环境）或构建（生产环境）时自动管理从 CMS 获取内容的过程。
+对于使用 Studio 外部化的字典，Intlayer 会执行基本的获取操作以检索远程字典，并将其与本地字典合并。如果在您的项目中进行了配置，Intlayer 会在应用启动（开发环境）或构建（生产环境）时自动管理从 Studio 获取内容的过程。
 
 ## 可视化编辑器
 
@@ -397,7 +397,7 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-`@intlayer/design-system` 包在 CMS 和可视化编辑器之间共享 UI 组件。它还通过 `@intlayer/design-system/editor` 提供将应用连接到可视化编辑器的 React 状态、上下文和 hooks。
+`@intlayer/design-system` 包在 Studio 和可视化编辑器之间共享 UI 组件。它还通过 `@intlayer/design-system/editor` 提供将应用连接到可视化编辑器的 React 状态、上下文和 hooks。
 
   </Tab>
 </Tabs>
@@ -576,9 +576,9 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 </Question>
 <Question title="本地字典和远程字典有什么区别？">
 
-本地字典在您的代码库中声明，并随应用程序一起编译打包。远程字典在 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 中管理并在运行时进行解析，因此可以在无需重新部署的情况下随时修改。两者通过相同的 Hook 进行读取，并且当远程内容不可用时，会自动回退到本地声明的内容。
+本地字典在您的代码库中声明，并随应用程序一起编译打包。远程字典在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中管理并在运行时进行解析，因此可以在无需重新部署的情况下随时修改。两者通过相同的 Hook 进行读取，并且当远程内容不可用时，会自动回退到本地声明的内容。
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Question>
 <Question title="Intlayer 是否可以在不使用 TypeScript 的情况下运行？">
@@ -612,10 +612,10 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 </Question>
 <Question title="添加翻译后需要重新构建吗？">
 
-在开发环境下不需要：插件会监视您的内容文件并在保存时自动重新构建受影响的字典。在生产环境中，字典是构建产物的一部分；除非内容配置为远程管理，此时通过 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 和 [实时同步 (live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md) 即可无需重新部署直接应用最新更新。
+在开发环境下不需要：插件会监视您的内容文件并在保存时自动重新构建受影响的字典。在生产环境中，字典是构建产物的一部分；除非内容配置为远程管理，此时通过 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 和 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md) 即可无需重新部署直接应用最新更新。
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
-- [实时同步 (live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md)
 
 </Question>
 

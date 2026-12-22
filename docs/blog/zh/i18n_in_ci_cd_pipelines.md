@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "在 CI/CD 中自动化翻译而不发布糟糕文案"
 description: 在三个阶段自动化 i18n，pre-push、pull request 与运行时。如何基于覆盖率拦截构建、安全自动补全并避免无限提交循环。
@@ -216,9 +216,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-这非常适合非技术人员负责文案的团队。这是一种权衡：你获得了内容编辑的自主权，但放弃了仅通过 git checkout 即可完全确定应用渲染状态的确定性。详情见 [CMS 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)。
+这非常适合非技术人员负责文案的团队。这是一种权衡：你获得了内容编辑的自主权，但放弃了仅通过 git checkout 即可完全确定应用渲染状态的确定性。详情见 [CMS 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)。
 
-- [CMS 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [CMS 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 请注意，`clientSecret` 属于服务端凭证。它应当保存在 CI Secrets 和服务器环境变量中，绝不能暴露给客户端 bundle。
 

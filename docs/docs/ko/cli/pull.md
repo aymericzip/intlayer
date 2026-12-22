@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 5
-title: "intlayer pull: CMS에서 사전 가져오기"
-description: "Intlayer 비주얼 에디터나 CMS에서 편집한 사전을 프로젝트로 내려받아 원격 변경 사항을 코드에 반영합니다."
+title: "intlayer pull: Studio에서 사전 가져오기"
+description: "Intlayer 비주얼 에디터나 Studio에서 편집한 사전을 프로젝트로 내려받아 원격 변경 사항을 코드에 반영합니다."
 keywords:
   - 가져오기
   - 사전
   - CLI
   - Intlayer
   - 에디터
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -94,17 +94,17 @@ bun x intlayer pull
 ## 예시:
 
 ```bash packageManager="npm"
-npx intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+npx intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+yarn intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+pnpm intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="bun"
-bun x intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+bun x intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```

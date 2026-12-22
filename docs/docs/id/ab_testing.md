@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B Testing: eksperimen konten dengan feature flag"
 description: "Jalankan uji A/B pada konten Anda dengan Intlayer: deklarasikan eksperimen di intlayer.config.ts dan sajikan satu varian kamus per lengan di React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, atau vanilla JS, tanpa flicker atau hydration mismatch."
@@ -281,7 +281,7 @@ Pengunjung tetap di lengannya selama eksperimen mempertahankan nama, lengan, dan
 - **Mengganti nama `experiment`** mengundi ulang semua lengan: lakukan hanya untuk memulai dari nol.
 - **Dua flag dengan nama `experiment` yang sama** dan lengan yang sama menempatkan pengunjung di lengan yang sama untuk keduanya. Gunakan ini untuk menguji perubahan yang mencakup beberapa flag.
 
-Eksperimen yang dideklarasikan di `intlayer.config.ts` berubah dengan rebuild. Eksperimen yang dijalankan dari dashboard sampai ke aplikasi Anda melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) tanpa rebuild, dan `intlayer build` berikutnya dengan access key menyertakannya.
+Eksperimen yang dideklarasikan di `intlayer.config.ts` berubah dengan rebuild. Eksperimen yang dijalankan dari dashboard sampai ke aplikasi Anda melalui [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) tanpa rebuild, dan `intlayer build` berikutnya dengan access key menyertakannya.
 
 ## Mengakhiri eksperimen
 
@@ -314,9 +314,9 @@ Pengunjung mendapat id baru, sehingga bisa masuk ke lengan lain. Hal yang sama b
 Ya. Setiap eksperimen membagi pengunjung secara mandiri, jadi lengan di satu eksperimen tidak menunjukkan apa pun tentang lengan di eksperimen lain.
 
 </Question>
-<Question title="Bisakah saya memulai atau menghentikan eksperimen dari CMS?">
+<Question title="Bisakah saya memulai atau menghentikan eksperimen dari Studio?">
 
-Ya, dari halaman **Experiments** di dashboard. Aplikasi Anda menerima perubahan melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) (`intlayer live`), tanpa rebuild. Eksperimen dari dashboard diterapkan sebelum aturan di `intlayer.config.ts`. Tanpa `intlayer live`, `intlayer build` berikutnya dengan access key yang menerapkannya.
+Ya, dari halaman **Experiments** di dashboard. Aplikasi Anda menerima perubahan melalui [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) (`intlayer live`), tanpa rebuild. Eksperimen dari dashboard diterapkan sebelum aturan di `intlayer.config.ts`. Tanpa `intlayer live`, `intlayer build` berikutnya dengan access key yang menerapkannya.
 
 </Question>
 <Question title="Bisakah tujuan berupa halaman, bukan klik?">

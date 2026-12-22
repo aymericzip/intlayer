@@ -51,7 +51,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## نظرة عامة
 
-يوفر Intlayer مجموعة من المساعدين الخفيفين المبنيين على واجهات برمجة التطبيقات الأصلية `Intl`، بالإضافة إلى غلاف `Intl` مخزن مؤقت لتجنب إنشاء أدوات تنسيق ثقيلة بشكل متكرر. هذه الأدوات مدركة تمامًا للغة ويمكن استخدامها من الحزمة الرئيسية `intlayer`.
+يوفر Intlayer مجموعة من المساعدين الخفيفين المبنيين على واجهات برمجة التطبيقات الأصلية `Intl`، بالإضافة إلى غلاف `Intl` مخزن مؤقت لتجنب إنشاء أدوات تنسيق ثقيلة بشكل متكرر. هذه الأدوات مدركة تمامًا للغة ويمكن استخدامها من الحزمة `intlayer/format`.
 
 ## ما هي اللغة المستخدمة؟
 
@@ -63,7 +63,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 4. **`defaultLocale`** في إعداداتك.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // اللغة المخزنة: fr
 number(1234.5); // "1 234,5"
@@ -158,12 +158,12 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 
 ## أدوات التنسيق
 
-جميع الأدوات التالية مُصدرة من `intlayer`.
+جميع الأدوات التالية مُصدرة من `intlayer/format`.
 
 ### `percentage(value, options?)`
 
 ```ts
-import { percentage } from "intlayer";
+import { percentage } from "intlayer/format";
 
 percentage(0.25); // "25%"
 percentage(25); // "25%"
@@ -280,10 +280,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-الـ `Intl` المُصدَّر من `intlayer` هو غلاف مُخزّن مؤقتاً حول الـ `Intl` العام. يقوم بحفظ نسخ من instances المُنسِّقات (`NumberFormat`، `DateTimeFormat`، إلخ.) لتجنب بنائها بشكل متكرر، مما يحسّن الأداء.
+الـ `Intl` المُصدَّر من `intlayer/format` هو غلاف مُخزّن مؤقتاً حول الـ `Intl` العام. يقوم بحفظ نسخ من instances المُنسِّقات (`NumberFormat`، `DateTimeFormat`، إلخ.) لتجنب بنائها بشكل متكرر، مما يحسّن الأداء.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // تنسيق الأرقام
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -313,7 +313,7 @@ pluralRules.select(2); // "other"
 للحصول على الأسماء المحلية للغات والمناطق والعملات والنصوص:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -327,7 +327,7 @@ regionNames.of("US"); // "États-Unis"
 لمقارنة وترتيب السلاسل النصية مع الوعي بالإعدادات المحلية:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -343,7 +343,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 لتحديد أشكال الجمع في لغات مختلفة:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -360,7 +360,7 @@ pluralRules.select(11); // "many"
 أمثلة:
 
 ```ts
-import { list } from "intlayer";
+import { list } from "intlayer/format";
 
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
 list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"

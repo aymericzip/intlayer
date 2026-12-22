@@ -5,6 +5,7 @@ import {
   findRuleForComponent,
   findRuleForContentFile,
   findRulesForComponent,
+  findRulesForContentFile,
   hasAmbiguousMatch,
 } from './findContentRule';
 import {
@@ -27,7 +28,7 @@ const baseDir = '/project';
 const getConfiguration = (
   content: ContentRule[] = [{}]
 ): ContentRulesConfiguration => ({
-  content,
+  content: { rules: content },
   system: { baseDir },
   internationalization: { locales: ['en', 'fr', 'pt-BR'], defaultLocale: 'en' },
 });
@@ -331,17 +332,45 @@ describe('finding the rule of a file', () => {
     expect(hasAmbiguousMatch(matches.slice(1))).toBe(false);
   });
 
-  it('excludes files from one rule only', async () => {
+  it('lets the most precise rule leave a file out', async () => {
     const rules = await resolveRules(
-      { code: ['src/**/*.tsx', '!src/admin/**'], name: 'app' },
-      { code: 'src/**', name: 'all' }
+      { code: 'src/**/*.tsx', exclude: ['src/admin/**'], name: 'app' },
+      { code: 'src/**', name: 'all' },
+      { code: 'src/admin/public/**', name: 'public' }
     );
-    const getLabel = (path: string) =>
-      findRuleForComponent(path, rules, baseDir).label;
+    const getLabels = (path: string) =>
+      findRulesForComponent(path, rules, baseDir).map(({ rule }) => rule.label);
 
-    expect(getLabel('src/Hero.tsx')).toBe('content[0] (app)');
-    expect(getLabel('src/admin/Hero.tsx')).toBe('content[1] (all)');
-    expect(getLabel('lib/Hero.tsx')).toBe('default content rule');
+    expect(getLabels('src/Hero.tsx')[0]).toBe('content[0] (app)');
+    // A broader rule does not take back what the closest one leaves out
+    expect(getLabels('src/admin/Hero.tsx')).toEqual([]);
+    // A rule of its own does
+    expect(getLabels('src/admin/public/Hero.tsx')[0]).toBe(
+      'content[2] (public)'
+    );
+    expect(getLabels('src/admin/styles.ts')[0]).toBe('content[1] (all)');
+    expect(getLabels('lib/Hero.tsx')).toEqual(['default content rule']);
+  });
+
+  it('lets the most precise rule leave a content file out', async () => {
+    const rules = await resolveRules(
+      { code: 'src/**', exclude: ['src/legacy'] },
+      { exclude: ['generated'] },
+      { code: 'src/generated/**' }
+    );
+    const isKept = (path: string) =>
+      findRulesForContentFile(path, rules, baseDir).length > 0;
+
+    expect(isKept('src/hero.content.ts')).toBe(true);
+    expect(isKept('src/legacy/hero.content.ts')).toBe(false);
+    expect(isKept('lib/generated/hero.content.ts')).toBe(false);
+    expect(isKept('src/generated/hero.content.ts')).toBe(true);
+  });
+
+  it('refuses an exclusion in `code`', async () => {
+    await expect(
+      resolveRules({ code: ['src/**', '!src/admin/**'] })
+    ).rejects.toThrow('`exclude` of the rule');
   });
 
   it('never extracts to a rule without `code`', async () => {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "htmx i18n - Полное руководство по переводу вашего приложения"
 description: "Intlayer с htmx: рендеринг переведённых HTML-фрагментов на сервере, определение локали для каждого запроса и смена языка без SPA."
@@ -307,7 +307,8 @@ const app = new Elysia().use(intlayer());
 Напишите ваши рендереры фрагментов как чистые функции локали и передайте разрешённую middleware локаль. Передача её явно связывает фрагмент с запросом, который его запросил, независимо от того, на каком сервере вы находитесь.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
-import { currency, getIntlayer, type Locale } from "intlayer";
+import { getIntlayer, type Locale } from "intlayer";
+import { currency } from "intlayer/format";
 
 const HTML_ENTITIES: Record<string, string> = {
   "&": "&amp;",
@@ -669,9 +670,9 @@ export default config;
 
 ### Идите дальше
 
-Чтобы пойти дальше, вы можете экстернализировать свой контент с помощью [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md), чтобы переводчики могли изменять копию без развёртывания.
+Чтобы пойти дальше, вы можете экстернализировать свой контент с помощью [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md), чтобы переводчики могли изменять копию без развёртывания.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 ## Часто задаваемые вопросы
 
@@ -707,7 +708,7 @@ export default config;
 </Question>
 <Question title="Нужно ли мне экранировать переведённые значения?">
 
-Да, для всего, что вы интерполируете в строку шаблона, точно так же как для любого другого динамического значения. Контент из CMS или от переводчика – это не разметка, которую вы контролируете. Шаг 5 показывает минимальный экранировщик.
+Да, для всего, что вы интерполируете в строку шаблона, точно так же как для любого другого динамического значения. Контент из Intlayer Studio или от переводчика – это не разметка, которую вы контролируете. Шаг 5 показывает минимальный экранировщик.
 
 </Question>
 <Question title="Может ли один и тот же контент обслуживать и мои API-ответы?">
@@ -767,9 +768,9 @@ export default config;
 </Question>
 <Question title="Является ли Intlayer бесплатным и открытым исходным кодом?">
 
-Да, под лицензией Apache 2.0, коммерческое использование включено. Размещенная [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md) - это дополнительный платный сервис, который также может быть [самостоятельно размещен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
+Да, под лицензией Apache 2.0, коммерческое использование включено. Размещенная [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) - это дополнительный платный сервис, который также может быть [самостоятельно размещен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 - [самостоятельно размещен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md)
 
 </Question>

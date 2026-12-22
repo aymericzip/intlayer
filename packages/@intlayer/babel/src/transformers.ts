@@ -5,13 +5,13 @@ import { transformAsync } from '@babel/core';
 // pulls its declaration file into every consumer's type-check, and that file
 // needs `@types/convert-source-map` to resolve.
 import type { ParserOptions } from '@babel/parser';
+import type { CallerDescriptor } from '@intlayer/config/callers';
 import { makeFieldRenameBabelPlugin } from './babel-plugin-intlayer-field-rename';
 import {
   intlayerOptimizeBabelPlugin,
   type OptimizePluginOptions,
 } from './babel-plugin-intlayer-optimize';
 import {
-  type CompatCallerConfig,
   INTLAYER_CALLER_NAMES,
   makeUsageAnalyzerBabelPlugin,
   type PruneContext,
@@ -82,7 +82,7 @@ export const buildUsageCheckRegex = (extraCallerNames?: string[]): RegExp => {
 
 /**
  * Fast pre-check: matches files that could contain native intlayer calls
- * (`useIntlayer` / `getIntlayer` / `getIntlayerAsync`). Used by the
+ * (`useIntlayer` / `getIntlayer`). Used by the
  * optimize/transform pass, which only rewrites native calls.
  */
 export const INTLAYER_USAGE_REGEX = buildUsageCheckRegex();
@@ -91,10 +91,7 @@ export const INTLAYER_USAGE_REGEX = buildUsageCheckRegex();
 const NATIVE_USAGE_CHECK_REGEX = INTLAYER_USAGE_REGEX;
 
 /** Cache of usage-check regexes, keyed by the compat-caller array reference. */
-const usageCheckRegexCache = new WeakMap<
-  readonly CompatCallerConfig[],
-  RegExp
->();
+const usageCheckRegexCache = new WeakMap<readonly CallerDescriptor[], RegExp>();
 
 /**
  * Returns the usage-check regex for the given compat callers, memoised by the
@@ -102,7 +99,7 @@ const usageCheckRegexCache = new WeakMap<
  * file, so the regex is built once per build instead of once per file.
  */
 export const getUsageCheckRegex = (
-  compatCallers?: readonly CompatCallerConfig[]
+  compatCallers?: readonly CallerDescriptor[]
 ): RegExp => {
   if (!compatCallers || compatCallers.length === 0) {
     return NATIVE_USAGE_CHECK_REGEX;
@@ -163,7 +160,7 @@ const analyzeScriptContent = async (
   scriptContent: string,
   sourceFilePath: string,
   pruneContext: PruneContext,
-  compatCallers?: CompatCallerConfig[]
+  compatCallers?: CallerDescriptor[]
 ): Promise<void> => {
   await transformAsync(scriptContent, {
     filename: sourceFilePath,
@@ -190,7 +187,7 @@ export const analyzeFieldUsageInFile = async (
   sourceFilePath: string,
   code: string,
   pruneContext: PruneContext,
-  compatCallers?: CompatCallerConfig[]
+  compatCallers?: CallerDescriptor[]
 ): Promise<void> => {
   const usageCheckRegex = getUsageCheckRegex(compatCallers);
   const scriptBlocks = extractScriptBlocks(sourceFilePath, code);

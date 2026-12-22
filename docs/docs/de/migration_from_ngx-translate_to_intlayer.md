@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "Von ngx-translate zu Intlayer migrieren"
 description: "Migriere eine Angular-App Schritt für Schritt von ngx-translate zu Intlayer. Die translate-Pipe, die translate-Direktive und TranslateService funktionieren mit dem Compat Adapter @intlayer/ngx-translate weiter."
@@ -51,12 +51,12 @@ Co-lokalisierter Content **reduziert den nötigen Kontext** für LLMs. Intlayer 
 </Accordion>
 <Accordion header="Automatisierung">
 
-Übersetze fehlende Nachrichten in deiner CI/CD-Pipeline mit dem LLM deiner Wahl oder im Hintergrund mit der [Webplattform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md).
+Übersetze fehlende Nachrichten in deiner CI/CD-Pipeline mit dem LLM deiner Wahl oder im Hintergrund mit der [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Skalieren mit Nicht-Entwicklern">
 
-Intlayer bietet einen selbst gehosteten **[visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und ein **[vollständiges CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)**, damit Übersetzer und Texter Inhalte in Echtzeit bearbeiten können.
+Intlayer bietet einen selbst gehosteten **[visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)**, damit Übersetzer und Texter Inhalte in Echtzeit bearbeiten können.
 
 </Accordion>
 </AccordionGroup>
@@ -103,7 +103,7 @@ Er erkennt `@ngx-translate/core` und schaltet Intlayer dahinter, ohne Ihre Kompo
 - stellt die Targets `build`, `serve` und `test` in `angular.json` auf die Intlayer-Builder um, mit dem ngx-translate-Plugin
 - lässt Ihre Routen, Provider und Layouts unverändert
 
-Mit `--interactive` können Sie außerdem optionale Tools hinzufügen: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und CMS.
+Mit `--interactive` können Sie außerdem optionale Tools hinzufügen: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und Studio.
 
 > KI-Agenten und CI-Jobs können keine Prompts beantworten: Führen Sie `npx intlayer init` ohne `--interactive` aus.
 

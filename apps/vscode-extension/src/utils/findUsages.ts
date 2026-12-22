@@ -73,7 +73,7 @@ const extractScriptContentWithAngularTemplate = async (
 export const listProjectSourceFiles = async (
   projectDir: string
 ): Promise<Uri[]> => {
-  const { build, system } = await getCachedConfig(projectDir);
+  const { build, content, system } = await getCachedConfig(projectDir);
 
   const patterns = build.traversePattern ?? [];
 
@@ -88,7 +88,7 @@ export const listProjectSourceFiles = async (
   ];
 
   const searchRoots = new Set(
-    [system.baseDir, ...(build.codeDir ?? [])].map((directory) =>
+    [system.baseDir, ...(content?.codeDirectories ?? [])].map((directory) =>
       resolve(directory)
     )
   );

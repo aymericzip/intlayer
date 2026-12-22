@@ -2,7 +2,11 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { assertPathWithin, normalizePath } from '@intlayer/config/utils';
+import {
+  assertPathInProject,
+  assertPathWithin,
+  normalizePath,
+} from '@intlayer/config/utils';
 import { getPerLocaleDictionary } from '@intlayer/core/plugins';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -58,7 +62,6 @@ const writeCatalogDictionary = async (
   configuration: IntlayerConfig,
   { localeList }: Pick<WriteContentDeclarationOptions, 'localeList'>
 ): Promise<boolean> => {
-  const { baseDir } = configuration.system;
   const rules = await resolveContentRules(configuration);
   const file = getCatalogFile(filePath, rules, configuration)!;
   const otherLocales = (
@@ -99,7 +102,7 @@ const writeCatalogDictionary = async (
 
       // The deprecated plugins could write anywhere
       if (!catalogFile.rule.plugin) {
-        assertPathWithin(catalogFile.filePath, baseDir);
+        assertPathInProject(catalogFile.filePath, configuration);
       }
 
       return await updateCatalogFile(

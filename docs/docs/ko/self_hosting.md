@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Docker로 Intlayer 셀프 호스팅"
 description: "데스크톱 앱, 올인원 Docker 컨테이너, Docker Compose 스택으로 클라우드 계정 없이 자체 인프라에서 Intlayer를 운영하세요."
@@ -10,7 +10,7 @@ keywords:
   - Docker Compose
   - 데스크톱 앱
   - Intlayer
-  - CMS
+  - Studio
   - 설치
   - 인프라
 slugs:
@@ -51,7 +51,7 @@ Intlayer는 자체 인프라에서 실행할 수 있으며, Intlayer Cloud 계�
 <Tabs group="mode">
 <Tab label="데스크톱 앱" value="desktop">
 
-Tauri로 구축된 네이티브 애플리케이션 형태의 Intlayer 대시보드입니다. Intlayer Cloud(`https://app.intlayer.org`)에 로그인하므로 호스팅할 필요가 없습니다. 브라우저 탭 대신 로컬 클라이언트를 원할 때 최적의 선택입니다.
+Tauri로 구축된 네이티브 애플리케이션 형태의 Intlayer Studio입니다. Intlayer Cloud(`https://studio.intlayer.org`)에 로그인하므로 호스팅할 필요가 없습니다. 브라우저 탭 대신 로컬 클라이언트를 원할 때 최적의 선택입니다.
 
 ### 설치
 
@@ -110,7 +110,7 @@ npx intlayer init infra --mode desktop
 
 | 서비스      | 호스트 포트   | 용도                                                |
 | ----------- | ------------- | --------------------------------------------------- |
-| **app**     | `3000`        | 대시보드 (CMS UI)                                   |
+| **app**     | `3000`        | 대시보드 (Studio)                                   |
 | **backend** | `3100`        | REST API (`/health` 엔드포인트)                     |
 | **mongo**   | 내부          | MongoDB 8, 단일 노드 복제본 세트 `rs0`              |
 | **redis**   | 내부          | 작업 큐 (BullMQ) 및 캐싱                            |
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 설치 프로그램은 다음을 묻습니다(Enter를 눌러 제안값을 수락할 수 있으며, 모든 답변은 나중에 파일에서 변경할 수 있습니다):
 
-- Intlayer를 제공할 **도메인**. 비워 두면 `localhost`를 유지합니다. `example.org`와 같은 도메인을 입력하면 대시보드에 `https://cms.example.org`, API에 `https://back.example.org`를 제안하고 `DOMAIN`, `APP_URL`, `BACKEND_URL`을 작성합니다. 이후 단계는 [사용자 지정 도메인](#사용자-지정-도메인)을 참조하세요.
+- Intlayer를 제공할 **도메인**. 비워 두면 `localhost`를 유지합니다. `example.org`와 같은 도메인을 입력하면 대시보드에 `https://studio.example.org`, API에 `https://back.example.org`를 제안하고 `DOMAIN`, `APP_URL`, `BACKEND_URL`을 작성합니다. 이후 단계는 [사용자 지정 도메인](#사용자-지정-도메인)을 참조하세요.
 - **메일러**: Resend(API 키) 또는 SMTP 릴레이(호스트, 포트, 자격 증명)와 발신자 주소. 이 단계는 건너뛰고 나중에 직접 설정할 수 있습니다.
 - AI 기능을 위한 선택 사항인 **OpenAI API 키**.
 
@@ -444,7 +444,7 @@ Compose `app` 서비스는 추가로 `INTLAYER_BACKEND_INTERNAL_URL=http://backe
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,14 +457,14 @@ Compose `app` 서비스는 추가로 `INTLAYER_BACKEND_INTERNAL_URL=http://backe
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-그런 다음 컨테이너 앞에 TLS를 사용하는 리버스 프록시를 둡니다: `cms.example.org` → 포트 `3000`, `back.example.org` → `3100`. 세션 쿠키의 범위가 `DOMAIN`으로 지정되므로 두 호스트는 이 접미사를 공유해야 합니다.
+그런 다음 컨테이너 앞에 TLS를 사용하는 리버스 프록시를 둡니다: `studio.example.org` → 포트 `3000`, `back.example.org` → `3100`. 세션 쿠키의 범위가 `DOMAIN`으로 지정되므로 두 호스트는 이 접미사를 공유해야 합니다.
 
 ### 선택 항목 (누락 시 기능이 점진적으로 저하됨)
 
@@ -551,10 +551,10 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     /**
-     * URL of the self-hosted CMS dashboard.
-     * Default: https://app.intlayer.org
+     * URL of the self-hosted Studio.
+     * Default: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
@@ -593,7 +593,7 @@ const cms = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     backendURL: process.env.INTLAYER_BACKEND_URL, // http://localhost:3100
   },
 });
@@ -610,9 +610,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## 유용한 링크
 
-- [Intlayer CMS 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 - [구성 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [데스크톱 앱 릴리스](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub: [`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all), [`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend), [`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend), GHCR 미러: `ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost): Dockerfile, `docker-compose.yml` 및 `.env.template`

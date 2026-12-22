@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login: CMS 인증"
-description: Intlayer CLI의 login 명령을 사용하여 Intlayer CMS에 인증하고 액세스 자격증명을 얻는 방법을 알아보세요.
+title: "intlayer login: Studio 인증"
+description: Intlayer CLI의 login 명령을 사용하여 Intlayer Studio에 인증하고 액세스 자격증명을 얻는 방법을 알아보세요.
 keywords:
   - CLI
   - Login
   - Authentication
-  - CMS
+  - Studio
   - Intlayer
   - Credentials
 slugs:
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## 설명
 
-`login` 명령은 Intlayer CLI에서 Intlayer CMS에 인증할 수 있게 해줍니다. 이 명령은 기본 브라우저를 자동으로 열어 인증 절차를 완료하고 Intlayer 서비스를 사용하기 위한 필요한 자격증명(Client ID 및 Client Secret)을 수신합니다.
+`login` 명령은 Intlayer CLI에서 Intlayer Studio에 인증할 수 있게 해줍니다. 이 명령은 기본 브라우저를 자동으로 열어 인증 절차를 완료하고 Intlayer 서비스를 사용하기 위한 필요한 자격증명(Client ID 및 Client Secret)을 수신합니다.
 
 ## 사용법
 
@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## 옵션
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
-인증을 위해 연결할 Intlayer CMS의 URL을 지정합니다.
+인증을 위해 연결할 Intlayer Studio의 URL을 지정합니다.
 
 - **타입**: `string`
-- **기본값**: `intlayer.config.*`에 설정된 값 또는 `https://intlayer.org`
+- **기본값**: `studio.url`에 설정된 값 또는 `https://studio.intlayer.org`
 - **예제**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### 구성 옵션
@@ -87,10 +87,10 @@ bun x intlayer login --cms-url https://intlayer.org
 
 ## 동작 방식
 
-1. **로컬 서버 시작**: 이 명령은 CMS로부터 자격증명을 수신하기 위해 임의의 포트에서 로컬 HTTP 서버를 시작합니다
-2. **브라우저 열기**: 명령어는 기본 브라우저를 자동으로 열어 CMS 로그인 URL로 이동합니다
+1. **로컬 서버 시작**: 이 명령은 Studio로부터 자격증명을 수신하기 위해 임의의 포트에서 로컬 HTTP 서버를 시작합니다
+2. **브라우저 열기**: 명령어는 기본 브라우저를 자동으로 열어 Studio 로그인 URL로 이동합니다
 3. **인증**: 브라우저에서 Intlayer 계정으로 인증을 완료합니다
-4. **자격증명 수신**: 로컬 서버는 CMS로부터 Client ID 및 Client Secret을 수신합니다
+4. **자격증명 수신**: 로컬 서버는 Studio로부터 Client ID 및 Client Secret을 수신합니다
 5. **지침**: 명령어가 프로젝트에서 자격증명을 구성하는 방법에 대한 지침을 표시합니다
 
 ## 출력
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
     clientId: process.env.INTLAYER_CLIENT_ID,
@@ -147,7 +147,7 @@ Intlayer는 이를 단지 문서화하는 것이 아니라 강제합니다:
 - `clientSecret`은 **번들러가 인라인하는 구성에서 제거**되므로 어떤 프레임워크 통합을 사용하든 브라우저 번들에 도달할 수 없습니다. 이는 런타임에 환경에서 서버 측에서만 읽힙니다.
 - `clientId`는 다릅니다: 이는 **공개** 프로젝트 키이며 안전하게 배포할 수 있으며, [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md#configuration)에서 수명이 짧은 수집 전용 토큰을 얻기 위해 사용됩니다.
 
-`clientId`를 주석 처리하는 것만으로도 환경 변수가 여전히 정의되어 있을 때도 모든 인증된 동작 (원격 사전 가져오기, CMS 접근, 분석) 을 비활성화하기에 충분합니다.
+`clientId`를 주석 처리하는 것만으로도 환경 변수가 여전히 정의되어 있을 때도 모든 인증된 동작 (원격 사전 가져오기, Studio 접근, 분석) 을 비활성화하기에 충분합니다.
 
 CI 파이프라인의 경우, 자격 증명을 유지하는 대신 단일 실행 기간 동안 주입하는 `--ci` 플래그를 선호하세요.
 
@@ -157,22 +157,22 @@ CI 파이프라인의 경우, 자격 증명을 유지하는 대신 단일 실행
 
 ## 예제
 
-### 사용자 정의 CMS URL로 로그인
+### 사용자 정의 Studio URL로 로그인
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### 지정된 환경 파일로 로그인
@@ -221,7 +221,7 @@ bun x intlayer login --verbose
 
 연결 문제가 발생하면 다음을 확인하세요:
 
-1. CMS URL이 올바른지
+1. Studio URL이 올바른지
 2. 인터넷 연결이 정상인지
 3. 연결을 차단하는 방화벽이 없는지
 4. 인터넷 연결이 정상적으로 작동하는지 확인하세요
@@ -251,4 +251,4 @@ bun x intlayer login --verbose
 
 - [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
 - [Intlayer 구성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)

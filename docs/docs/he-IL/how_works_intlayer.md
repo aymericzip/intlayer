@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "כיצד Intlayer פועל: סקירת ארכיטקטורה"
 description: למדו כיצד Intlayer פועל מבפנים. הבינו את הארכיטקטורה והרכיבים שהופכים את Intlayer לחזק ועוצמתי.
@@ -98,11 +98,11 @@ const MyComponent = () => {
 
 ## תוכן מרוחק (Distant content)
 
-Intlayer מאפשר לכם להצהיר על תוכן מקומית, ולאחר מכן לייצא אותו ל-CMS כדי להפוך אותו לנגיש לעריכה על ידי צוות שאינו טכני.
+Intlayer מאפשר לכם להצהיר על תוכן מקומית, ולאחר מכן לייצא אותו ל-Studio כדי להפוך אותו לנגיש לעריכה על ידי צוות שאינו טכני.
 
-כך תוכלו לבצע push ו-pull של תוכן מה-CMS לאפליקציה שלכם, באופן דומה לפעולות שאתם מבצעים עם Git עבור הקוד שלכם.
+כך תוכלו לבצע push ו-pull של תוכן מה-Studio לאפליקציה שלכם, באופן דומה לפעולות שאתם מבצעים עם Git עבור הקוד שלכם.
 
-עבור מילונים מוחצנים המשתמשים ב-CMS,‏ Intlayer מבצע פעולת fetch פשוטה כדי לשלוף מילונים מרוחקים וממזג אותם עם המקומיים שלכם. אם מוגדר בפרויקט שלכם, Intlayer ינהל אוטומטית את שליפת התוכן מה-CMS בעת הפעלת האפליקציה (בפיתוח) או בבנייתה (בייצור).
+עבור מילונים מוחצנים המשתמשים ב-Studio,‏ Intlayer מבצע פעולת fetch פשוטה כדי לשלוף מילונים מרוחקים וממזג אותם עם המקומיים שלכם. אם מוגדר בפרויקט שלכם, Intlayer ינהל אוטומטית את שליפת התוכן מה-Studio בעת הפעלת האפליקציה (בפיתוח) או בבנייתה (בייצור).
 
 ## עורך ויזואלי (Visual editor)
 
@@ -398,7 +398,7 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-חבילת `@intlayer/design-system` משתפת את קומפוננטות ה-UI בין ה-CMS לבין העורך הוויזואלי. היא מספקת גם את ה-states, ה-contexts וה-hooks של React שמחברים אפליקציה לעורך הוויזואלי, דרך `@intlayer/design-system/editor`.
+חבילת `@intlayer/design-system` משתפת את קומפוננטות ה-UI בין ה-Studio לבין העורך הוויזואלי. היא מספקת גם את ה-states, ה-contexts וה-hooks של React שמחברים אפליקציה לעורך הוויזואלי, דרך `@intlayer/design-system/editor`.
 
   </Tab>
 </Tabs>
@@ -576,9 +576,9 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 </Question>
 <Question title="מה ההבדל בין מילונים מקומיים ומרוחקים?">
 
-מילון מקומי מוצהר בבסיס הקוד שלכם ומהודר יחד עם האפליקציה שלכם. מילון מרוחק מנוהל ב-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) ומפוענח בזמן ריצה, כך שהוא יכול להשתנות ללא צורך ב-deployment. שניהם נקראים דרך אותם ה-hooks, ותוכן מרוחק נסוג להצהרה המקומית כאשר אינו זמין.
+מילון מקומי מוצהר בבסיס הקוד שלכם ומהודר יחד עם האפליקציה שלכם. מילון מרוחק מנוהל ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) ומפוענח בזמן ריצה, כך שהוא יכול להשתנות ללא צורך ב-deployment. שניהם נקראים דרך אותם ה-hooks, ותוכן מרוחק נסוג להצהרה המקומית כאשר אינו זמין.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Question>
 <Question title="האם Intlayer פועל ללא TypeScript?">
@@ -612,10 +612,10 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 </Question>
 <Question title="האם עליי לבצע בנייה מחדש בעת הוספת תרגום?">
 
-בפיתוח, לא: התוסף מאזין לקובצי התוכן שלכם ובונה מחדש את המילונים שהושפעו בעת שמירה. בייצור המילונים הם חלק מהבנייה, אלא אם כן התוכן הוא מרוחק, ובמקרה זה ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) וה-[סנכרון החי (live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) מחילים את השינוי ללא צורך ב-deployment.
+בפיתוח, לא: התוסף מאזין לקובצי התוכן שלכם ובונה מחדש את המילונים שהושפעו בעת שמירה. בייצור המילונים הם חלק מהבנייה, אלא אם כן התוכן הוא מרוחק, ובמקרה זה ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) וה-[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) מחילים את השינוי ללא צורך ב-deployment.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
-- [סנכרון חי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
 
 </Question>
 

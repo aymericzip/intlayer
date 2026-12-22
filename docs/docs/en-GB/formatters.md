@@ -51,7 +51,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Overview
 
-Intlayer provides a set of lightweight helpers built on top of the native `Intl` APIs, plus a cached `Intl` wrapper to avoid repeatedly constructing heavy formatters. These utilities are fully locale-aware and can be used from the main `intlayer` package.
+Intlayer provides a set of lightweight helpers built on top of the native `Intl` APIs, plus a cached `Intl` wrapper to avoid repeatedly constructing heavy formatters. These utilities are fully locale-aware and can be used from `intlayer/format`.
 
 ## Which locale is used?
 
@@ -63,7 +63,7 @@ When you pass a `locale` option, it always wins. Otherwise, the formatters, thei
 4. **The `defaultLocale`** of your configuration.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Stored locale: fr
 number(1234.5); // "1 234,5"
@@ -158,12 +158,12 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 
 ## Formatters
 
-All helpers below are exported from `intlayer`.
+All helpers below are exported from `intlayer/format`.
 
 ### `percentage(value, options?)`
 
 ```ts
-import { percentage } from "intlayer";
+import { percentage } from "intlayer/format";
 
 percentage(0.25); // "25%"
 percentage(25); // "25%"
@@ -280,10 +280,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-The exported `Intl` from `intlayer` is a cached wrapper around the global `Intl`. It memoizes formatter instances (`NumberFormat`, `DateTimeFormat`, etc.) to avoid repeatedly constructing them, improving performance.
+The exported `Intl` from `intlayer/format` is a cached wrapper around the global `Intl`. It memoizes formatter instances (`NumberFormat`, `DateTimeFormat`, etc.) to avoid repeatedly constructing them, improving performance.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Number formatting
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -313,7 +313,7 @@ pluralRules.select(2); // "other"
 For localised names of languages, regions, currencies, and scripts:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -327,7 +327,7 @@ regionNames.of("US"); // "États-Unis"
 For locale-aware string comparison and sorting:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -343,7 +343,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 For determining plural forms in different locales:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -360,7 +360,7 @@ pluralRules.select(11); // "many"
 Examples:
 
 ```ts
-import { units } from "intlayer";
+import { units } from "intlayer/format";
 
 units(5, { unit: "kilometre", unitDisplay: "long", locale: "en-GB" }); // "5 kilometres"
 units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (locale-dependent)
@@ -371,7 +371,7 @@ units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (locale-depend
 Examples:
 
 ```ts
-import { compact } from "intlayer";
+import { compact } from "intlayer/format";
 
 compact(1200); // "1.2K"
 compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
@@ -382,7 +382,7 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 Examples:
 
 ```ts
-import { list } from "intlayer";
+import { list } from "intlayer/format";
 
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
 list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"

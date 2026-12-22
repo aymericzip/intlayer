@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: Get and Push Config"
-description: "Use the Intlayer CLI to print your resolved configuration and push it to the Intlayer CMS, so the dashboard and your project stay in sync."
+description: "Use the Intlayer CLI to print your resolved configuration and push it to Intlayer Studio, so the dashboard and your project stay in sync."
 keywords:
   - Configuration
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Document `system.dir`, which replaces the `system` folders"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Convert `codeDir` and `excludedPath` to the `code` and `exclude` of the content rules in `configuration migrate`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Convert `content`, `compiler`, `dictionary.fill` and the sync plugins to content rules in `configuration migrate`, and add `configuration explain`"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## Push Configuration
 
-The `configuration push` command uploads your configuration to the Intlayer CMS and editor. This step is necessary to enable the use of remote dictionaries in the Intlayer Visual Editor.
+The `configuration push` command uploads your configuration to Intlayer Studio and editor. This step is necessary to enable the use of remote dictionaries in the Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Disable the cache.
 - **`--ci`**: Run the command in every Intlayer project of the monorepo (or only the current one when run from a project directory). Per-project credentials can be injected via `INTLAYER_PROJECT_CREDENTIALS`, a JSON map of project path to `{ "clientId", "clientSecret" }`.
 
-By pushing the configuration, your project is fully integrated with the Intlayer CMS, enabling seamless dictionary management across teams.
+By pushing the configuration, your project is fully integrated with Intlayer Studio, enabling seamless dictionary management across teams.
 
 ## Migrate Configuration
 
@@ -103,8 +109,11 @@ The `configuration migrate` command moves the v9 keys of your configuration file
 
 From v9, run `npx intlayer@latest upgrade` instead: it upgrades the packages, then runs this migration.
 
-- `editor` keys move to `auth`, `cms` and `liveSync`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` and `dictionary.fill` become [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md). `content.codeDir`, `excludedPath`, `watch` and `formatCommand` move to `build`.
+- The migration renames `cms` to `studio` and `liveSync` to `liveContent`. If both sections exist, it leaves them in place for you to merge.
+- `build.outputFormat` moves to `system`. `codeDir` and `excludedPath`, in `content`, `build` or `system`, become the `code` and `exclude` of the content rules: only the code directories outside the project become rules, the others are dropped since the project is always read.
+- The `system` folders (`dictionariesDir`, `mainDir`, `cacheDir`…) become `system.dir` when they share a parent, and are dropped when left at their default.
+- `editor` keys move to `auth`, `studio` and `liveContent`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` and `dictionary.fill` become [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md). `watch` and `formatCommand` move to `build`.
 - `syncJSON`, `syncPO`, `loadJSON` and `loadPO` plugins become content rules, their imports are removed and the packages to uninstall are listed. `format: 'icu'` becomes `next-intl`, `react-intl` or `lingui` when only one of them is installed.
 - What cannot be converted, such as a `contentDir` computed at runtime, is left in place and reported with the reason.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "AI コーディングエージェント向け Intlayer Agent Skills"
 description: "AI コーディングエージェントに Intlayer のスキルを：コンテンツ、メタデータ、サイトマップ、Server Actions のセットアップガイド。"
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- リモートコンテンツの統合と管理を可能にし、Intlayer CMS を介したライブ同期やリモート翻訳ワークフローをエージェントが処理できるようにします。
+- リモートコンテンツの統合と管理を可能にし、Intlayer Studio を介したライブ同期やリモート翻訳ワークフローをエージェントが処理できるようにします。
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- `intlayer.config.ts` で型付きの機能フラグを宣言し、どのフレームワークでも `useFlag` または `getFlag` で値を読み取り、再ビルドせずに Live Sync 経由で CMS から値を変更する方法をエージェントに教えます。
+- `intlayer.config.ts` で型付きの機能フラグを宣言し、どのフレームワークでも `useFlag` または `getFlag` で値を読み取り、再ビルドせずに Live Content 経由で Studio から値を変更する方法をエージェントに教えます。

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "AdonisJS i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in AdonisJS: rileva la locale per richiesta con un middleware, traduci risposte API e viste, mantieni i contenuti tipizzati."
@@ -86,7 +86,7 @@ Rileva AdonisJS e il tuo package manager, poi:
 - aggiunge i tipi di Intlayer a `tsconfig.json` e `.intlayer` a `.gitignore`
 - registra i plugin Intlayer per lint e Prettier se il tuo progetto usa ESLint, oxlint o Prettier
 
-Con `--interactive`, chiede anche come dichiari i tuoi contenuti, poi ti permette di aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e CMS.
+Con `--interactive`, chiede anche come dichiari i tuoi contenuti, poi ti permette di aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e Studio.
 
 > Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
 
@@ -352,7 +352,7 @@ Per farlo, puoi aggiungere le seguenti istruzioni al tuo file `.gitignore`:
 
 <Question title="Quali sono le diverse soluzioni disponibili per internazionalizzare un backend AdonisJS?">
 
-AdonisJS include `@adonisjs/i18n`, che copre i messaggi ICU nei file `resources/lang` con un servizio con ambito di richiesta. L'alternativa è `Intlayer` tramite `adonis-intlayer`, che dichiara il contenuto in file tipizzati condivisi con il tuo frontend, risolve la locale per richiesta e aggiunge la traduzione AI, i controlli delle traduzioni mancanti e un CMS.
+AdonisJS include `@adonisjs/i18n`, che copre i messaggi ICU nei file `resources/lang` con un servizio con ambito di richiesta. L'alternativa è `Intlayer` tramite `adonis-intlayer`, che dichiara il contenuto in file tipizzati condivisi con il tuo frontend, risolve la locale per richiesta e aggiunge la traduzione AI, i controlli delle traduzioni mancanti e Intlayer Studio.
 
 Il motivo per cui internazionalizzare il backend è che gran parte del testo che un utente legge non passa mai per il frontend: messaggi di errore delle API, email transazionali, notifiche push, SMS ed esportazioni PDF. Questi hanno bisogno della lingua del destinatario, risolta per richiesta invece che per sessione.
 
@@ -472,9 +472,9 @@ Sì, ed è la configurazione abituale. `adonis-intlayer` funziona insieme a `rea
 </Question>
 <Question title="Intlayer è gratuito e open source?">
 
-Sì, sotto licenza Apache 2.0, uso commerciale incluso. Il [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md) ospitato è un servizio a pagamento opzionale che può anche essere [auto-ospitato](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md).
+Sì, sotto licenza Apache 2.0, uso commerciale incluso. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) ospitato è un servizio a pagamento opzionale che può anche essere [auto-ospitato](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 - [auto-ospitato](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/self_hosting.md)
 
 </Question>

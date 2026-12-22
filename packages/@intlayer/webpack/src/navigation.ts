@@ -22,7 +22,7 @@ const CONTENT_DECLARATION_PATTERN = /\.content\.[cm]?[jt]sx?$/;
  * dependencies and the generated modules keep the native router.
  *
  * @param aliases - Modules to localize, from the presets (`reactRouterNavigation()`).
- * @param outputDir - Directory of the generated modules (`getNavigationAliasesDir`).
+ * @param outputDir - Directory of the generated modules (`system.navigationDir`).
  * @returns The rule, or `undefined` without aliases.
  */
 export const getNavigationRule = (

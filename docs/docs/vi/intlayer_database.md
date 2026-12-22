@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: Bảng đa ngôn ngữ được dịch bằng AI"
 description: "Lưu sản phẩm, bài viết và nội dung người dùng trong các bảng có kiểu dữ liệu khai báo bằng Zod. Auto Fill dịch các trường đa ngôn ngữ. Người dùng có thể sửa bản ghi của mình trên trình duyệt hoặc ứng dụng React Native."
@@ -12,7 +12,7 @@ keywords:
   - Bản ghi của người dùng
   - Thử nghiệm A/B
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database lưu dữ liệu ứng dụng (sản phẩm, bài viết, trang nhà hàng) trong các bảng có kiểu dữ liệu. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md) dịch các trường đa ngôn ngữ. Bạn khai báo bảng bằng Zod trong `intlayer.config.ts`, đọc và ghi bằng client `@intlayer/db` rồi chỉnh sửa trong [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md).
+Intlayer Database lưu dữ liệu ứng dụng (sản phẩm, bài viết, trang nhà hàng) trong các bảng có kiểu dữ liệu. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md) dịch các trường đa ngôn ngữ. Bạn khai báo bảng bằng Zod trong `intlayer.config.ts`, đọc và ghi bằng client `@intlayer/db` rồi chỉnh sửa trong [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
 
 > Intlayer Database đang ở giai đoạn xem trước. `@intlayer/db` chưa được phát hành trên npm và API vẫn có thể thay đổi.
 
@@ -40,9 +40,9 @@ Intlayer Database lưu dữ liệu ứng dụng (sản phẩm, bài viết, tran
 <AccordionGroup>
 <Accordion header="Quản lý nội dung và dữ liệu ở cùng một nơi">
 
-Bạn khai báo văn bản giao diện trong mã nguồn dưới dạng [từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md). Dữ liệu như sản phẩm, bài viết và bài đăng của người dùng thay đổi hằng ngày nên không phù hợp để đưa vào mã nguồn. Thông thường, bạn phải dùng thêm một CMS hoặc cơ sở dữ liệu riêng với quy trình dịch riêng.
+Bạn khai báo văn bản giao diện trong mã nguồn dưới dạng [từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md). Dữ liệu như sản phẩm, bài viết và bài đăng của người dùng thay đổi hằng ngày nên không phù hợp để đưa vào mã nguồn. Thông thường, bạn phải dùng thêm một Studio hoặc cơ sở dữ liệu riêng với quy trình dịch riêng.
 
-Với Intlayer Database, cả hai nằm trong cùng dự án, dùng chung các locale, CMS, Auto Fill và khóa truy cập.
+Với Intlayer Database, cả hai nằm trong cùng dự án, dùng chung các locale, Studio, Auto Fill và khóa truy cập.
 
 </Accordion>
 <Accordion header="Dịch tự động">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Thiết lập khóa truy cập">
 
-Tạo khóa truy cập trong [Intlayer CMS](https://app.intlayer.org/projects#access-keys) rồi thêm vào tệp `.env`.
+Tạo khóa truy cập trong [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) rồi thêm vào tệp `.env`.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -151,7 +151,7 @@ INTLAYER_CLIENT_SECRET=your-client-secret
 Giữ phần bí mật trên máy chủ. Trình duyệt chỉ nhận `clientId` công khai.
 
 </Step>
-<Step number={4} title="Đẩy bảng lên CMS">
+<Step number={4} title="Đẩy bảng lên Studio">
 
 ```bash packageManager="npm"
 npx intlayer config push
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Thêm `--dry-run` để xem trước thay đổi mà chưa áp dụng. Mỗi môi trường CMS có bảng và dữ liệu riêng.
+Thêm `--dry-run` để xem trước thay đổi mà chưa áp dụng. Mỗi môi trường Studio có bảng và dữ liệu riêng.
 
 </Step>
 <Step number={5} title="Tạo client">
@@ -307,7 +307,7 @@ Các tùy chọn của `createDB` gồm có:
 | `variant`                  | Biến thể mặc định cho mỗi lần đọc (xem [Biến thể của bản ghi](#biến-thể-của-bản-ghi))                           |
 | `schemas`                  | Schema Zod của bạn. Client kiểm tra dữ liệu ghi tại chỗ trước, bao gồm cả `refine` và `transform`               |
 | `auth`                     | Người dùng đang đăng nhập, lấy từ `createEndUserAuth()` (xem [Bản ghi của người dùng](#bản-ghi-của-người-dung)) |
-| `backendURL`               | URL của backend, mặc định là `cms.backendURL`                                                                   |
+| `backendURL`               | URL của backend, mặc định là `studio.backendURL`                                                                |
 | `clientId`, `clientSecret` | Khóa truy cập, mặc định là `auth.clientId` và `INTLAYER_CLIENT_SECRET`                                          |
 
 ## Bản ghi của người dùng
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Tùy chọn của `translatable()`                      | Tác dụng                                                                  |
 | -------------------------------------------------- | ------------------------------------------------------------------------- |
-| `format` nhận `'text'`, `'markdown'` hoặc `'html'` | Xác định trình soạn thảo trong CMS và chỉ dẫn gửi cho AI                  |
+| `format` nhận `'text'`, `'markdown'` hoặc `'html'` | Xác định trình soạn thảo trong Studio và chỉ dẫn gửi cho AI               |
 | `autoFill: false`                                  | Mỗi locale có một giá trị chỉ được nhập thủ công (ví dụ slug bản địa hóa) |
 
 Khi chỉ định `locale`, trường có thể dịch có kiểu `string`. Nếu bỏ qua, trường là một đối tượng chứa giá trị cho từng locale.

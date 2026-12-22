@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: 2026 年，i18next 已经过时了吗？
 description: i18next 为数百万个网站提供多语言支持，但其始于 2011 年的运行时架构已显老态。本文深入剖析其打包体积膨胀、Tree-shaking 限制与创新停滞问题。
@@ -275,7 +275,7 @@ Locize 是 i18next 原班团队运营的商业服务。虽然开源项目的商�
 Intlayer 则采用开放的方案：
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md) 允许你在终端或 CI 中使用自己的 OpenAI、Anthropic、Mistral 或 Gemini API 密钥自动补齐缺失的翻译。
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 完全开源，支持通过 Docker Compose 自主部署。
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 完全开源，支持通过 Docker Compose 自主部署。
 - 编译器、CLI、编辑器和 CMS 均在 Apache 2.0 协议下完全开源。
 
 ## 何时继续选择 i18next 依然合理？

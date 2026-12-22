@@ -6,7 +6,7 @@ use crate::ast::LossyText as _;
 use crate::{
     ast::{make_ident, make_str},
     dictionary_imports::InjectedImports,
-    packages::{ASYNC_READ_HELPER, NESTED_DICTIONARIES_SUBDIR},
+    packages::{ASYNC_READ_HELPER, NESTED_DICTIONARIES_SUBDIR, STATIC_READ_HELPER},
     paths::relative_import_path,
 };
 use std::{collections::HashSet, path::Path};
@@ -167,6 +167,17 @@ pub fn inject_dictionary_imports(
         body.insert(
             insert_position,
             named_import(ident.clone(), ASYNC_READ_HELPER, package),
+        );
+
+        insert_position += 1;
+    }
+
+    // `useDictionary` of each package whose static `useIntlayer` calls share a
+    // file with dynamic ones.
+    for (package, ident) in &injected_imports.static_read_helpers {
+        body.insert(
+            insert_position,
+            named_import(ident.clone(), STATIC_READ_HELPER, package),
         );
 
         insert_position += 1;

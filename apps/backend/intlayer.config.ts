@@ -13,9 +13,6 @@ const config: CustomIntlayerConfig = {
   log: {
     mode: 'default',
   },
-  build: {
-    codeDir: ['.'],
-  },
   // The API declares no content and reads none from the design system
   content: [
     {

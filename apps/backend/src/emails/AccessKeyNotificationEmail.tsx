@@ -536,8 +536,8 @@ export const createAccessKeyNotificationEmail = (
     accessKeyName: 'Production CI',
     projectName: 'My website',
     eventDate: '2026-11-23T10:00:00.000Z',
-    accessKeysUrl: 'https://app.intlayer.org/projects',
-    supportUrl: 'https://app.intlayer.org/support',
+    accessKeysUrl: 'https://studio.intlayer.org/projects',
+    supportUrl: 'https://studio.intlayer.org/support',
   } satisfies AccessKeyNotificationEmailProps;
 
   return AccessKeyNotificationEmail;

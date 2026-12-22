@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: Optimasi Ukuran Bundle & Performa i18n
 description: Kurangi ukuran bundle aplikasi Anda dengan mengoptimalkan konten internasionalisasi (i18n). Pelajari cara memanfaatkan tree shaking dan lazy loading untuk kamus menggunakan Intlayer.
@@ -67,7 +67,7 @@ Solusi i18n menambah ukuran bundle Anda melalui lima cara. Intlayer menangani ma
 
 4. **Konten yang tidak digunakan dan bertele-tele.** Di Vite dan Next.js, Intlayer [membersihkan (purge)](#purging-penghapusan-field-konten-tak-terpakai) field kamus yang tidak pernah dibaca oleh kode Anda dan [meminifikasi](#minifikasi-penggantian-nama-kunci-filefield) kunci yang tersisa.
 
-5. **Konten duplikat.** Kamus yang berbagi kunci yang sama, baik yang berasal dari beberapa file `.content` maupun dari sumber lokal dan jarak jauh ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)), akan digabungkan menjadi satu kamus tunggal.
+5. **Konten duplikat.** Kamus yang berbagi kunci yang sama, baik yang berasal dari beberapa file `.content` maupun dari sumber lokal dan jarak jauh ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)), akan digabungkan menjadi satu kamus tunggal.
 
 ## Bagaimana cara kerjanya
 
@@ -511,7 +511,7 @@ const content = useDictionaryAsync({
 
 ### 3. Mode Fetch (Fetch Mode)
 
-Sifat eksekusinya sama persis seperti fungsi Dinamis (Dynamic) namun bedanya metode ini mengumpulkan aset datanya via penarikan melalui API Intlayer Live Sync. Jikalau rute pemanggilan datanya gagal atau memang fiturnya diposisikan mati, program akan me-refresh kondisinya menggunakan teknik dynamic import standar.
+Sifat eksekusinya sama persis seperti fungsi Dinamis (Dynamic) namun bedanya metode ini mengumpulkan aset datanya via penarikan melalui API Intlayer Live Content. Jikalau rute pemanggilan datanya gagal atau memang fiturnya diposisikan mati, program akan me-refresh kondisinya menggunakan teknik dynamic import standar.
 
 **Contoh kode usai transformasi:**
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Lihat panduan CMS untuk petunjuk spesifikasinya: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+> Lihat panduan Studio untuk petunjuk spesifikasinya: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 > Di dalam mode fetch, purge dan minify tak bisa dilaksanakan disebabkan file JSON Anda dipanggil menggunakan API cloud dengan spesifikasi original names (namanya tetap dipertahankan murni).
 

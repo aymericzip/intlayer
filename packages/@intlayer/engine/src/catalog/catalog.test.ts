@@ -42,8 +42,10 @@ const createConfiguration = (
       locales: ['en', 'fr', 'de'],
       defaultLocale: 'en',
     },
-    content,
-    build: { excludedPath: ['**/node_modules/**', '**/.intlayer/**'] },
+    content: {
+      rules: content,
+      exclude: ['**/node_modules/**', '**/.intlayer/**'],
+    },
     dictionary: { location: 'hybrid' },
     log: { mode: 'disabled' },
     ...overrides,

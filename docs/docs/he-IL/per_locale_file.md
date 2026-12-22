@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "קובצי הצהרת תוכן לפי שפה (Per-Locale Content Declaration Files)"
 description: "גלו כיצד להצהיר על תוכן לפי שפה ב-Intlayer. עקבו אחר התיעוד כדי להבין את הפורמטים השונים ותרחישי השימוש."
@@ -123,9 +123,9 @@ export default config;
 פורמט זה אידיאלי עבור:
 
 - איטרציה מהירה בקוד.
-- שילוב חלק עם ה-CMS.
+- שילוב חלק עם ה-Studio.
 
-זוהי הגישה המומלצת עבור רוב מקרי השימוש. היא מרכזת את התרגומים, ומאפשרת לבצע איטרציות במהירות ולהשתלב עם ה-CMS.
+זוהי הגישה המומלצת עבור רוב מקרי השימוש. היא מרכזת את התרגומים, ומאפשרת לבצע איטרציות במהירות ולהשתלב עם ה-Studio.
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -191,7 +191,7 @@ module.exports = helloWorldContent;
 הגדרה זו שימושית במיוחד כאשר:
 
 - אתם מעוניינים להגדיר את מבנה התוכן הראשוני בקוד.
-- אתם מתכננים להעשיר או להשלים תרגומים בהמשך באמצעות ה-CMS או כלים אוטומטיים.
+- אתם מתכננים להעשיר או להשלים תרגומים בהמשך באמצעות ה-Studio או כלים אוטומטיים.
 
 ```bash codeFormat="typescript"
 .

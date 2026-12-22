@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: Dokumentasi Plugin Vite intlayer | vite-intlayer
 description: Pelajari cara menggunakan plugin intlayer untuk paket vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Menghapus export yang sudah deprecated"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Compiler tidak lagi memerlukan `compiler.output`"
@@ -164,10 +167,3 @@ Selama build produksi, plugin menambahkan:
 - **intlayerMinify** – mengompresi JSON kamus dan secara opsional mengubah nama bidang.
 
 Ini tidak aktif dalam mode pengembangan.
-
-## Alias yang Sudah Usang
-
-| Ekspor yang Sudah Usang | Pengganti  |
-| ----------------------- | ---------- |
-| `intlayerPlugin`        | `intlayer` |
-| `intLayerPlugin`        | `intlayer` |

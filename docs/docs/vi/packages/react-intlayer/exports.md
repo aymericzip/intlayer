@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: Tài liệu gói react-intlayer
 description: Cài đặt dành riêng cho React của Intlayer, cung cấp hooks và providers cho các ứng dụng React.
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Xóa các export đã lỗi thời"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Thêm tiện ích usePathname"
@@ -73,7 +76,6 @@ import "react-intlayer";
 | `useI18n`              | Hook cung cấp một hàm dịch `t()` để truy cập nội dung lồng nhau theo khóa. Bắt chước mẫu i18next/next-intl.                                 | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/react-intlayer/useI18n.md)             |
 | `useIntl`              | Hook cung cấp một đối tượng `Intl` liên kết với locale. Tự động chèn locale hiện tại và sử dụng bộ nhớ đệm tối ưu.                          | -                                                                                                                       |
 | `useLocaleStorage`     | Hook cung cấp khả năng lưu trữ locale trong localStorage hoặc cookies. Trả về các hàm getter và setter.                                     | -                                                                                                                       |
-| `useLocaleCookie`      | Không còn được khuyến nghị (Deprecated). Sử dụng `useLocaleStorage` thay thế. Hook quản lý việc lưu trữ locale trong cookies.               | -                                                                                                                       |
 | `useLoadDynamic`       | Hook để tải các từ điển động sử dụng React Suspense. Nhận một key và một Promise, lưu kết quả vào cache.                                    | -                                                                                                                       |
 | `useIntlayerContext`   | Hook cung cấp các giá trị context hiện tại của client Intlayer (locale, setLocale, v.v.).                                                   | -                                                                                                                       |
 | `useHTMLContext`       | Hook để truy cập các override (ghi đè) của component HTML từ context HTMLProvider.                                                          | -                                                                                                                       |
@@ -94,9 +96,7 @@ import "react-intlayer";
 | `getDictionary`      | Xử lý các đối tượng dictionary và trả về nội dung cho locale được chỉ định. Xử lý các bản dịch `t()`, enumerations, markdown, HTML, v.v. | -                                                                                               |
 | `getIntlayer`        | Lấy một dictionary theo key từ declaration được sinh và trả về nội dung cho locale được chỉ định. Phiên bản tối ưu của `getDictionary`.  | -                                                                                               |
 | `setLocaleInStorage` | Đặt locale vào bộ nhớ (local storage hoặc cookie tùy theo cấu hình).                                                                     | -                                                                                               |
-| `setLocaleCookie`    | Đã lỗi thời. Sử dụng `setLocaleInStorage` thay thế. Đặt locale trong cookie.                                                             | -                                                                                               |
 | `localeInStorage`    | Lấy locale từ storage (local storage hoặc cookie).                                                                                       | -                                                                                               |
-| `localeCookie`       | Không còn được dùng. Sử dụng `localeInStorage` thay thế. Lấy locale từ cookie.                                                           | -                                                                                               |
 
 ### Thành phần
 

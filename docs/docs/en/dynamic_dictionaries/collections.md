@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Collections: Localized Lists by Position or ID"
 description: "Build localized lists in Intlayer from one content file per item: FAQs, blog posts or database records, selected by position or ID, with metadata for list pages."
@@ -321,7 +321,7 @@ title: First post
 
 In a `.content.ts` file, set the `metadata` field, such as `metadata: { id: "65f1c0a2b3c4d5e6f7a8b9c0", date: "2026-11-24" }`. On a multilingual declaration, it applies to every locale.
 
-In the visual editor and the CMS, the **Metadata** tab of a dictionary edits these fields and saves them back to the declaration file.
+In the visual editor and Intlayer Studio, the **Metadata** tab of a dictionary edits these fields and saves them back to the declaration file.
 
 ### List and detail pages
 

@@ -53,11 +53,10 @@ import type {
 } from '@intlayer/backend-contract/database';
 import type { RouteEndpoints } from '@intlayer/backend-contract/defineRoute';
 import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
-import { cms } from '@intlayer/config/built';
-import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
+import { getBackendURL } from '../getBackendURL';
 
 /** Prefix of the routes, checked against the backend contract. */
 const databaseGroup = {
@@ -157,8 +156,7 @@ export const getDatabaseAPI = (
   authAPIOptions: FetcherOptions = {},
   intlayerConfig?: IntlayerConfig
 ) => {
-  const backendURL =
-    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
+  const backendURL = getBackendURL(intlayerConfig);
 
   /** Sends one request, never cached: database content changes at any time. */
   const send = <Result>(
@@ -746,7 +744,7 @@ export const getDatabaseAPI = (
 export type DatabaseAPI = ReturnType<typeof getDatabaseAPI>;
 
 /**
- * Authenticated `database` endpoint bound to an Intlayer CMS authenticator.
+ * Authenticated `database` endpoint bound to an Intlayer Studio authenticator.
  *
  * Pass an authenticator created with `createIntlayerCMS`, or omit it to use
  * the build-time configuration (`@intlayer/config/built`).

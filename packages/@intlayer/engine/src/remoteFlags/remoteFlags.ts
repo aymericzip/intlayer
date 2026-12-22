@@ -154,7 +154,7 @@ export const loadRemoteFlags = async (
     await writeFile(cachePath, JSON.stringify(result.data));
   } catch (error) {
     getAppLogger(configuration)(
-      `Failed to fetch the feature flags of the CMS: ${String(error)}`,
+      `Failed to fetch the feature flags of Intlayer Studio: ${String(error)}`,
       { level: 'warn' }
     );
   }

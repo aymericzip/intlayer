@@ -1,7 +1,12 @@
 import {
+  INTLAYER_DIR,
+  SYSTEM_DIRECTORIES,
+} from '@intlayer/config/defaultValues';
+import {
   isMovedEditorKey,
   MOVED_EDITOR_KEYS,
   type MovedEditorKeySection,
+  V9_SYSTEM_DIRECTORY_KEYS,
 } from '@intlayer/config/node';
 import * as recast from 'recast';
 import { typescriptParser } from '../../utils/babelParser';
@@ -52,8 +57,8 @@ export type MigrateIntlayerConfigOptions = Pick<
 const SECTION_ORDER: MovedEditorKeySection[] = [
   'auth',
   'editor',
-  'cms',
-  'liveSync',
+  'studio',
+  'liveContent',
 ];
 
 /** Prefix turning a JSON configuration into a parsable module. */
@@ -114,15 +119,270 @@ const ensureSectionObject = (
   return sectionObject;
 };
 
+/** Sections renamed during the v10 cycle, by their former name. */
+const RENAMED_SECTIONS = { cms: 'studio', liveSync: 'liveContent' } as const;
+
+/** Options of `build` that moved to another section, by target section. */
+const BUILD_KEYS_MOVED = {
+  system: ['codeDir', 'excludedPath', 'outputFormat'],
+  dictionary: ['importMode'],
+} as const satisfies Record<string, readonly string[]>;
+
 /**
- * Moves the v9 `editor` keys of one configuration object to their v10
- * section, keeping each value node (and its comments) as written.
+ * Renames a section, unless the new name is already set.
+ *
+ * @param from - Former name of the section.
+ * @param to - New name of the section.
+ */
+const renameSection = (
+  configObject: ObjectExpression,
+  from: string,
+  to: string,
+  isJSON: boolean,
+  result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
+): void => {
+  const property = findProperty(configObject, from);
+
+  if (!property || !('key' in property)) return;
+
+  if (findProperty(configObject, to)) {
+    result.skippedKeys.push({
+      path: from,
+      reason: `${to} is already set, merge the sections by hand`,
+    });
+    return;
+  }
+
+  property.key = isJSON ? b.stringLiteral(to) : b.identifier(to);
+  if ('shorthand' in property) property.shorthand = false;
+  result.movedKeys.push({ from, to });
+};
+
+/**
+ * Moves the `build` options listed in {@link BUILD_KEYS_MOVED} to their
+ * section (`build.outputFormat` → `system.outputFormat`, `build.importMode` →
+ * `dictionary.importMode`…), and drops `build` once emptied.
+ */
+const moveBuildKeys = (
+  configObject: ObjectExpression,
+  isJSON: boolean,
+  result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
+): void => {
+  const buildProperty = findProperty(configObject, 'build');
+
+  if (
+    !buildProperty ||
+    !('value' in buildProperty) ||
+    !n.ObjectExpression.check(buildProperty.value)
+  ) {
+    return;
+  }
+
+  const buildObject = buildProperty.value;
+
+  for (const [section, keys] of Object.entries(BUILD_KEYS_MOVED)) {
+    const movedKeys: readonly string[] = keys;
+    const movedProperties = buildObject.properties.filter((property) =>
+      movedKeys.includes(getPropertyName(property) ?? '')
+    );
+
+    if (movedProperties.length === 0) continue;
+
+    const sectionProperty = findProperty(configObject, section);
+    let sectionObject: ObjectExpression | undefined;
+
+    if (!sectionProperty) {
+      sectionObject = b.objectExpression([]);
+      configObject.properties.splice(
+        configObject.properties.indexOf(buildProperty),
+        0,
+        b.property(
+          'init',
+          isJSON ? b.stringLiteral(section) : b.identifier(section),
+          sectionObject
+        )
+      );
+    } else if (
+      'value' in sectionProperty &&
+      n.ObjectExpression.check(sectionProperty.value)
+    ) {
+      sectionObject = sectionProperty.value;
+    }
+
+    for (const property of movedProperties) {
+      const name = getPropertyName(property) ?? '';
+
+      if (!sectionObject) {
+        result.skippedKeys.push({
+          path: `build.${name}`,
+          reason: `\`${section}\` is not an object literal`,
+        });
+        continue;
+      }
+
+      if (findProperty(sectionObject, name)) {
+        result.skippedKeys.push({
+          path: `build.${name}`,
+          reason: `\`${section}.${name}\` is already set`,
+        });
+        continue;
+      }
+
+      buildObject.properties.splice(
+        buildObject.properties.indexOf(property),
+        1
+      );
+      sectionObject.properties.push(property);
+      result.movedKeys.push({
+        from: `build.${name}`,
+        to: `${section}.${name}`,
+      });
+    }
+  }
+
+  const hasComments = Boolean(
+    (buildProperty as { comments?: unknown[] }).comments?.length
+  );
+
+  if (buildObject.properties.length === 0 && !hasComments) {
+    configObject.properties.splice(
+      configObject.properties.indexOf(buildProperty),
+      1
+    );
+  }
+};
+
+/**
+ * Parent folder of a v9 `system` folder written as a string ending with its
+ * v10 folder name: `'build/intlayer/dictionary'` → `'build/intlayer'`.
+ *
+ * @param value - Value node of the v9 key.
+ * @param folderName - Name of the folder inside `system.dir`.
+ * @returns The parent folder, or `undefined` when it cannot be derived.
+ */
+const getParentOfSystemFolder = (
+  value: unknown,
+  folderName: string
+): string | undefined => {
+  if (!n.StringLiteral.check(value) && !n.Literal.check(value)) return;
+  if (typeof value.value !== 'string') return;
+
+  const segments = value.value
+    .replaceAll('\\', '/')
+    .replace(/\/+$/, '')
+    .split('/')
+    .filter((segment, index) => segment !== '.' || index > 0);
+
+  if (segments.length < 2 || segments.pop() !== folderName) return;
+
+  return segments.join('/');
+};
+
+/**
+ * Replaces the v9 `system` folders with `system.dir`, when they all sit in the
+ * same parent under their v10 names. The default parent, `.intlayer`, needs no
+ * `dir`.
+ */
+const migrateSystemFolders = (
+  configObject: ObjectExpression,
+  isJSON: boolean,
+  result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
+): void => {
+  const systemProperty = findProperty(configObject, 'system');
+
+  if (
+    !systemProperty ||
+    !('value' in systemProperty) ||
+    !n.ObjectExpression.check(systemProperty.value)
+  ) {
+    return;
+  }
+
+  const systemObject = systemProperty.value;
+  const folderProperties = systemObject.properties.filter((property) =>
+    (V9_SYSTEM_DIRECTORY_KEYS as readonly string[]).includes(
+      getPropertyName(property) ?? ''
+    )
+  );
+
+  if (folderProperties.length === 0) return;
+
+  const parents = new Set(
+    folderProperties.map((property) => {
+      const name = getPropertyName(
+        property
+      ) as (typeof V9_SYSTEM_DIRECTORY_KEYS)[number];
+
+      return 'value' in property
+        ? getParentOfSystemFolder(property.value, SYSTEM_DIRECTORIES[name])
+        : undefined;
+    })
+  );
+  const [parent] = parents;
+
+  if (parents.size !== 1 || parent === undefined) {
+    for (const property of folderProperties) {
+      result.skippedKeys.push({
+        path: `system.${getPropertyName(property)}`,
+        reason:
+          'replaced by `system.dir`: set it to the folder holding the generated files',
+      });
+    }
+    return;
+  }
+
+  if (parent !== INTLAYER_DIR && !findProperty(systemObject, 'dir')) {
+    systemObject.properties.splice(
+      systemObject.properties.indexOf(folderProperties[0]!),
+      0,
+      b.property(
+        'init',
+        isJSON ? b.stringLiteral('dir') : b.identifier('dir'),
+        b.stringLiteral(parent)
+      )
+    );
+  }
+
+  for (const property of folderProperties) {
+    systemObject.properties.splice(
+      systemObject.properties.indexOf(property),
+      1
+    );
+    result.movedKeys.push({
+      from: `system.${getPropertyName(property)}`,
+      to: 'system.dir',
+    });
+  }
+
+  const hasComments = Boolean(
+    (systemProperty as { comments?: unknown[] }).comments?.length
+  );
+
+  if (systemObject.properties.length === 0 && !hasComments) {
+    configObject.properties.splice(
+      configObject.properties.indexOf(systemProperty),
+      1
+    );
+  }
+};
+
+/**
+ * Renames `cms` to `studio` and `liveSync` to `liveContent`, moves the v9
+ * editor fields to their v10 sections and the `build` paths to `system`.
+ * Keeps each value node and its comments as written.
  */
 const migrateConfigObject = (
   configObject: ObjectExpression,
   isJSON: boolean,
   result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
 ): void => {
+  for (const [from, to] of Object.entries(RENAMED_SECTIONS)) {
+    renameSection(configObject, from, to, isJSON, result);
+  }
+
+  moveBuildKeys(configObject, isJSON, result);
+  migrateSystemFolders(configObject, isJSON, result);
+
   const editorProperty = findProperty(configObject, 'editor');
 
   if (!editorProperty || !('value' in editorProperty)) return;
@@ -274,7 +534,7 @@ const removeInsertedBlankLines = (source: string, output: string): string => {
 
 /**
  * Migrates an Intlayer configuration file from v9 to v10: moves the keys of
- * `editor` that now live in `auth`, `cms` and `liveSync`, renames
+ * `editor` that now live in `auth`, `studio` and `liveContent`, renames
  * `editor.editorURL` to `editor.url`, and turns `content`, `compiler.output`,
  * `dictionary.fill` and the sync plugins into content rules. Running it again
  * changes nothing.

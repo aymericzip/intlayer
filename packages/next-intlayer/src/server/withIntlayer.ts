@@ -21,7 +21,6 @@ import {
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import {
   ensureNavigationAliasModule,
-  getNavigationAliasesDir,
   type NavigationAlias,
   nextNavigation,
 } from '@intlayer/config/navigationAliases';
@@ -268,7 +267,7 @@ const getNavigationLoader = (
       intlayerConfig,
       isTurbopackEnabled
     );
-    const outputDir = getNavigationAliasesDir(intlayerConfig.system.mainDir);
+    const outputDir = intlayerConfig.system.navigationDir;
 
     // Written before the build: Turbopack caches its file system reads, a
     // module the loader writes during the build would not resolve
@@ -344,9 +343,7 @@ const logCompilerStatus = (
 
   runOnce(
     join(
-      intlayerConfig.system.baseDir,
-      '.intlayer',
-      'cache',
+      intlayerConfig.system.cacheDir,
       'intlayer-compiler-plugin-enabled.lock'
     ),
     () => {
@@ -412,12 +409,7 @@ const logProxyStatus = (intlayerConfig: IntlayerConfig): void => {
   if (!getIsIntlayerProxyRegistered(intlayerConfig.system.baseDir)) return;
 
   runOnce(
-    join(
-      intlayerConfig.system.baseDir,
-      '.intlayer',
-      'cache',
-      'intlayer-proxy-enabled.lock'
-    ),
+    join(intlayerConfig.system.cacheDir, 'intlayer-proxy-enabled.lock'),
     () => {
       // Production never suppresses the stored locale
       getAppLogger(intlayerConfig)(formatProxyEnabledMessage(false), {
@@ -454,16 +446,15 @@ const getPruneConfig = ({
   fieldRenameMap,
 }: GetPruneConfigParams): Partial<NextConfig> => {
   const { optimize, minify, purge } = intlayerConfig.build;
-  const importMode =
-    intlayerConfig.build.importMode ?? intlayerConfig.dictionary?.importMode;
+  const importMode = intlayerConfig.dictionary?.importMode;
   const {
     dictionariesDir,
     unmergedDictionariesDir,
     dynamicDictionariesDir,
     fetchDictionariesDir,
     mainDir,
+    cacheDir,
   } = intlayerConfig.system;
-  const { baseDir } = intlayerConfig.system;
   const logger = getAppLogger(intlayerConfig);
 
   if (optimize === false) {
@@ -481,7 +472,7 @@ const getPruneConfig = ({
   );
 
   runOnce(
-    join(baseDir, '.intlayer', 'cache', 'intlayer-prune-plugin-enabled.lock'),
+    join(cacheDir, 'intlayer-prune-plugin-enabled.lock'),
     () => {
       if (isSwcPluginAvailable && !isSwcPluginSupported) {
         logger(
@@ -1030,7 +1021,7 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
   // and the browser refreshes the Server Components on change
   env = {
     ...env,
-    INTLAYER_LIVE_SYNC: intlayerConfig.liveSync.enabled ? 'true' : 'false',
+    INTLAYER_LIVE_SYNC: intlayerConfig.liveContent.enabled ? 'true' : 'false',
   };
 
   const getNewConfig = (): Partial<NextConfig> => {

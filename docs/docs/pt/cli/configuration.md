@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: ler e enviar a config"
-description: "Use a CLI do Intlayer para exibir sua configuração resolvida e enviá-la ao CMS do Intlayer, mantendo o painel e o projeto sincronizados."
+description: "Use a CLI do Intlayer para exibir sua configuração resolvida e enviá-la ao Intlayer Studio, mantendo o painel e o projeto sincronizados."
 keywords:
   - Configuração
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Documentar `system.dir`, que substitui as pastas de `system`"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Converter `codeDir` e `excludedPath` em `code` e `exclude` das regras de conteúdo em `configuration migrate`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Converter `content`, `compiler`, `dictionary.fill` e os plugins sync em regras de conteúdo no `configuration migrate`, e adicionar `configuration explain`"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## Enviar Configuração
 
-O comando `configuration push` envia sua configuração para o CMS e editor do Intlayer. Esta etapa é necessária para habilitar o uso de dicionários remotos no Editor Visual do Intlayer.
+O comando `configuration push` envia sua configuração para o Studio e editor do Intlayer. Esta etapa é necessária para habilitar o uso de dicionários remotos no Editor Visual do Intlayer.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Desativa o cache.
 - **`--ci`**: Executa o comando em cada projeto Intlayer do monorepo (ou apenas no atual quando executado de dentro de um diretório de projeto). Credenciais por projeto podem ser injetadas via `INTLAYER_PROJECT_CREDENTIALS`, um objeto JSON que associa cada caminho de projeto a `{ "clientId", "clientSecret" }`.
 
-Ao enviar a configuração, seu projeto fica totalmente integrado com o CMS do Intlayer, permitindo uma gestão fluida dos dicionários entre equipes.
+Ao enviar a configuração, seu projeto fica totalmente integrado com o Intlayer Studio, permitindo uma gestão fluida dos dicionários entre equipes.
 
 ## Migrar a Configuração
 
@@ -103,8 +109,11 @@ O comando `configuration migrate` move as chaves v9 do seu arquivo de configura�
 
 A partir da v9, execute `npx intlayer@latest upgrade`: ele atualiza os pacotes e depois executa esta migração.
 
-- As chaves de `editor` passam para `auth`, `cms` e `liveSync`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` e `dictionary.fill` viram [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md). `content.codeDir`, `excludedPath`, `watch` e `formatCommand` passam para `build`.
+- A migração renomeia `cms` para `studio` e `liveSync` para `liveContent`. Se as duas seções existirem, ela as deixa no lugar para você mesclá-las.
+- `build.outputFormat` passa para `system`. `codeDir` e `excludedPath`, em `content`, `build` ou `system`, viram `code` e `exclude` das regras de conteúdo: apenas os diretórios de código fora do projeto viram regras, os outros são descartados porque o projeto é sempre lido.
+- As pastas de `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) tornam-se `system.dir` quando compartilham o mesmo pai, e são removidas quando mantêm o valor padrão.
+- As chaves de `editor` passam para `auth`, `studio` e `liveContent`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` e `dictionary.fill` viram [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md). `watch` e `formatCommand` passam para `build`.
 - Os plugins `syncJSON`, `syncPO`, `loadJSON` e `loadPO` viram regras de conteúdo, seus imports são removidos e os pacotes a desinstalar são listados. `format: 'icu'` vira `next-intl`, `react-intl` ou `lingui` quando apenas um deles está instalado.
 - O que não pode ser convertido, como um `contentDir` calculado em runtime, fica no lugar e é informado com o motivo.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: багатомовні таблиці з перекладом за допомогою ШІ"
 description: "Зберігайте товари, статті й контент користувачів у типізованих таблицях, описаних за допомогою Zod. Auto Fill перекладає багатомовні поля, а користувачі можуть редагувати власні записи в браузері або застосунку React Native."
@@ -12,7 +12,7 @@ keywords:
   - Записи користувачів
   - A/B-тестування
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database зберігає дані застосунку (товари, статті, сторінки ресторанів) у типізованих таблицях. Багатомовні поля перекладає [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/autoFill.md). Оголосіть таблиці за допомогою Zod у `intlayer.config.ts`, читайте й записуйте дані через клієнт `@intlayer/db` і редагуйте їх в [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md).
+Intlayer Database зберігає дані застосунку (товари, статті, сторінки ресторанів) у типізованих таблицях. Багатомовні поля перекладає [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/autoFill.md). Оголосіть таблиці за допомогою Zod у `intlayer.config.ts`, читайте й записуйте дані через клієнт `@intlayer/db` і редагуйте їх в [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md).
 
 > Intlayer Database доступна в попередній версії. Пакет `@intlayer/db` ще не опубліковано в npm, а його API може змінитися.
 
@@ -40,9 +40,9 @@ Intlayer Database зберігає дані застосунку (товари, 
 <AccordionGroup>
 <Accordion header="Контент і дані в одному місці">
 
-Тексти інтерфейсу ви оголошуєте в коді у вигляді [словників](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md). Дані про товари, статті й дописи користувачів змінюються щодня, тож зберігати їх у коді незручно. Зазвичай для них використовують іншу CMS або власну базу даних з окремим процесом перекладу.
+Тексти інтерфейсу ви оголошуєте в коді у вигляді [словників](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md). Дані про товари, статті й дописи користувачів змінюються щодня, тож зберігати їх у коді незручно. Зазвичай для них використовують іншу Studio або власну базу даних з окремим процесом перекладу.
 
-В Intlayer Database тексти й дані належать до одного проєкту зі спільними локалями, CMS, Auto Fill і ключем доступу.
+В Intlayer Database тексти й дані належать до одного проєкту зі спільними локалями, Studio, Auto Fill і ключем доступу.
 
 </Accordion>
 <Accordion header="Автоматичний переклад">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Налаштуйте ключ доступу">
 
-Створіть ключ доступу в [Intlayer CMS](https://app.intlayer.org/projects#access-keys) і додайте його до файлу `.env`.
+Створіть ключ доступу в [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) і додайте його до файлу `.env`.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Додайте `--dry-run`, щоб переглянути зміни без застосування. Кожне середовище CMS має власні таблиці й дані.
+Додайте `--dry-run`, щоб переглянути зміни без застосування. Кожне середовище Studio має власні таблиці й дані.
 
 </Step>
 <Step number={5} title="Створіть клієнт">
@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | Варіант за замовчуванням для кожного читання (див. [Варіанти записів](#варіанти-записів))            |
 | `schemas`                  | Схеми Zod для попередньої локальної перевірки даних під час запису, включно з `refine` і `transform` |
 | `auth`                     | Поточний користувач із `createEndUserAuth()` (див. [Записи користувачів](#записи-користувачів))      |
-| `backendURL`               | URL бекенду, за замовчуванням `cms.backendURL`                                                       |
+| `backendURL`               | URL бекенду, за замовчуванням `studio.backendURL`                                                    |
 | `clientId`, `clientSecret` | Ключ доступу, за замовчуванням `auth.clientId` і `INTLAYER_CLIENT_SECRET`                            |
 
 ## Записи користувачів
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Параметр `translatable()`                                 | Дія                                                                                        |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `format` зі значенням `'text'`, `'markdown'` або `'html'` | Визначає редактор у CMS та інструкцію для ШІ                                               |
+| `format` зі значенням `'text'`, `'markdown'` або `'html'` | Визначає редактор у Studio та інструкцію для ШІ                                            |
 | `autoFill: false`                                         | Окреме значення для кожної локалі, яке вводять лише вручну (наприклад, локалізований слаг) |
 
 Якщо вказано `locale`, перекладне поле має тип `string`. Без цього параметра повертається об’єкт зі значенням для кожної локалі.

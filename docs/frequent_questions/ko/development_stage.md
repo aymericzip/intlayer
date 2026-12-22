@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "Intlayer는 안정적이고 프로덕션에서 사용할 수 있나요?"
 description: "Intlayer는 어떤 개발 단계에 있나요? Intlayer는 v9부터 안정적이며 React, Next.js, Vue, Svelte, Solid, Angular, vanilla JS에서 완전히 동작하고, 호환성을 깨는 API 변경은 계획되어 있지 않습니다."
@@ -44,7 +44,7 @@ v9 이후로는 코드 재작성을 걱정하지 않고 Intlayer를 도입할 �
 핵심이 안정화되었으므로 개발은 그 주변에 집중하고 있습니다:
 
 - **개발자 도구**: [MCP 서버](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md), [VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md), [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md), [ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/eslint.md) 및 [Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/prettier.md) 플러그인.
-- **[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)**: 개발자가 아닌 사람도 팀원들과 함께 콘텐츠를 편집할 수 있습니다.
+- **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)**: 개발자가 아닌 사람도 팀원들과 함께 콘텐츠를 편집할 수 있습니다.
 - **[컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)와 [호환 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/index.md)**: 콘텐츠를 자동으로 추출하고 다른 i18n 라이브러리에서 더 적은 노력으로 마이그레이션할 수 있도록 합니다.
 - **새로운 플랫폼 기능**: 블로그 관리, 분석, A/B 테스트.
 

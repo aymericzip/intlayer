@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Liệu next-intl Đã Lỗi Thời Vào Năm 2026?
 description: next-intl đã trở thành lựa chọn phổ biến cho Next.js App Router. Nhưng nó vẫn mang gánh nặng bundle lúc runtime và yêu cầu quản lý namespace thủ công.
@@ -321,9 +321,9 @@ Tìm và dịch các khóa còn thiếu bằng chính khóa API OpenAI, Anthropi
 
 **CMS Trực Quan Tự Host:**
 
-Sử dụng [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) để những người không rành kỹ thuật có thể chỉnh sửa nội dung trực tiếp trên web và lưu vào Git.
+Sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để những người không rành kỹ thuật có thể chỉnh sửa nội dung trực tiếp trên web và lưu vào Git.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 **Bản Quyền Mã Nguồn Mở Tự Do:**
 

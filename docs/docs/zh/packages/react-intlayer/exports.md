@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-21
 priority: 5
 title: react-intlayer 包文档
 description: 面向 React 的 Intlayer 实现，为 React 应用提供 hooks 和 providers。
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "移除已弃用的导出"
   - version: 10.0.0
     date: 2026-06-23
     changes: "添加 usePathname 实用工具"
@@ -73,7 +76,6 @@ import "react-intlayer";
 | `useI18n`              | 提供翻译函数 `t()` 的 Hook，用于通过键访问嵌套内容。模仿 i18next/next-intl 的模式。                            | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useI18n.md)             |
 | `useIntl`              | 提供与语言环境绑定的 `Intl` 对象的 Hook。自动注入当前语言并使用优化的缓存。                                    | -                                                                                                                       |
 | `useLocaleStorage`     | 提供在本地存储或 cookies 中持久化 locale 的 Hook。返回 getter 和 setter 函数。                                 | -                                                                                                                       |
-| `useLocaleCookie`      | 已弃用。请改用 `useLocaleStorage`。用于在 cookies 中管理 locale 持久化的 Hook。                                | -                                                                                                                       |
 | `useLoadDynamic`       | 用于使用 React Suspense 加载动态字典的 Hook。接受一个 key 和一个 promise，并缓存结果。                         | -                                                                                                                       |
 | `useIntlayerContext`   | 提供当前 Intlayer 客户端上下文值（locale、setLocale 等）的 Hook。                                              | -                                                                                                                       |
 | `useHTMLContext`       | Hook 用于从 HTMLProvider 上下文访问 HTML 组件的 overrides（覆盖）。                                            | -                                                                                                                       |
@@ -94,9 +96,7 @@ import "react-intlayer";
 | `getDictionary`      | 处理字典对象并返回指定 locale 的内容。处理 `t()` 翻译、枚举、Markdown、HTML 等。              | -                                                                                               |
 | `getIntlayer`        | 从生成的声明中通过其键检索字典并返回其在指定 locale 下的内容。是 `getDictionary` 的优化版本。 | -                                                                                               |
 | `setLocaleInStorage` | 在存储中设置 locale（根据配置使用 local storage 或 cookie）。                                 | -                                                                                               |
-| `setLocaleCookie`    | 已弃用。请改用 `setLocaleInStorage`。在 cookie 中设置 locale。                                | -                                                                                               |
 | `localeInStorage`    | 从存储中获取区域设置（local storage 或 cookie）。                                             | -                                                                                               |
-| `localeCookie`       | 已弃用。请改用 `localeInStorage`。从 cookie 中获取区域设置。                                  | -                                                                                               |
 
 ### 组件
 

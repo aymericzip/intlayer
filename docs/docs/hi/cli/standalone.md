@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer standalone: किसी भी पेज के लिए Intlayer"
 description: "Intlayer और ज़रूरी पैकेज का एक JavaScript बंडल बनाएँ, उन पेजों के लिए जहाँ पैकेज मैनेजर या बंडलर नहीं है।"
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - संपादक
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

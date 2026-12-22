@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Власний хостинг Intlayer у Docker"
 description: "Запускайте Intlayer на своїй інфраструктурі: десктопний застосунок, єдиний Docker-контейнер або стек Docker Compose, без хмарного акаунта."
@@ -10,7 +10,7 @@ keywords:
   - Docker Compose
   - Десктопний застосунок
   - Intlayer
-  - CMS
+  - Studio
   - Встановлення
   - Інфраструктура
 slugs:
@@ -51,7 +51,7 @@ Intlayer може працювати на вашій власній інфрас
 <Tabs group="mode">
 <Tab label="Десктопний застосунок" value="desktop">
 
-Панель керування Intlayer як нативний застосунок, створений на Tauri. Вона підключається до Intlayer Cloud (`https://app.intlayer.org`), тому нічого не потрібно хостити. Це правильний вибір, коли потрібен локальний клієнт замість вкладки браузера.
+Intlayer Studio як нативний застосунок, створений на Tauri. Вона підключається до Intlayer Cloud (`https://studio.intlayer.org`), тому нічого не потрібно хостити. Це правильний вибір, коли потрібен локальний клієнт замість вкладки браузера.
 
 ### Встановлення
 
@@ -110,7 +110,7 @@ npx intlayer init infra --mode desktop
 
 | Сервіс      | Порт(и) хоста    | Призначення                                                           |
 | ----------- | ---------------- | --------------------------------------------------------------------- |
-| **app**     | `3000`           | Панель керування (інтерфейс CMS)                                      |
+| **app**     | `3000`           | Панель керування (інтерфейс Studio)                                   |
 | **backend** | `3100`           | REST API (ендпоінт `/health`)                                         |
 | **mongo**   | внутрішній       | MongoDB 8, набір реплік з одного вузла `rs0`                          |
 | **redis**   | внутрішній       | Черги завдань (BullMQ) та кешування                                   |
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 Інсталятор запитує (натисніть Enter, щоб прийняти запропоноване значення; будь-яку відповідь можна згодом змінити у файлі):
 
-- **Домен**, на якому працює Intlayer. Залиште поле порожнім, щоб залишитися на `localhost`. Для домену на кшталт `example.org` він пропонує `https://cms.example.org` для панелі керування та `https://back.example.org` для API, і записує `DOMAIN`, `APP_URL` та `BACKEND_URL`. Подальші кроки описано в розділі [Власний домен](#власнии-домен).
+- **Домен**, на якому працює Intlayer. Залиште поле порожнім, щоб залишитися на `localhost`. Для домену на кшталт `example.org` він пропонує `https://studio.example.org` для панелі керування та `https://back.example.org` для API, і записує `DOMAIN`, `APP_URL` та `BACKEND_URL`. Подальші кроки описано в розділі [Власний домен](#власнии-домен).
 - **Поштовий сервіс**: Resend (API-ключ) або SMTP-релей (хост, порт, облікові дані), а також адреса відправника. Цей крок можна пропустити та виконати вручну пізніше.
 - Необов'язковий **API-ключ OpenAI** для функцій ШІ.
 
@@ -444,7 +444,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,14 +457,14 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Потім розмістіть перед контейнером зворотний проксі з TLS: `cms.example.org` → порт `3000`, `back.example.org` → `3100`. Обидва хости повинні мати спільний суфікс `DOMAIN`, оскільки сесійний cookie обмежено ним.
+Потім розмістіть перед контейнером зворотний проксі з TLS: `studio.example.org` → порт `3000`, `back.example.org` → `3100`. Обидва хости повинні мати спільний суфікс `DOMAIN`, оскільки сесійний cookie обмежено ним.
 
 ### Необов'язкові (функціональність м'яко деградує за їх відсутності)
 
@@ -551,10 +551,10 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     /**
-     * URL of the self-hosted CMS dashboard.
-     * Default: https://app.intlayer.org
+     * URL of the self-hosted Studio.
+     * Default: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
@@ -593,7 +593,7 @@ const cms = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     backendURL: process.env.INTLAYER_BACKEND_URL, // http://localhost:3100
   },
 });
@@ -610,9 +610,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Корисні посилання
 
-- [Документація Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 - [Довідник конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [Релізи десктопного застосунку](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub: [`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all), [`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend), [`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend), дзеркало на GHCR під `ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost): Dockerfile, `docker-compose.yml` та `.env.template`

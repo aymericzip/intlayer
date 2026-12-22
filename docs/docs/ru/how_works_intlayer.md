@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Как работает Intlayer: обзор архитектуры"
 description: Узнайте, как Intlayer работает внутри. Поймите архитектуру и компоненты, которые делают Intlayer мощным.
@@ -100,11 +100,11 @@ const MyComponent = () => {
 
 ## Удалённый контент
 
-Intlayer позволяет объявлять контент локально, а затем экспортировать его в CMS, чтобы ваша нетехническая команда могла редактировать его.
+Intlayer позволяет объявлять контент локально, а затем экспортировать его в Studio, чтобы ваша нетехническая команда могла редактировать его.
 
-Таким образом, вы сможете отправлять и получать контент из CMS в ваше приложение, аналогично тому, как вы работаете с Git для вашего кода.
+Таким образом, вы сможете отправлять и получать контент из Studio в ваше приложение, аналогично тому, как вы работаете с Git для вашего кода.
 
-Для внешних словарей, использующих CMS, Intlayer выполняет базовую операцию fetch для получения удалённых словарей и объединяет их с вашими локальными. Если это настроено в вашем проекте, Intlayer будет автоматически управлять загрузкой контента из CMS при запуске приложения (dev) / сборке (prod).
+Для внешних словарей, использующих Studio, Intlayer выполняет базовую операцию fetch для получения удалённых словарей и объединяет их с вашими локальными. Если это настроено в вашем проекте, Intlayer будет автоматически управлять загрузкой контента из Studio при запуске приложения (dev) / сборке (prod).
 
 ## Визуальный редактор
 
@@ -403,7 +403,7 @@ Intlayer состоит из нескольких пакетов, каждый �
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-Пакет `@intlayer/design-system` содержит общие UI-компоненты CMS и визуального редактора. Он также предоставляет React-состояния, контексты и хуки, которые связывают приложение с визуальным редактором, через `@intlayer/design-system/editor`.
+Пакет `@intlayer/design-system` содержит общие UI-компоненты Studio и визуального редактора. Он также предоставляет React-состояния, контексты и хуки, которые связывают приложение с визуальным редактором, через `@intlayer/design-system/editor`.
 
   </Tab>
 </Tabs>
@@ -581,9 +581,9 @@ Intlayer состоит из нескольких пакетов, каждый �
 </Question>
 <Question title="В чём разница между локальными и удалёнными словарями?">
 
-Локальный словарь объявляется в вашей кодовой базе и компилируется вместе с приложением. Удалённый словарь управляется в [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md) и разрешается во время выполнения, поэтому может меняться без развёртывания. Оба читаются через одни и те же хуки, и удалённый контент откатывается к локальному объявлению, когда недоступен.
+Локальный словарь объявляется в вашей кодовой базе и компилируется вместе с приложением. Удалённый словарь управляется в [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) и разрешается во время выполнения, поэтому может меняться без развёртывания. Оба читаются через одни и те же хуки, и удалённый контент откатывается к локальному объявлению, когда недоступен.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 </Question>
 <Question title="Работает ли Intlayer без TypeScript?">
@@ -617,10 +617,10 @@ Intlayer состоит из нескольких пакетов, каждый �
 </Question>
 <Question title="Нужно ли пересобирать проект, когда я добавляю перевод?">
 
-В разработке - нет: плагин следит за вашими файлами контента и пересобирает затронутые словари при сохранении. В продакшене словари являются частью сборки, если только контент не удалённый - в этом случае [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md) и [живая синхронизация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md) применяют изменение без развёртывания.
+В разработке - нет: плагин следит за вашими файлами контента и пересобирает затронутые словари при сохранении. В продакшене словари являются частью сборки, если только контент не удалённый - в этом случае [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) и [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md) применяют изменение без развёртывания.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
-- [живая синхронизация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md)
 
 </Question>
 

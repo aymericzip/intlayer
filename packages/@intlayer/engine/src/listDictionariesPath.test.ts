@@ -20,8 +20,7 @@ describe('listDictionaries', () => {
     ({
       system: { baseDir },
       internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-      content,
-      build: { excludedPath },
+      content: { rules: content, exclude: excludedPath },
       log: { mode: 'disabled' },
     }) as unknown as IntlayerConfig;
 

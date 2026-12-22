@@ -147,7 +147,7 @@ const buildSuccessHtml = ({
 `;
 
 type LoginOptions = {
-  cmsUrl?: string;
+  studioUrl?: string;
   configOptions?: GetConfigurationOptions;
   /**
    * When false, do not call process.exit(0) after a successful login so the
@@ -177,7 +177,7 @@ type LoginAuthentication =
   | { clientId: string; clientSecret: string };
 
 /**
- * Loads the local configuration into the CMS project the browser just
+ * Loads the local configuration into the Studio project the browser just
  * created, so it does not start empty. Failures only warn: the login itself
  * succeeded and `intlayer push` can be run later.
  */
@@ -186,7 +186,7 @@ const pushLocalConfiguration = async (
   authentication: LoginAuthentication,
   logger: ReturnType<typeof getAppLogger>
 ): Promise<void> => {
-  logger('Loading your local configuration into the new CMS project...');
+  logger('Loading your local configuration into the new Studio project...');
 
   try {
     const intlayerAPI =
@@ -211,7 +211,7 @@ const pushLocalConfiguration = async (
 
     if (!result.data) throw new Error('empty response');
 
-    logger('Local configuration loaded into the CMS project.');
+    logger('Local configuration loaded into the Studio project.');
   } catch (error) {
     logger(
       `Could not load the local configuration (${
@@ -228,7 +228,7 @@ export const login = async (options: LoginOptions = {}) => {
 
   const logger = getAppLogger(configuration);
 
-  const cmsUrl = options.cmsUrl ?? configuration.cms.url;
+  const studioUrl = options.studioUrl ?? configuration.studio.url;
 
   return new Promise<void>((resolve) => {
     /**
@@ -309,7 +309,7 @@ export const login = async (options: LoginOptions = {}) => {
 
           if (options.onCredentials) {
             logger(
-              'A session token does not configure the CMS: run `intlayer login` again and pick an access key to store the credentials in your .env.',
+              'A session token does not configure Studio: run `intlayer login` again and pick an access key to store the credentials in your .env.',
               { level: 'warn' }
             );
           }
@@ -326,13 +326,13 @@ export const login = async (options: LoginOptions = {}) => {
             // The caller persists the credentials itself (e.g. interactive
             // init writing `.env` and enabling the editor in the config).
             logger('');
-            logger('Log in successful. Configuring Intlayer CMS...');
+            logger('Log in successful. Configuring Intlayer Studio...');
 
             try {
               await options.onCredentials({ clientId, clientSecret });
             } catch (error) {
               logger(
-                `Failed to persist the CMS credentials automatically: ${
+                `Failed to persist the Studio credentials automatically: ${
                   error instanceof Error ? error.message : String(error)
                 }`,
                 { level: 'error' }
@@ -380,8 +380,8 @@ export const login = async (options: LoginOptions = {}) => {
               `  editor: {`,
               `     enabled: true,`,
               `  },`,
-              `  cms: {`,
-              `     url: '${colorizePath(cmsUrl!, undefined, ANSIColors.GREY_LIGHT)}',`,
+              `  studio: {`,
+              `     url: '${colorizePath(studioUrl!, undefined, ANSIColors.GREY_LIGHT)}',`,
               `  },`,
               `}`,
             ].forEach((line) => {
@@ -446,8 +446,8 @@ export const login = async (options: LoginOptions = {}) => {
       const state = Math.random().toString(36).substring(7);
 
       const websiteUrl =
-        cmsUrl ?? process.env.INTLAYER_SITE_URL ?? 'http://localhost:3000';
-      const backendUrl = configuration.cms.backendURL ?? '';
+        studioUrl ?? process.env.INTLAYER_SITE_URL ?? 'http://localhost:3000';
+      const backendUrl = configuration.studio.backendURL ?? '';
       // Lets the page offer a one-click project for this local repository
       const { baseDir } = configuration.system;
       const detectedRepository = detectGitRepository(baseDir);

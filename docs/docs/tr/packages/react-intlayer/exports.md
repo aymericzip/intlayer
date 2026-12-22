@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: react-intlayer Paketi Dokümantasyonu
 description: React'a özgü Intlayer uygulaması; React uygulamaları için hook'lar ve sağlayıcılar sunar.
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Kullanımdan kaldırılan export'lar silindi"
   - version: 10.0.0
     date: 2026-06-23
     changes: "usePathname yardımcı programını ekle"
@@ -73,7 +76,6 @@ import "react-intlayer";
 | `useI18n`              | Anahtara göre iç içe geçmiş içeriğe erişmek için `t()` çeviri fonksiyonunu sağlayan Hook. i18next/next-intl modelini taklit eder.         | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/react-intlayer/useI18n.md)             |
 | `useIntl`              | Locale'e bağlı bir `Intl` nesnesi sağlayan Hook. Geçerli locale'i otomatik olarak enjekte eder ve optimize edilmiş önbellekleme kullanır. | -                                                                                                                       |
 | `useLocaleStorage`     | Local storage (localStorage) veya çerezlerde (cookies) locale kalıcılığı sağlayan Hook. Getter ve setter fonksiyonları döndürür.          | -                                                                                                                       |
-| `useLocaleCookie`      | Kullanımdan kaldırıldı. Bunun yerine `useLocaleStorage` kullanın. Çerezlerde locale kalıcılığını yöneten Hook.                            | -                                                                                                                       |
 | `useLoadDynamic`       | React Suspense kullanarak dinamik sözlükleri yüklemek için hook. Bir key ve Promise kabul eder; sonuçları önbelleğe alır.                 | -                                                                                                                       |
 | `useIntlayerContext`   | Geçerli Intlayer istemci context değerlerini (locale, setLocale vb.) sağlayan hook.                                                       | -                                                                                                                       |
 | `useHTMLContext`       | HTMLProvider bağlamından HTML bileşenlerinin override'larına erişmek için Hook.                                                           | -                                                                                                                       |
@@ -94,9 +96,7 @@ import "react-intlayer";
 | `getDictionary`      | Dictionary nesnelerini işler ve belirtilen locale için içeriği döndürür. `t()` çevirilerini, enumerasyonları, markdown, HTML vb. işler.                  | -                                                                                                      |
 | `getIntlayer`        | Oluşturulan deklarasyondan anahtarıyla bir dictionary alır ve belirtilen locale için içeriğini döndürür. `getDictionary`'nin optimize edilmiş versiyonu. | -                                                                                                      |
 | `setLocaleInStorage` | Locale'i depolamada ayarlar (yapılandırmaya bağlı olarak local storage veya cookie).                                                                     | -                                                                                                      |
-| `setLocaleCookie`    | Kullanımdan kaldırıldı. Bunun yerine `setLocaleInStorage` kullanın. Locale'i bir cookie'de ayarlar.                                                      | -                                                                                                      |
 | `localeInStorage`    | Depolamadan locale alır (localStorage veya çerez).                                                                                                       | -                                                                                                      |
-| `localeCookie`       | Kullanımdan kaldırıldı. Bunun yerine `localeInStorage` kullanın. Çerezden locale alır.                                                                   | -                                                                                                      |
 
 ### Bileşenler
 

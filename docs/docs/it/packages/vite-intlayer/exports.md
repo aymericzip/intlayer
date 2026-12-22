@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: Documentazione del pacchetto vite-intlayer
 description: Plugin Vite per Intlayer, che fornisce alias dei dizionari e watchers.
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Rimozione degli export deprecati"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Indice degli export aggiornato – proxy e compiler ora integrati in intlayer(); aggiunta documentazione per intlayerProxy, intlayerCompiler, intlayerMinify"
@@ -45,17 +48,14 @@ Importazione:
 import "vite-intlayer";
 ```
 
-| Funzione                   | Descrizione                                                                                                                                                              | Doc correlata                                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `intlayer`                 | Plugin Vite principale. Prepara i dizionari, configura gli alias, avvia i watcher del server di sviluppo e (da v9) integra proxy e compilatore.                          | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayer.md)                 |
-| `intlayerPlugin`           | (**Deprecato**) Alias per `intlayer`.                                                                                                                                    | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayer.md)                 |
-| `intLayerPlugin`           | (**Deprecato**) Alias per `intlayer`.                                                                                                                                    | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayer.md)                 |
-| `intlayerProxy`            | Plugin middleware di routing delle locale (rilevamento, reindirizzamento, riscrittura). Da v9 è integrato in `intlayer()` – registrare separatamente solo se necessario. | [intlayerProxy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerProxy.md)       |
-| `intlayerMiddleware`       | (**Deprecato**) Alias per `intlayerProxy`.                                                                                                                               | [intlayerProxy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerProxy.md)       |
-| `intLayerMiddlewarePlugin` | (**Deprecato**) Alias per `intlayerProxy`.                                                                                                                               | [intlayerProxy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerProxy.md)       |
-| `intlayerCompiler`         | Estrae le dichiarazioni di contenuto inline dai componenti e le scrive nei dizionari. Da v9 è integrato in `intlayer()`.                                                 | [intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerCompiler.md) |
-| `intlayerPrune`            | Esegue il tree-shaking dei campi di dizionario inutilizzati dal bundle di produzione.                                                                                    | [intlayerPrune](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerPrune.md)       |
-| `intlayerMinify`           | Minifica i file JSON dei dizionari compilati e opzionalmente abbrevia i nomi dei campi.                                                                                  | [intlayerMinify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerMinify.md)     |
+| Funzione             | Descrizione                                                                                                                                                              | Doc correlata                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `intlayer`           | Plugin Vite principale. Prepara i dizionari, configura gli alias, avvia i watcher del server di sviluppo e (da v9) integra proxy e compilatore.                          | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayer.md)                 |
+| `intlayerProxy`      | Plugin middleware di routing delle locale (rilevamento, reindirizzamento, riscrittura). Da v9 è integrato in `intlayer()` – registrare separatamente solo se necessario. | [intlayerProxy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerProxy.md)       |
+| `intlayerMiddleware` | (**Deprecato**) Alias per `intlayerProxy`.                                                                                                                               | [intlayerProxy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerProxy.md)       |
+| `intlayerCompiler`   | Estrae le dichiarazioni di contenuto inline dai componenti e le scrive nei dizionari. Da v9 è integrato in `intlayer()`.                                                 | [intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerCompiler.md) |
+| `intlayerPrune`      | Esegue il tree-shaking dei campi di dizionario inutilizzati dal bundle di produzione.                                                                                    | [intlayerPrune](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerPrune.md)       |
+| `intlayerMinify`     | Minifica i file JSON dei dizionari compilati e opzionalmente abbrevia i nomi dei campi.                                                                                  | [intlayerMinify](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/vite-intlayer/intlayerMinify.md)     |
 
 ### Utilities
 

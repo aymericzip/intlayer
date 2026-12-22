@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer'ı Docker ile kendiniz barındırın"
 description: "Intlayer'ı kendi altyapınızda çalıştırın: masaüstü uygulaması, hepsi bir arada Docker konteyneri veya Docker Compose, bulut hesabı gerekmez."
@@ -11,7 +11,7 @@ keywords:
   - Docker Compose
   - Masaüstü Uygulaması
   - Intlayer
-  - CMS
+  - Studio
   - Kurulum
   - Altyapı
 slugs:
@@ -52,7 +52,7 @@ Yükleyici istediğiniz kurulumu sorar, önkoşulları kontrol eder (Docker kuru
 <Tabs group="mode">
 <Tab label="Masaüstü Uygulaması" value="desktop">
 
-Tauri ile oluşturulmuş yerel bir uygulama olarak Intlayer kontrol paneli. Intlayer Cloud (`https://app.intlayer.org`) üzerinden oturum açar, bu nedenle barındırma gerekmez. Bir tarayıcı sekmesi yerine yerel bir istemci tercih ettiğinizde en iyi seçenektir.
+Tauri ile oluşturulmuş yerel bir uygulama olarak Intlayer Studio. Intlayer Cloud (`https://studio.intlayer.org`) üzerinden oturum açar, bu nedenle barındırma gerekmez. Bir tarayıcı sekmesi yerine yerel bir istemci tercih ettiğinizde en iyi seçenektir.
 
 ### Yükleme
 
@@ -111,7 +111,7 @@ Her şey [s6-overlay](https://github.com/just-containers/s6-overlay) tarafından
 
 | Hizmet      | Ana Bilgisayar Port(lar)ı | Amaç                                                               |
 | ----------- | ------------------------- | ------------------------------------------------------------------ |
-| **app**     | `3000`                    | Kontrol paneli (CMS kullanıcı arayüzü)                             |
+| **app**     | `3000`                    | Kontrol paneli (Studio kullanıcı arayüzü)                          |
 | **backend** | `3100`                    | REST API (`/health` uç noktası)                                    |
 | **mongo**   | dahili                    | MongoDB 8, tek düğümlü replika seti `rs0`                          |
 | **redis**   | dahili                    | İş kuyrukları (BullMQ) ve önbellekleme                             |
@@ -160,7 +160,7 @@ npx intlayer init infra --mode docker
 
 Yükleyici şunları sorar (bir öneriyi kabul etmek için Enter'a basın; her yanıt daha sonra dosyada değiştirilebilir):
 
-- Intlayer'ın sunulacağı **alan adı**. `localhost` üzerinde kalmak için boş bırakın. `example.org` gibi bir alan adıyla, kontrol paneli için `https://cms.example.org` ve API için `https://back.example.org` önerir ve `DOMAIN`, `APP_URL` ile `BACKEND_URL` değerlerini yazar. Sonraki adımlar için [Özel alan adı](#ozel-alan-adı) bölümüne bakın.
+- Intlayer'ın sunulacağı **alan adı**. `localhost` üzerinde kalmak için boş bırakın. `example.org` gibi bir alan adıyla, kontrol paneli için `https://studio.example.org` ve API için `https://back.example.org` önerir ve `DOMAIN`, `APP_URL` ile `BACKEND_URL` değerlerini yazar. Sonraki adımlar için [Özel alan adı](#ozel-alan-adı) bölümüne bakın.
 - **E-posta göndericisi**: Resend (API anahtarı) veya bir SMTP rölesi (ana bilgisayar, port, kimlik bilgileri) ile gönderen adresi. Bu adım atlanıp daha sonra elle yapılabilir.
 - Yapay zeka özellikleri için isteğe bağlı bir **OpenAI API anahtarı**.
 
@@ -445,7 +445,7 @@ Arka uç, genel URL'lerini çalışma zamanında okur, ancak kontrol panelinde b
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -458,14 +458,14 @@ Arka uç, genel URL'lerini çalışma zamanında okur, ancak kontrol panelinde b
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Ardından kapsayıcının önüne TLS'li bir ters proxy koyun: `cms.example.org` → port `3000`, `back.example.org` → `3100`. Oturum çerezi `DOMAIN` ile sınırlı olduğundan, iki ana bilgisayar bu soneki paylaşmalıdır.
+Ardından kapsayıcının önüne TLS'li bir ters proxy koyun: `studio.example.org` → port `3000`, `back.example.org` → `3100`. Oturum çerezi `DOMAIN` ile sınırlı olduğundan, iki ana bilgisayar bu soneki paylaşmalıdır.
 
 ### İsteğe Bağlı (ayarlanmadığında özellikler sorunsuz bir şekilde devre dışı kalır)
 
@@ -552,10 +552,10 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     /**
-     * URL of the self-hosted CMS dashboard.
-     * Default: https://app.intlayer.org
+     * URL of the self-hosted Studio.
+     * Default: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
@@ -594,7 +594,7 @@ const cms = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     backendURL: process.env.INTLAYER_BACKEND_URL, // http://localhost:3100
   },
 });
@@ -611,9 +611,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Faydalı Bağlantılar
 
-- [Intlayer CMS Belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 - [Yapılandırma Referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [Masaüstü Uygulaması Sürümleri](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub: [`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all), [`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend), [`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend), GHCR yansıması: `ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost): Dockerfile, `docker-compose.yml`, `.env.template`

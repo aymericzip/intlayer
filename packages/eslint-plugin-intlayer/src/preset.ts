@@ -14,7 +14,7 @@ export const PLUGIN_NAMESPACE = 'intlayer';
  * files that are never source. Linting them is at best wasted work and at worst
  * a hard failure, since third-party rules can crash on generated shapes they
  * were never meant to see. The rest of the toolchain already excludes this
- * directory (`build.excludedPath`, the build globs), so the lint preset
+ * directory (the `exclude` of the content rules, the build globs), so the lint preset
  * matches.
  */
 export const GENERATED_OUTPUT_GLOBS = ['**/.intlayer/**'];

@@ -1,12 +1,12 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer live: रनटाइम पर CMS कंटेंट सिंक"
-description: "Intlayer Live Sync से CMS में किए बदलाव बिना दोबारा बिल्ड या डिप्लॉय किए चल रहे ऐप में लागू करें।"
+title: "intlayer live: रनटाइम पर Studio कंटेंट सिंक"
+description: "Intlayer Live Content से Studio में किए बदलाव बिना दोबारा बिल्ड या डिप्लॉय किए चल रहे ऐप में लागू करें।"
 keywords:
   - लाइव सिंक
-  - CMS
+  - Studio
   - रनटाइम
   - CLI
   - Intlayer
@@ -18,11 +18,11 @@ slugs:
 author: aymericzip
 ---
 
-# लाइव सिंक कमांड्स
+# Live Content कमांड्स
 
-लाइव सिंक आपकी ऐप को रनटाइम पर CMS कंटेंट परिवर्तनों को प्रतिबिंबित करने देता है। पुनर्निर्माण या पुनः तैनाती की आवश्यकता नहीं है। जब सक्षम किया जाता है, तो अपडेट्स लाइव सिंक सर्वर को स्ट्रीम किए जाते हैं जो आपके एप्लिकेशन द्वारा पढ़े जाने वाले शब्दकोशों को ताज़ा करता है। अधिक जानकारी के लिए देखें [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)।
+लाइव सिंक आपकी ऐप को रनटाइम पर Studio कंटेंट परिवर्तनों को प्रतिबिंबित करने देता है। पुनर्निर्माण या पुनः तैनाती की आवश्यकता नहीं है। जब सक्षम किया जाता है, तो अपडेट्स लाइव सिंक सर्वर को स्ट्रीम किए जाते हैं जो आपके एप्लिकेशन द्वारा पढ़े जाने वाले शब्दकोशों को ताज़ा करता है। अधिक जानकारी के लिए देखें [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)।
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 ```json fileName="package.json"
 "scripts": {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Intlayer कॉन्फ़िगरेशन (intlayer.config.ts)"
 description: जानें कि अपने एप्लिकेशन के लिए Intlayer को कैसे कॉन्फ़िगर करें। Intlayer को अपनी आवश्यकताओं के अनुसार अनुकूलित करने के लिए उपलब्ध विभिन्न सेटिंग्स और विकल्पों को समझें।
@@ -16,14 +16,20 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` फ़ोल्डरों (`dictionariesDir`, `mainDir`, `cacheDir`…) को `system.dir` से बदलें: हर जनरेट किया गया फ़ोल्डर इसी से बनता है। कॉन्फ़िगरेशन फ़ाइल अपडेट करने के लिए `npx intlayer config migrate` चलाएँ"
+  - version: 10.0.0
     date: 2026-12-20
-    changes: "`build.excludedPath` डिफ़ॉल्ट रूप से `out` और बाकी build outputs को बाहर रखता है, नामों को `.gitignore` की तरह पढ़ता है और extraction पर भी लागू होता है"
+    changes: "`system.codeDir` और `system.excludedPath` की जगह content rules के `code` और `exclude` का उपयोग करें"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`codeDir`, `excludedPath` और `outputFormat` को `system` में ले जाया गया, `liveSync` का नाम बदलकर `liveContent` किया गया। `excludedPath` डिफ़ॉल्ट रूप से `out` और अन्य build आउटपुट को बाहर रखता है, नामों को `.gitignore` की तरह पढ़ता है और extraction पर भी लागू होता है। `flags`, `experiments` और `database` का दस्तावेज़ीकरण जोड़ा गया"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` और sync plugins को content rules से बदला गया। `codeDir`, `excludedPath`, `watch` और `formatCommand` `build` में चले गए"
+    changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` और sync प्लगइन्स को content rules से बदला गया। `codeDir` और `excludedPath` `system` में, `watch` और `formatCommand` `build` में जाते हैं"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` को `auth`, `editor`, `cms` और `liveSync` में बाँटा गया: क्रेडेंशियल्स और `applicationURL` `auth` में, `cmsURL` और `backendURL` `cms` में, `liveSync*` फ़ील्ड `liveSync` में जाते हैं, और `editorURL` अब `editor.url` है। कॉन्फ़िगरेशन फ़ाइल अपडेट करने के लिए `npx intlayer config migrate` चलाएँ"
+    changes: "`editor` को `auth`, `editor`, `studio` और `liveContent` में बाँटा गया: क्रेडेंशियल्स और `applicationURL` `auth` में, `cmsURL` और `backendURL` `studio` में, `liveSync*` फ़ील्ड `liveContent` में जाते हैं, और `editorURL` अब `editor.url` है। कॉन्फ़िगरेशन फ़ाइल अपडेट करने के लिए `npx intlayer config migrate` चलाएँ"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` वैकल्पिक है और केवल origin लेता है: live routes `/_intlayer` के अंतर्गत होते हैं, और सेट न होने पर पेज के origin पर होते हैं। `liveSyncPort` डिफ़ॉल्ट रूप से `liveSyncURL` का port होता है"
@@ -218,16 +224,27 @@ const config: IntlayerConfig = {
      * डिक्शनरी कैसे आयात की जाती है, इसे नियंत्रित करता है।
      * - "static": बिल्ड के दौरान स्थिर आयात।
      * - "dynamic": Suspense का उपयोग करके गतिशील आयात।
-     * - "fetch": लाइव सिंक API के माध्यम से गतिशील फ़ेचिंग।
+     * - "fetch": रनटाइम पर Live Content से fetch किया जाता है।
      * डिफ़ॉल्ट: "static"
      */
     importMode: "static",
 
     /**
+     * डिक्शनरी का डिफ़ॉल्ट संदेश फ़ॉर्मैट।
+     * - "intlayer": नेटिव Intlayer फ़ॉर्मैट।
+     * - "icu": ICU संदेश फ़ॉर्मैट (next-intl, react-intl…)।
+     * - "i18next": i18next interpolation फ़ॉर्मैट।
+     * - "vue-i18n": vue-i18n फ़ॉर्मैट।
+     * - "po": GNU gettext फ़ॉर्मैट।
+     * डिफ़ॉल्ट: "intlayer"
+     */
+    format: "intlayer",
+
+    /**
      * डिक्शनरी फ़ाइलों का भौतिक स्थान।
      * - "local": स्थानीय फ़ाइल सिस्टम पर संग्रहीत।
-     * - "remote": Intlayer CMS में संग्रहीत।
-     * - "hybrid": स्थानीय और Intlayer CMS दोनों में संग्रहीत।
+     * - "remote": Intlayer Studio में संग्रहीत।
+     * - "hybrid": स्थानीय और Intlayer Studio दोनों में संग्रहीत।
      * - "plugin" (या कोई कस्टम स्ट्रिंग): प्लगइन या कस्टम स्रोत द्वारा प्रदान किया गया।
      * डिफ़ॉल्ट: "local"
      */
@@ -318,6 +335,12 @@ const config: IntlayerConfig = {
       format: "next-intl",
       content: ({ locale }) => `/messages/${locale}.json`,
       key: "common",
+      // बाहर रखे गए paths। इसे सेट करने पर डिफ़ॉल्ट सूची बदल जाती है
+      exclude: ["**/node_modules/**", "**/*.stories.*"],
+    },
+    {
+      // प्रोजेक्ट के बाहर का कोड, जैसे design system
+      code: "../../packages/design-system/src/**",
     },
   ],
 
@@ -325,6 +348,12 @@ const config: IntlayerConfig = {
    * प्रोजेक्ट को Intlayer प्लेटफ़ॉर्म से जोड़ने वाले क्रेडेंशियल्स।
    */
   auth: {
+    /**
+     * प्रोजेक्ट की access key, Intlayer Studio से।
+     */
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
     /**
      * ओरिजिन सत्यापन के लिए आपके एप्लिकेशन का URL।
      * डिफ़ॉल्ट: ""
@@ -356,28 +385,43 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Intlayer CMS कॉन्फ़िगरेशन।
+   * Intlayer Studio कॉन्फ़िगरेशन।
    */
-  cms: {
+  studio: {
     /**
-     * Intlayer CMS का URL।
-     * डिफ़ॉल्ट: "https://app.intlayer.org"
+     * build के समय Intlayer Studio की डिक्शनरी लोड करता है।
+     * डिफ़ॉल्ट: true
      */
-    url: "https://app.intlayer.org",
+    enabled: true,
+
+    /**
+     * Intlayer Studio का URL।
+     * डिफ़ॉल्ट: "https://studio.intlayer.org"
+     */
+    url: "https://studio.intlayer.org",
 
     /**
      * बैकएंड API सर्वर का URL।
      * डिफ़ॉल्ट: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+
+    /**
+     * जब कोई डिक्शनरी स्थानीय रूप से और Studio में दोनों जगह हो तो कौन सा पक्ष जीतता है।
+     * डिफ़ॉल्ट: "local_first"
+     */
+    dictionaryPriorityStrategy: "local_first",
   },
 
   /**
-   * Live Sync कॉन्फ़िगरेशन।
+   * Live Content कॉन्फ़िगरेशन।
+   *
+   * अपने एप्लिकेशन का कंटेंट production में अपडेट करें,
+   * बिना rebuild या redeploy किए।
    */
-  liveSync: {
+  liveContent: {
     /**
-     * वास्तविक समय में कंटेंट सिंक सक्षम करना है या नहीं।
+     * क्या रनटाइम पर कंटेंट अपडेट सक्षम करने हैं।
      * डिफ़ॉल्ट: false
      */
     enabled: true,
@@ -463,18 +507,6 @@ const config: IntlayerConfig = {
     mode: "auto",
 
     /**
-     * स्रोत कोड निर्देशिका।
-     * बिल्ड ऑप्टिमाइज़ेशन और कोड ट्रांसफ़ॉर्मेशन के लिए उपयोग किया जाता है।
-     * डिफ़ॉल्ट: ["."]
-     */
-    codeDir: ["src"],
-
-    /**
-     * Content search और code scanning से बाहर रखे गए patterns।
-     */
-    excludedPath: ["**/node_modules/**"],
-
-    /**
      * विकास के दौरान परिवर्तनों को ट्रैक करना और डिक्शनरी को पुन: उत्पन्न करना है या नहीं।
      * डिफ़ॉल्ट: डेवलपमेंट मोड में true
      */
@@ -528,12 +560,6 @@ const config: IntlayerConfig = {
     dictionariesPreload: true,
 
     /**
-     * जेनरेट की गई डिक्शनरी फ़ाइलों के लिए आउटपुट स्वरूप।
-     * डिफ़ॉल्ट: ['cjs', 'esm']
-     */
-    outputFormat: ["cjs", "esm"],
-
-    /**
      * बिल्ड को TypeScript टाइप्स की जाँच करनी चाहिए या नहीं।
      * डिफ़ॉल्ट: false
      */
@@ -565,39 +591,16 @@ const config: IntlayerConfig = {
    */
   system: {
     /**
-     * स्थानीयकृत डिक्शनरी संग्रहीत करने के लिए निर्देशिका।
+     * जनरेट किए गए डिक्शनरी एंट्री पॉइंट के फ़ॉर्मैट।
+     * डिफ़ॉल्ट: ["esm", "cjs"]
      */
-    dictionariesDir: ".intlayer/dictionary",
+    outputFormat: ["esm", "cjs"],
 
     /**
-     * मॉड्यूल ऑगमेंटेशन (module augmentation) के लिए निर्देशिका।
+     * Intlayer द्वारा जनरेट की गई सभी फ़ाइलों की डायरेक्टरी, `baseDir` के सापेक्ष।
+     * डिफ़ॉल्ट: ".intlayer"
      */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * बिना मर्ज किए गए डिक्शनरी संग्रहीत करने के लिए निर्देशिका।
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * डिक्शनरी टाइप्स संग्रहीत करने के लिए निर्देशिका।
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * एप्लिकेशन की मुख्य फ़ाइलें जहाँ रखी जाती हैं।
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * संकलित कॉन्फ़िगरेशन फ़ाइलें जहाँ रखी जाती हैं।
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * कैश फ़ाइलों के लिए निर्देशिका।
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -623,35 +626,52 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * डिक्शनरी सामग्री सत्यापन के लिए कस्टम स्कीमा।
+   * नाम के अनुसार Zod schemas।
+   * - डिक्शनरी के कंटेंट को validate करते हैं (उसका `schema` फ़ील्ड)।
+   * - Intlayer Database की tables परिभाषित करते हैं (`database` देखें)।
    */
   schemas: {
     "my-schema": z.object({
       title: z.string(),
     }),
+    product: z.object({
+      name: z.string(),
+      price: z.number(),
+    }),
   },
 
   /**
-   * शब्दकोश कॉन्फ़िगरेशन।
+   * Intlayer Database: वे schemas जो tables बनते हैं, और उनके विकल्प।
    */
-  dictionary: {
-    /**
-     * यह नियंत्रित करता है कि शब्दकोश कैसे आयात किए जाते हैं।
-     * - "static": निर्माण के समय स्थिर रूप से आयातित।
-     * - "dynamic": सस्पेंस का उपयोग करके गतिशील रूप से आयातित।
-     * - "fetch": लाइव सिंक एपीआई के माध्यम से गतिशील रूप से प्राप्त किया गया।
-     */
-    importMode: "static",
+  database: {
+    tables: {
+      product: { indexes: [["price"]], autoFill: true, publicRead: true },
+    },
+  },
 
-    /**
-     * प्रोजेक्ट में सभी शब्दकोशों के लिए डिफ़ॉल्ट संदेश प्रारूप।
-     * - 'intlayer': मूल intlayer प्रारूप (डिफ़ॉल्ट)।
-     * - 'icu': ICU संदेश प्रारूप।
-     * - 'i18next': i18next प्रारूप।
-     * - 'vue-i18n': Vue I18n प्रारूप।
-     * - 'po': GNU Gettext PO प्रारूप।
-     */
-    format: "icu",
+  /**
+   * key के अनुसार feature flags। इन्हें `useFlag` या `getFlag` से पढ़ें।
+   */
+  flags: {
+    "new-checkout": { type: "boolean", default: false },
+    "cta-copy": { type: "string", values: ["default", "urgent"] },
+  },
+
+  /**
+   * flags पर प्रयोग: किसे कौन सा मान मिलता है,
+   * और वे डिक्शनरी व tables जो flag का अनुसरण करती हैं।
+   */
+  experiments: {
+    "cta-copy": {
+      flag: "cta-copy",
+      dictionaries: ["cta"],
+      rules: [
+        {
+          kind: "experiment",
+          arms: [{ value: "default" }, { value: "urgent" }],
+        },
+      ],
+    },
   },
 };
 
@@ -675,13 +695,13 @@ export default config;
 
 ### ऑथ कॉन्फ़िगरेशन (Auth)
 
-प्रोजेक्ट को Intlayer प्लेटफ़ॉर्म (CMS, Live Sync, Intlayer Database, analytics) से जोड़ने वाले क्रेडेंशियल्स और एप्लिकेशन का URL परिभाषित करता है।
+वे credentials परिभाषित करता है जो प्रोजेक्ट को Intlayer प्लेटफ़ॉर्म (Studio, Live Content, Intlayer Database, feature flags, analytics) से जोड़ते हैं, और एप्लिकेशन का URL।
 
-| फ़ील्ड             | विवरण                                                                                                                                                                 | टाइप                              | डिफ़ॉल्ट      | उदाहरण                                                                                          | टिप्पणी                                                                                                                            |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `clientId`       | intlayer पैकेजों को oAuth2 के माध्यम से बैकएंड पर प्रमाणित करने की अनुमति देता है। अपना एक्सेस टोकन प्राप्त करने के लिए [intlayer.org/project](https://app.intlayer.org/project) पर जाएँ। | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | इसे गुप्त रखा जाना चाहिए; पर्यावरण चरों (environment variables) का उपयोग करें।                                                           |
-| `clientSecret`   | intlayer पैकेजों को oAuth2 के माध्यम से बैकएंड पर प्रमाणित करने की अनुमति देता है। अपना एक्सेस टोकन प्राप्त करने के लिए [intlayer.org/project](https://app.intlayer.org/project) पर जाएँ। | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | इसे गुप्त रखा जाना चाहिए; पर्यावरण चरों (environment variables) का उपयोग करें।                                                           |
-| `applicationURL` | एप्लिकेशन का URL।                                                                                                                                                       | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • सुरक्षा कारणों से एडिटर के ओरिजिन को प्रतिबंधित करने के लिए उपयोग किया जाता है।<br/>• यदि `'*'` पर सेट है, तो एडिटर किसी भी ओरिजिन से सुलभ है। |
+| फ़ील्ड             | विवरण                                                                                                                                                                | टाइप                              | डिफ़ॉल्ट      | उदाहरण                                                                                          | टिप्पणी                                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `clientId`       | intlayer पैकेजों को oAuth2 के माध्यम से बैकएंड पर प्रमाणित करने की अनुमति देता है। अपना एक्सेस टोकन प्राप्त करने के लिए [Intlayer Studio](https://studio.intlayer.org/projects) पर जाएँ। | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | इसे गुप्त रखा जाना चाहिए; पर्यावरण चरों (environment variables) का उपयोग करें।                                                           |
+| `clientSecret`   | intlayer पैकेजों को oAuth2 के माध्यम से बैकएंड पर प्रमाणित करने की अनुमति देता है। अपना एक्सेस टोकन प्राप्त करने के लिए [Intlayer Studio](https://studio.intlayer.org/projects) पर जाएँ। | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | इसे गुप्त रखा जाना चाहिए; पर्यावरण चरों (environment variables) का उपयोग करें।                                                           |
+| `applicationURL` | एप्लिकेशन का URL।                                                                                                                                                      | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • सुरक्षा कारणों से एडिटर के ओरिजिन को प्रतिबंधित करने के लिए उपयोग किया जाता है।<br/>• यदि `'*'` पर सेट है, तो एडिटर किसी भी ओरिजिन से सुलभ है। |
 
 ### एडिटर कॉन्फ़िगरेशन (Editor)
 
@@ -693,26 +713,26 @@ export default config;
 | `port`    | विजुअल एडिटर सर्वर द्वारा उपयोग किया जाने वाला पोर्ट।     | `number`  | `8000`                    |                                                                                                 |                                                                                                                                                                                                                                               |
 | `url`     | एडिटर सर्वर का URL।                                   | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • उन ओरिजिन को प्रतिबंधित करने के लिए उपयोग किया जाता है जो एप्लिकेशन के साथ संवाद कर सकते हैं।<br/>• यदि `'*'` पर सेट है, तो यह किसी भी ओरिजिन से सुलभ है।<br/>• यदि पोर्ट बदल दिया गया है या एडिटर किसी अन्य डोमेन पर होस्ट किया गया है, तो इसे सेट किया जाना चाहिए। |
 
-### CMS कॉन्फ़िगरेशन (CMS)
+### Studio कॉन्फ़िगरेशन (Studio)
 
-परिभाषित करता है कि Intlayer CMS कहाँ चलता है और उसकी डिक्शनरी लोकल डिक्शनरी के साथ कैसे मर्ज होती हैं।
+परिभाषित करता है कि Intlayer Studio कहाँ चलता है और उसकी डिक्शनरी लोकल डिक्शनरी के साथ कैसे मर्ज होती हैं।
 
-| फ़ील्ड                         | विवरण                                                            | टाइप      | डिफ़ॉल्ट                       | उदाहरण                       | टिप्पणी                                                                                                                                            |
-| ---------------------------- | ---------------------------------------------------------------- | --------- | ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`                    | build के समय CMS की डिक्शनरी लोड करता है।                           | `boolean` | `true`                       | `false`                      | `auth.clientId` और `auth.clientSecret` आवश्यक हैं।                                                                                                   |
-| `url`                        | Intlayer CMS का URL।                                             | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                                                   |
-| `backendURL`                 | बैकएंड सर्वर का URL।                                                | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                                                   |
-| `dictionaryPriorityStrategy` | डिक्शनरी प्राथमिकता रणनीति जब स्थानीय और दूरस्थ डिक्शनरी दोनों मौजूद हों। | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: स्थानीय डिक्शनरी पर दूरस्थ डिक्शनरी को प्राथमिकता देता है।<br/>• `'local_first'`: दूरस्थ डिक्शनरी पर स्थानीय डिक्शनरी को प्राथमिकता देता है। |
+| फ़ील्ड                         | विवरण                                                            | टाइप      | डिफ़ॉल्ट                          | उदाहरण                          | टिप्पणी                                                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------- | --------- | ------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | build के समय Studio की डिक्शनरी लोड करता है।                        | `boolean` | `true`                          | `false`                         | `auth.clientId` और `auth.clientSecret` आवश्यक हैं।                                                                                                   |
+| `url`                        | Intlayer Studio का URL।                                          | `string`  | `'https://studio.intlayer.org'` | `'https://studio.intlayer.org'` |                                                                                                                                                   |
+| `backendURL`                 | बैकएंड सर्वर का URL।                                                | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                                                                                   |
+| `dictionaryPriorityStrategy` | डिक्शनरी प्राथमिकता रणनीति जब स्थानीय और दूरस्थ डिक्शनरी दोनों मौजूद हों। | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: स्थानीय डिक्शनरी पर दूरस्थ डिक्शनरी को प्राथमिकता देता है।<br/>• `'local_first'`: दूरस्थ डिक्शनरी पर स्थानीय डिक्शनरी को प्राथमिकता देता है। |
 
-### Live Sync कॉन्फ़िगरेशन (Live Sync)
+### Live Content कॉन्फ़िगरेशन (Live Content)
 
-Live Sync को परिभाषित करता है, जो CMS के बदलावों को बिना rebuild के चल रहे एप्लिकेशन तक भेजता है। [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) देखें।
+Live Content चल रहे एप्लिकेशन का कंटेंट, production में भी, बिना rebuild या redeploy के अपडेट करता है। Intlayer Studio या visual editor में किए गए बदलाव खुले पेजों तक पहुँचते हैं। [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) देखें।
 
-| फ़ील्ड      | विवरण                                                                                                                | टाइप      | डिफ़ॉल्ट                      | उदाहरण                    | टिप्पणी                                                                                                                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------------------------- | --------- | --------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | एप्लिकेशन सर्वर को CMS <br/> विजुअल एडिटर <br/> बैकएंड सर्वर में परिवर्तनों का पता चलने पर तुरंत कंटेंट को पुनः लोड करना चाहिए या नहीं। | `boolean` | `false`                     | `true`                    | • डिक्शनरी जोड़ने/अपडेट करने पर एप्लिकेशन पेज कंटेंट को रिफ्रेश करता है।<br/>• लाइव सिंक कंटेंट को दूसरे सर्वर पर ले जाता है, जो प्रदर्शन को थोड़ा प्रभावित कर सकता है।<br/>• दोनों को एक ही मशीन पर होस्ट करने की अनुशंसा की जाती है। |
-| `port`    | वह port जिस पर `intlayer live` बिना ports के शुरू होने पर (बिना proxy) सुनता है।                                           | `number`  | `url` का port, अन्यथा `4000` | `4000`                    |                                                                                                                                                                                                      |
-| `url`     | `intlayer live` का origin, बिना path के। live routes हमेशा `/_intlayer` के अंतर्गत होते हैं।                                 | `string`  | `undefined` (पेज का origin)  | `'http://localhost:4000'` | • proxy मोड (`intlayer live 3000:4143`) में इसे सेट न करें।<br/>• जब `intlayer live` अपने port पर चले, और React Native के लिए इसे सेट करें।                                                                       |
+| फ़ील्ड      | विवरण                                                                                | टाइप      | डिफ़ॉल्ट                      | उदाहरण                    | टिप्पणी                                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------ | --------- | --------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `enabled` | जब Studio, visual editor या backend में कंटेंट बदलता है तो खुले पेजों को अपडेट करता है।          | `boolean` | `false`                     | `true`                    | • Live Content के बिना बना build उसका कोड bundle से हटा देता है।<br/>• पेज कंटेंट `intlayer live` से पढ़ते हैं: इसे एप्लिकेशन के पास होस्ट करें।   |
+| `port`    | वह port जिस पर `intlayer live` बिना ports के शुरू होने पर (बिना proxy) सुनता है।           | `number`  | `url` का port, अन्यथा `4000` | `4000`                    |                                                                                                                                |
+| `url`     | `intlayer live` का origin, बिना path के। live routes हमेशा `/_intlayer` के अंतर्गत होते हैं। | `string`  | `undefined` (पेज का origin)  | `'http://localhost:4000'` | • proxy मोड (`intlayer live 3000:4143`) में इसे सेट न करें।<br/>• जब `intlayer live` अपने port पर चले, और React Native के लिए इसे सेट करें। |
 
 ### एनालिटिक्स कॉन्फ़िगरेशन (Analytics)
 
@@ -940,22 +960,19 @@ content: [
 ],
 ```
 
+डिफ़ॉल्ट व्यवहार रखते हुए प्रोजेक्ट के बाहर मौजूद design system इस्तेमाल करने के लिए उसका कोड बताएँ: `content: [{ code: "../../packages/design-system/src/**" }]`। `exclude` किसी rule से paths को बाहर रखता है, यानी उसके कोड और उसके content दोनों से।
+
 सभी fields, path variables, formats और recipes के लिए [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) देखें।
 
 ### System Configuration
 
-Intlayer के आंतरिक पथ और आउटपुट परिणामों से संबंधित सेटिंग्स। ये सेटिंग्स आम तौर पर आंतरिक हैं और उपयोगकर्ता द्वारा संशोधित करने की आवश्यकता नहीं होनी चाहिए।
+वे पाथ जिन्हें Intlayer पढ़ता और लिखता है। ये आंतरिक हैं और शायद ही बदले जाते हैं। प्रोजेक्ट के बाहर का कोड पढ़ने या फ़ोल्डर बाहर रखने के लिए [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के `code` और `exclude` का उपयोग करें।
 
-| Field                     | Description                                                                       | Type     | Default                           | Example              | Note                                                                |
-| ------------------------- | --------------------------------------------------------------------------------- | -------- | --------------------------------- | -------------------- | ------------------------------------------------------------------- |
-| `baseDir`                 | प्रोजेक्ट के लिए बेस डायरेक्टरी।                                                         | `string` | `process.cwd()`                   | `'/path/to/project'` | सभी Intlayer-संबंधित डायरेक्टरी को resolve करने के लिए उपयोग किया जाता है। |
-| `dictionariesDir`         | लोकलाइजेशन डिक्शनरी को स्टोर करने के लिए डायरेक्टरी पथ।                                  | `string` | `'.intlayer/dictionary'`          |                      |                                                                     |
-| `moduleAugmentationDir`   | Module augmentation के लिए डायरेक्टरी, जो बेहतर IDE सुझाव और टाइप चेकिंग की अनुमति देती है। | `string` | `'.intlayer/types'`               | `'intlayer-types'`   | सुनिश्चित करें कि यह `tsconfig.json` में शामिल है।                         |
-| `unmergedDictionariesDir` | अनमर्ज्ड डिक्शनरी को स्टोर करने के लिए डायरेक्टरी।                                        | `string` | `'.intlayer/unmerged_dictionary'` |                      |                                                                     |
-| `typesDir`                | डिक्शनरी प्रकार को स्टोर करने के लिए डायरेक्टरी।                                         | `string` | `'.intlayer/types'`               |                      |                                                                     |
-| `mainDir`                 | डायरेक्टरी जहां मुख्य एप्लिकेशन फाइलें स्टोर की जाती हैं।                                     | `string` | `'.intlayer/main'`                |                      |                                                                     |
-| `configDir`               | डायरेक्टरी जहां कॉन्फ़िगरेशन फाइलें स्टोर की जाती हैं।                                       | `string` | `'.intlayer/config'`              |                      |                                                                     |
-| `cacheDir`                | डायरेक्टरी जहां कैश फाइलें स्टोर की जाती हैं।                                              | `string` | `'.intlayer/cache'`               |                      |                                                                     |
+| Field          | Description                                                                      | Type                     | Default          | Example              | Note                                                                |
+| -------------- | -------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ------------------------------------------------------------------- |
+| `baseDir`      | प्रोजेक्ट के लिए बेस डायरेक्टरी।                                                        | `string`                 | `process.cwd()`  | `'/path/to/project'` | सभी Intlayer-संबंधित डायरेक्टरी को resolve करने के लिए उपयोग किया जाता है। |
+| `dir`          | Intlayer द्वारा जनरेट की गई सभी फ़ाइलों की डायरेक्टरी: डिक्शनरी, टाइप्स, एंट्री पॉइंट्स, कैश। | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | इसे `.gitignore` में जोड़ें। इसके अंदर के फ़ोल्डर निश्चित हैं।                    |
+| `outputFormat` | जनरेट किए गए डिक्शनरी एंट्री पॉइंट के फ़ॉर्मैट।                                           | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | कम फ़ाइलें लिखने के लिए केवल वही फ़ॉर्मैट रखें जिसे आपका bundler पढ़ता है।        |
 
 ### डिक्शनरी कॉन्फ़िगरेशन (Dictionary)
 
@@ -970,20 +987,17 @@ Dictionary operations और content generation को नियंत्रि�
 
 - [कंटेंट फ़ाइल डॉक्यूमेंटेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
-| Field                       | विवरण                                                                                                                                      | टाइप                                                                                                     | डिफ़ॉल्ट       | उदाहरण                   | टिप्पणी                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `description`               | एडिटर और CMS को डिक्शनरी के उद्देश्य को समझने में मदद करता है। AI का उपयोग करके अनुवाद उत्पन्न करने के लिए संदर्भ के रूप में भी उपयोग किया जाता है।              | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `locale`                    | डिक्शनरी को किसी विशिष्ट लोकेल के प्रारूप में बदल देता है। प्रत्येक घोषित फ़ील्ड एक अनुवाद नोड बन जाता है। यदि अनुपस्थित है, तो डिक्शनरी को बहुभाषी माना जाता है। | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | यदि डिक्शनरी कई अनुवादों के बजाय एक विशिष्ट लोकेल के लिए है, तो इसका उपयोग करें।                                                                                                                                                                                                                                                                                                                                  |
-| `contentAutoTransformation` | कंटेंट स्ट्रिंग्स को स्वचालित रूप से टाइप किए गए नोड्स (मार्कडाउन, HTML या सम्मिलन) में रूपांतरित करता है।                                                   | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • मार्कडाउन : `### Title` → `md('### Title')` ।<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` ।<br/>• सम्मिलन : `Hello {{name}}` → `insert('Hello {{name}}')` ।                                                                                                                                                                                                                            |
-| `location`                  | इंगित करता है कि डिक्शनरी फ़ाइलें कहाँ संग्रहीत हैं और वे CMS के साथ कैसे सिंक की जाती हैं।                                                                  | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: केवल स्थानीय प्रबंधन।<br/>• `'remote'`: केवल दूरस्थ प्रबंधन (CMS)।<br/>• `'hybrid'`: स्थानीय और दूरस्थ प्रबंधन दोनों।<br/>• `'plugin'` या कस्टम स्ट्रिंग: प्लगइन या कस्टम स्रोत द्वारा प्रबंधन।                                                                                                                                                                                                                     |
-| `importMode`                | डिक्शनरी कैसे आयात की जाती है, इसे नियंत्रित करता है।                                                                                              | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: स्थिर आयात।<br/>• `'dynamic'`: Suspense के माध्यम से गतिशील आयात।<br/>• `'fetch'`: लाइव सिंक API के माध्यम से फ़ेच; विफल होने पर `'dynamic'` पर वापस जाना।<br/>• `@intlayer/babel` और `@intlayer/swc` प्लगइन्स की आवश्यकता होती है।<br/>• की (keys) को स्थिर रूप से घोषित किया जाना चाहिए।<br/>• यदि `optimize` बंद है, तो अनदेखा किया जाता है।<br/>• `getIntlayer`, `getDictionary` आदि को प्रभावित नहीं करता है। |
-| `format`                    | प्रोजेक्ट में सभी शब्दकोशों के लिए डिफ़ॉल्ट संदेश प्रारूप।                                                                                               | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: मूल intlayer प्रारूप।<br/>• `'icu'`: ICU संदेश प्रारूप।<br/>• `'i18next'`: i18next प्रारूप।<br/>• `'vue-i18n'`: Vue I18n प्रारूप।<br/>• `'po'`: GNU Gettext PO प्रारूप।                                                                                                                                                                                                                              |
-| `priority`                  | डिक्शनरी प्राथमिकता। डिक्शनरी के बीच संघर्षों को सुलझाने के दौरान उच्च मान निम्न मानों पर जीतते हैं।                                                       | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `live`                      | अप्रचलित - `importMode: 'fetch'` का उपयोग करें। इंगित किया गया कि डिक्शनरी कंटेंट को लाइव सिंक API के माध्यम से गतिशील रूप से फ़ेच किया जाना चाहिए या नहीं। | `boolean`                                                                                                | `undefined`  |                          | v8.0.0 में नाम बदलकर `importMode: 'fetch'` कर दिया गया।                                                                                                                                                                                                                                                                                                                                                   |
-| `schema`                    | JSON स्कीमा सत्यापन के लिए Intlayer द्वारा स्वचालित रूप से जेनरेट किया गया।                                                                         | `'https://intlayer.org/schema.json'`                                                                     | ऑटो-जनरेशन    |                          | मैन्युअल रूप से संपादित न करें।                                                                                                                                                                                                                                                                                                                                                                                 |
-| `title`                     | एडिटर और CMS में डिक्शनरी की पहचान करने में मदद करता है।                                                                                          | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `tags`                      | डिक्शनरी को श्रेणीबद्ध करता है और एडिटर और AI के लिए संदर्भ या निर्देश प्रदान करता है।                                                                 | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `version`                   | दूरस्थ डिक्शनरी का संस्करण; वर्तमान में उपयोग किए जा रहे संस्करण को ट्रैक करने में मदद करता है।                                                             | `string`                                                                                                 | `undefined`  | `'1.0.0'`                | • CMS में प्रबंधित।<br/>• स्थानीय रूप से संपादित न करें।                                                                                                                                                                                                                                                                                                                                                          |
+| Field                       | विवरण                                                                                                                                      | टाइप                                                                                                     | डिफ़ॉल्ट       | उदाहरण                   | टिप्पणी                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `description`               | एडिटर और Studio को डिक्शनरी के उद्देश्य को समझने में मदद करता है। AI का उपयोग करके अनुवाद उत्पन्न करने के लिए संदर्भ के रूप में भी उपयोग किया जाता है।           | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `locale`                    | डिक्शनरी को किसी विशिष्ट लोकेल के प्रारूप में बदल देता है। प्रत्येक घोषित फ़ील्ड एक अनुवाद नोड बन जाता है। यदि अनुपस्थित है, तो डिक्शनरी को बहुभाषी माना जाता है। | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | यदि डिक्शनरी कई अनुवादों के बजाय एक विशिष्ट लोकेल के लिए है, तो इसका उपयोग करें।                                                                                                                                                                                                                                                                                                                                                   |
+| `contentAutoTransformation` | कंटेंट स्ट्रिंग्स को स्वचालित रूप से टाइप किए गए नोड्स (मार्कडाउन, HTML या सम्मिलन) में रूपांतरित करता है।                                                   | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • मार्कडाउन : `### Title` → `md('### Title')` ।<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` ।<br/>• सम्मिलन : `Hello {{name}}` → `insert('Hello {{name}}')` ।                                                                                                                                                                                                                                             |
+| `location`                  | इंगित करता है कि डिक्शनरी फ़ाइलें कहाँ संग्रहीत हैं और वे Studio के साथ कैसे सिंक की जाती हैं।                                                               | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: केवल स्थानीय प्रबंधन।<br/>• `'remote'`: केवल दूरस्थ प्रबंधन (Studio)।<br/>• `'hybrid'`: स्थानीय और दूरस्थ प्रबंधन दोनों।<br/>• `'plugin'` या कस्टम स्ट्रिंग: प्लगइन या कस्टम स्रोत द्वारा प्रबंधन।                                                                                                                                                                                                                                   |
+| `importMode`                | डिक्शनरी कैसे आयात की जाती है, इसे नियंत्रित करता है।                                                                                              | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: स्थिर आयात।<br/>• `'dynamic'`: Suspense के माध्यम से गतिशील आयात।<br/>• `'fetch'`: रनटाइम पर Live Content से fetch किया जाता है; विफल होने पर `'dynamic'` पर लौट आता है।<br/>• `@intlayer/babel` और `@intlayer/swc` प्लगइन्स की आवश्यकता होती है।<br/>• की (keys) को स्थिर रूप से घोषित किया जाना चाहिए।<br/>• यदि `optimize` बंद है, तो अनदेखा किया जाता है।<br/>• `getIntlayer`, `getDictionary` आदि को प्रभावित नहीं करता है। |
+| `format`                    | प्रोजेक्ट में सभी शब्दकोशों के लिए डिफ़ॉल्ट संदेश प्रारूप।                                                                                               | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: मूल intlayer प्रारूप।<br/>• `'icu'`: ICU संदेश प्रारूप।<br/>• `'i18next'`: i18next प्रारूप।<br/>• `'vue-i18n'`: Vue I18n प्रारूप।<br/>• `'po'`: GNU Gettext PO प्रारूप।                                                                                                                                                                                                                                               |
+| `priority`                  | डिक्शनरी प्राथमिकता। डिक्शनरी के बीच संघर्षों को सुलझाने के दौरान उच्च मान निम्न मानों पर जीतते हैं।                                                       | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `title`                     | एडिटर और Studio में डिक्शनरी की पहचान करने में मदद करता है।                                                                                       | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `tags`                      | डिक्शनरी को श्रेणीबद्ध करता है और एडिटर और AI के लिए संदर्भ या निर्देश प्रदान करता है।                                                                 | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
 ### लॉगर कॉन्फ़िगरेशन (Log)
 
@@ -998,10 +1012,10 @@ Intlayer लॉग आउटपुट को अनुकूलित करन�
 
 Intlayer की AI सुविधाओं को नियंत्रित करने वाली सेटिंग्स, जिनमें प्रदाता, मॉडल और API की (key) शामिल हैं।
 
-यह कॉन्फ़िगरेशन वैकल्पिक है यदि आप एक्सेस की (key) के साथ [Intlayer Dashboard](https://app.intlayer.org/project) पर पंजीकृत हैं। Intlayer आपकी आवश्यकताओं के लिए सबसे कुशल और लागत प्रभावी AI समाधान को स्वचालित रूप से प्रबंधित करेगा। डिफ़ॉल्ट विकल्पों का उपयोग करना सबसे अच्छा दीर्घकालिक समर्थन की गारंटी देता है क्योंकि Intlayer को सबसे अद्यतित मॉडल का उपयोग करने के लिए लगातार अपडेट किया जाता है।
+यह कॉन्फ़िगरेशन वैकल्पिक है यदि आप एक्सेस की (key) के साथ [Intlayer Studio](https://studio.intlayer.org/projects) पर पंजीकृत हैं। Intlayer आपकी आवश्यकताओं के लिए सबसे कुशल और लागत प्रभावी AI समाधान को स्वचालित रूप से प्रबंधित करेगा। डिफ़ॉल्ट विकल्पों का उपयोग करना सबसे अच्छा दीर्घकालिक समर्थन की गारंटी देता है क्योंकि Intlayer को सबसे अद्यतित मॉडल का उपयोग करने के लिए लगातार अपडेट किया जाता है।
 
 यदि आप अपनी स्वयं की API की या किसी विशिष्ट मॉडल का उपयोग करना पसंद करते हैं, तो आप अपना AI कॉन्फ़िगरेशन परिभाषित कर सकते हैं।
-यह AI कॉन्फ़िगरेशन आपके Intlayer परिवेश में विश्व स्तर पर उपयोग किया जाएगा। CLI कमांड इन सेटिंग्स का उपयोग `fill` जैसे कमांड के लिए डिफ़ॉल्ट रूप से करेंगे, साथ ही SDK, विजुअल एडिटर और CMS भी। आप इन डिफ़ॉल्ट मानों को कमांड मापदंडों के माध्यम से विशिष्ट उपयोग के मामलों के लिए ओवरराइड कर सकते हैं।
+यह AI कॉन्फ़िगरेशन आपके Intlayer परिवेश में विश्व स्तर पर उपयोग किया जाएगा। CLI कमांड इन सेटिंग्स का उपयोग `fill` जैसे कमांड के लिए डिफ़ॉल्ट रूप से करेंगे, साथ ही SDK, विजुअल एडिटर और Studio भी। आप इन डिफ़ॉल्ट मानों को कमांड मापदंडों के माध्यम से विशिष्ट उपयोग के मामलों के लिए ओवरराइड कर सकते हैं।
 
 Intlayer अधिकतम लचीलेपन के लिए कई AI प्रदाताओं का समर्थन करता है। वर्तमान में, समर्थित प्रदाता हैं:
 
@@ -1043,21 +1057,19 @@ Intlayer आपके एप्लिकेशन के अंतर्रा�
 
 > ऑप्टिमाइज़ेशन के दौरान, Intlayer कोड स्प्लिटिंग (chunking) को ऑप्टिमाइज़ करने के लिए डिक्शनरी कॉल को बदल देगा ताकि परिणामी बंडल केवल उन्हीं डिक्शनरी को आयात करे जो वास्तव में उपयोग की जाती हैं।
 
-| Field                 | विवरण                                                                                                          | टाइप                             | डिफ़ॉल्ट                                                                                                                                                                                                                       | उदाहरण                                                                                                                                                                                                                                                 | टिप्पणी                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`                | बिल्ड मोड को नियंत्रित करता है।                                                                                    | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                                                                     | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: एप्लिकेशन बिल्ड के दौरान बिल्ड स्वचालित रूप से शुरू होता है।<br/>• `'manual'`: केवल एक स्पष्ट बिल्ड कमांड पर निष्पादित होता है।<br/>• डिक्शनरी बिल्ड को बंद करने के लिए उपयोग किया जा सकता है (जैसे Node.js परिवेशों में चलने से बचने के लिए)।                                                                                                                                                                                                                                                                             |
-| `optimize`            | नियंत्रित करता है कि बिल्ड ऑप्टिमाइज़ेशन होना चाहिए या नहीं।                                                           | `boolean`                        | `undefined`                                                                                                                                                                                                                  | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • यदि परिभाषित नहीं है, तो फ्रेमवर्क बिल्ड (Vite/Next.js) के दौरान ऑप्टिमाइज़ेशन शुरू होता है।<br/>• `true` देव मोड में भी ऑप्टिमाइज़ेशन को बाध्य करता है।<br/>• `false` इसे बंद कर देता है।<br/>• चालू होने पर, चंकिंग ऑप्टिमाइज़ेशन के लिए डिक्शनरी कॉल को बदल देता है।<br/>• `@intlayer/babel` और `@intlayer/swc` प्लगइन्स की आवश्यकता होती है।                                                                                                                                                                                           |
-| `minify`              | इंगित करता है कि बंडल के आकार को कम करने के लिए डिक्शनरी को मिनिअफ़ाइ किया जाना चाहिए या नहीं।                          | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • बंडल को मिनिअफ़ाइ किया जाना चाहिए या नहीं।<br/>• डिफ़ॉल्ट: प्रोडक्शन में `true`।<br/>• `optimize` अक्षम होने पर यह विकल्प अनदेखा किया जाएगा।<br/>• `editor.enabled` सत्य होने पर यह विकल्प अनदेखा किया जाएगा।                                                                                                                                                                                                                                                                                                       |
-| `purge`               | इंगित करता है कि डिक्शनरी में अप्रयुक्त कीज़ (unused keys) को हटाया जाना चाहिए या नहीं।                                  | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • बंडल को छोटा (pruned) किया जाना चाहिए या नहीं।<br/>• डिफ़ॉल्ट: प्रोडक्शन में `true`।<br/>• `optimize` अक्षम होने पर यह विकल्प अनदेखा किया जाएगा।                                                                                                                                                                                                                                                                                                                                                               |
-| `checkTypes`          | इंगित करता है कि बिल्ड को TypeScript टाइप्स की जाँच करनी चाहिए और त्रुटियों को लॉग करना चाहिए या नहीं।                  | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | बिल्ड प्रक्रिया को धीमा कर सकता है।                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `chunkGrouping`       | क्या प्रति-लोकेल डिक्शनरी चंक्स को उस कोड-स्प्लिट सीमा के अनुसार समूहित किया जाए जो उनका उपयोग करती है।                    | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • समूहीकरण के बिना, कई घटकों से बना पेज प्रत्येक डिक्शनरी के लिए एक अनुरोध भेजता है।<br/>• कई सीमाओं से पहुँची जाने वाली डिक्शनरियाँ साझा चंक में चली जाती हैं, इसलिए कोई पेज दूसरे पेज की सामग्री नहीं भेजता।<br/>• केवल `importMode: 'dynamic'` का उपयोग करने वाली डिक्शनरियों पर लागू होता है।<br/>• केवल क्लाइंट बिल्ड पर, और केवल बंडलिंग के समय लागू होता है (dev में नहीं)।                                                                                                                                                                      |
-| `dictionariesPreload` | क्या डिक्शनरी को उस चंक के साथ लोड किया जाए जो उसका उपयोग करता है, बजाय उस चंक के रेंडर होने के बाद प्राप्त करने के।          | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • उत्पन्न एंट्री पॉइंट शीर्ष स्तर पर ब्राउज़िंग लोकेल की प्रतीक्षा करता है, इसलिए आलसी रूप से लोड होने वाला रूट तब तक लोड नहीं माना जाता जब तक उसकी सामग्री उपलब्ध न हो।<br/>• पठन सस्पेंड होने के बजाय समकालिक रूप से रेंडर होते हैं, इसलिए नेविगेशन में अब लोडिंग स्थिति नहीं झलकती।<br/>• केवल हल की गई लोकेल की प्रतीक्षा की जाती है, इसलिए पेज केवल वही भाषा डाउनलोड करता है जो वह दिखाता है।<br/>• केवल क्लाइंट बिल्ड में `importMode: 'dynamic'` का उपयोग करने वाली डिक्शनरियों पर लागू होता है।<br/>• टॉप-लेवल await समर्थित बंडलर आवश्यक है (Vite, esbuild)। |
-| `outputFormat`        | डिक्शनरी के आउटपुट स्वरूप को नियंत्रित करता है।                                                                        | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                                                             | `['cjs']`                                                                                                                                                                                                                                              |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `traversePattern`     | उन फ़ाइलों को परिभाषित करने वाले पैटर्न जिन्हें ऑप्टिमाइज़ेशन के दौरान स्कैन किया जाना चाहिए।                                 | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']`                                            | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • बिल्ड प्रदर्शन बढ़ाने के लिए ऑप्टिमाइज़ेशन को प्रासंगिक फ़ाइलों तक सीमित करें।<br/>• यदि `optimize` बंद होता, तो अनदेखा कर दिया जाता।<br/>• ग्लोब पैटर्न का उपयोग करता है।                                                                                                                                                                                                                                                                                                                                              |
-| `codeDir`             | उस निर्देशिका का पाथ जहाँ कोड रखा जाता है, बेस निर्देशिका के सापेक्ष।                                                    | `string[]`                       | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • Transform होने वाली code फ़ाइलों (prune, optimize) पर नज़र रखने के लिए उपयोग होता है।<br/>• Extract करने वाले components चुनने के लिए उपयोग नहीं होता: content rules का `code` देखें।                                                                                                                                                                                                                                                                                                                              |
-| `excludedPath`        | कंटेंट सर्च और कोड स्कैनिंग से बाहर रखे गए glob पैटर्न।                                                                   | `string[]`                       | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • मेल खाने वाली फ़ाइलें content के रूप में नहीं पढ़ी जातीं, और न compiler, न `intlayer extract`, न VS Code extension उनसे content extract करते हैं।<br/>• `.gitignore` की तरह, कोई नाम (`generated`) या `**/generated/**` किसी भी गहराई पर लागू होता है, और कोई path (`src/legacy/**`) प्रोजेक्ट root से शुरू होता है।<br/>• Content rule या `codeDir` द्वारा बताया गया फ़ोल्डर बाहर रखे गए फ़ोल्डर के अंदर होने पर भी पढ़ा जाता है।<br/>• Value सेट करने पर डिफ़ॉल्ट सूची बदल जाती है।                                                        |
-| `watch`               | इंगित करता है कि डिक्शनरी के पुनर्जन्म के लिए कंटेंट घोषणा फ़ाइलों में परिवर्तनों को Intlayer द्वारा ट्रैक किया जाना चाहिए या नहीं। | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `formatCommand`       | Intlayer द्वारा स्थानीय रूप से कंटेंट फ़ाइलें लिखने समय उन्हें फ़ॉर्मेट करने का कमांड।                                            | `string`                         | `undefined`                                                                                                                                                                                                                  | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` को फ़ाइल पाथ से बदल दिया जाएगा।<br/>• यदि परिभाषित नहीं है, तो Intlayer स्वचालित रूप से निर्धारित करता है (prettier, biome, eslint का परीक्षण करता है)।                                                                                                                                                                                                                                                                                                                                            |
+| Field                 | विवरण                                                                                                          | टाइप                             | डिफ़ॉल्ट                                                                                                                                                                            | उदाहरण                                                                                                                                                                                                                                                 | टिप्पणी                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                | बिल्ड मोड को नियंत्रित करता है।                                                                                    | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                          | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: एप्लिकेशन बिल्ड के दौरान बिल्ड स्वचालित रूप से शुरू होता है।<br/>• `'manual'`: केवल एक स्पष्ट बिल्ड कमांड पर निष्पादित होता है।<br/>• डिक्शनरी बिल्ड को बंद करने के लिए उपयोग किया जा सकता है (जैसे Node.js परिवेशों में चलने से बचने के लिए)।                                                                                                                                                                                                                                                                             |
+| `optimize`            | नियंत्रित करता है कि बिल्ड ऑप्टिमाइज़ेशन होना चाहिए या नहीं।                                                           | `boolean`                        | `undefined`                                                                                                                                                                       | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • यदि परिभाषित नहीं है, तो फ्रेमवर्क बिल्ड (Vite/Next.js) के दौरान ऑप्टिमाइज़ेशन शुरू होता है।<br/>• `true` देव मोड में भी ऑप्टिमाइज़ेशन को बाध्य करता है।<br/>• `false` इसे बंद कर देता है।<br/>• चालू होने पर, चंकिंग ऑप्टिमाइज़ेशन के लिए डिक्शनरी कॉल को बदल देता है।<br/>• `@intlayer/babel` और `@intlayer/swc` प्लगइन्स की आवश्यकता होती है।                                                                                                                                                                                           |
+| `minify`              | इंगित करता है कि बंडल के आकार को कम करने के लिए डिक्शनरी को मिनिअफ़ाइ किया जाना चाहिए या नहीं।                          | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • बंडल को मिनिअफ़ाइ किया जाना चाहिए या नहीं।<br/>• डिफ़ॉल्ट: प्रोडक्शन में `true`।<br/>• `optimize` अक्षम होने पर यह विकल्प अनदेखा किया जाएगा।<br/>• `editor.enabled` सत्य होने पर यह विकल्प अनदेखा किया जाएगा।                                                                                                                                                                                                                                                                                                       |
+| `purge`               | इंगित करता है कि डिक्शनरी में अप्रयुक्त कीज़ (unused keys) को हटाया जाना चाहिए या नहीं।                                  | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • बंडल को छोटा (pruned) किया जाना चाहिए या नहीं।<br/>• डिफ़ॉल्ट: प्रोडक्शन में `true`।<br/>• `optimize` अक्षम होने पर यह विकल्प अनदेखा किया जाएगा।                                                                                                                                                                                                                                                                                                                                                               |
+| `cache`               | रन के बीच build cache को डिस्क पर (`.intlayer/cache`) रखता है।                                                    | `boolean`                        | `true`                                                                                                                                                                            | `false`                                                                                                                                                                                                                                                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `checkTypes`          | इंगित करता है कि बिल्ड को TypeScript टाइप्स की जाँच करनी चाहिए और त्रुटियों को लॉग करना चाहिए या नहीं।                  | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | बिल्ड प्रक्रिया को धीमा कर सकता है।                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `chunkGrouping`       | क्या प्रति-लोकेल डिक्शनरी चंक्स को उस कोड-स्प्लिट सीमा के अनुसार समूहित किया जाए जो उनका उपयोग करती है।                    | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • समूहीकरण के बिना, कई घटकों से बना पेज प्रत्येक डिक्शनरी के लिए एक अनुरोध भेजता है।<br/>• कई सीमाओं से पहुँची जाने वाली डिक्शनरियाँ साझा चंक में चली जाती हैं, इसलिए कोई पेज दूसरे पेज की सामग्री नहीं भेजता।<br/>• केवल `importMode: 'dynamic'` का उपयोग करने वाली डिक्शनरियों पर लागू होता है।<br/>• केवल क्लाइंट बिल्ड पर, और केवल बंडलिंग के समय लागू होता है (dev में नहीं)।                                                                                                                                                                      |
+| `dictionariesPreload` | क्या डिक्शनरी को उस चंक के साथ लोड किया जाए जो उसका उपयोग करता है, बजाय उस चंक के रेंडर होने के बाद प्राप्त करने के।          | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • उत्पन्न एंट्री पॉइंट शीर्ष स्तर पर ब्राउज़िंग लोकेल की प्रतीक्षा करता है, इसलिए आलसी रूप से लोड होने वाला रूट तब तक लोड नहीं माना जाता जब तक उसकी सामग्री उपलब्ध न हो।<br/>• पठन सस्पेंड होने के बजाय समकालिक रूप से रेंडर होते हैं, इसलिए नेविगेशन में अब लोडिंग स्थिति नहीं झलकती।<br/>• केवल हल की गई लोकेल की प्रतीक्षा की जाती है, इसलिए पेज केवल वही भाषा डाउनलोड करता है जो वह दिखाता है।<br/>• केवल क्लाइंट बिल्ड में `importMode: 'dynamic'` का उपयोग करने वाली डिक्शनरियों पर लागू होता है।<br/>• टॉप-लेवल await समर्थित बंडलर आवश्यक है (Vite, esbuild)। |
+| `traversePattern`     | उन फ़ाइलों को परिभाषित करने वाले पैटर्न जिन्हें ऑप्टिमाइज़ेशन के दौरान स्कैन किया जाना चाहिए।                                 | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']` | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • बिल्ड प्रदर्शन बढ़ाने के लिए ऑप्टिमाइज़ेशन को प्रासंगिक फ़ाइलों तक सीमित करें।<br/>• यदि `optimize` बंद होता, तो अनदेखा कर दिया जाता।<br/>• ग्लोब पैटर्न का उपयोग करता है।                                                                                                                                                                                                                                                                                                                                              |
+| `watch`               | इंगित करता है कि डिक्शनरी के पुनर्जन्म के लिए कंटेंट घोषणा फ़ाइलों में परिवर्तनों को Intlayer द्वारा ट्रैक किया जाना चाहिए या नहीं। | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `formatCommand`       | Intlayer द्वारा स्थानीय रूप से कंटेंट फ़ाइलें लिखने समय उन्हें फ़ॉर्मेट करने का कमांड।                                            | `string`                         | `undefined`                                                                                                                                                                       | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` को फ़ाइल पाथ से बदल दिया जाएगा।<br/>• यदि परिभाषित नहीं है, तो Intlayer स्वचालित रूप से निर्धारित करता है (prettier, biome, eslint का परीक्षण करता है)।                                                                                                                                                                                                                                                                                                                                            |
 
 ### कंपाइलर कॉन्फ़िगरेशन (Compiler)
 
@@ -1066,7 +1078,7 @@ Extracted content कहाँ लिखा जाता है, यह [content
 
 | Field                   | विवरण                                                                                                                                     | टाइप                                  | डिफ़ॉल्ट      | उदाहरण                    | टिप्पणी                                                                                                                                                                            |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`               | इंगित करता है कि डिक्शनरी निकालने के लिए कंपाइलर सक्षम होना चाहिए या नहीं।                                                                        | `boolean` &#124; <br/> `'build-only'` | `true`      | `'build-only'`            | `'build-only'` तेज़ बिल्ड के लिए विकास के दौरान कंपाइलर को छोड़ देता है; केवल बिल्ड कमांड के दौरान निष्पादित होता है।                                                                            |
+| `enabled`               | इंगित करता है कि डिक्शनरी निकालने के लिए कंपाइलर सक्षम होना चाहिए या नहीं।                                                                        | `boolean` &#124; <br/> `'build-only'` | `false`     | `'build-only'`            | `'build-only'` तेज़ बिल्ड के लिए विकास के दौरान कंपाइलर को छोड़ देता है; केवल बिल्ड कमांड के दौरान निष्पादित होता है।                                                                            |
 | `saveComponents`        | घटकों को उनके रूपांतरण के बाद सहेजना है या नहीं।                                                                                                  | `boolean`                             | `false`     |                           | • यदि `true`, मूल फ़ाइलों को उनके रूपांतरित संस्करणों के साथ अधिलेखित (overwrite) कर देता है।<br/>• कंपाइलर को एक बार चलाने के बाद हटाया जा सकता है।                                               |
 | `extractAttributes`     | हर एलिमेंट पर निकाले जाने वाले एट्रिब्यूट्स, `title`, `description`, `placeholder`, `alt`, `aria-label` और `label` के अतिरिक्त।                      | `string[]`                            | `undefined` | `['subtitle', 'tooltip']` | • React, Vue और Svelte घटकों पर लागू होता है।                                                                                                                                        |
 | `extractComponentProps` | घटकों के गद्य जैसे (prose-like) स्ट्रिंग props को भी निकालता है (`<SettingsRow hint="Shown in the sidebar" />`)।                                   | `boolean`                             | `false`     | `true`                    | • केवल कैपिटलाइज़्ड एलिमेंट्स पर, दो या अधिक शब्दों वाले मानों के लिए।<br/>• पहचानकर्ता (identifier) और स्टाइल props कभी नहीं निकाले जाते: `className`, `variant`, `href`, `*Id`, `data-*`, `on*`… |
@@ -1074,15 +1086,98 @@ Extracted content कहाँ लिखा जाता है, यह [content
 
 ### कस्टम स्कीमा (Custom Schemas)
 
-| फ़ील्ड      | विवरण                                                                                  | टाइप                        |
-| --------- | -------------------------------------------------------------------------------------- | --------------------------- |
-| `schemas` | आपको अपनी डिक्शनरी की संरचना को मान्य करने के लिए Zod स्कीमा को परिभाषित करने की अनुमति देता है। | `Record<string, ZodSchema>` |
+| फ़ील्ड      | विवरण                                                                                                                                            | टाइप                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| `schemas` | नामित Zod schemas। हर locale के कंटेंट को validate करने के लिए इसे डिक्शनरी के `schema` फ़ील्ड से जोड़ें, या table बनाने के लिए इसे `database.tables` में सूचीबद्ध करें। | `Record<string, ZodSchema>` |
+
+वही schema डिक्शनरी को validate करता है और Intlayer Database table के फ़ील्ड भी परिभाषित करता है, इसलिए कंटेंट और रिकॉर्ड एक ही स्रोत साझा करते हैं। [schemas से डिक्शनरी validate करना](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/schema.md) और [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_database.md) देखें।
+
+### Database कॉन्फ़िगरेशन (Database Configuration)
+
+`database` schemas को [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_database.md) की tables में बदलता है: बहुभाषी रिकॉर्ड जो Studio में प्रबंधित होते हैं और `@intlayer/db` से पढ़े और लिखे जाते हैं। `database.tables` की हर key `schemas` के किसी schema का नाम है। tables बनाने या अपडेट करने के लिए `npx intlayer config push` चलाएँ।
+
+```ts
+schemas: {
+  product: z.object({ name: z.string(), price: z.number() }),
+},
+database: {
+  tables: {
+    product: { indexes: [["price"]], autoFill: true, publicRead: true },
+  },
+},
+```
+
+| Field           | विवरण                                                                                      | टाइप                                  | डिफ़ॉल्ट              | टिप्पणी                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------ | ------------------------------------- | ------------------- | ----------------------------------------------------------------------------- |
+| `tables`        | बनाई जाने वाली tables, `schemas` में उनके schema के नाम से key की गई।                            | `Record<string, DatabaseTableConfig>` | `undefined`         | नीचे table विकल्प देखें।                                                           |
+| `auth`          | end-user tokens का issuer (`{ jwt: { jwksURL, issuer, audience } }`), `owner` rules के लिए। | `DatabaseAuthConfig`                  | `undefined`         | authentication provider बदलते समय array में कई issuers।                          |
+| `migrationsDir` | migration फ़ाइलों की डायरेक्टरी, प्रोजेक्ट रूट के सापेक्ष।                                            | `string`                              | `'./db/migrations'` |                                                                               |
+| `functions`     | वह मॉड्यूल जो `query` और `mutation` फ़ंक्शन export करता है, प्रोजेक्ट रूट के सापेक्ष।                   | `string`                              | `undefined`         | `@intlayer/db` के `functions.<name>()` से कॉल किए जाते हैं, सर्वर और ब्राउज़र दोनों में। |
+
+Table विकल्प (`database.tables.<name>`):
+
+| Field        | विवरण                                                                               | टाइप                                                           | डिफ़ॉल्ट      |
+| ------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
+| `indexes`    | table के indexes।                                                                    | `(string[] &#124; { fields: string[] })[]`                     | `undefined` |
+| `autoFill`   | हर write के बाद बहुभाषी फ़ील्ड का AI से अनुवाद करता है।                                    | `boolean` &#124; <br/> `{ locales?, mode?, overwriteManual? }` | `false`     |
+| `publicRead` | ब्राउज़र को public token से table पढ़ने देता है। object रूप रिकॉर्ड और फ़ील्ड को सीमित करता है। | `boolean` &#124; <br/> `{ where?, fields? }`                   | `false`     |
+| `owner`      | end users को अपने रिकॉर्ड पढ़ने और लिखने देता है (`{ field, allow, writableFields? }`)।    | `DatabaseOwnerConfig`                                          | `undefined` |
+| `relations`  | नामित relations जिन्हें `include` लोड कर सकता है।                                       | `Record<string, { table?, field }>`                            | `undefined` |
+| `variants`   | रिकॉर्ड variants (A/B tests, campaigns, प्रति-tenant overrides)।                      | `boolean` &#124; <br/> `{ names?, objects? }`                  | `false`     |
+| `tags`       | Studio में table को समूहित करने वाले tags।                                               | `string[]`                                                     | `undefined` |
+
+### Feature Flags कॉन्फ़िगरेशन (Feature Flags Configuration)
+
+`flags` प्रोजेक्ट के [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/feature_flags.md) को key के अनुसार घोषित करता है। इन्हें `useFlag` (`react-intlayer/flags`, …) या `getFlag` (`intlayer/flags`) से पढ़ें, और Live Content चालू होने पर Studio से बिना rebuild के बदलें। वर्तमान मान `.intlayer/flag/flags.json` में रहते हैं।
+
+```ts
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"] },
+},
+```
+
+| Field         | विवरण                                              | टाइप                          | डिफ़ॉल्ट                       |
+| ------------- | -------------------------------------------------- | ----------------------------- | ---------------------------- |
+| `type`        | मान का प्रकार।                                      | `'boolean'` &#124; `'string'` |                              |
+| `values`      | string flag के अनुमत मान।                            | `string[]`                    | `type: 'string'` के लिए आवश्यक |
+| `default`     | वह मान जो तब दिया जाता है जब कुछ और मान सेट नहीं करता। | `boolean` &#124; `string`     | `false`, या `values` का पहला |
+| `description` | flag का उद्देश्य, Studio में दिखाया जाता है।             | `string`                      | `undefined`                  |
+
+### Experiments कॉन्फ़िगरेशन (Experiments Configuration)
+
+`experiments` हर विज़िटर के लिए तय करता है कि flag का कौन सा मान दिया जाए और कौन सा कंटेंट उसका अनुसरण करे: targeting, क्रमिक rollouts और [A/B tests](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md)। rules क्रम से आज़माए जाते हैं; जो पहला लागू होता है वही जीतता है।
+
+```ts
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      { kind: "target", when: { countries: ["FR"] }, value: "urgent" },
+      { kind: "experiment", arms: [{ value: "default" }, { value: "urgent" }] },
+    ],
+  },
+},
+```
+
+| Field          | विवरण                                                                                                                                           | टाइप       |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `flag`         | उस flag की key (`flags.<key>`) जिसे प्रयोग सेट करता है।                                                                                             | `string`   |
+| `dictionaries` | वे डिक्शनरी जिनका variant flag का अनुसरण करता है। string flag अपने मान के नाम वाला variant देता है, boolean flag `true` होने पर flag के नाम वाला variant। | `string[]` |
+| `database`     | वे database tables जिनका रिकॉर्ड variant flag का अनुसरण करता है।                                                                                    | `string[]` |
+| `rules`        | प्रति-विज़िटर rules: `target` (एक audience), `rollout` (विज़िटरों का स्थिर हिस्सा) या `experiment` (analytics में तुलना की जाने वाली arms)।               | `Rule[]`   |
+| `description`  | प्रयोग का उद्देश्य।                                                                                                                                 | `string`   |
+
+audience (`when`) `locales`, `countries`, `urlPatterns` (`/blog/*`) और `devices` से मेल खा सकती है। `experiment` rule `arms` (`{ value, weight? }`, पहला control है) और 0 से 100 तक का `allocation` लेता है।
 
 ### प्लगइन्स (Plugins)
 
-| Field     | विवरण                                                                                                                                                                                    | टाइप               |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `plugins` | सक्षम करने वाले Intlayer plugins। `syncJSON` और `syncPO` plugins deprecated हैं: [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) का उपयोग करें। | `IntlayerPlugin[]` |
+| Field     | विवरण                                                                                    | टाइप               |
+| --------- | ---------------------------------------------------------------------------------------- | ------------------ |
+| `plugins` | ऐसे प्लगइन्स जो Intlayer build के आसपास किसी अन्य स्रोत से डिक्शनरी लाते हैं, या उन्हें कहीं और लिखते हैं। | `IntlayerPlugin[]` |
+
+प्लगइन Intlayer को किसी बाहरी सिस्टम से जोड़ता है, जैसे अनुवाद प्लेटफ़ॉर्म। किसी लाइब्रेरी की संदेश फ़ाइलें (JSON, PO, Lingui catalogs…) पढ़ने या लिखने के लिए इसके बजाय [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) का उपयोग करें: प्रोजेक्ट के लिए `content: { format: "next-intl" }` ही काफ़ी है। [`syncJSON`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) और [`syncPO`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md) प्लगइन्स अब भी काम करते हैं और अपना v9 व्यवहार बनाए रखते हैं।
 
 ## अक्सर पूछे जाने वाले प्रश्न
 
@@ -1118,10 +1213,9 @@ Extracted content कहाँ लिखा जाता है, यह [content
 </Question>
 <Question title="क्या मैं अपनी मौजूदा JSON translation files को रख सकता हूं?">
 
-हाँ। [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) आपकी `/messages/{locale}/{namespace}.json` फ़ाइलों को सत्य का स्रोत बनाए रखता है और दोनों दिशाओं में उनसे Intlayer dictionaries बनाता है। [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md) gettext catalogs के लिए भी ऐसा ही करता है, और [per locale files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md) आपको locales को एक फ़ाइल में समूहीकृत करने के बजाय भाषा के अनुसार content को विभाजित करने देते हैं।
+हाँ। एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) उन्हें वहीं पढ़ता है जहाँ वे हैं: `/messages/{locale}.json` के लिए `content: { format: "next-intl" }`, और `i18next`, `react-intl`, `vue-i18n` या `lingui` catalogs (JSON और PO) के लिए भी यही। फ़ाइलें स्रोत बनी रहती हैं: compiler द्वारा extract किया गया कंटेंट और `fill` के AI अनुवाद उनमें वापस लिखे जाते हैं। [प्रति-locale फ़ाइलें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md) आपको `.content` फ़ाइलों को भाषा के अनुसार बाँटने भी देती हैं।
 
-- [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
-- [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md)
+- [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 - [per locale files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md)
 
 </Question>
@@ -1174,7 +1268,7 @@ Extracted content कहाँ लिखा जाता है, यह [content
 </Question>
 <Question title="importMode static, dynamic और fetch में क्या अंतर है?">
 
-`"static"`, जो डिफ़ॉल्ट है, शब्दकोशों को स्थिर रूप से आयात करता है ताकि वे बंडल किए जाएं और सिंक्रोनस रूप से पढ़े जाएं। `"dynamic"` उन्हें Suspense के माध्यम से आयात करता है, इसलिए कोई लोकेल तभी डाउनलोड होता है जब कोई घटक उसे रेंडर करता है, जो बड़े सामग्री सेट के लिए उपयुक्त है। `"fetch"` उन्हें लाइव सिंक API से प्राप्त करता है और विफल होने पर `"dynamic"` पर वापस आ जाता है। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) देखें।
+डिफ़ॉल्ट `"static"` डिक्शनरी को स्थैतिक रूप से import करता है ताकि वे bundle में शामिल हों और synchronously पढ़ी जाएँ। `"dynamic"` उन्हें Suspense के ज़रिए import करता है, इसलिए locale तभी डाउनलोड होती है जब कोई कंपोनेंट उसे render करे, जो बड़े कंटेंट सेट के लिए उपयुक्त है। `"fetch"` उन्हें रनटाइम पर Live Content से लाता है और विफल होने पर `"dynamic"` पर लौट आता है। [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) देखें।
 
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)

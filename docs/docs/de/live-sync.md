@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: Live-Synchronisation | CMS-Inhaltsänderungen zur Laufzeit übernehmen
-description: Lassen Sie Ihre Anwendung CMS-Inhaltsänderungen zur Laufzeit widerspiegeln, ohne Neuerstellung oder erneutes Deployment.
+title: Live Content | Inhalte Ihrer App in Produktion ohne Rebuild aktualisieren
+description: Aktualisieren Sie die Inhalte einer laufenden Anwendung, auch in Produktion, über Intlayer Studio oder den visuellen Editor, ohne sie neu zu bauen oder neu zu deployen.
 keywords:
   - Live-Synchronisation
-  - Live Sync
-  - CMS
+  - Live Content
+  - Studio
   - Visueller Editor
   - Internationalisierung
   - Dokumentation
@@ -21,6 +21,9 @@ slugs:
   - concept
   - live-sync
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Die Konfiguration `liveSync` in `liveContent` umbenannt"
   - version: 10.0.0
     date: 2026-12-17
     changes: "Proxy-Modus (`intlayer live 3000:4143`), Live-Routen unter `/_intlayer`, `liveSyncURL` optional (nur Origin), Seiten aktualisieren sich in jedem Import-Modus ohne Neuladen, es wird nichts nach `.intlayer` geschrieben"
@@ -36,17 +39,17 @@ history:
 author: aymericzip
 ---
 
-# Live-Synchronisation
+# Intlayer Live Content
 
-Live Sync wendet Änderungen aus dem [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md) auf eine laufende App an, ohne Rebuild oder erneutes Deployment. Geöffnete Seiten aktualisieren sich ohne Neuladen, und Ihr Server rendert den neuen Inhalt.
+Live Content aktualisiert die Inhalte einer laufenden App, auch in Produktion, ohne Rebuild oder erneutes Deployment: Änderungen in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) oder im visuellen Editor erreichen sie. Geöffnete Seiten aktualisieren sich ohne Neuladen, und Ihr Server rendert den neuen Inhalt.
 
-Ihre App behält den Inhalt ihres Builds. `intlayer live` läuft daneben, hält die CMS-Änderungen im Speicher und liefert nur die Dictionaries aus, die sich seit dem Build geändert haben. Es schreibt nie nach `.intlayer` und läuft daher in Read-only-Containern.
+Ihre App behält den Inhalt ihres Builds. `intlayer live` läuft daneben, hält die Studio-Änderungen im Speicher und liefert nur die Dictionaries aus, die sich seit dem Build geändert haben. Es schreibt nie nach `.intlayer` und läuft daher in Read-only-Containern.
 
 ## Inhaltsverzeichnis
 
 <TOC/>
 
-## Live Sync aktivieren
+## Live Content aktivieren
 
 <Steps>
 <Step number={1} title="In der Konfiguration aktivieren">
@@ -56,11 +59,11 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // Zugriffsschlüssel Ihres Projekts, um die CMS-Änderungen zu empfangen
+    // Zugriffsschlüssel Ihres Projekts, um die Studio-Änderungen zu empfangen
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
 };
@@ -68,9 +71,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Bauen Sie Ihre App nach dieser Änderung neu: Jedes Dictionary trägt eine Revision, mit der Live Sync vergleicht. Live Sync funktioniert mit jedem `importMode`.
+Bauen Sie Ihre App nach dieser Änderung neu: Jedes Dictionary trägt eine Revision, mit der Live Content vergleicht. Live Content funktioniert mit jedem `importMode`.
 
-Die Live-Routen liegen immer unter `/_intlayer`. Ohne `liveSync.url` suchen Seiten sie auf dem Origin Ihrer App: Der Proxy-Modus unten liefert sie dort aus, daher funktioniert es auf jeder Domain ohne CORS- oder CSP-Änderung.
+Die Live-Routen liegen immer unter `/_intlayer`. Ohne `liveContent.url` suchen Seiten sie auf dem Origin Ihrer App: Der Proxy-Modus unten liefert sie dort aus, daher funktioniert es auf jeder Domain ohne CORS- oder CSP-Änderung.
 
 </Step>
 <Step number={2} title="App hinter intlayer live starten">
@@ -120,7 +123,7 @@ Für einen Server, der von TanStack Start, React Router, Nuxt, SvelteKit, SolidS
   </Tab>
   <Tab label="React Native" value="react-native">
 
-Die App läuft auf einem Gerät, nicht hinter einem Proxy: Starten Sie `intlayer live` allein und richten Sie `liveSync.url` auf die IP Ihres Computers.
+Die App läuft auf einem Gerät, nicht hinter einem Proxy: Starten Sie `intlayer live` allein und richten Sie `liveContent.url` auf die IP Ihres Computers.
 
 ```json5 fileName="package.json"
 {
@@ -131,7 +134,7 @@ Die App läuft auf einem Gerät, nicht hinter einem Proxy: Starten Sie `intlayer
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://192.168.1.20:4000", // 10.0.2.2 im Android-Emulator
 },
@@ -140,7 +143,7 @@ liveSync: {
   </Tab>
 </Tabs>
 
-Ohne Ports läuft `intlayer live` allein und liefert Ihre App nicht aus. Setzen Sie `liveSync.url` auf seinen Origin, ohne Pfad: `intlayer live` lauscht auf dem Port dieser URL (`4000`, wenn sie keinen hat).
+Ohne Ports läuft `intlayer live` allein und liefert Ihre App nicht aus. Setzen Sie `liveContent.url` auf seinen Origin, ohne Pfad: `intlayer live` lauscht auf dem Port dieser URL (`4000`, wenn sie keinen hat).
 
 ```json5 fileName="package.json"
 {
@@ -151,18 +154,18 @@ Ohne Ports läuft `intlayer live` allein und liefert Ihre App nicht aus. Setzen 
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://localhost:4000",
 },
 ```
 
-`intlayer live` bricht beim Start ab, wenn eine lokale `liveSync.url` nicht auf den Port zeigt, auf dem es lauscht, etwa `http://localhost:4000` mit `intlayer live 3000:4143`. Hinter einem Reverse Proxy, bei dem die öffentliche URL einen anderen Port hat, setzen Sie `liveSync.port` auf den Port, auf dem `intlayer live` lauscht.
+`intlayer live` bricht beim Start ab, wenn eine lokale `liveContent.url` nicht auf den Port zeigt, auf dem es lauscht, etwa `http://localhost:4000` mit `intlayer live 3000:4143`. Hinter einem Reverse Proxy, bei dem die öffentliche URL einen anderen Port hat, setzen Sie `liveContent.port` auf den Port, auf dem `intlayer live` lauscht.
 
 </Step>
-<Step number={3} title="Dictionary im CMS bearbeiten">
+<Step number={3} title="Dictionary in Studio bearbeiten">
 
-Öffnen Sie Ihre App und speichern Sie eine Änderung im CMS: Die Komponenten, die dieses Dictionary anzeigen, aktualisieren sich innerhalb weniger Sekunden.
+Öffnen Sie Ihre App und speichern Sie eine Änderung in Studio: Die Komponenten, die dieses Dictionary anzeigen, aktualisieren sich innerhalb weniger Sekunden.
 
 </Step>
 </Steps>
@@ -170,7 +173,7 @@ liveSync: {
 ## So aktualisiert sich der Inhalt
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,9 +192,9 @@ Jedes Framework rendert die Änderung auf folgende Weise:
 | Astro-Seiten, Loader, API-Routen (`getIntlayer`)          | Liest den neuen Inhalt.                                                                                 | Islands folgen ihrem Framework oben.                                         |
 | React Native                                              | Keines.                                                                                                 | Zeigt den neuen Inhalt.                                                      |
 
-[Feature Flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/feature_flags.md) nutzen dieselbe Verbindung. Ohne Live Sync übernimmt `intlayer build` die Flag-Werte und Experimente aus dem CMS, wenn ein Access Key konfiguriert ist.
+[Feature Flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/feature_flags.md) nutzen dieselbe Verbindung. Ohne Live Content übernimmt `intlayer build` die Flag-Werte und Experimente aus Studio, wenn ein Access Key konfiguriert ist.
 
-## Live Sync deployen
+## Live Content deployen
 
 <Steps>
 <Step number={1} title="Einen Port freigeben">
@@ -206,7 +209,7 @@ Im Proxy-Modus teilen sich Ihre App und die Live-Routen den öffentlichen Port (
 </Step>
 <Step number={3} title="Zugriff auf das Intlayer-Backend erlauben">
 
-`intlayer live` hält eine HTTPS-Verbindung zu `cms.backendURL` (standardmäßig `https://back.intlayer.org`) offen, um die CMS-Änderungen zu empfangen. Erlauben Sie diese ausgehende Verbindung.
+`intlayer live` hält eine HTTPS-Verbindung zu `studio.backendURL` (standardmäßig `https://back.intlayer.org`) offen, um die Studio-Änderungen zu empfangen. Erlauben Sie diese ausgehende Verbindung.
 
 </Step>
 </Steps>
@@ -214,9 +217,9 @@ Im Proxy-Modus teilen sich Ihre App und die Live-Routen den öffentlichen Port (
 ## Hinweise und Einschränkungen
 
 - Eine beim Build gerenderte (statische) Next.js-Seite behält in Server Components den Inhalt ihres Builds: Machen Sie sie dynamisch, um die Änderungen anzuzeigen. Client-Komponenten aktualisieren sich auf jeder Seite.
-- Eine `liveSync.url` auf einem anderen Origin als Ihre Website muss im `connect-src` Ihrer Sicherheitsrichtlinie (CSP) erlaubt sein.
+- Eine `liveContent.url` auf einem anderen Origin als Ihre Website muss im `connect-src` Ihrer Sicherheitsrichtlinie (CSP) erlaubt sein.
 - Ist `intlayer live` nicht erreichbar, behalten geöffnete Seiten den zuletzt empfangenen Inhalt und verbinden sich von selbst neu.
-- Die `/_intlayer`-Routen sind öffentlich und schreibgeschützt. Content und Flags ändern sich nur im CMS, mit einem Konto oder Access Key mit Schreibrechten. `clientSecret` gelangt nie in den Browser.
+- Die `/_intlayer`-Routen sind öffentlich und schreibgeschützt. Content und Flags ändern sich nur in Studio, mit einem Konto oder Access Key mit Schreibrechten. `clientSecret` gelangt nie in den Browser.
 - Besucher können alle ausgelieferten Flags und Dictionarys lesen. Legen Sie dort nie ein Secret ab, und prüfen Sie Berechtigungen auf Ihrem Server, nicht mit einem Flag.
 
 ## FAQ
@@ -225,17 +228,17 @@ Im Proxy-Modus teilen sich Ihre App und die Live-Routen den öffentlichen Port (
 
 <Question title="Schreibt intlayer live in den Ordner .intlayer?">
 
-Nein. Es liest `.intlayer` beim Start und hält die CMS-Änderungen im Speicher. Ihr Container kann ihn schreibgeschützt einhängen.
+Nein. Es liest `.intlayer` beim Start und hält die Studio-Änderungen im Speicher. Ihr Container kann ihn schreibgeschützt einhängen.
 
 </Question>
-<Question title="Macht Live Sync meine Seiten langsamer?">
+<Question title="Macht Live Content meine Seiten langsamer?">
 
-Nein. Komponenten warten nie auf Live Sync: Bis ein geändertes Dictionary geladen ist, zeigen sie den bisherigen Inhalt. Es werden nur die Dictionaries geladen, die sich seit dem Build geändert haben. Ein Build ohne `liveSync` entfernt den Live-Sync-Code aus dem Bundle.
+Nein. Komponenten warten nie auf Live Content: Bis ein geändertes Dictionary geladen ist, zeigen sie den bisherigen Inhalt. Es werden nur die Dictionaries geladen, die sich seit dem Build geändert haben. Ein Build ohne `liveContent` entfernt den Live-Sync-Code aus dem Bundle.
 
 </Question>
 <Question title="Brauche ich importMode: 'fetch'?">
 
-Nein. Jeder Import-Modus folgt den CMS-Änderungen.
+Nein. Jeder Import-Modus folgt den Studio-Änderungen.
 
 </Question>
 
@@ -243,7 +246,7 @@ Nein. Jeder Import-Modus folgt den CMS-Änderungen.
 
 ## Nützliche Links
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 - [Intlayer Visueller Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 - [Konfigurationsreferenz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md)
 - [Self-Hosting-Leitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md)

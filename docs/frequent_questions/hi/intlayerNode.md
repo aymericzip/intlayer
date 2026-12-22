@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-07
-updatedAt: 2026-05-07
+updatedAt: 2026-12-20
 priority: 4
 title: IntlayerNode प्रकार। यह क्या है?
 description: IntlayerNode प्रकार क्या है? मेरी स्ट्रिंग IntlayerNode&lt;string&gt; में क्यों बदल गई है?
@@ -70,7 +70,7 @@ const AppContent = () => {
 
 ### Intlayer एक IntlayerNode क्यों डालता है?
 
-Intlayer CMS / विजुअल एडिटर के संदर्भ में विजुअल एडिटर सिलेक्टर्स को रेंडर करने में सक्षम होने के लिए एक IntlayerNode डालता है।
+Intlayer Studio / विजुअल एडिटर के संदर्भ में विजुअल एडिटर सिलेक्टर्स को रेंडर करने में सक्षम होने के लिए एक IntlayerNode डालता है।
 
 ![विजुअल एडिटर डेमो](https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/visual_editor.gif?raw=true)
 

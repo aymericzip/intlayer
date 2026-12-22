@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Миграция на Intlayer с i18next, next-intl, react-intl, Lingui, vue-i18n и других"
 description: "Перенесите существующее приложение на Intlayer, не переписывая вызовы перевода. Compat adapters сохраняют API i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n и ngx-translate."
@@ -38,7 +38,7 @@ author: aymericzip
 2. **Сохраните файлы сообщений.** [Плагин sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md) (или [плагин sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-po.md)) читает ваши существующие файлы и записывает в них переводы обратно.
 3. **Замените плагин бандлера.** Каждый adapter поставляется с плагином, который собирает ваши словари и перенаправляет импорты исходной библиотеки на adapter. Менять импорты не нужно.
 
-Вы получаете типизированные ключи, загрузку словарей по страницам, перевод с помощью ИИ через [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md), [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) и [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md). Затем можно переходить на нативные файлы `.content.ts`, по одному компоненту за раз.
+Вы получаете типизированные ключи, загрузку словарей по страницам, перевод с помощью ИИ через [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md), [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) и [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md). Затем можно переходить на нативные файлы `.content.ts`, по одному компоненту за раз.
 
 > Чтобы понять, откуда появились эти библиотеки, прочитайте [историю i18n в JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/history_of_i18n.md).
 

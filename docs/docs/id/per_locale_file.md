@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "File deklarasi konten per locale"
 description: Temukan cara mendeklarasikan konten per locale di Intlayer. Ikuti dokumentasi untuk memahami berbagai format dan kasus penggunaan.
@@ -40,9 +40,9 @@ Fleksibilitas ini memungkinkan:
 Format ini ideal untuk:
 
 - Iterasi cepat dalam kode.
-- Integrasi mulus dengan CMS.
+- Integrasi mulus dengan Studio.
 
-Ini adalah pendekatan yang direkomendasikan untuk sebagian besar kasus penggunaan. Format ini memusatkan terjemahan, sehingga memudahkan iterasi dan integrasi dengan CMS.
+Ini adalah pendekatan yang direkomendasikan untuk sebagian besar kasus penggunaan. Format ini memusatkan terjemahan, sehingga memudahkan iterasi dan integrasi dengan Studio.
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -185,7 +185,7 @@ Anda dapat menggabungkan kedua pendekatan deklarasi untuk kunci konten yang sama
 Pengaturan ini sangat berguna ketika:
 
 - Anda ingin mendefinisikan struktur konten awal dalam kode.
-- Anda berencana untuk memperkaya atau melengkapi terjemahan nanti menggunakan CMS atau alat otomatis.
+- Anda berencana untuk memperkaya atau melengkapi terjemahan nanti menggunakan Studio atau alat otomatis.
 
 ```bash codeFormat="typescript"
 .

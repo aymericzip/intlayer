@@ -1,22 +1,28 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: קבלה והעלאה של תצורה"
-description: "השתמש ב-Intlayer CLI כדי להדפיס את התצורה המפוענחת שלך ולהעלות אותה ל-Intlayer CMS, כך שלוח הבקרה והפרויקט שלך יישארו מסונכרנים."
+description: "השתמש ב-Intlayer CLI כדי להדפיס את התצורה המפוענחת שלך ולהעלות אותה ל-Intlayer Studio, כך שלוח הבקרה והפרויקט שלך יישארו מסונכרנים."
 keywords:
   - Configuration
   - תצורה
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "תיעוד `system.dir`, שמחליף את תיקיות `system`"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "המרת `codeDir` ו-`excludedPath` ל-`code` ול-`exclude` של כללי התוכן ב-`configuration migrate`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "המרת `content`, `compiler`, `dictionary.fill` ותוספי sync לכללי תוכן ב-`configuration migrate`, והוספת `configuration explain`"
@@ -64,7 +70,7 @@ bun x intlayer configuration get
 
 ## העלאת תצורה (Push Configuration)
 
-הפקודה `configuration push` מעלה את התצורה שלך ל-Intlayer CMS ולעורך. שלב זה נחוץ כדי לאפשר שימוש במילונים מרוחקים בעורך הוויזואלי של Intlayer (Visual Editor).
+הפקודה `configuration push` מעלה את התצורה שלך ל-Intlayer Studio ולעורך. שלב זה נחוץ כדי לאפשר שימוש במילונים מרוחקים בעורך הוויזואלי של Intlayer (Visual Editor).
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -96,7 +102,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: השבתת המטמון (cache).
 - **`--ci`**: הרצת הפקודה בכל פרויקט Intlayer במונוריפו (או רק בפרויקט הנוכחי כאשר מופעלת מתוך תיקיית פרויקט). ניתן להזריק אישורי גישה לכל פרויקט דרך `INTLAYER_PROJECT_CREDENTIALS`, מפת JSON של נתיב פרויקט ל-`{ "clientId", "clientSecret" }`.
 
-על ידי העלאת התצורה, הפרויקט שלך משולב באופן מלא עם ה-Intlayer CMS, מה שמאפשר ניהול מילונים חלק בין צוותים.
+על ידי העלאת התצורה, הפרויקט שלך משולב באופן מלא עם ה-Intlayer Studio, מה שמאפשר ניהול מילונים חלק בין צוותים.
 
 ## העברת תצורה (Migrate Configuration)
 
@@ -104,8 +110,11 @@ bun x intlayer configuration push
 
 בשדרוג מ-v9, הריצו במקום זאת `npx intlayer@latest upgrade`: הפקודה משדרגת את החבילות ואז מריצה את המיגרציה הזו.
 
-- מפתחות `editor` עוברים ל-`auth`, `cms` ו-`liveSync`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ו-`dictionary.fill` הופכים ל[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). `content.codeDir`, `excludedPath`, `watch` ו-`formatCommand` עוברים ל-`build`.
+- המיגרציה משנה את השם של `cms` ל-`studio` ושל `liveSync` ל-`liveContent`. אם שני המקטעים קיימים, היא משאירה אותם כפי שהם כדי שתמזגו אותם ידנית.
+- `build.outputFormat` עובר ל-`system`. ‏`codeDir` ו-`excludedPath`, ב-`content`, ב-`build` או ב-`system`, הופכים ל-`code` ול-`exclude` של כללי התוכן: רק תיקיות הקוד שמחוץ לפרויקט הופכות לכללים, והאחרות נמחקות כי הפרויקט תמיד נקרא.
+- תיקיות `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) הופכות ל-`system.dir` כשהן חולקות אותה תיקיית אב, ונמחקות כשהן נשארות בערך ברירת המחדל.
+- מפתחות `editor` עוברים ל-`auth`, `studio` ו-`liveContent`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ו-`dictionary.fill` הופכים ל[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). ‏`watch` ו-`formatCommand` עוברים ל-`build`.
 - התוספים `syncJSON`, `syncPO`, `loadJSON` ו-`loadPO` הופכים לכללי תוכן, ה-imports שלהם נמחקים, והחבילות שיש להסיר מוצגות ברשימה. `format: 'icu'` הופך ל-`next-intl`, `react-intl` או `lingui` כשרק אחת מהן מותקנת.
 - מה שלא ניתן להמיר, כמו `contentDir` שמחושב בזמן ריצה, נשאר במקומו ומדווח יחד עם הסיבה.
 

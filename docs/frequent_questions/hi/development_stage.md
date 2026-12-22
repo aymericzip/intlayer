@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "क्या Intlayer स्थिर और प्रोडक्शन के लिए तैयार है?"
 description: "Intlayer विकास के किस चरण में है? Intlayer v9 से स्थिर है, React, Next.js, Vue, Svelte, Solid, Angular और vanilla JS के लिए पूरी तरह कार्यशील है, और कोई breaking API बदलाव नियोजित नहीं है।"
@@ -44,7 +44,7 @@ author: aymericzip
 मुख्य हिस्सा स्थिर होने के बाद, विकास उसके आसपास की चीज़ों पर केंद्रित है:
 
 - **डेवलपर टूल्स**: [MCP सर्वर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md), [VS Code एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md), [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md), [ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md) और [Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/prettier.md) प्लगइन।
-- **[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)**, ताकि गैर-डेवलपर भी अपनी टीम के साथ कंटेंट संपादित कर सकें।
+- **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)**, ताकि गैर-डेवलपर भी अपनी टीम के साथ कंटेंट संपादित कर सकें।
 - **[कंपाइलर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) और [कम्पैट एडेप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/index.md)**, ताकि कंटेंट अपने आप निकाला जा सके और दूसरी i18n लाइब्रेरी से कम मेहनत में माइग्रेट किया जा सके।
 - **नई प्लेटफ़ॉर्म सुविधाएँ**: ब्लॉग प्रबंधन, एनालिटिक्स और A/B टेस्टिंग।
 

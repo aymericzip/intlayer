@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: pobieranie i wysyłanie konfiguracji"
-description: "Wyświetl rozwiązaną konfigurację za pomocą CLI Intlayer i wyślij ją do Intlayer CMS, aby panel i projekt pozostały zsynchronizowane."
+description: "Wyświetl rozwiązaną konfigurację za pomocą CLI Intlayer i wyślij ją do Intlayer Studio, aby panel i projekt pozostały zsynchronizowane."
 keywords:
   - Konfiguracja
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Udokumentowanie `system.dir`, który zastępuje foldery `system`"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Konwersja `codeDir` i `excludedPath` na pola `code` i `exclude` reguł treści w `configuration migrate`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Konwersja `content`, `compiler`, `dictionary.fill` i pluginów sync na reguły treści w `configuration migrate` oraz dodanie `configuration explain`"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## Prześlij konfigurację
 
-Polecenie `configuration push` przesyła Twoją konfigurację do Intlayer CMS i edytora. Ten krok jest niezbędny, aby umożliwić korzystanie z zewnętrznych słowników w Intlayer Visual Editor.
+Polecenie `configuration push` przesyła Twoją konfigurację do Intlayer Studio i edytora. Ten krok jest niezbędny, aby umożliwić korzystanie z zewnętrznych słowników w Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Wyłącz pamięć podręczną.
 - **`--ci`**: Uruchamia polecenie w każdym projekcie Intlayer w monorepo (lub tylko w bieżącym, gdy uruchomione z katalogu projektu). Dane uwierzytelniające dla poszczególnych projektów można wstrzyknąć przez `INTLAYER_PROJECT_CREDENTIALS`, obiekt JSON mapujący ścieżkę projektu na `{ "clientId", "clientSecret" }`.
 
-Poprzez przesłanie konfiguracji, Twój projekt jest w pełni zintegrowany z Intlayer CMS, co umożliwia płynne zarządzanie słownikami w zespołach.
+Poprzez przesłanie konfiguracji, Twój projekt jest w pełni zintegrowany z Intlayer Studio, co umożliwia płynne zarządzanie słownikami w zespołach.
 
 ## Migracja konfiguracji
 
@@ -103,8 +109,11 @@ Polecenie `configuration migrate` przenosi klucze v9 z pliku konfiguracyjnego na
 
 Przy aktualizacji z v9 uruchom zamiast tego `npx intlayer@latest upgrade`: aktualizuje pakiety, a następnie wykonuje tę migrację.
 
-- Klucze `editor` trafiają do `auth`, `cms` i `liveSync`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` i `dictionary.fill` stają się [regułami treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md). `content.codeDir`, `excludedPath`, `watch` i `formatCommand` trafiają do `build`.
+- Migracja zmienia nazwę `cms` na `studio` i `liveSync` na `liveContent`. Jeśli istnieją obie sekcje, zostawia je bez zmian, aby można je było połączyć ręcznie.
+- `build.outputFormat` trafia do `system`. `codeDir` i `excludedPath`, w `content`, `build` lub `system`, stają się polami `code` i `exclude` reguł treści: tylko katalogi kodu spoza projektu stają się regułami, pozostałe są pomijane, ponieważ projekt jest zawsze odczytywany.
+- Foldery `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) stają się `system.dir`, gdy mają wspólny folder nadrzędny, i są usuwane, gdy mają wartość domyślną.
+- Klucze `editor` trafiają do `auth`, `studio` i `liveContent`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` i `dictionary.fill` stają się [regułami treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md). `watch` i `formatCommand` trafiają do `build`.
 - Pluginy `syncJSON`, `syncPO`, `loadJSON` i `loadPO` stają się regułami treści, ich importy są usuwane, a pakiety do odinstalowania są wypisywane. `format: 'icu'` staje się `next-intl`, `react-intl` lub `lingui`, gdy zainstalowany jest tylko jeden z nich.
 - To, czego nie da się przekonwertować, na przykład `contentDir` obliczany w czasie działania, pozostaje na miejscu i jest zgłaszane wraz z przyczyną.
 

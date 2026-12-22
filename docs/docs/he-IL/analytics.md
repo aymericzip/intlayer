@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Analytics: חשיפת תוכן ובדיקות A/B"
 description: גלו כיצד @intlayer/analytics עוקב אחר צפיות בדפים/שפות וחשיפת תוכן, וכיצד להשתמש בו לביצוע בדיקות A/B על תוכן ה-Intlayer שלכם.
@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // משמש גם כמפתח פרויקט האנליטיקה
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // משמש גם כנקודת קליטת האנליטיקה (ingestion endpoint)
   },
 };
@@ -148,11 +148,11 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`: כתובת הבסיס שאליה נשלחים אירועי האנליטיקה (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: כתובת הבסיס שאליה נשלחים אירועי האנליטיקה (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: מפתח הפרויקט ה**ציבורי**. הוא מזהה את הפרויקט כאשר ה-SDK מבקש token לקליטת נתונים, ומשמש כ**מתג הפעלה**: האנליטיקה נשארת מושבתת לחלוטין (ועוברת tree-shaking, ראו להלן) עד ש-`clientId` מוגדר.
 - `auth.clientSecret`: **לעולם אינו בשימוש על ידי האנליטיקה, ולעולם אינו נשלח לדפדפן.** זהו מזהה סודי המיועד לשרת בלבד.
 
-אם אתם מארחים את Intlayer בעצמכם (self-hosting), האנליטיקה מצביעה אוטומטית על המופע שלכם מאחר שהיא חולקת את `cms.backendURL`.
+אם אתם מארחים את Intlayer בעצמכם (self-hosting), האנליטיקה מצביעה אוטומטית על המופע שלכם מאחר שהיא חולקת את `studio.backendURL`.
 
 ### ביטול הצטרפות (Opting out)
 
@@ -439,7 +439,7 @@ export default config;
 
 ## לוח בקרה: דף Analytics
 
-לאחר שהפרויקט שלכם אסף אירועים, דף ה-**Analytics** ב-[לוח הבקרה של Intlayer](https://app.intlayer.org/analytics) (המופיע בסרגל הצד לאחר בחירת פרויקט) מציג:
+לאחר שהפרויקט שלכם אסף אירועים, דף ה-**Analytics** ב-[Intlayer Studio](https://studio.intlayer.org/analytics) (המופיע בסרגל הצד לאחר בחירת פרויקט) מציג:
 
 - **משתמשים פעילים**: מבקרים ייחודיים לאורך חלון הזמן הנבחר (7 / 30 / 90 ימים).
 - **משתמשים היום** ו**משתמשים ב-7 הימים האחרונים**.
@@ -451,7 +451,7 @@ export default config;
 ## קישורים שימושיים
 
 - [מילונים דינמיים - אוספים וגרסאות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
-- [Intlayer CMS - CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [עורך ויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 - [מדריך אירוח עצמי (Self-Hosting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)

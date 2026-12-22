@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-20
 priority: 7
 title: 关于 Intlayer
 description: Intlayer 是由 Aymeric 创立的开源 JavaScript 应用 i18n 套件，包含 i18n 库、多语言 CMS、SEO 扫描器和 AI 翻译，免费且可自托管。
@@ -35,7 +35,7 @@ Intlayer 是面向 JavaScript 应用的最先进的国际化（i18n）解决方�
 
 - **适用于各个框架的 i18n 库。** 内容以带作用域的字典形式声明在代码库中的任意位置，并据此生成 TypeScript 类型。
 - **编译器**，提取组件中硬编码的字符串，无需手动重写即可翻译现有应用。
-- **带可视化编辑器的多语言 [CMS](https://intlayer.org/cms)。** 编辑人员直接在线上页面修改文本，无论文本随代码发布还是存储在远程。
+- **带可视化编辑器的多语言 [CMS](https://intlayer.org/studio)。** 编辑人员直接在线上页面修改文本，无论文本随代码发布还是存储在远程。
 - **内容数据库**，保存在 CMS 中管理的字典，让内容在部署后仍可修改。
 - **扫描器**，包括免费的 [i18n SEO 扫描器](https://intlayer.org/i18n-seo-scanner)，可检查 hreflang 标签、`html lang`、canonical 链接、sitemap 和 robots.txt。
 - **开发者工具**：CLI、VS Code 扩展、供 AI 智能体使用的 MCP 服务器、Chrome 扩展，以及标记硬编码字符串的 lint 规则。

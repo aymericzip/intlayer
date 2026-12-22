@@ -96,7 +96,7 @@ export const getPurgePluginOptions = (
   const { purge, minify, optimize } = config.build;
   const editorEnabled = config.editor.enabled;
 
-  const importMode = config.build.importMode ?? config.dictionary?.importMode;
+  const importMode = config.dictionary?.importMode;
 
   const componentFilesList = buildComponentFilesList(config);
 
@@ -117,7 +117,7 @@ export const getPurgePluginOptions = (
     minify: Boolean(minify),
     optimize,
     editorEnabled,
-    liveSyncEnabled: Boolean(config.liveSync.enabled),
+    liveSyncEnabled: Boolean(config.liveContent.enabled),
     dictionariesDir,
     dynamicDictionariesDir,
     componentFilesList,
@@ -181,7 +181,7 @@ export const getMinifyPluginOptions = (
     minify: Boolean(minify),
     optimize,
     editorEnabled,
-    liveSyncEnabled: Boolean(config.liveSync.enabled),
+    liveSyncEnabled: Boolean(config.liveContent.enabled),
     ...overrides,
   };
 };

@@ -13,11 +13,10 @@ import type {
   UpdateEnvironmentBody,
   UpdateEnvironmentResult,
 } from '@intlayer/backend-contract/environment';
-import { cms } from '@intlayer/config/built';
-import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
+import { getBackendURL } from '../getBackendURL';
 
 /** Prefix of the routes, checked against the backend contract. */
 const environmentGroup = {
@@ -41,8 +40,7 @@ export const getEnvironmentAPI = (
   authAPIOptions: FetcherOptions = {},
   intlayerConfig?: IntlayerConfig
 ) => {
-  const backendURL =
-    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
+  const backendURL = getBackendURL(intlayerConfig);
 
   const addEnvironment = async (
     body: AddEnvironmentBody,
@@ -148,7 +146,7 @@ export const getEnvironmentAPI = (
 };
 
 /**
- * Authenticated `environment` endpoint bound to an Intlayer CMS authenticator.
+ * Authenticated `environment` endpoint bound to an Intlayer Studio authenticator.
  *
  * Pass an authenticator created with `createIntlayerCMS`, or omit it to use
  * the build-time configuration (`@intlayer/config/built`).

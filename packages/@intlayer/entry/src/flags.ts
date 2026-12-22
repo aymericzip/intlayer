@@ -15,7 +15,10 @@
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { system } from '@intlayer/config/built';
-import { MAIN_DIR } from '@intlayer/config/defaultValues';
+import {
+  INTLAYER_DIR,
+  SYSTEM_DIRECTORIES,
+} from '@intlayer/config/defaultValues';
 import {
   FLAGS_ENTRY_FILE_NAME,
   parseFlagsEntryDefinitions,
@@ -40,11 +43,11 @@ const NO_FLAG_DEFINITIONS: FlagDefinitions = Object.freeze(
   {}
 ) as FlagDefinitions;
 
-/** Extensions of the generated entry, one per `build.outputFormat`. */
+/** Extensions of the generated entry, one per `system.outputFormat`. */
 const ENTRY_EXTENSIONS = ['cjs', 'mjs'] as const;
 
 /**
- * Paths the generated entry can have, one per `build.outputFormat`.
+ * Paths the generated entry can have, one per `system.outputFormat`.
  *
  * @param configuration - Configuration holding `system.mainDir`.
  */
@@ -53,7 +56,11 @@ const getFlagsEntryPaths = (
 ): string[] => {
   const mainDir =
     configuration.system.mainDir ??
-    join(configuration.system.baseDir, MAIN_DIR);
+    join(
+      configuration.system.baseDir,
+      INTLAYER_DIR,
+      SYSTEM_DIRECTORIES.mainDir
+    );
 
   return ENTRY_EXTENSIONS.map((extension) =>
     join(mainDir, `${FLAGS_ENTRY_FILE_NAME}.${extension}`)

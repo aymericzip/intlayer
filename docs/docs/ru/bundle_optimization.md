@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: Оптимизация размера сборки (bundle) i18n и производительности
 description: Уменьшите размер сборки вашего приложения за счет оптимизации контента интернационализации (i18n). Узнайте, как использовать tree shaking и ленивую загрузку (lazy loading) для словарей с помощью Intlayer.
@@ -67,7 +67,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 4. **Неиспользуемый и избыточный контент.** В Vite и Next.js Intlayer [удаляет](#удаление-неиспользуемых-полей-purging) поля словаря, которые ваш код никогда не читает, и [минифицирует](#минификация-minification-переименование-ключей-полей) оставшиеся ключи.
 
-5. **Дублирующийся контент.** Словари с одинаковыми ключами объединяются в один словарь независимо от того, получены ли они из нескольких файлов `.content` или из локальных и удаленных ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)) источников.
+5. **Дублирующийся контент.** Словари с одинаковыми ключами объединяются в один словарь независимо от того, получены ли они из нескольких файлов `.content` или из локальных и удаленных ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)) источников.
 
 ## Как это работает
 
@@ -511,7 +511,7 @@ const content = useDictionaryAsync({
 
 ### 3. Режим Fetch
 
-Данный режим работает аналогично динамическому режиму, но в первую очередь пытается получить словари из API синхронизации Intlayer Live Sync. Если вызов API не удается или контент не помечен для работы в реальном времени, происходит откат (fallback) к динамическому импорту.
+Данный режим работает аналогично динамическому режиму, но в первую очередь пытается получить словари из API синхронизации Intlayer Live Content. Если вызов API не удается или контент не помечен для работы в реальном времени, происходит откат (fallback) к динамическому импорту.
 
 **Пример измененного кода:**
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Подробнее смотрите в документации к CMS: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+> Подробнее смотрите в документации к Studio: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 > В режиме fetch ни purge (очистка), ни minify (минификация) не применяются, поскольку исходный JSON отдается удаленным API с оригинальными названиями полей.
 

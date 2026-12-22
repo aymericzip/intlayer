@@ -59,7 +59,7 @@ export const registerOpenAPI = async (app: FastifyInstance): Promise<void> => {
       info: {
         title: 'Intlayer API',
         description:
-          'REST API of the Intlayer CMS. Routes are progressively described with typed schemas from `@intlayer/backend-contract`.',
+          'REST API of Intlayer Studio. Routes are progressively described with typed schemas from `@intlayer/backend-contract`.',
         version: '1.0.0',
       },
       servers: process.env.BACKEND_URL

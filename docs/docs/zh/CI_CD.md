@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer 翻译的 CI/CD 集成"
 description: 了解如何将 Intlayer 集成到您的 CI/CD 流水线中，实现内容管理和部署的自动化。
@@ -27,13 +27,13 @@ author: aymericzip
 
 Intlayer 允许自动生成内容声明文件的翻译。根据您的工作流程，有多种方式可以实现这一点。
 
-## 使用 CMS
+## 使用 Studio
 
-使用 Intlayer，你可以采用一种工作流程，其中只需在本地声明单一语言环境，而所有翻译都通过 CMS 远程管理。这允许内容和翻译与代码库完全分离，为内容编辑提供更多灵活性，并支持 Live Sync（无需重新构建应用程序即可应用更改）。
+使用 Intlayer，你可以采用一种工作流程，其中只需在本地声明单一语言环境，而所有翻译都通过 Studio 远程管理。这允许内容和翻译与代码库完全分离，为内容编辑提供更多灵活性，并支持 Live Content（无需重新构建应用程序即可应用更改）。
 
-## 使用 CMS
+## 使用 Studio
 
-使用 Intlayer，您可以采用一种工作流程，其中仅在本地声明单个语言环境，而所有翻译都通过 CMS 远程管理。这样可以使内容和翻译完全与代码库分离，为内容编辑人员提供更多灵活性，并支持实时同步（无需重建应用程序即可应用更改）。
+使用 Intlayer，您可以采用一种工作流程，其中仅在本地声明单个语言环境，而所有翻译都通过 Studio 远程管理。这样可以使内容和翻译完全与代码库分离，为内容编辑人员提供更多灵活性，并支持实时同步（无需重建应用程序即可应用更改）。
 
 ### 示例配置
 
@@ -47,12 +47,12 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    applicationURL: process.env.APPLICATION_URL, // CMS 使用的应用程序 URL
+    applicationURL: process.env.APPLICATION_URL, // Studio 使用的应用程序 URL
 
-    clientId: process.env.INTLAYER_CLIENT_ID, // CMS 凭证
+    clientId: process.env.INTLAYER_CLIENT_ID, // Studio 凭证
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     dictionaryPriorityStrategy: "distant_first", // 远程内容优先
   },
   ai: {
@@ -63,9 +63,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-要了解有关 CMS 的更多信息，请参阅[官方文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)。
+要了解有关 Studio 的更多信息，请参阅[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)。
 
-- [Intlayer CMS：外部化你的多语言内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 ## 使用 Husky
 

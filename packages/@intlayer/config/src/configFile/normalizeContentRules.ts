@@ -2,7 +2,9 @@ import type {
   ContentConfig,
   ContentRule,
   CustomIntlayerConfig,
+  ResolvedContentConfig,
 } from '@intlayer/types/config';
+import { getCodeDirectories, getProjectExclude } from '../utils/codePattern';
 
 const isRuleList = (
   content: ContentConfig
@@ -22,6 +24,26 @@ export const normalizeContentRules = (
   if (!content) return [{}];
 
   return isRuleList(content) ? [...content] : [content];
+};
+
+/**
+ * Resolves the `content` of a configuration: its rules, what the rest of the
+ * project leaves out, and the directories of the code.
+ *
+ * @param content - `content` of the configuration file.
+ * @param baseDir - Project root.
+ */
+export const resolveContentConfig = (
+  content: ContentConfig | undefined | null,
+  baseDir: string
+): ResolvedContentConfig => {
+  const rules = normalizeContentRules(content);
+
+  return {
+    rules,
+    exclude: getProjectExclude(rules),
+    codeDirectories: getCodeDirectories(rules, baseDir),
+  };
 };
 
 /**

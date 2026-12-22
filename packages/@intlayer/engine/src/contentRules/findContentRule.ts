@@ -1,8 +1,10 @@
 import { isAbsolute, relative } from 'node:path';
 import { normalizePath } from '@intlayer/config/utils';
+import { isPathExcluded } from './excludedPath';
 import {
   compareSpecificity,
   findMostSpecificMatch,
+  getStaticDirectory,
   type PathPattern,
 } from './pathPattern';
 import {
@@ -23,7 +25,7 @@ export type ContentRuleMatch<
 };
 
 /** What tells the components a rule applies to. */
-type CodeRule = Pick<ResolvedContentRule, 'index' | 'code'>;
+type CodeRule = Pick<ResolvedContentRule, 'index' | 'code' | 'exclude'>;
 
 /** A rule holding a content file. */
 export type ContentFileMatch = ContentRuleMatch<
@@ -38,6 +40,22 @@ export type ContentFileMatch = ContentRuleMatch<
 
 const toRelativePath = (filePath: string, baseDir: string): string =>
   normalizePath(isAbsolute(filePath) ? relative(baseDir, filePath) : filePath);
+
+/**
+ * Whether the `exclude` of a rule leaves out a file a pattern matched. The
+ * directory the pattern starts from wins over the exclusion containing it.
+ */
+const isExcludedByRule = (
+  relativePath: string,
+  pattern: PathPattern,
+  { exclude }: Pick<CodeRule, 'exclude'>,
+  baseDir: string
+): boolean =>
+  isPathExcluded(relativePath, {
+    baseDir,
+    directory: getStaticDirectory(pattern.source),
+    excludedPath: exclude,
+  });
 
 /** Most precise rule first, the fallback one last. */
 const sortMatches = <Match extends ContentRuleMatch<PathPattern, CodeRule>>(
@@ -58,6 +76,27 @@ const sortMatches = <Match extends ContentRuleMatch<PathPattern, CodeRule>>(
     );
   });
 
+/**
+ * Matches of a file, the most precise first, when the most precise rule keeps
+ * it: a broader rule never takes back a file a closer one leaves out.
+ */
+const keepClosestMatches = <
+  Match extends ContentRuleMatch<PathPattern, CodeRule>,
+>(
+  matches: Match[],
+  relativePath: string,
+  baseDir: string
+): Match[] => {
+  const isExcluded = ({ pattern, rule }: Match) =>
+    isExcludedByRule(relativePath, pattern, rule, baseDir);
+  const sortedMatches = sortMatches(matches);
+  const [closestMatch] = sortedMatches;
+
+  if (!closestMatch || isExcluded(closestMatch)) return [];
+
+  return sortedMatches.filter((match) => !isExcluded(match));
+};
+
 /** Whether the first two rules are equally precise: their order decided. */
 export const hasAmbiguousMatch = (
   matches: ContentRuleMatch<PathPattern, CodeRule>[]
@@ -76,7 +115,8 @@ export const hasAmbiguousMatch = (
 };
 
 /**
- * Rules applying to a component, the most precise first.
+ * Rules applying to a component, the most precise first. Empty when the most
+ * precise rule leaves the component out with its `exclude`.
  *
  * @param componentPath - Path of the component, absolute or from the project
  * root.
@@ -90,17 +130,17 @@ export const findRulesForComponent = <Rule extends CodeRule>(
 ): ContentRuleMatch<PathPattern, Rule>[] => {
   const relativePath = toRelativePath(componentPath, baseDir);
 
-  return sortMatches(
+  return keepClosestMatches(
     rules.flatMap((rule) => {
-      const isExcluded = rule.code?.exclude.some(({ expression }) =>
-        expression.test(relativePath)
+      const pattern = findMostSpecificMatch(
+        relativePath,
+        rule.code?.include ?? []
       );
-      const pattern = isExcluded
-        ? undefined
-        : findMostSpecificMatch(relativePath, rule.code?.include ?? []);
 
       return pattern ? [{ rule, pattern }] : [];
-    })
+    }),
+    relativePath,
+    baseDir
   );
 };
 
@@ -118,7 +158,7 @@ export const findRuleForComponent = (
 
 /**
  * Rules whose `content` or `fill` designates a content file, the most precise
- * first.
+ * first. Empty when the most precise rule leaves the file out.
  *
  * @param filePath - Path of the file, absolute or from the project root.
  * @param rules - Rules of `resolveContentRules`.
@@ -131,7 +171,7 @@ export const findRulesForContentFile = (
 ): ContentFileMatch[] => {
   const relativePath = toRelativePath(filePath, baseDir);
 
-  return sortMatches(
+  return keepClosestMatches(
     rules.flatMap((rule) => {
       const contentPaths = new Map<ResolvedContentPath, ContentRuleField>();
 
@@ -153,7 +193,9 @@ export const findRulesForContentFile = (
       });
 
       return sortMatches(matches).slice(0, 1);
-    })
+    }),
+    relativePath,
+    baseDir
   );
 };
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Liệu i18next Đã Lỗi Thời Vào Năm 2026?
 description: i18next đang vận hành hàng triệu trang web, nhưng kiến trúc runtime từ năm 2011 đang bộc lộ giới hạn. Phân tích về dung lượng bundle, hạn chế tree-shaking và tốc độ đổi mới.
@@ -275,7 +275,7 @@ Locize là nền tảng thương mại do đội ngũ sáng lập i18next vận 
 Intlayer theo đuổi cách tiếp cận mở:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md) tự động điền các bản dịch còn thiếu trong terminal hoặc CI bằng API key OpenAI, Anthropic, Mistral hoặc Gemini của chính bạn.
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) là mã nguồn mở và có thể tự lưu trữ thông qua Docker Compose.
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) là mã nguồn mở và có thể tự lưu trữ thông qua Docker Compose.
 - Trình biên dịch, CLI, editor và CMS đều được phát hành theo giấy phép Apache 2.0.
 
 ## Khi Nào i18next Vẫn Là Lựa Chọn Hợp Lý?

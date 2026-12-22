@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login: beim CMS anmelden"
-description: Erfahren Sie, wie Sie den Intlayer-CLI-Befehl login verwenden, um sich beim Intlayer CMS zu authentifizieren und Zugangsdaten zu erhalten.
+title: "intlayer login: beim Studio anmelden"
+description: Erfahren Sie, wie Sie den Intlayer-CLI-Befehl login verwenden, um sich beim Intlayer Studio zu authentifizieren und Zugangsdaten zu erhalten.
 keywords:
   - CLI
   - Login
   - Authentication
-  - CMS
+  - Studio
   - Intlayer
   - Credentials
 slugs:
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Beschreibung
 
-Der `login`-Befehl der Intlayer-CLI ermöglicht es Ihnen, sich beim Intlayer CMS zu authentifizieren. Dieser Befehl öffnet automatisch Ihren Standardbrowser, um den Authentifizierungsprozess abzuschließen und die notwendigen Zugangsdaten (Client ID und Client Secret) zu erhalten, um die Intlayer-Dienste zu nutzen.
+Der `login`-Befehl der Intlayer-CLI ermöglicht es Ihnen, sich beim Intlayer Studio zu authentifizieren. Dieser Befehl öffnet automatisch Ihren Standardbrowser, um den Authentifizierungsprozess abzuschließen und die notwendigen Zugangsdaten (Client ID und Client Secret) zu erhalten, um die Intlayer-Dienste zu nutzen.
 
 ## Verwendung
 
@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Optionen
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
-Geben Sie die URL des Intlayer CMS an, zu dem die Verbindung zur Authentifizierung hergestellt werden soll.
+Geben Sie die URL von Intlayer Studio an, zu dem die Verbindung zur Authentifizierung hergestellt werden soll.
 
 - **Typ**: `string`
-- **Standardwert**: Der in `intlayer.config.*` konfigurierte Wert oder `https://intlayer.org`
+- **Standardwert**: Der in `studio.url` konfigurierte Wert oder `https://studio.intlayer.org`
 - **Beispiel**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Konfigurationsoptionen
@@ -87,10 +87,10 @@ Sie können auch gängige Konfigurationsoptionen verwenden:
 
 ## Wie es funktioniert
 
-1. **Lokaler Serverstart**: Der Befehl startet einen lokalen HTTP-Server auf einem zufälligen Port, um Zugangsdaten vom CMS zu empfangen
-2. **Browser öffnen**: Der Befehl öffnet automatisch Ihren Standardbrowser zur CMS-Anmelde-URL
+1. **Lokaler Serverstart**: Der Befehl startet einen lokalen HTTP-Server auf einem zufälligen Port, um Zugangsdaten von Studio zu empfangen
+2. **Browser öffnen**: Der Befehl öffnet automatisch Ihren Standardbrowser zur Studio-Anmelde-URL
 3. **Authentifizierung**: Schließen Sie die Authentifizierung im Browser mit Ihrem Intlayer-Konto ab
-4. **Empfang der Anmeldedaten**: Der lokale Server empfängt die Client ID und das Client Secret vom CMS
+4. **Empfang der Anmeldedaten**: Der lokale Server empfängt die Client ID und das Client Secret von Studio
 5. **Anleitungen**: Der Befehl zeigt Anweisungen an, wie Sie die Anmeldedaten in Ihrem Projekt konfigurieren
 
 ## Ausgabe
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -143,7 +143,7 @@ Intlayer erzwingt dies, anstatt es nur zu dokumentieren:
 - `clientSecret` wird **aus der Konfiguration entfernt, die Ihr Bundler inline setzt**, sodass es unabhängig von der Framework-Integration kein Browser-Bundle erreichen kann. Es wird nur serverseitig zur Laufzeit aus der Umgebung gelesen.
 - `clientId` ist anders: Es ist der **öffentliche** Projektschlüssel, sicher zu versenden und wird von [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/analytics.md#configuration) verwendet, um ein kurzlebiges, nur zum Erfassen bestimmtes Token zu erhalten.
 
-Das Auskommentieren von `clientId` reicht aus, um jedes authentifizierte Verhalten zu deaktivieren (Remote-Wörterbuchabruf, CMS-Zugriff, Analytics) auch wenn die Umgebungsvariablen noch definiert sind.
+Das Auskommentieren von `clientId` reicht aus, um jedes authentifizierte Verhalten zu deaktivieren (Remote-Wörterbuchabruf, Studio-Zugriff, Analytics) auch wenn die Umgebungsvariablen noch definiert sind.
 
 Für CI-Pipelines bevorzugen Sie das `--ci` Flag, das die Anmeldedaten für die Dauer eines einzelnen Laufs injiziert, anstatt sie dauerhaft zu speichern.
 
@@ -153,22 +153,22 @@ Wenn der Browser nicht automatisch geöffnet wird, können Sie die im Terminal a
 
 ## Beispiele
 
-### Login mit benutzerdefinierter CMS-URL
+### Login mit benutzerdefinierter Studio-URL
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Anmeldung mit spezifischer Umgebungsdatei
@@ -217,7 +217,7 @@ Wenn der Browser sich nicht automatisch öffnet, kopieren Sie die im Terminal an
 
 Wenn Sie Verbindungsprobleme feststellen, überprüfen Sie:
 
-1. Dass die CMS-URL korrekt ist
+1. Dass die Studio-URL korrekt ist
 2. Dass Ihre Internetverbindung ordnungsgemäß funktioniert
 3. Dass keine Firewalls die Verbindung blockieren
 4. Dass Ihre Internetverbindung ordnungsgemäß funktioniert
@@ -247,4 +247,4 @@ Nach dem Abschluss der Anmeldung:
 
 - [CLI-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md)
 - [Intlayer-Konfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)

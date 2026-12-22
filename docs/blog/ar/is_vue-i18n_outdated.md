@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 8
 title: هل أصبحت مكتبة vue-i18n قديمة في عام 2026؟
 description: ظلت vue-i18n المعيار الأساسي لـ Vue وNuxt لعقد كامل. لكن في اختباراتنا الميدانية، تبين أنها أثقل بيئة تشغيل للتدويل على الويب. نوضح الأسباب هنا.
@@ -55,7 +55,7 @@ author: aymericzip
 
 ## الصيانة مقارنة بالحلول الحديثة
 
-| المستودع              | النجوم                                                                                                                                                 | إجمالي التعديلات                                                                                                                                                    | التعديلات / سنة                                                                                                                                                    | آخر تعديل                                                                                                                                    |
+| المستودع              | النجوم                                                                                                                                                 | إجمالي التعديلات                                                                                                                                                     | التعديلات / سنة                                                                                                                                                     | آخر تعديل                                                                                                                                    |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `intlify/vue-i18n`    | [![stars](https://img.shields.io/github/stars/intlify/vue-i18n?style=for-the-badge&label=stars)](https://github.com/intlify/vue-i18n/stargazers)       | [![commits](https://img.shields.io/github/commit-activity/t/intlify/vue-i18n?style=for-the-badge&label=commits)](https://github.com/intlify/vue-i18n/commits)       | [![yearly](https://img.shields.io/github/commit-activity/y/intlify/vue-i18n?style=for-the-badge&label=%2Fyear)](https://github.com/intlify/vue-i18n/commits)       | [![last](https://img.shields.io/github/last-commit/intlify/vue-i18n?style=for-the-badge)](https://github.com/intlify/vue-i18n/commits)       |
 | `aymericzip/intlayer` | [![stars](https://img.shields.io/github/stars/aymericzip/intlayer?style=for-the-badge&label=stars)](https://github.com/aymericzip/intlayer/stargazers) | [![commits](https://img.shields.io/github/commit-activity/t/aymericzip/intlayer?style=for-the-badge&label=commits)](https://github.com/aymericzip/intlayer/commits) | [![yearly](https://img.shields.io/github/commit-activity/y/aymericzip/intlayer?style=for-the-badge&label=%2Fyear)](https://github.com/aymericzip/intlayer/commits) | [![last](https://img.shields.io/github/last-commit/aymericzip/intlayer?style=for-the-badge)](https://github.com/aymericzip/intlayer/commits) |
@@ -114,10 +114,10 @@ style="border:none;"
 ### حجم الصفحات وتسريب المحتوى
 
 | الإعداد           | متوسط JS / صفحة (gz) | تسريب اللغات | تسريب الصفحات الأخرى | متوسط المكون (gz) |
-| ----------------- | -------------------- | ------------ | -------------------- | ----------------- |
-| الأساس (دون i18n) | 31.5 KB              | 0.0%         | 90.0%                | 0.9 KB            |
-| `vue-i18n`        | **136.4 KB**         | 50.2%        | 90.0%                | 196.0 KB          |
-| Intlayer          | **59.3 KB**          | 51.1%        | **0.0%**             | **6.5 KB**        |
+| ---------------- | -------------------- | ------------ | ------------------- | ----------------- |
+| الأساس (دون i18n) | 31.5 KB              | 0.0%         | 90.0%               | 0.9 KB            |
+| `vue-i18n`       | **136.4 KB**         | 50.2%        | 90.0%               | 196.0 KB          |
+| Intlayer         | **59.3 KB**          | 51.1%        | **0.0%**            | **6.5 KB**        |
 
 ### أهم الملاحظات
 
@@ -275,12 +275,12 @@ const { title } = useIntlayer("hero");
 ### أدوات المحررات والذكاء الاصطناعي
 
 | الأداة                        | `vue-i18n`                 | Intlayer                                                                                                            |
-| ----------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **إضافة VS Code**             | إضافات مجتمعية (i18n Ally) | ✅ [إضافة رسمية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)                |
-| **خادم اللغة (LSP)**          | ❌ غير متوفر               | ✅ [LSP مخصص](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)                                 |
+| ---------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **إضافة VS Code**            | إضافات مجتمعية (i18n Ally) | ✅ [إضافة رسمية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)                |
+| **خادم اللغة (LSP)**         | ❌ غير متوفر               | ✅ [LSP مخصص](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)                                 |
 | **خادم MCP للذكاء الاصطناعي** | ❌ غير متوفر               | ✅ [خادم MCP مدمج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)                     |
 | **مهارات الوكلاء (Skills)**   | ❌ غير متوفر               | ✅ [مهارات ذاتية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)                    |
-| **نظام CMS مرئي**             | ❌ غير متوفر               | ✅ [نظام CMS مفتوح ومجاني](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) |
+| **نظام CMS مرئي**            | ❌ غير متوفر               | ✅ [نظام CMS مفتوح ومجاني](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) |
 
 ## إدارة الترجمات
 
@@ -294,9 +294,9 @@ const { title } = useIntlayer("hero");
 
 **نظام إدارة محتوى مرئي ذاتي الاستضافة:**
 
-شغّل [نظام إدارة المحتوى Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) لتمكين كتاب المحتوى من تعديل العبارات برؤية حية مع الحفظ المباشر في Git.
+شغّل [نظام إدارة المحتوى Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) لتمكين كتاب المحتوى من تعديل العبارات برؤية حية مع الحفظ المباشر في Git.
 
-- [نظام إدارة المحتوى Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [نظام إدارة المحتوى Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 **ترخيص مفتوح:**
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - Kompletny przewodnik tłumaczenia aplikacji Next.js na Vite"
 description: "Skonfiguruj Intlayer z vinext, czyli API Next.js na Vite: routing według języka z proxy.ts, Server i Client Components, zlokalizowane metadane, sitemap i wdrożenie na Cloudflare Workers."
 keywords:
@@ -74,17 +74,17 @@ Trzymanie treści obok komponentu **zmniejsza kontekst potrzebny** LLM-om. Intla
 </Accordion>
 <Accordion header="Automatyzacja">
 
-Tłumacz w swoim pipeline CI/CD za pomocą wybranego LLM, na koszt Twojego dostawcy AI. Intlayer oferuje też **kompilator** automatyzujący wyodrębnianie treści oraz [platformę webową](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md) do **tłumaczenia w tle**.
+Tłumacz w swoim pipeline CI/CD za pomocą wybranego LLM, na koszt Twojego dostawcy AI. Intlayer oferuje też **kompilator** automatyzujący wyodrębnianie treści oraz [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) do **tłumaczenia w tle**.
 
-- [Platforma webowa](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Platforma webowa](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Skalowanie z osobami niebędącymi programistami">
 
-Intlayer zapewnia **[edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) do samodzielnego hostowania** oraz **[pełny CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)** do zarządzania treściami wielojęzycznymi w **czasie rzeczywistym** z tłumaczami i copywriterami. Treści można przechowywać lokalnie i/lub zdalnie.
+Intlayer zapewnia **[edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) do samodzielnego hostowania** oraz **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)** do zarządzania treściami wielojęzycznymi w **czasie rzeczywistym** z tłumaczami i copywriterami. Treści można przechowywać lokalnie i/lub zdalnie.
 
 - [Edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
-- [Pełny CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Zainstaluj oficjalne **[rozszerzenie Intlayer dla VS Code](https://marketplace.v
 
 ### Dalsze kroki
 
-Dodaj [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) lub wynieś treść na zewnątrz za pomocą [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md).
+Dodaj [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) lub wynieś treść na zewnątrz za pomocą [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md).
 
 - [Edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 ## Najczęściej zadawane pytania
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-10-27
+updatedAt: 2026-12-20
 priority: 8
 title: "Kiểm thử bản dịch với Intlayer"
 description: "Kiểm thử nội dung Intlayer: phát hiện bản dịch còn thiếu, xác thực từ điển trong CI và render component theo locale trong unit test."
@@ -8,7 +8,7 @@ keywords:
   - Kiểm thử
   - Intlayer
   - Quốc tế hóa
-  - CMS
+  - Studio
   - Hệ thống quản lý nội dung
   - Trình chỉnh sửa trực quan
 slugs:

@@ -6,7 +6,7 @@ import { UserRound } from 'lucide-react';
 import { useIntlayer } from 'preact-intlayer';
 import { useAccount } from '../../auth/useAccount';
 
-/** Account entry backed by the same session as the Intlayer dashboard. */
+/** Account entry backed by the same session as Intlayer Studio. */
 export const AccountMenu = () => {
   const { account, status, refresh } = useAccount();
   const content = useIntlayer('extension-account-menu');

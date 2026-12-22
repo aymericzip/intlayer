@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "变体：A/B 测试与替代内容"
 description: "使用 Intlayer 变体声明具名的替代内容，用于 A/B 测试、季节性横幅、功能开关或按用户定制的文案。"
@@ -10,7 +10,7 @@ keywords:
   - 功能开关
   - 动态内容
   - 动态记录
-  - CMS
+  - Studio
   - Intlayer
   - 国际化
 slugs:
@@ -43,7 +43,7 @@ author: aymericzip
 `variant` 的值可以采用**两种形式**：
 
 - **字符串**：单个具名替代项（A/B 测试、季节性横幅、功能开关）。
-- **对象**：由一组字段寻址的结构化判别器（CMS 记录、用户特定文案、以不透明 ID 作为键的任何内容）。整个对象即为标识：选择器必须提供一个**相等**的对象才能解析该条目。
+- **对象**：由一组字段寻址的结构化判别器（Studio 记录、用户特定文案、以不透明 ID 作为键的任何内容）。整个对象即为标识：选择器必须提供一个**相等**的对象才能解析该条目。
 
 > 对象形式取代了以前的 `meta` 字段。凡是以前写 `meta: { id, … }` 的地方，请改写为 `variant: { id, … }`，并用 `{ variant: { id, … } }` 进行选择。
 
@@ -281,7 +281,7 @@ const content = useIntlayer("hero-banner", {
 
 ## 对象（结构化）变体
 
-对象变体通过在 `variant` 字段中声明的任意键值对集合来寻址内容，从而可以建模 CMS 记录、用户特定文案，或键为不透明 ID 的任何内容。**整个对象**即为标识：选择器必须提供一个相等的对象，该条目才会被解析。
+对象变体通过在 `variant` 字段中声明的任意键值对集合来寻址内容，从而可以建模 Studio 记录、用户特定文案，或键为不透明 ID 的任何内容。**整个对象**即为标识：选择器必须提供一个相等的对象，该条目才会被解析。
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -724,6 +724,6 @@ export default dictionary;
 - 季节性或促销横幅
 - 功能开关消息
 - 特定语言环境的营销活动
-- 在 CMS 中管理的按产品营销文案
+- 在 Studio 中管理的按产品营销文案
 - 用户特定或账户特定的内容
 - 在运行时以不透明 ID 作为键的任何内容

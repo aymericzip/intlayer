@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "Express i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in Express einrichten: Locale pro Request per Middleware erkennen, API-Antworten und Fehlermeldungen übersetzen, durchgehend typisiert."
@@ -91,7 +91,7 @@ Er erkennt Express und Ihren Paketmanager und führt dann Folgendes aus:
 - registriert die Intlayer-Middleware in der Einstiegsdatei Ihres Servers (`app.use(intlayer())`)
 - registriert die Lint- und Prettier-Plugins von Intlayer, wenn Ihr Projekt ESLint, oxlint oder Prettier verwendet
 
-Mit `--interactive` fragt er außerdem, wie Sie Ihre Inhalte deklarieren, und bietet dann optionale Tools an: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und CMS.
+Mit `--interactive` fragt er außerdem, wie Sie Ihre Inhalte deklarieren, und bietet dann optionale Tools an: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und Studio.
 
 > KI-Agenten und CI-Jobs können keine Prompts beantworten: Führen Sie `npx intlayer init` ohne `--interactive` aus.
 
@@ -315,7 +315,7 @@ Dazu können Sie folgende Anweisungen in Ihre `.gitignore`-Datei einfügen:
 
 <Question title="Welche verschiedenen Lösungen gibt es, um ein Express-Backend zu internationalisieren?">
 
-Die historische Option ist `i18next` mit `i18next-http-middleware`, das JSON-Kataloge pro Namespace lädt und die Locale an der Anfrage speichert. Die Alternative ist `Intlayer` über `express-intlayer`, das Inhalte in typisierten, mit Ihrem Frontend geteilten Dateien deklariert, die Locale pro Anfrage auflöst und KI-Übersetzung und ein CMS hinzufügt.
+Die historische Option ist `i18next` mit `i18next-http-middleware`, das JSON-Kataloge pro Namespace lädt und die Locale an der Anfrage speichert. Die Alternative ist `Intlayer` über `express-intlayer`, das Inhalte in typisierten, mit Ihrem Frontend geteilten Dateien deklariert, die Locale pro Anfrage auflöst und KI-Übersetzung und Intlayer Studio hinzufügt.
 
 Der Grund, das Backend überhaupt zu internationalisieren, ist, dass ein großer Teil des Textes, den ein Nutzer liest, nie durch das Frontend läuft: API-Fehlermeldungen, Transaktions-E-Mails, Push-Benachrichtigungen, SMS und PDF-Exporte. Diese brauchen die Sprache des Empfängers, aufgelöst pro Anfrage statt pro Sitzung.
 
@@ -430,9 +430,9 @@ Ja, und das ist das übliche Setup. `express-intlayer` funktioniert zusammen mit
 </Question>
 <Question title="Ist Intlayer kostenlos und Open Source?">
 
-Ja, unter der Apache-2.0-Lizenz, kommerzielle Nutzung eingeschlossen. Das gehostete [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md) ist ein optionaler kostenpflichtiger Dienst, der auch [selbst gehostet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md) werden kann.
+Ja, unter der Apache-2.0-Lizenz, kommerzielle Nutzung eingeschlossen. Das gehostete [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) ist ein optionaler kostenpflichtiger Dienst, der auch [selbst gehostet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md) werden kann.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 - [selbst gehostet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md)
 
 </Question>

@@ -419,9 +419,9 @@ describe('makeFieldRenameBabelPlugin', () => {
     it('renames fields destructured from the awaited result', () => {
       const ctx = makeContext(buildSimpleRenameMap());
       const code = `
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async (locale) => {
-          const { title, description } = await getIntlayerAsync('homepage', locale);
+          const { title, description } = await getIntlayer('homepage', locale);
           return [title, description];
         };
       `;
@@ -433,9 +433,9 @@ describe('makeFieldRenameBabelPlugin', () => {
     it('renames member accesses on the awaited result', () => {
       const ctx = makeContext(buildSimpleRenameMap());
       const code = `
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async (locale) =>
-          (await getIntlayerAsync('homepage', locale)).title;
+          (await getIntlayer('homepage', locale)).title;
       `;
       const output = rename(code, ctx);
       expect(output).toContain('.b');
@@ -445,9 +445,9 @@ describe('makeFieldRenameBabelPlugin', () => {
     it('renames member accesses on the awaited binding', () => {
       const ctx = makeContext(buildSimpleRenameMap());
       const code = `
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async (locale) => {
-          const content = await getIntlayerAsync('homepage', locale);
+          const content = await getIntlayer('homepage', locale);
           return content.title;
         };
       `;
@@ -458,7 +458,7 @@ describe('makeFieldRenameBabelPlugin', () => {
   });
 
   describe('Promise.all destructuring', () => {
-    it('renames the element bound to each getIntlayerAsync call', () => {
+    it('renames the element bound to each getIntlayer call', () => {
       const ctx = makeContext(
         new Map([
           ...buildSimpleRenameMap(),
@@ -473,12 +473,12 @@ describe('makeFieldRenameBabelPlugin', () => {
         ])
       );
       const code = `
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async (locale) => {
           const [data, content, { description }] = await Promise.all([
             fetchData(),
-            getIntlayerAsync('homepage', locale),
-            getIntlayerAsync('product', locale),
+            getIntlayer('homepage', locale),
+            getIntlayer('product', locale),
           ]);
           return [data, content.title, description];
         };

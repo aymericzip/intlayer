@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: Dokumentasi Paket intlayer
 description: Paket inti Intlayer, menyediakan fungsi dasar dan tipe untuk internasionalisasi.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Menghapus export yang sudah deprecated"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Gunakan `await getIntlayer` sebagai pengganti `getIntlayerAsync` yang deprecated"
@@ -62,13 +65,11 @@ Impor:
 import "intlayer";
 ```
 
-| Variabel           | Tipe                   | Deskripsi                                                                                            | Dokumen Terkait                                                                                                         |
-| ------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | Objek konfigurasi Intlayer.                                                                          | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | Mengembalikan objek konfigurasi Intlayer. (**Deprecated**: Gunakan `configuration` sebagai gantinya) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | Daftar semua locales yang didukung.                                                                  | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | Daftar semua locales yang diperlukan.                                                                | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | Locale bawaan.                                                                                       | -                                                                                                                       |
+| Variabel          | Tipe        | Deskripsi                             | Dokumen Terkait |
+| ----------------- | ----------- | ------------------------------------- | --------------- |
+| `locales`         | `Locales[]` | Daftar semua locales yang didukung.   | -               |
+| `requiredLocales` | `Locales[]` | Daftar semua locales yang diperlukan. | -               |
+| `defaultLocale`   | `Locales`   | Locale bawaan.                        | -               |
 
 ### Tipe
 
@@ -81,7 +82,6 @@ import "intlayer";
 | Tipe                  | Deskripsi                                                                  |
 | --------------------- | -------------------------------------------------------------------------- |
 | `Dictionary`          | Tipe Dictionary yang digunakan untuk mendefinisikan struktur sebuah kamus. |
-| `DeclarationContent`  | (**Deprecated**) Gunakan `Dictionary<T>` sebagai gantinya.                 |
 | `IntlayerConfig`      | Tipe yang mendefinisikan konfigurasi Intlayer.                             |
 | `ContentNode`         | Sebuah node dalam konten kamus.                                            |
 | `Locale`              | Tipe yang merepresentasikan sebuah locale.                                 |
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | Memproses objek yang mirip kamus (kunci, konten). Memproses terjemahan `t()`, enumerasi, dll.                                                                   | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | Memuat satu potongan kamus lokal dari peta pemuat per-lokal, lalu memprosesnya.                                                                                 | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | Berdasarkan `getDictionary`, tetapi menyuntikkan versi kamus yang dioptimalkan dari deklarasi yang dihasilkan. Dengan `await`, hanya memuat lokal yang diminta. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | Deprecated sejak v9.11: gunakan `await getIntlayer`.                                                                                                            | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayerAsync.md)     |
 
 ### Utilitas Lokalisasi
 
@@ -144,12 +143,12 @@ Impor:
 import "intlayer";
 ```
 
-| Fungsi                 | Tipe       | Deskripsi                                    |
-| ---------------------- | ---------- | -------------------------------------------- |
-| `getBrowserLocale`     | `Function` | Mendeteksi locale yang dipilih oleh browser. |
-| `getCookie`            | `Function` | Mengambil nilai cookie.                      |
-| `getLocaleFromStorage` | `Function` | Mengambil locale dari penyimpanan.           |
-| `setLocaleInStorage`   | `Function` | Menyimpan locale ke penyimpanan.             |
+| Fungsi                                                      | Tipe       | Deskripsi                                    |
+| ----------------------------------------------------------- | ---------- | -------------------------------------------- |
+| `getBrowserLocale`                                          | `Function` | Mendeteksi locale yang dipilih oleh browser. |
+| `getCookie`                                                 | `Function` | Mengambil nilai cookie.                      |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | Mengambil locale dari penyimpanan.           |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | Menyimpan locale ke penyimpanan.             |
 
 ### Pemformat
 

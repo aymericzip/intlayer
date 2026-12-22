@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "קובצי הגדרת תוכן (.content.ts)"
 description: "הגדר את התוכן הרב-לשוני שלך בקובצי .content לצד הרכיבים שלך: פורמטים נתמכים, סיומות קבצים וכיצד Intlayer מגלה אותם."
@@ -458,7 +458,7 @@ export default aboutPageMetaContent;
 מציין את מיקום המילון. ניתן להגדיר מאפיין זה כדי לשלוט מהיכן המילון נלקח:
 
 - `'local'`: מילון מקומי (מקובצי תוכן)
-- `'remote'`: מילון מרוחק (ממקור חיצוני / CMS)
+- `'remote'`: מילון מרוחק (מנוהל ב-Intlayer Studio)
 - `'hybrid'`: מילון שקיים גם מקומית וגם מרחוק
 - `'plugin'`: מילון המסופק על ידי פלאגין
 
@@ -599,7 +599,7 @@ export default aboutPageMetaContent;
 
 - `'static'`: המילון מיובא באופן סטטי בזמן הבנייה (build time). זהו מצב ברירת המחדל.
 - `'dynamic'`: המילון מיובא באופן דינמי בזמן ריצה באמצעות ממשק ה-Suspense API.
-- `'fetch'`: המילון מיובא באופן דינמי באמצעות ממשק ה-Live Sync API.
+- `'fetch'`: המילון מיובא באופן דינמי באמצעות ממשק ה-Live Content API.
 
 אם הוגדר, מאפיין זה דורס את ה-`importMode` הגלובלי שהוגדר במאפיין `dictionary` בתוך `intlayer.config.ts`.
 

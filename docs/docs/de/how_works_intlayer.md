@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Wie Intlayer funktioniert: Architektur"
 description: Erfahren Sie, wie Intlayer intern funktioniert. Verstehen Sie die Architektur und die Komponenten, die Intlayer leistungsstark machen.
@@ -100,11 +100,11 @@ Dieser Hook übernimmt die Lokalisierungserkennung für Sie und gibt die Inhalte
 
 ## Entfernte Inhalte
 
-Intlayer ermöglicht es Ihnen, Inhalte lokal zu deklarieren und sie dann in das CMS zu exportieren, damit sie von Ihrem nicht-technischen Team bearbeitet werden können.
+Intlayer ermöglicht es Ihnen, Inhalte lokal zu deklarieren und sie dann in Studio zu exportieren, damit sie von Ihrem nicht-technischen Team bearbeitet werden können.
 
-So können Sie Inhalte ähnlich wie bei Git für Ihren Code vom CMS in Ihre Anwendung pushen und pullen.
+So können Sie Inhalte ähnlich wie bei Git für Ihren Code von Studio in Ihre Anwendung pushen und pullen.
 
-Für externalisierte Wörterbücher, die das CMS verwenden, führt Intlayer eine einfache Abrufoperation durch, um entfernte Wörterbücher abzurufen und mit Ihren lokalen zu verschmelzen. Wenn in Ihrem Projekt konfiguriert, verwaltet Intlayer automatisch das Abrufen der Inhalte aus dem CMS, wenn die Anwendung startet (dev) oder gebaut wird (prod).
+Für externalisierte Wörterbücher, die Studio verwenden, führt Intlayer eine einfache Abrufoperation durch, um entfernte Wörterbücher abzurufen und mit Ihren lokalen zu verschmelzen. Wenn in Ihrem Projekt konfiguriert, verwaltet Intlayer automatisch das Abrufen der Inhalte aus Studio, wenn die Anwendung startet (dev) oder gebaut wird (prod).
 
 ## Visueller Editor
 
@@ -403,7 +403,7 @@ Das `@intlayer/editor` Paket stellt die Dienstprogramme im Zusammenhang mit dem 
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-Das `@intlayer/design-system`-Paket teilt die UI-Komponenten zwischen dem CMS und dem visuellen Editor. Es stellt außerdem über `@intlayer/design-system/editor` die React-Zustände, -Kontexte und -Hooks bereit, die eine Anwendung mit dem visuellen Editor verbinden.
+Das `@intlayer/design-system`-Paket teilt die UI-Komponenten zwischen Studio und dem visuellen Editor. Es stellt außerdem über `@intlayer/design-system/editor` die React-Zustände, -Kontexte und -Hooks bereit, die eine Anwendung mit dem visuellen Editor verbinden.
 
   </Tab>
 </Tabs>
@@ -581,9 +581,9 @@ Aus den in `routing.storage` aufgelisteten Quellen, der Reihe nach: das URL-Prä
 </Question>
 <Question title="Was ist der Unterschied zwischen lokalen und entfernten Wörterbüchern?">
 
-Ein lokales Wörterbuch wird in Ihrer Codebasis deklariert und mit Ihrer Anwendung kompiliert. Ein entferntes Wörterbuch wird im [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md) verwaltet und zur Laufzeit aufgelöst, sodass es sich ohne Deployment ändern kann. Beide werden über dieselben Hooks gelesen, und entfernter Inhalt fällt auf die lokale Deklaration zurück, wenn er nicht verfügbar ist.
+Ein lokales Wörterbuch wird in Ihrer Codebasis deklariert und mit Ihrer Anwendung kompiliert. Ein entferntes Wörterbuch wird in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) verwaltet und zur Laufzeit aufgelöst, sodass es sich ohne Deployment ändern kann. Beide werden über dieselben Hooks gelesen, und entfernter Inhalt fällt auf die lokale Deklaration zurück, wenn er nicht verfügbar ist.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
 </Question>
 <Question title="Funktioniert Intlayer ohne TypeScript?">
@@ -617,10 +617,10 @@ Behalte den Provider für interaktive Apps, die die Locale direkt wechseln oder 
 </Question>
 <Question title="Muss ich neu bauen, wenn ich eine Übersetzung hinzufüge?">
 
-In der Entwicklung nein: Das Plugin überwacht Ihre Inhaltsdateien und baut die betroffenen Wörterbücher beim Speichern neu. In der Produktion sind die Wörterbücher Teil des Builds, es sei denn, der Inhalt ist entfernt, in welchem Fall das [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md) und der [Live-Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md) die Änderung ohne Deployment anwenden.
+In der Entwicklung nein: Das Plugin überwacht Ihre Inhaltsdateien und baut die betroffenen Wörterbücher beim Speichern neu. In der Produktion sind die Wörterbücher Teil des Builds, es sei denn, der Inhalt ist entfernt, in welchem Fall [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) und der [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md) die Änderung ohne Deployment anwenden.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
-- [Live-Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md)
 
 </Question>
 

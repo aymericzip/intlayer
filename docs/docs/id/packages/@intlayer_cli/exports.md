@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Fungsi                    | Deskripsi                                                   |
 | ------------------------- | ----------------------------------------------------------- |
 | `build`                   | Membangun kamus Intlayer.                                   |
-| `liveSync`                | Menyinkronkan kamus secara real-time.                       |
+| `liveContent`             | Menyinkronkan kamus secara real-time.                       |
 | `pull`                    | Mengambil kamus dari sumber remote.                         |
 | `push`                    | Mendorong kamus ke sumber remote.                           |
 | `testMissingTranslations` | Menjalankan tes pada kamus.                                 |

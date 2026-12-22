@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database وجداول متعددة اللغات يترجمها الذكاء الاصطناعي"
 description: "خزّن المنتجات والمقالات ومحتوى المستخدمين في جداول ذات أنواع محددة تعرّفها باستخدام Zod. تترجم Auto Fill الحقول متعددة اللغات ويستطيع كل مستخدم تعديل سجلاته من المتصفح أو تطبيق React Native."
@@ -12,7 +12,7 @@ keywords:
   - سجلات يملكها المستخدمون
   - اختبارات A/B
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-تخزّن Intlayer Database بيانات تطبيقك كالمنتجات والمقالات وصفحات المطاعم في جداول ذات أنواع محددة. تترجم [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) الحقول متعددة اللغات. عرّف الجداول باستخدام Zod في `intlayer.config.ts` واقرأ بياناتها واكتبها باستخدام العميل `@intlayer/db` وعدّلها في [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md).
+تخزّن Intlayer Database بيانات تطبيقك كالمنتجات والمقالات وصفحات المطاعم في جداول ذات أنواع محددة. تترجم [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) الحقول متعددة اللغات. عرّف الجداول باستخدام Zod في `intlayer.config.ts` واقرأ بياناتها واكتبها باستخدام العميل `@intlayer/db` وعدّلها في [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md).
 
 > لا تزال Intlayer Database في مرحلة المعاينة. لم تُنشر حزمة `@intlayer/db` على npm بعد وقد تتغير واجهة API.
 
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="اضبط مفتاح الوصول">
 
-أنشئ مفتاح وصول في [Intlayer CMS](https://app.intlayer.org/projects#access-keys) وأضفه إلى `.env`.
+أنشئ مفتاح وصول في [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) وأضفه إلى `.env`.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | النسخة الافتراضية لكل قراءة (راجع [نسخ السجلات](#نسخ-السجلات))                                |
 | `schemas`                  | مخططات Zod الخاصة بك. تُفحص الكتابات محليًا أولًا بما في ذلك `refine` و`transform`             |
 | `auth`                     | المستخدم المسجّل دخوله عبر `createEndUserAuth()` (راجع [سجلات المستخدمين](#سجلات-المستخدمين)) |
-| `backendURL`               | عنوان الخادم الخلفي وقيمته الافتراضية `cms.backendURL`                                      |
+| `backendURL`               | عنوان الخادم الخلفي وقيمته الافتراضية `studio.backendURL`                                   |
 | `clientId` و`clientSecret` | مفتاح الوصول وقيمتاه الافتراضيتان `auth.clientId` و`INTLAYER_CLIENT_SECRET`                 |
 
 ## سجلات المستخدمين

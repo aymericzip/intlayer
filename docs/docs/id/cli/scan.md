@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer scan: audit i18n dan SEO situs"
 description: Pelajari cara menggunakan perintah scan pada Intlayer CLI untuk mengukur ukuran halaman dan mengaudit kesehatan i18n/SEO dari situs web mana pun.
@@ -154,7 +154,7 @@ Pemeriksaan tautan, kanonikal, robots.txt, dan sitemap membaca setiap URL melalu
 
 ## Stack yang terdeteksi
 
-Framework, pustaka i18n (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), sistem manajemen terjemahan (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer CMS), dan proxy terjemahan (Weglot, Localize, GTranslate…) diidentifikasi dari HTML, sumber daya yang dimuat, dan bundel JavaScript. Mode mendalam juga membaca variabel global window dan cookie.
+Framework, pustaka i18n (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), sistem manajemen terjemahan (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer Studio), dan proxy terjemahan (Weglot, Localize, GTranslate…) diidentifikasi dari HTML, sumber daya yang dimuat, dan bundel JavaScript. Mode mendalam juga membaca variabel global window dan cookie.
 
 ## Apa yang diperiksa
 

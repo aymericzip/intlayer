@@ -4,8 +4,9 @@ import type {
   PublicRoutes,
   publicContract,
 } from '@intlayer/backend-contract/public';
-import { auth, cms } from '@intlayer/config/built';
-import type { IntlayerConfig } from '@intlayer/types/config';
+import { auth } from '@intlayer/config/built';
+import type { CustomIntlayerConfig } from '@intlayer/types/config';
+import { getBackendURL } from '../getBackendURL';
 
 /**
  * Browser-safe Intlayer client, authenticated without any confidential
@@ -80,8 +81,8 @@ const writeStoredToken = (cached: CachedToken): void => {
 
 /** Options accepted by {@link createPublicClient}. */
 export type PublicClientOptions = {
-  /** Overrides the build-time `auth` and `cms` configuration. */
-  intlayerConfig?: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>>;
+  /** Overrides the build-time `auth` and `studio` configuration. */
+  intlayerConfig?: Pick<CustomIntlayerConfig, 'auth' | 'studio'>;
 };
 
 /** The credential-free client returned by {@link createPublicClient}. */
@@ -121,11 +122,7 @@ const publicEndpoints = {
 export const createPublicClient = ({
   intlayerConfig,
 }: PublicClientOptions = {}): PublicClient => {
-  const backendURL = (
-    intlayerConfig?.cms?.backendURL ??
-    cms?.backendURL ??
-    ''
-  ).replace(/\/$/, '');
+  const backendURL = getBackendURL(intlayerConfig).replace(/\/$/, '');
   const clientId = (intlayerConfig?.auth ?? auth)?.clientId;
 
   let cached: CachedToken | null = null;

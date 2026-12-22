@@ -113,14 +113,14 @@
     "typescript": "7.1.2"
   },
   "peerDependencies": {
-    "svelte-intlayer": "workspace:*",
-    "vue-intlayer": "workspace:*"
+    "@intlayer/svelte-compiler": "workspace:*",
+    "@intlayer/vue-compiler": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "svelte-intlayer": {
+    "@intlayer/svelte-compiler": {
       "optional": true
     },
-    "vue-intlayer": {
+    "@intlayer/vue-compiler": {
       "optional": true
     }
   },

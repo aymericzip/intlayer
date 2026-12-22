@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: क्या 2026 में vue-i18n पुराना हो चुका है?
 description: vue-i18n एक दशक से Vue और Nuxt का मानक रहा है। लेकिन हमारे बेंचमार्क में यह वेब पर सबसे भारी i18n रनटाइम साबित हुआ। इसके कारणों का विश्लेषण।
@@ -55,7 +55,7 @@ Vite + Vue पर आधारित केवल 31.5 KB के बुनिय
 
 ## मेंटेनेंस बनाम आधुनिक टूल्स
 
-| रिपॉजिटरी             | स्टार्स                                                                                                                                                | कुल कमिट्स                                                                                                                                                          | कमिट्स / वर्ष                                                                                                                                                      | अंतिम कमिट                                                                                                                                   |
+| रिपॉजिटरी             | स्टार्स                                                                                                                                                  | कुल कमिट्स                                                                                                                                                            | कमिट्स / वर्ष                                                                                                                                                        | अंतिम कमिट                                                                                                                                    |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `intlify/vue-i18n`    | [![stars](https://img.shields.io/github/stars/intlify/vue-i18n?style=for-the-badge&label=stars)](https://github.com/intlify/vue-i18n/stargazers)       | [![commits](https://img.shields.io/github/commit-activity/t/intlify/vue-i18n?style=for-the-badge&label=commits)](https://github.com/intlify/vue-i18n/commits)       | [![yearly](https://img.shields.io/github/commit-activity/y/intlify/vue-i18n?style=for-the-badge&label=%2Fyear)](https://github.com/intlify/vue-i18n/commits)       | [![last](https://img.shields.io/github/last-commit/intlify/vue-i18n?style=for-the-badge)](https://github.com/intlify/vue-i18n/commits)       |
 | `aymericzip/intlayer` | [![stars](https://img.shields.io/github/stars/aymericzip/intlayer?style=for-the-badge&label=stars)](https://github.com/aymericzip/intlayer/stargazers) | [![commits](https://img.shields.io/github/commit-activity/t/aymericzip/intlayer?style=for-the-badge&label=commits)](https://github.com/aymericzip/intlayer/commits) | [![yearly](https://img.shields.io/github/commit-activity/y/aymericzip/intlayer?style=for-the-badge&label=%2Fyear)](https://github.com/aymericzip/intlayer/commits) | [![last](https://img.shields.io/github/last-commit/aymericzip/intlayer?style=for-the-badge)](https://github.com/aymericzip/intlayer/commits) |
@@ -104,7 +104,7 @@ style="border:none;"
 
 ट्रांसलेशन फाइल्स लोड होने से पहले का भार:
 
-| लाइब्रेरी         | Gzipped    | Minified   |
+| लाइब्रेरी           | Gzipped    | Minified   |
 | ----------------- | ---------- | ---------- |
 | `vue-i18n@11.4.0` | 24.3 KB    | 83.2 KB    |
 | `intlayer@8.7.12` | **2.7 KB** | **7.6 KB** |
@@ -113,11 +113,11 @@ style="border:none;"
 
 ### पेज का आकार और डेटा लीकेज
 
-| कॉन्फ़िगरेशन    | औसत पेज JS (gz) | भाषा लीकेज | अन्य पेज लीकेज | औसत कंपोनेंट (gz) |
-| --------------- | --------------- | ---------- | -------------- | ----------------- |
-| बेस (बिना i18n) | 31.5 KB         | 0.0%       | 90.0%          | 0.9 KB            |
-| `vue-i18n`      | **136.4 KB**    | 50.2%      | 90.0%          | 196.0 KB          |
-| Intlayer        | **59.3 KB**     | 51.1%      | **0.0%**       | **6.5 KB**        |
+| कॉन्फ़िगरेशन      | औसत पेज JS (gz) | भाषा लीकेज | अन्य पेज लीकेज | औसत कंपोनेंट (gz) |
+| -------------- | -------------- | --------- | ----------- | -------------- |
+| बेस (बिना i18n) | 31.5 KB        | 0.0%      | 90.0%       | 0.9 KB         |
+| `vue-i18n`     | **136.4 KB**   | 50.2%     | 90.0%       | 196.0 KB       |
+| Intlayer       | **59.3 KB**    | 51.1%     | **0.0%**    | **6.5 KB**     |
 
 ### प्रमुख निष्कर्ष
 
@@ -274,13 +274,13 @@ Intlayer में डिक्शनरीज़ की सख्त जां�
 
 ### एडिटर और एआई टूल्स
 
-| फीचर                      | `vue-i18n`            | Intlayer                                                                                                         |
-| ------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **VS Code एक्सटेंशन**     | कम्युनिटी (i18n Ally) | ✅ [ऑफिशियल एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)       |
-| **Language Server (LSP)** | ❌ नहीं है            | ✅ [समर्पित LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)                           |
-| **AI के लिए MCP सर्वर**   | ❌ नहीं है            | ✅ [इनबिल्ट MCP सर्वर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)              |
-| **एजेंट स्किल्स**         | ❌ नहीं है            | ✅ [स्वायत्त स्किल्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)             |
-| **विजुअल सीएमएस**         | ❌ नहीं है            | ✅ [मुफ्त और ओपन सोर्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) |
+| फीचर                      | `vue-i18n`          | Intlayer                                                                                                      |
+| ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **VS Code एक्सटेंशन**        | कम्युनिटी (i18n Ally) | ✅ [ऑफिशियल एक्सटेंशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)       |
+| **Language Server (LSP)** | ❌ नहीं है            | ✅ [समर्पित LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)                         |
+| **AI के लिए MCP सर्वर**     | ❌ नहीं है            | ✅ [इनबिल्ट MCP सर्वर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)             |
+| **एजेंट स्किल्स**             | ❌ नहीं है            | ✅ [स्वायत्त स्किल्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)              |
+| **विजुअल सीएमएस**          | ❌ नहीं है            | ✅ [मुफ्त और ओपन सोर्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) |
 
 ## ट्रांसलेशन वर्कफ़्लो
 
@@ -294,9 +294,9 @@ Intlayer ये सभी सुविधाएं सीधे प्रदा�
 
 **सेल्फ-होस्टेड विजुअल सीएमएस:**
 
-[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) के जरिए गैर-तकनीकी सदस्य सीधे वेब यूआई में टेक्स्ट एडिट करके सीधे गिट में कमिट कर सकते हैं।
+[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) के जरिए गैर-तकनीकी सदस्य सीधे वेब यूआई में टेक्स्ट एडिट करके सीधे गिट में कमिट कर सकते हैं।
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 **ओपन सोर्स लाइसेंस:**
 

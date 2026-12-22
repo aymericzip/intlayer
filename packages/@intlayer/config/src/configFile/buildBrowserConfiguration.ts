@@ -1,13 +1,13 @@
 import type {
   AnalyticsConfig,
   AuthConfig,
-  CmsConfig,
+  StudioConfig,
   CustomIntlayerConfig,
   CustomRoutingConfig,
   EditorConfig,
   InternationalizationConfig,
   IntlayerConfig,
-  LiveSyncConfig,
+  LiveContentConfig,
   LogConfig,
   LogFunctions,
   RoutingConfig,
@@ -18,12 +18,6 @@ import {
   ANALYTICS_SAMPLE_RATE,
 } from '../defaultValues/analytics';
 import { APPLICATION_URL } from '../defaultValues/auth';
-import {
-  BACKEND_URL,
-  CMS_ENABLED,
-  CMS_URL,
-  DICTIONARY_PRIORITY_STRATEGY,
-} from '../defaultValues/cms';
 import { EDITOR_URL, IS_ENABLED, PORT } from '../defaultValues/editor';
 import {
   DEFAULT_LOCALE,
@@ -31,7 +25,7 @@ import {
   REQUIRED_LOCALES,
   STRICT_MODE,
 } from '../defaultValues/internationalization';
-import { LIVE_SYNC, LIVE_SYNC_PORT } from '../defaultValues/liveSync';
+import { LIVE_CONTENT, LIVE_CONTENT_PORT } from '../defaultValues/liveContent';
 import { MODE, PREFIX } from '../defaultValues/log';
 import {
   BASE_PATH,
@@ -39,6 +33,12 @@ import {
   ROUTING_MODE,
   STORAGE,
 } from '../defaultValues/routing';
+import {
+  BACKEND_URL,
+  STUDIO_ENABLED,
+  STUDIO_URL,
+  DICTIONARY_PRIORITY_STRATEGY,
+} from '../defaultValues/studio';
 import { getStorageAttributes } from '../utils/getStorageAttributes';
 
 // ---------------------------------------------------------------------------
@@ -65,8 +65,8 @@ export type BrowserIntlayerConfig = {
   routing: RoutingConfig;
   auth: PublicAuthConfig;
   editor: EditorConfig;
-  cms: CmsConfig;
-  liveSync: LiveSyncConfig;
+  studio: StudioConfig;
+  liveContent: LiveContentConfig;
   analytics: AnalyticsConfig;
   log: Pick<LogConfig, 'mode' | 'prefix'>;
 };
@@ -325,16 +325,16 @@ export const buildEditorFields = (
 });
 
 /**
- * Build the CMS section of the Intlayer configuration.
+ * Build the Studio section of the Intlayer configuration.
  *
- * @param customConfiguration - Partial user-supplied CMS config.
- * @returns A fully-defaulted {@link CmsConfig}.
+ * @param customConfiguration - Partial user-supplied Studio config.
+ * @returns A fully-defaulted {@link StudioConfig}.
  */
-export const buildCmsFields = (
-  customConfiguration?: Partial<CmsConfig>
-): CmsConfig => ({
-  enabled: customConfiguration?.enabled ?? CMS_ENABLED,
-  url: customConfiguration?.url || CMS_URL,
+export const buildStudioFields = (
+  customConfiguration?: Partial<StudioConfig>
+): StudioConfig => ({
+  enabled: customConfiguration?.enabled ?? STUDIO_ENABLED,
+  url: customConfiguration?.url || STUDIO_URL,
   backendURL: customConfiguration?.backendURL || BACKEND_URL,
   dictionaryPriorityStrategy:
     customConfiguration?.dictionaryPriorityStrategy ??
@@ -342,20 +342,20 @@ export const buildCmsFields = (
 });
 
 /**
- * Build the Live Sync section of the Intlayer configuration.
+ * Build the Live Content section of the Intlayer configuration.
  *
- * @param customConfiguration - Partial user-supplied Live Sync config.
- * @returns A fully-defaulted {@link LiveSyncConfig}.
+ * @param customConfiguration - Partial user-supplied Live Content config.
+ * @returns A fully-defaulted {@link LiveContentConfig}.
  */
-export const buildLiveSyncFields = (
-  customConfiguration?: Partial<LiveSyncConfig>
-): LiveSyncConfig => ({
-  enabled: customConfiguration?.enabled ?? LIVE_SYNC,
+export const buildLiveContentFields = (
+  customConfiguration?: Partial<LiveContentConfig>
+): LiveContentConfig => ({
+  enabled: customConfiguration?.enabled ?? LIVE_CONTENT,
   url: customConfiguration?.url,
   port:
     customConfiguration?.port ??
     getExplicitPort(customConfiguration?.url) ??
-    LIVE_SYNC_PORT,
+    LIVE_CONTENT_PORT,
 });
 
 /**
@@ -499,8 +499,8 @@ export const buildBrowserConfiguration = (
     routing,
     auth: toPublicAuthConfig(buildAuthFields(customConfig?.auth)),
     editor: buildEditorFields(customConfig?.editor),
-    cms: buildCmsFields(customConfig?.cms),
-    liveSync: buildLiveSyncFields(customConfig?.liveSync),
+    studio: buildStudioFields(customConfig?.studio),
+    liveContent: buildLiveContentFields(customConfig?.liveContent),
     analytics,
     log: { mode, prefix },
   };
@@ -534,8 +534,8 @@ export const extractBrowserConfiguration = (
     },
     auth: toPublicAuthConfig(config.auth),
     editor: config.editor,
-    cms: config.cms,
-    liveSync: config.liveSync,
+    studio: config.studio,
+    liveContent: config.liveContent,
     analytics: buildAnalyticsFields(config.analytics),
     log: {
       mode: config.log.mode,

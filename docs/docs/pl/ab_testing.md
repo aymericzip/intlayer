@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Testy A/B: eksperymenty na treści z feature flagami"
 description: "Uruchamiaj testy A/B treści z Intlayer: zadeklaruj eksperyment w intlayer.config.ts i serwuj osobny wariant słownika dla każdego ramienia w React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit lub vanilla JS, bez migotania i niezgodności hydratacji."
@@ -281,7 +281,7 @@ Odwiedzający zachowuje swoje ramię, dopóki eksperyment zachowuje nazwę, rami
 - **Zmiana nazwy `experiment`** losuje wszystkie ramiona od nowa: rób to tylko, żeby zacząć od zera.
 - **Dwie flagi z tą samą nazwą `experiment`** i tymi samymi ramionami umieszczają odwiedzającego w tym samym ramieniu obu. Użyj tego, aby przetestować zmianę obejmującą kilka flag.
 
-Eksperymenty zadeklarowane w `intlayer.config.ts` zmieniają się z rebuildem. Eksperymenty uruchomione z dashboardu trafiają do aplikacji przez [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) bez rebuilda, a następny `intlayer build` z kluczem dostępu je uwzględnia.
+Eksperymenty zadeklarowane w `intlayer.config.ts` zmieniają się z rebuildem. Eksperymenty uruchomione z dashboardu trafiają do aplikacji przez [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) bez rebuilda, a następny `intlayer build` z kluczem dostępu je uwzględnia.
 
 ## Kończenie eksperymentu
 
@@ -314,9 +314,9 @@ Odwiedzający dostaje nowe id, więc może trafić do innego ramienia. To samo d
 Tak. Każdy eksperyment dzieli odwiedzających niezależnie, więc ramię w jednym eksperymencie nic nie mówi o ramieniu w innym.
 
 </Question>
-<Question title="Czy mogę uruchomić lub zatrzymać eksperyment z CMS?">
+<Question title="Czy mogę uruchomić lub zatrzymać eksperyment z Studio?">
 
-Tak, na stronie **Experiments** w dashboardzie. Aplikacja dostaje zmianę przez [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) (`intlayer live`), bez rebuilda. Eksperyment z dashboardu jest stosowany przed regułami z `intlayer.config.ts`. Bez `intlayer live` zmianę zastosuje następny `intlayer build` z kluczem dostępu.
+Tak, na stronie **Experiments** w dashboardzie. Aplikacja dostaje zmianę przez [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) (`intlayer live`), bez rebuilda. Eksperyment z dashboardu jest stosowany przed regułami z `intlayer.config.ts`. Bez `intlayer live` zmianę zastosuje następny `intlayer build` z kluczem dostępu.
 
 </Question>
 <Question title="Czy celem może być strona zamiast kliknięcia?">

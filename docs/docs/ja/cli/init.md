@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer init：プロジェクトに Intlayer を導入"
 description: "intlayer init を実行して既存のプロジェクトに Intlayer を追加します。フレームワークや現在の i18n ライブラリを検出し、パッケージをインストールし、設定を書き込み、バンドラーを接続します。"
@@ -68,7 +68,7 @@ bunx intlayer init
 
 `intlayer init` は既存のプロジェクトに Intlayer を追加します。フレームワーク、パッケージマネージャー、すでに使っている i18n ライブラリを検出し、パッケージのインストールとセットアップを自動で行います。完了したら、フレームワークのガイドに沿ってコンテンツを宣言してください。
 
-それ以外（AI 翻訳、CI ワークフロー、エージェント用 skills、MCP サーバー、エディターツール、CMS、ビジュアルエディター、アナリティクス、データベース、インフラ）はオプションです。[`--interactive` のチェックリスト](#インタラクティブモード)で選ぶか、[専用のサブコマンド](#手順ごとのセットアップ)を実行してください。
+それ以外（AI 翻訳、CI ワークフロー、エージェント用 skills、MCP サーバー、エディターツール、Studio、ビジュアルエディター、アナリティクス、データベース、インフラ）はオプションです。[`--interactive` のチェックリスト](#インタラクティブモード)で選ぶか、[専用のサブコマンド](#手順ごとのセットアップ)を実行してください。
 
 ## 目次
 
@@ -128,7 +128,7 @@ npx intlayer init --interactive
    - **Codebase**: パッケージ、プロジェクトのセットアップ、AI 翻訳、GitHub Actions ワークフロー
    - **DevTools**: VS Code 拡張機能、lint ルール、Prettier プラグイン、Chrome 拡張機能
    - **コーディングアシスタント**: AI skills、MCP サーバー、エディター LSP
-   - **CMS**: CMS へのログイン、ローカルのビジュアルエディター、アナリティクス、データベース、git リポジトリ、インフラ（デスクトップアプリまたはセルフホスティング）
+   - **Studio**: Studio へのログイン、ローカルのビジュアルエディター、アナリティクス、データベース、git リポジトリ、インフラ（デスクトップアプリまたはセルフホスティング）
 2. Web アプリの**ロケールルーティング**（`--routing` と同じ）。
 3. **コンテンツの宣言方法**（`--content` と同じ）: レイアウト、その形式、JSON カタログの場合はメッセージ構文。
 
@@ -176,11 +176,11 @@ npx intlayer init --interactive
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI エージェント用 skills としての Intlayer ドキュメント                                               |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer の MCP サーバー                                                                              |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ブラウザー拡張機能のストアページを開きます                                                   |
-| `intlayer init cms`                                                            | ブラウザー経由で Intlayer CMS にログインし、認証情報を `.env` に保存します                            |
+| `intlayer init studio`                                                         | ブラウザー経由で Intlayer Studio にログインし、認証情報を `.env` に保存します                         |
 | `intlayer init editor`                                                         | `intlayer-editor` を開発依存関係としてインストールし、設定でエディターを有効にします                  |
 | `intlayer init analytics`                                                      | `@intlayer/analytics` をインストールし、表示されたコンテンツの計測と A/B テストを可能にします         |
 | `intlayer init database`                                                       | `@intlayer/db` と `zod` をインストールし、アプリのデータを多言語テーブルに保存できるようにします      |
-| `intlayer init repository`                                                     | ブラウザー経由で git リポジトリを CMS プロジェクトに接続し、ビルド設定を行います                      |
+| `intlayer init repository`                                                     | ブラウザー経由で git リポジトリを Studio プロジェクトに接続し、ビルド設定を行います                   |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | デスクトップアプリまたはセルフホストのスタック                                                        |
 
 ### AI エージェントや CI ジョブから実行する

@@ -112,3 +112,27 @@ export const getStringValue = (node: unknown): string | undefined => {
 
   return undefined;
 };
+
+/**
+ * Removes a section the migration emptied, unless comments are attached to
+ * it: they may describe other sections.
+ */
+export const removeEmptiedSection = (
+  configObject: ObjectExpression,
+  name: string
+): void => {
+  const property = findProperty(configObject, name);
+  const value = getPropertyValue(property);
+  const hasComments = Boolean(
+    (property as { comments?: unknown[] } | undefined)?.comments?.length
+  );
+
+  if (
+    property &&
+    n.ObjectExpression.check(value) &&
+    value.properties.length === 0 &&
+    !hasComments
+  ) {
+    removeProperty(configObject, property);
+  }
+};

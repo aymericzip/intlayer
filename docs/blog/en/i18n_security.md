@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "i18n Security: Learn about Content Tampering, XSS and Supply Chain Risks"
 description: "Who can change the text on your site? Attack surfaces, advisories, patch speed and supply chain data for ten i18n libraries, and how a compiled approach like Intlayer compares."
@@ -202,7 +202,7 @@ The [`file()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dic
 
 ### CMS and live sync
 
-The [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) brings back the remote model, with two paths to production:
+The [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) brings back the remote model, with two paths to production:
 
 - **Pulled at build time.** When the build has CMS credentials, remote dictionaries are merged with local ones. An edit reaches users at the next deployment, without a commit.
 - **Fetched at runtime.** With `importMode: "fetch"` and the live sync server, an edit reaches users without a build. Serve live sync over HTTPS and treat it as production infrastructure.

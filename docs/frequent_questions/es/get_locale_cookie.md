@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 4
 title: Cómo recuperar la configuración regional desde las cookies / encabezados
 description: "Lee la locale actual desde las cookies o las cabeceras de la petición con Intlayer, en el servidor o en un middleware, para mostrar el idioma correcto."
@@ -11,7 +11,6 @@ keywords:
   - configuración regional
   - hook
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -56,8 +55,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-También existe un hook `useLocaleCookie` que solo resuelve el valor de la cookie.
 
 ## Configuración manual de la cookie
 

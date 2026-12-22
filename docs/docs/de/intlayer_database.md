@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: Mehrsprachige Tabellen mit KI-Übersetzung"
 description: "Speichere Produkte, Artikel und Benutzerinhalte in typisierten, mit zod deklarierten Tabellen. Auto Fill übersetzt mehrsprachige Felder und Benutzer können eigene Datensätze im Browser oder in einer React-Native-App bearbeiten."
@@ -12,7 +12,7 @@ keywords:
   - Benutzereigene Datensätze
   - A/B-Tests
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database speichert die Daten deiner Anwendung (Produkte, Artikel, Restaurantseiten) in typisierten Tabellen. Mehrsprachige Felder werden von [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/autoFill.md) übersetzt. Du deklarierst die Tabellen mit zod in `intlayer.config.ts`, liest und schreibst sie mit dem Client `@intlayer/db` und bearbeitest sie im [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md).
+Intlayer Database speichert die Daten deiner Anwendung (Produkte, Artikel, Restaurantseiten) in typisierten Tabellen. Mehrsprachige Felder werden von [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/autoFill.md) übersetzt. Du deklarierst die Tabellen mit zod in `intlayer.config.ts`, liest und schreibst sie mit dem Client `@intlayer/db` und bearbeitest sie in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md).
 
 > Intlayer Database befindet sich in der Vorschau: `@intlayer/db` ist noch nicht auf npm veröffentlicht und die API kann sich ändern.
 
@@ -40,9 +40,9 @@ Intlayer Database speichert die Daten deiner Anwendung (Produkte, Artikel, Resta
 <AccordionGroup>
 <Accordion header="Inhalte und Daten an einem Ort">
 
-Die Texte deiner Oberfläche werden als [Dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md) in deiner Codebase deklariert. Deine Daten (Produkte, Artikel und Beiträge deiner Benutzer) ändern sich täglich und gehören nicht in den Code. Meist liegen sie in einem zweiten CMS oder einer eigenen Datenbank mit eigenem Übersetzungsprozess.
+Die Texte deiner Oberfläche werden als [Dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md) in deiner Codebase deklariert. Deine Daten (Produkte, Artikel und Beiträge deiner Benutzer) ändern sich täglich und gehören nicht in den Code. Meist liegen sie in einem zweiten Studio oder einer eigenen Datenbank mit eigenem Übersetzungsprozess.
 
-Mit Intlayer Database liegen beide im selben Projekt: gleiche Locales, gleiches CMS, gleiches Auto Fill und gleicher Zugriffsschlüssel.
+Mit Intlayer Database liegen beide im selben Projekt: gleiche Locales, gleiches Studio, gleiches Auto Fill und gleicher Zugriffsschlüssel.
 
 </Accordion>
 <Accordion header="Automatisch übersetzt">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Zugriffsschlüssel einrichten">
 
-Erstelle einen Zugriffsschlüssel im [Intlayer CMS](https://app.intlayer.org/projects#access-keys) und füge ihn deiner `.env` hinzu:
+Erstelle einen Zugriffsschlüssel in [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) und füge ihn deiner `.env` hinzu:
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Füge `--dry-run` hinzu, um Änderungen ohne Anwendung anzuzeigen. Jede CMS-Umgebung hat eigene Tabellen und Daten.
+Füge `--dry-run` hinzu, um Änderungen ohne Anwendung anzuzeigen. Jede Studio-Umgebung hat eigene Tabellen und Daten.
 
 </Step>
 <Step number={5} title="Client erstellen">
@@ -307,7 +307,7 @@ Optionen von `createDB`:
 | `variant`                  | Standardvariante für jeden Lesevorgang (siehe [Datensatzvarianten](#datensatzvarianten))                        |
 | `schemas`                  | Deine zod-Schemas: Schreibvorgänge werden zuerst lokal validiert, einschließlich `refine` und `transform`       |
 | `auth`                     | Angemeldeter Benutzer aus `createEndUserAuth()` (siehe [Benutzereigene Datensätze](#benutzereigene-datensatze)) |
-| `backendURL`               | Backend-URL, standardmäßig `cms.backendURL`                                                                     |
+| `backendURL`               | Backend-URL, standardmäßig `studio.backendURL`                                                                  |
 | `clientId`, `clientSecret` | Zugriffsschlüssel, standardmäßig `auth.clientId` und `INTLAYER_CLIENT_SECRET`                                   |
 
 ## Benutzereigene Datensätze
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Option von `translatable()`                    | Wirkung                                                           |
 | ---------------------------------------------- | ----------------------------------------------------------------- |
-| `format`: `'text'`, `'markdown'` oder `'html'` | Im CMS verwendeter Editor und Anweisung an die KI                 |
+| `format`: `'text'`, `'markdown'` oder `'html'` | Im Studio verwendeter Editor und Anweisung an die KI              |
 | `autoFill: false`                              | Ein Wert pro Locale, nur manuell geschrieben (lokalisierte Slugs) |
 
 Mit `locale` ist ein übersetzbares Feld ein `string`. Ohne diese Angabe ist es ein Objekt mit einem Wert pro Locale:

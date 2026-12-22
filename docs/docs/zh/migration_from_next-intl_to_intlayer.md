@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "从 next-intl 迁移到 Intlayer"
 description: "逐步将 Next.js 应用从 next-intl 迁移到 Intlayer，先使用 @intlayer/next-intl 适配器，确保不破坏现有代码。"
@@ -55,9 +55,9 @@ Intlayer 也是 i18n 生态中**开发最活跃的**解决方案，问题修复�
 </Accordion>
 <Accordion header="自动化">
 
-使用自动化在 CI/CD 流水线中自动进行翻译，使用您选择的 LLM，直接使用您自有的 AI 提供商 API 计费。Intlayer 还提供**编译器**来自动提取内容，以及一个 [web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)来帮助**后台翻译**。
+使用自动化在 CI/CD 流水线中自动进行翻译，使用您选择的 LLM，直接使用您自有的 AI 提供商 API 计费。Intlayer 还提供**编译器**来自动提取内容，以及一个 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)来帮助**后台翻译**。
 
-- [web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="性能">
@@ -67,10 +67,10 @@ Intlayer 也是 i18n 生态中**开发最活跃的**解决方案，问题修复�
 </Accordion>
 <Accordion header="与非开发人员的协作">
 
-Intlayer 不仅仅是一个 i18n 解决方案，它提供了一个**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)**和一个**[完整的 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)** 来帮助您**实时**管理多语言内容，使与翻译人员、文案和其他团队成员的协作无缝进行。内容可以本地和/或远程存储。
+Intlayer 不仅仅是一个 i18n 解决方案，它提供了一个**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)**和**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** 来帮助您**实时**管理多语言内容，使与翻译人员、文案和其他团队成员的协作无缝进行。内容可以本地和/或远程存储。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
-- [完整的 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -85,7 +85,7 @@ Intlayer 不仅仅是一个 i18n 解决方案，它提供了一个**自托管的
 
 您可以保留现有的 `useTranslations`、`getTranslations`、`NextIntlClientProvider` 等，**唯一的变化是导入路径**。无需重构调用签名、属性形状或组件结构。
 
-随着时间的推移，您可以选择将各个文件迁移到 Intlayer 更丰富的 `.content.ts` 格式，以解锁可视化编辑器、CMS 和按组件内容作用域的功能，但这一步完全是可选的，可以逐步进行。
+随着时间的推移，您可以选择将各个文件迁移到 Intlayer 更丰富的 `.content.ts` 格式，以解锁可视化编辑器、Intlayer Studio 和按组件内容作用域的功能，但这一步完全是可选的，可以逐步进行。
 
 ## 目录
 
@@ -124,7 +124,7 @@ bunx intlayer init --interactive
 - 用适配器插件包裹 `next.config.ts`
 - 不改动你的路由、provider 和 layout
 
-使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 Studio。
 
 > AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
 
@@ -236,7 +236,7 @@ export default withIntlayer(nextConfig);
 
 ## 完整迁移
 
-下面的步骤是可选的，可以逐步执行。它们解锁了 Intlayer 的完整功能集：可视化编辑器、CMS、类型化内容文件、AI 驱动的翻译等。
+下面的步骤是可选的，可以逐步执行。它们解锁了 Intlayer 的完整功能集：可视化编辑器、Intlayer Studio、类型化内容文件、AI 驱动的翻译等。
 
 <Steps>
 <Step number={5} title="显式导入重命名（可选）" isOptional={true}>
@@ -365,7 +365,7 @@ Intlayer 使用模块扩展来为您的翻译键提供完整的 TypeScript intel
 ## 进一步了解
 
 - [Intlayer Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 - [Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
 - [Intlayer with Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_16.md)

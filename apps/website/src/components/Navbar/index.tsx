@@ -9,7 +9,7 @@ import { LogoWithText } from '@intlayer/design-system/logo';
 import { Navbar as UINavBar } from '@intlayer/design-system/navbar';
 import {
   App_Auth_Demo_Path,
-  App_Dashboard,
+  Studio_Origin,
 } from '@intlayer/design-system/routes';
 import { DiscordLogo } from '@intlayer/design-system/social-networks';
 import { TechLogos } from '@intlayer/design-system/tech-logo';
@@ -56,17 +56,18 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
   const pathWithoutLocale = getPathWithoutLocale(pathname, availableLocales);
   const { isMobile } = useDevice();
   const router = useRouter();
-  const [hasVisitedApp, setHasVisitedApp] = usePersistedStore<boolean>(
+  // Preserve the first-visit demo preference across the Studio rename.
+  const [hasVisitedStudio, setHasVisitedStudio] = usePersistedStore<boolean>(
     'hasVisitedApp',
     false
   );
 
-  const handleAppLinkClick = (e: MouseEvent) => {
-    if (!hasVisitedApp) {
-      setHasVisitedApp(true);
+  const handleStudioLinkClick = (e: MouseEvent) => {
+    if (!hasVisitedStudio) {
+      setHasVisitedStudio(true);
       if (!isAuthenticated) {
         e.preventDefault();
-        window.location.href = `${App_Dashboard}${App_Auth_Demo_Path}`;
+        window.location.href = `${Studio_Origin}${App_Auth_Demo_Path}`;
       }
     }
   };
@@ -219,7 +220,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             preload="viewport"
             variant="invisible-link"
             className="flex px-4 py-0.5 text-sm text-nowrap aria-[current]:bg-current/0"
-            onClick={id?.value === 'dashboard' ? handleAppLinkClick : undefined}
+            onClick={id?.value === 'studio' ? handleStudioLinkClick : undefined}
           >
             {title}
           </Link>
@@ -238,7 +239,7 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             preload="viewport"
             variant="invisible-link"
             className="w-full p-3 text-center leading-10 text-nowrap transition hover:font-bold aria-selected:font-bold"
-            onClick={id?.value === 'dashboard' ? handleAppLinkClick : undefined}
+            onClick={id?.value === 'studio' ? handleStudioLinkClick : undefined}
           >
             {title}
           </Link>

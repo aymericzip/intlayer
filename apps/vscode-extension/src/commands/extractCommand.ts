@@ -1,4 +1,4 @@
-import { relative, resolve } from 'node:path';
+import { relative } from 'node:path';
 import {
   detectPackageName,
   extractContent,
@@ -8,9 +8,9 @@ import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
-import { normalizePath } from '@intlayer/config/utils';
+import { buildExtractableFilesList } from '@intlayer/engine/utils';
 import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
-import { RelativePattern, Uri, window, workspace } from 'vscode';
+import { type Uri, window, workspace } from 'vscode';
 import { resolveProjectDirOrPick } from '../utils/findProjectRoot';
 import { getConfigurationOptions } from '../utils/getConfiguration';
 
@@ -28,7 +28,6 @@ export const extractCommand = async (resource?: Uri): Promise<void> => {
   const configuration = getConfiguration(configOptions);
 
   const { baseDir } = configuration.system;
-  const { codeDir, excludedPath, traversePattern } = configuration.build;
 
   const packageName: PackageName = detectPackageName(baseDir);
 
@@ -37,88 +36,16 @@ export const extractCommand = async (resource?: Uri): Promise<void> => {
   if (resource) {
     filesToTransform = [resource.fsPath];
   } else {
-    // Safely handle arrays (fallback to defaults if undefined)
-    const traverseArr = Array.isArray(traversePattern) ? traversePattern : [];
-    const excludeArr = Array.isArray(excludedPath) ? excludedPath : [];
-    const codeDirArr = Array.isArray(codeDir) ? codeDir : ['.'];
-
-    // Separate positive and negative patterns
-    const positivePatterns = traverseArr.filter(
-      (pattern) => typeof pattern === 'string' && !pattern.startsWith('!')
-    );
-    const negativePatterns = traverseArr
-      .filter(
-        (pattern) => typeof pattern === 'string' && pattern.startsWith('!')
-      )
-      .map((pattern) => pattern.slice(1));
-
-    if (positivePatterns.length === 0) {
-      positivePatterns.push('**/*.{tsx,jsx,vue,svelte,astro,ts,js}');
-    }
-
-    // Format the include and exclude strings for VS Code GlobPattern
-    const includeGlob =
-      positivePatterns.length === 1
-        ? positivePatterns[0]
-        : `{${positivePatterns.join(',')}}`;
-
-    const combinedExcludes = [...excludeArr, ...negativePatterns].filter(
-      Boolean
-    );
-    const excludeGlob =
-      combinedExcludes.length === 0
-        ? null
-        : combinedExcludes.length === 1
-          ? combinedExcludes[0]
-          : `{${combinedExcludes.join(',')}}`;
-
-    // Helper: check if a resolved dir path is itself excluded (e.g. codeDir points into a dist folder)
-    const isDirExcluded = (dirPath: string): boolean =>
-      combinedExcludes.some((pattern) => {
-        // Extract literal path segments from the glob (ignore wildcard segments)
-        const segments = pattern
-          .split('/')
-          .filter((segment) => !segment.includes('*') && segment.length > 0);
-        // `resolve` yields `\` separators on Windows
-        const parts = normalizePath(dirPath).split('/');
-
-        return segments.some((seg) => parts.includes(seg));
-      });
-
-    // Fetch files for every directory mapping correctly to Uri to avoid "Illegal base/pattern"
-    const urisArrays = await Promise.all(
-      codeDirArr
-        .filter((dir) => !isDirExcluded(resolve(baseDir, String(dir))))
-        .map((dir) => {
-          // Guarantee an absolute path and convert to URI for strict VS Code compliance
-          const absoluteDir = resolve(baseDir, String(dir));
-          const baseUri = Uri.file(absoluteDir);
-
-          const searchPattern = new RelativePattern(baseUri, includeGlob);
-          const excludePattern = excludeGlob
-            ? new RelativePattern(baseUri, excludeGlob)
-            : null;
-
-          return workspace.findFiles(searchPattern, excludePattern);
-        })
-    );
-
-    // Flatten and deduplicate files based on their absolute paths
-    const allUris = urisArrays.flat();
-    const uniqueUris = Array.from(
-      new Map(allUris.map((uri) => [uri.fsPath, uri])).values()
-    );
+    // The files `intlayer extract` reads: the most precise rule decides
+    const filePaths = buildExtractableFilesList(configuration);
 
     const activeFilePath = window.activeTextEditor?.document.uri.fsPath;
 
-    const items = uniqueUris.map((uri) => {
-      const relPath = relative(baseDir, uri.fsPath);
-      return {
-        label: relPath,
-        description: uri.fsPath,
-        picked: uri.fsPath === activeFilePath,
-      };
-    });
+    const items = filePaths.map((filePath) => ({
+      label: relative(baseDir, filePath),
+      description: filePath,
+      picked: filePath === activeFilePath,
+    }));
 
     if (items.length === 0) {
       await window.showInformationMessage(

@@ -1,25 +1,30 @@
-export const MAIN_DIR = '.intlayer/main';
+import type { SystemConfig } from '@intlayer/types/config';
 
-export const DICTIONARIES_DIR = '.intlayer/dictionary';
+/** Directory of every generated file, relative to the base directory. */
+export const INTLAYER_DIR = '.intlayer';
 
-export const MASKS_DIR = '.intlayer/mask';
+/** Generated folders of `SystemConfig`, each derived from `system.dir`. */
+export type SystemDirectoryField = Exclude<
+  keyof SystemConfig,
+  'baseDir' | 'dir' | 'outputFormat'
+>;
 
-export const REMOTE_DICTIONARIES_DIR = '.intlayer/remote_dictionary';
-
-export const UNMERGED_DICTIONARIES_DIR = '.intlayer/unmerged_dictionary';
-
-export const DYNAMIC_DICTIONARIES_DIR = '.intlayer/dynamic_dictionary';
-
-export const FETCH_DICTIONARIES_DIR = '.intlayer/fetch_dictionary';
-
-export const TYPES_DIR = '.intlayer/types';
-
-export const MODULE_AUGMENTATION_DIR = '.intlayer/types';
-
-export const CONFIG_DIR = '.intlayer/config';
-
-export const CACHE_DIR = '.intlayer/cache';
-
-export const TEMP_DIR = '.intlayer/tmp';
-
-export const FLAGS_DIR = '.intlayer/flag';
+/**
+ * Name of each generated folder inside `system.dir`: the one place that
+ * declares the layout of `.intlayer`.
+ */
+export const SYSTEM_DIRECTORIES = {
+  mainDir: 'main',
+  dictionariesDir: 'dictionary',
+  unmergedDictionariesDir: 'unmerged_dictionary',
+  remoteDictionariesDir: 'remote_dictionary',
+  dynamicDictionariesDir: 'dynamic_dictionary',
+  fetchDictionariesDir: 'fetch_dictionary',
+  typesDir: 'types',
+  moduleAugmentationDir: 'types',
+  configDir: 'config',
+  cacheDir: 'cache',
+  tempDir: 'tmp',
+  flagsDir: 'flag',
+  navigationDir: 'navigation',
+} as const satisfies Record<SystemDirectoryField, string>;

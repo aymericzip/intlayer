@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Apakah next-intl Sudah Ketinggalan Zaman di Tahun 2026?
 description: next-intl telah menjadi standar untuk Next.js App Router. Namun di balik itu, beban runtime bundle dan manajemen namespace manual masih menjadi persoalan.
@@ -321,9 +321,9 @@ Mendeteksi dan menerjemahkan teks yang hilang menggunakan API key OpenAI, Anthro
 
 **CMS Visual yang Dapat Di-hosting Mandiri:**
 
-Gunakan [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) agar tim non-teknis bisa menyunting teks langsung dari antarmuka web dan menyimpannya ke Git.
+Gunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) agar tim non-teknis bisa menyunting teks langsung dari antarmuka web dan menyimpannya ke Git.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 **Lisensi Terbuka:**
 

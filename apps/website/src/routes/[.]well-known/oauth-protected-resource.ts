@@ -1,7 +1,7 @@
 import {
   AuthMd_Path,
   Backend_Root,
-  Website_Doc_IntlayerCMS,
+  Website_Doc_IntlayerStudio,
   Website_Home,
 } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
@@ -25,7 +25,7 @@ const protectedResourceMetadata = {
   resource: Backend_Root,
   authorization_servers: [Backend_Root],
   bearer_methods_supported: ['header'],
-  resource_documentation: Website_Doc_IntlayerCMS,
+  resource_documentation: Website_Doc_IntlayerStudio,
   resource_registration: `${Website_Home.replace(/\/$/, '')}${AuthMd_Path}`,
 } as const;
 

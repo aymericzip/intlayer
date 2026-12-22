@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 4
 title: كيفية استرجاع اللغة من الكوكيز / الرؤوس؟
 description: "اقرأ اللغة الحالية من ملفات تعريف الارتباط أو ترويسات الطلب باستخدام Intlayer، على الخادم أو في وسيط، لعرض اللغة الصحيحة."
@@ -11,7 +11,6 @@ keywords:
   - اللغة
   - هوك
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -56,8 +55,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-هناك أيضًا هوك `useLocaleCookie` الذي يحل فقط قيمة الكوكيز.
 
 ## تكوين الكوكيز يدويًا
 

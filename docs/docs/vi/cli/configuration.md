@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: lấy và đẩy cấu hình"
-description: "Dùng CLI Intlayer để in cấu hình đã giải quyết và đẩy lên Intlayer CMS, giúp bảng điều khiển và dự án luôn đồng bộ."
+description: "Dùng CLI Intlayer để in cấu hình đã giải quyết và đẩy lên Intlayer Studio, giúp bảng điều khiển và dự án luôn đồng bộ."
 keywords:
   - Cấu hình
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Tài liệu hóa `system.dir`, thay thế các thư mục của `system`"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Chuyển `codeDir` và `excludedPath` thành `code` và `exclude` của content rules trong `configuration migrate`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Chuyển `content`, `compiler`, `dictionary.fill` và các plugin sync thành content rules trong `configuration migrate`, và thêm `configuration explain`"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## Đẩy Cấu hình
 
-Lệnh `configuration push` tải cấu hình của bạn lên Intlayer CMS và trình chỉnh sửa. Bước này cần thiết để cho phép sử dụng từ điển từ xa trong Intlayer Visual Editor.
+Lệnh `configuration push` tải cấu hình của bạn lên Intlayer Studio và trình chỉnh sửa. Bước này cần thiết để cho phép sử dụng từ điển từ xa trong Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Vô hiệu hóa bộ nhớ đệm.
 - **`--ci`**: Chạy lệnh trong mọi dự án Intlayer của monorepo (hoặc chỉ dự án hiện tại khi chạy từ thư mục dự án). Thông tin xác thực theo từng dự án có thể được đưa vào qua `INTLAYER_PROJECT_CREDENTIALS`, một đối tượng JSON ánh xạ đường dẫn dự án tới `{ "clientId", "clientSecret" }`.
 
-Bằng cách đẩy cấu hình, dự án của bạn được tích hợp hoàn toàn với Intlayer CMS, cho phép quản lý từ điển liền mạch giữa các nhóm.
+Bằng cách đẩy cấu hình, dự án của bạn được tích hợp hoàn toàn với Intlayer Studio, cho phép quản lý từ điển liền mạch giữa các nhóm.
 
 ## Migrate Cấu hình
 
@@ -103,8 +109,11 @@ Lệnh `configuration migrate` chuyển các key v9 trong file cấu hình sang 
 
 Khi nâng cấp từ v9, hãy chạy `npx intlayer@latest upgrade` thay thế: lệnh này nâng cấp các package rồi chạy migration này.
 
-- Các key `editor` chuyển sang `auth`, `cms` và `liveSync`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` và `dictionary.fill` trở thành [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md). `content.codeDir`, `excludedPath`, `watch` và `formatCommand` chuyển sang `build`.
+- Lệnh migrate đổi tên `cms` thành `studio` và `liveSync` thành `liveContent`. Nếu cả hai section cùng tồn tại, lệnh giữ nguyên chúng để bạn tự gộp.
+- `build.outputFormat` chuyển sang `system`. `codeDir` và `excludedPath`, trong `content`, `build` hoặc `system`, trở thành `code` và `exclude` của content rules: chỉ các thư mục code nằm ngoài dự án trở thành rule, các thư mục khác bị bỏ vì dự án luôn được đọc.
+- Các thư mục của `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) trở thành `system.dir` khi chúng có chung thư mục cha, và bị xóa khi giữ giá trị mặc định.
+- Các key `editor` chuyển sang `auth`, `studio` và `liveContent`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` và `dictionary.fill` trở thành [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md). `watch` và `formatCommand` chuyển sang `build`.
 - Các plugin `syncJSON`, `syncPO`, `loadJSON` và `loadPO` trở thành content rules, import của chúng bị xóa, và các package cần gỡ cài đặt được liệt kê. `format: 'icu'` trở thành `next-intl`, `react-intl` hoặc `lingui` khi chỉ một trong số đó được cài.
 - Những gì không thể chuyển đổi, như một `contentDir` được tính toán lúc runtime, được giữ nguyên và báo cáo kèm lý do.
 

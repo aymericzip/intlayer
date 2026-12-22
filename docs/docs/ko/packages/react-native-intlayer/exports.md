@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: react-native-intlayer 패키지 문서
 description: Intlayer용 React Native 지원으로, 프로바이더, 훅, 폴리필 및 Metro 구성을 제공합니다.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "더 이상 사용되지 않는 export 제거"
   - version: 9.12.0
     date: 2026-12-12
     changes: "navigation 서브패스와 configMetroIntlayer의 navigation 옵션 추가"
@@ -64,7 +67,7 @@ import { IntlayerProvider } from "react-native-intlayer";
 | `useIntl`                                                                       | 현재 로케일에 바인딩된 `Intl` 객체로, 숫자, 날짜, 목록 포맷에 사용합니다. |
 | `t`                                                                             | 인라인 번역 헬퍼.                                                         |
 | `getIntlayer`, `getDictionary`                                                  | 명령형 콘텐츠 게터.                                                       |
-| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | 로케일 지속성 헬퍼.                                                       |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleStorage`                     | 로케일 지속성 헬퍼.                                                       |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";

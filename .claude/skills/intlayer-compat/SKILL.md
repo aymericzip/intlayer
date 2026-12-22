@@ -42,7 +42,7 @@ Migration guides also exist for Nuxt I18n, NGX Translate, Transloco, Svelte I18n
 
 ## Keep Existing Catalogs: Sync Plugins
 
-To keep the current library **and** its message files, register a sync plugin in the `plugins` of `intlayer.config.ts` instead of (or alongside) an adapter. Intlayer then manages the catalogs (AI fill, CI tests, CMS) without changing the rendering runtime.
+To keep the current library **and** its message files, register a sync plugin in the `plugins` of `intlayer.config.ts` instead of (or alongside) an adapter. Intlayer then manages the catalogs (AI fill, CI tests, Studio) without changing the rendering runtime.
 
 | Catalog format | Package                      | Plugins                |
 | -------------- | ---------------------------- | ---------------------- |

@@ -129,7 +129,7 @@ export class CrossFrameMessenger {
       // Intlayer messages silently dropped by the origin filter are extremely
       // hard to diagnose (the editor looks activated while the client never
       // reacts). Warn once per rejected origin so the misconfiguration —
-      // usually editorURL/cmsURL not matching the actual serving origin — is
+      // usually editor.url/studio.url not matching the actual serving origin — is
       // visible in the console.
       if (
         type.startsWith('INTLAYER') &&
@@ -137,7 +137,7 @@ export class CrossFrameMessenger {
       ) {
         this._warnedRejectedOrigins.add(event.origin);
         console.warn(
-          `[intlayer] Ignored editor message "${type}" from origin "${event.origin}" — not in allowed origins [${allowedOrigins.join(', ')}]. Check the editor.url / cms.url configuration.`
+          `[intlayer] Ignored editor message "${type}" from origin "${event.origin}" — not in allowed origins [${allowedOrigins.join(', ')}]. Check the editor.url / studio.url configuration.`
         );
       }
       return;

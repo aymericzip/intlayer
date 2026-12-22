@@ -481,9 +481,7 @@ export const intlayerCompiledUsage = (
     if (renameOptions) return renameOptions;
 
     const configuredImportMode =
-      intlayerConfig.build.importMode ??
-      intlayerConfig.dictionary?.importMode ??
-      IMPORT_MODE;
+      intlayerConfig.dictionary?.importMode ?? IMPORT_MODE;
     const importModeByDictionaryKey: Record<string, ImportMode> = {};
 
     for (const dictionary of Object.values(

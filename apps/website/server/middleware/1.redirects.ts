@@ -1,11 +1,13 @@
+import { Studio_Origin } from '@intlayer/design-system/routes';
+
 /**
  * Nitro production middleware — permanent redirects for moved or removed pages
- * and for cross-domain app routes.
+ * and for cross-domain Studio routes.
  *
  * Categories:
  *   1. Doc and blog pages whose URLs changed or were merged (preserve SEO equity)
  *   2. Removed blog pages → /blog
- *   3. App-domain shortcuts (/pricing, /dashboard, /admin, /auth/*)
+ *   3. Studio shortcuts (/pricing, /dashboard, /admin, /auth/*)
  *   4. Conventional sitemap locations → the sitemap index
  */
 /**
@@ -16,8 +18,6 @@
 type H3EventLike = {
   readonly path: string;
 };
-
-const APP_DOMAIN = 'https://app.intlayer.org';
 
 const LOCALE_RE = /^(\/[a-z]{2}(?:-[A-Z]{2})?)(\/.*|$)/;
 
@@ -45,6 +45,12 @@ const REMOVED_BLOG_SLUGS = new Set([
  * Key: former locale-agnostic path — Value: current locale-agnostic path.
  */
 const MOVED_PATHS = new Map<string, string>([
+  ['/cms', '/studio'],
+  ['/cms.md', '/studio'],
+  ['/doc/concept/cms', '/doc/concept/studio'],
+  ['/doc/concept/cms.md', '/doc/concept/studio.md'],
+  ['/doc/raw/concept/cms', '/doc/raw/concept/studio'],
+  ['/doc/raw/concept/cms.md', '/doc/raw/concept/studio'],
   ['/frequent-questions/bun-set-up', '/frequent-questions'],
   ['/frequent-questions/esbuild-error', '/frequent-questions'],
   [
@@ -77,6 +83,13 @@ const MOVED_PATHS = new Map<string, string>([
   // The `intlayer-cli` wrapper package was removed in favour of `@intlayer/cli`.
   ['/doc/packages/intlayer-cli', '/doc/packages/@intlayer/cli/exports'],
   ['/doc/packages/intlayer-cli/exports', '/doc/packages/@intlayer/cli/exports'],
+  // Removed in v10: `await getIntlayer` and the `defaultLocale` / `locales`
+  // exports replace them.
+  [
+    '/doc/packages/intlayer/getIntlayerAsync',
+    '/doc/packages/intlayer/getIntlayer',
+  ],
+  ['/doc/packages/intlayer/getConfiguration', '/doc/concept/configuration'],
   ['/blog/i18n-meaning', '/blog/what-is-internationalization'],
   // Same intent as the blog guides: Intlayer layered on top of the library.
   ['/doc/next-intl', '/blog/intlayer-with-next-intl'],
@@ -131,8 +144,8 @@ const MOVED_PATHS = new Map<string, string>([
   ],
 ]);
 
-/** Website paths that live on the app domain under the same path. */
-const APP_SHORTCUT_PATHS = new Set([
+/** Website paths that live on the Studio domain under the same path. */
+const STUDIO_SHORTCUT_PATHS = new Set([
   '/pricing',
   '/onboarding',
   '/auth/login',
@@ -190,18 +203,18 @@ export default (event: H3EventLike): Response | void => {
     return redirect(`${locale}/blog${search}`);
   }
 
-  // ── 3. App-domain shortcuts ────────────────────────────────────────────────
-  if (APP_SHORTCUT_PATHS.has(rest))
-    return redirect(`${APP_DOMAIN}${rest}${search}`);
+  // ── 3. Studio shortcuts ────────────────────────────────────────────────
+  if (STUDIO_SHORTCUT_PATHS.has(rest))
+    return redirect(`${Studio_Origin}${rest}${search}`);
 
-  // /dashboard → https://app.intlayer.org
-  // /dashboard/:path* → https://app.intlayer.org/:path*
-  if (rest === '/dashboard') return redirect(`${APP_DOMAIN}${search}`);
-  if (rest.startsWith('/dashboard/'))
-    return redirect(`${APP_DOMAIN}${rest.slice('/dashboard'.length)}${search}`);
+  if (rest === '/dashboard' || rest.startsWith('/dashboard/')) {
+    return redirect(
+      `${Studio_Origin}${rest.slice('/dashboard'.length)}${search}`
+    );
+  }
 
-  // /admin → https://app.intlayer.org/admin
-  // /admin/:path* → https://app.intlayer.org/admin/:path*
+  // /admin → https://studio.intlayer.org/admin
+  // /admin/:path* → https://studio.intlayer.org/admin/:path*
   if (rest === '/admin' || rest.startsWith('/admin/'))
-    return redirect(`${APP_DOMAIN}${rest}${search}`);
+    return redirect(`${Studio_Origin}${rest}${search}`);
 };

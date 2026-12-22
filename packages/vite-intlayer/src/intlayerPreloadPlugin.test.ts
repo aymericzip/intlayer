@@ -19,7 +19,7 @@ const createConfig = (
   dictionariesPreload = true
 ): IntlayerConfig =>
   ({
-    build: { importMode, dictionariesPreload },
+    build: { dictionariesPreload },
     dictionary: { importMode },
     system: {
       dynamicDictionariesDir: DYNAMIC_DIR,
@@ -74,7 +74,7 @@ describe('intlayerPreload', () => {
       `${DYNAMIC_DIR}/landing.mjs`
     );
 
-    expect(result?.code).toMatch(/__intlayerLoader\(\)\s*\.then\(/);
+    expect(result?.code).toMatch(/__intlayerLoad\.then\(/);
   });
 
   it('preloads a fetch entry point so its live requests start in parallel', () => {
@@ -98,7 +98,7 @@ describe('intlayerPreload', () => {
       `${DYNAMIC_DIR}/landing.mjs`
     );
 
-    expect(result?.code).toMatch(/__intlayerLoader\(\)\s*\.then\(/);
+    expect(result?.code).toMatch(/__intlayerLoad\.then\(/);
     expect(result?.code).toContain(
       `export default ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER};`
     );

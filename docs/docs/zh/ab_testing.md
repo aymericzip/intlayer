@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B 测试：用 feature flags 进行内容实验"
 description: "使用 Intlayer 对内容运行 A/B 测试：在 intlayer.config.ts 中声明实验，并在 React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 或 vanilla JS 中为每个分组提供一个字典变体，没有闪烁，也没有 hydration 不匹配。"
@@ -281,7 +281,7 @@ getFlagDecision("cta-copy");
 - **重命名 `experiment`** 会重新分配所有分组：仅在想从头开始时这样做。
 - **两个 flag 使用相同的 `experiment` 名称**和相同的分组时，访客在两者中会进入同一分组。可用它来测试涉及多个 flag 的改动。
 
-在 `intlayer.config.ts` 中声明的实验通过 rebuild 修改。从仪表盘运行的实验通过 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 无需 rebuild 即可到达你的应用，下一次带访问密钥的 `intlayer build` 也会包含它们。
+在 `intlayer.config.ts` 中声明的实验通过 rebuild 修改。从仪表盘运行的实验通过 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 无需 rebuild 即可到达你的应用，下一次带访问密钥的 `intlayer build` 也会包含它们。
 
 ## 结束实验
 
@@ -314,9 +314,9 @@ getFlagDecision("cta-copy");
 可以。每个实验独立划分访客，因此某个实验的分组无法说明另一个实验的分组。
 
 </Question>
-<Question title="可以从 CMS 启动或停止实验吗？">
+<Question title="可以从 Studio 启动或停止实验吗？">
 
-可以，在仪表盘的 **Experiments** 页面操作。你的应用通过 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)（`intlayer live`）接收变更，无需 rebuild。仪表盘中的实验先于 `intlayer.config.ts` 的规则应用。没有 `intlayer live` 时，下一次带访问密钥的 `intlayer build` 会应用该更改。
+可以，在仪表盘的 **Experiments** 页面操作。你的应用通过 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)（`intlayer live`）接收变更，无需 rebuild。仪表盘中的实验先于 `intlayer.config.ts` 的规则应用。没有 `intlayer live` 时，下一次带访问密钥的 `intlayer build` 会应用该更改。
 
 </Question>
 <Question title="目标可以是页面而不是点击吗？">

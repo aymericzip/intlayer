@@ -105,22 +105,6 @@ export const routingSchema = z.object({
   domains: z.optional(z.record(z.string(), z.string())),
 });
 
-export const systemSchema = z.object({
-  baseDir: z.optional(z.string()),
-  moduleAugmentationDir: z.optional(z.string()),
-  unmergedDictionariesDir: z.optional(z.string()),
-  remoteDictionariesDir: z.optional(z.string()),
-  dictionariesDir: z.optional(z.string()),
-  dynamicDictionariesDir: z.optional(z.string()),
-  fetchDictionariesDir: z.optional(z.string()),
-  typesDir: z.optional(z.string()),
-  mainDir: z.optional(z.string()),
-  configDir: z.optional(z.string()),
-  cacheDir: z.optional(z.string()),
-  tempDir: z.optional(z.string()),
-  flagsDir: z.optional(z.string()),
-});
-
 /** Receives the issues of a `superRefine` check. */
 type IssueContext = Parameters<Parameters<typeof z.superRefine>[0]>[1];
 
@@ -202,6 +186,7 @@ const contentRuleShape = {
   priority: z.optional(z.number()),
   name: z.optional(z.string()),
   splitKeys: z.optional(z.union([z.boolean(), z.literal('key-prefix')])),
+  exclude: z.optional(z.array(z.string())),
 };
 
 /**
@@ -211,6 +196,24 @@ const contentRuleShape = {
 export const contentRuleSchema = z.looseObject(contentRuleShape).check(
   z.superRefine((rule, context) => {
     checkReplacedKeys('content', rule, context);
+
+    const codePatterns =
+      typeof rule.code === 'string' ? [rule.code] : (rule.code ?? []);
+
+    if (
+      Array.isArray(codePatterns) &&
+      codePatterns.some(
+        (pattern) => typeof pattern === 'string' && pattern.startsWith('!')
+      )
+    ) {
+      context.addIssue({
+        code: 'custom',
+        input: rule.code,
+        message:
+          'A `code` pattern cannot start with `!`: list the paths to leave out in the `exclude` of the rule.',
+        path: ['code'],
+      });
+    }
 
     for (const key of Object.keys(rule)) {
       if (Object.hasOwn(contentRuleShape, key)) continue;
@@ -318,7 +321,7 @@ export const editorSchema = z
     })
   );
 
-export const cmsSchema = z.object({
+export const studioSchema = z.object({
   enabled: z.optional(z.boolean()),
   url: optionalURLSchema,
   backendURL: optionalURLSchema,
@@ -327,7 +330,7 @@ export const cmsSchema = z.object({
   ),
 });
 
-export const liveSyncSchema = z.object({
+export const liveContentSchema = z.object({
   enabled: z.optional(z.boolean()),
   // An origin only: the live routes are always under `/_intlayer`
   url: z.optional(
@@ -369,20 +372,39 @@ export const aiSchema = z.object({
   dataSerialization: z.optional(z.enum(['json', 'toon'])),
 });
 
-export const buildSchema = z.object({
-  mode: z.optional(z.enum(['auto', 'manual'])),
-  optimize: z.optional(z.boolean()),
-  importMode: z.optional(z.enum(['static', 'dynamic', 'fetch'])),
-  traversePattern: z.optional(z.array(z.string())),
-  outputFormat: z.optional(z.array(z.enum(['cjs', 'esm']))),
-  cache: z.optional(z.boolean()),
-  require: z.optional(z.unknown()),
-  checkTypes: z.optional(z.boolean()),
-  codeDir: z.optional(z.array(z.string())),
-  excludedPath: z.optional(z.array(z.string())),
-  watch: z.optional(z.boolean()),
-  formatCommand: z.optional(z.string()),
-});
+/**
+ * Loose so that the v9 options reach the check below, which tells what
+ * replaces them.
+ */
+export const systemSchema = z
+  .looseObject({
+    baseDir: z.optional(z.string()),
+    dir: z.optional(z.string()),
+    outputFormat: z.optional(z.array(z.enum(['cjs', 'esm']))),
+  })
+  .check(
+    z.superRefine((system, context) =>
+      checkReplacedKeys('system', system, context)
+    )
+  );
+
+/** Loose so that the options moved to `system` are reported, not dropped. */
+export const buildSchema = z
+  .looseObject({
+    mode: z.optional(z.enum(['auto', 'manual'])),
+    optimize: z.optional(z.boolean()),
+    traversePattern: z.optional(z.array(z.string())),
+    cache: z.optional(z.boolean()),
+    require: z.optional(z.unknown()),
+    checkTypes: z.optional(z.boolean()),
+    watch: z.optional(z.boolean()),
+    formatCommand: z.optional(z.string()),
+  })
+  .check(
+    z.superRefine((build, context) =>
+      checkReplacedKeys('build', build, context)
+    )
+  );
 
 export const compilerSchema = z
   .looseObject({
@@ -723,8 +745,20 @@ export const intlayerConfigSchema = z
     system: z.optional(systemSchema),
     auth: z.optional(authSchema),
     editor: z.optional(editorSchema),
-    cms: z.optional(cmsSchema),
-    liveSync: z.optional(liveSyncSchema),
+    studio: z.optional(studioSchema),
+    cms: z.optional(
+      z.never({
+        error:
+          'Renamed to `studio` in v10. Run `npx intlayer config migrate` to update the configuration file.',
+      })
+    ),
+    liveContent: z.optional(liveContentSchema),
+    liveSync: z.optional(
+      z.never({
+        error:
+          'Renamed to `liveContent` in v10. Run `npx intlayer config migrate` to update the configuration file.',
+      })
+    ),
     analytics: z.optional(analyticsSchema),
     log: z.optional(logSchema),
     ai: z.optional(aiSchema),

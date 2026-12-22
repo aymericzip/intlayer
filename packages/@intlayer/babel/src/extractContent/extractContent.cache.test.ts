@@ -32,7 +32,7 @@ const configuration = {
     enabled: true,
     saveComponents: false,
   },
-  build: { importMode: 'static' },
+  build: {},
   editor: { enabled: false },
   system: {
     baseDir: temporaryDirectory,

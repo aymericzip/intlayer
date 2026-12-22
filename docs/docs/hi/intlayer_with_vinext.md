@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - Vite पर अपने Next.js ऐप का अनुवाद करने की संपूर्ण गाइड"
 description: "vinext के साथ Intlayer सेट करें, जो Vite पर Next.js API है: proxy.ts के साथ लोकेल रूटिंग, Server और Client Components, स्थानीयकृत मेटाडेटा, sitemap और Cloudflare Workers पर डिप्लॉयमेंट।"
 keywords:
@@ -74,17 +74,17 @@ Intlayer इस सेटअप में दो पैकेज के सा�
 </Accordion>
 <Accordion header="ऑटोमेशन">
 
-अपनी पसंद के LLM के साथ अपनी CI/CD पाइपलाइन में अनुवाद करें, जिसका खर्च आपका AI प्रदाता उठाता है। Intlayer कंटेंट एक्सट्रैक्शन को ऑटोमेट करने वाला **कंपाइलर** और **बैकग्राउंड में अनुवाद** करने वाला [वेब प्लेटफ़ॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) भी देता है।
+अपनी पसंद के LLM के साथ अपनी CI/CD पाइपलाइन में अनुवाद करें, जिसका खर्च आपका AI प्रदाता उठाता है। Intlayer कंटेंट एक्सट्रैक्शन को ऑटोमेट करने वाला **कंपाइलर** और **बैकग्राउंड में अनुवाद** करने वाला [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) भी देता है।
 
-- [वेब प्लेटफ़ॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [वेब प्लेटफ़ॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="गैर-डेवलपर्स के साथ स्केल करना">
 
-Intlayer **सेल्फ-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और **[पूर्ण CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)** देता है, ताकि आप अनुवादकों और कॉपीराइटर्स के साथ **रियल टाइम** में बहुभाषी कंटेंट प्रबंधित कर सकें। कंटेंट को लोकल और/या रिमोट रूप से स्टोर किया जा सकता है।
+Intlayer **सेल्फ-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** देता है, ताकि आप अनुवादकों और कॉपीराइटर्स के साथ **रियल टाइम** में बहुभाषी कंटेंट प्रबंधित कर सकें। कंटेंट को लोकल और/या रिमोट रूप से स्टोर किया जा सकता है।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
-- [पूर्ण CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Intlayer द्वारा जनरेट की गई फ़ाइलों 
 
 ### और आगे
 
-[विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) जोड़ें या [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) के साथ अपना कंटेंट बाहर रखें।
+[विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) जोड़ें या [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) के साथ अपना कंटेंट बाहर रखें।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 ## अक्सर पूछे जाने वाले प्रश्न
 
@@ -1091,7 +1091,7 @@ CI में `npx intlayer test` चलाएँ। जब किसी घो�
 </Question>
 <Question title="क्या Intlayer मुफ़्त और ओपन सोर्स है?">
 
-हाँ। Intlayer Apache 2.0 लाइसेंस के तहत ओपन सोर्स है, और लाइब्रेरी, CLI, विज़ुअल एडिटर और कंपाइलर व्यावसायिक उपयोग सहित मुफ़्त हैं। होस्टेड CMS एक वैकल्पिक सशुल्क सेवा है, और इसे [सेल्फ-होस्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) भी किया जा सकता है।
+हाँ। Intlayer Apache 2.0 लाइसेंस के तहत ओपन सोर्स है, और लाइब्रेरी, CLI, विज़ुअल एडिटर और कंपाइलर व्यावसायिक उपयोग सहित मुफ़्त हैं। होस्टेड Studio एक वैकल्पिक सशुल्क सेवा है, और इसे [सेल्फ-होस्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) भी किया जा सकता है।
 
 - [सेल्फ-होस्टिंग](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md)
 

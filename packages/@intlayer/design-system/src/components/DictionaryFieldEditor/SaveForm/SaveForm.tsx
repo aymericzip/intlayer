@@ -255,7 +255,6 @@ export const SaveForm: FC<DictionaryDetailsProps> = ({
               color="text"
               className={ACTION_BUTTON_CLASS_NAME}
               isLoading={isWriting}
-              onClick={handleSaveDictionaryConfirmation}
             >
               {confirmation.confirmButton.text}
             </FormButton>

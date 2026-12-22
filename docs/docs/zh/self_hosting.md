@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "使用 Docker 自托管 Intlayer"
 description: "在自己的基础设施上运行 Intlayer：桌面应用、一体化 Docker 容器或 Docker Compose 部署，无需云端账号。"
@@ -10,7 +10,7 @@ keywords:
   - Docker Compose
   - 桌面应用
   - Intlayer
-  - CMS
+  - Studio
   - 安装
   - 基础设施
 slugs:
@@ -51,7 +51,7 @@ Intlayer 可以完全运行在您自己的基础设施上，无需 Intlayer Clou
 <Tabs group="mode">
 <Tab label="桌面应用" value="desktop">
 
-基于 Tauri 构建的原生应用程序形式的 Intlayer 控制面板。它直接连接至 Intlayer Cloud (`https://app.intlayer.org`)，因此无需在本地托管后端服务。当您想要一个本地客户端而非浏览器标签页时，这是理想的选择。
+基于 Tauri 构建的原生应用程序形式的 Intlayer Studio。它直接连接至 Intlayer Cloud (`https://studio.intlayer.org`)，因此无需在本地托管后端服务。当您想要一个本地客户端而非浏览器标签页时，这是理想的选择。
 
 ### 安装
 
@@ -110,7 +110,7 @@ npx intlayer init infra --mode desktop
 
 | 服务        | 主机端口        | 用途                                                    |
 | ----------- | --------------- | ------------------------------------------------------- |
-| **app**     | `3000`          | 控制面板（CMS 界面）                                    |
+| **app**     | `3000`          | 控制面板（Studio 界面）                                 |
 | **backend** | `3100`          | REST API（`/health` 健康检查接口）                      |
 | **mongo**   | 仅内部访问      | MongoDB 8 单节点副本集 `rs0`                            |
 | **redis**   | 仅内部访问      | 任务队列（BullMQ）与缓存                                |
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 安装程序会询问以下内容（按 Enter 接受建议值，所有答案之后都可以在文件中修改）：
 
-- Intlayer 对外提供服务的**域名**。留空则保持使用 `localhost`。若填写 `example.org` 这样的域名，它会建议控制面板使用 `https://cms.example.org`、API 使用 `https://back.example.org`，并写入 `DOMAIN`、`APP_URL` 和 `BACKEND_URL`。后续步骤参见[自定义域名](#自定义域名)。
+- Intlayer 对外提供服务的**域名**。留空则保持使用 `localhost`。若填写 `example.org` 这样的域名，它会建议控制面板使用 `https://studio.example.org`、API 使用 `https://back.example.org`，并写入 `DOMAIN`、`APP_URL` 和 `BACKEND_URL`。后续步骤参见[自定义域名](#自定义域名)。
 - **邮件服务**：Resend（API 密钥）或 SMTP 中继（主机、端口、凭据），以及发件人地址。此步骤可以跳过，稍后手动配置。
 - 可选的 **OpenAI API 密钥**，用于 AI 功能。
 
@@ -444,7 +444,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,14 +457,14 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-然后在容器前放置一个启用 TLS 的反向代理：`cms.example.org` → 端口 `3000`，`back.example.org` → `3100`。这两个主机必须共享 `DOMAIN` 后缀，因为会话 Cookie 的作用域限定在该域名。
+然后在容器前放置一个启用 TLS 的反向代理：`studio.example.org` → 端口 `3000`，`back.example.org` → `3100`。这两个主机必须共享 `DOMAIN` 后缀，因为会话 Cookie 的作用域限定在该域名。
 
 ### 可选变量（未配置时相关功能优雅降级）
 
@@ -551,10 +551,10 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     /**
-     * URL of the self-hosted CMS dashboard.
-     * Default: https://app.intlayer.org
+     * URL of the self-hosted Studio.
+     * Default: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
@@ -593,7 +593,7 @@ const cms = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     backendURL: process.env.INTLAYER_BACKEND_URL, // http://localhost:3100
   },
 });
@@ -610,9 +610,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## 相关参考链接
 
-- [Intlayer CMS 官方文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 - [项目配置参考指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [桌面客户端最新发布版本](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub 镜像：[`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all)，[`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend)，[`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend)；GHCR 镜像源：`ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost)：Dockerfile、`docker-compose.yml` 及 `.env.template` 配置文件模板

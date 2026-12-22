@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { createPublicClient } from './createPublicClient';
 
-const BACKEND_URL = 'https://back.intlayer.org';
+const BACKEND_URL = 'https://api.example.com';
 const CLIENT_ID = 'public_client_id';
 
 const config = {
   auth: { clientId: CLIENT_ID },
-  cms: { backendURL: BACKEND_URL },
-} as never;
+  studio: { backendURL: BACKEND_URL },
+} as const;
 
 /** Queues one JSON response per call, in order. */
 const mockFetch = (...payloads: { ok?: boolean; data: unknown }[]) => {
@@ -100,7 +100,7 @@ describe('createPublicClient', () => {
     const fetchMock = mockFetch({ data: { token: 'tok', expiresIn: 3600 } });
 
     const client = createPublicClient({
-      intlayerConfig: { cms: { backendURL: BACKEND_URL } } as never,
+      intlayerConfig: { studio: { backendURL: BACKEND_URL } },
     });
 
     expect(await client.getToken()).toBeNull();

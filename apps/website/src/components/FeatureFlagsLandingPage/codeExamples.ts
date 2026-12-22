@@ -45,7 +45,7 @@ export const Checkout = () => {
   switch: {
     fileName: 'Terminal',
     lang: 'bash',
-    code: `# Send the declared flags to the CMS
+    code: `# Send the declared flags to Studio
 npx intlayer config push
 
 # Run the app next to the live server

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "i18n 安全：内容篡改、XSS 与供应链风险"
 description: "谁能修改你网站上的文字？本文对比十种 i18n 库的攻击面、安全公告、补丁速度及供应链数据，并分析 Intlayer 编译方案的差异。"
@@ -202,7 +202,7 @@ Paraglide、Lingui 等编译型替代方案也具备部分特性。要声称 Int
 
 ### CMS 与实时同步
 
-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 重新引入了远程模型，有两条进入生产的路径：
+[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 重新引入了远程模型，有两条进入生产的路径：
 
 - **构建时拉取。**构建持有 CMS 凭据时，远程词典会与本地词典合并。修改在下次部署时触达用户，无需提交。
 - **运行时获取。**使用 `importMode: "fetch"` 和实时同步服务器，修改无需构建就能触达用户。通过 HTTPS 提供实时同步，并将其视为生产基础设施。

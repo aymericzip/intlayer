@@ -134,9 +134,9 @@ See complete tutorial: [ترجمة Vite و React باستخدام Intlayer](http
 
 - **React / JSX / TSX**: يتم التعامل معها بشكل أصلي.
 
-- **Vue**: تتم معالجته بواسطة `vue-intlayer/compiler`، المضمّن في `vue-intlayer`.
+- **Vue**: تتم معالجته بواسطة `@intlayer/vue-compiler`، المضمّن في `vue-intlayer`.
 
-- **Svelte**: تتم معالجته بواسطة `svelte-intlayer/compiler`، المضمّن في `svelte-intlayer`.
+- **Svelte**: تتم معالجته بواسطة `@intlayer/svelte-compiler`، المضمّن في `svelte-intlayer`.
 
 - **Vue مع Pug** (`<template lang="pug">`): يُقرأ عبر حزمة `pug` التي يثبّتها مشروعك أصلًا لتجميعه.
 

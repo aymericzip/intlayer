@@ -27,11 +27,10 @@ import type {
   UpdateExperimentParams,
   UpdateExperimentResult,
 } from '@intlayer/backend-contract/experiment';
-import { cms } from '@intlayer/config/built';
-import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
+import { getBackendURL } from '../getBackendURL';
 
 /** Prefix of the routes, checked against the backend contract. */
 const experimentGroup = {
@@ -60,8 +59,7 @@ export const getExperimentAPI = (
   authAPIOptions: FetcherOptions = {},
   intlayerConfig?: IntlayerConfig
 ) => {
-  const backendURL =
-    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
+  const backendURL = getBackendURL(intlayerConfig);
 
   /** Lists the experiments of the selected environment. */
   const getExperiments = async (otherOptions: FetcherOptions = {}) =>
@@ -262,7 +260,7 @@ export const getExperimentAPI = (
 };
 
 /**
- * Authenticated `experiment` endpoint bound to an Intlayer CMS authenticator.
+ * Authenticated `experiment` endpoint bound to an Intlayer Studio authenticator.
  *
  * Pass an authenticator created with `createIntlayerCMS`, or omit it to use
  * the build-time configuration (`@intlayer/config/built`).

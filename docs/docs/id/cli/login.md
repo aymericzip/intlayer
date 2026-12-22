@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login: masuk ke CMS"
-description: Pelajari cara menggunakan perintah login Intlayer CLI untuk mengautentikasi dengan Intlayer CMS dan memperoleh kredensial akses.
+title: "intlayer login: masuk ke Studio"
+description: Pelajari cara menggunakan perintah login Intlayer CLI untuk mengautentikasi dengan Intlayer Studio dan memperoleh kredensial akses.
 keywords:
   - CLI
   - Login
   - Autentikasi
-  - CMS
+  - Studio
   - Intlayer
   - Kredensial
 slugs:
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Deskripsi
 
-Perintah `login` dari Intlayer CLI memungkinkan Anda untuk mengautentikasi dengan Intlayer CMS. Perintah ini secara otomatis membuka browser default Anda untuk menyelesaikan proses autentikasi dan menerima kredensial yang diperlukan (Client ID dan Client Secret) untuk menggunakan layanan Intlayer.
+Perintah `login` dari Intlayer CLI memungkinkan Anda untuk mengautentikasi dengan Intlayer Studio. Perintah ini secara otomatis membuka browser default Anda untuk menyelesaikan proses autentikasi dan menerima kredensial yang diperlukan (Client ID dan Client Secret) untuk menggunakan layanan Intlayer.
 
 ## Penggunaan
 
@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Opsi
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
-Tentukan URL Intlayer CMS yang akan digunakan untuk autentikasi.
+Tentukan URL Intlayer Studio yang akan digunakan untuk autentikasi.
 
 - **Tipe**: `string`
-- **Default**: Nilai yang dikonfigurasi di `intlayer.config.*` atau `https://intlayer.org`
+- **Default**: Nilai yang dikonfigurasi di `studio.url` atau `https://studio.intlayer.org`
 - **Contoh**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Opsi Konfigurasi
@@ -87,10 +87,10 @@ Anda juga dapat menggunakan opsi konfigurasi umum:
 
 ## Cara Kerjanya
 
-1. **Mulai Server Lokal**: Perintah memulai server HTTP lokal pada port acak untuk menerima kredensial dari CMS
-2. **Membuka Browser**: Perintah otomatis membuka browser default Anda ke URL login CMS
+1. **Mulai Server Lokal**: Perintah memulai server HTTP lokal pada port acak untuk menerima kredensial dari Studio
+2. **Membuka Browser**: Perintah otomatis membuka browser default Anda ke URL login Studio
 3. **Autentikasi**: Selesaikan autentikasi di browser menggunakan akun Intlayer Anda
-4. **Penerimaan Kredensial**: Server lokal menerima Client ID dan Client Secret dari CMS
+4. **Penerimaan Kredensial**: Server lokal menerima Client ID dan Client Secret dari Studio
 5. **Instruksi**: Perintah menampilkan instruksi untuk mengonfigurasi kredensial di proyek Anda
 
 ## Keluaran
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -143,7 +143,7 @@ Intlayer memberlakukan ini daripada hanya mendokumentasikannya:
 - `clientSecret` adalah **dihapus dari konfigurasi yang bundler Anda inline**, sehingga tidak dapat mencapai bundle browser apa pun integrasi framework yang Anda gunakan. Ini hanya pernah dibaca sisi server, saat runtime, dari lingkungan.
 - `clientId` berbeda: ini adalah **kunci proyek publik**, aman untuk dikirim, dan digunakan oleh [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md#configuration) untuk mendapatkan token berumur pendek dan ingest-only.
 
-Mengomentari `clientId` sudah cukup untuk menonaktifkan setiap perilaku terautentikasi (pengambilan kamus jarak jauh, akses CMS, analytics) bahkan ketika variabel lingkungan masih didefinisikan.
+Mengomentari `clientId` sudah cukup untuk menonaktifkan setiap perilaku terautentikasi (pengambilan kamus jarak jauh, akses Studio, analytics) bahkan ketika variabel lingkungan masih didefinisikan.
 
 Untuk pipeline CI, lebih suka flag `--ci`, yang menyuntikkan kredensial untuk durasi satu run alih-alih mempertahankannya.
 
@@ -153,22 +153,22 @@ Jika browser tidak terbuka secara otomatis, Anda dapat mengunjungi URL yang dita
 
 ## Contoh
 
-### Login dengan URL CMS Kustom
+### Login dengan URL Studio Kustom
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Login dengan File Environment Tertentu
@@ -217,7 +217,7 @@ Jika browser tidak terbuka secara otomatis, salin URL yang ditampilkan di termin
 
 Jika Anda mengalami masalah koneksi, verifikasi:
 
-1. Bahwa URL CMS sudah benar
+1. Bahwa URL Studio sudah benar
 2. Bahwa koneksi internet Anda berfungsi dengan baik
 3. Bahwa tidak ada firewall yang memblokir koneksi
 
@@ -244,4 +244,4 @@ Setelah menyelesaikan login:
 
 - [Dokumentasi CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
 - [Konfigurasi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)

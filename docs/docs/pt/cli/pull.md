@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 5
-title: "intlayer pull: baixar dicionários do CMS"
-description: "Baixe para o projeto os dicionários editados no editor visual ou no CMS do Intlayer, levando as alterações remotas para o seu código."
+title: "intlayer pull: baixar dicionários do Studio"
+description: "Baixe para o projeto os dicionários editados no editor visual ou no Intlayer Studio, levando as alterações remotas para o seu código."
 keywords:
   - Puxar
   - Dicionários
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -94,17 +94,17 @@ Se o [editor intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 ## Exemplo:
 
 ```bash packageManager="npm"
-npx intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+npx intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+yarn intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+pnpm intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="bun"
-bun x intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+bun x intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```

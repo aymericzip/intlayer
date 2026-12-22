@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: ¿Está next-intl obsoleto en 2026?
 description: next-intl se convirtió en la elección predominante para Next.js App Router. Sin embargo, aún acarrea sobrecarga de bundle en runtime y la carga de gestionar namespaces manualmente.
@@ -321,9 +321,9 @@ Revisa y traduce claves faltantes empleando tus credenciales personales de OpenA
 
 **CMS visual desplegable:**
 
-Utiliza el [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md) para facilitar la edición visual al equipo no técnico integrando cambios directamente en Git.
+Utiliza el [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) para facilitar la edición visual al equipo no técnico integrando cambios directamente en Git.
 
-- [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 **Licencia de código abierto permisiva:**
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Czym jest system zarządzania tłumaczeniami (TMS)? Przewodnik 2027"
 description: "Co robi system zarządzania tłumaczeniami, jak rozliczają się TMS, które są open source i kiedy zespół deweloperski tłumaczący z AI może się bez niego obejść."
@@ -116,9 +116,9 @@ Narzędzie CAT (tłumaczenie wspomagane komputerowo) to edytor, w którym pracuj
 
 <Question title="Czym różni się TMS od CMS?">
 
-CMS zarządza treściami: stronami, artykułami, danymi produktów, zwykle najpierw w jednym języku. TMS zarządza tłumaczeniem treści, które są przechowywane gdzie indziej. Headless CMS z wbudowaną lokalizacją, takie jak Intlayer CMS, zacierają tę granicę dla treści aplikacji.
+CMS zarządza treściami: stronami, artykułami, danymi produktów, zwykle najpierw w jednym języku. TMS zarządza tłumaczeniem treści, które są przechowywane gdzie indziej. Headless CMS z wbudowaną lokalizacją, takie jak Intlayer Studio, zacierają tę granicę dla treści aplikacji.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 </Question>
 

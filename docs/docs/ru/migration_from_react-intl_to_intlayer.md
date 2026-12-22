@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "Миграция с react-intl (FormatJS) на Intlayer"
 description: "Пошагово перенесите React-приложение с react-intl на Intlayer. useIntl, FormattedMessage и все компоненты Formatted* продолжают работать с compat adapter @intlayer/react-intl."
@@ -50,12 +50,12 @@ Id сообщений **типизированы** по вашим словар�
 </Accordion>
 <Accordion header="Автоматизация">
 
-Переводите недостающие сообщения в CI/CD-пайплайне с помощью выбранной вами LLM или в фоне через [веб-платформу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md).
+Переводите недостающие сообщения в CI/CD-пайплайне с помощью выбранной вами LLM или в фоне через [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Масштабирование с не-разработчиками">
 
-Intlayer предоставляет self-hosted **[визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[полноценную CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)**, чтобы переводчики и копирайтеры редактировали контент в реальном времени.
+Intlayer предоставляет self-hosted **[визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы переводчики и копирайтеры редактировали контент в реальном времени.
 
 </Accordion>
 </AccordionGroup>
@@ -102,7 +102,7 @@ bunx intlayer init --interactive
 - добавляет `reactIntlVitePlugin` в `vite.config.ts`
 - не трогает ваши маршруты, провайдеры и layouts
 
-С флагом `--interactive` можно также добавить дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+С флагом `--interactive` можно также добавить дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и Studio.
 
 > ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer init: Intlayer im Projekt einrichten"
 description: "Führen Sie intlayer init aus, um Intlayer zu einem bestehenden Projekt hinzuzufügen: Der Befehl erkennt Ihr Framework oder Ihre aktuelle i18n-Bibliothek, installiert die Pakete, schreibt die Konfiguration und bindet Ihren Bundler an."
@@ -65,7 +65,7 @@ bunx intlayer init
 
 `intlayer init` fügt Intlayer zu einem bestehenden Projekt hinzu. Der Befehl erkennt Ihr Framework, Ihren Paketmanager und die i18n-Bibliothek, die Sie bereits verwenden, installiert dann die Pakete und schreibt die Einrichtung für Sie. Folgen Sie danach dem Leitfaden Ihres Frameworks, um Ihre Inhalte zu deklarieren.
 
-Alles andere (KI-Übersetzung, CI-Workflows, Agent-Skills, MCP-Server, Editor-Tools, CMS, visueller Editor, Analytics, Datenbank, Infrastruktur) ist optional: Wählen Sie es in der [Checkliste von `--interactive`](#interaktiver-modus) aus oder führen Sie den [passenden Unterbefehl](#einen-schritt-nach-dem-anderen-einrichten) aus.
+Alles andere (KI-Übersetzung, CI-Workflows, Agent-Skills, MCP-Server, Editor-Tools, Studio, visueller Editor, Analytics, Datenbank, Infrastruktur) ist optional: Wählen Sie es in der [Checkliste von `--interactive`](#interaktiver-modus) aus oder führen Sie den [passenden Unterbefehl](#einen-schritt-nach-dem-anderen-einrichten) aus.
 
 ## Inhaltsverzeichnis
 
@@ -125,7 +125,7 @@ Mit `--interactive` (`-i`) wählen Sie aus, was eingerichtet wird:
    - **Codebase**: Pakete, Projekteinrichtung, KI-Übersetzung, GitHub-Actions-Workflows
    - **DevTools**: VS-Code-Erweiterung, Lint-Regeln, Prettier-Plugin, Chrome-Erweiterung
    - **Coding-Assistent**: KI-Skills, MCP-Server, Editor-LSP
-   - **CMS**: CMS-Anmeldung, lokaler visueller Editor, Analytics, Datenbank, Git-Repository, Infrastruktur (Desktop-App oder Self-Hosting)
+   - **Studio**: Studio-Anmeldung, lokaler visueller Editor, Analytics, Datenbank, Git-Repository, Infrastruktur (Desktop-App oder Self-Hosting)
 2. **Das Locale-Routing** von Web-Apps, wie mit `--routing`.
 3. **Wie Sie Ihre Inhalte deklarieren**, wie mit `--content`: die Struktur, ihr Format und bei JSON-Katalogen die Nachrichtensyntax.
 
@@ -173,11 +173,11 @@ Jeder Schritt der Checkliste von `--interactive` hat einen eigenen Unterbefehl. 
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Die Intlayer-Dokumentation als Skills für KI-Agenten                                                                |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Den Intlayer-MCP-Server                                                                                             |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Öffnet die Store-Seite der Intlayer-Browsererweiterung                                                              |
-| `intlayer init cms`                                                            | Meldet Sie über Ihren Browser beim Intlayer-CMS an und speichert die Zugangsdaten in `.env`                         |
+| `intlayer init studio`                                                         | Meldet Sie über Ihren Browser beim Intlayer Studio an und speichert die Zugangsdaten in `.env`                      |
 | `intlayer init editor`                                                         | Installiert `intlayer-editor` als Entwicklungsabhängigkeit und aktiviert den Editor in Ihrer Konfiguration          |
 | `intlayer init analytics`                                                      | Installiert `@intlayer/analytics`, um zu messen, welche Inhalte angezeigt werden, und A/B-Tests damit durchzuführen |
 | `intlayer init database`                                                       | Installiert `@intlayer/db` und `zod`, um App-Daten in mehrsprachigen Tabellen zu speichern                          |
-| `intlayer init repository`                                                     | Verbindet Ihr Git-Repository über Ihren Browser mit dem CMS-Projekt und legt dessen Build-Einstellungen fest        |
+| `intlayer init repository`                                                     | Verbindet Ihr Git-Repository über Ihren Browser mit Studio-Projekt und legt dessen Build-Einstellungen fest         |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | Die Desktop-App oder einen selbst gehosteten Stack                                                                  |
 
 ### Aus einem KI-Agenten oder einem CI-Job

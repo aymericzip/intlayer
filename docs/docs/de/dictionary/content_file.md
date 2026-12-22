@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Inhaltsdeklarationsdateien (.content.ts)"
 description: "Deklarieren Sie mehrsprachige Inhalte in .content-Dateien neben Ihren Komponenten: unterstützte Formate, Dateiendungen und wie Intlayer sie findet."
@@ -594,7 +594,7 @@ Der Importmodus bestimmt, wie Ihr Wörterbuch in Ihrer Anwendung importiert wird
 
 - `'static'`: Das Wörterbuch wird statisch zur Build-Zeit importiert. Dies ist der Standardmodus.
 - `'dynamic'`: Das Wörterbuch wird dynamisch zur Laufzeit mit der Suspense-API importiert.
-- `'fetch'`: Das Wörterbuch wird dynamisch mit der Live-Sync-API importiert.
+- `'fetch'`: Das Wörterbuch wird dynamisch mit der Live-Content-API importiert.
 
 Wenn gesetzt, überschreibt diese Eigenschaft den globalen `importMode`, der in `intlayer.config.ts` definiert ist.
 

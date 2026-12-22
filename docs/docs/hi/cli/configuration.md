@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: कॉन्फ़िग पढ़ें और भेजें"
-description: "Intlayer CLI से अपना रिज़ॉल्व हुआ कॉन्फ़िगरेशन देखें और Intlayer CMS पर भेजें, ताकि डैशबोर्ड और प्रोजेक्ट सिंक रहें।"
+description: "Intlayer CLI से अपना रिज़ॉल्व हुआ कॉन्फ़िगरेशन देखें और Intlayer Studio पर भेजें, ताकि डैशबोर्ड और प्रोजेक्ट सिंक रहें।"
 keywords:
   - कॉन्फ़िगरेशन
   - कॉन्फ़िग
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` फ़ोल्डरों की जगह लेने वाले `system.dir` का दस्तावेज़ीकरण"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`configuration migrate` में `codeDir` और `excludedPath` को content rules के `code` और `exclude` में बदलें"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`configuration migrate` में `content`, `compiler`, `dictionary.fill` और sync plugins को content rules में बदलें, और `configuration explain` जोड़ें"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## कॉन्फ़िगरेशन पुश करें
 
-`configuration push` कमांड आपकी कॉन्फ़िगरेशन को Intlayer CMS और संपादक पर अपलोड करता है। यह कदम Intlayer Visual Editor में दूरस्थ शब्दकोशों के उपयोग को सक्षम करने के लिए आवश्यक है।
+`configuration push` कमांड आपकी कॉन्फ़िगरेशन को Intlayer Studio और संपादक पर अपलोड करता है। यह कदम Intlayer Visual Editor में दूरस्थ शब्दकोशों के उपयोग को सक्षम करने के लिए आवश्यक है।
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: कैश को अक्षम करें।
 - **`--ci`**: मोनोरेपो के हर Intlayer प्रोजेक्ट में कमांड चलाता है (प्रोजेक्ट डायरेक्टरी से चलाने पर केवल वर्तमान प्रोजेक्ट में)। प्रति-प्रोजेक्ट क्रेडेंशियल `INTLAYER_PROJECT_CREDENTIALS` के माध्यम से इंजेक्ट किए जा सकते हैं, जो प्रोजेक्ट पाथ को `{ "clientId", "clientSecret" }` से मैप करने वाला JSON ऑब्जेक्ट है।
 
-कॉन्फ़िगरेशन को पुश करने से, आपकी परियोजना पूरी तरह से Intlayer CMS के साथ एकीकृत हो जाती है, जिससे टीमों के बीच निर्बाध शब्दकोश प्रबंधन सक्षम होता है।
+कॉन्फ़िगरेशन को पुश करने से, आपकी परियोजना पूरी तरह से Intlayer Studio के साथ एकीकृत हो जाती है, जिससे टीमों के बीच निर्बाध शब्दकोश प्रबंधन सक्षम होता है।
 
 ## कॉन्फ़िगरेशन माइग्रेट करें
 
@@ -103,8 +109,11 @@ bun x intlayer configuration push
 
 v9 से अपग्रेड करते समय, इसके बजाय `npx intlayer@latest upgrade` चलाएँ: यह packages अपग्रेड करता है और फिर यह migration चलाता है।
 
-- `editor` keys `auth`, `cms` और `liveSync` में चली जाती हैं।
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` और `dictionary.fill` [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) बन जाते हैं। `content.codeDir`, `excludedPath`, `watch` और `formatCommand` `build` में चले जाते हैं।
+- माइग्रेशन `cms` का नाम बदलकर `studio` और `liveSync` का नाम बदलकर `liveContent` कर देता है। अगर दोनों सेक्शन मौजूद हैं, तो वह उन्हें जस का तस छोड़ देता है ताकि आप उन्हें मर्ज कर सकें।
+- `build.outputFormat` `system` में चला जाता है। `content`, `build` या `system` में मौजूद `codeDir` और `excludedPath` content rules के `code` और `exclude` बन जाते हैं: केवल प्रोजेक्ट के बाहर की कोड डायरेक्टरी rules बनती हैं, बाकी हटा दी जाती हैं क्योंकि प्रोजेक्ट हमेशा पढ़ा जाता है।
+- `system` फ़ोल्डर (`dictionariesDir`, `mainDir`, `cacheDir`…) एक ही पैरेंट साझा करने पर `system.dir` बन जाते हैं, और डिफ़ॉल्ट मान पर छोड़े जाने पर हटा दिए जाते हैं।
+- `editor` keys `auth`, `studio` और `liveContent` में चली जाती हैं।
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` और `dictionary.fill` [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) बन जाते हैं। `watch` और `formatCommand` `build` में चले जाते हैं।
 - `syncJSON`, `syncPO`, `loadJSON` और `loadPO` plugins content rules बन जाते हैं, उनके imports हटा दिए जाते हैं, और हटाने वाले packages की सूची दिखाई जाती है। जब `next-intl`, `react-intl` या `lingui` में से केवल एक इंस्टॉल हो, तो `format: 'icu'` वही बन जाता है।
 - जो बदला नहीं जा सकता, जैसे runtime पर गणना किया गया `contentDir`, वह अपनी जगह रहता है और कारण के साथ रिपोर्ट किया जाता है।
 

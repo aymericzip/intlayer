@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Czy next-intl jest przestarzały w 2026 roku?
 description: next-intl stał się domyślnym wyborem dla Next.js App Router. Mimo to nadal obciąża bundle narzutem w runtime i wymaga ręcznego dzielenia na namespace'y.
@@ -321,9 +321,9 @@ Wyszukuje i uzupełnia brakujące klucze, korzystając z Twoich prywatnych klucz
 
 **Samodzielnie hostowany CMS wizualny:**
 
-Skorzystaj z [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md), by dać zespołom nietechnicznym możliwość edycji treści z bezpośrednim zapisem w Git.
+Skorzystaj z [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md), by dać zespołom nietechnicznym możliwość edycji treści z bezpośrednim zapisem w Git.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 **Licencja open source:**
 

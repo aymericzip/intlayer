@@ -98,7 +98,7 @@ export const pushConfig = async (options?: PushOptions) => {
 
       for (const conflict of findFlagContentConflicts(pushFlagsResult.data)) {
         appLogger(
-          `The ${conflict.type} ${colorize(conflict.name, CYAN)} follows the flag ${colorize(conflict.flagKey, CYAN)} in the configuration and the flag ${colorize(conflict.contentFlagKey, CYAN)} created in the CMS: delete one of them`,
+          `The ${conflict.type} ${colorize(conflict.name, CYAN)} follows the flag ${colorize(conflict.flagKey, CYAN)} in the configuration and the flag ${colorize(conflict.contentFlagKey, CYAN)} created in Studio: delete one of them`,
           { level: 'warn' }
         );
       }

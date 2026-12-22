@@ -58,19 +58,19 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Tổng quan
 
-Intlayer cung cấp một bộ helper nhẹ xây dựng trên các API `Intl` gốc, cùng với một wrapper `Intl` được lưu trong bộ nhớ đệm để tránh việc tạo lại các bộ định dạng nặng nhiều lần. Các tiện ích này hoàn toàn nhận biết locale và có thể được sử dụng từ package chính `intlayer`.
+Intlayer cung cấp một bộ helper nhẹ xây dựng trên các API `Intl` gốc, cùng với một wrapper `Intl` được lưu trong bộ nhớ đệm để tránh việc tạo lại các bộ định dạng nặng nhiều lần. Các tiện ích này hoàn toàn nhận biết locale và có thể được sử dụng từ `intlayer/format`.
 
 **Đối với React, Vue và các framework khác**, hãy sử dụng các hooks/composables dành riêng cho từng framework mà tự động liên kết với ngữ cảnh locale của ứng dụng của bạn:
 
-| Framework                | Import                          |
-| ------------------------ | ------------------------------- |
-| **React** (client)       | `react-intlayer/format`         |
-| **React** (server)       | `react-intlayer/server/format`  |
-| **Next.js** (client)     | `next-intlayer/client/format`   |
-| **Next.js** (server)     | `next-intlayer/server/format`   |
-| **Vue**                  | `vue-intlayer/format`           |
-| **Preact**               | `preact-intlayer/format`        |
-| **Vanilla JS / Node.js** | `intlayer` (không cần provider) |
+| Framework                | Import                                 |
+| ------------------------ | -------------------------------------- |
+| **React** (client)       | `react-intlayer/format`                |
+| **React** (server)       | `react-intlayer/server/format`         |
+| **Next.js** (client)     | `next-intlayer/client/format`          |
+| **Next.js** (server)     | `next-intlayer/server/format`          |
+| **Vue**                  | `vue-intlayer/format`                  |
+| **Preact**               | `preact-intlayer/format`               |
+| **Vanilla JS / Node.js** | `intlayer/format` (không cần provider) |
 
 ## Locale nào được sử dụng?
 
@@ -82,7 +82,7 @@ Khi bạn truyền tùy chọn `locale`, nó luôn được ưu tiên. Nếu kh�
 4. **`defaultLocale`** trong cấu hình của bạn.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Locale đã lưu: fr
 number(1234.5); // "1 234,5"
@@ -99,15 +99,6 @@ Bên ngoài provider hoặc tích hợp server, server định dạng với `def
 
 ```ts
 import {
-  Intl,
-  number,
-  percentage,
-  currency,
-  date,
-  relativeTime,
-  units,
-  compact,
-  list,
   getLocaleName,
   getLocaleLang,
   getLocaleFromPath,
@@ -118,6 +109,17 @@ import {
   getTranslation,
   getIntlayer,
 } from "intlayer";
+import {
+  Intl,
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+} from "intlayer/format";
 ```
 
 ### Các Hook Có Sẵn
@@ -213,7 +215,7 @@ const MyComponent = () => {
 ### `Intl.DisplayNames`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -282,7 +284,7 @@ const unit = useUnit();
 Dùng để so sánh và sắp xếp chuỗi theo ngữ cảnh địa phương:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -295,12 +297,12 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 
 ## Vanilla JS / Node.js Formatters
 
-Đối với các ngữ cảnh không sử dụng framework, hãy import các formatter trực tiếp từ `intlayer`. Tùy chọn `locale` là không bắt buộc: nếu không có, locale của request được dùng, sau đó là locale đã lưu, rồi đến `defaultLocale`.
+Đối với các ngữ cảnh không sử dụng framework, hãy import các formatter trực tiếp từ `intlayer/format`. Tùy chọn `locale` là không bắt buộc: nếu không có, locale của request được dùng, sau đó là locale đã lưu, rồi đến `defaultLocale`.
 
 ### `Intl.PluralRules`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero" // số không
@@ -420,10 +422,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-`Intl` được xuất từ `intlayer` là một wrapper được lưu trong bộ nhớ cache xung quanh `Intl` toàn cục. Nó memoizes các instance formatter (`NumberFormat`, `DateTimeFormat`, v.v.) để tránh việc xây dựng lại chúng liên tục, cải thiện hiệu suất.
+`Intl` được xuất từ `intlayer/format` là một wrapper được lưu trong bộ nhớ cache xung quanh `Intl` toàn cục. Nó memoizes các instance formatter (`NumberFormat`, `DateTimeFormat`, v.v.) để tránh việc xây dựng lại chúng liên tục, cải thiện hiệu suất.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Định dạng số
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -453,7 +455,7 @@ pluralRules.select(2); // "other"
 Để có được tên được bản địa hóa của các ngôn ngữ, khu vực, tiền tệ và chữ viết:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -467,7 +469,7 @@ regionNames.of("US"); // "États-Unis"
 Để so sánh và sắp xếp chuỗi ký tự theo locale:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -483,7 +485,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Để xác định các dạng số nhiều trong các locale khác nhau:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"

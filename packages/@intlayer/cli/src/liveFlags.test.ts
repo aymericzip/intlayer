@@ -18,11 +18,11 @@ let baseDir: string;
 const getConfiguration = () =>
   ({
     system: {
+      outputFormat: ['esm'],
       baseDir,
       mainDir: join(baseDir, '.intlayer', 'main'),
       flagsDir: join(baseDir, '.intlayer', 'flag'),
     },
-    build: { outputFormat: ['esm'] },
     log: { mode: 'disabled' },
     flags: {
       beta: { type: 'boolean' },

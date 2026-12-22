@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: Multilingual Tables Translated by AI"
 description: "Store products, articles and user content in typed tables declared in zod. Multilingual fields are translated by Auto Fill, and each user can edit their own records from the browser or a React Native app."
@@ -12,7 +12,7 @@ keywords:
   - User-Owned Records
   - A/B Testing
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database stores your app data (products, articles, restaurant pages) in typed tables, with multilingual fields translated by [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/autoFill.md). You declare the tables in zod in `intlayer.config.ts`, read and write them with the `@intlayer/db` client, and edit them in the [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md).
+Intlayer Database stores your app data (products, articles, restaurant pages) in typed tables, with multilingual fields translated by [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/autoFill.md). You declare the tables in zod in `intlayer.config.ts`, read and write them with the `@intlayer/db` client, and edit them in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md).
 
 > Intlayer Database is in preview: `@intlayer/db` is not published on npm yet, and its API can still change.
 
@@ -40,9 +40,9 @@ Intlayer Database stores your app data (products, articles, restaurant pages) in
 <AccordionGroup>
 <Accordion header="Your content and your data in one place">
 
-The texts of your interface are declared in your codebase, as [dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md). Your data (products, articles, posts written by your users) changes every day and doesn't belong in the code. Usually, it goes into a second CMS or a database of your own, with its own translation workflow.
+The texts of your interface are declared in your codebase, as [dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md). Your data (products, articles, posts written by your users) changes every day and doesn't belong in the code. Usually, it goes into a second Studio or a database of your own, with its own translation workflow.
 
-With Intlayer Database, both live in the same project: same locales, same CMS, same Auto Fill, same access key.
+With Intlayer Database, both live in the same project: same locales, same Studio, same Auto Fill, same access key.
 
 </Accordion>
 <Accordion header="Translated automatically">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Set your access key">
 
-Create an access key in the [Intlayer CMS](https://app.intlayer.org/projects#access-keys) and add it to your `.env`:
+Create an access key in [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) and add it to your `.env`:
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Add `--dry-run` to see the changes without applying them. Each CMS environment has its own tables and data.
+Add `--dry-run` to see the changes without applying them. Each Studio environment has its own tables and data.
 
 </Step>
 <Step number={5} title="Create the client">
@@ -307,7 +307,7 @@ Other writes from the browser fail with `SERVER_ONLY` before any request. With s
 | `variant`                  | Default variant of every read (see [Record variants](#record-variants))                        |
 | `schemas`                  | Your zod schemas: writes are validated locally first, `refine` and `transform` included        |
 | `auth`                     | The signed-in user, from `createEndUserAuth()` (see [User-owned records](#user-owned-records)) |
-| `backendURL`               | Backend URL, `cms.backendURL` by default                                                       |
+| `backendURL`               | Backend URL, `studio.backendURL` by default                                                    |
 | `clientId`, `clientSecret` | Access key, `auth.clientId` and `INTLAYER_CLIENT_SECRET` by default                            |
 
 ## User-owned records
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Option of `translatable()`                   | Effect                                                       |
 | -------------------------------------------- | ------------------------------------------------------------ |
-| `format`: `'text'`, `'markdown'` or `'html'` | Editor used in the CMS, and instruction given to the AI      |
+| `format`: `'text'`, `'markdown'` or `'html'` | Editor used in Studio, and instruction given to the AI       |
 | `autoFill: false`                            | One value per locale, written by hand only (localised slugs) |
 
 With `locale`, a translatable field is a `string`. Without it, it is an object with one value per locale:

@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: отримання та надсилання конфігурації"
-description: "Виведіть підсумкову конфігурацію через CLI Intlayer і надішліть її в Intlayer CMS, щоб панель і проєкт залишалися синхронізованими."
+description: "Виведіть підсумкову конфігурацію через CLI Intlayer і надішліть її в Intlayer Studio, щоб панель і проєкт залишалися синхронізованими."
 keywords:
   - Конфігурація
   - Налаштування
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Описати `system.dir`, який замінює папки `system`"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Перетворення `codeDir` і `excludedPath` на `code` та `exclude` правил контенту в `configuration migrate`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Перетворення `content`, `compiler`, `dictionary.fill` і sync-плагінів на правила контенту в `configuration migrate`, додано `configuration explain`"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## Надіслати конфігурацію
 
-Команда `configuration push` завантажує вашу конфігурацію в Intlayer CMS та редактор. Цей крок необхідний для увімкнення використання віддалених словників в Intlayer Visual Editor.
+Команда `configuration push` завантажує вашу конфігурацію в Intlayer Studio та редактор. Цей крок необхідний для увімкнення використання віддалених словників в Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Вимкнути кеш.
 - **`--ci`**: Виконує команду в кожному проєкті Intlayer монорепозиторію (або лише в поточному при запуску з директорії проєкту). Облікові дані для кожного проєкту можна підставити через `INTLAYER_PROJECT_CREDENTIALS`, JSON-об'єкт, що зіставляє шлях проєкту з `{ "clientId", "clientSecret" }`.
 
-Після пушу конфігурації ваш проєкт повністю інтегрується з Intlayer CMS, що дозволяє безшовне керування словниками між командами.
+Після пушу конфігурації ваш проєкт повністю інтегрується з Intlayer Studio, що дозволяє безшовне керування словниками між командами.
 
 ## Міграція конфігурації
 
@@ -103,8 +109,11 @@ bun x intlayer configuration push
 
 Під час переходу з v9 запустіть натомість `npx intlayer@latest upgrade`: команда оновить пакети, а потім виконає цю міграцію.
 
-- Ключі `editor` переходять до `auth`, `cms` і `liveSync`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` і `dictionary.fill` стають [правилами контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md). `content.codeDir`, `excludedPath`, `watch` і `formatCommand` переходять до `build`.
+- Міграція перейменовує `cms` на `studio`, а `liveSync` на `liveContent`. Якщо існують обидві секції, вона залишає їх на місці, щоб ви об'єднали їх вручну.
+- `build.outputFormat` переходить до `system`. `codeDir` і `excludedPath` у `content`, `build` або `system` стають полями `code` та `exclude` правил контенту: правилами стають лише каталоги коду поза проєктом, решта відкидаються, оскільки проєкт читається завжди.
+- Папки `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) стають `system.dir`, якщо мають спільного батька, і видаляються, якщо залишені за замовчуванням.
+- Ключі `editor` переходять до `auth`, `studio` і `liveContent`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` і `dictionary.fill` стають [правилами контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md). `watch` і `formatCommand` переходять до `build`.
 - Плагіни `syncJSON`, `syncPO`, `loadJSON` і `loadPO` стають правилами контенту, їхні import видаляються, а пакети для видалення виводяться списком. `format: 'icu'` перетворюється на `next-intl`, `react-intl` або `lingui`, якщо встановлено лише один із них.
 - Те, що не можна перетворити, наприклад `contentDir`, який обчислюється під час виконання, залишається на місці, а у звіті вказується причина.
 

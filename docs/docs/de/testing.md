@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-10-27
+updatedAt: 2026-12-20
 priority: 8
 title: "Übersetzungen mit Intlayer testen"
 description: "Testen Sie Ihre Intlayer-Inhalte: fehlende Übersetzungen erkennen, Wörterbücher in CI validieren und Komponenten pro Locale in Unit-Tests rendern."
@@ -8,7 +8,7 @@ keywords:
   - Testen
   - Intlayer
   - Internationalisierung
-  - CMS
+  - Studio
   - Content-Management-System
   - Visueller Editor
 slugs:

@@ -16,7 +16,7 @@ const HOME_PATH = `${BASE_DIR}/src/home.tsx`;
 
 const configuration = {
   system: { baseDir: BASE_DIR },
-  content: [],
+  content: { rules: [] },
 } as unknown as IntlayerConfig;
 
 const createDictionary = (
@@ -196,7 +196,7 @@ describe('resolveDictionaryKey', () => {
         join(baseDir, filePath),
         {
           system: { baseDir },
-          content: [rule],
+          content: { rules: [rule] },
         } as unknown as IntlayerConfig,
         { hero: [createDictionary('hero')] }
       );

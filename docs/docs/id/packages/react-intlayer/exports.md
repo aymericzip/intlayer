@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: Dokumentasi paket react-intlayer
 description: Implementasi khusus React dari Intlayer, menyediakan hooks dan providers untuk aplikasi React.
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Menghapus export yang sudah deprecated"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Tambahkan utilitas usePathname"
@@ -73,7 +76,6 @@ import "react-intlayer";
 | `useI18n`              | Hook yang menyediakan fungsi terjemahan `t()` untuk mengakses konten bersarang berdasarkan kunci. Meniru pola i18next/next-intl.                        | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/react-intlayer/useI18n.md)             |
 | `useIntl`              | Hook yang menyediakan objek `Intl` yang terikat pada locale. Secara otomatis menyuntikkan locale saat ini dan menggunakan caching yang dioptimalkan.    | -                                                                                                                       |
 | `useLocaleStorage`     | Hook yang menyediakan persistensi locale di local storage atau cookie. Mengembalikan fungsi getter dan setter.                                          | -                                                                                                                       |
-| `useLocaleCookie`      | Tidak lagi direkomendasikan. Gunakan `useLocaleStorage` sebagai gantinya. Hook yang mengelola persistensi locale di cookie.                             | -                                                                                                                       |
 | `useLoadDynamic`       | Hook untuk memuat kamus dinamis menggunakan React Suspense. Menerima sebuah key dan promise, serta mencache hasilnya.                                   | -                                                                                                                       |
 | `useIntlayerContext`   | Hook yang menyediakan nilai konteks klien Intlayer saat ini (locale, setLocale, dll.).                                                                  | -                                                                                                                       |
 | `useHTMLContext`       | Hook untuk mengakses override komponen HTML dari konteks HTMLProvider.                                                                                  | -                                                                                                                       |
@@ -94,9 +96,7 @@ import "react-intlayer";
 | `getDictionary`      | Memproses objek kamus dan mengembalikan konten untuk locale yang ditentukan. Memproses terjemahan `t()`, enumerasi, markdown, HTML, dll.                           | -                                                                                                     |
 | `getIntlayer`        | Mengambil kamus berdasarkan kunci dari deklarasi yang dihasilkan dan mengembalikan kontennya untuk locale yang ditentukan. Versi teroptimasi dari `getDictionary`. | -                                                                                                     |
 | `setLocaleInStorage` | Mengatur locale di penyimpanan (local storage atau cookie berdasarkan konfigurasi).                                                                                | -                                                                                                     |
-| `setLocaleCookie`    | Deprecated. Gunakan `setLocaleInStorage` sebagai gantinya. Mengatur locale dalam cookie.                                                                           | -                                                                                                     |
 | `localeInStorage`    | Mendapatkan locale dari penyimpanan (local storage atau cookie).                                                                                                   | -                                                                                                     |
-| `localeCookie`       | Tidak direkomendasikan. Gunakan `localeInStorage` sebagai gantinya. Mendapatkan locale dari cookie.                                                                | -                                                                                                     |
 
 ### Komponen
 

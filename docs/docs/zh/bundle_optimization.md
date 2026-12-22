@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: 优化 i18n 打包体积与性能
 description: 通过优化国际化（i18n）内容来减小应用程序包的大小。了解如何利用 Intlayer 实现字典的 tree shaking 和延迟加载（lazy loading）。
@@ -67,7 +67,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 4. **未使用及冗长内容。** 在 Vite 和 Next.js 上，Intlayer 会[清除](#字段清除--purging-去掉未被引用的字段内容)代码从未读取的字典字段，并[压缩](#压缩--minification-重命名字段键值)剩余的键名。
 
-5. **重复内容。** 共享相同键的字典，无论来自多个 `.content` 文件还是来自本地与远程（[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)）数据源，都会被合并为单个字典。
+5. **重复内容。** 共享相同键的字典，无论来自多个 `.content` 文件还是来自本地与远程（[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)）数据源，都会被合并为单个字典。
 
 ## 它是如何运作的
 
@@ -511,7 +511,7 @@ const content = useDictionaryAsync({
 
 ### 3. Fetch 模式（Fetch Mode）
 
-行为跟 Dynamic 有所重叠，不过最优先则是朝 Intlayer Live Sync API 请求其词典内容。假如获取数据时遭到拦截或者内容不属于实时的数据内容体系的话，接下来便将其作为兜底顺延递回之前的动切请求。
+行为跟 Dynamic 有所重叠，不过最优先则是朝 Intlayer Live Content API 请求其词典内容。假如获取数据时遭到拦截或者内容不属于实时的数据内容体系的话，接下来便将其作为兜底顺延递回之前的动切请求。
 
 **代码在转换之后的图示（举例）:**
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> 如果还需要获得对于 CMS 获取方面的认知的话：可以去查看 [CMS 说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+> 如果还需要获得对于 Studio 获取方面的认知的话：可以去查看 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
-- [CMS 说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 > 此模式同样会一如既往地因为 JSON 内容会直接借由后端直接输送而不遭受 purge 跟 minify 等等这几类数据剔除方案的干扰。
 

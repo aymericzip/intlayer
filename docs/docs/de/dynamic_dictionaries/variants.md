@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Varianten: A/B-Tests und alternative Inhalte"
 description: "Deklarieren Sie benannte Inhaltsalternativen mit Intlayer-Varianten für A/B-Tests, saisonale Banner, Feature Flags oder nutzerspezifische Texte."
@@ -10,7 +10,7 @@ keywords:
   - Feature-Flags
   - Dynamischer Inhalt
   - Dynamische Datensätze
-  - CMS
+  - Studio
   - Intlayer
   - Internationalisierung
 slugs:
@@ -43,7 +43,7 @@ Eine **Variante** ist eine Gruppe von Inhaltsdateien, die denselben Wörterbuch-
 Der `variant`-Wert kann **zwei Formen** annehmen:
 
 - **Ein String**: eine einzelne benannte Alternative (A/B-Tests, saisonale Banner, Feature-Flags).
-- **Ein Objekt**: ein strukturierter Diskriminator, der über eine Reihe von Feldern adressiert wird (CMS-Datensätze, benutzerspezifische Inhalte, beliebige Inhalte mit einer opaken ID als Schlüssel). Das gesamte Objekt ist die Identität: Der Selektor muss ein **gleiches** Objekt liefern, um den Eintrag aufzulösen.
+- **Ein Objekt**: ein strukturierter Diskriminator, der über eine Reihe von Feldern adressiert wird (Studio-Datensätze, benutzerspezifische Inhalte, beliebige Inhalte mit einer opaken ID als Schlüssel). Das gesamte Objekt ist die Identität: Der Selektor muss ein **gleiches** Objekt liefern, um den Eintrag aufzulösen.
 
 > Die Objektform ersetzt das frühere `meta`-Feld. Überall, wo Sie zuvor `meta: { id, … }` geschrieben haben, schreiben Sie `variant: { id, … }` und wählen es mit `{ variant: { id, … } }` aus.
 
@@ -281,7 +281,7 @@ const content = useIntlayer("hero-banner", {
 
 ## Objekt-Varianten (strukturiert)
 
-Eine Objekt-Variante adressiert Inhalte über eine beliebige Menge von Schlüssel-Wert-Paaren, die im `variant`-Feld deklariert sind, wodurch sich CMS-Datensätze, benutzerspezifische Inhalte oder beliebige Inhalte mit einer opaken ID als Schlüssel modellieren lassen. Das **gesamte Objekt** ist die Identität: Der Selektor muss ein gleiches Objekt liefern, damit der Eintrag aufgelöst wird.
+Eine Objekt-Variante adressiert Inhalte über eine beliebige Menge von Schlüssel-Wert-Paaren, die im `variant`-Feld deklariert sind, wodurch sich Studio-Datensätze, benutzerspezifische Inhalte oder beliebige Inhalte mit einer opaken ID als Schlüssel modellieren lassen. Das **gesamte Objekt** ist die Identität: Der Selektor muss ein gleiches Objekt liefern, damit der Eintrag aufgelöst wird.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -724,6 +724,6 @@ Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs
 - Saisonale oder Werbebanner
 - Feature-Flag-gesteuerte Nachrichten
 - Locale-spezifische Marketingkampagnen
-- Produktspezifische Marketingtexte, die in einem CMS verwaltet werden
+- Produktspezifische Marketingtexte, die in einem Studio verwaltet werden
 - Benutzer- oder kontospezifische Inhalte
 - Beliebige Inhalte, die durch eine opake Laufzeit-ID adressiert werden

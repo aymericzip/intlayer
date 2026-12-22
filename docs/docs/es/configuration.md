@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Configuración de Intlayer (intlayer.config.ts)"
 description: Aprenda a configure Intlayer para su aplicación. Entienda los diversos ajustes y opciones disponibles para personalizar Intlayer según sus necesidades.
@@ -16,14 +16,20 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-21
+    changes: "Reemplazar las carpetas de `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) por `system.dir`: cada carpeta generada se deriva de él. Ejecute `npx intlayer config migrate` para actualizar un archivo de configuración"
+  - version: 10.0.0
     date: 2026-12-20
-    changes: "`build.excludedPath` excluye por defecto `out` y las demás salidas de build, interpreta los nombres como un `.gitignore` y también se aplica a la extracción"
+    changes: "Sustituir `system.codeDir` y `system.excludedPath` por `code` y `exclude` de las reglas de contenido"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Mover `codeDir`, `excludedPath` y `outputFormat` a `system`, renombrar `liveSync` a `liveContent`. `excludedPath` excluye por defecto `out` y las demás salidas de build, lee los nombres como un `.gitignore` y también se aplica a la extracción. Documentar `flags`, `experiments` y `database`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Sustituir `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` y los plugins sync por reglas de contenido. `codeDir`, `excludedPath`, `watch` y `formatCommand` pasan a `build`"
+    changes: "Reemplazar `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` y los plugins de sincronización por reglas de contenido. `codeDir` y `excludedPath` pasan a `system`, `watch` y `formatCommand` a `build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` se divide en `auth`, `editor`, `cms` y `liveSync`: las credenciales y `applicationURL` pasan a `auth`, `cmsURL` y `backendURL` a `cms`, los campos `liveSync*` a `liveSync`, y `editorURL` pasa a ser `editor.url`. Ejecuta `npx intlayer config migrate` para actualizar un archivo de configuración"
+    changes: "`editor` se divide en `auth`, `editor`, `studio` y `liveContent`: las credenciales y `applicationURL` pasan a `auth`, `cmsURL` y `backendURL` a `studio`, los campos `liveSync*` a `liveContent`, y `editorURL` pasa a ser `editor.url`. Ejecuta `npx intlayer config migrate` para actualizar un archivo de configuración"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` es opcional y solo acepta un origen: las rutas live están bajo `/_intlayer`, en el origen de la página si no se define. `liveSyncPort` usa por defecto el puerto de `liveSyncURL`"
@@ -218,16 +224,27 @@ const config: IntlayerConfig = {
      * Controla cómo se importan los diccionarios.
      * - "static": Importado estáticamente en el momento de la compilación.
      * - "dynamic": Importado dinámicamente utilizando Suspense.
-     * - "fetch": Recuperado dinámicamente mediante el Live Sync API.
+     * - "fetch": Obtenido en tiempo de ejecución desde Live Content.
      * Predeterminado: "static"
      */
     importMode: "static",
 
     /**
+     * Formato de mensaje por defecto de los diccionarios.
+     * - "intlayer": formato nativo de Intlayer.
+     * - "icu": formato de mensajes ICU (next-intl, react-intl…).
+     * - "i18next": formato de interpolación de i18next.
+     * - "vue-i18n": formato de vue-i18n.
+     * - "po": formato GNU gettext.
+     * Predeterminado: "intlayer"
+     */
+    format: "intlayer",
+
+    /**
      * Ubicación física de los archivos de diccionario.
      * - "local": Almacenado en el sistema de archivos local.
-     * - "remote": Almacenado en el CMS de Intlayer.
-     * - "hybrid": Almacenado tanto localmente como en el CMS de Intlayer.
+     * - "remote": Almacenado en Intlayer Studio.
+     * - "hybrid": Almacenado tanto localmente como en Intlayer Studio.
      * - "plugin" (o cualquier cadena personalizada): Proporcionada por un complemento o fuente personalizada.
      * Predeterminado: "local"
      */
@@ -318,6 +335,12 @@ const config: IntlayerConfig = {
       format: "next-intl",
       content: ({ locale }) => `/messages/${locale}.json`,
       key: "common",
+      // Rutas excluidas. Definirlo reemplaza la lista por defecto
+      exclude: ["**/node_modules/**", "**/*.stories.*"],
+    },
+    {
+      // Código fuera del proyecto, como un design system
+      code: "../../packages/design-system/src/**",
     },
   ],
 
@@ -325,6 +348,12 @@ const config: IntlayerConfig = {
    * Credenciales que conectan el proyecto con la plataforma Intlayer.
    */
   auth: {
+    /**
+     * Clave de acceso del proyecto, desde Intlayer Studio.
+     */
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
     /**
      * La URL de su aplicación para la validación de origen.
      * Predeterminado: ""
@@ -356,28 +385,43 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Configuración del Intlayer CMS.
+   * Configuración de Intlayer Studio.
    */
-  cms: {
+  studio: {
     /**
-     * URL del CMS de Intlayer.
-     * Predeterminado: "https://app.intlayer.org"
+     * Carga los diccionarios de Intlayer Studio durante el build.
+     * Predeterminado: true
      */
-    url: "https://app.intlayer.org",
+    enabled: true,
+
+    /**
+     * URL de Intlayer Studio.
+     * Predeterminado: "https://studio.intlayer.org"
+     */
+    url: "https://studio.intlayer.org",
 
     /**
      * URL de la API del Backend.
      * Predeterminado: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+
+    /**
+     * Qué lado gana cuando un diccionario existe en local y en Studio.
+     * Predeterminado: "local_first"
+     */
+    dictionaryPriorityStrategy: "local_first",
   },
 
   /**
-   * Configuración de Live Sync.
+   * Configuración de Live Content.
+   *
+   * Actualiza el contenido de tu aplicación en producción
+   * sin reconstruirla ni volver a desplegarla.
    */
-  liveSync: {
+  liveContent: {
     /**
-     * Activa la sincronización de contenido en tiempo real (Live Sync).
+     * Indica si se activan las actualizaciones de contenido en tiempo de ejecución.
      * Predeterminado: false
      */
     enabled: true,
@@ -463,18 +507,6 @@ const config: IntlayerConfig = {
     mode: "auto",
 
     /**
-     * Ubicación del código fuente (code).
-     * Se usa para la optimización de la compilación y transformación del código.
-     * Predeterminado: ["."]
-     */
-    codeDir: ["src"],
-
-    /**
-     * Patrones excluidos de la búsqueda de contenido y del escaneo del código.
-     */
-    excludedPath: ["**/node_modules/**"],
-
-    /**
      * Si se deben monitorear los cambios y reconstruir los diccionarios durante el desarrollo.
      * Predeterminado: true en modo de desarrollo
      */
@@ -535,12 +567,6 @@ const config: IntlayerConfig = {
     dictionariesPreload: true,
 
     /**
-     * Formato de salida para los archivos de diccionario generados.
-     * Predeterminado: ['cjs', 'esm']
-     */
-    outputFormat: ["cjs", "esm"],
-
-    /**
      * Indica si la compilación debe verificar los tipos de TypeScript.
      * Predeterminado: false
      */
@@ -572,39 +598,16 @@ const config: IntlayerConfig = {
    */
   system: {
     /**
-     * Directorio para almacenar diccionarios localizados.
+     * Formatos de los puntos de entrada de diccionarios generados.
+     * Predeterminado: ["esm", "cjs"]
      */
-    dictionariesDir: ".intlayer/dictionary",
+    outputFormat: ["esm", "cjs"],
 
     /**
-     * Directorio para el aumento de módulos de TypeScript (module augmentation).
+     * Directorio de todos los archivos que genera Intlayer, relativo a `baseDir`.
+     * Predeterminado: ".intlayer"
      */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Directorio para almacenar diccionarios no fusionados.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Directorio para almacenar tipos de diccionarios.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Directorio donde se almacenan los archivos principales de la aplicación.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Directorio donde se almacenan los archivos de configuración.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Directorio donde se almacenan los archivos de caché.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -633,35 +636,52 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Esquemas personalizados (schemas) para validar el contenido de los diccionarios.
+   * Esquemas Zod, por nombre.
+   * - Validan el contenido de un diccionario (su campo `schema`).
+   * - Definen las tablas de Intlayer Database (ver `database`).
    */
   schemas: {
     "my-schema": z.object({
       title: z.string(),
     }),
+    product: z.object({
+      name: z.string(),
+      price: z.number(),
+    }),
   },
 
   /**
-   * Configuración del diccionario.
+   * Intlayer Database: los esquemas que se convierten en tablas y sus opciones.
    */
-  dictionary: {
-    /**
-     * Controla cómo se importan los diccionarios.
-     * - "static": Importado estáticamente en el momento de compilación.
-     * - "dynamic": Importado dinámicamente usando Suspense.
-     * - "fetch": Obtenido dinámicamente a través de la API de sincronización en vivo.
-     */
-    importMode: "static",
+  database: {
+    tables: {
+      product: { indexes: [["price"]], autoFill: true, publicRead: true },
+    },
+  },
 
-    /**
-     * El formato de mensaje predeterminado para todos los diccionarios del proyecto.
-     * - 'intlayer': Formato intlayer nativo (predeterminado).
-     * - 'icu': Formato de mensaje ICU.
-     * - 'i18next': Formato i18next.
-     * - 'vue-i18n': Formato Vue I18n.
-     * - 'po': Formato GNU Gettext PO.
-     */
-    format: "icu",
+  /**
+   * Feature flags, por clave. Léelos con `useFlag` o `getFlag`.
+   */
+  flags: {
+    "new-checkout": { type: "boolean", default: false },
+    "cta-copy": { type: "string", values: ["default", "urgent"] },
+  },
+
+  /**
+   * Experimentos sobre los flags: quién recibe qué valor,
+   * y los diccionarios y tablas que siguen al flag.
+   */
+  experiments: {
+    "cta-copy": {
+      flag: "cta-copy",
+      dictionaries: ["cta"],
+      rules: [
+        {
+          kind: "experiment",
+          arms: [{ value: "default" }, { value: "urgent" }],
+        },
+      ],
+    },
   },
 };
 
@@ -685,13 +705,13 @@ Define los ajustes relacionados con la internacionalización, incluidas las loca
 
 ### Configuración de autenticación (Auth Configuration)
 
-Define las credenciales que conectan el proyecto con la plataforma Intlayer (CMS, Live Sync, Intlayer Database, analytics) y la URL de la aplicación.
+Define las credenciales que conectan el proyecto con la plataforma Intlayer (Studio, Live Content, Intlayer Database, feature flags, analytics) y la URL de la aplicación.
 
-| Campo            | Descripción                                                                                                                                                                          | Tipo                              | Predeterminado | Ejemplo                                                                                         | Nota                                                                                                                                                              |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- | -------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `clientId`       | Permite que los paquetes intlayer se autentiquen con el backend utilizando oAuth2. Para recibir un token de acceso, vaya a [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined`    |                                                                                                 | Manténgalo en secreto; almacénelo en variables de entorno.                                                                                                        |
-| `clientSecret`   | Permite que los paquetes intlayer se autentiquen con el backend utilizando oAuth2. Para recibir un token de acceso, vaya a [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined`    |                                                                                                 | Manténgalo en secreto; almacénelo en variables de entorno.                                                                                                        |
-| `applicationURL` | URL de su aplicación para la validación de origen (origin).                                                                                                                          | `string`                          | `undefined`    | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Se utiliza para restringir los orígenes del editor por razones de seguridad.<br/>• Si se establece en `'*'`, se puede acceder al editor desde cualquier origen. |
+| Campo            | Descripción                                                                                                                                                                       | Tipo                              | Predeterminado | Ejemplo                                                                                         | Nota                                                                                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clientId`       | Permite que los paquetes intlayer se autentiquen con el backend utilizando oAuth2. Para recibir un token de acceso, vaya [Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined`    |                                                                                                 | Manténgalo en secreto; almacénelo en variables de entorno.                                                                                                        |
+| `clientSecret`   | Permite que los paquetes intlayer se autentiquen con el backend utilizando oAuth2. Para recibir un token de acceso, vaya [Intlayer Studio](https://studio.intlayer.org/projects). | `string` &#124; <br/> `undefined` | `undefined`    |                                                                                                 | Manténgalo en secreto; almacénelo en variables de entorno.                                                                                                        |
+| `applicationURL` | URL de su aplicación para la validación de origen (origin).                                                                                                                       | `string`                          | `undefined`    | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Se utiliza para restringir los orígenes del editor por razones de seguridad.<br/>• Si se establece en `'*'`, se puede acceder al editor desde cualquier origen. |
 
 ### Configuración del Editor (Editor Configuration)
 
@@ -703,26 +723,26 @@ Define los ajustes relacionados con el editor integrado, incluido el puerto del 
 | `port`    | Puerto utilizado por el servidor del Editor Visual.        | `number`  | `8000`                    |                                                                                                 |                                                                                                                                                                                                                                                           |
 | `url`     | URL del servidor del editor.                               | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Se utiliza para restringir los orígenes que pueden interactuar con la aplicación.<br/>• Si se establece en `'*'`, es accesible desde cualquier origen.<br/>• Debe establecerse si cambia el puerto o si el editor está alojado en un dominio diferente. |
 
-### Configuración del CMS (CMS Configuration)
+### Configuración de Studio (Studio Configuration)
 
-Define dónde se ejecuta el Intlayer CMS y cómo se fusionan sus diccionarios con los locales.
+Define dónde se ejecuta Intlayer Studio y cómo se fusionan sus diccionarios con los locales.
 
-| Campo                        | Descripción                                                                            | Tipo      | Predeterminado               | Ejemplo                      | Nota                                                                                                                        |
-| ---------------------------- | -------------------------------------------------------------------------------------- | --------- | ---------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`                    | Carga los diccionarios del CMS durante el build.                                       | `boolean` | `true`                       | `false`                      | Requiere `auth.clientId` y `auth.clientSecret`.                                                                             |
-| `url`                        | URL del CMS de Intlayer.                                                               | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                             |
-| `backendURL`                 | URL del servidor backend.                                                              | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                             |
-| `dictionaryPriorityStrategy` | Estrategia de prioridad de diccionarios cuando existan diccionarios locales y remotos. | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: Prioriza los remotos sobre los locales.<br/>• `'local_first'`: Prioriza los locales sobre los remotos. |
+| Campo                        | Descripción                                                                            | Tipo      | Predeterminado                  | Ejemplo                         | Nota                                                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------- | --------- | ------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | Carga los diccionarios de Studio durante el build.                                     | `boolean` | `true`                          | `false`                         | Requiere `auth.clientId` y `auth.clientSecret`.                                                                             |
+| `url`                        | URL de Intlayer Studio.                                                                | `string`  | `'https://studio.intlayer.org'` | `'https://studio.intlayer.org'` |                                                                                                                             |
+| `backendURL`                 | URL del servidor backend.                                                              | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                                                             |
+| `dictionaryPriorityStrategy` | Estrategia de prioridad de diccionarios cuando existan diccionarios locales y remotos. | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: Prioriza los remotos sobre los locales.<br/>• `'local_first'`: Prioriza los locales sobre los remotos. |
 
-### Configuración de Live Sync (Live Sync Configuration)
+### Configuración de Live Content (Live Content Configuration)
 
-Define Live Sync, que envía los cambios del CMS a las aplicaciones en ejecución sin rebuild. Consulta [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md).
+Live Content actualiza el contenido de una aplicación en ejecución, también en producción, sin reconstruirla ni volver a desplegarla. Las ediciones hechas en Intlayer Studio o en el editor visual llegan a las páginas abiertas. Consulta [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md).
 
-| Campo     | Descripción                                                                                                                                           | Tipo      | Predeterminado                    | Ejemplo                   | Nota                                                                                                                                                                                                                                                             |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | --------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | Indica si el servidor de aplicaciones debe recargar el contenido en caliente cuando se detecta un cambio en el CMS <br/> Editor Visual <br/> Backend. | `boolean` | `false`                           | `true`                    | • Cuando se agrega/actualiza un diccionario, la aplicación actualiza el contenido de la página.<br/>• Live sync externaliza el contenido a otro servidor, lo que puede afectar ligeramente el rendimiento.<br/>• Se recomienda alojar ambos en la misma máquina. |
-| `port`    | El puerto en el que escucha `intlayer live` cuando se inicia sin puertos (sin proxy).                                                                 | `number`  | puerto de `url`, si no `4000`     | `4000`                    |                                                                                                                                                                                                                                                                  |
-| `url`     | Origen de `intlayer live`, sin ruta. Las rutas live siempre están bajo `/_intlayer`.                                                                  | `string`  | `undefined` (origen de la página) | `'http://localhost:4000'` | • Déjalo sin definir con el modo proxy (`intlayer live 3000:4143`).<br/>• Defínelo cuando `intlayer live` se ejecuta en su propio puerto, y para React Native.                                                                                                   |
+| Campo     | Descripción                                                                                               | Tipo      | Predeterminado                    | Ejemplo                   | Nota                                                                                                                                                            |
+| --------- | --------------------------------------------------------------------------------------------------------- | --------- | --------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Actualiza las páginas abiertas cuando el contenido cambia en Studio, en el editor visual o en el backend. | `boolean` | `false`                           | `true`                    | • Un build sin Live Content elimina su código del bundle.<br/>• Las páginas leen el contenido desde `intlayer live`: aloja ese servicio cerca de la aplicación. |
+| `port`    | El puerto en el que escucha `intlayer live` cuando se inicia sin puertos (sin proxy).                     | `number`  | puerto de `url`, si no `4000`     | `4000`                    |                                                                                                                                                                 |
+| `url`     | Origen de `intlayer live`, sin ruta. Las rutas live siempre están bajo `/_intlayer`.                      | `string`  | `undefined` (origen de la página) | `'http://localhost:4000'` | • Déjalo sin definir con el modo proxy (`intlayer live 3000:4143`).<br/>• Defínelo cuando `intlayer live` se ejecuta en su propio puerto, y para React Native.  |
 
 ### Configuración de Analíticas (Analytics Configuration)
 
@@ -949,22 +969,19 @@ content: [
 ],
 ```
 
+Para usar un design system situado fuera del proyecto manteniendo el comportamiento por defecto, nombra su código: `content: [{ code: "../../packages/design-system/src/**" }]`. `exclude` excluye rutas de una regla, de su código y de su contenido.
+
 Consulta las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) para ver todos los campos, las variables de ruta, los formatos y recetas.
 
 ### Configuración del Sistema
 
-Configuración relacionada con rutas internas y resultados de salida de Intlayer. Estas configuraciones son típicamente internas y normalmente no deberían necesitar ser modificadas por el usuario.
+Rutas que Intlayer lee y escribe. Son internas y rara vez se modifican. Para leer código fuera del proyecto o excluir carpetas, usa `code` y `exclude` de las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md).
 
-| Field                     | Description                                                                                          | Type     | Default                           | Example              | Note                                                                      |
-| ------------------------- | ---------------------------------------------------------------------------------------------------- | -------- | --------------------------------- | -------------------- | ------------------------------------------------------------------------- |
-| `baseDir`                 | El directorio base del proyecto.                                                                     | `string` | `process.cwd()`                   | `'/path/to/project'` | Se utiliza para resolver todos los directorios relacionados con Intlayer. |
-| `dictionariesDir`         | La ruta del directorio para almacenar diccionarios de localización.                                  | `string` | `'.intlayer/dictionary'`          |                      |                                                                           |
-| `moduleAugmentationDir`   | Directorio para aumento de módulos, permitiendo mejores sugerencias del IDE y verificación de tipos. | `string` | `'.intlayer/types'`               | `'intlayer-types'`   | Asegúrate de incluir esto en `tsconfig.json`.                             |
-| `unmergedDictionariesDir` | El directorio para almacenar diccionarios sin fusionar.                                              | `string` | `'.intlayer/unmerged_dictionary'` |                      |                                                                           |
-| `typesDir`                | El directorio para almacenar tipos de diccionarios.                                                  | `string` | `'.intlayer/types'`               |                      |                                                                           |
-| `mainDir`                 | El directorio donde se almacenan los archivos principales de la aplicación.                          | `string` | `'.intlayer/main'`                |                      |                                                                           |
-| `configDir`               | El directorio donde se almacenan los archivos de configuración.                                      | `string` | `'.intlayer/config'`              |                      |                                                                           |
-| `cacheDir`                | El directorio donde se almacenan los archivos de caché.                                              | `string` | `'.intlayer/cache'`               |                      |                                                                           |
+| Field          | Description                                                                                          | Type                     | Default          | Example              | Note                                                                      |
+| -------------- | ---------------------------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ------------------------------------------------------------------------- |
+| `baseDir`      | El directorio base del proyecto.                                                                     | `string`                 | `process.cwd()`  | `'/path/to/project'` | Se utiliza para resolver todos los directorios relacionados con Intlayer. |
+| `dir`          | Directorio de todos los archivos que genera Intlayer: diccionarios, tipos, puntos de entrada, caché. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Añádalo a `.gitignore`. Las carpetas que contiene son fijas.              |
+| `outputFormat` | Formatos de los puntos de entrada de diccionarios generados.                                         | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Conserva solo el formato que lee tu bundler para escribir menos archivos. |
 
 ### Configuración del Diccionario (Dictionary Configuration)
 
@@ -979,20 +996,17 @@ Para obtener más información sobre los archivos de declaración de contenido y
 
 - [Documentación de archivos de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
-| Campo                       | Descripción                                                                                                                                                           | Tipo                                                                                                     | Por defecto   | Ejemplo                  | Nota                                                                                                                                                                                                                                                                                                                                                                                                          |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `description`               | Ayuda a comprender el propósito del diccionario en el editor y el CMS. También se utiliza como contexto para la generación de traducciones por IA.                    | `string`                                                                                                 | `undefined`   | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `locale`                    | Transforma el diccionario en un formato por localidad. Cada campo declarado se convierte en un nodo de traducción. Si no está, el diccionario se trata como bilingüe. | `LocalesValues`                                                                                          | `undefined`   | `'en'`                   | Úselo cuando el diccionario sea específico para una sola localidad en lugar de contener traducciones para varias.                                                                                                                                                                                                                                                                                             |
-| `contentAutoTransformation` | Transforma automáticamente cadenas de contenido en nodos tipados (markdown, HTML o inserción).                                                                        | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`       | `true`                   | • Markdown : `### Title` → `md('### Title')`.<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')`.<br/>• Inserción : `Hello {{name}}` → `insert('Hello {{name}}')`.                                                                                                                                                                                                                                  |
-| `location`                  | Indica dónde se almacenan los archivos de diccionario y cómo se sincronizan con el CMS.                                                                               | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`    | `'local'`                | • `'local'` : solo se gestiona localmente.<br/>• `'remote'` : solo se gestiona de forma remota (CMS).<br/>• `'hybrid'` : se gestiona tanto local como remotamente.<br/>• `'plugin'` o cadena personalizada: gestionado por un plugin o fuente personalizada.                                                                                                                                                  |
-| `importMode`                | Controla cómo se importan los diccionarios.                                                                                                                           | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`    | `'dynamic'`              | • `'static'`: importado estáticamente.<br/>• `'dynamic'`: importado dinámicamente mediante Suspense.<br/>• `'fetch'`: recuperado vía live sync API; recurre a `'dynamic'` si falla.<br/>• Depende de los plugins `@intlayer/babel` y `@intlayer/swc`.<br/>• Las claves deben declararse estáticamente.<br/>• Se ignora si `optimize` está desactivado.<br/>• No afecta a `getIntlayer`, `getDictionary`, etc. |
-| `format`                    | El formato de mensaje predeterminado para todos los diccionarios del proyecto.                                                                                        | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'`  | `'icu'`                  | • `'intlayer'`: Formato intlayer nativo.<br/>• `'icu'`: Formato de mensaje ICU.<br/>• `'i18next'`: Formato i18next.<br/>• `'vue-i18n'`: Formato Vue I18n.<br/>• `'po'`: Formato GNU Gettext PO.                                                                                                                                                                                                               |
-| `priority`                  | Prioridad del diccionario. Los valores más altos ganan sobre los más bajos al resolver conflictos entre diccionarios.                                                 | `number`                                                                                                 | `undefined`   | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `live`                      | Depreciado - use `importMode: 'fetch'` en su lugar. Indicaba si el contenido del diccionario se recuperaba dinámicamente a través de la API live sync.                | `boolean`                                                                                                | `undefined`   |                          | Renombrado a `importMode: 'fetch'` en v8.0.0.                                                                                                                                                                                                                                                                                                                                                                 |
-| `schema`                    | Generado automáticamente por Intlayer para la validación del esquema JSON.                                                                                            | `'https://intlayer.org/schema.json'`                                                                     | auto-generado |                          | No editar manualmente.                                                                                                                                                                                                                                                                                                                                                                                        |
-| `title`                     | Ayuda a identificar el diccionario en el editor y el CMS.                                                                                                             | `string`                                                                                                 | `undefined`   | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `tags`                      | Categoriza los diccionarios y proporciona contexto o instrucciones para el editor y la IA.                                                                            | `string[]`                                                                                               | `undefined`   | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `version`                   | Versión del diccionario remoto; ayuda a rastrear la versión que se está utilizando actualmente.                                                                       | `string`                                                                                                 | `undefined`   | `'1.0.0'`                | • Gestionable en el CMS.<br/>• No editar localmente.                                                                                                                                                                                                                                                                                                                                                          |
+| Campo                       | Descripción                                                                                                                                                           | Tipo                                                                                                     | Por defecto  | Ejemplo                  | Nota                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `description`               | Ayuda a comprender el propósito del diccionario en el editor y Studio. También se utiliza como contexto para la generación de traducciones por IA.                    | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `locale`                    | Transforma el diccionario en un formato por localidad. Cada campo declarado se convierte en un nodo de traducción. Si no está, el diccionario se trata como bilingüe. | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | Úselo cuando el diccionario sea específico para una sola localidad en lugar de contener traducciones para varias.                                                                                                                                                                                                                                                                                                                   |
+| `contentAutoTransformation` | Transforma automáticamente cadenas de contenido en nodos tipados (markdown, HTML o inserción).                                                                        | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown : `### Title` → `md('### Title')`.<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')`.<br/>• Inserción : `Hello {{name}}` → `insert('Hello {{name}}')`.                                                                                                                                                                                                                                                        |
+| `location`                  | Indica dónde se almacenan los archivos de diccionario y cómo se sincronizan con Studio.                                                                               | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'` : solo se gestiona localmente.<br/>• `'remote'` : solo se gestiona de forma remota (Studio).<br/>• `'hybrid'` : se gestiona tanto local como remotamente.<br/>• `'plugin'` o cadena personalizada: gestionado por un plugin o fuente personalizada.                                                                                                                                                                     |
+| `importMode`                | Controla cómo se importan los diccionarios.                                                                                                                           | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: importado estáticamente.<br/>• `'dynamic'`: importado dinámicamente mediante Suspense.<br/>• `'fetch'`: obtenido en tiempo de ejecución desde Live Content; recurre a `'dynamic'` si falla.<br/>• Depende de los plugins `@intlayer/babel` y `@intlayer/swc`.<br/>• Las claves deben declararse estáticamente.<br/>• Se ignora si `optimize` está desactivado.<br/>• No afecta a `getIntlayer`, `getDictionary`, etc. |
+| `format`                    | El formato de mensaje predeterminado para todos los diccionarios del proyecto.                                                                                        | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: Formato intlayer nativo.<br/>• `'icu'`: Formato de mensaje ICU.<br/>• `'i18next'`: Formato i18next.<br/>• `'vue-i18n'`: Formato Vue I18n.<br/>• `'po'`: Formato GNU Gettext PO.                                                                                                                                                                                                                                     |
+| `priority`                  | Prioridad del diccionario. Los valores más altos ganan sobre los más bajos al resolver conflictos entre diccionarios.                                                 | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `title`                     | Ayuda a identificar el diccionario en el editor y Studio.                                                                                                             | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `tags`                      | Categoriza los diccionarios y proporciona contexto o instrucciones para el editor y la IA.                                                                            | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 ### Configuración del Registrador (Logger Configuration)
 
@@ -1007,10 +1021,10 @@ Parámetros para personalizar la salida de registros (logs) de Intlayer.
 
 Ajustes que controlan las funciones de IA de Intlayer, incluidos el proveedor, el modelo y la clave API.
 
-Esta configuración es opcional si está registrado en el [Dashboard de Intlayer](https://app.intlayer.org/project) con una clave de acceso. Intlayer gestionará automáticamente la solución de IA más eficiente y económica para sus necesidades. El uso de las opciones predeterminadas garantiza una mejor mantenibilidad a largo plazo, ya que Intlayer se actualiza continuamente para usar los modelos más relevantes.
+Esta configuración es opcional si está registrado en [Intlayer Studio](https://studio.intlayer.org/projects) con una clave de acceso. Intlayer gestionará automáticamente la solución de IA más eficiente y económica para sus necesidades. El uso de las opciones predeterminadas garantiza una mejor mantenibilidad a largo plazo, ya que Intlayer se actualiza continuamente para usar los modelos más relevantes.
 
 Si prefiere usar su propia clave API o un modelo específico, puede definir su configuración de IA personalizada.
-Esta configuración de IA se usará globalmente en su entorno de Intlayer. Los comandos de la CLI usarán estos ajustes de forma predeterminada para comandos como `fill`, así como el SDK, el Editor Visual y el CMS. Puede anular estos valores predeterminados para casos de uso específicos mediante parámetros de comando.
+Esta configuración de IA se usará globalmente en su entorno de Intlayer. Los comandos de la CLI usarán estos ajustes de forma predeterminada para comandos como `fill`, así como el SDK, el Editor Visual y Studio. Puede anular estos valores predeterminados para casos de uso específicos mediante parámetros de comando.
 
 Intlayer admite múltiples proveedores de IA para una flexibilidad máxima. Los proveedores admitidos actualmente son:
 
@@ -1052,21 +1066,19 @@ Las opciones de compilación se aplican a los complementos `@intlayer/babel` y `
 
 > Cuando se optimiza, Intlayer reemplazará las llamadas a diccionarios para optimizar el chunking, de modo que el bundle final solo importe los diccionarios que realmente se usan.
 
-| Campo                 | Descripción                                                                                                                             | Tipo                             | Por defecto                                                                                                                                                                                                                  | Ejemplo                                                                                                                                                                                                                                                | Nota                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`                | Controla el modo de compilación.                                                                                                        | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                                                                     | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: compilación activada automáticamente durante la compilación de la aplicación.<br/>• `'manual'`: solo se ejecuta cuando se lanza explícitamente el comando de compilación.<br/>• Se puede usar para desactivar compilaciones de diccionarios (p. ej. para evitar ejecución en entornos de Node.js).                                                                                                                                                                                                                                                                                                                                                  |
-| `optimize`            | Controla si la compilación debe optimizarse.                                                                                            | `boolean`                        | `undefined`                                                                                                                                                                                                                  | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • Si no se define, la optimización se dispara al compilar el framework (Vite/Next.js).<br/>• `true` fuerza la optimización incluso en modo dev.<br/>• `false` la desactiva.<br/>• Activo, reemplaza las llamadas a diccionarios para optimizar el chunking.<br/>• Depende de los plugins `@intlayer/babel` y `@intlayer/swc`.                                                                                                                                                                                                                                                                                                                                   |
-| `minify`              | Minificar los diccionarios para reducir el tamaño del bundle.                                                                           | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • Indica si el bundle debe ser minificado.<br/>• Por defecto: `true` en producción.<br/>• Esta opción será ignorada si `optimize` está desactivado.<br/>• Esta opción será ignorada si `editor.enabled` es verdadero.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `purge`               | Purgar las claves no utilizadas en los diccionarios.                                                                                    | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • Indica si el bundle debe ser purgado.<br/>• Por defecto: `true` en producción.<br/>• Esta opción será ignorada si `optimize` está desactivado.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `checkTypes`          | Indica si la compilación debe verificar tipos de TypeScript y registrar errores.                                                        | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | Puede ralentizar la compilación.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `chunkGrouping`       | Indica si se deben agrupar los fragmentos de diccionario por configuración regional según el límite de división de código que los usa.  | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • Sin agrupación, una página compuesta por muchos componentes emite una petición por diccionario.<br/>• Los diccionarios alcanzados desde varios límites pasan a un fragmento compartido, por lo que ninguna página incluye el contenido de otra.<br/>• Solo se aplica a los diccionarios que usan `importMode: 'dynamic'`.<br/>• Solo se aplica a la compilación del cliente, y solo al empaquetar (no en desarrollo).                                                                                                                                                                                                                                         |
-| `dictionariesPreload` | Indica si un diccionario debe cargarse junto con el fragmento que lo usa, en lugar de obtenerse una vez que ese fragmento se renderiza. | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • El punto de entrada generado espera la configuración regional de navegación en el nivel superior, por lo que una ruta cargada de forma diferida no se considera cargada hasta que su contenido está disponible.<br/>• Los lectores se renderizan de forma síncrona en lugar de suspenderse, por lo que navegar ya no muestra un parpadeo de carga.<br/>• Solo se espera la configuración regional resuelta, por lo que la página solo descarga el idioma que muestra.<br/>• Solo se aplica a los diccionarios que usan `importMode: 'dynamic'`, en la compilación del cliente.<br/>• Requiere un empaquetador compatible con top-level await (Vite, esbuild). |
-| `outputFormat`        | Controla el formato de salida de los diccionarios.                                                                                      | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                                                             | `['cjs']`                                                                                                                                                                                                                                              |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `traversePattern`     | Patrones que definen qué archivos recorrer durante la optimización.                                                                     | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']`                                            | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • Limite la optimización a los archivos relevantes para mejorar el rendimiento de compilación.<br/>• Se ignora si `optimize` está desactivado.<br/>• Usa patrones glob (glob patterns).                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `codeDir`             | Ruta del directorio donde se almacena el código, relativa al directorio base.                                                           | `string[]`                       | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • Se usa para vigilar los archivos de código que hay que transformar (prune, optimize).<br/>• No se usa para elegir qué componentes se extraen: consulta el `code` de las reglas de contenido.                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `excludedPath`        | Patrones glob excluidos de la búsqueda de contenido y del escaneo del código.                                                           | `string[]`                       | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • Los archivos que coinciden no se leen como contenido, y ni el compilador, ni `intlayer extract` ni la extensión de VS Code extraen contenido de ellos.<br/>• Como en un `.gitignore`, un nombre (`generated`) o `**/generated/**` se aplica a cualquier profundidad, y una ruta (`src/legacy/**`) desde la raíz del proyecto.<br/>• Una carpeta indicada por una regla de contenido o por `codeDir` se lee aunque esté dentro de una excluida.<br/>• Definirlo sustituye la lista por defecto.                                                                                                                                                                |
-| `watch`               | Indica si Intlayer debe vigilar los cambios en los archivos de declaración de contenido para reconstruir los diccionarios.              | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `formatCommand`       | Comando para dar formato a los archivos de contenido cuando Intlayer los escribe localmente.                                            | `string`                         | `undefined`                                                                                                                                                                                                                  | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` se reemplaza por la ruta del archivo.<br/>• Si no se define, Intlayer lo detecta automáticamente (prueba prettier, biome, eslint).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Campo                 | Descripción                                                                                                                             | Tipo                             | Por defecto                                                                                                                                                                       | Ejemplo                                                                                                                                                                                                                                                | Nota                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                | Controla el modo de compilación.                                                                                                        | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                          | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: compilación activada automáticamente durante la compilación de la aplicación.<br/>• `'manual'`: solo se ejecuta cuando se lanza explícitamente el comando de compilación.<br/>• Se puede usar para desactivar compilaciones de diccionarios (p. ej. para evitar ejecución en entornos de Node.js).                                                                                                                                                                                                                                                                                                                                                  |
+| `optimize`            | Controla si la compilación debe optimizarse.                                                                                            | `boolean`                        | `undefined`                                                                                                                                                                       | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • Si no se define, la optimización se dispara al compilar el framework (Vite/Next.js).<br/>• `true` fuerza la optimización incluso en modo dev.<br/>• `false` la desactiva.<br/>• Activo, reemplaza las llamadas a diccionarios para optimizar el chunking.<br/>• Depende de los plugins `@intlayer/babel` y `@intlayer/swc`.                                                                                                                                                                                                                                                                                                                                   |
+| `minify`              | Minificar los diccionarios para reducir el tamaño del bundle.                                                                           | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • Indica si el bundle debe ser minificado.<br/>• Por defecto: `true` en producción.<br/>• Esta opción será ignorada si `optimize` está desactivado.<br/>• Esta opción será ignorada si `editor.enabled` es verdadero.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `purge`               | Purgar las claves no utilizadas en los diccionarios.                                                                                    | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • Indica si el bundle debe ser purgado.<br/>• Por defecto: `true` en producción.<br/>• Esta opción será ignorada si `optimize` está desactivado.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `cache`               | Mantiene la caché de build en disco (`.intlayer/cache`) entre ejecuciones.                                                              | `boolean`                        | `true`                                                                                                                                                                            | `false`                                                                                                                                                                                                                                                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `checkTypes`          | Indica si la compilación debe verificar tipos de TypeScript y registrar errores.                                                        | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | Puede ralentizar la compilación.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `chunkGrouping`       | Indica si se deben agrupar los fragmentos de diccionario por configuración regional según el límite de división de código que los usa.  | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • Sin agrupación, una página compuesta por muchos componentes emite una petición por diccionario.<br/>• Los diccionarios alcanzados desde varios límites pasan a un fragmento compartido, por lo que ninguna página incluye el contenido de otra.<br/>• Solo se aplica a los diccionarios que usan `importMode: 'dynamic'`.<br/>• Solo se aplica a la compilación del cliente, y solo al empaquetar (no en desarrollo).                                                                                                                                                                                                                                         |
+| `dictionariesPreload` | Indica si un diccionario debe cargarse junto con el fragmento que lo usa, en lugar de obtenerse una vez que ese fragmento se renderiza. | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • El punto de entrada generado espera la configuración regional de navegación en el nivel superior, por lo que una ruta cargada de forma diferida no se considera cargada hasta que su contenido está disponible.<br/>• Los lectores se renderizan de forma síncrona en lugar de suspenderse, por lo que navegar ya no muestra un parpadeo de carga.<br/>• Solo se espera la configuración regional resuelta, por lo que la página solo descarga el idioma que muestra.<br/>• Solo se aplica a los diccionarios que usan `importMode: 'dynamic'`, en la compilación del cliente.<br/>• Requiere un empaquetador compatible con top-level await (Vite, esbuild). |
+| `traversePattern`     | Patrones que definen qué archivos recorrer durante la optimización.                                                                     | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']` | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • Limite la optimización a los archivos relevantes para mejorar el rendimiento de compilación.<br/>• Se ignora si `optimize` está desactivado.<br/>• Usa patrones glob (glob patterns).                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `watch`               | Indica si Intlayer debe vigilar los cambios en los archivos de declaración de contenido para reconstruir los diccionarios.              | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `formatCommand`       | Comando para dar formato a los archivos de contenido cuando Intlayer los escribe localmente.                                            | `string`                         | `undefined`                                                                                                                                                                       | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` se reemplaza por la ruta del archivo.<br/>• Si no se define, Intlayer lo detecta automáticamente (prueba prettier, biome, eslint).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ### Configuración del Compilador (Compiler Configuration)
 
@@ -1075,7 +1087,7 @@ Dónde se escribe el contenido extraído se define con las [reglas de contenido]
 
 | Campo                   | Descripción                                                                                                                                                                 | Tipo                                  | Por defecto | Ejemplo                   | Nota                                                                                                                                                                                                                                                                                                                                   |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`               | Indica si el compilador debe habilitarse para extraer diccionarios.                                                                                                         | `boolean` &#124; <br/> `'build-only'` | `true`      | `'build-only'`            | `'build-only'` se salta el compilador durante el desarrollo para acelerar las compilaciones; solo se ejecuta en comandos de build.                                                                                                                                                                                                     |
+| `enabled`               | Indica si el compilador debe habilitarse para extraer diccionarios.                                                                                                         | `boolean` &#124; <br/> `'build-only'` | `false`     | `'build-only'`            | `'build-only'` se salta el compilador durante el desarrollo para acelerar las compilaciones; solo se ejecuta en comandos de build.                                                                                                                                                                                                     |
 | `saveComponents`        | Indica si los componentes deben guardarse después de ser transformados.                                                                                                     | `boolean`                             | `false`     |                           | • Si es `true`, el compilador reescribirá el archivo del componente en el disco. La transformación será permanente y el compilador podrá ser eliminado.<br/>• Si es `false`, el compilador inyectará la llamada a la función `useIntlayer()` en el código solo en la salida del build, y mantendrá intacta la base de código original. |
 | `extractAttributes`     | Atributos extraídos en cada elemento, además de `title`, `description`, `placeholder`, `alt`, `aria-label` y `label`.                                                       | `string[]`                            | `undefined` | `['subtitle', 'tooltip']` | • Se aplica a los componentes React, Vue y Svelte.                                                                                                                                                                                                                                                                                     |
 | `extractComponentProps` | Extrae también las props de cadena con texto redactado de los componentes (`<SettingsRow hint="Shown in the sidebar" />`).                                                  | `boolean`                             | `false`     | `true`                    | • Solo en elementos cuyo nombre empieza por mayúscula, para valores de dos palabras o más.<br/>• Las props de identificador y de estilo nunca se extraen: `className`, `variant`, `href`, `*Id`, `data-*`, `on*`…                                                                                                                      |
@@ -1083,15 +1095,98 @@ Dónde se escribe el contenido extraído se define con las [reglas de contenido]
 
 ### Esquemas Personalizados (Custom Schemas)
 
-| Campo     | Descripción                                                                       | Tipo                        |
-| --------- | --------------------------------------------------------------------------------- | --------------------------- |
-| `schemas` | Permet de definir des schémas Zod pour valider la structure de vos dictionnaires. | `Record<string, ZodSchema>` |
+| Campo     | Descripción                                                                                                                                                                          | Tipo                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| `schemas` | Esquemas Zod con nombre. Asocia uno a un diccionario con su campo `schema` para validar el contenido de cada locale, o inclúyelo en `database.tables` para convertirlo en una tabla. | `Record<string, ZodSchema>` |
+
+El mismo esquema valida los diccionarios y define los campos de una tabla de Intlayer Database, de modo que el contenido y los registros comparten una única fuente de verdad. Consulta [Validar diccionarios con esquemas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/schema.md) e [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_database.md).
+
+### Configuración de la base de datos
+
+`database` convierte esquemas en tablas de [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_database.md): registros multilingües gestionados en Studio, que se leen y escriben con `@intlayer/db`. Cada clave de `database.tables` es el nombre de un esquema de `schemas`. Ejecuta `npx intlayer config push` para crear o actualizar las tablas.
+
+```ts
+schemas: {
+  product: z.object({ name: z.string(), price: z.number() }),
+},
+database: {
+  tables: {
+    product: { indexes: [["price"]], autoFill: true, publicRead: true },
+  },
+},
+```
+
+| Campo           | Descripción                                                                                                       | Tipo                                  | Por defecto         | Nota                                                                                             |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------ |
+| `tables`        | Tablas a crear, indexadas por el nombre de su esquema en `schemas`.                                               | `Record<string, DatabaseTableConfig>` | `undefined`         | Consulta las opciones de tabla más abajo.                                                        |
+| `auth`          | Emisor de los tokens de los usuarios finales (`{ jwt: { jwksURL, issuer, audience } }`), para las reglas `owner`. | `DatabaseAuthConfig`                  | `undefined`         | Varios emisores en un array mientras cambias de proveedor de autenticación.                      |
+| `migrationsDir` | Directorio de los archivos de migración, relativo a la raíz del proyecto.                                         | `string`                              | `'./db/migrations'` |                                                                                                  |
+| `functions`     | Módulo que exporta las funciones `query` y `mutation`, relativo a la raíz del proyecto.                           | `string`                              | `undefined`         | Se llaman con `functions.<name>()` de `@intlayer/db`, tanto en el servidor como en el navegador. |
+
+Opciones de tabla (`database.tables.<name>`):
+
+| Campo        | Descripción                                                                                                   | Tipo                                                           | Por defecto |
+| ------------ | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
+| `indexes`    | Índices de la tabla.                                                                                          | `(string[] &#124; { fields: string[] })[]`                     | `undefined` |
+| `autoFill`   | Traduce los campos multilingües con IA después de cada escritura.                                             | `boolean` &#124; <br/> `{ locales?, mode?, overwriteManual? }` | `false`     |
+| `publicRead` | Permite que el navegador lea la tabla con el token público. La forma de objeto restringe registros y campos.  | `boolean` &#124; <br/> `{ where?, fields? }`                   | `false`     |
+| `owner`      | Permite que los usuarios finales lean y escriban sus propios registros (`{ field, allow, writableFields? }`). | `DatabaseOwnerConfig`                                          | `undefined` |
+| `relations`  | Relaciones con nombre que `include` puede cargar.                                                             | `Record<string, { table?, field }>`                            | `undefined` |
+| `variants`   | Variantes de registro (pruebas A/B, campañas, anulaciones por tenant).                                        | `boolean` &#124; <br/> `{ names?, objects? }`                  | `false`     |
+| `tags`       | Tags que agrupan la tabla en Studio.                                                                          | `string[]`                                                     | `undefined` |
+
+### Configuración de los feature flags
+
+`flags` declara los [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/feature_flags.md) del proyecto, por clave. Léelos con `useFlag` (`react-intlayer/flags`, …) o `getFlag` (`intlayer/flags`) y cámbialos desde Studio sin rebuild cuando Live Content está activo. Los valores actuales están en `.intlayer/flag/flags.json`.
+
+```ts
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"] },
+},
+```
+
+| Campo         | Descripción                                    | Tipo                          | Por defecto                       |
+| ------------- | ---------------------------------------------- | ----------------------------- | --------------------------------- |
+| `type`        | Tipo del valor.                                | `'boolean'` &#124; `'string'` |                                   |
+| `values`      | Valores permitidos de un flag de tipo string.  | `string[]`                    | Obligatorio para `type: 'string'` |
+| `default`     | Valor que se sirve cuando nada más define uno. | `boolean` &#124; `string`     | `false`, o el primero de `values` |
+| `description` | Propósito del flag, mostrado en Studio.        | `string`                      | `undefined`                       |
+
+### Configuración de los experimentos
+
+`experiments` decide, por visitante, qué valor de un flag se sirve y qué contenido lo sigue: segmentación, despliegues progresivos y [pruebas A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/ab_testing.md). Las reglas se prueban en orden; gana la primera que se aplica.
+
+```ts
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      { kind: "target", when: { countries: ["FR"] }, value: "urgent" },
+      { kind: "experiment", arms: [{ value: "default" }, { value: "urgent" }] },
+    ],
+  },
+},
+```
+
+| Campo          | Descripción                                                                                                                                                                        | Tipo       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `flag`         | Clave del flag (`flags.<key>`) que establece el experimento.                                                                                                                       | `string`   |
+| `dictionaries` | Diccionarios cuya variante sigue al flag. Un flag string sirve la variante con el mismo nombre que su valor, un flag booleano la variante con el nombre del flag cuando es `true`. | `string[]` |
+| `database`     | Tablas de base de datos cuya variante de registro sigue al flag.                                                                                                                   | `string[]` |
+| `rules`        | Reglas por visitante: `target` (una audiencia), `rollout` (una parte estable de los visitantes) o `experiment` (variantes comparadas en analytics).                                | `Rule[]`   |
+| `description`  | Propósito del experimento.                                                                                                                                                         | `string`   |
+
+Una audiencia (`when`) puede coincidir con `locales`, `countries`, `urlPatterns` (`/blog/*`) y `devices`. Una regla `experiment` recibe `arms` (`{ value, weight? }`, el primero es el control) y una `allocation` de 0 a 100.
 
 ### Plugins
 
-| Campo     | Descripción                                                                                                                                                                                                 | Tipo               |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `plugins` | Plugins de Intlayer que se van a activar. Los plugins `syncJSON` y `syncPO` están obsoletos: usa las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md). | `IntlayerPlugin[]` |
+| Campo     | Descripción                                                                                                        | Tipo               |
+| --------- | ------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| `plugins` | Plugins que aportan diccionarios desde otra fuente, o los escriben en otro sitio, alrededor del build de Intlayer. | `IntlayerPlugin[]` |
+
+Un plugin conecta Intlayer con un sistema externo, como una plataforma de traducción. Para leer o escribir los archivos de mensajes de una librería (JSON, PO, catálogos de Lingui…), usa mejor las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md): `content: { format: "next-intl" }` es todo lo que necesita un proyecto. Los plugins [`syncJSON`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) y [`syncPO`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-po.md) siguen funcionando y conservan su comportamiento de v9.
 
 ## Preguntas frecuentes
 
@@ -1127,10 +1222,9 @@ Sí, y hay dos caminos. Puedes migrar el contenido de forma progresiva con la [g
 </Question>
 <Question title="¿Puedo conservar mis archivos de traducción JSON existentes?">
 
-Sí. El [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) mantiene tus archivos `/messages/{locale}/{namespace}.json` como fuente de verdad y genera diccionarios de Intlayer a partir de ellos, en ambas direcciones. Un [plugin de sincronización PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-po.md) hace lo mismo para los catálogos gettext, y los [archivos por idioma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/per_locale_file.md) te permiten dividir el contenido por idioma en lugar de agrupar los idiomas en un solo archivo.
+Sí. Una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) los lee donde están: `content: { format: "next-intl" }` para `/messages/{locale}.json`, y lo mismo para los catálogos de `i18next`, `react-intl`, `vue-i18n` o `lingui` (JSON y PO). Los archivos siguen siendo la fuente de verdad: el contenido extraído por el compilador y las traducciones con IA de `fill` se escriben de vuelta en ellos. Los [archivos por locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/per_locale_file.md) también permiten dividir los archivos `.content` por idioma.
 
-- [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
-- [plugin de sincronización PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-po.md)
+- [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md)
 - [archivos por idioma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/per_locale_file.md)
 
 </Question>
@@ -1183,7 +1277,7 @@ Controla el proxy de enrutamiento por idioma, el middleware que resuelve los pre
 </Question>
 <Question title="¿Cuál es la diferencia entre importMode static, dynamic y fetch?">
 
-`"static"`, el valor por defecto, importa los diccionarios de forma estática para que se empaqueten y se lean de forma síncrona. `"dynamic"` los importa a través de Suspense, así que un idioma se descarga solo cuando un componente lo renderiza, que es lo que quieres para conjuntos de contenido grandes. `"fetch"` los recupera de la API de sincronización en vivo y recurre a `"dynamic"` si falla. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) y los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md).
+`"static"`, el valor por defecto, importa los diccionarios de forma estática para que se incluyan en el bundle y se lean de forma síncrona. `"dynamic"` los importa mediante Suspense, de modo que un locale solo se descarga cuando un componente lo renderiza, que es lo que quieres para conjuntos de contenido grandes. `"fetch"` los obtiene en tiempo de ejecución desde Live Content y recurre a `"dynamic"` si falla. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) y los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md).
 
 - [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md)
 - [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md)

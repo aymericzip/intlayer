@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "コンテンツ宣言ファイル（.content.ts）"
 description: "コンポーネントの隣の .content ファイルで多言語コンテンツを宣言：対応フォーマット、拡張子、Intlayer による検出方法。"
@@ -591,7 +591,7 @@ export default aboutPageMetaContent;
 
 - `'static'`: 辞書はビルド時に静的にインポートされます。これがデフォルトモードです。
 - `'dynamic'`: 辞書はサスペンスAPIを使用して実行時に動的にインポートされます。
-- `'fetch'`: 辞書はライブ同期APIを使用して動的にインポートされます。
+- `'fetch'`: 辞書はLive Content APIを使用して動的にインポートされます。
 
 設定すると、このプロパティは`intlayer.config.ts`で定義されたグローバルな`importMode`を上書きします。
 

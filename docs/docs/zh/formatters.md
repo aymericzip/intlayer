@@ -51,7 +51,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## 概述
 
-Intlayer 提供了一组基于原生 `Intl` API 构建的轻量级辅助工具，以及一个缓存的 `Intl` 包装器，避免重复构建重量级的格式化器。这些工具完全支持本地化，可以直接从主 `intlayer` 包中使用。
+Intlayer 提供了一组基于原生 `Intl` API 构建的轻量级辅助工具，以及一个缓存的 `Intl` 包装器，避免重复构建重量级的格式化器。这些工具完全支持本地化，可以直接从 `intlayer/format` 中使用。
 
 ## 使用哪个语言环境？
 
@@ -63,7 +63,7 @@ Intlayer 提供了一组基于原生 `Intl` API 构建的轻量级辅助工具�
 4. 配置中的 **`defaultLocale`**。
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // 存储的语言环境：fr
 number(1234.5); // "1 234,5"
@@ -156,12 +156,12 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 
 ## 格式化工具
 
-以下所有辅助函数均从 `intlayer` 导出。
+以下所有辅助函数均从 `intlayer/format` 导出。
 
 ### `percentage(value, options?)`
 
 ```ts
-import { percentage } from "intlayer";
+import { percentage } from "intlayer/format";
 
 percentage(0.25); // "25%"
 percentage(25); // "25%"
@@ -278,10 +278,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## 缓存的 Intl
 
-从 `intlayer` 导出的 `Intl` 是围绕全局 `Intl` 的缓存包装器。它会缓存格式化程序实例（`NumberFormat`、`DateTimeFormat` 等），以避免重复构造它们，从而提高性能。
+从 `intlayer/format` 导出的 `Intl` 是围绕全局 `Intl` 的缓存包装器。它会缓存格式化程序实例（`NumberFormat`、`DateTimeFormat` 等），以避免重复构造它们，从而提高性能。
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // 数字格式化
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -311,7 +311,7 @@ pluralRules.select(2); // "other"
 用于获取本地化的语言、地区、货币和脚本名称：
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -325,7 +325,7 @@ regionNames.of("US"); // "États-Unis"
 用于区域感知的字符串比较和排序：
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -341,7 +341,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 用于在不同的 locales 中确定复数形式：
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -358,7 +358,7 @@ pluralRules.select(11); // "many"
 使用 `Intl.DateTimeFormat` 格式化日期/时间值。
 
 ```ts
-import { date } from "intlayer";
+import { date } from "intlayer/format";
 
 date(new Date(), "short"); // 例如，"08/02/25, 14:30"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
@@ -369,7 +369,7 @@ date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); /
 使用 `Intl.NumberFormat` 的 `style: 'unit'` 将数值格式化为本地化的单位字符串。
 
 ```ts
-import { units } from "intlayer";
+import { units } from "intlayer/format";
 
 units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
 units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"（依赖于区域设置）
@@ -380,7 +380,7 @@ units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B"（依赖于区
 示例：
 
 ```ts
-import { compact } from "intlayer";
+import { compact } from "intlayer/format";
 
 compact(1200); // "1.2K"
 compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
@@ -391,7 +391,7 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 使用 `Intl.ListFormat` 将值数组格式化为本地化的列表字符串。
 
 ```ts
-import { list } from "intlayer";
+import { list } from "intlayer/format";
 
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
 list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"

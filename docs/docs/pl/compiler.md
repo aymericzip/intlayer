@@ -134,9 +134,9 @@ Wtyczka Vite automatycznie wykrywa i obsługuje różne typy plików:
 
 - **React / JSX / TSX**: Obsługiwane natywnie.
 
-- **Vue**: Obsługiwany przez `vue-intlayer/compiler`, wchodzący w skład `vue-intlayer`.
+- **Vue**: Obsługiwany przez `@intlayer/vue-compiler`, wchodzący w skład `vue-intlayer`.
 
-- **Svelte**: Obsługiwany przez `svelte-intlayer/compiler`, wchodzący w skład `svelte-intlayer`.
+- **Svelte**: Obsługiwany przez `@intlayer/svelte-compiler`, wchodzący w skład `svelte-intlayer`.
 
 - **Vue z Pug** (`<template lang="pug">`): odczytywany przez pakiet `pug`, który Twój projekt już instaluje, aby go skompilować.
 

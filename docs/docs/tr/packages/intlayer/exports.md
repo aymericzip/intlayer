@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: intlayer Paket Dokümantasyonu
 description: Intlayer'ın çekirdek paketi; uluslararasılaştırma için temel fonksiyonları ve türleri sağlar.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Kullanımdan kaldırılan export'lar silindi"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Kullanımdan kaldırılan `getIntlayerAsync` yerine `await getIntlayer` kullan"
@@ -62,13 +65,11 @@ bun add intlayer
 import "intlayer";
 ```
 
-| Değişken           | Tip                    | Açıklama                                                                                       | İlgili Doküman                                                                                                          |
-| ------------------ | ---------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | Intlayer yapılandırma nesnesi.                                                                 | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | Intlayer yapılandırma nesnesini döner. (**Deprecated**: Bunun yerine `configuration` kullanın) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | Desteklenen tüm locale'lerin listesi.                                                          | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | Gerekli tüm locale'lerin listesi.                                                              | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | Varsayılan locale.                                                                             | -                                                                                                                       |
+| Değişken          | Tip         | Açıklama                              | İlgili Doküman |
+| ----------------- | ----------- | ------------------------------------- | -------------- |
+| `locales`         | `Locales[]` | Desteklenen tüm locale'lerin listesi. | -              |
+| `requiredLocales` | `Locales[]` | Gerekli tüm locale'lerin listesi.     | -              |
+| `defaultLocale`   | `Locales`   | Varsayılan locale.                    | -              |
 
 ### Türler
 
@@ -78,15 +79,14 @@ import "intlayer";
 import "intlayer";
 ```
 
-| Tür                   | Açıklama                                                            |
-| --------------------- | ------------------------------------------------------------------- |
-| `Dictionary`          | Bir sözlüğün yapısını tanımlamak için kullanılan Dictionary türü.   |
-| `DeclarationContent`  | (**Kullanımdan kaldırıldı**) Bunun yerine `Dictionary<T>` kullanın. |
-| `IntlayerConfig`      | Intlayer yapılandırmasını tanımlayan tür.                           |
-| `ContentNode`         | Sözlük içeriğindeki bir düğüm.                                      |
-| `Locale`              | Bir locale'i temsil eden tip.                                       |
-| `LocalesValues`       | Bir locale için olası değerler.                                     |
-| `StrictModeLocaleMap` | Sıkı tip denetimine sahip locale haritası.                          |
+| Tür                   | Açıklama                                                          |
+| --------------------- | ----------------------------------------------------------------- |
+| `Dictionary`          | Bir sözlüğün yapısını tanımlamak için kullanılan Dictionary türü. |
+| `IntlayerConfig`      | Intlayer yapılandırmasını tanımlayan tür.                         |
+| `ContentNode`         | Sözlük içeriğindeki bir düğüm.                                    |
+| `Locale`              | Bir locale'i temsil eden tip.                                     |
+| `LocalesValues`       | Bir locale için olası değerler.                                   |
+| `StrictModeLocaleMap` | Sıkı tip denetimine sahip locale haritası.                        |
 
 ### İçerik Fonksiyonları
 
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | Sözlük benzeri nesneleri işler (anahtar, içerik). `t()` çevirilerini, numaralandırmaları vb. işler.                                                             | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | Yerel ayar bazlı yükleyici eşlemesinden bir sözlüğün tek bir yerel ayar parçasını yükler ve ardından işler.                                                     | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | `getDictionary` tabanlıdır, ancak oluşturulan bildirimden sözlüğün optimize edilmiş bir sürümünü enjekte eder. `await` ile yalnızca istenen yerel ayarı yükler. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | v9.11'den beri kullanımdan kaldırıldı: `await getIntlayer` kullanın.                                                                                            | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayerAsync.md)     |
 
 ### Yerelleştirme Yardımcıları
 
@@ -144,12 +143,12 @@ import "intlayer";
 import "intlayer";
 ```
 
-| Function               | Type       | Description                                      |
-| ---------------------- | ---------- | ------------------------------------------------ |
-| `getBrowserLocale`     | `Function` | Tarayıcının tercih edilen yerel ayarını algılar. |
-| `getCookie`            | `Function` | Bir çerez değerini getirir.                      |
-| `getLocaleFromStorage` | `Function` | Depolamadan yerel ayarı getirir.                 |
-| `setLocaleInStorage`   | `Function` | Yerel ayarı depolamaya kaydeder.                 |
+| Function                                                    | Type       | Description                                      |
+| ----------------------------------------------------------- | ---------- | ------------------------------------------------ |
+| `getBrowserLocale`                                          | `Function` | Tarayıcının tercih edilen yerel ayarını algılar. |
+| `getCookie`                                                 | `Function` | Bir çerez değerini getirir.                      |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | Depolamadan yerel ayarı getirir.                 |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | Yerel ayarı depolamaya kaydeder.                 |
 
 ### Formatlayıcılar
 

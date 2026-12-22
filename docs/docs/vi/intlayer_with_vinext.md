@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - Hướng dẫn đầy đủ để dịch ứng dụng Next.js của bạn trên Vite"
 description: "Thiết lập Intlayer với vinext, API Next.js chạy trên Vite: định tuyến theo ngôn ngữ bằng proxy.ts, Server và Client Components, metadata được bản địa hóa, sitemap và triển khai lên Cloudflare Workers."
 keywords:
@@ -74,17 +74,17 @@ Chia nội dung theo từng component **giúp bảo trì dễ hơn** với các 
 </Accordion>
 <Accordion header="Tự động hóa">
 
-Dịch ngay trong pipeline CI/CD với LLM bạn chọn, chi phí do nhà cung cấp AI của bạn tính. Intlayer cũng có **compiler** để tự động trích xuất nội dung, và một [nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) để **dịch ngầm**.
+Dịch ngay trong pipeline CI/CD với LLM bạn chọn, chi phí do nhà cung cấp AI của bạn tính. Intlayer cũng có **compiler** để tự động trích xuất nội dung, và một [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để **dịch ngầm**.
 
-- [Nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Mở rộng cùng người không phải lập trình viên">
 
-Intlayer cung cấp một **[trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) có thể tự lưu trữ** và một **[CMS đầy đủ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)** để quản lý nội dung đa ngôn ngữ **theo thời gian thực** cùng biên dịch viên và copywriter. Nội dung có thể lưu cục bộ và/hoặc từ xa.
+Intlayer cung cấp một **[trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) có thể tự lưu trữ** và một **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để quản lý nội dung đa ngôn ngữ **theo thời gian thực** cùng biên dịch viên và copywriter. Nội dung có thể lưu cục bộ và/hoặc từ xa.
 
 - [Trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
-- [CMS đầy đủ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Cài đặt **[tiện ích mở rộng Intlayer cho VS Code](https://marketplace
 
 ### Tìm hiểu thêm
 
-Thêm [trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc đưa nội dung ra ngoài với [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md).
+Thêm [trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc đưa nội dung ra ngoài với [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
 
 - [Trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 ## Câu hỏi thường gặp
 
@@ -1091,7 +1091,7 @@ Chạy `npx intlayer test` trong CI. Build sẽ thất bại khi một ngôn ng�
 </Question>
 <Question title="Intlayer có miễn phí và mã nguồn mở không?">
 
-Có. Intlayer là mã nguồn mở theo giấy phép Apache 2.0, và thư viện, CLI, trình soạn thảo trực quan cùng compiler đều miễn phí sử dụng, kể cả cho mục đích thương mại. CMS được lưu trữ là dịch vụ trả phí tùy chọn, và cũng có thể [tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
+Có. Intlayer là mã nguồn mở theo giấy phép Apache 2.0, và thư viện, CLI, trình soạn thảo trực quan cùng compiler đều miễn phí sử dụng, kể cả cho mục đích thương mại. Studio được lưu trữ là dịch vụ trả phí tùy chọn, và cũng có thể [tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md).
 
 - [Tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 

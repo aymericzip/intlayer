@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-10-27
+updatedAt: 2026-12-20
 priority: 8
 title: "Testing Your Translations with Intlayer"
 description: "Test your Intlayer content: detect missing translations, validate dictionaries in CI and render components per locale in unit tests."
@@ -8,7 +8,7 @@ keywords:
   - Testing
   - Intlayer
   - Internationalization
-  - CMS
+  - Studio
   - Content Management System
   - Visual Editor
 slugs:

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Regras de conteúdo: onde o Intlayer lê e escreve suas traduções"
 description: "Configure onde fica seu conteúdo com regras de conteúdo: arquivos .content, arquivos de mensagens do next-intl, i18next, vue-i18n, react-intl ou Lingui, destinos de extração e destinos do fill por IA."
@@ -18,6 +18,9 @@ slugs:
   - concept
   - content-rules
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Adicionar `exclude` às regras, que substitui `system.excludedPath`; a regra mais precisa decide o que fica de fora. `code` indica código fora do projeto ou em um pacote, e substitui `system.codeDir`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Adicionar as regras de conteúdo, que substituem `content.contentDir`, `compiler.output`, `dictionary.fill` e os plugins sync"
@@ -62,7 +65,38 @@ export default config;
 
 Sem `content`, o Intlayer lê todos os arquivos `.content.*` do projeto (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) e o compilador escreve `./{{fileName}}.content.ts` ao lado de cada componente (`.content.js` em um projeto sem TypeScript).
 
-Os arquivos `.content.*` são sempre lidos, quaisquer que sejam as regras adicionadas.
+Os arquivos `.content.*` são sempre lidos, quaisquer que sejam as regras adicionadas. `node_modules`, as saídas de build (`dist`, `build`, `.next`…) e os arquivos de teste são excluídos por padrão.
+
+## Adicionar um design system
+
+Para usar os componentes de um design system que fica fora do projeto, adicione uma regra que indique o seu código. O comportamento padrão continua valendo para o resto do projeto.
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+Os arquivos `.content` ao lado dos componentes do design system também são lidos, e o compilador extrai o conteúdo deles ao lado. Um pacote instalado funciona da mesma forma: `{ code: "@my-org/design-system/dist/**" }`. Os arquivos `.content` compilados em `dist` ou `node_modules` não são lidos, então nenhum dicionário é declarado duas vezes.
+
+## Excluir arquivos
+
+`exclude` lista os caminhos que uma regra exclui, para o seu código e o seu conteúdo. Sem ele, a lista padrão se aplica.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // O resto do projeto
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // O design system mantém a lista padrão
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- Definir `exclude` substitui a lista padrão para essa regra.
+- As regras sem `code` definem o que o resto do projeto exclui.
+- Como em um `.gitignore`, um nome (`generated`) vale em qualquer profundidade, um caminho (`src/legacy/**`) a partir da raiz do projeto.
+- A pasta de onde parte um glob `code` ou `content` é lida mesmo dentro de uma pasta excluída (`node_modules/@my-org/ui`). As exclusões se aplicam abaixo dela.
+- Quando várias regras correspondem a um arquivo, a mais precisa se aplica e seu `exclude` decide. Uma regra mais ampla, ou o resto do projeto, nunca recupera um arquivo que ela deixa de fora.
+- Para tratar uma pasta à parte, dê a ela sua própria regra: com `{ code: "src/**", exclude: ["src/admin"] }`, adicionar `{ code: "src/admin/public/**" }` traz essa pasta de volta.
+- `code` não aceita padrões `!`: liste esses caminhos em `exclude`.
 
 ## Formas aceitas
 
@@ -79,7 +113,7 @@ O `content` de um projeto substitui o do seu [preset](https://github.com/aymeric
 
 | Campo       | Descrição                                                                                                                             | Padrão                         |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `code`      | Glob (ou lista de globs) dos componentes cujo conteúdo extraído segue esta regra.                                                     | nenhum: a regra é apenas lida  |
+| `code`      | Glob (ou lista de globs) dos componentes cujo conteúdo extraído segue esta regra. Pode estar fora do projeto ou em um pacote.         | nenhum: a regra é apenas lida  |
 | `content`   | Caminho ou glob do conteúdo.                                                                                                          | convenção do `format`          |
 | `fill`      | Para onde vão as traduções por IA. `false` desativa o fill, para a regra ou para um locale.                                           | `content`, ou o mesmo arquivo  |
 | `key`       | Chave do dicionário, como `` ({ key }) => `shop-${key}` `` ou `'common'`.                                                             | com base no nome do componente |
@@ -87,8 +121,9 @@ O `content` de um projeto substitui o do seu [preset](https://github.com/aymeric
 | `locale`    | Locale de um arquivo cujo caminho não tem `{{locale}}`.                                                                               | `defaultLocale`                |
 | `readOnly`  | Nunca reescrever esses arquivos. As traduções precisam então de um caminho `fill`.                                                    | `false`                        |
 | `priority`  | Ordem de mesclagem quando várias fontes declaram a mesma chave.                                                                       | `0`                            |
-| `name`      | Nome da fonte nos logs e no CMS.                                                                                                      | derivado do caminho            |
+| `name`      | Nome da fonte nos logs e no Studio.                                                                                                   | derivado do caminho            |
 | `splitKeys` | Se cada chave de primeiro nível de um arquivo é um dicionário próprio. `'key-prefix'` divide os ids do Lingui pelo primeiro segmento. | convenção do `format`          |
+| `exclude`   | Caminhos excluídos do código e do conteúdo da regra. Defini-lo substitui a lista padrão.                                              | `node_modules`, builds, testes |
 
 ## Caminhos e variáveis
 
@@ -295,19 +330,21 @@ npx intlayer@latest upgrade
 
 Se seus pacotes já estão na v10, `npx intlayer config migrate` migra apenas a configuração. Uma configuração sem `content` não precisa de regra: todos os arquivos `.content.*` são lidos por padrão.
 
-| v9                                                          | v10                                                   |
-| ----------------------------------------------------------- | ----------------------------------------------------- |
-| `content.contentDir`                                        | uma regra sem `code`, com um glob                     |
-| `content.fileExtensions`                                    | removido: todas as extensões são lidas                |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…                |
-| `compiler.output`                                           | `{ code: '**/*', content }`                           |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``               |
-| `compiler.noMetadata`                                       | removido: arquivos de mensagens não guardam metadados |
-| `dictionary.fill`                                           | `fill` de uma regra                                   |
-| `syncJSON({ source, format })`                              | `{ content, format }`                                 |
-| `syncPO({ source })`                                        | `{ content }` com um caminho `.po`                    |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`                         |
-| `location` de um plugin                                     | `name`                                                |
+| v9                               | v10                                                   |
+| -------------------------------- | ----------------------------------------------------- |
+| `content.contentDir`             | uma regra sem `code`, com um glob                     |
+| `content.fileExtensions`         | removido: todas as extensões são lidas                |
+| `content.codeDir`                | uma regra com `code`, como `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | `exclude` das regras                                  |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`                  |
+| `compiler.output`                | `{ code: '**/*', content }`                           |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``               |
+| `compiler.noMetadata`            | removido: arquivos de mensagens não guardam metadados |
+| `dictionary.fill`                | `fill` de uma regra                                   |
+| `syncJSON({ source, format })`   | `{ content, format }`                                 |
+| `syncPO({ source })`             | `{ content }` com um caminho `.po`                    |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                         |
+| `location` de um plugin          | `name`                                                |
 
 Os plugins sync ainda funcionam na v10, com um aviso, e serão removidos na v11. Veja as [notas de versão da v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/releases/v10.md).
 

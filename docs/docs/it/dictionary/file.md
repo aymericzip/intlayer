@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "Contenuti da file: incorporare file esterni"
 description: "Incorpora file esterni come markdown o testo nei dizionari di Intlayer con la funzione file(), sincronizzati con il file sorgente."
@@ -26,7 +26,7 @@ author: aymericzip
 
 # Contenuto File / Incorporamento di File in Intlayer
 
-In Intlayer, la funzione `file` consente di incorporare il contenuto di file esterni in un dizionario. Questo approccio garantisce che Intlayer riconosca il file sorgente, abilitando un'integrazione perfetta con l'Editor Visuale Intlayer e CMS.
+In Intlayer, la funzione `file` consente di incorporare il contenuto di file esterni in un dizionario. Questo approccio garantisce che Intlayer riconosca il file sorgente, abilitando un'integrazione perfetta con l'Editor Visuale Intlayer e Studio.
 
 ## Come Funziona l'Incorporamento dei File
 
@@ -256,7 +256,7 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-Questa configurazione consente di recuperare dinamicamente il contenuto in base alla preferenza linguistica dell'utente. Quando viene utilizzata nell'Intlayer Visual Editor o nel CMS, il sistema riconosce che il contenuto proviene dai file Markdown specificati e garantisce che rimangano modificabili.
+Questa configurazione consente di recuperare dinamicamente il contenuto in base alla preferenza linguistica dell'utente. Quando viene utilizzata nell'Intlayer Visual Editor o nStudio, il sistema riconosce che il contenuto proviene dai file Markdown specificati e garantisce che rimangano modificabili.
 
 ## Diversi tipi di percorsi
 
@@ -268,7 +268,7 @@ Quando si utilizza la funzione `file`, è possibile utilizzare diversi tipi di p
 
 ## Come Intlayer Gestisce il Contenuto dei File
 
-La funzione `file` si basa sul modulo `fs` di Node.js per leggere il contenuto del file specificato e inserirlo nel dizionario. Quando viene utilizzata in combinazione con l'Intlayer Visual Editor o il CMS, Intlayer può tracciare la relazione tra il dizionario e il file. Questo permette a Intlayer di:
+La funzione `file` si basa sul modulo `fs` di Node.js per leggere il contenuto del file specificato e inserirlo nel dizionario. Quando viene utilizzata in combinazione con l'Intlayer Visual Editor o Studio, Intlayer può tracciare la relazione tra il dizionario e il file. Questo permette a Intlayer di:
 
 - Riconoscere che il contenuto ha origine da un file specifico.
 - Aggiornare automaticamente il contenuto del dizionario quando il file collegato viene modificato.

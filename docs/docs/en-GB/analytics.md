@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Analytics: Content Exposure and A/B Tests"
 description: Discover how @intlayer/analytics tracks page/locale views and content exposure, and how to use it to run A/B tests on your Intlayer content.
@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // Also used as the analytics project key
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // Also used as the analytics ingestion endpoint
   },
 };
@@ -148,11 +148,11 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL` - the base URL analytics events are sent to (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL` - the base URL analytics events are sent to (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId` - the **public** project key. It identifies the project when the SDK requests an ingest token, and acts as an **enable switch**: analytics stays fully disabled (and tree-shaken, see below) until `clientId` is configured.
 - `auth.clientSecret` - **never used by analytics, and never sent to the browser.** It is a server-only credential.
 
-If you self-host Intlayer, analytics automatically points at your own instance since it shares `cms.backendURL`.
+If you self-host Intlayer, analytics automatically points at your own instance since it shares `studio.backendURL`.
 
 ### Opting out
 
@@ -439,7 +439,7 @@ Sessions inside the Intlayer visual editor are never counted.
 
 ## Dashboard: Analytics page
 
-Once your project has collected events, the **Analytics** page in the [Intlayer dashboard](https://app.intlayer.org/analytics) (visible in the sidebar once a project is selected) shows:
+Once your project has collected events, the **Analytics** page in [Intlayer Studio](https://studio.intlayer.org/analytics) (visible in the sidebar once a project is selected) shows:
 
 - **Active users** - distinct visitors over the selected rolling window (7 / 30 / 90 days).
 - **Users today** and **users over the last 7 days**.
@@ -451,7 +451,7 @@ Once your project has collected events, the **Analytics** page in the [Intlayer 
 ## Useful links
 
 - [Dynamic Dictionaries - Collections & Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/index.md)
-- [Intlayer CMS - CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)
+- [Intlayer Studio SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 - [Intlayer Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)
 - [Configuration Reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 - [Self-Hosting Guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/self_hosting.md)

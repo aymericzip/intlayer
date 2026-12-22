@@ -70,8 +70,13 @@ export const buildMessageFileDictionaries = async ({
         unmergedDictionariesDir: join(baseDir, '.intlayer/unmerged'),
       },
       internationalization: { locales, defaultLocale: locales[0] },
-      content: [rule],
-      build: { excludedPath: ['**/node_modules/**', '**/.intlayer/**'] },
+      content: {
+        rules: [
+          { ...rule, exclude: ['**/node_modules/**', '**/.intlayer/**'] },
+        ],
+        exclude: ['**/node_modules/**', '**/.intlayer/**'],
+        codeDirectories: [],
+      },
       dictionary: { location: 'local' },
       log: { mode: 'disabled' },
     };

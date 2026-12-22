@@ -59,6 +59,7 @@ To use Intlayer effectively:
 
     **Common Packages:**
     - `intlayer`: Core package for content declaration and utility functions.
+    - `intlayer/format`: Locale-aware formatters (`number`, `currency`, `percentage`, `date`, `relativeTime`, `units`, `compact`, `list`, cached `Intl`). Do not import them from `intlayer` (deprecated). In components, prefer the hooks of the framework package (e.g., `useCurrency` from `react-intlayer/format`).
     - `react-intlayer`: React components and hooks (e.g., `useIntlayer`).
     - `vite-intlayer`: Vite plugin for integration.
 
@@ -72,6 +73,7 @@ To use Intlayer effectively:
 - [How Intlayer Works](https://intlayer.org/doc/concept/how-works-intlayer.md)
 - [Why Intlayer](https://intlayer.org/doc/why.md)
 - [Per-locale File](https://intlayer.org/doc/concept/per-locale-file.md)
+- [Formatters (number, currency, date, …)](https://intlayer.org/doc/formatters.md)
 - [Website](https://intlayer.org)
 - [Doc](https://intlayer.org/doc)
 
@@ -79,13 +81,11 @@ To use Intlayer effectively:
 
 - [intlayer comparePaths](https://intlayer.org/doc/packages/intlayer/comparePaths.md)
 - [intlayer getCanonicalPath](https://intlayer.org/doc/packages/intlayer/getCanonicalPath.md)
-- [intlayer getConfiguration](https://intlayer.org/doc/packages/intlayer/getConfiguration.md)
 - [intlayer getDictionary](https://intlayer.org/doc/packages/intlayer/getDictionary.md)
 - [intlayer getDictionaryAsync](https://intlayer.org/doc/packages/intlayer/getDictionaryAsync.md)
 - [intlayer getEnumeration](https://intlayer.org/doc/packages/intlayer/getEnumeration.md)
 - [intlayer getHTMLTextDir](https://intlayer.org/doc/packages/intlayer/getHTMLTextDir.md)
 - [intlayer getIntlayer](https://intlayer.org/doc/packages/intlayer/getIntlayer.md)
-- [intlayer getIntlayerAsync](https://intlayer.org/doc/packages/intlayer/getIntlayerAsync.md)
 - [intlayer getLocale](https://intlayer.org/doc/packages/intlayer/getLocale.md)
 - [intlayer getLocaleLang](https://intlayer.org/doc/packages/intlayer/getLocaleLang.md)
 - [intlayer getLocaleName](https://intlayer.org/doc/packages/intlayer/getLocaleName.md)

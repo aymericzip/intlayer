@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Collections : listes localisées par position ou ID"
 description: "Construisez des listes localisées dans Intlayer avec un fichier de contenu par élément : FAQ, articles de blog ou enregistrements de base de données, sélectionnés par position ou ID, avec des métadonnées pour les pages de liste."
@@ -321,7 +321,7 @@ title: First post
 
 Dans un fichier `.content.ts`, renseignez le champ `metadata`, par exemple `metadata: { id: "65f1c0a2b3c4d5e6f7a8b9c0", date: "2026-11-24" }`. Sur une déclaration multilingue, il s'applique à toutes les locales.
 
-Dans l'éditeur visuel et le CMS, l'onglet **Metadata** d'un dictionnaire modifie ces champs et les enregistre dans le fichier de déclaration.
+Dans l'éditeur visuel et Intlayer Studio, l'onglet **Metadata** d'un dictionnaire modifie ces champs et les enregistre dans le fichier de déclaration.
 
 ### Pages de liste et de détail
 

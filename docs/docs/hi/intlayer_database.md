@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database में AI से अनुवादित बहुभाषी टेबल"
 description: "Zod में परिभाषित टाइप वाली टेबल में प्रोडक्ट, लेख और उपयोगकर्ताओं का कॉन्टेंट रखें। Auto Fill बहुभाषी फ़ील्ड का अनुवाद करता है। उपयोगकर्ता ब्राउज़र या React Native ऐप से अपने रिकॉर्ड बदल सकते हैं।"
@@ -12,7 +12,7 @@ keywords:
   - उपयोगकर्ता के अपने रिकॉर्ड
   - A/B टेस्टिंग
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database आपके ऐप के प्रोडक्ट, लेख और रेस्तराँ के पेज जैसी जानकारी टाइप वाली टेबल में रखता है। [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md) बहुभाषी फ़ील्ड का अनुवाद करता है। `intlayer.config.ts` में Zod से टेबल परिभाषित करें, `@intlayer/db` क्लाइंट से डेटा पढ़ें और लिखें और [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) में उसे संपादित करें।
+Intlayer Database आपके ऐप के प्रोडक्ट, लेख और रेस्तराँ के पेज जैसी जानकारी टाइप वाली टेबल में रखता है। [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md) बहुभाषी फ़ील्ड का अनुवाद करता है। `intlayer.config.ts` में Zod से टेबल परिभाषित करें, `@intlayer/db` क्लाइंट से डेटा पढ़ें और लिखें और [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) में उसे संपादित करें।
 
 > Intlayer Database अभी प्रीव्यू में है। `@intlayer/db` अभी npm पर प्रकाशित नहीं हुआ है और इसका API बदल सकता है।
 
@@ -40,9 +40,9 @@ Intlayer Database आपके ऐप के प्रोडक्ट, लेख
 <AccordionGroup>
 <Accordion header="कॉन्टेंट और डेटा एक ही जगह">
 
-आप इंटरफ़ेस का टेक्स्ट कोड में [डिक्शनरी](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md) के रूप में परिभाषित करते हैं। प्रोडक्ट, लेख और उपयोगकर्ताओं की पोस्ट रोज़ बदलते हैं। इन्हें कोड में रखने के बजाय आम तौर पर दूसरे CMS या अलग डेटाबेस में रखा जाता है, जिसके लिए अनुवाद की प्रक्रिया भी अलग होती है।
+आप इंटरफ़ेस का टेक्स्ट कोड में [डिक्शनरी](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md) के रूप में परिभाषित करते हैं। प्रोडक्ट, लेख और उपयोगकर्ताओं की पोस्ट रोज़ बदलते हैं। इन्हें कोड में रखने के बजाय आम तौर पर दूसरे Studio या अलग डेटाबेस में रखा जाता है, जिसके लिए अनुवाद की प्रक्रिया भी अलग होती है।
 
-Intlayer Database में दोनों एक ही प्रोजेक्ट के लोकेल, CMS, Auto Fill और ऐक्सेस कुंजी इस्तेमाल करते हैं।
+Intlayer Database में दोनों एक ही प्रोजेक्ट के लोकेल, Studio, Auto Fill और ऐक्सेस कुंजी इस्तेमाल करते हैं।
 
 </Accordion>
 <Accordion header="अपने आप अनुवाद">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="ऐक्सेस कुंजी सेट करें">
 
-[Intlayer CMS](https://app.intlayer.org/projects#access-keys) में ऐक्सेस कुंजी बनाकर अपनी `.env` फ़ाइल में जोड़ें।
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) में ऐक्सेस कुंजी बनाकर अपनी `.env` फ़ाइल में जोड़ें।
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-बदलाव लागू किए बिना देखने के लिए `--dry-run` जोड़ें। हर CMS एनवायरनमेंट की अपनी टेबल और डेटा होते हैं।
+बदलाव लागू किए बिना देखने के लिए `--dry-run` जोड़ें। हर Studio एनवायरनमेंट की अपनी टेबल और डेटा होते हैं।
 
 </Step>
 <Step number={5} title="क्लाइंट बनाएँ">
@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | हर बार पढ़ने के लिए डिफ़ॉल्ट वेरिएंट ([रिकॉर्ड के वेरिएंट](#रिकॉर्ड-के-वेरिएंट) देखें)                                 |
 | `schemas`                  | आपके Zod स्कीमा। लिखने से पहले स्थानीय रूप से `refine` और `transform` समेत सभी जाँच होती हैं                     |
 | `auth`                     | `createEndUserAuth()` से मिला लॉग इन उपयोगकर्ता ([उपयोगकर्ता के अपने रिकॉर्ड](#उपयोगकर्ता-के-अपने-रिकॉर्ड) देखें) |
-| `backendURL`               | बैकएंड URL, डिफ़ॉल्ट रूप से `cms.backendURL`                                                               |
+| `backendURL`               | बैकएंड URL, डिफ़ॉल्ट रूप से `studio.backendURL`                                                            |
 | `clientId`, `clientSecret` | ऐक्सेस कुंजी, डिफ़ॉल्ट रूप से `auth.clientId` और `INTLAYER_CLIENT_SECRET`                                    |
 
 ## उपयोगकर्ता के अपने रिकॉर्ड
@@ -420,10 +420,10 @@ content: translatable(z.string(), { format: 'markdown' }),
 slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 ```
 
-| `translatable()` का विकल्प                     | असर                                                 |
-| --------------------------------------------- | --------------------------------------------------- |
-| `format` में `'text'`, `'markdown'` या `'html'` | CMS में इस्तेमाल होने वाला एडिटर और AI को दिया गया निर्देश |
-| `autoFill: false`                             | हर लोकेल के लिए केवल हाथ से लिखा मान, जैसे स्थानीय स्लग     |
+| `translatable()` का विकल्प                     | असर                                                    |
+| --------------------------------------------- | ------------------------------------------------------ |
+| `format` में `'text'`, `'markdown'` या `'html'` | Studio में इस्तेमाल होने वाला एडिटर और AI को दिया गया निर्देश |
+| `autoFill: false`                             | हर लोकेल के लिए केवल हाथ से लिखा मान, जैसे स्थानीय स्लग        |
 
 `locale` देने पर अनुवाद योग्य फ़ील्ड का टाइप `string` है। इसके बिना हर लोकेल के लिए एक मान वाला ऑब्जेक्ट मिलता है।
 

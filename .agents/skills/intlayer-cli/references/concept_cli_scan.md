@@ -154,7 +154,7 @@ Link, canonical, robots.txt and sitemap checks read every URL through this strat
 
 ## Detected stack
 
-Frameworks, i18n libraries (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), translation management systems (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer CMS) and translation proxies (Weglot, Localize, GTranslate…) are identified from the HTML, the loaded resources and the JavaScript bundles. Deep mode also reads window globals and cookies.
+Frameworks, i18n libraries (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), translation management systems (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer Studio) and translation proxies (Weglot, Localize, GTranslate…) are identified from the HTML, the loaded resources and the JavaScript bundles. Deep mode also reads window globals and cookies.
 
 ## What is checked
 

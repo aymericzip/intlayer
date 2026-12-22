@@ -6,7 +6,7 @@ const baseDir = '/project';
 
 const getConfiguration = (content: ContentRule[]) =>
   ({
-    content,
+    content: { rules: content },
     system: { baseDir },
     internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
   }) as unknown as IntlayerConfig;
@@ -56,6 +56,25 @@ describe('explainContentRule', () => {
       matches: [{ label: 'fallback rule' }],
       // No tsconfig.json: a JavaScript project
       contentFiles: [{ filePath: '/project/src/hero.content.js' }],
+    });
+  });
+
+  it('names the rule that leaves a component out', async () => {
+    const explanation = await explainContentRule(
+      '/project/src/admin/Hero.tsx',
+      getConfiguration([
+        { code: 'src/**', exclude: ['src/admin'] },
+        { code: '**/*.tsx' },
+      ]),
+      { key: 'hero' }
+    );
+
+    expect(explanation).toMatchObject({
+      kind: 'component',
+      matches: [],
+      contentFiles: [],
+      error:
+        'Left out by the `exclude` of content[0]: no content is extracted from it.',
     });
   });
 

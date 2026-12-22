@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "Express i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Express: detect the locale per request with middleware, translate API responses and error messages, typed end to end."
@@ -90,7 +90,7 @@ It detects Express and your package manager, then:
 - registers the Intlayer middleware in your server entry file (`app.use(intlayer())`)
 - registers the Intlayer lint and Prettier plugins if your project uses ESLint, oxlint or Prettier
 
-With `--interactive`, it also asks how you declare your content, then lets you add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and CMS.
+With `--interactive`, it also asks how you declare your content, then lets you add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and Studio.
 
 > AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
 
@@ -312,7 +312,7 @@ To do this, you can add the following instructions to your `.gitignore` file:
 
 <Question title="What are the different solutions available to internationalize a Express backend?">
 
-The historical option is `i18next` with `i18next-http-middleware`, which loads JSON catalogs per namespace and stores the locale on the request. The alternative is `Intlayer` through `express-intlayer`, which declares content in typed files shared with your frontend, resolves the locale per request, and adds AI translation and a CMS.
+The historical option is `i18next` with `i18next-http-middleware`, which loads JSON catalogs per namespace and stores the locale on the request. The alternative is `Intlayer` through `express-intlayer`, which declares content in typed files shared with your frontend, resolves the locale per request, and adds AI translation and Intlayer Studio.
 
 The reason to internationalize the backend at all is that a large part of the text a user reads never passes through the frontend: API error messages, transactional emails, push notifications, SMS and PDF exports. Those need the recipient's language, resolved per request rather than per session.
 
@@ -427,9 +427,9 @@ Yes, and that is the usual setup. `express-intlayer` works alongside `react-intl
 </Question>
 <Question title="Is Intlayer free and open source?">
 
-Yes, under the Apache 2.0 license, commercial use included. The hosted [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) is an optional paid service that can also be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
+Yes, under the Apache 2.0 license, commercial use included. The hosted [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) is an optional paid service that can also be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 - [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md)
 
 </Question>

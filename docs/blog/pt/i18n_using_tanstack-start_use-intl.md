@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "i18n no TanStack Start com use-intl: Guia Completo de Configuração em 2026"
 description: "Traduza sua aplicação TanStack Start com use-intl: roteamento de locale, mensagens tipadas, SSR, hreflang, sitemap e robots.txt, além de dados reais de benchmark de tamanho de bundle."
@@ -1149,7 +1149,7 @@ O use-intl renderiza as traduções, mas não ajuda a **produzi-las**. O Intlaye
 - **Teste traduções ausentes** no CI ou em testes unitários. Veja [como testar suas traduções](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/testing.md).
 - **Traduza com IA** usando sua própria chave de API e provedor: `npx intlayer fill` traduz chaves ausentes com o contexto da sua aplicação. Veja o [preenchimento automático (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/autoFill.md) e a [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md).
 - **Mantenha seus arquivos JSON** como fonte da verdade com as [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md).
-- **Edite o conteúdo visualmente** com o [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) e o [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md), permitindo que membros não técnicos atualizem traduções.
+- **Edite o conteúdo visualmente** com o [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) e o [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md), permitindo que membros não técnicos atualizem traduções.
 - **Forneça contexto ao seu agente de IA** com o [servidor MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/mcp_server.md) e [skills de agente](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/agent_skills.md).
 - **Escaneie seu site publicado** em busca de `hreflang` ausentes, canônicas incorretas e vazamentos de locale com o [comando scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/scan.md).
 

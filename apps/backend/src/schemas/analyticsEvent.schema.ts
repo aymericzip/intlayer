@@ -183,8 +183,6 @@ export const analyticsShortTermRollupSchema =
   );
 
 // One counter document per project + slot + locale + url, so upserts coalesce.
-// `syncIndexes` in `connectDB` drops the previous (project, slot, locale) index
-// — left in place it would reject the second url written to a slot.
 analyticsShortTermRollupSchema.index(
   { projectId: 1, slot: 1, locale: 1, url: 1 },
   { unique: true }

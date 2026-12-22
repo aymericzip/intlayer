@@ -309,9 +309,7 @@ export const intlayerAwaitPreloads = (
     if (hasDynamicDictionaries !== undefined) return hasDynamicDictionaries;
 
     const configuredImportMode =
-      intlayerConfig.build.importMode ??
-      intlayerConfig.dictionary?.importMode ??
-      IMPORT_MODE;
+      intlayerConfig.dictionary?.importMode ?? IMPORT_MODE;
 
     hasDynamicDictionaries = (
       Object.values(getDictionaries(intlayerConfig)) as Dictionary[]

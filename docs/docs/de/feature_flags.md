@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature Flags: typisierte Flags, die Sie im CMS umschalten, ohne Rebuild"
-description: "Deklarieren Sie boolesche und typisierte String-Feature-Flags in intlayer.config.ts, lesen Sie sie mit useFlag in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit oder Vanilla JS und schalten Sie sie ohne Rebuild im Intlayer CMS um."
+title: "Feature Flags: typisierte Flags, die Sie in Studio umschalten, ohne Rebuild"
+description: "Deklarieren Sie boolesche und typisierte String-Feature-Flags in intlayer.config.ts, lesen Sie sie mit useFlag in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit oder Vanilla JS und schalten Sie sie ohne Rebuild in Intlayer Studio um."
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -11,8 +11,8 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
-  - CMS
+  - Live Content
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Mit Feature Flags schalten Sie ein Feature ein oder aus oder wählen eine Variante, ohne Ihren Code zu ändern. Sie deklarieren jedes Flag in `intlayer.config.ts`, lesen es mit `useFlag` und schalten es im [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md) um. Laufende Apps erhalten den neuen Wert innerhalb weniger Sekunden über [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md).
+Mit Feature Flags schalten Sie ein Feature ein oder aus oder wählen eine Variante, ohne Ihren Code zu ändern. Sie deklarieren jedes Flag in `intlayer.config.ts`, lesen es mit `useFlag` und schalten es in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) um. Laufende Apps erhalten den neuen Wert innerhalb weniger Sekunden über [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md).
 
 > Feature Flags sind eine Vorschau: Ihre API kann sich noch ändern.
 
@@ -59,12 +59,12 @@ Ein boolesches Flag liefert einen `boolean`. Ein String-Flag liefert die Union s
 </Accordion>
 <Accordion header="Ohne Rebuild umgeschaltet">
 
-Ändern Sie einen Wert im CMS, und jede mit `intlayer live` laufende App übernimmt ihn innerhalb weniger Sekunden. Nutzen Sie das, um ein Feature auszurollen oder ein defektes in der Produktion abzuschalten.
+Ändern Sie einen Wert in Studio, und jede mit `intlayer live` laufende App übernimmt ihn innerhalb weniger Sekunden. Nutzen Sie das, um ein Feature auszurollen oder ein defektes in der Produktion abzuschalten.
 
 </Accordion>
-<Accordion header="Funktioniert ohne das CMS">
+<Accordion header="Funktioniert ohne Studio">
 
-Die Werte liegen in einer JSON-Datei Ihres Projekts. Ohne Zugriffsschlüssel bearbeiten Sie diese Datei, und Ihre App liest sie. Das CMS ergänzt nur die Bearbeitung aus der Ferne und Live-Updates.
+Die Werte liegen in einer JSON-Datei Ihres Projekts. Ohne Zugriffsschlüssel bearbeiten Sie diese Datei, und Ihre App liest sie. Studio ergänzt nur die Bearbeitung aus der Ferne und Live-Updates.
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ Verwenden Sie in einer Island das `useFlag` des jeweiligen Frameworks.
 Komponenten, die `useFlag` verwenden, rendern erneut, wenn sich der Wert ändert.
 
 </Step>
-<Step number={3} title="Flags ans CMS pushen">
+<Step number={3} title="Flags ans Studio pushen">
 
-Erstellen Sie einen Zugriffsschlüssel im [Intlayer CMS](https://app.intlayer.org/projects#access-keys) (neue Schlüssel können standardmäßig Flags lesen und schreiben), fügen Sie ihn Ihrer `.env` hinzu und pushen Sie dann die Konfiguration:
+Erstellen Sie einen Zugriffsschlüssel in [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) (neue Schlüssel können standardmäßig Flags lesen und schreiben), fügen Sie ihn Ihrer `.env` hinzu und pushen Sie dann die Konfiguration:
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,12 +307,12 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Die Flags erscheinen mit ihrem Standardwert auf der Seite **Feature flags** des CMS. Jede CMS-Umgebung hat ihre eigenen Werte.
+Die Flags erscheinen mit ihrem Standardwert auf der Seite **Feature flags** von Studio. Jede Studio-Umgebung hat ihre eigenen Werte.
 
 </Step>
 <Step number={4} title="Änderungen live anwenden">
 
-Aktivieren Sie Live Sync und starten Sie Ihre App dann neben `intlayer live`:
+Aktivieren Sie Live Content und starten Sie Ihre App dann neben `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -336,9 +336,9 @@ const config: IntlayerConfig = {
 }
 ```
 
-Schalten Sie ein Flag im CMS um: Die Seite aktualisiert sich ohne Neuladen.
+Schalten Sie ein Flag in Studio um: Die Seite aktualisiert sich ohne Neuladen.
 
-`intlayer live 3000:4143` liefert Ihre App auf Port `3000` und die Live-Routen unter `/_intlayer` aus. Siehe [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) für Next.js und andere Server.
+`intlayer live 3000:4143` liefert Ihre App auf Port `3000` und die Live-Routen unter `/_intlayer` aus. Siehe [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) für Next.js und andere Server.
 
 </Step>
 </Steps>
@@ -352,7 +352,7 @@ Jeder Key von `flags` ist ein Flag. Keys bestehen aus Buchstaben, Ziffern, `.`, 
 | `type`        | `"boolean" \| "string"` | Erforderlich.                                                                                           |
 | `values`      | `string[]`              | Erforderlich für ein `string`-Flag: die Werte, die es annehmen kann, mindestens einer, keine Duplikate. |
 | `default`     | `boolean \| string`     | Wert, der gilt, bis jemand ihn ändert. Standardmäßig `false` oder der erste Eintrag von `values`.       |
-| `description` | `string`                | Wird im CMS angezeigt.                                                                                  |
+| `description` | `string`                | Wird in Studio angezeigt.                                                                               |
 
 Ein String-Flag akzeptiert nur seine deklarierten Werte: Freitext wird nicht unterstützt, sodass jeder Wert, den Ihr Code behandelt, im Voraus bekannt ist.
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 Einen A/B-Test Schritt für Schritt, von der Deklaration bis zu den Ergebnissen, finden Sie unter [A/B-Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/ab_testing.md).
 
-> Im CMS gesetzte Regeln gelten vor denen aus `intlayer.config.ts`. Sie erreichen Ihre App über `intlayer live` oder mit dem nächsten `intlayer build`, der einen Zugriffsschlüssel hat.
+> Im Studio gesetzte Regeln gelten vor denen aus `intlayer.config.ts`. Sie erreichen Ihre App über `intlayer live` oder mit dem nächsten `intlayer build`, der einen Zugriffsschlüssel hat.
 
 ## Flags, die Content auswählen
 
@@ -520,7 +520,7 @@ Ihre App zahlt für diese Funktionen nur, wenn sie sie nutzt: Ein Projekt ohne `
 
 Intlayer wählt den ersten gültigen Wert in dieser Reihenfolge:
 
-1. Der CMS-Wert der Umgebung, solange `intlayer live` mit einem Zugriffsschlüssel läuft, oder wie ihn `intlayer build` mit einem Zugriffsschlüssel abruft.
+1. Der Studio-Wert der Umgebung, solange `intlayer live` mit einem Zugriffsschlüssel läuft, oder wie ihn `intlayer build` mit einem Zugriffsschlüssel abruft.
 2. `.intlayer/flag/flags.json`, die Sie von Hand bearbeiten können.
 3. Der `default` der Deklaration.
 
@@ -532,7 +532,7 @@ Intlayer wählt den ersten gültigen Wert in dieser Reihenfolge:
 }
 ```
 
-Ohne Zugriffsschlüssel liest `intlayer build` nur die Datei und die Standardwerte. Mit einem Schlüssel ruft er auch die im CMS gesetzten Werte und Regeln ab und schreibt sie in den Build, nie in `flags.json`. Ein Wert, der nicht zu seiner Deklaration passt (ein Tippfehler im JSON, ein entfernter String-Wert), wird mit einer Warnung im Terminal ignoriert, und der Standardwert gilt. Die Datei selbst bleibt so, wie Sie sie geschrieben haben.
+Ohne Zugriffsschlüssel liest `intlayer build` nur die Datei und die Standardwerte. Mit einem Schlüssel ruft er auch die in Studio gesetzten Werte und Regeln ab und schreibt sie in den Build, nie in `flags.json`. Ein Wert, der nicht zu seiner Deklaration passt (ein Tippfehler im JSON, ein entfernter String-Wert), wird mit einer Warnung im Terminal ignoriert, und der Standardwert gilt. Die Datei selbst bleibt so, wie Sie sie geschrieben haben.
 
 Committen Sie `flags.json`, wenn Ihr Team dieselben lokalen Werte teilen soll, oder ignorieren Sie sie, damit jeder Entwickler seine eigenen behält. `npx intlayer build --clean` behält sie bei.
 
@@ -542,17 +542,17 @@ Zur Build-Zeit schreibt Intlayer die Werte in `.intlayer/main/flags.mjs`, ein ei
 
 > Lassen Sie `.intlayer` unverändert, bis Ihre App gebaut ist: Der Bundler löst die Flags darüber auf. Löschen Sie ihn nicht und schließen Sie ihn zwischen `intlayer build` und dem Build Ihrer App nicht aus dem Build-Kontext aus (`.dockerignore`, CI-Cache).
 
-Eine gebündelte App behält die Werte ihres Builds. Um Flags ohne Rebuild umzuschalten, führen Sie sie mit `intlayer live` und aktiviertem Live Sync aus ([Schritt 4](#einrichtung)):
+Eine gebündelte App behält die Werte ihres Builds. Um Flags ohne Rebuild umzuschalten, führen Sie sie mit `intlayer live` und aktiviertem Live Content aus ([Schritt 4](#einrichtung)):
 
 - **Browser** hören `intlayer live` ab und aktualisieren geöffnete Seiten.
 - **Ihr Server** (Server-Rendering, API-Routen) aktualisiert die Werte im Hintergrund, höchstens einmal pro Sekunde.
 - **Ein einfacher Node-Server** (ohne Bundler) liest die in `.intlayer/main` generierten Werte: Deployen Sie diesen Ordner mit.
 
-Im Proxy-Modus (`intlayer live 3000:4143`) teilen sich Ihre App und Live Sync einen Port: Es ist keine Subdomain und keine zusätzliche Route nötig. Siehe [Live Sync deployen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md#live-sync-deployen).
+Im Proxy-Modus (`intlayer live 3000:4143`) teilen sich Ihre App und Live Content einen Port: Es ist keine Subdomain und keine zusätzliche Route nötig. Siehe [Live Content deployen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md#live-content-deployen).
 
-## Flags im CMS umschalten
+## Flags in Studio umschalten
 
-Die Seite **Feature flags** des CMS listet die Flags der ausgewählten Umgebung auf. Wechseln Sie die Umgebung in der oberen Leiste.
+Die Seite **Feature flags** von Studio listet die Flags der ausgewählten Umgebung auf. Wechseln Sie die Umgebung in der oberen Leiste.
 
 - Ein Schalter ändert ein boolesches Flag, eine Liste ein String-Flag.
 - Eine Änderung in der Produktion fordert zuerst eine Bestätigung an.
@@ -565,24 +565,24 @@ Projekt-Admins und Mitglieder können Flags umschalten. Reviewer können sie nur
 
 <FAQ>
 
-<Question title="Brauche ich das Intlayer CMS?">
+<Question title="Brauche ich Intlayer Studio?">
 
-Nein. Ohne Zugriffsschlüssel bearbeiten Sie `.intlayer/flag/flags.json`, und Ihre App liest sie. Ist Live Sync aktiviert und läuft `npx intlayer live`, aktualisiert das Bearbeiten der Datei auch geöffnete Seiten.
+Nein. Ohne Zugriffsschlüssel bearbeiten Sie `.intlayer/flag/flags.json`, und Ihre App liest sie. Ist Live Content aktiviert und läuft `npx intlayer live`, aktualisiert das Bearbeiten der Datei auch geöffnete Seiten.
 
 </Question>
 <Question title="Kann ich einen Nutzer, eine Locale oder einen Prozentsatz der Besucher ansprechen?">
 
-Ja, mit `experiments`: eine Locale, ein Land, eine URL, ein Gerät, ein Prozentsatz der Besucher oder ein A/B-Test. Siehe [Targeting und Experimente](#targeting-und-experimente). Sie können einen A/B-Test auch im CMS starten: siehe [A/B-Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/ab_testing.md).
+Ja, mit `experiments`: eine Locale, ein Land, eine URL, ein Gerät, ein Prozentsatz der Besucher oder ein A/B-Test. Siehe [Targeting und Experimente](#targeting-und-experimente). Sie können einen A/B-Test auch in Studio starten: siehe [A/B-Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/ab_testing.md).
 
 </Question>
 <Question title="Gilt eine Flag-Änderung für eine bereits deployte App?">
 
-Ja, wenn die App mit `intlayer live` läuft und Live Sync aktiviert ist: Geöffnete Seiten und Server-Rendering folgen beide der Änderung. Eine ohne Live Sync gestartete App behält die Werte ihres Builds bis zum nächsten Build. Siehe [In der Produktion](#in-der-produktion).
+Ja, wenn die App mit `intlayer live` läuft und Live Content aktiviert ist: Geöffnete Seiten und Server-Rendering folgen beide der Änderung. Eine ohne Live Content gestartete App behält die Werte ihres Builds bis zum nächsten Build. Siehe [In der Produktion](#in-der-produktion).
 
 </Question>
 <Question title="Machen Flags mein Bundle größer?">
 
-Kaum. Die Werte sind ein kleines Objekt in einem generierten Modul. Die Live-Verbindung wird nur geöffnet, wenn eine Komponente ein Flag liest und Live Sync aktiviert ist.
+Kaum. Die Werte sind ein kleines Objekt in einem generierten Modul. Die Live-Verbindung wird nur geöffnet, wenn eine Komponente ein Flag liest und Live Content aktiviert ist.
 
 </Question>
 <Question title="Was passiert beim Server-Side-Rendering?">

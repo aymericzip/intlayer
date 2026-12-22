@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra: אירוח עצמי של Intlayer CMS"
-description: "התקן את אפליקציית שולחן העבודה של Intlayer או ארח בעצמך את Intlayer CMS עם Docker, כקונטיינר All-in-One או כסטאק Docker Compose."
+title: "intlayer init infra: אירוח עצמי של Intlayer Studio"
+description: "התקן את אפליקציית שולחן העבודה של Intlayer או ארח בעצמך את Intlayer Studio עם Docker, כקונטיינר All-in-One או כסטאק Docker Compose."
 keywords:
   - CLI
   - Infrastructure
@@ -14,7 +14,7 @@ keywords:
   - אפליקציית שולחן עבודה
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -133,7 +133,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-כאשר מציינים דומיין (למשל `example.org`), תוכנית ההתקנה מציעה את `https://cms.example.org`, `https://back.example.org` ו-`https://s3.example.org/intlayer` עבור לוח הבקרה, ה-API ואחסון האובייקטים, כותבת אותם לקובץ הסביבה ומשנה את פקודת ההפעלה לבנייה מתוך המאגר, שכן תמונת לוח הבקרה המפורסמת פועלת רק על `localhost`. ראה [Custom domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md#custom-domain).
+כאשר מציינים דומיין (למשל `example.org`), תוכנית ההתקנה מציעה את `https://studio.example.org`, `https://back.example.org` ו-`https://s3.example.org/intlayer` עבור לוח הבקרה, ה-API ואחסון האובייקטים, כותבת אותם לקובץ הסביבה ומשנה את פקודת ההפעלה לבנייה מתוך המאגר, שכן תמונת לוח הבקרה המפורסמת פועלת רק על `localhost`. ראה [Custom domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md#custom-domain).
 
 - [Custom domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md#custom-domain)
 
@@ -180,4 +180,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [מדריך אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
 - [אתחול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)

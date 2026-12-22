@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "قواعد المحتوى: أين يقرأ Intlayer ترجماتك ويكتبها"
 description: "اضبط مكان المحتوى عبر قواعد المحتوى: ملفات .content، وملفات رسائل next-intl أو i18next أو vue-i18n أو react-intl أو Lingui، وأهداف الاستخراج، وأهداف AI fill."
@@ -18,6 +18,9 @@ slugs:
   - concept
   - content-rules
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "إضافة `exclude` إلى القواعد بدل `system.excludedPath`؛ القاعدة الأكثر دقة هي التي تحدد ما يُستبعد. يسمّي `code` كودًا خارج المشروع أو داخل حزمة، بدل `system.codeDir`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "إضافة قواعد المحتوى التي تستبدل `content.contentDir` و`compiler.output` و`dictionary.fill` وإضافات sync"
@@ -62,7 +65,38 @@ export default config;
 
 بدون `content`، يقرأ Intlayer كل ملفات `.content.*` في المشروع (`.ts`، `.tsx`، `.js`، `.json`، `.jsonc`، `.json5`، `.md`، `.mdx`، `.yaml`…) ويكتب المترجم `./{{fileName}}.content.ts` بجانب كل مكوّن (`.content.js` في مشروع بدون TypeScript).
 
-تُقرأ ملفات `.content.*` دائمًا، مهما كانت القواعد التي تضيفها.
+تُقرأ ملفات `.content.*` دائمًا، مهما كانت القواعد التي تضيفها. تُستبعد `node_modules` ومخرجات الـ build (`dist` و`build` و`.next`…) وملفات الاختبار افتراضيًا.
+
+## إضافة نظام تصميم (design system)
+
+لاستخدام مكوّنات نظام تصميم موجود خارج المشروع، أضف قاعدة تسمّي كوده. يبقى السلوك الافتراضي لبقية المشروع.
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+تُقرأ أيضًا ملفات `.content` الموجودة بجانب مكوّنات نظام التصميم، ويستخرج المترجم محتواها بجانبها. تعمل الحزمة المثبّتة بالطريقة نفسها: `{ code: "@my-org/design-system/dist/**" }`. أما ملفات `.content` المترجمة داخل `dist` أو `node_modules` فلا تُقرأ، فلا يُعلن أي قاموس مرتين.
+
+## استبعاد الملفات
+
+يسرد `exclude` المسارات التي تستبعدها القاعدة، من كودها ومحتواها. بدونه تُطبَّق القائمة الافتراضية.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // بقية المشروع
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // نظام التصميم يحتفظ بالقائمة الافتراضية
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- تعيين `exclude` يستبدل القائمة الافتراضية لتلك القاعدة.
+- القواعد بدون `code` تحدد ما تستبعده بقية المشروع.
+- كما في `.gitignore`، يسري الاسم (`generated`) على أي عمق، ويسري المسار (`src/legacy/**`) انطلاقًا من جذر المشروع.
+- يُقرأ المجلد الذي يبدأ منه glob الخاص بـ `code` أو `content` حتى لو كان داخل مجلد مستبعد (`node_modules/@my-org/ui`). وتسري الاستثناءات ما دونه.
+- عندما تطابق عدة قواعد ملفًا ما، تسري القاعدة الأكثر دقة ويحدد `exclude` الخاص بها المصير. لا تستعيد قاعدة أوسع، ولا بقية المشروع، ملفًا استبعدته.
+- لمعالجة مجلد على حدة، امنحه قاعدته الخاصة: مع `{ code: "src/**", exclude: ["src/admin"] }`، تؤدي إضافة `{ code: "src/admin/public/**" }` إلى إعادة هذا المجلد.
+- لا يقبل `code` أنماط `!`: اذكر هذه المسارات في `exclude`.
 
 ## الأشكال المقبولة
 
@@ -77,18 +111,19 @@ export default config;
 
 ## حقول القاعدة
 
-| الحقل       | الوصف                                                                                                               | الافتراضي                   |
-| ----------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `code`      | glob (أو قائمة glob) للمكوّنات التي يتبع محتواها المستخرج هذه القاعدة.                                               | لا شيء: القاعدة للقراءة فقط |
-| `content`   | مسار المحتوى أو glob الخاص به.                                                                                      | اصطلاح `format`             |
-| `fill`      | مكان الترجمات بالذكاء الاصطناعي. القيمة `false` تعطّل fill للقاعدة أو للغة واحدة.                                     | `content`، أو الملف نفسه   |
-| `key`       | مفتاح القاموس، مثل `` ({ key }) => `shop-${key}` `` أو `'common'`.                                                  | حسب اسم المكوّن             |
-| `format`    | المكتبة التي تُكتب لها الملفات: `next-intl`، `react-intl`، `i18next`، `vue-i18n`، `lingui`، `icu`، `po`، `intlayer`. | `intlayer`                 |
-| `locale`    | لغة الملف الذي لا يحتوي مساره على `{{locale}}`.                                                                      | `defaultLocale`            |
-| `readOnly`  | لا تُعاد كتابة هذه الملفات أبدًا. تحتاج الترجمات حينها إلى مسار `fill`.                                                | `false`                    |
-| `priority`  | ترتيب الدمج عندما تعلن عدة مصادر المفتاح نفسه.                                                                      | `0`                        |
-| `name`      | اسم المصدر في السجلات وفي CMS.                                                                                       | مستنتج من المسار           |
-| `splitKeys` | ما إذا كان كل مفتاح علوي في الملف قاموسًا مستقلًا. تقسّم `'key-prefix'` معرّفات Lingui حسب المقطع الأول.                  | اصطلاح `format`             |
+| الحقل       | الوصف                                                                                                               | الافتراضي                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `code`      | glob (أو قائمة glob) للمكوّنات التي يتبع محتواها المستخرج هذه القاعدة. يمكن أن يكون خارج المشروع أو داخل حزمة.       | لا شيء: القاعدة للقراءة فقط              |
+| `content`   | مسار المحتوى أو glob الخاص به.                                                                                      | اصطلاح `format`                          |
+| `fill`      | مكان الترجمات بالذكاء الاصطناعي. القيمة `false` تعطّل fill للقاعدة أو للغة واحدة.                                     | `content`، أو الملف نفسه                |
+| `key`       | مفتاح القاموس، مثل `` ({ key }) => `shop-${key}` `` أو `'common'`.                                                  | حسب اسم المكوّن                          |
+| `format`    | المكتبة التي تُكتب لها الملفات: `next-intl`، `react-intl`، `i18next`، `vue-i18n`، `lingui`، `icu`، `po`، `intlayer`. | `intlayer`                              |
+| `locale`    | لغة الملف الذي لا يحتوي مساره على `{{locale}}`.                                                                      | `defaultLocale`                         |
+| `readOnly`  | لا تُعاد كتابة هذه الملفات أبدًا. تحتاج الترجمات حينها إلى مسار `fill`.                                                | `false`                                 |
+| `priority`  | ترتيب الدمج عندما تعلن عدة مصادر المفتاح نفسه.                                                                      | `0`                                     |
+| `name`      | اسم المصدر في السجلات وفي Studio.                                                                                    | مستنتج من المسار                        |
+| `splitKeys` | ما إذا كان كل مفتاح علوي في الملف قاموسًا مستقلًا. تقسّم `'key-prefix'` معرّفات Lingui حسب المقطع الأول.                  | اصطلاح `format`                          |
+| `exclude`   | مسارات مستبعدة من كود القاعدة ومحتواها. تعيينه يستبدل القائمة الافتراضية.                                            | `node_modules` وملفات البناء والاختبارات |
 
 ## المسارات والمتغيرات
 
@@ -295,19 +330,21 @@ npx intlayer@latest upgrade
 
 إذا كانت حزمك بالفعل على v10، يرحّل `npx intlayer config migrate` الإعداد فقط. الإعداد بدون `content` لا يحتاج إلى أي قاعدة: تُقرأ كل ملفات `.content.*` افتراضيًا.
 
-| v9                                                          | v10                                     |
-| ----------------------------------------------------------- | --------------------------------------- |
-| `content.contentDir`                                        | قاعدة بدون `code`، مع glob              |
-| `content.fileExtensions`                                    | أُزيل: تُقرأ كل الامتدادات                 |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…  |
-| `compiler.output`                                           | `{ code: '**/*', content }`             |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` `` |
-| `compiler.noMetadata`                                       | أُزيل: ملفات الرسائل لا تحمل بيانات وصفية |
-| `dictionary.fill`                                           | `fill` القاعدة                          |
-| `syncJSON({ source, format })`                              | `{ content, format }`                   |
-| `syncPO({ source })`                                        | `{ content }` مع مسار `.po`             |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`           |
-| `location` الإضافة                                           | `name`                                  |
+| v9                               | v10                                             |
+| -------------------------------- | ----------------------------------------------- |
+| `content.contentDir`             | قاعدة بدون `code`، مع glob                      |
+| `content.fileExtensions`         | أُزيل: تُقرأ كل الامتدادات                         |
+| `content.codeDir`                | قاعدة مع `code`، مثل `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | `exclude` القواعد                               |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`            |
+| `compiler.output`                | `{ code: '**/*', content }`                     |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``         |
+| `compiler.noMetadata`            | أُزيل: ملفات الرسائل لا تحمل بيانات وصفية         |
+| `dictionary.fill`                | `fill` القاعدة                                  |
+| `syncJSON({ source, format })`   | `{ content, format }`                           |
+| `syncPO({ source })`             | `{ content }` مع مسار `.po`                     |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                   |
+| `location` الإضافة                | `name`                                          |
 
 لا تزال إضافات sync تعمل في v10، مع تحذير، وستُزال في v11. راجع [ملاحظات إصدار v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v10.md).
 

@@ -42,7 +42,7 @@ describe('migrateIntlayerConfig', () => {
     });
     expect(movedKeys).toContainEqual({
       from: 'editor.liveSync',
-      to: 'liveSync.enabled',
+      to: 'liveContent.enabled',
     });
     expect(movedKeys).toHaveLength(10);
 
@@ -68,10 +68,10 @@ describe('migrateIntlayerConfig', () => {
     expect(content).toContain('build: { minify: true }');
   });
 
-  it('orders the sections auth, editor, cms, liveSync', () => {
+  it('orders the sections auth, editor, studio, liveContent', () => {
     const { content } = migrateIntlayerConfig(V9_TS_CONFIG, 'ts');
 
-    const sectionIndexes = ['auth:', 'editor:', 'cms:', 'liveSync:'].map(
+    const sectionIndexes = ['auth:', 'editor:', 'studio:', 'liveContent:'].map(
       (section) => content.indexOf(section)
     );
 
@@ -104,7 +104,7 @@ describe('migrateIntlayerConfig', () => {
     applicationURL: 'http://localhost:3000',
     clientId: process.env.INTLAYER_CLIENT_ID,
   },
-  liveSync: {`
+  liveContent: {`
     );
   });
 
@@ -207,7 +207,7 @@ describe('migrateIntlayerConfig', () => {
       'cjs'
     );
 
-    expect(satisfiesConfig.content).toContain('liveSync: {');
+    expect(satisfiesConfig.content).toContain('liveContent: {');
     expect(satisfiesConfig.content).toContain('} satisfies IntlayerConfig;');
     expect(definedConfig.content).toContain("auth: {\n    clientId: 'id'");
   });
@@ -230,7 +230,7 @@ describe('migrateIntlayerConfig', () => {
     expect(content).toContain('// Visual editor');
     expect(content).toContain('"auth": {');
     expect(content).toContain('"applicationURL": "http://localhost:3000"');
-    expect(content).toContain('"liveSync": {');
+    expect(content).toContain('"liveContent": {');
     expect(content).toContain('"url": "http://localhost:4000"');
     expect(content).not.toContain('liveSyncURL');
   });
@@ -270,6 +270,251 @@ export default { editor: { liveSyncURL } };
     );
 
     expect(content).toContain('url: liveSyncURL');
+  });
+
+  it('renames the Studio section before moving v9 editor fields into it', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      '{"cms":{"enabled":false},"editor":{"backendURL":"https://api.example.com"}}',
+      'json'
+    );
+
+    expect(JSON.parse(content)).toEqual({
+      studio: { enabled: false, backendURL: 'https://api.example.com' },
+    });
+    expect(movedKeys).toContainEqual({ from: 'cms', to: 'studio' });
+    expect(migrateIntlayerConfig(content, 'json').content).toBe(content);
+  });
+
+  it('preserves the value of a shorthand cms property', () => {
+    const { content } = migrateIntlayerConfig('export default { cms };', 'ts');
+
+    expect(content).toContain('studio: cms');
+  });
+
+  it('reports conflicting sections without overwriting either', () => {
+    const source = 'export default { cms: oldSettings, studio: newSettings };';
+    const { content, skippedKeys } = migrateIntlayerConfig(source, 'ts');
+
+    expect(content).toBe(source);
+    expect(skippedKeys[0]?.path).toBe('cms');
+  });
+
+  it('renames the liveSync section to liveContent', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      '{"liveSync":{"enabled":true}}',
+      'json'
+    );
+
+    expect(JSON.parse(content)).toEqual({ liveContent: { enabled: true } });
+    expect(movedKeys).toEqual([{ from: 'liveSync', to: 'liveContent' }]);
+  });
+
+  it('moves the build paths to system and drops the emptied build', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      `export default {
+  build: { codeDir: ['./src'], outputFormat: ['esm'] },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {
+  system: {
+    outputFormat: ['esm'],
+  },
+};
+`);
+    expect(movedKeys).toEqual([
+      {
+        from: 'build.codeDir',
+        to: 'removed: the code of the project is always read',
+      },
+      { from: 'build.outputFormat', to: 'system.outputFormat' },
+    ]);
+  });
+
+  it('moves build.importMode to dictionary', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      `export default {
+  dictionary: { priority: 1 },
+  build: { importMode: 'dynamic', optimize: true },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {
+  dictionary: {
+    priority: 1,
+    importMode: 'dynamic',
+  },
+  build: {
+    optimize: true,
+  },
+};
+`);
+    expect(movedKeys).toEqual([
+      { from: 'build.importMode', to: 'dictionary.importMode' },
+    ]);
+  });
+
+  it('turns the code directories outside the project into rules', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      `export default {
+  system: {
+    codeDir: ['.', '../../packages/ds/src', '@my-org/ui', 'my-icons', 'node_modules/x/dist'],
+    excludedPath: ['**/node_modules/**', '**/*.stories.*'],
+  },
+  content: { format: 'next-intl' },
+};
+`,
+      'ts',
+      { installedPackages: ['my-icons'] }
+    );
+
+    // `excludedPath` applied to the whole project: every rule keeps it
+    expect(content).toBe(`export default {
+  content: [{
+    format: 'next-intl',
+    exclude: ['**/node_modules/**', '**/*.stories.*'],
+  }, {
+    code: '../../packages/ds/src/**',
+    exclude: ['**/node_modules/**', '**/*.stories.*'],
+  }, {
+    code: '@my-org/ui/**',
+    exclude: ['**/node_modules/**', '**/*.stories.*'],
+  }, {
+    code: 'my-icons/**',
+    exclude: ['**/node_modules/**', '**/*.stories.*'],
+  }, {
+    code: 'node_modules/x/dist/**',
+    exclude: ['**/node_modules/**', '**/*.stories.*'],
+  }],
+};
+`);
+    expect(movedKeys).toEqual([
+      { from: 'system.codeDir', to: 'content: rules with `code`' },
+      { from: 'system.excludedPath', to: 'content: `exclude` of the rules' },
+    ]);
+  });
+
+  it('adds a rule for the rest of the project to keep its exclusions', () => {
+    const { content } = migrateIntlayerConfig(
+      `export default {
+  system: { excludedPath: ['generated'] },
+  content: { code: 'src/**', content: './{{fileName}}.content.json' },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {
+  content: [{
+    code: 'src/**',
+    content: './{{fileName}}.content.json',
+    exclude: ['generated'],
+  }, {
+    exclude: ['generated'],
+  }],
+};
+`);
+  });
+
+  it('keeps the code paths a non-literal content cannot receive', () => {
+    const { content, skippedKeys } = migrateIntlayerConfig(
+      `export default {
+  system: { codeDir: ['../ds'], excludedPath: ['dist'] },
+  content: getRules(),
+};
+`,
+      'ts'
+    );
+
+    expect(content).toContain("codeDir: ['../ds']");
+    expect(skippedKeys.map(({ path }) => path)).toEqual([
+      'content',
+      'system.codeDir',
+      'system.excludedPath',
+    ]);
+  });
+
+  it('keeps the other build options and an existing system value', () => {
+    const { content, skippedKeys } = migrateIntlayerConfig(
+      `export default {
+  system: { excludedPath: [] },
+  build: { minify: true, excludedPath: ['**/node_modules/**'] },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toContain('minify: true');
+    expect(content).toContain("excludedPath: ['**/node_modules/**']");
+    expect(skippedKeys).toEqual([
+      {
+        path: 'build.excludedPath',
+        reason: '`system.excludedPath` is already set',
+      },
+    ]);
+  });
+
+  it('drops the v9 system folders left at their defaults', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      `export default {
+  system: {
+    dictionariesDir: '.intlayer/dictionary',
+    cacheDir: './.intlayer/cache/',
+  },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {};
+`);
+    expect(movedKeys).toEqual([
+      { from: 'system.dictionariesDir', to: 'system.dir' },
+      { from: 'system.cacheDir', to: 'system.dir' },
+    ]);
+  });
+
+  it('turns v9 system folders sharing a parent into system.dir', () => {
+    const { content } = migrateIntlayerConfig(
+      `export default {
+  system: {
+    outputFormat: ['esm'],
+    mainDir: 'build/intlayer/main',
+    typesDir: 'build/intlayer/types',
+  },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {
+  system: {
+    outputFormat: ['esm'],
+    dir: 'build/intlayer',
+  },
+};
+`);
+  });
+
+  it('reports v9 system folders it cannot turn into system.dir', () => {
+    const source = `export default {
+  system: {
+    mainDir: 'build/main',
+    cacheDir: '/tmp/intlayer-cache',
+  },
+};
+`;
+    const { content, skippedKeys } = migrateIntlayerConfig(source, 'ts');
+
+    expect(content).toBe(source);
+    expect(skippedKeys.map(({ path }) => path)).toEqual([
+      'system.mainDir',
+      'system.cacheDir',
+    ]);
   });
 
   it('leaves a v10 configuration untouched', () => {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database：AI が翻訳する多言語テーブル"
 description: "Zod で宣言した型付きテーブルに商品、記事、ユーザー投稿を保存できます。Auto Fill が多言語フィールドを翻訳し、ユーザーはブラウザや React Native アプリから自分のレコードを編集できます。"
@@ -12,7 +12,7 @@ keywords:
   - ユーザー所有のレコード
   - A/B テスト
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database は、商品や記事、レストランのページといったアプリのデータを型付きテーブルに保存します。多言語フィールドは [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md) が翻訳します。`intlayer.config.ts` に Zod でテーブルを宣言し、`@intlayer/db` クライアントで読み書きします。[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md) からも編集できます。
+Intlayer Database は、商品や記事、レストランのページといったアプリのデータを型付きテーブルに保存します。多言語フィールドは [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md) が翻訳します。`intlayer.config.ts` に Zod でテーブルを宣言し、`@intlayer/db` クライアントで読み書きします。[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) からも編集できます。
 
 > Intlayer Database はプレビュー版です。`@intlayer/db` はまだ npm で公開されておらず、API は変更される可能性があります。
 
@@ -40,9 +40,9 @@ Intlayer Database は、商品や記事、レストランのページといっ�
 <AccordionGroup>
 <Accordion header="コンテンツとデータを一元管理">
 
-UI の文言はコード内で[辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)として宣言します。一方、商品や記事、ユーザーの投稿は日々変わるため、コードに書くのには向きません。通常は別の CMS や独自のデータベースに保存し、翻訳の手順も別途用意します。
+UI の文言はコード内で[辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)として宣言します。一方、商品や記事、ユーザーの投稿は日々変わるため、コードに書くのには向きません。通常は別の Studio や独自のデータベースに保存し、翻訳の手順も別途用意します。
 
-Intlayer Database を使えば、両方を同じプロジェクトで管理し、ロケール、CMS、Auto Fill、アクセスキーを共有できます。
+Intlayer Database を使えば、両方を同じプロジェクトで管理し、ロケール、Studio、Auto Fill、アクセスキーを共有できます。
 
 </Accordion>
 <Accordion header="自動翻訳">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="アクセスキーを設定する">
 
-[Intlayer CMS](https://app.intlayer.org/projects#access-keys) でアクセスキーを作成し、`.env` に追加します。
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) でアクセスキーを作成し、`.env` に追加します。
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-`--dry-run` を付けると、変更を適用せずに内容を確認できます。CMS の環境ごとにテーブルとデータは独立しています。
+`--dry-run` を付けると、変更を適用せずに内容を確認できます。Studio の環境ごとにテーブルとデータは独立しています。
 
 </Step>
 <Step number={5} title="クライアントを作成する">
@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | 読み取り時の既定のバリアント（「[レコードのバリアント](#レコードのバリアント)」を参照）                               |
 | `schemas`                  | Zod スキーマ。書き込み時にまずローカルで `refine` と `transform` も含めて検証                                         |
 | `auth`                     | `createEndUserAuth()` から取得したログイン中のユーザー（「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照） |
-| `backendURL`               | バックエンドの URL。既定値は `cms.backendURL`                                                                         |
+| `backendURL`               | バックエンドの URL。既定値は `studio.backendURL`                                                                      |
 | `clientId`、`clientSecret` | アクセスキー。既定では `auth.clientId` と `INTLAYER_CLIENT_SECRET` を使用                                             |
 
 ## ユーザー所有のレコード
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | `translatable()` のオプション                                 | 動作                                                             |
 | ------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `format` に `'text'`、`'markdown'`、`'html'` のいずれかを指定 | CMS のエディターと AI への指示を決定                             |
+| `format` に `'text'`、`'markdown'`、`'html'` のいずれかを指定 | Studio のエディターと AI への指示を決定                          |
 | `autoFill: false`                                             | ロケールごとに手動でのみ値を入力（ローカライズしたスラッグなど） |
 
 `locale` を指定すると翻訳可能なフィールドの型は `string` になります。省略するとロケールごとの値を持つオブジェクトになります。

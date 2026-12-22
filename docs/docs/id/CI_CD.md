@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Integrasi CI/CD Intlayer untuk terjemahan"
 description: Pelajari cara mengintegrasikan Intlayer ke dalam pipeline CI/CD Anda untuk manajemen konten dan deployment otomatis.
@@ -31,9 +31,9 @@ Intlayer memungkinkan pembuatan terjemahan secara otomatis untuk file deklarasi 
 
 <TOC/>
 
-## Menggunakan CMS
+## Menggunakan Studio
 
-Dengan Intlayer, Anda dapat mengadopsi alur kerja di mana hanya satu locale yang dideklarasikan secara lokal, sementara semua terjemahan dikelola secara remote melalui CMS. Ini memungkinkan konten dan terjemahan benar-benar terpisah dari codebase, memberikan fleksibilitas lebih bagi editor konten dan memungkinkan Live Sync (tidak perlu membangun ulang aplikasi untuk menerapkan perubahan).
+Dengan Intlayer, Anda dapat mengadopsi alur kerja di mana hanya satu locale yang dideklarasikan secara lokal, sementara semua terjemahan dikelola secara remote melalui Studio. Ini memungkinkan konten dan terjemahan benar-benar terpisah dari codebase, memberikan fleksibilitas lebih bagi editor konten dan memungkinkan Live Content (tidak perlu membangun ulang aplikasi untuk menerapkan perubahan).
 
 ### Contoh Konfigurasi
 
@@ -47,11 +47,11 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    // Kredensial CMS jika Anda menggunakan CMS
+    // Kredensial Studio jika Anda menggunakan Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   ai: {
@@ -62,9 +62,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Untuk mempelajari lebih lanjut tentang CMS, lihat [dokumentasi resmi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md).
+Untuk mempelajari lebih lanjut tentang Studio, lihat [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
 
-- [Intlayer CMS: pindahkan konten multibahasa Anda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 ## Menggunakan Husky
 

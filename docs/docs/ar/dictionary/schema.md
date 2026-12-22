@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "التحقق من القواميس باستخدام المخططات (Zod)"
 description: "عرّف مخططات Zod في intlayer.config.ts واربطها بقواميسك للتحقق من كل لغة أثناء البناء وإضافة الأنواع إلى المحتوى في المحرر."
@@ -33,7 +33,7 @@ author: aymericzip
 - **يتحقق** من القاموس لكل لغة عند بناء القواميس، ويبلغ عن كل خطأ مع اللغة ومسار الحقل.
 - **يضيف الأنواع** إلى محتوى القاموس في محررك، بحيث يُكتشف الحقل المفقود أو ذو النوع الخاطئ قبل البناء.
 
-تفيد المخططات عندما يجب أن تشترك عدة قواميس في البنية نفسها (بيانات SEO الوصفية، بطاقات المنتجات، مدخلات شبيهة بالـ CMS)، أو عندما يجب أن يلتزم المحتوى بقيود لا يستطيع TypeScript التعبير عنها، مثل حد أقصى لطول كل ترجمة.
+تفيد المخططات عندما يجب أن تشترك عدة قواميس في البنية نفسها (بيانات SEO الوصفية، بطاقات المنتجات، مدخلات شبيهة بالـ Studio)، أو عندما يجب أن يلتزم المحتوى بقيود لا يستطيع TypeScript التعبير عنها، مثل حد أقصى لطول كل ترجمة.
 
 <AccordionGroup>
 <Accordion header="بيانات Markdown الوصفية">
@@ -208,7 +208,7 @@ export default productCardContent;
 
 - **الترجمات المفقودة**: مع `strictMode` الافتراضي، تعود الترجمة المفقودة إلى اللغة الافتراضية قبل التحقق. مع `strictMode: "strict"`، تؤدي الترجمة المفقودة إلى فشل الحقل الإلزامي.
 - **عقد المحتوى الأخرى**: تُحَل `enu()` و`plural()` و`cond()` و`gender()` و`select()` و`insert()` إلى دوال، وتُحَل `md()` أو `html()` إلى عقد. عرّف هذه الحقول باستخدام `z.any()`، واحتفظ بالقيود على الحقول التي تُحَل إلى قيم عادية.
-- **ما لا يتم التحقق منه**: المحتوى الذي توفّره دالة أو Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/function_fetching.md))، والقواميس المسحوبة من [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md).
+- **ما لا يتم التحقق منه**: المحتوى الذي توفّره دالة أو Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/function_fetching.md))، والقواميس المسحوبة من [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md).
 
 ## استخدام مكتبة تحقق أخرى
 

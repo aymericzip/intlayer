@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer init: اپنے پروجیکٹ میں Intlayer سیٹ اپ کریں"
 description: "کسی موجودہ پروجیکٹ میں Intlayer شامل کرنے کے لیے intlayer init چلائیں: یہ آپ کا فریم ورک یا موجودہ i18n لائبریری پہچانتی ہے، پیکجز انسٹال کرتی ہے، کنفیگریشن لکھتی ہے اور آپ کا بنڈلر جوڑتی ہے۔"
@@ -62,7 +62,7 @@ bunx intlayer init
 
 `intlayer init` کسی موجودہ پروجیکٹ میں Intlayer شامل کرتی ہے۔ یہ آپ کا فریم ورک، پیکج مینیجر اور وہ i18n لائبریری پہچانتی ہے جو آپ پہلے سے استعمال کر رہے ہیں، پھر پیکجز انسٹال کرتی ہے اور آپ کے لیے سیٹ اپ لکھتی ہے۔ اس کے بعد، اپنا مواد ڈکلیئر کرنے کے لیے اپنے فریم ورک کی گائیڈ پر عمل کریں۔
 
-باقی سب کچھ (AI ترجمہ، CI workflows، ایجنٹ skills، MCP سرور، ایڈیٹر ٹولز، CMS، ویژول ایڈیٹر، اینالیٹکس، ڈیٹابیس، انفراسٹرکچر) اختیاری ہے: اسے [`--interactive` کی چیک لسٹ](#انٹرایکٹو-موڈ) سے منتخب کریں، یا اس کی [الگ سب کمانڈ](#ایک-ایک-مرحلہ-کر-کے-سیٹ-اپ) چلائیں۔
+باقی سب کچھ (AI ترجمہ، CI workflows، ایجنٹ skills، MCP سرور، ایڈیٹر ٹولز، Studio، ویژول ایڈیٹر، اینالیٹکس، ڈیٹابیس، انفراسٹرکچر) اختیاری ہے: اسے [`--interactive` کی چیک لسٹ](#انٹرایکٹو-موڈ) سے منتخب کریں، یا اس کی [الگ سب کمانڈ](#ایک-ایک-مرحلہ-کر-کے-سیٹ-اپ) چلائیں۔
 
 ## فہرست
 
@@ -122,7 +122,7 @@ npx intlayer init --interactive
    - **Codebase**: پیکجز، پروجیکٹ سیٹ اپ، AI ترجمہ، GitHub Actions workflows
    - **DevTools**: VS Code ایکسٹینشن، lint رولز، Prettier پلگ ان، Chrome ایکسٹینشن
    - **کوڈنگ اسسٹنٹ**: AI skills، MCP سرور، ایڈیٹر LSP
-   - **CMS**: CMS لاگ ان، لوکل ویژول ایڈیٹر، اینالیٹکس، ڈیٹابیس، git ریپوزٹری، انفراسٹرکچر (ڈیسک ٹاپ ایپ یا self-hosting)
+   - **Studio**: Studio لاگ ان، لوکل ویژول ایڈیٹر، اینالیٹکس، ڈیٹابیس، git ریپوزٹری، انفراسٹرکچر (ڈیسک ٹاپ ایپ یا self-hosting)
 2. ویب ایپس کی **locale routing**، جیسے `--routing` کے ساتھ۔
 3. **آپ اپنا مواد کیسے ڈکلیئر کرتے ہیں**، جیسے `--content` کے ساتھ: ترتیب، اس کا فارمیٹ اور JSON کیٹلاگز کے لیے میسج سنٹیکس۔
 
@@ -170,11 +170,11 @@ npx intlayer init --interactive
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI ایجنٹ skills کی شکل میں Intlayer ڈاکیومنٹیشن                                                           |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP سرور                                                                                         |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer براؤزر ایکسٹینشن کا اسٹور پیج کھولتی ہے                                                          |
-| `intlayer init cms`                                                            | آپ کے براؤزر سے Intlayer CMS میں لاگ ان کرتی ہے اور کریڈینشلز `.env` میں محفوظ کرتی ہے                     |
+| `intlayer init studio`                                                         | آپ کے براؤزر سے Intlayer Studio میں لاگ ان کرتی ہے اور کریڈینشلز `.env` میں محفوظ کرتی ہے                  |
 | `intlayer init editor`                                                         | `intlayer-editor` کو dev dependency کے طور پر انسٹال کرتی ہے اور کنفیگریشن میں ایڈیٹر فعال کرتی ہے        |
 | `intlayer init analytics`                                                      | `@intlayer/analytics` انسٹال کرتی ہے تاکہ دکھایا جانے والا کانٹینٹ ٹریک ہو اور اس پر A/B ٹیسٹ چلائے جا سکیں |
 | `intlayer init database`                                                       | ایپ کا ڈیٹا کثیر لسانی ٹیبلز میں رکھنے کے لیے `@intlayer/db` اور `zod` انسٹال کرتی ہے                     |
-| `intlayer init repository`                                                     | آپ کے براؤزر سے آپ کی git ریپوزٹری کو CMS پروجیکٹ سے جوڑتی ہے اور اس کی build سیٹنگز سیٹ کرتی ہے          |
+| `intlayer init repository`                                                     | آپ کے براؤزر سے آپ کی git ریپوزٹری کو Studio پروجیکٹ سے جوڑتی ہے اور اس کی build سیٹنگز سیٹ کرتی ہے       |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | ڈیسک ٹاپ ایپ یا self-hosted stack                                                                         |
 
 ### AI ایجنٹ یا CI job سے

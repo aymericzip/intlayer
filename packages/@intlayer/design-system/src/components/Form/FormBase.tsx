@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { z } from 'zod/mini';
+import { useModalContext } from '../Modal/ModalContext';
 import {
   type AnyFormInstance,
   createFormInstance,
@@ -164,22 +165,32 @@ type FormProps<TValues> = Omit<
     autoComplete?: boolean;
   };
 
-/** Moves focus to the next field on Enter instead of submitting. */
-const focusNextFieldOnEnter = (event: KeyboardEvent<HTMLFormElement>) => {
+/**
+ * Moves focus to the next field on Enter instead of submitting. With
+ * `isSubmittable`, the browser submits a valid form, or from the last field.
+ */
+const focusNextFieldOnEnter = (
+  event: KeyboardEvent<HTMLFormElement>,
+  isSubmittable: () => boolean,
+  isLastFieldSubmitting: boolean
+) => {
   const target = event.target as HTMLElement;
 
   if (event.key !== 'Enter' || target.tagName !== 'INPUT') return;
-
-  event.preventDefault();
+  // Already handled by the field, such as a combobox picking an option
+  if (event.defaultPrevented || isSubmittable()) return;
 
   const focusableElements = Array.from(
     event.currentTarget.querySelectorAll<HTMLElement>(
       'input:not([disabled]):not([type="hidden"]), textarea:not([disabled])'
     )
   );
-  const targetIndex = focusableElements.indexOf(target);
+  const nextElement = focusableElements[focusableElements.indexOf(target) + 1];
 
-  if (targetIndex >= 0) focusableElements[targetIndex + 1]?.focus();
+  if (!nextElement && isLastFieldSubmitting) return;
+
+  event.preventDefault();
+  nextElement?.focus();
 };
 
 /**
@@ -204,6 +215,7 @@ export const Form = <TValues,>({
   toolAutoSubmit,
   ...props
 }: FormProps<TValues>) => {
+  const isInModal = useModalContext() !== null;
   const submit = form.handleSubmit(async (data) => {
     try {
       await onSubmitSuccess?.(data);
@@ -219,7 +231,13 @@ export const Form = <TValues,>({
     <FormContext value={form as unknown as AnyFormInstance}>
       <form
         className={cn('flex flex-col gap-y-6', className)}
-        onKeyDown={focusNextFieldOnEnter}
+        onKeyDown={(event) =>
+          focusNextFieldOnEnter(
+            event,
+            () => isInModal && form.getState().isValid,
+            isInModal
+          )
+        }
         noValidate
         {...props}
         onSubmit={submit}

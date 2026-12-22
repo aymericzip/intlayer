@@ -51,7 +51,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## 개요
 
-Intlayer는 네이티브 `Intl` API 위에 구축된 경량 헬퍼 세트와 무거운 포매터를 반복 생성하지 않도록 하는 캐시된 `Intl` 래퍼를 제공합니다. 이 유틸리티들은 완전한 로케일 인식을 지원하며 메인 `intlayer` 패키지에서 사용할 수 있습니다.
+Intlayer는 네이티브 `Intl` API 위에 구축된 경량 헬퍼 세트와 무거운 포매터를 반복 생성하지 않도록 하는 캐시된 `Intl` 래퍼를 제공합니다. 이 유틸리티들은 완전한 로케일 인식을 지원하며 `intlayer/format`에서 사용할 수 있습니다.
 
 ## 어떤 로케일이 사용되나요?
 
@@ -63,7 +63,7 @@ Intlayer는 네이티브 `Intl` API 위에 구축된 경량 헬퍼 세트와 무
 4. 설정의 **`defaultLocale`**.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // 저장된 로케일: fr
 number(1234.5); // "1 234,5"
@@ -156,12 +156,12 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 
 ## 포매터(Formatters)
 
-아래의 모든 헬퍼는 `intlayer`에서 내보내집니다.
+아래의 모든 헬퍼는 `intlayer/format`에서 내보내집니다.
 
 ### `percentage(value, options?)`
 
 ```ts
-import { percentage } from "intlayer";
+import { percentage } from "intlayer/format";
 
 percentage(0.25); // "25%"
 percentage(25); // "25%"
@@ -278,10 +278,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-`intlayer`에서 내보낸 `Intl`은 전역 `Intl`을 래핑한 캐시된 래퍼입니다. formatter 인스턴스(`NumberFormat`, `DateTimeFormat` 등)를 메모이제이션하여 반복적인 구성을 피하고 성능을 향상시킵니다.
+`intlayer/format`에서 내보낸 `Intl`은 전역 `Intl`을 래핑한 캐시된 래퍼입니다. formatter 인스턴스(`NumberFormat`, `DateTimeFormat` 등)를 메모이제이션하여 반복적인 구성을 피하고 성능을 향상시킵니다.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // 숫자 형식 지정
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -311,7 +311,7 @@ pluralRules.select(2); // "other"
 언어, 지역, 통화 및 스크립트의 지역화된 이름을 위해:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -325,7 +325,7 @@ regionNames.of("US"); // "États-Unis"
 로케일을 인식한 문자열 비교 및 정렬:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -341,7 +341,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 다양한 로케일에서 복수형을 결정하기 위해:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -358,7 +358,7 @@ pluralRules.select(11); // "many"
 예제:
 
 ```ts
-import { units } from "intlayer";
+import { units } from "intlayer/format";
 
 units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
 units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (로케일에 따라 다름)
@@ -380,7 +380,7 @@ getLocaleLang("fr-CA"); // "fr"
 예제:
 
 ```ts
-import { compact } from "intlayer";
+import { compact } from "intlayer/format";
 
 compact(1200); // "1.2K"
 compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
@@ -402,7 +402,7 @@ getPathWithoutLocale("/fr/dashboard"); // "/dashboard"
 예시:
 
 ```ts
-import { list } from "intlayer";
+import { list } from "intlayer/format";
 
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
 list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"

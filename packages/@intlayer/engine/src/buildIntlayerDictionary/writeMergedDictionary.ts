@@ -5,6 +5,7 @@ import { assertPathWithin, parallelize } from '@intlayer/config/utils';
 import {
   mergeQualifiedDictionaries,
   normalizeDictionaries,
+  toBuiltDictionary,
 } from '@intlayer/core/dictionaryManipulator';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type {
@@ -80,9 +81,15 @@ export const writeMergedDictionaries = async (
 
       warnConflictingDictionaries(normalizedDictionaries, configuration);
 
-      const mergedDictionary = withDictionaryRevision(
-        mergeQualifiedDictionaries(normalizedDictionaries),
-        configuration.liveSync?.enabled
+      const mergedDictionary = mergeQualifiedDictionaries(
+        normalizedDictionaries
+      );
+
+      // Imported by the application: the authoring metadata stays in the
+      // unmerged dictionaries
+      const builtDictionary = withDictionaryRevision(
+        toBuiltDictionary(mergedDictionary),
+        configuration.liveContent?.enabled
       );
 
       const outputFileName = `${key}.json`;
@@ -91,20 +98,18 @@ export const writeMergedDictionaries = async (
       assertPathWithin(resultFilePath, dictionariesDir);
 
       // Write the merged dictionary
-      await writeJsonIfChanged(resultFilePath, mergedDictionary).catch(
-        (err) => {
-          console.error(
-            `Error creating merged ${colorizePath(resultFilePath)}:`,
-            err
-          );
-        }
-      );
+      await writeJsonIfChanged(resultFilePath, builtDictionary).catch((err) => {
+        console.error(
+          `Error creating merged ${colorizePath(resultFilePath)}:`,
+          err
+        );
+      });
 
       return [
         key,
         {
           dictionaryPath: resultFilePath,
-          dictionary: mergedDictionary,
+          dictionary: builtDictionary,
         } as MergedDictionaryResult,
       ] as const;
     }

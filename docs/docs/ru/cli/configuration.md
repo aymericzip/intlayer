@@ -1,21 +1,27 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: получение и отправка конфигурации"
-description: "Выведите итоговую конфигурацию через CLI Intlayer и отправьте её в Intlayer CMS, чтобы панель и проект оставались синхронизированными."
+description: "Выведите итоговую конфигурацию через CLI Intlayer и отправьте её в Intlayer Studio, чтобы панель и проект оставались синхронизированными."
 keywords:
   - Конфигурация
   - Настройка
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Описать `system.dir`, заменяющий папки `system`"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Преобразование `codeDir` и `excludedPath` в `code` и `exclude` правил контента в `configuration migrate`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Преобразование `content`, `compiler`, `dictionary.fill` и sync-плагинов в правила контента в `configuration migrate`, добавлена `configuration explain`"
@@ -63,7 +69,7 @@ bun x intlayer configuration get
 
 ## Отправка конфигурации
 
-Команда `configuration push` загружает вашу конфигурацию в Intlayer CMS и редактор. Этот шаг необходим для включения использования удалённых словарей в визуальном редакторе Intlayer.
+Команда `configuration push` загружает вашу конфигурацию в Intlayer Studio и редактор. Этот шаг необходим для включения использования удалённых словарей в визуальном редакторе Intlayer.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +101,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Отключить кэш.
 - **`--ci`**: Выполняет команду в каждом проекте Intlayer монорепозитория (или только в текущем при запуске из директории проекта). Учетные данные для каждого проекта можно подставить через `INTLAYER_PROJECT_CREDENTIALS`, JSON-объект, сопоставляющий путь проекта с `{ "clientId", "clientSecret" }`.
 
-Отправляя конфигурацию, ваш проект полностью интегрируется с Intlayer CMS, что обеспечивает бесшовное управление словарями между командами.
+Отправляя конфигурацию, ваш проект полностью интегрируется с Intlayer Studio, что обеспечивает бесшовное управление словарями между командами.
 
 ## Миграция конфигурации
 
@@ -103,8 +109,11 @@ bun x intlayer configuration push
 
 При переходе с v9 запустите вместо этого `npx intlayer@latest upgrade`: команда обновит пакеты, а затем выполнит эту миграцию.
 
-- Ключи `editor` переходят в `auth`, `cms` и `liveSync`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` и `dictionary.fill` становятся [правилами контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md). `content.codeDir`, `excludedPath`, `watch` и `formatCommand` переходят в `build`.
+- Миграция переименовывает `cms` в `studio` и `liveSync` в `liveContent`. Если существуют обе секции, она оставляет их на месте, чтобы вы объединили их вручную.
+- `build.outputFormat` переходит в `system`. `codeDir` и `excludedPath` в `content`, `build` или `system` становятся полями `code` и `exclude` правил контента: правилами становятся только каталоги кода вне проекта, остальные отбрасываются, поскольку проект читается всегда.
+- Папки `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) становятся `system.dir`, если у них общий родитель, и удаляются, если оставлены по умолчанию.
+- Ключи `editor` переходят в `auth`, `studio` и `liveContent`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` и `dictionary.fill` становятся [правилами контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md). `watch` и `formatCommand` переходят в `build`.
 - Плагины `syncJSON`, `syncPO`, `loadJSON` и `loadPO` становятся правилами контента, их import удаляются, а пакеты для удаления выводятся списком. `format: 'icu'` превращается в `next-intl`, `react-intl` или `lingui`, если установлен только один из них.
 - То, что нельзя преобразовать, например `contentDir`, вычисляемый во время выполнения, остаётся на месте, а в отчёте указывается причина.
 

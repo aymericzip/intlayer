@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: Документация пакета react-intlayer
 description: Специализированная для React реализация Intlayer, предоставляющая хуки и провайдеры для React-приложений.
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Удалены устаревшие экспорты"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Добавлена утилита usePathname"
@@ -73,7 +76,6 @@ import "react-intlayer";
 | `useI18n`              | Хук, который предоставляет функцию перевода `t()` для доступа к вложенному содержимому по ключу. Имитирует паттерн i18next/next-intl.                  | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/react-intlayer/useI18n.md)             |
 | `useIntl`              | Хук, который предоставляет объект `Intl`, привязанный к локали. Автоматически внедряет текущую локаль и использует оптимизированный кэш.               | -                                                                                                                       |
 | `useLocaleStorage`     | Хук, который обеспечивает сохранение локали в localStorage или cookies. Возвращает функции получения и установки.                                      | -                                                                                                                       |
-| `useLocaleCookie`      | Устарел. Используйте `useLocaleStorage`. Хук, который управляет сохранением локали в cookies.                                                          | -                                                                                                                       |
 | `useLoadDynamic`       | Hook для загрузки динамических словарей с использованием React Suspense. Принимает ключ и promise, кэширует результаты.                                | -                                                                                                                       |
 | `useIntlayerContext`   | Hook, который предоставляет текущие значения контекста клиента Intlayer (locale, setLocale и т.д.).                                                    | -                                                                                                                       |
 | `useHTMLContext`       | Хук для доступа к переопределениям HTML-компонентов из контекста HTMLProvider.                                                                         | -                                                                                                                       |
@@ -94,9 +96,7 @@ import "react-intlayer";
 | `getDictionary`      | Обрабатывает объекты словаря и возвращает содержимое для указанной локали. Обрабатывает переводы `t()`, перечисления, Markdown, HTML и т.д.                  | -                                                                                                  |
 | `getIntlayer`        | Извлекает словарь по его ключу из сгенерированной декларации и возвращает его содержимое для указанной локали. Оптимизированная версия `getDictionary`.      | -                                                                                                  |
 | `setLocaleInStorage` | Устанавливает локаль в хранилище (local storage или cookie в зависимости от конфигурации).                                                                   | -                                                                                                  |
-| `setLocaleCookie`    | Устарело. Используйте `setLocaleInStorage` вместо этого. Устанавливает локаль в cookie.                                                                      | -                                                                                                  |
 | `localeInStorage`    | Получает локаль из хранилища (local storage или cookie).                                                                                                     | -                                                                                                  |
-| `localeCookie`       | Устарело. Используйте `localeInStorage`. Получает локаль из cookie.                                                                                          | -                                                                                                  |
 
 ### Компоненты
 

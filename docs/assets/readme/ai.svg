@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+  <title>Generate missing translations via the CLI</title>
+  <defs>
+    <radialGradient id="light" cx=".5" cy=".25" r=".78">
+      <stop stop-color="#2c2c2c"/>
+      <stop offset="1" stop-color="#090909"/>
+    </radialGradient>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="5" r="1" fill="white" opacity=".15"/>
+    </pattern>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#262626"/>
+      <stop offset="1" stop-color="#111"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".24" y2="1">
+      <stop stop-color="#a2a2a2"/>
+      <stop offset=".5" stop-color="#626262"/>
+      <stop offset="1" stop-color="#393939"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <rect width="480" height="280" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="480" height="280" fill="url(#light)"/>
+    <rect width="480" height="280" fill="url(#grid)"/>
+    <rect x="25" y="22" width="430" height="65" rx="12" fill="url(#panel)" stroke="url(#edge)"/>
+    <text x="45" y="63" font-size="22" fill="#aaa" text-anchor="start" font-weight="500">$</text>
+    <text x="75" y="63" font-size="23" fill="#fff" text-anchor="start" font-weight="500">npx intlayer fill</text>
+    <g transform="translate(405 53) scale(0.825)">
+      <path fill="white" d="M0-20Q2-2 19 0Q2 2 0 20Q-2 2-19 0Q-2-2 0-20Z"/>
+    </g>
+    <g transform="translate(420 39) scale(0.325)">
+      <path fill="white" d="M0-20Q2-2 19 0Q2 2 0 20Q-2 2-19 0Q-2-2 0-20Z"/>
+    </g>
+    <g transform="translate(40 106) scale(1)">
+      <text x="30" y="26" font-size="19" fill="#bbb" text-anchor="middle" font-weight="500">en</text>
+      <text x="87" y="26" font-size="23" fill="#fff" text-anchor="start" font-weight="500">Home</text>
+      <g transform="translate(372 19) scale(1)">
+        <path d="M-7 0L-2 5 8-6" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+      <path d="M0 44H396" stroke="#474747" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(40 159) scale(1)">
+      <text x="30" y="26" font-size="19" fill="#bbb" text-anchor="middle" font-weight="500">fr</text>
+      <text x="87" y="26" font-size="23" fill="#fff" text-anchor="start" font-weight="500">Accueil</text>
+      <g transform="translate(372 19) scale(1)">
+        <path d="M-7 0L-2 5 8-6" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+      <path d="M0 44H396" stroke="#474747" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(40 212) scale(1)">
+      <text x="30" y="26" font-size="19" fill="#bbb" text-anchor="middle" font-weight="500">es</text>
+      <text x="87" y="26" font-size="23" fill="#fff" text-anchor="start" font-weight="500">Inicio</text>
+      <g transform="translate(372 19) scale(1)">
+        <path d="M-7 0L-2 5 8-6" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+  <rect x=".5" y=".5" width="479" height="279" rx="17.5" stroke="#444" fill="none"/>
+</svg>

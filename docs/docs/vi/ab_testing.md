@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B Testing: thử nghiệm nội dung bằng feature flag"
 description: "Chạy A/B test trên nội dung của bạn với Intlayer: khai báo một thử nghiệm trong intlayer.config.ts và phục vụ một biến thể dictionary cho mỗi nhánh trong React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit hoặc vanilla JS, không nhấp nháy hay hydration mismatch."
@@ -281,7 +281,7 @@ Khách truy cập giữ nguyên nhánh chừng nào thử nghiệm còn giữ t�
 - **Đổi tên `experiment`** phân lại toàn bộ các nhánh: chỉ làm vậy khi muốn bắt đầu lại từ đầu.
 - **Hai flag có cùng tên `experiment`** và cùng các nhánh sẽ đặt khách truy cập vào cùng một nhánh ở cả hai. Dùng cách này để thử nghiệm một thay đổi trải trên nhiều flag.
 
-Thử nghiệm khai báo trong `intlayer.config.ts` thay đổi khi rebuild. Thử nghiệm chạy từ dashboard đến ứng dụng của bạn qua [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) không cần rebuild, và lần `intlayer build` tiếp theo có access key sẽ bao gồm chúng.
+Thử nghiệm khai báo trong `intlayer.config.ts` thay đổi khi rebuild. Thử nghiệm chạy từ dashboard đến ứng dụng của bạn qua [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) không cần rebuild, và lần `intlayer build` tiếp theo có access key sẽ bao gồm chúng.
 
 ## Kết thúc một thử nghiệm
 
@@ -314,9 +314,9 @@ Khách truy cập nhận id mới nên có thể rơi vào nhánh khác. Điều
 Có. Mỗi thử nghiệm tự chia khách truy cập, nên nhánh trong thử nghiệm này không nói lên gì về nhánh trong thử nghiệm khác.
 
 </Question>
-<Question title="Tôi có thể bắt đầu hoặc dừng thử nghiệm từ CMS không?">
+<Question title="Tôi có thể bắt đầu hoặc dừng thử nghiệm từ Studio không?">
 
-Có, từ trang **Experiments** của dashboard. Ứng dụng của bạn nhận thay đổi qua [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) (`intlayer live`), không cần rebuild. Thử nghiệm từ dashboard được áp dụng trước các quy tắc trong `intlayer.config.ts`. Không có `intlayer live`, lần `intlayer build` tiếp theo có access key sẽ áp dụng thay đổi.
+Có, từ trang **Experiments** của dashboard. Ứng dụng của bạn nhận thay đổi qua [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) (`intlayer live`), không cần rebuild. Thử nghiệm từ dashboard được áp dụng trước các quy tắc trong `intlayer.config.ts`. Không có `intlayer live`, lần `intlayer build` tiếp theo có access key sẽ áp dụng thay đổi.
 
 </Question>
 <Question title="Mục tiêu có thể là một trang thay vì một cú nhấp không?">

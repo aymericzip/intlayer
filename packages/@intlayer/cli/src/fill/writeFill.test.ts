@@ -28,8 +28,8 @@ const createConfiguration = (content: ContentRule[]): IntlayerConfig =>
       locales: ['en', 'fr', 'de'],
       defaultLocale: 'en',
     },
-    content,
-    build: { excludedPath: [], formatCommand: 'true' },
+    content: { rules: content, exclude: [], codeDirectories: [] },
+    build: { formatCommand: 'true' },
     dictionary: {},
     log: { mode: 'disabled' },
   }) as unknown as IntlayerConfig;

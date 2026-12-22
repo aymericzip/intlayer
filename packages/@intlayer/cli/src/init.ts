@@ -15,7 +15,7 @@ import {
   logInitSuccessMessage,
   PRETTIER_CONFIG_FILES,
   type RoutingMode,
-  setupCmsCredentials,
+  setupStudioCredentials,
 } from '@intlayer/engine/cli';
 import { login } from './auth/login';
 import { setupRepository } from './auth/setupRepository';
@@ -70,7 +70,7 @@ export type InitStep =
   | 'skills'
   | 'mcp'
   | 'infra'
-  | 'cms'
+  | 'studio'
   | 'visualEditor'
   | 'analytics'
   | 'database'
@@ -89,7 +89,7 @@ export type InitStepOption = {
  * machine (downloads an app, pulls Docker images), browser extensions open
  * external URLs rather than modifying the project, analytics tracks the app
  * visitors, the database adds a runtime client most apps don't need, and the
- * local visual editor is redundant with the CMS, so they must be an explicit
+ * local visual editor is redundant with Studio, so they must be an explicit
  * choice.
  */
 export const OPT_IN_INIT_STEPS: InitStep[] = [
@@ -130,7 +130,7 @@ export const INIT_STEP_COMMANDS: Record<InitStep, string> = {
   skills: 'intlayer init skills [--platform <platform>] [--skills <skills...>]',
   mcp: 'intlayer init mcp [--platform <platform>] [--transport <stdio|sse>]',
   lsp: 'intlayer init lsp',
-  cms: 'intlayer init cms',
+  studio: 'intlayer init studio',
   visualEditor: 'intlayer init editor',
   analytics: 'intlayer init analytics',
   database: 'intlayer init database',
@@ -210,32 +210,32 @@ const confirmBrowserStep = async (
 };
 
 /**
- * Logs in to the Intlayer CMS through the browser, then stores the access-key
+ * Logs in to Intlayer Studio through the browser, then stores the access-key
  * credentials in `.env` and enables the editor in the config file.
  */
-export const initCms = async (projectRoot?: string): Promise<void> => {
+export const initStudio = async (projectRoot?: string): Promise<void> => {
   const root = resolveProjectRoot(projectRoot);
   const p = await loadPrompts();
 
   const shouldOpenBrowser = await confirmBrowserStep(
-    'CMS',
-    'Log in to the Intlayer CMS',
-    INIT_STEP_COMMANDS.cms
+    'Studio',
+    'Log in to Intlayer Studio',
+    INIT_STEP_COMMANDS.studio
   );
 
   if (!shouldOpenBrowser) return;
 
-  p.log.info('Opening your browser to log in to the Intlayer CMS...');
+  p.log.info('Opening your browser to log in to Intlayer Studio...');
   // `exitAfter: false` keeps the process alive so the flow can finish; the
   // credentials are persisted to `.env` and the editor enabled in the config.
   await login({
     exitAfter: false,
-    onCredentials: (credentials) => setupCmsCredentials(root, credentials),
+    onCredentials: (credentials) => setupStudioCredentials(root, credentials),
   });
 };
 
 /**
- * Connects the git repository of the project to its CMS project (and sets
+ * Connects the git repository of the project to its Studio project (and sets
  * its build settings) in the browser, pre-filled with the `origin` remote.
  */
 export const initRepository = async (projectRoot?: string): Promise<void> => {
@@ -244,7 +244,7 @@ export const initRepository = async (projectRoot?: string): Promise<void> => {
 
   const shouldOpenBrowser = await confirmBrowserStep(
     'Repository',
-    'Connect the git repository to the CMS project',
+    'Connect the git repository to the Studio project',
     INIT_STEP_COMMANDS.repository
   );
 
@@ -334,21 +334,21 @@ export const INIT_STEP_GROUPS: Record<string, InitStepOption[]> = {
       hint: 'go-to-definition from keys to .content files',
     },
   ],
-  CMS: [
+  Studio: [
     {
-      value: 'cms',
-      label: 'CMS',
+      value: 'studio',
+      label: 'Studio',
       hint: 'log in through your browser, then store the credentials in your .env',
     },
     {
       value: 'visualEditor',
       label: 'Visual editor (local)',
-      hint: 'install intlayer-editor to edit your .content files from your running app, without a CMS account',
+      hint: 'install intlayer-editor to edit your .content files from your running app, without a Studio account',
     },
     {
       value: 'analytics',
       label: 'Analytics & A/B testing',
-      hint: 'install @intlayer/analytics to track which content is shown and run A/B tests on it (reports to the CMS project)',
+      hint: 'install @intlayer/analytics to track which content is shown and run A/B tests on it (reports to the Studio project)',
     },
     {
       value: 'database',
@@ -358,7 +358,7 @@ export const INIT_STEP_GROUPS: Record<string, InitStepOption[]> = {
     {
       value: 'repository',
       label: 'Git repository',
-      hint: 'connect the git repository to the CMS project and set its build settings (GitHub, GitLab, Bitbucket, Codeberg, Gitee)',
+      hint: 'connect the git repository to the Studio project and set its build settings (GitHub, GitLab, Bitbucket, Codeberg, Gitee)',
     },
     {
       value: 'infra',
@@ -778,7 +778,7 @@ const runInteractiveInit = async (
   if (steps.includes('database')) {
     await initDatabase(root, {
       intlayerVersion: baseOptions?.upgradeToVersion,
-      hasCmsStep: steps.includes('cms'),
+      hasStudioStep: steps.includes('studio'),
     });
   }
 
@@ -812,18 +812,18 @@ const runInteractiveInit = async (
   if (steps.includes('analytics')) {
     await initAnalytics(root, {
       intlayerVersion: baseOptions?.upgradeToVersion,
-      hasCmsStep: steps.includes('cms'),
+      hasStudioStep: steps.includes('studio'),
     });
   }
 
-  // CMS / visual editor runs last: the browser login persists the access-key
+  // Studio / visual editor runs last: the browser login persists the access-key
   // credentials to `.env` and enables the editor in the config file. Kept last
   // so the browser flow does not interrupt setup.
-  if (steps.includes('cms')) {
-    await initCms(root);
+  if (steps.includes('studio')) {
+    await initStudio(root);
   }
 
-  // After the CMS login, so the browser is already signed in
+  // After the Studio login, so the browser is already signed in
   if (steps.includes('repository')) {
     await initRepository(root);
   }

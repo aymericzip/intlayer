@@ -119,7 +119,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         ...authSchema,
         projectId: z.string().register(z.globalRegistry, {
           description:
-            'ID of the CMS project owning the dictionary. Must be the currently selected project.',
+            'ID of the Intlayer Studio project owning the dictionary. Must be the currently selected project.',
         }),
         key: z.string().register(z.globalRegistry, {
           description:
@@ -516,9 +516,9 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
   server.registerTool(
     'intlayer-cms-projects-list',
     {
-      title: 'List CMS Projects',
+      title: 'List Intlayer Studio Projects',
       description:
-        'List all Intlayer CMS projects for the selected organization. These are server-side projects, not local project directories.',
+        'List all Intlayer Studio projects for the selected organization. These are server-side projects, not local project directories.',
       inputSchema: {
         ...authSchema,
         page: z
@@ -539,7 +539,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         const result = await api.project.getProjects({ page, pageSize });
         return ok(result);
       } catch (error) {
-        return fail('List CMS projects', error);
+        return fail('List Intlayer Studio projects', error);
       }
     }
   );
@@ -547,9 +547,9 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
   server.registerTool(
     'intlayer-cms-project-select',
     {
-      title: 'Select CMS Project',
+      title: 'Select Intlayer Studio Project',
       description:
-        'Select a CMS project as the current active project. Required before accessing project-specific dictionaries.',
+        'Select an Intlayer Studio project as the current active project. Required before accessing project-specific dictionaries.',
       inputSchema: {
         ...authSchema,
         projectId: z
@@ -567,7 +567,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         const result = await api.project.selectProject(projectId);
         return ok(result);
       } catch (error) {
-        return fail('Select CMS project', error);
+        return fail('Select Intlayer Studio project', error);
       }
     }
   );
@@ -575,8 +575,9 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
   server.registerTool(
     'intlayer-cms-project-create',
     {
-      title: 'Create CMS Project',
-      description: 'Create a new CMS project in the selected organization.',
+      title: 'Create Intlayer Studio Project',
+      description:
+        'Create a new Intlayer Studio project in the selected organization.',
       inputSchema: {
         ...authSchema,
         name: z
@@ -594,7 +595,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         const result = await api.project.addProject({ name });
         return ok(result);
       } catch (error) {
-        return fail('Create CMS project', error);
+        return fail('Create Intlayer Studio project', error);
       }
     }
   );
@@ -602,8 +603,8 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
   server.registerTool(
     'intlayer-cms-project-update',
     {
-      title: 'Update CMS Project',
-      description: 'Update the selected CMS project settings.',
+      title: 'Update Intlayer Studio Project',
+      description: 'Update the selected Intlayer Studio project settings.',
       inputSchema: {
         ...authSchema,
         name: z
@@ -621,7 +622,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         const result = await api.project.updateProject({ name });
         return ok(result);
       } catch (error) {
-        return fail('Update CMS project', error);
+        return fail('Update Intlayer Studio project', error);
       }
     }
   );
@@ -631,9 +632,9 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
   server.registerTool(
     'intlayer-cms-environment-select',
     {
-      title: 'Select CMS Environment',
+      title: 'Select Intlayer Studio Environment',
       description:
-        'Select a CMS environment as the current active environment. Required before accessing environment-specific dictionaries.',
+        'Select an Intlayer Studio environment as the current active environment. Required before accessing environment-specific dictionaries.',
       inputSchema: {
         ...authSchema,
         environmentId: z.string().register(z.globalRegistry, {
@@ -651,7 +652,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         const result = await api.environment.selectEnvironment(environmentId);
         return ok(result);
       } catch (error) {
-        return fail('Select CMS environment', error);
+        return fail('Select Intlayer Studio environment', error);
       }
     }
   );
@@ -659,7 +660,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
   server.registerTool(
     'intlayer-cms-environment-reset',
     {
-      title: 'Reset CMS Environment to Production',
+      title: 'Reset Intlayer Studio Environment to Production',
       description:
         'Reset the current active environment to the default production environment.',
       inputSchema: {
@@ -676,7 +677,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         const result = await api.environment.resetToProductionEnvironment();
         return ok(result);
       } catch (error) {
-        return fail('Reset CMS environment', error);
+        return fail('Reset Intlayer Studio environment', error);
       }
     }
   );
@@ -684,8 +685,9 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
   server.registerTool(
     'intlayer-cms-environment-create',
     {
-      title: 'Create CMS Environment',
-      description: 'Create a new CMS environment in the selected project.',
+      title: 'Create Intlayer Studio Environment',
+      description:
+        'Create a new Intlayer Studio environment in the selected project.',
       inputSchema: {
         ...authSchema,
         name: z
@@ -703,7 +705,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         const result = await api.environment.addEnvironment({ name });
         return ok(result);
       } catch (error) {
-        return fail('Create CMS environment', error);
+        return fail('Create Intlayer Studio environment', error);
       }
     }
   );
@@ -711,8 +713,8 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
   server.registerTool(
     'intlayer-cms-environment-update',
     {
-      title: 'Update CMS Environment',
-      description: 'Update the selected CMS environment settings.',
+      title: 'Update Intlayer Studio Environment',
+      description: 'Update the selected Intlayer Studio environment settings.',
       inputSchema: {
         ...authSchema,
         environmentId: z.string().register(z.globalRegistry, {
@@ -735,7 +737,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         });
         return ok(result);
       } catch (error) {
-        return fail('Update CMS environment', error);
+        return fail('Update Intlayer Studio environment', error);
       }
     }
   );
@@ -743,8 +745,8 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
   server.registerTool(
     'intlayer-cms-environment-delete',
     {
-      title: 'Delete CMS Environment',
-      description: 'Delete a CMS environment by its ID.',
+      title: 'Delete Intlayer Studio Environment',
+      description: 'Delete an Intlayer Studio environment by its ID.',
       inputSchema: {
         ...authSchema,
         environmentId: z.string().register(z.globalRegistry, {
@@ -762,7 +764,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         const result = await api.environment.deleteEnvironment(environmentId);
         return ok(result);
       } catch (error) {
-        return fail('Delete CMS environment', error);
+        return fail('Delete Intlayer Studio environment', error);
       }
     }
   );
@@ -770,7 +772,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
   server.registerTool(
     'intlayer-cms-environment-migrate',
     {
-      title: 'Migrate CMS Environment',
+      title: 'Migrate Intlayer Studio Environment',
       description:
         'Migrate dictionaries and configuration from one environment to another.',
       inputSchema: {
@@ -821,7 +823,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         });
         return ok(result);
       } catch (error) {
-        return fail('Migrate CMS environment', error);
+        return fail('Migrate Intlayer Studio environment', error);
       }
     }
   );

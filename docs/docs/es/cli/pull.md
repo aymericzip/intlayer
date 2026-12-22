@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 5
-title: "intlayer pull: descargar diccionarios del CMS"
-description: "Descarga en tu proyecto los diccionarios editados en el editor visual o el CMS de Intlayer, para llevar los cambios remotos a tu código."
+title: "intlayer pull: descargar diccionarios de Studio"
+description: "Descarga en tu proyecto los diccionarios editados en el editor visual o Intlayer Studio, para llevar los cambios remotos a tu código."
 keywords:
   - Extraer
   - Diccionarios
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -94,17 +94,17 @@ Si tienes instalado el [editor de intlayer](https://github.com/aymericzip/intlay
 ## Ejemplo:
 
 ```bash packageManager="npm"
-npx intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+npx intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+yarn intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+pnpm intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="bun"
-bun x intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+bun x intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```

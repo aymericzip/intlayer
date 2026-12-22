@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer standalone: Intlayer для будь-якої сторінки"
 description: "Зберіть єдиний JavaScript-бандл Intlayer і потрібних пакетів для сторінок без пакетного менеджера та збирача."
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Редактор
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

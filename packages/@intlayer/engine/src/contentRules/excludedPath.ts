@@ -1,12 +1,14 @@
 import { isAbsolute, relative } from 'node:path';
+import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import { normalizePath } from '@intlayer/config/utils';
+import type { IntlayerConfig } from '@intlayer/types/config';
 import {
   compilePathPattern,
   expandBraces,
   type PathPattern,
 } from './pathPattern';
 
-/** An entry of `build.excludedPath`, ready to be matched. */
+/** An entry of the `exclude` of a rule, ready to be matched. */
 type ExclusionPattern = {
   /** Glob, from the project root unless it starts with `**`. */
   source: string;
@@ -57,6 +59,14 @@ const getExclusion = (excludedPath: string): ExclusionPattern => {
   return exclusion;
 };
 
+/**
+ * Paths the rest of the project leaves out: the `exclude` of the rules without
+ * `code`, the default list for a partial configuration.
+ */
+export const getExcludedPaths = (
+  configuration: Partial<Pick<IntlayerConfig, 'content'>>
+): string[] => configuration.content?.exclude ?? EXCLUDED_PATHS;
+
 /** Stands for any file of a directory. */
 const ANY_FILE_NAME = '\0';
 
@@ -71,12 +81,12 @@ export type ExclusionContext = {
   baseDir: string;
   /** Directory the search names. Default: the project root. */
   directory?: string;
-  /** `build.excludedPath` */
+  /** `exclude` of the rule */
   excludedPath: string[];
 };
 
 /**
- * Whether a file is left out by `build.excludedPath`.
+ * Whether a file is left out by the `exclude` of a rule.
  *
  * A directory named explicitly wins over the exclusion that contains it (a
  * package in `node_modules`, a `dist`), which then applies below it only. What

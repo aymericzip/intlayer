@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "Internacjonalizacja TanStack Start z use-intl: Kompletny przewodnik konfiguracji 2026"
 description: "Przetłumacz swoją aplikację TanStack Start za pomocą use-intl: routing językowy, typowane wiadomości, SSR, hreflang, sitemap i robots.txt, a także rzeczywiste dane benchmarków rozmiaru paczki."
@@ -1149,7 +1149,7 @@ use-intl renderuje tłumaczenia, ale nie pomaga w ich **tworzeniu**. Intlayer je
 - **Testuj brakujące tłumaczenia** w CI lub testach jednostkowych. Zobacz [testowanie tłumaczeń](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/testing.md).
 - **Tłumacz za pomocą AI**, korzystając z własnego klucza API i dostawcy: polecenie `npx intlayer fill` tłumaczy brakujące klucze z uwzględnieniem kontekstu Twojej aplikacji. Zobacz [automatyczne uzupełnianie (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/autoFill.md) oraz [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md).
 - **Zachowaj swoje pliki JSON** jako źródło prawdy dzięki [regułom treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
-- **Edytuj zawartość wizualnie** za pomocą [edytora wizualnego](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) oraz [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md), umożliwiając osobom nietechnicznym aktualizację tłumaczeń.
+- **Edytuj zawartość wizualnie** za pomocą [edytora wizualnego](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) oraz [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md), umożliwiając osobom nietechnicznym aktualizację tłumaczeń.
 - **Zapewnij kontekst swojemu agentowi AI** dzięki [serwerowi MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md) i [umiejętnościom agenta (agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/agent_skills.md).
 - **Skanuj wdrożoną stronę** pod kątem brakujących tagów `hreflang`, nieprawidłowych adresów kanonicznych i wycieków języków za pomocą [polecenia scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/scan.md).
 

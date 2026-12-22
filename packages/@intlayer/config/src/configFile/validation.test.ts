@@ -43,6 +43,21 @@ describe('Configuration Validation', () => {
     consoleSpy.mockRestore();
   });
 
+  it('reports a v9 system folder replaced by system.dir', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    buildConfigurationFields({
+      system: { mainDir: '.intlayer/main' },
+    } as unknown as CustomIntlayerConfig);
+
+    await vi.waitFor(() =>
+      expect(consoleSpy).toHaveBeenCalledWith(
+        expect.stringContaining('system.mainDir: Replaced by `system.dir`')
+      )
+    );
+    consoleSpy.mockRestore();
+  });
+
   it('should use logFunctions.error if provided', async () => {
     const errorSpy = vi.fn();
 
@@ -156,29 +171,43 @@ describe('Configuration Validation', () => {
     ]);
   });
 
-  it('should accept an origin as liveSync.url', async () => {
+  it('should accept an origin as liveContent.url', async () => {
     for (const url of [
       'http://localhost:4000',
       'https://live.example.com/',
       '',
     ]) {
-      expect(await validateConfiguration({ liveSync: { url } })).toEqual([]);
+      expect(await validateConfiguration({ liveContent: { url } })).toEqual([]);
     }
   });
 
-  it('should reject a liveSync.url with a path or without origin', async () => {
+  it('should reject a liveContent.url with a path or without origin', async () => {
     for (const url of [
       '/_intlayer',
       'http://localhost:4000/_intlayer',
       '_intlayer',
       '//cdn.example.com',
     ]) {
-      expect(await validateConfiguration({ liveSync: { url } })).toEqual([
+      expect(await validateConfiguration({ liveContent: { url } })).toEqual([
         expect.objectContaining({
-          path: expect.stringContaining('liveSync.url'),
+          path: expect.stringContaining('liveContent.url'),
         }),
       ]);
     }
+  });
+
+  it('reports invalid Studio URLs and the removed cms section', async () => {
+    const issues = await validateConfiguration({
+      studio: { url: 'invalid', backendURL: 'invalid' },
+      cms: { enabled: true },
+    });
+
+    expect(issues.map(({ path }) => path)).toEqual([
+      'studio.url',
+      'studio.backendURL',
+      'cms',
+    ]);
+    expect(issues[2]?.message).toContain('npx intlayer config migrate');
   });
 
   it('should reject the v9 editor keys with their new path', async () => {
@@ -198,14 +227,65 @@ describe('Configuration Validation', () => {
       },
       {
         path: 'editor.cmsURL',
-        message: expect.stringContaining('`cms.url`'),
+        message: expect.stringContaining('`studio.url`'),
       },
       {
         path: 'editor.liveSync',
-        message: expect.stringContaining('`liveSync.enabled`'),
+        message: expect.stringContaining('`liveContent.enabled`'),
       },
     ]);
     expect(issues[0]?.message).toContain('npx intlayer config migrate');
+  });
+
+  it('should reject the renamed liveSync section', async () => {
+    expect(
+      await validateConfiguration({
+        liveSync: { enabled: true },
+      } as Parameters<typeof validateConfiguration>[0])
+    ).toEqual([
+      {
+        path: 'liveSync',
+        message: expect.stringContaining('Renamed to `liveContent`'),
+      },
+    ]);
+  });
+
+  it('should reject the build options moved to content and system', async () => {
+    const issues = await validateConfiguration({
+      build: { codeDir: ['src'], excludedPath: [], outputFormat: ['esm'] },
+    } as Parameters<typeof validateConfiguration>[0]);
+
+    expect(issues).toEqual([
+      {
+        path: 'build.codeDir',
+        message: expect.stringContaining('`code` of a content rule'),
+      },
+      {
+        path: 'build.excludedPath',
+        message: expect.stringContaining('`exclude` of a content rule'),
+      },
+      {
+        path: 'build.outputFormat',
+        message: expect.stringContaining('`system.outputFormat`'),
+      },
+    ]);
+  });
+
+  it('should reject codeDir and excludedPath in system', async () => {
+    const issues = await validateConfiguration({
+      system: { codeDir: ['src'], excludedPath: [], outputFormat: ['esm'] },
+    } as Parameters<typeof validateConfiguration>[0]);
+
+    expect(issues).toEqual([
+      {
+        path: 'system.codeDir',
+        message: expect.stringContaining('`code` of a content rule'),
+      },
+      {
+        path: 'system.excludedPath',
+        message: expect.stringContaining('`exclude` of a content rule'),
+      },
+    ]);
   });
 
   describe('content rules', () => {
@@ -218,7 +298,8 @@ describe('Configuration Validation', () => {
           content: [
             {},
             {
-              code: ['src/**/*.tsx', '!src/admin/**'],
+              code: 'src/**/*.tsx',
+              exclude: ['src/admin/**'],
               content: ({ fileName }: { fileName: string }) =>
                 `./${fileName}.content.ts`,
               fill: { en: false, fr: './{{fileName}}.fr.content.ts' },
@@ -237,6 +318,32 @@ describe('Configuration Validation', () => {
           ],
         })
       ).toEqual([]);
+    });
+
+    it('should accept the excluded paths of a rule', async () => {
+      expect(
+        await validateConfiguration({
+          content: {
+            code: ['src/**', '../../packages/design-system/src/**'],
+            content: './{{fileName}}.content.ts',
+            exclude: ['**/node_modules/**', '**/*.stories.*'],
+          },
+        })
+      ).toEqual([]);
+      expect(
+        await validateConfiguration({ content: { exclude: ['generated'] } })
+      ).toEqual([]);
+    });
+
+    it('should send the exclusions of code to exclude', async () => {
+      const [issue] = await validateConfiguration({
+        content: [{ code: ['src/**', '!src/legacy/**'] }],
+      });
+
+      expect(issue).toEqual({
+        path: 'content.0.code',
+        message: expect.stringContaining('`exclude` of the rule'),
+      });
     });
 
     it('should name the unknown fields and formats', async () => {

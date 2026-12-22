@@ -165,7 +165,7 @@ describe('skill assets', () => {
       readSkill(skill).match(/https:\/\/intlayer\.org\/[^\s)]+\.md/g) ?? [];
     const deadUrls = referencedUrls.filter(
       (url) =>
-        // Marketing pages (e.g. /cms.md) are not part of the docs tree
+        // Marketing pages (e.g. /studio.md) are not part of the docs tree
         url.startsWith('https://intlayer.org/doc/') &&
         !publishedDocUrls.has(url)
     );

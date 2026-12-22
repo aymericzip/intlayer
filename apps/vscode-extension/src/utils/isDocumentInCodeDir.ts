@@ -1,37 +1,34 @@
+import { isAbsolute, relative } from 'node:path';
+import { isComponentExcluded } from '@intlayer/engine/contentRules';
 import type { IntlayerConfig } from '@intlayer/types';
-import { languages, RelativePattern, type TextDocument, Uri } from 'vscode';
+import type { TextDocument } from 'vscode';
+
+/** Whether a file lies inside a directory. */
+const isInsideDirectory = (filePath: string, directory: string): boolean => {
+  const relativePath = relative(directory, filePath);
+
+  return (
+    relativePath !== '' &&
+    !relativePath.startsWith('..') &&
+    !isAbsolute(relativePath)
+  );
+};
 
 /**
- * Whether a glob, relative to the directory, matches the document. Uses the
- * VS Code glob engine, as `workspace.findFiles` in the extract command.
- */
-const matchesRelativePattern = (
-  document: TextDocument,
-  directory: string,
-  pattern: string
-): boolean =>
-  languages.match(
-    { pattern: new RelativePattern(Uri.file(directory), pattern) },
-    document
-  ) > 0;
-
-/**
- * Whether the document is a source file of the project: inside a
- * `build.codeDir` and not matched by `build.excludedPath` (build output,
- * test files…). Exclusions apply below the code directory, so a `codeDir`
- * inside e.g. `node_modules` still counts.
+ * Whether the document is a source file of the project: inside the project or
+ * the directory a `code` pattern starts from, and kept by the most precise
+ * rule matching it, as `intlayer extract` decides. A broader rule does not
+ * take back what a closer one leaves out.
  */
 export const isDocumentInCodeDir = (
   document: TextDocument,
   configuration: IntlayerConfig
 ): boolean => {
-  const { codeDir, excludedPath } = configuration.build;
+  const filePath = document.uri.fsPath;
 
-  return codeDir.some(
-    (directory) =>
-      matchesRelativePattern(document, directory, '**') &&
-      !excludedPath.some((pattern) =>
-        matchesRelativePattern(document, directory, pattern)
-      )
+  return (
+    configuration.content.codeDirectories.some((directory) =>
+      isInsideDirectory(filePath, directory)
+    ) && !isComponentExcluded(filePath, configuration)
   );
 };

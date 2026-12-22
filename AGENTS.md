@@ -1,9 +1,9 @@
-Intlayer: open-source i18n monorepo. Bun + Turborepo. Ships npm packages (React, Next.js, Vue, Svelte, Angular…) + hosted CMS (backend + dashboard).
+Intlayer: open-source i18n monorepo. Bun + Turborepo. Ships npm packages (React, Next.js, Vue, Svelte, Angular…) + hosted platform (backend + Studio).
 
 Sub-AGENTS.md per workspace:
 
 - `apps/backend/AGENTS.md` — Fastify REST API
-- `apps/app/AGENTS.md` — TanStack Start CMS dashboard - app.intlayer.org
+- `apps/studio/AGENTS.md` — Intlayer Studio (TanStack Start) - studio.intlayer.org
 - `apps/website/AGENTS.md` — TanStack Start marketing/docs site - intlayer.org
 - `apps/showcase/AGENTS.md` — TanStack Start showcase app - showcase.intlayer.org
 - `apps/marketplace/AGENTS.md` — TanStack Start marketplace app - marketplace.intlayer.org
@@ -17,7 +17,7 @@ Sub-AGENTS.md per workspace:
 
 ```
 apps/
-  app/               TanStack Start dashboard (CMS UI)
+  studio/            Intlayer Studio (CMS, databases, analytics)
   backend/           Fastify API server
   website/           TanStack Start marketing/docs site (deployed)
   showcase/          Showcase app
@@ -57,7 +57,7 @@ Package manager: **Bun 1.5**.
 
 ```sh
 bun run build             # build all publishable packages + backend
-bun run turbo build --filter=./apps/app
+bun run turbo build --filter=./apps/studio
 bun run turbo build --filter=./packages/react-intlayer
 bun lint                  # lint the repository
 bun lint --fix

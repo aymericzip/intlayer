@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-20
 priority: 7
 title: À propos d’Intlayer
 description: Intlayer est une suite i18n open source pour les applications JavaScript, fondée par Aymeric, avec bibliothèque i18n, CMS multilingue, scanners SEO et traduction IA. Gratuite et auto-hébergeable.
@@ -35,7 +35,7 @@ Intlayer est la solution d’internationalisation (i18n) la plus avancée pour l
 
 - **Une bibliothèque i18n** pour chaque framework. Le contenu est déclaré de manière scopée, où vous le souhaitez dans la codebase, et les types TypeScript sont générés à partir de ce contenu.
 - **Un compilateur** qui extrait les strings codées en dur dans les composants, pour traduire une application existante sans tout réécrire à la main.
-- **Un [CMS](https://intlayer.org/cms) multilingue** avec un éditeur visuel. Les rédacteurs modifient le texte directement sur la page, qu’il soit livré avec le code ou stocké à distance.
+- **Un [CMS](https://intlayer.org/studio) multilingue** avec un éditeur visuel. Les rédacteurs modifient le texte directement sur la page, qu’il soit livré avec le code ou stocké à distance.
 - **Une base de données de contenu** qui conserve les dictionnaires gérés dans le CMS, pour modifier le contenu après le déploiement.
 - **Des scanners**, dont le [scanner SEO i18n](https://intlayer.org/i18n-seo-scanner) gratuit, qui vérifie les balises hreflang, `html lang`, les liens canoniques, le sitemap et le robots.txt.
 - **Des outils de développement** : une CLI, une extension VS Code, un serveur MCP pour les agents IA, une extension Chrome et des règles de lint qui signalent les strings codées en dur.

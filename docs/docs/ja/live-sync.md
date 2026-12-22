@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: ライブ同期 | CMSコンテンツの変更をリアルタイムに反映
-description: リビルドや再デプロイなしで、Intlayer CMS のコンテンツ変更をアプリにリアルタイムで反映させます。
+title: Live Content | 再ビルドなしで本番アプリのコンテンツを更新
+description: 実行中のアプリケーションのコンテンツを、本番環境でも、Intlayer Studio やビジュアルエディターから再ビルドや再デプロイなしで更新します。
 keywords:
   - ライブ同期
-  - Live Sync
-  - CMS
+  - Live Content
+  - Studio
   - ビジュアルエディタ
   - 国際化
   - ドキュメント
@@ -21,6 +21,9 @@ slugs:
   - concept
   - live-sync
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`liveSync` 設定を `liveContent` に名前変更"
   - version: 10.0.0
     date: 2026-12-17
     changes: "プロキシモード（`intlayer live 3000:4143`）、`/_intlayer`以下のliveルート、任意になった`liveSyncURL`（originのみ）、すべてのimportモードでリロードなしにページが更新、`.intlayer`には何も書き込まない"
@@ -36,17 +39,17 @@ history:
 author: aymericzip
 ---
 
-# ライブ同期
+# Intlayer Live Content
 
-Live Syncは、[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)の変更を、rebuildや再デプロイなしで実行中のアプリに反映します。開いているページはリロードなしで更新され、サーバーは新しいコンテンツをレンダリングします。
+Live Content は、実行中のアプリのコンテンツを、本番環境でも rebuild や再デプロイなしで更新します。[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) やビジュアルエディターで行った変更が反映されます。開いているページはリロードなしで更新され、サーバーは新しいコンテンツをレンダリングします。
 
-アプリはbuild時のコンテンツを保持します。`intlayer live`はその隣で動作し、CMSの変更をメモリに保持して、build以降に変更された辞書だけを提供します。`.intlayer`には書き込まないため、読み取り専用のコンテナでも動作します。
+アプリはbuild時のコンテンツを保持します。`intlayer live`はその隣で動作し、Studioの変更をメモリに保持して、build以降に変更された辞書だけを提供します。`.intlayer`には書き込まないため、読み取り専用のコンテナでも動作します。
 
 ## 目次
 
 <TOC/>
 
-## Live Syncを有効にする
+## Live Contentを有効にする
 
 <Steps>
 <Step number={1} title="設定で有効にする">
@@ -56,11 +59,11 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // CMSの変更を受け取るための、プロジェクトのアクセスキー
+    // Studioの変更を受け取るための、プロジェクトのアクセスキー
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
 };
@@ -68,9 +71,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-この変更のあとでアプリをbuildしてください。各辞書がLive Syncの比較対象となるリビジョンを持ちます。Live Syncはすべての`importMode`で動作します。
+この変更のあとでアプリをbuildしてください。各辞書がLive Contentの比較対象となるリビジョンを持ちます。Live Contentはすべての`importMode`で動作します。
 
-liveルートは常に`/_intlayer`以下にあります。`liveSync.url`がない場合、ページはアプリのoriginでliveルートを探します。以下のプロキシモードがそこで提供するため、CORSやCSPを変更せずにどのドメインでも動作します。
+liveルートは常に`/_intlayer`以下にあります。`liveContent.url`がない場合、ページはアプリのoriginでliveルートを探します。以下のプロキシモードがそこで提供するため、CORSやCSPを変更せずにどのドメインでも動作します。
 
 </Step>
 <Step number={2} title="intlayer liveの背後でアプリを起動する">
@@ -120,7 +123,7 @@ TanStack Start、React Router、Nuxt、SvelteKit、SolidStart、Astroでbuildさ
   </Tab>
   <Tab label="React Native" value="react-native">
 
-アプリはプロキシの背後ではなくデバイス上で動作します。`intlayer live`を単独で起動し、`liveSync.url`をコンピューターのIPに向けてください。
+アプリはプロキシの背後ではなくデバイス上で動作します。`intlayer live`を単独で起動し、`liveContent.url`をコンピューターのIPに向けてください。
 
 ```json5 fileName="package.json"
 {
@@ -131,7 +134,7 @@ TanStack Start、React Router、Nuxt、SvelteKit、SolidStart、Astroでbuildさ
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://192.168.1.20:4000", // Androidエミュレーターでは10.0.2.2
 },
@@ -140,7 +143,7 @@ liveSync: {
   </Tab>
 </Tabs>
 
-ポートを指定しない場合、`intlayer live`は単独で動作し、アプリは提供しません。`liveSync.url`をパスなしでそのoriginに設定します。`intlayer live`はこのURLのポートで待ち受けます（ポートがない場合は`4000`）。
+ポートを指定しない場合、`intlayer live`は単独で動作し、アプリは提供しません。`liveContent.url`をパスなしでそのoriginに設定します。`intlayer live`はこのURLのポートで待ち受けます（ポートがない場合は`4000`）。
 
 ```json5 fileName="package.json"
 {
@@ -151,18 +154,18 @@ liveSync: {
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://localhost:4000",
 },
 ```
 
-ローカルの`liveSync.url`が待ち受けポートを指していない場合（たとえば`intlayer live 3000:4143`に対して`http://localhost:4000`）、`intlayer live`は起動時に停止します。公開URLのポートが異なるリバースプロキシの背後では、`liveSync.port`を`intlayer live`が待ち受けるポートに設定してください。
+ローカルの`liveContent.url`が待ち受けポートを指していない場合（たとえば`intlayer live 3000:4143`に対して`http://localhost:4000`）、`intlayer live`は起動時に停止します。公開URLのポートが異なるリバースプロキシの背後では、`liveContent.port`を`intlayer live`が待ち受けるポートに設定してください。
 
 </Step>
-<Step number={3} title="CMSで辞書を編集する">
+<Step number={3} title="Studioで辞書を編集する">
 
-アプリを開き、CMSで変更を保存します。この辞書を表示しているコンポーネントが数秒以内に更新されます。
+アプリを開き、Studioで変更を保存します。この辞書を表示しているコンポーネントが数秒以内に更新されます。
 
 </Step>
 </Steps>
@@ -170,7 +173,7 @@ liveSync: {
 ## コンテンツが更新される仕組み
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,9 +192,9 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | Astroのページ、loader、APIルート（`getIntlayer`）         | 新しいコンテンツを読み取ります。                                                                            | islandは上記の各フレームワークに従います。                             |
 | React Native                                              | なし。                                                                                                      | 新しいコンテンツを表示します。                                         |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md)も同じ接続を使います。 Live Syncを使わない場合でも、アクセスキーが設定されていれば`intlayer build`がCMSのflagの値と実験を取り込みます。
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md)も同じ接続を使います。 Live Contentを使わない場合でも、アクセスキーが設定されていれば`intlayer build`がStudioのflagの値と実験を取り込みます。
 
-## Live Syncをデプロイする
+## Live Contentをデプロイする
 
 <Steps>
 <Step number={1} title="ポートを1つだけ公開する">
@@ -206,7 +209,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="Intlayerのバックエンドに接続できるようにする">
 
-`intlayer live`は、CMSの変更を受け取るために`cms.backendURL`（デフォルトは`https://back.intlayer.org`）へのHTTPS接続を開いたままにします。この外向きの接続を許可してください。
+`intlayer live`は、Studioの変更を受け取るために`studio.backendURL`（デフォルトは`https://back.intlayer.org`）へのHTTPS接続を開いたままにします。この外向きの接続を許可してください。
 
 </Step>
 </Steps>
@@ -214,9 +217,9 @@ Intlayer CMS ──▶ intlayer live (in memory)
 ## 注意事項と制約
 
 - build時にレンダリングされる（静的な）Next.jsのページは、Server Componentsでbuild時のコンテンツを保持します。変更を表示するには動的にしてください。クライアントコンポーネントはすべてのページで更新されます。
-- サイトとは別のoriginにある`liveSync.url`は、セキュリティポリシー（CSP）の`connect-src`で許可する必要があります。
+- サイトとは別のoriginにある`liveContent.url`は、セキュリティポリシー（CSP）の`connect-src`で許可する必要があります。
 - `intlayer live`に接続できない場合、開いているページは最後に受け取ったコンテンツを保持し、自動で再接続します。
-- `/_intlayer`ルートは公開されており、読み取り専用です。コンテンツとフラグを変更できるのはCMSだけで、書き込み権限のあるアカウントまたはアクセスキーが必要です。`clientSecret`がブラウザに届くことはありません。
+- `/_intlayer`ルートは公開されており、読み取り専用です。コンテンツとフラグを変更できるのはStudioだけで、書き込み権限のあるアカウントまたはアクセスキーが必要です。`clientSecret`がブラウザに届くことはありません。
 - 訪問者は、配信されているすべてのフラグと辞書を読み取れます。シークレットは決して入れず、権限の確認はフラグではなくサーバーで行ってください。
 
 ## FAQ
@@ -225,17 +228,17 @@ Intlayer CMS ──▶ intlayer live (in memory)
 
 <Question title="intlayer liveは.intlayerフォルダーに書き込みますか？">
 
-いいえ。起動時に`.intlayer`を読み取り、CMSの変更をメモリに保持します。コンテナでは読み取り専用でマウントできます。
+いいえ。起動時に`.intlayer`を読み取り、Studioの変更をメモリに保持します。コンテナでは読み取り専用でマウントできます。
 
 </Question>
-<Question title="Live Syncでページは遅くなりますか？">
+<Question title="Live Contentでページは遅くなりますか？">
 
-いいえ。コンポーネントはLive Syncを待ちません。変更された辞書が読み込まれるまでは、以前のコンテンツを表示します。読み込まれるのは、build以降に変更された辞書だけです。`liveSync`なしのbuildでは、Live Syncのコードがバンドルから取り除かれます。
+いいえ。コンポーネントはLive Contentを待ちません。変更された辞書が読み込まれるまでは、以前のコンテンツを表示します。読み込まれるのは、build以降に変更された辞書だけです。`liveContent`なしのbuildでは、Live Contentのコードがバンドルから取り除かれます。
 
 </Question>
 <Question title="importMode: 'fetch'は必要ですか？">
 
-いいえ。すべてのimportモードがCMSの変更に追従します。
+いいえ。すべてのimportモードがStudioの変更に追従します。
 
 </Question>
 
@@ -243,7 +246,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 
 ## 役立つリンク
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 - [Intlayer ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 - [セルフホスティングガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)
