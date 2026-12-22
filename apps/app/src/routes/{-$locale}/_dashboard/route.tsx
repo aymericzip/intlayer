@@ -531,6 +531,7 @@ function DashboardLayout() {
             defaultOpenWidth={360}
             isOpen={activePanel !== null}
             handlePosition="left"
+            isHandleVisible
             style={false}
             className={cn(
               activePanel !== null &&
