@@ -3,15 +3,34 @@
 import * as readline from 'node:readline';
 import { loadServer, type McpServer, type McpTransport } from './server';
 
+/**
+ * Reserves stdout for the protocol: the CLI commands behind the tools log to
+ * it, which would corrupt the JSON-RPC stream. Their logs go to stderr.
+ *
+ * @returns Writes to the real stdout.
+ */
+const reserveStdout = (): ((text: string) => void) => {
+  const writeToClient = process.stdout.write.bind(process.stdout);
+
+  process.stdout.write = process.stderr.write.bind(process.stderr);
+  // Bun's console does not go through `process.stdout`
+  console.log = console.error;
+  console.info = console.error;
+  console.debug = console.error;
+
+  return writeToClient;
+};
+
 class StdioTransport implements McpTransport {
   async start(server: McpServer): Promise<void> {
+    const writeToClient = reserveStdout();
     const rl = readline.createInterface({
       input: process.stdin,
       terminal: false,
     });
 
     const send = (message: any) => {
-      process.stdout.write(`${JSON.stringify(message)}\n`);
+      writeToClient(`${JSON.stringify(message)}\n`);
     };
 
     rl.on('line', async (line) => {

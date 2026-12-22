@@ -8,6 +8,7 @@ import {
   createDemoDictionaries,
   findDictionaries,
 } from '@services/dictionary.service';
+import { getOrganizationById } from '@services/organization.service';
 import * as projectService from '@services/project.service';
 import {
   refreshProjectScreenshotIfChanged,
@@ -28,7 +29,7 @@ import {
 } from '@utils/insights/computeProjectInsights';
 import { mapDictionaryToAPI } from '@utils/mapper/dictionary';
 import { mapProjectsToAPI, mapProjectToAPI } from '@utils/mapper/project';
-import { hasPermission } from '@utils/permissions';
+import { getSessionRoles, hasPermission } from '@utils/permissions';
 import { getPlanDetails } from '@utils/plan';
 import {
   formatPaginatedResponse,
@@ -277,6 +278,7 @@ export const addProject = async (
 
       await setActiveSessionContext({
         sessionId: session.id,
+        isCliSession: session.isCliSession,
         userId: user.id,
         organizationId: String(organization.id),
         projectId: formattedProject.id,
@@ -429,18 +431,18 @@ export const updateProject = async (
       projectData
     );
 
-    // Update session to set activeOrganizationId
-    await SessionModel.updateOne(
-      { _id: session.id },
-      {
-        $set: {
-          activeOrganizationId: String(organization.id),
-          activeProjectId: String(project.id),
-        },
-      }
-    );
+    // A CLI session already selects this project
+    if (!session.isCliSession) {
+      await SessionModel.updateOne(
+        { _id: session.id },
+        {
+          $set: {
+            activeOrganizationId: String(organization.id),
+            activeProjectId: String(project.id),
+          },
+        }
+      );
 
-    if (user) {
       await userService.updateUserById(user.id, {
         lastActiveOrganizationId: String(organization.id),
         lastActiveProjectId: String(project.id),
@@ -1270,7 +1272,8 @@ export const deleteProject = async (
     );
   }
 
-  if (typeof session === 'undefined') {
+  // CLI sessions (`intlayer login`, MCP) cannot delete from here
+  if (typeof session === 'undefined' || session.isCliSession) {
     return ErrorHandler.handleGenericErrorResponse(
       reply,
       'SESSION_NOT_DEFINED'
@@ -1466,7 +1469,7 @@ export const selectProject = async (
   reply: FastifyReply
 ) => {
   const { projectId } = request.params;
-  const { session, roles, user } = request.session || {};
+  const { session, user } = request.session || {};
 
   if (!projectId) {
     return ErrorHandler.handleGenericErrorResponse(
@@ -1485,13 +1488,20 @@ export const selectProject = async (
   try {
     const project = await projectService.getProjectById(projectId);
 
+    const organization = await getOrganizationById(project.organizationId);
+
+    // Checked in the context being switched to: the roles held in the current
+    // organization give no right on the project of another one.
+    const targetContext = { user, organization, project };
+
     if (
       !hasPermission(
-        roles || [],
+        getSessionRoles(targetContext),
         'project:read'
       )({
-        ...request.session,
+        ...targetContext,
         targetProjects: [project],
+        targetProjectIds: [project.id],
       })
     ) {
       return ErrorHandler.handleGenericErrorResponse(
@@ -1505,23 +1515,14 @@ export const selectProject = async (
       project.environments?.find((e: any) => e.isDefault)?.id ??
       project.environments?.[0]?.id;
 
-    await SessionModel.updateOne(
-      { _id: session.id },
-      {
-        $set: {
-          activeProjectId: String(projectId),
-          activeOrganizationId: String(project.organizationId),
-          activeEnvironmentId: defaultEnvId ? String(defaultEnvId) : null,
-        },
-      }
-    );
-
-    if (user) {
-      await userService.updateUserById(user.id, {
-        lastActiveProjectId: String(projectId),
-        lastActiveOrganizationId: String(project.organizationId),
-      });
-    }
+    await setActiveSessionContext({
+      sessionId: session.id,
+      isCliSession: session.isCliSession,
+      userId: user?.id,
+      organizationId: String(project.organizationId),
+      projectId: String(projectId),
+      environmentId: defaultEnvId ? String(defaultEnvId) : null,
+    });
 
     const responseData = formatResponse<ProjectAPI>({
       message: t({
@@ -1586,7 +1587,7 @@ export const unselectProject = async (
 ) => {
   const { session, user } = _request.session || {};
 
-  if (typeof session === 'undefined') {
+  if (typeof session === 'undefined' || session.isCliSession) {
     return ErrorHandler.handleGenericErrorResponse(
       reply,
       'SESSION_NOT_DEFINED'

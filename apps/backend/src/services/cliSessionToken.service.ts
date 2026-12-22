@@ -7,8 +7,9 @@ import { GenericError } from '@utils/errors';
 import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapUserToAPI } from '@utils/mapper/user';
+import { getMemberAccessConstraints } from '@utils/memberAccess';
 import type { Types } from 'mongoose';
-import type { SessionContext } from '@/types/session.types';
+import type { SessionContext, SessionDataApi } from '@/types/session.types';
 
 export const CLI_SESSION_TOKEN_PREFIX = 'clisession_';
 const CLI_SESSION_EXPIRES_MS = 2 * 60 * 60 * 1000; // 2 hours
@@ -35,6 +36,13 @@ export const createCliSessionToken = async (
   return { token, expiresAt };
 };
 
+/**
+ * Resolves the session of a CLI token: its user, and the organization, project
+ * and environment it currently selects.
+ *
+ * @param token - CLI session token.
+ * @returns The session context, `project` being null when none is selected.
+ */
 export const getCliSessionTokenContext = async (
   token: string
 ): Promise<SessionContext> => {
@@ -55,17 +63,37 @@ export const getCliSessionTokenContext = async (
 
   const [user, project, organization] = await Promise.all([
     getUserById(String(stored.userId)),
-    getProjectById(stored.projectId),
+    stored.projectId ? getProjectById(stored.projectId) : null,
     getOrganizationById(stored.organizationId),
   ]);
 
-  if (!user || !project || !organization) {
+  if (!user || !organization) {
     throw new GenericError('INVALID_ACCESS_TOKEN');
   }
 
+  const projectAPI = project ? mapProjectToAPI(project) : null;
+  const environments = projectAPI?.environments ?? [];
+  // A deleted environment falls back to production
+  const environment =
+    environments.find(({ id }) => id === stored.environmentId) ??
+    environments.find(({ isDefault }) => isDefault) ??
+    null;
+
   return {
+    session: {
+      id: String(stored._id),
+      userId: String(stored.userId),
+      expiresAt: stored.expiresAt,
+      activeOrganizationId: stored.organizationId,
+      activeProjectId: stored.projectId ?? undefined,
+      activeEnvironmentId:
+        environment && !environment.isDefault ? environment.id : undefined,
+      isCliSession: true,
+    } as unknown as SessionDataApi,
     user: mapUserToAPI(user),
-    project: mapProjectToAPI(project),
+    project: projectAPI,
+    environment,
+    ...getMemberAccessConstraints(project, String(stored.userId)),
     organization: mapOrganizationToAPI(organization),
     authType: 'session',
   };

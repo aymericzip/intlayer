@@ -1,0 +1,218 @@
+import { getIntlayerAPI } from '@intlayer/api';
+import {
+  clearCliSessionToken,
+  login,
+  resolveProjectRoot,
+  writeCliSessionToken,
+} from '@intlayer/cli';
+import { setupStudioCredentials } from '@intlayer/engine/cli';
+import { z } from 'zod/mini';
+import { fail, ok } from './api';
+import type { APIToolsOptions } from './apiAuth';
+import type { McpServer } from './docs';
+import { getLocalConfiguration, setActiveProjectRoot } from './localSession';
+import { additive, createAPIToolRegistrar, readOnly } from './registerAPITool';
+
+/** Time after which an unanswered browser login is given up. */
+const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
+/** Longest lifetime the backend gives to a session token. */
+const SESSION_LIFETIME_MS = 2 * 60 * 60 * 1000;
+const SESSION_TOKEN_PREFIX = 'clisession_';
+
+const projectRootSchema = z.optional(z.string()).register(z.globalRegistry, {
+  description:
+    'Absolute path of the project root. Defaults to the working directory of the server.',
+});
+
+/** Aborts the login waiting for the browser, if any. */
+let pendingLoginController: AbortController | undefined;
+
+/**
+ * Starts the browser login. The session is stored in the background once the
+ * user has confirmed: MCP clients time out long before that.
+ *
+ * @param projectRoot - Root directory of the project.
+ * @returns The URL to confirm the login at.
+ */
+const startBrowserLogin = (projectRoot: string): Promise<string> => {
+  pendingLoginController?.abort();
+
+  const loginController = new AbortController();
+  const timeout = setTimeout(() => loginController.abort(), LOGIN_TIMEOUT_MS);
+
+  pendingLoginController = loginController;
+
+  return new Promise<string>((resolve, reject) => {
+    login({
+      exitAfter: false,
+      configOptions: { baseDir: projectRoot },
+      signal: loginController.signal,
+      onLoginUrl: resolve,
+      // The user picked an access key instead of a session
+      onCredentials: (credentials) =>
+        setupStudioCredentials(projectRoot, credentials),
+    })
+      .catch(reject)
+      .finally(() => {
+        clearTimeout(timeout);
+
+        if (pendingLoginController === loginController) {
+          pendingLoginController = undefined;
+        }
+      });
+  });
+};
+
+/**
+ * Stores a session token the user already has, once the backend accepts it.
+ *
+ * @param projectRoot - Root directory of the project.
+ * @param sessionToken - Token issued by `intlayer login`.
+ */
+const storeSessionToken = async (
+  projectRoot: string,
+  sessionToken: string
+): Promise<void> => {
+  if (!sessionToken.startsWith(SESSION_TOKEN_PREFIX)) {
+    throw new Error(
+      `A session token starts with \`${SESSION_TOKEN_PREFIX}\`. Omit it to sign in through the browser.`
+    );
+  }
+
+  const configuration = getLocalConfiguration(projectRoot);
+
+  await getIntlayerAPI(
+    { headers: { Authorization: `Bearer ${sessionToken}` } },
+    { studio: configuration.studio }
+  ).oAuth.getCliSessionMe();
+
+  pendingLoginController?.abort();
+
+  // The backend refuses the token once expired, possibly before this date
+  await writeCliSessionToken(
+    configuration,
+    sessionToken,
+    new Date(Date.now() + SESSION_LIFETIME_MS)
+  );
+};
+
+/**
+ * Registers the tools signing the user in and out on this machine. Local
+ * server only: a hosted one gets the token from the request headers.
+ *
+ * @param server - MCP server.
+ */
+export const loadLoginTools = (server: McpServer): void => {
+  server.registerTool(
+    'intlayer-login',
+    {
+      title: 'Sign in to Intlayer Studio',
+      description:
+        'Sign in to Intlayer Studio with a 2h session token carrying the rights of the user. Opens the browser and returns immediately with the login URL: show it to the user, wait for them to confirm, then check with intlayer-session-get. The session is shared with the CLI. Next steps to set up an application: select or create the project (intlayer-cms-project-*), create an access key (intlayer-access-key-create), then publish with intlayer-config-push and intlayer-push.',
+      inputSchema: {
+        projectRoot: projectRootSchema,
+        sessionToken: z.optional(z.string()).register(z.globalRegistry, {
+          description:
+            'Session token the user already has (`clisession_…`), when no browser is available. Never ask for it: prefer the browser login, which keeps it out of the conversation.',
+        }),
+      },
+      annotations: { ...additive, openWorldHint: true },
+    },
+    async ({ projectRoot, sessionToken }) => {
+      try {
+        const root = resolveProjectRoot(projectRoot);
+
+        if (sessionToken) {
+          await storeSessionToken(root, sessionToken);
+          setActiveProjectRoot(root);
+
+          return ok({ status: 'signed-in', projectRoot: root });
+        }
+
+        const loginUrl = await startBrowserLogin(root);
+        setActiveProjectRoot(root);
+
+        return ok({
+          status: 'waiting-for-browser',
+          loginUrl,
+          projectRoot: root,
+          expiresInMinutes: LOGIN_TIMEOUT_MS / 60_000,
+        });
+      } catch (error) {
+        return fail('Sign in', error);
+      }
+    }
+  );
+
+  server.registerTool(
+    'intlayer-logout',
+    {
+      title: 'Sign out of Intlayer Studio',
+      description:
+        'Remove the session token stored on this machine, for the CLI too. Access keys in the environment file stay in use.',
+      inputSchema: { projectRoot: projectRootSchema },
+      annotations: additive,
+    },
+    async ({ projectRoot }) => {
+      try {
+        pendingLoginController?.abort();
+        await clearCliSessionToken(
+          getLocalConfiguration(
+            projectRoot ? resolveProjectRoot(projectRoot) : undefined
+          )
+        );
+
+        return ok({ status: 'signed-out' });
+      } catch (error) {
+        return fail('Sign out', error);
+      }
+    }
+  );
+};
+
+/**
+ * Registers the tool describing the authenticated identity.
+ *
+ * @param server - MCP server.
+ * @param options - Tool loader options.
+ */
+export const loadSessionTool = (
+  server: McpServer,
+  options: APIToolsOptions = {}
+): void => {
+  createAPIToolRegistrar(server, options)(
+    'intlayer-session-get',
+    'Get the signed-in user with the selected organization, project and environment, and the environments of the project. Fails when no project is selected: select or create one.',
+    {},
+    readOnly,
+    async (api) => {
+      const { data } = await api.oAuth.getCliSessionMe();
+
+      if (!data) throw new Error('The session is not valid anymore.');
+
+      const { user, organization, project, environment } = data;
+
+      return {
+        data: {
+          user: user && { name: user.name, email: user.email },
+          organization: organization && {
+            id: organization.id,
+            name: organization.name,
+          },
+          project: { id: project.id, name: project.name },
+          environment: environment && {
+            id: environment.id,
+            name: environment.name,
+          },
+          environments: project.environments?.map(
+            ({ id, name, isDefault }) => ({
+              id,
+              name,
+              isDefault,
+            })
+          ),
+        },
+      };
+    }
+  );
+};

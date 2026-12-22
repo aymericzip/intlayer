@@ -18,6 +18,11 @@ export type SessionData = OmitId<BetterAuthSession> & {
   activeProjectId?: Project['id'];
   activeEnvironmentId?: Environment['id'];
   locale?: Locale;
+  /**
+   * True when the context is stored on a CLI session token (`intlayer login`)
+   * rather than on a browser session.
+   */
+  isCliSession?: boolean;
 };
 
 export type SessionDataApi = ObjectIdToString<SessionData>;

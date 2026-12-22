@@ -1,5 +1,4 @@
 import type { Locale } from '@intlayer/types/allLocales';
-import { SessionModel } from '@schemas/session.schema';
 import {
   copyDatabaseAndRecordJob,
   type EnvironmentCopyReport,
@@ -7,6 +6,7 @@ import {
 import { getStorageLimitBytes } from '@services/database/databaseStorage.service';
 import * as dictionaryService from '@services/dictionary.service';
 import * as projectService from '@services/project.service';
+import { setActiveEnvironment } from '@services/session.service';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import {
   mapProjectToAPI,
@@ -292,10 +292,7 @@ export const deleteEnvironment = async (
       session &&
       String((session as any).activeEnvironmentId) === environmentId
     ) {
-      await SessionModel.updateOne(
-        { _id: session.id },
-        { $set: { activeEnvironmentId: null } }
-      );
+      await setActiveEnvironment(session, null);
     }
 
     return reply.send(
@@ -372,10 +369,7 @@ export const selectEnvironment = async (
       environmentId
     );
 
-    await SessionModel.updateOne(
-      { _id: session.id },
-      { $set: { activeEnvironmentId: sessionEnvironmentId } }
-    );
+    await setActiveEnvironment(session, sessionEnvironmentId);
 
     const environmentAPI: EnvironmentAPI = {
       ...environment,
@@ -442,10 +436,7 @@ export const resetToProductionEnvironment = async (
     );
 
   try {
-    await SessionModel.updateOne(
-      { _id: session.id },
-      { $set: { activeEnvironmentId: null } }
-    );
+    await setActiveEnvironment(session, null);
 
     // Return the default env for display if one exists in DB
     const projectDoc = await projectService.getProjectById(project.id);

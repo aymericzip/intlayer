@@ -2,7 +2,12 @@ import { z } from 'zod/mini';
 import { dateTimeSchema } from './common';
 import { defineRoute, defineRouteGroup } from './defineRoute';
 import { type OrganizationAPI, organizationSchema } from './organization';
-import { type ProjectAPI, projectSchema } from './project';
+import {
+  type EnvironmentAPI,
+  environmentSchema,
+  type ProjectAPI,
+  projectSchema,
+} from './project';
 import { type ResponseData, responseDataSchema } from './responseData';
 import { type UserAPI, userSchema } from './user';
 
@@ -26,7 +31,8 @@ export const cliSessionTokenContract = defineRouteGroup({
     getCliSessionMe: defineRoute({
       method: 'GET',
       path: '/me',
-      summary: 'User, organization and project bound to the CLI session token',
+      summary:
+        'User, organization, project and environment bound to the CLI session token',
       schemas: {
         response: {
           200: responseDataSchema(
@@ -35,6 +41,8 @@ export const cliSessionTokenContract = defineRouteGroup({
               // Optional: backends before 9.6 only return the project
               user: z.optional(z.nullable(userSchema)),
               organization: z.optional(z.nullable(organizationSchema)),
+              /** Selected environment; backends before 9.13 do not return it. */
+              environment: z.optional(z.nullable(environmentSchema)),
             })
           ),
         },
@@ -54,4 +62,5 @@ export type GetCliSessionMeResult = ResponseData<{
   project: ProjectAPI;
   user?: UserAPI | null;
   organization?: OrganizationAPI | null;
+  environment?: EnvironmentAPI | null;
 }>;

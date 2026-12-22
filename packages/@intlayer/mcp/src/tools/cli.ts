@@ -8,12 +8,15 @@ import {
   listMissingTranslations,
   pull,
   push,
+  pushConfig,
 } from '@intlayer/cli';
 import { listProjects } from '@intlayer/engine/cli';
 import { scanWebsite } from '@intlayer/engine/scan';
 import { ALL_LOCALES } from '@intlayer/types/allLocales';
 import { z } from 'zod/mini';
-import type { McpServer } from './docs';
+import { fail } from './api';
+import type { McpServer, ToolResult } from './docs';
+import { runStudioCommand } from './runStudioCommand';
 
 const configOptionsSchema = z
   .optional(
@@ -81,6 +84,21 @@ const configOptionsSchema = z
     description:
       'Configuration options. Required when running remotely or when no intlayer config file is present',
   });
+
+/**
+ * Result of a command calling Intlayer Studio, with its warnings.
+ *
+ * @param label - Name of the command.
+ * @param warnings - Warnings it logged.
+ */
+const formatStudioCommandResult = (
+  label: string,
+  warnings: string[]
+): ToolResult => ({
+  content: [
+    { type: 'text', text: [`${label} successful.`, ...warnings].join('\n') },
+  ],
+});
 
 type LoadCLITools = (server: McpServer) => Promise<void>;
 
@@ -346,16 +364,18 @@ export const loadCLITools: LoadCLITools = async (server) => {
           pushOptions.gitOptions = { ...restGit, mode };
         }
 
-        await push(pushOptions);
+        const warnings = await runStudioCommand(
+          props.configOptions,
+          (configOptions) =>
+            push({
+              ...pushOptions,
+              // Without a choice, the command prompts in the terminal
+              keepLocaleDictionary: !pushOptions.deleteLocaleDictionary,
+              configOptions,
+            })
+        );
 
-        return {
-          content: [
-            {
-              type: 'text',
-              text: 'Push successful.',
-            },
-          ],
-        };
+        return formatStudioCommandResult('Push', warnings);
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : 'An unknown error occurred';
@@ -366,7 +386,30 @@ export const loadCLITools: LoadCLITools = async (server) => {
               text: `Push failed: ${errorMessage}`,
             },
           ],
+          isError: true,
         };
+      }
+    }
+  );
+
+  server.registerTool(
+    'intlayer-config-push',
+    {
+      title: 'Push Configuration',
+      description:
+        'Push the local Intlayer configuration (locales, editor, feature flags, database tables) to the selected Intlayer Studio project, replacing the configuration it has. Run it after creating the project and whenever intlayer.config changes.',
+      inputSchema: { configOptions: configOptionsSchema },
+      annotations: { destructiveHint: true },
+    },
+    async ({ configOptions }) => {
+      try {
+        const warnings = await runStudioCommand(configOptions, (options) =>
+          pushConfig({ configOptions: options })
+        );
+
+        return formatStudioCommandResult('Configuration push', warnings);
+      } catch (error) {
+        return fail('Configuration push', error);
       }
     }
   );
@@ -393,16 +436,12 @@ export const loadCLITools: LoadCLITools = async (server) => {
     },
     async (props) => {
       try {
-        await pull(props);
+        const warnings = await runStudioCommand(
+          props.configOptions,
+          (configOptions) => pull({ ...props, configOptions })
+        );
 
-        return {
-          content: [
-            {
-              type: 'text',
-              text: 'Pull successful.',
-            },
-          ],
-        };
+        return formatStudioCommandResult('Pull', warnings);
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : 'An unknown error occurred';
@@ -413,6 +452,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
               text: `Pull failed: ${errorMessage}`,
             },
           ],
+          isError: true,
         };
       }
     }

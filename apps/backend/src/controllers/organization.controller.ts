@@ -908,7 +908,8 @@ export const deleteOrganization = async (
     return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
   }
 
-  if (typeof session === 'undefined') {
+  // CLI sessions (`intlayer login`, MCP) cannot delete from here
+  if (typeof session === 'undefined' || session.isCliSession) {
     return ErrorHandler.handleGenericErrorResponse(
       reply,
       'SESSION_NOT_DEFINED'
@@ -1135,23 +1136,13 @@ export const selectOrganization = async (
       );
     }
 
-    // Update session to set activeOrganizationId
-    await SessionModel.updateOne(
-      { _id: session.id },
-      {
-        $set: {
-          activeOrganizationId: String(organization.id),
-          activeProjectId: null,
-        },
-      }
-    );
-
-    if (user) {
-      await userService.updateUserById(user.id, {
-        lastActiveOrganizationId: String(organization.id),
-        lastActiveProjectId: null,
-      });
-    }
+    await setActiveSessionContext({
+      sessionId: session.id,
+      isCliSession: session.isCliSession,
+      userId: user?.id,
+      organizationId: String(organization.id),
+      projectId: null,
+    });
 
     // No need to update session here, as it's a select operation
     const responseData = formatResponse<OrganizationAPI>({
@@ -1219,7 +1210,7 @@ export const unselectOrganization = async (
   try {
     // Update session to clear activeOrganizationId and activeProjectId
 
-    if (typeof session === 'undefined') {
+    if (typeof session === 'undefined' || session.isCliSession) {
       return ErrorHandler.handleGenericErrorResponse(
         reply,
         'SESSION_NOT_DEFINED'

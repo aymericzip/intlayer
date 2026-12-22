@@ -14,7 +14,10 @@ export type McpClientCredentials = {
 export type McpRequestContext = {
   /** Access key credentials sent by the MCP client. */
   credentials?: McpClientCredentials;
-  /** Ready-to-use Intlayer OAuth2 access token (`Authorization: Bearer`). */
+  /**
+   * Ready-to-use Intlayer OAuth2 access token, or session token of
+   * `intlayer login` (`Authorization: Bearer`).
+   */
   accessToken?: string;
 };
 

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 const sessionUpdateOne = vi.fn();
 const userUpdateOne = vi.fn();
+const cliSessionUpdateOne = vi.fn();
 
 vi.mock('@schemas/session.schema', () => ({
   SessionModel: { updateOne: sessionUpdateOne },
@@ -10,7 +11,12 @@ vi.mock('@schemas/user.schema', () => ({
   UserModel: { updateOne: userUpdateOne },
 }));
 
-const { setActiveSessionContext } = await import('./session.service');
+vi.mock('@schemas/cliSessionToken.schema', () => ({
+  CliSessionTokenModel: { updateOne: cliSessionUpdateOne },
+}));
+
+const { setActiveEnvironment, setActiveSessionContext } =
+  await import('./session.service');
 
 const sessionId = '64b000000000000000000001';
 const userId = '64b000000000000000000002';
@@ -21,6 +27,7 @@ describe('setActiveSessionContext', () => {
   beforeEach(() => {
     sessionUpdateOne.mockReset();
     userUpdateOne.mockReset();
+    cliSessionUpdateOne.mockReset();
   });
 
   it('activates an organization and clears the project context', async () => {
@@ -82,5 +89,42 @@ describe('setActiveSessionContext', () => {
 
     expect(sessionUpdateOne).toHaveBeenCalledTimes(1);
     expect(userUpdateOne).not.toHaveBeenCalled();
+  });
+
+  it('moves a CLI session without touching the dashboard context', async () => {
+    await setActiveSessionContext({
+      sessionId,
+      isCliSession: true,
+      userId,
+      organizationId,
+      projectId,
+    });
+
+    expect(cliSessionUpdateOne).toHaveBeenCalledWith(
+      { _id: sessionId },
+      { $set: { organizationId, projectId, environmentId: null } }
+    );
+    expect(sessionUpdateOne).not.toHaveBeenCalled();
+    expect(userUpdateOne).not.toHaveBeenCalled();
+  });
+});
+
+describe('setActiveEnvironment', () => {
+  it('writes to the store of the session', async () => {
+    cliSessionUpdateOne.mockReset();
+    sessionUpdateOne.mockReset();
+
+    await setActiveEnvironment({ id: sessionId, isCliSession: true }, 'env-1');
+    expect(cliSessionUpdateOne).toHaveBeenCalledWith(
+      { _id: sessionId },
+      { $set: { environmentId: 'env-1' } }
+    );
+    expect(sessionUpdateOne).not.toHaveBeenCalled();
+
+    await setActiveEnvironment({ id: sessionId }, null);
+    expect(sessionUpdateOne).toHaveBeenCalledWith(
+      { _id: sessionId },
+      { $set: { activeEnvironmentId: null } }
+    );
   });
 });

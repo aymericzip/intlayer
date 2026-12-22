@@ -170,6 +170,11 @@ type LoginOptions = {
    * server is shut down and the returned promise resolves.
    */
   signal?: AbortSignal;
+  /**
+   * Receives the URL opened in the browser, for a caller whose logs the user
+   * does not see (ex: the MCP server) to show it.
+   */
+  onLoginUrl?: (loginUrl: string) => void;
 };
 
 type LoginAuthentication =
@@ -466,6 +471,7 @@ export const login = async (options: LoginOptions = {}) => {
       logger('Opening browser for login...');
       logger(`If browser does not open, visit: ${colorizePath(loginUrl)}`);
 
+      options.onLoginUrl?.(loginUrl);
       openBrowser(loginUrl);
     });
   });

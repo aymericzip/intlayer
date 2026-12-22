@@ -17,6 +17,7 @@ import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapSessionToAPI } from '@utils/mapper/session';
 import { mapUserToAPI } from '@utils/mapper/user';
+import { getMemberAccessConstraints } from '@utils/memberAccess';
 import {
   computeEffectivePermission,
   getSessionRoles,
@@ -352,20 +353,11 @@ export const getAuth = (dbClient: MongoClient): Auth => {
         }
 
         // Resolve granular access constraints for this user in this project
-        const memberAccessEntry =
-          projectData?.memberAccess?.find(
-            (access) => String(access.userId) === String(userData?.id)
-          ) ?? null;
-
-        const allowedEnvironmentIds =
-          memberAccessEntry?.allowedEnvironmentIds != null
-            ? (
-                memberAccessEntry.allowedEnvironmentIds as ({
-                  toString(): string;
-                } | null)[]
-              ).map((id) => (id === null ? null : String(id)))
-            : null;
-        const allowedLocales = memberAccessEntry?.allowedLocales ?? null;
+        const { allowedEnvironmentIds, allowedLocales } =
+          getMemberAccessConstraints(
+            projectData,
+            userData ? String(userData.id) : undefined
+          );
 
         return mapSessionToAPI(
           formatSession({
