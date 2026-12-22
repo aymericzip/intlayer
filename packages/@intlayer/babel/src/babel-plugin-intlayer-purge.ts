@@ -29,6 +29,7 @@ import {
   preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
   readTopLevelFieldNames,
+  recordFieldUsage,
 } from './babel-plugin-intlayer-usage-analyzer';
 import { extractScriptBlocks } from './extractScriptBlocks';
 import {
@@ -212,7 +213,7 @@ const isTranslationNode = (value: unknown): value is TranslationNode =>
 const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-// ── Prune helpers (mirrors intlayerPrunePlugin) ───────────────────────────────
+// ── Prune helpers ───────────────────────────────
 
 type PruneResult = {
   prunedDictionary: CompiledDictionaryJson;
@@ -343,12 +344,12 @@ const pruneDynamicDictionaryContent = (
   };
 };
 
-// ── Minify helpers (mirrors intlayerMinifyPlugin) ─────────────────────────────
+// ── Minify helpers ─────────────────────────────
 
 /**
- * Recursively renames user-defined content fields using `renameMap`.
- * Translation nodes, arrays, and primitives follow the same traversal rules
- * as in the Vite-based minify plugin.
+ * Recursively renames user-defined content fields using `renameMap` (mirrors
+ * `buildNestedRenameMapFromContent`): arrays are transparent, and the keys of
+ * a translation node (`nodeType`, `translation`, locales) are never renamed.
  */
 const renameContentRecursively = (
   value: unknown,
@@ -399,10 +400,13 @@ const renameContentRecursively = (
 };
 
 /**
- * Applies a {@link NestedRenameMap} to a parsed dictionary object, renaming
- * only the keys inside `content` while leaving top-level metadata untouched.
+ * Applies a {@link NestedRenameMap} to a compiled dictionary: renames the
+ * fields of its `content` and `metadata`, never its top-level keys.
+ *
+ * @param dictionary - Compiled dictionary, qualified groups included.
+ * @param renameMap - Rename map of the dictionary.
  */
-const applyFieldRenameToDict = (
+export const renameCompiledDictionary = (
   dictionary: Record<string, unknown>,
   renameMap: NestedRenameMap
 ): Record<string, unknown> => {
@@ -452,12 +456,18 @@ const analyzeCodeBlockSync = (
   code: string,
   sourceFilePath: string,
   pruneContext: PruneContext,
-  compatCallers?: CallerDescriptor[]
+  compatCallers?: CallerDescriptor[],
+  sfcSource?: string
 ): void => {
   try {
     transformSync(code, {
       filename: sourceFilePath,
-      plugins: [makeUsageAnalyzerBabelPlugin(pruneContext, { compatCallers })],
+      plugins: [
+        makeUsageAnalyzerBabelPlugin(pruneContext, {
+          compatCallers,
+          sfcSource,
+        }),
+      ],
       parserOpts: getBabelParserOptions(sourceFilePath),
       babelrc: false,
       configFile: false,
@@ -496,7 +506,9 @@ const analyzeSourceFileSync = (
       block.content,
       sourceFilePath,
       pruneContext,
-      compatCallers
+      compatCallers,
+      // Template calls (`{$_('home.title')}`) live outside the script blocks.
+      block.contentStartOffset > 0 ? code : undefined
     );
   }
 };
@@ -833,7 +845,7 @@ const processDictionaryFile = (
     const fieldRenameMap =
       pruneContext.dictionaryKeyToFieldRenameMap.get(dictionaryKey);
     if (fieldRenameMap && fieldRenameMap.size > 0) {
-      parsedDict = applyFieldRenameToDict(
+      parsedDict = renameCompiledDictionary(
         parsedDict as Record<string, unknown>,
         fieldRenameMap
       ) as CompiledDictionaryJson;
@@ -1045,6 +1057,15 @@ export const analyzeProjectFieldUsage = (
   for (const sourceFilePath of componentFilesList) {
     if (!SOURCE_FILE_REGEX.test(sourceFilePath)) continue;
     analyzeSourceFileSync(sourceFilePath, pruneContext, compatCallers);
+  }
+
+  // Phase 1.2: SFC bindings whose reads sit in the template (Vue `.value`,
+  // Svelte `$`, Astro) are not followed here: keep all their fields.
+  for (const bindings of pruneContext.pendingFrameworkAnalysis.values()) {
+    for (const { dictionaryKey } of bindings) {
+      recordFieldUsage(pruneContext, dictionaryKey, 'all');
+      pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+    }
   }
 
   // Phase 1.5: Keep `nest()` targets resolvable — must run before the rename

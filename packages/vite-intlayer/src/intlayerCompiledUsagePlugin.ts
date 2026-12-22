@@ -471,7 +471,10 @@ export const intlayerCompiledUsage = (
   compatCallers?: CallerDescriptor[]
 ): Plugin => {
   const { optimize, purge, minify } = intlayerConfig.build;
-  const isFieldRenameEnabled = !intlayerConfig.editor.enabled && !!minify;
+  const isFieldRenameEnabled =
+    !intlayerConfig.editor.enabled &&
+    !intlayerConfig.liveContent.enabled &&
+    !!minify;
   const logger = getAppLogger(intlayerConfig);
 
   let renameOptions: FieldRenameOptions | undefined;

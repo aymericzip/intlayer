@@ -48,16 +48,19 @@ const RELATIVE_IMPORT_SUFFIXES = [
 const escapeRegExp = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** String constants of the modules a source file imports, by import source. */
+type ImportedStringConstants = Map<string, Map<string, string>>;
+
 /**
- * Reads `export const NAME = 'value'` from a source file, or `undefined` when
- * the file cannot be read or exports no such string constant.
+ * Reads the `export const NAME = 'value'` of a source file; none when the file
+ * cannot be read or parsed.
  */
-const readExportedStringConstant = (
+const readExportedStringConstants = (
   babelTypes: typeof BabelTypes,
   importerFilePath: string,
-  importSource: string,
-  exportName: string
-): string | undefined => {
+  importSource: string
+): Map<string, string> => {
+  const constants = new Map<string, string>();
   const basePath = resolve(dirname(importerFilePath), importSource);
 
   for (const suffix of RELATIVE_IMPORT_SUFFIXES) {
@@ -79,30 +82,35 @@ const readExportedStringConstant = (
         if (!babelTypes.isVariableDeclaration(declaration, { kind: 'const' }))
           continue;
         for (const variable of declaration.declarations) {
-          if (babelTypes.isIdentifier(variable.id, { name: exportName })) {
-            return readStaticString(babelTypes, variable.init);
+          const value = readStaticString(babelTypes, variable.init);
+
+          if (babelTypes.isIdentifier(variable.id) && value !== undefined) {
+            constants.set(variable.id.name, value);
           }
         }
       }
     } catch {
-      return undefined;
+      // Unparsable module: its constants stay unknown
     }
-    return undefined;
+    return constants;
   }
 
-  return undefined;
+  return constants;
 };
 
 /**
  * Value of an identifier bound to a string constant: a `const` of the same
  * file, or an `export const` of a relatively imported module
  * (`getFixedT(locale, COMPAT_NAMESPACE)`).
+ *
+ * @param importedConstants - Modules already read for this source file.
  */
 const resolveStringConstant = (
   babelTypes: typeof BabelTypes,
   node: BabelTypes.Node,
   scopePath: NodePath,
-  sourceFilePath: string
+  sourceFilePath: string,
+  importedConstants: ImportedStringConstants
 ): string | undefined => {
   if (!babelTypes.isIdentifier(node)) return undefined;
 
@@ -130,12 +138,18 @@ const resolveStringConstant = (
       ? bindingNode.imported.name
       : bindingNode.imported.value;
 
-    return readExportedStringConstant(
-      babelTypes,
-      sourceFilePath,
-      importSource,
-      importedName
-    );
+    let constants = importedConstants.get(importSource);
+
+    if (!constants) {
+      constants = readExportedStringConstants(
+        babelTypes,
+        sourceFilePath,
+        importSource
+      );
+      importedConstants.set(importSource, constants);
+    }
+
+    return constants.get(importedName);
   }
 
   return undefined;
@@ -206,6 +220,7 @@ export const createRegistryReadRecorder = ({
   // import shared with every other call to the same local function.
   const keysByLocalName = new Map<string, Set<string>>();
   const unrewrittenLocalNames = new Set<string>();
+  const importedConstants: ImportedStringConstants = new Map();
 
   const markDynamic = (): void => {
     registryUsage.filesWithDynamicReads.add(sourceFilePath);
@@ -313,7 +328,8 @@ export const createRegistryReadRecorder = ({
         babelTypes,
         argument,
         callExpressionPath,
-        sourceFilePath
+        sourceFilePath,
+        importedConstants
       );
       return constantValue === undefined
         ? argument
