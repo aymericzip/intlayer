@@ -25,6 +25,7 @@ import {
   type QualifiedEntrySpecifiers,
   toPosixModuleId,
 } from './dictionaryChunks';
+import { isEstreeNode } from './estreeImports';
 import { readQualifiedEntrySpecifiers } from './intlayerSsrChunkPreloadPlugin';
 
 /**
@@ -46,14 +47,6 @@ export type StartupChunksByLocale = DictionaryChunksByLocale;
 
 /** Resolved module ids each module `import()`s unconditionally on evaluation. */
 export type EagerDynamicImports = ReadonlyMap<string, ReadonlySet<string>>;
-
-/** The ESTree node shape the eager-import walk reads. */
-type EstreeNode = { type: string; [field: string]: unknown };
-
-const isEstreeNode = (value: unknown): value is EstreeNode =>
-  typeof value === 'object' &&
-  value !== null &&
-  typeof (value as EstreeNode).type === 'string';
 
 /**
  * Fields of an expression evaluated whenever the expression itself is, so an
@@ -423,6 +416,10 @@ export const resolveAssetBase = (base: string, htmlPath: string): string => {
 /** Cheap pre-filter: only modules with an `import(` are parsed. */
 const EAGER_IMPORT_HINT = /\bimport\s*\(/;
 
+/** Whether the project in `baseDir` declares SvelteKit in its dependencies. */
+const isSvelteKitProject = (baseDir: string): boolean =>
+  detectFileRouter(baseDir)?.name === 'SvelteKit';
+
 /**
  * Starts the startup dictionary downloads from the HTML page, in parallel with
  * the entry JS.
@@ -442,10 +439,6 @@ const EAGER_IMPORT_HINT = /\bimport\s*\(/;
  * @param preloadedKeys - Keys the preload plugin injected its preamble into.
  * @param preloadedReads - Collection and variant reads preloaded per module.
  */
-/** Whether the project in `baseDir` declares SvelteKit in its dependencies. */
-const isSvelteKitProject = (baseDir: string): boolean =>
-  detectFileRouter(baseDir)?.name === 'SvelteKit';
-
 export const intlayerHtmlPreload = (
   intlayerConfig: IntlayerConfig,
   preloadedKeys: ReadonlySet<string>,

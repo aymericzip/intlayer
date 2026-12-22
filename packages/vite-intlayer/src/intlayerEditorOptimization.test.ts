@@ -42,10 +42,14 @@ const compiledDictionary = {
   },
 };
 
-const createConfig = (editorEnabled: boolean): IntlayerConfig =>
+const createConfig = (
+  editorEnabled: boolean,
+  liveContentEnabled = false
+): IntlayerConfig =>
   ({
     build: { optimize: true, purge: true, minify: true },
     editor: { enabled: editorEnabled },
+    liveContent: { enabled: liveContentEnabled },
     log: { mode: 'disabled' },
     system: {
       baseDir: BASE_DIR,
@@ -127,6 +131,18 @@ describe('dictionary optimization with the visual editor enabled', () => {
         unusedField: translationNode('Unused'),
       },
     });
+  });
+
+  it('minifies without renaming the fields live content is read with', async () => {
+    const minifyPlugin = firstPluginOf(
+      intlayerMinify(createConfig(false, true), createContextWithFieldRename())
+    );
+
+    expect(
+      JSON.parse(
+        await runTransform(minifyPlugin, JSON.stringify(compiledDictionary))
+      ).content
+    ).toEqual(compiledDictionary.content);
   });
 
   it('renames the fields once the editor is disabled', async () => {
