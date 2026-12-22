@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+  <title>Intlayer Studio: multilingual records, translation and A/B analytics</title>
+  <defs>
+    <radialGradient id="light" cx=".5" cy=".25" r=".78">
+      <stop stop-color="#2c2c2c"/>
+      <stop offset="1" stop-color="#090909"/>
+    </radialGradient>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="5" r="1" fill="white" opacity=".15"/>
+    </pattern>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#262626"/>
+      <stop offset="1" stop-color="#111"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".24" y2="1">
+      <stop stop-color="#a2a2a2"/>
+      <stop offset=".5" stop-color="#626262"/>
+      <stop offset="1" stop-color="#393939"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <rect width="480" height="280" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="480" height="280" fill="url(#light)"/>
+    <rect width="480" height="280" fill="url(#grid)"/>
+    <rect x="20" y="20" width="440" height="240" rx="15" fill="#151515" stroke="url(#edge)"/>
+    <g transform="translate(40 39.04) scale(0.52)">
+      <rect x="0" y="0" width="35.5" height="9.5" rx="5" fill="#fff" stroke="none"/>
+      <rect x="0" y="18.5" width="50" height="9.5" rx="5" fill="#fff" stroke="none"/>
+      <rect x="0" y="37" width="28.5" height="9.5" rx="5" fill="#fff" stroke="none"/>
+    </g>
+    <text x="83" y="59" font-size="23" fill="#fff" text-anchor="start" font-weight="700" font-family="Arial, Helvetica, sans-serif">Intlayer Studio</text>
+    <g transform="translate(318 40) scale(1)">
+      <path d="M0 4C0-2 22-2 22 4S0 10 0 4V21C0 27 22 27 22 21V4M0 12C0 18 22 18 22 12" stroke="#ddd" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <text x="350" y="58" font-size="18" fill="#eee" text-anchor="start" font-weight="600" font-family="Arial, Helvetica, sans-serif">Products</text>
+    <path d="M20 82H460" stroke="#505050" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(38 100) scale(1)">
+      <rect x="0" y="0" width="213" height="142" rx="11" fill="url(#panel)" stroke="url(#edge)"/>
+      <g transform="translate(0 0) scale(1)">
+        <text x="29" y="31" font-size="18" fill="#aaa" text-anchor="middle" font-weight="500">en</text>
+        <text x="61" y="31" font-size="18" fill="#eee" text-anchor="start" font-weight="600" font-family="Arial, Helvetica, sans-serif">Shoes</text>
+        <g transform="translate(190 24) scale(1)">
+          <path d="M-7 0L-2 5 8-6" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <path d="M12 48H201" stroke="#464646" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(0 46) scale(1)">
+        <text x="29" y="31" font-size="18" fill="#aaa" text-anchor="middle" font-weight="500">fr</text>
+        <text x="61" y="31" font-size="18" fill="#eee" text-anchor="start" font-weight="600" font-family="Arial, Helvetica, sans-serif">Chaussures</text>
+        <g transform="translate(190 24) scale(1)">
+          <path d="M-7 0L-2 5 8-6" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <path d="M12 48H201" stroke="#464646" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(0 92) scale(1)">
+        <text x="29" y="31" font-size="18" fill="#aaa" text-anchor="middle" font-weight="500">es</text>
+        <text x="61" y="31" font-size="18" fill="#eee" text-anchor="start" font-weight="600" font-family="Arial, Helvetica, sans-serif">Zapatos</text>
+        <g transform="translate(190 24) scale(1)">
+          <path d="M-7 0L-2 5 8-6" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(267 100) scale(1)">
+      <rect x="0" y="0" width="175" height="142" rx="11" fill="url(#panel)" stroke="url(#edge)"/>
+      <path d="M16 59h144" stroke="#424242" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M16 86h144" stroke="#424242" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M16 113h144" stroke="#424242" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="27" cy="25" r="5" fill="#fff"/>
+      <text x="45" y="32" font-size="18" fill="#fff" text-anchor="middle" font-weight="500">A</text>
+      <circle cx="95" cy="25" r="5" fill="#909090"/>
+      <text x="113" y="32" font-size="18" fill="#aaa" text-anchor="middle" font-weight="500">B</text>
+      <path d="M16 118L40 99 66 105 93 75 116 81 137 61 158 50" stroke="white" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M16 125L40 116 66 94 93 106 116 97 137 104 158 84" stroke="#999" stroke-width="2.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="158" cy="50" r="4" fill="#fff"/>
+      <circle cx="158" cy="84" r="4" fill="#999"/>
+    </g>
+  </g>
+  <rect x=".5" y=".5" width="479" height="279" rx="17.5" stroke="#444" fill="none"/>
+</svg>
