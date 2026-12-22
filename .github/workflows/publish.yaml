@@ -78,15 +78,20 @@
 # pending jobs" forever. `validate` is the only reusable call left: it is
 # always called and skips from the inside.
 
+# Maintenance branch of the 9.x line; `main` holds the next major. Pushing a
+# version bump here releases it. Once a higher major is `latest` on npm, 9.x
+# releases move to the `latest-9` dist-tag, keep the `latest` image tag where it
+# is, and skip the extension stores, the Tauri app and the template apps. The
+# Chinese website is deployed from `main`, here only on a manual run.
+
 name: 📦 Build, test and release
 
 on:
   push:
-    branches: [main]
+    branches: [v9]
     tags: ['v*']
     paths:
       - package.json
-      - 'apps/website/**'
   workflow_dispatch:
     inputs:
       target:
@@ -136,9 +141,11 @@ jobs:
       browser: ${{ steps.release.outputs.browser }}
       tauri: ${{ steps.release.outputs.tauri }}
       selfhost: ${{ steps.release.outputs.selfhost }}
-      china: ${{ steps.website.outputs.changed == 'true' || inputs.target == 'china' }}
+      china: ${{ inputs.target == 'china' }}
+      maintenance: ${{ steps.line.outputs.maintenance }}
+      dist-tag: ${{ steps.line.outputs.dist-tag }}
       # Tag pushes and manual runs always report `changed`.
-      validate: ${{ steps.check.outputs.changed == 'true' || steps.website.outputs.changed == 'true' }}
+      validate: ${{ steps.check.outputs.changed == 'true' }}
     steps:
       - name: ⬇️ Checkout
         uses: actions/checkout@v4
@@ -153,7 +160,24 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           BEFORE_SHA: ${{ github.event.before }}
 
-      # A version bump on main releases every target; a manual run releases
+      # A failed lookup stops the release: guessing could move `latest` back.
+      - name: 🧭 Compare with the latest major on npm
+        id: line
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          latest=$(npm view intlayer dist-tags.latest)
+          [[ "$latest" =~ ^[0-9]+\. ]] || { echo "::error::Unexpected latest version: '$latest'"; exit 1; }
+          major=${VERSION%%.*}
+          if (( ${latest%%.*} > major )); then
+            echo "maintenance=true" | tee -a "$GITHUB_OUTPUT"
+            echo "dist-tag=latest-$major" | tee -a "$GITHUB_OUTPUT"
+          else
+            echo "maintenance=false" | tee -a "$GITHUB_OUTPUT"
+            echo "dist-tag=latest" | tee -a "$GITHUB_OUTPUT"
+          fi
+
+      # A version bump on v9 releases every target; a manual run releases
       # its own, `all` covering the targets that skip what is already out.
       - name: 🎯 Resolve release targets
         id: release
@@ -163,6 +187,7 @@ jobs:
           VERSION_CHANGED: ${{ steps.check.outputs.changed }}
           VERSION: ${{ steps.check.outputs.version }}
           TARGET: ${{ inputs.target }}
+          MAINTENANCE: ${{ steps.line.outputs.maintenance }}
         run: |
           full=false
           if [ "$EVENT_NAME" = push ] && [ "$REF_TYPE" = branch ] && [ "$VERSION_CHANGED" = true ]; then
@@ -172,11 +197,13 @@ jobs:
 
           for target in npm vscode browser tauri selfhost; do
             selected=$full
-            if [ "$TARGET" = "$target" ]; then selected=true; fi
             case "$TARGET:$target" in all:npm | all:vscode | all:browser) selected=true ;; esac
             if [ "$target" = tauri ] && [ "$EVENT_NAME" = push ] && [ "$REF_TYPE" = tag ]; then
               selected=true
             fi
+            # These channels hold a single version: leave them to the latest major.
+            case "$MAINTENANCE:$target" in true:vscode | true:browser | true:tauri) selected=false ;; esac
+            if [ "$TARGET" = "$target" ]; then selected=true; fi
             # Extension stores reject semver pre-release identifiers (9.6.0-canary.1).
             case "$target:$VERSION" in vscode:*-* | browser:*-*) selected=false ;; esac
             echo "$target=$selected" | tee -a "$GITHUB_OUTPUT"
@@ -191,18 +218,6 @@ jobs:
       - name: 🔎 Check release version alignment
         if: steps.check.outputs.changed == 'true'
         run: bun scripts/check-version-alignment.ts
-
-      - name: Check website changes in the push
-        id: website
-        if: github.event_name == 'push' && github.ref_type == 'branch'
-        env:
-          BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          if [[ "$BEFORE_SHA" =~ ^0+$ ]]; then BEFORE_SHA=$(git hash-object -t tree /dev/null); fi
-          changed_files=$(git diff --name-only "$BEFORE_SHA" HEAD -- apps/website)
-          if [[ -n "$changed_files" ]]; then
-            echo 'changed=true' >> "$GITHUB_OUTPUT"
-          fi
 
   # Every job needing `validate` is gated on `targets` outputs that imply
   # `validate == 'true'`, so a skipped build never lets a release through
@@ -219,6 +234,8 @@ jobs:
     needs: targets
     if: needs.targets.outputs.npm == 'true'
     runs-on: ubuntu-latest
+    env:
+      RELEASE_DIST_TAG: ${{ needs.targets.outputs.dist-tag }}
     outputs:
       needed: ${{ steps.registry.outputs.needed }}
     steps:
@@ -344,6 +361,8 @@ jobs:
     name: 🏷️ Promote complete npm release
     runs-on: ubuntu-latest
     environment: npm-promote
+    env:
+      RELEASE_DIST_TAG: ${{ needs.targets.outputs.dist-tag }}
     steps:
       - name: 🔐 Check promote token
         if: ${{ !inputs.dry-run }}
@@ -385,8 +404,8 @@ jobs:
   # Starts after the promotion approval. The wait covers the registry CDN,
   # which keeps the previous `latest` metadata for up to five minutes.
   deploy-templates:
-    needs: promote
-    if: ${{ !cancelled() && needs.promote.result == 'success' && !inputs.dry-run }}
+    needs: [targets, promote]
+    if: ${{ !cancelled() && needs.promote.result == 'success' && needs.targets.outputs.maintenance != 'true' && !inputs.dry-run }}
     name: 🚀 Deploy template apps
     runs-on: ubuntu-latest
     steps:
@@ -1163,7 +1182,7 @@ jobs:
         with:
           images: ${{ steps.registries.outputs.images }}
           tags: |
-            type=raw,value=latest
+            type=raw,value=latest,enable=${{ needs.targets.outputs.maintenance != 'true' }}
             type=raw,value=${{ env.IMAGE_TAG }},enable=${{ env.IMAGE_TAG != '' }}
             type=raw,value=${{ env.IMAGE_VERSION }},enable=${{ env.IMAGE_TAG == '' && env.IMAGE_VERSION != '' }}
             type=raw,value=v${{ env.IMAGE_VERSION }},enable=${{ env.IMAGE_TAG == '' && env.IMAGE_VERSION != '' }}
@@ -1183,7 +1202,7 @@ jobs:
       - name: 🔍 Inspect published image
         env:
           GHCR_IMAGE: ${{ steps.registries.outputs.ghcr_image }}
-        run: docker buildx imagetools inspect "${GHCR_IMAGE}:latest"
+        run: docker buildx imagetools inspect "${GHCR_IMAGE}:${IMAGE_TAG:-$IMAGE_VERSION}"
 
   # Deletes this run's package archives once every job reading them is done.
   # Kept after a failure, so "Re-run failed jobs" can still restore them.

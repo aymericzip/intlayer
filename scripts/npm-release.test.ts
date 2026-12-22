@@ -62,6 +62,19 @@ describe('npm release validation', () => {
     expect(getUploadDistTagFromVersion(packageVersion)).toBe(tag);
   });
 
+  test('an older major is promoted to its own tag, never to latest', () => {
+    const previousDistTag = process.env.RELEASE_DIST_TAG;
+    process.env.RELEASE_DIST_TAG = 'latest-9';
+    try {
+      expect(getDistTagFromVersion('9.9.1')).toBe('latest-9');
+      expect(getUploadDistTagFromVersion('9.9.1')).toBe('staging');
+      expect(getDistTagFromVersion('9.9.1-canary.0')).toBe('canary');
+    } finally {
+      if (previousDistTag === undefined) delete process.env.RELEASE_DIST_TAG;
+      else process.env.RELEASE_DIST_TAG = previousDistTag;
+    }
+  });
+
   test('metadata with a missing tarball is unavailable', async () => {
     const requests: { url: string; options: RequestInit }[] = [];
     const available = await isPublished(

@@ -46,24 +46,28 @@ export const getRegistryUrl = () =>
 export const getReleaseTarballName = ({ name, version }: PackageVersion) =>
   `${encodeURIComponent(name)}-${version}.tgz`;
 
-/** @param {string} version */
+/**
+ * Prereleases use their own channel. `RELEASE_DIST_TAG` replaces `latest` for a
+ * stable release of an older major (`latest-9`), see publish.yaml.
+ * @param {string} version
+ */
 export const getDistTagFromVersion = (version: string) => {
   const prerelease = /^\d+\.\d+\.\d+-([^.+]+)/.exec(version)?.[1];
   return prerelease
     ? /^\d+$/.test(prerelease)
       ? 'next'
       : prerelease
-    : 'latest';
+    : process.env.RELEASE_DIST_TAG || 'latest';
 };
 
 /**
  * Tag used for the initial upload. Stable releases wait on `staging` for the
- * reviewed promotion to `latest`; prereleases go straight to their channel.
+ * reviewed promotion to `latest` (or `latest-9`); prereleases go straight to their channel.
  * @param {string} version
  */
 export const getUploadDistTagFromVersion = (version: string) => {
-  const distTag = getDistTagFromVersion(version);
-  return distTag === 'latest' ? 'staging' : distTag;
+  const isPrerelease = /^\d+\.\d+\.\d+-/.test(version);
+  return isPrerelease ? getDistTagFromVersion(version) : 'staging';
 };
 
 /**
