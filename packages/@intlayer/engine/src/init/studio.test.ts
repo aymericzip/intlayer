@@ -96,6 +96,23 @@ describe('studio', () => {
     });
   });
 
+  it('should write a replaced credential literally', async () => {
+    await writeFile(
+      join(rootDir, '.env'),
+      'INTLAYER_CLIENT_SECRET=old\n',
+      'utf8'
+    );
+
+    await writeStudioCredentialsToEnv(rootDir, {
+      ...CREDENTIALS,
+      clientSecret: "a$&b$'c",
+    });
+
+    expect(await readFile(join(rootDir, '.env'), 'utf8')).toContain(
+      "INTLAYER_CLIENT_SECRET=a$&b$'c\n"
+    );
+  });
+
   describe('enableEditorInConfig', () => {
     it('should enable the editor in the config file', async () => {
       await writeFile(join(rootDir, 'intlayer.config.ts'), TS_CONFIG, 'utf8');

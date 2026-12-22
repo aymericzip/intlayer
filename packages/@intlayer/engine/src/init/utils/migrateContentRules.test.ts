@@ -328,4 +328,50 @@ export default {
     expect(twice.content).toBe(once);
     expect(twice.movedKeys).toEqual([]);
   });
+
+  it('keeps a single v10 rule, and adds the converted ones after it', () => {
+    const rule = "export default { content: { code: '../ds/**' } };";
+
+    expect(migrate(rule)).toMatchObject({
+      content: rule,
+      skippedKeys: [],
+      notes: [],
+    });
+
+    const { content, skippedKeys } = migrate(
+      "export default { content: { code: '../ds/**' }, compiler: { output: './i18n/{{key}}.json' } };"
+    );
+
+    expect(skippedKeys).toEqual([]);
+    expect(content).toContain("{ code: '../ds/**' }");
+    expect(content).toContain("content: './i18n/{{key}}.json'");
+    expect(content).not.toContain('compiler');
+  });
+
+  it('tells which custom extensions need a rule', () => {
+    const getNotes = (extensions: string) =>
+      migrate(`export default { content: { fileExtensions: ${extensions} } };`)
+        .notes;
+
+    expect(getNotes("['.content.ts', '.content.json']")).toEqual([]);
+    expect(getNotes("['.content.ts', '.i18n.ts']")).toEqual([
+      expect.stringContaining('.i18n.ts files are only read with a rule'),
+    ]);
+  });
+
+  it('keeps a plugin setting the location of its dictionaries', () => {
+    const plugin =
+      "syncJSON({ source: './l/{{locale}}/{{key}}.json', location: 'hybrid' })";
+    const { content, skippedKeys } = migrate(
+      `export default { plugins: [${plugin}] };`
+    );
+
+    expect(content).toContain(plugin);
+    expect(skippedKeys).toEqual([
+      {
+        path: 'plugins[0] (syncJSON)',
+        reason: expect.stringContaining("`location: 'hybrid'`"),
+      },
+    ]);
+  });
 });

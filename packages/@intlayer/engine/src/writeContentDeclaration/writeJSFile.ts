@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { extname } from 'node:path';
 import { getAppLogger, logger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
@@ -10,6 +10,7 @@ import {
   type Extension,
   getFormatFromExtension,
 } from '../utils/getFormatFromExtension';
+import { writeFileIfChanged } from '../writeFileIfChanged';
 import { transformJSFile } from './transformJSFile';
 
 /**
@@ -30,6 +31,7 @@ export const writeJSFile = async (
   };
 
   const appLogger = getAppLogger(configuration);
+  const tempDir = configuration.system?.tempDir;
 
   // Check if the file exist
   if (!existsSync(filePath)) {
@@ -62,26 +64,7 @@ export const writeJSFile = async (
       )
     );
 
-    const tempDir = configuration.system?.tempDir;
-    if (tempDir) {
-      await mkdir(tempDir, { recursive: true });
-    }
-
-    const tempFileName = `${basename(filePath)}.${Date.now()}-${Math.random().toString(36).slice(2)}.tmp`;
-    const tempPath = tempDir
-      ? join(tempDir, tempFileName)
-      : `${filePath}.${tempFileName}`;
-    try {
-      await writeFile(tempPath, template, 'utf-8');
-      await rename(tempPath, filePath);
-    } catch (error) {
-      try {
-        await rm(tempPath, { force: true });
-      } catch {
-        // Ignore
-      }
-      throw error;
-    }
+    await writeFileIfChanged(filePath, template, { tempDir });
   }
 
   let fileContent = await readFile(filePath, 'utf-8');
@@ -103,28 +86,13 @@ export const writeJSFile = async (
   );
 
   // Write the modified code back to the file
-  const tempDir = configuration.system?.tempDir;
-  if (tempDir) {
-    await mkdir(tempDir, { recursive: true });
-  }
-
-  const tempFileName = `${basename(filePath)}.${Date.now()}-${Math.random().toString(36).slice(2)}.tmp`;
-  const tempPath = tempDir
-    ? join(tempDir, tempFileName)
-    : `${filePath}.${tempFileName}`;
   try {
-    await writeFile(tempPath, finalCode, 'utf-8');
-    await rename(tempPath, filePath);
+    await writeFileIfChanged(filePath, finalCode, { tempDir });
     logger(`Successfully updated ${filePath}`, {
       level: 'info',
       isVerbose: true,
     });
   } catch (error) {
-    try {
-      await rm(tempPath, { force: true });
-    } catch {
-      // Ignore
-    }
     const err = error as Error;
     logger(`Failed to write updated file: ${filePath}`, {
       level: 'error',
