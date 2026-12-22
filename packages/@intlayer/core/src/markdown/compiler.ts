@@ -122,10 +122,22 @@ type FootnoteDef = { footnote: string; identifier: string };
 const IMAGE_R = /^!\[(.*?)\]\( *((?:\([^)]*\)|[^() ])*) *"?([^)"]*)?"?\)/;
 const LINK_INSIDE =
   '(?:\\[[^\\[\\]]*(?:\\[[^\\[\\]]*\\][^\\[\\]]*)*\\]|[^\\[\\]])*';
-const LINK_HREF_AND_TITLE =
-  '\\s*<?((?:\\([^)]*\\)|[^\\s\\\\]|\\\\.)*?)>?(?:\\s+[\'"]([\\s\\S]*?)[\'"])?\\s*';
+/** What follows a link target; `title` is the pattern of the title's text. */
+const generateLinkEnd = (title: string): string =>
+  `>?(?:\\s+['"]${title}['"])?\\s*\\)`;
+const LINK_END_AHEAD = `(?=${generateLinkEnd('[\\s\\S]*?')})`;
+const LINK_HREF_PART = '(?:\\([^)]*\\)|[^\\s\\\\(]|\\\\.)';
+/**
+ * A link target, whose parentheses are balanced when possible. The second
+ * branch reads the last `(` as a plain character, and stops at the next `)`:
+ * going past it would overlap with the balanced reading and backtrack
+ * exponentially.
+ */
+const LINK_HREF =
+  `${LINK_HREF_PART}*?${LINK_END_AHEAD}|` +
+  `${LINK_HREF_PART}*\\((?:[^\\s\\\\)]|\\\\(?!\\)).)*?${LINK_END_AHEAD}`;
 const LINK_R = new RegExp(
-  `^\\[(${LINK_INSIDE})\\]\\(${LINK_HREF_AND_TITLE}\\)`
+  `^\\[(${LINK_INSIDE})\\]\\(\\s*<?(${LINK_HREF})${generateLinkEnd('([\\s\\S]*?)')}`
 );
 
 /**
