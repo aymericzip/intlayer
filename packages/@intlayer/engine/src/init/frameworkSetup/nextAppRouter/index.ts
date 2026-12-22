@@ -5,10 +5,10 @@ import { colorize, colorizePath, logger, v, x } from '@intlayer/config/logger';
 import {
   ensureDirectory,
   exists,
-  readFileFromRoot,
   writeFileToRoot,
 } from '../../utils/fileSystem';
 import { usesLocalePathSegment } from '../localeRouting';
+import { createIfMissing, transformExistingFile } from '../setupFiles';
 import type { FrameworkAdapter, FrameworkSetupContext } from '../types';
 import { detectNextAppDir, findAppFile, isVersionAtLeast } from './detect';
 import { isLocaleSegment, restructureAppIntoLocale } from './restructure';
@@ -25,7 +25,7 @@ import {
   UNPREFIXED_ROOT_LAYOUT_TEMPLATE_JS,
   UNPREFIXED_ROOT_LAYOUT_TEMPLATE_TS,
 } from './templates';
-import { type TransformResult, wrapLayoutWithProvider } from './transforms';
+import { wrapLayoutWithProvider } from './transforms';
 
 /**
  * Creates the locale-detection proxy (Next >= 16) or middleware (Next < 16),
@@ -61,62 +61,6 @@ const ensureProxyOrMiddleware = async (
   if (srcDir) await ensureDirectory(rootDir, srcDir);
   await writeFileToRoot(rootDir, targetPath, content);
   logger(`${v} Created ${colorizePath(targetPath)} for locale detection`);
-};
-
-/** Logs the outcome of a layout provider-wrap transform. */
-const logTransformOutcome = (
-  filePath: string,
-  result: TransformResult
-): void => {
-  switch (result.status) {
-    case 'wrapped':
-      logger(`${v} Added Intlayer provider to ${colorizePath(filePath)}`);
-      break;
-    case 'already':
-      logger(
-        `${v} ${colorizePath(filePath)} already wraps the Intlayer provider`
-      );
-      break;
-    case 'skipped-client':
-      logger(
-        `${x} ${colorizePath(filePath)} is a client component — add the Intlayer provider manually.`,
-        { level: 'warn' }
-      );
-      break;
-    case 'skipped':
-      logger(
-        `${x} Could not safely add the Intlayer provider to ${colorizePath(filePath)} — please wire it manually.`,
-        { level: 'warn' }
-      );
-      break;
-  }
-};
-
-/** Transforms an existing file in place, writing it back only when changed. */
-const transformExistingFile = async (
-  rootDir: string,
-  filePath: string,
-  transform: (code: string) => TransformResult
-): Promise<void> => {
-  const code = await readFileFromRoot(rootDir, filePath);
-  const result = transform(code);
-  if (result.status === 'wrapped') {
-    await writeFileToRoot(rootDir, filePath, result.code);
-  }
-  logTransformOutcome(filePath, result);
-};
-
-/** Creates a file from a template only when it does not already exist. */
-const createIfMissing = async (
-  rootDir: string,
-  filePath: string,
-  content: string,
-  description: string
-): Promise<boolean> => {
-  if (await exists(rootDir, filePath)) return false;
-  await writeFileToRoot(rootDir, filePath, content);
-  logger(`${v} Created ${description} ${colorizePath(filePath)}`);
-  return true;
 };
 
 /**

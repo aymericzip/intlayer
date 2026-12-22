@@ -3,6 +3,7 @@ import { join, relative } from 'node:path';
 import fg from 'fast-glob';
 import type { RoutingMode } from '../../utils/configManipulation';
 import { rewriteRelativeImports } from '../nextAppRouter/restructure';
+import { stripScriptExtension } from '../setupFiles';
 
 /** Source file extensions whose relative imports must be rewritten after a move. */
 const SCRIPT_GLOB = '**/*.{ts,tsx,js,jsx,mjs,cjs}';
@@ -42,10 +43,6 @@ export const getLocaleSegment = (routingMode: RoutingMode): string =>
  */
 export const isLocaleSegment = (entryName: string): boolean =>
   /^(\{-?\$locale\}|\$locale)$/.test(entryName);
-
-/** Strips a known script extension from a file name, e.g. `index.tsx` -> `index`. */
-const stripScriptExtension = (fileName: string): string =>
-  fileName.replace(/\.(tsx|ts|jsx|js|mjs|cjs)$/, '');
 
 /**
  * Routes-directory entries that must stay at the root and never be moved under

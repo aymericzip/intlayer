@@ -1,3 +1,4 @@
+import type { ContentRule } from '@intlayer/types/contentRule';
 import * as recast from 'recast';
 import { CONTENT_FORMATS } from '../../contentRules/contentFormats';
 import { getPatternVariables } from '../../contentRules/pathPattern';
@@ -19,7 +20,7 @@ import {
   takeComments,
   addComments,
 } from './configObjectProperties';
-import { migrateCodePaths } from './migrateCodePaths';
+import { addRules, migrateCodePaths } from './migrateCodePaths';
 
 const { builders: b, namedTypes: n } = recast.types;
 
@@ -72,6 +73,21 @@ const PLUGIN_OPTION_FIELDS: Record<string, string> = {
   splitKeys: 'splitKeys',
   locale: 'locale',
 };
+
+/** Fields of a content rule. */
+const CONTENT_RULE_KEYS: string[] = [
+  'name',
+  'code',
+  'content',
+  'fill',
+  'key',
+  'format',
+  'splitKeys',
+  'locale',
+  'priority',
+  'readOnly',
+  'exclude',
+] satisfies (keyof ContentRule)[];
 
 const DICTIONARY_LOCATIONS = ['local', 'hybrid', 'remote'];
 
@@ -202,6 +218,35 @@ export const getLibraryFormat = (
   return formats.length === 1 ? formats[0] : undefined;
 };
 
+/** Keys of the v9 `content` section. A single v10 rule has none of them. */
+const V9_CONTENT_KEYS = [
+  ...Object.keys(MOVED_CONTENT_KEY_SECTIONS),
+  'fileExtensions',
+  'contentDir',
+];
+
+/** Whether `content` is already a v10 rule: `content: { code, content }`. */
+const isSingleContentRule = (contentObject: ObjectExpression): boolean =>
+  contentObject.properties.some((property) =>
+    CONTENT_RULE_KEYS.includes(getPropertyName(property) ?? '')
+  ) &&
+  !contentObject.properties.some((property) =>
+    V9_CONTENT_KEYS.includes(getPropertyName(property) ?? '')
+  );
+
+/**
+ * Extensions of `fileExtensions` whose files v10 only reads with a rule: the
+ * suffix is not `.content` (`.i18n.ts`).
+ */
+const getCustomExtensions = (fileExtensions: ExpressionNode): string[] =>
+  (n.ArrayExpression.check(fileExtensions)
+    ? fileExtensions.elements.map(getStringValue)
+    : [getStringValue(fileExtensions)]
+  ).filter(
+    (extension): extension is string =>
+      extension !== undefined && !/^\.?content\./.test(extension)
+  );
+
 /** Converts the `content` section of v9: `contentDir`, keys of `build`. */
 const migrateContentSection = (
   configObject: ObjectExpression,
@@ -226,6 +271,8 @@ const migrateContentSection = (
     });
     return { rules, canHoldRules: false };
   }
+
+  if (isSingleContentRule(contentObject)) return { rules, canHoldRules: true };
 
   // oxlint-disable-next-line unicorn/no-useless-spread -- the loop removes items from the array
   for (const property of [...contentObject.properties]) {
@@ -279,6 +326,14 @@ const migrateContentSection = (
         from: 'content.fileExtensions',
         to: 'removed: every `.content` extension is read',
       });
+
+      const customExtensions = getCustomExtensions(value);
+
+      if (customExtensions.length > 0) {
+        report.notes.push(
+          `content.fileExtensions: ${customExtensions.join(', ')} files are only read with a rule. Add one per suffix: \`{ content: '**/*.<suffix>.*' }\`.`
+        );
+      }
       continue;
     }
 
@@ -569,10 +624,17 @@ const convertPlugin = (
 
     if (name === 'location') {
       const location = getStringValue(value);
-      const isLocation =
-        location !== undefined && DICTIONARY_LOCATIONS.includes(location);
 
-      fields.push([isLocation ? 'location' : 'name', value, comments]);
+      // The rules have no `location`: a plugin setting one keeps doing it
+      if (location !== undefined && DICTIONARY_LOCATIONS.includes(location)) {
+        report.skippedKeys.push({
+          path,
+          reason: `its \`location: '${location}'\` has no equivalent in a rule: the plugin still works in v10, set \`dictionary.location\` to convert it`,
+        });
+        return undefined;
+      }
+
+      fields.push(['name', value, comments]);
       continue;
     }
 
@@ -776,11 +838,10 @@ const migrateContentDeclarations = (
     );
   }
 
-  const existingRules = getPropertyValue(findProperty(configObject, 'content'));
-
-  if (n.ArrayExpression.check(existingRules)) {
+  // The rules of the file are kept, a single one becoming the first of a list
+  if (findProperty(configObject, 'content')) {
     addComments(rules[0], carriedComments, true);
-    existingRules.elements.push(...(rules as never[]));
+    addRules(configObject, rules, options.isJSON);
     return;
   }
 

@@ -135,3 +135,60 @@ describe('editJSONDocument', () => {
     }
   });
 });
+
+describe('editJSONDocument: comments after the last property', () => {
+  it('does not take a comma of a comment for the one of the property', () => {
+    for (const comment of ['// one, two', '/* one, two */']) {
+      const edited = editJSONDocument(`{\n  "a": 1 ${comment}\n}\n`, {
+        a: 1,
+        b: 2,
+      });
+
+      expect(edited).toContain(comment);
+      expect(parseJSONDocument(edited)).toEqual({ a: 1, b: 2 });
+    }
+  });
+
+  it('edits a document ending with a comment of separators at once', () => {
+    const source = `{\n  "a": 1 ${'/'.repeat(80)}\n}\n`;
+    const startTime = performance.now();
+    const edited = editJSONDocument(source, { a: 1, b: 2 });
+
+    expect(performance.now() - startTime).toBeLessThan(1000);
+    expect(parseJSONDocument(edited)).toEqual({ a: 1, b: 2 });
+  });
+
+  it('keeps the line of a comment before a removed property', () => {
+    expect(
+      editJSONDocument('{\n  // note\n  "a": 1, "b": 2\n}\n', { b: 2 })
+    ).toBe('{\n  // note\n "b": 2\n}\n');
+    expect(
+      editJSONDocument('{\n  // note\n  "a": 1,\n  "c": 3,\n  "b": 2\n}\n', {
+        b: 2,
+      })
+    ).toBe('{\n  // note\n  "b": 2\n}\n');
+  });
+
+  it('adds, removes and changes properties in one edit', () => {
+    const source = `{
+  "first": 1, // kept
+  "removed": 2,
+  "changed": 3,
+  "alsoRemoved": 4,
+  "lastRemoved": 5
+}
+`;
+    const edited = editJSONDocument(source, {
+      first: 1,
+      changed: 30,
+      added: 6,
+    });
+
+    expect(edited).toContain('"first": 1, // kept');
+    expect(parseJSONDocument(edited)).toEqual({
+      first: 1,
+      changed: 30,
+      added: 6,
+    });
+  });
+});

@@ -76,13 +76,18 @@ export class DictionariesLogger {
     if (this.renderer.finished || !source) return;
 
     for (const status of newStatuses) {
-      source.statuses.set(getDictionaryStatusId(status), status);
+      const statusId = getDictionaryStatusId(status);
+      const previousStatus = source.statuses.get(statusId);
+
+      source.done +=
+        Number(isDeclarationDone(status)) -
+        Number(
+          previousStatus !== undefined && isDeclarationDone(previousStatus)
+        );
+      source.statuses.set(statusId, status);
     }
 
     source.total = source.statuses.size;
-    source.done = [...source.statuses.values()].filter(
-      isDeclarationDone
-    ).length;
     this.renderProgress();
   }
 

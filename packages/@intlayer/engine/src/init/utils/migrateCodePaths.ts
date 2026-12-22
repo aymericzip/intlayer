@@ -126,7 +126,7 @@ const getRuleNodes = (
  *
  * @returns Whether the rules could be added.
  */
-const addRules = (
+export const addRules = (
   configObject: ObjectExpression,
   rules: ExpressionNode[],
   isJSON: boolean

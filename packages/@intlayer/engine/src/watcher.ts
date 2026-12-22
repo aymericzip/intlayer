@@ -1,6 +1,7 @@
 import { existsSync, watch as fsWatch } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, extname, resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import * as ANSIColor from '@intlayer/config/colors';
 import { transpileTSToCJS } from '@intlayer/config/file';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
@@ -31,6 +32,7 @@ import {
 import { createBatchDebounce } from './utils/createBatchDebounce';
 import { createFlagValuesFileHandler } from './utils/createFlagValuesFileHandler';
 import { getWatchConfigurationOptions } from './utils/getWatchConfigurationOptions';
+import { removeCoveredDirectories } from './utils/removeCoveredDirectories';
 
 // Map to track files that were recently unlinked: oldPath -> { timer, timestamp }
 const pendingUnlinks = new Map<
@@ -275,7 +277,9 @@ export const watch = async (options?: WatchOptions) => {
     if (err) {
       appLogger(`Watcher error: ${err}`, { level: 'error' });
       appLogger('Restarting watcher');
-      prepareIntlayer(configuration);
+      processEvent(async () => {
+        await prepareIntlayer(configuration);
+      });
       return;
     }
 
@@ -399,6 +403,8 @@ export const watch = async (options?: WatchOptions) => {
           });
         });
       } else if (event.type === 'delete') {
+        clearTimeout(pendingUnlinks.get(filePath)?.timer);
+
         // Delay unlink processing to see if an 'add' event occurs (indicating a move)
         const timer = setTimeout(async () => {
           // If timer fires, the file was genuinely removed
@@ -418,17 +424,27 @@ export const watch = async (options?: WatchOptions) => {
     { unsubscribe: () => Promise<void> }
   >();
 
+  let watchedIgnore = contentFileMatcher.ignore;
+
   /** Follows the directories of the rules, and of the configuration files. */
   const watchContentDirectories = async () => {
-    const directories = new Set([
-      ...contentFileMatcher.directories,
-      ...[...normalizedConfigPaths].map((configPath) =>
-        normalizePath(dirname(configPath))
-      ),
-    ]);
+    const { directories: contentDirectories, ignore } = contentFileMatcher;
+    const directories = new Set(
+      removeCoveredDirectories(
+        [
+          ...contentDirectories,
+          ...[...normalizedConfigPaths].map((configPath) =>
+            normalizePath(dirname(configPath))
+          ),
+        ],
+        ignore
+      )
+    );
+    const isIgnoreChanged = !isDeepStrictEqual(ignore, watchedIgnore);
+    watchedIgnore = ignore;
 
     for (const [directory, subscription] of contentSubscriptions) {
-      if (directories.has(directory)) continue;
+      if (directories.has(directory) && !isIgnoreChanged) continue;
 
       contentSubscriptions.delete(directory);
       await subscription.unsubscribe();
@@ -441,7 +457,7 @@ export const watch = async (options?: WatchOptions) => {
         directory,
         await subscribe(directory, contentHandler, {
           // Relative to the watched directory, as the matcher of the events
-          ignore: contentFileMatcher.ignore,
+          ignore,
         })
       );
     }

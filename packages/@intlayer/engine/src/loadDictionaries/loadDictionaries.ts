@@ -39,27 +39,14 @@ export type DictionariesStatus = {
   error?: string;
 };
 
-let loadDictionariesStatus: DictionariesStatus[] = [];
+/** Last status of each dictionary, in the order they were found. */
+const loadDictionariesStatus = new Map<string, DictionariesStatus>();
 const logger = new DictionariesLogger();
 
 const setLoadDictionariesStatus = (statuses: DictionariesStatus[]) => {
-  const updated: DictionariesStatus[] = [...loadDictionariesStatus];
-
-  for (const incoming of statuses) {
-    const incomingId = getDictionaryStatusId(incoming);
-    const index = updated.findIndex(
-      (status) => getDictionaryStatusId(status) === incomingId
-    );
-    if (index >= 0) {
-      updated[index] = incoming;
-    } else {
-      updated.push(incoming);
-    }
+  for (const status of statuses) {
+    loadDictionariesStatus.set(getDictionaryStatusId(status), status);
   }
-
-  loadDictionariesStatus = updated;
-
-  return updated;
 };
 
 const updateRemoteStatus = (statuses: DictionariesStatus[]) => {
@@ -98,7 +85,10 @@ const groupDeclarationsBySource = async (
     );
     const name = match?.rule.rule.name ?? suffix ?? extname(filePath);
 
-    filesBySource.set(name, [...(filesBySource.get(name) ?? []), filePath]);
+    const sourceFiles = filesBySource.get(name);
+
+    if (sourceFiles) sourceFiles.push(filePath);
+    else filesBySource.set(name, [filePath]);
   }
 
   const [defaultSuffix] = suffixes;
@@ -191,12 +181,11 @@ const printSummary = (
   if (configuration.log.mode !== 'verbose') return;
 
   const appLogger = getAppLogger(configuration);
-  const hasRemoteDictionaries = loadDictionariesStatus.some(
-    ({ type }) => type === 'remote'
-  );
+  const statuses = [...loadDictionariesStatus.values()];
+  const hasRemoteDictionaries = statuses.some(({ type }) => type === 'remote');
 
   for (const line of formatDictionaryStatusRows(
-    getSummaryRows(loadDictionariesStatus),
+    getSummaryRows(statuses),
     // Name the source only when declarations are not the only one
     { showLocation: hasRemoteDictionaries || hasOtherSources }
   )) {
