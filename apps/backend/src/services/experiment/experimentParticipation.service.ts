@@ -22,7 +22,7 @@ export const hashVisitorId = (visitorId: string): string =>
   createHash('sha256').update(`visitor:${visitorId}`).digest('hex');
 
 /** Participation of a visitor, as attribution reads it. */
-export type VisitorParticipation = {
+type VisitorParticipation = {
   experimentKey: string;
   variant: string;
   locale?: string;

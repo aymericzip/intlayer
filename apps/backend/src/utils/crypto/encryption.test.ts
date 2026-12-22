@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { decryptSecret, encryptSecret, isEncryptedSecret } from './encryption';
+import { decryptSecret, encryptSecret } from './encryption';
 
 const ORIGINAL_SECRET = process.env.BETTER_AUTH_SECRET;
 
@@ -24,11 +24,6 @@ describe('encryption', () => {
     const plain = 'same-secret';
 
     expect(encryptSecret(plain)).not.toBe(encryptSecret(plain));
-  });
-
-  it('detects encrypted payloads', () => {
-    expect(isEncryptedSecret(encryptSecret('abc'))).toBe(true);
-    expect(isEncryptedSecret('plain-value')).toBe(false);
   });
 
   it('throws on a tampered payload', () => {

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ContentRow } from './flattenContentRows';
 import { findCellByKeyPath, type GridCellPosition } from './gridRows';
 
-export type FocusedCellState = {
+type FocusedCellState = {
   /** Cell open in the focus pane. */
   focusedCell: GridCellPosition | undefined;
   openCell: (rowId: string, cellKey: string) => void;

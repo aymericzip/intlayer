@@ -36,7 +36,7 @@ type ResponseEnvelope<Data> = {
 };
 
 /** Description of one HTTP request to the backend. */
-export type BackendRequest = {
+type BackendRequest = {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
   /** Table concerned, to send its local schema hash. */
@@ -67,7 +67,7 @@ export type BackendRequester = {
 export const END_USER_TOKEN_HEADER = 'X-Intlayer-User-Token';
 
 /** Prefix of the database routes (spec §10.1). */
-export const DATABASE_PREFIX = '/api/database';
+const DATABASE_PREFIX = '/api/database';
 
 /** Prefix of the database routes open to the public browser token. */
 const PUBLIC_DATABASE_PREFIX = '/api/public/database';

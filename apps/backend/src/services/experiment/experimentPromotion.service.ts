@@ -23,7 +23,7 @@ import {
 } from './experiment.service';
 
 /** Result of a promotion: what changed, for the live sync notifications. */
-export type ExperimentPromotionResult = {
+type ExperimentPromotionResult = {
   experiment: ExperimentDocument;
   /** Flag whose value or rules changed. */
   updatedFlag?: FlagDocument;

@@ -3,12 +3,11 @@ import type { Locale } from '@intlayer/types/allLocales';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import { logger } from '@logger';
 import { getRedisClient } from '@utils/redis/connectRedis';
-import { Queue, QueueEvents } from 'bullmq';
+import { Queue } from 'bullmq';
 
 export const translationQueueName = `translation-queue-${process.env.NODE_ENV}`;
 
 let translationQueueInstance: Queue | null = null;
-let translationQueueEventsInstance: QueueEvents | null = null;
 
 export const getTranslationQueue = () => {
   if (translationQueueInstance) {
@@ -22,20 +21,6 @@ export const getTranslationQueue = () => {
   });
 
   return translationQueueInstance;
-};
-
-export const getTranslationQueueEvents = () => {
-  if (translationQueueEventsInstance) {
-    return translationQueueEventsInstance;
-  }
-
-  const connection = getRedisClient();
-
-  translationQueueEventsInstance = new QueueEvents(translationQueueName, {
-    connection: connection as unknown as ConnectionOptions,
-  });
-
-  return translationQueueEventsInstance;
 };
 
 export const translationPauseKey = (jobId: string) =>

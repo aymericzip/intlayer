@@ -30,20 +30,3 @@ export const renameKey = <T extends object>(
   // Return the new object with the renamed key
   return newObj;
 };
-
-/**
- * Remove a key from an object
- *
- * @param obj The original object
- * @param key The key in the object that needs to be removed
- * @returns A new object without the specified key
- */
-export const removeKey = <T extends object>(obj: T, key: keyof T): T => {
-  // Create a shallow copy of the original object to avoid mutating it
-  const newObj: T = { ...obj };
-
-  // Delete the key from the object
-  delete newObj[key];
-
-  return newObj;
-};

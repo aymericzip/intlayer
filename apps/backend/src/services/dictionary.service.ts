@@ -293,47 +293,6 @@ export const setDictionariesSourceSync = async (
 };
 
 /**
- * Updates an existing dictionary in the database by its key.
- * @param dictionaryKey - The ID of the dictionary to update.
- * @param dictionary - The updated dictionary data.
- * @returns The updated dictionary.
- */
-export const updateDictionaryByKey = async (
-  dictionaryKey: string,
-  dictionary: Partial<Dictionary>,
-  projectId: string | Types.ObjectId
-): Promise<DictionaryDocument> => {
-  const existing = await DictionaryModel.findOne({
-    key: String(dictionaryKey),
-    projectIds: projectId,
-  });
-
-  if (!existing) {
-    throw new GenericError('DICTIONARY_UPDATE_FAILED', { dictionaryKey });
-  }
-
-  const dictionaryObject = ensureMongoDocumentToObject(dictionary);
-  const dictionaryToUpdate = removeObjectKeys(dictionaryObject, [
-    'id',
-  ]) as unknown as Partial<Dictionary>;
-
-  // Optional: run your validateDictionary on dictionaryToUpdate here
-
-  // Apply updated fields onto the existing doc
-  Object.assign(existing, dictionaryToUpdate);
-
-  // Mongoose cannot track deep Map mutations done via Object.assign, so we
-  // must explicitly mark 'content' as modified, otherwise the new versioned
-  // content is silently dropped and the document is saved unchanged.
-  existing.markModified('content');
-
-  // Save – this will trigger timestamps on parent + subdocs
-  await existing.save();
-
-  return existing;
-};
-
-/**
  * Deletes a dictionary from the database by its ID.
  * @param dictionaryId - The ID of the dictionary to delete.
  * @returns The result of the deletion operation.

@@ -96,7 +96,3 @@ export const useDictionaryDetailsSchema = (projectId: string) => {
     ),
   });
 };
-
-export type DictionaryDetailsFormData = z.infer<
-  ReturnType<typeof useDictionaryDetailsSchema>
->;

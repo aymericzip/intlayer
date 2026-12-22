@@ -46,7 +46,7 @@ export const getPosterior = (
 };
 
 /** Comparison of an arm with the control. */
-export type ArmComparison = {
+type ArmComparison = {
   /** Relative lift of the posterior means. */
   lift: number;
   /** 95 % credible interval of the relative lift. */

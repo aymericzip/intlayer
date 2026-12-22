@@ -2,7 +2,7 @@ import { logger } from '@logger';
 import type { mongo } from 'mongoose';
 
 /** What the server reports about itself, from `hello` and `buildInfo`. */
-export type MongoDBServerDetails = {
+type MongoDBServerDetails = {
   version?: string;
   replicaSetName?: string;
   /** This member's address in the replica set configuration. */

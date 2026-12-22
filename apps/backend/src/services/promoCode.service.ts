@@ -64,7 +64,7 @@ export const createPromoCode = async (body: {
 };
 
 /** Filters of the promo code list. */
-export type PromoCodeListFilters = {
+type PromoCodeListFilters = {
   affiliateId?: string;
   /** Part of the code, in any case. */
   search?: string;
@@ -98,11 +98,6 @@ export const countPromoCodes = async (
 export const getPromoCodeById = async (
   id: string
 ): Promise<PromoCodeDocument | null> => PromoCodeModel.findById(id);
-
-export const getPromoCodeByCode = async (
-  code: string
-): Promise<PromoCodeDocument | null> =>
-  PromoCodeModel.findOne({ code: code.toUpperCase() });
 
 export const updatePromoCode = async (
   id: string,

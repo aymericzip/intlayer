@@ -32,7 +32,7 @@ const SAMPLE_RATIO_MISMATCH_THRESHOLD = 0.001;
 type ArmCounts = { exposed: number; conversions: number };
 
 /** Statistics of one arm, as the contract returns them. */
-export type ArmResult = ArmCounts & {
+type ArmResult = ArmCounts & {
   value: Experiment['arms'][number]['value'];
   isControl: boolean;
   rate: number;
@@ -66,7 +66,7 @@ export type ExperimentResultsData = {
 };
 
 /** One row read from the analytics counters. */
-export type ExperimentCounterRow = {
+type ExperimentCounterRow = {
   day: string;
   variant: string;
   locale?: string;
@@ -92,7 +92,7 @@ const toDay = (date: Date): string => date.toISOString().slice(0, 10);
  * @param experiment - Arms of the experiment.
  * @param countsByArm - Exposures and conversions, by arm value.
  */
-export const computeArmResults = (
+const computeArmResults = (
   experiment: Pick<Experiment, 'arms'>,
   countsByArm: Map<string, ArmCounts>
 ): ArmResult[] => {
@@ -142,7 +142,7 @@ export const computeArmResults = (
  * @param minimumDetectableEffect - Smallest relative lift that matters.
  * @param hasSampleRatioMismatch - Whether the split is broken: no verdict then.
  */
-export const getVerdict = (
+const getVerdict = (
   arms: ArmResult[],
   requiredSample: number,
   minimumDetectableEffect: number,

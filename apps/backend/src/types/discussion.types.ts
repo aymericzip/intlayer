@@ -1,5 +1,5 @@
 import type { RenameId } from '@utils/mongoDB/types';
-import type { Document, Model, ObjectIdToString, Types } from 'mongoose';
+import type { Document, ObjectIdToString, Types } from 'mongoose';
 
 export interface Message {
   role: 'user' | 'assistant' | 'system';
@@ -44,5 +44,3 @@ export type DiscussionAPI = ObjectIdToString<
 >;
 
 export type DiscussionSchema = RenameId<Discussion>;
-export type DiscussionModelType = Model<Discussion>;
-export type DiscussionDocument = Document<unknown, {}, Discussion> & Discussion;

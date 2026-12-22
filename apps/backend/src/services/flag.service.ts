@@ -167,7 +167,7 @@ export const updateFlagRules = async (
 };
 
 /** What the rule of a running experiment copies from it. */
-export type ExperimentRuleSource = {
+type ExperimentRuleSource = {
   key: string;
   arms: { value: FlagValue; weight: number; isControl: boolean }[];
   /** Share (0..1) of the eligible audience that enters. */
@@ -182,7 +182,7 @@ export type ExperimentRuleSource = {
  * @param experiment - The experiment.
  * @param id - Id of the rule.
  */
-export const buildExperimentRule = (
+const buildExperimentRule = (
   experiment: ExperimentRuleSource,
   id: string = randomUUID()
 ): FlagRuleData => ({
@@ -396,7 +396,7 @@ export const deleteFlag = async (
   return flag;
 };
 
-export type SyncFlagDeclarationsResult = {
+type SyncFlagDeclarationsResult = {
   /** Every flag of the environment, after the synchronization. */
   flags: FlagDocument[];
   /** Flags created, or whose value fell back to the default. */

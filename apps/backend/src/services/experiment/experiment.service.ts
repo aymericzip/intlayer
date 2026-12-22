@@ -121,7 +121,7 @@ export const getExperimentKeyFromName = (name: string): string =>
  * @param input - Fields of the experiment.
  * @throws GenericError `EXPERIMENT_INVALID`.
  */
-export const assertValidExperimentInput = (
+const assertValidExperimentInput = (
   flag: Pick<Flag, 'type' | 'values' | 'defaultValue'>,
   input: Pick<
     ExperimentInput,
@@ -136,7 +136,7 @@ export const assertValidExperimentInput = (
 };
 
 /** Problem found in the fields of an experiment. */
-export type ExperimentInputIssue = { code: string; target?: string };
+type ExperimentInputIssue = { code: string; target?: string };
 
 /**
  * Problems of the fields of an experiment, checked against its flag.

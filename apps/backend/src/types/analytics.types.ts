@@ -1,5 +1,5 @@
 import type { RenameId } from '@utils/mongoDB/types';
-import type { Document, Model, Types } from 'mongoose';
+import type { Document, Types } from 'mongoose';
 
 /**
  * The kind of signal an ingested analytics event carries. Mirrors the wire
@@ -73,7 +73,6 @@ export interface AnalyticsRollup extends Document {
 }
 
 export type AnalyticsRollupSchema = RenameId<AnalyticsRollup>;
-export type AnalyticsRollupModelType = Model<AnalyticsRollup>;
 
 /**
  * One anonymous visitor for a given day. Unique per project + day + hashed
@@ -96,7 +95,6 @@ export interface AnalyticsVisitor extends Document {
 }
 
 export type AnalyticsVisitorSchema = RenameId<AnalyticsVisitor>;
-export type AnalyticsVisitorModelType = Model<AnalyticsVisitor>;
 
 /**
  * A short-lived page-view counter at sub-day resolution. The permanent daily
@@ -122,7 +120,6 @@ export interface AnalyticsShortTermRollup extends Document {
 }
 
 export type AnalyticsShortTermRollupSchema = RenameId<AnalyticsShortTermRollup>;
-export type AnalyticsShortTermRollupModelType = Model<AnalyticsShortTermRollup>;
 
 /**
  * Per-minute activity of one anonymous session on one page, kept for an hour.

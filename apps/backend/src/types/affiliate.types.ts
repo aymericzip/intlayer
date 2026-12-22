@@ -56,7 +56,6 @@ export type AffiliateReferral = AffiliateReferralData & {
   updatedAt: Date;
 };
 
-export type AffiliateReferralAPI = ObjectIdToString<AffiliateReferral>;
 export type AffiliateReferralSchema = RenameId<AffiliateReferral>;
 export type AffiliateReferralModelType = Model<AffiliateReferral>;
 export type AffiliateReferralDocument = Document<

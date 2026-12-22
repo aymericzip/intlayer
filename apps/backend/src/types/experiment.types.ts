@@ -42,7 +42,7 @@ export type ExperimentHistoryEntryData = {
 };
 
 /** Experiment of a project environment, as stored. */
-export type ExperimentData = {
+type ExperimentData = {
   key: string;
   name: string;
   hypothesis?: string;

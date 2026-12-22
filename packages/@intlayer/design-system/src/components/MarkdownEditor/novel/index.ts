@@ -58,12 +58,7 @@ export {
 } from './plugins';
 
 // Utils
-export {
-  getAllContent,
-  getPrevText,
-  getUrlFromString,
-  isValidUrl,
-} from './utils';
+export { getPrevText, getUrlFromString, isValidUrl } from './utils';
 
 // Store
 export { queryStore, rangeStore, useQuery, useRange } from './utils/atoms';
