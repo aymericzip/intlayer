@@ -98,6 +98,7 @@ export const SetupOrganizationStepForm: FC = () => {
       return (
         <>
           <Modal
+            aria-label={title.value}
             isOpen={isCreationModalOpen}
             onClose={() => setIsCreationModalOpen(false)}
             hasCloseButton

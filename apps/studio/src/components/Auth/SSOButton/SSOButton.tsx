@@ -165,6 +165,7 @@ export const SSOButton: FC<SSOButtonProps> = ({
                 </label>
                 <Input
                   id="sso-domain-input"
+                  data-autofocus
                   type="text"
                   value={inputDomain}
                   onChange={(e) => setInputDomain(e.target.value)}

@@ -261,6 +261,7 @@ export const EnvironmentsForm: FC = () => {
           content.deleteName({ name: environmentToDelete?.name ?? '' }).value
         }
         isDestructive
+        isSensitive
         isLoading={isDeleting}
       />
 

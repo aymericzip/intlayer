@@ -57,6 +57,7 @@ const AccessKeyItem: FC<{
         description={modal.deleteMessage}
         confirmLabel={modal.deleteButtonLabel.value}
         isDestructive
+        isSensitive
         isLoading={isDeleting}
         isConfirmDisabled={isLoading || !hasProjectWritePermission}
       />

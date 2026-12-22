@@ -88,6 +88,7 @@ export const AppInstallModal = () => {
 
   return (
     <Modal
+      aria-label={title.value}
       isOpen={isOpen}
       onClose={handleDismiss}
       size="sm"

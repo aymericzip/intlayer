@@ -5,12 +5,14 @@ import { cn } from '@utils/cn';
 import { cva } from 'class-variance-authority';
 import { motion as m } from 'framer-motion';
 import { X } from 'lucide-react';
-import { type FC, type ReactNode, useEffect } from 'react';
+import { type FC, type ReactNode, useId, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Button, type ButtonColor } from '../Button';
 import { Container, type ContainerProps } from '../Container';
 import { H3 } from '../Headers';
 import { ScrollFade } from '../ScrollFade';
+import { ModalContext } from './ModalContext';
+import { useModalKeyboard } from './useModalKeyboard';
 
 /**
  * Enumeration of available modal sizes
@@ -29,6 +31,14 @@ type ModalProps = {
    */
   closeButtonColor?: ButtonColor;
   title?: ReactNode;
+  /** Accessible name, needed when the modal has no `title`. */
+  'aria-label'?: string;
+  /**
+   * Lets Enter trigger the submit `FormButton` from anywhere in the modal, and
+   * shows the shortcut on it. Turn off for sensitive actions.
+   * @default true
+   */
+  isSubmittedOnEnter?: boolean;
   size?: ModalSize | `${ModalSize}`;
   /**
    * Defines if the modal content area is scrollable. The edges fade out where
@@ -51,7 +61,7 @@ type ModalProps = {
 >;
 
 const modalVariants = cva(
-  'flex cursor-default flex-col overflow-hidden shadow-sm',
+  'flex cursor-default flex-col overflow-hidden shadow-sm outline-none',
   {
     variants: {
       size: {
@@ -138,9 +148,12 @@ const MotionModal = m.create(Container);
  * ```
  *
  * Accessibility Notes:
- * - Modal receives focus when opened
- * - Background content is hidden from screen readers when modal is open
- * - ESC key closes modal (handled by browser for role="dialog")
+ * - Focus moves to `[data-autofocus]`, else to the first text field of a form,
+ *   else to the dialog; it returns to the previous element on close
+ * - Tab and Shift+Tab stay inside the modal
+ * - Enter triggers the submit `FormButton` once its form is valid
+ * - ESC key closes the modal on top
+ * - The title, or `aria-label`, names the dialog
  * - Click outside modal closes it
  * - Close button has descriptive label for screen readers
  *
@@ -160,23 +173,24 @@ export const Modal: FC<ModalProps> = ({
   isScrollable = false, // Enable the scroll of the content
   disableScroll = true, // Disable the scroll of the background
   padding = 'none', // Extract padding here
+  isSubmittedOnEnter = true,
   ...props
 }) => {
   const containerElement = useGetElementOrWindow(container);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const contextValue = useMemo(
+    () => ({ isSubmittedOnEnter }),
+    [isSubmittedOnEnter]
+  );
 
   useScrollBlockage({ key: 'modal', disableScroll: isOpen && disableScroll });
 
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isOpen && onClose) {
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [isOpen, onClose]);
+  useModalKeyboard({
+    dialogRef,
+    isOpen: isOpen && Boolean(containerElement),
+    onClose,
+  });
 
   if (!containerElement) return <></>;
 
@@ -191,7 +205,7 @@ export const Modal: FC<ModalProps> = ({
   // Padding sits inside the scroll area, so it marks the end of the content.
   const paddedContent = (
     <div className={cn('flex size-full flex-1 flex-col', contentPaddingClass)}>
-      {children}
+      <ModalContext value={contextValue}>{children}</ModalContext>
     </div>
   );
 
@@ -223,8 +237,11 @@ export const Modal: FC<ModalProps> = ({
         animate={{ scale: isOpen ? 1 : 0.5 }}
         transition={{ duration: 0.3 }}
         className={modalVariants({ size, className })}
+        ref={dialogRef}
         role="dialog"
         aria-modal
+        aria-labelledby={hasTitle && !props['aria-label'] ? titleId : undefined}
+        tabIndex={-1}
         // Force the outer container to have no padding so scrollbars hit the edge
         padding="none"
         {...props}
@@ -243,7 +260,10 @@ export const Modal: FC<ModalProps> = ({
           )}
         >
           {hasTitle && (
-            <H3 className="ms-1 mb-2 flex items-center justify-center text-lg font-bold">
+            <H3
+              id={titleId}
+              className="ms-1 mb-2 flex items-center justify-center text-lg font-bold"
+            >
               {title}
             </H3>
           )}

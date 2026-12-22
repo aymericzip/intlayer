@@ -62,6 +62,7 @@ export const CurrentProviderInfo: FC<CurrentProviderInfoProps> = ({
         description={removeSSOProvider.description}
         confirmLabel={removeSSOProvider.text.value}
         isDestructive
+        isSensitive
         isLoading={isPendingDelete}
       />
     </Container>

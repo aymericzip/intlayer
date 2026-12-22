@@ -242,6 +242,9 @@ export const KeyboardShortcut: FC<KeyboardShortcutProps> = ({
         // FIX: Check if the required shortcut is "Escape"
         const isEscapeShortcut = keys.includes('Escape');
 
+        // A modal or a list on top already used this Escape
+        if (isEscapeShortcut && event.defaultPrevented) return;
+
         // Only block if it is an input field AND the shortcut is NOT Escape
         if (isInputField && !isEscapeShortcut) {
           return;

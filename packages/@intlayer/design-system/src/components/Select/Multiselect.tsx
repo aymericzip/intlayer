@@ -358,6 +358,8 @@ const MultiSelectRoot: FC<MultiSelectProps> = ({
           if (activeIndex !== -1) {
             setActiveIndex(-1);
           } else if (open) {
+            // Keeps the modal around the list open
+            e.preventDefault();
             setOpen(false);
           }
           break;

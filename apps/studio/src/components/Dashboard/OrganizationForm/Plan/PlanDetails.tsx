@@ -75,6 +75,7 @@ export const PlanDetails: FC<PlanDetailsProps> = () => {
         description={cancelModal.message}
         confirmLabel={cancelModal.buttonLabel.value}
         isDestructive
+        isSensitive
         isLoading={isDeleting}
       />
       <div className="relative flex flex-col gap-2">

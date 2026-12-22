@@ -54,6 +54,7 @@ export const OrganizationDropdown: FC = () => {
   return organization ? (
     <>
       <Modal
+        aria-label={createNewOrganization.text.value}
         isOpen={isCreationModalOpen}
         onClose={() => setIsCreationModalOpen(false)}
         padding="md"
