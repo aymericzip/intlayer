@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { removeColor } from '@intlayer/config/logger';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { checkFlagContent, formatFlagContentIssue } from './checkFlagContent';
 
@@ -34,7 +35,12 @@ describe('checkFlagContent', () => {
       },
       { kind: 'unknown-dictionary', dictionaryKey: 'missing', flagKey: 'copy' },
     ]);
-    expect(formatFlagContentIssue(issues[0]!)).toContain('no variant "calm"');
+    expect(
+      issues.map((issue) => removeColor(formatFlagContentIssue(issue)))
+    ).toEqual([
+      'The dictionary cta has no variant calm for the value "calm" of the flag copy: these visitors see the default content',
+      'The dictionary missing follows the flag copy but is not declared',
+    ]);
   });
 
   it('finds nothing when every value has its variant', () => {
