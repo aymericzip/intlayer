@@ -11,6 +11,7 @@ import type {
 import {
   deleteRecords,
   getRecord,
+  importRecords,
   insertRecords,
   listRecords,
   type RecordOperationContext,
@@ -19,7 +20,13 @@ import {
   upsertRecordVariant,
 } from './databaseRecord.service';
 import { getTestTableContext } from './databaseTestFixtures';
-import type { RecordStore } from './recordStore';
+import type {
+  OutgoingReference,
+  RecordStore,
+  ReferenceEntry,
+  UniqueKeyEntry,
+  UniqueKeyValue,
+} from './recordStore';
 
 vi.mock('./databaseStorage.service', () => ({
   reserveStorage: vi.fn(async () => undefined),
@@ -117,29 +124,28 @@ const createMemoryStore = (scope: DatabaseScope) => {
           reference.toTable === toTable &&
           toIds.some((toId) => isSameId(reference.toId, toId))
       ),
-    replaceOutgoingReferences: async (
+    insertOutgoingReferences: async (
       fromTable: string,
-      fromId: Types.ObjectId,
-      held: Omit<
-        ReferenceDocument,
-        'projectId' | 'environmentId' | 'fromTable' | 'fromId'
-      >[]
+      entries: ReferenceEntry[]
     ) => {
-      for (const reference of references.filter(
-        (candidate) =>
-          candidate.fromTable === fromTable &&
-          isSameId(candidate.fromId, fromId)
-      )) {
-        references.splice(references.indexOf(reference), 1);
-      }
       references.push(
-        ...held.map((reference) => ({
-          ...reference,
+        ...entries.map((entry) => ({
+          ...entry,
           projectId: scope.projectId,
           environmentId: scope.environmentId,
           fromTable,
-          fromId,
         }))
+      );
+    },
+    replaceOutgoingReferences: async (
+      fromTable: string,
+      fromId: Types.ObjectId,
+      held: OutgoingReference[]
+    ) => {
+      await store.deleteOutgoingReferences(fromTable, [fromId]);
+      await store.insertOutgoingReferences(
+        fromTable,
+        held.map((reference) => ({ ...reference, fromId }))
       );
     },
     deleteOutgoingReferences: async (
@@ -154,49 +160,63 @@ const createMemoryStore = (scope: DatabaseScope) => {
         references.splice(references.indexOf(reference), 1);
       }
     },
-    replaceUniqueKeys: async (
-      table: string,
-      recordId: Types.ObjectId,
-      keys: Pick<UniqueKeyDocument, 'field' | 'locale' | 'value'>[]
-    ) => {
-      const conflict = keys.find((key) =>
-        uniqueKeys.some(
+    insertUniqueKeys: async (table: string, entries: UniqueKeyEntry[]) => {
+      const previousCount = uniqueKeys.length;
+
+      for (const entry of entries) {
+        const isHeld = uniqueKeys.some(
           (existing) =>
             existing.table === table &&
-            existing.field === key.field &&
-            existing.locale === key.locale &&
-            existing.value === key.value &&
-            !isSameId(existing.recordId, recordId)
-        )
-      );
+            existing.field === entry.field &&
+            existing.locale === entry.locale &&
+            existing.value === entry.value
+        );
 
-      if (conflict) throw Object.assign(new Error('E11000'), { code: 11000 });
+        if (isHeld) {
+          uniqueKeys.length = previousCount;
+          throw Object.assign(new Error('E11000'), { code: 11000 });
+        }
 
-      for (const existing of uniqueKeys.filter(
-        (candidate) =>
-          candidate.table === table && isSameId(candidate.recordId, recordId)
-      )) {
-        uniqueKeys.splice(uniqueKeys.indexOf(existing), 1);
-      }
-      uniqueKeys.push(
-        ...keys.map((key) => ({
-          ...key,
+        uniqueKeys.push({
+          ...entry,
           projectId: scope.projectId,
           environmentId: scope.environmentId,
           table,
-          recordId,
-        }))
+        });
+      }
+    },
+    replaceUniqueKeys: async (
+      table: string,
+      recordId: Types.ObjectId,
+      keys: UniqueKeyValue[]
+    ) => {
+      const previousKeys = uniqueKeys.filter(
+        (candidate) =>
+          candidate.table === table && isSameId(candidate.recordId, recordId)
       );
+
+      await store.deleteUniqueKeys(table, [recordId]);
+      try {
+        await store.insertUniqueKeys(
+          table,
+          keys.map((key) => ({ ...key, recordId }))
+        );
+      } catch (error) {
+        uniqueKeys.push(...previousKeys);
+        throw error;
+      }
     },
     findUniqueConflict: async (
       table: string,
-      keys: Pick<UniqueKeyDocument, 'field' | 'locale' | 'value'>[],
-      recordId: Types.ObjectId
+      keys: UniqueKeyValue[],
+      recordIds: Types.ObjectId[]
     ) =>
       uniqueKeys.find(
         (existing) =>
           existing.table === table &&
-          !isSameId(existing.recordId, recordId) &&
+          !recordIds.some((recordId) =>
+            isSameId(existing.recordId, recordId)
+          ) &&
           keys.some(
             (key) =>
               key.field === existing.field && key.value === existing.value
@@ -290,6 +310,71 @@ describe('record writes', () => {
 
     expect(error.code).toBe('REFERENCE_NOT_FOUND');
     expect(error.details.field).toBe('authorId');
+  });
+
+  it('inserts a batch with one write per collection', async () => {
+    const authorId = await insertOne('author', { name: 'Ada' });
+    const insertStoredRecords = vi.spyOn(memory.store, 'insertRecords');
+    const insertUniqueKeys = vi.spyOn(memory.store, 'insertUniqueKeys');
+    const insertReferences = vi.spyOn(memory.store, 'insertOutgoingReferences');
+    const ids = await insertRecords(
+      operationContext,
+      'post',
+      ['a', 'b', 'c'].map((slug) => ({ title: slug, slug, authorId })),
+      {}
+    );
+
+    expect(insertStoredRecords).toHaveBeenCalledTimes(1);
+    expect(insertUniqueKeys).toHaveBeenCalledTimes(1);
+    expect(insertReferences).toHaveBeenCalledTimes(1);
+    expect(
+      memory.records
+        .filter((record) => record.table === 'post')
+        .map((record) => [record._id.toHexString(), record.data.slug])
+    ).toEqual([
+      [ids[0], 'a'],
+      [ids[1], 'b'],
+      [ids[2], 'c'],
+    ]);
+    expect(
+      memory.references.map((reference) => reference.fromId.toHexString())
+    ).toEqual(ids);
+  });
+
+  it('refuses a unique value repeated in a batch', async () => {
+    const error = await catchDatabaseError(() =>
+      insertRecords(
+        operationContext,
+        'post',
+        [
+          { title: 'A', slug: 'same' },
+          { title: 'B', slug: 'same' },
+        ],
+        {}
+      )
+    );
+
+    expect(error.code).toBe('UNIQUE_CONSTRAINT_FAILED');
+    expect(error.details.field).toBe('slug');
+    expect(memory.records).toHaveLength(0);
+  });
+
+  it('counts an imported record once when its transaction runs again', async () => {
+    const { withTransaction } = memory.store;
+
+    // The driver runs the callback again after a transient error
+    memory.store.withTransaction = async (work) => {
+      await withTransaction(work);
+      memory.records.length = 0;
+
+      return withTransaction(work);
+    };
+
+    const { report } = await importRecords(operationContext, 'tag', 'upsert', [
+      { label: 'News' },
+    ]);
+
+    expect(report).toEqual({ inserted: 1, replaced: 0, skipped: 0, failed: 0 });
   });
 
   it('refuses a duplicate unique value', async () => {

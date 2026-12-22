@@ -22,11 +22,7 @@ import {
 } from '@intlayer/db/core';
 import type { Locale } from '@intlayer/types/allLocales';
 import { mongo, Types } from 'mongoose';
-import type {
-  DatabaseActor,
-  RecordDocument,
-  ReferenceDocument,
-} from '@/types/database.types';
+import type { DatabaseActor, RecordDocument } from '@/types/database.types';
 import { adjustTableCounters, reserveStorage } from './databaseStorage.service';
 import { clearTableRecords } from './databaseTable.service';
 import {
@@ -53,7 +49,12 @@ import {
   loadIncludedRelations,
 } from './recordInclude';
 import { type RecordReadOptions, toRecordAPI } from './recordRead';
-import { isDuplicateKeyError, type RecordStore } from './recordStore';
+import {
+  isDuplicateKeyError,
+  type OutgoingReference,
+  type RecordStore,
+  type UniqueKeyValue,
+} from './recordStore';
 import type { TableContext } from './tableContext';
 
 /** What every record operation needs: storage, tables, author and quota. */
@@ -179,12 +180,7 @@ const assertReferencesExist = async (
 };
 
 /** Stored form of the references of a record. */
-const toReferenceEntries = (
-  references: HeldReference[]
-): Omit<
-  ReferenceDocument,
-  'projectId' | 'environmentId' | 'fromTable' | 'fromId'
->[] =>
+const toReferenceEntries = (references: HeldReference[]): OutgoingReference[] =>
   references.flatMap((reference) => {
     const toId = toRecordObjectId(reference.toId);
 
@@ -200,24 +196,26 @@ const toReferenceEntries = (
       : [];
   });
 
-/** Writes the `unique` values of a record, or answers `UNIQUE_CONSTRAINT_FAILED`. */
-const writeUniqueKeys = async (
+/**
+ * Runs a write of `unique` values, and answers `UNIQUE_CONSTRAINT_FAILED`
+ * when another record holds one of them.
+ */
+const withUniqueConflict = async (
   store: RecordStore,
   context: TableContext,
-  recordId: Types.ObjectId,
-  data: PlainObject
+  recordIds: Types.ObjectId[],
+  keys: UniqueKeyValue[],
+  write: () => Promise<void>
 ): Promise<void> => {
-  const keys = getUniqueKeys(context, data);
-
   try {
-    await store.replaceUniqueKeys(context.definition.name, recordId, keys);
+    await write();
   } catch (error) {
     if (!isDuplicateKeyError(error)) throw error;
 
     const conflict = await store.findUniqueConflict(
       context.definition.name,
       keys,
-      recordId
+      recordIds
     );
 
     throw new DatabaseError(
@@ -238,90 +236,132 @@ export type RecordWriteOptions = {
   locale?: Locale;
 };
 
+/** Record to insert, with its id when the caller sets it. */
+type RecordInsertion = { input: PlainObject; recordId?: Types.ObjectId };
+
 /**
- * Inserts one record: validation, references, unique values, storage quota
- * and counters, in the transaction of `operationContext.store`.
+ * Inserts records of one table: validation, references, unique values,
+ * storage quota and counters, in the transaction of `operationContext.store`.
+ * Each collection is written once, whatever the number of records.
  */
-export const insertOneRecord = async (
+const insertManyRecords = async (
   operationContext: RecordOperationContext,
   context: TableContext,
-  input: PlainObject,
-  options: RecordWriteOptions & { recordId?: Types.ObjectId }
-): Promise<RecordDocument> => {
+  insertions: RecordInsertion[],
+  options: RecordWriteOptions
+): Promise<RecordDocument[]> => {
   const { store, actor, storageLimitBytes } = operationContext;
   const table = context.definition.name;
   const now = new Date();
 
   assertWritable(context);
 
-  const prepared = prepareRecordData({
-    context,
-    input,
-    mode: 'insert',
-    locale: options.locale,
-    now,
+  const records = insertions.map(({ input, recordId }): RecordDocument => {
+    const recordWithoutSize: Omit<RecordDocument, 'sizeBytes'> = {
+      _id: recordId ?? new Types.ObjectId(),
+      projectId: store.scope.projectId,
+      environmentId: store.scope.environmentId,
+      table,
+      variantOf: null,
+      ...prepareRecordData({
+        context,
+        input,
+        mode: 'insert',
+        locale: options.locale,
+        now,
+      }),
+      schemaVersion: context.document.version,
+      schemaValid: true,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: actor,
+      updatedBy: actor,
+    };
+
+    return {
+      ...recordWithoutSize,
+      sizeBytes: measureRecord(table, recordWithoutSize),
+    };
   });
-  const references = getHeldReferences(context, prepared.data);
+  const recordIds = records.map((record) => record._id);
+  const heldReferences = records.map((record) =>
+    getHeldReferences(context, record.data)
+  );
+  const uniqueKeys = records.flatMap((record) =>
+    getUniqueKeys(context, record.data).map((key) => ({
+      ...key,
+      recordId: record._id,
+    }))
+  );
+  const storageBytes = records.reduce(
+    (total, record) => total + record.sizeBytes,
+    0
+  );
 
-  await assertReferencesExist(store, table, references);
-
-  const recordWithoutSize: Omit<RecordDocument, 'sizeBytes'> = {
-    _id: options.recordId ?? new Types.ObjectId(),
-    projectId: store.scope.projectId,
-    environmentId: store.scope.environmentId,
-    table,
-    variantOf: null,
-    ...prepared,
-    schemaVersion: context.document.version,
-    schemaValid: true,
-    createdAt: now,
-    updatedAt: now,
-    createdBy: actor,
-    updatedBy: actor,
-  };
-  const record: RecordDocument = {
-    ...recordWithoutSize,
-    sizeBytes: measureRecord(table, recordWithoutSize),
-  };
-
-  await writeUniqueKeys(store, context, record._id, record.data);
+  await assertReferencesExist(store, table, heldReferences.flat());
+  await withUniqueConflict(store, context, recordIds, uniqueKeys, () =>
+    store.insertUniqueKeys(table, uniqueKeys)
+  );
   await reserveStorage(
     store.scope.organizationId,
-    record.sizeBytes,
+    storageBytes,
     storageLimitBytes,
     store.session
   );
 
   try {
-    await store.insertRecords([record]);
+    await store.insertRecords(records);
   } catch (error) {
     if (!store.session) {
-      await store.deleteUniqueKeys(table, [record._id]);
-      await reserveStorage(store.scope.organizationId, -record.sizeBytes, null);
+      await store.deleteUniqueKeys(table, recordIds);
+      await reserveStorage(store.scope.organizationId, -storageBytes, null);
     }
     if (isDuplicateKeyError(error)) {
+      const ids = recordIds.map((recordId) => recordId.toHexString());
+
       throw new DatabaseError(
         'INVALID_ARGUMENTS',
-        { table, id: record._id.toHexString() },
-        `A record with id "${record._id.toHexString()}" already exists.`
+        { table, id: ids.join(', ') },
+        `A record with id "${ids.join('", "')}" already exists.`
       );
     }
     throw error;
   }
 
-  await store.replaceOutgoingReferences(
+  await store.insertOutgoingReferences(
     table,
-    record._id,
-    toReferenceEntries(references)
+    records.flatMap((record, index) =>
+      toReferenceEntries(heldReferences[index] ?? []).map((reference) => ({
+        ...reference,
+        fromId: record._id,
+      }))
+    )
   );
   await adjustTableCounters(
     store.scope,
     table,
-    { recordCount: 1, storageBytes: record.sizeBytes },
+    { recordCount: records.length, storageBytes },
     store.session
   );
 
-  return record;
+  return records;
+};
+
+/** Inserts one record, in the transaction of `operationContext.store`. */
+export const insertOneRecord = async (
+  operationContext: RecordOperationContext,
+  context: TableContext,
+  input: PlainObject,
+  options: RecordWriteOptions & { recordId?: Types.ObjectId }
+): Promise<RecordDocument> => {
+  const [record] = await insertManyRecords(
+    operationContext,
+    context,
+    [{ input, recordId: options.recordId }],
+    options
+  );
+
+  return record as RecordDocument;
 };
 
 /** Options of an update. */
@@ -363,7 +403,11 @@ export const updateStoredRecord = async (
 
   if (referencesChanged) await assertReferencesExist(store, table, references);
 
-  await writeUniqueKeys(store, context, previous._id, prepared.data);
+  const uniqueKeys = getUniqueKeys(context, prepared.data);
+
+  await withUniqueConflict(store, context, [previous._id], uniqueKeys, () =>
+    store.replaceUniqueKeys(table, previous._id, uniqueKeys)
+  );
   await reserveStorage(
     store.scope.organizationId,
     sizeBytes - previousSizeBytes,
@@ -873,22 +917,18 @@ export const insertRecords = async (
     );
   }
 
-  return operationContext.store.withTransaction(async (store) => {
-    const ids: string[] = [];
+  if (records.length === 0) return [];
 
-    for (const record of records) {
-      const inserted = await insertOneRecord(
-        withStore(operationContext, store),
-        context,
-        record,
-        options
-      );
+  const inserted = await operationContext.store.withTransaction((store) =>
+    insertManyRecords(
+      withStore(operationContext, store),
+      context,
+      records.map((input) => ({ input })),
+      options
+    )
+  );
 
-      ids.push(inserted._id.toHexString());
-    }
-
-    return ids;
-  });
+  return inserted.map((record) => record._id.toHexString());
 };
 
 /**
@@ -1577,7 +1617,6 @@ export const importRecords = async (
             data,
             {}
           );
-          report.replaced += 1;
         } else {
           await insertOneRecord(
             transactionContext,
@@ -1585,9 +1624,10 @@ export const importRecords = async (
             data,
             objectId ? { recordId: objectId } : {}
           );
-          report.inserted += 1;
         }
       });
+      // Counted once committed: the driver may run the transaction again
+      report[existing ? 'replaced' : 'inserted'] += 1;
     } catch (error) {
       report.failed += 1;
       failures.push({
