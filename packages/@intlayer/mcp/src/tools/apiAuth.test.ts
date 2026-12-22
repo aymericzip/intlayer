@@ -1,11 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
-const { getOAuth2AccessToken } = vi.hoisted(() => ({
+const { getOAuth2AccessToken, getIntlayerAPI } = vi.hoisted(() => ({
   getOAuth2AccessToken: vi.fn(),
+  getIntlayerAPI: vi.fn(),
 }));
 
 vi.mock('@intlayer/api', () => ({
-  getIntlayerAPI: () => ({ oAuth: { getOAuth2AccessToken } }),
+  getIntlayerAPI: (...parameters: unknown[]) => {
+    getIntlayerAPI(...parameters);
+    return { oAuth: { getOAuth2AccessToken } };
+  },
 }));
 
 vi.mock('@intlayer/config/built', () => ({
@@ -19,6 +23,7 @@ vi.mock('@intlayer/config/secrets', () => ({
 
 import { mcpRequestContext } from '../server/requestContext';
 import {
+  type APIToolsOptions,
   clearAccessTokenCache,
   getAccessToken,
   getAuthenticatedAPI,
@@ -124,5 +129,38 @@ describe('getAuthenticatedAPI', () => {
       ).resolves.toBeDefined();
     });
     expect(getOAuth2AccessToken).not.toHaveBeenCalled();
+  });
+
+  describe('with a local session', () => {
+    const options = {
+      allowEnvironmentCredentials: true,
+      getLocalSession: async () => ({
+        sessionToken: 'clisession_local',
+        studio: { backendURL: 'https://self-hosted.example' },
+      }),
+    } as APIToolsOptions;
+
+    it('comes before the environment credentials, on its own backend', async () => {
+      await getAuthenticatedAPI({}, options);
+
+      expect(getIntlayerAPI).toHaveBeenCalledExactlyOnceWith(
+        { headers: { Authorization: 'Bearer clisession_local' } },
+        { studio: { backendURL: 'https://self-hosted.example' } }
+      );
+    });
+
+    it('never replaces the token sent by the caller', async () => {
+      await mcpRequestContext.run({ accessToken: 'caller-token' }, () =>
+        getAuthenticatedAPI(
+          {},
+          { ...options, allowEnvironmentCredentials: false }
+        )
+      );
+
+      expect(getIntlayerAPI).toHaveBeenLastCalledWith(
+        { headers: { Authorization: 'Bearer caller-token' } },
+        expect.anything()
+      );
+    });
   });
 });

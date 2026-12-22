@@ -5,7 +5,10 @@ export type CliSessionToken = {
   token: string;
   userId: Types.ObjectId;
   organizationId: string;
-  projectId: string;
+  /** null until a project is selected (ex: after switching organization). */
+  projectId: string | null;
+  /** null = production (default environment). */
+  environmentId?: string | null;
   expiresAt: Date;
 };
 
@@ -14,7 +17,8 @@ export const cliSessionTokenSchema = new Schema<CliSessionToken>(
     token: { type: String, required: true, unique: true },
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     organizationId: { type: String, required: true },
-    projectId: { type: String, required: true },
+    projectId: { type: String, default: null },
+    environmentId: { type: String, default: null },
     expiresAt: { type: Date, required: true },
   },
   { timestamps: true }

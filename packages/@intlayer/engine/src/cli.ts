@@ -7,6 +7,7 @@ export * from './init/editorSetup';
 export {
   type StudioCredentials,
   enableEditorInConfig,
+  findEnvFile,
   setAiInConfig,
   setupStudioCredentials,
   writeStudioCredentialsToEnv,

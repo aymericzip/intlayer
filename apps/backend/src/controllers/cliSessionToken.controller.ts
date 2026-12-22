@@ -7,7 +7,7 @@ import { mapUserToAPI } from '@utils/mapper/user';
 import { formatResponse, type ResponseData } from '@utils/responseData';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { OrganizationAPI } from '@/types/organization.types';
-import type { ProjectAPI } from '@/types/project.types';
+import type { EnvironmentAPI, ProjectAPI } from '@/types/project.types';
 import type { UserAPI } from '@/types/user.types';
 
 export type CreateCliSessionTokenResult = ResponseData<{
@@ -19,6 +19,7 @@ type CliSessionMe = {
   project: ProjectAPI;
   user: UserAPI | null;
   organization: OrganizationAPI | null;
+  environment: EnvironmentAPI | null;
 };
 
 export type GetCliSessionMeResult = ResponseData<CliSessionMe>;
@@ -76,7 +77,7 @@ export const createCliSessionTokenHandler = async (
 };
 
 /**
- * Returns the user, organization and project bound to the CLI session.
+ * Returns the user, organization, project and environment bound to the CLI session.
  * Used by the CLI to verify the session token and check config consistency,
  * and by the local editor to show who is signed in.
  */
@@ -84,7 +85,7 @@ export const getCliSessionMeHandler = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, user, organization } = request.session || {};
+  const { project, user, organization, environment } = request.session || {};
 
   if (!project) {
     return ErrorHandler.handleGenericErrorResponse(
@@ -109,6 +110,7 @@ export const getCliSessionMeHandler = async (
           project: mapProjectToAPI(projectData),
           user: mapUserToAPI(user ?? null),
           organization: mapOrganizationToAPI(organization ?? null),
+          environment: environment ?? null,
         },
       })
     );
