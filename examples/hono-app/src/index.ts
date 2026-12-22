@@ -41,9 +41,11 @@ app.get('/error', (c) => {
 });
 
 // Server
+const port = Number(process.env.PORT ?? 3000);
+
 serve({
   fetch: app.fetch,
-  port: 3000,
+  port,
 });
 
-console.log('Listening on port 3000');
+console.log(`Listening on port ${port}`);

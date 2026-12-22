@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun check && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.ts",
+    "build": "intlayer build && bun check && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.ts",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
     "start": "bun intlayer live 3006:4006 --with 'vite preview --port 4006 --strictPort'",

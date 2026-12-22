@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   i18n: {
-    locales: ['en', 'de'],
+    locales: ['en', 'es'],
     defaultLocale: 'en',
   },
 };

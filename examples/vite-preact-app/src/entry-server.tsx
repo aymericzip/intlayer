@@ -6,7 +6,7 @@ import {
 } from 'intlayer';
 import { LocationProvider } from 'preact-iso';
 import prerender, { locationStub } from 'preact-iso/prerender';
-import { App } from './App';
+import { App } from './app';
 import { getNotFoundHead } from './utils/getNotFoundHead';
 import { getShowcaseHead } from './utils/getShowcaseHead';
 import { type HeadTag, renderHeadTags } from './utils/headTags';

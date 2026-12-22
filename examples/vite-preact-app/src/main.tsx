@@ -1,6 +1,6 @@
 import { hydrate, render } from 'preact';
 import { LocationProvider } from 'preact-iso';
-import { App } from './App';
+import { App } from './app';
 import { ROUTED_LINK_PATTERN } from './features/flags/forcedFlags';
 import './index.css';
 

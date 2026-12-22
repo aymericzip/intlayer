@@ -5,7 +5,7 @@
     "description": "Ceci est la page d'accueil."
   },
   "LocaleSwitcher": {
-    "switchLocale": "Passer à {locale, select, de {Allemand} en {Anglais} other {Inconnu}}"
+    "switchLocale": "Passer à {locale, select, en {Anglais} es {Espagnol} fr {Français} other {Inconnu}}"
   },
   "PageLayout": {
     "pageTitle": "next-intl"
