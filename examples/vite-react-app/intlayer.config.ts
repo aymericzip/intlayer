@@ -4,65 +4,107 @@ import { z } from 'zod';
 
 const config: IntlayerConfig = {
   internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.ITALIAN],
+    // Same locales as intlayer.org
+    locales: [
+      Locales.ENGLISH,
+      Locales.FRENCH,
+      Locales.RUSSIAN,
+      Locales.JAPANESE,
+      Locales.KOREAN,
+      Locales.CHINESE,
+      Locales.SPANISH,
+      Locales.GERMAN,
+      Locales.ARABIC,
+      Locales.ITALIAN,
+      Locales.ENGLISH_UNITED_KINGDOM,
+      Locales.PORTUGUESE,
+      Locales.HINDI,
+      Locales.TURKISH,
+      Locales.POLISH,
+      Locales.INDONESIAN,
+      Locales.VIETNAMESE,
+      Locales.UKRAINIAN,
+      Locales.HEBREW_ISRAEL,
+    ],
     defaultLocale: Locales.ENGLISH,
   },
+
+  routing: {
+    // `/` serves English, `/fr`, `/es`, `/he-IL`… the other locales
+    mode: 'prefix-no-default',
+    storage: ['cookie', 'localStorage'],
+  },
+
+  // Project access key: needed by the visual editor, Live Content, analytics
+  // and the database. Every card that needs it explains what to do without it.
   auth: {
     applicationURL: 'http://localhost:5173',
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
+
   editor: {
     enabled: true,
     url: 'http://localhost:8000',
   },
+
+  // Local Studio and backend of the monorepo
   studio: {
     url: 'http://localhost:3000',
     backendURL: 'http://localhost:3100',
   },
+
+  // `intlayer live` streams the Studio changes (dictionaries, feature flags)
   liveContent: {
-    // `intlayer live` streams the CMS changes (dictionaries, feature flags)
     enabled: true,
   },
+
   ai: {
     provider: 'openai',
     model: 'gpt-5.6-terra',
     apiKey: process.env.OPENAI_API_KEY,
-    applicationContext: 'This is a test application',
-    dataSerialization: 'json',
+    applicationContext:
+      'Showcase of every Intlayer feature, built with Vite and React',
   },
-  log: {
-    mode: 'verbose',
-  },
+
   dictionary: {
     location: 'hybrid',
+    // Default mode. The import modes card overrides it per dictionary.
     importMode: 'dynamic',
   },
-  compiler: {
-    enabled: false,
-    saveComponents: true,
-  },
-  routing: {
-    storage: ['cookie', 'localStorage', 'header'],
-  },
+
   build: {
-    optimize: true,
     minify: true,
     purge: true,
   },
 
+  content: [
+    // ICU message files: `locales/icu-messages/en.json` → key `icu-messages`
+    {
+      format: 'icu',
+      content: ({ locale, key }) => `/locales/${key}/${locale}.json`,
+      name: 'ICU messages',
+    },
+    // gettext catalogs: `locale-po/po-messages.fr.po` → key `po-messages`
+    {
+      format: 'po',
+      content: ({ locale, key }) => `/locale-po/${key}.${locale}.po`,
+      name: 'PO catalogs',
+    },
+  ],
+
   // Feature flags: read with `useFlag` from `react-intlayer/flags`, edited in
-  // `.intlayer/flag/flags.json` or in the CMS while `intlayer live` runs.
+  // `.intlayer/flag/flags.json` or in Studio while `intlayer live` runs.
   flags: {
-    'show-benchmark': {
+    'new-checkout': {
       type: 'boolean',
       default: false,
-      description: 'Shows the content nodes benchmark table',
+      description: 'Shows the new checkout flow in the feature flags card',
     },
-    'card-theme': {
+    'card-accent': {
       type: 'string',
-      values: ['indigo', 'emerald', 'amber'],
-      default: 'indigo',
+      values: ['framework', 'emerald', 'amber'],
+      default: 'framework',
       description: 'Accent color of the feature flags card',
     },
     'cta-copy': {
@@ -75,11 +117,11 @@ const config: IntlayerConfig = {
 
   experiments: {
     // A/B test: half of the visitors see the `urgent` variant of the
-    // `feature-flags-cta` dictionary, the same one on every visit. Force an
-    // arm with `?intlayer_force=cta-copy:urgent`.
+    // `experiment-cta` dictionary, the same one on every visit. Force an arm
+    // with `?intlayer_force=cta-copy:urgent`.
     'cta-copy': {
       flag: 'cta-copy',
-      dictionaries: ['feature-flags-cta'],
+      dictionaries: ['experiment-cta'],
       rules: [
         {
           kind: 'experiment',
@@ -90,9 +132,11 @@ const config: IntlayerConfig = {
   },
 
   schemas: {
-    user: z.object({
-      name: z.string(),
-      age: z.number(),
+    // Validates the `schema-profile` dictionary (content files card)
+    profile: z.object({
+      name: z.string().min(1),
+      role: z.string(),
+      yearsOfExperience: z.number().int().nonnegative(),
     }),
 
     // Intlayer Database: the schemas listed in `database.tables` become tables.
@@ -120,6 +164,7 @@ const config: IntlayerConfig = {
       body: z.string().max(2000),
     }),
   },
+
   database: {
     tables: {
       author: {
@@ -148,28 +193,6 @@ const config: IntlayerConfig = {
       },
     },
   },
-  content: [
-    {
-      content: '/src/**/*.content.*',
-    },
-    {
-      content: '/compiler/**/*.content.*',
-    },
-    {
-      code: '**/*',
-      content: (ctx) => `./${ctx.fileName}.content.ts`,
-      fill: './{{fileName}}.content.ts',
-    },
-    {
-      format: 'icu',
-      content: ({ locale }) => `./locales/${locale}.json`,
-      name: 'ICU-content',
-    },
-    {
-      content: ({ locale }) => `./locale-po/index.${locale}.po`,
-      name: 'PO-content',
-    },
-  ],
 };
 
 export default config;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Contenu HTML avec composants personnalisés"
 description: "Déclarez du contenu HTML dans Intlayer et remplacez les balises par vos composants au rendu, pour du texte riche traduit sans dangerouslySetInnerHTML."
@@ -22,6 +22,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
@@ -213,18 +216,20 @@ Lorsque vous accédez au contenu via `useIntlayer`, les nœuds HTML sont déjà 
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular utilise la directive `[innerHTML]` pour rendre le contenu HTML.
+    Angular rend le contenu HTML avec `[innerHTML]` et `useTrustedHTML()`, qui garde vos balises personnalisées et les rend avec vos composants. Voir [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 

@@ -3,20 +3,37 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "_postinstall": "nuxt prepare",
-    "build": "nuxt build",
+    "build": "intlayer build && nuxt build",
+    "typecheck": "nuxt typecheck",
     "dev": "nuxt dev",
-    "generate": "nuxt generate",
-    "preview": "nuxt preview"
+    "preview": "PORT=4202 node .output/server/index.mjs",
+    "start": "bun intlayer live 3001:4202 --with 'PORT=4202 node .output/server/index.mjs'",
+    "start:editor": "bun intlayer-editor start -e development --with 'nuxt dev'",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/vue-i18n": "workspace:*",
     "intlayer": "workspace:*",
     "nuxt": "4.7.1",
+    "shiki": "4.6.1",
     "vue": "3.5.48",
+    "vue-i18n": "11.5.2",
     "vue-intlayer": "workspace:*",
-    "vue-router": "5.7.6"
+    "vue-router": "5.7.6",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "nuxt-intlayer": "workspace:*"
+    "@intlayer/ai": "workspace:*",
+    "@intlayer/nuxtjs-i18n": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^26",
+    "intlayer-editor": "workspace:*",
+    "nuxt-intlayer": "workspace:*",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vue-tsc": "3.4.3"
   }
 }

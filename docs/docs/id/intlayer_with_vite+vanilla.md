@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "i18n Vite + Vanilla JS: panduan terjemahan lengkap"
 description: "Siapkan Intlayer di aplikasi Vite tanpa framework: terjemahkan DOM, ganti locale, dan simpan konten bertipe di file .content."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
@@ -281,7 +284,8 @@ import "./app.js";
 Jika Anda juga menggunakan deklarasi konten `md()` (Markdown), instal juga perender markdown:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "vanilla-intlayer";
+import { installIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
@@ -406,6 +410,12 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```typescript
 > img.alt = content.viteLogoLabel.value;
 > ```
+>
+> Agar teks tetap dapat diedit di editor visual, sisipkan `toHTML()` miliknya dengan `innerHTML`: teks yang di-escape, dibungkus dalam selektor editor di dalam iframe editor.
+>
+> ```typescript
+> title.innerHTML = content.title.toHTML();
+> ```
 
 </Step>
 <Step number={8} title="Ubah Bahasa Konten Anda" isOptional={true}>
@@ -471,31 +481,31 @@ export default appContent;
 Kompilasi dan masukkan HTML:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import {
-  compileMarkdown,
-  installIntlayerMarkdown,
-  useIntlayer,
-} from "vanilla-intlayer";
+import { useIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayerMarkdown();
 
 const content = useIntlayer("app").onChange((newContent) => {
   const el = document.querySelector<HTMLDivElement>(".edit-note")!;
-  el.innerHTML = compileMarkdown(String(newContent.editNote));
+  el.innerHTML = newContent.editNote.toHTML();
 });
 
 document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
-  compileMarkdown(String(content.editNote));
+  content.editNote.toHTML();
 ```
 
 > [!TIP]
-> `String(content.editNote)` memanggil `toString()` pada `IntlayerNode` yang mengembalikan string Markdown mentah. Berikan itu ke `compileMarkdown` untuk mendapatkan string HTML, lalu pasang melalui `innerHTML`.
+> `content.editNote.toHTML()` mengembalikan Markdown yang dirender ke HTML, dengan komponen dari `installIntlayerMarkdown`. Di dalam editor visual, hasilnya dibungkus dalam selektor yang membuat konten dapat diedit. `String(content.editNote)` mengembalikan Markdown mentah, untuk diteruskan ke `compileMarkdown` (`vanilla-intlayer/markdown`).
 
 > [!WARNING]
 > Hanya gunakan `innerHTML` dengan konten tepercaya. Jika markdown berasal dari input pengguna, bersihkan terlebih dahulu (misalnya dengan DOMPurify). Anda dapat menginstal perender pembersih secara dinamis:
 >
 > ```typescript
-> import { installIntlayerMarkdownDynamic } from "vanilla-intlayer";
+> import {
+>   compileMarkdown,
+>   installIntlayerMarkdownDynamic,
+> } from "vanilla-intlayer/markdown";
 >
 > await installIntlayerMarkdownDynamic(async () => {
 >   const DOMPurify = await import("dompurify");

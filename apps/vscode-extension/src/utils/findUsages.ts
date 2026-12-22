@@ -1,5 +1,5 @@
 import { dirname, extname, resolve } from 'node:path';
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
+import { getDeclarationExtensions } from '@intlayer/config/utils';
 import {
   ALL_FIELDS_USED,
   analyzeCompilerTextFieldUsages,
@@ -84,7 +84,9 @@ export const listProjectSourceFiles = async (
     ...patterns
       .filter((pattern) => pattern.startsWith('!'))
       .map((pattern) => pattern.slice(1)),
-    ...FILE_EXTENSIONS.map((extension) => `**/*${extension}`),
+    ...getDeclarationExtensions(content?.rules).map(
+      (extension) => `**/*${extension}`
+    ),
   ];
 
   const searchRoots = new Set(

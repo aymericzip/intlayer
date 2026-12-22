@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Preact i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Vite and Preact app: typed per-component content, a locale switcher, localized routes and small bundles."
@@ -18,6 +18,15 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Document the root `<Suspense>` that `importMode: 'dynamic'` needs"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Use content rules instead of `contentDir` and `compiler.output`"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Use `localize` for localized links and navigation"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Update Solid useIntlayer API usage to direct property access"
@@ -82,10 +91,10 @@ Connecting massive JSON files to components can lead to performance and reactivi
 </Accordion>
 <Accordion header="Scaling with none-dev">
 
-More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and a **[full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
+More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
-- [full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -125,9 +134,9 @@ More than just an i18n solution, Intlayer provides a **self-hosted [visual edito
 See [Application Template](https://github.com/aymericzip/intlayer-vite-preact-template) on GitHub.
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Quick Setup with `intlayer init`">
 
-Install the necessary packages using npm:
+Run the `init` command at the root of your project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +154,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> the `--interactive` flag is optional. Use `intlayer-cli init` if you're an AI agent.
+It detects your framework and package manager, then:
 
-> This command will detect your environment and install the required packages. For example:
+- installs the Intlayer packages for your stack
+- creates the `intlayer.config.ts` configuration file
+- adds the Intlayer types to `tsconfig.json` and `.intlayer` to `.gitignore`
+- adds the `intlayer()` plugin to `vite.config.ts`
+- registers the Intlayer lint and Prettier plugins if your project uses ESLint, oxlint or Prettier
+
+With `--interactive`, it also asks how the locale appears in your URLs and how you declare your content, then lets you add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and Studio.
+
+> AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
+
+The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md) for every option and sub-command.
+
+- [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md)
+
+If you ran `init`, steps 2 to 4 are done: review the generated files and add your locales to `intlayer.config.ts`, then continue with step 5.
+
+</Step>
+<Step number={2} title="Install Intlayer Packages">
+
+Install the packages with your package manager:
 
 ```bash packageManager="npm"
 npm install intlayer preact-intlayer
@@ -180,7 +208,7 @@ bun add vite-intlayer --dev
   Includes the Vite plugin for integrating Intlayer with the [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), as well as middleware for detecting the user's preferred locale, managing cookies, and handling URL redirection.
 
 </Step>
-<Step number={2} title="Configuration of your project">
+<Step number={3} title="Configuration of your project">
 
 ### Architecture
 
@@ -235,7 +263,7 @@ export default config;
 - [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
 
 </Step>
-<Step number={3} title="Integrate Intlayer in Your Vite Configuration">
+<Step number={4} title="Integrate Intlayer in Your Vite Configuration">
 
 Add the intlayer plugin into your configuration.
 
@@ -253,7 +281,7 @@ export default defineConfig({
 > The `intlayer()` Vite plugin is used to integrate Intlayer with Vite. It ensures the building of content declaration files and monitors them in development mode. It defines Intlayer environment variables within the Vite application. Additionally, it provides aliases to optimize performance.
 
 </Step>
-<Step number={4} title="Declare Your Content">
+<Step number={5} title="Declare Your Content">
 
 Create and manage your content declarations to store translations:
 
@@ -369,7 +397,7 @@ export default appContent;
 }
 ```
 
-> Your content declarations can be defined anywhere in your application as soon they are included into the `contentDir` directory (by default, `./src`). And match the content declaration file extension (by default, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Your content declarations can be defined anywhere in your application: every `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` file of the project is read. To restrict where they are searched, use [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
 
 > For more details, refer to the [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md).
 
@@ -378,7 +406,7 @@ export default appContent;
 > If your content file includes TSX code, you might need to import `import { h } from "preact";` or ensure your JSX pragma is correctly set for Preact.
 
 </Step>
-<Step number={5} title="Utilize Intlayer in Your Code">
+<Step number={6} title="Utilize Intlayer in Your Code">
 
 Access your content dictionaries throughout your application:
 
@@ -455,8 +483,26 @@ export default App;
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md)
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/extract.md)
 
+With [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md), a component waits for its dictionary before its first render. Add a `<Suspense>` at the root of your app, above every component that calls `useIntlayer`. Without it, these components may not render:
+
+```tsx fileName="src/app.tsx"
+import type { FunctionalComponent } from "preact";
+import { Suspense } from "preact/compat";
+import { IntlayerProvider } from "preact-intlayer";
+
+const App: FunctionalComponent = () => (
+  <IntlayerProvider>
+    <Suspense fallback={null}>
+      <AppContent />
+    </Suspense>
+  </IntlayerProvider>
+);
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/bundle_optimization.md)
+
 </Step>
-<Step number={6} title="Change the language of your content" isOptional={true}>
+<Step number={7} title="Change the language of your content" isOptional={true}>
 
 To change the language of your content, you can use the `setLocale` function provided by the `useLocale` hook. This function allows you to set the locale of the application and update the content accordingly.
 
@@ -483,7 +529,7 @@ export default LocaleSwitcher;
 - [useLocale Hook Documentation | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="Add localized Routing to your application" isOptional={true}>
+<Step number={8} title="Add localized Routing to your application" isOptional={true}>
 
 The purpose of this step is to make unique routes for each language. This is useful for SEO and SEO-friendly URLs.
 Example:
@@ -575,7 +621,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="Change the URL when the locale changes" isOptional={true}>
+<Step number={9} title="Change the URL when the locale changes" isOptional={true}>
 
 To change the URL when the locale changes, you can use the `onLocaleChange` prop provided by the `useLocale` hook. In parallel, you can use the `route` method from `useLocation` of `preact-iso` to update the URL path.
 
@@ -647,17 +693,17 @@ export default LocaleSwitcher;
 
 > Documentation references:
 >
-> > - [`useLocale` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md) (API is similar for `preact-intlayer`)> - [`getLocaleName` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocaleName.md)> - [`getLocalizedUrl` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocalizedUrl.md)> - [`getHTMLTextDir` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getHTMLTextDir.md)> - [`hreflang` attribute](https://developers.google.com/search/docs/specialty/international/localized-versions?hl=fr)> - [`lang` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)> - [`dir` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)> - [`aria-current` attribute](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)> - [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)
+> > - [`useLocale` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md) (API is similar for `preact-intlayer`)> - [`getLocaleName` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocaleName.md)> - [`getLocalizedUrl` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocalizedUrl.md)> - [`getHTMLTextDir` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getHTMLTextDir.md)> - [`hreflang` attribute](https://developers.google.com/search/docs/specialty/international/localized-versions?hl=fr)> - [`lang` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)> - [`dir` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)> - [`aria-current` attribute](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)> - [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)
 
 - [`useLocale` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/react-intlayer/useLocale.md)
-- [`getLocaleName` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocaleName.md)
-- [`getLocalizedUrl` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocalizedUrl.md)
-- [`getHTMLTextDir` hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getHTMLTextDir.md)
+- [`getLocaleName` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocaleName.md)
+- [`getLocalizedUrl` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getLocalizedUrl.md)
+- [`getHTMLTextDir` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getHTMLTextDir.md)
 
-Below is the updated **Step 9** with added explanations and refined code examples:
+Below is the updated **Step 10** with added explanations and refined code examples:
 
 </Step>
-<Step number={9} title="Switch the HTML Language and Direction Attributes" isOptional={true}>
+<Step number={10} title="Switch the HTML Language and Direction Attributes" isOptional={true}>
 
 When your application supports multiple languages, it's crucial to update the `<html>` tag's `lang` and `dir` attributes to match the current locale. Doing so ensures:
 
@@ -705,13 +751,13 @@ import type { FunctionalComponent } from "preact";
 import { IntlayerProvider } from "preact-intlayer"; // useIntlayer already imported if AppContent needs it
 import { useI18nHTMLAttributes } from "./hooks/useI18nHTMLAttributes";
 import "./app.css";
-// AppContent definition from Step 5
+// AppContent definition from Step 6
 
 const AppWithHooks: FunctionalComponent = () => {
   // Apply the hook to update the <html> tag's lang and dir attributes based on the locale.
   useI18nHTMLAttributes();
 
-  // Assuming AppContent is your main content display component from Step 5
+  // Assuming AppContent is your main content display component from Step 6
   return <AppContent />;
 };
 
@@ -731,73 +777,101 @@ By applying these changes, your application will:
 - Provide a more **accessible** experience, as assistive technologies depend on these attributes to function optimally.
 
 </Step>
-<Step number={10} title="Creating a Localized Link Component" isOptional={true}>
+<Step number={11} title="Creating a Localized Link Component" isOptional={true}>
 
-To ensure that your application's navigation respects the current locale, you can create a custom `Link` component. This component automatically prefixes internal URLs with the current language.
+Pick one of three approaches: a small component (the lightest), `localize()` (keeps the router's types) or the `navigation` option of the plugin (no import to change, for existing apps).
 
-This behavior is useful for several reasons:
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
 
-- **SEO and User Experience**: Localized URLs help search engines index language-specific pages correctly and provide users with content in their preferred language.
-- **Consistency**: By using a localized link throughout your application, you guarantee that navigation stays within the current locale, preventing unexpected language switches.
-- **Maintainability**: Centralizing the localization logic in a single component simplifies the management of URLs.
-
-Below is the implementation of a localized `Link` component in Preact:
+A component that localizes its destination with `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import type { AnchorHTMLAttributes } from "preact";
 import { useLocale } from "preact-intlayer";
-import { forwardRef } from "preact/compat";
-import type { JSX } from "preact";
 
-export interface LinkProps extends JSX.HTMLAttributes<HTMLAnchorElement> {
-  href: string;
-}
+type LinkProps = AnchorHTMLAttributes & { href: string };
 
-/**
- * Utility function to check whether a given URL is external.
- * If the URL starts with http:// or https://, it's considered external.
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
+export const Link = (props: LinkProps) => {
+  const { locale } = useLocale();
 
-/**
- * A custom Link component that adapts the href attribute based on the current locale.
- * For internal links, it uses `getLocalizedUrl` to prefix the URL with the locale (e.g., /fr/about).
- * This ensures that navigation stays within the same locale context.
- */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ href, children, ...props }, ref) => {
-    const { locale } = useLocale();
-    const isExternalLink = checkIsExternalLink(href);
-
-    // If the link is internal and a valid href is provided, get the localized URL.
-    const hrefI18n =
-      href && !isExternalLink ? getLocalizedUrl(href, locale) : href;
-
-    return (
-      <a href={hrefI18n} ref={ref} {...props}>
-        {children}
-      </a>
-    );
-  }
-);
-
-Link.displayName = "Link";
+  return <a {...props} href={localizeHref(props.href, locale)} />;
+};
 ```
 
-#### How It Works
+- External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
 
-- **Detecting External Links**:  
-  The helper function `checkIsExternalLink` determines whether a URL is external. External links are left unchanged because they do not need localization.
-- **Retrieving the Current Locale**:  
-  The `useLocale` hook provides the current locale (e.g., `fr` for French).
-- **Localizing the URL**:  
-  For internal links (i.e., non-external), `getLocalizedUrl` is used to automatically prefix the URL with the current locale. This means that if your user is in French, passing `/about` as the `href` will transform it to `/fr/about`.
-- **Returning the Link**:  
-  The component returns an `<a>` element with the localized URL, ensuring that navigation is consistent with the locale.
+From code, localize the destination the same way. With the hook below, `route("/about")` goes to `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "preact-intlayer";
+import { useLocation } from "preact-iso";
+
+export const useLocalizedLocation = () => {
+  const location = useLocation();
+  const { locale } = useLocale();
+
+  return {
+    ...location,
+    route: (url: string, replace?: boolean) =>
+      location.route(localizeHref(url, locale), replace),
+  };
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`preact-iso` handles clicks on same-origin `<a>` elements, so the link can stay a plain `<a>`. Wrap `Anchor` with `localize`: it keeps its props and types, and localizes internal URLs for the current locale. A French user clicking `/about` lands on `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import type { AnchorHTMLAttributes } from "preact";
+import { localize } from "preact-intlayer/navigation";
+
+const Anchor = ({ children, ...props }: AnchorHTMLAttributes) => (
+  <a {...props}>{children}</a>
+);
+
+export const Link = localize(Anchor);
+```
+
+- External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
+- Pass `locale` to link to another locale: `<Link href="/about" locale="es">` links to `/es/about`.
+
+`localize` also wraps navigation hooks. With the hook below, `route("/about")` goes to `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { useLocation } from "preact-iso";
+import { localize } from "preact-intlayer/navigation";
+
+export const useLocalizedLocation = localize(useLocation);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+The `navigation` option localizes `useLocation` (`preact-iso`) at build time, in your code only: imports stay unchanged and `route("/about")` goes to `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import preact from "@preact/preset-vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { preactIsoNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [preact(), intlayer({ navigation: preactIsoNavigation() })],
+});
+```
+
+Links stay plain `<a>` elements: keep the `Link` component for them.
+
+  </Tab>
+</Tabs>
 
 </Step>
-<Step number={11} title="Render Markdown and HTML" isOptional={true}>
+<Step number={12} title="Render Markdown and HTML" isOptional={true}>
 
 Intlayer supports rendering Markdown and HTML content in Preact.
 
@@ -832,7 +906,7 @@ return (
 ```
 
 </Step>
-<Step number={12} title="Extract the content of your components" isOptional={true}>
+<Step number={13} title="Extract the content of your components" isOptional={true}>
 
 If you have an existing codebase, transforming thousands of files can be time-consuming.
 
@@ -855,11 +929,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Defines the output files path
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Indicates if the components should be saved after being transformed.
      *
      * - If `true`, the compiler will rewrite the component file in the disk. So the transformation will be permanent, and the compiler will skip the transformation for the next process. That way, the compiler can transform the app, and then it can be removed.
@@ -867,11 +936,6 @@ const config: IntlayerConfig = {
      * - If `false`, the compiler will inject the `useIntlayer()` function call into the code in the build output only, and keep the base codebase intact. The transformation will be done only in memory.
      */
     saveComponents: false,
-
-    /**
-     * Dictionary key prefix
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 
@@ -1100,7 +1164,7 @@ Vite has no opinion on i18n, so the choice comes from the Preact ecosystem:
 
 - **`preact-i18n`**: a small Preact specific library with a JSON dictionary.
 - **`react-i18next`** through `preact/compat`: mature, but it pulls the React compatibility layer into your bundle.
-- **`Intlayer`**: the most advanced solution. Content declared anywhere in your codebase ([next to each component or centralized](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) and compiled by the Vite plugin at build time, fully typed, with AI translation, a visual editor and a CMS.
+- **`Intlayer`**: the most advanced solution. Content declared anywhere in your codebase ([next to each component or centralized](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) and compiled by the Vite plugin at build time, fully typed, with AI translation, a visual editor and Intlayer Studio.
 
 The Vite specific gain is that translations are resolved and tree shaken at compile time instead of being fetched as JSON at runtime, so a page ships only the entries it renders. See [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/index.md).
 
@@ -1136,7 +1200,7 @@ Yes. The [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Do I have to move my content key by key?">
 
-No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalog one at a time. Step 12 of this guide walks through it.
+No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalog one at a time. Step 13 of this guide walks through it.
 
 For a fully automated pipeline, the [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) does the same at build time: it scans your JSX, TSX, Vue and Svelte source on every change, generates the dictionaries and keeps them in sync through hot module replacement, so there are no keys to maintain by hand at all.
 
@@ -1160,7 +1224,7 @@ Five pieces, all optional:
 </Question>
 <Question title="How do I use translated content in a Preact component?">
 
-Call `useIntlayer` in your component, exactly as you would in React. `preact-intlayer` is a native Preact binding, so you do not go through `preact/compat` for it. Step 5 shows the usage and step 11 covers Markdown and HTML content.
+Call `useIntlayer` in your component, exactly as you would in React. `preact-intlayer` is a native Preact binding, so you do not go through `preact/compat` for it. Step 6 shows the usage and step 12 covers Markdown and HTML content.
 
 </Question>
 <Question title="Does Intlayer work with the Vite dev server and hot reload?">
@@ -1170,14 +1234,14 @@ Yes. The `intlayer()` Vite plugin watches your `.content.ts` files and rebuilds 
 </Question>
 <Question title="How do I set up localized routing?">
 
-Steps 7 and 8 cover the localized routes and rewriting the URL when the locale changes, and step 10 adds a localized link component. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` (resolved from a cookie, a header or a domain) or `"search-params"` (`/about?locale=fr`). See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
+Steps 8 and 9 cover the localized routes and rewriting the URL when the locale changes, and step 11 adds a localized link component. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` (resolved from a cookie, a header or a domain) or `"search-params"` (`/about?locale=fr`). See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
 
 </Question>
 <Question title="How do I support right to left languages such as Arabic or Hebrew?">
 
-Step 9 covers it. `getHTMLTextDir` returns `ltr`, `rtl` or `auto` for a locale, so you bind `lang` and `dir` on the root element from the active locale and let your CSS logical properties handle the rest.
+Step 10 covers it. `getHTMLTextDir` returns `ltr`, `rtl` or `auto` for a locale, so you bind `lang` and `dir` on the root element from the active locale and let your CSS logical properties handle the rest.
 
 </Question>
 <Question title="How do I handle SEO metadata in a client rendered Vite app?">

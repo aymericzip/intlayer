@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vanilla JS i18n: 완벽한 번역 가이드"
 description: "프레임워크 없는 Vite 앱에 Intlayer 설정: DOM을 번역하고, 로케일을 전환하며, .content 파일에 타입 콘텐츠를 유지합니다."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
@@ -281,7 +284,8 @@ import "./app.js";
 `md()` 콘텐츠 선언(Markdown)을 사용하는 경우 마크다운 렌더러도 설치하세요:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "vanilla-intlayer";
+import { installIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
@@ -406,6 +410,12 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```typescript
 > img.alt = content.viteLogoLabel.value;
 > ```
+>
+> 비주얼 에디터에서 텍스트를 편집 가능하게 유지하려면 `toHTML()`을 `innerHTML`로 삽입하세요. 이스케이프된 텍스트가 에디터 iframe 안에서는 에디터 셀렉터로 감싸집니다.
+>
+> ```typescript
+> title.innerHTML = content.title.toHTML();
+> ```
 
 </Step>
 <Step number={8} title="콘텐츠의 언어 변경하기" isOptional={true}>
@@ -471,31 +481,31 @@ export default appContent;
 HTML 컴파일 및 주입:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import {
-  compileMarkdown,
-  installIntlayerMarkdown,
-  useIntlayer,
-} from "vanilla-intlayer";
+import { useIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayerMarkdown();
 
 const content = useIntlayer("app").onChange((newContent) => {
   const el = document.querySelector<HTMLDivElement>(".edit-note")!;
-  el.innerHTML = compileMarkdown(String(newContent.editNote));
+  el.innerHTML = newContent.editNote.toHTML();
 });
 
 document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
-  compileMarkdown(String(content.editNote));
+  content.editNote.toHTML();
 ```
 
 > [!TIP]
-> `String(content.editNote)`는 `IntlayerNode`에서 `toString()`을 호출하여 원시 마크다운 문자열을 반환합니다. 이를 `compileMarkdown`에 전달하여 HTML 문자열을 얻은 다음 `innerHTML`을 통해 설정하세요.
+> `content.editNote.toHTML()`는 `installIntlayerMarkdown`의 컴포넌트로 HTML에 렌더링된 Markdown을 반환합니다. 비주얼 에디터 안에서는 콘텐츠를 편집 가능하게 만드는 셀렉터로 감싸집니다. `String(content.editNote)`는 원시 Markdown을 반환하며, 이를 `compileMarkdown`(`vanilla-intlayer/markdown`)에 전달할 수 있습니다.
 
 > [!WARNING]
 > 신뢰할 수 있는 콘텐츠에만 `innerHTML`을 사용하세요. 마크다운이 사용자 입력에서 온 경우 먼저 살균(예: DOMPurify 사용) 처리하세요. 살균 렌더러를 동적으로 설치할 수 있습니다:
 >
 > ```typescript
-> import { installIntlayerMarkdownDynamic } from "vanilla-intlayer";
+> import {
+>   compileMarkdown,
+>   installIntlayerMarkdownDynamic,
+> } from "vanilla-intlayer/markdown";
 >
 > await installIntlayerMarkdownDynamic(async () => {
 >   const DOMPurify = await import("dompurify");

@@ -1,3 +1,5 @@
+import { readMaybeGetter } from '@intlayer/core/dictionaryManipulator';
+import type { MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -20,10 +22,13 @@ export const useIntlayer = <
   const A extends LocalesValues | DictionarySelectorForKey<T> = DeclaredLocales,
 >(
   key: T,
-  localeOrSelector?: A
-): ReturnType<typeof useIntlayerBase<T, A>> =>
-  useIntlayerBase<T, A>(
+  localeOrSelector?: MaybeGetter<A>
+): ReturnType<typeof useIntlayerBase<T, A>> => {
+  const callArgument = readMaybeGetter(localeOrSelector);
+
+  return useIntlayerBase<T, A>(
     key,
-    localeOrSelector,
-    resolveFallbackLocale(localeOrSelector) as DeclaredLocales | undefined
+    callArgument,
+    resolveFallbackLocale(callArgument) as DeclaredLocales | undefined
   );
+};

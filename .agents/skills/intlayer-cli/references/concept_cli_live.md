@@ -1,11 +1,11 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live: Sync Studio Content at Runtime"
-description: "Use Intlayer Live Sync to push content changes made in Studio to your running application without rebuilding or redeploying it."
+description: "Use Intlayer Live Content to push content changes made in Studio to your running application without rebuilding or redeploying it."
 keywords:
-  - Live Sync
+  - Live Content
   - Studio
   - Runtime
   - CLI
@@ -18,9 +18,9 @@ slugs:
 author: aymericzip
 ---
 
-# Live Sync commands
+# Live Content commands
 
-Live Sync lets your app reflect Studio content changes at runtime. No rebuild or redeploy required. When enabled, updates are streamed to a Live Sync server that refreshes the dictionaries your application reads. See [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) for more details.
+Live Content lets your app reflect Studio content changes at runtime. No rebuild or redeploy required. When enabled, updates are streamed to a Live Content server that refreshes the dictionaries your application reads. See [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) for more details.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 

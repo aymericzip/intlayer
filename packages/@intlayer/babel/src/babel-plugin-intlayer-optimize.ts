@@ -1,5 +1,10 @@
 import { dirname, join, relative } from 'node:path';
-import type { PluginObject, PluginPass, PluginTarget } from '@babel/core';
+import type {
+  NodePath,
+  PluginObject,
+  PluginPass,
+  PluginTarget,
+} from '@babel/core';
 import type * as BabelTypes from '@babel/types';
 import type { CallerDescriptor } from '@intlayer/config/callers';
 import { normalizePath } from '@intlayer/config/utils';
@@ -12,8 +17,13 @@ import {
   type DictionaryImportRegistry,
   type ImportMode,
 } from './dictionaryImports';
+import { filterDictionariesEntry } from './dictionaryRegistry';
 import { getNormalizedFilesListSet } from './normalizedFilesList';
-import { isPromiseConsumedCall, readStaticString } from './staticAstReaders';
+import {
+  isDirectlyInAsyncFunction,
+  isPromiseConsumedCall,
+  readStaticString,
+} from './staticAstReaders';
 
 const PACKAGE_LIST = [
   'intlayer',
@@ -68,6 +78,22 @@ const DYNAMIC_PACKAGE_SET: ReadonlySet<string> = new Set(PACKAGE_LIST_DYNAMIC);
  * package's `getDictionary` (see `isPromiseConsumedCall`).
  */
 const ASYNC_READ_HELPER = 'getDictionaryAsync';
+
+/**
+ * Packages serving `useIntlayer` to React Server Components, the only
+ * components that can be async.
+ */
+const ASYNC_COMPONENT_PACKAGE_SET: ReadonlySet<string> = new Set([
+  'react-intlayer/server',
+  'next-intlayer',
+  'next-intlayer/server',
+]);
+
+/**
+ * Helper a `useIntlayer` call of an async Server Component resolves to: React
+ * cannot resume an async component that suspends, so its content is awaited.
+ */
+const ASYNC_COMPONENT_HELPER = 'awaitDictionary';
 
 /**
  * Helper a static `useIntlayer` call resolves to when its package import was
@@ -154,6 +180,12 @@ export type OptimizePluginOptions = {
    * If true, the plugin will replace the dictionary entry file with `export default {}`.
    */
   replaceDictionaryEntry: boolean;
+  /**
+   * Dictionaries the entry file keeps when `replaceDictionaryEntry` is false,
+   * because compat calls still read them from the registry (see
+   * `resolveDictionaryRegistryKeys`). Omitted: the entry is left whole.
+   */
+  registryDictionaryKeys?: string[];
   /**
    * Keys of the dictionaries that reference other dictionaries through
    * `nest()`.
@@ -470,6 +502,14 @@ const buildDictionaryImportDeclarations = (
  * const content = await _getDictionaryAsync(_dicHash, 'app', locale);
  * ```
  *
+ * A `useIntlayer` call written directly in an async function (async Server
+ * Component of `next-intlayer` or `react-intlayer/server`) is awaited the same
+ * way, since React cannot resume an async component that suspends:
+ *
+ * ```ts
+ * const content = await _awaitDictionary(_dicHash_dyn, 'app', locale);
+ * ```
+ *
  * ## Transformation Modes
  *
  * ### Static Mode (default: `importMode = "static"`)
@@ -595,6 +635,20 @@ const optimizeBabelPlugin = (babel: {
                 ])
               ),
             ];
+            return;
+          }
+
+          if (
+            state.opts.registryDictionaryKeys &&
+            filename &&
+            filename === dictionariesEntryPath
+          ) {
+            state._isDictEntry = true;
+            filterDictionariesEntry(
+              t,
+              programPath.node,
+              state.opts.registryDictionaryKeys
+            );
           }
         },
 
@@ -681,6 +735,14 @@ const optimizeBabelPlugin = (babel: {
            * reading the bundled dictionary.
            */
           const promiseConsumedCallNodes = new Set<BabelTypes.CallExpression>();
+          /**
+           * `useIntlayer` calls of async Server Components, by node: their
+           * content is awaited instead of suspending the component.
+           */
+          const asyncComponentCallPaths = new Map<
+            BabelTypes.CallExpression,
+            NodePath<BabelTypes.CallExpression>
+          >();
           const compatCallNodes: BabelTypes.CallExpression[] = [];
           /**
            * Compat JSX elements bound by their id attribute (`<Trans id>`),
@@ -713,6 +775,14 @@ const optimizeBabelPlugin = (babel: {
                     isPromiseConsumedCall(t, path)
                   ) {
                     promiseConsumedCallNodes.add(path.node);
+                  } else if (
+                    callerMap.get(callee.name) === 'useIntlayer' &&
+                    ASYNC_COMPONENT_PACKAGE_SET.has(
+                      callerPackageMap.get(callee.name) ?? ''
+                    ) &&
+                    isDirectlyInAsyncFunction(path)
+                  ) {
+                    asyncComponentCallPaths.set(path.node, path);
                   }
                 } else if (compat?.ownsLocalName(callee.name)) {
                   compatCallNodes.push(path.node);
@@ -922,6 +992,30 @@ const optimizeBabelPlugin = (babel: {
           };
 
           /**
+           * Local identifier of the `awaitDictionary` import injected per
+           * package, for the `useIntlayer` calls of async Server Components.
+           */
+          const asyncComponentHelperIdentifiers = new Map<
+            string,
+            BabelTypes.Identifier
+          >();
+
+          const getAsyncComponentHelperIdentifier = (
+            packageName: string
+          ): BabelTypes.Identifier => {
+            let identifier = asyncComponentHelperIdentifiers.get(packageName);
+
+            if (!identifier) {
+              identifier = programPath.scope.generateUidIdentifier(
+                ASYNC_COMPONENT_HELPER
+              );
+              asyncComponentHelperIdentifiers.set(packageName, identifier);
+            }
+
+            return identifier;
+          };
+
+          /**
            * Local identifier of the `useDictionary` import injected per
            * package, for the static `useIntlayer` calls of a file whose
            * import now points to `useDictionaryDynamic`.
@@ -973,6 +1067,28 @@ const optimizeBabelPlugin = (babel: {
               callerPackage === undefined
                 ? 'static'
                 : getHelperPlan(callerPackage);
+
+            const asyncComponentCallPath =
+              asyncComponentCallPaths.get(callNode);
+
+            if (asyncComponentCallPath && callerPackage !== undefined) {
+              // `useIntlayer('key')` → `await _awaitDictionary(…)`, also for a
+              // static dictionary: the request locale may have to be awaited.
+              const awaitedMode: ImportMode =
+                helperPlan === 'ssrStatic'
+                  ? 'static'
+                  : (dictionaryOverrideMode ?? importMode ?? 'static');
+
+              callNode.callee = t.identifier(
+                getAsyncComponentHelperIdentifier(callerPackage).name
+              );
+              callNode.arguments = [
+                t.identifier(imports.identFor(key, awaitedMode).name),
+                ...callNode.arguments,
+              ];
+              asyncComponentCallPath.replaceWith(t.awaitExpression(callNode));
+              continue;
+            }
 
             // Decide per-call mode: 'static' | 'dynamic' | 'fetch'.
             let perCallMode: ImportMode = 'static';
@@ -1044,6 +1160,23 @@ const optimizeBabelPlugin = (babel: {
                   t.importSpecifier(
                     t.identifier(identifier.name),
                     t.identifier(ASYNC_READ_HELPER)
+                  ),
+                ],
+                t.stringLiteral(packageName)
+              )
+            );
+          }
+
+          for (const [
+            packageName,
+            identifier,
+          ] of asyncComponentHelperIdentifiers) {
+            dictionaryImports.push(
+              t.importDeclaration(
+                [
+                  t.importSpecifier(
+                    t.identifier(identifier.name),
+                    t.identifier(ASYNC_COMPONENT_HELPER)
                   ),
                 ],
                 t.stringLiteral(packageName)

@@ -1,8 +1,12 @@
 import { BASE_CALLERS } from './base';
 import { I18NEXT_CALLERS } from './compat/i18next';
 import { LINGUI_CALLERS } from './compat/lingui';
+import { NEXT_I18NEXT_CALLERS } from './compat/nextI18next';
 import { NEXT_INTL_CALLERS } from './compat/nextIntl';
-import { NGX_TRANSLATE_CALLERS } from './compat/ngxTranslate';
+import {
+  NGX_TRANSLATE_BUILD_CALLERS,
+  NGX_TRANSLATE_CALLERS,
+} from './compat/ngxTranslate';
 import { NUXTJS_I18N_CALLERS } from './compat/nuxtjsI18n';
 import { REACT_I18NEXT_CALLERS } from './compat/reactI18next';
 import { REACT_INTL_CALLERS } from './compat/reactIntl';
@@ -14,8 +18,12 @@ import type { CallerDescriptor } from './types';
 export { BASE_CALLERS } from './base';
 export { I18NEXT_CALLERS } from './compat/i18next';
 export { LINGUI_CALLERS } from './compat/lingui';
+export { NEXT_I18NEXT_CALLERS } from './compat/nextI18next';
 export { NEXT_INTL_CALLERS } from './compat/nextIntl';
-export { NGX_TRANSLATE_CALLERS } from './compat/ngxTranslate';
+export {
+  NGX_TRANSLATE_BUILD_CALLERS,
+  NGX_TRANSLATE_CALLERS,
+} from './compat/ngxTranslate';
 export { NUXTJS_I18N_CALLERS } from './compat/nuxtjsI18n';
 export { REACT_I18NEXT_CALLERS } from './compat/reactI18next';
 export { REACT_INTL_CALLERS } from './compat/reactIntl';
@@ -36,14 +44,14 @@ export type {
 } from './types';
 
 /**
- * Compat-adapter callers, grouped in one list. Each compat package's bundler
- * plugin injects its own slice (e.g. `REACT_I18NEXT_CALLERS`) into the build
- * pipeline; this aggregate exists for consumers that need every syntax at
- * once, such as the LSP.
+ * Compat-adapter callers, grouped in one list. Builds only use those of the
+ * installed adapters (see {@link COMPAT_CALLERS_BY_PACKAGE}); this aggregate
+ * exists for consumers that need every syntax at once, such as the LSP.
  */
 export const COMPAT_CALLERS: CallerDescriptor[] = [
   ...I18NEXT_CALLERS,
   ...REACT_I18NEXT_CALLERS,
+  ...NEXT_I18NEXT_CALLERS,
   ...NEXT_INTL_CALLERS,
   ...USE_INTL_CALLERS,
   ...REACT_INTL_CALLERS,
@@ -53,6 +61,31 @@ export const COMPAT_CALLERS: CallerDescriptor[] = [
   ...NUXTJS_I18N_CALLERS,
   ...NGX_TRANSLATE_CALLERS,
 ];
+
+/**
+ * Callers each compat adapter package brings to a build. An adapter built on
+ * another one lists its callers too: strict package managers hide transitive
+ * dependencies from the application.
+ */
+export const COMPAT_CALLERS_BY_PACKAGE: Readonly<
+  Record<string, readonly CallerDescriptor[]>
+> = {
+  '@intlayer/i18next': I18NEXT_CALLERS,
+  '@intlayer/react-i18next': [...REACT_I18NEXT_CALLERS, ...I18NEXT_CALLERS],
+  '@intlayer/next-i18next': [
+    ...REACT_I18NEXT_CALLERS,
+    ...NEXT_I18NEXT_CALLERS,
+    ...I18NEXT_CALLERS,
+  ],
+  '@intlayer/next-intl': NEXT_INTL_CALLERS,
+  '@intlayer/use-intl': USE_INTL_CALLERS,
+  '@intlayer/react-intl': REACT_INTL_CALLERS,
+  '@intlayer/lingui': LINGUI_CALLERS,
+  '@intlayer/vue-i18n': VUE_I18N_CALLERS,
+  '@intlayer/svelte-i18n': SVELTE_I18N_CALLERS,
+  '@intlayer/nuxtjs-i18n': NUXTJS_I18N_CALLERS,
+  '@intlayer/ngx-translate': NGX_TRANSLATE_BUILD_CALLERS,
+};
 
 /** Base + compat callers — the full registry the matchers run against. */
 export const ALL_CALLERS: CallerDescriptor[] = [

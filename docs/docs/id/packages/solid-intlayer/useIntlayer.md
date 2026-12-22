@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 5
 title: Dokumentasi Hook useIntlayer | solid-intlayer
 description: "Gunakan useIntlayer di Solid untuk membaca konten terlokalisasi dari kamus berdasarkan key, sebagai nilai reaktif yang mengikuti locale."
@@ -19,6 +19,9 @@ slugs:
   - solid-intlayer
   - useIntlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Argumen kedua setiap hook pembacaan bisa berupa fungsi yang mengembalikan locale atau selector"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Perbarui penggunaan API useIntlayer Solid ke akses properti langsung"
@@ -61,7 +64,23 @@ Hook ini melakukan tugas-tugas berikut:
 ## Parameter
 
 - **key**: Kunci unik dari dictionary (seperti yang didefinisikan dalam file deklarasi konten Anda).
-- **locale** (opsional): Menimpa locale saat ini.
+- **localeOrSelector** (opsional): Sebuah locale, selector (`{ variant }`, `{ item }`, opsional dengan `locale`), atau fungsi yang mengembalikan salah satunya.
+
+## Selector reaktif
+
+Body komponen Solid hanya berjalan sekali. Untuk mengikuti sebuah signal, berikan fungsi: hook memanggilnya di dalam scope reaktifnya, sehingga konten diperbarui saat signal berubah.
+
+```tsx
+import { createSignal } from "solid-js";
+import { useIntlayer } from "solid-intlayer";
+
+const Hero = () => {
+  const [variant, setVariant] = createSignal("default");
+  const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+  return <h1>{hero.headline}</h1>;
+};
+```
 
 ## Mengembalikan
 

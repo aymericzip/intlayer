@@ -3,29 +3,43 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun --bun vite build",
-    "dev": "bun --bun vite dev --port 3000",
-    "preview": "bun --bun vite preview",
-    "start": "node dist/server/server.js",
-    "test": "bun test --isolate --pass-with-no-tests"
+    "dev": "vite dev --port 3000",
+    "build": "vite build && bun check --project tsconfig.json",
+    "start": "node .output/server/index.mjs",
+    "serve": "vite preview",
+    "test": "bun test --isolate --pass-with-no-tests",
+    "typecheck": "bun check --project tsconfig.json",
+    "start:live": "bun intlayer live 3001:4173 --with 'vite preview --port 4173 --strictPort'",
+    "start:editor": "bun intlayer-editor start -e development --with 'vite dev --port 3000'",
+    "intlayer:build": "intlayer build",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
-    "@tailwindcss/vite": "4.3.5",
-    "@tanstack/router-plugin": "1.170.1",
-    "@tanstack/solid-router": "latest",
-    "@tanstack/solid-router-devtools": "latest",
-    "@tanstack/solid-router-ssr-query": "latest",
-    "@tanstack/solid-start": "latest",
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/core": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/i18next": "workspace:*",
+    "@solidjs/web": "2.0.5",
+    "@tanstack/solid-router": "2.0.0-rc.12",
+    "@tanstack/solid-start": "2.0.0-rc.12",
+    "i18next": "27.2.15",
     "intlayer": "workspace:*",
+    "shiki": "4.6.1",
     "solid-intlayer": "workspace:*",
     "solid-js": "2.0.5",
-    "tailwindcss": "4.3.5"
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@tanstack/devtools-vite": "latest",
+    "@intlayer/ai": "workspace:*",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^26",
+    "intlayer-editor": "workspace:*",
+    "nitro": "latest",
+    "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
     "vite": "8.4.4",
-    "vite-intlayer": "workspace:*",
-    "vite-plugin-solid": "2.11.17"
+    "vite-intlayer": "workspace:*"
   }
 }

@@ -1,12 +1,60 @@
 import { isEnabled } from '@intlayer/core/editor';
 import type { NodeProps } from '@intlayer/core/interpreter';
-import type { Component } from 'solid-js';
+import { type Component, createSignal } from 'solid-js';
+import { isSolidTwo, onMounted } from '../solidCompat';
 import type { IntrinsicElementProps, SolidElement } from '../solidTypes';
 
 export type ContentSelectorWrapperProps = NodeProps &
   Omit<IntrinsicElementProps<'div'>, 'children'> & {
     children?: SolidElement;
   };
+
+/**
+ * Attributes of the wrapper. Solid 1 sets unknown props of a custom element as
+ * properties unless prefixed with `attr:`; Solid 2 dropped the namespace and
+ * would render the prefix literally.
+ */
+const getWrapperAttributes = (
+  props: ContentSelectorWrapperProps
+): Record<string, string> => {
+  const attributePrefix = isSolidTwo ? '' : 'attr:';
+
+  return {
+    [`${attributePrefix}key-path`]: JSON.stringify(props.keyPath),
+    [`${attributePrefix}dictionary-key`]: props.dictionaryKey,
+  };
+};
+
+/**
+ * Wraps the node in the editor selector element once mounted: the server is
+ * never in the editor frame and rendered no wrapper, so hydration claims the
+ * children alone first.
+ */
+const EditorContentSelector: Component<ContentSelectorWrapperProps> = (
+  props
+) => {
+  const [isMounted, setIsMounted] = createSignal(false);
+
+  onMounted(() => {
+    setIsMounted(true);
+  });
+
+  return (
+    <>
+      {isMounted() ? (
+        // oxlint-disable-next-line react/jsx-no-undef -- compiler built-in, auto-imported per Solid version
+        <Dynamic
+          component="intlayer-content-selector-wrapper"
+          {...getWrapperAttributes(props)}
+        >
+          {props.children}
+        </Dynamic>
+      ) : (
+        props.children
+      )}
+    </>
+  );
+};
 
 export const ContentSelector: Component<ContentSelectorWrapperProps> = (
   props
@@ -15,14 +63,5 @@ export const ContentSelector: Component<ContentSelectorWrapperProps> = (
     return props.children;
   }
 
-  return (
-    // oxlint-disable-next-line react/jsx-no-undef -- compiler built-in, auto-imported per Solid version
-    <Dynamic
-      component="intlayer-content-selector-wrapper"
-      attr:key-path={JSON.stringify(props.keyPath)}
-      attr:dictionary-key={props.dictionaryKey}
-    >
-      {props.children}
-    </Dynamic>
-  );
+  return <EditorContentSelector {...props} />;
 };

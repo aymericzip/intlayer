@@ -13,33 +13,15 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
+import { LazyAnalyticsProvider, LazyEditorProvider } from '../lazyComponents';
 import { LoadingBoundary } from '../LoadingBoundary';
 import {
   createWritableMemo,
   getContextProvider,
-  lazyComponent,
   onMounted,
   runInTransition,
 } from '../solidCompat';
 import { getLocaleInStorage, setLocaleInStorage } from './useLocaleStorage';
-
-const LazyEditorProvider =
-  process.env.INTLAYER_EDITOR_ENABLED !== 'false'
-    ? lazyComponent(() =>
-        import('../editor/EditorProvider').then((m) => ({
-          default: m.EditorProvider,
-        }))
-      )
-    : null;
-
-const LazyAnalyticsProvider =
-  process.env.INTLAYER_ANALYTICS_ENABLED !== 'false'
-    ? lazyComponent(() =>
-        import('../analytics/AnalyticsProvider').then((m) => ({
-          default: m.AnalyticsProvider,
-        }))
-      )
-    : null;
 
 export type IntlayerValue = {
   locale: () => LocalesValues;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 5
 title: getTranslation Function Documentation | intlayer
 description: "Use getTranslation (alias t) to pick the content of a given locale from a translation map, with a fallback to the default locale."
@@ -20,13 +20,16 @@ slugs:
   - intlayer
   - getTranslation
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remove the deprecated exports"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Init history"
 author: aymericzip
 ---
 
-# Documentation: `getTranslationContent` Function in `intlayer`
+# Documentation: `getTranslation` Function in `intlayer`
 
 ## Description
 
@@ -57,9 +60,9 @@ For more details on how to declare translations, see the [Translation documentat
 ### Basic Usage
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const content = getTranslationContent(
+const content = getTranslation(
   {
     en: "Hello",
     fr: "Bonjour",
@@ -73,9 +76,9 @@ console.log(content); // Output: "Bonjour"
 ### Missing Locale:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const content = getTranslationContent(
+const content = getTranslation(
   {
     en: "Hello",
     fr: "Bonjour",
@@ -89,9 +92,9 @@ console.log(content); // Output: "Hello" (default locale content)
 ### Using Custom Content Types:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const customContent = getTranslationContent<Record<string, string>>(
+const customContent = getTranslation<Record<string, string>>(
   {
     en: { greeting: "Hello" },
     fr: { greeting: "Bonjour" },

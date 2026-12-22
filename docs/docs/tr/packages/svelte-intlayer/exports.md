@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: "svelte-intlayer Paketi Dokümantasyonu"
 description: Svelte-specific integration for Intlayer, providing setup functions and stores for Svelte applications.
@@ -15,6 +15,9 @@ slugs:
   - svelte-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Her okuma hook'unun ikinci argümanı, locale'i veya seçiciyi döndüren bir fonksiyon olabilir"
   - version: 10.0.0
     date: 2026-06-23
     changes: "usePathname yardımcı programını ekle"
@@ -78,6 +81,8 @@ import "svelte-intlayer";
 | `usePathname`          | Geçerli yol adını (pathname), locale segmenti kaldırılmış olarak bir `Readable<string>` store şeklinde döndürür. `popstate` olaylarına duyarlıdır. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | URL yeniden yazımlarını yönetmek için istemci tarafı fonksiyon. Yerelleştirilmiş bir yeniden yazma kuralı varsa URL'yi otomatik olarak günceller.  | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/svelte-intlayer/useRewriteURL.md) |
 | `useIntl`              | Mevcut locale için Intl nesnesini döndürür.                                                                                                        | -                                                                                                                        |
+
+> `useIntlayer` ve `useDictionary` fonksiyonlarının ikinci argümanı, locale'i veya seçiciyi döndüren bir fonksiyon olabilir: Svelte onu reaktif kapsamında çağırır. Bkz. [Reaktif seçici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md).
 
 ### Markdown
 

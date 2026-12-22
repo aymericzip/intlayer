@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-22
 priority: 5
 title: intlayer Integrationsdokumentation | astro-intlayer
 description: Erfahren Sie, wie Sie die intlayer Astro-Integration in astro.config.mjs konfigurieren und verwenden.
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Compat-Adapter werden nach der Installation erkannt, ohne `compatCallers`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Option `navigation` hinzugefügt"
@@ -55,9 +58,10 @@ import intlayer from "astro-intlayer";
 
 ## Optionen
 
-| Option       | Typ                            | Standard | Beschreibung                                                                                                                                                                                                                                                                                                                                                     |
-| ------------ | ------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigation` | `boolean`, `NavigationAlias[]` | `false`  | Lokalisiert die `<a>`-Elemente Ihrer `.astro`-Dateien und `navigate` (`astro:transitions/client`): Auf einer französischen Seite führt `<a href="/about">` zu `/fr/about`. Ein Link zu einer anderen Sprache nennt sie mit `hreflang`. Übergeben Sie statt `true` Navigations-Aliase aus `vite-intlayer/navigation`, um die zu lokalisierenden Router zu wählen. |
+| Option          | Typ                            | Standard | Beschreibung                                                                                                                                                                                                                                                                                                                                                     |
+| --------------- | ------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation`    | `boolean`, `NavigationAlias[]` | `false`  | Lokalisiert die `<a>`-Elemente Ihrer `.astro`-Dateien und `navigate` (`astro:transitions/client`): Auf einer französischen Seite führt `<a href="/about">` zu `/fr/about`. Ein Link zu einer anderen Sprache nennt sie mit `hreflang`. Übergeben Sie statt `true` Navigations-Aliase aus `vite-intlayer/navigation`, um die zu lokalisierenden Router zu wählen. |
+| `compatCallers` | `CallerDescriptor[]`           | `[]`     | Aufrufmuster eigener Wrapper um einen Compat-Adapter. Die der installierten Adapter (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) werden automatisch erkannt.                                                                                                                                                                                               |
 
 ## Beschreibung
 

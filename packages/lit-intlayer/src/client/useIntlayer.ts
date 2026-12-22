@@ -1,5 +1,9 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
 import type {
+  DictionarySelector,
+  MaybeGetter,
+} from '@intlayer/types/dictionary';
+import type {
   DeclaredLocales,
   DictionaryKeys,
   DictionaryRegistryResult,
@@ -34,26 +38,27 @@ export const useIntlayer = <
   const A extends LocalesValues | DictionarySelectorForKey<T> = DeclaredLocales,
 >(
   key: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): IntlayerLitProxy<
   DeepTransformContent<DictionaryRegistryResult<T, A>, ExtractSelectorLocale<A>>
 > =>
   // Layers the client's locale and ambient variant under the call-site argument
   createContentProxy(
-    ({ contextLocale, contextVariant, flagVariant }) => ({
+    ({ contextLocale, contextVariant, flagVariant, callArgument }) => ({
       content:
         process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
           ? readIntlayer(
               key,
               resolveDictionaryArgument({
-                localeOrSelector,
+                localeOrSelector: callArgument,
                 contextLocale,
                 contextVariant,
                 flagVariant,
                 dictionaryKey: key as string,
               }) as A
             )
-          : readIntlayer(key, (localeOrSelector ?? contextLocale) as A),
+          : readIntlayer(key, (callArgument ?? contextLocale) as A),
     }),
-    key as string
+    key as string,
+    localeOrSelector as MaybeGetter<LocalesValues | DictionarySelector>
   );

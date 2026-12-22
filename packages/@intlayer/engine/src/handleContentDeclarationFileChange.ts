@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { getAppLogger } from '@intlayer/config/logger';
-import { normalizePath } from '@intlayer/config/utils';
+import { hasDeclarationExtension, normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictionary';
@@ -24,9 +24,17 @@ import { readDictionariesFromDisk } from './utils/readDictionariesFromDisk';
  */
 const isStoredCatalogDictionary = (
   dictionary: Dictionary,
-  storedDictionaries: Dictionary[] = []
+  storedDictionaries: Dictionary[] = [],
+  configuration: IntlayerConfig
 ): boolean => {
-  if (/\.content\.[^./]+$/.test(dictionary.filePath ?? '')) return false;
+  if (
+    hasDeclarationExtension(
+      dictionary.filePath ?? '',
+      configuration.content?.rules
+    )
+  ) {
+    return false;
+  }
 
   const storedDictionary = storedDictionaries.find(
     ({ localId }) => localId === dictionary.localId
@@ -73,7 +81,11 @@ export const handleContentDeclarationFilesChange = async (
   >(config.system.unmergedDictionariesDir);
   const changedDictionaries = localeDictionaries.filter(
     (dictionary) =>
-      !isStoredCatalogDictionary(dictionary, storedDictionaries[dictionary.key])
+      !isStoredCatalogDictionary(
+        dictionary,
+        storedDictionaries[dictionary.key],
+        config
+      )
   );
 
   const dictionariesOutput = await buildDictionary(changedDictionaries, config);

@@ -1,16 +1,11 @@
 import type { APIRoute } from 'astro';
+import { SITE_URL } from '../utils/siteUrl';
 
-const isProd = import.meta.env.PROD; // Assumes standard Vite env vars
-
-export const GET: APIRoute = ({ site }) => {
-  const robotsTxt = `
-User-agent: *
-${isProd ? 'Allow: /' : 'Disallow: /'}
-
-Sitemap: ${new URL('/sitemap.xml', site).href}
-`.trim();
-
-  return new Response(robotsTxt, {
-    headers: { 'Content-Type': 'text/plain' },
-  });
-};
+/** `robots.txt`: open to every crawler, with the absolute sitemap URL. */
+export const GET: APIRoute = () =>
+  new Response(
+    `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+    {
+      headers: { 'Content-Type': 'text/plain' },
+    }
+  );

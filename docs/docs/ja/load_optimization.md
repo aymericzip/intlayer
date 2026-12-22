@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "読み込みの最適化 - 動的翻訳を待たずに表示"
 description: "Intlayer が動的辞書を先行読み込みし、初回表示、クライアント遷移、ロケール切り替え時にローディング表示なしでテキストを表示する仕組みを解説します。"
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Svelte、Lit、vanilla、Solid のページはハイドレーション前に辞書を待機し、コレクションとバリアントもプリロード"
   - version: 9.10.0
     date: 2026-12-03
     changes: "TanStack Start、React Router、Nuxt、SolidStart 向けに、サーバーが通知するチャンクのプリロードを追加"
@@ -179,6 +182,22 @@ const AboutPage = lazy(() =>
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte、Lit、vanilla、Solid は最初のレンダリング前に待機。** React、Preact、Vue は辞書の読み込み中もサーバーのテキストを画面に残します。ほかのフレームワークではテキストが消えてしまうため、メインファイルは HTML がすでにリクエストした初回ページの辞書を待ちます。
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+この待機にはトップレベルの `await` を使います。Vite のデフォルトの `build.target` は対応しています。古い target（`es2020` など）では、ページはすぐにレンダリングされ、辞書が届いた時点でテキストが表示されます。
+
+**6. コレクションとバリアントもプリロード。** 各エントリーは専用のチャンクを持ちます。Svelte、Lit、vanilla、Solid のアプリでは、`useIntlayer("hero", { variant: "promo" })` のようにコードで指定したエントリーをプリロードします。`() => ({ variant })` のようにセレクターが実行時にしか分からない場合は、次のものをプリロードします。
+
+- `default` バリアントがあれば、それだけ
+- なければ、最大 5 個までのすべてのバリアント
+- コレクションの項目は何もプリロードしません。1 項目のためにコレクション全体をダウンロードすることはありません
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ export const getRouter = () =>
 
 **クライアント遷移。** Nuxt と SolidStart は各ページを `import()` で読み込み、Intlayer がそれをラップするため、辞書が揃ってからページが描画されます。React Router はルートモジュールを独自のランタイムから読み込みます。辞書はルートモジュールの実行時に要求されるため、遷移に 1 回のラウンドトリップが加わります。その間 React Router は前のページを表示し続けるため、フォールバックは出ません。
 
-> Astro はクライアントより先にサーバーをビルドするため、サーバーはクライアントのチャンク名を知ることができません。また SvelteKit にはまだサーバー側の通知がありません。これらのページは従来どおりハイドレーションし、アイランドまたはページのコードの実行後に辞書をダウンロードします。
+> Astro はクライアントより先にサーバーをビルドするため、サーバーはクライアントのチャンク名を知ることができません。ページは従来どおりハイドレーションし、アイランドのコードの実行後に辞書をダウンロードします。SvelteKit にはまだサーバー側の通知がありませんが、ページはハイドレーション前に辞書を待ちます。往復が 1 回増えますが、テキストは画面に残ります。
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ Next.js はプリフェッチ時も含め、次のページのモジュールを
 | **Next.js 14 と 15**（Turbopack）                          |     ➖     |    ❌    |            ❌             |             ❌             |
 
 - ➖：対象外。Vite の SPA にはサーバーレンダリングがなく、Astro のサイトはページ全体を読み込んで遷移し、Next.js は独自にチャンクをまとめます。
-- SvelteKit には **Vite** タブのビルド最適化が適用されますが、遷移とハイドレーションはまだ計測していません。
+- SvelteKit には **Vite** タブのビルド最適化が適用され、ページは辞書がメモリに揃ってからハイドレーションします。所要時間はまだ計測していません。
 - **チャンクのプリロード**：サーバーがページの辞書チャンクを通知し、ブラウザーはページの JavaScript と一緒にダウンロードします。**HTML 内のコンテンツ**：サーバーがコンテンツ自体を送るため、ブラウザーはリクエストを一切行いません。
 
 ## 計測結果

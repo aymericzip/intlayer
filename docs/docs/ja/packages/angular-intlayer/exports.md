@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: angular-intlayer パッケージのドキュメント
 description: Angular アプリケーション向けに Intlayer を統合するための、プロバイダーとサービスを提供する Angular 専用の統合パッケージ。
@@ -15,6 +15,9 @@ slugs:
   - angular-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Add useTrustedHTML, provideIntlayerHTMLComponents and provideIntlayerMarkdownComponents"
   - version: 10.0.0
     date: 2026-06-23
     changes: "usePathname ユーティリティの追加"
@@ -60,6 +63,22 @@ import "angular-intlayer";
 | `usePathname`          | ロケールセグメントが削除された現在のパス名を `Signal<string>` として返します。`DestroyRef` 経由で `popstate` に反応します。 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/angular-intlayer/usePathname.md) |
 | `useIntl`              | 現在のロケールに対応する Intl オブジェクトを返します。                                                                      | -                                                                                                                     |
 | `useLoadDynamic`       | 動的辞書を読み込むためのフック。                                                                                            | -                                                                                                                     |
+
+### HTML と Markdown
+
+```tsx
+import {
+  provideIntlayerHTMLComponents,
+  provideIntlayerMarkdownComponents,
+  useTrustedHTML,
+} from "angular-intlayer/html";
+```
+
+| 関数                                | 説明                                                                                                                   | 関連ドキュメント                                                                                                            |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `useTrustedHTML`                    | `html()` または `md()` ノードを `[innerHTML]` 用にレンダリングする関数を返します。それ以外の値は文字列として返ります。 | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerHTMLComponents`     | `html()` ノードのカスタムタグのコンポーネントを登録します。                                                            | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerMarkdownComponents` | `md()` ノードのカスタムタグのコンポーネントを登録します。                                                              | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/angular-intlayer/useTrustedHTML.md) |
 
 ### コンポーネント
 

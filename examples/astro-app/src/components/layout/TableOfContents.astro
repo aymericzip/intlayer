@@ -1,0 +1,69 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import { featureCards } from '../../features/featureCards';
+
+const { cards, tableOfContents } = useIntlayer('showcase');
+---
+
+{/*
+  Sticky list of the cards. The script marks the card in view with
+  `aria-current`, and the classes follow that attribute.
+*/}
+<nav aria-label={tableOfContents.value} data-table-of-contents>
+  <div class="mb-2 px-3 text-xs text-neutral">{tableOfContents}</div>
+  <ol class="flex flex-col gap-0.5">
+    {
+      featureCards.map(({ id }, cardIndex) => (
+        <li>
+          <a
+            href={`#${id}`}
+            aria-current={cardIndex === 0 ? 'true' : undefined}
+            class="group flex h-8 items-center gap-3 rounded-lg px-3 text-sm text-neutral transition-colors hover:text-foreground aria-[current=true]:bg-card-hover aria-[current=true]:text-foreground"
+          >
+            <span class="w-5 font-mono text-xs text-neutral/70 tabular-nums group-aria-[current=true]:text-accent">
+              {String(cardIndex + 1).padStart(2, '0')}
+            </span>
+            {cards[id].title}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const links = [
+      ...document.querySelectorAll<HTMLAnchorElement>(
+        '[data-table-of-contents] a[href^="#"]'
+      ),
+    ];
+
+    /** Marks the link of the card crossing the upper third of the viewport. */
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleEntry = entries.find((entry) => entry.isIntersecting);
+
+        if (!visibleEntry) return;
+
+        for (const link of links) {
+          if (link.hash === `#${visibleEntry.target.id}`) {
+            link.setAttribute('aria-current', 'true');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' }
+    );
+
+    for (const link of links) {
+      const section = document.getElementById(link.hash.slice(1));
+
+      if (section) observer.observe(section);
+    }
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), {
+      once: true,
+    });
+  });
+</script>

@@ -1,13 +1,8 @@
-import { visualizer } from 'rollup-plugin-visualizer';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { intlayer } from 'vite-intlayer';
 
+// https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [
-    intlayer(),
-    visualizer({
-      emitFile: true,
-      filename: 'stats.html',
-    }),
-  ],
+  plugins: [intlayer(), tailwindcss()],
 });

@@ -506,3 +506,27 @@ export const isTestOnlyUse = (
   }
   return false;
 };
+
+/**
+ * Whether the call is written directly in the body of an async function, where
+ * an `await` can be inserted. A nested callback, a class member or a parameter
+ * default is not.
+ */
+export const isDirectlyInAsyncFunction = (
+  callPath: NodePath<BabelTypes.Node>
+): boolean => {
+  let currentPath: NodePath<BabelTypes.Node> = callPath;
+
+  while (currentPath.parentPath) {
+    const { parentPath } = currentPath;
+
+    if (parentPath.isClass()) return false;
+    if (parentPath.isFunction()) {
+      return parentPath.node.async === true && currentPath.key === 'body';
+    }
+
+    currentPath = parentPath;
+  }
+
+  return false;
+};

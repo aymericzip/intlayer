@@ -18,10 +18,11 @@ import {
   transformInterpolableNode,
   translationPlugin,
 } from '@intlayer/core/interpreter';
-import type {
-  HTMLContent,
-  InsertionContent,
-  MarkdownContent,
+import {
+  getMarkdownMetadata,
+  type HTMLContent,
+  type InsertionContent,
+  type MarkdownContent,
 } from '@intlayer/core/transpiler';
 import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
@@ -34,108 +35,39 @@ import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { reportExposure } from './analytics/exposureSink';
 import { default as ContentSelector } from './editor/ContentSelector.svelte';
+// Static imports: a lazily loaded renderer would be rendered on the server but
+// not yet on the client, so hydration would fail
+import HTMLWithSelector from './html/HTMLWithSelector.svelte';
 import { HTMLRenderer } from './html/index';
 import type { HTMLComponents } from './html/types';
+import { compileMarkdown } from './markdown/compiler';
+import MarkdownMetadataRenderer from './markdown/MarkdownMetadataRenderer.svelte';
+import MarkdownMetadataWithSelector from './markdown/MarkdownMetadataWithSelector.svelte';
+import MarkdownRenderer from './markdown/MarkdownRenderer.svelte';
+import MarkdownWithSelector from './markdown/MarkdownWithSelector.svelte';
 import { type IntlayerNode, renderIntlayerNode } from './renderIntlayerNode';
 
-// Lazy pre-load heavy modules — creates separate code-split chunks.
-// Guarded by tree-shake constants so bundlers can eliminate the dynamic import()
-// entirely when the feature is disabled at build time.
-let _getMarkdownMetadata: ((s: string) => any) | null = null;
-let _compile: ((s: string, opts: any, ctx?: any) => any) | null = null;
-let _svelteHtmlRuntime: any = null;
-let _HTMLWithSelector: any = null;
-
-/** Renderer components resolved from the code-split markdown chunk. */
-type MarkdownRendererModules = {
-  MarkdownMetadataRenderer: any;
-  MarkdownMetadataWithSelector: any;
-  MarkdownRenderer: any;
-  MarkdownWithSelector: any;
-};
-
 /**
- * Kept as a promise rather than being unwrapped into module-level variables:
- * a dictionary interpreted during the first synchronous render would otherwise
- * snapshot a still-`null` renderer, and `IntlayerNodeWrapper` would silently
- * fall back to printing the raw markdown source (`**bold**`) forever.
- */
-let markdownRendererModulesPromise: Promise<MarkdownRendererModules> | null =
-  null;
-
-if (process.env.INTLAYER_NODE_TYPE_MARKDOWN !== 'false') {
-  void import('@intlayer/core/markdown')
-    .then((m) => {
-      _getMarkdownMetadata = m.getMarkdownMetadata;
-      _compile = m.compile;
-    })
-    .catch(() => {});
-
-  markdownRendererModulesPromise = Promise.all([
-    import('./markdown/MarkdownMetadataRenderer.svelte'),
-    import('./markdown/MarkdownMetadataWithSelector.svelte'),
-    import('./markdown/MarkdownRenderer.svelte'),
-    import('./markdown/MarkdownWithSelector.svelte'),
-    import('./markdown/runtime'),
-  ]).then(
-    ([
-      metadataRendererModule,
-      metadataWithSelectorModule,
-      rendererModule,
-      withSelectorModule,
-      runtimeModule,
-    ]) => {
-      _svelteHtmlRuntime = runtimeModule.svelteHtmlRuntime;
-
-      return {
-        MarkdownMetadataRenderer: metadataRendererModule.default,
-        MarkdownMetadataWithSelector: metadataWithSelectorModule.default,
-        MarkdownRenderer: rendererModule.default,
-        MarkdownWithSelector: withSelectorModule.default,
-      };
-    }
-  );
-
-  // Read later by `resolveMarkdownRenderer`, so the rejection must stay on the
-  // promise: a `.catch()` chained into it would resolve with `undefined` and be
-  // mistaken for loaded renderers. Handle it on the side instead, so an aborted
-  // chunk load never escapes as an unhandled rejection.
-  markdownRendererModulesPromise.catch(() => {});
-}
-
-if (process.env.INTLAYER_NODE_TYPE_HTML !== 'false') {
-  void import('./html/HTMLWithSelector.svelte')
-    .then((m) => (_HTMLWithSelector = m.default))
-    .catch(() => {});
-}
-
-/**
- * Resolves the Svelte component that renders a markdown node, awaiting the
- * code-split chunk so the renderer is never lost to a load race.
+ * Picks the Svelte component that renders a markdown node. The renderers are
+ * static imports, like the HTML ones: a lazily loaded renderer is not there
+ * yet on the server render nor on the hydrating client, so the pre-rendered
+ * page would lose the content. When markdown nodes are disabled at build time,
+ * the plugin is replaced and the imports are tree-shaken.
  *
  * @param pickMetadataRenderer - Selects the metadata renderer instead of the
  * content renderer.
- * @returns A promise for the renderer, or `undefined` when markdown nodes are
- * tree-shaken out of the bundle.
  */
-const resolveMarkdownRenderer = (
-  pickMetadataRenderer: boolean = false
-): Promise<any> | undefined => {
+const resolveMarkdownRenderer = (pickMetadataRenderer: boolean = false) => {
   const useEditorSelector =
     process.env.INTLAYER_EDITOR_ENABLED !== 'false' && editor.enabled;
 
-  return markdownRendererModulesPromise?.then((modules) => {
-    if (pickMetadataRenderer) {
-      return useEditorSelector
-        ? (modules.MarkdownMetadataWithSelector ??
-            modules.MarkdownMetadataRenderer)
-        : modules.MarkdownMetadataRenderer;
-    }
-
+  if (pickMetadataRenderer) {
     return useEditorSelector
-      ? (modules.MarkdownWithSelector ?? modules.MarkdownRenderer)
-      : modules.MarkdownRenderer;
-  });
+      ? MarkdownMetadataWithSelector
+      : MarkdownMetadataRenderer;
+  }
+
+  return useEditorSelector ? MarkdownWithSelector : MarkdownRenderer;
 };
 
 /**
@@ -424,11 +356,13 @@ export const markdownStringPlugin: Plugins =
           };
 
           // The front matter is parsed on the first read of `.metadata`:
-          // most markdown is only rendered
+          // most markdown is only rendered. The parser is a static import: a
+          // lazy one read before it loads would memoize empty metadata, and
+          // differ between the server and the hydrating client
           let metadataNodes: unknown;
           const getMetadataNodes = () =>
             (metadataNodes ??=
-              deepTransformNode(_getMarkdownMetadata?.(node) ?? {}, {
+              deepTransformNode(getMarkdownMetadata(node) ?? {}, {
                 plugins: [metadataPlugins],
                 dictionaryKey: rest.dictionaryKey,
                 keyPath: [],
@@ -439,19 +373,15 @@ export const markdownStringPlugin: Plugins =
               renderIntlayerNode({
                 value: node,
                 component: resolveMarkdownRenderer(),
+                // Passed as the renderer's `components` prop, as in React
                 props: {
                   ...rest,
                   value: node,
-                  ...components,
+                  components,
                 },
                 additionalProps: {
                   use: render,
-                  toString: () =>
-                    _compile?.(
-                      node,
-                      { runtime: _svelteHtmlRuntime, components: components },
-                      {}
-                    ) ?? node,
+                  toString: () => compileMarkdown(node, { components }),
                 },
               }),
               'metadata',
@@ -534,7 +464,7 @@ export const htmlPlugin: Plugins =
               component:
                 process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
                 editor.enabled
-                  ? (_HTMLWithSelector ?? HTMLRenderer)
+                  ? HTMLWithSelector
                   : HTMLRenderer,
               props: {
                 ...props,

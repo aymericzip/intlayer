@@ -1,21 +1,21 @@
-import type { RouteSectionProps } from '@solidjs/router';
+import type { RouteDefinition, RouteSectionProps } from '@solidjs/router';
 import { locales } from 'intlayer';
+import type { Component } from 'solid-js';
 
 /**
- * Layout of the optional `[[locale]]` segment. It renders nothing of its own —
- * its only job is to constrain the segment to a configured locale.
- *
- * `@solidjs/router` expands `[[locale]]` (`:locale?`) into two patterns, with
- * and without the segment, and tries them by descending specificity. Without a
- * filter, `/unknown` would match `:locale` and silently render the home page;
- * with it, the match fails and the router falls through to the catch-all 404.
+ * The optional `[[locale]]` segment (`/:locale?`): `/` for the default
+ * locale, `/fr`, `/he-IL`… for the others. `matchFilters` accepts configured
+ * locales only, so `/unknown` falls through to the localized 404 page instead
+ * of rendering the home page with `locale=unknown`.
  */
 export const route = {
   matchFilters: {
-    locale: locales,
+    locale: [...locales],
   },
-};
+} satisfies RouteDefinition;
 
-export default function LocaleLayout(props: RouteSectionProps) {
-  return <>{props.children}</>;
-}
+const LocaleLayout: Component<RouteSectionProps> = (props) => (
+  <>{props.children}</>
+);
+
+export default LocaleLayout;

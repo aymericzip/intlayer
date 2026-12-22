@@ -172,7 +172,7 @@ const ServerComponentExample = () => {
 
 ```html
 <!-- 접근성 속성(예: aria-label)의 경우, 순수 문자열이 필요하므로 .value를 사용하세요 -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## 추가 자료

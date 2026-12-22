@@ -1,9 +1,13 @@
-import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import {
+  readMaybeGetter,
+  resolveDictionaryArgument,
+} from '@intlayer/core/dictionaryManipulator';
 import { getFlagStore, isDictionaryDrivenByFlag } from '@intlayer/core/flags';
 import { subscribeLiveDictionary } from '@intlayer/core/live';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
+  MaybeGetter,
   QualifiedDictionaryGroup,
   ResolveQualifiedDictionaryContent,
 } from '@intlayer/types/dictionary';
@@ -17,25 +21,40 @@ import type { DeepTransformContent } from '../plugins';
 import { readFlagVariant } from './dictionaryFlagVariant';
 import { getIntlayerClient } from './installIntlayer';
 
+/** Stops calling the callback given to one `.onChange()`. */
+type Unsubscribable = {
+  /** Stops calling the callback given to this `.onChange()`. */
+  unsubscribe: () => void;
+};
+
 export type WithOnChange<T> = T & {
   /**
    * Subscribe to locale changes. The callback receives the fresh content
    * whenever the active locale changes, or the content changes in the CMS
-   * with live sync (`intlayer live`). Returns the content object itself
-   * for convenient one-liner patterns:
+   * with live sync (`intlayer live`). Returns the content itself, for
+   * one-liner patterns, with an `unsubscribe()` that stops this callback:
    *
    * ```ts
    * const content = useDictionary(myDict).onChange((c) => {
    *   document.querySelector('p')!.textContent = String(c.greeting);
    * });
+   *
+   * content.unsubscribe();
    * ```
    */
-  onChange: (callback: (content: any) => void) => WithOnChange<T>;
+  onChange: (
+    callback: (content: any) => void
+  ) => WithOnChange<T> & Unsubscribable;
 };
+
+/** What `.onChange()` returns: the content, and a way to stop listening. */
+export type Subscribed<T> = WithOnChange<T> & Unsubscribable;
 
 /**
  * Calls `readForLocale` with the callback on every locale change and, with
  * live sync, on every change of the key's live content.
+ *
+ * @returns A function that stops every subscription made.
  */
 export const subscribeContentChanges = (
   readForLocale: (
@@ -44,14 +63,17 @@ export const subscribeContentChanges = (
   ) => void,
   callback: (content: unknown) => void,
   dictionaryKey?: string
-): void => {
+): (() => void) => {
   const client = getIntlayerClient();
-
-  client.subscribe((newLocale) => readForLocale(newLocale, callback));
+  const unsubscribers = [
+    client.subscribe((newLocale) => readForLocale(newLocale, callback)),
+  ];
 
   if (process.env.INTLAYER_LIVE_SYNC !== 'false' && dictionaryKey) {
-    subscribeLiveDictionary(dictionaryKey, () =>
-      readForLocale(client.locale, callback)
+    unsubscribers.push(
+      subscribeLiveDictionary(dictionaryKey, () =>
+        readForLocale(client.locale, callback)
+      )
     );
   }
 
@@ -61,9 +83,29 @@ export const subscribeContentChanges = (
     dictionaryKey &&
     isDictionaryDrivenByFlag(dictionaryKey)
   ) {
-    getFlagStore().subscribe(() => readForLocale(client.locale, callback));
+    unsubscribers.push(
+      getFlagStore().subscribe(() => readForLocale(client.locale, callback))
+    );
   }
+
+  return () => {
+    for (const unsubscribe of unsubscribers.splice(0)) unsubscribe();
+  };
 };
+
+/**
+ * The content as `.onChange()` returns it: every read goes to the content, and
+ * `unsubscribe` stops the subscription of that call.
+ */
+export const withUnsubscribe = <Content extends object>(
+  content: Content,
+  unsubscribe: () => void
+): Subscribed<Content> =>
+  new Proxy(content, {
+    // Getters run against the content itself, not the proxy
+    get: (target, property) =>
+      property === 'unsubscribe' ? unsubscribe : Reflect.get(target, property),
+  }) as Subscribed<Content>;
 
 /**
  * Adds the chainable `.onChange()` to read content: on every locale change,
@@ -85,11 +127,11 @@ export const attachOnChange = <Content>(
   if (content != null && typeof content === 'object') {
     const contentWithOnChange = content as WithOnChange<Content>;
 
-    contentWithOnChange.onChange = (callback) => {
-      subscribeContentChanges(readForLocale, callback, dictionaryKey);
-
-      return contentWithOnChange;
-    };
+    contentWithOnChange.onChange = (callback) =>
+      withUnsubscribe(
+        contentWithOnChange,
+        subscribeContentChanges(readForLocale, callback, dictionaryKey)
+      );
   }
 
   return content as WithOnChange<Content>;
@@ -113,7 +155,7 @@ export const useDictionary = <
     DeclaredLocales,
 >(
   dictionary: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): WithOnChange<
   DeepTransformContent<
     ResolveQualifiedDictionaryContent<T, A>,
@@ -123,20 +165,24 @@ export const useDictionary = <
   const client = getIntlayerClient();
 
   // Layers the client's locale and ambient variant under the call-site
-  // argument. Resolved per read so a `setLocale` / `setVariant` is picked up.
+  // argument. Resolved per read so a `setLocale` / `setVariant` is picked up,
+  // and a function argument is called again.
   const read = (contextLocale: LocalesValues) =>
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? getDictionary(
           dictionary,
           resolveDictionaryArgument({
-            localeOrSelector,
+            localeOrSelector: readMaybeGetter(localeOrSelector),
             contextLocale,
             contextVariant: client.variant,
             flagVariant: readFlagVariant(dictionary.key, contextLocale),
             dictionaryKey: dictionary.key,
           }) as A
         )
-      : getDictionary(dictionary, (localeOrSelector ?? contextLocale) as A);
+      : getDictionary(
+          dictionary,
+          (readMaybeGetter(localeOrSelector) ?? contextLocale) as A
+        );
 
   return attachOnChange(
     read(client.locale),

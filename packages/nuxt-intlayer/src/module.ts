@@ -1,6 +1,13 @@
+import { resolve } from 'node:path';
 import { getConfiguration } from '@intlayer/config/node';
+import { getAlias } from '@intlayer/config/utils';
 import { getPrefix } from '@intlayer/core/localization';
-import { addPlugin, createResolver, defineNuxtModule } from '@nuxt/kit';
+import {
+  addPlugin,
+  addServerHandler,
+  createResolver,
+  defineNuxtModule,
+} from '@nuxt/kit';
 import type { NuxtModule } from '@nuxt/schema';
 import {
   type IntlayerPluginOptions,
@@ -12,8 +19,8 @@ import {
 export type NuxtIntlayerModuleOptions = {
   /**
    * Compat-adapter callers forwarded to the Vite plugin, so their call sites
-   * take part in build optimization. Set by compat modules such as
-   * `@intlayer/nuxtjs-i18n`, which install this module.
+   * take part in build optimization. Those of the installed adapters
+   * (`@intlayer/nuxtjs-i18n`, `@intlayer/vue-i18n`) are added automatically.
    */
   compatCallers?: IntlayerPluginOptions['compatCallers'];
 };
@@ -79,6 +86,33 @@ export const module: NuxtModule<NuxtIntlayerModuleOptions> =
         src: resolver.resolve('./runtime/html-lang'),
         mode: 'all',
       });
+
+      // Server routes and middleware read the built configuration, as the
+      // pages do: unaliased, Nitro would bundle the configuration loader
+      const builtConfigurationPath = getAlias({
+        configuration,
+        formatter: (aliasPath) =>
+          resolve(configuration.system.baseDir, aliasPath),
+      })['@intlayer/config/built'];
+
+      // Typed without `nitropack`, which the module does not depend on
+      const nitroOptions = nuxt.options.nitro as {
+        alias?: Record<string, string>;
+      };
+
+      nitroOptions.alias = {
+        '@intlayer/config/built': builtConfigurationPath,
+        ...nitroOptions.alias,
+      };
+
+      // Locale detection, redirects and rewrites of the production server.
+      // The dev server runs the Vite proxy plugin registered below.
+      if (!nuxt.options.dev) {
+        addServerHandler({
+          handler: resolver.resolve('./runtime/intlayer-middleware'),
+          middleware: true,
+        });
+      }
 
       // // Inject the intlayer middleware plugin into Nuxt's Vite config
       nuxt.hook('vite:extendConfig', (viteConfig, { isServer }) => {

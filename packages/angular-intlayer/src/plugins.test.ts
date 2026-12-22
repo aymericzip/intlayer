@@ -38,6 +38,8 @@ vi.mock('./markdown/installIntlayerMarkdown', async (importActual) => {
 });
 
 import { getDictionary } from './getDictionary';
+import { getTrustedRenderer } from './html/trustedNode';
+import { renderTrustedNode } from './html/trustedRender';
 
 // ---------------------------------------------------------------------------
 // Fixture dictionary
@@ -78,7 +80,7 @@ describe('markdown renderer chunk', () => {
     const resolvedContent = content();
 
     expect(String(resolvedContent.markdownContent)).toBe(
-      '<span><h1 id="title">Title</h1></span>'
+      '<h1 id="title">Title</h1>'
     );
     expect(resolvedContent.markdownContent.value).toBe('# Title');
   });
@@ -92,5 +94,27 @@ describe('markdown renderer chunk', () => {
     expect(
       String(resolvedContent.htmlContent.use({ b: { class: 'strong' } }))
     ).toBe('<span><p>Hello <b class="strong">world</b></p></span>');
+  });
+
+  it('gives html and markdown nodes a trusted renderer with components', () => {
+    const resolvedContent = content();
+    const markdownRenderer = getTrustedRenderer(
+      resolvedContent.markdownContent
+    );
+    const htmlRenderer = getTrustedRenderer(
+      resolvedContent.htmlContent.use({ b: { class: 'strong' } })
+    );
+
+    expect(markdownRenderer?.kind).toBe('markdown');
+    expect(htmlRenderer?.kind).toBe('html');
+    expect(renderTrustedNode(resolvedContent.markdownContent, {})).toBe(
+      '<h1 id="title">Title</h1>'
+    );
+    expect(
+      renderTrustedNode(
+        resolvedContent.htmlContent.use({ b: { class: 'strong' } }),
+        { html: { p: ({ children }) => `<div>${children}</div>` } }
+      )
+    ).toBe('<div>Hello <b class="strong">world</b></div>');
   });
 });

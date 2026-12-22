@@ -18,6 +18,7 @@ import {
   getAlias,
   getHasDictionarySelector,
   getUnusedNodeTypesAsync,
+  resolveCompatCallers,
 } from '@intlayer/config/utils';
 import { resolveProxyMode } from '@intlayer/core/localization';
 import { checkLocaleRoutes } from '@intlayer/engine/localeRoutes';
@@ -25,6 +26,8 @@ import { logConfigDetails } from '@intlayer/engine/logConfigDetails';
 import { startContentWatcher } from '@intlayer/engine/utils';
 import { getDictionaries } from '@intlayer/entry';
 import type { PluginOption } from 'vite';
+import type { PreloadedRead } from './dictionaryChunks';
+import { intlayerAwaitEntry } from './intlayerAwaitEntryPlugin';
 import { intlayerAwaitPreloads } from './intlayerAwaitPreloadsPlugin';
 import { intlayerChunk } from './intlayerChunkPlugin';
 import { intlayerCompiledUsage } from './intlayerCompiledUsagePlugin';
@@ -35,6 +38,7 @@ import { intlayerMinify } from './intlayerMinifyPlugin';
 import { intlayerNavigation } from './intlayerNavigationPlugin';
 import { intlayerOptimize } from './intlayerOptimizePlugin';
 import { intlayerPreload } from './intlayerPreloadPlugin';
+import { intlayerPreloadReads } from './intlayerPreloadReadsPlugin';
 import {
   type IntlayerProxyPluginOptions,
   intlayerProxy,
@@ -57,19 +61,15 @@ export const INTLAYER_NO_EXTERNAL_PATTERN = /(^@intlayer\/|intlayer$)/;
 /**
  * Extended options accepted by the intlayer Vite plugin.
  *
- * Extends {@link GetConfigurationOptions} with compat-adapter caller
- * configurations.  Compat adapter packages (e.g. `@intlayer/react-i18next/plugin`,
- * `@intlayer/vue-i18n/plugin`) inject their own caller configs here so the
- * field-usage analyser can recognise their translation function call patterns
- * and prune unused dictionary fields accordingly.
+ * Extends {@link GetConfigurationOptions} with the options of the bundled
+ * plugins.
  */
 export type IntlayerPluginOptions = GetConfigurationOptions & {
   /**
-   * Compat-adapter namespace caller configurations to pass to the
-   * field-usage analyser (Vite `buildStart` phase).
-   *
-   * Defined by each compat adapter package; the core `vite-intlayer` package
-   * ships with an empty default to stay framework-agnostic.
+   * Callers of compat adapters, so the build binds and purges the dictionaries
+   * they read. Those of the installed adapters (`@intlayer/react-i18next`,
+   * `@intlayer/vue-i18n`…) are added automatically: only an adapter the
+   * project root cannot resolve, or your own wrapper, has to be listed.
    */
   compatCallers?: CallerDescriptor[];
 
@@ -130,9 +130,17 @@ export type IntlayerPluginOptions = GetConfigurationOptions & {
 export const intlayer = (
   configOptions?: IntlayerPluginOptions
 ): PluginOption => {
-  const { compatCallers, proxy, navigation, ...getConfigOptions } =
-    configOptions ?? {};
+  const {
+    compatCallers: customCompatCallers,
+    proxy,
+    navigation,
+    ...getConfigOptions
+  } = configOptions ?? {};
   const intlayerConfig = getConfiguration(getConfigOptions);
+  const compatCallers = resolveCompatCallers(
+    customCompatCallers,
+    intlayerConfig.system.baseDir
+  );
   logConfigDetails(getConfigOptions);
   const appLogger = getAppLogger(intlayerConfig);
 
@@ -332,14 +340,31 @@ export const intlayer = (
   const preloadedDictionaryKeys = new Set<string>();
   plugins.push(intlayerPreload(intlayerConfig, preloadedDictionaryKeys));
 
+  // Preload reads: same for the collections and variants Svelte, Lit,
+  // vanilla and Solid modules read with a selector known at build time.
+  const preloadedReads = new Map<string, readonly PreloadedRead[]>();
+  plugins.push(intlayerPreloadReads(intlayerConfig, preloadedReads));
+
   // Await preloads: makes the application's `import()`s resolve once the
   // dictionaries their target started loading are in place, so a lazily loaded
   // route renders its text at once instead of suspending on it.
-  plugins.push(intlayerAwaitPreloads(intlayerConfig, preloadedDictionaryKeys));
+  plugins.push(
+    intlayerAwaitPreloads(
+      intlayerConfig,
+      preloadedDictionaryKeys,
+      preloadedReads
+    )
+  );
+
+  // Await entry: an application whose binding cannot hydrate without its content
+  // (Svelte, Lit, vanilla, Solid) mounts once its startup dictionaries are in memory.
+  plugins.push(intlayerAwaitEntry(intlayerConfig));
 
   // HTML preload: starts the startup dictionary chunks from index.html, in
   // parallel with the entry JS, instead of once that JS has evaluated.
-  plugins.push(intlayerHtmlPreload(intlayerConfig, preloadedDictionaryKeys));
+  plugins.push(
+    intlayerHtmlPreload(intlayerConfig, preloadedDictionaryKeys, preloadedReads)
+  );
 
   // SSR chunk preload: lets the server render announce the browser chunks of
   // the dynamic dictionaries a page reads, so hydration does not wait on them.

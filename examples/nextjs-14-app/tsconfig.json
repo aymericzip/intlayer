@@ -1,37 +1,44 @@
 {
-  "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
+    "target": "ES2017",
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
+    // The declarations of Next.js 14 predate the iterator types of TypeScript 7
+    "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
-    "skipLibCheck": false,
     "resolveJsonModule": true,
     "isolatedModules": true,
+    // `import './globals.css'`: Next.js 14 declares no type for global CSS
+    "noUncheckedSideEffectImports": false,
     "jsx": "preserve",
+    "incremental": true,
     "plugins": [
       {
         "name": "next"
       }
     ],
+    // One copy of the React and Next.js types: the workspace packages would
+    // otherwise resolve their own (React 19, Next.js 16)
     "paths": {
-      "@components/*": ["./src/components/*"],
-      "@app/*": ["./src/app/*"],
-      "@assets/": ["./src/assets/*"],
-      "@libs/*": ["./src/libs/*"]
-    },
-    "incremental": true
+      "@/*": ["./*"],
+      "next": ["./node_modules/next"],
+      "next/*": ["./node_modules/next/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"]
+    }
   },
   "include": [
     "next-env.d.ts",
     "**/*.ts",
-    "**/*.js",
     "**/*.tsx",
-    "**/*.json",
     ".next/types/**/*.ts",
+    "**/*.mts",
     ".intlayer/**/*.ts"
   ],
   "exclude": ["node_modules"]

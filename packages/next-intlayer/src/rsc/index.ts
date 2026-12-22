@@ -46,6 +46,7 @@ export {
   IntlayerProvider,
   type IntlayerProviderProps,
 } from '../server/IntlayerProvider';
+export { awaitDictionary } from '../server/awaitDictionary';
 export { t } from '../server/t';
 export { useDictionary } from '../server/useDictionary';
 export { useDictionaryAsync } from '../server/useDictionaryAsync';

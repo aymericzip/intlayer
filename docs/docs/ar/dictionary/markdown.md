@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 8
 title: "محتوى Markdown في Intlayer"
 description: "عرّف Markdown مترجمًا في Intlayer باستخدام md() أو ملفات .content.md، واعرضه بمكوّناتك في أي إطار عمل."
@@ -20,6 +20,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "السماح بالتحليل المسبق لـ Markdown AST من أجل SSR / الترطيب"
@@ -449,18 +452,20 @@ author: aymericzip
 
   </Tab>
   <Tab label="Angular" value="angular">
-    يستخدم Angular التوجيه `[innerHTML]` لعرض محتوى Markdown.
+    يعرض Angular محتوى Markdown عبر `[innerHTML]` و`useTrustedHTML()`، الذي يحتفظ بوسومك المخصصة ويعرضها بمكوناتك. راجع [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1122,42 +1127,42 @@ author: aymericzip
   </Tab>
   <Tab label="Angular" value="angular">
 
+    سجّل مكونات وسوم Markdown الخاصة بك، القياسية أو المخصصة، باستخدام `provideIntlayerMarkdownComponents`. يعيد كل مكون HTML، وتُستخدم لعرض العقد التي تمررها إلى `useTrustedHTML()`.
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
-    > MDX مدعوم، أي اسم مكون يُستخدم داخل Markdown (مثل `<MyCustomJSXComponent />`) يتم حله مقابل خريطة `components`.
+    > MDX مدعوم، أي اسم مكون يُستخدم داخل Markdown (مثل `<MyCustomComponent />`) يتم حله باستخدام هذه المكونات. راجع [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/angular-intlayer/useTrustedHTML.md).
 
-يمكنك أيضًا استخدام markdown renderer الخاص بك:
+    يمكنك أيضًا استخدام markdown renderer الخاص بك، وهو دالة تعيد HTML:
 
-    ```typescript fileName="app.module.ts"
-    import { NgModule } from '@angular/core';
-    import { IntlayerMarkdownModule } from 'angular-intlayer/markdown';
+    ```typescript fileName="app.config.ts"
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
-    @NgModule({
-      imports: [
-        IntlayerMarkdownModule.forRoot({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          }
-        })
-      ]
-    })
-    export class AppModule {}
+    export const appConfig: ApplicationConfig = {
+      providers: [
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
+      ],
+    };
     ```
-
-    > الاستيراد الديناميكي لعارض Markdown الخاص بك هو طريقة رائعة لتقليل حجم حزمة تطبيقك.
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -1597,12 +1602,12 @@ export class MyComponent {
 
 يمكن تمرير هذه الخيارات إلى `MarkdownProvider` و `MarkdownRenderer` و `useMarkdownRenderer` و `renderMarkdown`.
 
-| الخيار                | النوع       | القيمة الافتراضية | الوصف                                                                                 |
-| :-------------------- | :---------- | :---------------- | :------------------------------------------------------------------------------------ |
-| `forceBlock`          | `boolean`   | `false`           | يجبر الإخراج على الالتفاف في عنصر على مستوى الكتلة (مثل `<div>`).                     |
-| `forceInline`         | `boolean`   | `false`           | يجبر الإخراج على الالتفاف في عنصر مضمن (مثل `<span>`).                                |
-| `tagfilter`           | `boolean`   | `true`            | يمكّن عامل تصفية علامات GitHub لتحسين الأمان عن طريق إزالة علامات HTML الخطيرة.       |
-| `preserveFrontmatter` | `boolean`   | `false`           | إذا كان `true`، فلن يتم إزالة البيانات الأولية (frontmatter) في بداية سلسلة Markdown. |
-| `components`          | `Overrides` | `{}`              | خريطة لعلامات HTML إلى مكونات مخصصة (مثل `{ h1: MyHeading }`).                        |
-| `wrapper`             | `Component` | `null`            | مكون مخصص لتغليف Markdown المعروض.                                                    |
-| `renderMarkdown`      | `Function`  | `null`            | وظيفة عرض مخصصة لاستبدال مترجم Markdown الافتراضي بالكامل.                            |
+| الخيار                | النوع       | القيمة الافتراضية | الوصف                                                                                |
+| :-------------------- | :---------- | :--------------- | :----------------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false`          | يجبر الإخراج على الالتفاف في عنصر على مستوى الكتلة (مثل `<div>`).                      |
+| `forceInline`         | `boolean`   | `false`          | يجبر الإخراج على الالتفاف في عنصر مضمن (مثل `<span>`).                                 |
+| `tagfilter`           | `boolean`   | `true`           | يمكّن عامل تصفية علامات GitHub لتحسين الأمان عن طريق إزالة علامات HTML الخطيرة.          |
+| `preserveFrontmatter` | `boolean`   | `false`          | إذا كان `true`، فلن يتم إزالة البيانات الأولية (frontmatter) في بداية سلسلة Markdown. |
+| `components`          | `Overrides` | `{}`             | خريطة لعلامات HTML إلى مكونات مخصصة (مثل `{ h1: MyHeading }`).                        |
+| `wrapper`             | `Component` | `null`           | مكون مخصص لتغليف Markdown المعروض.                                                   |
+| `renderMarkdown`      | `Function`  | `null`           | وظيفة عرض مخصصة لاستبدال مترجم Markdown الافتراضي بالكامل.                             |

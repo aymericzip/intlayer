@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vue i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у застосунку Vite і Vue: типізований контент за компонентами через composables, перемикач мови та локалізовані маршрути."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Описано кореневий `<Suspense>`, потрібний для `importMode: 'dynamic'`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Правила контенту замість `contentDir` і `compiler.output`"
@@ -489,6 +492,22 @@ const countRef = ref(0);
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md)
 - [команду extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/extract.md)
+
+З [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) компонент чекає на свій словник перед першим рендером. Додайте `<Suspense>` у корінь застосунку, вище за всі компоненти, що викликають `useIntlayer`. Без нього ці компоненти можуть не відрендеритися:
+
+```vue fileName="src/App.vue"
+<script setup lang="ts">
+import HelloWord from "./HelloWord.vue";
+</script>
+
+<template>
+  <Suspense>
+    <HelloWord msg="Vite + Vue" />
+  </Suspense>
+</template>
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md)
 
 #### Доступ до вмісту в Intlayer
 

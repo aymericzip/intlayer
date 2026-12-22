@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vanilla JS i18n: eksiksiz çeviri rehberi"
 description: "Framework olmadan bir Vite uygulamasında Intlayer kurulumu: DOM'u çevirin, locale değiştirin ve tipli içeriği .content dosyalarında tutun."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
@@ -281,7 +284,8 @@ import "./app.js";
 Ayrıca `md()` içerik bildirimlerini (Markdown) kullanıyorsanız, markdown oluşturucuyu da yükleyin:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "vanilla-intlayer";
+import { installIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
@@ -406,6 +410,12 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```typescript
 > img.alt = content.viteLogoLabel.value;
 > ```
+>
+> Bir metnin görsel editörde düzenlenebilir kalması için `toHTML()` sonucunu `innerHTML` ile ekleyin: editör iframe'i içinde editör seçicisiyle sarılmış, escape edilmiş metin.
+>
+> ```typescript
+> title.innerHTML = content.title.toHTML();
+> ```
 
 </Step>
 <Step number={8} title="İçeriğinizin dilini değiştirin" isOptional={true}>
@@ -471,31 +481,31 @@ export default appContent;
 HTML'yi derleyin ve ekleyin:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import {
-  compileMarkdown,
-  installIntlayerMarkdown,
-  useIntlayer,
-} from "vanilla-intlayer";
+import { useIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayerMarkdown();
 
 const content = useIntlayer("app").onChange((newContent) => {
   const el = document.querySelector<HTMLDivElement>(".edit-note")!;
-  el.innerHTML = compileMarkdown(String(newContent.editNote));
+  el.innerHTML = newContent.editNote.toHTML();
 });
 
 document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
-  compileMarkdown(String(content.editNote));
+  content.editNote.toHTML();
 ```
 
 > [!TIP]
-> `String(content.editNote)`, `IntlayerNode` üzerinde ham Markdown dizesini döndüren `toString()` işlevini çağırır. Bir HTML dizesi almak için bunu `compileMarkdown`'a geçirin, ardından `innerHTML` aracılığıyla ayarlayın.
+> `content.editNote.toHTML()`, `installIntlayerMarkdown` bileşenleriyle HTML'e render edilmiş Markdown'ı döndürür. Görsel editörün içinde, içeriği düzenlenebilir yapan seçiciyle sarılır. `String(content.editNote)` ham Markdown'ı döndürür; bunu `compileMarkdown` (`vanilla-intlayer/markdown`) fonksiyonuna verebilirsiniz.
 
 > [!WARNING]
 > `innerHTML`'i yalnızca güvenilir içerikle kullanın. Markdown kullanıcı girişinden geliyorsa, önce onu temizleyin (örn. DOMPurify ile). Bir temizleme oluşturucusunu dinamik olarak yükleyebilirsiniz:
 >
 > ```typescript
-> import { installIntlayerMarkdownDynamic } from "vanilla-intlayer";
+> import {
+>   compileMarkdown,
+>   installIntlayerMarkdownDynamic,
+> } from "vanilla-intlayer/markdown";
 >
 > await installIntlayerMarkdownDynamic(async () => {
 >   const DOMPurify = await import("dompurify");

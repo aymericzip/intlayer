@@ -39,6 +39,28 @@ describe('getTranslation', () => {
     });
   });
 
+  it('keeps the forms of a choice node of the locale only', () => {
+    const japaneseClicks = {
+      nodeType: 'enumeration',
+      enumeration: { '1': 'まだありません', fallback: '{{count}} 回' },
+    };
+    const content = localeMap<{ clicks: object; title?: string }>({
+      en: {
+        title: 'Title',
+        clicks: {
+          nodeType: 'enumeration',
+          enumeration: { '0': 'None', '1': 'One', fallback: 'Many' },
+        },
+      },
+      ja: { clicks: japaneseClicks },
+    });
+
+    expect(getTranslation(content, asLocale('ja'), asLocale('en'))).toEqual({
+      title: 'Title',
+      clicks: japaneseClicks,
+    });
+  });
+
   it('returns a complete translation as-is instead of copying it', () => {
     const french = { title: 'Titre', nested: { subtitle: 'Sous-titre' } };
     const content = localeMap<typeof french>({

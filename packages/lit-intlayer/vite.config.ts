@@ -19,6 +19,9 @@ const entry: Record<string, string> = Object.fromEntries(
 const external: string[] = [
   ...Object.keys(packageJson.dependencies),
   ...Object.keys(packageJson.peerDependencies),
+  // Optional packages (`@intlayer/editor`, `@intlayer/analytics`) stay external:
+  // the consumer's install resolves them
+  ...Object.keys(packageJson.optionalDependencies),
   ...Object.keys(packageJson.devDependencies),
   'lit',
   'lit/decorators.js',

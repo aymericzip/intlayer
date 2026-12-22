@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 7
 title: "@intlayer/i18next: محوّل توافق لـ i18next"
 description: "احتفظ بشيفرة i18next وقدّمها عبر Intlayer: ثبّت @intlayer/i18next، واضبط أسماء بديلة للاستيرادات، واكتشف ما يغيّره المحوّل داخليًا."
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "إضافة إعداد Astro"
   - version: 9.0.0
     date: 2026-06-13
     changes: "بدء السجل"
@@ -47,6 +50,22 @@ import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
   plugins: [i18nextVitePlugin()],
+});
+```
+
+### Astro
+
+يضيف `astro-intlayer` إضافة Vite الخاصة بـ Intlayer بالفعل ويكتشف `@intlayer/i18next` بمجرد تثبيته: لا تُضف `i18nextVitePlugin()`. يحافظ الاسم المستعار على استيرادات `i18next` في شيفرتك:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { intlayer } from "astro-intlayer";
+
+export default defineConfig({
+  integrations: [intlayer()],
+  vite: {
+    resolve: { alias: { i18next: "@intlayer/i18next" } },
+  },
 });
 ```
 

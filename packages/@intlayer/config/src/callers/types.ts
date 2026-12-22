@@ -174,4 +174,18 @@ export type CallerDescriptor = {
    * dynamic/fetch import mode, e.g. `'useDictionaryDynamic'`.
    */
   dynamicReplacement?: string;
+  /**
+   * Separator of a namespace prefix inside message keys, e.g. i18next's `':'`
+   * (`t('common:save')` reads the `common` dictionary). A prefixed key names
+   * one more dictionary the runtime registry must hold.
+   */
+  namespaceSeparator?: string;
+  /**
+   * When `true`, the library also reads the runtime dictionary registry
+   * through entry points no descriptor matches, such as vue-i18n's global
+   * `$t` or ngx-translate's `translate` pipe in templates. An optimized build
+   * then keeps every dictionary in the registry, instead of only those its
+   * call sites name.
+   */
+  readsRegistryOutsideCallSites?: boolean;
 };

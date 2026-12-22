@@ -1,19 +1,17 @@
+import type { NextConfig } from 'next';
 import { withIntlayer } from 'next-intlayer/server';
 
-const RETURN_BUNDLE_ANALYZER = true;
-
-const withBundleAnalyzer = require('@next/bundle-analyzer')({
-  enabled: RETURN_BUNDLE_ANALYZER,
-});
-
-const getConfig = async () => {
-  const config = await withIntlayer({
-    typescript: {
-      ignoreBuildErrors: true, // Type error due to nextjs version mismatch with next-intlayer because of monorepo
-    },
-  });
-
-  return config;
+const nextConfig: NextConfig = {
+  typescript: {
+    ignoreBuildErrors: true, // Type error due to nextjs version mismatch with next-intlayer because of monorepo
+  },
+  transpilePackages: ['intlayer', '@intlayer/types'],
+  experimental: {
+    // `app/global-not-found.tsx`: the localized 404 of unmatched URLs
+    globalNotFound: true,
+    // Tells the bundler to tree-shake these specific packages
+    optimizePackageImports: ['intlayer', '@intlayer/types'],
+  },
 };
 
-export default getConfig;
+export default withIntlayer(nextConfig);

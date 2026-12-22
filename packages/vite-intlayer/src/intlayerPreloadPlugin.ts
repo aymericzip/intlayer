@@ -117,7 +117,8 @@ export const intlayerPreload = (
       const result = addDynamicEntryPreload(
         code,
         preloadModuleId,
-        registerChunkPreloads ? DICTIONARY_PRELOAD_RUNTIME_ID : undefined
+        registerChunkPreloads ? DICTIONARY_PRELOAD_RUNTIME_ID : undefined,
+        posixId.startsWith(`${fetchDictionariesDir}/`)
       );
 
       if (result.skipped) {

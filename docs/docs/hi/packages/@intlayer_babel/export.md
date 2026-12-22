@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: "@intlayer/babel पैकेज दस्तावेज़"
 description: बिल्ड के दौरान सामग्री निष्कर्षण, आयात अनुकूलन, अप्रयुक्त फ़ील्ड को हटाने और फ़ील्ड नामों को विकृत (mangle) करने के लिए Intlayer हेतु Babel प्लगइन्स।
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "caller टाइप `CallerDescriptor` है, `CompatCallerConfig` नहीं"
   - version: 9.0.0
     date: 2026-06-25
     changes: "सभी निर्यात दस्तावेज़ीकरण का एकीकरण"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | एकल शब्दकोश के लिए फ़ील्ड उपयोग परिणाम: `Set<string>` या `'all'` जब स्थिर विश्लेषण अनिर्णायक होता है।     |
 | `NestedRenameEntry`     | नाम बदलने वाले पेड़ में नोड: `shortName` और बच्चों का मानचित्र।                                           |
 | `NestedRenameMap`       | नाम बदलने वाले पेड़ में एक स्तर: `Map<string, NestedRenameEntry>`।                                      |
-| `CompatCallerConfig`    | `compat-adapter` पैकेजों के लिए एक संगत उपयोग विश्लेषक कॉन्फ़िगरेशन (कॉल करने वाले का नाम और प्रसंस्करण विकल्प)। |
+| `CallerDescriptor`      | `compat-adapter` पैकेजों के लिए एक संगत उपयोग विश्लेषक कॉन्फ़िगरेशन (कॉल करने वाले का नाम और प्रसंस्करण विकल्प)। |
 | `ScriptBlock`           | एक SFC फ़ाइल (Vue या Svelte) से निकाली गई स्क्रिप्ट ब्लॉक: सामग्री, प्रारंभ ऑफ़सेट और अंत ऑफ़सेट।              |
 
 ### उपयोगिता फ़ंक्शन

@@ -1,4 +1,5 @@
-import { editor, internationalization } from '@intlayer/config/built';
+import { internationalization } from '@intlayer/config/built';
+import { isEnabled as isEditorEnabled } from '@intlayer/core/editor';
 import {
   conditionPlugin,
   type DeepTransformContent as DeepTransformContentCore,
@@ -6,7 +7,6 @@ import {
   fallbackPlugin,
   filePlugin,
   genderPlugin,
-  getHTML,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
   isInterpolableWrapperNode,
   type MergedTextFields,
@@ -20,20 +20,13 @@ import {
   transformInterpolableNode,
   translationPlugin,
 } from '@intlayer/core/interpreter';
-import {
-  type CompileOptions,
-  compileWithOptions,
-  getMarkdownMetadata,
-} from '@intlayer/core/markdown';
+import { getMarkdownMetadata } from '@intlayer/core/markdown';
 import type {
   HTMLContent,
   InsertionContent,
   MarkdownContent,
 } from '@intlayer/core/transpiler';
-import {
-  defineLazyProperty,
-  getIntlayerNodePrototype,
-} from '@intlayer/core/utils';
+import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -42,70 +35,34 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import type { TemplateResult } from 'lit';
-import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import { html, unsafeStatic } from 'lit/static-html.js';
+import { html, type TemplateResult } from 'lit';
+import { reportExposure } from './analytics/exposureSink';
 import { getIntlayerClient } from './client/installIntlayer';
-import type { HTMLComponents, LitHTMLComponent } from './html/types';
-import { litRuntime } from './markdown/runtime';
+import { useHTML } from './html/installIntlayerHTML';
+import { renderHTMLContent, toLitValue } from './html/renderHTMLContent';
+import type { HTMLComponents } from './html/types';
+import { createLitHTMLNode, type LitHTMLNodeMembers } from './litHTMLNode';
+import { useMarkdown } from './markdown/installIntlayerMarkdown';
+import { renderMarkdownResult } from './markdown/renderMarkdownResult';
 import {
   type IntlayerNode as IntlayerNodeCore,
   renderIntlayerNode,
 } from './renderIntlayerNode';
 
 /**
- * Compile markdown to an HTML string using the Lit runtime.
- * Inline here to avoid a cross-entry circular import with markdown/compiler.
+ * Wraps rendered content in the selector of the visual editor, so the editor
+ * can highlight and edit it.
  */
-const compileMarkdown = (markdown = '', options: CompileOptions = {}): string =>
-  compileWithOptions(markdown, litRuntime, options) as string;
-
-/**
- * Creates a Lit-renderable node for raw HTML/compiled markdown.
- *
- * The returned object is an `unsafeHTML` DirectiveResult, or a copy of a
- * TemplateResult, so that Lit's template engine renders it as HTML, while
- * string coercion (`.toString()`, `String(node)`) still returns the raw source
- * string for editor tooling and serialization.
- */
-const createLitHTMLNode = (
-  content: string | TemplateResult | any[],
-  rawStr: string,
-  additionalProps: Record<string, unknown> = {}
-): any => {
-  const result =
-    typeof content === 'string'
-      ? unsafeHTML(content)
-      : Array.isArray(content)
-        ? content
-        : content;
-
-  // The directive result built here becomes the node itself. A caller's
-  // template or array, or a frozen result, is copied instead
-  const isOwnResult = typeof content === 'string' && !Object.isFrozen(result);
-  const isArrayResult = Array.isArray(result);
-  const node = Object.assign(
-    isOwnResult ? result : isArrayResult ? [...result] : { ...result },
-    additionalProps,
-    {
-      value: rawStr,
-      raw: rawStr,
-      [Symbol.iterator]: undefined,
-      __update: () => {},
-      isJSX: true,
-    }
-  );
-
-  // Serves `${node}` and the string members from the raw source, after the
-  // assignments above so they never walk a Proxy in the prototype chain
-  return Object.setPrototypeOf(
-    node,
-    getIntlayerNodePrototype(
-      rawStr,
-      isArrayResult ? Array.prototype : Object.prototype
-    )
-  );
-};
+const wrapWithContentSelector = (
+  content: unknown,
+  keyPath: KeyPath[] | undefined,
+  dictionaryKey: string | undefined
+): TemplateResult =>
+  html`<intlayer-content-selector-wrapper
+    key-path=${JSON.stringify(keyPath ?? [])}
+    dictionary-key=${dictionaryKey ?? ''}
+    >${content}</intlayer-content-selector-wrapper
+  >`;
 
 /** ---------------------------------------------
  * INTLAYER NODE PLUGIN
@@ -127,17 +84,11 @@ export type IntlayerNodeCond<T> = ResolvedEditor<
 
 export type IntlayerNode<T, P = {}> = IntlayerNodeCore<T> & P;
 
-const escapeHtmlAttr = (str: string): string =>
-  str.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-
-const escapeHtmlText = (str: string): string =>
-  str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
 /**
  * Wraps string/number leaf values in an IntlayerNode so they carry
  * `.value`, `.raw`, `toString()`, and `__update()`.
- * When the editor is enabled, wraps the content with
- * `<intlayer-content-selector-wrapper>` so the visual editor can highlight it.
+ * When the visual editor runs the page, wraps the content with
+ * `<intlayer-content-selector-wrapper>` so the editor can highlight it.
  */
 export const intlayerNodePlugins: Plugins = {
   id: 'intlayer-node-plugin',
@@ -145,12 +96,23 @@ export const intlayerNodePlugins: Plugins = {
     typeof node === 'bigint' ||
     typeof node === 'string' ||
     typeof node === 'number',
-  transform: (_node, { children, keyPath, dictionaryKey }) => {
-    if (process.env.INTLAYER_EDITOR_ENABLED !== 'false' && editor.enabled) {
-      const rawStr = String(children ?? '');
-      const htmlStr = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(JSON.stringify(keyPath ?? []))}" dictionary-key="${escapeHtmlAttr(String(dictionaryKey ?? ''))}">${escapeHtmlText(rawStr)}</intlayer-content-selector-wrapper>`;
-      return createLitHTMLNode(htmlStr, rawStr);
+  transform: (_node, { children, keyPath, dictionaryKey, locale }) => {
+    // Node-level analytics: record which content is resolved for display.
+    // No-op (and dead-code-eliminated) when analytics is disabled.
+    if (process.env.INTLAYER_ANALYTICS_ENABLED !== 'false') {
+      reportExposure({ dictionaryKey, keyPath, locale, nodeType: 'text' });
     }
+
+    // Like the React `ContentSelector`: only inside the editor frame
+    if (process.env.INTLAYER_EDITOR_ENABLED !== 'false' && isEditorEnabled) {
+      const rawString = String(children ?? '');
+
+      return createLitHTMLNode(
+        wrapWithContentSelector(rawString, keyPath, dictionaryKey),
+        rawString
+      );
+    }
+
     return renderIntlayerNode({
       value: children as string,
       children,
@@ -256,11 +218,32 @@ export type MarkdownStringCond<T> = T extends string
       string,
       {
         metadata: DeepTransformContent<string>;
-        /** Returns the raw markdown string; render with compileMarkdown() or <intlayer-markdown>. */
-        use: (components?: HTMLComponents<'permissive', {}>) => string;
+        /** Renders the markdown with these components, over the provider ones. */
+        use: (
+          components?: HTMLComponents<'permissive', {}>
+        ) => IntlayerNode<string>;
       }
     >
   : never;
+
+/**
+ * Renders markdown with the provider of `installIntlayerMarkdown` (its render
+ * function and components), the call-site components winning, like the
+ * `MarkdownProvider` of `react-intlayer`.
+ */
+const renderMarkdownNode = (
+  markdown: string,
+  components?: HTMLComponents<'permissive', {}>
+): unknown => {
+  const provider = useMarkdown();
+
+  return renderMarkdownResult(
+    provider.renderMarkdown(markdown, undefined, {
+      ...provider.components,
+      ...components,
+    })
+  );
+};
 
 /** Markdown string plugin. Replaces string node with a component that render the markdown. */
 export const markdownStringPlugin: Plugins =
@@ -270,8 +253,7 @@ export const markdownStringPlugin: Plugins =
         id: 'markdown-string-plugin',
         canHandle: (node) => typeof node === 'string',
         transform: (node: string, props, deepTransformNode) => {
-          const { plugins: _plugins, ...rest } = props;
-          const { keyPath, dictionaryKey } = rest;
+          const { keyPath, dictionaryKey } = props;
 
           const metadataPlugins: Plugins = {
             id: 'markdown-metadata-plugin',
@@ -290,58 +272,51 @@ export const markdownStringPlugin: Plugins =
 
           // The front matter is parsed on the first read of `.metadata`:
           // most markdown is only rendered
+          let metadataNodes: unknown;
           const getMetadataNodes = () =>
-            deepTransformNode(getMarkdownMetadata(node) ?? {}, {
-              plugins: [metadataPlugins],
-              dictionaryKey: rest.dictionaryKey,
-              keyPath: [],
-            });
+            (metadataNodes ??= deepTransformNode(
+              getMarkdownMetadata(node) ?? {},
+              {
+                plugins: [metadataPlugins],
+                dictionaryKey,
+                keyPath: [],
+              }
+            ));
 
-          const compiled = compileMarkdown(node);
+          const render = (
+            components?: HTMLComponents<'permissive', {}>
+          ): unknown => {
+            const rendered = renderMarkdownNode(node, components);
 
-          const use = (components?: any) => {
-            const rendered = compileMarkdown(node, { components });
-
-            if (
-              process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-              editor.enabled
-            ) {
-              const wrappedHTML = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(JSON.stringify(keyPath ?? []))}" dictionary-key="${escapeHtmlAttr(String(dictionaryKey ?? ''))}">${rendered}</intlayer-content-selector-wrapper>`;
-              return createLitHTMLNode(wrappedHTML, node);
-            }
-
-            return createLitHTMLNode(rendered, node);
-          };
-
-          if (
-            process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-            editor.enabled
-          ) {
-            const wrappedHTML = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(JSON.stringify(keyPath ?? []))}" dictionary-key="${escapeHtmlAttr(String(dictionaryKey ?? ''))}">${compiled}</intlayer-content-selector-wrapper>`;
             return defineLazyProperty(
-              createLitHTMLNode(wrappedHTML, node, { use }),
+              createLitHTMLNode(
+                process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
+                  isEditorEnabled
+                  ? wrapWithContentSelector(rendered, keyPath, dictionaryKey)
+                  : rendered,
+                node,
+                { use: render }
+              ),
               'metadata',
               getMetadataNodes
             );
-          }
+          };
 
-          return defineLazyProperty(
-            createLitHTMLNode(compiled, node, { use }),
-            'metadata',
-            getMetadataNodes
-          );
+          return render();
         },
       };
 
+/** Members of a Markdown node: its source, `.use()` and the front matter. */
 export type MarkdownCond<T> = T extends {
   nodeType: NodeType | string;
   [NodeTypes.MARKDOWN]: infer M;
-  metadata?: infer U;
   tags?: infer U;
+  metadata?: infer V;
 }
-  ? {
+  ? LitHTMLNodeMembers & {
+      /** Renders the markdown with these components, over the provider ones. */
       use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<M>;
-      metadata: DeepTransformContent<U>;
+      metadata: DeepTransformContent<V>;
     }
   : never;
 
@@ -373,13 +348,17 @@ export const markdownPlugin: Plugins =
  * HTML PLUGIN
  * --------------------------------------------- */
 
+/** Members of an HTML node: its source and `.use()`. */
 export type HTMLPluginCond<T> = T extends {
   nodeType: NodeType | string;
   [NodeTypes.HTML]: infer I;
   tags?: infer U;
 }
-  ? {
-      /** Returns the raw HTML string; render with unsafeHTML() or <intlayer-html>. */
+  ? LitHTMLNodeMembers & {
+      /**
+       * Renders the HTML with these components, over the ones of
+       * `installIntlayerHTML`. Components return a Lit template or HTML.
+       */
       use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<I>;
     }
   : never;
@@ -392,61 +371,35 @@ export const htmlPlugin: Plugins =
         canHandle: (node) =>
           typeof node === 'object' && node?.nodeType === NodeTypes.HTML,
         transform: (node: HTMLContent<string>, props) => {
-          const htmlStr = node[NodeTypes.HTML] as string;
+          const htmlString = node[NodeTypes.HTML] as string;
           const { keyPath, dictionaryKey } = props;
 
-          const use = (components: HTMLComponents<'permissive', {}> = {}) => {
-            // Wrap explicit user components to ensure they return what getHTML expects
-            const userComponents = Object.fromEntries(
-              Object.entries(components)
-                .filter(([, Component]) => Component)
-                .map(([key, Component]) => [
-                  key,
-                  (props: any) => (Component as LitHTMLComponent)(props),
-                ])
+          const render = (
+            components?: HTMLComponents<'permissive', {}>
+          ): unknown => {
+            const mergedComponents = {
+              ...useHTML().components,
+              ...components,
+            };
+            // Without component the source renders as written
+            const rendered = Object.keys(mergedComponents).length
+              ? toLitValue(renderHTMLContent(htmlString, mergedComponents))
+              : htmlString;
+
+            return createLitHTMLNode(
+              process.env.INTLAYER_EDITOR_ENABLED !== 'false' && isEditorEnabled
+                ? wrapWithContentSelector(
+                    toLitValue(rendered),
+                    keyPath,
+                    dictionaryKey
+                  )
+                : rendered,
+              htmlString,
+              { use: render }
             );
-
-            // Proxy handles standard HTML tags lazily
-            const wrappedComponents = new Proxy(userComponents, {
-              get(target, prop) {
-                if (typeof prop === 'string' && prop in target) {
-                  return target[prop];
-                }
-                // Fallback: wrapper for standard lowercase HTML tags
-                if (typeof prop === 'string' && /^[a-z][a-z0-9]*$/.test(prop)) {
-                  return (props: any) =>
-                    html`<${unsafeStatic(prop)} ...${props}
-                      >${props.children}</${unsafeStatic(prop)}
-                    >`;
-                }
-                return undefined;
-              },
-            });
-
-            const rendered = getHTML(htmlStr, wrappedComponents, {
-              decodeEntities: false,
-            });
-
-            if (
-              process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-              editor.enabled
-            ) {
-              const wrappedHTML = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(JSON.stringify(keyPath ?? []))}" dictionary-key="${escapeHtmlAttr(String(dictionaryKey ?? ''))}">${rendered}</intlayer-content-selector-wrapper>`;
-              return createLitHTMLNode(wrappedHTML, htmlStr);
-            }
-
-            return createLitHTMLNode(rendered, htmlStr);
           };
 
-          if (
-            process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-            editor.enabled
-          ) {
-            const wrappedHTML = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(JSON.stringify(keyPath ?? []))}" dictionary-key="${escapeHtmlAttr(String(dictionaryKey ?? ''))}">${htmlStr}</intlayer-content-selector-wrapper>`;
-            return createLitHTMLNode(wrappedHTML, htmlStr, { use });
-          }
-
-          return createLitHTMLNode(htmlStr, htmlStr, { use });
+          return render();
         },
       };
 

@@ -67,6 +67,12 @@
       "server": [
         "./dist/types/server/index.d.ts"
       ],
+      "server/root-param": [
+        "./dist/types/server/readRootParam.d.ts"
+      ],
+      "server/next-root-param": [
+        "./dist/types/server/readNextRootParam.d.ts"
+      ],
       "plugin": [
         "./dist/types/plugin/index.d.ts"
       ]
@@ -117,6 +123,16 @@
       "types": "./dist/types/server/index.d.ts",
       "require": "./dist/cjs/server/index.cjs",
       "import": "./dist/esm/server/index.mjs"
+    },
+    "./server/root-param": {
+      "types": "./dist/types/server/readRootParam.d.ts",
+      "require": "./dist/cjs/server/readRootParam.cjs",
+      "import": "./dist/esm/server/readRootParam.mjs"
+    },
+    "./server/next-root-param": {
+      "types": "./dist/types/server/readNextRootParam.d.ts",
+      "require": "./dist/cjs/server/readNextRootParam.cjs",
+      "import": "./dist/esm/server/readNextRootParam.mjs"
     },
     "./plugin": {
       "types": "./dist/types/plugin/index.d.ts",

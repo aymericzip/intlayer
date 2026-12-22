@@ -1,201 +1,152 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
-@source "./**/*.{ts,tsx}";
+/* `dark:` follows the theme toggle, not the OS setting */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/Geist-VariableFont_wght.woff2') format('woff2');
+}
+
+@theme inline {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-border: var(--border);
+  --color-neutral: var(--neutral);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-flash: flash 1.2s var(--ease-out);
+
+  @keyframes flash {
+    from {
+      background-color: color-mix(in oklch, var(--accent) 12%, transparent);
+    }
+  }
+}
+
+/*
+ * The accent is the color of the framework the example runs on, and nothing
+ * else carries color: the blues of the Solid logo.
+ */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --framework: #335d92;
+  --framework-foreground: #ffffff;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(0.985 0 0);
+  --card-hover: oklch(0.96 0 0);
+  --border: oklch(0.92 0 0);
+  --neutral: oklch(0.5 0 0);
+  --success: oklch(0.55 0.14 155);
+  --warning: oklch(0.6 0.13 70);
+  --error: oklch(0.55 0.19 25);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --framework: #76b3e1;
+  --framework-foreground: #0a0a0a;
+
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.18 0 0);
+  --card-hover: oklch(0.23 0 0);
+  --border: oklch(1 0 0 / 0.1);
+  --neutral: oklch(0.71 0 0);
+  --success: oklch(0.74 0.15 155);
+  --warning: oklch(0.8 0.13 75);
+  --error: oklch(0.68 0.18 25);
+}
 
 :root {
-  --sea-ink: #173a40;
-  --sea-ink-soft: #416166;
-  --lagoon: #4fb8b2;
-  --lagoon-deep: #328f97;
-  --palm: #2f6a4a;
-  --sand: #e7f0e8;
-  --foam: #f3faf5;
-  --surface: rgba(255, 255, 255, 0.74);
-  --surface-strong: rgba(255, 255, 255, 0.9);
-  --line: rgba(23, 58, 64, 0.14);
-  --inset-glint: rgba(255, 255, 255, 0.82);
-  --kicker: rgba(47, 106, 74, 0.9);
-  --bg-base: #e7f3ec;
-  --header-bg: rgba(251, 255, 248, 0.84);
-  --chip-bg: rgba(255, 255, 255, 0.8);
-  --chip-line: rgba(47, 106, 74, 0.18);
-  --link-bg-hover: rgba(255, 255, 255, 0.9);
-  --hero-a: rgba(79, 184, 178, 0.36);
-  --hero-b: rgba(47, 106, 74, 0.2);
+  --accent: var(--framework);
+  --accent-foreground: var(--framework-foreground);
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html,
-body,
-#app {
-  min-height: 100%;
-}
-
-body {
-  margin: 0;
-  color: var(--sea-ink);
-  font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  background:
-    radial-gradient(1100px 620px at -8% -10%, var(--hero-a), transparent 58%),
-    radial-gradient(1050px 620px at 112% -12%, var(--hero-b), transparent 62%),
-    radial-gradient(
-      720px 380px at 50% 115%,
-      rgba(79, 184, 178, 0.1),
-      transparent 68%
-    ),
-    linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--sand) 68%, white) 0%,
-      var(--foam) 44%,
-      var(--bg-base) 100%
-    );
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  color: var(--lagoon-deep);
-  text-decoration-color: rgba(50, 143, 151, 0.4);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-}
-
-a:hover {
-  color: #246f76;
-}
-
-code {
-  font-size: 0.9em;
-  border: 1px solid var(--line);
-  background: color-mix(in oklab, var(--surface-strong) 82%, white 18%);
-  border-radius: 7px;
-  padding: 2px 7px;
-}
-
-.page-wrap {
-  width: min(1080px, calc(100% - 2rem));
-  margin-inline: auto;
-}
-
-.display-title {
-  font-family: 'Fraunces', Georgia, serif;
-}
-
-.island-shell {
-  border: 1px solid var(--line);
-  background: linear-gradient(165deg, var(--surface-strong), var(--surface));
-  box-shadow:
-    0 1px 0 var(--inset-glint) inset,
-    0 22px 44px rgba(30, 90, 72, 0.1),
-    0 6px 18px rgba(23, 58, 64, 0.08);
-  backdrop-filter: blur(4px);
-}
-
-.feature-card {
-  background: linear-gradient(
-    165deg,
-    color-mix(in oklab, var(--surface-strong) 93%, white 7%),
-    var(--surface)
-  );
-  box-shadow:
-    0 1px 0 var(--inset-glint) inset,
-    0 18px 34px rgba(30, 90, 72, 0.1),
-    0 4px 14px rgba(23, 58, 64, 0.06);
-}
-
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  border-bottom: 1px solid var(--line);
-  background: var(--header-bg);
-  backdrop-filter: blur(10px);
-}
-
-.nav-shell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  padding: 0.75rem 0;
-}
-
-.brand-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 999px;
-  border: 1px solid var(--chip-line);
-  background: var(--chip-bg);
-  padding: 0.5rem 0.875rem;
-  color: var(--sea-ink);
-  text-decoration: none;
-  box-shadow: 0 8px 24px rgba(30, 90, 72, 0.08);
-}
-
-.brand-dot {
-  height: 0.5rem;
-  width: 0.5rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #56c6be, #7ed3bf);
-}
-
-.island-kicker {
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-weight: 700;
-  font-size: 0.69rem;
-  color: var(--kicker);
-}
-
-.nav-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  color: var(--sea-ink-soft);
-  text-decoration: none;
-}
-
-.nav-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -6px;
-  width: 100%;
-  height: 2px;
-  transform: scaleX(0);
-  transform-origin: left;
-  background: linear-gradient(90deg, var(--lagoon), #7ed3bf);
-  transition: transform 170ms ease;
-}
-
-.nav-link:hover,
-.nav-link.is-active {
-  color: var(--sea-ink);
-}
-
-.nav-link:hover::after,
-.nav-link.is-active::after {
-  transform: scaleX(1);
-}
-
-.rise-in {
-  animation: rise-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
+@layer base {
+  html {
+    scroll-behavior: smooth;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
   }
+
+  ::selection {
+    @apply bg-accent/25;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  /* Code keeps its left-to-right order on RTL pages: `.content.md` */
+  :where(code) {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+/* Typography of the rendered Markdown and HTML nodes */
+@utility prose-content {
+  @apply text-sm leading-6;
+
+  & h1 {
+    @apply mb-3 text-2xl font-medium;
+  }
+  & h2 {
+    @apply mt-4 mb-2 text-lg font-medium;
+  }
+  & h3 {
+    @apply mt-3 mb-1 font-medium;
+  }
+  & p {
+    @apply my-2;
+  }
+  & ul {
+    @apply my-2 list-disc ps-5;
+  }
+  & ol {
+    @apply my-2 list-decimal ps-5;
+  }
+  & a {
+    @apply text-accent underline underline-offset-4;
+  }
+  & :not(pre) > code {
+    @apply rounded bg-foreground/8 px-1 py-0.5 font-mono text-[0.85em];
+  }
+  & blockquote {
+    @apply my-2 border-s-2 border-border ps-3 text-neutral;
+  }
+  & strong {
+    @apply font-medium text-foreground;
+  }
+}
+
+/* Shiki tokens carry both theme colours; the active theme picks one */
+.code-token {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+}
+
+[data-theme='dark'] .code-token {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
 }

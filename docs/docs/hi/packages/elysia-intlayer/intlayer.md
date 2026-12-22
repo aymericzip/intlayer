@@ -71,15 +71,15 @@ const app = new Elysia().use(intlayer()).get("/", () =>
 
 ### Route Context
 
-| प्रॉपर्टी         | टाइप                   | विवरण                                                                                                        |
-| ----------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| प्रॉपर्टी           | टाइप                   | विवरण                                                                                                  |
+| ----------------- | ---------------------- | ------------------------------------------------------------------------------------------------------ |
 | `locale`          | `Locale`               | इस अनुरोध के लिए उपयोग की जाने वाली locale, जिसमें `locale_storage` को `locale_detected` पर वरीयता मिलती है। |
-| `locale_storage`  | `Locale` (वैकल्पिक)    | क्लाइंट द्वारा cookie या header के माध्यम से स्पष्ट रूप से मांगी गई locale।                                  |
-| `locale_detected` | `Locale`               | अनुरोध के headers से नेगोशिएट की गई locale।                                                                  |
-| `defaultLocale`   | `Locale`               | `intlayer.config.ts` में fallback के रूप में कॉन्फ़िगर की गई locale।                                         |
-| `t`               | `TranslateFunction`    | एक अनुवाद फ़ंक्शन।                                                                                           |
-| `getIntlayer`     | `typeof getIntlayer`   | कुंजी द्वारा dictionaries प्राप्त करने वाला फ़ंक्शन।                                                         |
-| `getDictionary`   | `typeof getDictionary` | dictionary ऑब्जेक्ट्स को प्रोसेस करने वाला फ़ंक्शन।                                                          |
+| `locale_storage`  | `Locale` (वैकल्पिक)      | क्लाइंट द्वारा cookie या header के माध्यम से स्पष्ट रूप से मांगी गई locale।                                       |
+| `locale_detected` | `Locale`               | अनुरोध के headers से नेगोशिएट की गई locale।                                                                |
+| `defaultLocale`   | `Locale`               | `intlayer.config.ts` में fallback के रूप में कॉन्फ़िगर की गई locale।                                           |
+| `t`               | `TranslateFunction`    | एक अनुवाद फ़ंक्शन।                                                                                         |
+| `getIntlayer`     | `typeof getIntlayer`   | कुंजी द्वारा dictionaries प्राप्त करने वाला फ़ंक्शन।                                                            |
+| `getDictionary`   | `typeof getDictionary` | dictionary ऑब्जेक्ट्स को प्रोसेस करने वाला फ़ंक्शन।                                                              |
 
 जब स्टैंडअलोन helpers को प्लगइन द्वारा संभाले गए अनुरोध के बाहर कॉल किया जाता है, तो वे कॉन्फ़िगर की गई डिफ़ॉल्ट locale पर fallback करते हैं।
 

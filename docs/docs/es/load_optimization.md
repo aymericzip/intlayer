@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "Optimización de carga - Mostrar traducciones dinámicas sin esperas"
 description: "Descubre cómo Intlayer carga diccionarios dinámicos por adelantado para mostrar el texto al cargar, navegar y cambiar de locale, sin fallback de carga."
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Las páginas de Svelte, Lit, vanilla y Solid esperan a sus diccionarios antes de hidratarse; las colecciones y variantes se precargan"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Añadida la precarga de chunks anunciada por el servidor para TanStack Start, React Router, Nuxt y SolidStart"
@@ -179,6 +182,22 @@ Los chunks de diccionario se solicitan junto con el código de la página. Esta 
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte, Lit, vanilla y Solid esperan antes del primer renderizado.** React, Preact y Vue mantienen en pantalla el texto del servidor mientras se carga un diccionario. Los demás frameworks lo borrarían, así que tu archivo principal espera a los diccionarios de la primera página, que el HTML ya ha solicitado:
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+Esta espera usa un `await` de nivel superior, compatible con el `build.target` predeterminado de Vite. Con un target más antiguo (`es2020`, por ejemplo), la página se renderiza de inmediato y su texto aparece cuando llegan los diccionarios.
+
+**6. Las colecciones y variantes también se precargan.** Cada entrada tiene su propio chunk. En las aplicaciones Svelte, Lit, vanilla y Solid, Intlayer precarga las entradas que nombra tu código, como `useIntlayer("hero", { variant: "promo" })`. Cuando el selector solo se conoce en tiempo de ejecución, como `() => ({ variant })`, precarga:
+
+- la variante `default`, si existe;
+- si no, todas las variantes, hasta cinco;
+- nada para un elemento de colección, para que un solo elemento nunca descargue la colección completa.
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ El navegador descarga los chunks junto con el JavaScript de la página, así que
 
 **Navegación del cliente.** Nuxt y SolidStart cargan cada página con un `import()` que Intlayer envuelve, así que la página se renderiza cuando sus diccionarios ya están disponibles. React Router carga los módulos de ruta desde su propio runtime: los diccionarios se solicitan cuando se ejecuta el módulo de ruta, lo que añade una ida y vuelta a la navegación. Mientras tanto, React Router mantiene la página anterior en pantalla, así que no se muestra ningún fallback.
 
-> Astro compila el servidor antes que el cliente, así que el servidor no puede conocer los nombres de los chunks del cliente, y SvelteKit aún no tiene anuncio del lado del servidor: sus páginas se hidratan como antes, descargando los diccionarios cuando se ejecuta el código de la isla o de la página.
+> Astro compila el servidor antes que el cliente, así que el servidor no puede conocer los nombres de los chunks del cliente: sus páginas se hidratan como antes, descargando los diccionarios cuando se ejecuta el código de la isla. SvelteKit aún no tiene anuncio del lado del servidor, pero sus páginas esperan a sus diccionarios antes de hidratarse: cuesta un viaje de ida y vuelta más, y el texto sigue en pantalla.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ El script solo contiene lo que la página realmente leyó, en la locale actual. 
 | **Next.js 14 y 15** (Turbopack)                            |     ➖     |         ❌          |           ❌            |            ❌             |
 
 - ➖: no aplicable. Las SPA de Vite no tienen renderizado del servidor, los sitios Astro navegan entre páginas completas y Next.js agrupa sus propios chunks.
-- SvelteKit recibe las optimizaciones de build de la pestaña **Vite**, pero su navegación e hidratación aún no se han medido.
+- SvelteKit recibe las optimizaciones de build de la pestaña **Vite**, y sus páginas se hidratan cuando sus diccionarios están en memoria. El tiempo que tarda aún no se ha medido.
 - **Precarga de chunks**: el servidor anuncia los chunks de diccionario de la página, que el navegador descarga con el JavaScript de la página. **Contenido en el HTML**: el servidor envía el propio contenido, así que el navegador no hace ninguna petición.
 
 ## Resultados medidos

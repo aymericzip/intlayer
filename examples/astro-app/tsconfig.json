@@ -1,9 +1,19 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*", ".intlayer/**/*.ts"],
-  "exclude": ["dist"],
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "react"
-  }
+    "jsxImportSource": "react",
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    ".astro/types.d.ts",
+    "src",
+    "db",
+    "astro.config.ts",
+    "intlayer.config.ts",
+    ".intlayer/types/*.ts"
+  ],
+  "exclude": ["dist"]
 }

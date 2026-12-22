@@ -65,6 +65,11 @@
       "require": "./dist/cjs/core/index.cjs",
       "import": "./dist/esm/core/index.mjs"
     },
+    "./standalone": {
+      "types": "./dist/types/standalone.d.ts",
+      "require": "./dist/cjs/standalone.cjs",
+      "import": "./dist/esm/standalone.mjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

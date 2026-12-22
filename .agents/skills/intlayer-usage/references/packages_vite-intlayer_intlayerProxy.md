@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: intlayerProxy Vite Plugin Documentation | vite-intlayer
 description: Locale-routing middleware for Vite dev/preview servers and production SSR. Handles locale detection, URL redirects, and internal rewrites.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remove the deprecated exports"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Merged configOptions into single options object; proxy bundled into intlayer()"
@@ -40,8 +43,7 @@ author: aymericzip
 
 Pass `proxy` options to the main plugin instead of registering `intlayerProxy` separately:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -58,8 +60,7 @@ export default defineConfig({
 
 ### Standalone (when needed)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -108,8 +109,7 @@ app.use(handler);
 
 ### Production SSR (TanStack Start / Nitro via h3)
 
-```ts
-// server/middleware/intlayerProxy.ts
+```ts fileName="server/middleware/intlayerProxy.ts"
 import { fromNodeMiddleware } from "h3";
 import { createIntlayerProxyHandler } from "vite-intlayer";
 
@@ -169,7 +169,6 @@ The Nitro handler uses h3 v2's Web Fetch API event model (not `fromNodeMiddlewar
 
 ## Deprecated aliases
 
-| Deprecated export          | Replacement     |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| Deprecated export    | Replacement     |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

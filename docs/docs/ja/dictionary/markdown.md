@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer の Markdown コンテンツ"
 description: "md() または .content.md ファイルで翻訳済み Markdown を宣言し、どのフレームワークでも独自コンポーネントで描画します。"
@@ -20,6 +20,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "マークダウンコンテンツの自動装飾、MDXおよびSSRサポート"
@@ -451,18 +454,20 @@ Markdown レンダリングは **MDX** をサポートしています。Markdown
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angularは`[innerHTML]`ディレクティブを使用してMarkdownコンテンツをレンダリングします。
+    Angular は `[innerHTML]` と `useTrustedHTML()` で Markdown コンテンツをレンダリングします。カスタムタグは残り、あなたのコンポーネントでレンダリングされます。詳しくは [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/angular-intlayer/useTrustedHTML.md) を参照してください。
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1124,41 +1129,42 @@ Markdown レンダリングは **MDX** をサポートしています。Markdown
   </Tab>
   <Tab label="Angular" value="angular">
 
+    Markdown タグ（標準タグまたはカスタムタグ）のコンポーネントを `provideIntlayerMarkdownComponents` で登録します。各コンポーネントは HTML を返し、`useTrustedHTML()` に渡したノードのレンダリングに使われます。
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
+    > MDX がサポートされています。Markdown 内で使用されるコンポーネント名（例：`<MyCustomComponent />`）は、これらのコンポーネントに対して解決されます。[useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/angular-intlayer/useTrustedHTML.md) を参照してください。
 
-    > MDX がサポートされています。Markdown 内で使用されるコンポーネント名（例：`<MyCustomJSXComponent />`）は `components` マップに対して解決されます。
-
-    独自の Markdown レンダラーを使用することもできます：
+    HTML を返す関数として、独自の Markdown レンダラーを使用することもできます：
 
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          },
-        }),
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
       ],
     };
     ```
-
-    > Markdown レンダラーを動的にインポートすることは、アプリケーションのバンドルサイズを削減するためのよい方法です。
 
   </Tab>
   <Tab label="Remix" value="remix">

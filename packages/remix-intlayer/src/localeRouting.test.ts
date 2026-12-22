@@ -15,7 +15,7 @@ const configuration = (
   routing: routing as IntlayerConfig['routing'],
 });
 
-const rewrite = { '/about': { fr: '/a-propos', es: '/acerca' } };
+const rewrite = { '/about': { fr: '/a-propos', es: '/acerca' } } as const;
 
 const request = (path: string, headers: Record<string, string> = {}) => ({
   url: new URL(path, 'http://localhost'),
@@ -129,6 +129,39 @@ describe('createLocaleRouting', () => {
         path: '/releases',
         locale: 'fr',
       });
+    });
+
+    it('keeps an encoded query string as the browser sent it', () => {
+      expect(resolve(request('/fr/search?q=%C3%A9t%C3%A9&tag=a%20b'))).toEqual({
+        kind: 'rewrite',
+        path: '/search?q=%C3%A9t%C3%A9&tag=a%20b',
+        locale: 'fr',
+      });
+      expect(resolve(request('/search?q=%C3%A9'))).toEqual({
+        kind: 'rewrite',
+        path: '/search?q=%C3%A9',
+        locale: 'en',
+      });
+      expect(
+        resolve(request('/search?q=%C3%A9', { 'accept-language': 'fr' }))
+      ).toEqual({
+        kind: 'redirect',
+        location: '/fr/search?q=%C3%A9',
+        status: 302,
+      });
+      expect(resolve(request('/en/search?q=%C3%A9'))).toEqual({
+        kind: 'redirect',
+        location: '/search?q=%C3%A9',
+        status: 302,
+        persistLocale: 'en',
+      });
+    });
+
+    it('reads the decoded query from the rewritten URL', () => {
+      const action = resolve(request('/fr/search?q=%C3%A9'));
+      const path = action.kind === 'rewrite' ? action.path : '';
+
+      expect(new URL(path, 'http://localhost').searchParams.get('q')).toBe('é');
     });
 
     it('honours the ignore option', () => {

@@ -1,4 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
+import {
+  type Component,
+  createSSRApp,
+  defineComponent,
+  h,
+  type VNode,
+} from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import { renderIntlayerNode } from './renderIntlayerNode';
 
 // ---------------------------------------------------------------------------
@@ -71,6 +79,30 @@ describe('renderIntlayerNode', () => {
     const node = renderIntlayerNode({ value: 'Hello', children: 'Hello' });
     expect(node.raw).toBe('Hello');
   });
+
+  // Unhead resolves the functions of `useHead` by calling them: a node called
+  // outside a render must give its text, not the editor selector VNode
+  it('gives its value when called outside a render', () => {
+    const node = renderIntlayerNode({
+      value: 'Title',
+      children: () => h('span', 'Title'),
+    });
+
+    expect((node as unknown as () => unknown)()).toBe('Title');
+  });
+
+  it('renders its children inside a render', async () => {
+    const node = renderIntlayerNode({
+      value: 'Title',
+      children: () => h('strong', 'Title'),
+    });
+
+    const html = await renderToString(
+      createSSRApp({ render: () => h(node as unknown as Component) })
+    );
+
+    expect(html).toBe('<strong>Title</strong>');
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -122,5 +154,27 @@ describe('getDictionary – editor enabled', () => {
   it('field.toString() still returns the raw string', () => {
     const result = getDictionary(dict, 'en');
     expect(result.greeting.toString()).toBe('Hello World');
+  });
+
+  // The components render the HTML: as props of the selector they would fall
+  // through as attributes ("Extraneous non-props attributes")
+  it('keeps the components of an html node out of the selector props', () => {
+    const { notice } = getDictionary(
+      {
+        key: 'html-test',
+        content: { notice: { nodeType: 'html', html: '<p>Notice</p>' } },
+      } as never,
+      'en'
+    ) as unknown as {
+      notice: { use: (components: object) => { render: () => VNode } };
+    };
+    const Strong = defineComponent({ render: () => h('strong') });
+
+    const selector = notice.use({ strong: Strong }).render();
+
+    expect(Object.keys(selector.props ?? {}).sort()).toEqual([
+      'dictionaryKey',
+      'keyPath',
+    ]);
   });
 });

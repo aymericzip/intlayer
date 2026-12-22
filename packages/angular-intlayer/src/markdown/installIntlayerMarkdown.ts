@@ -46,6 +46,19 @@ export type IntlayerMarkdownProvider = {
 };
 
 // Minimal runtime to generate HTML strings
+/**
+ * Writes a style object, as the compiler parses `style="…"` into
+ * (`{ fontSize: '2em' }`), back to CSS text (`font-size:2em`).
+ */
+const toStyleText = (style: Record<string, unknown>): string =>
+  Object.entries(style)
+    .filter(([, value]) => value !== undefined && value !== null)
+    .map(
+      ([property, value]) =>
+        `${property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}:${String(value)}`
+    )
+    .join(';');
+
 export const htmlRuntime: MarkdownRuntime = {
   createElement: (tag: string | any, props: any, ...children: any[]) => {
     if (typeof tag !== 'string') {
@@ -61,7 +74,12 @@ export const htmlRuntime: MarkdownRuntime = {
           .map(([k, v]) => {
             if (k === 'key' || v === undefined || v === null) return '';
             const key = k === 'className' ? 'class' : k;
-            return `${key}="${String(v).replace(/"/g, '&quot;')}"`;
+            const attributeValue =
+              key === 'style' && typeof v === 'object'
+                ? toStyleText(v as Record<string, unknown>)
+                : String(v);
+
+            return `${key}="${attributeValue.replace(/"/g, '&quot;')}"`;
           })
           .filter(Boolean)
           .join(' ')

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: svelte-intlayer 패키지 문서
 description: Svelte 애플리케이션을 위한 Intlayer 통합으로, Svelte용 설정 함수와 스토어를 제공합니다.
@@ -15,6 +15,9 @@ slugs:
   - svelte-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "모든 읽기 훅의 두 번째 인자로 로케일이나 선택자를 반환하는 함수를 전달할 수 있습니다"
   - version: 10.0.0
     date: 2026-06-23
     changes: "usePathname 유틸리티 추가"
@@ -78,6 +81,8 @@ import "svelte-intlayer";
 | `usePathname`          | 로케일 세그먼트가 제거된 현재 pathname을 `Readable<string>` 스토어로 반환합니다. `popstate`에 반응합니다.               | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | URL 리라이트를 관리하는 클라이언트 측 함수입니다. 로컬라이즈된 리라이트 규칙이 있는 경우 URL을 자동으로 업데이트합니다. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/svelte-intlayer/useRewriteURL.md) |
 | `useIntl`              | 현재 로케일에 대한 Intl 객체를 반환합니다.                                                                              | -                                                                                                                        |
+
+> `useIntlayer`와 `useDictionary`의 두 번째 인자는 로케일이나 선택자를 반환하는 함수일 수 있습니다. Svelte는 반응형 스코프 안에서 이 함수를 호출합니다. 참고: [반응형 선택자](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/variants.md).
 
 ### 마크다운
 

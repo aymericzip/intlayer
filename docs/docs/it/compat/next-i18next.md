@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 7
 title: "@intlayer/next-i18next: adattatore di compatibilità per next-i18next"
 description: "Mantieni il tuo codice next-i18next e servilo con Intlayer: installa @intlayer/next-i18next, reindirizza gli import e scopri cosa cambia l'adattatore dietro le quinte."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - next-i18next
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Documentato il rilevamento della lingua di `getT` su Next.js 14 e 15, e i caller di build di `getT`, `useT` e `<Trans>`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -58,6 +61,8 @@ Internamente:
 
 - **`serverSideTranslations` & `appWithTranslation`:** Ora funzionano come wrapper per i loader interni di Intlayer, evitando l'iniezione di grandi JSON statici.
 - **Client hooks:** Delega immediatamente a `@intlayer/react-i18next` mantenendo tutti i formati, i plurali e le funzionalità degli spazi dei nomi annidati.
+- **`getT` (App Router):** la lingua arriva dall'opzione `lng`, poi dal root param `localeParamName`, dall'header `headerName`, dal cookie `cookieName`, dalla locale risolta da `next-intlayer` (header `x-intlayer-locale`, cookie della locale, `Accept-Language`) e infine da `fallbackLng`. Il plugin attiva i root param solo dove Next.js fornisce `next/root-params`: Next.js 16, oppure Next.js 15 con `experimental.rootParams`. Su Next.js 14, e su 15 senza quel flag, `getT` non importa mai quel modulo, quindi il build non richiede workaround: passate `lng`, oppure lasciate che il proxy imposti l'header della locale.
+- **Ottimizzazione del build:** il build conosce `getT`, `useT` e `<Trans>` di `next-i18next/server` e `next-i18next/client`, e ne conserva e sfoltisce i dizionari come per `useIntlayer`.
 
 > Per capire da dove vengono queste librerie, leggi la storia dell'i18n in JavaScript.
 

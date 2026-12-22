@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: "Tài liệu Gói @intlayer/babel"
 description: Các plugin Babel cho Intlayer để xử lý trích xuất nội dung, tối ưu hóa nhập khẩu (import), loại bỏ các trường không sử dụng và mã hóa tên trường trong quá trình xây dựng (build).
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Kiểu caller là `CallerDescriptor`, không phải `CompatCallerConfig`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Hợp nhất tài liệu cho tất cả các xuất khẩu (exports)"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | Kết quả sử dụng trường cho một từ điển duy nhất: `Set<string>` hoặc `'all'` khi phân tích tĩnh không đưa ra kết quả kết luận. |
 | `NestedRenameEntry`     | Một nút trong cây đổi tên: `shortName` và bản đồ các con.                                                                     |
 | `NestedRenameMap`       | Một cấp độ trong cây đổi tên: `Map<string, NestedRenameEntry>`.                                                               |
-| `CompatCallerConfig`    | Cấu hình cho bộ phân tích sử dụng tương thích cho các gói `compat-adapter` (tên người gọi và các tùy chọn xử lý).             |
+| `CallerDescriptor`      | Cấu hình cho bộ phân tích sử dụng tương thích cho các gói `compat-adapter` (tên người gọi và các tùy chọn xử lý).             |
 | `ScriptBlock`           | Khối script được trích xuất từ tệp SFC (Vue hoặc Svelte): nội dung, độ lệch bắt đầu và kết thúc.                              |
 
 ### Các hàm tiện ích

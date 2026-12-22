@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: "Документація пакета @intlayer/babel"
 description: Плагіни Babel для Intlayer, що керують вилученням вмісту, оптимізацією імпорту, очищенням невикористовуваних полів та приховуванням імен полів під час збірки.
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Тип callers називається `CallerDescriptor`, а не `CompatCallerConfig`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Об'єднання документації для всіх експортованих модулів"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | Результат використання полів для одного словника: `Set<string>` або `'all'`, коли статичний аналіз не дає однозначної відповіді. |
 | `NestedRenameEntry`     | Вузол у дереві перейменування: `shortName` та карта дочірніх елементів.                                                          |
 | `NestedRenameMap`       | Один рівень у дереві перейменування: `Map<string, NestedRenameEntry>`.                                                           |
-| `CompatCallerConfig`    | Конфігурація сумісного аналізатора використання для пакетів `compat-adapter` (ім'я викликаючого модуля та параметри обробки).    |
+| `CallerDescriptor`      | Конфігурація сумісного аналізатора використання для пакетів `compat-adapter` (ім'я викликаючого модуля та параметри обробки).    |
 | `ScriptBlock`           | Блок скрипта, вилучений із SFC-файлу (Vue або Svelte): вміст, зміщення початку та зміщення кінця.                                |
 
 ### Допоміжні функції

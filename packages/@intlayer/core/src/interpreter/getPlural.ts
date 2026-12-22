@@ -10,7 +10,8 @@ import type {
  * Picks content from a plural map based on a count and locale, using CLDR
  * pluralization rules (`Intl.PluralRules`).
  *
- * Falls back to the `other` category when no specific category matches.
+ * An exact count key (`'=0'`) is chosen first. Falls back to the `other`
+ * category when no specific category matches.
  *
  * @example
  * ```ts
@@ -26,6 +27,11 @@ export const getPlural = <const L extends LocalesValues = DeclaredLocales>(
   count: number,
   locale: L
 ): string => {
+  // An exact count (ICU `=0 {…}`) wins over the CLDR category
+  const exactContent = pluralContent[`=${count}`];
+
+  if (exactContent !== undefined) return exactContent;
+
   const category = getCachedIntl('PluralRules', locale).select(
     count
   ) as PluralCategory;

@@ -1,0 +1,4 @@
+{
+  "greeting": "Xin chào {name}, chào mừng trở lại!",
+  "inbox": "{count, plural, other {Bạn có # tin nhắn mới}}"
+}

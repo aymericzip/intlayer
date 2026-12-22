@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+
+msgid "headline"
+msgstr "يمكن أن تُحفظ الترجمات في كتالوجات gettext"
+
+msgid "tooling"
+msgstr "يعدّلها المترجمون عبر Poedit أو Weblate"

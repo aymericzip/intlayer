@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Preact i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng Vite và Preact: nội dung có kiểu theo component, bộ chuyển ngôn ngữ, route bản địa hóa và bundle nhỏ gọn."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Bổ sung tài liệu về `<Suspense>` ở gốc mà `importMode: 'dynamic'` cần"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Dùng content rules thay vì `contentDir` và `compiler.output`"
@@ -477,6 +480,24 @@ export default App;
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 - [lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
+
+Với [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md), component chờ từ điển của nó trước lần render đầu tiên. Hãy thêm `<Suspense>` ở gốc ứng dụng, phía trên mọi component gọi `useIntlayer`. Nếu thiếu, các component này có thể không render:
+
+```tsx fileName="src/app.tsx"
+import type { FunctionalComponent } from "preact";
+import { Suspense } from "preact/compat";
+import { IntlayerProvider } from "preact-intlayer";
+
+const App: FunctionalComponent = () => (
+  <IntlayerProvider>
+    <Suspense fallback={null}>
+      <AppContent />
+    </Suspense>
+  </IntlayerProvider>
+);
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
 
 </Step>
 <Step number={7} title="Thay đổi ngôn ngữ của nội dung" isOptional={true}>

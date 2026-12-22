@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vanilla JS i18n：完整翻译指南"
 description: "在不使用框架的 Vite 应用中配置 Intlayer：翻译 DOM、切换语言，并在 .content 文件中保持类型化内容。"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
@@ -281,7 +284,8 @@ import "./app.js";
 如果你还使用 `md()` 内容声明（Markdown），请也安装 markdown 渲染器：
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "vanilla-intlayer";
+import { installIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
@@ -412,6 +416,12 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```typescript
 > img.alt = content.viteLogoLabel.value;
 > ```
+>
+> 要让文本在可视化编辑器中保持可编辑，请用 `innerHTML` 插入它的 `toHTML()`：转义后的文本，在编辑器 iframe 中会被包裹在编辑器选择器里。
+>
+> ```typescript
+> title.innerHTML = content.title.toHTML();
+> ```
 
 </Step>
 <Step number={8} title="更改你的内容的语言" isOptional={true}>
@@ -478,31 +488,31 @@ export default appContent;
 编译并注入 HTML：
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import {
-  compileMarkdown,
-  installIntlayerMarkdown,
-  useIntlayer,
-} from "vanilla-intlayer";
+import { useIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayerMarkdown();
 
 const content = useIntlayer("app").onChange((newContent) => {
   const el = document.querySelector<HTMLDivElement>(".edit-note")!;
-  el.innerHTML = compileMarkdown(String(newContent.editNote));
+  el.innerHTML = newContent.editNote.toHTML();
 });
 
 document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
-  compileMarkdown(String(content.editNote));
+  content.editNote.toHTML();
 ```
 
 > [!TIP]
-> `String(content.editNote)` 调用 `IntlayerNode` 上的 `toString()`，它返回原始 Markdown 字符串。将其传递给 `compileMarkdown` 以获取 HTML 字符串，然后通过 `innerHTML` 设置它。
+> `content.editNote.toHTML()` 返回使用 `installIntlayerMarkdown` 的组件渲染成 HTML 的 Markdown。在可视化编辑器中，它会被包裹在使内容可编辑的选择器中。`String(content.editNote)` 返回原始 Markdown，可传给 `compileMarkdown`（`vanilla-intlayer/markdown`）。
 
 > [!WARNING]
 > 仅对受信任的内容使用 `innerHTML`。如果 markdown 来自用户输入，请先进行清理（例如使用 DOMPurify）。你可以动态安装清理渲染器：
 >
 > ```typescript
-> import { installIntlayerMarkdownDynamic } from "vanilla-intlayer";
+> import {
+>   compileMarkdown,
+>   installIntlayerMarkdownDynamic,
+> } from "vanilla-intlayer/markdown";
 >
 > await installIntlayerMarkdownDynamic(async () => {
 >   const DOMPurify = await import("dompurify");

@@ -23,7 +23,16 @@ vi.mock('./readNextI18nextConfig', () => ({
   readNextI18nextRuntimeOptions: () => undefined,
 }));
 
-const { createNextI18nPlugin, TRANSPILED_PACKAGES } = await import('./index');
+/** What the mocked version check answers; set per test. */
+let isRootParamsSupported = false;
+
+vi.mock('./getIsRootParamsSupported', () => ({
+  getIsRootParamsSupported: () => isRootParamsSupported,
+  getProjectNextVersion: () => '16.0.0',
+}));
+
+const { createNextI18nPlugin, ROOT_PARAM_ALIAS_ENTRY, TRANSPILED_PACKAGES } =
+  await import('./index');
 
 type WebpackConfig = { resolve: { alias: Record<string, string> } };
 
@@ -110,5 +119,33 @@ describe('createNextI18nPlugin', () => {
     getWebpackAliases(nextConfig);
 
     expect(customWebpack).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the default root-param reader when Next.js has no root params', async () => {
+    isRootParamsSupported = false;
+    const nextConfig = await createNextI18nPlugin()({});
+
+    expect(
+      getWebpackAliases(nextConfig)[`${ROOT_PARAM_ALIAS_ENTRY.request}$`]
+    ).toBeUndefined();
+    expect(
+      nextConfig.turbopack?.resolveAlias?.[ROOT_PARAM_ALIAS_ENTRY.request]
+    ).toBeUndefined();
+  });
+
+  it('swaps in the next/root-params reader when Next.js supports it', async () => {
+    isRootParamsSupported = true;
+    const nextConfig = await createNextI18nPlugin()({});
+    isRootParamsSupported = false;
+
+    const readerPath = /\/dist\/esm\/server\/readNextRootParam\.mjs$/;
+    expect(
+      getWebpackAliases(nextConfig)[
+        `${ROOT_PARAM_ALIAS_ENTRY.request}$`
+      ]?.replaceAll('\\', '/')
+    ).toMatch(readerPath);
+    expect(
+      nextConfig.turbopack?.resolveAlias?.[ROOT_PARAM_ALIAS_ENTRY.request]
+    ).toMatch(readerPath);
   });
 });

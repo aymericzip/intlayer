@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vue i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite と Vue のアプリに Intlayer を導入：コンポーザブルによるコンポーネント単位の型付きコンテンツ、言語切り替え、ローカライズされたルート。"
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "`importMode: 'dynamic'` に必要なルートの `<Suspense>` を記載"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
@@ -488,6 +491,22 @@ const countRef = ref(0);
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
 - [extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)
+
+[`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md) では、コンポーネントは最初のレンダリング前に辞書を待ちます。アプリのルートで、`useIntlayer` を呼び出すすべてのコンポーネントより上に `<Suspense>` を追加してください。ない場合、これらのコンポーネントがレンダリングされないことがあります。
+
+```vue fileName="src/App.vue"
+<script setup lang="ts">
+import HelloWord from "./HelloWord.vue";
+</script>
+
+<template>
+  <Suspense>
+    <HelloWord msg="Vite + Vue" />
+  </Suspense>
+</template>
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
 
 #### Intlayerでのコンテンツへのアクセス
 

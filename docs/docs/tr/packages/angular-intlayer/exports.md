@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: angular-intlayer Paketi Dokümantasyonu
 description: Intlayer için Angular'a özgü entegrasyon; Angular uygulamaları için sağlayıcılar ve servisler sağlar.
@@ -15,6 +15,9 @@ slugs:
   - angular-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Add useTrustedHTML, provideIntlayerHTMLComponents and provideIntlayerMarkdownComponents"
   - version: 10.0.0
     date: 2026-06-23
     changes: "usePathname yardımcı programı eklendi"
@@ -60,6 +63,22 @@ import "angular-intlayer";
 | `usePathname`          | Geçerli yol adını yerel ayar segmenti kaldırılmış olarak bir `Signal<string>` şeklinde döndürür. `DestroyRef` aracılığıyla `popstate`'e duyarlıdır. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/angular-intlayer/usePathname.md) |
 | `useIntl`              | Geçerli locale için Intl nesnesini döndürür.                                                                                                        | -                                                                                                                     |
 | `useLoadDynamic`       | Dinamik sözlükleri yüklemek için hook.                                                                                                              | -                                                                                                                     |
+
+### HTML ve Markdown
+
+```tsx
+import {
+  provideIntlayerHTMLComponents,
+  provideIntlayerMarkdownComponents,
+  useTrustedHTML,
+} from "angular-intlayer/html";
+```
+
+| Fonksiyon                           | Açıklama                                                                                                                      | İlgili Doküman                                                                                                              |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `useTrustedHTML`                    | Bir `html()` veya `md()` düğümünü `[innerHTML]` için render eden bir fonksiyon döndürür. Başka her değer string olarak döner. | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerHTMLComponents`     | `html()` düğümlerinin özel etiketleri için bileşenleri kaydeder.                                                              | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerMarkdownComponents` | `md()` düğümlerinin özel etiketleri için bileşenleri kaydeder.                                                                | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/angular-intlayer/useTrustedHTML.md) |
 
 ### Bileşenler
 

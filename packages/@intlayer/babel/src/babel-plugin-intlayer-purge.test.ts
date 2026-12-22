@@ -171,6 +171,24 @@ describe('runIntlayerPurgePipeline', () => {
     );
   });
 
+  it('keeps the import mode a later build reads from the dictionary', () => {
+    const dictionaryPath = join(fixture.dictionariesDir, 'about.json');
+    const dictionary = JSON.parse(readFileSync(dictionaryPath, 'utf-8'));
+    writeFileSync(
+      dictionaryPath,
+      JSON.stringify({ ...dictionary, importMode: 'static' }),
+      'utf-8'
+    );
+
+    runIntlayerPurgePipeline(buildOptions(fixture));
+
+    expect(readDictionary(fixture.dictionariesDir)).toEqual({
+      key: 'about',
+      importMode: 'static',
+      content: { a: translationNode('Title') },
+    });
+  });
+
   it('leaves announcing the enabled steps to the bundler plugin', () => {
     const { lines, logConfig } = captureLogs();
 

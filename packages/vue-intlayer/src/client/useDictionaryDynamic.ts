@@ -16,10 +16,14 @@ import type {
   LocalesValues,
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
-import { type MaybeRefOrGetter, shallowRef, toValue, watch } from 'vue';
+import { shallowRef, toValue, watch } from 'vue';
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
-import { createContentProxy, injectIntlayerProvider } from './useDictionary';
+import {
+  createContentProxy,
+  injectIntlayerProvider,
+  type MaybeRefOrGetterArgument,
+} from './useDictionary';
 import {
   FLAG_HYDRATION_VERSION,
   useFlagVariantVersion,
@@ -46,8 +50,8 @@ const dynamicContentStore = createDynamicContentStore<unknown>(
 export const useDynamicContent = async (
   loaderMap: DynamicLoaderMap,
   dictionaryKey: string,
-  localeOrSelector?: MaybeRefOrGetter<
-    LocalesValues | DictionarySelector | null | undefined
+  localeOrSelector?: MaybeRefOrGetterArgument<
+    LocalesValues | DictionarySelector
   >
 ): Promise<any> => {
   const intlayer = injectIntlayerProvider();
@@ -87,7 +91,9 @@ export const useDynamicContent = async (
   };
 
   const getContext = (): DynamicReadContext => ({
-    localeOrSelector: toValue(localeOrSelector),
+    localeOrSelector: toValue<
+      LocalesValues | DictionarySelector | null | undefined
+    >(localeOrSelector),
     contextLocale: toValue(intlayer?.locale),
     contextVariant: toValue(intlayer?.variant),
     // Variant chosen by the feature flag driving it, if any
@@ -132,12 +138,12 @@ export const useDictionaryDynamic = <
     | StrictModeLocaleMap<() => Promise<T>>
     | QualifiedDynamicLoaderMap,
   key: K,
-  localeOrSelector?: MaybeRefOrGetter<A | null | undefined>
+  localeOrSelector?: MaybeRefOrGetterArgument<A>
 ): Promise<DeepTransformContent<T['content']>> =>
   useDynamicContent(
     dictionaryPromise as DynamicLoaderMap,
     String(key),
-    localeOrSelector as MaybeRefOrGetter<
-      LocalesValues | DictionarySelector | null | undefined
+    localeOrSelector as MaybeRefOrGetterArgument<
+      LocalesValues | DictionarySelector
     >
   );

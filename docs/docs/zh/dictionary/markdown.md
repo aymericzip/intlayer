@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer 中的 Markdown 内容"
 description: "使用 md() 或 .content.md 文件在 Intlayer 中声明翻译后的 Markdown，并在任意框架中用自己的组件渲染。"
@@ -20,6 +20,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "允许为 SSR / 注水（hydration）预解析 Markdown AST"
@@ -449,18 +452,20 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular 使用 `[innerHTML]` 指令来呈现 Markdown 内容。
+    Angular 通过 `[innerHTML]` 和 `useTrustedHTML()` 渲染 Markdown 内容：自定义标签会被保留，并用你的组件渲染。参见 [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/angular-intlayer/useTrustedHTML.md)。
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1122,42 +1127,42 @@ Markdown 渲染支持 **MDX**，在您的 Markdown 中直接按名称使用任�
   </Tab>
   <Tab label="Angular" value="angular">
 
+    使用 `provideIntlayerMarkdownComponents` 注册 Markdown 标签（标准标签或自定义标签）的组件。每个组件返回 HTML，用于渲染传给 `useTrustedHTML()` 的节点。
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
-    > 支持 MDX，任何在 Markdown 中使用的组件名称（例如 `<MyCustomJSXComponent />`）都会根据 `components` map 进行解析。
+    > 支持 MDX，任何在 Markdown 中使用的组件名称（例如 `<MyCustomComponent />`）都会根据这些组件进行解析。参见 [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/angular-intlayer/useTrustedHTML.md)。
 
-你也可以使用自己的 markdown 渲染器：
+    你也可以使用自己的 markdown 渲染器，即一个返回 HTML 的函数：
 
-    ```typescript fileName="app.module.ts"
-    import { NgModule } from '@angular/core';
-    import { IntlayerMarkdownModule } from 'angular-intlayer/markdown';
+    ```typescript fileName="app.config.ts"
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
-    @NgModule({
-      imports: [
-        IntlayerMarkdownModule.forRoot({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          }
-        })
-      ]
-    })
-    export class AppModule {}
+    export const appConfig: ApplicationConfig = {
+      providers: [
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
+      ],
+    };
     ```
-
-    > 动态导入您的 Markdown 渲染器是减少应用程序Bundle 大小的好方法。
 
   </Tab>
   <Tab label="Remix" value="remix">

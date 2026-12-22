@@ -1,16 +1,31 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
+import {
+  collectQualifiedLeaves,
+  isQualifiedDynamicLoaderMap,
+  type QualifiedLeafMap,
+  resolveDictionaryRead,
+} from '@intlayer/core/dictionaryManipulator';
 import { normalizeBasePath } from '@intlayer/core/localization';
+import { detectFileRouter } from '@intlayer/engine/localeRoutes';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 import {
   type BundleChunk,
+  collectDictionaryChunksByKey,
   collectDictionaryChunksByLocale,
   collectStaticClosure,
   type DictionaryChunksByLocale,
   isBundleChunk,
+  type PreloadedRead,
+  type PreloadedReadsByModule,
+  type QualifiedEntrySpecifiers,
   toPosixModuleId,
 } from './dictionaryChunks';
+import { readQualifiedEntrySpecifiers } from './intlayerSsrChunkPreloadPlugin';
 
 /**
  * The subset of a Rolldown/Rollup output chunk this plugin reads.
@@ -125,6 +140,32 @@ export const findEagerDynamicImports = (program: unknown): string[] => {
 };
 
 /**
+ * File names of the chunks evaluated before first paint: the entry chunk, its
+ * static imports and the `import()`s they run unconditionally.
+ */
+const collectStartupClosure = (
+  entryChunk: StartupChunk,
+  bundle: StartupBundle,
+  eagerDynamicImports: EagerDynamicImports
+): Set<string> => {
+  const chunkByModuleId = new Map<string, BundleChunk>();
+  for (const output of Object.values(bundle)) {
+    if (!isBundleChunk(output)) continue;
+    for (const moduleId of output.moduleIds) {
+      chunkByModuleId.set(toPosixModuleId(moduleId), output);
+    }
+  }
+
+  return collectStaticClosure([entryChunk.fileName], bundle, (output) =>
+    output.moduleIds.flatMap((moduleId) =>
+      [...(eagerDynamicImports.get(toPosixModuleId(moduleId)) ?? [])].flatMap(
+        (targetId) => chunkByModuleId.get(targetId)?.fileName ?? []
+      )
+    )
+  );
+};
+
+/**
  * Lists, per locale, the dictionary chunks fetched while the entry chunk's
  * static import closure evaluates.
  *
@@ -154,24 +195,10 @@ export const collectStartupDictionaryChunks = (
   preloadedKeys: ReadonlySet<string>,
   eagerDynamicImports: EagerDynamicImports = new Map()
 ): StartupChunksByLocale => {
-  const chunkByModuleId = new Map<string, BundleChunk>();
-  for (const output of Object.values(bundle)) {
-    if (!isBundleChunk(output)) continue;
-    for (const moduleId of output.moduleIds) {
-      chunkByModuleId.set(toPosixModuleId(moduleId), output);
-    }
-  }
-
-  // Startup closure: everything evaluated before first paint.
-  const closure = collectStaticClosure(
-    [entryChunk.fileName],
+  const closure = collectStartupClosure(
+    entryChunk,
     bundle,
-    (output) =>
-      output.moduleIds.flatMap((moduleId) =>
-        [...(eagerDynamicImports.get(toPosixModuleId(moduleId)) ?? [])].flatMap(
-          (targetId) => chunkByModuleId.get(targetId)?.fileName ?? []
-        )
-      )
+    eagerDynamicImports
   );
 
   // A dictionary chunk's own imports (bundler runtime) usually sit in the
@@ -184,6 +211,70 @@ export const collectStartupDictionaryChunks = (
     loadedFileNames: closure,
   });
 };
+
+/**
+ * Lists, per locale, the chunks holding the collection and variant entries the
+ * startup modules read (see `intlayerPreloadReads`).
+ *
+ * @param reads - Reads of the modules evaluated at startup.
+ * @param bundle - The whole output bundle.
+ * @param dynamicDictionariesDir - Absolute dictionaries root (any separator).
+ * @param locales - Locales to list the chunks for.
+ * @param readQualifiedEntry - Reads a collection's or a variant's entry point.
+ */
+export const collectStartupReadChunks = (
+  reads: readonly PreloadedRead[],
+  bundle: StartupBundle,
+  dynamicDictionariesDir: string,
+  locales: readonly LocalesValues[],
+  readQualifiedEntry: (key: string) => QualifiedEntrySpecifiers | undefined
+): StartupChunksByLocale => {
+  if (reads.length === 0) return {};
+
+  const chunksByKey = collectDictionaryChunksByKey(
+    bundle,
+    dynamicDictionariesDir,
+    '',
+    readQualifiedEntry
+  );
+
+  return Object.fromEntries(
+    locales.map((contextLocale) => {
+      const files = reads.flatMap(({ key, localeOrSelector }) => {
+        const chunkMap = chunksByKey[key];
+        if (!isQualifiedDynamicLoaderMap(chunkMap)) return [];
+
+        const { locale, selector } = resolveDictionaryRead({
+          localeOrSelector,
+          contextLocale,
+          dictionaryKey: key,
+        });
+
+        return collectQualifiedLeaves(
+          chunkMap as unknown as QualifiedLeafMap<string[]>,
+          locale,
+          selector
+        ).leaves.flatMap(({ leaf }) => leaf);
+      });
+
+      return [contextLocale, [...new Set(files)]];
+    })
+  );
+};
+
+/** Merges two lists of chunks per locale, without duplicates. */
+const mergeChunksByLocale = (
+  first: StartupChunksByLocale,
+  second: StartupChunksByLocale
+): StartupChunksByLocale =>
+  Object.fromEntries(
+    [...new Set([...Object.keys(first), ...Object.keys(second)])].map(
+      (locale) => [
+        locale,
+        [...new Set([...(first[locale] ?? []), ...(second[locale] ?? [])])],
+      ]
+    )
+  );
 
 /** Routing settings the inline locale resolver is specialised for. */
 export type LocaleResolverOptions = {
@@ -349,23 +440,39 @@ const EAGER_IMPORT_HINT = /\bimport\s*\(/;
  *
  * @param intlayerConfig - Resolved Intlayer configuration.
  * @param preloadedKeys - Keys the preload plugin injected its preamble into.
+ * @param preloadedReads - Collection and variant reads preloaded per module.
  */
+/** Whether the project in `baseDir` declares SvelteKit in its dependencies. */
+const isSvelteKitProject = (baseDir: string): boolean =>
+  detectFileRouter(baseDir)?.name === 'SvelteKit';
+
 export const intlayerHtmlPreload = (
   intlayerConfig: IntlayerConfig,
-  preloadedKeys: ReadonlySet<string>
+  preloadedKeys: ReadonlySet<string>,
+  preloadedReads: PreloadedReadsByModule = new Map()
 ): Plugin => {
   const appLogger = getAppLogger(intlayerConfig);
   let base = '/';
   const eagerDynamicImports = new Map<string, Set<string>>();
+  /** The bundler's parser, which the HTML hook has no access to. */
+  let parse: ((code: string) => unknown) | undefined;
 
   return {
     name: 'vite-intlayer-html-preload-plugin',
 
+    // SvelteKit renders its own HTML shell (`src/app.html`): there is no
+    // `index.html` to transform, and Kit warns about every plugin that tries
     apply: (_viteConfig, env) =>
-      intlayerConfig.build.dictionariesPreload && env.command === 'build',
+      intlayerConfig.build.dictionariesPreload &&
+      env.command === 'build' &&
+      !isSvelteKitProject(intlayerConfig.system.baseDir),
 
     configResolved: (resolvedConfig) => {
       base = resolvedConfig.base;
+    },
+
+    buildStart() {
+      parse = (code) => this.parse(code);
     },
 
     /**
@@ -405,15 +512,51 @@ export const intlayerHtmlPreload = (
         const { chunk, bundle } = context;
         if (!chunk || !bundle) return undefined;
 
-        const chunksByLocale = collectStartupDictionaryChunks(
-          chunk as unknown as StartupChunk,
-          bundle as unknown as StartupBundle,
-          intlayerConfig.system.dynamicDictionariesDir,
-          preloadedKeys,
-          eagerDynamicImports
+        const { locales, defaultLocale } = intlayerConfig.internationalization;
+        const { dynamicDictionariesDir } = intlayerConfig.system;
+        const entryChunk = chunk as unknown as StartupChunk;
+        const startupBundle = bundle as unknown as StartupBundle;
+
+        const startupReads = [
+          ...collectStartupClosure(
+            entryChunk,
+            startupBundle,
+            eagerDynamicImports
+          ),
+        ].flatMap((fileName) => {
+          const output = startupBundle[fileName];
+          return isBundleChunk(output)
+            ? output.moduleIds.flatMap(
+                (moduleId) => preloadedReads.get(moduleId) ?? []
+              )
+            : [];
+        });
+
+        const chunksByLocale = mergeChunksByLocale(
+          collectStartupDictionaryChunks(
+            entryChunk,
+            startupBundle,
+            dynamicDictionariesDir,
+            preloadedKeys,
+            eagerDynamicImports
+          ),
+          collectStartupReadChunks(
+            startupReads,
+            startupBundle,
+            dynamicDictionariesDir,
+            locales,
+            (key) =>
+              readQualifiedEntrySpecifiers(
+                parse?.(
+                  readFileSync(
+                    join(dynamicDictionariesDir, `${key}.mjs`),
+                    'utf8'
+                  )
+                )
+              )
+          )
         );
 
-        const { locales, defaultLocale } = intlayerConfig.internationalization;
         const { mode, domains, storage, basePath } = intlayerConfig.routing;
 
         const script = buildStartupPreloadScript(

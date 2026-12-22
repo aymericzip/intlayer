@@ -35,6 +35,7 @@ import {
   getProjectRequire,
   getUnusedNodeTypes,
   normalizePath,
+  resolveCompatCallers,
 } from '@intlayer/config/utils';
 import { getNestedDictionaryGraph } from '@intlayer/core/dictionaryManipulator';
 import {
@@ -60,6 +61,7 @@ import {
   type FieldRenameMapByDictionaryKey,
   getIsPurgePipelineAvailable,
   prepareSwcOptimization,
+  readSwcRegistryDictionaryKeys,
   resolveSwcLogLevel,
 } from './prepareSwcOptimization';
 import {
@@ -292,6 +294,22 @@ type DynamicEntryLoader = {
   /** Matches the generated `<key>.mjs` entry points, not their JSON chunks. */
   entryFilter: RegExp;
 };
+
+/**
+ * Whether the dynamic entry points can await their locale chunk in the browser
+ * bundle only, while the server bundles keep them synchronous.
+ *
+ * - webpack: from Next.js 15. Next.js 14 reads whether a Client Component is an
+ *   async module from the server build alone, so React receives the promise of
+ *   the module and throws (error #306).
+ * - Turbopack: from Next.js 16. Earlier releases cannot restrict a loader to the
+ *   browser.
+ */
+export const supportsDynamicEntryLoader = (
+  nextVersion: string,
+  isTurbopackEnabled: boolean
+): boolean =>
+  compareVersions(nextVersion, '≥', isTurbopackEnabled ? '16.0.0' : '15.0.0');
 
 /**
  * Describes the loader making the generated dynamic entry points wait for
@@ -607,6 +625,12 @@ const getPruneConfig = ({
             replaceDictionaryEntry: !requiresDictionaryRegistry(
               compatCallers ?? []
             ),
+            // When it is kept, only the dictionaries those call sites name.
+            registryDictionaryKeys: requiresDictionaryRegistry(
+              compatCallers ?? []
+            )
+              ? readSwcRegistryDictionaryKeys(intlayerConfig)
+              : undefined,
             nestingDictionaryKeys,
             dictionaryModeMap,
             // Compat adapters reach the Wasm plugin as descriptors serialised
@@ -675,6 +699,33 @@ export const getCommandsEvent = (command?: NextCommand): CommandsEvent => {
 
 type WebpackParams = Parameters<NextJsWebpackConfig>;
 
+/**
+ * Whether the running Next.js command bundles with Turbopack.
+ *
+ * The Next.js CLI sets `TURBOPACK` before it loads `next.config` (15:
+ * `--turbopack`, 16: default or `--turbopack`) and leaves it unset for
+ * webpack. Without it (a config loaded outside the CLI), the flags of the
+ * command line or of the npm script decide.
+ *
+ * @param isGteNext16 - Next.js 16 bundles with Turbopack unless `--webpack`.
+ */
+export const getIsTurbopackEnabledFromCommand = (
+  isGteNext16: boolean
+): boolean => {
+  if (process.env['TURBOPACK']) return true;
+
+  const commandLine = [
+    process.env['npm_lifecycle_script'] ?? '',
+    ...process.argv,
+  ].join(' ');
+
+  return isGteNext16
+    ? // Next@16 enables turbopack by default; disable with --webpack
+      !commandLine.includes('--webpack')
+    : // Next@15 uses --turbopack, Next@14 uses --turbo
+      commandLine.includes('--turbo');
+};
+
 export type WithIntlayerOptions = GetConfigurationOptions & {
   enableTurbopack?: boolean;
   /**
@@ -684,10 +735,10 @@ export type WithIntlayerOptions = GetConfigurationOptions & {
    */
   command?: NextCommand;
   /**
-   * Compat-adapter caller descriptors injected by a compat package's bundler
-   * plugin (e.g. `@intlayer/next-intl/plugin`). They drive both the SWC
-   * optimize rewrite and the Node-side usage analysis, so one registry slice
-   * is all a compat plugin has to pass.
+   * Callers of compat adapters, so the build binds and purges the dictionaries
+   * they read. Those of the installed adapters (`@intlayer/next-intl`,
+   * `@intlayer/react-intl`…) are added automatically: only an adapter the
+   * project root cannot resolve, or your own wrapper, has to be listed.
    */
   compatCallers?: CallerDescriptor[];
 
@@ -810,11 +861,8 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
     isSwcPluginSupported,
   } = getNextVersionFlags(intlayerConfig);
 
-  const isTurbopackEnabledFromCommand = isGteNext16
-    ? // Next@16 enables turbopack by default; disable with --webpack
-      !process.env['npm_lifecycle_script']?.includes('--webpack')
-    : // Next@15 uses --turbopack, Next@14 uses --turbo
-      process.env['npm_lifecycle_script']?.includes('--turbo');
+  const isTurbopackEnabledFromCommand =
+    getIsTurbopackEnabledFromCommand(isGteNext16);
 
   const isTurbopackEnabled =
     configOptions?.enableTurbopack ?? isTurbopackEnabledFromCommand;
@@ -842,11 +890,12 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
     });
   }
 
-  // Turbopack before Next.js 16 cannot restrict the loader to the browser
-  const dynamicEntryLoader =
-    isTurbopackEnabled && !isGteNext16
-      ? null
-      : getDynamicEntryLoader(intlayerConfig, isTurbopackEnabled ?? false);
+  const dynamicEntryLoader = supportsDynamicEntryLoader(
+    nextVersion,
+    isTurbopackEnabled ?? false
+  )
+    ? getDynamicEntryLoader(intlayerConfig, isTurbopackEnabled ?? false)
+    : null;
 
   const navigationLoader = getNavigationLoader(
     intlayerConfig,
@@ -1169,6 +1218,12 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
                 },
               ],
             });
+            // The entry points await at their top level, supported by every
+            // browser Next.js targets: without this, webpack warns for each
+            config.output.environment = {
+              ...config.output.environment,
+              asyncFunction: true,
+            };
           }
 
           // Always alias on the server (node/edge) for stability.
@@ -1196,7 +1251,10 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
     isGteNext13,
     isSwcPluginSupported,
     nextVersion,
-    compatCallers: configOptions?.compatCallers,
+    compatCallers: resolveCompatCallers(
+      configOptions?.compatCallers,
+      intlayerConfig.system.baseDir
+    ),
     fieldRenameMap: configOptions?.fieldRenameMap,
   });
 
@@ -1270,7 +1328,10 @@ export const withIntlayer = async <T extends NextConfig | Partial<NextConfig>>(
   const fieldRenameMap = isBuildCommand
     ? await prepareSwcOptimization(intlayerConfig, {
         configOptions: resolvedConfigOptions,
-        compatCallers: configOptions?.compatCallers,
+        compatCallers: resolveCompatCallers(
+          configOptions?.compatCallers,
+          intlayerConfig.system.baseDir
+        ),
         isSwcPluginUsable:
           isSwcPluginSupported &&
           getIsSwcPluginAvailable(intlayerConfig, nextVersion),

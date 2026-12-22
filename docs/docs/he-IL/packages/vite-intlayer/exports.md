@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: תיעוד חבילת vite-intlayer
 description: תוסף Vite עבור Intlayer, המספק כינויי מילון (aliases), מעקבים (watchers), ניתוב שפות ואופטימיזציות בנייה.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "הוסר `CompatCallerConfig`, ש-vite-intlayer אינו מייצא"
   - version: 10.0.0
     date: 2026-12-21
     changes: "הסרת ה-exports שהוצאו משימוש"
@@ -74,4 +77,3 @@ import { ... } from "vite-intlayer";
 | `IntlayerPluginOptions`      | אפשרויות המתקבלות על ידי `intlayer()`. מרחיב את `GetConfigurationOptions` עם `compatCallers` ו-`proxy`.       |
 | `IntlayerProxyPluginOptions` | אפשרויות המתקבלות על ידי `intlayerProxy()` ו-`createIntlayerProxyHandler()`. כולל `ignore` ו-`configOptions`. |
 | `IntlayerCompilerOptions`    | אפשרויות המתקבלות על ידי `intlayerCompiler()`. כולל `configOptions` ו-`compilerConfig`.                       |
-| `CompatCallerConfig`         | ייצוא מחדש מ-`@intlayer/babel`. מתאר תבנית קריאה למתאם תאימות עבור ניתוח שימוש בשדות.                         |

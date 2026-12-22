@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vue i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in un'app Vite e Vue: contenuti tipizzati per componente con i composable, selettore di lingua e route localizzate."
@@ -16,6 +16,9 @@ slugs:
   - environment
   - vite-and-vue
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Documentato il `<Suspense>` radice richiesto da `importMode: 'dynamic'`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Usare le regole di contenuto al posto di `contentDir` e `compiler.output`"
@@ -477,6 +480,22 @@ const countRef = ref(0);
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compiler.md)
 - [extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/extract.md)
+
+Con [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/bundle_optimization.md), un componente attende il proprio dizionario prima del primo render. Aggiungi un `<Suspense>` alla radice dell'app, sopra tutti i componenti che chiamano `useIntlayer`. Senza, questi componenti potrebbero non essere renderizzati:
+
+```vue fileName="src/App.vue"
+<script setup lang="ts">
+import HelloWord from "./HelloWord.vue";
+</script>
+
+<template>
+  <Suspense>
+    <HelloWord msg="Vite + Vue" />
+  </Suspense>
+</template>
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/bundle_optimization.md)
 
 #### Accesso ai contenuti in Intlayer
 

@@ -151,4 +151,52 @@ describe('useDictionaryDynamic', () => {
 
     expect(received.at(-1)).toMatchObject({ title: 'Hello' });
   });
+
+  it('keeps the previous locale until the content of the next one is loaded', async () => {
+    const client = getIntlayerClient();
+    client.setLocale('en');
+    await flushPromises();
+
+    let resolveFrench: (dictionary: unknown) => void = () => {};
+    const loaders = {
+      ...createLoaders(),
+      fr: () =>
+        new Promise((resolve) => {
+          resolveFrench = resolve;
+        }),
+    };
+    await readLoaded(loaders as never);
+
+    const read = () =>
+      useDictionaryDynamic(loaders as never, 'message' as never) as unknown;
+    const rendered: unknown[] = [];
+    const unsubscribe = client.subscribe(() => rendered.push(read()));
+
+    client.setLocale('fr');
+    await flushPromises();
+
+    expect(client.locale).toBe('en');
+    expect(read()).toMatchObject({ title: 'Hello' });
+    expect(rendered).toEqual([]);
+
+    resolveFrench({ key: 'message', content: { title: 'Bonjour' } });
+    await flushPromises();
+    unsubscribe();
+
+    expect(client.locale).toBe('fr');
+    expect(rendered[0]).toMatchObject({ title: 'Bonjour' });
+  });
+
+  it('drops a locale switch replaced while its content was loading', async () => {
+    const client = getIntlayerClient();
+    client.setLocale('en');
+    await flushPromises();
+    await readLoaded(createLoaders());
+
+    client.setLocale('fr');
+    client.setLocale('en');
+    await flushPromises();
+
+    expect(client.locale).toBe('en');
+  });
 });

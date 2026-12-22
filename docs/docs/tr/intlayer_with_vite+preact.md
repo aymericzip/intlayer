@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Preact i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite ve Preact uygulamasında Intlayer kurulumu: bileşen başına tipli içerik, dil seçici, yerelleştirilmiş rotalar ve küçük bundle'lar."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "`importMode: 'dynamic'` için gereken kök `<Suspense>` belgelendi"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
@@ -474,6 +477,24 @@ export default App;
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 - [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
+
+[`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ile bir bileşen, ilk render'dan önce sözlüğünü bekler. Uygulamanızın köküne, `useIntlayer` çağıran tüm bileşenlerin üstüne bir `<Suspense>` ekleyin. O olmadan bu bileşenler render edilmeyebilir:
+
+```tsx fileName="src/app.tsx"
+import type { FunctionalComponent } from "preact";
+import { Suspense } from "preact/compat";
+import { IntlayerProvider } from "preact-intlayer";
+
+const App: FunctionalComponent = () => (
+  <IntlayerProvider>
+    <Suspense fallback={null}>
+      <AppContent />
+    </Suspense>
+  </IntlayerProvider>
+);
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
 
 </Step>
 <Step number={7} title="İçeriğinizin dilini değiştirin" isOptional={true}>

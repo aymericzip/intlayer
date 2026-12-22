@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 7
 title: "@intlayer/i18next：i18next 兼容适配器"
 description: "保留 i18next 代码，改由 Intlayer 提供内容：安装 @intlayer/i18next，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "新增 Astro 配置"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -47,6 +50,22 @@ import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
   plugins: [i18nextVitePlugin()],
+});
+```
+
+### Astro
+
+`astro-intlayer` 已经添加了 Intlayer 的 Vite 插件，并会检测已安装的 `@intlayer/i18next`：请勿再添加 `i18nextVitePlugin()`。别名让代码中的 `i18next` 导入保持不变：
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { intlayer } from "astro-intlayer";
+
+export default defineConfig({
+  integrations: [intlayer()],
+  vite: {
+    resolve: { alias: { i18next: "@intlayer/i18next" } },
+  },
 });
 ```
 

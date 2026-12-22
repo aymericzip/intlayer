@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-lit-template
 applicationShowcase: https://intlayer-vite-lit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "`useIntlayer(key).observe(this)` کے ذریعے مواد پڑھیں"
   - version: 8.9.0
     date: 2026-05-04
     changes: "سولڈ useIntlayer API کے استعمال کو براہ راست پراپرٹی تک رسائی میں اپ ڈیٹ کریں"
@@ -328,7 +331,7 @@ export class MyElement extends LitElement {
 
   // useIntlayer خود کو ایک ReactiveController کے طور پر رجسٹر کرتا ہے۔
   // مقام تبدیل ہونے پر جزو خود بخود دوبارہ رینڈر ہوتا ہے۔
-  private content = useIntlayer(this, "app");
+  private content = useIntlayer("app").observe(this);
 
   override render() {
     const { content } = this;
@@ -429,7 +432,7 @@ import { compileMarkdown } from "lit-intlayer/markdown";
 
 @customElement("my-element")
 export class MyElement extends LitElement {
-  private content = useIntlayer(this, "app");
+  private content = useIntlayer("app").observe(this);
 
   override render() {
     return html`

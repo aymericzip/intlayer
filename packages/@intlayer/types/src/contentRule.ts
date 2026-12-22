@@ -206,6 +206,11 @@ export type ContentRule = {
    * Where the content lives. Default: the convention of `format`, or a
    * `.content` file next to the component.
    *
+   * The suffix before the extension names the content declarations: with
+   * `./{{fileName}}.i18n.ts`, the `.i18n.*` files are read. They replace the
+   * `.content.*` ones when `code` covers the whole project (`**\/*`), and are
+   * added to them otherwise.
+   *
    * @example ({ locale, key }) => `/locales/${locale}/${key}.json`
    * @example './{{fileName}}.content.ts'
    */
@@ -243,7 +248,7 @@ export type ContentRule = {
   /** Precedence over the other sources of the same key. Default: `0`. */
   priority?: number;
 
-  /** Stable name of the source, in the logs. Default: its path. */
+  /** Name of the source, in the logs. Default: `content source 1`, its position. */
   name?: string;
 
   /** Overrides how `format` maps the keys of a file onto dictionaries. */

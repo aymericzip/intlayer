@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: Documentação do Plugin intlayer para Vite | vite-intlayer
 description: Veja como usar o plugin intlayer do package vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Os adaptadores de compatibilidade são detectados depois de instalados, sem `compatCallers`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Remoção dos exports obsoletos"
@@ -58,7 +61,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 | Opção           | Tipo                            | Padrão      | Descrição                                                                                                                                                                                                                                                                                                  |
 | --------------- | ------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | Padrões de chamador extra para pacotes compat-adapter (ex.: `@intlayer/react-i18next`). Passado ao analisador de uso de campo no momento da compilação.                                                                                                                                                    |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`        | Padrões de chamada dos seus próprios wrappers em torno de um adaptador de compatibilidade. Os dos adaptadores instalados (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) são detectados automaticamente.                                                                                                |
 | `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Opções encaminhadas para o proxy de roteamento de locale agrupado. Use `ignore` para excluir caminhos específicos (ex.: rotas de API) do roteamento de locale.                                                                                                                                             |
 | `navigation`    | `NavigationAlias[]`             | `undefined` | Localiza os links e as funções de navegação do seu router sem alterar os imports. Presets: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
@@ -90,21 +93,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### Com callers compat-adapter
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });

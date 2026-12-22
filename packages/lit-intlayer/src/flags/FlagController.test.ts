@@ -68,7 +68,7 @@ describe('useFlag (Lit)', () => {
     stopConnection.mockClear();
   });
 
-  it('updates the host when the flag changes, while connected', () => {
+  it('updates the host when the flag changes, while connected', async () => {
     const { host, controllers } = createHost();
     const layout = useFlag(host, 'layout');
 
@@ -77,6 +77,7 @@ describe('useFlag (Lit)', () => {
 
     layout.hostConnected();
     layout.hostUpdated();
+    await Promise.resolve();
     flagStoreReference.current?.setValues({ layout: 'grid', other: true });
     expect(host.requestUpdate).not.toHaveBeenCalled();
 
@@ -88,7 +89,7 @@ describe('useFlag (Lit)', () => {
     expect(stopConnection).toHaveBeenCalledOnce();
   });
 
-  it('renders the server values until its first update', () => {
+  it('renders the server values until its first update', async () => {
     hydrationFlagsReference.current = { layout: 'list' };
     const { host } = createHost();
     const layout = useFlag(host, 'layout');
@@ -99,6 +100,10 @@ describe('useFlag (Lit)', () => {
 
     layout.hostUpdated();
     expect(layout.value).toBe('grid');
+    // Not from `updated()`: Lit would warn `change-in-update`
+    expect(host.requestUpdate).not.toHaveBeenCalled();
+
+    await Promise.resolve();
     expect(host.requestUpdate).toHaveBeenCalledOnce();
 
     layout.hostDisconnected();

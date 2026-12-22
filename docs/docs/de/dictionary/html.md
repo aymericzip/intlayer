@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "HTML-Inhalte mit eigenen Komponenten"
 description: "Deklarieren Sie HTML-Inhalte in Intlayer und ersetzen Sie Tags beim Rendern durch eigene Komponenten, für übersetzten Rich Text ohne dangerouslySetInnerHTML."
@@ -22,6 +22,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
@@ -213,18 +216,20 @@ Wenn Sie auf Inhalte über `useIntlayer` zugreifen, sind HTML-Knoten bereits fü
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular verwendet die `[innerHTML]`-Direktive, um HTML-Inhalte zu rendern.
+    Angular rendert HTML-Inhalte mit `[innerHTML]` und `useTrustedHTML()`, das Ihre eigenen Tags behält und sie mit Ihren Komponenten rendert. Siehe [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 

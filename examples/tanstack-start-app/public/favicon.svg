@@ -1,0 +1,14 @@
+<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    rect {
+      fill: #267d30;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      rect {
+        fill: #69bc75;
+      }
+    }
+  </style>
+  <rect x="4" y="5" width="17" height="4" rx="2"/><rect x="4" y="14" width="24" height="4" rx="2"/><rect x="4" y="23" width="14" height="4" rx="2"/>
+</svg>

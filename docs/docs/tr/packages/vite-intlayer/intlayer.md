@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayer Vite Eklenti Dokümantasyonu | vite-intlayer
 description: vite-intlayer paketi için intlayer eklentisinin nasıl kullanılacağını inceleyin
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Uyumluluk adaptörleri kurulduğunda `compatCallers` olmadan algılanır"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Kullanımdan kaldırılan export'lar silindi"
@@ -58,7 +61,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 | Seçenek         | Tür                             | Varsayılan  | Açıklama                                                                                                                                                                                                                                                                                                                    |
 | --------------- | ------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | Compat-adapter paketleri için ek çağrı desenleri (örn. `@intlayer/react-i18next`). Derleme zamanında alan kullanımı analizine iletilir.                                                                                                                                                                                     |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`        | Bir uyumluluk adaptörünü saran kendi wrapper'larınızın çağrı kalıpları. Kurulu adaptörlerinkiler (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) otomatik olarak algılanır.                                                                                                                                              |
 | `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Paketlenmiş yerel ayar yönlendirme proxy'sine iletilen seçenekler. Belirli yolları (örn. API rotaları) yerel ayar yönlendirmesinden hariç tutmak için `ignore` kullanın.                                                                                                                                                    |
 | `navigation`    | `NavigationAlias[]`             | `undefined` | Router'ınızın linklerini ve navigasyon fonksiyonlarını import'ları değiştirmeden yerelleştirir. Preset'ler: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
@@ -90,21 +93,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### compat-adapter çağırıcıları ile
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });

@@ -4,7 +4,6 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import { type Accessor, useContext } from 'solid-js';
-import { createChangeEffect } from '../solidCompat';
 import { IntlayerClientContext } from './IntlayerProvider';
 import { setLocaleInStorage } from './useLocaleStorage';
 
@@ -63,17 +62,11 @@ export const useLocale = ({
       locale,
       isCookieEnabled ?? context?.isCookieEnabled ?? true
     );
-  };
 
-  // Trigger onLocaleChange only when locale CHANGES (skip initial value)
-  createChangeEffect(
-    () => context?.locale?.(),
-    (currentLocale) => {
-      if (onLocaleChange && currentLocale !== undefined) {
-        onLocaleChange(currentLocale as DeclaredLocales);
-      }
-    }
-  );
+    // As in React, only the initiating hook navigates. Observing the context
+    // here would also navigate on browser history changes and in other hooks.
+    onLocaleChange?.(locale as DeclaredLocales);
+  };
 
   return {
     locale: context?.locale, // Current locale (signal accessor)

@@ -2,6 +2,20 @@ import type {
   LocalesValues,
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
+import * as NodeTypes from '@intlayer/types/nodeType';
+
+/**
+ * Nodes whose keys are alternatives picked at runtime (plural forms,
+ * enumeration cases…). Each locale lists its own, so the fallback never
+ * completes them: a Japanese plural would get an English `=0` form.
+ */
+const CHOICE_NODE_TYPES = new Set<string>([
+  NodeTypes.ENUMERATION,
+  NodeTypes.PLURAL,
+  NodeTypes.CONDITION,
+  NodeTypes.GENDER,
+  NodeTypes.SELECT,
+]);
 
 /**
  * Check if a value is a plain object that can be safely merged.
@@ -34,6 +48,7 @@ const deepMerge = (target: any, source: any): any => {
   if (source === undefined) return target;
   if (Array.isArray(target)) return target;
   if (!isPlainObject(target) || !isPlainObject(source)) return target;
+  if (CHOICE_NODE_TYPES.has(target.nodeType)) return target;
 
   let result = target;
 

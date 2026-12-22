@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "Ladeoptimierung - Dynamische Übersetzungen ohne Wartezeit anzeigen"
 description: "So lädt Intlayer dynamische Wörterbücher frühzeitig, damit Texte beim ersten Laden, bei der Navigation und beim Locale-Wechsel ohne Lade-Fallback erscheinen."
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Seiten mit Svelte, Lit, Vanilla und Solid warten vor der Hydration auf ihre Wörterbücher; Collections und Varianten werden vorgeladen"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Vom Server angekündigtes Chunk-Preloading für TanStack Start, React Router, Nuxt und SolidStart hinzugefügt"
@@ -179,6 +182,22 @@ Wörterbuch-Chunks und Seitencode werden gleichzeitig angefordert. Die Seite ren
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte, Lit, Vanilla und Solid warten vor dem ersten Rendern.** React, Preact und Vue behalten den Text des Servers auf dem Bildschirm, während ein Wörterbuch lädt. Die anderen Frameworks würden ihn leeren. Deine Hauptdatei wartet deshalb auf die Wörterbücher der ersten Seite, die das HTML bereits angefordert hat:
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+Dieses Warten nutzt ein Top-Level-`await`, das Vites Standardwert für `build.target` unterstützt. Mit einem älteren Target (zum Beispiel `es2020`) rendert die Seite sofort und füllt ihren Text, sobald die Wörterbücher ankommen.
+
+**6. Auch Collections und Varianten werden vorgeladen.** Jeder Eintrag hat seinen eigenen Chunk. In Apps mit Svelte, Lit, Vanilla und Solid lädt Intlayer die Einträge vor, die dein Code nennt, etwa `useIntlayer("hero", { variant: "promo" })`. Ist der Selektor erst zur Laufzeit bekannt, etwa `() => ({ variant })`, lädt es vor:
+
+- die Variante `default`, falls es sie gibt;
+- sonst alle Varianten, höchstens fünf;
+- nichts bei einem Collection-Element, damit ein einzelnes Element nie die ganze Collection herunterlädt.
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ Der Browser lädt die Chunks zusammen mit dem JavaScript der Seite, sodass die H
 
 **Client-Navigation.** Nuxt und SolidStart laden jede Seite mit einem `import()`, das Intlayer umschließt: Die Seite rendert, sobald ihre Wörterbücher da sind. React Router lädt Routenmodule über seine eigene Runtime: Die Wörterbücher werden erst angefragt, wenn das Routenmodul ausgeführt wird, was der Navigation einen Roundtrip hinzufügt. React Router zeigt währenddessen weiter die vorherige Seite an, daher erscheint kein Fallback.
 
-> Astro baut den Server vor dem Client, daher kennt der Server die Namen der Client-Chunks nicht, und SvelteKit hat noch keine serverseitige Ankündigung: Ihre Seiten hydrieren wie bisher und laden die Wörterbücher, sobald der Code der Island oder Seite läuft.
+> Astro baut den Server vor dem Client, daher kennt der Server die Namen der Client-Chunks nicht: Seine Seiten hydrieren wie bisher und laden die Wörterbücher, sobald der Code der Island läuft. SvelteKit hat noch keine serverseitige Ankündigung, aber seine Seiten warten vor der Hydration auf ihre Wörterbücher: Das kostet einen zusätzlichen Roundtrip, und der Text bleibt sichtbar.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ Das Script enthält nur tatsächlich gelesene Inhalte im aktuellen Locale. Wört
 | **Next.js 14 und 15** (Turbopack)                          |     ➖      |       ❌        |            ❌            |            ❌            |
 
 - ➖: nicht anwendbar. Vite-SPAs haben kein Server-Rendering, Astro-Sites navigieren zwischen vollständigen Seiten, und Next.js gruppiert Chunks selbst.
-- SvelteKit erhält die Build-Optimierungen aus dem Tab **Vite**, seine Navigation und Hydration wurden aber noch nicht gemessen.
+- SvelteKit erhält die Build-Optimierungen aus dem Tab **Vite**, und seine Seiten hydrieren, sobald ihre Wörterbücher im Speicher liegen. Wie lange das dauert, wurde noch nicht gemessen.
 - **Chunk-Preload**: Der Server kündigt die Wörterbuch-Chunks der Seite an, die der Browser mit dem JavaScript der Seite herunterlädt. **Inhalt im HTML**: Der Server sendet den Inhalt selbst, der Browser stellt also gar keine Anfrage.
 
 ## Messergebnisse

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 5
 title: Документація хука useIntlayer | solid-intlayer
 description: "Використовуйте useIntlayer у Solid, щоб читати локалізований контент словника за ключем у вигляді реактивних значень, що стежать за локаллю."
@@ -19,6 +19,9 @@ slugs:
   - solid-intlayer
   - useIntlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Другий аргумент кожного хука читання може бути функцією, що повертає локаль або селектор"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Оновлення використання API useIntlayer у Solid для прямого доступу до властивостей"
@@ -61,7 +64,23 @@ const MyComponent = () => {
 ## Параметри
 
 - **key**: Унікальний ключ словника (як визначено у ваших файлах декларацій контенту).
-- **locale** (необов'язково): Перевизначає поточну локаль.
+- **localeOrSelector** (необов'язково): Локаль, селектор (`{ variant }`, `{ item }`, за потреби з `locale`) або функція, що повертає одне з них.
+
+## Реактивний селектор
+
+Тіло компонента Solid виконується один раз. Щоб стежити за сигналом, передайте функцію: хук викликає її у своїй реактивній області, і контент оновлюється, коли змінюється сигнал.
+
+```tsx
+import { createSignal } from "solid-js";
+import { useIntlayer } from "solid-intlayer";
+
+const Hero = () => {
+  const [variant, setVariant] = createSignal("default");
+  const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+  return <h1>{hero.headline}</h1>;
+};
+```
 
 ## Повертає
 

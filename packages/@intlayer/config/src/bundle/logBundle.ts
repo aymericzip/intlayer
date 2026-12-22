@@ -57,7 +57,7 @@ export class BundleLogger {
   }
 
   private render() {
-    const frame = spinnerFrames[this.spinnerIndex];
+    const frame = spinnerFrames[this.spinnerIndex] ?? '';
     const clock = colorize(frame, ANSIColors.BLUE);
     const lines: string[] = [];
 
@@ -84,11 +84,10 @@ export class BundleLogger {
     }
 
     const totalLinesToClear = Math.max(this.renderedLines, lines.length);
-    for (let i = 0; i < totalLinesToClear; i++) {
+    for (let lineIndex = 0; lineIndex < totalLinesToClear; lineIndex++) {
       process.stdout.write('\x1b[2K');
-      if (lines[i] !== undefined) {
-        process.stdout.write(lines[i]);
-      }
+      const line = lines[lineIndex];
+      if (line !== undefined) process.stdout.write(line);
       process.stdout.write('\n');
     }
 

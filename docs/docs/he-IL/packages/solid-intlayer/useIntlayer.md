@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 5
 title: תיעוד ההוק useIntlayer | solid-intlayer
 description: "השתמש ב-useIntlayer ב-Solid כדי לקרוא את התוכן המתורגם של מילון לפי מפתח, כערכים תגובתיים (reactive) המתעדכנים בעת שינוי השפה."
@@ -19,6 +19,9 @@ slugs:
   - solid-intlayer
   - useIntlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "הארגומנט השני של כל hook קריאה יכול להיות פונקציה שמחזירה את ה-locale או את הסלקטור"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון שימוש ב-API של Solid useIntlayer לגישה ישירה למאפיינים"
@@ -61,7 +64,23 @@ const MyComponent = () => {
 ## פרמטרים
 
 - **key**: המפתח הייחודי של המילון (כפי שהוגדר בקובצי הצהרת התוכן שלך).
-- **locale** (אופציונלי): דריסת השפה הנוכחית.
+- **localeOrSelector** (אופציונלי): locale, סלקטור (`{ variant }`, ‏`{ item }`, אופציונלית עם `locale`), או פונקציה שמחזירה אחד מהם.
+
+## סלקטור ריאקטיבי
+
+גוף של קומפוננטת Solid רץ פעם אחת. כדי לעקוב אחרי signal, העבירו פונקציה: ה-hook קורא לה בתוך ה-scope הריאקטיבי שלו, ולכן התוכן מתעדכן כשה-signal משתנה.
+
+```tsx
+import { createSignal } from "solid-js";
+import { useIntlayer } from "solid-intlayer";
+
+const Hero = () => {
+  const [variant, setVariant] = createSignal("default");
+  const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+  return <h1>{hero.headline}</h1>;
+};
+```
 
 ## ערך מוחזר
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: intlayer Vite Plugin Documentation | vite-intlayer
 description: Complete guide to the intlayer() Vite plugin – dictionary preparation, aliases, dev watcher, locale-routing proxy, and compiler.
@@ -19,6 +19,18 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Compat adapters are detected once installed, without `compatCallers`"
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remove the deprecated exports"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "The compiler no longer needs `compiler.output`"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Added the `navigation` option"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Proxy and compiler bundled into intlayer(); added proxy option, compatCallers, routing.enableProxy"
@@ -34,8 +46,7 @@ The `intlayer` plugin is the single entry-point for integrating Intlayer into a 
 
 ## Usage
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -52,10 +63,11 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 `IntlayerPluginOptions` extends `GetConfigurationOptions` (see `@intlayer/config`) with the following additional fields:
 
-| Option          | Type                            | Default     | Description                                                                                                                           |
-| --------------- | ------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | Extra caller patterns for compat-adapter packages (e.g. `@intlayer/react-i18next`). Passed to the field-usage analyser at build time. |
-| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Options forwarded to the bundled locale-routing proxy. Use `ignore` to exclude specific paths (e.g. API routes) from locale routing.  |
+| Option          | Type                            | Default     | Description                                                                                                                                                                                                                                                                                               |
+| --------------- | ------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`        | Caller patterns of your own wrappers around a compat adapter. Those of the installed adapters (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) are detected automatically.                                                                                                                              |
+| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Options forwarded to the bundled locale-routing proxy. Use `ignore` to exclude specific paths (e.g. API routes) from locale routing.                                                                                                                                                                      |
+| `navigation`    | `NavigationAlias[]`             | `undefined` | Localizes your router's links and navigation functions without changing imports. Presets: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
 All other options (`override`, `configFile`, …) are forwarded directly to `getConfiguration()`.
 
@@ -63,8 +75,7 @@ All other options (`override`, `configFile`, …) are forwarded directly to `get
 
 #### Ignore API routes from locale routing
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -86,21 +97,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### With compat-adapter callers
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });
@@ -130,8 +126,7 @@ Since Intlayer v9 the `intlayerProxy` middleware is registered automatically ins
 
 The proxy is controlled by `routing.enableProxy` (default `true`) in your Intlayer config. To disable it completely:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -151,7 +146,7 @@ See the [intlayerProxy documentation](https://github.com/aymericzip/intlayer/blo
 
 ### 5. Bundled compiler (v9+)
 
-When `compiler.enabled` is `true` **and** `compiler.output` is set in your Intlayer config, `intlayer()` registers `intlayerCompiler` automatically. The compiler extracts inline content declarations written directly inside component files and writes them to dictionaries at transform time. See [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/vite-intlayer/intlayerCompiler.md).
+When `compiler.enabled` is `true` in your Intlayer config, `intlayer()` registers `intlayerCompiler` automatically. The compiler extracts inline content declarations written directly inside component files and writes them where the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) say, `./{{fileName}}.content.ts` by default. See [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/vite-intlayer/intlayerCompiler.md).
 
 - [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/vite-intlayer/intlayerCompiler.md)
 
@@ -164,10 +159,3 @@ During a production build the plugin adds:
 - **intlayerMinify** – compacts dictionary JSON and optionally mangles field names.
 
 These are inactive in development mode.
-
-## Deprecated aliases
-
-| Deprecated export | Replacement |
-| ----------------- | ----------- |
-| `intlayerPlugin`  | `intlayer`  |
-| `intLayerPlugin`  | `intlayer`  |

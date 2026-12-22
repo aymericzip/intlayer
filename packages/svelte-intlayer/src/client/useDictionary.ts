@@ -4,6 +4,7 @@ import { readForRender } from '@intlayer/core/live';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
+  MaybeGetter,
   QualifiedDictionaryGroup,
   ResolveQualifiedDictionaryContent,
 } from '@intlayer/types/dictionary';
@@ -15,6 +16,7 @@ import type {
 import { derived, type Readable } from 'svelte/store';
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
+import { toCallArgumentStore } from './callArgumentStore';
 import {
   createFlagVariantVersionStore,
   FLAG_HYDRATION_VERSION,
@@ -28,7 +30,8 @@ import { createLiveVersionStore } from './liveVersionStore';
  * returns reactive content.
  *
  * @param dictionary The dictionary (or qualified group) to transform
- * @param localeOrSelector The target locale or selector (optional)
+ * @param localeOrSelector The target locale or selector (optional), or a
+ * function returning it, read again when the `$state` it reads changes
  * @returns Reactive store with transformed dictionary content
  */
 export const useDictionary = <
@@ -37,7 +40,7 @@ export const useDictionary = <
     DeclaredLocales,
 >(
   dictionary: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): Readable<
   DeepTransformContent<
     ResolveQualifiedDictionaryContent<T, A>,
@@ -52,8 +55,9 @@ export const useDictionary = <
       intlayerStore,
       createLiveVersionStore(dictionary.key),
       createFlagVariantVersionStore(dictionary.key),
+      toCallArgumentStore(localeOrSelector),
     ],
-    ([$store, $liveVersion, $flagVersion]) =>
+    ([$store, $liveVersion, $flagVersion, $callArgument]) =>
       readForRender(() => {
         const contextLocale = context?.locale ?? $store.locale;
 
@@ -64,7 +68,7 @@ export const useDictionary = <
           return getDictionary(
             dictionary,
             resolveDictionaryArgument({
-              localeOrSelector,
+              localeOrSelector: $callArgument,
               contextLocale,
               contextVariant: context?.variant,
               // Variant chosen by the feature flag driving it, if any
@@ -81,10 +85,7 @@ export const useDictionary = <
           );
         }
 
-        return getDictionary(
-          dictionary,
-          (localeOrSelector ?? contextLocale) as A
-        );
+        return getDictionary(dictionary, ($callArgument ?? contextLocale) as A);
       }, $liveVersion)
   );
 };

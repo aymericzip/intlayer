@@ -93,7 +93,7 @@ Next.js, derlemeler için SWC kullandığından `@intlayer/swc` eklentisini gere
 
 > Bu eklenti varsayılan olarak yüklenmez çünkü SWC eklentileri Next.js için hala deneysel aşamadadır. İlerleyen zamanlarda bu durum değişebilir.
 
-> **Next.js 16.1.0 minimum sürümdür.** SWC'nin ileriye dönük uyumlu Wasm eklenti ABI'si üzerine kurulan ilk sürümdür; daha eski sürümler eklentiyi reddeder. `withIntlayer` projenizin Next.js sürümünü okur ve 16.1.0'ın altında eklentiyi hiç kaydetmez, bu derlemeler yine de başarılı olur, sadece paket optimizasyonu olmadan çalışır.
+> **Next.js 14.2.x ya da 15.2.0 ve üzeri gereklidir.** Bir Wasm eklentisi yalnızca SWC'si kendi biçimini anlayan bir Next.js sürümünde yüklenir; bu yüzden `@intlayer/swc` her sürüm aralığı için bir derleme içerir ve `withIntlayer` doğru olanı seçer. Diğer sürümlerde (14.2 altı, 15.0 ve 15.1) eklenti kaydedilmez. Bu derlemeler yine başarılı olur, yalnızca bundle optimizasyonu olmadan çalışır.
 
 <Tabs>
  <Tab value="npm">
@@ -371,7 +371,7 @@ export default config;
 
 > `optimize` `false` olduğunda minification atlanır. `editor.enabled` `true` olduğunda yine çalışır, ancak alan adı değiştirme adımı olmadan, görsel düzenleyici düzenlemeleri `keyPath` üzerinden çözer, bu yüzden orijinal alan adlarının korunması gerekir.
 
-> Next.js'te minifikasyon, `@intlayer/swc` kurulu değilse veya yüklenemiyorsa (16.1.0 altındaki Next.js) da atlanır. Eklenti, kaynak kodundaki erişimleri yeniden yazan yarıdır; onsuz sözlükleri yeniden adlandırmak kodunuzun artık var olmayan alan adlarını okumasına yol açardı.
+> Next.js'te minifikasyon, `@intlayer/swc` kurulu değilse veya yüklenemiyorsa (Next.js < 14.2, 15.0, 15.1) da atlanır. Eklenti, kaynak kodundaki erişimleri yeniden yazan yarıdır; onsuz sözlükleri yeniden adlandırmak kodunuzun artık var olmayan alan adlarını okumasına yol açardı.
 
 > Ayrıca, JSON'ların orijinal isimleriyle uzak (remote) API'den getirildiği durumlarda, yani sözlüklerin `importMode: 'fetch'` ile yüklendiği durumlarda da atlanır, istemci tarafındaki (client-side) isimleri değiştirmek sunucu/istemci sözleşmesini bozacaktır.
 

@@ -55,8 +55,23 @@ const liveDictionaryURL = (key: string, locale: string): string =>
   `\`\${liveContent.url ?? ''}${LIVE_ROUTE_PREFIX}/dictionaries/${key}/${locale}\``;
 
 /**
+ * Declares whether the live route can be requested, read by every loader of an
+ * entry point: a server has no page origin to resolve a relative URL on, so it
+ * needs `liveContent.url`. `document` tells browsers from every server runtime
+ * (Node.js, Bun, Deno, edge workers).
+ *
+ * The request must be skipped, not left to fail: Next.js 15 never releases its
+ * fetch cache lock on an invalid URL, which hangs the next page it prerenders.
+ */
+const LIVE_REACHABLE_DECLARATION =
+  `// Without \`liveContent.url\`, only a page can resolve the live route\n` +
+  `const isLiveReachable = Boolean(liveContent?.url) || typeof document !== 'undefined';\n`;
+
+/**
  * Fetches one dictionary for a locale from the Live Content server (`intlayer live`), falling back
- * to its own build-time dynamic chunk when the request fails.
+ * to its own build-time dynamic chunk when the request is skipped (see
+ * {@link LIVE_REACHABLE_DECLARATION}), fails or answers an error status (a
+ * server without the live route answers a 404 page).
  *
  * `fallbackLoader` must be the loader of `key` itself — a nest target falling
  * back to its consumer's chunk would attach the wrong content.
@@ -69,7 +84,8 @@ const buildLiveFetchExpression = (
 ): string =>
   `(async () => {\n` +
   `      try {\n` +
-  `        const res = await fetch(${liveDictionaryURL(key, locale)});\n` +
+  `        const res = isLiveReachable && (await fetch(${liveDictionaryURL(key, locale)}));\n` +
+  `        if (!res.ok) throw new Error(res.statusText);\n` +
   `        return await res.json();\n` +
   `      } catch {\n` +
   `        return ${resolveFallbackLoaders(fallbackLoader, format)}['${locale}']();\n` +
@@ -101,16 +117,21 @@ export const generateDictionaryEntryPoint = (
   configurationPrefix = '../config'
 ): string => {
   const extension = format === 'cjs' ? 'cjs' : 'mjs';
+  // Sorted on a copy: `locales` is the configuration's own array, which the
+  // built configuration and the server render read in the declared order
+  const sortedLocales = [...locales].sort((a, b) =>
+    String(a).localeCompare(String(b))
+  );
   const sortedNestedKeys = [...nestedKeys].sort((a, b) => a.localeCompare(b));
 
-  const localeEntries = locales
-    .sort((a, b) => String(a).localeCompare(String(b)))
+  const localeEntries = sortedLocales
     .map((locale) => {
       if (sortedNestedKeys.length === 0) {
         return (
           `  '${locale}': async () => {\n` +
           `    try {\n` +
-          `      const res = await fetch(${liveDictionaryURL(key, locale)});\n` +
+          `      const res = isLiveReachable && (await fetch(${liveDictionaryURL(key, locale)}));\n` +
+          `      if (!res.ok) throw new Error(res.statusText);\n` +
           `      return await res.json();\n` +
           `    } catch {\n` +
           `      return ${resolveFallbackLoaders('dynContent', format)}['${locale}']();\n` +
@@ -160,7 +181,8 @@ export const generateDictionaryEntryPoint = (
     return (
       `import { liveContent } from '${configurationPrefix}/configuration.${extension}';\n` +
       `const dynContent = () => import('${relativePrefix}/${key}.${extension}').then((module) => module.default);\n` +
-      `${nestedImports}\n\n` +
+      `${nestedImports}\n` +
+      `${LIVE_REACHABLE_DECLARATION}\n` +
       `const content = {\n${localeEntries}\n};\n\n` +
       `export default content;\n`
     );
@@ -168,7 +190,8 @@ export const generateDictionaryEntryPoint = (
   return (
     `const { liveContent } = require('${configurationPrefix}/configuration.${extension}');\n` +
     `const dynContent = require('${relativePrefix}/${key}.${extension}');\n` +
-    `${nestedImports}\n\n` +
+    `${nestedImports}\n` +
+    `${LIVE_REACHABLE_DECLARATION}\n` +
     `module.exports = {\n${localeEntries}\n};\n`
   );
 };

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 7
 title: "@intlayer/i18next: Compat Adapter for i18next"
 description: "Keep your i18next code and serve it from Intlayer: install @intlayer/i18next, alias the imports, and see what the adapter changes under the hood."
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Added the Astro setup"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -50,6 +53,22 @@ export default defineConfig({
 });
 ```
 
+### Astro
+
+`astro-intlayer` already adds the Intlayer Vite plugin and detects `@intlayer/i18next` once installed: do not add `i18nextVitePlugin()`. The alias keeps the `i18next` imports of your code:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { intlayer } from "astro-intlayer";
+
+export default defineConfig({
+  integrations: [intlayer()],
+  vite: {
+    resolve: { alias: { i18next: "@intlayer/i18next" } },
+  },
+});
+```
+
 ## What it does under the hood
 
 The `i18nextVitePlugin` aliases `i18next` imports to `@intlayer/i18next`, avoiding bundle bloat from JSON file inclusions.
@@ -60,6 +79,7 @@ Under the hood:
 - **Interpolation:** Native support for `{{name}}` replacements and `$t(key)` nesting recursively.
 - **Context & Plurals:** Identifies and resolves suffix formats like `key_male` and `key_one`/`key_other` evaluating against standard `Intl.PluralRules`.
 - **Return objects:** The `returnObjects: true` mode safely extracts trees from Intlayer dictionaries.
+- **Typing:** `getFixedT` keys and return types come from your Intlayer dictionaries. Keys from the namespaces declared in i18next's `CustomTypeOptions['fallbackNS']` type-check too.
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

@@ -1,22 +1,12 @@
 import { type RenderHTMLOptions, useHTML } from './installIntlayerHTML';
-import type { HTMLComponents } from './types';
+import type { RenderHTMLProps } from './renderHTML';
 
-export type RenderHTMLProps = {
-  components?: HTMLComponents<'permissive', {}>;
-};
-
-/**
- * Renders an HTML string directly, without a global provider.
- * Returns the raw string unchanged.
- */
-export const renderHTML = (
-  content: string,
-  _props: RenderHTMLProps = {}
-): string => content;
+export { type RenderHTMLProps, renderHTML } from './renderHTML';
 
 /**
  * Returns a render function that uses the global provider's configuration
- * (installed via `installIntlayerHTML`), falling back to identity.
+ * (installed via `installIntlayerHTML`): its components, merged with the given
+ * ones, or its custom `renderHTML`.
  */
 export const useHTMLRenderer = ({ components }: RenderHTMLProps = {}): ((
   content: string

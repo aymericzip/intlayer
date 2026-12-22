@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: Dokumentasi Plugin Vite intlayer | vite-intlayer
 description: Pelajari cara menggunakan plugin intlayer untuk paket vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Adaptor kompatibilitas dideteksi setelah terpasang, tanpa `compatCallers`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Menghapus export yang sudah deprecated"
@@ -58,7 +61,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 | Opsi            | Tipe                            | Default     | Deskripsi                                                                                                                                                                                                                                                                                      |
 | --------------- | ------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | Pola caller tambahan untuk package compat-adapter (misalnya `@intlayer/react-i18next`). Diteruskan ke field-usage analyser pada saat build.                                                                                                                                                    |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`        | Pola pemanggil wrapper Anda sendiri di atas adaptor kompatibilitas. Pola adaptor yang terpasang (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) dideteksi secara otomatis.                                                                                                                  |
 | `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Opsi yang diteruskan ke bundled locale-routing proxy. Gunakan `ignore` untuk mengecualikan path tertentu (misalnya API routes) dari locale routing.                                                                                                                                            |
 | `navigation`    | `NavigationAlias[]`             | `undefined` | Melokalkan link dan fungsi navigasi router Anda tanpa mengubah import. Preset: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
@@ -90,21 +93,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### Dengan pemanggil compat-adapter
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });

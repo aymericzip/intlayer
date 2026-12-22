@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-22
 priority: 5
 title: Tài liệu Tích hợp intlayer | astro-intlayer
 description: Xem cách cấu hình và sử dụng tích hợp Astro intlayer trong tệp astro.config.mjs.
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Các adapter tương thích được phát hiện ngay khi cài đặt, không cần `compatCallers`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Thêm tùy chọn `navigation`"
@@ -55,9 +58,10 @@ import intlayer from "astro-intlayer";
 
 ## Tùy chọn
 
-| Tùy chọn     | Kiểu                           | Mặc định | Mô tả                                                                                                                                                                                                                                                                                                                                                 |
-| ------------ | ------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigation` | `boolean`, `NavigationAlias[]` | `false`  | Bản địa hóa các phần tử `<a>` trong file `.astro` của bạn và `navigate` (`astro:transitions/client`): trên một trang tiếng Pháp, `<a href="/about">` sẽ đi tới `/fr/about`. Link sang ngôn ngữ khác chỉ rõ ngôn ngữ đó bằng `hreflang`. Truyền các alias điều hướng từ `vite-intlayer/navigation` thay cho `true` để chọn các router cần bản địa hóa. |
+| Tùy chọn        | Kiểu                           | Mặc định | Mô tả                                                                                                                                                                                                                                                                                                                                                 |
+| --------------- | ------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation`    | `boolean`, `NavigationAlias[]` | `false`  | Bản địa hóa các phần tử `<a>` trong file `.astro` của bạn và `navigate` (`astro:transitions/client`): trên một trang tiếng Pháp, `<a href="/about">` sẽ đi tới `/fr/about`. Link sang ngôn ngữ khác chỉ rõ ngôn ngữ đó bằng `hreflang`. Truyền các alias điều hướng từ `vite-intlayer/navigation` thay cho `true` để chọn các router cần bản địa hóa. |
+| `compatCallers` | `CallerDescriptor[]`           | `[]`     | Mẫu lời gọi của các wrapper do bạn tự viết quanh một adapter tương thích. Mẫu của các adapter đã cài đặt (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) được phát hiện tự động.                                                                                                                                                                   |
 
 ## Mô tả chi tiết
 

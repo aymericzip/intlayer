@@ -1,6 +1,10 @@
-import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import {
+  resolveDictionaryArgument,
+  readMaybeGetter,
+} from '@intlayer/core/dictionaryManipulator';
 import { getVisitorDictionaryFlagVariant } from '@intlayer/core/flags';
 import { getRequestedLocale, readIntlayer } from '@intlayer/core/interpreter';
+import type { MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -44,16 +48,17 @@ export const useIntlayer = <
   const A extends LocalesValues | DictionarySelectorForKey<T> = DeclaredLocales,
 >(
   key: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): WithOnChange<
   DeepTransformContent<DictionaryRegistryResult<T, A>, ExtractSelectorLocale<A>>
 > => {
+  const callArgument = readMaybeGetter(localeOrSelector);
   // Selectors disabled project-wide (build-time flag) ⇒ the argument can only
   // be a locale, so the merge is dropped by the bundler.
   const argument = (
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? resolveDictionaryArgument({
-          localeOrSelector,
+          localeOrSelector: callArgument,
           contextLocale: getRequestLocale(),
           // Variant chosen by the feature flag driving it, if any
           flagVariant:
@@ -64,7 +69,7 @@ export const useIntlayer = <
                 }),
           dictionaryKey: key as string,
         })
-      : (localeOrSelector ?? getRequestLocale())
+      : (callArgument ?? getRequestLocale())
   ) as A;
 
   // The plain read, not `getIntlayer`: Astro awaits any thenable it renders.

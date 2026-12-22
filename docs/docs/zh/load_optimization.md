@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "加载优化 - 无需等待即可渲染动态翻译"
 description: "了解 Intlayer 如何提前加载动态字典，让页面在首次加载、客户端导航和切换语言时立即显示文本，无需加载占位内容。"
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Svelte、Lit、vanilla 和 Solid 页面在水合前等待字典；集合和变体也会预加载"
   - version: 9.10.0
     date: 2026-12-03
     changes: "为 TanStack Start、React Router、Nuxt 和 SolidStart 添加由服务端声明的 chunk 预加载"
@@ -179,6 +182,22 @@ const AboutPage = lazy(() =>
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte、Lit、vanilla 和 Solid 在首次渲染前等待。** 字典加载期间，React、Preact 和 Vue 会保留服务端渲染的文本。其他框架会清空文本，因此主文件会等待首页字典，而 HTML 已经请求了这些字典：
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+该等待使用顶层 `await`，Vite 默认的 `build.target` 支持它。如果使用更旧的 target（例如 `es2020`），页面会立即渲染，并在字典到达后填入文本。
+
+**6. 集合和变体也会预加载。** 每个条目都有自己的 chunk。在 Svelte、Lit、vanilla 和 Solid 应用中，Intlayer 会预加载代码中写明的条目，例如 `useIntlayer("hero", { variant: "promo" })`。如果选择器只有在运行时才能确定，例如 `() => ({ variant })`，则预加载：
+
+- `default` 变体（如果存在）；
+- 否则预加载所有变体，最多五个；
+- 对于集合中的单个条目，不预加载任何内容，因此读取一个条目绝不会下载整个集合。
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ export const getRouter = () =>
 
 **客户端导航。** Nuxt 和 SolidStart 通过 `import()` 加载每个页面，Intlayer 会包装该调用，因此页面在字典就绪后才渲染。React Router 由自身运行时加载路由模块：字典在路由模块运行时才被请求，导航因此多一次往返。在此期间，React Router 会保留上一页面的显示，因此不会出现 fallback。
 
-> Astro 先构建服务端再构建客户端，服务端无法得知客户端 chunk 的名称；SvelteKit 目前还没有服务端声明机制。它们的页面仍按原方式水合，在 island 或页面代码运行后才下载字典。
+> Astro 先构建服务端再构建客户端，服务端无法得知客户端 chunk 的名称：其页面仍按原方式水合，在 island 代码运行后才下载字典。SvelteKit 目前还没有服务端声明机制，但其页面会在水合前等待字典：这会多一次往返，文本则始终保留在屏幕上。
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ Next.js 会等待下一页的模块就绪再显示页面，预取时也一样。
 | **Next.js 14 和 15**（Turbopack）                        |  ➖  |    ❌    |        ❌        |          ❌          |
 
 - ➖：不适用。Vite 单页应用没有服务端渲染，Astro 站点在完整页面之间跳转，Next.js 自行分组 chunk。
-- SvelteKit 拥有 **Vite** 选项卡中的构建优化，但其导航和水合尚未经过测量。
+- SvelteKit 拥有 **Vite** 选项卡中的构建优化，其页面在字典进入内存后水合。所需时间尚未测量。
 - **chunk 预加载**：服务端声明页面的字典 chunk，浏览器与页面 JavaScript 一起下载。**内容在 HTML 中**：服务端直接发送内容本身，浏览器完全不发请求。
 
 ## 实测结果

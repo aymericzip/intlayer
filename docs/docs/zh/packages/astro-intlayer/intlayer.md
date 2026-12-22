@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-22
 priority: 5
 title: intlayer 集成文档 | astro-intlayer
 description: 了解如何在 astro.config.mjs 中配置和使用 intlayer Astro 集成。
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "兼容适配器安装后即可自动检测，无需 `compatCallers`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "新增 `navigation` 选项"
@@ -55,9 +58,10 @@ import intlayer from "astro-intlayer";
 
 ## 选项
 
-| 选项         | 类型                           | 默认值  | 描述                                                                                                                                                                                                                                                                  |
-| ------------ | ------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigation` | `boolean`, `NavigationAlias[]` | `false` | 本地化 `.astro` 文件中的 `<a>` 元素和 `navigate`（`astro:transitions/client`）：在法语页面上，`<a href="/about">` 会跳转到 `/fr/about`。指向其他语言的链接用 `hreflang` 指明该语言。传入 `vite-intlayer/navigation` 的导航别名代替 `true`，即可选择要本地化的路由器。 |
+| 选项            | 类型                           | 默认值  | 描述                                                                                                                                                                                                                                                                  |
+| --------------- | ------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation`    | `boolean`, `NavigationAlias[]` | `false` | 本地化 `.astro` 文件中的 `<a>` 元素和 `navigate`（`astro:transitions/client`）：在法语页面上，`<a href="/about">` 会跳转到 `/fr/about`。指向其他语言的链接用 `hreflang` 指明该语言。传入 `vite-intlayer/navigation` 的导航别名代替 `true`，即可选择要本地化的路由器。 |
+| `compatCallers` | `CallerDescriptor[]`           | `[]`    | 你自己封装兼容适配器时使用的调用模式。已安装适配器（`@intlayer/react-i18next`, `@intlayer/vue-i18n` 等）的模式会自动检测。                                                                                                                                            |
 
 ## 说明
 

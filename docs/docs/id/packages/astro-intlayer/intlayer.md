@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-22
 priority: 5
 title: Dokumentasi Integrasi intlayer | astro-intlayer
 description: Pelajari cara mengonfigurasi dan menggunakan integrasi Astro intlayer di astro.config.mjs.
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Adaptor kompatibilitas dideteksi setelah terpasang, tanpa `compatCallers`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Menambahkan opsi `navigation`"
@@ -55,9 +58,10 @@ import intlayer from "astro-intlayer";
 
 ## Opsi
 
-| Opsi         | Tipe                           | Default | Deskripsi                                                                                                                                                                                                                                                                                                                                |
-| ------------ | ------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigation` | `boolean`, `NavigationAlias[]` | `false` | Melokalkan elemen `<a>` di file `.astro` Anda dan `navigate` (`astro:transitions/client`): di halaman bahasa Prancis, `<a href="/about">` menuju ke `/fr/about`. Link ke bahasa lain menyebutkannya dengan `hreflang`. Berikan alias navigasi dari `vite-intlayer/navigation` sebagai ganti `true` untuk memilih router yang dilokalkan. |
+| Opsi            | Tipe                           | Default | Deskripsi                                                                                                                                                                                                                                                                                                                                |
+| --------------- | ------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation`    | `boolean`, `NavigationAlias[]` | `false` | Melokalkan elemen `<a>` di file `.astro` Anda dan `navigate` (`astro:transitions/client`): di halaman bahasa Prancis, `<a href="/about">` menuju ke `/fr/about`. Link ke bahasa lain menyebutkannya dengan `hreflang`. Berikan alias navigasi dari `vite-intlayer/navigation` sebagai ganti `true` untuk memilih router yang dilokalkan. |
+| `compatCallers` | `CallerDescriptor[]`           | `[]`    | Pola pemanggil wrapper Anda sendiri di atas adaptor kompatibilitas. Pola adaptor yang terpasang (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) dideteksi secara otomatis.                                                                                                                                                            |
 
 ## Deskripsi
 

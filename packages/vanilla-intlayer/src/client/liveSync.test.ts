@@ -34,7 +34,7 @@ const bundledHome = {
       translation: { en: 'Bundled', fr: 'Groupé' },
     },
   },
-} as unknown as Dictionary;
+} as const satisfies Dictionary;
 
 const flushPromises = () => new Promise((resolve) => setTimeout(resolve, 0));
 

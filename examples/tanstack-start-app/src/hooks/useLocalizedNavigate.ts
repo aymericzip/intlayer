@@ -5,7 +5,7 @@ import { localize } from 'react-intlayer/navigation';
 
 /**
  * TanStack Router's `navigate` for the current locale: `to` takes routes with
- * or without their `/{-$locale}` prefix (`'/about'`).
+ * or without their `/{-$locale}` prefix. Pass `locale` to go to another one.
  */
 export const useLocalizedNavigate = () => {
   const navigate = useNavigate();

@@ -295,6 +295,23 @@ describe('qualified loader maps', () => {
 });
 
 describe('createDynamicContentStore', () => {
+  it('reads at once an entry whose loader carries its loaded chunk', () => {
+    const loader = Object.assign(vi.fn(), { loaded: createChunk('Hero') });
+    const store = createDynamicContentStore((dictionary) => dictionary.content);
+
+    expect(
+      store.peek({
+        loaderMap: {
+          [QUALIFIER_DYNAMIC_TYPES_KEY]: ['variant'],
+          en: { default: loader },
+        },
+        key: 'greeting',
+        locale: 'en',
+      })
+    ).toEqual({ content: { title: 'Hero' } });
+    expect(loader).not.toHaveBeenCalled();
+  });
+
   const createStore = () => createDynamicContentStore(readContent);
 
   it('should answer synchronously once a read has loaded', async () => {
@@ -475,5 +492,6 @@ describe('loadingContentPlaceholder', () => {
     );
     expect(loadingContentPlaceholder.then).toBeUndefined();
     expect(loadingContentPlaceholder.nodeType).toBeUndefined();
+    expect([...loadingContentPlaceholder.list]).toEqual([]);
   });
 });

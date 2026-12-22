@@ -1,6 +1,6 @@
 import { expectTypeOf, it } from 'bun:test';
-import { getDictionary } from '../src';
-import type { IntlayerNode } from '../src/plugins';
+import { getDictionary, useDictionary } from '../src';
+import type { IntlayerNode, MarkdownMetadataFields } from '../src/plugins';
 
 declare module 'intlayer' {
   interface __EditorRegistry {
@@ -58,4 +58,52 @@ it('keeps locale records with different fields apart', () => {
     | { readonly label: IntlayerNode<'Create'> }
     | { readonly text: IntlayerNode<'Créer'> }
   >();
+});
+
+it('types the value and the use() result of markdown and HTML nodes', () => {
+  const { body, notice } = getDictionary({
+    key: 'rich',
+    content: {
+      body: { nodeType: 'markdown', markdown: '# Hi' },
+      notice: { nodeType: 'html', html: '<p>Hi</p>' },
+    },
+  } as const);
+
+  expectTypeOf(body.value).toEqualTypeOf<string>();
+  expectTypeOf(body.use()).toEqualTypeOf<string>();
+  expectTypeOf(body.toHTML()).toEqualTypeOf<string>();
+  expectTypeOf(notice.value).toEqualTypeOf<string>();
+  expectTypeOf(notice.use()).toEqualTypeOf<string>();
+  expectTypeOf(notice.toHTML()).toEqualTypeOf<string>();
+});
+
+it('returns an unsubscribe from onChange', () => {
+  const content = useDictionary({
+    key: 'subscribed',
+    content: { title: 'Hello' },
+  } as const).onChange(() => {});
+
+  expectTypeOf(content.unsubscribe).toEqualTypeOf<() => void>();
+  expectTypeOf(content.title.value).toEqualTypeOf<'Hello'>();
+});
+
+it('types the metadata of a markdown node apart from its tags', () => {
+  const { withMetadata, withTags } = getDictionary({
+    key: 'markdown-metadata',
+    content: {
+      withMetadata: {
+        nodeType: 'markdown',
+        markdown: '---\ntitle: Hi\n---\n# Body',
+        metadata: { title: 'Hi' },
+      },
+      withTags: {
+        nodeType: 'markdown',
+        markdown: '<Badge>new</Badge>',
+        tags: ['Badge'],
+      },
+    },
+  } as const);
+
+  expectTypeOf(withMetadata.metadata.title).toEqualTypeOf<IntlayerNode<'Hi'>>();
+  expectTypeOf(withTags.metadata).toEqualTypeOf<MarkdownMetadataFields>();
 });

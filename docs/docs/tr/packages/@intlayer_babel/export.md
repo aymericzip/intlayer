@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: "@intlayer/babel Paket Dokümantasyonu"
 description: Intlayer için derleme sırasında içerik ayıklama, import optimizasyonu, kullanılmayan alanları temizleme ve alan adlarını karartma işlemlerini gerçekleştiren Babel eklentileri.
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Caller tipi `CompatCallerConfig` değil, `CallerDescriptor`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Tüm dışa aktarılan modüllerin dokümantasyonu birleştirildi"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | Tek bir sözlük için alan kullanımı sonucu: Statik analiz yetersiz olduğunda `Set<string>` veya `'all'`.                              |
 | `NestedRenameEntry`     | Yeniden adlandırma ağacındaki düğüm: `shortName` ve alt düğüm (children) eşlemesi.                                                   |
 | `NestedRenameMap`       | Yeniden adlandırma ağacındaki bir düzey: `Map<string, NestedRenameEntry>`.                                                           |
-| `CompatCallerConfig`    | Uyumlu bağdaştırıcı (compat-adapter) paketleri için uyumlu bir kullanım analizörü yapılandırması (çağıran adı ve işlem seçenekleri). |
+| `CallerDescriptor`      | Uyumlu bağdaştırıcı (compat-adapter) paketleri için uyumlu bir kullanım analizörü yapılandırması (çağıran adı ve işlem seçenekleri). |
 | `ScriptBlock`           | Bir SFC dosyasından (Vue veya Svelte) ayıklanan komut dosyası bloğu: içerik, başlangıç kayması ve bitiş kayması.                     |
 
 ### Yardımcı İşlevler

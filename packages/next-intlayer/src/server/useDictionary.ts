@@ -1,7 +1,9 @@
+import { readMaybeGetter } from '@intlayer/core/dictionaryManipulator';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
   QualifiedDictionaryGroup,
+  MaybeGetter,
 } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -23,9 +25,10 @@ export const useDictionary = <
     DeclaredLocales,
 >(
   dictionary: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): ReturnType<typeof useDictionaryBase<T, A>> => {
-  const fallbackLocale = resolveFallbackLocale(localeOrSelector);
+  const callArgument = readMaybeGetter(localeOrSelector);
+  const fallbackLocale = resolveFallbackLocale(callArgument);
 
-  return useDictionaryBase<T, A>(dictionary, localeOrSelector, fallbackLocale);
+  return useDictionaryBase<T, A>(dictionary, callArgument, fallbackLocale);
 };

@@ -61,8 +61,9 @@ export const createIntlayerMarkdownClient = (
  * Install the Intlayer Markdown provider for your Lit application.
  *
  * Call once at startup, before any elements that render markdown are connected.
- * The installed renderer is used by `<intlayer-markdown-renderer>` and
- * `useMarkdownRenderer()`.
+ * The installed renderer is used by `<intlayer-markdown-renderer>`,
+ * `useMarkdownRenderer()` and the markdown nodes of the dictionaries, with the
+ * `components` merged under the ones given to `.use()`.
  *
  * @example
  * ```ts
@@ -82,7 +83,6 @@ export const installIntlayerMarkdown = (
   } else {
     const {
       components,
-      wrapper,
       forceBlock,
       forceInline,
       preserveFrontmatter,
@@ -102,12 +102,7 @@ export const installIntlayerMarkdown = (
         tagfilter,
       };
 
-      renderMarkdown = (
-        markdown,
-        options,
-        componentsOverride,
-        wrapperOverride
-      ) =>
+      renderMarkdown = (markdown, options, componentsOverride) =>
         compileMarkdown(markdown, {
           ...internalOptions,
           forceBlock: options?.forceBlock ?? internalOptions.forceBlock,
@@ -115,6 +110,8 @@ export const installIntlayerMarkdown = (
           preserveFrontmatter:
             options?.preserveFrontmatter ?? internalOptions.preserveFrontmatter,
           tagfilter: options?.tagfilter ?? internalOptions.tagfilter,
+          // The given components win over the provider ones
+          components: { ...components, ...componentsOverride },
         });
     }
   }
@@ -132,8 +129,8 @@ export const useMarkdown = (): IntlayerMarkdownProvider => {
 
   // Fallback: compile with default options
   return {
-    renderMarkdown: (markdown) =>
-      compileMarkdown(markdown as string | ParsedMarkdown),
+    renderMarkdown: (markdown, options, components) =>
+      compileMarkdown(markdown, { ...options, components }),
   };
 };
 /**

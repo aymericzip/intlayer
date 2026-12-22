@@ -4,22 +4,32 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun check -b && vite build",
+    "build": "bun check && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.ts",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
-    "start": "intlayer live 3006:4006 --with 'vite preview --port 4006 --strictPort'",
-    "start:editor": "bun intlayer-editor start --with 'vite dev'"
+    "start": "bun intlayer live 3006:4006 --with 'vite preview --port 4006 --strictPort'",
+    "start:editor": "bun intlayer-editor start -e development --with 'vite dev'",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/i18next": "workspace:*",
+    "i18next": "27.2.15",
     "intlayer": "workspace:*",
     "preact": "11.3.0",
     "preact-intlayer": "workspace:*",
-    "preact-iso": "2.12.2"
+    "preact-iso": "2.12.2",
+    "shiki": "4.6.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@intlayer/ai": "workspace:*",
     "@preact/preset-vite": "2.10.6",
     "@tailwindcss/vite": "4.3.5",
     "intlayer-editor": "workspace:*",
+    "preact-render-to-string": "6.8.4",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
     "vite": "8.4.4",

@@ -6,6 +6,7 @@
  */
 
 import type { HTMLTag, MarkdownRuntime } from '@intlayer/core/markdown';
+import { escapeHTMLAttribute } from '../utils/escapeHTML';
 
 const SELF_CLOSING_TAGS = new Set([
   'area',
@@ -24,15 +25,23 @@ const SELF_CLOSING_TAGS = new Set([
   'wbr',
 ]);
 
+/**
+ * Props that are not HTML attributes: `key` identifies an element for the
+ * React-shaped compiler, `children` and `_innerHTML` are its content.
+ */
+const NON_ATTRIBUTE_PROPS = new Set(['key', 'children', '_innerHTML']);
+
 const buildPropsString = (props: Record<string, any> | null): string => {
   if (!props) return '';
 
   return Object.entries(props)
-    .filter(([, v]) => v !== undefined && v !== null)
-    .map(([k, v]) => {
-      if (typeof v === 'boolean') return v ? k : '';
-      if (k === '_innerHTML') return ''; // handled separately
-      return `${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`;
+    .filter(
+      ([name, value]) =>
+        value !== undefined && value !== null && !NON_ATTRIBUTE_PROPS.has(name)
+    )
+    .map(([name, value]) => {
+      if (typeof value === 'boolean') return value ? name : '';
+      return `${name}="${escapeHTMLAttribute(String(value))}"`;
     })
     .filter(Boolean)
     .join(' ');

@@ -57,7 +57,7 @@ Call `installIntlayer()` from `lit-intlayer` before any custom element is regist
 ## useIntlayer Controller
 
 > [!IMPORTANT]
-> In Lit, `useIntlayer` takes the host element as first argument. It registers itself as a `ReactiveController`, so the element re-renders automatically when the locale changes.
+> Call `useIntlayer("key").observe(this)` in a Lit element. The binding registers a `ReactiveController` on the host so the element re-renders when the locale changes.
 
 ```typescript
 import { LitElement, html } from "lit";
@@ -66,7 +66,7 @@ import { useIntlayer } from "lit-intlayer";
 
 @customElement("my-element")
 export class MyElement extends LitElement {
-  private content = useIntlayer(this, "my-element");
+  private content = useIntlayer("my-element").observe(this);
 
   override render() {
     return html`

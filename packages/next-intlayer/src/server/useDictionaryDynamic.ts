@@ -1,7 +1,9 @@
+import { readMaybeGetter } from '@intlayer/core/dictionaryManipulator';
 import type { QualifiedDynamicLoaderMap } from '@intlayer/core/dictionaryManipulator';
 import type {
   Dictionary,
   DictionarySelector,
+  MaybeGetter,
 } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -26,14 +28,15 @@ export const useDictionaryDynamic = <
     | StrictModeLocaleMap<() => Promise<T>>
     | QualifiedDynamicLoaderMap,
   key: string,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): ReturnType<typeof useDictionaryDynamicBase<T, A>> => {
-  const fallbackLocale = resolveFallbackLocale(localeOrSelector);
+  const callArgument = readMaybeGetter(localeOrSelector);
+  const fallbackLocale = resolveFallbackLocale(callArgument);
 
   return useDictionaryDynamicBase<T, A>(
     dictionaryPromise,
     key,
-    localeOrSelector,
+    callArgument,
     fallbackLocale
   );
 };

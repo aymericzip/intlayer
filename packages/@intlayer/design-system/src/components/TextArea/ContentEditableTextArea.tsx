@@ -353,10 +353,10 @@ export const useContentEditable = ({
 
     if (e.key === 'Enter') {
       e.preventDefault();
-      const newText =
-        `${currentText.slice(0, selInfo.start) 
-        }\n${ 
-        currentText.slice(selInfo.end)}`;
+      const newText = `${currentText.slice(
+        0,
+        selInfo.start
+      )}\n${currentText.slice(selInfo.end)}`;
       applyTextChange(newText, selInfo.start + 1);
       return;
     }

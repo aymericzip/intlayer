@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer में Markdown कंटेंट"
 description: "Intlayer में md() या .content.md फ़ाइलों से अनुवादित Markdown घोषित करें और किसी भी फ़्रेमवर्क में अपने कंपोनेंट से रेंडर करें।"
@@ -20,6 +20,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "SSR / हाइड्रेशन के लिए मार्कडाउन एएसटी के पूर्व-पार्सिंग की अनुमति दें"
@@ -449,18 +452,20 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular, Markdown सामग्री को रेंडर करने के लिए `[innerHTML]` निर्देश का उपयोग करता है।
+    Angular `[innerHTML]` और `useTrustedHTML()` से Markdown कंटेंट रेंडर करता है, जो आपके कस्टम टैग रखता है और उन्हें आपके कंपोनेंट से रेंडर करता है। देखें [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/angular-intlayer/useTrustedHTML.md)।
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1122,41 +1127,42 @@ Markdown रेंडरिंग **MDX** का समर्थन करता
   </Tab>
   <Tab label="Angular" value="angular">
 
+    अपने Markdown टैग्स, standard या custom, के components को `provideIntlayerMarkdownComponents` के साथ register करें। हर component HTML लौटाता है, और `useTrustedHTML()` को दिए गए nodes को render करता है।
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
+    > MDX समर्थित है, आपके Markdown के अंदर उपयोग किया गया कोई भी component नाम (उदा. `<MyCustomComponent />`) इन्हीं components से resolve होता है। देखें [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/angular-intlayer/useTrustedHTML.md)।
 
-    > MDX समर्थित है, आपके Markdown के अंदर उपयोग किए गए किसी भी घटक नाम (उदा. `<MyCustomJSXComponent />`) को `components` मानचित्र के विरुद्ध हल किया जाता है।
-
-    आप अपने स्वयं के मार्कडाउन रेंडरर का भी उपयोग कर सकते हैं:
+    आप अपने स्वयं के मार्कडाउन रेंडरर का भी उपयोग कर सकते हैं, एक function जो HTML लौटाता है:
 
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          },
-        }),
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
       ],
     };
     ```
-
-    > अपने Markdown रेंडरर को गतिशील रूप से आयात करना आपके एप्लिकेशन के बंडल आकार को कम करने का एक शानदार तरीका है।
 
   </Tab>
   <Tab label="Remix" value="remix">
@@ -1596,12 +1602,12 @@ export class MyComponent {
 
 इन विकल्पों को `MarkdownProvider`, `MarkdownRenderer`, `useMarkdownRenderer` और `renderMarkdown` में पास किया जा सकता है।
 
-| Option                | Type        | Default | विवरण                                                                                  |
-| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------------------- |
-| `forceBlock`          | `boolean`   | `false` | आउटपुट को ब्लॉक-स्तरीय तत्व (उदा., `<div>`) में लपेटने के लिए बाध्य करता है।           |
-| `forceInline`         | `boolean`   | `false` | आउटपुट को इनलाइन तत्व (उदा., `<span>`) में लपेटने के लिए बाध्य करता है।                |
+| Option                | Type        | Default | विवरण                                                                      |
+| :-------------------- | :---------- | :------ | :------------------------------------------------------------------------- |
+| `forceBlock`          | `boolean`   | `false` | आउटपुट को ब्लॉक-स्तरीय तत्व (उदा., `<div>`) में लपेटने के लिए बाध्य करता है।          |
+| `forceInline`         | `boolean`   | `false` | आउटपुट को इनलाइन तत्व (उदा., `<span>`) में लपेटने के लिए बाध्य करता है।             |
 | `tagfilter`           | `boolean`   | `true`  | खतरनाक HTML टैग को हटाकर सुरक्षा में सुधार के लिए GitHub टैग फ़िल्टर को सक्षम करता है। |
-| `preserveFrontmatter` | `boolean`   | `false` | यदि `true` है, तो Markdown स्ट्रिंग के प्रारंभ में फ्रंटमैटर को नहीं हटाया जाएगा।      |
-| `components`          | `Overrides` | `{}`    | कस्टम घटकों के लिए HTML टैग का मानचित्र (उदा., `{ h1: MyHeading }`)।                   |
-| `wrapper`             | `Component` | `null`  | रेंडर किए गए Markdown को लपेटने के लिए एक कस्टम घटक।                                   |
-| `renderMarkdown`      | `Function`  | `null`  | डिफ़ॉल्ट Markdown कंपाइलर को पूरी तरह से बदलने के लिए एक कस्टम रेंडरिंग फ़ंक्शन।       |
+| `preserveFrontmatter` | `boolean`   | `false` | यदि `true` है, तो Markdown स्ट्रिंग के प्रारंभ में फ्रंटमैटर को नहीं हटाया जाएगा।       |
+| `components`          | `Overrides` | `{}`    | कस्टम घटकों के लिए HTML टैग का मानचित्र (उदा., `{ h1: MyHeading }`)।            |
+| `wrapper`             | `Component` | `null`  | रेंडर किए गए Markdown को लपेटने के लिए एक कस्टम घटक।                             |
+| `renderMarkdown`      | `Function`  | `null`  | डिफ़ॉल्ट Markdown कंपाइलर को पूरी तरह से बदलने के लिए एक कस्टम रेंडरिंग फ़ंक्शन।         |

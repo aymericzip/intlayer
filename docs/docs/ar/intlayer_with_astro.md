@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "تدويل Astro - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Astro: مسارات مترجمة، وصفحات .astro وجزر مترجمة، ووسوم hreflang، وخريطة موقع متعددة اللغات."
@@ -368,6 +368,8 @@ const { title } = useIntlayer("app");
 ```
 
 > يعرض `Astro.locals.intlayer` أيضاً `locale` و `defaultLocale` و `availableLocales` للوسطاء البرمجيين ونقاط النهاية الخاصة بك. مرر لغة أو محدداً كوسيط ثانٍ (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) لتجاوز لغة الطلب لاستدعاء واحد.
+>
+> تُصيَّر عُقد المحتوى كنص في قوالب `.astro`، حتى مع تفعيل المحرر المرئي، لذا يعمل `{title}` داخل `<title>` وفي الصفحة. اقرأ `.value` حيث تكون الخاصية من النوع `string`، مثل `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="التوجيه المترجم">

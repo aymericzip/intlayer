@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import {
   I18NEXT_CALLERS,
+  NEXT_I18NEXT_CALLERS,
   REACT_I18NEXT_CALLERS,
 } from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
@@ -10,6 +11,10 @@ import { getConfiguration } from '@intlayer/config/node';
 import { runOnce } from '@intlayer/engine/utils';
 import type { NextConfig } from 'next';
 import { withIntlayer } from 'next-intlayer/server';
+import {
+  getIsRootParamsSupported,
+  getProjectNextVersion,
+} from './getIsRootParamsSupported';
 import {
   NEXT_I18NEXT_CONFIG_ENV_KEY,
   readNextI18nextRuntimeOptions,
@@ -65,6 +70,17 @@ const ALIAS_ENTRIES: { request: string; replacement: string }[] = [
   })),
   { request: 'i18next', replacement: '@intlayer/i18next' },
 ];
+
+/**
+ * Swaps the adapter's default root-param reader, which reads none, for the
+ * one importing `next/root-params`. Only applied when the installed Next.js
+ * supports root params (see `getIsRootParamsSupported`).
+ */
+export const ROOT_PARAM_ALIAS_ENTRY: { request: string; replacement: string } =
+  {
+    request: '@intlayer/next-i18next/server/root-param',
+    replacement: '@intlayer/next-i18next/server/next-root-param',
+  };
 
 /**
  * Split a package specifier into its package name and export subpath.
@@ -202,7 +218,14 @@ export const createNextI18nPlugin = (i18nConfigPath?: string) => {
 
     const customWebpack = nextConfig.webpack;
 
-    const resolvedTargets = ALIAS_ENTRIES.map(({ request, replacement }) => ({
+    const aliasEntries = getIsRootParamsSupported(
+      nextConfig,
+      getProjectNextVersion()
+    )
+      ? [...ALIAS_ENTRIES, ROOT_PARAM_ALIAS_ENTRY]
+      : ALIAS_ENTRIES;
+
+    const resolvedTargets = aliasEntries.map(({ request, replacement }) => ({
       request,
       absolutePath: resolveEsmPath(replacement),
     }));
@@ -265,7 +288,11 @@ export const createNextI18nPlugin = (i18nConfigPath?: string) => {
 
     // `i18next` is aliased too, so its callers (`i18n.getFixedT`) are analysed
     return await withIntlayer(mergedConfig, {
-      compatCallers: [...REACT_I18NEXT_CALLERS, ...I18NEXT_CALLERS],
+      compatCallers: [
+        ...REACT_I18NEXT_CALLERS,
+        ...NEXT_I18NEXT_CALLERS,
+        ...I18NEXT_CALLERS,
+      ],
     });
   };
 };

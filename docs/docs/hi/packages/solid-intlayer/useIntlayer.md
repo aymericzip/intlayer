@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 5
 title: useIntlayer हुक दस्तावेज़ीकरण | solid-intlayer
 description: "Solid में useIntlayer से किसी डिक्शनरी का स्थानीयकृत कंटेंट key से पढ़ें, जो लोकेल बदलने पर अपडेट होने वाले रिएक्टिव मान देता है।"
@@ -19,6 +19,9 @@ slugs:
   - solid-intlayer
   - useIntlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "हर रीड hook का दूसरा आर्ग्युमेंट locale या सेलेक्टर लौटाने वाला फ़ंक्शन हो सकता है"
   - version: 8.9.0
     date: 2026-05-04
     changes: "सॉलिड useIntlayer API उपयोग को सीधे प्रॉपर्टी एक्सेस में अपडेट करें"
@@ -61,7 +64,23 @@ const MyComponent = () => {
 ## पैरामिटर्स
 
 - **key**: डिक्शनरी की यूनिक key (जैसा कि आपकी content declaration फ़ाइलों में परिभाषित है)।
-- **locale** (optional): वर्तमान locale को ओवरराइड करने के लिए।
+- **localeOrSelector** (optional): एक locale, एक सेलेक्टर (`{ variant }`, `{ item }`, चाहें तो `locale` के साथ), या इनमें से एक लौटाने वाला फ़ंक्शन।
+
+## रिएक्टिव सेलेक्टर
+
+Solid कंपोनेंट का बॉडी केवल एक बार चलता है। किसी signal को फ़ॉलो करने के लिए एक फ़ंक्शन पास करें: hook उसे अपने रिएक्टिव स्कोप में कॉल करता है, इसलिए signal बदलने पर कंटेंट अपडेट होता है।
+
+```tsx
+import { createSignal } from "solid-js";
+import { useIntlayer } from "solid-intlayer";
+
+const Hero = () => {
+  const [variant, setVariant] = createSignal("default");
+  const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+  return <h1>{hero.headline}</h1>;
+};
+```
 
 ## रिटर्न
 

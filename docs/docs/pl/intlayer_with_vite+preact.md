@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Preact i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w aplikacji Vite i Preact: typowana treść per komponent, przełącznik języka, zlokalizowane trasy i małe bundle."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Opisano główny `<Suspense>` wymagany przez `importMode: 'dynamic'`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Reguły treści zamiast `contentDir` i `compiler.output`"
@@ -479,6 +482,24 @@ export default App;
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md)
 - [poleceniem extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md)
+
+Z [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md) komponent czeka na swój słownik przed pierwszym renderem. Dodaj `<Suspense>` w korzeniu aplikacji, nad wszystkimi komponentami wywołującymi `useIntlayer`. Bez niego te komponenty mogą się nie wyrenderować:
+
+```tsx fileName="src/app.tsx"
+import type { FunctionalComponent } from "preact";
+import { Suspense } from "preact/compat";
+import { IntlayerProvider } from "preact-intlayer";
+
+const App: FunctionalComponent = () => (
+  <IntlayerProvider>
+    <Suspense fallback={null}>
+      <AppContent />
+    </Suspense>
+  </IntlayerProvider>
+);
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md)
 
 </Step>
 <Step number={7} title="Zmień język swojej zawartości" isOptional={true}>

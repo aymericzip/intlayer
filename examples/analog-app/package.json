@@ -4,18 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun --bun vite build",
-    "dev": "bun --bun vite",
-    "ng": "ng",
-    "preview": "node dist/analog/server/index.mjs",
-    "start": "bun run dev",
-    "start:editor": "bun intlayer-editor start -e development --with 'vite dev'",
-    "test": "bun test --isolate --pass-with-no-tests",
-    "watch": "bun --bun vite build --watch"
+    "build": "vite build && bun run typecheck",
+    "dev": "vite",
+    "preview": "PORT=4204 node dist/analog/server/index.mjs",
+    "start": "bun intlayer live 3004:4204 --with 'PORT=4204 node dist/analog/server/index.mjs'",
+    "start:editor": "bun intlayer-editor start -e development --with 'vite'",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
     "@analogjs/router": "3.2.0",
-    "@angular/animations": "22.3.4",
     "@angular/common": "22.3.4",
     "@angular/compiler": "22.3.4",
     "@angular/core": "22.3.4",
@@ -23,28 +22,33 @@
     "@angular/platform-browser": "22.3.4",
     "@angular/platform-server": "22.3.4",
     "@angular/router": "22.3.4",
-    "@tailwindcss/vite": "4.3.5",
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/core": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/ngx-translate": "workspace:*",
     "angular-intlayer": "workspace:*",
     "h3": "1.15.11",
     "intlayer": "workspace:*",
-    "postcss": "8.5.35",
     "rxjs": "~7.8.2",
-    "tailwindcss": "4.3.5",
-    "tslib": "2.9.1"
+    "shiki": "4.6.1",
+    "tslib": "2.9.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@analogjs/platform": "2.9.7",
-    "@analogjs/vite-plugin-angular": "2.9.7",
+    "@analogjs/platform": "3.2.0",
+    "@analogjs/vite-plugin-angular": "3.2.0",
+    "@analogjs/vite-plugin-nitro": "3.2.0",
     "@angular/build": "22.3.2",
-    "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.4",
+    "@intlayer/ai": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
     "intlayer-editor": "workspace:*",
-    "jsdom": "31.3.0",
-    "typescript": "7.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "~6.0.3",
     "vite": "8.4.4",
     "vite-intlayer": "workspace:*"
   },
   "engines": {
-    "node": ">=20.19.1"
+    "node": ">=22.22.0"
   }
 }

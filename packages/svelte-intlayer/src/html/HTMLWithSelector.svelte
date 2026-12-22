@@ -3,14 +3,24 @@ import type { KeyPath } from '@intlayer/types/keyPath';
 import ContentSelector from '../editor/ContentSelector.svelte';
 import { getEditedContentSource } from '../editor/editedContentSource';
 import HTMLRenderer from './HTMLRenderer.svelte';
+import type { HTMLComponents } from './types';
 
-export let dictionaryKey: string;
-export let keyPath: KeyPath[];
-export let value: string;
-export let components: any = {};
+type HTMLWithSelectorProps = {
+  dictionaryKey: string;
+  keyPath: KeyPath[];
+  value: string;
+  components?: HTMLComponents<'permissive', {}>;
+};
+
+const {
+  dictionaryKey,
+  keyPath,
+  value,
+  components = {},
+}: HTMLWithSelectorProps = $props();
 
 // Live preview of the source edited in the visual editor
-$: editedSource = getEditedContentSource(dictionaryKey, keyPath);
+const editedSource = $derived(getEditedContentSource(dictionaryKey, keyPath));
 </script>
 
 <ContentSelector {dictionaryKey} {keyPath}>

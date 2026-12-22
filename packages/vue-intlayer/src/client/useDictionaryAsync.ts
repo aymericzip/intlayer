@@ -7,8 +7,7 @@ import type {
   LocalesValues,
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
-import type { MaybeRefOrGetter } from 'vue';
-import type { useDictionary } from './useDictionary';
+import type { MaybeRefOrGetterArgument, useDictionary } from './useDictionary';
 import { useDynamicContent } from './useDictionaryDynamic';
 
 /**
@@ -20,8 +19,8 @@ import { useDynamicContent } from './useDictionaryDynamic';
  */
 export const useDictionaryAsync = <const T extends Dictionary>(
   dictionaryPromise: StrictModeLocaleMap<() => Promise<T>>,
-  localeOrSelector?: MaybeRefOrGetter<
-    LocalesValues | DictionarySelector | null | undefined
+  localeOrSelector?: MaybeRefOrGetterArgument<
+    LocalesValues | DictionarySelector
   >
 ): Promise<ReturnType<typeof useDictionary<T, any>>> =>
   useDynamicContent(

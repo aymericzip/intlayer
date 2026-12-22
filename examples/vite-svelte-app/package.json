@@ -4,24 +4,37 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun --bun vite build",
+    "build": "bun run check:svelte && vite build && vite build --ssr src/entry-server.ts --outDir dist-ssr && node scripts/prerender.ts",
     "check:svelte": "svelte-check --tsconfig ./tsconfig.app.json && bun check -p tsconfig.node.json",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
-    "start": "intlayer live 3004:4004 --with 'vite preview --port 4004 --strictPort'",
-    "start:editor": "bun intlayer-editor start --with 'vite dev'"
+    "start": "bun intlayer live 3001:4173 --with 'vite preview --port 4173 --strictPort'",
+    "start:editor": "bun intlayer-editor start -e development --with 'vite dev'",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/core": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/svelte-i18n": "workspace:*",
+    "dompurify": "3.5.1",
     "intlayer": "workspace:*",
-    "svelte-intlayer": "workspace:*"
+    "shiki": "4.6.1",
+    "svelte-intlayer": "workspace:*",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@intlayer/ai": "workspace:*",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@tailwindcss/vite": "4.3.5",
     "@tsconfig/svelte": "5.0.9",
     "@types/node": "^26",
     "intlayer-editor": "workspace:*",
     "svelte": "5.62.0",
     "svelte-check": "4.8.1",
+    "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
     "vite": "8.4.4",
     "vite-intlayer": "workspace:*"

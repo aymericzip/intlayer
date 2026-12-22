@@ -75,7 +75,17 @@ export default defineConfig(({ mode }) => {
           solidPlugin(),
           dts({
             entryRoot: 'src',
-            exclude: ['**/*.stories.*', '**/*.test.*', '**/*.test-d.*'],
+            // Declarations are emitted against Solid 1 (`solid-js-v1` paths),
+            // whose types Solid 2 apps accept too: the Solid 2 dev dependency
+            // would name `@solidjs/web`, which Solid 1 apps do not install
+            tsconfigPath: './tsconfig.types.json',
+            include: ['src'],
+            exclude: [
+              '**/*.stories.*',
+              '**/*.test.*',
+              '**/*.test-d.*',
+              'test/**',
+            ],
             outDirs: 'dist/types',
             beforeWriteFile: (filePath, content) => ({
               filePath: filePath.replace('/dist/types/src/', '/dist/types/'),

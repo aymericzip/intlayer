@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Astro: route bản địa hóa, trang .astro và island đã dịch, thẻ hreflang và sitemap đa ngôn ngữ."
@@ -369,6 +369,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` cũng hiển thị `locale`, `defaultLocale` và `availableLocales` cho middleware và điểm cuối của riêng bạn. Truyền ngôn ngữ hoặc bộ chọn làm đối số thứ hai (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) để ghi đè ngôn ngữ yêu cầu cho một lệnh gọi.
+>
+> Các node nội dung được render dưới dạng văn bản trong template `.astro`, kể cả khi bật trình chỉnh sửa trực quan, nên `{title}` hoạt động trong `<title>` và trên trang. Hãy đọc `.value` ở nơi prop có kiểu `string`, ví dụ `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="Định tuyến bản địa hóa">

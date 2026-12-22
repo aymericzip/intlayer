@@ -6,12 +6,16 @@ import { Suspense } from 'preact/compat';
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },
   internationalization: { defaultLocale: 'en', locales: ['en'] },
+  routing: {
+    storage: { cookies: [], localStorage: [], sessionStorage: [], headers: [] },
+  },
 }));
 
 vi.mock('@intlayer/config/built', () => ({
   default: mockConfig,
   editor: mockConfig.editor,
   internationalization: mockConfig.internationalization,
+  routing: mockConfig.routing,
 }));
 
 // Analytics is imported lazily and can resolve after teardown; keep it inert.

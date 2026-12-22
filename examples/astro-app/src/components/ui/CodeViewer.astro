@@ -1,0 +1,88 @@
+---
+import type { SourceFile } from '../../features/featureCards';
+import CodeBlock from './CodeBlock.astro';
+import { getLanguageFromFileName } from './codeLines';
+import { CheckIcon, CopyIcon } from './icons';
+
+type Props = {
+  sources: readonly SourceFile[];
+};
+
+const { sources } = Astro.props;
+---
+
+{/* Tabs of source files with a copy button. Every file stays in the HTML. */}
+<tab-group class="block overflow-hidden rounded-xl border border-border bg-card">
+  <div
+    class="flex items-center gap-1 overflow-x-auto border-b border-border p-1.5"
+  >
+    {
+      sources.map((source, sourceIndex) => (
+        <button
+          type="button"
+          data-tab={source.name}
+          dir="ltr"
+          aria-pressed={sourceIndex === 0 ? 'true' : 'false'}
+          class="h-7 shrink-0 cursor-pointer rounded-md px-2.5 font-mono text-xs text-neutral transition-colors hover:text-foreground aria-pressed:bg-foreground/10 aria-pressed:text-foreground"
+        >
+          {source.name}
+        </button>
+      ))
+    }
+    <button
+      type="button"
+      data-copy-code
+      aria-label="Copy"
+      class="ms-auto grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-neutral transition-colors hover:text-foreground"
+    >
+      <CopyIcon data-copy-icon />
+      <CheckIcon data-copied-icon className="hidden" />
+    </button>
+  </div>
+  {
+    sources.map((source, sourceIndex) => (
+      <div data-tab-panel={source.name} hidden={sourceIndex !== 0}>
+        <CodeBlock
+          code={source.code.trimEnd()}
+          language={getLanguageFromFileName(source.name)}
+          hasHangingIndent={false}
+          isHighlightedInBrowser
+          class="max-h-128 overflow-auto p-4 leading-5"
+        />
+      </div>
+    ))
+  }
+</tab-group>
+
+<script>
+  import '../../scripts/highlightedCode';
+  import '../../scripts/tabGroup';
+
+  const COPY_FEEDBACK_DURATION = 1500;
+
+  // One listener for every copy button of the page
+  document.addEventListener('click', async (event) => {
+    const copyButton =
+      event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>('[data-copy-code]')
+        : null;
+    const visiblePanel = copyButton
+      ?.closest('tab-group')
+      ?.querySelector<HTMLElement>('[data-tab-panel]:not([hidden])');
+
+    if (!copyButton || !visiblePanel) return;
+
+    // `innerText` keeps the line breaks of the block lines
+    await navigator.clipboard.writeText(visiblePanel.innerText);
+
+    const copyIcon = copyButton.querySelector('[data-copy-icon]');
+    const copiedIcon = copyButton.querySelector('[data-copied-icon]');
+
+    copyIcon?.classList.add('hidden');
+    copiedIcon?.classList.remove('hidden');
+    setTimeout(() => {
+      copyIcon?.classList.remove('hidden');
+      copiedIcon?.classList.add('hidden');
+    }, COPY_FEEDBACK_DURATION);
+  });
+</script>

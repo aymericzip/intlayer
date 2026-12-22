@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "בינאום Vite + Vanilla JS (i18n): מדריך תרגום מלא"
 description: "הגדירו את Intlayer באפליקציית Vite ללא framework: תרגמו את ה-DOM, החליפו שפות ושמרו על תוכן בעל טיפוסיות בקובצי .content."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
@@ -281,7 +284,8 @@ import "./app.js";
 אם אתם משתמשים גם בהצהרות תוכן עם `md()` (Markdown), התקינו בנוסף את מרנדר ה-markdown:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "vanilla-intlayer";
+import { installIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
@@ -412,6 +416,12 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```typescript
 > img.alt = content.viteLogoLabel.value;
 > ```
+>
+> כדי שטקסט יישאר ניתן לעריכה בעורך הוויזואלי, הכניסו את ה-`toHTML()` שלו עם `innerHTML`: הטקסט עם escape, עטוף בסלקטור של העורך בתוך ה-iframe שלו.
+>
+> ```typescript
+> title.innerHTML = content.title.toHTML();
+> ```
 
 </Step>
 <Step number={8} title="שינוי שפת התוכן שלכם" isOptional={true}>
@@ -478,31 +488,31 @@ export default appContent;
 קימפול והזרקת ה-HTML:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import {
-  compileMarkdown,
-  installIntlayerMarkdown,
-  useIntlayer,
-} from "vanilla-intlayer";
+import { useIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayerMarkdown();
 
 const content = useIntlayer("app").onChange((newContent) => {
   const el = document.querySelector<HTMLDivElement>(".edit-note")!;
-  el.innerHTML = compileMarkdown(String(newContent.editNote));
+  el.innerHTML = newContent.editNote.toHTML();
 });
 
 document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
-  compileMarkdown(String(content.editNote));
+  content.editNote.toHTML();
 ```
 
 > [!TIP]
-> `String(content.editNote)` קורא ל-`toString()` על ה-`IntlayerNode`, המחזיר את מחרוזת ה-Markdown הגולמית. העבירו אותה ל-`compileMarkdown` כדי לקבל מחרוזת HTML, ואז הגדירו אותה דרך `innerHTML`.
+> `content.editNote.toHTML()` מחזיר את ה-Markdown כשהוא מרונדר ל-HTML, עם הקומפוננטות של `installIntlayerMarkdown`. בתוך העורך הוויזואלי, הוא עטוף בסלקטור שהופך את התוכן לניתן לעריכה. `String(content.editNote)` מחזיר את ה-Markdown הגולמי, להעברה ל-`compileMarkdown` (`vanilla-intlayer/markdown`).
 
 > [!WARNING]
 > השתמשו ב-`innerHTML` רק עם תוכן מהימן. אם ה-markdown מגיע מקלט משתמש, חטאו אותו תחילה (למשל באמצעות DOMPurify). תוכלו להתקין מרנדר מחטא בצורה דינמית:
 >
 > ```typescript
-> import { installIntlayerMarkdownDynamic } from "vanilla-intlayer";
+> import {
+>   compileMarkdown,
+>   installIntlayerMarkdownDynamic,
+> } from "vanilla-intlayer/markdown";
 >
 > await installIntlayerMarkdownDynamic(async () => {
 >   const DOMPurify = await import("dompurify");

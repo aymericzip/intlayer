@@ -1,0 +1,48 @@
+---
+import { useIntlayer, useLocale } from 'astro-intlayer';
+import Panel from '../../components/ui/Panel.astro';
+import SetupSteps from '../../components/ui/SetupSteps.astro';
+import { LiveDemo } from './LiveDemo';
+
+/** What intlayer.config.ts needs for Live Content. */
+const LIVE_CONFIG_SNIPPET = `auth: {
+  clientId: process.env.INTLAYER_CLIENT_ID,
+  clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+},
+liveContent: { enabled: true },`;
+
+/** The `start` script of package.json: the proxy on 3001, Astro on 4321. */
+const LIVE_START_COMMAND = `bun run build
+intlayer live 3001:4321 \\
+  --with 'astro preview --port 4321'`;
+
+const { setup } = useIntlayer('live-card');
+const { locale } = useLocale();
+---
+
+{/*
+  The setup steps are static: Astro renders them, with the code highlighted
+  at build time. Only the live content is an island.
+*/}
+<div class="grid gap-4 lg:grid-cols-2">
+  {/* `client:idle`: subscribes to Studio updates without waiting for a scroll */}
+  <LiveDemo client:idle transition:persist locale={locale} />
+
+  <Panel title={setup.title.value}>
+    <SetupSteps
+      steps={[
+        {
+          label: setup.enable.value,
+          code: LIVE_CONFIG_SNIPPET,
+          language: 'typescript',
+        },
+        {
+          label: setup.start.value,
+          code: LIVE_START_COMMAND,
+          language: 'shellscript',
+        },
+        { label: setup.open.value },
+      ]}
+    />
+  </Panel>
+</div>

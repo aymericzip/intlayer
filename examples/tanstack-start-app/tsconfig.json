@@ -1,34 +1,28 @@
 {
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    "prettier.config.js",
-    "vite.config.js",
-    ".intlayer/types/**/*"
-  ],
-
   "compilerOptions": {
     "target": "ES2022",
-    "jsx": "react-jsx",
-    "module": "ESNext",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"],
-
-    /* Bundler mode */
+    "types": ["vite/client", "node"],
+    "module": "ESNext",
     "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": false,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
     "noEmit": true,
+    "skipLibCheck": true,
 
-    /* Linting */
-    "skipLibCheck": false,
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
-    "paths": {
-      "#/*": ["./src/*"]
-    }
-  }
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "src",
+    "db",
+    "vite.config.ts",
+    "intlayer.config.ts",
+    ".intlayer/types/*.ts"
+  ]
 }

@@ -61,6 +61,9 @@
       "flags": [
         "./dist/types/flags/index.d.ts"
       ],
+      "analytics": [
+        "./dist/types/analytics/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -96,6 +99,11 @@
       "types": "./dist/types/flags/index.d.ts",
       "require": "./dist/cjs/flags/index.cjs",
       "import": "./dist/esm/flags/index.mjs"
+    },
+    "./analytics": {
+      "types": "./dist/types/analytics/index.d.ts",
+      "require": "./dist/cjs/analytics/index.cjs",
+      "import": "./dist/esm/analytics/index.mjs"
     },
     "./package.json": "./package.json"
   },
@@ -141,6 +149,7 @@
     }
   },
   "optionalDependencies": {
+    "@intlayer/analytics": "workspace:*",
     "@intlayer/editor": "workspace:*"
   },
   "engines": {

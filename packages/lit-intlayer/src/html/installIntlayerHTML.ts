@@ -1,3 +1,4 @@
+import { renderHTMLContentToString } from './renderHTMLContent';
 import type { HTMLComponents } from './types';
 
 export type RenderHTMLOptions = {
@@ -15,6 +16,8 @@ export type RenderHTMLFunction = (
 let instance: IntlayerHTMLProvider | null = null;
 
 export type IntlayerHTMLProvider = {
+  /** Components applied to every HTML node (`html()` content). */
+  components?: HTMLComponents<'permissive', {}>;
   renderHTML: RenderHTMLFunction;
 };
 
@@ -27,18 +30,40 @@ export type IntlayerHTMLPluginOptions = {
  * Create and return a single IntlayerHTMLProvider instance.
  */
 export const createIntlayerHTMLClient = (
-  renderHTML: RenderHTMLFunction
+  renderHTML: RenderHTMLFunction,
+  components?: HTMLComponents<'permissive', {}>
 ): IntlayerHTMLProvider => {
   if (instance) return instance;
-  instance = { renderHTML };
+  instance = { components, renderHTML };
   return instance;
 };
+
+/** Reads the components of the second `renderHTML` argument. */
+const getOverrideComponents = (
+  overrides?: HTMLComponents<'permissive', {}> | RenderHTMLOptions
+): HTMLComponents<'permissive', {}> | undefined =>
+  overrides && typeof overrides === 'object' && 'components' in overrides
+    ? (overrides as RenderHTMLOptions).components
+    : (overrides as HTMLComponents<'permissive', {}> | undefined);
+
+/**
+ * Renders an HTML string with components returning HTML strings. Without
+ * component, returns the string unchanged.
+ */
+const renderHTMLWithComponents = (
+  rawHTML: string,
+  components: HTMLComponents<'permissive', {}>
+): string =>
+  Object.keys(components).length
+    ? renderHTMLContentToString(rawHTML, components)
+    : rawHTML;
 
 /**
  * Install the Intlayer HTML provider for your Lit application.
  *
  * The installed renderer is used by `<intlayer-html-renderer>` and
- * `useHTMLRenderer()`.
+ * `useHTMLRenderer()`. The `components` also apply to the HTML nodes of the
+ * dictionaries (`html()`), merged under the ones given to `.use()`.
  *
  * @example
  * ```ts
@@ -54,51 +79,33 @@ export const createIntlayerHTMLClient = (
 export const installIntlayerHTML = (
   pluginOptions?: IntlayerHTMLPluginOptions | RenderHTMLFunction
 ): IntlayerHTMLProvider => {
-  let renderHTML: RenderHTMLFunction;
-
   if (typeof pluginOptions === 'function') {
-    renderHTML = pluginOptions;
-  } else {
-    const { components, renderHTML: customRender } = pluginOptions ?? {};
-
-    if (customRender) {
-      renderHTML = customRender;
-    } else {
-      renderHTML = (rawHTML, overrides) => {
-        const isOptionsObject =
-          overrides &&
-          typeof overrides === 'object' &&
-          'components' in overrides;
-
-        const overrideComponents = isOptionsObject
-          ? (overrides as RenderHTMLOptions).components
-          : (overrides as HTMLComponents<'permissive', {}>);
-
-        const mergedComponents = {
-          ...(components ?? {}),
-          ...(overrideComponents ?? {}),
-        };
-
-        if (!Object.keys(mergedComponents).length) return rawHTML;
-
-        // Apply component overrides as simple string replacements
-        // For full component replacement support, provide a custom renderHTML.
-        return rawHTML;
-      };
-    }
+    return createIntlayerHTMLClient(pluginOptions);
   }
 
-  return createIntlayerHTMLClient(renderHTML);
+  const { components, renderHTML: customRender } = pluginOptions ?? {};
+
+  const renderHTML: RenderHTMLFunction =
+    customRender ??
+    ((rawHTML, overrides) =>
+      renderHTMLWithComponents(rawHTML, {
+        ...components,
+        ...getOverrideComponents(overrides),
+      }));
+
+  return createIntlayerHTMLClient(renderHTML, components);
 };
 
 /**
  * Access the installed IntlayerHTMLProvider.
- * Returns a fallback renderer that outputs the raw HTML string if no
- * provider has been installed.
+ * Without provider, the fallback renderer applies the given components only.
  */
 export const useHTML = (): IntlayerHTMLProvider => {
   if (instance) return instance;
-  return { renderHTML: (rawHTML) => rawHTML };
+  return {
+    renderHTML: (rawHTML, overrides) =>
+      renderHTMLWithComponents(rawHTML, getOverrideComponents(overrides) ?? {}),
+  };
 };
 /**
  * Asynchronously install an HTML renderer whose implementation is loaded

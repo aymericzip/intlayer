@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Dokumentacja pakietu svelte-intlayer
 description: Integracja specyficzna dla Svelte dla Intlayer, zapewniająca funkcje konfiguracji i store'y dla aplikacji Svelte.
@@ -15,6 +15,9 @@ slugs:
   - svelte-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Drugi argument każdego hooka odczytu może być funkcją zwracającą locale lub selektor"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Dodano narzędzie usePathname"
@@ -78,6 +81,8 @@ import "svelte-intlayer";
 | `usePathname`          | Zwraca bieżącą ścieżkę (pathname) jako store `Readable<string>` z usuniętym segmentem locale. Reaktywny na `popstate`.                                | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Funkcja po stronie klienta do zarządzania przepisywaniem URL. Automatycznie aktualizuje adres URL, jeśli istnieje zlokalizowana reguła przepisywania. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/svelte-intlayer/useRewriteURL.md) |
 | `useIntl`              | Zwraca obiekt Intl dla bieżącego locale.                                                                                                              | -                                                                                                                        |
+
+> Drugi argument `useIntlayer` i `useDictionary` może być funkcją zwracającą locale lub selektor: Svelte wywołuje ją w swoim reaktywnym zakresie. Zobacz [Reaktywny selektor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/variants.md).
 
 ### Markdown
 

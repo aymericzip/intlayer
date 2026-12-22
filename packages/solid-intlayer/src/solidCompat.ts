@@ -25,6 +25,7 @@ type EffectCleanup = void | (() => void);
 
 /** Solid 2 call shapes of members that exist under the same name in Solid 1. */
 type SolidTwoRuntime = {
+  sharedConfig: { hydrating?: boolean };
   createEffect: <T>(
     compute: () => T,
     effect: (value: T, previous: T | undefined) => EffectCleanup
@@ -45,6 +46,11 @@ type SolidTwoRuntime = {
  */
 export const isSolidTwo: boolean = typeof Solid.createResource !== 'function';
 
+/** Solid 2 traces async reads while adopting server-rendered values. */
+export const isTracingHydration = (): boolean =>
+  isSolidTwo &&
+  (Solid as unknown as SolidTwoRuntime).sharedConfig.hydrating === true;
+
 /**
  * Side effect split into a tracked `compute` and an untracked `effect`, the
  * shape Solid 2 requires. `effect` may return a cleanup, which runs before the
@@ -55,7 +61,14 @@ export const createWatchEffect = <T>(
   effect: (value: T, previous: T | undefined) => EffectCleanup
 ): void => {
   if (isSolidTwo) {
-    (Solid as unknown as SolidTwoRuntime).createEffect(compute, effect);
+    // `untrack` closes Solid 2's strict-read window: reading signals in an
+    // effect callback is the point of it (user callbacks such as
+    // `onLocaleChange` read the locale), not a lost subscription
+    (Solid as unknown as SolidTwoRuntime).createEffect(
+      compute,
+      (value: T, previous: T | undefined) =>
+        Solid.untrack(() => effect(value, previous))
+    );
     return;
   }
 
@@ -228,18 +241,18 @@ export const trackAsyncValue = (accessor: Accessor<unknown>): void => {
   Solid.createRenderEffect(() => {
     accessor();
   });
-};
 
-/**
- * `lazy` from `solid-js`. SolidStart's server build rewrites any
- * `import { lazy } from 'solid-js'` in JSX modules — dependencies included — to
- * `@solidjs/start/server`, which this package cannot resolve under strict
- * installs. Reading it here keeps that rewrite away; the lazily loaded
- * renderers carry no CSS for SolidStart to collect.
- */
-export const lazyComponent = <T extends Component<any>>(
-  load: () => Promise<{ default: T }>
-): T & { preload: () => Promise<{ default: T }> } => Solid.lazy(load);
+  // Solid 1 numbers the server nodes by position. A component hydrated without
+  // its content creates fewer of them, then claims the wrong ones, or throws
+  // ("template is not a function"): it renders its own nodes instead. Its
+  // parent restores the hydration context for the next siblings.
+  if (
+    (accessor as Partial<Solid.Resource<unknown>>).loading &&
+    typeof window !== 'undefined'
+  ) {
+    (Solid.sharedConfig as { context?: unknown }).context = undefined;
+  }
+};
 
 /** Provider component of a context, in a shape valid for both majors. */
 export type ContextProvider<T> = Component<{

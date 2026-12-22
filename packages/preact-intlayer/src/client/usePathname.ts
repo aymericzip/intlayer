@@ -2,14 +2,16 @@ import {
   getPathWithoutLocale,
   stripBasePath,
 } from '@intlayer/core/localization';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useState } from 'preact/hooks';
 
 /**
- * Preact hook that returns the current pathname with the
- * `routing.basePath` and the locale segment removed.
+ * Preact hook that returns the current pathname with the `routing.basePath` and
+ * the locale segment removed.
  *
  * Reacts to browser back/forward navigation via the `popstate` event.
- * Falls back to an empty string during server-side rendering.
+ * Falls back to an empty string during server-side rendering, and on the
+ * first render (so hydration matches the server markup), then reads the
+ * browser URL before the first paint.
  *
  * @returns The current pathname without the base path nor the locale prefix.
  *
@@ -24,15 +26,15 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
  * ```
  */
 export const usePathname = (): string => {
-  const [rawPathname, setRawPathname] = useState<string>(
-    typeof window !== 'undefined' ? window.location.pathname : ''
-  );
+  // The server cannot read the browser URL: hydration renders its value
+  const [rawPathname, setRawPathname] = useState<string>('');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const handleLocationChange = (): void => {
       setRawPathname(window.location.pathname);
     };
 
+    handleLocationChange();
     window.addEventListener('popstate', handleLocationChange);
     return () => window.removeEventListener('popstate', handleLocationChange);
   }, []);

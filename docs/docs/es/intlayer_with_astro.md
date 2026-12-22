@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Astro: rutas localizadas, páginas .astro e islas traducidas, etiquetas hreflang y sitemap multilingüe."
@@ -367,6 +367,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` también expone `locale`, `defaultLocale` y `availableLocales` a tus propios middlewares y endpoints. Pasa un idioma o un selector como segundo argumento (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) para anular el idioma de la solicitud en una llamada.
+>
+> Los nodos de contenido se renderizan como texto en las plantillas `.astro`, también con el editor visual activado, así que `{title}` funciona en `<title>` y en la página. Lee `.value` donde una prop esté tipada como `string`, por ejemplo `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="Enrutamiento localizado">

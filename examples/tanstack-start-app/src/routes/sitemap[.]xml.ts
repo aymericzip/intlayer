@@ -1,26 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { generateSitemap } from 'intlayer';
+import { SITE_URL } from '../utils/siteUrl';
 
-const SITE_URL = (
-  import.meta.env.VITE_SITE_URL ?? 'http://localhost:3000'
-).replace(/\/$/, '');
-
+/** Sitemap with the localized URLs of each page and their alternates. */
 export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
-      GET: async () => {
-        const sitemap = generateSitemap(
-          [
-            { path: '/', changefreq: 'daily', priority: 1.0 },
-            { path: '/about', changefreq: 'monthly', priority: 0.8 },
-          ],
-          { siteUrl: SITE_URL }
-        );
-
-        return new Response(sitemap, {
-          headers: { 'Content-Type': 'application/xml' },
-        });
-      },
+      GET: () =>
+        new Response(
+          generateSitemap([{ path: '/', changefreq: 'monthly', priority: 1 }], {
+            siteUrl: SITE_URL,
+            // One entry per localized URL, each with its alternates
+            entryPerLocale: true,
+          }),
+          { headers: { 'Content-Type': 'application/xml; charset=utf-8' } }
+        ),
     },
   },
 });

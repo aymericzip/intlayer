@@ -213,3 +213,20 @@ describe('astro-intlayer navigation option', () => {
     );
   });
 });
+
+describe('astro-intlayer compatCallers option', () => {
+  it('forwards the compat callers to vite-intlayer', async () => {
+    const { I18NEXT_CALLERS } = await import('@intlayer/config/callers');
+    const { vite: viteConfig } = await runConfigSetup('build', {
+      compatCallers: I18NEXT_CALLERS,
+    });
+
+    expect(viteConfig.plugins[0].options.compatCallers).toBe(I18NEXT_CALLERS);
+  });
+
+  it('passes no compat callers by default', async () => {
+    const { vite: viteConfig } = await runConfigSetup();
+
+    expect(viteConfig.plugins[0].options.compatCallers).toBeUndefined();
+  });
+});

@@ -44,6 +44,12 @@ import {
   resolveFallbackLocale,
 } from './ambientLocale';
 
+/** The check React applies to a thrown value to decide whether to suspend. */
+const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as { then?: unknown }).then === 'function';
+
 /**
  * Simulates React's suspense loop: calls the reader, awaits any thrown
  * promise, and retries until it returns.
@@ -53,11 +59,14 @@ const renderWithSuspense = async <T>(render: () => T): Promise<T> => {
     try {
       return render();
     } catch (thrown) {
-      if (thrown instanceof Promise) {
-        await thrown;
-        continue;
-      }
-      throw thrown;
+      if (!isThenable(thrown)) throw thrown;
+
+      await new Promise<void>((resolve) => {
+        thrown.then(
+          () => resolve(),
+          () => resolve()
+        );
+      });
     }
   }
   throw new Error('did not settle');
@@ -111,9 +120,22 @@ describe('resolveFallbackLocale', () => {
       seededLocale = 'fr';
     }, 0);
 
+    let suspension: unknown;
     await expect(
-      renderWithSuspense(() => resolveFallbackLocale())
+      renderWithSuspense(() => {
+        try {
+          return resolveFallbackLocale();
+        } catch (thrown) {
+          suspension = thrown;
+          throw thrown;
+        }
+      })
     ).resolves.toBeUndefined();
+
+    // React replays what an async component threw: a settled suspension must
+    // read as an error, or React would wait on it forever
+    expect(isThenable(suspension)).toBe(false);
+    expect(suspension).toBeInstanceOf(Error);
     expect(getLocaleMock).not.toHaveBeenCalled();
   });
 

@@ -55,6 +55,18 @@ pub const GET_INTLAYER: &str = "getIntlayer";
 /// caller's package next to its `getDictionary`.
 pub const ASYNC_READ_HELPER: &str = "getDictionaryAsync";
 
+/// Packages serving `useIntlayer` to React Server Components, the only
+/// components that can be async.
+pub const ASYNC_COMPONENT_PACKAGE_LIST: &[&str] = &[
+    "react-intlayer/server",
+    "next-intlayer",
+    "next-intlayer/server",
+];
+
+/// Helper a `useIntlayer` call of an async Server Component resolves to: React
+/// cannot resume an async component that suspends, so its content is awaited.
+pub const ASYNC_COMPONENT_HELPER: &str = "awaitDictionary";
+
 /// Helper a static `useIntlayer` call resolves to when its package import was
 /// renamed to `useDictionaryDynamic` for the file's dynamic or fetch calls.
 pub const STATIC_READ_HELPER: &str = "useDictionary";

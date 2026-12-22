@@ -1,11 +1,10 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
-import { extname, join } from 'node:path';
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
+import { extname, join, sep } from 'node:path';
 import {
   getConfiguration,
   searchConfigurationFile,
 } from '@intlayer/config/node';
-import { clearAllCache } from '@intlayer/config/utils';
+import { clearAllCache, hasDeclarationExtension } from '@intlayer/config/utils';
 import type { Dictionary, IntlayerConfig } from '@intlayer/types';
 import { getSelectedEnvironment } from './envStore';
 import { getConfigurationOptions } from './getConfiguration';
@@ -21,6 +20,12 @@ type ConfigurationCacheEntry = {
 
 /** Loaded configuration per `${projectDir}:${environment}`. */
 const configurationCache = new Map<string, ConfigurationCacheEntry>();
+
+/** Content rules of the loaded projects, per directory: they name the files. */
+const contentRulesByProject = new Map<
+  string,
+  IntlayerConfig['content']['rules']
+>();
 
 /** Parsed dictionary JSON files per absolute path. */
 const dictionaryCache = new Map<
@@ -90,12 +95,16 @@ export const getCachedConfig = async (
     configuration,
   });
 
-  // A failed evaluation (syntax error being typed) is retried on next access
-  configuration.catch(() => {
-    if (configurationCache.get(cacheKey)?.configuration === configuration) {
-      configurationCache.delete(cacheKey);
-    }
-  });
+  configuration
+    .then(({ content }) => {
+      contentRulesByProject.set(projectDir, content.rules);
+    })
+    // A failed evaluation (syntax error being typed) is retried on next access
+    .catch(() => {
+      if (configurationCache.get(cacheKey)?.configuration === configuration) {
+        configurationCache.delete(cacheKey);
+      }
+    });
 
   return configuration;
 };
@@ -109,9 +118,20 @@ export const clearIntlayerConfigCache = (): void => {
   clearAllCache();
 };
 
-/** Whether `filePath` is a content declaration file. */
-export const isContentDeclarationFile = (filePath: string): boolean =>
-  FILE_EXTENSIONS.some((extension) => filePath.endsWith(extension));
+/**
+ * Whether `filePath` is a content declaration file: `.content.ts`, or the
+ * extension its project sets, once its configuration is loaded.
+ */
+export const isContentDeclarationFile = (filePath: string): boolean => {
+  const [closestProjectDir] = [...contentRulesByProject.keys()]
+    .filter((projectDir) => filePath.startsWith(`${projectDir}${sep}`))
+    .sort((first, second) => second.length - first.length);
+
+  return hasDeclarationExtension(
+    filePath,
+    closestProjectDir ? contentRulesByProject.get(closestProjectDir) : undefined
+  );
+};
 
 /**
  * Built dictionary JSON file, re-read only when it changes on disk (checked on

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayer Vite 플러그인 문서 | vite-intlayer
 description: vite-intlayer 패키지에서 intlayer 플러그인을 사용하는 방법을 확인하세요
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "호환 어댑터는 설치하면 `compatCallers` 없이 감지됨"
   - version: 10.0.0
     date: 2026-12-21
     changes: "더 이상 사용되지 않는 export 제거"
@@ -58,7 +61,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 | 옵션            | 타입                            | 기본값      | 설명                                                                                                                                                                                                                                                                                         |
 | --------------- | ------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | compat-adapter 패키지(예: `@intlayer/react-i18next`)에 대한 추가 caller 패턴. 빌드 시간에 field-usage 분석기에 전달됩니다.                                                                                                                                                                   |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`        | 호환 어댑터를 감싼 자체 래퍼의 호출 패턴. 설치된 어댑터(`@intlayer/react-i18next`, `@intlayer/vue-i18n` 등)의 패턴은 자동으로 감지됩니다.                                                                                                                                                    |
 | `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | bundled locale-routing proxy로 전달되는 옵션. `ignore`를 사용하여 특정 경로(예: API 라우트)를 locale 라우팅에서 제외합니다.                                                                                                                                                                  |
 | `navigation`    | `NavigationAlias[]`             | `undefined` | import를 바꾸지 않고 라우터의 링크와 내비게이션 함수를 현지화합니다. 프리셋: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
@@ -90,21 +93,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### compat-adapter callers와 함께
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });

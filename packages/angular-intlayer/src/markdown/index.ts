@@ -9,3 +9,12 @@ export {
   parseMarkdown,
   useMarkdown,
 } from './installIntlayerMarkdown';
+export {
+  type IntlayerHTMLComponent,
+  type IntlayerHTMLComponents,
+  provideIntlayerMarkdownComponents,
+} from '../html/trustedRender';
+export {
+  type TrustedHTMLRenderer,
+  useTrustedHTML,
+} from '../html/useTrustedHTML';

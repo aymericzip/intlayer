@@ -175,7 +175,7 @@ When localizing attributes, access the translation values appropriately:
 
 ```html
 <!-- For accessibility attributes (e.g., aria-label), use .value since pure strings are required -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## Additional Resources

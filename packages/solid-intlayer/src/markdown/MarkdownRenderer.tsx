@@ -70,33 +70,41 @@ export const MarkdownRenderer = (
     () => props.keyPath
   );
 
-  const rendered = createAsyncValue(
-    () =>
-      [
-        editedSource() ?? props.children,
-        props.forceBlock,
-        props.preserveFrontmatter,
-        props.tagfilter,
-        props.components,
-        props.wrapper,
-      ] as const,
-    ([
-      content,
-      forceBlock,
-      preserveFrontmatter,
-      tagfilter,
-      components,
-      wrapper,
-    ]) =>
-      renderMarkdown(
-        content,
-        { forceBlock, preserveFrontmatter, tagfilter },
-        { ...(context?.components ?? {}), ...(components ?? {}) },
-        wrapper
-      )
+  // Rendered synchronously when the renderer can: a sync `renderMarkdown`
+  // (most providers) never goes through an async value. On Solid 1 that
+  // value is a resource, serialized to the client: a JSX value there arrives
+  // as a server template the client cannot insert.
+  const output = createMemo(() =>
+    renderMarkdown(
+      editedSource() ?? props.children,
+      {
+        forceBlock: props.forceBlock,
+        preserveFrontmatter: props.preserveFrontmatter,
+        tagfilter: props.tagfilter,
+      },
+      { ...(context?.components ?? {}), ...(props.components ?? {}) },
+      props.wrapper
+    )
   );
 
-  return <LoadingBoundary>{rendered()}</LoadingBoundary>;
+  const asyncOutput = createAsyncValue(
+    () => {
+      const currentOutput = output();
+
+      return currentOutput instanceof Promise ? currentOutput : false;
+    },
+    (pendingOutput) => pendingOutput,
+    // Solid 1: the rendered JSX stays out of the serialization payload
+    { ssrLoadFrom: 'initial' }
+  );
+
+  const currentElement = (): SolidElement => {
+    const currentOutput = output();
+
+    return currentOutput instanceof Promise ? asyncOutput() : currentOutput;
+  };
+
+  return <LoadingBoundary>{currentElement()}</LoadingBoundary>;
 };
 
 export type MarkdownMetadataRendererProps = MarkdownRendererProps & {
@@ -114,5 +122,7 @@ export const MarkdownMetadataRenderer: Component<
     getContentNodeByKeyPath(metadata() as ContentNode, props.metadataKeyPath)
   );
 
-  return metadataEl() as SolidElement;
+  // The memo itself, rendered (and read) in the tracking scope of the parent
+  // insert: a read here, in the component body, would not update
+  return metadataEl as unknown as SolidElement;
 };

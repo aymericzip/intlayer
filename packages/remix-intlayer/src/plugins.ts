@@ -10,19 +10,49 @@ import type {
   DeclaredLocales,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import { htmlPlugin, markdownPlugin } from 'vanilla-intlayer';
+import {
+  type HTMLPluginCond,
+  htmlPlugin,
+  type MarkdownCond,
+  markdownPlugin,
+} from 'vanilla-intlayer';
+
+export type {
+  MarkdownCond,
+  MarkdownMetadataFields,
+  MarkdownMetadataValue,
+} from 'vanilla-intlayer';
+
+/**
+ * Types of the `md()` and `html()` nodes read with this package. Declared
+ * under keys of their own, so a project that also loads the augmentation of
+ * `vanilla-intlayer` gets no conflicting declaration.
+ */
+export interface IInterpreterPluginRemix<T> {
+  remixMarkdown: MarkdownCond<T>;
+  remixHtml: HTMLPluginCond<T>;
+}
+
+declare module '@intlayer/core/interpreter' {
+  interface IInterpreterPlugin<
+    T,
+    S,
+    L extends LocalesValues,
+  > extends IInterpreterPluginRemix<T> {}
+}
 
 /**
  * Plugins applied by the hooks of this package.
  *
  * The base interpreter leaves `md()` and `html()` nodes untouched, so they are
  * handed to the string renderers of `vanilla-intlayer`: the node exposes the
- * rendered HTML as `.value` and `.use(components)` to override tags. Plain
- * strings stay primitives — a `remix/component` child must be a string, not a wrapper.
+ * rendered HTML as `.value` (also `toHTML()`), `.use(components)` to override
+ * tags, and the front matter of a Markdown node as `.metadata`. Plain strings
+ * stay primitives: a `remix/component` child must be a string, not a wrapper.
  */
 export type IInterpreterPluginState = IInterpreterPluginStateCore & {
-  vanillaMarkdown: true;
-  vanillaHtml: true;
+  remixMarkdown: true;
+  remixHtml: true;
 };
 
 export type DeepTransformContent<

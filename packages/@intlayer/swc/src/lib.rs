@@ -134,7 +134,7 @@ pub use config::{
 pub use paths::normalize_path;
 
 use crate::{
-    dictionary_entry::build_empty_dictionaries_entry,
+    dictionary_entry::{build_empty_dictionaries_entry, filter_dictionaries_entry},
     dictionary_imports::ImportKind,
     extra_caller::ExtraCallerContext,
     imports::{inject_dictionary_imports, DictionaryDirs},
@@ -236,13 +236,19 @@ pub fn process_transform(
     // The generated dictionaries entry is emptied wholesale: every call site
     // now reads from a direct import, so keeping the registry alive would pin
     // every dictionary into the bundle.
-    if cfg.replace_dictionary_entry.unwrap_or(false) {
-        let is_main_entry = working_filename == cfg.dictionaries_entry_path
-            || normalize_path(&filename_raw) == cfg.dictionaries_entry_path.as_str();
+    let is_main_entry = working_filename == cfg.dictionaries_entry_path
+        || normalize_path(&filename_raw) == cfg.dictionaries_entry_path.as_str();
 
-        if is_main_entry {
-            logger.info(format!("{}: emptied dictionaries entry", filename_raw));
-            return build_empty_dictionaries_entry();
+    if is_main_entry && cfg.replace_dictionary_entry.unwrap_or(false) {
+        logger.info(format!("{}: emptied dictionaries entry", filename_raw));
+        return build_empty_dictionaries_entry();
+    }
+
+    // Compat calls still read the registry: keep only what they name.
+    if is_main_entry {
+        if let Some(registry_dictionary_keys) = cfg.registry_dictionary_keys.as_ref() {
+            logger.info(format!("{}: filtered dictionaries entry", filename_raw));
+            return filter_dictionaries_entry(program, registry_dictionary_keys);
         }
     }
 

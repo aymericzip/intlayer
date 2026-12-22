@@ -37,10 +37,10 @@ const App = ({ children }) => <IntlayerProvider>{children}</IntlayerProvider>;
 
 ## الخصائص (Props)
 
-| الخاصية           | النوع                             | الوصف                                      |
-| ----------------- | --------------------------------- | ------------------------------------------ |
+| الخاصية           | النوع                             | الوصف                                    |
+| ----------------- | --------------------------------- | ---------------------------------------- |
 | `locale`          | `LocalesValues`                   | اللغة الابتدائية للاستخدام.                |
 | `defaultLocale`   | `LocalesValues`                   | اللغة الافتراضية للاستخدام كنسخة احتياطية. |
-| `setLocale`       | `(locale: LocalesValues) => void` | دالة مخصصة لتعيين اللغة.                   |
-| `disableEditor`   | `boolean`                         | ما إذا كان يجب تعطيل المحرر.               |
-| `isCookieEnabled` | `boolean`                         | ما إذا تم تمكين الكوكيز لتخزين اللغة.      |
+| `setLocale`       | `(locale: LocalesValues) => void` | دالة مخصصة لتعيين اللغة.                 |
+| `disableEditor`   | `boolean`                         | ما إذا كان يجب تعطيل المحرر.             |
+| `isCookieEnabled` | `boolean`                         | ما إذا تم تمكين الكوكيز لتخزين اللغة.    |

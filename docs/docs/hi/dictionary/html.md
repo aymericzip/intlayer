@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "कस्टम कंपोनेंट के साथ HTML कंटेंट"
 description: "Intlayer में HTML कंटेंट घोषित करें और रेंडर पर टैग को अपने कंपोनेंट से बदलें, dangerouslySetInnerHTML के बिना अनुवादित रिच टेक्स्ट के लिए।"
@@ -22,6 +22,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
@@ -214,18 +217,20 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular HTML कंटेंट रेंडर करने के लिए `[innerHTML]` डायरेक्टिव का उपयोग करता है।
+    Angular `[innerHTML]` और `useTrustedHTML()` से HTML कंटेंट रेंडर करता है, जो आपके कस्टम टैग रखता है और उन्हें आपके कंपोनेंट से रेंडर करता है। देखें [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/angular-intlayer/useTrustedHTML.md)।
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -818,9 +823,9 @@ HTML नोड पर `.use()` विधि का उपयोग करते 
 
 इन विकल्पों को `HTMLProvider`, `HTMLRenderer`, `useHTMLRenderer`, और `renderHTML` को पास किया जा सकता है।
 
-| विकल्प       | प्रकार                | डिफ़ॉल्ट | विवरण                                                                                                             |
-| :----------- | :-------------------- | :------- | :---------------------------------------------------------------------------------------------------------------- |
-| `components` | `Record<string, any>` | `{}`     | HTML टैग्स या कस्टम कॉम्पोनेंट नामों को कॉम्पोनेंट्स से मैप करने वाला ऑब्जेक्ट।                                   |
-| `renderHTML` | `Function`            | `null`   | डिफ़ॉल्ट HTML पार्सर को पूरी तरह से बदलने के लिए एक कस्टम रेंडरिंग फ़ंक्शन (Vue, Svelte, Remix और Astro प्रदाता)। |
+| विकल्प        | प्रकार                 | डिफ़ॉल्ट | विवरण                                                                                              |
+| :----------- | :-------------------- | :----- | :------------------------------------------------------------------------------------------------- |
+| `components` | `Record<string, any>` | `{}`   | HTML टैग्स या कस्टम कॉम्पोनेंट नामों को कॉम्पोनेंट्स से मैप करने वाला ऑब्जेक्ट।                                     |
+| `renderHTML` | `Function`            | `null` | डिफ़ॉल्ट HTML पार्सर को पूरी तरह से बदलने के लिए एक कस्टम रेंडरिंग फ़ंक्शन (Vue, Svelte, Remix और Astro प्रदाता)। |
 
 > नोट: React और Preact के लिए, मानक HTML टैग्स स्वतः प्रदान किए जाते हैं। केवल तभी आपको `components` prop पास करने की आवश्यकता होती है जब आप उन्हें ओवरराइड करना या कस्टम कॉम्पोनेंट जोड़ना चाहें।

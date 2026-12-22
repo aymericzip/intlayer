@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Özel bileşenlerle HTML içeriği"
 description: "Intlayer'da HTML içerik tanımlayın ve render sırasında etiketleri kendi bileşenlerinizle değiştirin; dangerouslySetInnerHTML olmadan çevrilmiş zengin metin."
@@ -24,6 +24,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
@@ -216,18 +219,20 @@ Render işlemi Intlayer'ın içerik sistemi tarafından otomatik olarak veya öz
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular, HTML içeriğini oluşturmak için `[innerHTML]` direktifini kullanır.
+    Angular, HTML içeriğini `[innerHTML]` ve `useTrustedHTML()` ile render eder; özel etiketleriniz korunur ve bileşenlerinizle render edilir. Bkz. [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 

@@ -93,7 +93,7 @@ Next.js benötigt das `@intlayer/swc`-Plugin, da Next.js SWC für Builds verwend
 
 > Dieses Plugin ist nicht standardmäßig installiert, da SWC-Plugins für Next.js noch experimentell sind. Dies kann sich in Zukunft ändern.
 
-> **Next.js 16.1.0 ist die Mindestversion.** Es ist die erste Version, die auf SWCs vorwärtskompatibler Wasm-Plugin-ABI aufbaut; frühere Versionen weisen das Plugin ab. `withIntlayer` liest Ihre Next.js-Version und registriert das Plugin unterhalb von 16.1.0 einfach nicht, diese Builds sind weiterhin erfolgreich, sie laufen nur ohne Bundle-Optimierung.
+> **Next.js 14.2.x oder 15.2.0 und neuer ist erforderlich.** Ein Wasm-Plugin lädt nur in einer Next.js-Version, deren SWC sein Format versteht. Deshalb liefert `@intlayer/swc` einen Build pro Versionsbereich, und `withIntlayer` wählt den passenden. Bei anderen Versionen (unter 14.2, 15.0 und 15.1) wird das Plugin nicht registriert. Diese Builds laufen trotzdem durch, nur ohne Bundle-Optimierung.
 
 <Tabs>
  <Tab value="npm">
@@ -371,7 +371,7 @@ export default config;
 
 > Die Minifizierung wird übersprungen, wenn `optimize` auf `false` gesetzt ist. Wenn `editor.enabled` auf `true` steht, läuft sie weiterhin, jedoch ohne den Schritt zur Feldumbenennung, der visuelle Editor löst Bearbeitungen über `keyPath` auf, daher müssen die ursprünglichen Feldnamen erhalten bleiben.
 
-> Unter Next.js wird die Minifizierung außerdem übersprungen, wenn `@intlayer/swc` nicht installiert ist oder nicht geladen werden kann (Next.js unterhalb von 16.1.0). Das Plugin ist die Hälfte, die die Quellcode-Zugriffe umschreibt; die Wörterbücher ohne es umzubenennen, würde Ihren Code Feldnamen lesen lassen, die es nicht mehr gibt.
+> Unter Next.js wird die Minifizierung außerdem übersprungen, wenn `@intlayer/swc` nicht installiert ist oder nicht geladen werden kann (Next.js < 14.2, 15.0, 15.1). Das Plugin ist die Hälfte, die die Quellcode-Zugriffe umschreibt; die Wörterbücher ohne es umzubenennen, würde Ihren Code Feldnamen lesen lassen, die es nicht mehr gibt.
 
 > Die Minifizierung wird ebenfalls für Wörterbücher übersprungen, die über `importMode: 'fetch'` geladen werden, da deren JSON von einer Remote-API mit den ursprünglichen Feldnamen bereitgestellt wird, das Umbenennen der clientseitigen Schlüssel würde den Server/Client-Vertrag brechen.
 

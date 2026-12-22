@@ -89,4 +89,117 @@ describe('generateDictionaryEntryPoint', () => {
 
     expect(entryPoint).toContain('const content = {');
   });
+
+  it('leaves the order of the given locales untouched', () => {
+    const locales = ['fr', 'en', 'de'];
+
+    generateDictionaryEntryPoint('home', locales, '../dynamic_dictionary');
+
+    expect(locales).toEqual(['fr', 'en', 'de']);
+  });
+
+  /**
+   * Runs a CJS entry point with a stubbed `fetch` and the given build-time
+   * content, and returns what its `en` loader resolves. Runs as in a page
+   * unless `document` is `undefined`, as on a server.
+   */
+  const loadEnglish = async (
+    nestedKeys: string[],
+    response: Response,
+    {
+      document,
+      url,
+      onFetch,
+    }: { document?: object; url?: string; onFetch?: (url: string) => void } = {
+      document: {},
+    }
+  ): Promise<unknown> => {
+    const entryPoint = generateDictionaryEntryPoint(
+      'home',
+      ['en'],
+      '../dynamic_dictionary',
+      'cjs',
+      nestedKeys
+    );
+    const builtContent = (key: string) => ({
+      en: async () => ({ key, source: 'build' }),
+    });
+    const fakeRequire = (path: string) =>
+      path.includes('configuration')
+        ? { liveContent: { url } }
+        : builtContent(path.includes('/footer.') ? 'footer' : 'home');
+    const module = { exports: {} as Record<string, () => Promise<unknown>> };
+
+    new Function('require', 'module', 'document', 'fetch', entryPoint)(
+      fakeRequire,
+      module,
+      document,
+      async (requestedURL: string) => {
+        onFetch?.(requestedURL);
+
+        return response;
+      }
+    );
+
+    return await module.exports.en!();
+  };
+
+  it('falls back to the built content when the live route answers an error', async () => {
+    const notFound = new Response('{"error":true}', { status: 404 });
+
+    expect(await loadEnglish([], notFound)).toEqual({
+      key: 'home',
+      source: 'build',
+    });
+  });
+
+  it('falls back to the built content of a nested dictionary on an error status', async () => {
+    const notFound = new Response('{"error":true}', { status: 404 });
+
+    expect(await loadEnglish(['footer'], notFound)).toEqual({
+      key: 'home',
+      source: 'build',
+      nestedDictionaries: { footer: { key: 'footer', source: 'build' } },
+    });
+  });
+
+  it('returns the live dictionary on a successful response', async () => {
+    const live = new Response('{"key":"home","source":"live"}');
+
+    expect(await loadEnglish([], live)).toEqual({
+      key: 'home',
+      source: 'live',
+    });
+  });
+
+  it('reads the built content without a request on a server missing the live URL', async () => {
+    const requestedURLs: string[] = [];
+    const live = new Response('{"key":"home","source":"live"}');
+
+    expect(
+      await loadEnglish(['footer'], live, {
+        onFetch: (requestedURL) => requestedURLs.push(requestedURL),
+      })
+    ).toEqual({
+      key: 'home',
+      source: 'build',
+      nestedDictionaries: { footer: { key: 'footer', source: 'build' } },
+    });
+    expect(requestedURLs).toEqual([]);
+  });
+
+  it('fetches on a server given the live URL', async () => {
+    const requestedURLs: string[] = [];
+    const live = new Response('{"key":"home","source":"live"}');
+
+    expect(
+      await loadEnglish([], live, {
+        url: 'http://localhost:4000',
+        onFetch: (requestedURL) => requestedURLs.push(requestedURL),
+      })
+    ).toEqual({ key: 'home', source: 'live' });
+    expect(requestedURLs).toEqual([
+      'http://localhost:4000/_intlayer/dictionaries/home/en',
+    ]);
+  });
 });

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Nội dung HTML với component tùy chỉnh"
 description: "Khai báo nội dung HTML trong Intlayer và thay thẻ bằng component của bạn khi render, để hiển thị văn bản giàu định dạng đã dịch mà không cần dangerouslySetInnerHTML."
@@ -22,6 +22,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
@@ -213,18 +216,20 @@ Khi bạn truy cập nội dung qua `useIntlayer`, các nút HTML đã được 
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular sử dụng chỉ thị `[innerHTML]` để hiển thị nội dung HTML.
+    Angular render nội dung HTML bằng `[innerHTML]` và `useTrustedHTML()`, giữ lại các thẻ tùy chỉnh và render chúng bằng component của bạn. Xem [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 

@@ -464,6 +464,8 @@ export type MarkdownCond<T> = T extends {
   ? {
       use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<M>;
       metadata: DeepTransformContent<U>;
+      /** Markdown source. */
+      value: string;
     }
   : never;
 
@@ -504,6 +506,8 @@ export type HTMLPluginCond<T> = T extends {
 }
   ? {
       use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<I>;
+      /** HTML source. */
+      value: string;
     }
   : never;
 
@@ -531,10 +535,11 @@ export const htmlPlugin: Plugins =
                   ? () =>
                       h(
                         LazyContentSelector,
+                        // The components only render the HTML: as props of
+                        // the selector they would fall through as attributes
                         {
                           dictionaryKey: props.dictionaryKey,
                           keyPath: props.keyPath,
-                          ...userComponents,
                         },
                         {
                           // Live preview of the source edited in the visual editor

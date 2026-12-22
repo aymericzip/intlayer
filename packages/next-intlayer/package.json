@@ -99,6 +99,11 @@
       "import": "./dist/esm/index.mjs"
     },
     "./format": {
+      "react-server": {
+        "types": "./dist/types/server/format/index.d.ts",
+        "require": "./dist/cjs/server/format/index.cjs",
+        "import": "./dist/esm/server/format/index.mjs"
+      },
       "types": "./dist/types/client/format/index.d.ts",
       "require": "./dist/cjs/client/format/index.cjs",
       "import": "./dist/esm/client/format/index.mjs"

@@ -15,6 +15,9 @@ import { renderIntlayerNode } from './IntlayerNode';
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },
   internationalization: { defaultLocale: 'en', locales: ['en'] },
+  routing: {
+    storage: { cookies: [], localStorage: [], sessionStorage: [], headers: [] },
+  },
 }));
 
 // isEnabled is a module-level constant in @intlayer/core/editor that is
@@ -26,7 +29,11 @@ vi.mock('@intlayer/config/built', () => ({
   default: mockConfig,
   internationalization: mockConfig.internationalization,
   editor: mockConfig.editor,
+  routing: mockConfig.routing,
 }));
+
+// The static markdown/HTML renderers import the analytics client; keep it inert.
+vi.mock('@intlayer/analytics/isEnabled', () => ({ isEnabled: false }));
 
 // Make isEnabled a live getter so beforeEach can flip it.
 vi.mock('@intlayer/core/editor', () => ({
@@ -124,7 +131,8 @@ describe('renderIntlayerNode', () => {
 
       const node = renderIntlayerNode({ children: 'Hello', value: 'Hello' });
 
-      expect(node).toBe(createdVNodes.at(-1));
+      // The node is typed as its content: compare identities as `unknown`
+      expect<unknown>(node).toBe(createdVNodes.at(-1));
       expect(`${node}`).toBe('Hello');
     });
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Preact i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di aplikasi Vite dan Preact: konten bertipe per komponen, pengalih bahasa, rute terlokalisasi, dan bundle kecil."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Mendokumentasikan `<Suspense>` root yang dibutuhkan `importMode: 'dynamic'`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
@@ -477,6 +480,24 @@ export default App;
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 - [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
+
+Dengan [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md), komponen menunggu kamusnya sebelum render pertama. Tambahkan `<Suspense>` di root aplikasi, di atas semua komponen yang memanggil `useIntlayer`. Tanpanya, komponen tersebut mungkin tidak dirender:
+
+```tsx fileName="src/app.tsx"
+import type { FunctionalComponent } from "preact";
+import { Suspense } from "preact/compat";
+import { IntlayerProvider } from "preact-intlayer";
+
+const App: FunctionalComponent = () => (
+  <IntlayerProvider>
+    <Suspense fallback={null}>
+      <AppContent />
+    </Suspense>
+  </IntlayerProvider>
+);
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
 
 </Step>
 <Step number={7} title="Ubah bahasa konten Anda" isOptional={true}>

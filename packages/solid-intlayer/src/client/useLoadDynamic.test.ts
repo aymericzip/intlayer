@@ -5,16 +5,19 @@ type ResourceFetcher<TSource, TValue> = (
   source: TSource
 ) => TValue | Promise<TValue>;
 
+let tracingHydration = false;
 let resourceValue: unknown;
 let latestResourceSource: (() => unknown) | undefined;
 let latestResourceFetcher: ((source: unknown) => unknown) | undefined;
 
 vi.mock('../solidCompat', () => ({
+  isTracingHydration: () => tracingHydration,
   createAsyncValue: <TSource, TValue>(
     source: ResourceSource<TSource>,
     fetcher: ResourceFetcher<TSource, TValue>
   ) => {
-    latestResourceSource = typeof source === 'function' ? source : () => source;
+    latestResourceSource =
+      typeof source === 'function' ? (source as () => TSource) : () => source;
     latestResourceFetcher = fetcher as (source: unknown) => unknown;
 
     return () => resourceValue as TValue | undefined;
@@ -36,6 +39,7 @@ const importUseLoadDynamic = async () => {
 
 describe('useLoadDynamic', () => {
   beforeEach(() => {
+    tracingHydration = false;
     resourceValue = undefined;
     latestResourceSource = undefined;
     latestResourceFetcher = undefined;
@@ -119,6 +123,22 @@ describe('useLoadDynamic', () => {
 
     // Once loaded, the zero-arg re-invocation replays the captured props.
     expect(pendingResult()).toBe('Rendered markdown');
+  });
+
+  it('loads the initial locale again after the Solid 2 hydration trace', async () => {
+    const { loadDynamicValue } = await importUseLoadDynamic();
+    const key = 'hydration.en';
+    tracingHydration = true;
+    const trace = loadDynamicValue(key, () => new Promise<string>(() => {}));
+
+    tracingHydration = false;
+    const loaded = loadDynamicValue(key, () => Promise.resolve('Hello'));
+
+    expect(loaded).not.toBe(trace);
+    await expect(loaded).resolves.toBe('Hello');
+    expect(loadDynamicValue(key, () => Promise.resolve('unused'))).toBe(
+      'Hello'
+    );
   });
 
   it('caches a pending loader promise by key', async () => {
