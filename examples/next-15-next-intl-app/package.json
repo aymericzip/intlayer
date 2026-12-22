@@ -19,6 +19,6 @@
     "@types/node": "^26",
     "@types/react": "19.3.4",
     "intlayer": "workspace:*",
-    "typescript": "7.1.2"
+    "typescript": "6.0.3"
   }
 }

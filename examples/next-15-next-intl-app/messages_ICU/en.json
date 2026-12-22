@@ -5,7 +5,7 @@
     "description": "This is the home page."
   },
   "LocaleSwitcher": {
-    "switchLocale": "Switch to {locale, select, de {German} en {English} other {Unknown}}"
+    "switchLocale": "Switch to {locale, select, en {English} es {Spanish} fr {French} other {Unknown}}"
   },
   "PageLayout": {
     "pageTitle": "next-intl"
