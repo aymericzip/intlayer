@@ -1,27 +1,18 @@
-import { editor, internationalization } from '@intlayer/config/built';
+import { editor } from '@intlayer/config/built';
 import {
-  conditionPlugin,
+  createInsertionPlugin,
+  createPluginsGetter,
   type DeepTransformContent as DeepTransformContentCore,
-  enumerationPlugin,
   fallbackPlugin,
-  filePlugin,
-  genderPlugin,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
-  isInterpolableWrapperNode,
+  type InsertValues,
   type MergedTextFields,
-  nestedPlugin,
   type Plugins,
-  pluralPlugin,
-  resolveInsertedSelector,
-  resolveInterpreterLocale,
-  selectPlugin,
-  transformInterpolableNode,
-  translationPlugin,
+  splitInsertionTemplate,
 } from '@intlayer/core/interpreter';
 import {
   getMarkdownMetadata,
   type HTMLContent,
-  type InsertionContent,
   type MarkdownContent,
 } from '@intlayer/core/transpiler';
 import { defineLazyProperty } from '@intlayer/core/utils';
@@ -174,143 +165,16 @@ export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
   : never;
 
 /**
- * Check if a value is a Svelte component or object (not a primitive)
+ * Joins the values to the template, as an array when one is a component
  */
-const isSvelteComponent = (value: any): boolean => {
-  return (
-    value !== null &&
-    value !== undefined &&
-    typeof value !== 'string' &&
-    typeof value !== 'number' &&
-    typeof value !== 'boolean'
-  );
-};
+const joinInsertion: InsertValues = (template, values) =>
+  splitInsertionTemplate(template, values).parts;
 
-/**
- * Split insertion string and join with Svelte components
- */
-const splitAndJoinInsertion = (
-  template: string,
-  values: Record<string, string | number | any>
-): any => {
-  // Check if any value is a Svelte component
-  const hasComponent = Object.values(values).some(isSvelteComponent);
-
-  if (!hasComponent) {
-    // Simple string replacement
-    return template.replace(/\{\{\s*(.*?)\s*\}\}/g, (_, key) => {
-      const trimmedKey = key.trim();
-      return (values[trimmedKey] ?? '').toString();
-    });
-  }
-
-  // Split the template by placeholders while keeping the structure
-  const parts: any[] = [];
-  let lastIndex = 0;
-  const regex = /\{\{\s*(.*?)\s*\}\}/g;
-  let match: RegExpExecArray | null = regex.exec(template);
-
-  while (match !== null) {
-    // Add text before the placeholder
-    if (match.index > lastIndex) {
-      parts.push(template.substring(lastIndex, match.index));
-    }
-
-    // Add the replaced value
-    const key = match[1]?.trim();
-    const value = values[key as keyof typeof values];
-    if (value !== undefined && value !== null) {
-      parts.push(value);
-    }
-
-    lastIndex = match.index + match[0].length;
-    match = regex.exec(template);
-  }
-
-  // Add remaining text
-  if (lastIndex < template.length) {
-    parts.push(template.substring(lastIndex));
-  }
-
-  // Return array of parts
-  return parts;
-};
-
-/** Insertion plugin for Svelte. Handles component insertion. */
+/** Insertion plugin for Svelte. Handles component/node insertion. */
 export const insertionPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_INSERTION === 'false'
     ? fallbackPlugin
-    : {
-        id: 'insertion-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.INSERTION,
-        transform: (node: InsertionContent, props, deepTransformNode) => {
-          const newKeyPath: KeyPath[] = [
-            ...props.keyPath,
-            {
-              type: NodeTypes.INSERTION,
-            },
-          ];
-
-          const children = node[NodeTypes.INSERTION];
-
-          /** Insertion string plugin. Replaces string node with a component that render the insertion. */
-          const insertionStringPlugin: Plugins = {
-            id: 'insertion-string-plugin',
-            canHandle: (node) =>
-              typeof node === 'string' || isInterpolableWrapperNode(node),
-            transform: (node, subProps, deepTransformNode) => {
-              // `html()`/`markdown()` nodes carry their `{{ … }}` placeholders
-              // inside a raw string. Interpolate into that string, then re-run
-              // the transform so the html/markdown renderer applies afterwards.
-              if (isInterpolableWrapperNode(node)) {
-                return (values: {
-                  [K in InsertionContent['fields'][number]]: string | number;
-                }) =>
-                  transformInterpolableNode(
-                    node,
-                    values,
-                    subProps,
-                    props.plugins,
-                    deepTransformNode
-                  );
-              }
-
-              const transformedResult = deepTransformNode(node, {
-                ...subProps,
-                children: node,
-                plugins: (props.plugins ?? ([] as Plugins[])).filter(
-                  (plugin) => plugin.id !== 'intlayer-node-plugin'
-                ),
-              });
-
-              return (values: {
-                [K in InsertionContent['fields'][number]]:
-                  | string
-                  | number
-                  | any;
-              }) => {
-                const result = splitAndJoinInsertion(transformedResult, values);
-
-                return deepTransformNode(result, {
-                  ...subProps,
-                  plugins: props.plugins,
-                  children: result,
-                });
-              };
-            },
-          };
-
-          const result = deepTransformNode(children, {
-            ...props,
-            children,
-            keyPath: newKeyPath,
-            plugins: [insertionStringPlugin, ...(props.plugins ?? [])],
-          });
-
-          return resolveInsertedSelector(children, result);
-        },
-      };
+    : /* @__PURE__ */ createInsertionPlugin(joinInsertion);
 
 /**
  * MARKDOWN PLUGIN
@@ -487,47 +351,11 @@ export interface IInterpreterPluginSvelte<T, S, L extends LocalesValues> {
   svelteHtml: HTMLPluginCond<T>;
 }
 
-const pluginsCache = new Map<string, Plugins[]>();
-
 /**
  * Get the plugins array for Svelte content transformation.
  * This function is used by both getIntlayer and getDictionary to ensure consistent plugin configuration.
  */
-export const getPlugins = (
-  locale?: LocalesValues,
-  fallback: boolean = true
-): Plugins[] => {
-  const currentLocale = resolveInterpreterLocale(locale);
-  const cacheKey = `${currentLocale}_${fallback}`;
-
-  if (pluginsCache.has(cacheKey)) {
-    return pluginsCache.get(cacheKey)!;
-  }
-
-  const plugins = [
-    // First: most nodes are plain strings, which every other plugin rejects
-    intlayerNodePlugins,
-    translationPlugin(
-      currentLocale,
-      fallback ? internationalization.defaultLocale : undefined
-    ),
-    enumerationPlugin,
-    pluralPlugin(currentLocale),
-    conditionPlugin,
-    nestedPlugin(currentLocale),
-    filePlugin,
-    genderPlugin,
-    selectPlugin,
-    svelteNodePlugins,
-    insertionPlugin,
-    markdownPlugin,
-    htmlPlugin,
-  ] as Plugins[];
-
-  // Plugins disabled at build time never match: skip them on every node
-  const enabledPlugins = plugins.filter((plugin) => plugin !== fallbackPlugin);
-
-  pluginsCache.set(cacheKey, enabledPlugins);
-
-  return enabledPlugins;
-};
+export const getPlugins = /* @__PURE__ */ createPluginsGetter(
+  intlayerNodePlugins,
+  [insertionPlugin, markdownPlugin, htmlPlugin]
+);

@@ -1,31 +1,16 @@
-import { internationalization } from '@intlayer/config/built';
 import { isEnabled as isEditorEnabled } from '@intlayer/core/editor';
 import {
-  conditionPlugin,
+  createInsertionPlugin,
+  createPluginsGetter,
   type DeepTransformContent as DeepTransformContentCore,
-  enumerationPlugin,
   fallbackPlugin,
-  filePlugin,
-  genderPlugin,
+  getInsertion,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
-  isInterpolableWrapperNode,
   type MergedTextFields,
-  nestedPlugin,
   type Plugins,
-  pluralPlugin,
-  resolveInsertedSelector,
-  resolveInterpreterLocale,
-  selectPlugin,
-  splitInsertionTemplate,
-  transformInterpolableNode,
-  translationPlugin,
 } from '@intlayer/core/interpreter';
 import { getMarkdownMetadata } from '@intlayer/core/markdown';
-import type {
-  HTMLContent,
-  InsertionContent,
-  MarkdownContent,
-} from '@intlayer/core/transpiler';
+import type { HTMLContent, MarkdownContent } from '@intlayer/core/transpiler';
 import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
@@ -127,80 +112,11 @@ export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
     ) => I extends string ? IntlayerNode<string> : DeepTransformContent<I, L>
   : never;
 
+/** Insertion plugin. Values are primitives: the result is always text. */
 export const insertionPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_INSERTION === 'false'
     ? fallbackPlugin
-    : {
-        id: 'insertion-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.INSERTION,
-        transform: (node: InsertionContent, props, deepTransformNode) => {
-          const newKeyPath: KeyPath[] = [
-            ...props.keyPath,
-            { type: NodeTypes.INSERTION },
-          ];
-
-          const children = node[NodeTypes.INSERTION];
-
-          const insertionStringPlugin: Plugins = {
-            id: 'insertion-string-plugin',
-            canHandle: (node) =>
-              typeof node === 'string' || isInterpolableWrapperNode(node),
-            transform: (node, subProps, deepTransformNode) => {
-              // `html()`/`markdown()` nodes carry their `{{ … }}` placeholders
-              // inside a raw string. Interpolate into that string, then re-run
-              // the transform so the html/markdown renderer applies afterwards.
-              if (isInterpolableWrapperNode(node)) {
-                return (values: {
-                  [K in InsertionContent['fields'][number]]: string | number;
-                }) =>
-                  transformInterpolableNode(
-                    node,
-                    values,
-                    subProps,
-                    props.plugins,
-                    deepTransformNode
-                  );
-              }
-
-              const transformedResult = deepTransformNode(node, {
-                ...subProps,
-                children: node,
-                plugins: (props.plugins ?? ([] as Plugins[])).filter(
-                  (plugin) => plugin.id !== 'intlayer-node-plugin'
-                ),
-              });
-
-              return (values: {
-                [K in InsertionContent['fields'][number]]: string | number;
-              }) => {
-                const result = splitInsertionTemplate(
-                  transformedResult,
-                  values
-                );
-                const resultStr = result.isSimple
-                  ? (result.parts as string)
-                  : (result.parts as string[]).join('');
-
-                return deepTransformNode(resultStr, {
-                  ...subProps,
-                  plugins: props.plugins,
-                  children: resultStr,
-                });
-              };
-            },
-          };
-
-          const transformed = deepTransformNode(children, {
-            ...props,
-            children,
-            keyPath: newKeyPath,
-            plugins: [insertionStringPlugin, ...(props.plugins ?? [])],
-          });
-
-          return resolveInsertedSelector(children, transformed);
-        },
-      };
+    : /* @__PURE__ */ createInsertionPlugin(getInsertion);
 
 /** ---------------------------------------------
  * MARKDOWN PLUGIN
@@ -456,46 +372,11 @@ export type DeepTransformContent<
   L extends LocalesValues = DeclaredLocales,
 > = DeepTransformContentCore<T, IInterpreterPluginState, L>;
 
-const pluginsCache = new Map<string, Plugins[]>();
-
 /**
  * Get the plugins array for Vanilla content transformation.
  * This function is used by both getIntlayer and getDictionary to ensure consistent plugin configuration.
  */
-export const getPlugins = (
-  locale?: LocalesValues,
-  fallback = true
-): Plugins[] => {
-  const currentLocale = resolveInterpreterLocale(locale);
-  const cacheKey = `${currentLocale}_${fallback}`;
-
-  if (pluginsCache.has(cacheKey)) {
-    return pluginsCache.get(cacheKey)!;
-  }
-
-  const plugins = [
-    // First: most nodes are plain strings, which every other plugin rejects
-    intlayerNodePlugins,
-    translationPlugin(
-      currentLocale,
-      fallback ? internationalization.defaultLocale : undefined
-    ),
-    enumerationPlugin,
-    pluralPlugin(currentLocale),
-    conditionPlugin,
-    nestedPlugin(currentLocale),
-    filePlugin,
-    genderPlugin,
-    selectPlugin,
-    insertionPlugin,
-    markdownPlugin,
-    htmlPlugin,
-  ] as Plugins[];
-
-  // Plugins disabled at build time never match: skip them on every node
-  const enabledPlugins = plugins.filter((plugin) => plugin !== fallbackPlugin);
-
-  pluginsCache.set(cacheKey, enabledPlugins);
-
-  return enabledPlugins;
-};
+export const getPlugins = /* @__PURE__ */ createPluginsGetter(
+  intlayerNodePlugins,
+  [insertionPlugin, markdownPlugin, htmlPlugin]
+);

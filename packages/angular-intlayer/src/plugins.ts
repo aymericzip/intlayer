@@ -1,24 +1,16 @@
 import { signal, untracked } from '@angular/core';
-import { editor, internationalization } from '@intlayer/config/built';
+import { editor } from '@intlayer/config/built';
 import {
   bindInsertedValues,
-  conditionPlugin,
+  createPluginsGetter,
   type DeepTransformContent as DeepTransformContentCore,
-  enumerationPlugin,
   fallbackPlugin,
-  filePlugin,
-  genderPlugin,
   getInsertion,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
   isInterpolableWrapperNode,
   type MergedTextFields,
-  nestedPlugin,
   type Plugins,
-  pluralPlugin,
-  resolveInterpreterLocale,
-  selectPlugin,
   transformInterpolableNode,
-  translationPlugin,
 } from '@intlayer/core/interpreter';
 import type { MarkdownContent } from '@intlayer/core/markdown';
 import { compile, getMarkdownMetadata } from '@intlayer/core/markdown';
@@ -544,7 +536,10 @@ export type DeepTransformContent<
   L extends LocalesValues = DeclaredLocales,
 > = DeepTransformContentCore<T, IInterpreterPluginState, L>;
 
-const pluginsCache = new Map<string, Plugins[]>();
+const getCachedPlugins = /* @__PURE__ */ createPluginsGetter(
+  intlayerNodePlugins,
+  [insertionPlugin, markdownPlugin, htmlPlugin]
+);
 
 /**
  * Get the plugins array for Angular content transformation.
@@ -553,44 +548,11 @@ const pluginsCache = new Map<string, Plugins[]>();
 export const getPlugins = (
   locale?: LocalesValues,
   fallback: boolean = true
-): Plugins[] => {
-  const currentLocale = resolveInterpreterLocale(locale);
+): Plugins[] =>
   // Tracked read: called inside the dictionary `computed` of the hooks, so the
   // computed re-evaluates once the renderer chunk lands. The core interpreter
   // memoizes transformed content per plugin-array identity, and the transform
   // itself is lazy (property getters resolved from the template), so handing
   // out a fresh array is what discards the proxies built while pending and
   // gives every binding a new value to re-render.
-  const isRendererLoaded = markdownRendererModule() !== null;
-  const cacheKey = `${currentLocale}_${fallback}_${isRendererLoaded}`;
-
-  if (pluginsCache.has(cacheKey)) {
-    return pluginsCache.get(cacheKey)!;
-  }
-
-  const plugins = [
-    // First: most nodes are plain strings, which every other plugin rejects
-    intlayerNodePlugins,
-    translationPlugin(
-      currentLocale,
-      fallback ? internationalization.defaultLocale : undefined
-    ),
-    enumerationPlugin,
-    pluralPlugin(currentLocale),
-    conditionPlugin,
-    nestedPlugin(currentLocale),
-    filePlugin,
-    genderPlugin,
-    selectPlugin,
-    markdownPlugin,
-    htmlPlugin,
-    insertionPlugin,
-  ] as Plugins[];
-
-  // Plugins disabled at build time never match: skip them on every node
-  const enabledPlugins = plugins.filter((plugin) => plugin !== fallbackPlugin);
-
-  pluginsCache.set(cacheKey, enabledPlugins);
-
-  return enabledPlugins;
-};
+  getCachedPlugins(locale, fallback, String(markdownRendererModule() !== null));
