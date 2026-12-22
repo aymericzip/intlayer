@@ -1,30 +1,17 @@
-import { editor, internationalization } from '@intlayer/config/built';
+import { editor } from '@intlayer/config/built';
 import {
-  conditionPlugin,
+  createInsertionPlugin,
+  createPluginsGetter,
   type DeepTransformContent as DeepTransformContentCore,
-  enumerationPlugin,
   fallbackPlugin,
-  filePlugin,
-  genderPlugin,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
-  isInterpolableWrapperNode,
+  type InsertValues,
   type MergedTextFields,
-  nestedPlugin,
   type Plugins,
-  pluralPlugin,
-  resolveInsertedSelector,
-  resolveInterpreterLocale,
-  selectPlugin,
   splitInsertionTemplate,
-  transformInterpolableNode,
-  translationPlugin,
 } from '@intlayer/core/interpreter';
 import { getMarkdownMetadata } from '@intlayer/core/markdown';
-import type {
-  HTMLContent,
-  InsertionContent,
-  MarkdownContent,
-} from '@intlayer/core/transpiler';
+import type { HTMLContent, MarkdownContent } from '@intlayer/core/transpiler';
 import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
@@ -172,172 +159,22 @@ export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
   : never;
 
 /**
- * Split insertion string and join with Vue VNodes using shared core logic
+ * Joins the values to the template, as a fragment when one is a VNode
  */
-const splitAndJoinInsertion = (
-  template: string,
-  values: Record<string, string | number | VNode>
-): VNode | VNode[] => {
-  // Separate VNode values from primitives
-  const vNodeMap = new Map<string, VNode>();
-  const primitiveValues: Record<string, string | number> = {};
+const joinInsertion: InsertValues = (template, values) => {
+  const { isSimple, parts } = splitInsertionTemplate<VNodeChild>(
+    template,
+    values
+  );
 
-  for (const [key, value] of Object.entries(values)) {
-    if (typeof value === 'string' || typeof value === 'number') {
-      primitiveValues[key] = value;
-    } else {
-      // Store VNode for later reconstruction
-      vNodeMap.set(key, value);
-      // Use a placeholder string for template processing
-      primitiveValues[key] = `__VNODE_${key}__`;
-    }
-  }
-
-  const result = splitInsertionTemplate(template, primitiveValues);
-
-  // If there are VNodes, we need to process them
-  if (vNodeMap.size > 0) {
-    const parts: any[] = [];
-
-    if (result.isSimple) {
-      // Simple string replacement
-      const str = result.parts as string;
-      let lastIndex = 0;
-
-      for (const [key] of vNodeMap) {
-        const placeholder = `__VNODE_${key}__`;
-        const index = str.indexOf(placeholder);
-
-        if (index !== -1) {
-          if (index > lastIndex) {
-            parts.push(str.substring(lastIndex, index));
-          }
-          parts.push(vNodeMap.get(key)!);
-          lastIndex = index + placeholder.length;
-        }
-      }
-
-      if (lastIndex < str.length) {
-        parts.push(str.substring(lastIndex));
-      }
-
-      return h(Fragment, null, ...parts);
-    } else {
-      // Complex case with multiple parts
-      (result.parts as any[]).forEach((part) => {
-        if (typeof part === 'string') {
-          let remaining = part;
-
-          for (const [key] of vNodeMap) {
-            const placeholder = `__VNODE_${key}__`;
-            const idx = remaining.indexOf(placeholder);
-
-            if (idx !== -1) {
-              if (idx > 0) {
-                parts.push(remaining.substring(0, idx));
-              }
-              parts.push(vNodeMap.get(key)!);
-              remaining = remaining.substring(idx + placeholder.length);
-            }
-          }
-
-          if (remaining.length > 0) {
-            parts.push(remaining);
-          }
-        } else {
-          parts.push(part);
-        }
-      });
-
-      return h(Fragment, null, ...parts);
-    }
-  }
-
-  // No VNodes - use original logic
-  if (result.isSimple) {
-    return result.parts as any;
-  }
-
-  return h(Fragment, null, result.parts as any);
+  return isSimple ? parts : h(Fragment, null, parts as VNodeChild[]);
 };
 
 /** Insertion plugin for Vue. Handles component/node insertion. */
 export const insertionPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_INSERTION === 'false'
     ? fallbackPlugin
-    : {
-        id: 'insertion-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.INSERTION,
-        transform: (node: InsertionContent, props, deepTransformNode) => {
-          const newKeyPath: KeyPath[] = [
-            ...props.keyPath,
-            {
-              type: NodeTypes.INSERTION,
-            },
-          ];
-
-          const children = node[NodeTypes.INSERTION];
-
-          /** Insertion string plugin. Replaces string node with a component that render the insertion. */
-          const insertionStringPlugin: Plugins = {
-            id: 'insertion-string-plugin',
-            canHandle: (node) =>
-              typeof node === 'string' || isInterpolableWrapperNode(node),
-            transform: (node, subProps, deepTransformNode) => {
-              // `html()`/`markdown()` nodes carry their `{{ … }}` placeholders
-              // inside a raw string. Interpolate into that string, then re-run
-              // the transform so the html/markdown renderer applies afterwards.
-              // VNodes cannot be injected into a raw markup string, so string
-              // interpolation (not `splitAndJoinInsertion`) is used here.
-              if (isInterpolableWrapperNode(node)) {
-                return (values: {
-                  [K in InsertionContent['fields'][number]]: string | number;
-                }) =>
-                  transformInterpolableNode(
-                    node,
-                    values,
-                    subProps,
-                    props.plugins,
-                    deepTransformNode
-                  );
-              }
-
-              const transformedResult = deepTransformNode(node, {
-                ...subProps,
-                children: node,
-                plugins: (props.plugins ?? ([] as Plugins[])).filter(
-                  (plugin) => plugin.id !== 'intlayer-node-plugin'
-                ),
-              });
-
-              return (values: {
-                [K in InsertionContent['fields'][number]]:
-                  | string
-                  | number
-                  | VNode;
-              }) => {
-                const result = splitAndJoinInsertion(transformedResult, values);
-
-                return deepTransformNode(result, {
-                  ...subProps,
-                  plugins: props.plugins,
-                  children: result,
-                });
-              };
-            },
-          };
-
-          const result = deepTransformNode(children, {
-            ...props,
-            children,
-            keyPath: newKeyPath,
-            plugins: [insertionStringPlugin, ...(props.plugins ?? [])],
-          });
-
-          return resolveInsertedSelector(children, result);
-        },
-      };
+    : /* @__PURE__ */ createInsertionPlugin(joinInsertion);
 
 /**
  * MARKDOWN PLUGIN
@@ -607,46 +444,11 @@ export type DeepTransformContent<
   L extends LocalesValues = DeclaredLocales,
 > = DeepTransformContentCore<T, IInterpreterPluginState, L>;
 
-const pluginsCache = new Map<string, Plugins[]>();
-
 /**
  * Get the plugins array for Vue content transformation.
- * This function is used by both getIntlayer and getDictionary to ensure consistent plugin
+ * This function is used by both getIntlayer and getDictionary to ensure consistent plugin configuration.
  */
-export const getPlugins = (
-  locale?: LocalesValues,
-  fallback: boolean = true
-): Plugins[] => {
-  const currentLocale = resolveInterpreterLocale(locale);
-  const cacheKey = `${currentLocale}_${fallback}`;
-
-  if (pluginsCache.has(cacheKey)) {
-    return pluginsCache.get(cacheKey)!;
-  }
-
-  const plugins = [
-    // First: most nodes are plain strings, which every other plugin rejects
-    intlayerNodePlugins,
-    translationPlugin(
-      currentLocale,
-      fallback ? internationalization.defaultLocale : undefined
-    ),
-    enumerationPlugin,
-    pluralPlugin(currentLocale),
-    conditionPlugin,
-    nestedPlugin(currentLocale),
-    filePlugin,
-    genderPlugin,
-    selectPlugin,
-    insertionPlugin,
-    markdownPlugin,
-    htmlPlugin,
-  ] as Plugins[];
-
-  // Plugins disabled at build time never match: skip them on every node
-  const enabledPlugins = plugins.filter((plugin) => plugin !== fallbackPlugin);
-
-  pluginsCache.set(cacheKey, enabledPlugins);
-
-  return enabledPlugins;
-};
+export const getPlugins = /* @__PURE__ */ createPluginsGetter(
+  intlayerNodePlugins,
+  [insertionPlugin, markdownPlugin, htmlPlugin]
+);
