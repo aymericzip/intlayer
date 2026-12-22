@@ -18,9 +18,9 @@ import { intlayerPrune } from './intlayerPrunePlugin';
  */
 
 // The minify plugin logs its editor warning through `runOnce`, which writes a
-// lock file under `${baseDir}/.intlayer/cache`, so the base dir must be
-// writable.
+// lock file under `system.cacheDir`, so the base dir must be writable.
 const BASE_DIR = mkdtempSync(join(tmpdir(), 'intlayer-editor-optimization-'));
+const CACHE_DIR = `${BASE_DIR}/.intlayer/cache`;
 const DICTIONARIES_DIR = `${BASE_DIR}/.intlayer/dictionary`;
 const DYNAMIC_DICTIONARIES_DIR = `${BASE_DIR}/.intlayer/dynamic_dictionary`;
 const FETCH_DICTIONARIES_DIR = `${BASE_DIR}/.intlayer/fetch_dictionary`;
@@ -49,6 +49,7 @@ const createConfig = (editorEnabled: boolean): IntlayerConfig =>
     log: { mode: 'disabled' },
     system: {
       baseDir: BASE_DIR,
+      cacheDir: CACHE_DIR,
       dictionariesDir: DICTIONARIES_DIR,
       dynamicDictionariesDir: DYNAMIC_DICTIONARIES_DIR,
       fetchDictionariesDir: FETCH_DICTIONARIES_DIR,
