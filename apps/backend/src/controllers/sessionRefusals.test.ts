@@ -69,6 +69,7 @@ vi.doMock('@services/dictionary.service', () =>
   createServiceModule(
     'createDemoDictionaries',
     'findDictionaries',
+    'findDictionarySummaries',
     'getDictionaryByKey',
     'getDictionariesByKeys',
     'getDictionaryById',
@@ -150,6 +151,8 @@ type Refusal = [
   options?: {
     /** The project must belong to the organization. */
     isProjectInOrganization?: true;
+    /** For the Intlayer team only, whatever the permissions. */
+    isAdminOnly?: true;
     body?: object;
     /** Code of a missing project. */
     missingProjectCode?: string;
@@ -308,6 +311,7 @@ const REFUSALS: Refusal[] = [
     'deleteOrganizationByIdAdmin',
     [],
     ['organization:admin', { targetOrganizations: [document] }],
+    { isAdminOnly: true },
   ],
   [
     organizationController,
@@ -374,8 +378,14 @@ const REFUSALS: Refusal[] = [
     'deleteProjectByIdAdmin',
     [],
     ['project:admin', { targetProjectIds: ['document'] }],
+    { isAdminOnly: true },
   ],
-  [projectController, 'getCIConfiguration', ['project', 'user']],
+  [
+    projectController,
+    'getCIConfiguration',
+    ['project', 'user'],
+    ['project:read', { targetProjects: [project] }],
+  ],
   [
     projectController,
     'pushCIConfiguration',
@@ -499,6 +509,9 @@ describe.each(
   REFUSALS.map((refusal) => [refusal[1], refusal] as [string, Refusal])
 )('%s refusals', (_handlerName, refusal) => {
   const [, , requiredValues, permission, options] = refusal;
+  const allowedSession = options?.isAdminOnly
+    ? { ...session, roles: ['admin'] }
+    : session;
 
   beforeEach(() => {
     permissionChecks.length = 0;
@@ -544,18 +557,29 @@ describe.each(
     });
   }
 
+  if (options?.isAdminOnly) {
+    it('refuses the administrator of an organization', async () => {
+      const organizationAdminSession = { ...session, roles: ['org_admin'] };
+
+      expect(await callHandler(refusal, organizationAdminSession)).toEqual([
+        403,
+        'PERMISSION_DENIED',
+      ]);
+    });
+  }
+
   if (permission) {
     it('refuses a denied permission, checked with its targets', async () => {
       isPermissionGranted = false;
 
-      expect(await callHandler(refusal, session)).toEqual([
+      expect(await callHandler(refusal, allowedSession)).toEqual([
         403,
         'PERMISSION_DENIED',
       ]);
       expect(permissionChecks).toEqual([
         {
           permission: permission[0],
-          context: { ...session, ...permission[1] },
+          context: { ...allowedSession, ...permission[1] },
         },
       ]);
     });
@@ -565,10 +589,13 @@ describe.each(
     callService = () => {
       throw new GenericError('TAG_NOT_FOUND');
     };
-    expect(await callHandler(refusal, session)).toEqual([404, 'TAG_NOT_FOUND']);
+    expect(await callHandler(refusal, allowedSession)).toEqual([
+      404,
+      'TAG_NOT_FOUND',
+    ]);
 
     callService = () => Promise.reject(new Error('unexpected'));
-    const [status, code] = await callHandler(refusal, session);
+    const [status, code] = await callHandler(refusal, allowedSession);
     expect(status).toBe(500);
     expect(code).not.toBe('TAG_NOT_FOUND');
   });

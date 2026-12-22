@@ -23,7 +23,11 @@ import {
   type PaginatedResponse,
   type ResponseData,
 } from '@utils/responseData';
-import { assertPermission, requireSession } from '@utils/sessionGuards';
+import {
+  assertAdmin,
+  assertPermission,
+  requireSession,
+} from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import type { Types } from 'mongoose';
@@ -829,16 +833,6 @@ export const deleteOrganization = async (
     );
   }
 
-  const projects = await projectService.findProjects({
-    organizationId: organization.id,
-  });
-
-  if (projects.length > 0) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECTS_EXIST', {
-      organizationId: organization.id,
-    });
-  }
-
   if (
     !hasPermission(
       roles || [],
@@ -849,6 +843,16 @@ export const deleteOrganization = async (
     })
   ) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
+  }
+
+  const projects = await projectService.findProjects({
+    organizationId: organization.id,
+  });
+
+  if (projects.length > 0) {
+    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECTS_EXIST', {
+      organizationId: organization.id,
+    });
   }
 
   // CLI sessions (`intlayer login`, MCP) cannot delete from here
@@ -963,6 +967,9 @@ export const deleteOrganizationByIdAdmin = async (
   const { organizationId } = request.params;
 
   try {
+    // Skips the checks of `deleteOrganization`: for the Intlayer team only
+    assertAdmin(request.session);
+
     const organization =
       await organizationService.getOrganizationById(organizationId);
 
@@ -976,6 +983,10 @@ export const deleteOrganizationByIdAdmin = async (
     assertPermission(request.session, 'organization:admin', {
       targetOrganizations: [organization],
     });
+
+    if (organization.plan?.subscriptionId) {
+      await cancelSubscriptionBeforeDeletion(organization.plan.subscriptionId);
+    }
 
     const deletedOrganization =
       await organizationService.deleteOrganizationById(organization.id);

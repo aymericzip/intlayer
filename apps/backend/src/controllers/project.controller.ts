@@ -17,6 +17,7 @@ import {
 import { setActiveSessionContext } from '@services/session.service';
 import * as userService from '@services/user.service';
 import * as webhooksService from '@services/webhook.service';
+import { requireDictionaryEnvironmentFilter } from '@utils/environmentAccess';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import type { FiltersAndPagination } from '@utils/filtersAndPagination/getFiltersAndPaginationFromBody';
 import {
@@ -38,6 +39,7 @@ import {
   type ResponseData,
 } from '@utils/responseData';
 import {
+  assertAdmin,
   assertPermission,
   assertProjectInOrganization,
   requireSession,
@@ -137,7 +139,10 @@ export const getProjectInsights = async (
     const { project } = requireSession(request, 'project', 'user');
 
     const dictionaries = await findDictionaries(
-      { projectIds: project.id },
+      {
+        projectIds: project.id,
+        ...requireDictionaryEnvironmentFilter(request.session),
+      },
       0,
       INSIGHTS_DICTIONARY_LIMIT,
       undefined,
@@ -1242,6 +1247,10 @@ export const deleteProjectByIdAdmin = async (
   const { projectId } = request.params;
 
   try {
+    // Deletes the project of any organization: the policies of the other roles
+    // only know the project of the session
+    assertAdmin(request.session);
+
     const project = await projectService.getProjectById(projectId);
 
     if (!project) {
@@ -1507,6 +1516,9 @@ export const getCIConfiguration = async (
 ): Promise<void> => {
   try {
     const { project, user } = requireSession(request, 'project', 'user');
+    assertPermission(request.session, 'project:read', {
+      targetProjects: [project],
+    });
 
     const ciStatus = await ciService.getCIStatus(project, user.id);
 

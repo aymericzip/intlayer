@@ -93,3 +93,14 @@ export const assertPermission = <RequiredPermission extends Permission>(
     throw new GenericError('PERMISSION_DENIED');
   }
 };
+
+/**
+ * Checks that the user belongs to the Intlayer team.
+ *
+ * @throws GenericError `PERMISSION_DENIED`.
+ */
+export const assertAdmin = (session: Session | null | undefined): void => {
+  if (!session?.roles?.includes('admin')) {
+    throw new GenericError('PERMISSION_DENIED');
+  }
+};
