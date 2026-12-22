@@ -9,6 +9,7 @@ import type {
   DatabaseScope,
 } from '@/types/database.types';
 import { listChangesSince, settleInterruptedWork } from './databaseJob.service';
+import { getScopeKey } from './scopeFilter';
 
 /** Interval between two reads of the changes of a scope. */
 const CHANGES_POLL_INTERVAL_MS = 1_000;
@@ -34,9 +35,6 @@ type EventFeed = {
 };
 
 const feeds = new Map<string, EventFeed>();
-
-const getScopeKey = (scope: DatabaseScope): string =>
-  `${scope.projectId.toHexString()}:${scope.environmentId?.toHexString() ?? 'production'}`;
 
 /** Events of changed jobs and migrations, oldest first. */
 const toEvents = (
