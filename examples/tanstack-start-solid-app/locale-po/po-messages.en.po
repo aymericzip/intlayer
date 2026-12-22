@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "headline"
+msgstr "Translations can live in gettext catalogs"
+
+msgid "tooling"
+msgstr "Edited by translators with Poedit or Weblate"

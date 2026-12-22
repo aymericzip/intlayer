@@ -4,25 +4,38 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun check && vite build",
+    "build": "bun run typecheck && vite build && vite build --ssr src/entry-server.ts --outDir dist-ssr && node scripts/prerender.ts",
+    "typecheck": "vue-tsc --build",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
-    "start": "intlayer live 3003:4003 --with 'vite preview --port 4003 --strictPort'",
-    "start:editor": "bun intlayer-editor start --with 'vite dev'"
+    "start": "bun intlayer live 3001:4173 --with 'vite preview --port 4173 --strictPort'",
+    "start:editor": "bun intlayer-editor start -e development --with 'vite dev'",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/vue-i18n": "workspace:*",
     "intlayer": "workspace:*",
+    "shiki": "4.6.1",
     "vue": "3.5.48",
+    "vue-i18n": "11.5.2",
     "vue-intlayer": "workspace:*",
-    "vue-router": "5.7.6"
+    "vue-router": "5.7.6",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@intlayer/ai": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
     "@types/node": "^26",
     "@vitejs/plugin-vue": "6.1.2",
     "@vue/tsconfig": "0.9.1",
     "intlayer-editor": "workspace:*",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
     "vite": "8.4.4",
     "vite-intlayer": "workspace:*",
-    "vue-demi": "0.14.10"
+    "vue-tsc": "3.4.3"
   }
 }

@@ -8,6 +8,14 @@ repository = "https://github.com/aymericzip/intlayer"
 
 [language_servers.intlayer-lsp]
 name = "Intlayer LS"
-languages = ["TypeScript", "TSX", "JavaScript", "JSX", "Vue.js", "Astro", "Svelte"]
+languages = [
+  "TypeScript",
+  "TSX",
+  "JavaScript",
+  "JSX",
+  "Vue.js",
+  "Astro",
+  "Svelte",
+]
 
 [context_servers.intlayer]

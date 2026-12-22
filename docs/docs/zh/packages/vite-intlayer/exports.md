@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: vite-intlayer 包文档
 description: 用于 Intlayer 的 Vite 插件，提供字典别名和监听器。
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "移除 vite-intlayer 并未导出的 `CompatCallerConfig`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "移除已弃用的导出"
@@ -70,4 +73,3 @@ import { ... } from "vite-intlayer";
 | `IntlayerPluginOptions`      | `intlayer()` 接受的选项。扩展 `GetConfigurationOptions`，添加 `compatCallers` 和 `proxy`。         |
 | `IntlayerProxyPluginOptions` | `intlayerProxy()` 和 `createIntlayerProxyHandler()` 接受的选项。包括 `ignore` 和 `configOptions`。 |
 | `IntlayerCompilerOptions`    | `intlayerCompiler()` 接受的选项。包括 `configOptions` 和 `compilerConfig`。                        |
-| `CompatCallerConfig`         | 从 `@intlayer/babel` 重新导出。描述用于字段使用分析的 compat-adapter 调用者模式。                  |

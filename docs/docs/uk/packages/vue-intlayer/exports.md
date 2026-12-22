@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Документація пакета vue-intlayer
 description: Інтеграція Intlayer, специфічна для Vue, що надає плагіни та composables для Vue-застосунків.
@@ -15,6 +15,9 @@ slugs:
   - vue-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Другий аргумент кожного хука читання може бути функцією, що повертає локаль або селектор"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Додано утиліту usePathname"
@@ -67,6 +70,8 @@ import "vue-intlayer";
 | `useRewriteURL`        | Composable на стороні клієнта для керування переписуванням URL. Автоматично оновлює URL, якщо існує локалізоване правило переписування. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/vue-intlayer/useRewriteURL.md) |
 | `useIntl`              | Повертає об'єкт Intl для поточної локалі.                                                                                               | -                                                                                                                     |
 | `useLoadDynamic`       | Composable для завантаження динамічних словників.                                                                                       | -                                                                                                                     |
+
+> Другий аргумент `useIntlayer` і `useDictionary` може бути функцією, що повертає локаль або селектор: Vue викликає її у своїй реактивній області. Також приймається ref. Див. [Реактивний селектор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/variants.md).
 
 ### Функції
 

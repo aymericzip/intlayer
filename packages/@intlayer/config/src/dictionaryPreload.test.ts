@@ -258,8 +258,17 @@ export default ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER};
 type PreloadRuntime = {
   registerDictionaryPreload: (
     chunkUrl: string,
-    loaderMap: Record<string, unknown>
+    loaderMap: Record<string, unknown>,
+    isRemote?: boolean
   ) => void;
+  registerDictionaryReadPreload: (
+    chunkUrl: string,
+    loaderMap: Record<string, unknown>,
+    dictionaryKey: string,
+    localeOrSelector?: unknown
+  ) => void;
+  awaitStartupDictionaries: () => Promise<unknown> | undefined;
+  enableStartupLoads: () => void;
   awaitDictionaryPreloads: <T>(
     modulePromise: Promise<T>,
     dependencies?: DictionaryChunkDependencies
@@ -283,7 +292,19 @@ const createRuntime = async (): Promise<PreloadRuntime> => {
   const localeModule = asModule(
     'export const getPreloadLocale = () => globalThis.testPreloadLocale;'
   );
-  const runtime = buildDictionaryPreloadRuntime(localeModule);
+  // Stand-in resolving a read to the loader its variant names
+  const dynamicReadModule = asModule(
+    `export const setDictionaryLocaleLoader = (loader) => { globalThis.testLocaleLoader = loader; };
+export const resolveDictionaryRead = ({ localeOrSelector, contextLocale }) => ({ locale: contextLocale, selector: localeOrSelector });
+export const getDynamicChunks = (loaderMap, key, locale, selector) => {
+  const loader = loaderMap[locale][selector?.variant ?? 'default'];
+  return [{ loader, preloaded: loader.loaded }];
+};`
+  );
+  const runtime = buildDictionaryPreloadRuntime(
+    localeModule,
+    dynamicReadModule
+  );
   vi.stubGlobal('window', {});
   vi.stubGlobal('document', {});
   vi.stubGlobal('testPreloadLocale', 'fr');
@@ -470,6 +491,48 @@ describe('buildDictionaryPreloadRuntime', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(loaders.fr).toBe(originalLoader);
+  });
+
+  it('holds the page entry until its bundled dictionaries are loaded', async () => {
+    const runtime = await createRuntime();
+    const dictionary = createDeferred<string>();
+    const loaders = { fr: () => dictionary.promise };
+    runtime.registerDictionaryPreload(targetUrl, loaders);
+    // A live server never holds up the page
+    runtime.registerDictionaryPreload(
+      targetUrl,
+      { fr: () => new Promise(() => undefined) },
+      true
+    );
+
+    // Bindings that keep the server markup never enable the wait
+    expect(runtime.awaitStartupDictionaries()).toBeUndefined();
+
+    runtime.enableStartupLoads();
+    const startup = runtime.awaitStartupDictionaries();
+    dictionary.resolve('bonjour');
+    await startup;
+
+    expect(loaders).toHaveProperty(PRELOADED_DYNAMIC_KEY, {
+      locale: 'fr',
+      dictionary: 'bonjour',
+    });
+    expect(runtime.awaitStartupDictionaries()).toBeUndefined();
+  });
+
+  it('keeps the chunk of a preloaded read on its loader, for the page and lazy imports', async () => {
+    const runtime = await createRuntime();
+    runtime.enableStartupLoads();
+    const createLoader = () => vi.fn(async () => 'bonjour');
+    const loaders = { fr: { default: createLoader(), promo: createLoader() } };
+    runtime.registerDictionaryReadPreload(targetUrl, loaders, 'hero', {
+      variant: 'promo',
+    });
+    await runtime.awaitDictionaryPreloads(Promise.resolve({}), dependencies);
+
+    expect(loaders.fr.promo).toHaveProperty('loaded', 'bonjour');
+    expect(loaders.fr.default).not.toHaveBeenCalled();
+    expect(runtime.awaitStartupDictionaries()).toBeUndefined();
   });
 
   it('lets the reader retry failed dictionary loads and preserves import failures', async () => {

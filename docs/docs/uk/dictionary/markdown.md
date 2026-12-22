@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Markdown-контент в Intlayer"
 description: "Оголошуйте перекладений Markdown в Intlayer через md() або файли .content.md і рендерте його власними компонентами в будь-якому фреймворку."
@@ -20,6 +20,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "Дозволити попередній синтаксичний аналіз AST Markdown для SSR / гідратації"
@@ -449,18 +452,20 @@ Intlayer надає два незалежні способи рендеринг�
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular використовує директиву `[innerHTML]` для рендерингу вмісту Markdown.
+    Angular рендерить Markdown-контент через `[innerHTML]` і `useTrustedHTML()`: ваші кастомні теги зберігаються й рендеряться вашими компонентами. Див. [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1122,41 +1127,42 @@ Intlayer надає два незалежні способи рендеринг�
   </Tab>
   <Tab label="Angular" value="angular">
 
+    Зареєструйте компоненти тегів Markdown, стандартних або власних, через `provideIntlayerMarkdownComponents`. Кожен повертає HTML. Вони рендерять вузли, які ви передаєте в `useTrustedHTML()`.
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
+    > Підтримується MDX, будь-яка назва компонента, яка використовується всередині вашого Markdown (наприклад `<MyCustomComponent />`), зіставляється з цими компонентами. Див. [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/angular-intlayer/useTrustedHTML.md).
 
-    > Підтримується MDX, будь-яка назва компонента, яка використовується всередині вашого Markdown (наприклад, `<MyCustomJSXComponent />`), розпізнається відповідно до карти `components`.
-
-    Ви також можете використовувати власний рендерер markdown:
+    Ви також можете використовувати власний рендерер markdown, функцію, яка повертає HTML:
 
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          },
-        }),
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
       ],
     };
     ```
-
-    > Динамічний імпорт вашого рендерера Markdown, чудовий спосіб зменшити розмір бандлу вашого додатка.
 
   </Tab>
   <Tab label="Remix" value="remix">

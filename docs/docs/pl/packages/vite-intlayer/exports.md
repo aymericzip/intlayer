@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: Dokumentacja pakietu vite-intlayer
 description: Wtyczka Vite dla Intlayer, dostarczająca aliasy słowników i obserwatory.
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Usunięto `CompatCallerConfig`, którego vite-intlayer nie eksportuje"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Usunięcie przestarzałych eksportów"
@@ -70,4 +73,3 @@ import "vite-intlayer";
 | `IntlayerPluginOptions`      | Opcje akceptowane przez `intlayer()`. Rozszerza `GetConfigurationOptions` o `compatCallers` i `proxy`.          |
 | `IntlayerProxyPluginOptions` | Opcje akceptowane przez `intlayerProxy()` i `createIntlayerProxyHandler()`. Zawiera `ignore` i `configOptions`. |
 | `IntlayerCompilerOptions`    | Opcje akceptowane przez `intlayerCompiler()`. Zawiera `configOptions` i `compilerConfig`.                       |
-| `CompatCallerConfig`         | Re-export z `@intlayer/babel`. Opisuje wzorzec compat-adapter caller do analizy użycia pól.                     |

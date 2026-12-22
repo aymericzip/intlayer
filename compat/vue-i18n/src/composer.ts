@@ -10,6 +10,9 @@ import type {
 import {
   type ComputedRef,
   computed,
+  getCurrentInstance,
+  type InjectionKey,
+  provide,
   reactive,
   ref,
   type WritableComputedRef,
@@ -26,6 +29,7 @@ import {
   parseTranslateArguments,
   resolveVueMessage,
 } from './resolveVueMessage';
+import { getVueI18nPlugins } from './vueChoice';
 
 /**
  * Dictionary key used for keys that carry no explicit namespace and are not
@@ -42,7 +46,8 @@ const lookupInDictionary = (
   try {
     const dictionary = getIntlayer(
       dictionaryKey as DictionaryKeys,
-      locale as LocalesValues
+      locale as LocalesValues,
+      getVueI18nPlugins(locale as LocalesValues)
     );
     const value = navigatePath(dictionary, path);
     if (value !== undefined && value !== null) return value;
@@ -171,6 +176,16 @@ export type ComposerContext = {
   availableLocales: string[];
   /** `useI18n({ namespace })` dictionary, else the root scope. */
   namespace?: string;
+  /**
+   * Reads the value of a key in a locale. Defaults to the dictionary
+   * registry; `useDictionary` reads the dictionary the build passed it.
+   */
+  lookup?: (locale: string, key: string) => unknown;
+  /**
+   * True while the messages are still loading (dynamic import mode): `t`
+   * then renders nothing, instead of the key and a missing warning.
+   */
+  isLoading?: () => boolean;
   /** The global composer of `createI18n`, or a `useI18n` local one. */
   isGlobal: boolean;
   options: ComposerOptions;
@@ -191,6 +206,8 @@ export const createComposer = ({
   locale,
   availableLocales,
   namespace,
+  lookup = (lookupLocale, key) => lookupRaw(lookupLocale, namespace, key),
+  isLoading = () => false,
   isGlobal,
   options,
 }: ComposerContext) => {
@@ -233,6 +250,8 @@ export const createComposer = ({
 
   /** Translates a key with vue-i18n's polymorphic argument list. */
   const translate = (key: string, ...args: unknown[]): string => {
+    if (isLoading()) return '';
+
     const {
       values,
       count,
@@ -258,7 +277,7 @@ export const createComposer = ({
         ? (postTranslationHandler(translated, key) as string)
         : translated;
 
-    const rawValue = lookupRaw(targetLocale, namespace, key);
+    const rawValue = lookup(targetLocale, key);
     if (rawValue !== undefined) return applyPostTranslation(resolve(rawValue));
 
     const fallbackValue = fallbackMessages?.[targetLocale]
@@ -374,10 +393,8 @@ export const createComposer = ({
     t: translate,
     tc: translate,
     te: (key: string, localeOverride?: string): boolean =>
-      lookupRaw(localeOverride ?? currentLocale(), namespace, key) !==
-      undefined,
-    tm: (key: string): unknown =>
-      lookupRaw(currentLocale(), namespace, key) ?? {},
+      lookup(localeOverride ?? currentLocale(), key) !== undefined,
+    tm: (key: string): unknown => lookup(currentLocale(), key) ?? {},
     rt: (message: unknown, ...args: unknown[]): string => {
       const { values, count } = parseTranslateArguments(args);
       return resolveVueMessage(
@@ -454,3 +471,17 @@ export const createComposer = ({
 };
 
 export type CompatComposer = ReturnType<typeof createComposer>;
+
+/**
+ * The composer of the nearest component that called `useI18n` with local
+ * options: `<i18n-t>`, `<i18n-n>` and `<i18n-d>` format with it, as
+ * vue-i18n's `scope: 'parent'` does.
+ */
+export const LOCAL_COMPOSER_KEY: InjectionKey<CompatComposer> = Symbol(
+  'vue-i18n local composer'
+);
+
+/** Hands a local composer to the components rendered below the caller. */
+export const provideLocalComposer = (composer: CompatComposer): void => {
+  if (getCurrentInstance()) provide(LOCAL_COMPOSER_KEY, composer);
+};

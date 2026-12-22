@@ -1,67 +1,15 @@
-import * as http from 'node:http';
-import { intlayer, useIntlayer, useLocale } from 'remix-intlayer';
-import { createRequestListener } from 'remix/node-fetch-server';
-import { createHtmlResponse } from 'remix/response/html';
-import { createRouter } from 'remix/router';
-import { routes } from './routes';
-import { renderAboutPage } from './views/about';
-import { renderHomePage } from './views/home';
+import { prepareHighlighter } from './components/ui/CodeBlock';
+import { router } from './router';
+
+const port = Number(process.env.PORT ?? 4207);
+
+// Every grammar is ready before the first page highlights its snippets
+await prepareHighlighter();
 
 /**
- * Initialize Remix 3 router with the Intlayer middleware.
- *
- * The middleware handles the locale routing (`/about` → `/fr/about` redirect
- * for a French visitor, `/fr/about` served from the `about` route, `/en/about`
- * → `/about`) and exposes the resolved locale to the hooks below.
+ * Bun serves the router. In production, run `bun run build` first (the
+ * dictionaries and the stylesheet), then `NODE_ENV=production bun src/server.ts`.
  */
-export const router = createRouter({
-  middleware: [intlayer()],
-});
+Bun.serve({ port, fetch: (request) => router.fetch(request) });
 
-/**
- * Map defined routes to their corresponding actions.
- */
-router.map(routes, {
-  actions: {
-    home() {
-      return createHtmlResponse(renderHomePage());
-    },
-    about() {
-      return createHtmlResponse(renderAboutPage());
-    },
-    apiGreeting() {
-      const { locale } = useLocale();
-      const home = useIntlayer('home');
-      return Response.json({
-        success: true,
-        locale,
-        message: home.title,
-        timestamp: new Date().toISOString(),
-      });
-    },
-  },
-});
-
-// Runtime-agnostic: start Node.js HTTP server if run in Node directly
-const PORT = Number(process.env.PORT || 3000);
-
-if (
-  typeof (process.versions as any)?.bun === 'undefined' &&
-  process.env.NODE_ENV !== 'test'
-) {
-  const server = http.createServer(
-    createRequestListener((request) => router.fetch(request))
-  );
-  server.listen(PORT, () => {
-    console.log(
-      `🚀 Remix 3 + Intlayer server running at http://localhost:${PORT}`
-    );
-  });
-}
-
-export default {
-  port: PORT,
-  fetch(request: Request) {
-    return router.fetch(request);
-  },
-};
+console.info(`Intlayer showcase on Remix 3: http://localhost:${port}`);

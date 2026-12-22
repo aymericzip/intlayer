@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 9
 title: "SvelteKit i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong SvelteKit: định tuyến locale bằng hooks, nội dung dịch trong hàm load và component, hreflang và sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Chạy proxy locale trong `hooks.server.ts` với `createIntlayerWebProxyHandler` và cập nhật hướng dẫn lên SvelteKit 3"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Dùng content rules thay vì `contentDir` và `compiler.output`"
@@ -136,7 +139,6 @@ Xem [Application Template](https://github.com/aymericzip/intlayer-sveltekit-temp
 │   ├── app.html
 │   ├── hooks.server.ts
 │   ├── lib
-│   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
 │   ├── params.ts                 # SvelteKit 2: params/locale.ts
@@ -161,7 +163,6 @@ Xem [Application Template](https://github.com/aymericzip/intlayer-sveltekit-temp
 ├── static
 │   ├── favicon.svg
 │   └── robots.txt
-├── svelte.config.js
 ├── tsconfig.json
 └── vite.config.ts
 ```
@@ -258,14 +259,20 @@ export default config;
 Cập nhật `vite.config.ts` của bạn để bao gồm plugin Intlayer. Plugin này xử lý việc transpile các file nội dung của bạn.
 
 ```typescript fileName="vite.config.ts"
+import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer(), sveltekit()], // thứ tự quan trọng, Intlayer nên được đặt trước SvelteKit
+  plugins: [
+    intlayer(), // thứ tự quan trọng, Intlayer nên được đặt trước SvelteKit
+    sveltekit({ adapter: adapter() }), // SvelteKit 3: các tùy chọn của svelte.config.js
+  ],
 });
 ```
+
+> SvelteKit 3 đọc các tùy chọn (`adapter`, `prerender`…) từ `sveltekit({...})` và từ chối file `svelte.config.js`, còn `tsconfig.json` extend `$app/tsconfig`. Với SvelteKit 2, giữ các tùy chọn trong `svelte.config.js`, gọi `sveltekit()` không có tham số và extend `./.svelte-kit/tsconfig.json`.
 
 </Step>
 <Step number={5} title="Khai báo Nội dung của bạn">
@@ -325,8 +332,6 @@ Các bước sau đây hướng dẫn cách thiết lập routing dựa trên lo
 └─── src
     ├── app.d.ts                  # Định nghĩa kiểu locale
     ├── hooks.server.ts           # Quản lý routing theo locale
-    ├── lib
-    │   └── getLocale.ts          # Kiểm tra locale từ header, cookies
     ├── params.ts                 # Định nghĩa tham số locale (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # Bao bọc trong nhóm route để đặt locale
@@ -343,95 +348,91 @@ Các bước sau đây hướng dẫn cách thiết lập routing dựa trên lo
 </Step>
 <Step number={8} title="Xử lý phát hiện locale phía Server">
 
-Trong SvelteKit, server cần biết locale của người dùng để render nội dung chính xác trong SSR. Chúng ta sử dụng `hooks.server.ts` để phát hiện locale từ URL hoặc cookies.
+Server cần locale để render đúng nội dung trong SSR. Prefix của URL quyết định locale: `/fr/about` hiển thị bằng tiếng Pháp, cho cả người truy cập lẫn crawler. Với URL không có prefix, proxy Intlayer đọc locale đã lưu (cookie) hoặc header `Accept-Language` rồi redirect, ví dụ từ `/about` sang `/fr/about` cho người truy cập tiếng Pháp.
 
-Tạo hoặc chỉnh sửa `src/hooks.server.ts`:
+Plugin Vite `intlayer()` chạy proxy này trên server dev. Trên server production, hãy chạy nó trong `src/hooks.server.ts` với `createIntlayerWebProxyHandler`:
 
 ```typescript fileName="src/hooks.server.ts"
-import type { Handle } from "@sveltejs/kit";
-import { getLocalizedUrl } from "intlayer";
-import { getLocale } from "$lib/getLocale";
-
-export const handle: Handle = async ({ event, resolve }) => {
-  const detectedLocale = getLocale(event);
-
-  // Kiểm tra xem đường dẫn hiện tại đã bắt đầu bằng một locale chưa (ví dụ: /fr, /en)
-  const pathname = event.url.pathname;
-  const targetPathname = getLocalizedUrl(pathname, detectedLocale);
-
-  // Nếu KHÔNG có locale trong URL (ví dụ: người dùng truy cập "/"), chuyển hướng họ
-  if (targetPathname !== pathname) {
-    return new Response(undefined, {
-      headers: { Location: targetPathname },
-      status: 307, // Chuyển hướng tạm thời
-    });
-  }
-
-  return resolve(event, {
-    transformPageChunk: ({ html }) => html.replace("%lang%", detectedLocale),
-  });
-};
-```
-
-Sau đó, tạo một helper để lấy locale của người dùng từ request event:
-
-```typescript fileName="src/lib/getLocale.ts"
+import { building, dev } from "$app/env";
+import * as builtConfiguration from "@intlayer/config/built";
+import type { Handle } from "@sveltejs/kit/hooks";
 import {
   defaultLocale,
-  getLocaleFromStorageServer,
-  localeDetector,
-  type Locale,
+  getHTMLTextDir,
+  getLocaleFromPath,
+  getLocaleLang,
 } from "intlayer";
-import type { RequestEvent } from "@sveltejs/kit";
+import { createIntlayerWebProxyHandler } from "vite-intlayer/web-proxy-handler";
 
-/**
- * Lấy ngôn ngữ của người dùng từ sự kiện request.
- * Hàm này được sử dụng trong hook `handle` tại `src/hooks.server.ts`.
- *
- * Đầu tiên, nó cố gắng lấy ngôn ngữ từ bộ nhớ Intlayer (cookies hoặc header tùy chỉnh).
- * Nếu không tìm thấy ngôn ngữ, nó sẽ dùng phương pháp thương lượng "Accept-Language" của trình duyệt.
- *
- * @param event - Sự kiện request từ SvelteKit
- * @returns Ngôn ngữ của người dùng
- */
-export const getLocale = (event: RequestEvent): Locale => {
-  // Cố gắng lấy ngôn ngữ từ bộ nhớ Intlayer (Cookies hoặc headers)
-  const storedLocale = getLocaleFromStorageServer({
-    // Truy cập cookies của SvelteKit
-    getCookie: (name: string) => event.cookies.get(name) ?? null,
-    // Truy cập headers của SvelteKit
-    getHeader: (name: string) => event.request.headers.get(name) ?? null,
-  });
+type ProxyConfiguration = Parameters<
+  typeof createIntlayerWebProxyHandler
+>[0]["configuration"];
 
-  if (storedLocale) {
-    return storedLocale;
+const runIntlayerProxy = createIntlayerWebProxyHandler({
+  // Cấu hình đã build của dự án (không có secret)
+  configuration: builtConfiguration as unknown as ProxyConfiguration,
+  isDevServer: dev,
+  // Các endpoint server không có prefix locale
+  ignore: (request) => request.url?.startsWith("/api/"),
+});
+
+export const handle: Handle = async ({ event, resolve }) => {
+  let proxyHeaders = new Headers();
+
+  // Trang prerender được render một lần cho mọi người truy cập: chỉ URL quyết định locale
+  if (!building) {
+    const outcome = runIntlayerProxy({
+      url: event.url,
+      headers: event.request.headers,
+    });
+
+    // Redirect locale, ví dụ "/about" → "/fr/about"
+    if (outcome.kind === "response") return outcome.response;
+    proxyHeaders = outcome.headers;
   }
 
-  // Dự phòng sử dụng đàm phán "Accept-Language" của trình duyệt
-  const negotiatorHeaders: Record<string, string> = {};
+  // Prefix của URL được ưu tiên: "/fr" hiển thị tiếng Pháp, kể cả với crawler không có cookie
+  const locale = getLocaleFromPath(event.url.pathname) ?? defaultLocale;
+  event.locals.locale = locale;
 
-  // Chuyển đổi đối tượng Headers của SvelteKit thành Record<string, string> thuần
-  event.request.headers.forEach((value, key) => {
-    negotiatorHeaders[key] = value;
+  // <html lang dir> của src/app.html
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) =>
+      html
+        .replace("%lang%", getLocaleLang(locale))
+        .replace("%dir%", getHTMLTextDir(locale)),
   });
 
-  // Kiểm tra locale từ header `Accept-Language`
-  const userFallbackLocale = localeDetector(negotiatorHeaders);
-
-  if (userFallbackLocale) {
-    return userFallbackLocale;
+  // Set-Cookie của locale do proxy xác định
+  for (const [name, value] of proxyHeaders) {
+    response.headers.append(name, value);
   }
 
-  // Trả về locale mặc định nếu không tìm thấy kết quả phù hợp
-  return defaultLocale;
+  return response;
 };
 ```
 
-> `getLocaleFromStorageServer` sẽ kiểm tra locale từ header hoặc cookie tùy theo cấu hình của bạn. Xem thêm tại [Cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) để biết chi tiết.
+Sau đó thêm các placeholder `%lang%` và `%dir%` vào `src/app.html`:
+
+```html fileName="src/app.html"
+<!doctype html>
+<html lang="%lang%" dir="%dir%">
+  <head>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
+```
+
+> Proxy tuân theo phần `routing` trong cấu hình của bạn (chế độ prefix, lưu trong cookie hoặc header). Xem [Cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 - [Cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
-> Hàm `localeDetector` sẽ xử lý header `Accept-Language` và trả về kết quả phù hợp nhất.
+> SvelteKit 2: import `Handle` từ `@sveltejs/kit`, và `building`, `dev` từ `$app/environment`.
+
+> Với `adapter-node`, các trang prerender được phục vụ như file tĩnh trước khi `handle` chạy: proxy chỉ áp dụng cho các URL khác.
 
 Nếu locale chưa được cấu hình, chúng ta muốn trả về lỗi 404. Để dễ dàng hơn, ta có thể tạo một hàm `match` để kiểm tra xem locale có hợp lệ hay không:
 
@@ -440,11 +441,10 @@ Nếu locale chưa được cấu hình, chúng ta muốn trả về lỗi 404. 
 
 ```ts fileName="src/params.ts"
 import { defineParams } from "@sveltejs/kit/params";
-import { locales, type Locale } from "intlayer";
+import { locales } from "intlayer";
 
 export const params = defineParams({
-  locale: (param) =>
-    locales.includes(param as Locale) ? (param as Locale) : undefined,
+  locale: (param) => locales.find((locale) => locale === param),
 });
 ```
 
@@ -496,29 +496,25 @@ export const match = (param: string): param is Locale =>
 Sau đó, tạo một trang và layout mới trong nhóm `[[locale=locale]]`:
 
 ```ts fileName="src/routes/[[locale=locale]]/+layout.ts"
-import type { Load } from "@sveltejs/kit";
-import { defaultLocale, type Locale } from "intlayer";
+import { defaultLocale } from "intlayer";
+import type { LayoutLoad } from "./$types";
 
 export const prerender = true;
 
-// Sử dụng kiểu Load chung
-export const load: Load = ({ params }) => {
-  const locale: Locale = (params.locale as Locale) ?? defaultLocale;
-
-  return {
-    locale,
-  };
-};
+export const load: LayoutLoad = ({ params }) => ({
+  // "params.locale" là một locale đã khai báo, được src/params.ts kiểm tra
+  locale: params.locale ?? defaultLocale,
+});
 ```
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { untrack } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
-	import type { LayoutData } from './$types';
+	import type { LayoutProps } from './$types';
 
-	let { children, data }: { children: Snippet, data: LayoutData } = $props();
+	let { children, data }: LayoutProps = $props();
 
 	// Khởi tạo Intlayer với locale lấy từ route
 	const intlayer = setupIntlayer(untrack(() => data.locale));
@@ -599,6 +595,24 @@ export const prerender = true;
 </a>
 ```
 
+SvelteKit 3 đã bỏ alias `$lib`. Để import component, khai báo một subpath import `#lib` trong `package.json` (SvelteKit 2: `$lib/components/LocalizedLink.svelte`):
+
+```json fileName="package.json"
+{
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
+```
+
+```svelte fileName="src/routes/[[locale=locale]]/Header.svelte"
+<script lang="ts">
+  import LocalizedLink from "#lib/components/LocalizedLink.svelte";
+</script>
+
+<LocalizedLink href="/about">Giới thiệu</LocalizedLink>
+```
+
 Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
 
 <Tabs group="localized-link">
@@ -666,7 +680,8 @@ export default defineConfig({
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
       const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
-      goto(localizedPath);
+      // Giữ vị trí scroll và focus (SvelteKit 2: noScroll: true, keepFocus: true)
+      goto(localizedPath, { reset: false });
     },
   });
 </script>
@@ -696,7 +711,7 @@ export default defineConfig({
 </Step>
 <Step number={11} title="Thêm proxy backend" isOptional={true}>
 
-Để thêm proxy backend vào ứng dụng SvelteKit của bạn, bạn có thể sử dụng hàm `intlayerProxy` được cung cấp bởi plugin `vite-intlayer`. Plugin này sẽ tự động phát hiện locale tốt nhất cho người dùng dựa trên URL, cookie và sở thích ngôn ngữ trình duyệt.
+Plugin `intlayer()` chạy proxy locale trên các server dev và preview của Vite, còn `hooks.server.ts` chạy nó ở production (bước 8). Để bỏ qua một số request, chẳng hạn các route API, hãy truyền một hàm `ignore` cho cả hai:
 
 > Kể từ Intlayer v9, `intlayerProxy()` được bundled trực tiếp vào plugin `intlayer()` và được bật mặc định thông qua tùy chọn `routing.enableProxy` (`true` theo mặc định). Đăng ký nó riêng biệt như hình dưới đây bây giờ là tùy chọn, nó được giữ lại để tương thích ngược và cho các thiết lập cần kiểm soát thứ tự plugin. Đặt `routing.enableProxy: false` để loại bỏ. Xem [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md).
 

@@ -8,7 +8,6 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictionary';
 import { writeRemoteDictionary } from './buildIntlayerDictionary/writeRemoteDictionary';
 import { shouldPersistUnmergedDictionaries } from './buildIntlayerDictionary/writeUnmergedDictionary';
-import { catalogPlugin } from './catalog/catalogPlugin';
 import { getEnginePlugins } from './catalog/getEnginePlugins';
 import { listCatalogFiles } from './catalog/listCatalogFiles';
 import { runAfterBuild } from './catalog/runAfterBuild';
@@ -131,8 +130,8 @@ export const prepareIntlayer = async (
 
   // Disable cache if any plugin because it can have custom behavior. The
   // message files are compared above.
-  const hasPluginLoadDictionaries = enginePlugins.some(
-    (plugin) => plugin !== catalogPlugin && Boolean(plugin.loadDictionaries)
+  const hasPluginLoadDictionaries = enginePlugins.some((plugin) =>
+    Boolean(plugin.loadDictionaries)
   );
 
   const { clean, format, forceRun, onIsCached, cacheTimeoutMs, env } = {
@@ -222,7 +221,9 @@ export const prepareIntlayer = async (
               0
                 ? [
                     `(Total: ${dictionariesLoadedTime - configurationWrittenTime}ms`,
-                    dictionaries.localDictionaries.length > 0
+                    dictionaries.localDictionaries.length +
+                      dictionaries.ruleDictionaries.length >
+                    0
                       ? ` - Local: ${dictionaries.time.localDictionaries}ms`
                       : '',
                     dictionaries.remoteDictionaries.length > 0
@@ -248,6 +249,8 @@ export const prepareIntlayer = async (
         [
           ...dictionaries.localDictionaries,
           ...dictionaries.remoteDictionaries,
+          // The order decides between sources of the same priority
+          ...dictionaries.ruleDictionaries,
           ...dictionaries.pluginDictionaries,
         ],
         configuration,

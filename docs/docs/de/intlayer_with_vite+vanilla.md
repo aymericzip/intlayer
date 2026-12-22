@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vanilla JS i18n: vollständiger Übersetzungsleitfaden"
 description: "Intlayer in einer Vite-App ohne Framework einrichten: das DOM übersetzen, die Locale wechseln und typisierte Inhalte in .content-Dateien halten."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
@@ -281,7 +284,8 @@ import "./app.js";
 Wenn Sie auch `md()` Inhaltsdeklarationen (Markdown) verwenden, installieren Sie auch den Markdown-Renderer:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "vanilla-intlayer";
+import { installIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
@@ -406,6 +410,12 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```typescript
 > img.alt = content.viteLogoLabel.value;
 > ```
+>
+> Damit ein Text im visuellen Editor bearbeitbar bleibt, fügen Sie sein `toHTML()` mit `innerHTML` ein: den maskierten Text, im Editor-Iframe in den Selektor des Editors eingeschlossen.
+>
+> ```typescript
+> title.innerHTML = content.title.toHTML();
+> ```
 
 </Step>
 <Step number={8} title="Die Sprache Ihres Inhalts ändern" isOptional={true}>
@@ -471,31 +481,31 @@ export default appContent;
 Kompilieren und injizieren Sie das HTML:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import {
-  compileMarkdown,
-  installIntlayerMarkdown,
-  useIntlayer,
-} from "vanilla-intlayer";
+import { useIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayerMarkdown();
 
 const content = useIntlayer("app").onChange((newContent) => {
   const el = document.querySelector<HTMLDivElement>(".edit-note")!;
-  el.innerHTML = compileMarkdown(String(newContent.editNote));
+  el.innerHTML = newContent.editNote.toHTML();
 });
 
 document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
-  compileMarkdown(String(content.editNote));
+  content.editNote.toHTML();
 ```
 
 > [!TIP]
-> `String(content.editNote)` ruft `toString()` auf dem `IntlayerNode` auf, was den rohen Markdown-String zurückgibt. Übergeben Sie diesen an `compileMarkdown`, um einen HTML-String zu erhalten, und setzen Sie ihn dann über `innerHTML`.
+> `content.editNote.toHTML()` gibt das als HTML gerenderte Markdown zurück, mit den Komponenten von `installIntlayerMarkdown`. Im visuellen Editor wird es in den Selektor eingeschlossen, der den Inhalt bearbeitbar macht. `String(content.editNote)` gibt das rohe Markdown zurück, das Sie an `compileMarkdown` (`vanilla-intlayer/markdown`) übergeben können.
 
 > [!WARNING]
 > Verwenden Sie `innerHTML` nur mit vertrauenswürdigen Inhalten. Wenn der Markdown aus Benutzereingaben stammt, bereinigen Sie ihn zuerst (z. B. mit DOMPurify). Sie können einen bereinigenden Renderer dynamisch installieren:
 >
 > ```typescript
-> import { installIntlayerMarkdownDynamic } from "vanilla-intlayer";
+> import {
+>   compileMarkdown,
+>   installIntlayerMarkdownDynamic,
+> } from "vanilla-intlayer/markdown";
 >
 > await installIntlayerMarkdownDynamic(async () => {
 >   const DOMPurify = await import("dompurify");

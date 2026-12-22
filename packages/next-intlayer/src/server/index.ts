@@ -5,6 +5,7 @@ export {
   setVariant,
   useLoadDynamic,
 } from 'react-intlayer/server';
+export { awaitDictionary } from './awaitDictionary';
 export { getLocale } from './getLocale';
 export {
   IntlayerProvider,

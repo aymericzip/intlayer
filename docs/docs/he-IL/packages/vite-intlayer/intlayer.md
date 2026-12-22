@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: תיעוד תוסף Vite intlayer | vite-intlayer
 description: מדריך מקיף לתוסף Vite intlayer() – הכנת מילונים, כינויים, מעקב פיתוח, פרוקסי לניתוב שפות ומהדר.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "מתאמי התאימות מזוהים מיד עם התקנתם, ללא `compatCallers`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "הסרת ה-exports שהוצאו משימוש"
@@ -63,7 +66,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 | אפשרות          | טיפוס                           | ברירת מחדל  | תיאור                                                                                                                                                                                                                                                                                       |
 | --------------- | ------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | תבניות קריאה נוספות עבור חבילות מתאמי תאימות (כגון `@intlayer/react-i18next`). מועברות למנתח השימוש בשדות בזמן הבנייה.                                                                                                                                                                      |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`        | דפוסי הקריאה של עטיפות שכתבתם בעצמכם סביב מתאם תאימות. הדפוסים של המתאמים המותקנים (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) מזוהים אוטומטית.                                                                                                                                      |
 | `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | אפשרויות המועברות לפרוקסי ניתוב השפות המאוגד. השתמש ב-`ignore` כדי להחריג נתיבים מסוימים (כגון נתיבי API) מניתוב שפות.                                                                                                                                                                      |
 | `navigation`    | `NavigationAlias[]`             | `undefined` | מתאים לשפה את הקישורים ופונקציות הניווט של הנתב בלי לשנות imports. Presets: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
@@ -95,21 +98,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### שימוש עם קריאות תאימות (compat-adapter callers)
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });

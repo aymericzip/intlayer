@@ -94,40 +94,35 @@ describe('ICU Formatter', () => {
       });
     });
 
-    it('should transform plural using ENUMERATION node when exact match is present', () => {
-      // Using =1 to test exact match mapping as requested
+    it('should keep exact `=N` keys in a plural node', () => {
       const result = icuToIntlayerFormatter(
         '{count, plural, =0 {No items} =1 {One item} other {# items}}'
       );
 
-      expect(result).toEqual({
-        nodeType: NodeTypes.ENUMERATION,
-        enumeration: {
-          '0': 'No items',
-          '1': 'One item',
-          fallback: '{{count}} items',
-          __intlayer_icu_var: 'count',
-        },
-      });
+      expect(result).toEqual(
+        plural({
+          '=0': 'No items',
+          '=1': 'One item',
+          other: '{{count}} items',
+        })
+      );
     });
 
-    it('should transform complex plural', () => {
+    it('should keep the CLDR categories next to an exact `=N` key', () => {
       const result = icuToIntlayerFormatter(
         '{count, plural, =0 {No items} one {One item} two {Two items} few {Few items} many {Many items} other {# items}}'
       );
 
-      expect(result).toEqual({
-        nodeType: NodeTypes.ENUMERATION,
-        enumeration: {
-          '0': 'No items',
-          '1': 'One item',
-          '2': 'Two items',
-          '<=3': 'Few items',
-          '>=4': 'Many items',
-          fallback: '{{count}} items',
-          __intlayer_icu_var: 'count',
-        },
-      });
+      expect(result).toEqual(
+        plural({
+          '=0': 'No items',
+          one: 'One item',
+          two: 'Two items',
+          few: 'Few items',
+          many: 'Many items',
+          other: '{{count}} items',
+        })
+      );
     });
 
     it('should transform select/gender', () => {
@@ -171,25 +166,11 @@ describe('ICU Formatter', () => {
         gender: {
           male: [
             'He has ',
-            {
-              nodeType: NodeTypes.ENUMERATION,
-              enumeration: {
-                0: 'no cars',
-                fallback: '{{count}} cars',
-                __intlayer_icu_var: 'count',
-              },
-            },
+            plural({ '=0': 'no cars', other: '{{count}} cars' }),
           ],
           fallback: [
             'They have ',
-            {
-              nodeType: NodeTypes.ENUMERATION,
-              enumeration: {
-                0: 'no cars',
-                fallback: '{{count}} cars',
-                __intlayer_icu_var: 'count',
-              },
-            },
+            plural({ '=0': 'no cars', other: '{{count}} cars' }),
           ],
         },
       });
@@ -530,6 +511,8 @@ describe('ICU Formatter', () => {
       '{n, plural, one {{g, select, male {his} other {their}} item} other {items}}',
       // explicit `=1` and CLDR `one` are distinct
       '{n, plural, =1 {one exact} one {one cat} other {# cats}}',
+      // exact keys and CLDR categories survive together
+      '{count, plural, =0 {none} one {# item} few {# items} many {# items} other {# item}}',
       '{count, plural, =2 {a pair} two {two} other {# things}}',
       // quoted literal braces (each brace is quoted on its own)
       "'{'literal'}' {x}",

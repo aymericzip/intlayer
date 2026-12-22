@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-21
 priority: 5
 title: astro-intlayer Package Documentation
 description: Astro integration for Intlayer, providing setup for locale-based routing, middleware, hooks, client store, and dictionary management.
@@ -15,6 +15,12 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remove the deprecated exports"
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Add the `astro-intlayer/navigation` subpath"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Add useIntlayer, useDictionary, useLocale hooks, middleware, and formatters documentation"
@@ -110,14 +116,11 @@ import {
   useDictionaryDynamic,
   useLocale,
   useLocaleStorage,
-  useLocaleCookie,
   getIntlayer,
   getDictionary,
   installIntlayer,
   setLocaleInStorage,
-  setLocaleCookie,
   localeInStorage,
-  localeCookie,
 } from "astro-intlayer/client";
 ```
 
@@ -188,6 +191,20 @@ import {
 | `parseMarkdown`       | `Function` | Parses raw markdown content into an AST.                    |
 | `useMarkdown`         | `Hook`     | Hook to get the markdown provider context.                  |
 | `useMarkdownRenderer` | `Hook`     | Hook to obtain a pre-configured Markdown renderer function. |
+
+### Localized navigation
+
+Localizes the navigation of your islands and client scripts: `navigate("/about")` goes to `/fr/about`. See [Internationalized Links](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_astro.md).
+
+| Export (`astro-intlayer/navigation`) | Description                                                                                                                            |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                           | Wraps a navigation function or object, such as `navigate` (`astro:transitions/client`), so its destinations follow the current locale. |
+
+```ts
+import { localize } from "astro-intlayer/navigation";
+```
+
+To localize the `<a>` elements of your `.astro` files and `navigate` without changing your code, pass `navigation: true` to `intlayer()`. See [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/astro-intlayer/intlayer.md).
 
 ### Types
 

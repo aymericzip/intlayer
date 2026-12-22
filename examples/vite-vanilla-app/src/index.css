@@ -1,0 +1,153 @@
+@import 'tailwindcss';
+
+/* `dark:` follows the theme toggle, not the OS setting */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/Geist-VariableFont_wght.woff2') format('woff2');
+}
+
+@theme inline {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-border: var(--border);
+  --color-neutral: var(--neutral);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-flash: flash 1.2s var(--ease-out);
+
+  @keyframes flash {
+    from {
+      background-color: color-mix(in oklch, var(--accent) 12%, transparent);
+    }
+  }
+}
+
+/*
+ * The accent is the color of the framework the example runs on, and nothing
+ * else carries color: Vite purple here (vite.dev), darkened in light mode and
+ * lightened in dark mode for a 4.5:1 contrast on the background.
+ */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --framework: #535bf2;
+  --framework-foreground: #ffffff;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(0.985 0 0);
+  --card-hover: oklch(0.96 0 0);
+  --border: oklch(0.92 0 0);
+  --neutral: oklch(0.5 0 0);
+  --success: oklch(0.55 0.14 155);
+  --warning: oklch(0.6 0.13 70);
+  --error: oklch(0.55 0.19 25);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --framework: #747bff;
+  --framework-foreground: #0a0a0a;
+
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.18 0 0);
+  --card-hover: oklch(0.23 0 0);
+  --border: oklch(1 0 0 / 0.1);
+  --neutral: oklch(0.71 0 0);
+  --success: oklch(0.74 0.15 155);
+  --warning: oklch(0.8 0.13 75);
+  --error: oklch(0.68 0.18 25);
+}
+
+:root {
+  --accent: var(--framework);
+  --accent-foreground: var(--framework-foreground);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent/25;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  /* Code keeps its left-to-right order on RTL pages: `.content.md` */
+  :where(code) {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+/* Typography of the rendered Markdown and HTML nodes */
+@utility prose-content {
+  @apply text-sm leading-6;
+
+  & h1 {
+    @apply mb-3 text-2xl font-medium;
+  }
+  & h2 {
+    @apply mt-4 mb-2 text-lg font-medium;
+  }
+  & h3 {
+    @apply mt-3 mb-1 font-medium;
+  }
+  & p {
+    @apply my-2;
+  }
+  & ul {
+    @apply my-2 list-disc ps-5;
+  }
+  & ol {
+    @apply my-2 list-decimal ps-5;
+  }
+  & a {
+    @apply text-accent underline underline-offset-4;
+  }
+  & :not(pre) > code {
+    @apply rounded bg-foreground/8 px-1 py-0.5 font-mono text-[0.85em];
+  }
+  & blockquote {
+    @apply my-2 border-s-2 border-border ps-3 text-neutral;
+  }
+  & strong {
+    @apply font-medium text-foreground;
+  }
+}
+
+/* Shiki tokens carry both theme colours; the active theme picks one */
+.code-token {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+}
+
+[data-theme='dark'] .code-token {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+}

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 8
 title: "תוכן Markdown ב-Intlayer"
 description: "הצהר על תוכן Markdown מתורגם ב-Intlayer באמצעות md() או קובצי .content.md, ורנדר אותו באמצעות רכיבים משלך בכל פריימוורק."
@@ -20,6 +20,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "עיטור אוטומטי של תוכן markdown, תמיכה ב-MDX ו-SSR"
@@ -450,18 +453,20 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular משתמש בהנחיית `[innerHTML]` כדי לרנדר תוכן Markdown.
+    Angular מרנדר תוכן Markdown עם `[innerHTML]` ו-`useTrustedHTML()`, ששומר על התגיות המותאמות שלכם ומרנדר אותן עם הרכיבים שלכם. ראו [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1117,40 +1122,42 @@ Intlayer מספק שתי דרכים עצמאיות לרנדר Markdown:
   </Tab>
   <Tab label="Angular" value="angular">
 
+    רשום את הרכיבים של תגי ה-Markdown שלך, סטנדרטיים או מותאמים אישית, עם `provideIntlayerMarkdownComponents`. כל רכיב מחזיר HTML, והם מרנדרים את ה-nodes שאתה מעביר ל-`useTrustedHTML()`.
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
-    > MDX נתמך, כל שם רכיב שנעשה בו שימוש בתוך ה-Markdown שלך (למשל `<MyCustomJSXComponent />`) מפוענח מול מפת ה-`components`.
+    > MDX נתמך, כל שם רכיב שנעשה בו שימוש בתוך ה-Markdown שלך (למשל `<MyCustomComponent />`) נפתר מול הרכיבים האלה. ראה [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/angular-intlayer/useTrustedHTML.md).
 
-    תוכל גם להשתמש ב-Markdown renderer משלך:
+    תוכל גם להשתמש ב-Markdown renderer משלך, פונקציה שמחזירה HTML:
 
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          },
-        }),
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
       ],
     };
     ```
-
-    > ייבוא ה-Markdown renderer שלך באופן דינמי הוא דרך טובה להקטין את גודל ה-bundle של האפליקציה שלך.
 
   </Tab>
   <Tab label="Remix" value="remix">

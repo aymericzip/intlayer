@@ -2,7 +2,8 @@ import type { HTMLTagsType } from '@intlayer/core/transpiler';
 import type {
   AllowedComponentProps,
   HTMLAttributes,
-  VNode,
+  SetupContext,
+  VNodeChild,
   VNodeProps,
 } from 'vue';
 
@@ -21,9 +22,12 @@ type PropsFromConfig<Value> = Value extends true
 type ElementProps = HTMLAttributes & AllowedComponentProps & VNodeProps;
 
 /**
- * Vue Component type
+ * Vue functional component. The tag children are passed as the default slot.
  */
-type VueComponent<P = {}> = (props: P & { children?: any }) => VNode | VNode[];
+type VueComponent<P = {}> = (
+  props: P,
+  context: Omit<SetupContext, 'expose'>
+) => VNodeChild;
 
 /**
  * Helper: Defines the mapping for the explicitly listed keys in T.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vue i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Vue 앱에 Intlayer 설정: 컴포저블을 통한 컴포넌트별 타입 콘텐츠, 언어 전환기, 현지화된 라우트."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "`importMode: 'dynamic'`에 필요한 루트 `<Suspense>` 설명 추가"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
@@ -490,6 +493,22 @@ const countRef = ref(0);
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)
+
+[`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)에서는 컴포넌트가 첫 렌더링 전에 사전을 기다립니다. 앱 루트에서 `useIntlayer`를 호출하는 모든 컴포넌트보다 위에 `<Suspense>`를 추가하세요. 없으면 이 컴포넌트들이 렌더링되지 않을 수 있습니다.
+
+```vue fileName="src/App.vue"
+<script setup lang="ts">
+import HelloWord from "./HelloWord.vue";
+</script>
+
+<template>
+  <Suspense>
+    <HelloWord msg="Vite + Vue" />
+  </Suspense>
+</template>
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
 
 #### Intlayer에서 콘텐츠 접근하기
 

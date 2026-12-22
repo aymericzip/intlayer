@@ -185,6 +185,36 @@ describe('vue-i18n components', () => {
       await renderBoth(renderContent);
     expect(compatHtml).toBe(upstreamHtml);
   });
+
+  it.each<[string, object]>([
+    ['the local composer of the parent', {}],
+    ['the global composer with scope global', { scope: 'global' }],
+  ])('formats i18n-t with %s like upstream', async (_case, scopeProps) => {
+    /** A component with local messages, rendering `<i18n-t>` below it. */
+    const renderLocalScope = async (library: Library): Promise<string> => {
+      const LocalScope = {
+        setup: () => {
+          library.useI18n({
+            useScope: 'local',
+            messages: { en: { greeting: 'Local {name}' } },
+          });
+
+          return () =>
+            h(
+              library.I18nT as Component,
+              { keypath: 'greeting', tag: 'p', ...scopeProps },
+              { name: () => h('b', 'Ada') }
+            );
+        },
+      };
+
+      return render(library, () => h(LocalScope));
+    };
+
+    expect(await renderLocalScope(compat)).toBe(
+      await renderLocalScope(upstream)
+    );
+  });
 });
 
 describe('vue-i18n composer', () => {

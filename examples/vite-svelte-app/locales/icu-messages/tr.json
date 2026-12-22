@@ -1,0 +1,4 @@
+{
+  "greeting": "Merhaba {name}, tekrar hoş geldin!",
+  "inbox": "{count, plural, one {# yeni mesajın var} other {# yeni mesajın var}}"
+}

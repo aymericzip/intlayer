@@ -1,3 +1,5 @@
+// Same names as the `react-server` entry: no component is async in this layer
+export { getDictionaryAsync as awaitDictionary } from 'react-intlayer';
 export {
   getDictionary,
   getDictionaryAsync,

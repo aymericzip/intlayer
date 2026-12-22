@@ -27,5 +27,7 @@ export const NUXTJS_I18N_CALLERS: CallerDescriptor[] = [
     allowRootScope: true,
     staticReplacement: 'useDictionary',
     dynamicReplacement: 'useDictionaryDynamic',
+    // `$t('home.title')` in templates reads the registry with no import.
+    readsRegistryOutsideCallSites: true,
   },
 ];

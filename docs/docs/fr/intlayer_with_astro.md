@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans Astro : routes localisées, pages .astro et îlots traduits, balises hreflang et sitemap multilingue."
@@ -367,6 +367,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` expose également `locale`, `defaultLocale` et `availableLocales` à vos propres middlewares et points de terminaison. Passez une locale ou un sélecteur en second argument (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) pour surcharger la locale de la requête pour un appel.
+>
+> Les nœuds de contenu s'affichent comme du texte dans les templates `.astro`, y compris avec l'éditeur visuel activé : `{title}` fonctionne donc dans `<title>` et dans la page. Lisez `.value` là où une prop est typée `string`, par exemple `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="Routage localisé">

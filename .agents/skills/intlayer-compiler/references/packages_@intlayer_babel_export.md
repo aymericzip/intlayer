@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: "@intlayer/babel Package Documentation"
 description: Babel plugins for Intlayer to handle content extraction, import optimization, pruning of unused fields, and mangling of field names during build.
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "The caller type is `CallerDescriptor`, not `CompatCallerConfig`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Unified documentation of all exports"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | Field usage result for a single dictionary: `Set<string>` or `'all'` when static analysis is inconclusive.      |
 | `NestedRenameEntry`     | Node in the rename tree: the shortName and the children map.                                                    |
 | `NestedRenameMap`       | One level in the rename tree: `Map<string, NestedRenameEntry>`.                                                 |
-| `CompatCallerConfig`    | Configuration for a compatible usage analyzer for compat-adapter packages (caller name and processing options). |
+| `CallerDescriptor`      | Configuration for a compatible usage analyzer for compat-adapter packages (caller name and processing options). |
 | `ScriptBlock`           | Script block extracted from a SFC file (Vue or Svelte): content, start offset, and end offset.                  |
 
 ### Utility Functions
@@ -95,8 +98,7 @@ import { ... } from "@intlayer/babel";
 
 ## Example Usage
 
-```js
-// babel.config.js
+```js fileName="babel.config.js"
 const {
   intlayerExtractBabelPlugin,
   intlayerPurgeBabelPlugin,

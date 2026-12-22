@@ -1,0 +1,86 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import {
+  defaultLocale,
+  getHTMLTextDir,
+  getLocaleLang,
+  getLocalizedUrl,
+  localeMap,
+} from 'intlayer';
+import { ArrowRightIcon } from '../components/ui/icons';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+/**
+ * A static host serves this one `404.html` for every unknown URL, whatever
+ * its locale. So the page holds the message of every locale (a few lines
+ * each, with its `lang` and `dir`) and an inline script keeps the one of the
+ * URL prefix (`/fr/…`) before the first paint, title included. Without
+ * JavaScript, the default locale shows.
+ */
+const messages = localeMap(({ locale }) => {
+  // A locale as second argument: the page itself is rendered once, in English
+  const { title, description, backHome } = useIntlayer('not-found', locale);
+
+  return {
+    locale,
+    lang: getLocaleLang(locale),
+    dir: getHTMLTextDir(locale),
+    title: title.value,
+    description: description.value,
+    backHome: backHome.value,
+    homeUrl: getLocalizedUrl('/', locale),
+  };
+});
+const defaultMessage =
+  messages.find((message) => message.locale === defaultLocale) ?? messages[0];
+---
+
+<BaseLayout title={defaultMessage.title} description={defaultMessage.description}>
+  <meta slot="head" name="robots" content="noindex" />
+
+  <main class="grid min-h-screen place-items-center px-6 py-16">
+    {
+      messages.map((message) => (
+        <div
+          data-not-found={message.locale}
+          lang={message.lang}
+          dir={message.dir}
+          hidden={message.locale !== defaultMessage.locale}
+          class="max-w-md text-center"
+        >
+          <p class="font-mono text-xs text-neutral">404</p>
+          <h1 class="mt-4 text-3xl font-medium tracking-[-0.02em]">
+            {message.title}
+          </h1>
+          <p class="mt-3 text-neutral">{message.description}</p>
+          <a
+            href={message.homeUrl}
+            class="mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85"
+          >
+            {message.backHome}
+            <ArrowRightIcon />
+          </a>
+        </div>
+      ))
+    }
+  </main>
+
+  <script is:inline>
+    // `/fr/nope` → `fr`. The default locale has no prefix.
+    const urlLocale = window.location.pathname.split('/')[1];
+    const localizedMessage = document.querySelector(
+      `[data-not-found="${CSS.escape(urlLocale ?? '')}"]`
+    );
+
+    if (localizedMessage) {
+      // Only the message of the URL locale stays in the document
+      for (const message of document.querySelectorAll('[data-not-found]')) {
+        if (message !== localizedMessage) message.remove();
+      }
+      localizedMessage.hidden = false;
+      document.documentElement.lang = localizedMessage.lang;
+      document.documentElement.dir = localizedMessage.dir;
+      document.title = localizedMessage.querySelector('h1').textContent.trim();
+    }
+  </script>
+</BaseLayout>

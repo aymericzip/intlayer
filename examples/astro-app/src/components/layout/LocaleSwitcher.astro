@@ -1,0 +1,140 @@
+---
+import { useIntlayer, useLocale } from 'astro-intlayer';
+import { getLocaleName, getLocalizedUrl, getPathWithoutLocale } from 'intlayer';
+import { CheckIcon, ChevronDownIcon, GlobeIcon } from '../ui/icons';
+
+const { header } = useIntlayer('showcase');
+const { locale: currentLocale, availableLocales } = useLocale();
+// Path of the page without its locale: each link points to its localized URL
+const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
+---
+
+{/*
+  Each locale is a real link to its pre-rendered page, so the menu works
+  without JavaScript and crawlers follow it. The script persists the choice
+  (cookie) and keeps the reading position across the page swap.
+*/}
+<locale-switcher class="relative block">
+  <button
+    type="button"
+    aria-expanded="false"
+    aria-controls="locale-menu"
+    aria-label={header.localeSwitcherLabel.value}
+    class="group inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-border px-3 text-sm transition-colors hover:bg-card-hover"
+  >
+    <GlobeIcon className="text-neutral" />
+    {getLocaleName(currentLocale)}
+    <ChevronDownIcon
+      className="text-neutral transition-transform duration-150 ease-out group-aria-expanded:rotate-180"
+    />
+  </button>
+
+  <ul
+    id="locale-menu"
+    hidden
+    class="absolute end-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-56 overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
+  >
+    {
+      availableLocales.map((locale) => (
+        <li>
+          <a
+            href={getLocalizedUrl(pathWithoutLocale, locale)}
+            hreflang={locale}
+            lang={locale}
+            data-locale={locale}
+            aria-current={locale === currentLocale ? 'page' : undefined}
+            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start transition-colors hover:bg-card-hover"
+          >
+            <span class="flex-1">
+              <span class="block text-sm">{getLocaleName(locale)}</span>
+              <span class="block text-xs text-neutral">
+                {getLocaleName(locale, currentLocale)}
+              </span>
+            </span>
+            <span class="font-mono text-xs text-neutral">{locale}</span>
+            {locale === currentLocale && <CheckIcon className="text-accent" />}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</locale-switcher>
+
+<script>
+  // In a <script>, `astro-intlayer` resolves to its client implementation
+  import { useLocale } from 'astro-intlayer';
+  import type { LocalesValues } from 'intlayer';
+  import { navigateToLocale } from '../../utils/localeNavigation';
+
+  /** Opens the menu, closes it on Escape or an outside click. */
+  class LocaleSwitcher extends HTMLElement {
+    private abortController = new AbortController();
+
+    connectedCallback(): void {
+      this.abortController = new AbortController();
+
+      const toggleButton = this.querySelector('button');
+      const menu = this.querySelector('ul');
+
+      if (!toggleButton || !menu) return;
+
+      const setIsOpen = (isOpen: boolean) => {
+        menu.hidden = !isOpen;
+        toggleButton.setAttribute('aria-expanded', String(isOpen));
+      };
+      const { signal } = this.abortController;
+
+      // Persists the locale in the cookie, then opens its page
+      const { setLocale } = useLocale({ onLocaleChange: navigateToLocale });
+
+      // `hidden` is also `'until-found'` in the DOM types: still a closed menu
+      toggleButton.addEventListener('click', () => setIsOpen(menu.hidden !== false), {
+        signal,
+      });
+      menu.addEventListener(
+        'click',
+        (event) => {
+          const localeLink =
+            event.target instanceof Element
+              ? event.target.closest<HTMLAnchorElement>('a[data-locale]')
+              : null;
+
+          if (!localeLink) return;
+
+          event.preventDefault();
+          setIsOpen(false);
+
+          // Already on this locale: nothing to load
+          if (localeLink.hasAttribute('aria-current')) return;
+
+          setLocale(localeLink.dataset.locale as LocalesValues);
+        },
+        { signal }
+      );
+      document.addEventListener(
+        'mousedown',
+        (event) => {
+          if (event.target instanceof Node && !this.contains(event.target)) {
+            setIsOpen(false);
+          }
+        },
+        { signal }
+      );
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape') setIsOpen(false);
+        },
+        { signal }
+      );
+    }
+
+    disconnectedCallback(): void {
+      this.abortController.abort();
+    }
+  }
+
+  if (!customElements.get('locale-switcher')) {
+    customElements.define('locale-switcher', LocaleSwitcher);
+  }
+</script>

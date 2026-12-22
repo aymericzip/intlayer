@@ -1,0 +1,35 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import { MoonIcon, SunIcon } from '../ui/icons';
+
+const { header } = useIntlayer('showcase');
+---
+
+{/*
+  The icon follows `data-theme` through CSS (`dark:`), so the pre-rendered
+  HTML is right before any script runs: no island needed.
+*/}
+<button
+  type="button"
+  data-theme-toggle
+  aria-label={header.themeToggleLabel.value}
+  title={header.themeToggleLabel.value}
+  class="grid size-8 cursor-pointer place-items-center rounded-full border border-border text-neutral transition-colors hover:bg-card-hover hover:text-foreground"
+>
+  <SunIcon className="hidden dark:block" />
+  <MoonIcon className="dark:hidden" />
+</button>
+
+<script>
+  const THEME_STORAGE_KEY = 'theme';
+
+  /** Switches the `data-theme` attribute of `<html>` and remembers it. */
+  document.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
+      const nextTheme =
+        document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+
+      document.documentElement.dataset.theme = nextTheme;
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    });
+</script>

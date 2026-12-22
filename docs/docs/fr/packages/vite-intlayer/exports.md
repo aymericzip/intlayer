@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: Documentation du package vite-intlayer
 description: Plugin Vite pour Intlayer, fournissant des alias de dictionnaire et des watchers.
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Retrait de `CompatCallerConfig`, que vite-intlayer n'exporte pas"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Suppression des exports dépréciés"
@@ -65,9 +68,8 @@ import "vite-intlayer";
 
 ### Types
 
-| Export                       | Description                                                                                                               |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `IntlayerPluginOptions`      | Options acceptées par `intlayer()`. Étend `GetConfigurationOptions` avec `compatCallers` et `proxy`.                      |
-| `IntlayerProxyPluginOptions` | Options acceptées par `intlayerProxy()` et `createIntlayerProxyHandler()`. Inclut `ignore` et `configOptions`.            |
-| `IntlayerCompilerOptions`    | Options acceptées par `intlayerCompiler()`. Inclut `configOptions` et `compilerConfig`.                                   |
-| `CompatCallerConfig`         | Ré-export depuis `@intlayer/babel`. Décrit un motif d'appelant compat-adapter pour l'analyse de l'utilisation des champs. |
+| Export                       | Description                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `IntlayerPluginOptions`      | Options acceptées par `intlayer()`. Étend `GetConfigurationOptions` avec `compatCallers` et `proxy`.           |
+| `IntlayerProxyPluginOptions` | Options acceptées par `intlayerProxy()` et `createIntlayerProxyHandler()`. Inclut `ignore` et `configOptions`. |
+| `IntlayerCompilerOptions`    | Options acceptées par `intlayerCompiler()`. Inclut `configOptions` et `compilerConfig`.                        |

@@ -1,7 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { NotFoundComponent } from './404';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 
-// Catch-all route for unknown paths - renders the 404 page
+/** Any unknown path under a locale: the 404 page, with a 404 status. */
 export const Route = createFileRoute('/{-$locale}/$')({
-  component: NotFoundComponent,
+  loader: () => {
+    throw notFound();
+  },
 });

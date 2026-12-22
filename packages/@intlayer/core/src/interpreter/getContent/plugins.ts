@@ -748,11 +748,18 @@ export type NestedCond<T, S, _L> = T extends {
  * with its `getIntlayer` import, and therefore the whole
  * `@intlayer/entry` module. That is what allows the dictionaries
  * entry to be emptied while `nest()` keeps working.
+ *
+ * Read on each call, not while the module evaluates: `getNesting` imports this
+ * module back (through `getIntlayer`), so it may not be initialized yet.
  */
-const resolveNesting =
+const resolveNesting: typeof getNestingOptimized = (
+  dictionaryKey,
+  path,
+  props
+) =>
   process.env.INTLAYER_OPTIMIZED_NESTING === 'true'
-    ? getNestingOptimized
-    : getNesting;
+    ? getNestingOptimized(dictionaryKey, path, props)
+    : getNesting(dictionaryKey, path, props);
 
 /** Nested plugin. Replaces node with the result of `getNesting`. */
 export const nestedPlugin = (locale?: LocalesValues): Plugins =>

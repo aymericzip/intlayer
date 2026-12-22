@@ -1,0 +1,100 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
+import { createSSRApp, defineComponent, h } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+
+const mockConfig = vi.hoisted(() => ({
+  editor: { enabled: false },
+  internationalization: { defaultLocale: 'en', locales: ['en', 'fr', 'de'] },
+  routing: {
+    mode: 'prefix-no-default',
+    storage: { cookies: [], headers: [], localStorage: [], sessionStorage: [] },
+  },
+}));
+
+vi.mock('@intlayer/config/built', () => ({
+  ...mockConfig,
+  default: mockConfig,
+}));
+
+/** Fresh module state: the browser client is a module-level singleton. */
+const importInstall = async () => {
+  vi.resetModules();
+
+  return await import('./installIntlayer');
+};
+
+/** Renders the locale read with `useLocale` in a new app. */
+const renderLocale = async (
+  install: (app: ReturnType<typeof createSSRApp>) => void
+): Promise<string> => {
+  const { useLocale } = await import('./useLocale');
+  const LocaleView = defineComponent({
+    setup: () => {
+      const { locale } = useLocale();
+
+      return () => h('p', locale.value);
+    },
+  });
+  const app = createSSRApp(LocaleView);
+
+  install(app);
+
+  return await renderToString(app);
+};
+
+describe('installIntlayer', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('gives each server app its own locale', async () => {
+    vi.stubGlobal('window', undefined);
+    const { createIntlayerClient, installIntlayer } = await importInstall();
+
+    const frenchApp = createSSRApp({ render: () => null });
+    const germanApp = createSSRApp({ render: () => null });
+
+    installIntlayer(frenchApp, { locale: 'fr' });
+    installIntlayer(germanApp, { locale: 'de' });
+
+    // A locale set through the client of one app leaves the other one alone
+    germanApp.runWithContext(() => createIntlayerClient()).setLocale('en');
+
+    expect(
+      frenchApp.runWithContext(() => createIntlayerClient()).locale.value
+    ).toBe('fr');
+    expect(
+      germanApp.runWithContext(() => createIntlayerClient()).locale.value
+    ).toBe('en');
+  });
+
+  it('renders each server request in the locale it was installed with', async () => {
+    vi.stubGlobal('window', undefined);
+    const { installIntlayer } = await importInstall();
+
+    const [french, german] = await Promise.all([
+      renderLocale((app) => installIntlayer(app, { locale: 'fr' })),
+      renderLocale((app) => installIntlayer(app, { locale: 'de' })),
+    ]);
+
+    expect(french).toBe('<p>fr</p>');
+    expect(german).toBe('<p>de</p>');
+  });
+
+  it('shares one client in the browser', async () => {
+    const { createIntlayerClient, installIntlayer } = await importInstall();
+
+    const firstApp = createSSRApp({ render: () => null });
+    const secondApp = createSSRApp({ render: () => null });
+
+    installIntlayer(firstApp, { locale: 'fr' });
+    installIntlayer(secondApp, { locale: 'de' });
+
+    expect(
+      secondApp.runWithContext(() => createIntlayerClient()).locale.value
+    ).toBe('fr');
+    expect(createIntlayerClient()).toBe(
+      firstApp.runWithContext(() => createIntlayerClient())
+    );
+  });
+});

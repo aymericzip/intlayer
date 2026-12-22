@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "사용자 정의 컴포넌트를 사용한 HTML 콘텐츠"
 description: "Intlayer에서 HTML 콘텐츠를 선언하고 렌더링 시 태그를 직접 만든 컴포넌트로 바꿔, dangerouslySetInnerHTML 없이 번역된 리치 텍스트를 표시합니다."
@@ -22,6 +22,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
@@ -213,18 +216,20 @@ HTML 노드에서 `.use()` 메서드를 사용할 때, 제공하는 컴포넌트
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular는 HTML 콘텐츠를 렌더링하기 위해 `[innerHTML]` 디렉티브를 사용합니다.
+    Angular는 `[innerHTML]`과 `useTrustedHTML()`로 HTML 콘텐츠를 렌더링합니다. 커스텀 태그는 유지되고 직접 만든 컴포넌트로 렌더링됩니다. [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/angular-intlayer/useTrustedHTML.md)을 참고하세요.
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 

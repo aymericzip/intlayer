@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: vite-intlayer 패키지 문서
 description: Intlayer용 Vite 플러그인으로 사전 별칭과 워처를 제공합니다.
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "vite-intlayer가 내보내지 않는 `CompatCallerConfig` 제거"
   - version: 10.0.0
     date: 2026-12-21
     changes: "더 이상 사용되지 않는 export 제거"
@@ -70,4 +73,3 @@ import "vite-intlayer";
 | `IntlayerPluginOptions`      | `intlayer()`에서 허용하는 옵션입니다. `GetConfigurationOptions`를 `compatCallers` 및 `proxy`로 확장합니다.             |
 | `IntlayerProxyPluginOptions` | `intlayerProxy()` 및 `createIntlayerProxyHandler()`에서 허용하는 옵션입니다. `ignore` 및 `configOptions`를 포함합니다. |
 | `IntlayerCompilerOptions`    | `intlayerCompiler()`에서 허용하는 옵션입니다. `configOptions` 및 `compilerConfig`를 포함합니다.                        |
-| `CompatCallerConfig`         | `@intlayer/babel`에서 재내보내기됩니다. 필드 사용 분석을 위한 compat-adapter 호출자 패턴을 설명합니다.                 |

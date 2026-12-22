@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: vite-intlayer パッケージのドキュメント
 description: Intlayer用のViteプラグイン。辞書エイリアスとウォッチャーを提供します。
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "vite-intlayer がエクスポートしていない `CompatCallerConfig` を削除"
   - version: 10.0.0
     date: 2026-12-21
     changes: "非推奨のエクスポートを削除"
@@ -70,4 +73,3 @@ import "vite-intlayer";
 | `IntlayerPluginOptions`      | `intlayer()` で受け入れられるオプション。`GetConfigurationOptions` を `compatCallers` と `proxy` で拡張します。          |
 | `IntlayerProxyPluginOptions` | `intlayerProxy()` と `createIntlayerProxyHandler()` で受け入れられるオプション。`ignore` と `configOptions` を含みます。 |
 | `IntlayerCompilerOptions`    | `intlayerCompiler()` で受け入れられるオプション。`configOptions` と `compilerConfig` を含みます。                        |
-| `CompatCallerConfig`         | `@intlayer/babel` から再エクスポート。フィールド使用分析のための compat-adapter caller パターンを説明します。            |

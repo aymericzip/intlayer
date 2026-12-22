@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "Tối ưu tải - Hiển thị bản dịch động mà không phải chờ"
 description: "Tìm hiểu cách Intlayer tải sớm từ điển động để hiển thị văn bản ngay khi tải lần đầu, điều hướng phía client và đổi locale, không hiện fallback tải."
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Trang Svelte, Lit, vanilla và Solid chờ từ điển trước khi hydrate; collection và variant được tải trước"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Thêm preload chunk do server thông báo cho TanStack Start, React Router, Nuxt và SolidStart"
@@ -179,6 +182,22 @@ Chunk từ điển được yêu cầu cùng lúc với code trang. Trang render
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte, Lit, vanilla và Solid chờ trước lần render đầu tiên.** React, Preact và Vue giữ văn bản của server trên màn hình khi từ điển đang tải. Các framework khác sẽ xóa nó, nên file chính của bạn chờ từ điển của trang đầu, vốn đã được HTML yêu cầu:
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+Bước chờ này dùng `await` cấp cao nhất, được `build.target` mặc định của Vite hỗ trợ. Với target cũ hơn (ví dụ `es2020`), trang render ngay và văn bản hiện ra khi từ điển tải xong.
+
+**6. Collection và variant cũng được tải trước.** Mỗi mục có chunk riêng. Trong ứng dụng Svelte, Lit, vanilla và Solid, Intlayer tải trước các mục được nêu trong code, như `useIntlayer("hero", { variant: "promo" })`. Khi selector chỉ biết được lúc chạy, như `() => ({ variant })`, Intlayer tải trước:
+
+- variant `default`, nếu có;
+- nếu không, tất cả variant, tối đa năm;
+- không gì cả với một mục của collection, để một mục không bao giờ tải cả collection.
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ Trình duyệt tải các chunk cùng với JavaScript của trang, nên hydrati
 
 **Điều hướng phía client.** Nuxt và SolidStart tải mỗi trang bằng một `import()` được Intlayer bọc lại, nên trang render khi từ điển đã có. React Router tải module route từ runtime riêng: từ điển được yêu cầu khi module route chạy, thêm một round trip cho lần điều hướng. Trong lúc đó React Router giữ trang trước trên màn hình, nên không hiện fallback.
 
-> Astro build server trước client nên server không biết tên chunk phía client, còn SvelteKit chưa có cơ chế thông báo từ server: trang của chúng vẫn hydrate như trước, tải từ điển khi code của island hoặc trang chạy.
+> Astro build server trước client nên server không biết tên chunk phía client: trang của nó vẫn hydrate như trước, tải từ điển khi code của island chạy. SvelteKit chưa có cơ chế thông báo từ server, nhưng trang của nó chờ từ điển trước khi hydrate: tốn thêm một round trip, và văn bản vẫn ở trên màn hình.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ Script chỉ chứa nội dung trang thực sự đọc, theo locale hiện tạ
 | **Next.js 14 và 15** (Turbopack)                           |    ➖    |   ❌    |            ❌             |             ❌             |
 
 - ➖: không áp dụng. SPA Vite không có render server, site Astro điều hướng giữa các trang đầy đủ, còn Next.js tự gom chunk.
-- SvelteKit có các tối ưu build của tab **Vite**, nhưng điều hướng và hydration của nó chưa được đo.
+- SvelteKit có các tối ưu build của tab **Vite**, và trang của nó hydrate khi từ điển đã có trong bộ nhớ. Thời gian cần cho việc này chưa được đo.
 - **Preload chunk**: server thông báo các chunk từ điển của trang, trình duyệt tải chúng cùng JavaScript của trang. **Nội dung trong HTML**: server gửi chính nội dung, nên trình duyệt không cần request nào.
 
 ## Kết quả đo

@@ -6,7 +6,9 @@ use crate::ast::LossyText as _;
 use crate::{
     ast::{make_ident, make_str},
     dictionary_imports::InjectedImports,
-    packages::{ASYNC_READ_HELPER, NESTED_DICTIONARIES_SUBDIR, STATIC_READ_HELPER},
+    packages::{
+        ASYNC_COMPONENT_HELPER, ASYNC_READ_HELPER, NESTED_DICTIONARIES_SUBDIR, STATIC_READ_HELPER,
+    },
     paths::relative_import_path,
 };
 use std::{collections::HashSet, path::Path};
@@ -167,6 +169,16 @@ pub fn inject_dictionary_imports(
         body.insert(
             insert_position,
             named_import(ident.clone(), ASYNC_READ_HELPER, package),
+        );
+
+        insert_position += 1;
+    }
+
+    // `awaitDictionary` of each package read by an async Server Component.
+    for (package, ident) in &injected_imports.async_component_helpers {
+        body.insert(
+            insert_position,
+            named_import(ident.clone(), ASYNC_COMPONENT_HELPER, package),
         );
 
         insert_position += 1;

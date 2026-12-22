@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh\n"
+
+msgid "headline"
+msgstr "翻译也可以放在 gettext 目录中"
+
+msgid "tooling"
+msgstr "译者用 Poedit 或 Weblate 编辑"

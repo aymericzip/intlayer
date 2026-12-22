@@ -9,6 +9,7 @@ import { getExclusionGlobs } from '../contentRules/excludedPath';
 import {
   type ContentFileMatch,
   findRuleForContentFile,
+  isDeclarationMatch,
 } from '../contentRules/findContentRule';
 import {
   getStaticDirectory,
@@ -32,8 +33,6 @@ export type CatalogFile = ContentFileMatch & {
   /** Key of the dictionary, when the file holds a single one. */
   key: string;
 };
-
-const CONTENT_DECLARATION_EXPRESSION = /\.content\.[^./]+$/;
 
 /** Key used when nothing names the dictionary. */
 const UNNAMED_KEY = 'index';
@@ -85,11 +84,15 @@ export const getCatalogFile = (
 ): CatalogFile | undefined => {
   const { baseDir } = configuration.system;
 
-  if (CONTENT_DECLARATION_EXPRESSION.test(filePath)) return undefined;
-
   const match = findRuleForContentFile(filePath, rules, baseDir);
 
-  if (!match || match.contentPath.kind !== 'catalog') return undefined;
+  if (
+    !match ||
+    match.contentPath.kind !== 'catalog' ||
+    isDeclarationMatch(filePath, match, rules)
+  ) {
+    return undefined;
+  }
 
   const absolutePath = resolve(baseDir, filePath);
   const relativePath = match.relativePath;

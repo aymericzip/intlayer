@@ -2,14 +2,15 @@ import { describe, expect, it } from 'bun:test';
 import { getStorageAttributes } from './getStorageAttributes';
 
 describe('getStorageAttributes', () => {
-  it('should return empty arrays when storage is disabled (false)', () => {
+  it('should omit storage entries when storage is disabled (false)', () => {
     const result = getStorageAttributes(false);
 
     expect(result).toEqual({});
   });
 
-  it('should return empty arrays when storage is undefined', () => {
-    const result = getStorageAttributes(undefined as any);
+  it('should omit storage entries when storage is undefined', () => {
+    // @ts-expect-error Check the runtime guard for an omitted JavaScript option.
+    const result = getStorageAttributes(undefined);
 
     expect(result).toEqual({});
   });
@@ -18,7 +19,7 @@ describe('getStorageAttributes', () => {
     const result = getStorageAttributes('cookie');
 
     expect(result.cookies).toHaveLength(1);
-    expect(result.cookies![0].name).toBe('INTLAYER_LOCALE');
+    expect(result.cookies?.[0]?.name).toBe('INTLAYER_LOCALE');
     expect(result.localStorage).toBeUndefined();
     expect(result.sessionStorage).toBeUndefined();
     expect(result.headers).toBeUndefined();
@@ -29,7 +30,7 @@ describe('getStorageAttributes', () => {
 
     expect(result.cookies).toBeUndefined();
     expect(result.localStorage).toHaveLength(1);
-    expect(result.localStorage![0].name).toBe('INTLAYER_LOCALE');
+    expect(result.localStorage?.[0]?.name).toBe('INTLAYER_LOCALE');
     expect(result.sessionStorage).toBeUndefined();
   });
 
@@ -39,16 +40,16 @@ describe('getStorageAttributes', () => {
     expect(result.cookies).toBeUndefined();
     expect(result.localStorage).toBeUndefined();
     expect(result.sessionStorage).toHaveLength(1);
-    expect(result.sessionStorage![0].name).toBe('INTLAYER_LOCALE');
+    expect(result.sessionStorage?.[0]?.name).toBe('INTLAYER_LOCALE');
   });
 
   it('should handle array with multiple storage types - ["cookie", "localStorage"]', () => {
     const result = getStorageAttributes(['cookie', 'localStorage']);
 
     expect(result.cookies).toHaveLength(1);
-    expect(result.cookies![0].name).toBe('INTLAYER_LOCALE');
+    expect(result.cookies?.[0]?.name).toBe('INTLAYER_LOCALE');
     expect(result.localStorage).toHaveLength(1);
-    expect(result.localStorage![0].name).toBe('INTLAYER_LOCALE');
+    expect(result.localStorage?.[0]?.name).toBe('INTLAYER_LOCALE');
     expect(result.sessionStorage).toBeUndefined();
   });
 
@@ -76,11 +77,11 @@ describe('getStorageAttributes', () => {
     });
 
     expect(result.cookies).toHaveLength(1);
-    expect(result.cookies[0]?.name).toBe('MY_CUSTOM_LOCALE');
-    expect(result.cookies[0]?.attributes.path).toBe('/app');
-    expect(result.cookies[0]?.attributes.domain).toBe('.example.com');
-    expect(result.cookies[0]?.attributes.secure).toBe(true);
-    expect(result.cookies[0]?.attributes.sameSite).toBe('strict');
+    expect(result.cookies?.[0]?.name).toBe('MY_CUSTOM_LOCALE');
+    expect(result.cookies?.[0]?.attributes.path).toBe('/app');
+    expect(result.cookies?.[0]?.attributes.domain).toBe('.example.com');
+    expect(result.cookies?.[0]?.attributes.secure).toBe(true);
+    expect(result.cookies?.[0]?.attributes.sameSite).toBe('strict');
   });
 
   it('should merge maxAge (seconds) into the normalized expires', () => {
@@ -89,8 +90,8 @@ describe('getStorageAttributes', () => {
       maxAge: 60 * 60 * 24 * 365,
     });
 
-    expect(result.cookies![0].attributes.expires).toBe(60 * 60 * 24 * 365);
-    expect('maxAge' in result.cookies![0].attributes).toBe(false);
+    expect(result.cookies?.[0]?.attributes.expires).toBe(60 * 60 * 24 * 365);
+    expect(result.cookies?.[0]?.attributes).not.toHaveProperty('maxAge');
   });
 
   it('should convert a numeric expires (days) into seconds', () => {
@@ -100,7 +101,7 @@ describe('getStorageAttributes', () => {
     });
 
     expect(result.cookies).toHaveLength(1);
-    expect(result.cookies![0].attributes.expires).toBe(365 * 60 * 60 * 24);
+    expect(result.cookies?.[0]?.attributes.expires).toBe(365 * 60 * 60 * 24);
   });
 
   it('should let maxAge take precedence over expires', () => {
@@ -110,7 +111,7 @@ describe('getStorageAttributes', () => {
       maxAge: 60 * 60 * 24 * 365,
     });
 
-    expect(result.cookies![0].attributes.expires).toBe(60 * 60 * 24 * 365);
+    expect(result.cookies?.[0]?.attributes.expires).toBe(60 * 60 * 24 * 365);
   });
 
   it('should normalize a Date expires to an ISO string (serialization-safe)', () => {
@@ -121,7 +122,7 @@ describe('getStorageAttributes', () => {
     });
 
     expect(result.cookies).toHaveLength(1);
-    expect(result.cookies![0].attributes.expires).toBe(date.toISOString());
+    expect(result.cookies?.[0]?.attributes.expires).toBe(date.toISOString());
     // Survives JSON serialization unchanged (built config is JSON-stringified).
     expect(
       JSON.parse(JSON.stringify(result)).cookies[0]?.attributes.expires
@@ -135,7 +136,7 @@ describe('getStorageAttributes', () => {
     });
 
     expect(result.localStorage).toHaveLength(1);
-    expect(result.localStorage[0].name).toBe('MY_CUSTOM_STORAGE');
+    expect(result.localStorage?.[0]?.name).toBe('MY_CUSTOM_STORAGE');
   });
 
   it('should handle sessionStorage object with custom name', () => {
@@ -145,7 +146,7 @@ describe('getStorageAttributes', () => {
     });
 
     expect(result.sessionStorage).toHaveLength(1);
-    expect(result.sessionStorage[0].name).toBe('MY_SESSION_STORAGE');
+    expect(result.sessionStorage?.[0]?.name).toBe('MY_SESSION_STORAGE');
   });
 
   it('should handle array with mixed strings and objects', () => {
@@ -163,11 +164,11 @@ describe('getStorageAttributes', () => {
     ]);
 
     expect(result.cookies).toHaveLength(2);
-    expect(result.cookies[0]?.name).toBe('INTLAYER_LOCALE');
-    expect(result.cookies[1].name).toBe('SECOND_COOKIE');
-    expect(result.cookies[1].attributes.path).toBe('/custom');
+    expect(result.cookies?.[0]?.name).toBe('INTLAYER_LOCALE');
+    expect(result.cookies?.[1]?.name).toBe('SECOND_COOKIE');
+    expect(result.cookies?.[1]?.attributes.path).toBe('/custom');
     expect(result.localStorage).toHaveLength(1);
-    expect(result.localStorage[0].name).toBe('CUSTOM_LOCAL');
+    expect(result.localStorage?.[0]?.name).toBe('CUSTOM_LOCAL');
   });
 
   it('should handle multiple entries of the same type', () => {
@@ -179,10 +180,10 @@ describe('getStorageAttributes', () => {
     ]);
 
     expect(result.cookies).toHaveLength(2);
-    expect(result.cookies[0]?.name).toBe('COOKIE_1');
-    expect(result.cookies[1].name).toBe('COOKIE_2');
+    expect(result.cookies?.[0]?.name).toBe('COOKIE_1');
+    expect(result.cookies?.[1]?.name).toBe('COOKIE_2');
     expect(result.localStorage).toHaveLength(2);
-    expect(result.localStorage[0].name).toBe('STORAGE_1');
-    expect(result.localStorage[1].name).toBe('STORAGE_2');
+    expect(result.localStorage?.[0]?.name).toBe('STORAGE_1');
+    expect(result.localStorage?.[1]?.name).toBe('STORAGE_2');
   });
 });

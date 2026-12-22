@@ -3,11 +3,13 @@
 import {
   getDictionarySelectorCacheKey,
   resolveDictionaryArgument,
+  readMaybeGetter,
 } from '@intlayer/core/dictionaryManipulator';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
   QualifiedDictionaryGroup,
+  MaybeGetter,
 } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -33,8 +35,9 @@ export const useDictionary = <
     DeclaredLocales,
 >(
   dictionary: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ) => {
+  const callArgument = readMaybeGetter(localeOrSelector);
   const { locale: currentLocale, variant: contextVariant } =
     useContext(IntlayerClientContext) ?? {};
 
@@ -48,13 +51,13 @@ export const useDictionary = <
   const argument =
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? resolveDictionaryArgument({
-          localeOrSelector,
+          localeOrSelector: callArgument,
           contextLocale: currentLocale,
           contextVariant,
           flagVariant,
           dictionaryKey: dictionary.key,
         })
-      : (localeOrSelector ?? currentLocale);
+      : (callArgument ?? currentLocale);
 
   // Stable identity of the resolved argument for memoization — a provider
   // variant is often a fresh object literal on every render, so the dependency

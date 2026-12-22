@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: he_IL\n"
+
+msgid "headline"
+msgstr "תרגומים יכולים לשבת בקטלוגי gettext"
+
+msgid "tooling"
+msgstr "המתרגמים עורכים אותם ב-Poedit או ב-Weblate"

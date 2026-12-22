@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vanilla JS i18n: Complete Translation Guide"
 description: "Set up Intlayer in a Vite app without a framework: translate the DOM, switch locales and keep typed content in .content files."
@@ -20,6 +20,15 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Use content rules instead of `contentDir` and `compiler.output`"
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Use `localize` for localized links and navigation"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Update Solid useIntlayer API usage to direct property access"
@@ -103,10 +112,10 @@ Connecting massive JSON files to components can lead to performance and reactivi
 </Accordion>
 <Accordion header="Scaling with none-dev">
 
-More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and a **[full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
+More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
-- [full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -114,9 +123,9 @@ More than just an i18n solution, Intlayer provides a **self-hosted [visual edito
 ## Step-by-Step Guide to Set Up Intlayer in a Vite and Vanilla JS Application
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Quick Setup with `intlayer init`">
 
-Install the necessary packages using npm:
+Run the `init` command at the root of your project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -134,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> the `--interactive` flag is optional. Use `intlayer-cli init` if you're an AI agent.
+It detects your framework and package manager, then:
 
-> This command will detect your environment and install the required packages. For example:
+- installs the Intlayer packages for your stack
+- creates the `intlayer.config.ts` configuration file
+- adds the Intlayer types to `tsconfig.json` and `.intlayer` to `.gitignore`
+- adds the `intlayer()` plugin to `vite.config.ts`
+- registers the Intlayer lint and Prettier plugins if your project uses ESLint, oxlint or Prettier
+
+With `--interactive`, it also asks how the locale appears in your URLs and how you declare your content, then lets you add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and Studio.
+
+> AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
+
+The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md) for every option and sub-command.
+
+- [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md)
+
+If you ran `init`, steps 2 to 4 are done: review the generated files and add your locales to `intlayer.config.ts`, then continue with step 5.
+
+</Step>
+<Step number={2} title="Install Intlayer Packages">
+
+Install the packages with your package manager:
 
 ```bash packageManager="npm"
 npm install intlayer vanilla-intlayer
@@ -168,7 +196,7 @@ bun add vite-intlayer --dev
   Includes the Vite plugin for integrating Intlayer with the [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), as well as middleware for detecting the user's preferred locale, managing cookies, and handling URL redirection.
 
 </Step>
-<Step number={2} title="Configuration of your project">
+<Step number={3} title="Configuration of your project">
 
 ### Architecture
 
@@ -216,7 +244,7 @@ export default config;
 - [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
 
 </Step>
-<Step number={3} title="Integrate Intlayer in Your Vite Configuration">
+<Step number={4} title="Integrate Intlayer in Your Vite Configuration">
 
 Add the intlayer plugin into your configuration.
 
@@ -239,7 +267,7 @@ export default defineConfig({
 > The `intlayer()` Vite plugin is used to integrate Intlayer with Vite. It ensures the building of content declaration files and monitors them in development mode. It defines Intlayer environment variables within the Vite application. Additionally, it provides aliases to optimize performance.
 
 </Step>
-<Step number={4} title="Bootstrap Intlayer in your entry point">
+<Step number={5} title="Bootstrap Intlayer in your entry point">
 
 Call `installIntlayer()` **before** any content is rendered so that the global locale singleton is ready.
 
@@ -256,7 +284,8 @@ import "./app.js";
 If you also use `md()` content declarations (Markdown), install the markdown renderer as well:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "vanilla-intlayer";
+import { installIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
@@ -265,7 +294,7 @@ import "./app.js";
 ```
 
 </Step>
-<Step number={5} title="Declare Your Content">
+<Step number={6} title="Declare Your Content">
 
 Create and manage your content declarations to store translations:
 
@@ -339,14 +368,14 @@ export default appContent;
 }
 ```
 
-> Your content declarations can be defined anywhere in your application as soon as they are included in the `contentDir` directory (by default, `./src`). And match the content declaration file extension (by default, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Your content declarations can be defined anywhere in your application: every `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` file of the project is read. To restrict where they are searched, use [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
 >
 > For more details, refer to the [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md).
 
 - [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Use Intlayer in Your JavaScript">
+<Step number={7} title="Use Intlayer in Your JavaScript">
 
 `vanilla-intlayer` mirrors the `react-intlayer` surface API: `useIntlayer(key, locale?)` returns the translated content directly. Chain `.onChange()` on the result to subscribe to locale changes - the explicit equivalent of a React re-render.
 
@@ -381,9 +410,15 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```typescript
 > img.alt = content.viteLogoLabel.value;
 > ```
+>
+> To keep a text editable in the visual editor, insert its `toHTML()` with `innerHTML`: the escaped text, wrapped in the editor selector inside the editor frame.
+>
+> ```typescript
+> title.innerHTML = content.title.toHTML();
+> ```
 
 </Step>
-<Step number={7} title="Change the language of your content" isOptional={true}>
+<Step number={8} title="Change the language of your content" isOptional={true}>
 
 To change the language of your content, use the `setLocale` function exposed by `useLocale`.
 
@@ -419,7 +454,7 @@ export function setupLocaleSwitcher(container: HTMLElement): () => void {
 ```
 
 </Step>
-<Step number={8} title="Render Markdown and HTML content" isOptional={true}>
+<Step number={9} title="Render Markdown and HTML content" isOptional={true}>
 
 Intlayer supports `md()` and `html()` content declarations. In vanilla JS, compiled output is inserted as raw HTML via `innerHTML`.
 
@@ -446,31 +481,31 @@ export default appContent;
 Compile and inject the HTML:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import {
-  compileMarkdown,
-  installIntlayerMarkdown,
-  useIntlayer,
-} from "vanilla-intlayer";
+import { useIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayerMarkdown();
 
 const content = useIntlayer("app").onChange((newContent) => {
   const el = document.querySelector<HTMLDivElement>(".edit-note")!;
-  el.innerHTML = compileMarkdown(String(newContent.editNote));
+  el.innerHTML = newContent.editNote.toHTML();
 });
 
 document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
-  compileMarkdown(String(content.editNote));
+  content.editNote.toHTML();
 ```
 
 > [!TIP]
-> `String(content.editNote)` calls `toString()` on the `IntlayerNode` which returns the raw Markdown string. Pass it to `compileMarkdown` to get an HTML string, then set it via `innerHTML`.
+> `content.editNote.toHTML()` returns the Markdown rendered to HTML, with the components of `installIntlayerMarkdown`. Inside the visual editor, it is wrapped in the selector that makes the content editable. `String(content.editNote)` returns the raw Markdown, to pass to `compileMarkdown` (`vanilla-intlayer/markdown`).
 
 > [!WARNING]
 > Only use `innerHTML` with trusted content. If the markdown comes from user input, sanitize it first (e.g. with DOMPurify). You can install a sanitizing renderer dynamically:
 >
 > ```typescript
-> import { installIntlayerMarkdownDynamic } from "vanilla-intlayer";
+> import {
+>   compileMarkdown,
+>   installIntlayerMarkdownDynamic,
+> } from "vanilla-intlayer/markdown";
 >
 > await installIntlayerMarkdownDynamic(async () => {
 >   const DOMPurify = await import("dompurify");
@@ -479,7 +514,7 @@ document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
 > ```
 
 </Step>
-<Step number={9} title="Add localized Routing to your application" isOptional={true}>
+<Step number={10} title="Add localized Routing to your application" isOptional={true}>
 
 To make unique routes for each language (useful for SEO), you can use `intlayerProxy` in your Vite config for server-side locale detection.
 
@@ -507,7 +542,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Change the URL when the locale changes" isOptional={true}>
+<Step number={11} title="Change the URL when the locale changes" isOptional={true}>
 
 To update the browser URL when the locale changes, call `useRewriteURL()` after installing Intlayer:
 
@@ -522,7 +557,7 @@ const stopRewriteURL = useRewriteURL();
 ```
 
 </Step>
-<Step number={11} title="Switch the HTML Language and Direction Attributes" isOptional={true}>
+<Step number={12} title="Switch the HTML Language and Direction Attributes" isOptional={true}>
 
 Update the `<html>` tag's `lang` and `dir` attributes to match the current locale for accessibility and SEO.
 
@@ -541,7 +576,7 @@ useLocale({
 ```
 
 </Step>
-<Step number={12} title="Lazy-load dictionaries per locale" isOptional={true}>
+<Step number={13} title="Lazy-load dictionaries per locale" isOptional={true}>
 
 For large apps you may want to split each locale's dictionary into its own chunk. Use `useDictionaryDynamic` alongside Vite's dynamic `import()`:
 
@@ -565,7 +600,7 @@ const unsubscribe = useDictionaryDynamic(
 > Each locale's bundle is fetched only when that locale becomes active and the result is cached - subsequent switches to the same locale are instant.
 
 </Step>
-<Step number={13} title="Extract the content of your components" isOptional={true}>
+<Step number={14} title="Extract the content of your components" isOptional={true}>
 
 If you have an existing codebase, transforming thousands of files can be time-consuming.
 
@@ -588,11 +623,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Defines the output files path
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Indicates if the components should be saved after being transformed.
      *
      * - If `true`, the compiler will rewrite the component file in the disk. So the transformation will be permanent, and the compiler will skip the transformation for the next process. That way, the compiler can transform the app, and then it can be removed.
@@ -600,11 +630,6 @@ const config: IntlayerConfig = {
      * - If `false`, the compiler will inject the `useIntlayer()` function call into the code in the build output only, and keep the base codebase intact. The transformation will be done only in memory.
      */
     saveComponents: false,
-
-    /**
-     * Dictionary key prefix
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 
@@ -680,6 +705,67 @@ bun run build # Or bun run dev
 
  </Tab>
 </Tabs>
+</Step>
+<Step number={15} title="Internationalized Links" isOptional={true}>
+
+`<a href="/about">` leads French readers to the English page. The function below localizes the links of a container with `localizeHref`, and updates them when the locale changes:
+
+```typescript fileName="src/localized-links.ts"
+import { type LocalesValues, localizeHref } from "intlayer";
+import { useLocale } from "vanilla-intlayer";
+
+export const localizeLinks = (container: ParentNode): (() => void) => {
+  const { locale, subscribe } = useLocale();
+
+  const update = (currentLocale: LocalesValues) => {
+    for (const link of container.querySelectorAll<HTMLAnchorElement>(
+      "a[href]"
+    )) {
+      link.dataset.href ??= link.getAttribute("href") ?? "";
+      link.setAttribute("href", localizeHref(link.dataset.href, currentLocale));
+    }
+  };
+
+  update(locale);
+
+  return subscribe(update);
+};
+```
+
+External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+From code, localize the destination the same way. With the function below, `navigate("/about")` goes to `/fr/about`:
+
+```typescript fileName="src/navigate.ts"
+import { localizeHref } from "intlayer";
+import { getIntlayerClient } from "vanilla-intlayer";
+
+export const navigate = (path: string) =>
+  window.location.assign(localizeHref(path, getIntlayerClient().locale));
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Wrap your navigation function with `localize`: `navigate("/about")` goes to `/fr/about`.
+
+```typescript fileName="src/navigate.ts"
+import { localize } from "vanilla-intlayer/navigation";
+
+export const navigate = localize((path: string) =>
+  window.location.assign(path)
+);
+```
+
+- Pass `locale` to navigate to another locale: `localize(navigate, { locale: "es" })("/about")` goes to `/es/about`.
+
+  </Tab>
+
+</Tabs>
+
 </Step>
 
 </Steps>
@@ -818,7 +904,7 @@ Vite has no opinion on i18n, so the choice comes from the Vanilla JS ecosystem:
 
 - **A hand written dictionary object** imported into your entry point: no dependency, but no typing, no plural rules, and nothing to tell you a translation is missing.
 - **`i18next`**: mature and framework agnostic, but it adds a runtime and loads catalogs as JSON.
-- **`Intlayer`**: the most advanced solution. Content declared anywhere in your codebase ([next to each component or centralized](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) and compiled by the Vite plugin at build time, fully typed, with AI translation, a visual editor and a CMS.
+- **`Intlayer`**: the most advanced solution. Content declared anywhere in your codebase ([next to each component or centralized](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) and compiled by the Vite plugin at build time, fully typed, with AI translation, a visual editor and Intlayer Studio.
 
 The Vite specific gain is that translations are resolved and tree shaken at compile time instead of being fetched as JSON at runtime, so a page ships only the entries it renders. See [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/interest_of_intlayer.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/index.md).
 
@@ -854,7 +940,7 @@ Yes. The [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Do I have to move my content key by key?">
 
-No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalog one at a time. Step 13 of this guide walks through it.
+No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalog one at a time. Step 14 of this guide walks through it.
 
 For a fully automated pipeline, the [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) does the same at build time: it scans your JSX, TSX, Vue and Svelte source on every change, generates the dictionaries and keeps them in sync through hot module replacement, so there are no keys to maintain by hand at all.
 
@@ -878,7 +964,7 @@ Five pieces, all optional:
 </Question>
 <Question title="How do I use translated content in a Vanilla JS component?">
 
-Bootstrap Intlayer in your entry point as step 4 shows, then read the content with `useIntlayer` and write it into the DOM. There is no framework and no virtual DOM involved, so you decide when to update the nodes. Step 8 covers rendering Markdown and HTML content.
+Bootstrap Intlayer in your entry point as step 5 shows, then read the content with `useIntlayer` and write it into the DOM. There is no framework and no virtual DOM involved, so you decide when to update the nodes. Step 9 covers rendering Markdown and HTML content.
 
 </Question>
 <Question title="Does Intlayer work with the Vite dev server and hot reload?">
@@ -888,14 +974,14 @@ Yes. The `intlayer()` Vite plugin watches your `.content.ts` files and rebuilds 
 </Question>
 <Question title="How do I set up localized routing?">
 
-Steps 9 and 10 cover the localized routes and rewriting the URL when the locale changes. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` (resolved from a cookie, a header or a domain) or `"search-params"` (`/about?locale=fr`). See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
+Steps 10 and 11 cover the localized routes and rewriting the URL when the locale changes. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` (resolved from a cookie, a header or a domain) or `"search-params"` (`/about?locale=fr`). See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md).
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
 
 </Question>
 <Question title="How do I support right to left languages such as Arabic or Hebrew?">
 
-Step 11 covers it. `getHTMLTextDir` returns `ltr`, `rtl` or `auto` for a locale, so you bind `lang` and `dir` on the root element from the active locale and let your CSS logical properties handle the rest.
+Step 12 covers it. `getHTMLTextDir` returns `ltr`, `rtl` or `auto` for a locale, so you bind `lang` and `dir` on the root element from the active locale and let your CSS logical properties handle the rest.
 
 </Question>
 <Question title="How do I handle SEO metadata in a client rendered Vite app?">
@@ -924,7 +1010,7 @@ Yes: [plural forms](https://github.com/aymericzip/intlayer/blob/main/docs/docs/e
 </Question>
 <Question title="Can I load only the language the visitor needs?">
 
-Yes. Step 12 covers lazy loading dictionaries per locale, so the initial payload carries one language and the others are fetched only if the visitor switches. See [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md).
+Yes. Step 13 covers lazy loading dictionaries per locale, so the initial payload carries one language and the others are fetched only if the visitor switches. See [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md).
 
 - [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/index.md)
 

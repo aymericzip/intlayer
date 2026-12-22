@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "Optymalizacja ładowania - Dynamiczne tłumaczenia bez czekania"
 description: "Dowiedz się, jak Intlayer ładuje dynamiczne słowniki z wyprzedzeniem, by pokazywać tekst przy pierwszym wejściu, nawigacji i zmianie locale bez ekranu ładowania."
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Strony Svelte, Lit, vanilla i Solid czekają na słowniki przed hydratacją; kolekcje i warianty są ładowane wstępnie"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Dodano wstępne ładowanie chunków ogłaszanych przez serwer dla TanStack Start, React Router, Nuxt i SolidStart"
@@ -179,6 +182,22 @@ Chunki słowników są żądane równolegle z kodem. Strona renderuje się po pr
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte, Lit, vanilla i Solid czekają przed pierwszym renderem.** React, Preact i Vue zostawiają tekst serwera na ekranie podczas ładowania słownika. Pozostałe frameworki by go wyczyściły, więc główny plik czeka na słowniki pierwszej strony, o które HTML już poprosił:
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+To oczekiwanie używa `await` najwyższego poziomu, który obsługuje domyślny `build.target` Vite. Ze starszym targetem (na przykład `es2020`) strona renderuje się od razu, a tekst pojawia się po nadejściu słowników.
+
+**6. Kolekcje i warianty też są ładowane wstępnie.** Każdy wpis ma własny chunk. W aplikacjach Svelte, Lit, vanilla i Solid Intlayer ładuje wstępnie wpisy nazwane w kodzie, na przykład `useIntlayer("hero", { variant: "promo" })`. Gdy selektor jest znany dopiero w runtime, na przykład `() => ({ variant })`, ładuje wstępnie:
+
+- wariant `default`, jeśli istnieje;
+- w przeciwnym razie wszystkie warianty, najwyżej pięć;
+- nic dla elementu kolekcji, aby jeden element nigdy nie pobierał całej kolekcji.
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ Przeglądarka pobiera chunki razem z JavaScript strony, więc hydratacja na nie 
 
 **Nawigacja klienta.** Nuxt i SolidStart ładują każdą stronę przez `import()` opakowany przez Intlayer, więc strona renderuje się, gdy jej słowniki są gotowe. React Router ładuje moduły tras własnym runtime'em: słowniki są żądane dopiero po uruchomieniu modułu trasy, co dodaje do nawigacji jeden round trip. W tym czasie React Router pozostawia na ekranie poprzednią stronę, więc fallback się nie pojawia.
 
-> Astro buduje serwer przed klientem, więc serwer nie zna nazw chunków klienta, a SvelteKit nie ma jeszcze ogłaszania po stronie serwera: ich strony hydratują jak dotąd, pobierając słowniki po uruchomieniu kodu wyspy lub strony.
+> Astro buduje serwer przed klientem, więc serwer nie zna nazw chunków klienta: jego strony hydratują jak dotąd, pobierając słowniki po uruchomieniu kodu wyspy. SvelteKit nie ma jeszcze ogłaszania po stronie serwera, ale jego strony czekają na słowniki przed hydratacją: kosztuje to jeden dodatkowy round trip, a tekst zostaje na ekranie.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ Skrypt zawiera tylko rzeczywiście odczytaną treść bieżącego locale. Słown
 | **Next.js 14 i 15** (Turbopack)                            |     ➖     |         ❌         |           ❌            |               ❌               |
 
 - ➖: nie dotyczy. SPA Vite nie mają renderowania serwerowego, strony Astro nawigują między pełnymi stronami, a Next.js sam grupuje chunki.
-- SvelteKit otrzymuje optymalizacje builda z karty **Vite**, ale jego nawigacja i hydratacja nie zostały jeszcze zmierzone.
+- SvelteKit otrzymuje optymalizacje builda z karty **Vite**, a jego strony hydratują, gdy słowniki są już w pamięci. Czas, jaki to zajmuje, nie został jeszcze zmierzony.
 - **Wstępne ładowanie chunków**: serwer ogłasza chunki słowników strony, które przeglądarka pobiera razem z JavaScript strony. **Treść w HTML**: serwer wysyła samą treść, więc przeglądarka nie wykonuje żadnego żądania.
 
 ## Wyniki pomiarów

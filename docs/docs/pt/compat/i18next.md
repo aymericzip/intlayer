@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 7
 title: "@intlayer/i18next: adaptador de compatibilidade para i18next"
 description: "Mantenha seu código i18next e sirva-o com o Intlayer: instale @intlayer/i18next, crie aliases para os imports e veja o que o adaptador muda internamente."
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Adicionada a configuração do Astro"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -47,6 +50,22 @@ import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
   plugins: [i18nextVitePlugin()],
+});
+```
+
+### Astro
+
+O `astro-intlayer` já adiciona o plugin Vite do Intlayer e detecta o `@intlayer/i18next` depois de instalado: não adicione `i18nextVitePlugin()`. O alias mantém os imports de `i18next` do seu código:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { intlayer } from "astro-intlayer";
+
+export default defineConfig({
+  integrations: [intlayer()],
+  vite: {
+    resolve: { alias: { i18next: "@intlayer/i18next" } },
+  },
 });
 ```
 

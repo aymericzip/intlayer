@@ -1,5 +1,13 @@
 import type { NodePath } from '@babel/core';
 import type * as BabelTypes from '@babel/types';
+import { collectTemplateFieldReads } from './angularTemplateFieldReads';
+import {
+  type ContentClassField,
+  collectClassFieldReferences,
+  getComponentDecoratorMetadata,
+  getContentClassField,
+  readComponentTemplateSources,
+} from './classFieldContent';
 import {
   CHAINABLE_RUNTIME_METHOD_NAMES,
   PROMISE_THEN_PROPERTY_NAME,
@@ -128,6 +136,32 @@ const getInlineMapCall = (
 };
 
 /**
+ * Whether a selector argument is `{ metadataOnly: true }`, or a function
+ * returning it (`() => ({ metadataOnly: true })`).
+ */
+const isMetadataOnlyRead = (
+  babelTypes: typeof BabelTypes,
+  selectorNode: BabelTypes.Node | null | undefined
+): boolean => {
+  const selectorObject =
+    babelTypes.isArrowFunctionExpression(selectorNode) &&
+    selectorNode.params.length === 0
+      ? selectorNode.body
+      : selectorNode;
+
+  return (
+    babelTypes.isObjectExpression(selectorObject) &&
+    selectorObject.properties.some(
+      (property) =>
+        babelTypes.isObjectProperty(property) &&
+        !property.computed &&
+        babelTypes.isIdentifier(property.key, { name: 'metadataOnly' }) &&
+        babelTypes.isBooleanLiteral(property.value, { value: true })
+    )
+  );
+};
+
+/**
  * Analyses how the result of a single `useIntlayer('key')` / `getIntlayer('key')`
  * call expression is consumed, then records the field usage into `pruneContext`.
  *
@@ -151,6 +185,12 @@ export const analyzeCallExpressionUsage = (
   currentSourceFilePath: string,
   isSfcFile: boolean
 ): void => {
+  // `useIntlayer('key', { metadataOnly: true })` returns the metadata, which
+  // the purge keeps: no content field is read.
+  if (isMetadataOnlyRead(babelTypes, callExpressionPath.node.arguments[1])) {
+    return;
+  }
+
   /** Mark the dictionary key as having an untracked binding in this file. */
   const markUntrackedBinding = (): void => {
     const existingPaths =
@@ -730,6 +770,98 @@ export const analyzeCallExpressionUsage = (
   };
 
   /**
+   * Records the fields read through a class field holding the content: the
+   * `this.field` reads of the class, plus the `field().name` reads of its
+   * `@Component` template.
+   *
+   * Only a private field, or a component field, is followed: any other public
+   * field can be read by code outside the class. Field renaming is skipped,
+   * since the template reads are not rewritten.
+   */
+  const analyzeContentClassField = (
+    contentClassField: ContentClassField
+  ): void => {
+    const { classPath, fieldName, isPrivateName, isPrivate } =
+      contentClassField;
+    const componentMetadata = getComponentDecoratorMetadata(
+      babelTypes,
+      classPath
+    );
+
+    if (!isPrivate && !componentMetadata) {
+      markUntrackedBinding();
+      return;
+    }
+
+    const { referencePaths, hasEscapedThis } = collectClassFieldReferences(
+      babelTypes,
+      contentClassField
+    );
+
+    if (hasEscapedThis) {
+      markUntrackedBinding();
+      return;
+    }
+
+    const accessedTopLevelFieldNames = new Set<string>();
+
+    if (
+      analyzeContentBindingReferences(
+        { referencePaths },
+        accessedTopLevelFieldNames
+      )
+    ) {
+      markUntrackedBinding();
+      return;
+    }
+
+    // A `#field` cannot be read by the template.
+    const templateSources =
+      componentMetadata && !isPrivateName
+        ? readComponentTemplateSources(
+            babelTypes,
+            componentMetadata,
+            currentSourceFilePath
+          )
+        : { templates: [], hostExpressions: [] };
+
+    if (!templateSources) {
+      markUntrackedBinding();
+      return;
+    }
+
+    const templateFieldReads = collectTemplateFieldReads(
+      templateSources,
+      fieldName
+    );
+
+    if (!templateFieldReads) {
+      markUntrackedBinding();
+      return;
+    }
+
+    pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+
+    // `@for (entry of content(); …)`: every entry is read.
+    if (templateFieldReads === 'all') {
+      recordFieldUsage(pruneContext, dictionaryKey, 'all');
+      return;
+    }
+
+    for (const templateFieldName of templateFieldReads) {
+      accessedTopLevelFieldNames.add(templateFieldName);
+    }
+
+    if (accessedTopLevelFieldNames.size === 0) {
+      // Never read where the analysis looks: keep every field.
+      markUntrackedBinding();
+      return;
+    }
+
+    recordFieldUsage(pruneContext, dictionaryKey, accessedTopLevelFieldNames);
+  };
+
+  /**
    * Analyses how the content root produced by `expressionPath` is consumed.
    *
    * `expressionPath` is the `useIntlayer('key')` call itself, or any expression that
@@ -768,6 +900,13 @@ export const analyzeCallExpressionUsage = (
 
       // ── Pattern 3: const content = useIntlayer('key') ─────────────────────
       analyzeContentVariable(rootPath, bindingTarget.name);
+      return;
+    }
+
+    // ── Pattern 5: class field, `content = useIntlayer('key')` ──────────────
+    const contentClassField = getContentClassField(babelTypes, rootPath);
+    if (contentClassField) {
+      analyzeContentClassField(contentClassField);
       return;
     }
 

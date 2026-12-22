@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: "Documentation du package @intlayer/babel"
 description: Plugins Babel pour Intlayer afin de gérer l'extraction de contenu, l'optimisation des importations, la purge des champs inutilisés et le masquage des noms de champs lors de la construction.
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Le type des callers est `CallerDescriptor`, pas `CompatCallerConfig`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Documentation unifiée de toutes les exportations"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | Résultat de l'utilisation des champs pour un seul dictionnaire : `Set<string>` ou `'all'` lorsque l'analyse statique n'est pas concluante. |
 | `NestedRenameEntry`     | Nœud dans l'arbre de renommage : le `shortName` et la carte des enfants.                                                                   |
 | `NestedRenameMap`       | Un niveau dans l'arbre de renommage : `Map<string, NestedRenameEntry>`.                                                                    |
-| `CompatCallerConfig`    | Configuration pour un analyseur d'utilisation compatible pour les packages compat-adapter (nom de l'appelant et options de traitement).    |
+| `CallerDescriptor`      | Configuration pour un analyseur d'utilisation compatible pour les packages compat-adapter (nom de l'appelant et options de traitement).    |
 | `ScriptBlock`           | Bloc de script extrait d'un fichier SFC (Vue ou Svelte) : contenu, décalage de début et décalage de fin.                                   |
 
 ### Fonctions utilitaires

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in Astro: route localizzate, pagine .astro e isole tradotte, tag hreflang e sitemap multilingue."
@@ -369,6 +369,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` espone anche `locale`, `defaultLocale` e `availableLocales` ai tuoi middleware ed endpoint. Passa una locale o un selettore come secondo argomento (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) per sovrascrivere la locale della richiesta per una singola chiamata.
+>
+> I nodi di contenuto vengono renderizzati come testo nei template `.astro`, anche con l'editor visuale attivo, quindi `{title}` funziona in `<title>` e nella pagina. Leggi `.value` dove una prop è tipizzata `string`, ad esempio `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="Routing localizzato">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "محتوى HTML بمكوّنات مخصّصة"
 description: "عرّف محتوى HTML في Intlayer واستبدل الوسوم بمكوّناتك عند العرض، لنص منسّق مترجم دون dangerouslySetInnerHTML."
@@ -22,6 +22,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
@@ -214,18 +217,20 @@ const myContent = html(
 
   </Tab>
   <Tab label="Angular" value="angular">
-    يستخدم Angular توجيه `[innerHTML]` لعرض محتوى HTML.
+    يعرض Angular محتوى HTML عبر `[innerHTML]` و`useTrustedHTML()`، الذي يحتفظ بوسومك المخصصة ويعرضها بمكوناتك. راجع [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -818,9 +823,9 @@ const myContent = html(
 
 يمكن تمرير هذه الخيارات إلى `HTMLProvider` و`HTMLRenderer` و`useHTMLRenderer` و`renderHTML`.
 
-| الخيار       | النوع                 | الافتراضي | الوصف                                                                                  |
-| :----------- | :-------------------- | :-------- | :------------------------------------------------------------------------------------- |
-| `components` | `Record<string, any>` | `{}`      | خريطة تربط علامات HTML أو أسماء المكونات المخصصة بالمكونات.                            |
-| `renderHTML` | `Function`            | `null`    | دالة عرض مخصصة لاستبدال محلل HTML الافتراضي بالكامل (موفرو Vue وSvelte وRemix وAstro). |
+| الخيار       | النوع                 | الافتراضي | الوصف                                                                                |
+| :----------- | :-------------------- | :------- | :----------------------------------------------------------------------------------- |
+| `components` | `Record<string, any>` | `{}`     | خريطة تربط علامات HTML أو أسماء المكونات المخصصة بالمكونات.                           |
+| `renderHTML` | `Function`            | `null`   | دالة عرض مخصصة لاستبدال محلل HTML الافتراضي بالكامل (موفرو Vue وSvelte وRemix وAstro). |
 
 > ملاحظة: بالنسبة لـ React و Preact، يتم توفير علامات HTML القياسية تلقائيًا. تحتاج فقط إلى تمرير الخاصية `components` إذا أردت تجاوزها أو إضافة مكونات مخصصة.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayer Vite प्लगइन दस्तावेज़ीकरण | vite-intlayer
 description: vite-intlayer पैकेज के लिए intlayer प्लगइन का उपयोग कैसे करें देखें
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "कम्पैट एडैप्टर इंस्टॉल होते ही पहचाने जाते हैं, `compatCallers` के बिना"
   - version: 10.0.0
     date: 2026-12-21
     changes: "deprecated exports हटाए गए"
@@ -58,7 +61,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 | विकल्प           | प्रकार                           | डिफ़ॉल्ट      | विवरण                                                                                                                                                                                                                                                                                                    |
 | --------------- | ------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | compat-adapter packages के लिए अतिरिक्त caller पैटर्न (उदाहरण के लिए `@intlayer/react-i18next`)। बिल्ड समय पर field-usage विश्लेषक को पास किया गया।                                                                                                                                                              |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`        | कम्पैट एडैप्टर पर बने आपके अपने wrappers के कॉलर पैटर्न। इंस्टॉल किए गए एडैप्टर (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) के पैटर्न अपने आप पहचाने जाते हैं।                                                                                                                                                          |
 | `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | bundled locale-routing proxy को आगे बढ़ाए गए विकल्प। विशिष्ट पाथ (उदाहरण के लिए API routes) को locale routing से बाहर करने के लिए `ignore` का उपयोग करें।                                                                                                                                                          |
 | `navigation`    | `NavigationAlias[]`             | `undefined` | imports बदले बिना आपके router के links और navigation functions को localize करता है। Presets: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
@@ -90,21 +93,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### compat-adapter callers के साथ
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });

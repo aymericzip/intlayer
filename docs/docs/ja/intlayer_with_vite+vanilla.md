@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vanilla JS の i18n：翻訳の完全ガイド"
 description: "フレームワークなしの Vite アプリに Intlayer を導入：DOM を翻訳し、ロケールを切り替え、.content ファイルで型付きコンテンツを管理。"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
@@ -281,7 +284,8 @@ import "./app.js";
 `md()` コンテンツ宣言（Markdown）も使用する場合は、Markdownレンダラーもインストールしてください：
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "vanilla-intlayer";
+import { installIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
@@ -406,6 +410,12 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```typescript
 > img.alt = content.viteLogoLabel.value;
 > ```
+>
+> ビジュアルエディターでテキストを編集可能なままにするには、その `toHTML()` を `innerHTML` で挿入します。エスケープされたテキストが、エディターの iframe 内ではエディターのセレクターでラップされます。
+>
+> ```typescript
+> title.innerHTML = content.title.toHTML();
+> ```
 
 </Step>
 <Step number={8} title="コンテンツの言語を変更する" isOptional={true}>
@@ -471,31 +481,31 @@ export default appContent;
 HTMLのコンパイルと注入：
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import {
-  compileMarkdown,
-  installIntlayerMarkdown,
-  useIntlayer,
-} from "vanilla-intlayer";
+import { useIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayerMarkdown();
 
 const content = useIntlayer("app").onChange((newContent) => {
   const el = document.querySelector<HTMLDivElement>(".edit-note")!;
-  el.innerHTML = compileMarkdown(String(newContent.editNote));
+  el.innerHTML = newContent.editNote.toHTML();
 });
 
 document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
-  compileMarkdown(String(content.editNote));
+  content.editNote.toHTML();
 ```
 
 > [!TIP]
-> `String(content.editNote)` は、生のMarkdown文字列を返す `IntlayerNode` 上で `toString()` を呼び出します。これを `compileMarkdown` に渡してHTML文字列を取得し、`innerHTML` を介して設定します。
+> `content.editNote.toHTML()` は、`installIntlayerMarkdown` のコンポーネントを使って HTML にレンダリングされた Markdown を返します。ビジュアルエディター内では、コンテンツを編集可能にするセレクターでラップされます。`String(content.editNote)` は生の Markdown を返し、`compileMarkdown`（`vanilla-intlayer/markdown`）に渡せます。
 
 > [!WARNING]
 > 信頼できるコンテンツに対してのみ `innerHTML` を使用してください。Markdownがユーザー入力から来ている場合は、最初にサニタイズしてください（例：DOMPurifyを使用）。サニタイズレンダラーを動的にインストールできます：
 >
 > ```typescript
-> import { installIntlayerMarkdownDynamic } from "vanilla-intlayer";
+> import {
+>   compileMarkdown,
+>   installIntlayerMarkdownDynamic,
+> } from "vanilla-intlayer/markdown";
 >
 > await installIntlayerMarkdownDynamic(async () => {
 >   const DOMPurify = await import("dompurify");

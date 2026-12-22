@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: توثيق حزمة vite-intlayer
 description: ملحق Vite لـ Intlayer، يوفر aliases للقواميس وwatchers.
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "إزالة `CompatCallerConfig` الذي لا يصدّره vite-intlayer"
   - version: 10.0.0
     date: 2026-12-21
     changes: "إزالة التصديرات المهملة"
@@ -70,4 +73,3 @@ import { ... } from "vite-intlayer";
 | `IntlayerPluginOptions`      | الخيارات المقبولة بواسطة `intlayer()`. تمتد `GetConfigurationOptions` مع `compatCallers` و `proxy`.            |
 | `IntlayerProxyPluginOptions` | الخيارات المقبولة بواسطة `intlayerProxy()` و `createIntlayerProxyHandler()`. تتضمن `ignore` و `configOptions`. |
 | `IntlayerCompilerOptions`    | الخيارات المقبولة بواسطة `intlayerCompiler()`. تتضمن `configOptions` و `compilerConfig`.                       |
-| `CompatCallerConfig`         | إعادة تصدير من `@intlayer/babel`. يصف نمط compat-adapter caller لتحليل استخدام الحقول.                         |

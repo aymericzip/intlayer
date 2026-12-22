@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer login: Authenticate with Studio"
 description: Learn how to use the Intlayer CLI login command to authenticate with Intlayer Studio and obtain access credentials.
@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Options
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
 Specify the URL of Intlayer Studio to connect to for authentication.
 
 - **Type**: `string`
-- **Default**: The value configured in `intlayer.config.*` or `https://intlayer.org`
+- **Default**: The value configured in `studio.url` or `https://studio.intlayer.org`
 - **Example**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Configuration Options
@@ -109,10 +109,12 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ```typescript
 {
-  editor: {
-    cmsURL: 'https://intlayer.org',
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -125,7 +127,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -139,7 +141,7 @@ export default config;
 Intlayer enforces this rather than only documenting it:
 
 - `clientSecret` is **stripped from the configuration your bundler inlines**, so it cannot reach a browser bundle whatever framework integration you use. It is only ever read server-side, at runtime, from the environment.
-- `clientId` is different: it is the **public** project key, safe to ship, and used by [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#how-events-are-authenticated) to obtain a short-lived, ingest-only token.
+- `clientId` is different: it is the **public** project key, safe to ship, and used by [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md#configuration) to obtain a short-lived, ingest-only token.
 
 Commenting `clientId` out is enough to disable every credentialed behaviour (remote dictionary fetching, Studio access, analytics) even when the environment variables are still defined.
 
@@ -154,19 +156,19 @@ If the browser doesn't open automatically, you can manually visit the URL displa
 ### Login with Custom Studio URL
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Login with Specific Environment File

@@ -4,6 +4,7 @@ import {
   resolveMessageNode,
 } from '@intlayer/core/messageFormat';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
+import { isVueChoiceMessage, VUE_CHOICE_PARTS } from './vueChoice';
 
 /**
  * Splits a vue-i18n choice message (`'no car | one car | {count} cars'`)
@@ -129,7 +130,19 @@ export const resolveVueMessage = (
     return interpolateMessage(message, interpolationValues, locale);
   }
 
-  const resolved = resolveMessageNode(value, interpolationValues, locale);
+  // A pipe message of a `vue-i18n` dictionary: the form is picked by
+  // position, as in the string branch above
+  const selectedMessage = isVueChoiceMessage(value)
+    ? value[VUE_CHOICE_PARTS][
+        choiceRule(count ?? 1, value[VUE_CHOICE_PARTS].length)
+      ]
+    : value;
+
+  const resolved = resolveMessageNode(
+    selectedMessage,
+    interpolationValues,
+    locale
+  );
 
   return typeof resolved === 'string' ? resolved : String(resolved ?? '');
 };

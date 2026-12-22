@@ -1,0 +1,225 @@
+import { type Component, lazy } from 'solid-js';
+import intlayerConfigSource from '../../intlayer.config.ts?raw';
+import viteConfigSource from '../../vite.config.ts?raw';
+import markdownRendererSource from '../components/markdown/renderMarkdown.tsx?raw';
+import type { SourceFile } from '../components/ui/CodeViewer';
+import type { FeatureCardId } from '../components/ui/FeatureCard';
+import routerSource from '../Router.tsx?raw';
+import { AnalyticsDemo } from './analytics/AnalyticsDemo';
+import analyticsDemoSource from './analytics/AnalyticsDemo.tsx?raw';
+import changelogItemSource from './collections/changelog.v3-0.content.ts?raw';
+import { CollectionsDemo } from './collections/CollectionsDemo';
+import collectionsDemoSource from './collections/CollectionsDemo.tsx?raw';
+import compatDemoI18nextContentSource from './compat/compatDemoI18next.content.ts?raw';
+import i18nextDemoSource from './compat/I18nextDemo.tsx?raw';
+import useI18nextLanguageSource from './compat/useI18nextLanguage.ts?raw';
+import { ContentFilesDemo } from './contentFiles/ContentFilesDemo';
+import contentFilesCardSource from './contentFiles/ContentFilesDemo.tsx?raw';
+import markdownFileSource from './contentFiles/guide.en.content.md?raw';
+import perLocaleSource from './contentFiles/perLocale.fr.content.ts?raw';
+import schemaProfileSource from './contentFiles/schemaProfile.content.ts?raw';
+import { DatabaseDemo } from './database/DatabaseDemo';
+import databaseDemoSource from './database/DatabaseDemo.tsx?raw';
+import databaseReadsSource from './database/reads.ts?raw';
+import { EditorDemo } from './editor/EditorDemo';
+import editorDemoSource from './editor/EditorDemo.tsx?raw';
+import experimentCtaUrgentSource from './experiments/experimentCta.urgent.content.ts?raw';
+import { ExperimentsDemo } from './experiments/ExperimentsDemo';
+import experimentsDemoSource from './experiments/ExperimentsDemo.tsx?raw';
+import { FlagsDemo } from './flags/FlagsDemo';
+import flagsDemoSource from './flags/FlagsDemo.tsx?raw';
+import { FormattingDemo } from './formatting/FormattingDemo';
+import formattingDemoSource from './formatting/FormattingDemo.tsx?raw';
+import htmlCardSource from './html/htmlCard.content.ts?raw';
+import { HtmlDemo } from './html/HtmlDemo';
+import htmlDemoSource from './html/HtmlDemo.tsx?raw';
+import importModeDynamicSource from './importModes/importModeDynamic.content.ts?raw';
+import { ImportModesDemo } from './importModes/ImportModesDemo';
+import importModesDemoSource from './importModes/ImportModesDemo.tsx?raw';
+import { LiveDemo } from './live/LiveDemo';
+import liveDemoContentSource from './live/liveDemo.content.ts?raw';
+import liveDemoSource from './live/LiveDemo.tsx?raw';
+import { LocaleDemo } from './locale/LocaleDemo';
+import localeDemoSource from './locale/LocaleDemo.tsx?raw';
+import markdownCardSource from './markdown/markdownCard.content.ts?raw';
+import { MarkdownDemo } from './markdown/MarkdownDemo';
+import markdownDemoSource from './markdown/MarkdownDemo.tsx?raw';
+import contentNodesSource from './nodes/contentNodes.content.ts?raw';
+import { ContentNodesDemo } from './nodes/ContentNodesDemo';
+import contentNodesDemoSource from './nodes/ContentNodesDemo.tsx?raw';
+import heroSource from './variants/hero.content.ts?raw';
+import heroPromoSource from './variants/hero.promo.content.ts?raw';
+import productHeadphonesSource from './variants/product.headphones.content.ts?raw';
+import { VariantsDemo } from './variants/VariantsDemo';
+import variantsDemoSource from './variants/VariantsDemo.tsx?raw';
+
+/**
+ * The compat adapters card bundles i18next: its own chunk keeps it out of the
+ * main one. The pre-render waits for it, and hydration resumes once it loads.
+ */
+const CompatDemo = lazy(() => import('./compat/CompatDemo'), {
+  export: 'CompatDemo',
+});
+
+/** A card of the page: its frame and the demo it shows. */
+export type FeatureCardDefinition = {
+  id: FeatureCardId;
+  /** Path of the documentation page on intlayer.org. */
+  docsPath: string;
+  /** Files shown in the code tab. */
+  sources: readonly SourceFile[];
+  Demo: Component;
+};
+
+/** Every card, in the order of the page. */
+export const featureCards: readonly FeatureCardDefinition[] = [
+  {
+    id: 'locale',
+    docsPath: 'doc/locale-mapper',
+    sources: [
+      { name: 'LocaleDemo.tsx', code: localeDemoSource },
+      { name: 'Router.tsx', code: routerSource },
+    ],
+    Demo: LocaleDemo,
+  },
+  {
+    id: 'nodes',
+    docsPath: 'doc/concept/content',
+    sources: [
+      { name: 'contentNodes.content.ts', code: contentNodesSource },
+      { name: 'ContentNodesDemo.tsx', code: contentNodesDemoSource },
+    ],
+    Demo: ContentNodesDemo,
+  },
+  {
+    id: 'markdown',
+    docsPath: 'doc/concept/content/markdown',
+    sources: [
+      { name: 'markdownCard.content.ts', code: markdownCardSource },
+      { name: 'MarkdownDemo.tsx', code: markdownDemoSource },
+      { name: 'renderMarkdown.tsx', code: markdownRendererSource },
+    ],
+    Demo: MarkdownDemo,
+  },
+  {
+    id: 'html',
+    docsPath: 'doc/concept/content/html',
+    sources: [
+      { name: 'htmlCard.content.ts', code: htmlCardSource },
+      { name: 'HtmlDemo.tsx', code: htmlDemoSource },
+    ],
+    Demo: HtmlDemo,
+  },
+  {
+    id: 'formatting',
+    docsPath: 'doc/formatters',
+    sources: [{ name: 'FormattingDemo.tsx', code: formattingDemoSource }],
+    Demo: FormattingDemo,
+  },
+  {
+    id: 'variants',
+    docsPath: 'doc/concept/variants',
+    sources: [
+      { name: 'hero.content.ts', code: heroSource },
+      { name: 'hero.promo.content.ts', code: heroPromoSource },
+      { name: 'product.headphones.content.ts', code: productHeadphonesSource },
+      { name: 'VariantsDemo.tsx', code: variantsDemoSource },
+    ],
+    Demo: VariantsDemo,
+  },
+  {
+    id: 'collections',
+    docsPath: 'doc/concept/collections',
+    sources: [
+      { name: 'changelog.v3-0.content.ts', code: changelogItemSource },
+      { name: 'CollectionsDemo.tsx', code: collectionsDemoSource },
+    ],
+    Demo: CollectionsDemo,
+  },
+  {
+    id: 'importModes',
+    docsPath: 'doc/concept/bundle-optimization',
+    sources: [
+      { name: 'importModeDynamic.content.ts', code: importModeDynamicSource },
+      { name: 'ImportModesDemo.tsx', code: importModesDemoSource },
+    ],
+    Demo: ImportModesDemo,
+  },
+  {
+    id: 'live',
+    docsPath: 'doc/concept/live-sync',
+    sources: [
+      { name: 'liveDemo.content.ts', code: liveDemoContentSource },
+      { name: 'LiveDemo.tsx', code: liveDemoSource },
+    ],
+    Demo: LiveDemo,
+  },
+  {
+    id: 'editor',
+    docsPath: 'doc/concept/editor',
+    sources: [{ name: 'EditorDemo.tsx', code: editorDemoSource }],
+    Demo: EditorDemo,
+  },
+  {
+    id: 'flags',
+    docsPath: 'doc/concept/feature-flags',
+    sources: [
+      { name: 'FlagsDemo.tsx', code: flagsDemoSource },
+      { name: 'intlayer.config.ts', code: intlayerConfigSource },
+    ],
+    Demo: FlagsDemo,
+  },
+  {
+    id: 'experiments',
+    docsPath: 'doc/concept/ab-testing',
+    sources: [
+      {
+        name: 'experimentCta.urgent.content.ts',
+        code: experimentCtaUrgentSource,
+      },
+      { name: 'ExperimentsDemo.tsx', code: experimentsDemoSource },
+    ],
+    Demo: ExperimentsDemo,
+  },
+  {
+    id: 'analytics',
+    docsPath: 'doc/concept/analytics',
+    sources: [{ name: 'AnalyticsDemo.tsx', code: analyticsDemoSource }],
+    Demo: AnalyticsDemo,
+  },
+  {
+    id: 'database',
+    docsPath: 'doc/concept/database',
+    sources: [
+      { name: 'reads.ts', code: databaseReadsSource },
+      { name: 'DatabaseDemo.tsx', code: databaseDemoSource },
+      { name: 'intlayer.config.ts', code: intlayerConfigSource },
+    ],
+    Demo: DatabaseDemo,
+  },
+  {
+    id: 'contentFiles',
+    docsPath: 'doc/concept/content-rules',
+    sources: [
+      { name: 'perLocale.fr.content.ts', code: perLocaleSource },
+      { name: 'guide.en.content.md', code: markdownFileSource },
+      { name: 'schemaProfile.content.ts', code: schemaProfileSource },
+      { name: 'ContentFilesDemo.tsx', code: contentFilesCardSource },
+    ],
+    Demo: ContentFilesDemo,
+  },
+  {
+    id: 'compat',
+    docsPath: 'doc/compatibility',
+    sources: [
+      { name: 'I18nextDemo.tsx', code: i18nextDemoSource },
+      { name: 'useI18nextLanguage.ts', code: useI18nextLanguageSource },
+      {
+        name: 'compatDemoI18next.content.ts',
+        code: compatDemoI18nextContentSource,
+      },
+      { name: 'vite.config.ts', code: viteConfigSource },
+    ],
+    Demo: CompatDemo,
+  },
+];

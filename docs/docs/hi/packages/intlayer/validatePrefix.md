@@ -39,8 +39,8 @@ const isValid = validatePrefix("/fr");
 
 ## पैरामीटर
 
-| Parameter | Type     | Description             |
-| --------- | -------- | ----------------------- |
+| Parameter | Type     | Description          |
+| --------- | -------- | -------------------- |
 | `prefix`  | `string` | जांचने के लिए `prefix`। |
 
 ## रिटर्न

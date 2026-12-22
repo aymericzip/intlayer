@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Astro में Intlayer सेट करें: स्थानीयकृत रूट, अनुवादित .astro पेज और आइलैंड, hreflang टैग और बहुभाषी साइटमैप।"
@@ -369,6 +369,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` आपके अपने मिडलवेयर और एंडपॉइंट्स के लिए `locale`, `defaultLocale` और `availableLocales` भी प्रदर्शित करता है। एक कॉल के लिए अनुरोध लोकेल को ओवरराइड करने के लिए दूसरे तर्क के रूप में एक लोकेल या चयनकर्ता पास करें (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`)।
+>
+> कंटेंट नोड `.astro` टेम्पलेट में टेक्स्ट के रूप में रेंडर होते हैं, विज़ुअल एडिटर चालू होने पर भी, इसलिए `{title}` `<title>` में और पेज पर काम करता है। जहाँ कोई prop `string` टाइप का हो, वहाँ `.value` पढ़ें, जैसे `<Layout title={title.value} />`।
 
 </Step>
 <Step number={7} title="स्थानीयकृत रूटिंग">

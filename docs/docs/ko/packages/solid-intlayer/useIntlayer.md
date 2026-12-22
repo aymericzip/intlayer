@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 5
 title: useIntlayer 훅 문서 | solid-intlayer
 description: "Solid의 useIntlayer로 사전의 현지화된 콘텐츠를 키로 읽습니다. 로케일 변경에 따라 갱신되는 반응형 값을 반환합니다."
@@ -19,6 +19,9 @@ slugs:
   - solid-intlayer
   - useIntlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "모든 읽기 훅의 두 번째 인자로 로케일이나 선택자를 반환하는 함수를 전달할 수 있습니다"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid useIntlayer API 사용법을 직접 속성 액세스로 업데이트"
@@ -61,7 +64,23 @@ const MyComponent = () => {
 ## 매개변수
 
 - **key**: 딕셔너리의 고유 키(콘텐츠 선언 파일에 정의된 대로).
-- **locale** (선택 사항): 현재 로케일을 오버라이드합니다.
+- **localeOrSelector** (선택 사항): 로케일, 선택자(`{ variant }`, `{ item }`, 필요하면 `locale` 포함) 또는 이 중 하나를 반환하는 함수.
+
+## 반응형 선택자
+
+Solid 컴포넌트의 본문은 한 번만 실행됩니다. 시그널을 따라가려면 함수를 전달하세요. 훅이 반응형 스코프 안에서 함수를 호출하므로 시그널이 바뀌면 콘텐츠가 업데이트됩니다.
+
+```tsx
+import { createSignal } from "solid-js";
+import { useIntlayer } from "solid-intlayer";
+
+const Hero = () => {
+  const [variant, setVariant] = createSignal("default");
+  const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+  return <h1>{hero.headline}</h1>;
+};
+```
 
 ## 반환값
 

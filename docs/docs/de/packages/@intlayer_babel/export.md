@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: "@intlayer/babel-Paketdokumentation"
 description: Babel-Plugins für Intlayer zur Handhabung der Inhaltsextraktion, Importoptimierung, Bereinigung ungenutzter Felder und Maskierung von Feldnamen während des Builds.
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Der Caller-Typ heißt `CallerDescriptor`, nicht `CompatCallerConfig`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Vereinheitlichte Dokumentation aller Exporte"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | Ergebnis der Feldnutzung für ein einzelnes Wörterbuch: `Set<string>` oder `'all'`, wenn die statische Analyse nicht eindeutig ist.  |
 | `NestedRenameEntry`     | Knoten im Umbenennungsbaum: der `shortName` und die Zuordnung der Unterknoten.                                                      |
 | `NestedRenameMap`       | Eine Ebene im Umbenennungsbaum: `Map<string, NestedRenameEntry>`.                                                                   |
-| `CompatCallerConfig`    | Konfiguration für einen kompatiblen Nutzungsanalysator für `compat-adapter`-Pakete (Name des Aufrufers und Verarbeitungsoptionen).  |
+| `CallerDescriptor`      | Konfiguration für einen kompatiblen Nutzungsanalysator für `compat-adapter`-Pakete (Name des Aufrufers und Verarbeitungsoptionen).  |
 | `ScriptBlock`           | Skriptblock, der aus einer SFC-Datei (Vue oder Svelte) extrahiert wurde: Inhalt, Start-Offset und End-Offset.                       |
 
 ### Hilfsfunktionen

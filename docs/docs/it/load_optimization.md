@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "Ottimizzazione del caricamento - Traduzioni dinamiche senza attese"
 description: "Scopri come Intlayer carica in anticipo i dizionari dinamici per mostrare il testo al primo caricamento, durante la navigazione e al cambio di locale, senza fallback."
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Le pagine Svelte, Lit, vanilla e Solid attendono i loro dizionari prima dell'idratazione; collezioni e varianti vengono precaricate"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Aggiunto il precaricamento dei chunk annunciato dal server per TanStack Start, React Router, Nuxt e SolidStart"
@@ -179,6 +182,22 @@ I chunk dei dizionari vengono richiesti insieme al codice della pagina. La pagin
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte, Lit, vanilla e Solid attendono prima del primo render.** React, Preact e Vue mantengono a schermo il testo del server mentre un dizionario si carica. Gli altri framework lo cancellerebbero, quindi il file principale attende i dizionari della prima pagina, che l'HTML ha già richiesto:
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+Questa attesa usa un `await` di primo livello, supportato dal `build.target` predefinito di Vite. Con un target più vecchio (`es2020`, ad esempio), la pagina viene renderizzata subito e il testo compare all'arrivo dei dizionari.
+
+**6. Anche collezioni e varianti vengono precaricate.** Ogni voce ha il proprio chunk. Nelle app Svelte, Lit, vanilla e Solid, Intlayer precarica le voci indicate nel codice, come `useIntlayer("hero", { variant: "promo" })`. Quando il selettore è noto solo a runtime, come `() => ({ variant })`, precarica:
+
+- la variante `default`, se esiste;
+- altrimenti tutte le varianti, fino a cinque;
+- nulla per un elemento di una collezione, così un solo elemento non scarica mai l'intera collezione.
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ Il browser scarica i chunk insieme al JavaScript della pagina, quindi l'idratazi
 
 **Navigazione client.** Nuxt e SolidStart caricano ogni pagina con un `import()` avvolto da Intlayer, quindi la pagina viene renderizzata quando i dizionari sono disponibili. React Router carica i moduli delle route con il proprio runtime: i dizionari vengono richiesti quando il modulo della route viene eseguito, il che aggiunge un round trip alla navigazione. Nel frattempo React Router mantiene a schermo la pagina precedente, quindi non appare alcun fallback.
 
-> Astro compila il server prima del client, quindi il server non può conoscere i nomi dei chunk client, e SvelteKit non ha ancora un annuncio lato server: le loro pagine si idratano come prima, scaricando i dizionari quando viene eseguito il codice dell'isola o della pagina.
+> Astro compila il server prima del client, quindi il server non può conoscere i nomi dei chunk client: le sue pagine si idratano come prima, scaricando i dizionari quando viene eseguito il codice dell'isola. SvelteKit non ha ancora un annuncio lato server, ma le sue pagine attendono i dizionari prima di idratarsi: costa un round trip in più, e il testo resta a schermo.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ Lo script contiene solo ciò che la pagina ha effettivamente letto, nella locale
 | **Next.js 14 e 15** (Turbopack)                            |       ➖       |         ❌          |             ❌             |               ❌               |
 
 - ➖: non applicabile. Le SPA Vite non hanno rendering server, i siti Astro navigano tra pagine complete e Next.js raggruppa i chunk autonomamente.
-- SvelteKit riceve le ottimizzazioni di build della scheda **Vite**, ma navigazione e idratazione non sono ancora state misurate.
+- SvelteKit riceve le ottimizzazioni di build della scheda **Vite**, e le sue pagine si idratano quando i dizionari sono in memoria. Il tempo richiesto non è ancora stato misurato.
 - **Precaricamento dei chunk**: il server annuncia i chunk dei dizionari della pagina, che il browser scarica insieme al JavaScript della pagina. **Contenuto nell'HTML**: il server invia il contenuto stesso, quindi il browser non effettua alcuna richiesta.
 
 ## Risultati misurati

@@ -12,6 +12,7 @@
 export type {
   DeepTransformContent,
   IntlayerNode,
+  Subscribed,
   UseLocaleProps,
   UseLocaleResult,
   WithOnChange,

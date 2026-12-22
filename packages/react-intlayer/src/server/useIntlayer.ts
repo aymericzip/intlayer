@@ -1,5 +1,9 @@
-import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import {
+  resolveDictionaryArgument,
+  readMaybeGetter,
+} from '@intlayer/core/dictionaryManipulator';
 import { getVisitorDictionaryFlagVariant } from '@intlayer/core/flags';
+import type { MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -27,9 +31,10 @@ export const useIntlayer = <
   const A extends LocalesValues | DictionarySelectorForKey<T> = DeclaredLocales,
 >(
   key: T,
-  localeOrSelector?: A,
+  localeOrSelector?: MaybeGetter<A>,
   fallbackLocale?: DeclaredLocales
 ) => {
+  const callArgument = readMaybeGetter(localeOrSelector);
   const contextLocale =
     getServerContext<LocalesValues>(IntlayerServerContext) ?? fallbackLocale;
 
@@ -41,7 +46,7 @@ export const useIntlayer = <
     return readIntlayer<T, A>(
       key,
       resolveDictionaryArgument({
-        localeOrSelector,
+        localeOrSelector: callArgument,
         contextLocale,
         contextVariant,
         flagVariant:
@@ -55,7 +60,7 @@ export const useIntlayer = <
     );
   }
 
-  const localeTarget = (localeOrSelector ?? contextLocale) as A;
+  const localeTarget = (callArgument ?? contextLocale) as A;
 
   return readIntlayer<T, A>(key, localeTarget);
 };

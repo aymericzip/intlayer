@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "HTML-контент с пользовательскими компонентами"
 description: "Объявляйте HTML-контент в Intlayer и заменяйте теги своими компонентами при рендеринге, для переведённого форматированного текста без dangerouslySetInnerHTML."
@@ -24,6 +24,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
@@ -216,18 +219,20 @@ const myContent = html(
 
   </Tab>
   <Tab label="Angular" value="angular">
-    В Angular используется директива `[innerHTML]` для рендеринга HTML-контента.
+    Angular рендерит HTML-контент через `[innerHTML]` и `useTrustedHTML()`: ваши кастомные теги сохраняются и рендерятся вашими компонентами. См. [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 

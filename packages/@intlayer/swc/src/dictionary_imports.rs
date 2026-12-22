@@ -7,7 +7,7 @@
 
 use crate::{
     ast::{make_hashed_ident, make_ident},
-    packages::{ASYNC_READ_HELPER, STATIC_READ_HELPER},
+    packages::{ASYNC_COMPONENT_HELPER, ASYNC_READ_HELPER, STATIC_READ_HELPER},
 };
 use std::collections::BTreeMap;
 use swc_core::ecma::ast::Ident;
@@ -61,6 +61,9 @@ pub struct InjectedImports {
     /// Package → local identifier of the `getDictionaryAsync` import serving
     /// that package's awaited `getIntlayer` calls.
     pub async_read_helpers: BTreeMap<String, Ident>,
+    /// Package → local identifier of the `awaitDictionary` import serving that
+    /// package's `useIntlayer` calls written in async Server Components.
+    pub async_component_helpers: BTreeMap<String, Ident>,
     /// Package → local identifier of the `useDictionary` import serving the
     /// static `useIntlayer` calls of a file whose import was renamed to
     /// `useDictionaryDynamic`.
@@ -88,44 +91,47 @@ impl InjectedImports {
     }
 
     /// Returns the local identifier of `package`'s `getDictionaryAsync`
-    /// import, registering it on first use: `_getDictionaryAsync`, then
-    /// `_getDictionaryAsync2`… in the order packages are met, like Babel's
-    /// generated identifiers.
+    /// import, registering it on first use.
     pub fn async_read_helper_for(&mut self, package: &str) -> Ident {
-        if let Some(ident) = self.async_read_helpers.get(package) {
-            return ident.clone();
-        }
+        package_helper_ident(&mut self.async_read_helpers, ASYNC_READ_HELPER, package)
+    }
 
-        let index = self.async_read_helpers.len();
-        let name = if index == 0 {
-            format!("_{ASYNC_READ_HELPER}")
-        } else {
-            format!("_{ASYNC_READ_HELPER}{}", index + 1)
-        };
-
-        let ident = make_ident(&name);
-        self.async_read_helpers
-            .insert(package.to_string(), ident.clone());
-        ident
+    /// Returns the local identifier of `package`'s `awaitDictionary` import,
+    /// registering it on first use.
+    pub fn async_component_helper_for(&mut self, package: &str) -> Ident {
+        package_helper_ident(
+            &mut self.async_component_helpers,
+            ASYNC_COMPONENT_HELPER,
+            package,
+        )
     }
 
     /// Returns the local identifier of `package`'s `useDictionary` import,
-    /// registering it on first use: `_useDictionary`, then `_useDictionary2`…
+    /// registering it on first use.
     pub fn static_read_helper_for(&mut self, package: &str) -> Ident {
-        if let Some(ident) = self.static_read_helpers.get(package) {
-            return ident.clone();
-        }
-
-        let index = self.static_read_helpers.len();
-        let name = if index == 0 {
-            format!("_{STATIC_READ_HELPER}")
-        } else {
-            format!("_{STATIC_READ_HELPER}{}", index + 1)
-        };
-
-        let ident = make_ident(&name);
-        self.static_read_helpers
-            .insert(package.to_string(), ident.clone());
-        ident
+        package_helper_ident(&mut self.static_read_helpers, STATIC_READ_HELPER, package)
     }
+}
+
+/// Returns the identifier of `package` in `helpers`, registering it on first
+/// use: `_<helper>`, then `_<helper>2`… in the order packages are met, like
+/// Babel's generated identifiers.
+fn package_helper_ident(
+    helpers: &mut BTreeMap<String, Ident>,
+    helper_name: &str,
+    package: &str,
+) -> Ident {
+    if let Some(ident) = helpers.get(package) {
+        return ident.clone();
+    }
+
+    let index = helpers.len();
+    let ident = make_ident(&if index == 0 {
+        format!("_{helper_name}")
+    } else {
+        format!("_{helper_name}{}", index + 1)
+    });
+
+    helpers.insert(package.to_string(), ident.clone());
+    ident
 }

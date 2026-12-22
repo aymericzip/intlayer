@@ -23,6 +23,8 @@ export const REACT_I18NEXT_CALLERS: CallerDescriptor[] = [
       { from: 'option', argumentIndex: 1, property: 'keyPrefix' },
     ],
     translationFunction: 'destructured-t',
+    // `t('common:save')` reads the `common` dictionary.
+    namespaceSeparator: ':',
     allowRootScope: true,
     staticReplacement: 'useDictionary',
     dynamicReplacement: 'useDictionaryDynamic',
@@ -42,6 +44,7 @@ export const REACT_I18NEXT_CALLERS: CallerDescriptor[] = [
     jsxIdAttribute: 'i18nKey',
     jsxNamespaceAttribute: 'ns',
     namespaceSources: [],
+    namespaceSeparator: ':',
     translationFunction: 'self',
   },
 ];

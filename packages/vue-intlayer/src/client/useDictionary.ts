@@ -5,6 +5,7 @@ import type {
   Dictionary,
   DictionarySelector,
   DictionarySelectorForGroup,
+  MaybeGetter,
   QualifiedDictionaryGroup,
   ResolveQualifiedDictionaryContent,
 } from '@intlayer/types/dictionary';
@@ -35,6 +36,15 @@ import {
   useFlagVariantVersion,
 } from './useFlagVariantVersion';
 import { useLiveVersion } from './useLiveVersion';
+
+/**
+ * The locale-or-selector argument of the Vue read composables: the shared
+ * `MaybeGetter` (a value, or a function returning it, read in the watcher so
+ * the state it reads is tracked) plus a Vue ref.
+ */
+export type MaybeRefOrGetterArgument<Value> =
+  | MaybeGetter<Value | null>
+  | Ref<Value | null | undefined>;
 
 export const atPath = (obj: any, path: (string | number)[]) =>
   path.reduce((acc, k) => (acc == null ? undefined : acc[k as any]), obj);
@@ -286,8 +296,8 @@ export const useResolvedContent = <Source>(params: {
     source: Source,
     argument: LocalesValues | DictionarySelector | undefined
   ) => unknown;
-  localeOrSelector?: MaybeRefOrGetter<
-    LocalesValues | DictionarySelector | null | undefined
+  localeOrSelector?: MaybeRefOrGetterArgument<
+    LocalesValues | DictionarySelector
   >;
 }): any => {
   const intlayer = injectIntlayerProvider();
@@ -304,7 +314,10 @@ export const useResolvedContent = <Source>(params: {
   watch(
     () => {
       const currentSource = params.getSource();
-      const callArgument = toValue(params.localeOrSelector) ?? undefined;
+      const callArgument =
+        toValue<LocalesValues | DictionarySelector | null | undefined>(
+          params.localeOrSelector
+        ) ?? undefined;
       const contextLocale = toValue(intlayer?.locale);
 
       // Layers the provider's locale and ambient variant under the call-site
@@ -359,15 +372,15 @@ export const useDictionary = <
     DeclaredLocales,
 >(
   dictionary: MaybeRefOrGetter<T>,
-  localeOrSelector?: MaybeRefOrGetter<A | null | undefined>
+  localeOrSelector?: MaybeRefOrGetterArgument<A>
 ) =>
   useResolvedContent({
     getSource: () => toValue(dictionary),
     getDictionaryKey: (currentDictionary) => currentDictionary.key,
     readContent: (currentDictionary, argument) =>
       getDictionary(currentDictionary, argument as A),
-    localeOrSelector: localeOrSelector as MaybeRefOrGetter<
-      LocalesValues | DictionarySelector | null | undefined
+    localeOrSelector: localeOrSelector as MaybeRefOrGetterArgument<
+      LocalesValues | DictionarySelector
     >,
   }) as DeepTransformContent<
     ResolveQualifiedDictionaryContent<T, A>,

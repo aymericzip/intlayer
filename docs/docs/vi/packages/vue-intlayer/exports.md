@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Tài liệu gói vue-intlayer
 description: Tích hợp dành riêng cho Vue cho Intlayer, cung cấp plugin và composable cho các ứng dụng Vue.
@@ -15,6 +15,9 @@ slugs:
   - vue-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Đối số thứ hai của mọi hook đọc có thể là một hàm trả về locale hoặc selector"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Thêm tiện ích usePathname"
@@ -67,6 +70,8 @@ import "vue-intlayer";
 | `useRewriteURL`        | Composable phía client để quản lý rewrite URL. Tự động cập nhật URL nếu tồn tại quy tắc rewrite đã được bản địa hóa.                         | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vue-intlayer/useRewriteURL.md) |
 | `useIntl`              | Trả về đối tượng Intl cho locale hiện tại.                                                                                                   | -                                                                                                                     |
 | `useLoadDynamic`       | Composable để tải các từ điển động.                                                                                                          | -                                                                                                                     |
+
+> Đối số thứ hai của `useIntlayer` và `useDictionary` có thể là một hàm trả về locale hoặc selector: Vue gọi nó trong scope phản ứng của mình. Một ref cũng được chấp nhận. Xem [Selector phản ứng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/variants.md).
 
 ### Hàm
 

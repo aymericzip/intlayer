@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Astro'da Intlayer kurulumu: yerelleştirilmiş rotalar, çevrilmiş .astro sayfaları ve adalar, hreflang etiketleri ve çok dilli sitemap."
@@ -369,6 +369,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` ayrıca `locale`, `defaultLocale` ve `availableLocales` değerlerini kendi ara yazılımlarınıza ve uç noktalarınıza sunar. İstek yerel ayarını tek bir çağrı için geçersiz kılmak üzere ikinci argüman olarak bir yerel ayar veya seçici iletin (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`).
+>
+> İçerik düğümleri `.astro` şablonlarında, görsel editör etkinken de metin olarak render edilir; bu yüzden `{title}` hem `<title>` içinde hem de sayfada çalışır. Bir prop `string` olarak tiplendiğinde `.value` okuyun, örneğin `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="Yerelleştirilmiş Yönlendirme">

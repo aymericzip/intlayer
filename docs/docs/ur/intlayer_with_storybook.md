@@ -80,10 +80,10 @@ bun add intlayer react-intlayer
 bun add vite-intlayer --dev
 ```
 
-| پیکیج            | کردار                                                             |
-| ---------------- | ----------------------------------------------------------------- |
-| `intlayer`       | کور - کنفیگ، مواد کی ترتیب، CLI                                   |
-| `react-intlayer` | ری ایکٹ بائنڈنگز - `IntlayerProvider`, `useIntlayer` ہک           |
+| پیکیج            | کردار                                                            |
+| ---------------- | ---------------------------------------------------------------- |
+| `intlayer`       | کور - کنفیگ، مواد کی ترتیب، CLI                                  |
+| `react-intlayer` | ری ایکٹ بائنڈنگز - `IntlayerProvider`, `useIntlayer` ہک          |
 | `vite-intlayer`  | Vite پلگ ان - مواد کے اعلان کی فائلوں کی نگرانی اور ترتیب کرتا ہے |
 
 </Step>

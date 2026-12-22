@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Astro: נתיבים מתורגמים, דפי .astro ו-islands מתורגמים, תגיות hreflang ומפת אתר (sitemap) רב-לשונית."
@@ -369,6 +369,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` חושף גם את `locale`, `defaultLocale` ו-`availableLocales` ל-middleware ולנקודות הקצה שלכם. העבירו locale או בורר כארגומנט שני (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) כדי לדרוס את ה-locale של הבקשה עבור קריאה ספציפית.
+>
+> צמתי תוכן מרונדרים כטקסט בתבניות `.astro`, גם כשהעורך הוויזואלי מופעל, ולכן `{title}` עובד ב-`<title>` ובדף. קראו `.value` במקומות שבהם prop מוגדר כ-`string`, למשל `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="ניתוב מותאם שפה (Localized routing)">

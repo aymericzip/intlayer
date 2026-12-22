@@ -1,8 +1,13 @@
 import { join } from 'node:path';
 import {
+  type CallerDescriptor,
+  requiresDictionaryRegistry,
+} from '@intlayer/config/callers';
+import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
+import { resolveCompatCallers } from '@intlayer/config/utils';
 import { getNestedDictionaryGraph } from '@intlayer/core/dictionaryManipulator';
 import { buildComponentFilesList } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -24,6 +29,11 @@ type GetOptimizePluginOptionsParams = {
    * here so SSR-specific static dictionary transforms apply.
    */
   isServer?: boolean;
+  /**
+   * Callers of compat adapters, added to those of the adapters installed in
+   * the project (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…).
+   */
+  compatCallers?: readonly CallerDescriptor[];
   /**
    * Override specific options
    */
@@ -59,11 +69,13 @@ export const getOptimizePluginOptions = (
     configOptions,
     dictionaries: providedDictionaries,
     isServer,
+    compatCallers: customCompatCallers,
     overrides,
   } = params ?? {};
 
   const config = getConfiguration(configOptions);
   const {
+    baseDir,
     mainDir,
     dictionariesDir,
     unmergedDictionariesDir,
@@ -109,6 +121,8 @@ export const getOptimizePluginOptions = (
     ...getNestedDictionaryGraph(dictionaries).keys(),
   ];
 
+  const compatCallers = resolveCompatCallers(customCompatCallers, baseDir);
+
   return {
     optimize,
     dictionariesDir,
@@ -119,7 +133,9 @@ export const getOptimizePluginOptions = (
     dynamicDictionariesEntryPath,
     fetchDictionariesDir,
     fetchDictionariesEntryPath,
-    replaceDictionaryEntry: true,
+    // Compat calls the plugin cannot bind read the runtime registry
+    replaceDictionaryEntry: !requiresDictionaryRegistry(compatCallers),
+    compatCallers,
     nestingDictionaryKeys,
     importMode,
     dictionaryModeMap,

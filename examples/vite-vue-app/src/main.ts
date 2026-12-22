@@ -1,40 +1,30 @@
-import { createApp, h } from 'vue';
-import { intlayer } from 'vue-intlayer';
-import { intlayerHTML } from 'vue-intlayer/html';
-import { intlayerMarkdown } from 'vue-intlayer/markdown';
-import './style.css';
-import App from './App.vue';
-import { router } from './routes';
+import { createWebHistory } from 'vue-router';
+import { createShowcaseApp } from './createApp';
+import './index.css';
 
-const app = createApp(App);
+/** `/fr/`, `/fr.html` and `/fr/index.html` are the page `/fr`. */
+const normalizePath = (path: string): string =>
+  path.replace(/(\/index)?\.html$|\/$/, '') || '/';
 
-// Add the router to the app
-app.use(router);
+/**
+ * Whether the root holds the pre-render of the current URL. A static host
+ * answers `/fr/nope` with `404.html` and `vite preview` with `index.html`:
+ * that HTML is of another URL, so it is rendered again, not hydrated.
+ */
+const isPrerenderedForLocation = (element: HTMLElement | null): boolean => {
+  const prerenderedPath = element?.dataset.prerenderedPath;
 
-// Inject the provider at the top level
-app.use(intlayer); // provide the singleton instance
+  return (
+    prerenderedPath !== undefined &&
+    normalizePath(prerenderedPath) === normalizePath(location.pathname)
+  );
+};
 
-// Use the new framework-agnostic markdown compiler from vue-intlayer/markdown
-// This uses the core @intlayer/core markdown processor with Vue-specific runtime
-app.use(intlayerMarkdown, {
-  renderMarkdown: async (md) => {
-    const { compileMarkdown } = await import('vue-intlayer/markdown');
-    return compileMarkdown(md);
-  },
-  components: {
-    h1: (props) =>
-      h('h1', { style: { color: 'orange' }, ...props }, props.children),
-    ComponentDemo: () => h('div', { style: { background: 'grey' } }, 'DEMO'),
-    bold: (props) => h('strong', props),
-    code: (props) => h('code', props),
-  },
-});
+// The build pre-renders every locale: hydrate it. The dev server sends an
+// empty root, a 404 page the HTML of another URL: render it.
+const { app, router } = createShowcaseApp(
+  createWebHistory(),
+  isPrerenderedForLocation(document.getElementById('root'))
+);
 
-app.use(intlayerHTML, {
-  components: {
-    bold: (props) => h('strong', props),
-  },
-});
-
-// Mount the app
-app.mount('#app');
+void router.isReady().then(() => app.mount('#root'));

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "バリアント：A/B テストと代替コンテンツ"
 description: "Intlayer のバリアントで名前付きの代替コンテンツを宣言。A/B テスト、季節のバナー、フィーチャーフラグ、ユーザーごとの文言に使えます。"
@@ -18,6 +18,9 @@ slugs:
   - concept
   - variants
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "すべての読み取りフックの第 2 引数に、ロケールまたはセレクターを返す関数を渡せるようになりました"
   - version: 9.10.0
     date: 2026-12-07
     changes: "バリアントのチャンク共有とサーバーレンダリング時の読み込みを記載"
@@ -278,6 +281,112 @@ const content = useIntlayer("hero-banner", {
   locale: "fr",
 });
 ```
+
+### リアクティブなセレクター
+
+第 2 引数には、ロケールまたはセレクターを返す関数も渡せます。すべてのパッケージが同じ引数を受け取ります: `useIntlayer(key, localeOrSelector)`。`localeOrSelector` は値または関数です。
+
+React、Preact、Next.js はレンダーのたびにコンポーネントを再実行するため、通常のオブジェクトで十分です。Vue、Svelte、Angular、Solid、Lit はコンポーネントのセットアップを一度だけ実行します。関数を渡すと、コンテンツはその関数が読み取る状態に追従します。
+
+<Tabs group="framework">
+  <Tab label="Vue" value="vue">
+    ```vue fileName="Hero.vue"
+    <script setup lang="ts">
+    import { ref } from "vue";
+    import { useIntlayer } from "vue-intlayer";
+
+    const variant = ref("default");
+    const hero = useIntlayer("hero-banner", () => ({ variant: variant.value }));
+    </script>
+
+    <template>
+      <h1>{{ hero.headline }}</h1>
+    </template>
+    ```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+    ```svelte fileName="Hero.svelte"
+    <script lang="ts">
+    import { useIntlayer } from "svelte-intlayer";
+
+    let variant = $state("default");
+    const hero = useIntlayer("hero-banner", () => ({ variant }));
+    </script>
+
+    <h1>{$hero.headline}</h1>
+    ```
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+    ```typescript fileName="hero.component.ts"
+    import { Component, signal } from "@angular/core";
+    import { useIntlayer } from "angular-intlayer";
+
+    @Component({
+      selector: "app-hero",
+      template: `<h1>{{ hero().headline }}</h1>`,
+    })
+    export class HeroComponent {
+      variant = signal("default");
+      hero = useIntlayer("hero-banner", () => ({ variant: this.variant() }));
+    }
+    ```
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+    ```tsx fileName="Hero.tsx"
+    import { createSignal } from "solid-js";
+    import { useIntlayer } from "solid-intlayer";
+
+    export const Hero = () => {
+      const [variant, setVariant] = createSignal("default");
+      const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+      return <h1>{hero.headline}</h1>;
+    };
+    ```
+
+  </Tab>
+  <Tab label="Lit" value="lit">
+    ```typescript fileName="hero-banner.ts"
+    import { html, LitElement } from "lit";
+    import { customElement, state } from "lit/decorators.js";
+    import { useIntlayer } from "lit-intlayer";
+
+    @customElement("hero-banner")
+    export class HeroBanner extends LitElement {
+      @state() private variant = "default";
+
+      private hero = useIntlayer("hero-banner", () => ({
+        variant: this.variant,
+      })).observe(this);
+
+      override render() {
+        return html`<h1>${this.hero.headline}</h1>`;
+      }
+    }
+    ```
+
+  </Tab>
+  <Tab label="React" value="react">
+    ```tsx fileName="Hero.tsx"
+    import { useState } from "react";
+    import { useIntlayer } from "react-intlayer";
+
+    export const Hero = () => {
+      const [variant, setVariant] = useState("default");
+      // Runs on each render: a plain object is enough
+      const hero = useIntlayer("hero-banner", { variant });
+
+      return <h1>{hero.headline}</h1>;
+    };
+    ```
+
+  </Tab>
+</Tabs>
+
+Lit はホストの更新の前に毎回、vanilla JS は読み取りのたびに関数を呼び出します。Vue は ref も受け付けます。
 
 ## オブジェクト（構造化）バリアント
 

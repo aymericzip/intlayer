@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   },
   transpilePackages: ['intlayer', '@intlayer/types'],
   experimental: {
+    // `app/global-not-found.tsx`: the localized 404 of unmatched URLs
+    globalNotFound: true,
     // Tells Turbopack to aggressively analyze and tree-shake these specific packages
     optimizePackageImports: ['intlayer', '@intlayer/types'],
   },

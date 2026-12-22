@@ -9,7 +9,7 @@ import { createAdapterPlugin } from './adapterPlugin';
 import { catalogPlugin } from './catalogPlugin';
 import { getCatalogPaths } from './listCatalogFiles';
 
-const hasAdapter = (
+export const hasAdapter = (
   rule: ResolvedContentRule
 ): rule is ResolvedContentRule & { adapter: ContentAdapter } =>
   rule.adapter !== undefined;

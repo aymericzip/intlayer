@@ -5,7 +5,7 @@ import {
   type QualifiedDynamicLoaderMap,
 } from '@intlayer/core/dictionaryManipulator';
 import { readDictionaryFlagVariant } from '@intlayer/core/flags';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -16,6 +16,7 @@ import type {
 import { derived, type Readable } from 'svelte/store';
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
+import { toCallArgumentStore } from './callArgumentStore';
 import {
   createFlagVariantVersionStore,
   FLAG_HYDRATION_VERSION,
@@ -62,7 +63,8 @@ const withState = (value: unknown, isLoading = false): any => {
  *
  * @param dictionaryPromise - Locale-keyed loader map, or a qualified loader map.
  * @param key - The dictionary key (used for cache namespacing).
- * @param localeOrSelector - Optional fixed locale or selector.
+ * @param localeOrSelector - Optional locale or selector, or a function
+ * returning it, read again when the `$state` it reads changes.
  * @returns Readable store with the loaded dictionary content.
  */
 export function useDictionaryDynamic<
@@ -74,7 +76,7 @@ export function useDictionaryDynamic<
     | StrictModeLocaleMap<() => Promise<T>>
     | QualifiedDynamicLoaderMap,
   key: K,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): Readable<
   DeepTransformContent<T['content']> & {
     isLoading: boolean;
@@ -99,8 +101,9 @@ export function useDictionaryDynamic<
       contextLocaleStore,
       createLiveVersionStore(String(key)),
       createFlagVariantVersionStore(String(key)),
+      toCallArgumentStore(localeOrSelector),
     ],
-    ([$contextLocale, $liveVersion, $flagVersion], set) => {
+    ([$contextLocale, $liveVersion, $flagVersion, $callArgument], set) => {
       const publish = (content: unknown) => {
         resolvedContent = content;
         set(withState(content));
@@ -110,7 +113,7 @@ export function useDictionaryDynamic<
       // while an unpinned one follows the store.
       const settled = readContent(
         {
-          localeOrSelector,
+          localeOrSelector: $callArgument,
           contextLocale: $contextLocale,
           contextVariant: context?.variant,
           // Variant chosen by the feature flag driving it, if any

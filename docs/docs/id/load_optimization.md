@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "Optimasi Pemuatan - Render Terjemahan Dinamis Tanpa Menunggu"
 description: "Pelajari cara Intlayer memuat kamus dinamis lebih awal agar teks langsung tampil saat pemuatan pertama, navigasi klien, dan pergantian locale, tanpa fallback pemuatan."
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Halaman Svelte, Lit, vanilla, dan Solid menunggu kamusnya sebelum hidrasi; koleksi dan varian di-preload"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Menambahkan preload chunk yang diumumkan server untuk TanStack Start, React Router, Nuxt, dan SolidStart"
@@ -179,6 +182,22 @@ Chunk kamus diminta bersamaan dengan kode halaman. Halaman dirender saat keduany
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte, Lit, vanilla, dan Solid menunggu sebelum render pertama.** React, Preact, dan Vue mempertahankan teks dari server di layar selama kamus dimuat. Framework lain akan mengosongkannya, jadi file utama Anda menunggu kamus halaman pertama, yang sudah diminta oleh HTML:
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+Penantian ini memakai `await` tingkat atas, yang didukung `build.target` bawaan Vite. Dengan target yang lebih lama (misalnya `es2020`), halaman langsung dirender dan teksnya muncul saat kamus tiba.
+
+**6. Koleksi dan varian juga di-preload.** Setiap entri punya chunk sendiri. Di aplikasi Svelte, Lit, vanilla, dan Solid, Intlayer melakukan preload entri yang disebut dalam kode Anda, seperti `useIntlayer("hero", { variant: "promo" })`. Jika selektor baru diketahui saat runtime, seperti `() => ({ variant })`, yang di-preload adalah:
+
+- varian `default`, jika ada;
+- jika tidak, semua varian, paling banyak lima;
+- tidak ada untuk item koleksi, agar satu item tidak pernah mengunduh seluruh koleksi.
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ Browser mengunduh chunk bersama JavaScript halaman, sehingga hidrasi tidak perlu
 
 **Navigasi klien.** Nuxt dan SolidStart memuat setiap halaman dengan `import()` yang dibungkus Intlayer, sehingga halaman dirender setelah kamusnya tersedia. React Router memuat modul rute dari runtime-nya sendiri: kamus diminta setelah modul rute berjalan, yang menambah satu round trip pada navigasi. Selama itu React Router tetap menampilkan halaman sebelumnya, sehingga tidak ada fallback.
 
-> Astro mem-build server sebelum klien, sehingga server tidak dapat mengetahui nama chunk klien, dan SvelteKit belum memiliki pengumuman dari sisi server: halamannya terhidrasi seperti sebelumnya, mengunduh kamus setelah kode island atau halaman berjalan.
+> Astro mem-build server sebelum klien, sehingga server tidak dapat mengetahui nama chunk klien: halamannya terhidrasi seperti sebelumnya, mengunduh kamus setelah kode island berjalan. SvelteKit belum memiliki pengumuman dari sisi server, tetapi halamannya menunggu kamus sebelum hidrasi: ini menambah satu round trip, dan teks tetap ada di layar.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ Script hanya berisi konten yang benar-benar dibaca halaman pada locale saat ini.
 | **Next.js 14 dan 15** (Turbopack)                          |      ➖       |      ❌      |           ❌            |               ❌                |
 
 - ➖: tidak berlaku. SPA Vite tidak memiliki render server, situs Astro bernavigasi antarhalaman penuh, sedangkan Next.js mengelompokkan chunk sendiri.
-- SvelteKit mendapat optimasi build dari tab **Vite**, tetapi navigasi dan hidrasinya belum diukur.
+- SvelteKit mendapat optimasi build dari tab **Vite**, dan halamannya terhidrasi setelah kamusnya ada di memori. Waktu yang dibutuhkan belum diukur.
 - **Preload chunk**: server mengumumkan chunk kamus halaman, yang diunduh browser bersama JavaScript halaman. **Konten dalam HTML**: server mengirim kontennya langsung, sehingga browser tidak membuat permintaan sama sekali.
 
 ## Hasil pengukuran

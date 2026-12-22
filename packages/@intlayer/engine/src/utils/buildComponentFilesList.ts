@@ -1,9 +1,9 @@
 import { isAbsolute, relative, resolve } from 'node:path';
+import { TRAVERSE_PATTERN } from '@intlayer/config/defaultValues';
 import {
-  FILE_EXTENSIONS,
-  TRAVERSE_PATTERN,
-} from '@intlayer/config/defaultValues';
-import { normalizePath } from '@intlayer/config/utils';
+  getDeclarationExtensions,
+  normalizePath,
+} from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import fg from 'fast-glob';
 import { isComponentExcluded } from '../contentRules/componentRule';
@@ -80,9 +80,9 @@ export const buildComponentFilesList = (
   excludePattern?: string[]
 ): string[] => {
   const traversePattern = config.build.traversePattern;
-  const contentDeclarationPattern = FILE_EXTENSIONS.map(
-    (extension) => `/**/*${extension}`
-  );
+  const contentDeclarationPattern = getDeclarationExtensions(
+    config.content?.rules
+  ).map((extension) => `/**/*${extension}`);
 
   const patterns = traversePattern
     .filter((pattern) => typeof pattern === 'string')

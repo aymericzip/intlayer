@@ -575,9 +575,10 @@ describe('boundary dominance', () => {
         dominatorCache
       );
 
-      if (groupScope?.kind !== 'shared') {
+      expect(groupScope).not.toBeNull();
+      if (groupScope && groupScope.kind !== 'shared') {
         expect(reachingBoundaries.map(toBoundaryName)).toContain(
-          groupScope?.scope
+          groupScope.scope
         );
       }
     }

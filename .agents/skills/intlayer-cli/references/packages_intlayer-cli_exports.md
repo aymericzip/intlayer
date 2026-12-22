@@ -1,10 +1,11 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-20
 priority: 5
-title: intlayer-cli Package Documentation
+title: "@intlayer/cli Package Documentation"
 description: CLI tool for Intlayer, providing commands for building and auditing dictionaries.
 keywords:
+  - "@intlayer/cli"
   - cli
   - tools
   - internationalization
@@ -12,36 +13,41 @@ keywords:
 slugs:
   - doc
   - packages
-  - intlayer-cli
+  - "@intlayer/cli"
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "`intlayer-cli` removed, the CLI ships in `@intlayer/cli`"
   - version: 8.0.0
     date: 2026-01-21
     changes: "Unified documentation for all exports"
 author: aymericzip
 ---
 
-# intlayer-cli Package
+# @intlayer/cli Package
 
-The `intlayer-cli` package provides a set of commands to manage Intlayer dictionaries and configuration.
+The `@intlayer/cli` package provides a set of commands to manage Intlayer dictionaries and configuration.
 
 ## Installation
 
 ```bash packageManager="npm"
-npm install intlayer-cli
+npm install @intlayer/cli
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli
+yarn add @intlayer/cli
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli
+pnpm add @intlayer/cli
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli
+bun add @intlayer/cli
 ```
+
+> If `intlayer` package is already installed, the cli is automatically installed. You can skip this step.
 
 ## Exports
 
@@ -52,18 +58,16 @@ The package exports functions that power the CLI commands, allowing you to trigg
 Import:
 
 ```tsx
-import "intlayer-cli";
+import { build } from "@intlayer/cli";
 ```
 
-| Function       | Description                                            |
-| -------------- | ------------------------------------------------------ |
-| `build`        | Builds the Intlayer dictionaries.                      |
-| `audit`        | Audits the dictionaries for missing translations.      |
-| `liveSync`     | Synchronizes dictionaries in real-time.                |
-| `pull`         | Pulls dictionaries from a remote source.               |
-| `push`         | Pushes dictionaries to a remote source.                |
-| `test`         | Runs tests on dictionaries.                            |
-| `transform`    | Transforms dictionaries between formats.               |
-| `fill`         | Fills dictionaries with missing translations using AI. |
-| `reviewDoc`    | Reviews documentation for internationalization.        |
-| `translateDoc` | Translates documentation using AI.                     |
+| Function                  | Description                                            |
+| ------------------------- | ------------------------------------------------------ |
+| `build`                   | Builds the Intlayer dictionaries.                      |
+| `liveContent`             | Synchronizes dictionaries in real-time.                |
+| `pull`                    | Pulls dictionaries from a remote source.               |
+| `push`                    | Pushes dictionaries to a remote source.                |
+| `testMissingTranslations` | Runs tests on dictionaries.                            |
+| `fill`                    | Fills dictionaries with missing translations using AI. |
+| `reviewDoc`               | Reviews documentation for internationalization.        |
+| `translateDoc`            | Translates documentation using AI.                     |

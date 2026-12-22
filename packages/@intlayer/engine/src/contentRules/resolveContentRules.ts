@@ -1,12 +1,11 @@
 import { existsSync } from 'node:fs';
 import { isAbsolute, join, relative } from 'node:path';
-import {
-  EXCLUDED_PATHS,
-  FILE_EXTENSIONS,
-} from '@intlayer/config/defaultValues';
+import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import { getAppLogger } from '@intlayer/config/logger';
 import {
+  DEFAULT_DECLARATION_SUFFIX,
   getCodePatterns,
+  getDeclarationSuffixes,
   getProjectExclude,
   normalizePath,
   resolveCodePattern,
@@ -119,8 +118,14 @@ export type ResolvedContentRule = {
   plugin?: Plugin;
 };
 
-/** Matches every content declaration of the project. */
-export const ANY_DECLARATION_PATTERN = '**/*.content.*';
+/** Matches the content declarations named with a suffix, in the project. */
+export const getAnyDeclarationPattern = (suffix: string): string =>
+  `**/*${suffix}.*`;
+
+/** Matches every content declaration of a project that keeps `.content`. */
+export const ANY_DECLARATION_PATTERN = getAnyDeclarationPattern(
+  DEFAULT_DECLARATION_SUFFIX
+);
 
 /** Key the sync plugins give to a file whose path does not name it. */
 const PLUGIN_DEFAULT_KEY = 'index';
@@ -133,6 +138,21 @@ const SCRIPT_EXTENSION_EXPRESSION = /\.[cm]?[jt]s$/;
 
 const DECLARATION_EXTENSION_EXPRESSION =
   /(?:\.content\.(?:[^/]+|\{\{format\}\})|\{\{extension\}\})$/;
+
+/** Last extension of a path, which tells the format of a declaration. */
+const FORMAT_EXPRESSION = /\.(?:\{\{format\}\}|\{[^{}/]+\}|[^./{}]+)$/;
+
+/** Suffix of the declarations a template designates, among the known ones. */
+const findTemplateSuffix = (
+  template: string,
+  suffixes: string[]
+): string | undefined => {
+  if (!FORMAT_EXPRESSION.test(template)) return undefined;
+
+  const templateWithoutFormat = template.replace(FORMAT_EXPRESSION, '');
+
+  return suffixes.find((suffix) => templateWithoutFormat.endsWith(suffix));
+};
 
 /** Variables the key of a catalog can be read from, by order of preference. */
 export const KEY_SOURCE_VARIABLES = [
@@ -149,14 +169,16 @@ const isContentAdapter = (
 
 const getContentFileKind = (
   template: string,
-  isPlugin: boolean
+  isPlugin: boolean,
+  suffixes: string[]
 ): ContentFileKind => {
   if (DECLARATION_EXTENSION_EXPRESSION.test(template)) return 'declaration';
   if (CATALOG_EXTENSION_EXPRESSION.test(template)) return 'catalog';
   if (isPlugin && SCRIPT_EXTENSION_EXPRESSION.test(template)) return 'catalog';
+  if (findTemplateSuffix(template, suffixes)) return 'declaration';
 
   throw new Error(
-    `\`${template}\` is not a content file. Expected a \`.content\` file (${FILE_EXTENSIONS.join(', ')}), or a \`.json\`, \`.jsonc\`, \`.json5\` or \`.po\` file.`
+    `\`${template}\` is not a content file. Expected a content declaration, whose extension follows a suffix (\`.content.ts\`, \`.i18n.ts\`, \`.content.md\`…), or a \`.json\`, \`.jsonc\`, \`.json5\` or \`.po\` file.`
   );
 };
 
@@ -234,11 +256,13 @@ type PathContext = {
   fixedKey: string | undefined;
   configuration: ContentRulesConfiguration;
   isPlugin: boolean;
+  /** Suffixes of the declarations of the project, the default one first. */
+  suffixes: string[];
 };
 
 const resolvePath = async (
   path: ContentPath,
-  { rule, code, fixedKey, configuration, isPlugin }: PathContext
+  { rule, code, fixedKey, configuration, isPlugin, suffixes }: PathContext
 ): Promise<ResolvedContentPath> => {
   const { baseDir } = configuration.system;
   const { defaultLocale, locales } = configuration.internationalization;
@@ -253,7 +277,8 @@ const resolvePath = async (
   const isPerLocale = localeTemplate !== defaultTemplate;
   const isComponentRelative =
     code !== undefined && /^\.\.?\//.test(defaultTemplate);
-  const kind = getContentFileKind(defaultTemplate, isPlugin);
+  const kind = getContentFileKind(defaultTemplate, isPlugin, suffixes);
+  const [defaultSuffix = DEFAULT_DECLARATION_SUFFIX] = suffixes;
 
   const getPatterns = (
     template: string,
@@ -261,22 +286,33 @@ const resolvePath = async (
   ): ResolvedContentPath['patterns'] => {
     // A declaration is found whatever its extension
     const fileTemplate = template
-      .replace(/\{\{extension\}\}$/, '.content.*')
-      .replace(/\.content\.\{\{format\}\}$/, '.content.*');
-    const rootTemplates = isComponentRelative
-      ? code.include.map(({ source }) =>
-          joinPattern(getDirectoryPattern(source), fileTemplate)
-        )
-      : [
-          // `/` is the root of the disk for a plugin, of the project for a rule
-          isPlugin && isAbsolute(fileTemplate)
-            ? normalizePath(relative(baseDir, fileTemplate))
-            : // An installed package is matched from its path
-              getRootRelativePath(
-                resolveCodePattern(fileTemplate, baseDir),
-                baseDir
-              ),
-        ];
+      .replace(/\{\{extension\}\}$/, `${defaultSuffix}.*`)
+      .replace(/\.\{\{format\}\}$/, '.*');
+    const suffix =
+      kind === 'declaration' && code
+        ? findTemplateSuffix(fileTemplate, suffixes)
+        : undefined;
+    // The project is searched for the default suffix, in every format: so are
+    // the directories of a rule with another one
+    const fileTemplates =
+      suffix &&
+      suffix !== defaultSuffix &&
+      suffix !== DEFAULT_DECLARATION_SUFFIX
+        ? [fileTemplate, fileTemplate.replace(FORMAT_EXPRESSION, '.*')]
+        : [fileTemplate];
+    const rootTemplates = fileTemplates.flatMap((path) =>
+      isComponentRelative
+        ? code.include.map(({ source }) =>
+            joinPattern(getDirectoryPattern(source), path)
+          )
+        : [
+            // `/` is the root of the disk for a plugin, of the project for a rule
+            isPlugin && isAbsolute(path)
+              ? normalizePath(relative(baseDir, path))
+              : // An installed package is matched from its path
+                getRootRelativePath(resolveCodePattern(path, baseDir), baseDir),
+          ]
+    );
 
     return [...new Set(rootTemplates)].flatMap(expandBraces).map((pattern) => ({
       ...compilePathPattern(pattern),
@@ -422,6 +458,7 @@ const resolveRule = async (
   configuration: ContentRulesConfiguration,
   plugin?: Plugin
 ): Promise<ResolvedContentRule> => {
+  const suffixes = getDeclarationSuffixes(configuration.content?.rules);
   const isFallback = index === -1;
   const { baseDir } = configuration.system;
   const convention = getContentFormatConvention(rule.format);
@@ -437,6 +474,7 @@ const resolveRule = async (
       fixedKey,
       configuration,
       isPlugin: plugin !== undefined,
+      suffixes,
     };
     const common = {
       index,
@@ -474,16 +512,20 @@ const resolveRule = async (
       }
 
       // Describes every declaration: only its `fill` matters
+      const anyDeclarationPattern = getAnyDeclarationPattern(
+        suffixes[0] ?? DEFAULT_DECLARATION_SUFFIX
+      );
+
       return {
         ...common,
         content: {
-          path: ANY_DECLARATION_PATTERN,
+          path: anyDeclarationPattern,
           kind: 'declaration',
           syntax: convention.syntax,
           splitKeys: false,
           isPerLocale: false,
           isComponentRelative: false,
-          patterns: [compilePathPattern(ANY_DECLARATION_PATTERN)],
+          patterns: [compilePathPattern(anyDeclarationPattern)],
         },
         syntax: convention.syntax,
         splitKeys: false,
@@ -607,6 +649,28 @@ const resolveAllRules = async (
 
   return [...resolvedRules, fallbackRule];
 };
+
+/**
+ * Suffixes of the content declarations the resolved rules of a project
+ * describe, the default one first: see `getDeclarationSuffixes`.
+ */
+export const getRulesSuffixes = (rules: ResolvedContentRule[]): string[] => {
+  const cachedSuffixes = suffixesByResolvedRules.get(rules);
+
+  if (cachedSuffixes) return cachedSuffixes;
+
+  const suffixes = getDeclarationSuffixes(
+    rules
+      .filter(({ index, plugin }) => index !== -1 && !plugin)
+      .map(({ rule }) => rule)
+  );
+
+  suffixesByResolvedRules.set(rules, suffixes);
+
+  return suffixes;
+};
+
+const suffixesByResolvedRules = new WeakMap<ResolvedContentRule[], string[]>();
 
 /** Resolved rules of each `content`, which a configuration change replaces. */
 const resolvedRulesCache = new WeakMap<

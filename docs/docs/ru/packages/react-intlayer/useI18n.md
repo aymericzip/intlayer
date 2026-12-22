@@ -172,7 +172,7 @@ const ServerComponentExample = () => {
 
 ```html
 <!-- Для атрибутов доступности (например, aria-label) используйте .value, так как требуются чистые строки -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## Дополнительные ресурсы

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 5
 title: angular-intlayer 包 文档
 description: 针对 Angular 的 Intlayer 集成，为 Angular 应用提供 providers 和 services。
@@ -15,6 +15,9 @@ slugs:
   - angular-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Add useTrustedHTML, provideIntlayerHTMLComponents and provideIntlayerMarkdownComponents"
   - version: 10.0.0
     date: 2026-06-23
     changes: "添加 usePathname 实用程序"
@@ -60,6 +63,22 @@ import "angular-intlayer";
 | `usePathname`          | 以 `Signal<string>` 的形式返回当前路径名，并移除了区域设置部分。通过 `DestroyRef` 响应 `popstate`。 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/angular-intlayer/usePathname.md) |
 | `useIntl`              | 返回当前 locale 的 Intl 对象。                                                                      | -                                                                                                                     |
 | `useLoadDynamic`       | 用于加载动态字典的 Hook。                                                                           | -                                                                                                                     |
+
+### HTML 与 Markdown
+
+```tsx
+import {
+  provideIntlayerHTMLComponents,
+  provideIntlayerMarkdownComponents,
+  useTrustedHTML,
+} from "angular-intlayer/html";
+```
+
+| 函数                                | 描述                                                                                    | 相关文档                                                                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `useTrustedHTML`                    | 返回一个函数，把 `html()` 或 `md()` 节点渲染给 `[innerHTML]` 使用。其他值以字符串返回。 | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerHTMLComponents`     | 注册 `html()` 节点自定义标签的组件。                                                    | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerMarkdownComponents` | 注册 `md()` 节点自定义标签的组件。                                                      | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/angular-intlayer/useTrustedHTML.md) |
 
 ### 组件
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "Load Optimisation - Render Dynamic Translations Without Waiting"
 description: "Learn how Intlayer loads dynamic dictionaries early enough that your pages render their text at once, on first load, on client navigation and on locale switch, with no loading fallback."
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Svelte, Lit, vanilla and Solid pages wait for their dictionaries before hydrating; collections and variants are preloaded"
   - version: 9.10.0
     date: 2026-12-03
     changes: "Add server-announced chunk preloads for TanStack Start, React Router, Nuxt and SolidStart"
@@ -179,6 +182,22 @@ The dictionary chunks are requested at the same time as the page code, and the p
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte, Lit, vanilla and Solid wait before the first render.** React, Preact and Vue keep the server's text on screen while a dictionary loads. The other frameworks would blank it, so your main file waits for the dictionaries of the first page, which the HTML already requested:
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+This wait uses a top-level `await`, which Vite's default `build.target` supports. With an older target (`es2020` for example), the page renders at once and fills its text in when the dictionaries arrive.
+
+**6. Collections and variants are preloaded too.** Each entry has its own chunk. In Svelte, Lit, vanilla and Solid apps, Intlayer preloads the entries your code names, such as `useIntlayer("hero", { variant: "promo" })`. When the selector is only known at run time, such as `() => ({ variant })`, it preloads:
+
+- the `default` variant, if there is one;
+- otherwise every variant, up to five;
+- nothing for a collection item, so that one item never downloads the whole collection.
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ The browser downloads the chunks together with the page's JavaScript, so hydrati
 
 **Client navigation.** Nuxt and SolidStart load each page with an `import()` that Intlayer wraps, so the page renders once its dictionaries are there. React Router loads route modules from its own runtime: the dictionaries are requested once the route module runs, which adds one round trip to the navigation. React Router keeps the previous page on screen meanwhile, so no fallback is shown.
 
-> Astro builds the server before the client, so the server cannot know the client chunk names, and SvelteKit has no server-side announcement yet: their pages hydrate as before, downloading the dictionaries once the island or page code runs.
+> Astro builds the server before the client, so the server cannot know the client chunk names: its pages hydrate as before, downloading the dictionaries once the island code runs. SvelteKit has no server-side announcement yet, but its pages wait for their dictionaries before hydrating: this costs one more round trip, and the text stays on screen.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ The script contains only what the page actually read, in the current locale. Dic
 | **Next.js 14 and 15** (Turbopack)                          |    ➖    |       ❌       |             ❌              |             ❌             |
 
 - ➖: not applicable. Vite single-page apps have no server render, Astro sites navigate between full pages, and Next.js groups chunks itself.
-- SvelteKit gets the build optimisations of the **Vite** tab, but its navigation and hydration have not been measured yet.
+- SvelteKit gets the build optimizations of the **Vite** tab, and its pages hydrate once their dictionaries are in memory. The time this takes has not been measured yet.
 - **Chunks preload**: the server announces the dictionary chunks of the page, which the browser downloads with the page's JavaScript. **Content in the HTML**: the server sends the content itself, so the browser makes no request at all.
 
 ## Measured results

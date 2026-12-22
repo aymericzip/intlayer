@@ -6,8 +6,9 @@ import {
   type QualifiedDynamicLoaderMap,
   resolveDictionaryRead,
   resolveDynamicContent,
+  readMaybeGetter,
 } from '@intlayer/core/dictionaryManipulator';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -70,8 +71,9 @@ export const useDictionaryDynamic = <
     | StrictModeLocaleMap<() => Promise<T>>
     | QualifiedDynamicLoaderMap,
   key: K,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ) => {
+  const callArgument = readMaybeGetter(localeOrSelector);
   const { locale: currentLocale, variant: contextVariant } =
     useContext(IntlayerClientContext) ?? {};
   const dynamicDictionaryCollector = useContext(
@@ -86,7 +88,7 @@ export const useDictionaryDynamic = <
   const flagVariant = useDictionaryFlagVariant(dictionaryKey);
 
   const { locale, selector } = resolveDictionaryRead({
-    localeOrSelector,
+    localeOrSelector: callArgument,
     contextLocale: currentLocale,
     contextVariant,
     flagVariant,

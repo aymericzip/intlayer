@@ -11,6 +11,7 @@ import {
   type RenderMarkdownFunction,
   useMarkdown,
 } from './installIntlayerMarkdown';
+import { renderMarkdownResult } from './renderMarkdownResult';
 
 export type RenderMarkdownProps = MarkdownProviderOptions & {
   components?: HTMLComponents<'permissive', {}>;
@@ -28,6 +29,7 @@ export const renderMarkdown = (
     forceInline,
     preserveFrontmatter,
     tagfilter,
+    components,
   }: RenderMarkdownProps = {}
 ): string => {
   const options: MarkdownCompilerOptions = {
@@ -35,6 +37,7 @@ export const renderMarkdown = (
     forceInline,
     preserveFrontmatter,
     tagfilter,
+    components,
   };
   return compileMarkdown(content, options);
 };
@@ -92,17 +95,29 @@ export class MarkdownRenderer extends LitElement {
     forceInline: { type: Boolean },
     preserveFrontmatter: { type: Boolean },
     tagfilter: { type: Boolean },
+    components: { attribute: false },
     renderMarkdown: { attribute: false },
+    renderMarkdownFn: { attribute: false },
   };
 
+  // `declare`: a class field would shadow the reactive accessor of Lit
   /** The markdown string to compile and render. */
-  content: string | ParsedMarkdown = '';
-  forceBlock?: boolean;
-  forceInline?: boolean;
-  preserveFrontmatter?: boolean;
-  tagfilter?: boolean;
+  declare content: string | ParsedMarkdown;
+  declare forceBlock?: boolean;
+  declare forceInline?: boolean;
+  declare preserveFrontmatter?: boolean;
+  declare tagfilter?: boolean;
+  /** Components merged over the ones of the global provider. */
+  declare components?: HTMLComponents<'permissive', {}>;
   /** Optional custom render function — overrides the global provider. */
-  renderMarkdownFn?: RenderMarkdownFunction;
+  declare renderMarkdown?: RenderMarkdownFunction;
+  /** Alias of {@link MarkdownRenderer.renderMarkdown}. */
+  declare renderMarkdownFn?: RenderMarkdownFunction;
+
+  constructor() {
+    super();
+    this.content = '';
+  }
 
   /** Render into light DOM so host-page CSS can style the output. */
   override createRenderRoot() {
@@ -112,31 +127,26 @@ export class MarkdownRenderer extends LitElement {
   override render() {
     if (!this.content) return nothing;
 
-    let compiled: string;
+    const options: MarkdownProviderOptions = {
+      forceBlock: this.forceBlock,
+      forceInline: this.forceInline,
+      preserveFrontmatter: this.preserveFrontmatter,
+      tagfilter: this.tagfilter,
+    };
+    const customRender = this.renderMarkdown ?? this.renderMarkdownFn;
 
-    if (this.renderMarkdownFn) {
-      compiled = this.renderMarkdownFn(
-        this.content,
-        {
-          forceBlock: this.forceBlock,
-          forceInline: this.forceInline,
-          preserveFrontmatter: this.preserveFrontmatter,
-          tagfilter: this.tagfilter,
-        },
-        undefined,
-        undefined
-      ) as string;
-    } else {
-      const renderer = useMarkdownRenderer({
-        forceBlock: this.forceBlock,
-        forceInline: this.forceInline,
-        preserveFrontmatter: this.preserveFrontmatter,
-        tagfilter: this.tagfilter,
-      });
-      compiled = renderer(this.content);
+    if (customRender) {
+      return renderMarkdownResult(
+        customRender(this.content, options, this.components, undefined)
+      );
     }
 
-    return html`${unsafeHTML(compiled)}`;
+    const renderer = useMarkdownRenderer({
+      ...options,
+      components: this.components,
+    });
+
+    return html`${unsafeHTML(renderer(this.content))}`;
   }
 }
 

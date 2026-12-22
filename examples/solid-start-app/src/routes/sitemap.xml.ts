@@ -1,23 +1,16 @@
-import type { APIEvent } from '@solidjs/start/server';
 import { generateSitemap } from 'intlayer';
-
-const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
+import { SITE_URL } from '../utils/siteUrl';
 
 /**
- * `generateSitemap` expands every path into one entry per locale and wires the
- * `xhtml:link` alternates between them, so the sitemap only has to list the
- * canonical, locale-free paths.
+ * `/sitemap.xml`, an API route: one entry per locale URL of the page, each
+ * with all its `xhtml:link` alternates and `x-default`. Pre-rendered by the
+ * build.
  */
-export const GET = (_event: APIEvent) => {
-  const sitemap = generateSitemap(
-    [
-      { path: '/', changefreq: 'daily', priority: 1.0 },
-      { path: '/about', changefreq: 'monthly', priority: 0.8 },
-    ],
-    { siteUrl: SITE_URL }
+export const GET = (): Response =>
+  new Response(
+    generateSitemap([{ path: '/', changefreq: 'monthly', priority: 1 }], {
+      siteUrl: SITE_URL,
+      entryPerLocale: true,
+    }),
+    { headers: { 'Content-Type': 'application/xml' } }
   );
-
-  return new Response(sitemap, {
-    headers: { 'Content-Type': 'application/xml' },
-  });
-};

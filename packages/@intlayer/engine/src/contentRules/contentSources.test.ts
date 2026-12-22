@@ -87,6 +87,50 @@ describe('getContentSources', () => {
     ).toEqual(['i18n/app.content.json', 'lib/shared.content.json']);
   });
 
+  it('replaces the default extension with the one of a rule of the project', async () => {
+    await touch('src/hero.i18n.ts', 'src/guide.fr.i18n.md');
+
+    expect(
+      await list([
+        {
+          code: '**/*',
+          content: ({ componentName }) => `./${componentName}.i18n.ts`,
+        },
+      ])
+    ).toEqual(['src/guide.fr.i18n.md', 'src/hero.i18n.ts']);
+  });
+
+  it('adds the extension of a rule to its directories only', async () => {
+    await touch(
+      'src/components/hero.i18n.ts',
+      'src/components/guide.i18n.md',
+      'lib/other.i18n.ts'
+    );
+
+    expect(
+      await list([
+        { code: 'src/components/**', content: './{{fileName}}.i18n.ts' },
+      ])
+    ).toEqual([
+      'lib/shared.content.json',
+      'src/app.content.ts',
+      'src/components/button.content.tsx',
+      'src/components/guide.i18n.md',
+      'src/components/hero.i18n.ts',
+    ]);
+  });
+
+  it('leaves the message files sharing the suffix to their rule', async () => {
+    await touch('src/hero.i18n.ts', 'locales/shared.i18n.json');
+
+    expect(
+      await list([
+        { code: '**/*', content: './{{fileName}}.i18n.ts' },
+        { content: '/locales/{{key}}.i18n.json', format: 'icu' },
+      ])
+    ).toEqual(['src/hero.i18n.ts']);
+  });
+
   it('adds the declarations next to the code of a design system', async () => {
     await touch(
       '../design-system/src/button.content.ts',

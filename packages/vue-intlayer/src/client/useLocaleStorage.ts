@@ -6,7 +6,7 @@ import {
   setLocaleInStorageClient as setLocaleInStorageCore,
 } from '@intlayer/core/utils';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { computed } from 'vue';
+import { computed, getCurrentInstance, onMounted, ref } from 'vue';
 
 /**
  * Reads the locale persisted in the browser storage (cookie, localStorage…).
@@ -37,7 +37,10 @@ export const setLocaleInStorage = (
   });
 
 /**
- * Composable that provides the locale storage and a function to set it
+ * Composable that provides the locale storage and a function to set it.
+ *
+ * In a component, `localeStorage` is `undefined` until mounted: the server
+ * cannot read the browser storage, so hydration renders what it rendered.
  */
 export const useLocaleStorage = (isCookieEnabled?: boolean) => {
   const storage = LocaleStorageClient({
@@ -45,8 +48,28 @@ export const useLocaleStorage = (isCookieEnabled?: boolean) => {
     isCookieEnabled,
   });
 
+  // The storage is not reactive: bumped on each write to read it again
+  const storageVersion = ref(0);
+  // Outside a component nothing is hydrated: read the storage at once
+  const isStorageReadable = ref(!getCurrentInstance());
+
+  if (!isStorageReadable.value) {
+    onMounted(() => {
+      isStorageReadable.value = true;
+    });
+  }
+
   return {
-    localeStorage: computed(() => storage.getLocale()),
-    setLocaleStorage: storage.setLocale,
+    localeStorage: computed(() => {
+      void storageVersion.value;
+
+      if (!isStorageReadable.value) return undefined;
+
+      return storage.getLocale();
+    }),
+    setLocaleStorage: (locale: LocalesValues) => {
+      storage.setLocale(locale);
+      storageVersion.value += 1;
+    },
   };
 };

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: Dokumentation des Pakets vite-intlayer
 description: Vite-Plugin für Intlayer, das Wörterbuch-Aliase und Watcher bereitstellt.
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "`CompatCallerConfig` entfernt, vite-intlayer exportiert es nicht"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Veraltete Exporte entfernt"
@@ -70,4 +73,3 @@ import "vite-intlayer";
 | `IntlayerPluginOptions`      | Von `intlayer()` akzeptierte Optionen. Erweitert `GetConfigurationOptions` mit `compatCallers` und `proxy`.          |
 | `IntlayerProxyPluginOptions` | Von `intlayerProxy()` und `createIntlayerProxyHandler()` akzeptierte Optionen. Umfasst `ignore` und `configOptions`. |
 | `IntlayerCompilerOptions`    | Von `intlayerCompiler()` akzeptierte Optionen. Umfasst `configOptions` und `compilerConfig`.                         |
-| `CompatCallerConfig`         | Neu-Export von `@intlayer/babel`. Beschreibt ein compat-adapter caller pattern für die Feldnutzungsanalyse.          |

@@ -1,7 +1,7 @@
 import { isEnabled } from '@intlayer/core/editor';
 import type { NodeProps } from '@intlayer/core/interpreter';
 import type { FunctionalComponent, HTMLAttributes } from 'preact';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 
 // JSX declaration for the Lit web component in Preact
 declare module 'preact' {
@@ -18,24 +18,28 @@ declare module 'preact' {
 export type ContentSelectorWrapperProps = NodeProps &
   Omit<HTMLAttributes<HTMLDivElement>, 'children'>;
 
-export const ContentSelector: FunctionalComponent<
+/**
+ * Wraps the node in the editor selector element once mounted: the server is
+ * never in the editor frame and rendered no wrapper, so hydration renders
+ * the children alone first.
+ */
+const EditorContentSelector: FunctionalComponent<
   ContentSelectorWrapperProps
 > = ({ children, dictionaryKey, keyPath }) => {
+  const [isMounted, setIsMounted] = useState(false);
+
   useEffect(() => {
-    if (
-      process.env.INTLAYER_EDITOR_ENABLED === 'false' ||
-      !isEnabled ||
-      typeof window === 'undefined'
-    )
-      return;
+    // oxlint-disable-next-line react/set-state-in-effect -- wrap after hydration
+    setIsMounted(true);
+
     import('@intlayer/editor')
       .then(({ defineIntlayerElements }) => {
         defineIntlayerElements();
       })
       .catch(() => {});
-  }, [isEnabled]);
+  }, []);
 
-  if (process.env.INTLAYER_EDITOR_ENABLED === 'false' || !isEnabled) {
+  if (!isMounted) {
     return children;
   }
 
@@ -47,4 +51,14 @@ export const ContentSelector: FunctionalComponent<
       {children}
     </intlayer-content-selector-wrapper>
   );
+};
+
+export const ContentSelector: FunctionalComponent<
+  ContentSelectorWrapperProps
+> = (props) => {
+  if (process.env.INTLAYER_EDITOR_ENABLED === 'false' || !isEnabled) {
+    return props.children;
+  }
+
+  return <EditorContentSelector {...props} />;
 };

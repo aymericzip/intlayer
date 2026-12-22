@@ -394,9 +394,9 @@ describe('writeContentHelper', () => {
 
 describe('re-extracting an insertion', () => {
   const insertionNode = {
-    nodeType: 'insertion',
+    nodeType: 'insertion' as const,
     insertion: {
-      nodeType: 'translation',
+      nodeType: 'translation' as const,
       translation: { en: 'Has {{count}}', fr: 'A {{count}}' },
     },
     fields: ['count'],
@@ -429,7 +429,7 @@ describe('re-extracting an insertion', () => {
 
   it('keeps the per-locale insertion node', () => {
     const perLocaleNode = {
-      nodeType: 'insertion',
+      nodeType: 'insertion' as const,
       insertion: 'Has {{count}}',
       fields: ['count'],
     };

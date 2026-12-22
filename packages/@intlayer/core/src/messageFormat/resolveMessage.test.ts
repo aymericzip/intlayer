@@ -256,6 +256,39 @@ describe('resolveMessage', () => {
   });
 });
 
+describe('ICU plurals with an exact count', () => {
+  const clicks = icuToIntlayerFormatter(
+    '{count, plural, =0 {No clicks} one {# клик} few {# клика} many {# кликов} other {# клика}}'
+  );
+  const arabicClicks = icuToIntlayerFormatter(
+    '{count, plural, =0 {لا نقرات} one {نقرة واحدة} two {نقرتان} few {# نقرات} many {# نقرة} other {# نقرة}}'
+  );
+
+  it.each([
+    [0, 'No clicks'],
+    [1, '1 клик'],
+    [3, '3 клика'],
+    [5, '5 кликов'],
+    [21, '21 клик'],
+    [22, '22 клика'],
+  ])('picks the Russian form of %i by its CLDR category', (count, expected) => {
+    expect(resolveMessageNodeToString(clicks, { count }, 'ru')).toBe(expected);
+  });
+
+  it.each([
+    [0, 'لا نقرات'],
+    [1, 'نقرة واحدة'],
+    [2, 'نقرتان'],
+    [5, '5 نقرات'],
+    [11, '11 نقرة'],
+    [100, '100 نقرة'],
+  ])('picks the Arabic form of %i by its CLDR category', (count, expected) => {
+    expect(resolveMessageNodeToString(arabicClicks, { count }, 'ar')).toBe(
+      expected
+    );
+  });
+});
+
 describe('resolveMessageNodeToString', () => {
   it('interpolates a framework node standing for a string', () => {
     const frameworkNode = Object.setPrototypeOf(

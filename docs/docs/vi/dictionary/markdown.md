@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Nội dung Markdown trong Intlayer"
 description: "Khai báo Markdown đã dịch trong Intlayer bằng md() hoặc file .content.md, rồi render bằng component của bạn trong mọi framework."
@@ -20,6 +20,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "Cho phép phân tích cú pháp trước AST Markdown cho SSR / hydrat hóa"
@@ -449,18 +452,20 @@ Render Markdown hỗ trợ **MDX**, sử dụng bất kỳ component JSX/framewo
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular sử dụng chỉ thị `[innerHTML]` để render nội dung Markdown.
+    Angular render nội dung Markdown bằng `[innerHTML]` và `useTrustedHTML()`, giữ lại các thẻ tùy chỉnh và render chúng bằng component của bạn. Xem [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1122,41 +1127,42 @@ Các tiện ích này **chỉ render các chuỗi Markdown thô** và độc l�
   </Tab>
   <Tab label="Angular" value="angular">
 
+    Đăng ký các component cho thẻ Markdown của bạn, chuẩn hoặc tùy chỉnh, bằng `provideIntlayerMarkdownComponents`. Mỗi component trả về HTML. Chúng render các node bạn truyền vào `useTrustedHTML()`.
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
+    > Hỗ trợ MDX, bất kỳ tên component nào được sử dụng bên trong Markdown của bạn (ví dụ: `<MyCustomComponent />`) đều được ánh xạ tới các component này. Xem [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/angular-intlayer/useTrustedHTML.md).
 
-    > Hỗ trợ MDX, bất kỳ tên component nào được sử dụng bên trong Markdown của bạn (ví dụ: `<MyCustomJSXComponent />`) đều được phân giải dựa trên bản đồ `components`.
-
-    Bạn cũng có thể sử dụng trình render markdown của riêng mình:
+    Bạn cũng có thể sử dụng trình render markdown của riêng mình, một hàm trả về HTML:
 
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          },
-        }),
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
       ],
     };
     ```
-
-    > Việc nhập trình render Markdown của bạn một cách động là một cách tuyệt vời để giảm dung lượng bundle của ứng dụng.
 
   </Tab>
   <Tab label="Remix" value="remix">

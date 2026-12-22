@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import {
   assertPathInProject,
   assertPathWithin,
+  getDeclarationSuffixes,
   normalizePath,
 } from '@intlayer/config/utils';
 import { getPerLocaleDictionary } from '@intlayer/core/plugins';
@@ -130,7 +131,12 @@ const getNewFilePath = async (
     configuration.system.baseDir,
     newDictionariesPath ?? DEFAULT_NEW_DICTIONARIES_PATH
   );
-  const filePath = rulePath ?? join(directory, `${key}.content.json`);
+  const filePath =
+    rulePath ??
+    join(
+      directory,
+      `${key}${getDeclarationSuffixes(configuration.content?.rules)[0]}.json`
+    );
 
   if (!rulePath) assertPathWithin(filePath, directory);
 

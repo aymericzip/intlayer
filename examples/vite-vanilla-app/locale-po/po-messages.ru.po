@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+
+msgid "headline"
+msgstr "Переводы могут храниться в каталогах gettext"
+
+msgid "tooling"
+msgstr "Переводчики правят их в Poedit или Weblate"

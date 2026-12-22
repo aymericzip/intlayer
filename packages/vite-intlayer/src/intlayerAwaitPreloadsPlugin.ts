@@ -3,6 +3,7 @@ import { posix } from 'node:path';
 import { IMPORT_MODE } from '@intlayer/config/defaultValues';
 import {
   buildDictionaryPreloadRuntime,
+  resolveDynamicReadModuleId,
   resolvePreloadModuleId,
 } from '@intlayer/config/dictionaryPreload';
 import { normalizePath } from '@intlayer/config/utils';
@@ -18,6 +19,7 @@ import {
   DICTIONARY_PRELOAD_RUNTIME_ID,
   getPreloadedKeysInChunk,
   isBundleChunk,
+  type PreloadedReadsByModule,
   toPosixModuleId,
 } from './dictionaryChunks';
 import {
@@ -52,25 +54,28 @@ const DICTIONARY_CHUNKS_MARKER_PATTERN = new RegExp(
   'g'
 );
 
-/** Locale resolver id, resolved once from this package. */
-let preloadModuleId: string | undefined;
+/** Source of the runtime, built once. */
+let runtimeSource: string | undefined;
 
 /**
- * Absolute id of the locale resolver the runtime imports — resolved from this
- * package for the same reason as the preamble's (see `intlayerPreload`).
+ * The runtime, importing `@intlayer/core` by the absolute ids resolved from
+ * this package, for the same reason as the preamble's (see `intlayerPreload`).
  */
-const getPreloadModuleId = (): string => {
-  preloadModuleId ??= normalizePath(
-    resolvePreloadModuleId(createRequire(import.meta.url))
+const getRuntimeSource = (): string => {
+  const requireFn = createRequire(import.meta.url);
+
+  runtimeSource ??= buildDictionaryPreloadRuntime(
+    normalizePath(resolvePreloadModuleId(requireFn)),
+    normalizePath(resolveDynamicReadModuleId(requireFn))
   );
-  return preloadModuleId;
+  return runtimeSource;
 };
 
 /** Cheap pre-filter: only modules with an `import(` are parsed. */
 const DYNAMIC_IMPORT_HINT = /\bimport\s*\(/;
 
 /** End offset of the leading directive prologue (`'use client'`, …). */
-const getDirectivePrologueEnd = (program: EstreeNode): number => {
+export const getDirectivePrologueEnd = (program: EstreeNode): number => {
   let prologueEnd = 0;
 
   for (const statement of (program.body as unknown[]) ?? []) {
@@ -183,7 +188,8 @@ export const buildDictionaryChunkDependencies = (
   targetId: string,
   chunks: Readonly<Record<string, unknown>>,
   dynamicDictionariesDir: string,
-  preloadedKeys: ReadonlySet<string>
+  preloadedKeys: ReadonlySet<string>,
+  preloadedReads: PreloadedReadsByModule = new Map()
 ): DictionaryChunkPlan | undefined => {
   const targetChunk = findTargetChunk(
     targetId,
@@ -222,8 +228,9 @@ export const buildDictionaryChunkDependencies = (
       const chunk = chunks[fileName];
       return (
         isBundleChunk(chunk) &&
-        getPreloadedKeysInChunk(chunk, dictionariesRoot, preloadedKeys).length >
-          0
+        (getPreloadedKeysInChunk(chunk, dictionariesRoot, preloadedKeys)
+          .length > 0 ||
+          chunk.moduleIds.some((moduleId) => preloadedReads.has(moduleId)))
       );
     })
     .map(relativeToImporter)
@@ -286,10 +293,13 @@ export const serializeDictionaryChunkPlan = (
  * @param intlayerConfig - Resolved Intlayer configuration.
  * @param preloadedKeys - Keys whose entry point got the preload preamble,
  *   filled by `intlayerPreload`.
+ * @param preloadedReads - Modules preloading their collection and
+ *   variant reads, filled by `intlayerPreloadReads`.
  */
 export const intlayerAwaitPreloads = (
   intlayerConfig: IntlayerConfig,
-  preloadedKeys: ReadonlySet<string> = new Set()
+  preloadedKeys: ReadonlySet<string> = new Set(),
+  preloadedReads: PreloadedReadsByModule = new Map()
 ): Plugin => {
   const { dynamicDictionariesDir } = intlayerConfig.system;
   const intlayerDirectories = [
@@ -331,9 +341,7 @@ export const intlayerAwaitPreloads = (
       source === DICTIONARY_PRELOAD_RUNTIME_ID ? RESOLVED_RUNTIME_ID : null,
 
     load: (moduleId) =>
-      moduleId === RESOLVED_RUNTIME_ID
-        ? buildDictionaryPreloadRuntime(getPreloadModuleId())
-        : null,
+      moduleId === RESOLVED_RUNTIME_ID ? getRuntimeSource() : null,
 
     // Post order: framework compilers (Svelte, Vue, Solid) and route splitting
     // plugins (TanStack Router) have emitted plain JavaScript by now, whatever
@@ -416,7 +424,8 @@ export const intlayerAwaitPreloads = (
               targetId,
               chunks,
               dynamicDictionariesDir,
-              preloadedKeys
+              preloadedKeys,
+              preloadedReads
             )
           : undefined;
 

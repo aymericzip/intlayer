@@ -1,3 +1,4 @@
+import type { NodePath } from '@babel/core';
 import type * as BabelTypes from '@babel/types';
 import type {
   CallerDescriptor,
@@ -11,6 +12,7 @@ import {
   readStaticFirstSegment,
   readStaticString,
   type StaticOrAbsent,
+  unwrapAwait,
 } from '../staticAstReaders';
 
 /**
@@ -217,4 +219,53 @@ export const resolveNamespaceForRewrite = (
   }
 
   return undefined;
+};
+
+type TranslationBinding = NonNullable<
+  ReturnType<NodePath['scope']['getBinding']>
+>;
+
+/**
+ * Binding of the translation function a compat caller returns:
+ * `const { t } = useTranslation('ns')` (`'destructured-t'`) or
+ * `const t = await getTranslations('ns')` (`'return-value'`). `null` when the
+ * result is stored whole, re-exported or the shape returns no function.
+ */
+export const findTranslationFunctionBinding = (
+  babelTypes: typeof BabelTypes,
+  callExpressionPath: NodePath<BabelTypes.CallExpression>,
+  translationFunction: CallerDescriptor['translationFunction']
+): TranslationBinding | null => {
+  if (translationFunction === 'destructured-t') {
+    const parentNode = unwrapAwait(babelTypes, callExpressionPath).parent;
+    if (
+      !babelTypes.isVariableDeclarator(parentNode) ||
+      !babelTypes.isObjectPattern(parentNode.id)
+    ) {
+      return null;
+    }
+
+    for (const property of parentNode.id.properties) {
+      if (
+        babelTypes.isObjectProperty(property) &&
+        babelTypes.isIdentifier(property.key) &&
+        property.key.name === 't' &&
+        babelTypes.isIdentifier(property.value)
+      ) {
+        return callExpressionPath.scope.getBinding(property.value.name) ?? null;
+      }
+    }
+    return null;
+  }
+
+  if (translationFunction !== 'return-value') return null;
+
+  const parentNode = unwrapAwait(babelTypes, callExpressionPath).parent;
+  if (
+    babelTypes.isVariableDeclarator(parentNode) &&
+    babelTypes.isIdentifier(parentNode.id)
+  ) {
+    return callExpressionPath.scope.getBinding(parentNode.id.name) ?? null;
+  }
+  return null;
 };

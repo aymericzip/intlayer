@@ -4,8 +4,40 @@ type AsyncRungStore<T> = {
   status: 'pending' | 'resolved' | 'rejected';
   value?: T;
   error?: unknown;
-  promise?: Promise<void>;
+  suspension?: ReadSuspension;
 };
+
+/**
+ * What a suspended read throws: a thenable while the load is pending, then a
+ * plain error.
+ *
+ * React runs a suspended component again once the load settles, except an
+ * async one: it replays the value the component threw. A thrown promise would
+ * then be awaited forever and the page would never finish. Once settled, this
+ * value is no longer a thenable, so React reports its message instead.
+ */
+class ReadSuspension extends Error {
+  readonly #load: Promise<void>;
+  #isSettled = false;
+
+  constructor(load: Promise<void>) {
+    super(
+      'Intlayer: the locale of an async Server Component was read before it ' +
+        'was known, and React cannot resume an async component. Pass the ' +
+        "locale (`useIntlayer('key', locale)`), await the content (`await " +
+        "getIntlayer('key')`), or read it in a component that is not async."
+    );
+    this.name = 'IntlayerAsyncComponentError';
+    this.#load = load.then(() => {
+      this.#isSettled = true;
+    });
+  }
+
+  // oxlint-disable-next-line unicorn/no-thenable -- React suspends on thenables
+  get then(): Promise<void>['then'] | undefined {
+    return this.#isSettled ? undefined : this.#load.then.bind(this.#load);
+  }
+}
 
 /**
  * Turns an async loader into a synchronous reader that suspends until the
@@ -47,8 +79,8 @@ export const createSuspendingReader = <T>(
     if (store.status === 'resolved') return store.value;
     if (store.status === 'rejected') throw store.error;
 
-    if (!store.promise) {
-      store.promise = load().then(
+    store.suspension ??= new ReadSuspension(
+      load().then(
         (value) => {
           store.value = value;
           store.status = 'resolved';
@@ -57,10 +89,10 @@ export const createSuspendingReader = <T>(
           store.error = error;
           store.status = 'rejected';
         }
-      );
-    }
+      )
+    );
 
     // Suspend: React retries the component once the promise settles.
-    throw store.promise;
+    throw store.suspension;
   };
 };

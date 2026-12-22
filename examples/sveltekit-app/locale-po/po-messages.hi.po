@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: hi\n"
+
+msgid "headline"
+msgstr "अनुवाद gettext कैटलॉग में भी रह सकते हैं"
+
+msgid "tooling"
+msgstr "अनुवादक इन्हें Poedit या Weblate में बदलते हैं"

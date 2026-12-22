@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 5
 title: "תיעוד חבילת @intlayer/babel"
 description: "תוספי Babel עבור Intlayer לטיפול בחילוץ תוכן, אופטימיזציית ייבוא, גיזום שדות שאינם בשימוש וערבול (mangling) של שמות שדות במהלך הבנייה."
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "סוג ה-caller הוא `CallerDescriptor`, לא `CompatCallerConfig`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "תיעוד מאוחד עבור כל הייצואים (exports)"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | תוצאת שימוש בשדות עבור מילון בודד: `Set<string>` או `'all'` כאשר הניתוח הסטטי אינו חד-משמעי.           |
 | `NestedRenameEntry`     | צומת בעץ שינוי השמות: ה-shortName ומפת הילדים (children map).                                          |
 | `NestedRenameMap`       | רמה אחת בעץ שינוי השמות: `Map<string, NestedRenameEntry>`.                                             |
-| `CompatCallerConfig`    | תצורה עבור מנתח שימוש תואם עבור חבילות מתאמי תאימות (compat-adapter) (שם הקורא ואפשרויות עיבוד).       |
+| `CallerDescriptor`      | תצורה עבור מנתח שימוש תואם עבור חבילות מתאמי תאימות (compat-adapter) (שם הקורא ואפשרויות עיבוד).       |
 | `ScriptBlock`           | בלוק סקריפט שחולץ מקובץ SFC (Vue או Svelte): תוכן, היסט התחלה (start offset) והיסט סיום.               |
 
 ### פונקציות עזר

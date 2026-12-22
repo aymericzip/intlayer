@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer scan: Audit a Website's i18n and SEO"
 description: Learn how to use the Intlayer CLI scan command to measure page size and audit the i18n/SEO health of any website.

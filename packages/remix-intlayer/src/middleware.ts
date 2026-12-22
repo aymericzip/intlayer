@@ -1,24 +1,44 @@
 import { internationalization, routing } from '@intlayer/config/built';
 import { getConfiguration } from '@intlayer/config/node';
 import { getLocaleFromRequest } from '@intlayer/core/localization';
+import { getCookie, getLocaleFromStorageServer } from '@intlayer/core/utils';
 import { prepareIntlayerServer } from '@intlayer/engine/build';
 import type { Locale } from '@intlayer/types/allLocales';
-import type { DeclaredLocales } from '@intlayer/types/module_augmentation';
-import type { Middleware } from 'remix/router';
+import type {
+  DeclaredLocales,
+  ProviderVariant,
+} from '@intlayer/types/module_augmentation';
+import type { Middleware, RequestContext } from 'remix/router';
 import {
   INTLAYER_CONTEXT_PROPERTY,
   Intlayer,
   type IntlayerState,
 } from './context';
+import { createRequestFlagContext, IntlayerFlagContext } from './flagContext';
 import {
   createLocaleRouting,
   type LocaleRoutingAction,
   type LocaleRoutingOptions,
 } from './localeRouting';
-import { withLocaleHeaders, writeLocaleHeaders } from './persistLocale';
+import { withResponseHeaders, writeLocaleHeaders } from './persistLocale';
 import { requestStorage } from './requestStorage';
 
-export type IntlayerMiddlewareOptions = LocaleRoutingOptions;
+export type IntlayerMiddlewareOptions = LocaleRoutingOptions & {
+  /**
+   * Ambient variant of every request, like the `variant` prop of the
+   * `IntlayerProvider` of `react-intlayer`: a value, or a function of the
+   * request context returning one. A call-site `variant` wins, and
+   * `setVariant` replaces it for the rest of a request.
+   *
+   * @example
+   * ```ts
+   * intlayer({ variant: (context) => (isMember(context) ? 'member' : undefined) });
+   * ```
+   */
+  variant?:
+    | ProviderVariant
+    | ((context: RequestContext) => ProviderVariant | undefined);
+};
 
 /**
  * Builds the redirect response of a locale-routing decision.
@@ -37,6 +57,15 @@ const createRedirectResponse = (
 
   return new Response(null, { status: action.status, headers });
 };
+
+/**
+ * Locale held by the cookies of a request, as configured in `routing.storage`.
+ */
+const getStoredLocale = (request: Request): Locale | undefined =>
+  getLocaleFromStorageServer({
+    getCookie: (name) =>
+      getCookie(name, request.headers.get('cookie') ?? undefined),
+  });
 
 /**
  * Remix 3 router middleware handling the internationalization layer:
@@ -87,13 +116,14 @@ export const intlayer = (
   const configuration = getConfiguration();
   prepareIntlayerServer(configuration, { label: 'remix-intlayer' });
 
+  const { variant, ...routingOptions } = options;
   const resolveLocaleRouting = createLocaleRouting(
     {
       internationalization:
         configuration.internationalization ?? internationalization,
       routing: configuration.routing ?? routing,
     },
-    options
+    routingOptions
   );
 
   return async (context, next) => {
@@ -119,20 +149,38 @@ export const intlayer = (
       writeLocaleHeaders(context.headers, routedLocale);
     }
 
-    context.set(
-      Intlayer,
-      {
-        locale: locale as DeclaredLocales,
-        defaultLocale: (configuration.internationalization?.defaultLocale ??
-          internationalization.defaultLocale) as DeclaredLocales,
-        availableLocales: (configuration.internationalization?.locales ??
-          internationalization.locales) as DeclaredLocales[],
-      },
-      { property: INTLAYER_CONTEXT_PROPERTY }
+    const state: IntlayerState = {
+      locale: locale as DeclaredLocales,
+      defaultLocale: (configuration.internationalization?.defaultLocale ??
+        internationalization.defaultLocale) as DeclaredLocales,
+      availableLocales: (configuration.internationalization?.locales ??
+        internationalization.locales) as DeclaredLocales[],
+      variant: typeof variant === 'function' ? variant(context) : variant,
+    };
+
+    context.set(Intlayer, state, { property: INTLAYER_CONTEXT_PROPERTY });
+
+    const flagContext = createRequestFlagContext(
+      context.request,
+      () => state.locale
     );
+    context.set(IntlayerFlagContext, flagContext);
 
     const response = await requestStorage.run(context, next);
+    const responseHeaders = new Headers();
 
-    return routedLocale ? withLocaleHeaders(response, routedLocale) : response;
+    if (routedLocale) {
+      // The locale the request was routed to is stored for the next visits:
+      // `/` then redirects to it. Written only when the cookie differs.
+      writeLocaleHeaders(responseHeaders, routedLocale, {
+        includeCookie: getStoredLocale(context.request) !== routedLocale,
+      });
+    }
+
+    // A visitor id created while reading a flag is kept for the next visits
+    const visitorCookie = flagContext.getVisitorCookie();
+    if (visitorCookie) responseHeaders.append('set-cookie', visitorCookie);
+
+    return withResponseHeaders(response, responseHeaders);
   };
 };

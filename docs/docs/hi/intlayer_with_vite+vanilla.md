@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vanilla JS i18n: पूरी अनुवाद गाइड"
 description: "बिना फ़्रेमवर्क वाले Vite ऐप में Intlayer सेट करें: DOM का अनुवाद करें, लोकेल बदलें और .content फ़ाइलों में टाइप्ड कंटेंट रखें।"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir` और `compiler.output` के बजाय content rules का उपयोग करें"
@@ -281,7 +284,8 @@ import "./app.js";
 यदि आप `md()` सामग्री घोषणाओं (Markdown) का भी उपयोग करते हैं, तो मार्कडाउन रेंडरर भी स्थापित करें:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { installIntlayer, installIntlayerMarkdown } from "vanilla-intlayer";
+import { installIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayer();
 installIntlayerMarkdown();
@@ -406,6 +410,12 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```typescript
 > img.alt = content.viteLogoLabel.value;
 > ```
+>
+> विज़ुअल एडिटर में टेक्स्ट को एडिट करने योग्य रखने के लिए, उसका `toHTML()` `innerHTML` से डालें: escape किया गया टेक्स्ट, जो एडिटर के iframe के अंदर एडिटर selector में लिपटा होता है।
+>
+> ```typescript
+> title.innerHTML = content.title.toHTML();
+> ```
 
 </Step>
 <Step number={8} title="अपनी सामग्री की भाषा बदलें" isOptional={true}>
@@ -471,31 +481,31 @@ export default appContent;
 HTML संकलित करें और डालें:
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import {
-  compileMarkdown,
-  installIntlayerMarkdown,
-  useIntlayer,
-} from "vanilla-intlayer";
+import { useIntlayer } from "vanilla-intlayer";
+import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 
 installIntlayerMarkdown();
 
 const content = useIntlayer("app").onChange((newContent) => {
   const el = document.querySelector<HTMLDivElement>(".edit-note")!;
-  el.innerHTML = compileMarkdown(String(newContent.editNote));
+  el.innerHTML = newContent.editNote.toHTML();
 });
 
 document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
-  compileMarkdown(String(content.editNote));
+  content.editNote.toHTML();
 ```
 
 > [!TIP]
-> `String(content.editNote)` `IntlayerNode` पर `toString()` कॉल करता है जो कच्चा मार्कडाउन स्ट्रिंग लौटाता है। HTML स्ट्रिंग प्राप्त करने के लिए इसे `compileMarkdown` में पास करें, फिर इसे `innerHTML` के माध्यम से सेट करें।
+> `content.editNote.toHTML()` `installIntlayerMarkdown` के कंपोनेंट के साथ HTML में रेंडर किया गया Markdown लौटाता है। विज़ुअल एडिटर के अंदर, यह उस selector में लिपटा होता है जो कंटेंट को एडिट करने योग्य बनाता है। `String(content.editNote)` कच्चा Markdown लौटाता है, जिसे `compileMarkdown` (`vanilla-intlayer/markdown`) को दिया जा सकता है।
 
 > [!WARNING]
 > केवल विश्वसनीय सामग्री के साथ `innerHTML` का उपयोग करें। यदि मार्कडाउन उपयोगकर्ता इनपुट से आता है, तो इसे पहले सैनिटाइज़ करें (उदाहरण के लिए DOMPurify के साथ)। आप एक सैनिटाइजिंग रेंडरर गतिशील रूप से स्थापित कर सकते हैं:
 >
 > ```typescript
-> import { installIntlayerMarkdownDynamic } from "vanilla-intlayer";
+> import {
+>   compileMarkdown,
+>   installIntlayerMarkdownDynamic,
+> } from "vanilla-intlayer/markdown";
 >
 > await installIntlayerMarkdownDynamic(async () => {
 >   const DOMPurify = await import("dompurify");

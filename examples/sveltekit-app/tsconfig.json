@@ -1,0 +1,14 @@
+{
+  "extends": "$app/tsconfig",
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "types": ["$app/types", "node"]
+  },
+  "include": ["src", "db", "*", ".intlayer/types/*.ts"],
+  "exclude": ["src/service-worker"]
+}

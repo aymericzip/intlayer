@@ -1,26 +1,34 @@
+import {
+  createDynamicContentStore,
+  type DynamicContent,
+  type DynamicLoaderMap,
+} from '@intlayer/core/dictionaryManipulator';
+import { getDictionary } from '@intlayer/core/interpreter';
 import { navigatePath } from '@intlayer/core/messageFormat';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type {
+  Dictionary,
+  DictionarySelector,
+} from '@intlayer/types/dictionary';
 import type {
   DictionaryKeys,
   LocalesValues,
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
-import { computed } from 'vue';
 import {
-  useDictionaryDynamic as useDictionaryDynamicBase,
-  useLocale,
-} from 'vue-intlayer';
+  computed,
+  getCurrentInstance,
+  onServerPrefetch,
+  shallowRef,
+  watch,
+} from 'vue';
+import { useLocale } from 'vue-intlayer';
 import {
-  type DateTimeFormatsConfig,
-  formatDateValue,
-  formatNumberValue,
-  type NumberFormatsConfig,
-} from './formats';
-import {
-  parseTranslateArguments,
-  resolveVueMessage,
-} from './resolveVueMessage';
+  type ComposerOptions,
+  createComposer,
+  provideLocalComposer,
+} from './composer';
 import type { ScopedComposer, TypedComposer } from './typedComposer';
+import { getVueI18nPlugins } from './vueChoice';
 
 /**
  * Overload set for {@link useDictionaryDynamic}: without a `namespace` option
@@ -42,11 +50,31 @@ type UseDictionaryDynamic = {
 };
 
 /**
+ * Content cache shared by every dynamic `useI18n` of the app, interpreted
+ * with the vue-i18n plugins so pipe messages keep their ordered forms.
+ */
+const dynamicContentStore = createDynamicContentStore<unknown>(
+  (dictionary, argument: LocalesValues | DictionarySelector) => {
+    const locale = (
+      typeof argument === 'object' ? argument.locale : argument
+    ) as LocalesValues;
+
+    return getDictionary(dictionary, argument, getVueI18nPlugins(locale));
+  }
+);
+
+/**
  * Dynamic dictionary-accepting variant of `useI18n`.
  *
- * Used internally by the Babel optimization: instead of looking up the dictionary
- * at runtime by key, the Babel plugin dynamically imports the dictionary JSON
- * (or .mjs module) based on the locale.
+ * Used internally by the Babel optimization: instead of looking up the
+ * dictionary at runtime by key, the Babel plugin passes the per-locale loaders
+ * of its JSON. Only the active locale is loaded; the composer is returned at
+ * once (vue-i18n's `useI18n` is synchronous), and `t` renders nothing until the
+ * messages land. The server render waits for them (`onServerPrefetch`), and the
+ * entry point's preload serves them synchronously on hydration.
+ *
+ * It returns the composer `useI18n` returns, so the options of the call
+ * (`pluralRules`, formats, handlers) behave the same once rewritten.
  */
 export const useDictionaryDynamic = (<
   const T extends Dictionary,
@@ -57,20 +85,7 @@ export const useDictionaryDynamic = (<
   options?: Record<string, unknown> & { namespace?: string }
 ) => {
   const { locale: currentLocale, setLocale, availableLocales } = useLocale();
-
-  const namespacePrefix = options?.namespace as string | undefined;
-
-  const datetimeFormats = options?.datetimeFormats as
-    | DateTimeFormatsConfig
-    | undefined;
-  const numberFormats = options?.numberFormats as
-    | NumberFormatsConfig
-    | undefined;
-
-  const content = useDictionaryDynamicBase<T, any>(
-    dictionaryPromise,
-    key as any
-  );
+  const namespacePrefix = options?.namespace;
 
   const localeRef = computed({
     get: () => currentLocale.value as string,
@@ -79,78 +94,58 @@ export const useDictionaryDynamic = (<
     },
   });
 
-  const resolveKey = (lookupKey: string): string =>
-    namespacePrefix ? `${namespacePrefix}.${lookupKey}` : lookupKey;
+  const readContent = dynamicContentStore.createReader(
+    dictionaryPromise as DynamicLoaderMap,
+    String(key)
+  );
 
-  const lookupRaw = (lookupKey: string): unknown => {
-    // navigatePath on the returned proxy will correctly resolve nested properties
-    const result = navigatePath(content, resolveKey(lookupKey));
-    // For leaf nodes, we can access .value to get the real underlying primitive/node
-    return (result as any)?.$raw?.value ?? (result as any)?.value ?? result;
+  /** Content of the last loaded locale, kept while the next one loads. */
+  const loadedContent = shallowRef<{ content: DynamicContent<unknown> }>();
+
+  let resolveFirstContent: () => void = () => {};
+  const firstContent = new Promise<void>((resolve) => {
+    resolveFirstContent = resolve;
+  });
+
+  const applyContent = (content: DynamicContent<unknown>): void => {
+    loadedContent.value = { content };
+    resolveFirstContent();
   };
 
-  const translateKey = (lookupKey: string, args: unknown[]): string => {
-    const { values, count, defaultMessage } = parseTranslateArguments(args);
-    const rawValue = lookupRaw(lookupKey);
-
-    if (rawValue === undefined) {
-      if (defaultMessage !== undefined) {
-        return resolveVueMessage(
-          defaultMessage,
-          values,
-          count,
-          currentLocale.value as LocalesValues
-        );
-      }
-      return lookupKey;
-    }
-
-    return resolveVueMessage(
-      rawValue,
-      values,
-      count,
-      currentLocale.value as LocalesValues
+  const readForLocale = (locale: string): void => {
+    const settled = readContent(
+      { contextLocale: locale as LocalesValues },
+      applyContent
     );
+
+    if (settled) applyContent(settled.content);
   };
 
-  const translate = (lookupKey: string, ...args: unknown[]): string =>
-    translateKey(lookupKey, args);
+  readForLocale(currentLocale.value as string);
+  watch(() => currentLocale.value as string, readForLocale);
 
-  return {
+  // The server render waits for the messages, so its HTML holds them
+  if (getCurrentInstance() && !loadedContent.value) {
+    onServerPrefetch(() => firstContent);
+  }
+
+  /** Reads a key in the loaded content. */
+  const lookup = (_locale: string, lookupKey: string): unknown =>
+    navigatePath(
+      loadedContent.value?.content,
+      namespacePrefix ? `${namespacePrefix}.${lookupKey}` : lookupKey
+    ) ?? undefined;
+
+  const composer = createComposer({
     locale: localeRef,
     availableLocales: availableLocales as string[],
-    t: translate,
-    tc: translate,
-    te: (lookupKey: string): boolean => lookupRaw(lookupKey) !== undefined,
-    tm: (lookupKey: string): unknown => lookupRaw(lookupKey) ?? {},
-    rt: (message: unknown, ...args: unknown[]): string => {
-      const { values, count } = parseTranslateArguments(args);
-      return resolveVueMessage(
-        message,
-        values,
-        count,
-        currentLocale.value as LocalesValues
-      );
-    },
-    d: (
-      value: Date | number | string,
-      formatOrOptions?: string | Intl.DateTimeFormatOptions
-    ): string =>
-      formatDateValue(
-        value,
-        formatOrOptions,
-        currentLocale.value,
-        datetimeFormats
-      ),
-    n: (
-      value: number,
-      formatOrOptions?: string | Intl.NumberFormatOptions
-    ): string =>
-      formatNumberValue(
-        value,
-        formatOrOptions,
-        currentLocale.value,
-        numberFormats
-      ),
-  };
+    lookup,
+    isLoading: () => loadedContent.value === undefined,
+    isGlobal: false,
+    options: (options ?? {}) as ComposerOptions,
+  });
+
+  provideLocalComposer(composer);
+
+  return composer;
 }) as UseDictionaryDynamic;

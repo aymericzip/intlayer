@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 9
 title: "SvelteKit i18n - 앱을 번역하는 완전 가이드"
 description: "SvelteKit에 Intlayer 설정: hooks로 로케일 라우팅, load 함수와 컴포넌트의 번역 콘텐츠, hreflang과 사이트맵."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "`hooks.server.ts`에서 `createIntlayerWebProxyHandler`로 로케일 프록시를 실행하고 가이드를 SvelteKit 3에 맞게 업데이트"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
@@ -136,7 +139,6 @@ GitHub에서 [Application Template](https://github.com/aymericzip/intlayer-svelt
 │   ├── app.html
 │   ├── hooks.server.ts
 │   ├── lib
-│   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
 │   ├── params.ts                 # SvelteKit 2: params/locale.ts
@@ -161,7 +163,6 @@ GitHub에서 [Application Template](https://github.com/aymericzip/intlayer-svelt
 ├── static
 │   ├── favicon.svg
 │   └── robots.txt
-├── svelte.config.js
 ├── tsconfig.json
 └── vite.config.ts
 ```
@@ -258,14 +259,20 @@ export default config;
 `vite.config.ts` 파일을 업데이트하여 Intlayer 플러그인을 포함하세요. 이 플러그인은 콘텐츠 파일의 트랜스파일을 처리합니다.
 
 ```typescript fileName="vite.config.ts"
+import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer(), sveltekit()], // 순서가 중요하며, Intlayer는 SvelteKit보다 먼저 위치해야 합니다.
+  plugins: [
+    intlayer(), // 순서가 중요하며, Intlayer는 SvelteKit보다 먼저 위치해야 합니다.
+    sveltekit({ adapter: adapter() }), // SvelteKit 3: svelte.config.js의 옵션
+  ],
 });
 ```
+
+> SvelteKit 3은 옵션(`adapter`, `prerender`…)을 `sveltekit({...})`에서 읽으며 `svelte.config.js` 파일을 거부하고, `tsconfig.json`은 `$app/tsconfig`를 extend합니다. SvelteKit 2에서는 옵션을 `svelte.config.js`에 두고, `sveltekit()`을 인자 없이 호출하며, `./.svelte-kit/tsconfig.json`을 extend하세요.
 
 </Step>
 <Step number={5} title="콘텐츠 선언하기">
@@ -325,8 +332,6 @@ export default heroContent;
 └─── src
     ├── app.d.ts                  # 로케일 타입 정의
     ├── hooks.server.ts           # 로케일 라우팅 관리
-    ├── lib
-    │   └── getLocale.ts          # 헤더, 쿠키에서 로케일 확인
     ├── params.ts                 # 로케일 파라미터 정의 (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # 로케일을 설정하기 위한 라우트 그룹 래핑
@@ -343,95 +348,91 @@ export default heroContent;
 </Step>
 <Step number={8} title="서버 사이드 로케일 감지 처리 (Hooks)">
 
-SvelteKit에서는 SSR 중에 올바른 콘텐츠를 렌더링하기 위해 서버가 사용자의 로케일을 알아야 합니다. 우리는 URL이나 쿠키에서 로케일을 감지하기 위해 `hooks.server.ts`를 사용합니다.
+SSR 중에 올바른 콘텐츠를 렌더링하려면 서버가 로케일을 알아야 합니다. 로케일은 URL 프리픽스로 결정됩니다. `/fr/about`은 방문자와 크롤러 모두에게 프랑스어로 표시됩니다. 프리픽스가 없는 URL에서는 Intlayer 프록시가 저장된 로케일(cookie) 또는 `Accept-Language` 헤더를 읽고 리다이렉트합니다. 예를 들어 프랑스어 방문자는 `/about`에서 `/fr/about`으로 이동합니다.
 
-`src/hooks.server.ts` 파일을 생성하거나 수정하세요:
+Vite 플러그인 `intlayer()`는 개발 서버에서 이 프록시를 실행합니다. 프로덕션 서버에서는 `src/hooks.server.ts`에서 `createIntlayerWebProxyHandler`로 실행하세요:
 
 ```typescript fileName="src/hooks.server.ts"
-import type { Handle } from "@sveltejs/kit";
-import { getLocalizedUrl } from "intlayer";
-import { getLocale } from "$lib/getLocale";
-
-export const handle: Handle = async ({ event, resolve }) => {
-  const detectedLocale = getLocale(event);
-
-  // 현재 경로가 이미 로케일로 시작하는지 확인 (예: /fr, /en)
-  const pathname = event.url.pathname;
-  const targetPathname = getLocalizedUrl(pathname, detectedLocale);
-
-  // URL에 로케일이 없으면 (예: 사용자가 "/" 방문 시) 리다이렉트
-  if (targetPathname !== pathname) {
-    return new Response(undefined, {
-      headers: { Location: targetPathname },
-      status: 307, // 임시 리다이렉트
-    });
-  }
-
-  return resolve(event, {
-    transformPageChunk: ({ html }) => html.replace("%lang%", detectedLocale),
-  });
-};
-```
-
-그런 다음, 요청 이벤트에서 사용자의 로케일을 가져오는 헬퍼를 만듭니다:
-
-```typescript fileName="src/lib/getLocale.ts"
+import { building, dev } from "$app/env";
+import * as builtConfiguration from "@intlayer/config/built";
+import type { Handle } from "@sveltejs/kit/hooks";
 import {
   defaultLocale,
-  getLocaleFromStorageServer,
-  localeDetector,
-  type Locale,
+  getHTMLTextDir,
+  getLocaleFromPath,
+  getLocaleLang,
 } from "intlayer";
-import type { RequestEvent } from "@sveltejs/kit";
+import { createIntlayerWebProxyHandler } from "vite-intlayer/web-proxy-handler";
 
-/**
- * 요청 이벤트에서 사용자의 로케일을 가져옵니다.
- * 이 함수는 `src/hooks.server.ts`의 `handle` 훅에서 사용됩니다.
- *
- * 먼저 Intlayer 저장소(쿠키 또는 커스텀 헤더)에서 로케일을 가져오려고 시도합니다.
- * 로케일을 찾지 못하면 브라우저의 "Accept-Language" 협상으로 대체합니다.
- *
- * @param event - SvelteKit의 요청 이벤트
- * @returns 사용자의 로케일
- */
-export const getLocale = (event: RequestEvent): Locale => {
-  // Intlayer 저장소(쿠키 또는 헤더)에서 로케일을 가져오려고 시도
-  const storedLocale = getLocaleFromStorageServer({
-    // SvelteKit 쿠키 접근
-    getCookie: (name: string) => event.cookies.get(name) ?? null,
-    // SvelteKit 헤더 접근
-    getHeader: (name: string) => event.request.headers.get(name) ?? null,
-  });
+type ProxyConfiguration = Parameters<
+  typeof createIntlayerWebProxyHandler
+>[0]["configuration"];
 
-  if (storedLocale) {
-    return storedLocale;
+const runIntlayerProxy = createIntlayerWebProxyHandler({
+  // 프로젝트의 빌드된 설정 (시크릿 없음)
+  configuration: builtConfiguration as unknown as ProxyConfiguration,
+  isDevServer: dev,
+  // 서버 엔드포인트에는 로케일 프리픽스를 붙이지 않음
+  ignore: (request) => request.url?.startsWith("/api/"),
+});
+
+export const handle: Handle = async ({ event, resolve }) => {
+  let proxyHeaders = new Headers();
+
+  // 프리렌더링된 페이지는 모든 방문자에게 한 번만 렌더링되므로 URL만으로 로케일이 결정됨
+  if (!building) {
+    const outcome = runIntlayerProxy({
+      url: event.url,
+      headers: event.request.headers,
+    });
+
+    // 로케일 리다이렉트, 예: "/about" → "/fr/about"
+    if (outcome.kind === "response") return outcome.response;
+    proxyHeaders = outcome.headers;
   }
 
-  // 브라우저 "Accept-Language" 협상으로 대체
-  const negotiatorHeaders: Record<string, string> = {};
+  // URL 프리픽스가 우선: cookie가 없는 크롤러에게도 "/fr"은 프랑스어로 표시됨
+  const locale = getLocaleFromPath(event.url.pathname) ?? defaultLocale;
+  event.locals.locale = locale;
 
-  // SvelteKit Headers 객체를 일반 Record<string, string>으로 변환
-  event.request.headers.forEach((value, key) => {
-    negotiatorHeaders[key] = value;
+  // src/app.html의 <html lang dir>
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) =>
+      html
+        .replace("%lang%", getLocaleLang(locale))
+        .replace("%dir%", getHTMLTextDir(locale)),
   });
 
-  // `Accept-Language` 헤더에서 로케일 확인
-  const userFallbackLocale = localeDetector(negotiatorHeaders);
-
-  if (userFallbackLocale) {
-    return userFallbackLocale;
+  // 프록시가 결정한 로케일의 Set-Cookie
+  for (const [name, value] of proxyHeaders) {
+    response.headers.append(name, value);
   }
 
-  // 일치하는 로케일이 없으면 기본 로케일 반환
-  return defaultLocale;
+  return response;
 };
 ```
 
-> `getLocaleFromStorageServer`는 구성에 따라 헤더 또는 쿠키에서 로케일을 확인합니다. 자세한 내용은 [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md) 문서를 참조하세요.
+그런 다음 `src/app.html`에 `%lang%`와 `%dir%` 플레이스홀더를 추가하세요:
 
-- [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
+```html fileName="src/app.html"
+<!doctype html>
+<html lang="%lang%" dir="%dir%">
+  <head>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
+```
 
-> `localeDetector` 함수는 `Accept-Language` 헤더를 처리하여 가장 적합한 로케일을 반환합니다.
+> 프록시는 설정의 `routing` 섹션(프리픽스 모드, cookie 또는 헤더 저장)을 따릅니다. [구성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)을 참고하세요.
+
+- [구성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
+
+> SvelteKit 2: `Handle`은 `@sveltejs/kit`에서, `building`과 `dev`는 `$app/environment`에서 import하세요.
+
+> `adapter-node`에서는 프리렌더링된 페이지가 `handle` 실행 전에 정적 파일로 제공되므로, 프록시는 나머지 URL에만 적용됩니다.
 
 로케일이 구성되지 않은 경우 404 오류를 반환하고자 합니다. 이를 쉽게 하기 위해 로케일이 유효한지 확인하는 `match` 함수를 만들 수 있습니다:
 
@@ -440,11 +441,10 @@ export const getLocale = (event: RequestEvent): Locale => {
 
 ```ts fileName="src/params.ts"
 import { defineParams } from "@sveltejs/kit/params";
-import { locales, type Locale } from "intlayer";
+import { locales } from "intlayer";
 
 export const params = defineParams({
-  locale: (param) =>
-    locales.includes(param as Locale) ? (param as Locale) : undefined,
+  locale: (param) => locales.find((locale) => locale === param),
 });
 ```
 
@@ -496,29 +496,25 @@ export const match = (param: string): param is Locale =>
 그런 다음, `[[locale=locale]]` 그룹 아래에 새 페이지와 레이아웃을 생성합니다:
 
 ```ts fileName="src/routes/[[locale=locale]]/+layout.ts"
-import type { Load } from "@sveltejs/kit";
-import { defaultLocale, type Locale } from "intlayer";
+import { defaultLocale } from "intlayer";
+import type { LayoutLoad } from "./$types";
 
 export const prerender = true;
 
-// 제네릭 Load 타입 사용
-export const load: Load = ({ params }) => {
-  const locale: Locale = (params.locale as Locale) ?? defaultLocale;
-
-  return {
-    locale,
-  };
-};
+export const load: LayoutLoad = ({ params }) => ({
+  // "params.locale"은 src/params.ts가 검증한 선언된 로케일
+  locale: params.locale ?? defaultLocale,
+});
 ```
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { untrack } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
-	import type { LayoutData } from './$types';
+	import type { LayoutProps } from './$types';
 
-	let { children, data }: { children: Snippet, data: LayoutData } = $props();
+	let { children, data }: LayoutProps = $props();
 
 	// 경로에서 로케일로 Intlayer 초기화
 	const intlayer = setupIntlayer(untrack(() => data.locale));
@@ -599,6 +595,24 @@ SEO를 위해 경로에 로케일 접두사를 붙이는 것이 권장됩니다(
 </a>
 ```
 
+SvelteKit 3에서는 `$lib` 별칭이 제거되었습니다. 컴포넌트를 import하려면 `package.json`에 `#lib` subpath import를 선언하세요 (SvelteKit 2: `$lib/components/LocalizedLink.svelte`):
+
+```json fileName="package.json"
+{
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
+```
+
+```svelte fileName="src/routes/[[locale=locale]]/Header.svelte"
+<script lang="ts">
+  import LocalizedLink from "#lib/components/LocalizedLink.svelte";
+</script>
+
+<LocalizedLink href="/about">소개</LocalizedLink>
+```
+
 외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
 
 <Tabs group="localized-link">
@@ -666,7 +680,8 @@ export default defineConfig({
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
       const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
-      goto(localizedPath);
+      // 스크롤 위치와 포커스 유지 (SvelteKit 2: noScroll: true, keepFocus: true)
+      goto(localizedPath, { reset: false });
     },
   });
 </script>
@@ -696,7 +711,7 @@ export default defineConfig({
 </Step>
 <Step number={11} title="백엔드 프록시 추가" isOptional={true}>
 
-SvelteKit 애플리케이션에 백엔드 프록시를 추가하려면 `vite-intlayer` 플러그인이 제공하는 `intlayerProxy` 함수를 사용할 수 있습니다. 이 플러그인은 URL, 쿠키 및 브라우저 언어 설정을 기반으로 사용자에게 가장 적합한 로케일을 자동으로 감지합니다.
+`intlayer()` 플러그인은 Vite 개발 서버와 프리뷰 서버에서 로케일 프록시를 실행하고, 프로덕션에서는 `hooks.server.ts`가 실행합니다(8단계). API 라우트처럼 일부 요청을 그대로 두려면 두 곳 모두에 `ignore` 함수를 전달하세요:
 
 > Intlayer v9부터 `intlayerProxy()`는 `intlayer()` 플러그인에 직접 번들되어 있으며 `routing.enableProxy` 옵션(`true`가 기본값)을 통해 기본적으로 활성화됩니다. 아래와 같이 별도로 등록하는 것은 이제 선택 사항이며, 역호환성 및 플러그인 순서를 제어해야 하는 설정을 위해 유지됩니다. `routing.enableProxy: false`로 설정하여 옵트아웃할 수 있습니다. [v9 릴리스 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)를 참조하세요.
 

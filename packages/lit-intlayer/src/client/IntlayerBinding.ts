@@ -1,4 +1,8 @@
-import { loadingContentPlaceholder } from '@intlayer/core/dictionaryManipulator';
+import {
+  getDictionarySelectorCacheKey,
+  loadingContentPlaceholder,
+  readMaybeGetter,
+} from '@intlayer/core/dictionaryManipulator';
 import {
   getFlagStore,
   isDictionaryDrivenByFlag,
@@ -11,6 +15,10 @@ import {
   readForRender,
   subscribeLiveDictionary,
 } from '@intlayer/core/live';
+import type {
+  DictionarySelector,
+  MaybeGetter,
+} from '@intlayer/types/dictionary';
 import type {
   LocalesValues,
   ProviderVariant,
@@ -37,7 +45,7 @@ export type IntlayerLitProxy<T> = T & {
 
 /**
  * `ReactiveController` that keeps a Lit element in sync with Intlayer locale
- * changes and, optionally, async dictionary load events.
+ * and variant changes and, optionally, async dictionary load events.
  *
  * Registered automatically by `.observe(this)` — you should never need to
  * instantiate it directly.
@@ -48,36 +56,49 @@ export type IntlayerLitProxy<T> = T & {
  *                       when the dictionary is already cached.
  * @param onDisconnect - Called inside `hostDisconnected`. Useful for removing
  *                       the host from a dictionary's update-host registry.
+ * @param onUpdate     - Called inside `hostUpdate`, before each render.
  */
 export class IntlayerBinding implements ReactiveController {
   private host: ReactiveControllerHost;
   private unsubscribeLocale: (() => void) | null = null;
+  private unsubscribeVariant: (() => void) | null = null;
   private readonly onConnect?: () => void;
   private readonly onDisconnect?: () => void;
+  private readonly onUpdate?: () => void;
 
   constructor(
     host: ReactiveControllerHost,
     onConnect?: () => void,
-    onDisconnect?: () => void
+    onDisconnect?: () => void,
+    onUpdate?: () => void
   ) {
     this.host = host;
     this.onConnect = onConnect;
     this.onDisconnect = onDisconnect;
+    this.onUpdate = onUpdate;
     this.host.addController(this);
   }
 
   hostConnected(): void {
     const client = getIntlayerClient();
-    this.unsubscribeLocale = client.subscribe(() => {
-      this.host.requestUpdate();
-    });
+    const requestUpdate = () => this.host.requestUpdate();
+
+    // Content is read for both the locale and the ambient variant
+    this.unsubscribeLocale = client.subscribe(requestUpdate);
+    this.unsubscribeVariant = client.subscribeVariant(requestUpdate);
     this.onConnect?.();
   }
 
   hostDisconnected(): void {
     this.unsubscribeLocale?.();
     this.unsubscribeLocale = null;
+    this.unsubscribeVariant?.();
+    this.unsubscribeVariant = null;
     this.onDisconnect?.();
+  }
+
+  hostUpdate(): void {
+    this.onUpdate?.();
   }
 }
 
@@ -89,6 +110,8 @@ export type ContentReadContext = {
   flagVariant?: string;
   /** Live version of the key (`intlayer live`), when one is followed. */
   liveVersion?: number;
+  /** The call-site locale or selector, a function argument already called. */
+  callArgument?: LocalesValues | DictionarySelector;
 };
 
 /**
@@ -110,10 +133,14 @@ export type ContentReader = (
  * @param readContent - Reads the content for a context.
  * @param dictionaryKey - Key whose live content (`intlayer live`) the hosts
  * follow, read again on each change.
+ * @param localeOrSelector - The call-site locale or selector. A function is
+ * called again before each host update, and the content read again when its
+ * result changes.
  */
 export const createContentProxy = <Content>(
   readContent: ContentReader,
-  dictionaryKey?: string
+  dictionaryKey?: string,
+  localeOrSelector?: MaybeGetter<LocalesValues | DictionarySelector>
 ): IntlayerLitProxy<Content> => {
   const client = getIntlayerClient();
   const hosts = new Set<ReactiveControllerHost>();
@@ -129,6 +156,18 @@ export const createContentProxy = <Content>(
   // Until a host has updated, flags are decided like the server render
   let isFlagFollowingStarted = false;
   let stopFollowingFlags: (() => void) | undefined;
+  let callArgument = readMaybeGetter(localeOrSelector);
+  let readArgumentIdentity: unknown;
+  // Set before each host update: a function argument is called again then
+  let isArgumentStale = false;
+
+  /** Value-based identity of the call argument, to skip same-value reads. */
+  const getArgumentIdentity = (): unknown =>
+    process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false' &&
+    typeof callArgument === 'object' &&
+    callArgument !== null
+      ? `${callArgument.locale ?? ''}|${getDictionarySelectorCacheKey(callArgument)}`
+      : callArgument;
 
   const getFlagVariant = (): string | undefined =>
     process.env.INTLAYER_FLAG_CONTENT === 'false' || dictionaryKey === undefined
@@ -142,8 +181,16 @@ export const createContentProxy = <Content>(
   const getContent = (): { content: unknown } | undefined => {
     const flagVariant = getFlagVariant();
 
+    if (isArgumentStale) {
+      isArgumentStale = false;
+      callArgument = readMaybeGetter(localeOrSelector);
+    }
+
+    const argumentIdentity = getArgumentIdentity();
+
     if (
       !hasRead ||
+      readArgumentIdentity !== argumentIdentity ||
       readLocale !== client.locale ||
       readVariant !== client.variant ||
       readLiveVersion !== liveVersion ||
@@ -154,6 +201,7 @@ export const createContentProxy = <Content>(
       readVariant = client.variant;
       readLiveVersion = liveVersion;
       readFlagVariant = flagVariant;
+      readArgumentIdentity = argumentIdentity;
 
       // A pending read keeps the previous content on screen until it lands
       const settled = readForRender(
@@ -164,6 +212,7 @@ export const createContentProxy = <Content>(
               contextVariant: client.variant,
               flagVariant,
               liveVersion,
+              callArgument,
             },
             (content) => {
               current = { content };
@@ -262,26 +311,40 @@ export const createContentProxy = <Content>(
               hosts.delete(host);
               unfollowKey();
               unfollowFlags();
-            }
+            },
+            // The function argument may read host state that just changed
+            typeof localeOrSelector === 'function'
+              ? () => {
+                  isArgumentStale = true;
+                }
+              : undefined
           );
 
           return proxy;
         };
       }
 
+      if (property === 'then') return undefined;
+
       // Lit detects directives / template results via `_$`-prefixed keys
-      if (
-        property === 'then' ||
-        (typeof property === 'string' && property.startsWith('_$'))
-      ) {
-        return undefined;
-      }
+      const isLitMarker =
+        typeof property === 'string' && property.startsWith('_$');
 
       const loaded = getContent();
 
-      if (!loaded) return loadingContentPlaceholder[property];
+      if (!loaded) {
+        return isLitMarker ? undefined : loadingContentPlaceholder[property];
+      }
 
       const content = loaded.content as any;
+
+      // Content that is itself a Lit value (a root `.content.md` compiles to
+      // a Markdown node) renders as that value, not as its text
+      if (isLitMarker) {
+        return typeof content === 'object' && content !== null
+          ? content[property]
+          : undefined;
+      }
 
       if (property === Symbol.toPrimitive) {
         return () => content?.[Symbol.toPrimitive]?.() ?? '';

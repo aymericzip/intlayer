@@ -1,5 +1,4 @@
 import { resolve as pathResolve } from 'node:path';
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import {
   ensureNavigationAliasModule,
   expoRouterNavigation,
@@ -7,7 +6,11 @@ import {
   type NavigationAlias,
 } from '@intlayer/config/navigationAliases';
 import { getConfiguration } from '@intlayer/config/node';
-import { getAlias } from '@intlayer/config/utils';
+import {
+  escapeRegExp,
+  getAlias,
+  getDeclarationExtensions,
+} from '@intlayer/config/utils';
 import { prepareIntlayer } from '@intlayer/engine/build';
 import { checkLocaleRoutes } from '@intlayer/engine/localeRoutes';
 import type { getDefaultConfig } from 'expo/metro-config';
@@ -249,8 +252,8 @@ export const configMetroIntlayerSync = (
       },
       blockList: [
         ...existingPatterns,
-        ...FILE_EXTENSIONS.map(
-          (ext) => new RegExp(`.*${ext.replace(/\./g, '\\.')}$`)
+        ...getDeclarationExtensions(configuration.content?.rules).map(
+          (extension) => new RegExp(`.*${escapeRegExp(extension)}$`)
         ),
       ],
     },

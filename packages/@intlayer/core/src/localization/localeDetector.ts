@@ -294,10 +294,38 @@ export const getPreferredLanguages = (
 const detectedLocaleCache = new Map<string, DeclaredLocales>();
 
 /**
+ * Moves the default locale to the front of the available locales.
+ *
+ * A wildcard (`*`, also implied by a missing header) matches every locale
+ * equally, and ties keep the order of the available locales: listing the
+ * default locale first makes "any language" resolve to it rather than to
+ * whichever locale the configuration happens to list first.
+ */
+const prioritizeDefaultLocale = (
+  availableLocales: Locale[] | undefined,
+  defaultLocale: Locale | undefined
+): Locale[] | undefined => {
+  if (
+    !availableLocales ||
+    !defaultLocale ||
+    availableLocales[0] === defaultLocale ||
+    !availableLocales.includes(defaultLocale)
+  ) {
+    return availableLocales;
+  }
+
+  return [
+    defaultLocale,
+    ...availableLocales.filter((locale) => locale !== defaultLocale),
+  ];
+};
+
+/**
  * Detects the locale from the request headers.
  *
  * Headers are provided by the browser/client and can be used to determine the user's preferred language.
  * This function intersects the user's `Accept-Language` header with the application's available locales.
+ * A missing header, an empty one or a wildcard (`*`) resolves to the default locale.
  *
  * The result is memoized, as it only depends on its arguments.
  */
@@ -324,7 +352,7 @@ export const localeDetector = (
 
   const preferredLocaleStrings = getPreferredLanguages(
     acceptLanguageHeader,
-    availableLocales as string[]
+    prioritizeDefaultLocale(availableLocales, defaultLocale)
   );
 
   const detectedLocale = localeResolver(

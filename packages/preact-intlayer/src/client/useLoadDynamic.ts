@@ -25,3 +25,12 @@ export const startDynamic = <T>(
  */
 export const peekDynamic = <T>(key: string): T | undefined =>
   chunkCache.peek<T>(key);
+
+/**
+ * Fills the cache ahead of render, with one request per `key`. The returned
+ * promise settles, never rejects, once a read of `key` no longer suspends.
+ */
+export const preloadDynamic = <T>(
+  key: string,
+  loader: () => Promise<T>
+): Promise<void> => chunkCache.preload(key, loader);

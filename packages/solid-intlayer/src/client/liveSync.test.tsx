@@ -27,6 +27,7 @@ import {
   resetLiveStore,
 } from '@intlayer/core/live';
 import { useDictionary } from './useDictionary';
+import { useLiveVersion } from './useLiveVersion';
 
 /** Applies pending writes now: Solid 2 batches them until the next flush. */
 const flushUpdates = (): void => {
@@ -81,6 +82,25 @@ afterEach(() => {
 });
 
 describe('useDictionary with live sync (Solid)', () => {
+  it('keeps the next Solid hydration id stable when live updates start', () => {
+    const nextId = () =>
+      Solid.createRoot(
+        (dispose) => {
+          const owner = Solid.getOwner();
+          if (!owner) throw new Error('Missing root owner');
+          useLiveVersion(() => 'home');
+          const id = Solid.getNextChildId(owner);
+          dispose();
+          return id;
+        },
+        { id: 'showcase' }
+      );
+
+    const browserId = nextId();
+    vi.stubGlobal('window', undefined);
+    expect(nextId()).toBe(browserId);
+  });
+
   it('updates when the dictionary changes in the CMS', async () => {
     const { container } = render(() => <HomeTitle />);
     flushUpdates();

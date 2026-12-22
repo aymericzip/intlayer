@@ -13,6 +13,7 @@ import {
   preserveCollectionListReads,
   preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
+  resolveDictionaryRegistryKeys,
   SOURCE_FILE_REGEX,
 } from '@intlayer/babel';
 import { requiresDictionaryRegistry } from '@intlayer/config/callers';
@@ -191,6 +192,30 @@ export const intlayerOptimize = async (
       compatCallers ?? []
     );
 
+    /** Set once `buildStart` analysed every source file. */
+    let isRegistryUsageAnalyzed = false;
+    let registryDictionaryKeys: string[] | undefined;
+
+    /**
+     * Dictionaries the kept registry holds: those the compat calls left to it
+     * name. `undefined` (whole registry) without a complete analysis.
+     */
+    const getRegistryDictionaryKeys = (): string[] | undefined => {
+      if (!keepsDictionaryRegistry || !pruneContext) return undefined;
+      if (!isRegistryUsageAnalyzed || pruneContext.hasUnparsableSourceFiles) {
+        return undefined;
+      }
+
+      registryDictionaryKeys ??= resolveDictionaryRegistryKeys({
+        compatCallers: compatCallers ?? [],
+        registryUsage: pruneContext.dictionaryRegistryUsage,
+        dictionaries: getDictionaryBuildData().dictionaries,
+        dictionaryModeMap: getDictionaryBuildData().importModeByDictionaryKey,
+      });
+
+      return registryDictionaryKeys;
+    };
+
     let partiallyMinifiedDictionariesCount = 0;
 
     return [
@@ -274,6 +299,8 @@ export const intlayerOptimize = async (
               }
             })
           );
+
+          isRegistryUsageAnalyzed = true;
 
           // Phase 2: Framework-specific analysis for Vue / Svelte / Astro SFC
           // bindings that Babel scope analysis cannot resolve:
@@ -672,6 +699,9 @@ export const intlayerOptimize = async (
               replaceDictionaryEntry:
                 isBuildOptimizeEnabled(null, { command: 'build' }) &&
                 !keepsDictionaryRegistry,
+              registryDictionaryKeys: isDictionaryEntryFile
+                ? getRegistryDictionaryKeys()
+                : undefined,
               nestingDictionaryKeys:
                 getDictionaryBuildData().nestingDictionaryKeys,
               dictionaryModeMap:

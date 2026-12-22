@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
   - version: 10.0.0
+    date: 2026-12-22
+    changes: "`useIntlayer(key).observe(this)` से सामग्री पढ़ें"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir` और `compiler.output` के बजाय content rules का उपयोग करें"
   - version: 9.12.0
@@ -424,7 +427,7 @@ class LitDemo extends LitElement {
 
   locale: LocalesValues = "en" as LocalesValues;
 
-  private _content = useIntlayer(this, "lit-demo");
+  private _content = useIntlayer("lit-demo").observe(this);
   private _localeCtrl = useLocale(this, {
     onLocaleChange: (newLocale: LocalesValues) => {
       window.location.href = getLocalizedUrl(

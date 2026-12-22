@@ -180,6 +180,33 @@ describe('i18next', () => {
       });
     });
 
+    it('should write an exact `=0` branch as `key_zero`', () => {
+      expect(
+        intlayerToI18nextFormatter({
+          unread: plural({
+            '=0': 'No messages',
+            zero: 'Never used: `=0` wins',
+            one: insert('{{count}} unread message'),
+            other: insert('{{count}} unread messages'),
+          }),
+        })
+      ).toEqual({
+        unread_zero: 'No messages',
+        unread_one: '{{count}} unread message',
+        unread_other: '{{count}} unread messages',
+      });
+    });
+
+    it('should write a plural with another exact count as ICU', () => {
+      expect(
+        intlayerToI18nextFormatter({
+          unread: plural({ '=1': 'One message', other: 'Messages' }),
+        })
+      ).toEqual({
+        unread: '{count, plural, =1 {One message} other {Messages}}',
+      });
+    });
+
     it('should write gender and select as context keys, fallback on the key', () => {
       expect(
         intlayerToI18nextFormatter({

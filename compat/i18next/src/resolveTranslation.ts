@@ -236,12 +236,16 @@ const buildKeyCandidates = (
       : new Intl.PluralRules(locale, {
           type: ordinal ? 'ordinal' : 'cardinal',
         }).select(count);
+  // i18next reads `key_zero` for a count of 0 in every language, before the
+  // CLDR category (`other` in English, `one` in French)
+  const isZeroCount = count === 0 && !ordinal;
 
   if (context) {
     if (pluralCategory) {
       if (ordinal) {
         candidates.push(`${path}_${context}_ordinal_${pluralCategory}`);
       }
+      if (isZeroCount) candidates.push(`${path}_${context}_zero`);
       candidates.push(`${path}_${context}_${pluralCategory}`);
       if (count !== 1) candidates.push(`${path}_${context}_plural`);
     }
@@ -250,6 +254,7 @@ const buildKeyCandidates = (
 
   if (pluralCategory) {
     if (ordinal) candidates.push(`${path}_ordinal_${pluralCategory}`);
+    if (isZeroCount) candidates.push(`${path}_zero`);
     candidates.push(`${path}_${pluralCategory}`);
     // Legacy i18next v3 JSON suffix
     if (count !== 1) candidates.push(`${path}_plural`);

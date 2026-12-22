@@ -81,4 +81,24 @@ describe('localize types (Solid)', () => {
   it('keeps the type of primitives', () => {
     expectTypeOf(localize(useNavigate)).toEqualTypeOf<typeof useNavigate>();
   });
+
+  it('takes a `locale` in the destination of a localized primitive', () => {
+    type Route = '/{-$locale}' | '/{-$locale}/about';
+
+    // TanStack Router's `useNavigate`: a generic `navigate` checking `to`
+    const useObjectNavigate =
+      () =>
+      <const To extends Route>(_options: {
+        to?: To;
+        search?: true;
+      }): Promise<void> =>
+        Promise.resolve();
+
+    const navigate = localize(useObjectNavigate, { prefix: '{-$locale}' })();
+
+    void navigate({ to: '/{-$locale}/about', search: true });
+    void navigate({ to: '/{-$locale}/about', locale: 'fr' });
+    // @ts-expect-error unknown route, without `locale`
+    void navigate({ to: '/unknown' });
+  });
 });

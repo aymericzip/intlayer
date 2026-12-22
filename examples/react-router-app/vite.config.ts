@@ -1,28 +1,13 @@
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { reactRouter } from '@react-router/dev/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig } from 'vite';
 import { intlayer } from 'vite-intlayer';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
 export default defineConfig({
-  resolve: {
-    alias: {
-      '~': resolve(__dirname, 'app'),
-    },
+  optimizeDeps: {
+    // Lets Vite find every dependency at startup: found one by one, each batch
+    // reloads the first page
+    entries: ['app/root.tsx', 'app/routes/*.tsx'],
   },
-  plugins: [
-    tailwindcss(),
-    reactRouter(),
-
-    intlayer(),
-    visualizer({
-      emitFile: true,
-      filename: 'stats.html',
-    }),
-  ],
+  plugins: [tailwindcss(), reactRouter(), intlayer()],
 });

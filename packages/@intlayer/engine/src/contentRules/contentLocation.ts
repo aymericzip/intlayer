@@ -7,9 +7,11 @@ import {
   relative,
   resolve,
 } from 'node:path';
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import {
   assertPathInProject,
+  DEFAULT_DECLARATION_SUFFIX,
+  getDeclarationExtensions,
+  getDeclarationSuffixes,
   normalizePath,
   type ProjectDirectories,
 } from '@intlayer/config/utils';
@@ -28,6 +30,7 @@ import { type ContentPathValues, evaluateContentPath } from './contentPath';
 import {
   type ContentFileMatch,
   findRuleForContentFile,
+  isDeclarationMatch,
 } from './findContentRule';
 import {
   getPatternVariables,
@@ -41,8 +44,6 @@ import {
   type ResolvedContentRule,
   resolveContentRules,
 } from './resolveContentRules';
-
-const CONTENT_DECLARATION_EXPRESSION = /\.content\.[^./]+$/;
 
 /** Marks the name of the module-scope dictionary of a component. */
 const MODULE_SCOPE_KEY_EXPRESSION = /-module\d*$/;
@@ -97,11 +98,13 @@ const renderContentPath = async (
 };
 
 /** Name of a content file, without its extension nor its locale. */
-const getContentFileName = (filePath: string, locales: string[]): string => {
+const getContentFileName = (
+  filePath: string,
+  declarationExtension: string | undefined,
+  locales: string[]
+): string => {
   const fileName = basename(filePath);
-  const extension =
-    FILE_EXTENSIONS.find((fileExtension) => fileName.endsWith(fileExtension)) ??
-    extname(fileName);
+  const extension = declarationExtension ?? extname(fileName);
   const name = fileName.slice(0, -extension.length || undefined);
   const locale = locales.find((candidate) => name.endsWith(`.${candidate}`));
 
@@ -117,10 +120,14 @@ const getContentFileValues = (
 ): ContentPathValues => {
   const { baseDir } = configuration.system;
   const { locales } = configuration.internationalization;
-  const name = getContentFileName(filePath, locales);
+  const { rules } = configuration.content;
+  const declarationExtension = getDeclarationExtensions(rules).find(
+    (fileExtension) => filePath.endsWith(fileExtension)
+  );
+  const name = getContentFileName(filePath, declarationExtension, locales);
   const extension =
-    FILE_EXTENSIONS.find((fileExtension) => filePath.endsWith(fileExtension)) ??
-    `.content.${getDeclarationFormat(baseDir)}`;
+    declarationExtension ??
+    `${getDeclarationSuffixes(rules)[0]}.${getDeclarationFormat(baseDir)}`;
   const { locale: _locale, ...captures } =
     (match && matchPathPattern(match.relativePath, match.pattern)) ?? {};
 
@@ -284,9 +291,7 @@ export const getComponentContentLocation = async (
         ? await getSharedFileKey(rule, content, configuration)
         : key,
     locale: locale ?? defaultLocale,
-    extension:
-      FILE_EXTENSIONS.find((extension) => extension.endsWith(fileExtension)) ??
-      `.content${fileExtension}`,
+    extension: `${getDeclarationSuffixes(configuration.content.rules)[0]}${fileExtension}`,
     format: fileExtension.slice(1),
   };
   const render = (pathValues: ContentPathValues) =>
@@ -455,7 +460,7 @@ export const getTranslationFiles = async (
       };
     }
 
-    if (!CONTENT_DECLARATION_EXPRESSION.test(sourceFilePath)) {
+    if (!isDeclarationMatch(sourceFilePath, match, rules)) {
       throw new Error(
         `${normalizePath(relative(baseDir, sourceFilePath))} holds a single locale: set the \`fill\` of its content rule to translate \`${key}\`.`
       );
@@ -463,10 +468,16 @@ export const getTranslationFiles = async (
 
     // A declaration of a single locale has one sibling for each other one
     if (dictionary.locale) {
+      const suffix =
+        getDeclarationSuffixes(configuration.content.rules).find(
+          (declarationSuffix) =>
+            values.extension?.startsWith(`${declarationSuffix}.`)
+        ) ?? DEFAULT_DECLARATION_SUFFIX;
+
       return {
         filePath: join(
           dirname(sourceFilePath),
-          `${values.componentFileName}.${locale}.content.json`
+          `${values.componentFileName}.${locale}${suffix}.json`
         ),
         locales: [locale],
         isPerLocale: true,

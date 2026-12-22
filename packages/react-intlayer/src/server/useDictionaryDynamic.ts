@@ -1,26 +1,21 @@
 import {
   type DynamicLoaderMap,
   type QualifiedDynamicLoaderMap,
-  resolveDictionaryRead,
   resolveDynamicContent,
+  readMaybeGetter,
 } from '@intlayer/core/dictionaryManipulator';
-import { getVisitorDictionaryFlagVariant } from '@intlayer/core/flags';
 import type {
   Dictionary,
   DictionarySelector,
+  MaybeGetter,
 } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   LocalesValues,
-  ProviderVariant,
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
 import { getDictionary } from '../getDictionary';
-import {
-  IntlayerServerContext,
-  IntlayerServerVariantContext,
-} from './IntlayerServerProvider';
-import { getServerContext } from './serverContext';
+import { resolveServerDictionaryRead } from './resolveServerDictionaryRead';
 // `useLoadDynamic` wraps `react.use`, which may be called in loops /
 // conditionally — aliased to a non-hook name so a collection can load several
 // chunks at once.
@@ -47,28 +42,17 @@ export const useDictionaryDynamic = <
     | StrictModeLocaleMap<() => Promise<T>>
     | QualifiedDynamicLoaderMap,
   key: string,
-  localeOrSelector?: A,
+  localeOrSelector?: MaybeGetter<A>,
   fallbackLocale?: DeclaredLocales
 ) => {
+  const callArgument = readMaybeGetter(localeOrSelector);
   const dictionaryKey = String(key);
 
-  const contextLocale =
-    getServerContext<LocalesValues>(IntlayerServerContext) ?? fallbackLocale;
-
-  const { locale, selector } = resolveDictionaryRead({
-    localeOrSelector,
-    contextLocale,
-    contextVariant: getServerContext<ProviderVariant>(
-      IntlayerServerVariantContext
-    ),
-    flagVariant:
-      process.env.INTLAYER_FLAG_CONTENT === 'false'
-        ? undefined
-        : getVisitorDictionaryFlagVariant(dictionaryKey, {
-            locale: contextLocale as string | undefined,
-          }),
+  const { locale, selector } = resolveServerDictionaryRead(
     dictionaryKey,
-  });
+    callArgument,
+    fallbackLocale
+  );
 
   return resolveDynamicContent({
     loaderMap: dictionaryPromise as DynamicLoaderMap,

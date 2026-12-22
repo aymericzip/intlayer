@@ -26,9 +26,32 @@ export type FallbackNamespaceKeys = TypeOptions extends {
       DictionaryKeys
   : never;
 
+/** CLDR plural categories i18next appends to a key: `clicks_one`. */
+type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
+
+/**
+ * The key i18next resolves a plural-suffixed path through, as its own
+ * typings do: `clicks` for `clicks_one`, `place` for `place_ordinal_one`.
+ * `never` for a path without a plural suffix.
+ */
+type PluralBaseKey<Path> =
+  Path extends `${infer BaseKey}_ordinal_${PluralCategory}`
+    ? BaseKey
+    : Path extends `${infer BaseKey}_${PluralCategory}`
+      ? BaseKey
+      : never;
+
+/**
+ * Keys `t()` accepts for dictionary `N`: its dot-paths, and the base key of
+ * each plural-suffixed one (`t('clicks', { count })` with `clicks_one`).
+ */
+type TranslatablePaths<N extends DictionaryKeys> =
+  | ValidDotPathsFor<N>
+  | PluralBaseKey<ValidDotPathsFor<N>>;
+
 /** Dot-paths of every fallback dictionary. */
 type FallbackDotPaths<Namespace = FallbackNamespaceKeys> =
-  Namespace extends DictionaryKeys ? ValidDotPathsFor<Namespace> : never;
+  Namespace extends DictionaryKeys ? TranslatablePaths<Namespace> : never;
 
 /** Dot-paths of every fallback dictionary, relative to `Prefix`. */
 type FallbackScopedDotPaths<
@@ -43,7 +66,7 @@ type FallbackNamespaceHolding<
   P,
   Namespace = FallbackNamespaceKeys,
 > = Namespace extends DictionaryKeys
-  ? P extends ValidDotPathsFor<Namespace>
+  ? P extends TranslatablePaths<Namespace>
     ? Namespace
     : never
   : never;
@@ -53,14 +76,14 @@ type FallbackNamespaceHolding<
  * declares the path, otherwise the fallback dictionary that does.
  */
 export type ResolvedNamespace<N extends DictionaryKeys, P> =
-  P extends ValidDotPathsFor<N> ? N : FallbackNamespaceHolding<P>;
+  P extends TranslatablePaths<N> ? N : FallbackNamespaceHolding<P>;
 
 /**
  * The dot-paths a `t()` bound to `N` accepts: its own, then the fallback
  * dictionaries' ones.
  */
 export type TranslationKey<N extends DictionaryKeys> =
-  | ValidDotPathsFor<N>
+  | TranslatablePaths<N>
   | FallbackDotPaths;
 
 /**
@@ -72,17 +95,22 @@ export type ContentAtPath<N extends DictionaryKeys, P> = GetNestingResult<N, P>;
 /**
  * The value returned by `t()` for key `P` of dictionary `N`: string literals
  * declared in the dictionary keep their literal type (matching the strength of
- * `useIntlayer`), every other node resolves to `string` at runtime.
+ * `useIntlayer`), every other node, and a plural base key, resolves to
+ * `string` at runtime.
  */
 export type TranslatedValue<N extends DictionaryKeys, P> =
-  ContentAtPath<N, P> extends string ? ContentAtPath<N, P> : string;
+  P extends ValidDotPathsFor<N>
+    ? ContentAtPath<N, P> extends string
+      ? ContentAtPath<N, P>
+      : string
+    : string;
 
 /**
  * The dot-paths of dictionary `N` relative to the key prefix `Prefix`
  * (`getFixedT(null, 'about', 'counter')` → paths under `about.counter`).
  */
 export type ScopedDotPaths<N extends DictionaryKeys, Prefix extends string> =
-  ValidDotPathsFor<N> extends infer AllPaths
+  TranslatablePaths<N> extends infer AllPaths
     ? AllPaths extends `${Prefix}.${infer RelativePath}`
       ? RelativePath
       : never

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: توثيق حزمة svelte-intlayer
 description: تكامل خاص بـ Svelte مع Intlayer، يوفر دوال إعداد وstores لتطبيقات Svelte.
@@ -15,6 +15,9 @@ slugs:
   - svelte-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "يمكن أن تكون الوسيطة الثانية لكل hook قراءة دالة تُرجع الـ locale أو المحدد"
   - version: 10.0.0
     date: 2026-06-23
     changes: "إضافة أداة usePathname المساعدة"
@@ -44,8 +47,8 @@ npm install svelte-intlayer
 import "svelte-intlayer";
 ```
 
-| الدالة          | الوصف                                          |
-| --------------- | ---------------------------------------------- |
+| الدالة          | الوصف                                         |
+| --------------- | --------------------------------------------- |
 | `setupIntlayer` | دالة لإعداد Intlayer في تطبيق Svelte الخاص بك. |
 
 ### المتجر
@@ -68,16 +71,18 @@ import "svelte-intlayer";
 import "svelte-intlayer";
 ```
 
-| الدالة                 | الوصف                                                                                                                                | المستند ذو الصلة                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `useIntlayer`          | مبني على `useDictionary`، لكنه يحقن نسخة محسّنة من القاموس مأخوذة من ملف التصريحات المُولَّد.                                        | -                                                                                                                        |
-| `useDictionary`        | يعالج الكائنات التي تبدو كقواميس (مفتاح، محتوى). يعالج ترجمات `t()` والتعدادات، وما إلى ذلك.                                         | -                                                                                                                        |
-| `useDictionaryAsync`   | نفس عمل `useDictionary`، لكنه يتعامل مع القواميس غير المتزامنة.                                                                      | -                                                                                                                        |
-| `useDictionaryDynamic` | نفس عمل `useDictionary`، لكنه يتعامل مع القواميس الديناميكية.                                                                        | -                                                                                                                        |
-| `useLocale`            | تعيد الـ locale الحالي ودالة لتعيينها.                                                                                               | -                                                                                                                        |
-| `usePathname`          | تُرجع مسار URL الحالي (pathname) كمخزن `Readable<string>` مع إزالة جزء locale. يتفاعل مع أحداث `popstate`.                           | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/svelte-intlayer/usePathname.md)     |
+| الدالة                 | الوصف                                                                                                                              | المستند ذو الصلة                                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `useIntlayer`          | مبني على `useDictionary`، لكنه يحقن نسخة محسّنة من القاموس مأخوذة من ملف التصريحات المُولَّد.                                          | -                                                                                                                        |
+| `useDictionary`        | يعالج الكائنات التي تبدو كقواميس (مفتاح، محتوى). يعالج ترجمات `t()` والتعدادات، وما إلى ذلك.                                       | -                                                                                                                        |
+| `useDictionaryAsync`   | نفس عمل `useDictionary`، لكنه يتعامل مع القواميس غير المتزامنة.                                                                    | -                                                                                                                        |
+| `useDictionaryDynamic` | نفس عمل `useDictionary`، لكنه يتعامل مع القواميس الديناميكية.                                                                      | -                                                                                                                        |
+| `useLocale`            | تعيد الـ locale الحالي ودالة لتعيينها.                                                                                             | -                                                                                                                        |
+| `usePathname`          | تُرجع مسار URL الحالي (pathname) كمخزن `Readable<string>` مع إزالة جزء locale. يتفاعل مع أحداث `popstate`.                          | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | دالة على جانب العميل لإدارة إعادة كتابة عناوين URL. تقوم بتحديث عنوان URL تلقائيًا إذا كانت هناك قاعدة إعادة كتابة مخصصة للـ locale. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/svelte-intlayer/useRewriteURL.md) |
-| `useIntl`              | تعيد كائن Intl للـ locale الحالي.                                                                                                    | -                                                                                                                        |
+| `useIntl`              | تعيد كائن Intl للـ locale الحالي.                                                                                                  | -                                                                                                                        |
+
+> يمكن أن تكون الوسيطة الثانية لـ `useIntlayer` و`useDictionary` دالة تُرجع الـ locale أو المحدد: تستدعيها Svelte داخل نطاقها التفاعلي. راجع [محدد تفاعلي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/variants.md).
 
 ### ماركداون
 

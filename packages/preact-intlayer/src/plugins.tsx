@@ -33,33 +33,17 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { Fragment, type FunctionComponent, h, type VNode } from 'preact';
-import { lazy } from 'preact/compat';
+import { Fragment, h, type VNode } from 'preact';
 import { reportExposure } from './analytics/exposureSink';
 import { ContentSelector } from './editor/ContentSelector';
 import type { HTMLComponents } from './html/types';
 import { type IntlayerNode, renderIntlayerNode } from './IntlayerNode';
 import { renderPreactElement } from './preactElement/renderPreactElement';
-
-const markdownRendererModulePromise =
-  process.env.INTLAYER_NODE_TYPE_MARKDOWN !== 'false'
-    ? import('./markdown/MarkdownRendererPlugin').then((m) => ({
-        MarkdownRendererPlugin: m.MarkdownRendererPlugin,
-        MarkdownMetadataRenderer: m.MarkdownMetadataRenderer,
-      }))
-    : null;
-
-const htmlRendererModulePromise =
-  process.env.INTLAYER_NODE_TYPE_HTML !== 'false'
-    ? import('./html/HTMLRenderer').then((m) => m.HTMLRenderer)
-    : null;
-
-// These preloads are read later by `useLoadDynamic`, so the rejection must stay
-// on the promise: a `.catch()` chained into it would resolve with `undefined`
-// and be mistaken for a loaded module. Handle it on the side instead, so an
-// aborted chunk load never escapes as an unhandled rejection.
-markdownRendererModulePromise?.catch(() => {});
-htmlRendererModulePromise?.catch(() => {});
+import {
+  HTMLSuspenseRenderer,
+  MarkdownMetadataSuspenseRenderer,
+  MarkdownSuspenseRenderer,
+} from './renderers';
 
 /** ---------------------------------------------
  * INTLAYER NODE PLUGIN
@@ -354,28 +338,6 @@ export type MarkdownStringCond<T> = T extends string
     >
   : never;
 
-/**
- * Code-split renderers are loaded with `lazy` rather than a hand-rolled
- * suspender. A node that suspended on the hand-rolled one never recovered once
- * the chunk landed, so every markdown node present on the first paint stayed
- * blank forever; `lazy` implements the suspend/retry handshake correctly.
- */
-const MarkdownSuspenseRenderer = lazy(() =>
-  markdownRendererModulePromise!.then((modules) => ({
-    default: modules.MarkdownRendererPlugin as FunctionComponent<
-      Record<string, any>
-    >,
-  }))
-);
-
-const MarkdownMetadataSuspenseRenderer = lazy(() =>
-  markdownRendererModulePromise!.then((modules) => ({
-    default: modules.MarkdownMetadataRenderer as FunctionComponent<
-      Record<string, any>
-    >,
-  }))
-);
-
 /** Markdown string plugin. Replaces string node with a component that render the markdown. */
 export const markdownStringPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_MARKDOWN === 'false'
@@ -470,14 +432,17 @@ export const markdownStringPlugin: Plugins =
 
 export type MarkdownCond<T> = T extends {
   nodeType: NodeType | string;
-  [NodeTypes.MARKDOWN]: infer _M;
-  metadata?: infer U;
+  [NodeTypes.MARKDOWN]: infer M;
   tags?: infer U;
+  metadata?: infer V;
 }
-  ? {
-      use: (components?: HTMLComponents<'permissive', U>) => VNode;
-      metadata: DeepTransformContent<U>;
-    }
+  ? IntlayerNode<
+      M,
+      {
+        use: (components?: HTMLComponents<'permissive', U>) => VNode;
+        metadata: DeepTransformContent<V>;
+      }
+    >
   : never;
 
 export const markdownPlugin: Plugins =
@@ -515,16 +480,13 @@ export type HTMLPluginCond<T> = T extends {
   [NodeTypes.HTML]: infer I;
   tags?: infer U;
 }
-  ? {
-      use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<I>;
-    }
+  ? IntlayerNode<
+      I,
+      {
+        use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<I>;
+      }
+    >
   : never;
-
-const HTMLSuspenseRenderer = lazy(() =>
-  htmlRendererModulePromise!.then((HTMLRenderer) => ({
-    default: HTMLRenderer as FunctionComponent<Record<string, any>>,
-  }))
-);
 
 /** HTML plugin. Replaces node with a function that takes components => VNode. */
 export const htmlPlugin: Plugins =

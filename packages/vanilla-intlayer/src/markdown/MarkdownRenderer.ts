@@ -1,12 +1,8 @@
 import type { HTMLComponents } from '../html/types';
-import {
-  compileMarkdown,
-  type MarkdownCompilerOptions,
-  type ParsedMarkdown,
-} from './compiler';
+import { compileMarkdown, type ParsedMarkdown } from './compiler';
 import {
   type MarkdownProviderOptions,
-  type RenderMarkdownFunction,
+  toCompilerOptions,
   useMarkdown,
 } from './installIntlayerMarkdown';
 
@@ -16,7 +12,8 @@ export type RenderMarkdownProps = MarkdownProviderOptions & {
 };
 
 /**
- * Renders markdown to an HTML string without using the global provider.
+ * Renders markdown to an HTML string with the given components, without using
+ * the global provider.
  *
  * @example
  * ```ts
@@ -27,21 +24,9 @@ export type RenderMarkdownProps = MarkdownProviderOptions & {
  */
 export const renderMarkdown = (
   content: string | ParsedMarkdown,
-  {
-    forceBlock,
-    forceInline,
-    preserveFrontmatter,
-    tagfilter,
-  }: RenderMarkdownProps = {}
-): string => {
-  const options: MarkdownCompilerOptions = {
-    forceBlock,
-    forceInline,
-    preserveFrontmatter,
-    tagfilter,
-  };
-  return compileMarkdown(content, options);
-};
+  { components, wrapper, ...options }: RenderMarkdownProps = {}
+): string =>
+  compileMarkdown(content, toCompilerOptions({}, options, components, wrapper));
 
 /**
  * Returns a render function that uses the global provider's configuration

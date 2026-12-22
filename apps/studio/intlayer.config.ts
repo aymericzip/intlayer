@@ -4,7 +4,6 @@ const config: CustomIntlayerConfig = {
   preset: '@utils/intlayer-config',
   auth: {
     // process.env.VITE_SITE_URL,
-    applicationURL: 'http://localhost:3000',
   },
 
   // routing: {

@@ -437,6 +437,28 @@ describe('getComponentContentLocation', () => {
     ).toBe('src/home/Hero.content.json');
   });
 
+  it('writes declarations with the extension of the project', async () => {
+    const projectRule: ContentRule = {
+      code: '**/*',
+      content: ({ componentName }) => `./${componentName}.i18n.ts`,
+    };
+
+    expect(await locate([projectRule])).toEqual({
+      path: 'src/home/Hero.i18n.ts',
+      isPerLocale: false,
+      isCatalog: false,
+    });
+    // `{{extension}}` is the one of the project
+    expect(
+      (
+        await locate([
+          projectRule,
+          { code: 'src/home/**', content: './{{fileName}}{{extension}}' },
+        ])
+      ).path
+    ).toBe('src/home/hero.i18n.js');
+  });
+
   it('gives each locale its file', async () => {
     const rules: ContentRule[] = [
       {

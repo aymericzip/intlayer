@@ -6,7 +6,11 @@ import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
-import { getProjectRequire, parallelize } from '@intlayer/config/utils';
+import {
+  getProjectRequire,
+  hasDeclarationExtension,
+  parallelize,
+} from '@intlayer/config/utils';
 import { getPerLocaleDictionary } from '@intlayer/core/plugins';
 import {
   type DictionaryStatus,
@@ -81,7 +85,10 @@ const writePulledDictionary = async (
 
   if (!mainDictionary.locale) return await writeTo(mainDictionary);
 
-  const isMessageFile = !mainDictionary.filePath?.includes('.content.');
+  const isMessageFile = !hasDeclarationExtension(
+    mainDictionary.filePath ?? '',
+    configuration.content?.rules
+  );
   const results = [
     // Written with every locale, as one may not have its file yet
     ...(isMessageFile

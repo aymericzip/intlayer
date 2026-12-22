@@ -1,38 +1,49 @@
 <script lang="ts">
 import { getHTML } from '@intlayer/core/interpreter';
-import { setHTMLContext } from './context';
+import type { Snippet } from 'svelte';
+import { type HTMLContextValue, setHTMLContext } from './context';
 import type { HTMLComponents } from './types';
 
-export const components: HTMLComponents<'permissive', {}> = {};
+type RenderHTMLOverrides = Parameters<HTMLContextValue['renderHTML']>[1];
 
-let customRenderHTML: ((html: string, overrides?: any) => string) | undefined;
+type HTMLProviderProps = {
+  /** Component overrides for the HTML tags, applied to every render below. */
+  components?: HTMLComponents<'permissive', {}>;
+  /**
+   * Replaces the built-in renderer. A method, so renderers typing the
+   * overrides more narrowly are still accepted.
+   */
+  renderHTML?(html: string, overrides?: RenderHTMLOverrides): string;
+  children?: Snippet;
+};
 
-export { customRenderHTML as renderHTML };
+const {
+  components = {},
+  renderHTML: customRenderHTML,
+  children,
+}: HTMLProviderProps = $props();
 
-const internalRenderHTML = (html: string, overrides?: any) => {
+/** Reads the props on every call, so renders follow prop changes. */
+const internalRenderHTML = (html: string, overrides?: RenderHTMLOverrides) => {
   if (typeof customRenderHTML === 'function') {
     return customRenderHTML(html, overrides);
   }
 
-  const isOptionsObject =
-    overrides && typeof overrides === 'object' && 'components' in overrides;
-
-  const { components: overrideComponents, ...componentsFromRest } =
-    isOptionsObject ? overrides : { components: overrides };
-
-  const actualComponents = overrideComponents || componentsFromRest;
+  // Accepts `{ components }` as well as the components themselves
+  const overrideComponents =
+    overrides && 'components' in overrides
+      ? overrides.components
+      : (overrides as HTMLComponents<'permissive', {}> | undefined);
 
   const mergedComponents = {
     ...components,
-    ...actualComponents,
-  };
+    ...(overrideComponents ?? {}),
+  } as Parameters<typeof getHTML>[1];
 
-  return getHTML(html, mergedComponents, {
-    decodeEntities: false,
-  }) as string;
+  return getHTML(html, mergedComponents, { decodeEntities: false }) as string;
 };
 
 setHTMLContext({ renderHTML: internalRenderHTML });
 </script>
 
-<slot />
+{@render children?.()}

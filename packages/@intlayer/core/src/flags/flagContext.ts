@@ -21,6 +21,10 @@ let contextResolver: FlagContextResolver | undefined;
 let browserVisitorId: string | undefined;
 let browserDevice: FlagDevice | undefined;
 let browserForcedValues: Record<string, FlagValue> | undefined;
+/** JSON of `browserForcedValues`, to keep its identity when unchanged. */
+let browserForcedValuesSerialized: string | undefined;
+/** Query string `browserForcedValues` was read for. */
+let browserForcedValuesSearch: string | undefined;
 
 /**
  * Sets how the server finds the visitor of the current request, typically
@@ -129,32 +133,87 @@ export const parseForcedFlagValues = (
   return forcedValues;
 };
 
-/**
- * Forced values of the visit: from the URL, else kept from an earlier page.
- */
-const getBrowserForcedValues = (): Record<string, FlagValue> | undefined => {
-  if (browserForcedValues) return browserForcedValues;
-
+/** Forced values of the visit kept in session storage, if readable. */
+const readStoredForcedValues = (): string | null => {
   try {
-    const urlForcedValues = parseForcedFlagValues(window.location.search);
+    return window.sessionStorage.getItem(FORCED_VALUES_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+};
 
-    if (urlForcedValues) {
+/**
+ * Keeps `forcedValues` as the forced values of the page. The previous object
+ * stays when the values are the same: decision caches compare identities.
+ */
+const keepBrowserForcedValues = (
+  forcedValues: Record<string, FlagValue>,
+  serializedForcedValues: string
+): Record<string, FlagValue> => {
+  if (
+    !browserForcedValues ||
+    serializedForcedValues !== browserForcedValuesSerialized
+  ) {
+    browserForcedValues = forcedValues;
+    browserForcedValuesSerialized = serializedForcedValues;
+  }
+
+  return browserForcedValues;
+};
+
+/**
+ * Forced values of the visit: those of `?intlayer_force=`, saved in session
+ * storage for the next pages, else those saved by an earlier page. Read again
+ * whenever the query changes, so a read made while a router hides the query
+ * does not settle the visit. Nuxt does, on a pre-rendered page: it hydrates on
+ * the path without the query, then restores the URL. Calling this before the
+ * router starts saves the values in time. `undefined` outside a browser.
+ */
+export const getBrowserForcedFlagValues = ():
+  | Record<string, FlagValue>
+  | undefined => {
+  if (typeof window === 'undefined') return undefined;
+
+  const search = window.location?.search ?? '';
+
+  if (browserForcedValues && search === browserForcedValuesSearch) {
+    return browserForcedValues;
+  }
+
+  browserForcedValuesSearch = search;
+
+  const urlForcedValues = parseForcedFlagValues(search);
+
+  if (urlForcedValues) {
+    const serializedForcedValues = JSON.stringify(urlForcedValues);
+
+    try {
       window.sessionStorage.setItem(
         FORCED_VALUES_STORAGE_KEY,
-        JSON.stringify(urlForcedValues)
+        serializedForcedValues
       );
-      browserForcedValues = urlForcedValues;
-      return browserForcedValues;
+    } catch {
+      // Storage blocked: the values last for this page only
     }
 
-    const storedValues = window.sessionStorage.getItem(
-      FORCED_VALUES_STORAGE_KEY
-    );
-
-    browserForcedValues = storedValues ? JSON.parse(storedValues) : {};
-  } catch {
-    browserForcedValues = {};
+    return keepBrowserForcedValues(urlForcedValues, serializedForcedValues);
   }
+
+  const storedValues = readStoredForcedValues();
+
+  if (storedValues) {
+    try {
+      return keepBrowserForcedValues(
+        JSON.parse(storedValues) as Record<string, FlagValue>,
+        storedValues
+      );
+    } catch {
+      // Unreadable entry: same as none
+    }
+  }
+
+  // Nothing saved: values found earlier on this page, else none
+  browserForcedValues ??= {};
 
   return browserForcedValues;
 };
@@ -166,7 +225,7 @@ const getBrowserForcedValues = (): Record<string, FlagValue> | undefined => {
 const getBrowserFlagContext = (knownLocale?: string): FlagContext => {
   browserDevice ??= getFlagDevice(navigator.userAgent ?? '', window.innerWidth);
 
-  const forcedValues = getBrowserForcedValues();
+  const forcedValues = getBrowserForcedFlagValues();
 
   return {
     visitorId: getBrowserVisitorId(),
@@ -245,4 +304,6 @@ export const resetBrowserFlagContext = (): void => {
   browserVisitorId = undefined;
   browserDevice = undefined;
   browserForcedValues = undefined;
+  browserForcedValuesSerialized = undefined;
+  browserForcedValuesSearch = undefined;
 };

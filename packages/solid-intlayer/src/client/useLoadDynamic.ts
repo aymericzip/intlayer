@@ -1,14 +1,19 @@
 import { untrack } from 'solid-js';
 import { PROXY_RESERVED_KEYS } from '../proxyKeys';
-import { createAsyncValue, trackAsyncValue } from '../solidCompat';
+import {
+  createAsyncValue,
+  isTracingHydration,
+  trackAsyncValue,
+} from '../solidCompat';
 
 type DynamicSource = string | { cacheKey: string };
 type DynamicKey<T extends DynamicSource> = T | (() => T);
 // A bare promise cannot be retried after it rejects (already settled); use a
-// function loader when retries matter.
+// function loader when retries matter. A function may also return a value
+// already in memory: the read then never enters a pending state.
 export type DynamicLoader<T, Source extends DynamicSource> =
   | Promise<T>
-  | ((source: Source) => Promise<T>);
+  | ((source: Source) => T | Promise<T>);
 
 type CacheEntry<T> =
   | {
@@ -53,7 +58,7 @@ const readValueAtPath = (
 const resolveDynamicLoader = <T, Source extends DynamicSource>(
   loader: DynamicLoader<T, Source>,
   source: Source
-): Promise<T> => (typeof loader === 'function' ? loader(source) : loader);
+): T | Promise<T> => (typeof loader === 'function' ? loader(source) : loader);
 
 export const loadDynamicValue = <T, Source extends DynamicSource>(
   source: Source,
@@ -66,7 +71,18 @@ export const loadDynamicValue = <T, Source extends DynamicSource>(
   if (cachedEntry?.status === 'success') return cachedEntry.value;
   if (cachedEntry?.status === 'pending') return cachedEntry.promise;
 
-  const promise = resolveDynamicLoader(loader, source).then(
+  // Solid 2 substitutes promises that never settle while tracing the server
+  // render. Caching one here would block every return to the initial locale.
+  if (isTracingHydration()) return resolveDynamicLoader(loader, source);
+
+  const loaded = resolveDynamicLoader(loader, source);
+
+  if (!(loaded instanceof Promise)) {
+    cache.set(key, { status: 'success', value: loaded });
+    return loaded;
+  }
+
+  const promise = loaded.then(
     (value) => {
       cache.set(key, { status: 'success', value });
       return value;
@@ -80,24 +96,6 @@ export const loadDynamicValue = <T, Source extends DynamicSource>(
   cache.set(key, { status: 'pending', promise });
 
   return promise;
-};
-
-/**
- * Records a value that is already available, so the next
- * {@link loadDynamicValue} for this key returns it synchronously.
- *
- * Used for dictionaries a build-tool plugin awaited while their entry point
- * evaluated: the async value resolves without ever entering a pending state,
- * so the loading boundary is not triggered and the first render already has the content.
- *
- * An existing entry is never replaced — an in-flight load owns its key.
- */
-export const seedDynamicValue = <T>(source: DynamicSource, value: T): void => {
-  const key = getDynamicSourceCacheKey(source);
-
-  if (cache.has(key)) return;
-
-  cache.set(key, { status: 'success', value });
 };
 
 const bindPropertyValue = (value: unknown, propertyValue: unknown): unknown =>

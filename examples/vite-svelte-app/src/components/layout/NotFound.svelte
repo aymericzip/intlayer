@@ -1,0 +1,31 @@
+<script lang="ts">
+import { getLocalizedUrl } from 'intlayer';
+import { useIntlayer, useLocale } from 'svelte-intlayer';
+import Header from './Header.svelte';
+import NotFoundHead from './NotFoundHead.svelte';
+
+// The 404 page, in the locale of the URL prefix: `/fr/nope` answers in French
+const notFound = useIntlayer('not-found');
+const { locale } = useLocale();
+</script>
+
+<NotFoundHead />
+
+<div class="flex min-h-screen flex-col">
+  <Header />
+  <main class="grid flex-1 place-items-center px-6 py-16 text-center">
+    <div>
+      <p class="font-mono text-xs text-neutral">404</p>
+      <h1 class="mt-4 text-4xl font-medium tracking-[-0.02em]">
+        {$notFound.title}
+      </h1>
+      <p class="mt-5 text-neutral">{$notFound.description}</p>
+      <a
+        href={getLocalizedUrl('/', $locale)}
+        class="mt-8 inline-flex h-11 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 active:scale-[0.98]"
+      >
+        {$notFound.backHome}
+      </a>
+    </div>
+  </main>
+</div>

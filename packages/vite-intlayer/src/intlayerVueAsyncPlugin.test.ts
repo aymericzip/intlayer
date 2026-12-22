@@ -1,5 +1,42 @@
 import { describe, expect, it } from 'bun:test';
-import { getAwaitedVueDictionaryKeys } from './intlayerVueAsyncPlugin';
+import type { IntlayerConfig } from '@intlayer/types/config';
+import type { Plugin } from 'vite';
+import {
+  getAwaitedVueDictionaryKeys,
+  intlayerVueAsyncPlugin,
+} from './intlayerVueAsyncPlugin';
+
+/** Runs the plugin on the source of `/app/Hero.vue`. */
+const transformVueSource = (code: string): string => {
+  const plugin = intlayerVueAsyncPlugin(
+    { build: {}, dictionary: { importMode: 'dynamic' } } as IntlayerConfig,
+    ['/app/Hero.vue']
+  ) as Plugin;
+  const transform = plugin.transform as unknown as (
+    code: string,
+    id: string
+  ) => { code: string } | null;
+
+  return transform(code, '/app/Hero.vue')?.code ?? code;
+};
+
+describe('intlayerVueAsyncPlugin', () => {
+  it('awaits the useIntlayer calls', () => {
+    expect(transformVueSource("const content = useIntlayer('hero');")).toBe(
+      "const content = await useIntlayer('hero');"
+    );
+  });
+
+  it('leaves a call that is already awaited', () => {
+    const code = [
+      "const content = await useIntlayer('hero');",
+      "const footer = await  useIntlayer('footer');",
+      "const header = await\n  useIntlayer('header');",
+    ].join('\n');
+
+    expect(transformVueSource(code)).toBe(code);
+  });
+});
 
 describe('getAwaitedVueDictionaryKeys', () => {
   it('lists the keys of the calls the plugin awaits', () => {

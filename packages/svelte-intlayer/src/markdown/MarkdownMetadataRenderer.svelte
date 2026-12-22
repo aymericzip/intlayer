@@ -6,19 +6,26 @@ import type { ContentNode } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import { useLocale } from '../client/useLocale';
 
-export const locale: Locale | undefined = undefined;
-export let value: string;
-export let metadataKeyPath: KeyPath[];
+type MarkdownMetadataRendererProps = {
+  /** The full Markdown source, front matter included. */
+  value: string;
+  metadataKeyPath: KeyPath[];
+  /** Overrides the locale of the context. */
+  locale?: Locale;
+};
+
+const { value, metadataKeyPath, locale }: MarkdownMetadataRendererProps =
+  $props();
 
 const { locale: contextLocale } = useLocale();
 
-$: metadata = getMarkdownMetadata(value);
-$: currentLocale = locale ?? $contextLocale;
-$: metadataEl = getContentNodeByKeyPath(
-  metadata as ContentNode,
-  metadataKeyPath,
-  currentLocale as Locale
+const metadataElement = $derived(
+  getContentNodeByKeyPath(
+    getMarkdownMetadata(value) as ContentNode,
+    metadataKeyPath,
+    (locale ?? $contextLocale) as Locale
+  )
 );
 </script>
 
-{metadataEl}
+{metadataElement}

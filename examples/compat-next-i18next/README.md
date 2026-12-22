@@ -557,12 +557,12 @@ const ClientComponent = () => {
   return (
     <div className="flex flex-col items-center gap-4">
       {/* Format number using locale-specific formatting */}
-      <p className="text-5xl font-bold text-white m-0">
+      <p className="m-0 text-5xl font-bold text-white">
         {numberFormat.format(count)}
       </p>
       <button
         type="button"
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] md:w-[158px] dark:hover:bg-[#ccc]"
         aria-label={t("counter.label")}
         onClick={() => setCount((c) => c + 1)}
       >
@@ -604,13 +604,13 @@ const ServerComponent = ({ t, locale, count }: ServerComponentProps) => {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <p className="text-5xl font-bold text-white m-0">{formatted}</p>
+      <p className="m-0 text-5xl font-bold text-white">{formatted}</p>
       {/* Use translation function passed as prop */}
       <div className="flex flex-col items-center gap-2">
         <span className="text-xl font-semibold text-white">
           {t("counter.label")}
         </span>
-        <span className="text-sm opacity-80 italic">
+        <span className="text-sm italic opacity-80">
           {t("counter.description")}
         </span>
       </div>

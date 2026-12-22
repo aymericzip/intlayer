@@ -1,22 +1,15 @@
-import { installIntlayer } from 'lit-intlayer';
-import { installIntlayerMarkdown } from 'lit-intlayer/markdown';
+import { ShowcaseApp } from './App';
+import './index.css';
+import { getLocaleOfPage } from './routing';
+import { installShowcase } from './setup';
 
-// Install the Intlayer singleton before any elements are connected.
-// Reads the default locale from intlayer.config.ts at build time.
-installIntlayer();
+// The locale comes from the URL: `/` English, `/fr` French…
+installShowcase(getLocaleOfPage());
 
-// Install the markdown renderer with default options.
-// Components rendered via <intlayer-markdown-renderer> will use this.
-installIntlayerMarkdown({
-  renderMarkdown: async (md) => {
-    const { compileMarkdown } = await import('lit-intlayer/markdown');
-    return compileMarkdown(md);
-  },
-});
+// Defined last: the page renders once Intlayer is installed
+customElements.define('showcase-app', ShowcaseApp);
 
-// Import and register all custom elements.
-import './my-element.js';
-import './locale-switcher.js';
-import './custom-component.js';
-import './components/QualifiedContentDemo.js';
-import './components/FeatureFlagsDemo/FeatureFlagsDemo.js';
+// The compat adapters card and i18next load apart from the main chunk; the
+// pre-render defines the element up front (`entry-server.ts`), and its
+// pre-rendered markup stays shown until then (`preRenderedChildren.ts`)
+void import('./features/compat/CompatDemo');

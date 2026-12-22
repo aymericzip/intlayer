@@ -1,4 +1,5 @@
-import { editor, internationalization } from '@intlayer/config/built';
+import { internationalization } from '@intlayer/config/built';
+import { isEnabled as isEditorEnabled } from '@intlayer/core/editor';
 import {
   conditionPlugin,
   type DeepTransformContent as DeepTransformContentCore,
@@ -6,7 +7,6 @@ import {
   fallbackPlugin,
   filePlugin,
   genderPlugin,
-  getHTML,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
   isInterpolableWrapperNode,
   type MergedTextFields,
@@ -20,10 +20,7 @@ import {
   transformInterpolableNode,
   translationPlugin,
 } from '@intlayer/core/interpreter';
-import {
-  compileWithOptions,
-  getMarkdownMetadata,
-} from '@intlayer/core/markdown';
+import { getMarkdownMetadata } from '@intlayer/core/markdown';
 import type {
   HTMLContent,
   InsertionContent,
@@ -38,11 +35,21 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
+import { reportExposure } from './analytics/exposureSink';
+import { wrapInContentSelector } from './editor/contentSelectorHTML';
+import { useHTML } from './html/installIntlayerHTML';
+import { renderHTML } from './html/renderHTML';
 import type { HTMLComponents } from './html/types';
+import {
+  compileMarkdown,
+  type MarkdownCompilerOptions,
+} from './markdown/compiler';
+import { useMarkdown } from './markdown/installIntlayerMarkdown';
 import {
   type IntlayerNode as IntlayerNodeCore,
   renderIntlayerNode,
   renderLazyIntlayerNode,
+  type WrapHTML,
 } from './renderIntlayerNode';
 
 /** ---------------------------------------------
@@ -65,11 +72,18 @@ export type IntlayerNodeCond<T> = ResolvedEditor<
 
 export type IntlayerNode<T, P = {}> = IntlayerNodeCore<T> & P;
 
-const escapeHtmlAttr = (str: string): string =>
-  str.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-
-const escapeHtmlText = (str: string): string =>
-  str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/**
+ * Wraps the HTML of a node in the editor selector, inside the editor frame
+ * only: elsewhere, and on the server, the HTML is left as is, as the
+ * `ContentSelector` of `react-intlayer` does.
+ */
+const getEditorWrapHTML = (props: {
+  keyPath?: KeyPath[];
+  dictionaryKey?: string;
+}): WrapHTML | undefined =>
+  process.env.INTLAYER_EDITOR_ENABLED !== 'false' && isEditorEnabled
+    ? (html) => wrapInContentSelector(html, props.keyPath, props.dictionaryKey)
+    : undefined;
 
 export const intlayerNodePlugins: Plugins = {
   id: 'intlayer-node-plugin',
@@ -77,41 +91,24 @@ export const intlayerNodePlugins: Plugins = {
     typeof node === 'bigint' ||
     typeof node === 'string' ||
     typeof node === 'number',
-  transform: (_node, { children, keyPath, dictionaryKey }) => {
-    if (process.env.INTLAYER_EDITOR_ENABLED !== 'false' && editor.enabled) {
-      const rawStr = String(children ?? '');
-      const keyPathJson = JSON.stringify(keyPath ?? []);
-      const dictKey = String(dictionaryKey ?? '');
-
-      /**
-       * In editor mode, string coercion returns the wrapper HTML so that
-       * `element.innerHTML = content.title` automatically inserts the
-       * `<intlayer-content-selector-wrapper>` into the DOM.
-       */
-      const htmlStr = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(keyPathJson)}" dictionary-key="${escapeHtmlAttr(dictKey)}">${escapeHtmlText(rawStr)}</intlayer-content-selector-wrapper>`;
-
-      return renderIntlayerNode({
-        value: children as string,
-        children: htmlStr,
-        keyPath,
-        dictionaryKey,
-        additionalProps: {
-          toElement: (): HTMLElement => {
-            const wrapper = document.createElement(
-              'intlayer-content-selector-wrapper'
-            );
-            wrapper.setAttribute('key-path', keyPathJson);
-            wrapper.setAttribute('dictionary-key', dictKey);
-            wrapper.textContent = rawStr;
-            return wrapper;
-          },
-        },
+  transform: (_node, props) => {
+    // Node-level analytics: record which content is resolved for display.
+    // No-op (and dead-code-eliminated) when analytics is disabled.
+    if (process.env.INTLAYER_ANALYTICS_ENABLED !== 'false') {
+      reportExposure({
+        dictionaryKey: props.dictionaryKey,
+        keyPath: props.keyPath,
+        locale: props.locale,
+        nodeType: 'text',
       });
     }
 
+    // String coercion is the text, with the editor on too: `toHTML()` returns
+    // the HTML to insert, wrapped in the editor selector inside its frame
     return renderIntlayerNode({
-      value: children as string,
-      children,
+      value: props.children as string,
+      children: props.children,
+      wrapHTML: getEditorWrapHTML(props),
     });
   },
 };
@@ -209,42 +206,16 @@ export const insertionPlugin: Plugins =
  * MARKDOWN PLUGIN
  * --------------------------------------------- */
 
-const vanillaRuntime = {
-  createElement: (tag: string, props: any, ...children: any[]) => {
-    const attrs = Object.entries(props || {})
-      .filter(
-        ([key]) => key !== 'children' && key !== 'key' && key !== '_innerHTML'
-      )
-      .map(([key, value]) => `${key}="${value}"`)
-      .join(' ');
-    const innerHTML = props?._innerHTML;
-    const childrenStr =
-      innerHTML !== undefined ? innerHTML : children.flat(Infinity).join('');
-    return `<${tag}${attrs ? ` ${attrs}` : ''}>${childrenStr}</${tag}>`;
-  },
-  normalizeProps: (_tag: string, props: Record<string, any>) => {
-    const normalized: Record<string, any> = {};
-    for (const [key, value] of Object.entries(props)) {
-      if (key === 'className') {
-        normalized.class = value;
-      } else if (key === 'htmlFor') {
-        normalized.for = value;
-      } else if (key === 'dangerouslySetInnerHTML' && (value as any)?.__html) {
-        normalized._innerHTML = (value as any).__html;
-      } else {
-        normalized[key] = value;
-      }
-    }
-    return normalized;
-  },
-};
-
 export type MarkdownStringCond<T> = T extends string
   ? IntlayerNode<
       string,
       {
         metadata: DeepTransformContent<string>;
-        /** Returns the rendered markdown; render with .use(). */
+        /**
+         * HTML of the markdown rendered with the given components, over the
+         * ones of `installIntlayerMarkdown`. Wrapped in the editor selector
+         * inside the editor frame, as `toHTML()`.
+         */
         use: (components?: HTMLComponents<'permissive', {}>) => string;
       }
     >
@@ -278,62 +249,91 @@ export const markdownStringPlugin: Plugins =
               keyPath: [],
             });
 
-          const compile = (components: any = {}): string =>
-            compileWithOptions(
+          const wrapHTML = getEditorWrapHTML(props);
+
+          // The provider's renderer and components, as the markdown renderer
+          // of `react-intlayer` uses them
+          const compile = (
+            components?: HTMLComponents<'permissive', {}>
+          ): string => {
+            const provider = useMarkdown();
+            const mergedComponents = {
+              ...provider.components,
+              ...components,
+            } as HTMLComponents<'permissive', {}>;
+            const rendered = provider.renderMarkdown(
               node,
-              {
-                ...vanillaRuntime,
-                createElement: (tag: any, props: any, ...children: any[]) => {
-                  const override = components[tag];
-                  if (typeof override === 'function') {
-                    return override({ ...props, children: children.join('') });
-                  }
-                  return vanillaRuntime.createElement(tag, props, ...children);
-                },
-              },
-              {}
-            ) as string;
+              undefined,
+              mergedComponents
+            );
+
+            // A renderer resolving later cannot fill a synchronous value
+            return typeof rendered === 'string'
+              ? rendered
+              : compileMarkdown(node, {
+                  components:
+                    mergedComponents as MarkdownCompilerOptions['components'],
+                });
+          };
 
           // The node displays its source: the HTML is compiled on the first
-          // read of `.value`. The editor wrapper displays the HTML itself
-          let getValue = () => compile();
-          let children = node;
-
-          if (
-            process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-            editor.enabled
-          ) {
-            const value = compile();
-            const keyPathJson = JSON.stringify(props.keyPath ?? []);
-            const dictKey = String(props.dictionaryKey ?? '');
-            getValue = () => value;
-            children = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(keyPathJson)}" dictionary-key="${escapeHtmlAttr(dictKey)}">${escapeHtmlText(value)}</intlayer-content-selector-wrapper>`;
-          }
-
+          // read of `.value` or `toHTML()`
           return defineLazyProperty(
             renderLazyIntlayerNode({
-              getValue,
-              children,
+              getValue: () => compile(),
+              children: node,
+              wrapHTML,
               additionalProps: {
-                use: (components?: any) => compile(components),
+                use: (components?: HTMLComponents<'permissive', {}>) => {
+                  const html = compile(components);
+
+                  return wrapHTML ? wrapHTML(html) : html;
+                },
               },
             }),
             'metadata',
             getMetadataNodes
-          ) as any;
+          );
         },
       };
 
+/** Value of a front matter field. */
+export type MarkdownMetadataValue = string | number | boolean;
+
+/**
+ * Front matter of a Markdown node whose type declares none, such as
+ * `md(t({ en: '---\ntitle: …\n---' }))`: every field is a node.
+ */
+export type MarkdownMetadataFields = Record<
+  string,
+  IntlayerNode<MarkdownMetadataValue>
+>;
+
+/**
+ * A Markdown node: displays as its source, `.value` and `toHTML()` hold the
+ * rendered HTML, `.use()` renders it with components, `.metadata` holds the
+ * front matter.
+ */
 export type MarkdownCond<T> = T extends {
   nodeType: NodeType | string;
-  [NodeTypes.MARKDOWN]: infer M;
-  metadata?: infer U;
-  tags?: infer U;
+  [NodeTypes.MARKDOWN]: unknown;
+  tags?: infer Tags;
+  metadata?: infer Metadata;
 }
-  ? {
-      use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<M>;
-      metadata: DeepTransformContent<U>;
-    }
+  ? IntlayerNode<
+      string,
+      {
+        /**
+         * HTML of the markdown rendered with the given components, over the
+         * ones of `installIntlayerMarkdown`. Wrapped in the editor selector
+         * inside the editor frame, as `toHTML()`.
+         */
+        use: (components?: HTMLComponents<'permissive', Tags>) => string;
+        metadata: unknown extends Metadata
+          ? MarkdownMetadataFields
+          : DeepTransformContent<Metadata>;
+      }
+    >
   : never;
 
 export const markdownPlugin: Plugins =
@@ -363,14 +363,26 @@ export const markdownPlugin: Plugins =
  * HTML PLUGIN
  * --------------------------------------------- */
 
+/**
+ * An HTML node: displays as its source, `.value` and `toHTML()` hold the
+ * rendered HTML, `.use()` renders it with components.
+ */
 export type HTMLPluginCond<T> = T extends {
   nodeType: NodeType | string;
-  [NodeTypes.HTML]: infer I;
+  [NodeTypes.HTML]: unknown;
   tags?: infer U;
 }
-  ? {
-      use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<I>;
-    }
+  ? IntlayerNode<
+      string,
+      {
+        /**
+         * HTML rendered with the given components, over the ones of
+         * `installIntlayerHTML`. Wrapped in the editor selector inside the
+         * editor frame, as `toHTML()`.
+         */
+        use: (components?: HTMLComponents<'permissive', U>) => string;
+      }
+    >
   : never;
 
 export const htmlPlugin: Plugins =
@@ -381,63 +393,31 @@ export const htmlPlugin: Plugins =
         canHandle: (node) =>
           typeof node === 'object' && node?.nodeType === NodeTypes.HTML,
         transform: (node: HTMLContent<string>, props) => {
-          const htmlStr = node[NodeTypes.HTML];
+          const htmlSource = node[NodeTypes.HTML];
+          const wrapHTML = getEditorWrapHTML(props);
 
-          const use = (components: Record<string, any> = {}) => {
-            const wrappedComponents = new Proxy(components, {
-              get(target, prop) {
-                if (typeof prop === 'string' && prop in target) {
-                  const Component = target[prop];
-                  return (props: any) => {
-                    const children = Array.isArray(props.children)
-                      ? props.children.join('')
-                      : props.children;
-                    return Component({ ...props, children });
-                  };
-                }
-                if (typeof prop === 'string' && /^[a-z][a-z0-9]*$/.test(prop)) {
-                  return (props: any) => {
-                    const attrs = Object.entries(props)
-                      .filter(([key]) => key !== 'children' && key !== 'key')
-                      .map(([key, value]) => `${key}="${value}"`)
-                      .join(' ');
-                    const children = Array.isArray(props.children)
-                      ? props.children.join('')
-                      : props.children;
-                    return `<${prop}${attrs ? ` ${attrs}` : ''}>${children}</${prop}>`;
-                  };
-                }
-                return undefined;
-              },
+          // The provider's components, as the HTML renderer of
+          // `react-intlayer` uses them
+          const render = (components?: HTMLComponents<'permissive', {}>) =>
+            renderHTML(htmlSource, {
+              components: {
+                ...useHTML().components,
+                ...components,
+              } as HTMLComponents<'permissive', {}>,
             });
-
-            const result = getHTML(htmlStr, wrappedComponents, {
-              decodeEntities: false,
-            });
-            return (Array.isArray(result) ? result.join('') : result) as string;
-          };
 
           // The node displays its source: the HTML is rendered on the first
-          // read of `.value`. The editor wrapper displays the HTML itself
-          let getValue = () => use();
-          let children = htmlStr;
-
-          if (
-            process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-            editor.enabled
-          ) {
-            const value = use();
-            const keyPathJson = JSON.stringify(props.keyPath ?? []);
-            const dictKey = String(props.dictionaryKey ?? '');
-            getValue = () => value;
-            children = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(keyPathJson)}" dictionary-key="${escapeHtmlAttr(dictKey)}">${escapeHtmlText(value)}</intlayer-content-selector-wrapper>`;
-          }
-
+          // read of `.value` or `toHTML()`
           return renderLazyIntlayerNode({
-            getValue,
-            children,
+            getValue: () => render(),
+            children: htmlSource,
+            wrapHTML,
             additionalProps: {
-              use: (components?: any) => use(components),
+              use: (components?: HTMLComponents<'permissive', {}>) => {
+                const html = render(components);
+
+                return wrapHTML ? wrapHTML(html) : html;
+              },
             },
           });
         },

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 5
 title: "@intlayer/babel 包文档"
 description: 用于 Intlayer 的 Babel 插件，处理构建期间的内容提取、导入优化、删除未使用字段以及混淆字段名称。
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "caller 类型是 `CallerDescriptor`，而不是 `CompatCallerConfig`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "统一所有导出的文档"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | 单个字典的字段使用结果：`Set<string>`，在静态分析不确定时为 `'all'`。         |
 | `NestedRenameEntry`     | 重命名树中的节点：`shortName` 和子节点映射。                                  |
 | `NestedRenameMap`       | 重命名树中的一级：`Map<string, NestedRenameEntry>`。                          |
-| `CompatCallerConfig`    | 用于兼容包（`compat-adapter`）的兼容使用分析器配置（调用者名称和处理选项）。  |
+| `CallerDescriptor`      | 用于兼容包（`compat-adapter`）的兼容使用分析器配置（调用者名称和处理选项）。  |
 | `ScriptBlock`           | 从 SFC 文件（Vue 或 Svelte）中提取的脚本块：内容、起始偏移量和结束偏移量。    |
 
 ### 工具函数

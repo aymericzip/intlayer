@@ -42,8 +42,15 @@ const messages = vi.hoisted(() => ({
   basic: 'Line<br/>two <strong>bold</strong>',
 }));
 
+/** A second namespace, read through the `t` prop of `<Trans>`. */
+const cardMessages = vi.hoisted(() => ({
+  rich: 'Served by <bold>{{name}}</bold>',
+  section: { title: 'Section <1>title</1>' },
+}));
+
 const registry = vi.hoisted(
-  () => ({ translation: messages }) as Record<string, unknown>
+  () =>
+    ({ translation: messages, cards: cardMessages }) as Record<string, unknown>
 );
 
 // Plain functions, not `vi.fn`: this package's test config resets mocks
@@ -58,12 +65,13 @@ vi.mock('@intlayer/core/interpreter', async (importOriginal) => ({
 }));
 
 import { Trans } from './Trans';
+import { useTranslation } from './useTranslation';
 
 const upstreamInstance = i18next.createInstance();
 upstreamInstance.use(upstream.initReactI18next);
 await upstreamInstance.init({
   lng: 'en',
-  resources: { en: { translation: messages } },
+  resources: { en: { translation: messages, cards: cardMessages } },
   initAsync: false,
 });
 
@@ -213,5 +221,73 @@ describe('Trans value safety', () => {
         children: ['Hi ', '<0>evil</0>', <b>ok</b>],
       })
     ).toBe('Hi &lt;0&gt;evil&lt;/0&gt;<b>ok</b>');
+  });
+});
+
+describe('Trans with a `t` prop', () => {
+  /** `<Trans t={t}>` with the `t` of `useTranslation('cards', options)`. */
+  const renderWithTranslate = (
+    useTranslationHook: (
+      namespace: string,
+      options?: { keyPrefix?: string }
+    ) => { t: unknown },
+    TransComponent: (props: never) => ReactElement | null,
+    props: TransTestProps,
+    keyPrefix?: string
+  ): string => {
+    const TransWithTranslate = () => {
+      const { t } = useTranslationHook('cards', { keyPrefix });
+
+      return <TransComponent {...({ ...props, t } as never)} />;
+    };
+
+    return renderToStaticMarkup(
+      <upstream.I18nextProvider i18n={upstreamInstance}>
+        <TransWithTranslate />
+      </upstream.I18nextProvider>
+    );
+  };
+
+  it.each<[string, TransTestProps, string | undefined]>([
+    [
+      'the namespace of the `t` prop',
+      {
+        i18nKey: 'rich',
+        values: { name: 'Intlayer' },
+        components: { bold: <strong /> },
+      },
+      undefined,
+    ],
+    [
+      'the key prefix of the `t` prop',
+      { i18nKey: 'title', children: ['x', <b>y</b>] },
+      'section',
+    ],
+  ])('reads %s like react-i18next', (_label, props, keyPrefix) => {
+    expect(
+      renderWithTranslate(
+        useTranslation as never,
+        Trans as never,
+        props,
+        keyPrefix
+      )
+    ).toBe(
+      renderWithTranslate(
+        upstream.useTranslation as never,
+        upstream.Trans as never,
+        props,
+        keyPrefix
+      )
+    );
+  });
+
+  it('renders the message of the `t` namespace, not the default one', () => {
+    expect(
+      renderWithTranslate(useTranslation as never, Trans as never, {
+        i18nKey: 'rich',
+        values: { name: 'Intlayer' },
+        components: { bold: <strong /> },
+      })
+    ).toBe('Served by <strong>Intlayer</strong>');
   });
 });

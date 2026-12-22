@@ -40,7 +40,6 @@ const config: IntlayerConfig = {
     /**
      * URL of your application for origin validation.
      */
-    applicationURL: 'http://localhost:3000',
   },
 
   editor: {

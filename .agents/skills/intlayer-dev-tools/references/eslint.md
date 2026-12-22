@@ -1,13 +1,14 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint Plugin | Lint rules for Intlayer
-description: "Catch hardcoded strings, dynamic calls the Intlayer compiler cannot optimize and unused content with eslint-plugin-intlayer, for ESLint and oxlint."
+description: "Catch hardcoded strings, dynamic calls the Intlayer compiler cannot optimize and unused content with eslint-plugin-intlayer, for ESLint, oxlint and bun lint."
 keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Internationalization
@@ -23,6 +24,12 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access reports nested fields and suggests select()"
+  - version: 9.8.5
+    date: 2026-11-22
+    changes: "Add no-node-as-string rule"
   - version: 9.3.1
     date: 2026-08-12
     changes: "Init history"
@@ -35,7 +42,8 @@ author: aymericzip
 
 1. **Hardcoded text** that never made it into a dictionary.
 2. **Dynamic calls** that type-check and run, but that the Intlayer compiler cannot optimize.
-3. **Dead content**: dictionaries and fields nothing in the project reads (opt-in).
+3. **Content used as a string** without `.value`, which breaks the types once the visual editor is enabled.
+4. **Dead content**: dictionaries and fields nothing in the project reads (opt-in).
 
 Unknown dictionary keys, unknown field paths and missing locales are already compile errors, so the plugin does not repeat them.
 
@@ -57,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Requires ESLint 9 or later (flat config). ESLint 10 is supported.
+Requires ESLint 9 or later (flat config). ESLint 10 is supported. `bun lint` requires Bun 1.5 or later.
 
 ## Usage
 
-The plugin runs in both ESLint and [oxlint](https://oxc.rs), the same rules, the same options.
+The plugin runs in ESLint, [oxlint](https://oxc.rs) and [`bun lint`](https://bun.com/docs/lint), the same rules, the same options.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -101,25 +109,54 @@ export default [
     "intlayer/no-raw-text": "warn",
     "intlayer/static-dictionary-key": "error",
     "intlayer/no-dynamic-field-access": "error",
-    "intlayer/enforce-adapter-import": "warn"
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn"
   }
 }
 ```
 
 Two caveats: oxlint's JS plugin support is still alpha, and oxlint does not support custom parsers, so `.vue`, `.svelte`, `.astro` and Angular templates are not linted there. Run oxlint over your JS/TS/JSX files and keep ESLint for the rest.
 
-`no-unused-content` is left out above on purpose: it needs the working directory and the linted file path from the rule context, which the alpha JS plugin bridge does not guarantee. Run it under ESLint.
+`no-unused-content` is left out above on purpose: it needs the working directory and the linted file path from the rule context, which the alpha JS plugin bridge does not guarantee. Run it under ESLint or `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` reads the same `.oxlintrc.json` as oxlint. Every rule runs there, `no-unused-content` included:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+If your project already has an `eslint.config.mjs`, `bun lint` runs it as is, parsers included, so files read by a custom parser (`.vue` with `vue-eslint-parser`, …) are linted too. See [Frameworks](#frameworks). When both files exist, pick one with `--flavor=eslint` or `--flavor=oxlint`.
+
+If `package.json` has a `lint` script, `bun lint` runs that script instead. Set the script to `bun lint`, or pass `--no-script`.
 
   </Tab>
 </Tabs>
 
 ### Configs
 
-| Config          | `no-raw-text`              | `static-dictionary-key` | `no-dynamic-field-access` | `enforce-adapter-import` | `no-unused-content` |
-| --------------- | -------------------------- | ----------------------- | ------------------------- | ------------------------ | ------------------- |
-| `recommended`   | warn                       | error                   | error                     | off                      | off                 |
-| `strict`        | error (+ non-JSX literals) | error                   | error                     | error                    | off                 |
-| `contract-only` | off                        | error                   | error                     | off                      | off                 |
+| Config          | `no-raw-text`              | `static-dictionary-key` | `no-dynamic-field-access` | `no-node-as-string` | `enforce-adapter-import` | `no-unused-content` |
+| --------------- | -------------------------- | ----------------------- | ------------------------- | ------------------- | ------------------------ | ------------------- |
+| `recommended`   | warn                       | error                   | error                     | warn                | off                      | off                 |
+| `strict`        | error (+ non-JSX literals) | error                   | error                     | error               | error                    | off                 |
+| `contract-only` | off                        | error                   | error                     | off                 | off                      | off                 |
 
 `recommended` keeps `no-raw-text` at `warn` on purpose: pointing it at an existing codebase surfaces every untranslated string at once, which should not break your build on day one.
 
@@ -199,12 +236,16 @@ This applies to `useIntlayer`, `getIntlayer` and every compat adapter (`useTrans
 
 Requires the field you read from a dictionary to be statically known.
 
-The compiler removes fields it does not see used. A computed access is invisible to it, so the read can return `undefined` at runtime.
+The compiler cannot tell which key a computed access reads, so it keeps the whole branch in the bundle and leaves its keys un-minified. The access is reported at any depth.
 
 ```typescript
 // ✗ Reported
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -213,8 +254,53 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` declared with select()
 t("hero.title");
 ```
+
+To read content from a runtime value, declare the field with [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/select.md) and call it:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
+```
+
+### `no-node-as-string`
+
+Requires `.value` when content is used as a string. Autofixable.
+
+With `editor.enabled: true`, every field returned by `useIntlayer` / `getIntlayer` is a renderable node (`ReactNode`, `JSX.Element`, `VNode`…), not a string, so the forms below stop type-checking. `.value` is the string in both modes.
+
+```tsx
+const content = useIntlayer("home");
+
+// ✗ Reported
+content.name.toUpperCase();
+<img alt={content.alt} />;
+<h1>{content.title.value}</h1>; // React, Preact, Solid
+
+// ✓ Fine
+content.name.value.toUpperCase();
+<img alt={content.alt.value} />;
+<h1>{content.title}</h1>; // rendered as a node
+<Card title={content.title} />; // component props may accept a node
+html`<h1>${content.title}</h1>`; // tagged templates (Lit) receive the node
+```
+
+It also removes `.value` from a JSX child: `<h1>{content.title.value}</h1>` becomes `<h1>{content.title}</h1>`, so the visual editor can select the text. This applies to React, Next.js, Preact, Solid and React Native.
+
+Covers React, Next.js, Preact, Solid, React Native, Vue (script and `:attr` bindings), Svelte (script and markup `$content` reads), Angular (`content().title`), Lit, vanilla and Astro. `getIntlayer` from `intlayer` and the server adapters return plain strings and are not checked.
 
 ### `enforce-adapter-import`
 
@@ -248,7 +334,7 @@ export default {
 };
 ```
 
-Unlike the other rules, this one cannot answer from the file in front of it, a field is unused only relative to the whole project. On the first content declaration of a lint run it loads your Intlayer configuration, globs the source files that configuration declares (`build.traversePattern`, `compiler.transformPattern`) and runs the same usage analyser that powers `@intlayer/lsp` and the "unused" strikethrough in the VS Code extension. The result is cached for `cacheTtl` milliseconds, so the scan happens once per run rather than once per file.
+Unlike the other rules, this one cannot answer from the file in front of it, a field is unused only relative to the whole project. On the first content declaration of a lint run it loads your Intlayer configuration, globs the source files that configuration declares (`build.traversePattern`, the `code` globs of the content rules) and runs the same usage analyser that powers `@intlayer/lsp` and the "unused" strikethrough in the VS Code extension. The result is cached for `cacheTtl` milliseconds, so the scan happens once per run rather than once per file.
 
 **Options**
 

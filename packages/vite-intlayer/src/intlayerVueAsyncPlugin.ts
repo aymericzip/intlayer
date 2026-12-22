@@ -64,9 +64,10 @@ export const intlayerVueAsyncPlugin = (
 
       // Add 'await' to the function call
       //    Matches: useIntlayer(args) -> await useIntlayer(args)
+      //    Skips a call already awaited: Vue would nest two `withAsyncContext`
       //    Note: Since we aliased the import above, 'useIntlayer' now refers to 'useDictionaryAsync'
       const transformedCode = code.replace(
-        /(\s+|=\s*)useIntlayer\s*\(/g,
+        /(?<!\bawait\s*)(\s+|=\s*)useIntlayer\s*\(/g,
         '$1await useIntlayer('
       );
 

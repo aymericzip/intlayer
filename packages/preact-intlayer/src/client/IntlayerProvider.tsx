@@ -19,6 +19,7 @@ import {
 } from 'preact/hooks';
 import { AnalyticsProvider } from '../analytics/AnalyticsProvider';
 import { EditorProvider } from '../editor/EditorProvider';
+import { useDeferredLocale } from './useDeferredLocale';
 import { getLocaleInStorage, setLocaleInStorage } from './useLocaleStorage';
 
 type IntlayerValue = {
@@ -124,7 +125,8 @@ export const IntlayerProviderContent: FunctionComponent<
 
   const setLocale = setLocaleProp ?? setLocaleBase;
 
-  const resolvedLocale = localeResolver(activeLocale);
+  // The current page stays until the dynamic dictionaries of the new locale load
+  const resolvedLocale = localeResolver(useDeferredLocale(activeLocale));
 
   // Stable value so a parent re-render does not re-render every consumer
   const contextValue = useMemo<IntlayerValue>(

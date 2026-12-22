@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 9
 title: "SvelteKit i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no SvelteKit: roteamento por locale com hooks, conteúdo traduzido em funções load e componentes, hreflang e sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Executar o proxy de locale em `hooks.server.ts` com `createIntlayerWebProxyHandler` e atualizar o guia para o SvelteKit 3"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Usar regras de conteúdo em vez de `contentDir` e `compiler.output`"
@@ -136,7 +139,6 @@ Para começar, crie um novo projeto SvelteKit. Aqui está a estrutura final que 
 │   ├── app.html
 │   ├── hooks.server.ts
 │   ├── lib
-│   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
 │   ├── params.ts                 # SvelteKit 2: params/locale.ts
@@ -161,7 +163,6 @@ Para começar, crie um novo projeto SvelteKit. Aqui está a estrutura final que 
 ├── static
 │   ├── favicon.svg
 │   └── robots.txt
-├── svelte.config.js
 ├── tsconfig.json
 └── vite.config.ts
 ```
@@ -258,14 +259,20 @@ export default config;
 Atualize seu `vite.config.ts` para incluir o plugin Intlayer. Este plugin gerencia a transpiração dos seus arquivos de conteúdo.
 
 ```typescript fileName="vite.config.ts"
+import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer(), sveltekit()], // a ordem importa, Intlayer deve ser colocado antes do SvelteKit
+  plugins: [
+    intlayer(), // a ordem importa, Intlayer deve ser colocado antes do SvelteKit
+    sveltekit({ adapter: adapter() }), // SvelteKit 3: as opções do svelte.config.js
+  ],
 });
 ```
+
+> O SvelteKit 3 lê as suas opções (`adapter`, `prerender`…) em `sveltekit({...})` e recusa um arquivo `svelte.config.js`, e o `tsconfig.json` estende `$app/tsconfig`. Com o SvelteKit 2, mantenha as opções no `svelte.config.js`, chame `sveltekit()` sem argumento e estenda `./.svelte-kit/tsconfig.json`.
 
 </Step>
 <Step number={5} title="Declare Seu Conteúdo">
@@ -325,8 +332,6 @@ Os passos a seguir mostram como configurar o roteamento baseado em locale no Sve
 └─── src
     ├── app.d.ts                  # Definir o tipo de locale
     ├── hooks.server.ts           # Gerenciar o roteamento do locale
-    ├── lib
-    │   └── getLocale.ts          # Verificar o locale a partir do header, cookies
     ├── params.ts                 # Definir o parâmetro do locale (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # Envolver em um grupo de rotas para definir o locale
@@ -343,95 +348,91 @@ Os passos a seguir mostram como configurar o roteamento baseado em locale no Sve
 </Step>
 <Step number={8} title="Gerenciar a Detecção de Locale no Lado do Servidor">
 
-No SvelteKit, o servidor precisa saber o locale do usuário para renderizar o conteúdo correto durante o SSR. Usamos `hooks.server.ts` para detectar o locale a partir da URL ou dos cookies.
+O servidor precisa do locale para renderizar o conteúdo correto durante o SSR. O prefixo da URL decide: `/fr/about` é exibido em francês, tanto para os visitantes quanto para os crawlers. Para uma URL sem prefixo, o proxy do Intlayer lê o locale salvo (cookie) ou o header `Accept-Language` e redireciona, por exemplo de `/about` para `/fr/about` para um visitante francês.
 
-Crie ou modifique `src/hooks.server.ts`:
+O plugin Vite `intlayer()` executa esse proxy no servidor de desenvolvimento. No servidor de produção, execute-o em `src/hooks.server.ts` com `createIntlayerWebProxyHandler`:
 
 ```typescript fileName="src/hooks.server.ts"
-import type { Handle } from "@sveltejs/kit";
-import { getLocalizedUrl } from "intlayer";
-import { getLocale } from "$lib/getLocale";
-
-export const handle: Handle = async ({ event, resolve }) => {
-  const detectedLocale = getLocale(event);
-
-  // Verifica se o caminho atual já começa com uma localidade (ex: /fr, /en)
-  const pathname = event.url.pathname;
-  const targetPathname = getLocalizedUrl(pathname, detectedLocale);
-
-  // Se NÃO houver localidade presente na URL (ex: usuário visita "/"), redireciona
-  if (targetPathname !== pathname) {
-    return new Response(undefined, {
-      headers: { Location: targetPathname },
-      status: 307, // Redirecionamento temporário
-    });
-  }
-
-  return resolve(event, {
-    transformPageChunk: ({ html }) => html.replace("%lang%", detectedLocale),
-  });
-};
-```
-
-Em seguida, crie um helper para obter a localidade do usuário a partir do evento da requisição:
-
-```typescript fileName="src/lib/getLocale.ts"
+import { building, dev } from "$app/env";
+import * as builtConfiguration from "@intlayer/config/built";
+import type { Handle } from "@sveltejs/kit/hooks";
 import {
   defaultLocale,
-  getLocaleFromStorageServer,
-  localeDetector,
-  type Locale,
+  getHTMLTextDir,
+  getLocaleFromPath,
+  getLocaleLang,
 } from "intlayer";
-import type { RequestEvent } from "@sveltejs/kit";
+import { createIntlayerWebProxyHandler } from "vite-intlayer/web-proxy-handler";
 
-/**
- * Obtém a localidade do usuário a partir do evento de requisição.
- * Esta função é usada no hook `handle` em `src/hooks.server.ts`.
- *
- * Primeiro, tenta obter a localidade do armazenamento do Intlayer (cookies ou cabeçalhos personalizados).
- * Se a localidade não for encontrada, recorre à negociação "Accept-Language" do navegador.
- *
- * @param event - O evento de requisição do SvelteKit
- * @returns A localidade do usuário
- */
-export const getLocale = (event: RequestEvent): Locale => {
-  // Tenta obter a localidade do armazenamento do Intlayer (Cookies ou cabeçalhos)
-  const storedLocale = getLocaleFromStorageServer({
-    // Acesso aos cookies do SvelteKit
-    getCookie: (name: string) => event.cookies.get(name) ?? null,
-    // Acesso aos headers do SvelteKit
-    getHeader: (name: string) => event.request.headers.get(name) ?? null,
-  });
+type ProxyConfiguration = Parameters<
+  typeof createIntlayerWebProxyHandler
+>[0]["configuration"];
 
-  if (storedLocale) {
-    return storedLocale;
+const runIntlayerProxy = createIntlayerWebProxyHandler({
+  // Configuração buildada do seu projeto (sem segredos)
+  configuration: builtConfiguration as unknown as ProxyConfiguration,
+  isDevServer: dev,
+  // Os endpoints do servidor não recebem prefixo de locale
+  ignore: (request) => request.url?.startsWith("/api/"),
+});
+
+export const handle: Handle = async ({ event, resolve }) => {
+  let proxyHeaders = new Headers();
+
+  // Uma página pré-renderizada é renderizada uma única vez para todos os visitantes: só a URL decide o locale
+  if (!building) {
+    const outcome = runIntlayerProxy({
+      url: event.url,
+      headers: event.request.headers,
+    });
+
+    // Redirecionamento de locale, ex. "/about" → "/fr/about"
+    if (outcome.kind === "response") return outcome.response;
+    proxyHeaders = outcome.headers;
   }
 
-  // Recurso de fallback para a negociação "Accept-Language" do navegador
-  const negotiatorHeaders: Record<string, string> = {};
+  // O prefixo da URL vence: "/fr" é exibido em francês, mesmo para um crawler sem cookie
+  const locale = getLocaleFromPath(event.url.pathname) ?? defaultLocale;
+  event.locals.locale = locale;
 
-  // Converte o objeto Headers do SvelteKit para um Record<string, string> simples
-  event.request.headers.forEach((value, key) => {
-    negotiatorHeaders[key] = value;
+  // <html lang dir> do src/app.html
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) =>
+      html
+        .replace("%lang%", getLocaleLang(locale))
+        .replace("%dir%", getHTMLTextDir(locale)),
   });
 
-  // Verifica a localidade a partir do header `Accept-Language`
-  const userFallbackLocale = localeDetector(negotiatorHeaders);
-
-  if (userFallbackLocale) {
-    return userFallbackLocale;
+  // Set-Cookie do locale resolvido pelo proxy
+  for (const [name, value] of proxyHeaders) {
+    response.headers.append(name, value);
   }
 
-  // Retorna a localidade padrão se nenhuma correspondência for encontrada
-  return defaultLocale;
+  return response;
 };
 ```
 
-> `getLocaleFromStorageServer` verificará o locale a partir do header ou cookie dependendo da sua configuração. Veja [Configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md) para mais detalhes.
+Depois adicione os placeholders `%lang%` e `%dir%` em `src/app.html`:
+
+```html fileName="src/app.html"
+<!doctype html>
+<html lang="%lang%" dir="%dir%">
+  <head>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
+```
+
+> O proxy segue a seção `routing` da sua configuração (modo de prefixo, armazenamento em cookie ou header). Veja [Configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
 
 - [Configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
-> A função `localeDetector` tratará o header `Accept-Language` e retornará a melhor correspondência.
+> SvelteKit 2: importe `Handle` de `@sveltejs/kit`, e `building` e `dev` de `$app/environment`.
+
+> Com o `adapter-node`, as páginas pré-renderizadas são servidas como arquivos estáticos antes de `handle` rodar: o proxy só se aplica às outras URLs.
 
 Se o locale não estiver configurado, queremos retornar um erro 404. Para facilitar, podemos criar uma função `match` para verificar se o locale é válido:
 
@@ -440,11 +441,10 @@ Se o locale não estiver configurado, queremos retornar um erro 404. Para facili
 
 ```ts fileName="src/params.ts"
 import { defineParams } from "@sveltejs/kit/params";
-import { locales, type Locale } from "intlayer";
+import { locales } from "intlayer";
 
 export const params = defineParams({
-  locale: (param) =>
-    locales.includes(param as Locale) ? (param as Locale) : undefined,
+  locale: (param) => locales.find((locale) => locale === param),
 });
 ```
 
@@ -496,29 +496,25 @@ Para o arquivo `+layout.svelte`, podemos remover tudo, para manter apenas conte�
 Em seguida, crie uma nova página e layout dentro do grupo `[[locale=locale]]`:
 
 ```ts fileName="src/routes/[[locale=locale]]/+layout.ts"
-import type { Load } from "@sveltejs/kit";
-import { defaultLocale, type Locale } from "intlayer";
+import { defaultLocale } from "intlayer";
+import type { LayoutLoad } from "./$types";
 
 export const prerender = true;
 
-// Use o tipo genérico Load
-export const load: Load = ({ params }) => {
-  const locale: Locale = (params.locale as Locale) ?? defaultLocale;
-
-  return {
-    locale,
-  };
-};
+export const load: LayoutLoad = ({ params }) => ({
+  // "params.locale" é um locale declarado, validado por src/params.ts
+  locale: params.locale ?? defaultLocale,
+});
 ```
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { untrack } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
-	import type { LayoutData } from './$types';
+	import type { LayoutProps } from './$types';
 
-	let { children, data }: { children: Snippet, data: LayoutData } = $props();
+	let { children, data }: LayoutProps = $props();
 
 	// Inicializar o Intlayer com a locale da rota
 	const intlayer = setupIntlayer(untrack(() => data.locale));
@@ -599,6 +595,24 @@ Para SEO, é recomendado prefixar suas rotas com a localidade (ex: `/en/about`, 
 </a>
 ```
 
+O SvelteKit 3 removeu o alias `$lib`. Para importar o componente, declare um subpath import `#lib` no `package.json` (SvelteKit 2: `$lib/components/LocalizedLink.svelte`):
+
+```json fileName="package.json"
+{
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
+```
+
+```svelte fileName="src/routes/[[locale=locale]]/Header.svelte"
+<script lang="ts">
+  import LocalizedLink from "#lib/components/LocalizedLink.svelte";
+</script>
+
+<LocalizedLink href="/about">Sobre</LocalizedLink>
+```
+
 Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
 
 <Tabs group="localized-link">
@@ -666,7 +680,8 @@ Para permitir que os usuários mudem de idioma, atualize a URL.
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
       const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
-      goto(localizedPath);
+      // Mantém a posição do scroll e o foco (SvelteKit 2: noScroll: true, keepFocus: true)
+      goto(localizedPath, { reset: false });
     },
   });
 </script>
@@ -696,7 +711,7 @@ Para permitir que os usuários mudem de idioma, atualize a URL.
 </Step>
 <Step number={11} title="Adicionar proxy backend" isOptional={true}>
 
-Para adicionar um proxy backend à sua aplicação SvelteKit, você pode usar a função `intlayerProxy` fornecida pelo plugin `vite-intlayer`. Este plugin detectará automaticamente a melhor localidade para o usuário com base na URL, cookies e preferências de idioma do navegador.
+O plugin `intlayer()` executa o proxy de locale nos servidores de desenvolvimento e de preview do Vite, e o `hooks.server.ts` o executa em produção (passo 8). Para deixar algumas requisições intactas, como as suas rotas de API, passe uma função `ignore` aos dois:
 
 > Desde o Intlayer v9, `intlayerProxy()` está agrupado diretamente no plugin `intlayer()` e habilitado por padrão através da opção `routing.enableProxy` (`true` por padrão). Registrá-lo separadamente, como mostrado abaixo, agora é opcional, é mantido para compatibilidade retroativa e para configurações que precisam controlar a ordem dos plugins. Configure `routing.enableProxy: false` para desativar. Consulte as [notas de lançamento da v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/releases/v9.md).
 

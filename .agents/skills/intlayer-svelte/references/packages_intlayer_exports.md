@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-08-23
+updatedAt: 2026-12-21
 priority: 5
 title: intlayer Package Documentation
 description: The core package of Intlayer, providing the base functions and types for internationalization.
@@ -15,6 +15,12 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remove the deprecated exports"
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Use `await getIntlayer` instead of the deprecated `getIntlayerAsync`"
   - version: 9.4.0
     date: 2026-08-23
     changes: "Document getIntlayer, getIntlayerAsync, getDictionary and getDictionaryAsync"
@@ -59,13 +65,11 @@ Import:
 import "intlayer";
 ```
 
-| Variable           | Type                   | Description                                                                              | Related Doc                                                                                                             |
-| ------------------ | ---------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | The Intlayer configuration object.                                                       | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | Returns the Intlayer configuration object. (**Deprecated**: Use `configuration` instead) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | The list of all supported locales.                                                       | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | The list of all required locales.                                                        | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | The default locale.                                                                      | -                                                                                                                       |
+| Variable          | Type        | Description                        | Related Doc |
+| ----------------- | ----------- | ---------------------------------- | ----------- |
+| `locales`         | `Locales[]` | The list of all supported locales. | -           |
+| `requiredLocales` | `Locales[]` | The list of all required locales.  | -           |
+| `defaultLocale`   | `Locales`   | The default locale.                | -           |
 
 ### Types
 
@@ -78,7 +82,6 @@ import "intlayer";
 | Type                  | Description                                                       |
 | --------------------- | ----------------------------------------------------------------- |
 | `Dictionary`          | The dictionary type used to define the structure of a dictionary. |
-| `DeclarationContent`  | (**Deprecated**) Use `Dictionary<T>` instead.                     |
 | `IntlayerConfig`      | The type defining the Intlayer configuration.                     |
 | `ContentNode`         | A node in the dictionary content.                                 |
 | `Locale`              | The type representing a locale.                                   |
@@ -93,21 +96,20 @@ Import:
 import "intlayer";
 ```
 
-| Function                 | Type       | Description                                                                                                       | Related Doc                                                                                                                 |
-| ------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `t` / `getTranslation`   | `Function` | Picks content based on the current locale.                                                                        | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/translation.md)                      |
-| `enu` / `getEnumeration` | `Function` | Picks content based on a quantity.                                                                                | [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/enumeration.md)                      |
-| `cond` / `getCondition`  | `Function` | Picks content based on a boolean condition.                                                                       | [condition](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/condition.md)                          |
-| `gender`                 | `Function` | Picks content based on a gender.                                                                                  | [gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/gender.md)                                |
-| `insert`                 | `Function` | Inserts values into a content string.                                                                             | [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/insertion.md)                          |
-| `nest` / `getNesting`    | `Function` | Nests another dictionary.                                                                                         | [nesting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/nesting.md)                              |
-| `md`                     | `Function` | Processes markdown content.                                                                                       | [markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/markdown.md)                            |
-| `html`                   | `Function` | Processes HTML content.                                                                                           | [html](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/html.md)                                    |
-| `file`                   | `Function` | Handles file content.                                                                                             | [file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/file.md)                                    |
-| `getDictionary`          | `Function` | Processes objects that look like dictionaries (key, content). It processes `t()` translations, enumerations, etc. | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getDictionary.md)           |
-| `getDictionaryAsync`     | `Function` | Loads a single locale chunk of a dictionary from a per-locale loader map, then processes it.                      | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getDictionaryAsync.md) |
-| `getIntlayer`            | `Function` | Based on `getDictionary`, but injects an optimized version of the dictionary from the generated declaration.      | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | Async counterpart of `getIntlayer`, loading only the requested locale. For metadata, loaders, server functions.   | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getIntlayerAsync.md)     |
+| Function                 | Type       | Description                                                                                                                                                    | Related Doc                                                                                                                 |
+| ------------------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `t` / `getTranslation`   | `Function` | Picks content based on the current locale.                                                                                                                     | [translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/translation.md)                      |
+| `enu` / `getEnumeration` | `Function` | Picks content based on a quantity.                                                                                                                             | [enumeration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/enumeration.md)                      |
+| `cond` / `getCondition`  | `Function` | Picks content based on a boolean condition.                                                                                                                    | [condition](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/condition.md)                          |
+| `gender`                 | `Function` | Picks content based on a gender.                                                                                                                               | [gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/gender.md)                                |
+| `insert`                 | `Function` | Inserts values into a content string.                                                                                                                          | [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/insertion.md)                          |
+| `nest` / `getNesting`    | `Function` | Nests another dictionary.                                                                                                                                      | [nesting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/nesting.md)                              |
+| `md`                     | `Function` | Processes markdown content.                                                                                                                                    | [markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/markdown.md)                            |
+| `html`                   | `Function` | Processes HTML content.                                                                                                                                        | [html](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/html.md)                                    |
+| `file`                   | `Function` | Handles file content.                                                                                                                                          | [file](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/file.md)                                    |
+| `getDictionary`          | `Function` | Processes objects that look like dictionaries (key, content). It processes `t()` translations, enumerations, etc.                                              | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getDictionary.md)           |
+| `getDictionaryAsync`     | `Function` | Loads a single locale chunk of a dictionary from a per-locale loader map, then processes it.                                                                   | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getDictionaryAsync.md) |
+| `getIntlayer`            | `Function` | Based on `getDictionary`, but injects an optimized version of the dictionary from the generated declaration. Can be awaited to load only the requested locale. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/intlayer/getIntlayer.md)               |
 
 ### Localization Utilities
 
@@ -141,12 +143,12 @@ Import:
 import "intlayer";
 ```
 
-| Function               | Type       | Description                             |
-| ---------------------- | ---------- | --------------------------------------- |
-| `getBrowserLocale`     | `Function` | Detects the browser's preferred locale. |
-| `getCookie`            | `Function` | Retrieves a cookie value.               |
-| `getLocaleFromStorage` | `Function` | Retrieves the locale from storage.      |
-| `setLocaleInStorage`   | `Function` | Saves the locale to storage.            |
+| Function                                                    | Type       | Description                             |
+| ----------------------------------------------------------- | ---------- | --------------------------------------- |
+| `getBrowserLocale`                                          | `Function` | Detects the browser's preferred locale. |
+| `getCookie`                                                 | `Function` | Retrieves a cookie value.               |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | Retrieves the locale from storage.      |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | Saves the locale to storage.            |
 
 ### Formatters
 

@@ -1,72 +1,144 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import { getPrefix, localeMap } from "intlayer";
-import { useIntlayer } from "astro-intlayer";
+import { useIntlayer, useLocale } from 'astro-intlayer';
+import {
+  getLocalizedUrl,
+  getPathWithoutLocale,
+  getPrefix,
+  localeMap,
+} from 'intlayer';
+import Header from '../../components/layout/Header.astro';
+import Hero from '../../components/layout/Hero.astro';
+import SeoTags from '../../components/layout/SeoTags.astro';
+import TableOfContents from '../../components/layout/TableOfContents.astro';
+import FeatureCard from '../../components/ui/FeatureCard.astro';
+import { AnalyticsDemo } from '../../features/analytics/AnalyticsDemo';
+import CompatDemo from '../../features/compat/CompatDemo.astro';
+import { CollectionsDemo } from '../../features/collections/CollectionsDemo';
+import { ContentFilesDemo } from '../../features/contentFiles/ContentFilesDemo';
+import { DatabaseDemo } from '../../features/database/DatabaseDemo';
+import EditorCard from '../../features/editor/EditorCard.astro';
+import { ExperimentsDemo } from '../../features/experiments/ExperimentsDemo';
+import { FlagsDemo } from '../../features/flags/FlagsDemo';
+import { FormattingDemo } from '../../features/formatting/FormattingDemo';
+import { HtmlDemo } from '../../features/html/HtmlDemo';
+import { ImportModesDemo } from '../../features/importModes/ImportModesDemo';
+import LiveCard from '../../features/live/LiveCard.astro';
+import { LocaleDemo } from '../../features/locale/LocaleDemo';
+import { MarkdownDemo } from '../../features/markdown/MarkdownDemo';
+import { ContentNodesDemo } from '../../features/nodes/ContentNodesDemo';
+import { VariantsDemo } from '../../features/variants/VariantsDemo';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
-export const getStaticPaths = () => localeMap(({locale} )=> ( { params: { locale: getPrefix(locale).localePrefix } }))
+/**
+ * One page per locale, pre-rendered at build time: `/` for English (the
+ * default locale has no prefix), `/fr`, `/he-IL`… The rest parameter is
+ * `undefined` for the default locale.
+ */
+export const getStaticPaths = () =>
+  localeMap(({ locale }) => ({
+    params: { locale: getPrefix(locale).localePrefix },
+  }));
 
-const { title, subtitle, description, exploreFrameworks, metadata } = useIntlayer("home");
-
-const frameworks = [
-  { slug: "react",   name: "React",      pkg: "react-intlayer",   logo: "/frameworks/Reactjs.svg", color: "#61dafb" },
-  { slug: "vue",     name: "Vue",         pkg: "vue-intlayer",      logo: "/frameworks/Vuejs.svg",   color: "#42b883" },
-  { slug: "svelte",  name: "Svelte",      pkg: "svelte-intlayer",   logo: "/frameworks/Svelte.svg",  color: "#ff3e00" },
-  { slug: "solid",   name: "Solid",       pkg: "solid-intlayer",    logo: "/frameworks/Solid.svg",   color: "#446b9e" },
-  { slug: "preact",  name: "Preact",      pkg: "preact-intlayer",   logo: "/frameworks/Preact.svg",  color: "#673ab8" },
-  { slug: "lit",     name: "Lit",         pkg: "lit-intlayer",      logo: "/frameworks/Lit.svg",     color: "#324fff" },
-  { slug: "vanilla", name: "Vanilla JS",  pkg: "vanilla-intlayer",  logo: "/frameworks/Vanilla.svg", color: "#f7df1e" },
-];
+// Locale resolved from the URL by the `astro-intlayer` middleware
+const { locale } = useLocale();
+// Read on the server: this HTML ships the text, not the dictionary
+const { metadata, hero, footer } = useIntlayer('showcase');
+// Props typed `string` (`<title>`, `<meta>`) read the text of the node
+const title = metadata.title.value;
+const description = hero.description.value;
+// `/fr/` (the built file is `fr/index.html`) → `/fr`, the canonical form
+const pathname = getLocalizedUrl(
+  getPathWithoutLocale(Astro.url.pathname),
+  locale
+);
 ---
 
-<Layout
-  title={metadata.title}
-  description={metadata.description}
-  keywords={metadata.keywords}
->
-  <div class="hero">
-    <div class="hero-badge">i18n boilerplate</div>
-    <h1>{title}</h1>
-    <p class="subtitle">{subtitle}</p>
-    <p class="description">{description}</p>
-  </div>
+<BaseLayout title={title} description={description}>
+  <SeoTags slot="head" title={title} description={description} />
 
-  <section>
-    <p class="section-label">{exploreFrameworks}</p>
-    <div class="grid">
-      {
-        frameworks.map((fw) => (
-          <a
-            href={`/${fw.slug}`}
-            class="card"
-            style={`--accent: ${fw.color}`}
-          >
-            <img src={fw.logo} alt={fw.name} width="44" height="44" class="fw-logo" />
-            <div class="fw-info">
-              <span class="fw-name">{fw.name}</span>
-              <span class="fw-pkg">{fw.pkg}</span>
-            </div>
-          </a>
-        ))
-      }
+  <div class="min-h-screen">
+    <Header />
+
+    {/* One ruled sheet, as on intlayer.org: between two vertical hairlines */}
+    <div class="mx-auto max-w-7xl border-border min-[80rem]:border-x">
+      <Hero />
+
+      <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <aside class="hidden border-e border-border lg:block">
+          <div class="sticky top-14 p-4">
+            <TableOfContents />
+          </div>
+        </aside>
+
+        {/*
+          Each demo is a React island, rendered here at build time. Its
+          directive says when it hydrates: `client:visible` loads its
+          JavaScript once it scrolls into view, `client:idle` as soon as the
+          browser is idle, for demos that must run before they are seen.
+        */}
+        <main class="min-w-0">
+          <FeatureCard id="locale">
+            <LocaleDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="nodes">
+            <ContentNodesDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="markdown">
+            <MarkdownDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="html">
+            <HtmlDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="formatting">
+            <FormattingDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="variants">
+            <VariantsDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="collections">
+            <CollectionsDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="importModes">
+            {/* Hydrating on view shows the dictionary chunks load on demand */}
+            <ImportModesDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="live">
+            <LiveCard />
+          </FeatureCard>
+          <FeatureCard id="editor">
+            <EditorCard />
+          </FeatureCard>
+          <FeatureCard id="flags">
+            <FlagsDemo client:visible transition:persist locale={locale} pathname={pathname} />
+          </FeatureCard>
+          <FeatureCard id="experiments">
+            <ExperimentsDemo
+              client:visible
+              transition:persist
+              locale={locale}
+              pathname={pathname}
+            />
+          </FeatureCard>
+          <FeatureCard id="analytics">
+            {/* `client:idle`: the visit log records the page view on load */}
+            <AnalyticsDemo client:idle transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="database">
+            <DatabaseDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="contentFiles">
+            <ContentFilesDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="compat">
+            {/* Rendered by Astro; the counter is a custom element island */}
+            <CompatDemo />
+          </FeatureCard>
+        </main>
+      </div>
+
+      <footer class="px-6 py-8 font-mono text-xs text-neutral sm:px-10">
+        {footer}
+      </footer>
     </div>
-  </section>
-</Layout>
-
-<style>
-  .hero { text-align: center; padding: 3.5rem 0 3rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-  .hero-badge { display: inline-flex; align-items: center; padding: 0.25rem 0.875rem; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3); border-radius: 999px; color: #818cf8; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
-  h1 { font-size: 2.625rem; font-weight: 800; margin: 0; letter-spacing: -0.03em; color: #e2e8f0; line-height: 1.15; }
-  .subtitle { font-size: 1.0625rem; color: #64748b; margin: 0; font-weight: 500; }
-  .description { max-width: 520px; color: #475569; line-height: 1.7; margin: 0; font-size: 0.9375rem; }
-  .section-label { font-size: 0.75rem; font-weight: 600; color: #334155; text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 1rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.875rem; }
-  .card { display: flex; flex-direction: column; align-items: center; gap: 0.875rem; padding: 1.5rem 1rem 1.25rem; background: #0e1525; border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; text-decoration: none; color: #c8d3e8; transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s; position: relative; overflow: hidden; }
-  .card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%); opacity: 0; transition: opacity 0.3s; }
-  .card:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.5); text-decoration: none; color: #e2e8f0; }
-  .card:hover::before { opacity: 1; }
-  .fw-logo { width: 44px; height: 44px; object-fit: contain; position: relative; z-index: 1; }
-  .fw-info { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; position: relative; z-index: 1; }
-  .fw-name { font-size: 0.9375rem; font-weight: 700; letter-spacing: -0.01em; }
-  .fw-pkg { font-size: 0.6875rem; color: #334155; font-family: ui-monospace, "Cascadia Code", monospace; }
-  .card:hover .fw-pkg { color: color-mix(in srgb, var(--accent) 60%, #64748b); }
-</style>
+  </div>
+</BaseLayout>

@@ -1,8 +1,11 @@
 'use client';
 
-import { loadDynamicDictionary } from '@intlayer/core/dictionaryManipulator';
+import {
+  loadDynamicDictionary,
+  readMaybeGetter,
+} from '@intlayer/core/dictionaryManipulator';
 import { resolveInterpreterLocale } from '@intlayer/core/interpreter';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   LocalesValues,
@@ -22,11 +25,12 @@ export const useDictionaryAsync = async <
   const L extends LocalesValues = DeclaredLocales,
 >(
   dictionaryPromise: StrictModeLocaleMap<() => Promise<T>>,
-  locale?: L
+  locale?: MaybeGetter<L>
 ): Promise<T> => {
   // Read before the first `await`: a hook only runs synchronously in render
   const { locale: currentLocale } = useContext(IntlayerClientContext) ?? {};
-  const localeTarget = locale ?? currentLocale ?? resolveInterpreterLocale();
+  const localeTarget =
+    readMaybeGetter(locale) ?? currentLocale ?? resolveInterpreterLocale();
 
   const dictionary = (await loadDynamicDictionary(
     dictionaryPromise,

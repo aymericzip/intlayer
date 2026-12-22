@@ -1,3 +1,4 @@
+import type { CallerDescriptor } from '@intlayer/config/callers';
 import type { NavigationAlias } from '@intlayer/config/navigationAliases';
 import type { AstroIntegration } from 'astro';
 
@@ -38,6 +39,14 @@ export type IntlayerIntegrationOptions = {
    * ```
    */
   navigation?: boolean | readonly NavigationAlias[];
+
+  /**
+   * Callers of compat adapters, so the build binds and purges the dictionaries
+   * they read. Those of the installed adapters (`@intlayer/i18next`,
+   * `@intlayer/react-i18next`…) are added automatically: only an adapter the
+   * project root cannot resolve, or your own wrapper, has to be listed.
+   */
+  compatCallers?: CallerDescriptor[];
 };
 
 /**

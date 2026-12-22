@@ -5,3 +5,8 @@
 /.react-router/
 /build/
 /.intlayer/
+
+# Local env files: they hold the secrets of the project
+.env
+.env.*
+!.env.example

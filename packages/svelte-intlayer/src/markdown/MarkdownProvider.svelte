@@ -1,49 +1,50 @@
 <script lang="ts">
+import type { ComponentType, Snippet } from 'svelte';
 import type { HTMLComponents } from '../html/types';
-import { compileMarkdown } from './compiler';
-import { setMarkdownContext } from './context';
+import { compileMarkdown, type ParsedMarkdown } from './compiler';
+import { type MarkdownProviderOptions, setMarkdownContext } from './context';
 
-export const components: HTMLComponents<'permissive', {}> | undefined =
-  undefined;
-export const wrapper: string | import('svelte').ComponentType | undefined =
-  undefined;
-export const forceBlock: boolean | undefined = undefined;
-export const forceInline: boolean | undefined = undefined;
-export const preserveFrontmatter: boolean | undefined = undefined;
-export const tagfilter: boolean | undefined = undefined;
+type MarkdownProviderProps = MarkdownProviderOptions & {
+  /** Component overrides for the Markdown tags, applied to every render below. */
+  components?: HTMLComponents<'permissive', {}>;
+  /** Element or component wrapping the rendered Markdown. */
+  wrapper?: string | ComponentType;
+  /**
+   * Replaces the built-in renderer. Receives the Markdown source. A method, so
+   * renderers typing their parameters more narrowly are still accepted.
+   */
+  renderMarkdown?(
+    markdown: string,
+    options?: MarkdownProviderOptions,
+    components?: HTMLComponents<'permissive', {}>,
+    wrapper?: string | ComponentType
+  ): string | Promise<string>;
+  children?: Snippet;
+};
 
-let customRenderMarkdown:
-  | ((
-      markdown: string,
-      options?: any,
-      components?: HTMLComponents<'permissive', {}>,
-      wrapper?: string | import('svelte').ComponentType
-    ) => string | Promise<string>)
-  | undefined;
-
-export { customRenderMarkdown as renderMarkdown };
-
-$: baseOptions = {
+const {
   components,
   wrapper,
   forceBlock,
   forceInline,
   preserveFrontmatter,
   tagfilter,
-};
+  renderMarkdown: customRenderMarkdown,
+  children,
+}: MarkdownProviderProps = $props();
 
+/** Reads the props on every call, so renders follow prop changes. */
 const internalRenderMarkdown = (
-  markdown: string,
-  options?: {
-    forceBlock?: boolean;
-    forceInline?: boolean;
-    preserveFrontmatter?: boolean;
-    tagfilter?: boolean;
-  },
+  markdown: string | ParsedMarkdown,
+  options?: MarkdownProviderOptions,
   componentsOverride?: HTMLComponents<'permissive', {}>,
-  wrapperOverride?: string | import('svelte').ComponentType
+  wrapperOverride?: string | ComponentType
 ) => {
-  if (typeof customRenderMarkdown === 'function') {
+  // A custom renderer takes the Markdown source, not a parsed tree
+  if (
+    typeof customRenderMarkdown === 'function' &&
+    typeof markdown === 'string'
+  ) {
     return customRenderMarkdown(
       markdown,
       options,
@@ -52,27 +53,28 @@ const internalRenderMarkdown = (
     );
   }
 
-  const mergedOptions = {
-    forceBlock: options?.forceBlock ?? baseOptions.forceBlock,
-    forceInline: options?.forceInline ?? baseOptions.forceInline,
-    preserveFrontmatter:
-      options?.preserveFrontmatter ?? baseOptions.preserveFrontmatter,
-    tagfilter: options?.tagfilter ?? baseOptions.tagfilter,
-    wrapper: (wrapperOverride || baseOptions.wrapper) as string,
-    forceWrapper: !!(wrapperOverride || baseOptions.wrapper),
+  const resolvedWrapper = wrapperOverride || wrapper;
+
+  return compileMarkdown(markdown, {
+    forceBlock: options?.forceBlock ?? forceBlock,
+    forceInline: options?.forceInline ?? forceInline,
+    preserveFrontmatter: options?.preserveFrontmatter ?? preserveFrontmatter,
+    tagfilter: options?.tagfilter ?? tagfilter,
+    wrapper: resolvedWrapper as string,
+    forceWrapper: !!resolvedWrapper,
     components: {
-      ...baseOptions.components,
+      ...(components ?? {}),
       ...(componentsOverride ?? {}),
     },
-  };
-
-  return compileMarkdown(markdown, mergedOptions) as string;
+  });
 };
 
 setMarkdownContext({
-  components,
+  get components() {
+    return components;
+  },
   renderMarkdown: internalRenderMarkdown,
 });
 </script>
 
-<slot />
+{@render children?.()}

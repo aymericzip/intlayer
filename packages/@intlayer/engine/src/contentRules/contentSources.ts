@@ -1,17 +1,18 @@
 import { existsSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
+import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import {
-  EXCLUDED_PATHS,
-  FILE_EXTENSIONS,
-} from '@intlayer/config/defaultValues';
-import { normalizePath, resolveDirectory } from '@intlayer/config/utils';
+  DEFAULT_DECLARATION_SUFFIX,
+  normalizePath,
+  resolveDirectory,
+} from '@intlayer/config/utils';
 import fg from 'fast-glob';
 import {
   type ExclusionContext,
   getExclusionGlobs,
   isPathExcluded,
 } from './excludedPath';
-import { findRulesForContentFile } from './findContentRule';
+import { findRulesForContentFile, isDeclarationMatch } from './findContentRule';
 import {
   compilePathPattern,
   getStaticDirectory,
@@ -19,7 +20,8 @@ import {
   toGlob,
 } from './pathPattern';
 import {
-  ANY_DECLARATION_PATTERN,
+  getAnyDeclarationPattern,
+  getRulesSuffixes,
   type ResolvedContentRule,
 } from './resolveContentRules';
 
@@ -109,14 +111,17 @@ type DeclarationPath = {
   hasCode: boolean;
 };
 
-const getDeclarationPaths = (rules: ResolvedContentRule[]): DeclarationPath[] =>
+const getDeclarationPaths = (
+  rules: ResolvedContentRule[],
+  projectPattern: string
+): DeclarationPath[] =>
   rules
     .filter(({ index }) => index !== -1)
     .flatMap(({ code, content, exclude, fill }) =>
       [content, ...Object.values(fill)].flatMap((contentPath) =>
         contentPath &&
         contentPath.kind === 'declaration' &&
-        contentPath.path !== ANY_DECLARATION_PATTERN
+        contentPath.path !== projectPattern
           ? [{ contentPath, exclude, hasCode: code !== undefined }]
           : []
       )
@@ -124,7 +129,9 @@ const getDeclarationPaths = (rules: ResolvedContentRule[]): DeclarationPath[] =>
 
 /**
  * Directories content declarations are searched in: the whole project, unless
- * rules without `code` list some with a glob (`/src/**\/*.content.*`).
+ * rules without `code` list some with a glob (`/src/**\/*.content.*`). The
+ * suffix of the whole project (`.content` by default) is searched
+ * everywhere, the one of a more precise rule in the directories of this rule.
  *
  * The declarations next to code outside the project, such as a design system
  * a `code` pattern names, are searched next to that code, as those of a rule
@@ -139,6 +146,8 @@ export const getContentSources = (
   baseDir: string,
   projectExclude: string[] = EXCLUDED_PATHS
 ): ContentSource[] => {
+  const [defaultSuffix = DEFAULT_DECLARATION_SUFFIX] = getRulesSuffixes(rules);
+  const projectPattern = getAnyDeclarationPattern(defaultSuffix);
   const declarationRules = rules.filter(
     ({ content, index }) => index !== -1 && content?.kind === 'declaration'
   );
@@ -147,7 +156,7 @@ export const getContentSources = (
       code === undefined &&
       typeof content?.path === 'string' &&
       content.path.includes('*') &&
-      content.path !== ANY_DECLARATION_PATTERN
+      content.path !== projectPattern
   );
   const rootDirectory = normalizePath(resolve(baseDir));
   const getRelativeDirectory = (directory: string): string =>
@@ -171,13 +180,21 @@ export const getContentSources = (
   if (!isLimited) {
     sources.set(rootDirectory, {
       directory: rootDirectory,
-      pattern: compilePathPattern(ANY_DECLARATION_PATTERN),
+      pattern: compilePathPattern(projectPattern),
       exclude: projectExclude,
     });
   }
 
   // Destinations of the extraction and of the translations are read too
-  for (const { contentPath, exclude, hasCode } of getDeclarationPaths(rules)) {
+  for (const { contentPath, exclude, hasCode } of getDeclarationPaths(
+    rules,
+    projectPattern
+  )) {
+    // Every pattern of a path has its suffix
+    const hasProjectSuffix = contentPath.patterns.every(({ source }) =>
+      source.includes(`${defaultSuffix}.`)
+    );
+
     addPathSources(sources, contentPath, exclude, baseDir, (directory) => {
       if (!hasCode) return isLimited;
       if (isCompiledCode(directory, exclude)) return false;
@@ -185,16 +202,16 @@ export const getContentSources = (
       // The project root already covers the code it holds, unless it leaves
       // out other paths
       return (
-        isLimited || isOutOfProject(directory) || !hasProjectExclusions(exclude)
+        isLimited ||
+        !hasProjectSuffix ||
+        isOutOfProject(directory) ||
+        !hasProjectExclusions(exclude)
       );
     });
   }
 
   return [...sources.values()];
 };
-
-const hasDeclarationExtension = (filePath: string): boolean =>
-  FILE_EXTENSIONS.some((extension) => filePath.endsWith(extension));
 
 /** Where the declarations are searched, and the rules deciding on them. */
 export type DeclarationContext = Pick<ExclusionContext, 'baseDir'> & {
@@ -203,13 +220,20 @@ export type DeclarationContext = Pick<ExclusionContext, 'baseDir'> & {
 };
 
 /**
- * Whether the most precise rule designating a declaration keeps it: a
- * broader one does not take back a file it leaves out.
+ * Whether a file is a declaration the most precise rule designating it keeps:
+ * a broader one does not take back a file it leaves out.
  */
-const isKeptByClosestRule = (
+const isKeptDeclaration = (
   filePath: string,
   { baseDir, rules }: DeclarationContext
-): boolean => findRulesForContentFile(filePath, rules, baseDir).length > 0;
+): boolean => {
+  const [closestMatch] = findRulesForContentFile(filePath, rules, baseDir);
+
+  return (
+    closestMatch !== undefined &&
+    isDeclarationMatch(filePath, closestMatch, rules)
+  );
+};
 
 /**
  * Whether a file is a content declaration of the project.
@@ -221,8 +245,7 @@ export const isContentDeclarationFile = (
   sources: ContentSource[],
   context: DeclarationContext
 ): boolean =>
-  hasDeclarationExtension(filePath) &&
-  isKeptByClosestRule(filePath, context) &&
+  isKeptDeclaration(filePath, context) &&
   sources.some(({ directory, pattern, exclude }) => {
     const relativePath = normalizePath(relative(directory, filePath));
 
@@ -255,7 +278,6 @@ export const listContentDeclarations = async (
 
       return sourceFilePaths.filter(
         (filePath) =>
-          hasDeclarationExtension(filePath) &&
           !isPathExcluded(filePath, {
             baseDir,
             directory,
@@ -266,6 +288,6 @@ export const listContentDeclarations = async (
   );
 
   return [...new Set(filePaths.flat())].filter((filePath) =>
-    isKeptByClosestRule(filePath, context)
+    isKeptDeclaration(filePath, context)
   );
 };

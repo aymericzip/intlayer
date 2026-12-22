@@ -2,13 +2,16 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, extname, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import {
   configurationFilesCandidates,
   getConfiguration,
   searchConfigurationFile,
 } from '@intlayer/config/node';
-import { clearAllCache, normalizePath } from '@intlayer/config/utils';
+import {
+  clearAllCache,
+  hasDeclarationExtension,
+  normalizePath,
+} from '@intlayer/config/utils';
 import { buildComponentFilesList } from '@intlayer/engine/utils';
 import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -310,8 +313,8 @@ const getUnmergedDictionariesCached = (
 // Pattern helpers — derived lazily from the live config.
 // ---------------------------------------------------------------------------
 
-const isContentFile = (uri: string): boolean =>
-  FILE_EXTENSIONS.some((extension) => uri.endsWith(extension));
+const isContentFile = (uri: string, config: WorkspaceConfig | null): boolean =>
+  hasDeclarationExtension(uri, config?.content.rules);
 
 // ---------------------------------------------------------------------------
 // Async I/O helpers
@@ -1050,7 +1053,7 @@ const sendDiagnosticsForDocument = async (
   const analyzableText = getAnalyzableText(uri, text);
   let diagnostics: Diagnostic[] = [];
 
-  if (isContentFile(uri)) {
+  if (isContentFile(uri, config)) {
     diagnostics = clientFeatures.unusedFields
       ? []
       : await computeUnusedFieldDiagnostics(text, absolutePath, config).catch(
@@ -1291,7 +1294,7 @@ connection.onDefinition(async (parameters) => {
   log(`onDefinition — ${shortenedUri} ${position.line}:${position.character}`);
   const config = getProjectConfig(absolutePath);
 
-  if (isContentFile(uri)) {
+  if (isContentFile(uri, config)) {
     // The VS Code extension answers content-file → component navigation with
     // its own provider (DefinitionLinks with an origin range); answering too
     // would list every usage twice.
@@ -1393,7 +1396,7 @@ connection.onReferences(async (parameters: ReferenceParams) => {
   log(`onReferences — ${shortenedUri} ${position.line}:${position.character}`);
   const config = getProjectConfig(absolutePath);
 
-  if (isContentFile(uri)) {
+  if (isContentFile(uri, config)) {
     const locations = await getContentFileUsageLocations(
       text,
       offset,
@@ -1458,7 +1461,7 @@ connection.onHover(async (parameters: HoverParams): Promise<Hover | null> => {
 
   if (!config) return null;
 
-  if (isContentFile(uri)) {
+  if (isContentFile(uri, config)) {
     // Cursor on `key: "..."` declaration
     const key = findKeyInContentFile(text, offset);
 
@@ -1665,7 +1668,7 @@ connection.languages.inlayHint.on(
 
     const config = getProjectConfig(uriToPath(uri));
 
-    if (!config || isContentFile(uri)) return null;
+    if (!config || isContentFile(uri, config)) return null;
 
     const analyzableText = getAnalyzableText(uri, document.getText());
 
@@ -1716,7 +1719,7 @@ documents.onDidSave((event) => {
 
     const config = getProjectConfig(uriToPath(document.uri));
 
-    if (isContentFile(document.uri)) {
+    if (isContentFile(document.uri, config)) {
       scheduleDiagnostics(document.uri, document.getText(), document.version);
     }
   }

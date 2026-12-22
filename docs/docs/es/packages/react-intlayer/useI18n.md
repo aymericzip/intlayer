@@ -172,7 +172,7 @@ Al localizar atributos, accede a los valores de traducción de manera adecuada:
 
 ```html
 <!-- Para atributos de accesibilidad (por ejemplo, aria-label), usa .value ya que se requieren cadenas puras -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## Recursos Adicionales

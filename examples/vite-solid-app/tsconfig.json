@@ -5,7 +5,7 @@
     "useDefineForClassFields": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "module": "ESNext",
-    "skipLibCheck": false,
+    "skipLibCheck": true,
 
     /* Bundler mode */
     "moduleResolution": "bundler",
@@ -23,6 +23,6 @@
     "jsx": "react-jsx",
     "jsxImportSource": "@solidjs/web"
   },
-  "include": ["**/*", ".intlayer/**/*.ts"],
+  "include": ["src", "scripts", "db", "*.config.ts", ".intlayer/types/*.ts"],
   "exclude": ["node_modules", "dist"]
 }

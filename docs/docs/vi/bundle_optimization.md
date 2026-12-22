@@ -93,7 +93,7 @@ Next.js cần plugin `@intlayer/swc`, vì Next.js dùng SWC để build. Từ **
 
 > Plugin này không cài đặt theo mặc định bởi vì nền tảng hỗ trợ (API SWC Plugins) trên Next.js vẫn còn là một thử nghiệm. Do đó sẽ có thay đổi khi nó được cập nhật.
 
-> **Next.js 16.1.0 là phiên bản tối thiểu.** Đây là bản phát hành đầu tiên được xây dựng trên ABI plugin Wasm tương thích tiến của SWC; các bản trước đó từ chối plugin. `withIntlayer` đọc phiên bản Next.js của dự án và đơn giản là không đăng ký plugin nếu thấp hơn 16.1.0, các build đó vẫn thành công, chỉ là chạy mà không có tối ưu hóa bundle.
+> **Cần Next.js 14.2.x, hoặc 15.2.0 trở lên.** Plugin Wasm chỉ tải được trong phiên bản Next.js có SWC hiểu định dạng của nó, nên `@intlayer/swc` kèm một bản build cho mỗi khoảng phiên bản và `withIntlayer` chọn bản phù hợp. Trên các phiên bản khác (dưới 14.2, 15.0 và 15.1), plugin không được đăng ký. Các bản build đó vẫn thành công, chỉ là không có tối ưu hóa bundle.
 
 <Tabs>
  <Tab value="npm">
@@ -371,7 +371,7 @@ export default config;
 
 > Việc minify sẽ bị bỏ qua khi `optimize` là `false`. Khi `editor.enabled` là `true`, quá trình này vẫn chạy nhưng không thực hiện bước đổi tên trường, trình soạn thảo trực quan phân giải các chỉnh sửa thông qua `keyPath`, vì vậy tên trường gốc phải được giữ nguyên.
 
-> Trên Next.js, minify cũng bị bỏ qua khi `@intlayer/swc` không được cài đặt hoặc không thể tải (Next.js dưới 16.1.0). Plugin chính là nửa viết lại các truy cập trong mã nguồn, nên đổi tên từ điển mà thiếu nó sẽ khiến mã của bạn đọc những tên trường không còn tồn tại.
+> Trên Next.js, minify cũng bị bỏ qua khi `@intlayer/swc` không được cài đặt hoặc không thể tải (Next.js < 14.2, 15.0, 15.1). Plugin chính là nửa viết lại các truy cập trong mã nguồn, nên đổi tên từ điển mà thiếu nó sẽ khiến mã của bạn đọc những tên trường không còn tồn tại.
 
 > Sự can thiệp bằng minify đồng thời mất kiểm soát khi tải từ các lệnh gọi JSON ngoại lai của server api khác thông qua thông số gán thiết lập mặc định qua file nguồn `importMode: 'fetch'`, điều này giải quyết và chống phá hỏng liên lạc bằng json của đầu ra máy chủ do nếu app tại máy tính người xài thay danh định gốc trên code sẽ đứt đường tiếp nhận dữ liệu phía cloud.
 

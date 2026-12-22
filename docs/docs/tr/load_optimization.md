@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "Yükleme Optimizasyonu - Dinamik Çevirileri Beklemeden Gösterin"
 description: "Intlayer'ın dinamik sözlükleri erken yükleyerek ilk açılışta, istemci gezinmesinde ve yerel ayar değişiminde yükleme fallback'i olmadan metni nasıl gösterdiğini öğrenin."
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Svelte, Lit, vanilla ve Solid sayfaları hidrasyondan önce sözlüklerini bekler; koleksiyonlar ve varyantlar ön yüklenir"
   - version: 9.10.0
     date: 2026-12-03
     changes: "TanStack Start, React Router, Nuxt ve SolidStart için sunucu tarafından bildirilen chunk ön yüklemeleri eklendi"
@@ -179,6 +182,22 @@ Sözlük chunk'ları ve sayfa kodu aynı anda istenir. İkisi de hazır olduğun
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte, Lit, vanilla ve Solid ilk render'dan önce bekler.** React, Preact ve Vue, bir sözlük yüklenirken sunucunun metnini ekranda tutar. Diğer framework'ler bu metni silerdi; bu yüzden ana dosyanız, HTML'in zaten istediği ilk sayfa sözlüklerini bekler:
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+Bu bekleme, Vite'ın varsayılan `build.target` değerinin desteklediği üst düzey bir `await` kullanır. Daha eski bir target ile (örneğin `es2020`) sayfa hemen render edilir ve metni sözlükler gelince dolar.
+
+**6. Koleksiyonlar ve varyantlar da ön yüklenir.** Her girdinin kendi chunk'ı vardır. Svelte, Lit, vanilla ve Solid uygulamalarında Intlayer, `useIntlayer("hero", { variant: "promo" })` gibi kodunuzda adı geçen girdileri ön yükler. Seçici yalnızca çalışma zamanında biliniyorsa, örneğin `() => ({ variant })`, şunları ön yükler:
+
+- varsa `default` varyantını;
+- yoksa en fazla beş olmak üzere tüm varyantları;
+- koleksiyon öğesi için hiçbir şey: tek bir öğe hiçbir zaman tüm koleksiyonu indirmez.
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ Tarayıcı chunk'ları sayfanın JavaScript'iyle birlikte indirir, bu yüzden hi
 
 **İstemci gezinmesi.** Nuxt ve SolidStart her sayfayı Intlayer'ın sardığı bir `import()` ile yükler; sayfa, sözlükleri hazır olduğunda render edilir. React Router rota modüllerini kendi çalışma zamanıyla yükler: sözlükler rota modülü çalışınca istenir ve bu, gezinmeye bir round trip ekler. React Router bu sırada önceki sayfayı ekranda tuttuğu için fallback gösterilmez.
 
-> Astro sunucuyu istemciden önce build eder, bu yüzden sunucu istemci chunk adlarını bilemez; SvelteKit'te ise henüz sunucu tarafı bildirim yoktur: bu framework'lerin sayfaları eskisi gibi hidrate olur ve sözlükleri island veya sayfa kodu çalışınca indirir.
+> Astro sunucuyu istemciden önce build eder, bu yüzden sunucu istemci chunk adlarını bilemez: sayfaları eskisi gibi hidrate olur ve sözlükleri island kodu çalışınca indirir. SvelteKit'te henüz sunucu tarafı bildirim yoktur, ancak sayfaları hidrasyondan önce sözlüklerini bekler: bu fazladan bir gidiş dönüşe mal olur ve metin ekranda kalır.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ Script yalnızca sayfanın gerçekten okuduğu mevcut yerel ayar içeriğini ta�
 | **Next.js 14 ve 15** (Turbopack)                           |    ➖    |      ❌       |            ❌            |           ❌           |
 
 - ➖: uygulanamaz. Vite SPA'larında sunucu render'ı yoktur, Astro siteleri tam sayfalar arasında gezinir, Next.js chunk'ları kendisi gruplar.
-- SvelteKit, **Vite** sekmesindeki build optimizasyonlarını alır, ancak gezinmesi ve hidrasyonu henüz ölçülmedi.
+- SvelteKit, **Vite** sekmesindeki build optimizasyonlarını alır ve sayfaları, sözlükleri bellekte hazır olunca hidrate olur. Bunun ne kadar sürdüğü henüz ölçülmedi.
 - **Chunk ön yükleme**: sunucu sayfanın sözlük chunk'larını bildirir, tarayıcı da bunları sayfanın JavaScript'iyle birlikte indirir. **İçerik HTML'de**: sunucu içeriğin kendisini gönderir, tarayıcı hiç istek yapmaz.
 
 ## Ölçülen sonuçlar

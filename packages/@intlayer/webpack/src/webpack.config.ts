@@ -1,6 +1,6 @@
 import { join } from 'node:path';
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import { getConfiguration } from '@intlayer/config/node';
+import { escapeRegExp, getDeclarationExtensions } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 // @ts-ignore - Export exists
 import type { Configuration as WebPackConfiguration } from 'webpack';
@@ -123,7 +123,9 @@ export const getWebpackConfig = (
       rules: [
         {
           // Rule for .content.ts files
-          test: new RegExp(`(${FILE_EXTENSIONS.join('|')})$`),
+          test: new RegExp(
+            `(${getDeclarationExtensions(configuration.content?.rules).map(escapeRegExp).join('|')})$`
+          ),
           use: [
             {
               // Transpile with esbuild-loader

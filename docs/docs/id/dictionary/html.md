@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Konten HTML dengan komponen kustom"
 description: "Deklarasikan konten HTML di Intlayer dan ganti tag dengan komponen Anda saat render, untuk teks kaya terjemahan tanpa dangerouslySetInnerHTML."
@@ -22,6 +22,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
@@ -213,18 +216,20 @@ Saat Anda mengakses konten melalui `useIntlayer`, node HTML sudah disiapkan untu
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular menggunakan direktif `[innerHTML]` untuk merender konten HTML.
+    Angular merender konten HTML dengan `[innerHTML]` dan `useTrustedHTML()`, yang mempertahankan tag kustom Anda dan merendernya dengan komponen Anda. Lihat [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 

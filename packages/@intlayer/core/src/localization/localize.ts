@@ -115,6 +115,119 @@ export type LocalizedComponent<Props extends object, Result> = (
 ) => Result;
 
 /**
+ * Destination object of a localized function: the native one plus `locale`.
+ * With a route `Prefix`, `to` also takes its routes without the prefix.
+ */
+type LocalizedDestination<Options, Prefix extends string> = [Prefix] extends [
+  never,
+]
+  ? Options & Required<LocaleOverrideProps>
+  : WithOptionalRoutePrefix<
+      Options,
+      Options extends { to?: infer To } ? To : never,
+      Prefix
+    > &
+      LocaleOverrideProps;
+
+/** Whether `Fn` takes a destination object first (`navigate({ to })`). */
+type TakesDestinationObject<Fn> = Fn extends (
+  options: infer Options,
+  ...rest: infer _Rest
+) => unknown
+  ? [Options] extends [readonly unknown[]]
+    ? false
+    : [Options] extends [object]
+      ? true
+      : false
+  : false;
+
+/**
+ * `Fn`, also callable with a `locale` in its destination object to localize
+ * for another locale (`navigate({ to: '/about', locale: 'fr' })`). Functions
+ * not taking an object first (`navigate('/about')`) keep their type.
+ *
+ * An intersection, so the native signature comes first and keeps its type
+ * parameters (TanStack Router's route checking) for calls without `locale`.
+ */
+export type WithLocaleArgument<Fn, Prefix extends string = never> =
+  TakesDestinationObject<Fn> extends true
+    ? Fn extends (options: infer Options, ...rest: infer Rest) => infer Return
+      ? Fn &
+          ((
+            options: LocalizedDestination<Options, Prefix>,
+            ...rest: Rest
+          ) => Return)
+      : Fn
+    : Fn;
+
+/** Keys of the methods of `Value` taking a destination object. */
+type DestinationMethodKeys<Value> = {
+  [Key in keyof Value]-?: TakesDestinationObject<Value[Key]> extends true
+    ? Key
+    : never;
+}[keyof Value];
+
+/** Whether `Value` is, or holds, a function taking a destination object. */
+type HasDestinations<Value> = Value extends abstract new (
+  ...args: never[]
+) => unknown
+  ? false
+  : Value extends (...args: never[]) => unknown
+    ? TakesDestinationObject<Value>
+    : Value extends object
+      ? [DestinationMethodKeys<Value>] extends [never]
+        ? false
+        : true
+      : false;
+
+/**
+ * What a localized hook returns, or a localized function or object: its
+ * functions and methods taking a destination object also take a `locale`.
+ * Anything else (classes, paths, objects without such methods) keeps its type.
+ */
+export type WithLocaleDestinations<Value, Prefix extends string = never> =
+  HasDestinations<Value> extends true
+    ? Value extends (...args: never[]) => unknown
+      ? WithLocaleArgument<Value, Prefix>
+      : Value & {
+          [Key in DestinationMethodKeys<Value>]: WithLocaleArgument<
+            Value[Key],
+            Prefix
+          >;
+        }
+    : Value;
+
+/**
+ * Arguments of a hook, or none when they cannot be inferred: the parameters
+ * of some generic hooks (TanStack Router's `useNavigate`) do not infer once
+ * their type parameters are erased.
+ */
+type HookArguments<Hook> = Hook extends (...args: infer Args) => unknown
+  ? Args
+  : [];
+
+/**
+ * A hook (`useNavigate`, `useRouter`) whose result takes a `locale` in its
+ * destination objects. Hooks rendering an `Element` (components without
+ * props) keep their type. The native signature stays callable with explicit
+ * type arguments.
+ */
+export type LocalizedHook<
+  Hook,
+  Element = never,
+  Prefix extends string = never,
+> = Hook extends (...args: never[]) => infer Result
+  ? [Result] extends [Element]
+    ? Hook
+    : HasDestinations<Result> extends true
+      ? ((
+          ...args: HookArguments<Hook>
+        ) => WithLocaleDestinations<Result, Prefix>) &
+          Hook
+      : Hook
+  : Hook;
+
+/**
  * Signature of `localize`, for a framework rendering `Element`: functions and
  * objects keep their type, components get a `locale` prop. The overloads keep
  * the type parameters of generic targets (TanStack Router's `Link`).
@@ -123,14 +236,19 @@ export type LocalizedComponent<Props extends object, Result> = (
  */
 export type Localize<Element = never, Segment extends string = never> = {
   /**
-   * Callable without arguments (`useNavigate`, `useRouter`): same type. The
-   * guard is an intersection, not a constraint: a function-type constraint
-   * would fix the type parameters of generic hooks.
+   * Callable without arguments (`useNavigate`, `useRouter`): same type, and
+   * what it returns takes a `locale` in its destination objects. The guard is
+   * an intersection, not a constraint: a function-type constraint would fix
+   * the type parameters of generic hooks.
    */
+  <Target, const Prefix extends LocaleRouteSegment<Segment> = never>(
+    target: Target & (Target extends () => unknown ? unknown : never),
+    options?: LocalizeOptions & { prefix?: Prefix }
+  ): LocalizedHook<Target, Element, Prefix>;
   <Target>(
     target: Target & (Target extends () => unknown ? unknown : never),
-    options?: LocalizeOptions | LocalizeMapper
-  ): Target;
+    options: LocalizeMapper
+  ): LocalizedHook<Target, Element>;
   /**
    * A component or a function taking `{ to }` (`navigate`), with a route
    * `prefix` (`'{-$locale}'`): `to` takes and suggests its routes with or
@@ -150,8 +268,14 @@ export type Localize<Element = never, Segment extends string = never> = {
     target: (props: Props) => Result,
     options?: LocalizeOptions | LocalizeMapper
   ): LocalizedComponent<Props, Result>;
-  /** A hook, a navigation function or a router object: same type. */
-  <Target>(target: Target, options?: LocalizeOptions | LocalizeMapper): Target;
+  /**
+   * A navigation function or a router object: same type, also taking a
+   * `locale` in its destination objects.
+   */
+  <Target>(
+    target: Target,
+    options?: LocalizeOptions | LocalizeMapper
+  ): WithLocaleDestinations<Target>;
 };
 
 /** Tools a {@link LocalizeBinding} wraps components with. */

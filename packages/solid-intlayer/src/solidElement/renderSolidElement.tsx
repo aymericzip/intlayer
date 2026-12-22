@@ -1,7 +1,10 @@
 import type { SolidElement } from '../solidTypes';
 
-// This function recursively creates Solid elements from a given JSON-like structure
-export const renderSolidElement = (element: SolidElement) => {
+/**
+ * Recursively creates Solid elements from a JSON-like element structure.
+ * The return type is annotated so the declaration names no Solid-major type.
+ */
+export const renderSolidElement = (element: SolidElement): SolidElement => {
   if (typeof element === 'string') {
     // If it's a string, simply return it (used for text content)
     return element;

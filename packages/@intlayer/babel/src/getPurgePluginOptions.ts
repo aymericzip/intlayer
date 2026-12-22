@@ -1,8 +1,10 @@
+import type { CallerDescriptor } from '@intlayer/config/callers';
 import { IMPORT_MODE } from '@intlayer/config/defaultValues';
 import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
+import { resolveCompatCallers } from '@intlayer/config/utils';
 import { getNestedDictionaryReferences } from '@intlayer/core/dictionaryManipulator';
 import { buildComponentFilesList } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -53,6 +55,12 @@ type GetPurgePluginOptionsParams = {
   dictionaries?: Dictionary[];
 
   /**
+   * Callers of compat adapters, added to those of the adapters installed in
+   * the project (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…).
+   */
+  compatCallers?: readonly CallerDescriptor[];
+
+  /**
    * Override specific resolved option values after the defaults are computed.
    */
   overrides?: Partial<PurgePluginOptions>;
@@ -87,6 +95,7 @@ export const getPurgePluginOptions = (
   const {
     configOptions,
     dictionaries: providedDictionaries,
+    compatCallers,
     overrides,
   } = params ?? {};
 
@@ -126,6 +135,7 @@ export const getPurgePluginOptions = (
     dictionaryFieldNames: getDictionaryFieldNames(dictionaries),
     collectionDictionaryKeys: getCollectionDictionaryKeys(dictionaries),
     logConfig: { log: config.log },
+    compatCallers: resolveCompatCallers(compatCallers, baseDir),
     ...overrides,
   };
 };

@@ -175,7 +175,7 @@ const ServerComponentExample = () => {
 
 ```html
 <!-- עבור מאפייני נגישות (כגון aria-label), השתמש ב-.value מאחר שנדרשות מחרוזות טהורות -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## משאבים נוספים

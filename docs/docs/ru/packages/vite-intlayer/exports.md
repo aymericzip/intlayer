@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: Документация пакета vite-intlayer
 description: Плагин Vite для Intlayer, обеспечивающий псевдонимы словарей и наблюдатели.
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Удалён `CompatCallerConfig`: vite-intlayer его не экспортирует"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Удалены устаревшие экспорты"
@@ -70,4 +73,3 @@ import "vite-intlayer";
 | `IntlayerPluginOptions`      | Опции, принимаемые функцией `intlayer()`. Расширяет `GetConfigurationOptions` с помощью `compatCallers` и `proxy`.    |
 | `IntlayerProxyPluginOptions` | Опции, принимаемые функциями `intlayerProxy()` и `createIntlayerProxyHandler()`. Включает `ignore` и `configOptions`. |
 | `IntlayerCompilerOptions`    | Опции, принимаемые функцией `intlayerCompiler()`. Включает `configOptions` и `compilerConfig`.                        |
-| `CompatCallerConfig`         | Переэкспорт из `@intlayer/babel`. Описывает паттерн compat-adapter caller для анализа использования полей.            |

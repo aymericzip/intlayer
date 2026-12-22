@@ -1,13 +1,17 @@
 import { existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { assertPathWithin, normalizePath } from '@intlayer/config/utils';
+import {
+  assertPathWithin,
+  getDeclarationSuffixes,
+  normalizePath,
+} from '@intlayer/config/utils';
 import { getComponentRule, isCatalogRule } from '@intlayer/engine/contentRules';
 import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 
-/** Extensions of the declarations the compiler creates on its own. */
-const NEW_FILE_EXTENSIONS = ['.content.ts', '.content.js', '.content.json'];
+/** Formats of the declarations the compiler creates on its own. */
+const NEW_FILE_FORMATS = ['.ts', '.js', '.json'];
 
 /**
  * Returns the component path stored in `componentFilePath`: relative to the
@@ -150,6 +154,9 @@ export const resolveDictionaryKey = (
   }
 
   const dirName = dirname(filePath);
+  const [declarationSuffix] = getDeclarationSuffixes(
+    configuration.content?.rules
+  );
 
   let index = 0;
 
@@ -174,8 +181,8 @@ export const resolveDictionaryKey = (
     if (
       !isKeyUsed &&
       !hasDictionaries &&
-      !NEW_FILE_EXTENSIONS.some((extension) =>
-        existsSync(`${contentFilePath}${extension}`)
+      !NEW_FILE_FORMATS.some((format) =>
+        existsSync(`${contentFilePath}${declarationSuffix}${format}`)
       )
     ) {
       return keyToTest;

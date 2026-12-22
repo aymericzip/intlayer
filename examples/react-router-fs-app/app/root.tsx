@@ -1,93 +1,86 @@
-import { getLocaleFromPath } from 'intlayer';
+import { getHTMLTextDir, getLocaleFromPath, getLocaleLang } from 'intlayer';
+import type { FC, PropsWithChildren } from 'react';
 import { IntlayerProvider } from 'react-intlayer';
+import { MarkdownProvider } from 'react-intlayer/markdown';
 import {
-  data,
-  isRouteErrorResponse,
   Links,
   Meta,
   Outlet,
   Scripts,
   ScrollRestoration,
-  useLoaderData,
+  useLocation,
 } from 'react-router';
 import type { Route } from './+types/root';
+import { ThemeScript } from './components/layout/ThemeScript';
+import { Callout } from './components/markdown/Callout';
+import { ErrorPage } from './pages/ErrorPage';
 import './app.css';
 
+/** Components available to every Markdown node of the app (MDX). */
+const markdownComponents = { Callout };
+
 export const links: Route.LinksFunction = () => [
-  { href: 'https://fonts.googleapis.com', rel: 'preconnect' },
+  { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
   {
-    crossOrigin: 'anonymous',
-    href: 'https://fonts.gstatic.com',
-    rel: 'preconnect',
+    rel: 'icon',
+    type: 'image/png',
+    sizes: '16x16',
+    href: '/favicon-16x16.png',
   },
   {
-    href: 'https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap',
-    rel: 'stylesheet',
+    rel: 'icon',
+    type: 'image/png',
+    sizes: '32x32',
+    href: '/favicon-32x32.png',
+  },
+  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+  { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+  {
+    rel: 'preload',
+    href: '/Geist-VariableFont_wght.woff2',
+    as: 'font',
+    type: 'font/woff2',
+    crossOrigin: 'anonymous',
   },
 ];
 
-export default function App() {
-  return <Outlet />;
-}
-
-export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = 'Oops!';
-  let details = 'An unexpected error occurred.';
-  let stack: string | undefined;
-
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? '404' : 'Error';
-    details =
-      error.status === 404
-        ? 'The requested page could not be found.'
-        : error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
-    details = error.message;
-    stack = error.stack;
-  }
+/**
+ * The document of every page, errors included. The URL gives the locale: the
+ * server and the browser render the same `lang`, `dir` and content.
+ */
+export const Layout: FC<PropsWithChildren> = ({ children }) => {
+  const { pathname } = useLocation();
+  const locale = getLocaleFromPath(pathname);
 
   return (
-    <main className="container mx-auto p-4 pt-16">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full overflow-x-auto p-4">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </main>
-  );
-}
-
-export async function loader({ request }: Route.LoaderArgs) {
-  const locale = getLocaleFromPath(request.url);
-
-  if (!locale) {
-    throw data('Language not supported', { status: 404 });
-  }
-
-  return { locale };
-}
-
-export function Layout({
-  children,
-}: { children: React.ReactNode } & Route.ComponentProps) {
-  const data = useLoaderData<typeof loader>();
-  const { locale } = data ?? {};
-
-  return (
-    <html lang={locale}>
+    // The theme script sets `data-theme` before React hydrates `<html>`
+    <html
+      lang={getLocaleLang(locale)}
+      dir={getHTMLTextDir(locale)}
+      suppressHydrationWarning
+    >
       <head>
         <meta charSet="utf-8" />
-        <meta content="width=device-width, initial-scale=1" name="viewport" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <ThemeScript />
         <Meta />
         <Links />
       </head>
       <body>
-        <IntlayerProvider locale={locale}>{children}</IntlayerProvider>
+        <IntlayerProvider locale={locale}>
+          <MarkdownProvider components={markdownComponents}>
+            {children}
+          </MarkdownProvider>
+        </IntlayerProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
     </html>
   );
-}
+};
+
+export const ErrorBoundary = ({ error }: Route.ErrorBoundaryProps) => (
+  <ErrorPage error={error} />
+);
+
+export default Outlet;

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'bun:test';
+import { describe, expect, expectTypeOf, it, vi } from 'bun:test';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { html } from 'remix/html-template';
 import { useDictionary, useIntlayer } from './index';
@@ -49,14 +49,12 @@ describe('remix-intlayer plugins', () => {
   it('renders md() nodes to HTML', () => {
     const { body } = useIntlayer('page') as unknown as PageContent;
 
-    expect(body.value).toBe(
-      '<span><h1 id="hi-there">Hi <strong>there</strong></h1></span>'
-    );
+    expect(body.value).toBe('<h1 id="hi-there">Hi <strong>there</strong></h1>');
     expect(
       body.use({
         strong: ({ children }: { children: string }) => `<em>${children}</em>`,
       })
-    ).toBe('<span><h1 id="hi-there">Hi <em>there</em></h1></span>');
+    ).toBe('<h1 id="hi-there">Hi <em>there</em></h1>');
   });
 
   it('renders md() nodes for the requested locale', () => {
@@ -66,7 +64,7 @@ describe('remix-intlayer plugins', () => {
     ) as unknown as PageContent;
 
     expect(body.value).toBe(
-      '<span><h1 id="salut-toi">Salut <strong>toi</strong></h1></span>'
+      '<h1 id="salut-toi">Salut <strong>toi</strong></h1>'
     );
   });
 
@@ -88,5 +86,33 @@ describe('remix-intlayer plugins', () => {
       '<p>&lt;b&gt;bold&lt;/b&gt;</p>'
     );
     expect(String(html.raw`<p>${note.value}</p>`)).toBe('<p><b>bold</b></p>');
+  });
+});
+
+describe('remix-intlayer node types', () => {
+  it('types md() and html() nodes with their rendered value', () => {
+    const { title, body, note } = useDictionary(pageDictionary);
+
+    expectTypeOf(title).toEqualTypeOf<'Hello'>();
+    expectTypeOf(body.value).toEqualTypeOf<string>();
+    expectTypeOf(body.toHTML).returns.toEqualTypeOf<string>();
+    expectTypeOf(body.use).returns.toEqualTypeOf<string>();
+    expectTypeOf(note.value).toEqualTypeOf<string>();
+    expectTypeOf(note.use).returns.toEqualTypeOf<string>();
+  });
+
+  it('types the front matter of a Markdown node', () => {
+    const { article } = useDictionary({
+      key: 'article',
+      content: {
+        article: {
+          nodeType: NodeTypes.MARKDOWN,
+          [NodeTypes.MARKDOWN]: '---\ntitle: Hi\n---\n# Hi',
+          metadata: { title: 'Hi' },
+        },
+      },
+    } as const);
+
+    expectTypeOf(article.metadata.title.value).toEqualTypeOf<'Hi'>();
   });
 });

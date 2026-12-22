@@ -3,16 +3,21 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type {
   getPurgePluginOptions as GetPurgePluginOptions,
+  resolveDictionaryRegistryKeys as ResolveDictionaryRegistryKeys,
   runIntlayerPurgePipeline as RunIntlayerPurgePipeline,
   SerializedFieldRenameMap,
   serializeFieldRenameMap as SerializeFieldRenameMap,
 } from '@intlayer/babel';
-import type { CallerDescriptor } from '@intlayer/config/callers';
+import {
+  type CallerDescriptor,
+  requiresDictionaryRegistry,
+} from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import type { GetConfigurationOptions } from '@intlayer/config/node';
 import { getProjectRequire } from '@intlayer/config/utils';
 import { runOnce } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 
@@ -37,6 +42,8 @@ type IntlayerBabelModule = {
   getPurgePluginOptions: typeof GetPurgePluginOptions;
   runIntlayerPurgePipeline: typeof RunIntlayerPurgePipeline;
   serializeFieldRenameMap: typeof SerializeFieldRenameMap;
+  /** Absent from versions predating registry pruning. */
+  resolveDictionaryRegistryKeys?: typeof ResolveDictionaryRegistryKeys;
 };
 
 /**
@@ -55,6 +62,9 @@ const PURGE_SENTINEL_FILE_NAME = 'intlayer-swc-purge.lock';
 
 /** Where the serialised field-rename tables are cached between processes. */
 const FIELD_RENAME_MAP_FILE_NAME = 'swc-field-rename-map.json';
+
+/** Where the dictionary keys the registry keeps are cached between processes. */
+const REGISTRY_DICTIONARY_KEYS_FILE_NAME = 'swc-registry-dictionary-keys.json';
 
 /**
  * Next.js evaluates `next.config.*` in the main build process and again in each
@@ -212,6 +222,7 @@ const runPurgePipelineOnce = async (
   // would otherwise leave the build with no dictionaries rewritten and no
   // explanation of why.
   let fieldRenameMap: FieldRenameMapByDictionaryKey;
+  let registryDictionaryKeys: string[] | undefined;
 
   try {
     // The pipeline reports what it purged and minified through the intlayer
@@ -227,6 +238,32 @@ const runPurgePipelineOnce = async (
     );
 
     fieldRenameMap = serializeFieldRenameMap(pruneContext);
+
+    // Compat calls the plugin cannot rewrite read the registry: keep only
+    // the dictionaries they name.
+    if (
+      compatCallers?.length &&
+      requiresDictionaryRegistry(compatCallers) &&
+      intlayerBabel.resolveDictionaryRegistryKeys &&
+      !pruneContext.hasUnparsableSourceFiles
+    ) {
+      const builtDictionaries =
+        dictionaries ??
+        (Object.values(getDictionaries(intlayerConfig)) as Dictionary[]);
+      const importMode = intlayerConfig.dictionary?.importMode;
+
+      registryDictionaryKeys = intlayerBabel.resolveDictionaryRegistryKeys({
+        compatCallers,
+        registryUsage: pruneContext.dictionaryRegistryUsage,
+        dictionaries: builtDictionaries,
+        dictionaryModeMap: Object.fromEntries(
+          builtDictionaries.map((dictionary) => [
+            dictionary.key,
+            dictionary.importMode ?? importMode,
+          ])
+        ),
+      });
+    }
   } catch (pipelineError) {
     appLogger(
       [
@@ -248,6 +285,38 @@ const runPurgePipelineOnce = async (
     JSON.stringify(fieldRenameMap),
     'utf-8'
   );
+
+  if (registryDictionaryKeys) {
+    await writeFile(
+      getCacheFilePath(intlayerConfig, REGISTRY_DICTIONARY_KEYS_FILE_NAME),
+      JSON.stringify(registryDictionaryKeys),
+      'utf-8'
+    );
+  }
+};
+
+/**
+ * Dictionary keys the registry of this build keeps, as the purge pipeline
+ * resolved them, or `undefined` to keep the whole registry.
+ */
+export const readSwcRegistryDictionaryKeys = (
+  intlayerConfig: IntlayerConfig
+): string[] | undefined => {
+  try {
+    const registryDictionaryKeys: unknown = JSON.parse(
+      readFileSync(
+        getCacheFilePath(intlayerConfig, REGISTRY_DICTIONARY_KEYS_FILE_NAME),
+        'utf-8'
+      )
+    );
+    return Array.isArray(registryDictionaryKeys)
+      ? registryDictionaryKeys.filter(
+          (key): key is string => typeof key === 'string'
+        )
+      : undefined;
+  } catch {
+    return undefined;
+  }
 };
 
 /** Reads the cached field-rename tables, or `{}` when none were written. */
@@ -263,10 +332,10 @@ const readFieldRenameMapFile = (
   }
 };
 
-/** Removes the cached field-rename tables, ignoring a missing file. */
-const removeFieldRenameMapFile = (fieldRenameMapFilePath: string): void => {
+/** Removes a cached file, ignoring a missing one. */
+const removeCacheFile = (cacheFilePath: string): void => {
   try {
-    rmSync(fieldRenameMapFilePath, { force: true });
+    rmSync(cacheFilePath, { force: true });
   } catch {
     // Nothing to clean up.
   }
@@ -320,21 +389,30 @@ export const prepareSwcOptimization = async (
 
   // A stale file from an earlier build would rename source accesses that the
   // dictionaries no longer match.
+  const registryDictionaryKeysFilePath = getCacheFilePath(
+    intlayerConfig,
+    REGISTRY_DICTIONARY_KEYS_FILE_NAME
+  );
+
   if (!getIsPurgePipelineEnabled(intlayerConfig, isSwcPluginUsable)) {
-    removeFieldRenameMapFile(fieldRenameMapFilePath);
+    removeCacheFile(fieldRenameMapFilePath);
+    removeCacheFile(registryDictionaryKeysFilePath);
     return {};
   }
 
   await runOnce(
     getCacheFilePath(intlayerConfig, PURGE_SENTINEL_FILE_NAME),
-    () =>
-      runPurgePipelineOnce(
+    () => {
+      // A file of an earlier build would prune the registry of this one.
+      removeCacheFile(registryDictionaryKeysFilePath);
+      return runPurgePipelineOnce(
         intlayerConfig,
         configOptions,
         dictionaries,
         compatCallers,
         fieldRenameMapFilePath
-      ),
+      );
+    },
     { cacheTimeoutMs: PURGE_CACHE_TIMEOUT_MS }
   );
 

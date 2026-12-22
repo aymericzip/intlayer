@@ -34,6 +34,7 @@ import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { reportExposure } from './analytics/exposureSink';
 import { ContentSelectorWrapperComponent } from './editor/ContentSelector.component';
+import { TRUSTED_RENDERER, type TrustedRenderer } from './html/trustedNode';
 import { type IntlayerNode, renderIntlayerNode } from './renderIntlayerNode';
 
 type MarkdownRendererModule = Pick<
@@ -111,6 +112,15 @@ const compileToHtml = (
 
   return compile(source, { runtime }) as string;
 };
+
+/**
+ * Keeps the custom tags `.use()` styled as elements: the compiler already
+ * merged their attributes, so they are listed without any.
+ */
+const keepCustomTags = (
+  overrides?: Record<string, unknown>
+): Record<string, Record<string, unknown>> =>
+  Object.fromEntries(Object.keys(overrides ?? {}).map((tag) => [tag, {}]));
 
 /** ---------------------------------------------
  *  INTLAYER NODE PLUGIN
@@ -246,6 +256,13 @@ export const markdownStringPlugin: Plugins =
                   [Symbol.toPrimitive]: toHtml,
                   use: (newComponents?: any) =>
                     render({ ...components, ...newComponents }),
+                  [TRUSTED_RENDERER]: {
+                    kind: 'markdown',
+                    source: toHtml,
+                    // `.use()` attributes are applied by the compiler
+                    attributeOverrides: keepCustomTags(components),
+                    revision: () => markdownRendererModule(),
+                  } satisfies TrustedRenderer,
                 },
               }),
               'metadata',
@@ -257,6 +274,15 @@ export const markdownStringPlugin: Plugins =
         },
       };
 
+/**
+ * Attributes `.use()` merges into the tags of an HTML or Markdown node, by tag
+ * name: `{ p: { class: 'prose' }, Badge: { class: 'badge' } }`. The custom
+ * tags of the node are suggested; any other tag can be listed too.
+ */
+export type TagAttributeOverrides<Tags> = {
+  [Tag in keyof Tags]?: Record<string, unknown>;
+} & { [tag: string]: Record<string, unknown> | undefined };
+
 export type MarkdownCond<T, _S, _L extends LocalesValues> = T extends {
   nodeType: NodeType | string;
   [NodeTypes.MARKDOWN]: infer M;
@@ -266,7 +292,7 @@ export type MarkdownCond<T, _S, _L extends LocalesValues> = T extends {
   ? IntlayerNode<
       M,
       {
-        use: (components?: Record<keyof U, any>) => any;
+        use: (components?: TagAttributeOverrides<U>) => any;
         metadata: DeepTransformContent<V>;
       }
     >
@@ -316,7 +342,7 @@ export type HTMLPluginCond<T, _S, _L> = T extends {
   ? IntlayerNode<
       I,
       {
-        use: (components?: Record<keyof U, any>) => any;
+        use: (components?: TagAttributeOverrides<U>) => any;
       }
     >
   : never;
@@ -363,6 +389,12 @@ export const htmlPlugin: Plugins =
                 [Symbol.toPrimitive]: toHtml,
                 use: (newComponents?: any) =>
                   render({ ...userComponents, ...newComponents }),
+                [TRUSTED_RENDERER]: {
+                  kind: 'html',
+                  source: () => String(html),
+                  attributeOverrides: userComponents,
+                  revision: () => undefined,
+                } satisfies TrustedRenderer,
               },
             });
           };

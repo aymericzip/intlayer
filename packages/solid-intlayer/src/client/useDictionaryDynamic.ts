@@ -1,19 +1,26 @@
 import {
   type DictionaryRead,
   type DynamicChunkTransform,
+  type DynamicContent,
   type DynamicLoaderMap,
   getDictionarySelectorCacheKey,
   getDynamicChunkArgument,
-  getPreloadedDictionary,
+  getDynamicChunks,
   isQualifiedDynamicLoaderMap,
   parseDictionarySelector,
   QUALIFIER_DYNAMIC_TYPES_KEY,
   type QualifiedDynamicLoaderMap,
+  readMaybeGetter,
   resolveDictionaryRead,
+  resolveDynamicContent,
   resolveDynamicContentAsync,
 } from '@intlayer/core/dictionaryManipulator';
 import { readForRender } from '@intlayer/core/live';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type {
+  Dictionary,
+  DictionarySelector,
+  MaybeGetter,
+} from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -27,10 +34,10 @@ import type { DeepTransformContent } from '../plugins';
 import { createAsyncValue, trackAsyncValue } from '../solidCompat';
 import { createContentProxy } from './contentProxy';
 import { IntlayerClientContext, type IntlayerValue } from './IntlayerProvider';
-import { useDictionary } from './useDictionary';
+import { useInterpretedDictionary } from './useDictionary';
 import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
 import { useLiveVersion } from './useLiveVersion';
-import { seedDynamicValue, useLoadDynamic } from './useLoadDynamic';
+import { useLoadDynamic } from './useLoadDynamic';
 
 type DynamicDictionarySource = DictionaryRead & {
   cacheKey: string;
@@ -47,6 +54,11 @@ const readChunkMetadata: DynamicChunkTransform<Dictionary> = (
   dictionary,
   argument
 ) => getDictionary(dictionary, argument) as Dictionary;
+
+/** Never called: the synchronous read only runs once every chunk is loaded. */
+const failToLoadChunk = (cacheKey: string): never => {
+  throw new Error(`Dictionary chunk "${cacheKey}" is not loaded.`);
+};
 
 /**
  * On the client side, Hook that lazily loads a dictionary and returns its
@@ -68,7 +80,7 @@ export const useDictionaryDynamic = <
     | StrictModeLocaleMap<() => Promise<T>>
     | QualifiedDynamicLoaderMap,
   key: K,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ) => {
   // Reads outside a provider fall back to an empty context.
   const context: Partial<IntlayerValue> =
@@ -76,13 +88,20 @@ export const useDictionaryDynamic = <
   const dictionaryKey = String(key);
   const loaderMap = dictionaryPromise as DynamicLoaderMap;
 
-  const { locale: callLocale, selector: callSelector } =
+  // A function argument is called again in each tracked read below
+  const parseCallArgument = () =>
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
-      ? parseDictionarySelector<LocalesValues>(localeOrSelector)
+      ? parseDictionarySelector<LocalesValues>(
+          readMaybeGetter<LocalesValues | DictionarySelector>(localeOrSelector)
+        )
       : {
-          locale: localeOrSelector as LocalesValues | undefined,
+          locale: readMaybeGetter(localeOrSelector) as
+            | LocalesValues
+            | undefined,
           selector: undefined,
         };
+
+  const { locale: callLocale, selector: callSelector } = parseCallArgument();
 
   // Kept as an accessor — not resolved once — so a locale or variant change
   // re-runs the sources and resources below.
@@ -95,7 +114,7 @@ export const useDictionaryDynamic = <
 
   const readAccessor = (): DictionaryRead =>
     resolveDictionaryRead({
-      localeOrSelector,
+      localeOrSelector: readMaybeGetter(localeOrSelector),
       contextLocale: context.locale?.(),
       contextVariant: context.variant?.(),
       flagVariant: flagVariant(),
@@ -122,21 +141,48 @@ export const useDictionaryDynamic = <
     };
   };
 
+  // Synchronous when the chunks are in memory: a build-tool plugin starts them
+  // while the entry point evaluates. The loading boundary then never sees a
+  // pending state, which hydration cannot recover from without losing nodes.
   const loadContent = (
     read: DictionaryRead,
     transform: DynamicChunkTransform<Dictionary>
-  ) =>
-    resolveDynamicContentAsync<Dictionary>({
+  ): DynamicContent<Dictionary> | Promise<DynamicContent<Dictionary>> => {
+    const { locale, selector } = read;
+    const params = {
       loaderMap,
       key: dictionaryKey,
-      ...read,
+      locale,
+      selector,
       transform,
-    });
+    };
+    const isLoaded = getDynamicChunks(
+      loaderMap,
+      dictionaryKey,
+      locale,
+      selector
+    ).every(({ preloaded }) => preloaded);
+
+    return isLoaded
+      ? resolveDynamicContent<Dictionary>({
+          ...params,
+          loadChunk: failToLoadChunk,
+        })
+      : resolveDynamicContentAsync<Dictionary>(params);
+  };
 
   // What `useDictionary` interprets a loaded chunk with: the call-site locale
   // (or `undefined` to follow the client context, like static dictionaries),
   // plus `metadataOnly`.
-  const chunkArgument = getDynamicChunkArgument(callLocale, callSelector);
+  // A function argument stays a function, so the interpretation follows it.
+  const chunkArgument =
+    typeof localeOrSelector === 'function'
+      ? () => {
+          const { locale, selector } = parseCallArgument();
+
+          return getDynamicChunkArgument(locale, selector);
+        }
+      : getDynamicChunkArgument(callLocale, callSelector);
 
   // The `item` axis is the only one that can expand into several entries; when
   // it is declared but not selected, the result is a collection (array). Only
@@ -185,39 +231,34 @@ export const useDictionaryDynamic = <
     return createContentProxy(accessor) as DeepTransformContent<T['content']>;
   }
 
-  // A build-tool plugin may have started this locale's chunk while the entry
-  // point evaluated, and it may already have landed. Seeding the cache with it
-  // makes the async value below resolve synchronously, so the loading boundary
-  // never sees a pending state.
-  const initialSource = sourceAccessor();
-  const preloadedDictionary = getPreloadedDictionary(
-    loaderMap,
-    initialSource.locale
-  );
-
-  if (preloadedDictionary) {
-    seedDynamicValue(initialSource, preloadedDictionary);
-  }
-
   // Single entry (plain dictionary, variant, selected item): load its chunk,
   // then interpret it like a static dictionary so pending-safety, owner-scoped
   // interpretation and every node type (markdown / html / nested) match.
   const dictionary = useLoadDynamic<Dictionary, DynamicDictionarySource>(
     sourceAccessor,
-    (source) =>
-      loadContent(source, keepRawChunk).then((resolved) => {
-        if (resolved === null) {
+    (source) => {
+      const requireDictionary = (
+        content: DynamicContent<Dictionary>
+      ): Dictionary => {
+        if (content === null) {
           throw new Error(
             `No dynamic dictionary chunk found for key "${dictionaryKey}" and locale "${source.locale}".`
           );
         }
 
-        return resolved as Dictionary;
-      })
+        return content as Dictionary;
+      };
+      const content = loadContent(source, keepRawChunk);
+
+      return content instanceof Promise
+        ? content.then(requireDictionary)
+        : requireDictionary(content);
+    }
   );
 
-  return useDictionary(
+  return useInterpretedDictionary(
     dictionary,
-    chunkArgument as LocalesValues
+    chunkArgument as MaybeGetter<LocalesValues>,
+    flagVariant
   ) as DeepTransformContent<T['content']>;
 };

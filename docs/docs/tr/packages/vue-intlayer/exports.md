@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: vue-intlayer Paket Dokümantasyonu
 description: Vue uygulamaları için pluginler ve composables sağlayan Intlayer için Vue'ya özgü entegrasyon.
@@ -15,6 +15,9 @@ slugs:
   - vue-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Her okuma hook'unun ikinci argümanı, locale'i veya seçiciyi döndüren bir fonksiyon olabilir"
   - version: 10.0.0
     date: 2026-06-23
     changes: "usePathname yardımcı programı eklendi"
@@ -67,6 +70,8 @@ import "vue-intlayer";
 | `useRewriteURL`        | URL yeniden yazmalarını yönetmek için istemci tarafı composable. Yerelleştirilmiş bir yeniden yazma kuralı varsa URL'yi otomatik günceller. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vue-intlayer/useRewriteURL.md) |
 | `useIntl`              | Geçerli locale için Intl nesnesini döndürür.                                                                                                | -                                                                                                                     |
 | `useLoadDynamic`       | Dinamik sözlükleri yüklemek için composable.                                                                                                | -                                                                                                                     |
+
+> `useIntlayer` ve `useDictionary` fonksiyonlarının ikinci argümanı, locale'i veya seçiciyi döndüren bir fonksiyon olabilir: Vue onu reaktif kapsamında çağırır. Bir ref de kabul edilir. Bkz. [Reaktif seçici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/variants.md).
 
 ### Fonksiyonlar
 

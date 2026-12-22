@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 5
 title: "תיעוד חבילת angular-intlayer"
 description: "אינטגרציה ייעודית ל-Angular עבור Intlayer, המספקת providers ושירותים עבור אפליקציות Angular."
@@ -15,6 +15,9 @@ slugs:
   - angular-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Add useTrustedHTML, provideIntlayerHTMLComponents and provideIntlayerMarkdownComponents"
   - version: 10.0.0
     date: 2026-06-23
     changes: "הוספת פונקציית העזר usePathname"
@@ -60,6 +63,22 @@ import "angular-intlayer";
 | `usePathname`          | מחזיר את שם הנתיב הנוכחי כ-`Signal<string>` כאשר מקטע השפה הוסר. ריאקטיבי ל-`popstate` באמצעות `DestroyRef`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/angular-intlayer/usePathname.md) |
 | `useIntl`              | מחזיר את אובייקט ה-Intl עבור השפה הנוכחית.                                                                   | -                                                                                                                        |
 | `useLoadDynamic`       | Hook לטעינת מילונים דינמיים.                                                                                 | -                                                                                                                        |
+
+### HTML ו-Markdown
+
+```tsx
+import {
+  provideIntlayerHTMLComponents,
+  provideIntlayerMarkdownComponents,
+  useTrustedHTML,
+} from "angular-intlayer/html";
+```
+
+| פונקציה                             | תיאור                                                                                        | תיעוד קשור                                                                                                                     |
+| ----------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `useTrustedHTML`                    | מחזירה פונקציה שמרנדרת צומת `html()` או `md()` עבור `[innerHTML]`. כל ערך אחר חוזר כ-string. | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerHTMLComponents`     | רושמת את הרכיבים של התגיות המותאמות בצמתי `html()`.                                          | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerMarkdownComponents` | רושמת את הרכיבים של התגיות המותאמות בצמתי `md()`.                                            | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/angular-intlayer/useTrustedHTML.md) |
 
 ### רכיבים (Components)
 

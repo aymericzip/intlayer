@@ -2,6 +2,8 @@ import { log } from '@intlayer/config/built';
 import { CYAN, MAGENTA } from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { createInstance } from '@intlayer/i18next';
+// Self-reference, so `withI18next` can alias it to `readNextRootParam`
+import { readRootParam } from '@intlayer/next-i18next/server/root-param';
 import type { i18n as I18nInstance, Resource } from 'i18next';
 import type { I18nConfig, NormalizedConfig } from 'next-i18next';
 import type {
@@ -11,6 +13,7 @@ import type {
   getT as UpstreamGetT,
   initServerI18next as UpstreamInitServerI18next,
 } from 'next-i18next/server';
+import { getLocale } from 'next-intlayer/server';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import { normalizeConfig } from '../config';
@@ -91,52 +94,44 @@ const getStateInstance = (state: ServerState): I18nInstance => {
   return instance;
 };
 
-/** The language of the `localeParamName` root param, when Next.js has one. */
-const detectFromRootParams = async (
+/** The supported language matching `value`, if it is a string. */
+const matchSupported = (
+  value: unknown,
   config: NormalizedConfig
-): Promise<string | undefined> => {
-  try {
-    const rootParams = (await import('next/root-params')) as Record<
-      string,
-      (() => Promise<unknown>) | undefined
-    >;
-    const value = await rootParams[config.localeParamName]?.();
-    if (typeof value !== 'string') return undefined;
-
-    return findSupportedMatch(
-      value,
-      config.supportedLngs,
-      config.nonExplicitSupportedLngs
-    );
-  } catch {
-    return undefined;
-  }
-};
+): string | undefined =>
+  typeof value === 'string'
+    ? findSupportedMatch(
+        value,
+        config.supportedLngs,
+        config.nonExplicitSupportedLngs
+      )
+    : undefined;
 
 /**
- * The request language: the root param, then the proxy's `headerName`
- * header, then the `cookieName` cookie, then `fallbackLng`. Cached per
- * request.
+ * The request language: the `localeParamName` root param (Next.js 16, or 15
+ * with `experimental.rootParams`, through `withI18next`), then the proxy's
+ * `headerName` header, then the `cookieName` cookie, then the locale
+ * next-intlayer resolves (`x-intlayer-locale` header, locale cookie,
+ * `Accept-Language`, default locale), then `fallbackLng`. Cached per request.
  */
 const detectLanguage = cache(
   async (config: NormalizedConfig): Promise<string> => {
-    const fromRoute = await detectFromRootParams(config);
+    const fromRoute = matchSupported(
+      await readRootParam(config.localeParamName),
+      config
+    );
     if (fromRoute) return fromRoute;
 
     const fromHeader = (await headers()).get(config.headerName);
     if (fromHeader) return fromHeader;
 
-    const cookieValue = (await cookies()).get(config.cookieName)?.value;
-    if (cookieValue) {
-      const match = findSupportedMatch(
-        cookieValue,
-        config.supportedLngs,
-        config.nonExplicitSupportedLngs
-      );
-      if (match) return match;
-    }
+    const fromCookie = matchSupported(
+      (await cookies()).get(config.cookieName)?.value,
+      config
+    );
+    if (fromCookie) return fromCookie;
 
-    return config.fallbackLng;
+    return matchSupported(await getLocale(), config) ?? config.fallbackLng;
   }
 );
 

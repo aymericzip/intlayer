@@ -1,6 +1,6 @@
 import { getIntlayerNodePrototype } from '@intlayer/core/utils';
 import type { ResolvedEditor } from '@intlayer/types/module_augmentation';
-import { markRaw, ref, type VNodeChild } from 'vue';
+import { getCurrentInstance, markRaw, ref, type VNodeChild } from 'vue';
 
 export type IntlayerNode<T = string> = ResolvedEditor<
   T & {
@@ -49,8 +49,14 @@ export const renderIntlayerNode = <
   };
 
   // Create the node as a function (functional component)
-  // This allows it to be used directly in templates as <node />
-  const node = ((props: any) => renderFn(props)) as unknown as IntlayerNode<T>;
+  // This allows it to be used directly in templates as <node />.
+  // Called outside a render (Unhead resolves `useHead` getters by calling the
+  // functions they return), it gives its value: the editor selector VNode
+  // would be walked and its async component hooks called without arguments
+  const node = ((props: any) =>
+    getCurrentInstance()
+      ? renderFn(props)
+      : rawRef.value) as unknown as IntlayerNode<T>;
 
   Object.assign(node, {
     /* component renderer */

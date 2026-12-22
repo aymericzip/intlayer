@@ -32,7 +32,7 @@ describe('parseFlagsEntryDefinitions', () => {
   it('reads the definitions written after the values', () => {
     const definitions = {
       beta: { rules: [{ kind: 'rollout', percentage: 10, value: true }] },
-    };
+    } as const;
 
     expect(
       parseFlagsEntryDefinitions(

@@ -142,7 +142,41 @@ export type PruneContext = {
    * code during `transform` rather than from disk in `buildStart`.
    */
   compilerDictionaryUsage: CompilerDictionaryUsage;
+
+  /**
+   * Dictionaries that compat calls left to the runtime registry
+   * (`@intlayer/entry`) name. The optimized build keeps only these in the
+   * registry.
+   */
+  dictionaryRegistryUsage: DictionaryRegistryUsage;
 };
+
+/**
+ * Dictionaries read through the runtime dictionary registry by compat calls
+ * the optimize pass does not rewrite (`$_('home.title')`,
+ * `i18n.getFixedT(locale, 'home')`, `t('common:save')`).
+ */
+export type DictionaryRegistryUsage = {
+  /**
+   * Keys named by a call site. One that is not a dictionary sends the runtime
+   * lookup through every dictionary, so the whole registry is kept.
+   */
+  dictionaryKeys: Set<string>;
+  /**
+   * Keys the runtime only falls back to, such as lingui's `messages`
+   * catalog: kept when they exist, ignored when they do not.
+   */
+  fallbackDictionaryKeys: Set<string>;
+  /** Source files with a dynamic id or namespace: the whole registry is kept. */
+  filesWithDynamicReads: Set<string>;
+};
+
+/** Creates an empty {@link DictionaryRegistryUsage}. */
+export const createDictionaryRegistryUsage = (): DictionaryRegistryUsage => ({
+  dictionaryKeys: new Set(),
+  fallbackDictionaryKeys: new Set(),
+  filesWithDynamicReads: new Set(),
+});
 
 /**
  * Usage of dictionaries the Intlayer compiler extracts in memory.
@@ -322,6 +356,7 @@ export const createPruneContext = (): PruneContext => ({
   pendingFrameworkAnalysis: new Map(),
   dictionariesReadByPlainCallsInComponents: new Set(),
   compilerDictionaryUsage: createCompilerDictionaryUsage(),
+  dictionaryRegistryUsage: createDictionaryRegistryUsage(),
 });
 
 /**

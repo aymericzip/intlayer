@@ -3,8 +3,14 @@ import { formatNodeType, PLURAL } from '@intlayer/types/nodeType';
 
 export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
 
+/**
+ * Exact count a branch is chosen for before the CLDR category, as ICU's
+ * `=0 {…}`: `'=0'`, `'=1'`.
+ */
+export type PluralExactKey = `=${number}`;
+
 export type PluralContentState<Content> = Partial<
-  Record<PluralCategory, Content>
+  Record<PluralCategory | PluralExactKey, Content>
 > & {
   other: Content;
 };
@@ -38,7 +44,8 @@ export type PluralContent<
  * (`Intl.PluralRules`). The selected category depends on the active locale.
  *
  * Supported categories: `zero`, `one`, `two`, `few`, `many`, `other`.
- * `other` is required as the fallback.
+ * `other` is required as the fallback. An exact count, such as `'=0'`, is
+ * chosen before the category, as in ICU (`=0 {No items}`).
  *
  * The string content can include a `{{count}}` placeholder, which is
  * automatically replaced with the provided count.

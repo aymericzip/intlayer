@@ -36,30 +36,11 @@ import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { createElement, type FC, Fragment, type ReactNode } from 'react';
 import { reportExposure } from './analytics/exposureSink';
-import { useLoadDynamic } from './client/useLoadDynamic';
 import { ContentSelector } from './editor/ContentSelector';
 import type { HTMLComponents } from './html/HTMLComponentTypes';
 import { type IntlayerNode, renderIntlayerNode } from './IntlayerNode';
 import { renderReactElement } from './reactElement/renderReactElement';
-
-const markdownRendererModulePromise =
-  process.env.INTLAYER_NODE_TYPE_MARKDOWN !== 'false'
-    ? import('./markdown/MarkdownRendererPlugin').then(
-        (m) => m.MarkdownRendererPlugin
-      )
-    : null;
-
-const htmlRendererModulePromise =
-  process.env.INTLAYER_NODE_TYPE_HTML !== 'false'
-    ? import('./html/HTMLRendererPlugin').then((m) => m.HTMLRendererPlugin)
-    : null;
-
-// These preloads are read later by `useLoadDynamic`, so the rejection must stay
-// on the promise: a `.catch()` chained into it would resolve with `undefined`
-// and be mistaken for a loaded module. Handle it on the side instead, so an
-// aborted chunk load never escapes as an unhandled rejection.
-markdownRendererModulePromise?.catch(() => {});
-htmlRendererModulePromise?.catch(() => {});
+import { useHTMLRendererPlugin, useMarkdownRendererPlugin } from './renderers';
 
 /** ---------------------------------------------
  *  INTLAYER NODE PLUGIN
@@ -311,10 +292,7 @@ const MarkdownSuspenseRenderer: FC<Record<string, any>> = ({
   children,
   ...props
 }) => {
-  const MarkdownRendererPlugin = useLoadDynamic(
-    'markdown-renderer-plugin',
-    markdownRendererModulePromise!
-  );
+  const MarkdownRendererPlugin = useMarkdownRendererPlugin();
   return createElement(MarkdownRendererPlugin as any, props, children);
 };
 
@@ -464,10 +442,7 @@ export type HTMLPluginCond<T> = T extends {
   : never;
 
 const HTMLSuspenseRenderer: FC<Record<string, any>> = (props) => {
-  const HTMLRendererPlugin = useLoadDynamic(
-    'html-renderer-plugin',
-    htmlRendererModulePromise!
-  );
+  const HTMLRendererPlugin = useHTMLRendererPlugin();
   return createElement(HTMLRendererPlugin as any, props);
 };
 

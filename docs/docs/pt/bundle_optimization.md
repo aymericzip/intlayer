@@ -93,7 +93,7 @@ O Next.js requer o plugin `@intlayer/swc`, porque o Next.js usa SWC para as buil
 
 > Este recurso opera de maneira indireta preestabelecida na função que o construtor opera base com propósitos sem estarem enquadrados nativamente uma vez construtor `SWC` e sua arquitetura encontrarem cenários passíveis ainda experimentais por propósitos do projeto base no esquema das funcionalidades e das perspectivas. Tais perspectivas podem tender a serem diferentes em longo prazo por propostas alheias e afins.
 
-> **Next.js 16.1.0 é a versão mínima.** É a primeira versão construída sobre a ABI de plugins Wasm do SWC compatível com versões futuras; versões anteriores rejeitam o plugin. O `withIntlayer` lê a sua versão do Next.js e simplesmente não registra o plugin abaixo da 16.1.0, essas builds continuam a ser bem-sucedidas, apenas rodam sem a otimização de bundle.
+> **É necessário o Next.js 14.2.x, ou 15.2.0 e posterior.** Um plugin Wasm só carrega em uma versão do Next.js cujo SWC entende o seu formato, por isso o `@intlayer/swc` inclui um build por faixa de versões e o `withIntlayer` escolhe o correto. Nas outras versões (abaixo de 14.2, 15.0 e 15.1), o plugin não é registrado. Esses builds continuam funcionando, apenas sem otimização do bundle.
 
 <Tabs>
  <Tab value="npm">
@@ -367,7 +367,7 @@ export default config;
 
 > A minificação é ignorada quando `optimize` é `false`. Quando `editor.enabled` é `true`, ela continua sendo executada, mas sem a etapa de renomeação de campos, o editor visual resolve as edições por meio do `keyPath`, portanto os nomes de campo originais precisam ser preservados.
 
-> No Next.js, a minificação também é ignorada quando o `@intlayer/swc` não está instalado ou não pode ser carregado (Next.js abaixo da 16.1.0). O plugin é a metade que reescreve os acessos no código-fonte, então renomear os dicionários sem ele deixaria seu código lendo nomes de campos que não existem mais.
+> No Next.js, a minificação também é ignorada quando o `@intlayer/swc` não está instalado ou não pode ser carregado (Next.js < 14.2, 15.0, 15.1). O plugin é a metade que reescreve os acessos no código-fonte, então renomear os dicionários sem ele deixaria seu código lendo nomes de campos que não existem mais.
 
 > Dicionários perante processos focados base do tipo no fetch (sob escopo formatado da extensão da variável no método `importMode: 'fetch'`) não são minificados a título em evitar problemas focados na sua essência nativa.
 

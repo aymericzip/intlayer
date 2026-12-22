@@ -187,7 +187,7 @@ import { useIntlayer } from 'lit-intlayer';
 
 @customElement('app-article')
 export class AppArticle extends LitElement {
-  private content = useIntlayer(this, 'article');
+  private content = useIntlayer('article').observe(this);
 
   override render() {
     // Overrides the tags of this node only
@@ -206,15 +206,14 @@ export class AppArticle extends LitElement {
       lang: 'typescript',
       code: `import type { ApplicationConfig } from '@angular/core';
 import { provideIntlayer } from 'angular-intlayer';
-import { createIntlayerMarkdownProvider } from 'angular-intlayer/markdown';
+import { provideIntlayerMarkdownComponents } from 'angular-intlayer/markdown';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideIntlayer(),
-    createIntlayerMarkdownProvider({
-      components: {
-        h1: { class: 'text-3xl' },
-      },
+    // Rendered by useTrustedHTML()
+    provideIntlayerMarkdownComponents({
+      h1: ({ children }) => \`<h1 class="text-3xl">\${children}</h1>\`,
     }),
   ],
 };`,
@@ -224,13 +223,15 @@ export const appConfig: ApplicationConfig = {
       lang: 'typescript',
       code: `import { Component, computed } from '@angular/core';
 import { useIntlayer } from 'angular-intlayer';
+import { useTrustedHTML } from 'angular-intlayer/markdown';
 
 @Component({
   selector: 'app-article',
-  template: \`<article [innerHTML]="body()"></article>\`,
+  template: \`<article [innerHTML]="renderHTML(body())"></article>\`,
 })
 export class ArticleComponent {
   content = useIntlayer('article');
+  renderHTML = useTrustedHTML();
 
   // Overrides the provider, for this node only
   body = computed(() =>

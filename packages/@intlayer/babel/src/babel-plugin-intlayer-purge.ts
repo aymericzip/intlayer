@@ -193,7 +193,8 @@ type TranslationNode = {
   translation: Record<string, unknown>;
 };
 
-type CompiledDictionaryJson = {
+/** Compiled dictionary JSON: static (every locale) or per-locale dynamic. */
+export type CompiledDictionaryJson = {
   key: string;
   content: TranslationNode | Record<string, unknown>;
   locale?: string;
@@ -627,6 +628,76 @@ const buildRenameMapsSynchronously = (
 
 // ── Dictionary file writing ───────────────────────────────────────────────────
 
+/** Outcome of {@link purgeCompiledDictionary}. */
+export type DictionaryPurgeResult =
+  /** No usage recorded, every field read, or a structure skipped earlier. */
+  | { status: 'kept' }
+  /** Content shape not understood: the dictionary is skipped from now on. */
+  | { status: 'unrecognised' }
+  | {
+      status: 'pruned';
+      dictionary: CompiledDictionaryJson;
+      /** Top-level fields no source file reads. */
+      removedFieldNames: string[];
+    };
+
+/**
+ * Removes from a compiled dictionary the top-level fields no source file
+ * reads, according to the usage recorded in `pruneContext` (see
+ * {@link analyzeProjectFieldUsage}). Pure: the input is not mutated.
+ *
+ * @param dictionaryKind - `static` for `{ translation: { [locale]: … } }`
+ *   dictionaries, `dynamic` for a per-locale chunk.
+ */
+export const purgeCompiledDictionary = (
+  dictionary: CompiledDictionaryJson,
+  dictionaryKind: 'static' | 'dynamic',
+  pruneContext: PruneContext
+): DictionaryPurgeResult => {
+  const { key: dictionaryKey } = dictionary;
+
+  if (pruneContext.dictionariesWithEdgeCases.has(dictionaryKey)) {
+    return { status: 'kept' };
+  }
+
+  const fieldUsage =
+    pruneContext.dictionaryKeyToFieldUsageMap.get(dictionaryKey);
+
+  if (!fieldUsage || fieldUsage === 'all') return { status: 'kept' };
+
+  const pruneDictionaryContent =
+    dictionaryKind === 'static'
+      ? pruneStaticDictionaryContent
+      : pruneDynamicDictionaryContent;
+  const isQualifiedGroup = isQualifiedGroupJson(dictionary);
+  const originalFieldNames =
+    readTopLevelFieldNames(
+      isQualifiedGroup
+        ? Object.values(dictionary.content)[0]
+        : dictionary.content
+    ) ?? [];
+  const { prunedDictionary, wasRecognised } = isQualifiedGroup
+    ? pruneQualifiedGroupContent(
+        dictionary,
+        fieldUsage,
+        pruneStaticDictionaryContent
+      )
+    : pruneDictionaryContent(dictionary, fieldUsage);
+
+  if (!wasRecognised) {
+    pruneContext.dictionariesWithEdgeCases.add(dictionaryKey);
+    return { status: 'unrecognised' };
+  }
+
+  return {
+    status: 'pruned',
+    dictionary: prunedDictionary,
+    removedFieldNames: originalFieldNames.filter(
+      (fieldName) => !fieldUsage.has(fieldName)
+    ),
+  };
+};
+
 /**
  * Running totals of the purge, reported once the whole pipeline is done.
  */
@@ -691,45 +762,28 @@ const processDictionaryFile = (
   let modified = false;
 
   if (shouldPurge) {
-    const fieldUsage =
-      pruneContext.dictionaryKeyToFieldUsageMap.get(dictionaryKey);
-    if (fieldUsage && fieldUsage !== 'all') {
-      const pruneDictionaryContent =
-        dictionaryKind === 'static'
-          ? pruneStaticDictionaryContent
-          : pruneDynamicDictionaryContent;
-      const isQualifiedGroup = isQualifiedGroupJson(parsedDict);
-      const originalFieldNames =
-        readTopLevelFieldNames(
-          isQualifiedGroup
-            ? Object.values(parsedDict.content)[0]
-            : parsedDict.content
-        ) ?? [];
-      const { prunedDictionary, wasRecognised } = isQualifiedGroup
-        ? pruneQualifiedGroupContent(
-            parsedDict,
-            fieldUsage,
-            pruneStaticDictionaryContent
-          )
-        : pruneDictionaryContent(parsedDict, fieldUsage);
-      if (!wasRecognised) {
-        pruneContext.dictionariesWithEdgeCases.add(dictionaryKey);
-        logger(
-          [
-            `Unrecognised content structure in dictionary`,
-            colorizeKey(dictionaryKey),
-            `(file:`,
-            `${formatPath(filePath)}).`,
-            `Skipping prune for this dictionary.`,
-          ],
-          { level: 'warn' }
-        );
-        return;
-      }
+    const purgeResult = purgeCompiledDictionary(
+      parsedDict,
+      dictionaryKind,
+      pruneContext
+    );
 
-      const removedFieldNames = originalFieldNames.filter(
-        (fieldName) => !fieldUsage.has(fieldName)
+    if (purgeResult.status === 'unrecognised') {
+      logger(
+        [
+          `Unrecognised content structure in dictionary`,
+          colorizeKey(dictionaryKey),
+          `(file:`,
+          `${formatPath(filePath)}).`,
+          `Skipping prune for this dictionary.`,
+        ],
+        { level: 'warn' }
       );
+      return;
+    }
+
+    if (purgeResult.status === 'pruned') {
+      const { removedFieldNames } = purgeResult;
 
       if (removedFieldNames.length > 0) {
         stats.prunedFieldsCountPerDictionary.set(
@@ -754,10 +808,10 @@ const processDictionaryFile = (
         }
       }
 
-      parsedDict = prunedDictionary;
+      parsedDict = purgeResult.dictionary;
       modified = true;
     } else if (
-      !fieldUsage &&
+      !pruneContext.dictionaryKeyToFieldUsageMap.has(dictionaryKey) &&
       pruneContext.hasUnparsableSourceFiles &&
       !stats.loggedIncompleteAnalysisKeys.has(dictionaryKey)
     ) {
@@ -791,12 +845,18 @@ const processDictionaryFile = (
 
   // Minified output ships only what the runtime reads: the group dimensions of
   // a qualified dictionary and the metadata (`{ metadataOnly: true }`) stay.
+  // `importMode` stays in the merged dictionary only: a build reusing it (the
+  // prepare step is cached for 30 seconds) reads the mode from there.
   const outputDict = shouldMinify
     ? {
         key: parsedDict.key,
         ...(parsedDict.qualifierTypes !== undefined && {
           qualifierTypes: parsedDict.qualifierTypes,
         }),
+        ...(dictionaryKind !== 'dynamic' &&
+          parsedDict.importMode !== undefined && {
+            importMode: parsedDict.importMode,
+          }),
         content: parsedDict.content,
         ...(parsedDict.metadata !== undefined && {
           metadata: parsedDict.metadata,
@@ -951,6 +1011,65 @@ export const logUntrackedBindings = (
   }
 };
 
+/**
+ * Analyses every component file and records, into `pruneContext`, the fields
+ * each dictionary is read with (Phase 1 of {@link runIntlayerPurgePipeline}).
+ *
+ * Reads the source files only: the compiled dictionaries are left untouched,
+ * for bundlers that prune each dictionary as it is loaded (see
+ * {@link purgeCompiledDictionary}). Warns about the dictionaries the analysis
+ * could not follow.
+ */
+export const analyzeProjectFieldUsage = (
+  options: Pick<
+    PurgePluginOptions,
+    | 'componentFilesList'
+    | 'nestedDictionaryReferences'
+    | 'dictionaryFieldNames'
+    | 'collectionDictionaryKeys'
+    | 'compatCallers'
+    | 'logConfig'
+  >,
+  pruneContext: PruneContext = createPruneContext(),
+  logger: PurgeLogger = getAppLogger(options.logConfig)
+): PruneContext => {
+  const {
+    componentFilesList,
+    nestedDictionaryReferences,
+    dictionaryFieldNames,
+    collectionDictionaryKeys,
+    compatCallers,
+  } = options;
+
+  // Phase 1: Synchronously analyse all component source files.
+  for (const sourceFilePath of componentFilesList) {
+    if (!SOURCE_FILE_REGEX.test(sourceFilePath)) continue;
+    analyzeSourceFileSync(sourceFilePath, pruneContext, compatCallers);
+  }
+
+  // Phase 1.5: Keep `nest()` targets resolvable — must run before the rename
+  // maps are built so nest targets are excluded from field renaming.
+  if (nestedDictionaryReferences) {
+    preserveNestedDictionaryFields(pruneContext, nestedDictionaryReferences);
+  }
+
+  // Phase 1.55: Keep fields compat keys may reach through a fallback
+  // namespace — also before the rename maps, which must skip them.
+  if (compatCallers?.length && dictionaryFieldNames) {
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+  }
+
+  // Phase 1.57: Keep every field of a collection read as a list.
+  if (collectionDictionaryKeys) {
+    preserveCollectionListReads(pruneContext, collectionDictionaryKeys);
+  }
+
+  // Phase 1.6: Warn about the dictionaries the analysis could not follow.
+  logUntrackedBindings(logger, pruneContext, dictionaryFieldNames);
+
+  return pruneContext;
+};
+
 // ── Main initialisation ───────────────────────────────────────────────────────
 
 /**
@@ -982,12 +1101,7 @@ export const runIntlayerPurgePipeline = (
     liveSyncEnabled,
     dictionariesDir,
     dynamicDictionariesDir,
-    componentFilesList,
     dictionaryKeyToImportModeMap,
-    nestedDictionaryReferences,
-    dictionaryFieldNames,
-    collectionDictionaryKeys,
-    compatCallers,
     logConfig,
   } = options;
 
@@ -1020,31 +1134,7 @@ export const runIntlayerPurgePipeline = (
   if ((!shouldPurge && !shouldMinify) || optimize === false)
     return pruneContext;
 
-  // Phase 1: Synchronously analyse all component source files.
-  for (const sourceFilePath of componentFilesList) {
-    if (!SOURCE_FILE_REGEX.test(sourceFilePath)) continue;
-    analyzeSourceFileSync(sourceFilePath, pruneContext, compatCallers);
-  }
-
-  // Phase 1.5: Keep `nest()` targets resolvable — must run before the rename
-  // maps are built so nest targets are excluded from field renaming.
-  if (nestedDictionaryReferences) {
-    preserveNestedDictionaryFields(pruneContext, nestedDictionaryReferences);
-  }
-
-  // Phase 1.55: Keep fields compat keys may reach through a fallback
-  // namespace — also before the rename maps, which must skip them.
-  if (compatCallers?.length && dictionaryFieldNames) {
-    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
-  }
-
-  // Phase 1.57: Keep every field of a collection read as a list.
-  if (collectionDictionaryKeys) {
-    preserveCollectionListReads(pruneContext, collectionDictionaryKeys);
-  }
-
-  // Phase 1.6: Warn about the dictionaries the analysis could not follow.
-  logUntrackedBindings(logger, pruneContext, dictionaryFieldNames);
+  analyzeProjectFieldUsage(options, pruneContext, logger);
 
   // Phase 2: Build field-rename maps (minify only, editor disabled only).
   if (isFieldRenameEnabled) {

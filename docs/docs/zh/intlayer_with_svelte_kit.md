@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 9
 title: "SvelteKit i18n - 翻译你的应用的完整指南"
 description: "在 SvelteKit 中配置 Intlayer：通过 hooks 实现语言路由，在 load 函数和组件中使用翻译内容，hreflang 与站点地图。"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "在 `hooks.server.ts` 中通过 `createIntlayerWebProxyHandler` 运行语言环境代理，并将指南更新到 SvelteKit 3"
   - version: 10.0.0
     date: 2026-12-19
     changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
@@ -136,7 +139,6 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 │   ├── app.html
 │   ├── hooks.server.ts
 │   ├── lib
-│   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
 │   ├── params.ts                 # SvelteKit 2: params/locale.ts
@@ -161,7 +163,6 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 ├── static
 │   ├── favicon.svg
 │   └── robots.txt
-├── svelte.config.js
 ├── tsconfig.json
 └── vite.config.ts
 ```
@@ -258,14 +259,20 @@ export default config;
 更新你的 `vite.config.ts` 以包含 Intlayer 插件。此插件处理你的内容文件的转译。
 
 ```typescript fileName="vite.config.ts"
+import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer(), sveltekit()], // 顺序很重要，Intlayer 应放在 SvelteKit 之前
+  plugins: [
+    intlayer(), // 顺序很重要，Intlayer 应放在 SvelteKit 之前
+    sveltekit({ adapter: adapter() }), // SvelteKit 3：svelte.config.js 中的选项
+  ],
 });
 ```
+
+> SvelteKit 3 从 `sveltekit({...})` 读取其选项（`adapter`、`prerender`…），并拒绝 `svelte.config.js` 文件，`tsconfig.json` 则继承 `$app/tsconfig`。使用 SvelteKit 2 时，请将选项保留在 `svelte.config.js` 中，不带参数调用 `sveltekit()`，并继承 `./.svelte-kit/tsconfig.json`。
 
 </Step>
 <Step number={5} title="声明你的内容">
@@ -326,8 +333,6 @@ export default heroContent;
 └─── src
     ├── app.d.ts                  # 定义语言环境类型
     ├── hooks.server.ts           # 管理语言环境路由
-    ├── lib
-    │   └── getLocale.ts          # 从 header、cookies 检查语言环境
     ├── params.ts                 # 定义语言环境参数 (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # 用路由组包装以设置语言环境
@@ -344,95 +349,91 @@ export default heroContent;
 </Step>
 <Step number={8} title="处理服务器端语言环境检测">
 
-在 SvelteKit 中，服务器需要知道用户的语言环境以在 SSR 期间呈现正确的内容。我们使用 `hooks.server.ts` 从 URL 或 cookies 检测语言环境。
+服务器需要知道语言环境，才能在 SSR 期间渲染正确的内容。语言环境由 URL 前缀决定：`/fr/about` 对访客和爬虫都以法语显示。对于没有前缀的 URL，Intlayer 代理会读取已保存的语言环境（cookie）或 `Accept-Language` 请求头并进行重定向，例如将法语访客从 `/about` 重定向到 `/fr/about`。
 
-创建或修改 `src/hooks.server.ts`：
+Vite 插件 `intlayer()` 会在开发服务器上运行此代理。在生产服务器上，请在 `src/hooks.server.ts` 中通过 `createIntlayerWebProxyHandler` 运行它：
 
 ```typescript fileName="src/hooks.server.ts"
-import type { Handle } from "@sveltejs/kit";
-import { getLocalizedUrl } from "intlayer";
-import { getLocale } from "$lib/getLocale";
-
-export const handle: Handle = async ({ event, resolve }) => {
-  const detectedLocale = getLocale(event);
-
-  // 检查当前路径是否已以语言环境开头（例如 /fr、/en）
-  const pathname = event.url.pathname;
-  const targetPathname = getLocalizedUrl(pathname, detectedLocale);
-
-  // 如果 URL 中没有语言环境（例如用户访问 "/"），则重定向他们
-  if (targetPathname !== pathname) {
-    return new Response(undefined, {
-      headers: { Location: targetPathname },
-      status: 307, // 临时重定向
-    });
-  }
-
-  return resolve(event, {
-    transformPageChunk: ({ html }) => html.replace("%lang%", detectedLocale),
-  });
-};
-```
-
-然后，创建一个 helper 来从请求事件获取用户的语言环境：
-
-```typescript fileName="src/lib/getLocale.ts"
+import { building, dev } from "$app/env";
+import * as builtConfiguration from "@intlayer/config/built";
+import type { Handle } from "@sveltejs/kit/hooks";
 import {
   defaultLocale,
-  getLocaleFromStorageServer,
-  localeDetector,
-  type Locale,
+  getHTMLTextDir,
+  getLocaleFromPath,
+  getLocaleLang,
 } from "intlayer";
-import type { RequestEvent } from "@sveltejs/kit";
+import { createIntlayerWebProxyHandler } from "vite-intlayer/web-proxy-handler";
 
-/**
- * 从请求事件获取用户的语言环境。
- * 此函数在 `src/hooks.server.ts` 中的 `handle` hook 中使用。
- *
- * 它首先尝试从 Intlayer storage（cookies 或自定义 headers）获取语言环境。
- * 如果找不到语言环境，它会回退到浏览器的 "Accept-Language" 协商。
- *
- * @param event - 来自 SvelteKit 的请求事件
- * @returns 用户的语言环境
- */
-export const getLocale = (event: RequestEvent): Locale => {
-  // 尝试从 Intlayer storage（Cookies 或 headers）获取语言环境
-  const storedLocale = getLocaleFromStorageServer({
-    // SvelteKit cookies 访问
-    getCookie: (name: string) => event.cookies.get(name) ?? null,
-    // SvelteKit headers 访问
-    getHeader: (name: string) => event.request.headers.get(name) ?? null,
-  });
+type ProxyConfiguration = Parameters<
+  typeof createIntlayerWebProxyHandler
+>[0]["configuration"];
 
-  if (storedLocale) {
-    return storedLocale;
+const runIntlayerProxy = createIntlayerWebProxyHandler({
+  // 项目构建后的配置（不含密钥）
+  configuration: builtConfiguration as unknown as ProxyConfiguration,
+  isDevServer: dev,
+  // 服务器端点不添加语言环境前缀
+  ignore: (request) => request.url?.startsWith("/api/"),
+});
+
+export const handle: Handle = async ({ event, resolve }) => {
+  let proxyHeaders = new Headers();
+
+  // 预渲染页面只为所有访客渲染一次：语言环境仅由其 URL 决定
+  if (!building) {
+    const outcome = runIntlayerProxy({
+      url: event.url,
+      headers: event.request.headers,
+    });
+
+    // 语言环境重定向，例如 "/about" → "/fr/about"
+    if (outcome.kind === "response") return outcome.response;
+    proxyHeaders = outcome.headers;
   }
 
-  // 回退到浏览器 "Accept-Language" 协商
-  const negotiatorHeaders: Record<string, string> = {};
+  // URL 前缀优先：即使是没有 cookie 的爬虫，"/fr" 也以法语显示
+  const locale = getLocaleFromPath(event.url.pathname) ?? defaultLocale;
+  event.locals.locale = locale;
 
-  // 将 SvelteKit Headers 对象转换为普通的 Record<string, string>
-  event.request.headers.forEach((value, key) => {
-    negotiatorHeaders[key] = value;
+  // src/app.html 中的 <html lang dir>
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) =>
+      html
+        .replace("%lang%", getLocaleLang(locale))
+        .replace("%dir%", getHTMLTextDir(locale)),
   });
 
-  // 从 `Accept-Language` header 检查语言环境
-  const userFallbackLocale = localeDetector(negotiatorHeaders);
-
-  if (userFallbackLocale) {
-    return userFallbackLocale;
+  // 代理确定的语言环境的 Set-Cookie
+  for (const [name, value] of proxyHeaders) {
+    response.headers.append(name, value);
   }
 
-  // 如果未找到匹配项，返回默认语言环境
-  return defaultLocale;
+  return response;
 };
 ```
 
-> `getLocaleFromStorageServer` 将根据你的配置从 header 或 cookie 检查语言环境。有关更多详情，请参阅[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+然后在 `src/app.html` 中添加 `%lang%` 和 `%dir%` 占位符：
+
+```html fileName="src/app.html"
+<!doctype html>
+<html lang="%lang%" dir="%dir%">
+  <head>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
+```
+
+> 代理遵循配置中的 `routing` 部分（前缀模式、存储在 cookie 或请求头中）。参见 [配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
-> `localeDetector` 函数将处理 `Accept-Language` header 并返回最佳匹配。
+> SvelteKit 2：从 `@sveltejs/kit` 导入 `Handle`，从 `$app/environment` 导入 `building` 和 `dev`。
+
+> 使用 `adapter-node` 时，预渲染页面会在 `handle` 运行之前作为静态文件提供：代理只作用于其他 URL。
 
 如果语言环境未配置，我们想返回 404 错误。为了简化这一点，我们可以创建一个 `match` 函数来检查语言环境是否有效：
 
@@ -441,11 +442,10 @@ export const getLocale = (event: RequestEvent): Locale => {
 
 ```ts fileName="src/params.ts"
 import { defineParams } from "@sveltejs/kit/params";
-import { locales, type Locale } from "intlayer";
+import { locales } from "intlayer";
 
 export const params = defineParams({
-  locale: (param) =>
-    locales.includes(param as Locale) ? (param as Locale) : undefined,
+  locale: (param) => locales.find((locale) => locale === param),
 });
 ```
 
@@ -497,29 +497,25 @@ export const match = (param: string): param is Locale =>
 然后，在 `[[locale=locale]]` 组下创建一个新页面和布局：
 
 ```ts fileName="src/routes/[[locale=locale]]/+layout.ts"
-import type { Load } from "@sveltejs/kit";
-import { defaultLocale, type Locale } from "intlayer";
+import { defaultLocale } from "intlayer";
+import type { LayoutLoad } from "./$types";
 
 export const prerender = true;
 
-// 使用通用 Load 类型
-export const load: Load = ({ params }) => {
-  const locale: Locale = (params.locale as Locale) ?? defaultLocale;
-
-  return {
-    locale,
-  };
-};
+export const load: LayoutLoad = ({ params }) => ({
+  // "params.locale" 是经 src/params.ts 校验的已声明语言环境
+  locale: params.locale ?? defaultLocale,
+});
 ```
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { untrack } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
-	import type { LayoutData } from './$types';
+	import type { LayoutProps } from './$types';
 
-	let { children, data }: { children: Snippet, data: LayoutData } = $props();
+	let { children, data }: LayoutProps = $props();
 
 	// 使用路由中的语言环境初始化 Intlayer
 	const intlayer = setupIntlayer(untrack(() => data.locale));
@@ -600,6 +596,24 @@ export const prerender = true;
 </a>
 ```
 
+SvelteKit 3 移除了 `$lib` 别名。要导入该组件，请在 `package.json` 中声明 `#lib` subpath import（SvelteKit 2：`$lib/components/LocalizedLink.svelte`）：
+
+```json fileName="package.json"
+{
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
+```
+
+```svelte fileName="src/routes/[[locale=locale]]/Header.svelte"
+<script lang="ts">
+  import LocalizedLink from "#lib/components/LocalizedLink.svelte";
+</script>
+
+<LocalizedLink href="/about">关于</LocalizedLink>
+```
+
 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
 
 <Tabs group="localized-link">
@@ -667,7 +681,8 @@ export default defineConfig({
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
       const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
-      goto(localizedPath);
+      // 保留滚动位置和焦点（SvelteKit 2：noScroll: true, keepFocus: true）
+      goto(localizedPath, { reset: false });
     },
   });
 </script>
@@ -697,7 +712,7 @@ export default defineConfig({
 </Step>
 <Step number={11} title="添加后端代理" isOptional={true}>
 
-要将后端代理添加到你的 SvelteKit 应用，你可以使用 `vite-intlayer` 插件提供的 `intlayerProxy` 函数。此插件将根据 URL、cookies 和浏览器语言首选项自动检测用户的最佳语言环境。
+`intlayer()` 插件在 Vite 开发服务器和预览服务器上运行语言环境代理，生产环境则由 `hooks.server.ts` 运行（步骤 8）。若要让某些请求保持不变，例如 API 路由，请将同一个 `ignore` 函数传给两者：
 
 > 自 Intlayer v9 起，`intlayerProxy()` 直接内置集成到 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项（默认值为 `true`）默认启用。如下所示单独注册现在是可选的，为了向后兼容以及需要控制插件顺序的设置而保留。设置 `routing.enableProxy: false` 来选择不使用。查看 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
 

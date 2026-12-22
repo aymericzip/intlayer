@@ -4,9 +4,7 @@ const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
   },
-  auth: {
-    applicationURL: 'http://localhost:3000',
-  },
+  auth: {},
 };
 
 export default config;

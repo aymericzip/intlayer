@@ -172,7 +172,7 @@ Beim Lokalisieren von Attributen greifen Sie entsprechend auf die Übersetzungsw
 
 ```html
 <!-- Für Barrierefreiheitsattribute (z. B. aria-label) verwenden Sie .value, da reine Strings erforderlich sind -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## Zusätzliche Ressourcen
