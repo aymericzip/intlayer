@@ -27,10 +27,10 @@ export const DictionaryListSkeleton: FC<DictionaryListSkeletonProps> = ({
     )}
     {/* Table Skeleton */}
     <div className="flex w-full flex-1 flex-col overflow-x-auto overflow-y-hidden">
-      <div className="mx-10 overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-700">
+      <div className="mx-10 overflow-hidden rounded-lg border border-neutral/20">
         <Table className="w-full border-separate border-spacing-0 rounded-lg!">
           <thead>
-            <tr className="border-b border-neutral-200 dark:border-neutral-700">
+            <tr className="border-b border-neutral/20">
               <th className="px-4 py-3">
                 <Skeleton className="h-4 w-4" />
               </th>
@@ -122,7 +122,7 @@ export const DictionaryListSkeleton: FC<DictionaryListSkeletonProps> = ({
 
     {showToolBar && (
       /* Pagination Skeleton */
-      <div className="mx-10 flex w-full flex-row items-center justify-between border-t border-neutral-200 pt-4 dark:border-neutral-700">
+      <div className="mx-10 flex w-full flex-row items-center justify-between border-t border-neutral/20 pt-4">
         <Skeleton className="h-4 w-48" />
         <div className="flex items-center gap-4">
           <Skeleton className="h-9 w-40 rounded-xl" />

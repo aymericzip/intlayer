@@ -123,7 +123,14 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
             color="text"
             className="shrink-0"
           >
-            <Logo className="size-6" />
+            <span className="flex items-center gap-2">
+              <Logo className="size-6 shrink-0" />
+              {!isCollapsed && (
+                <span className="truncate text-base font-semibold text-text">
+                  {content.studioTitle.value}
+                </span>
+              )}
+            </span>
           </Link>
         </div>
 

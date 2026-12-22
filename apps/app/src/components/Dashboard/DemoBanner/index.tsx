@@ -19,7 +19,7 @@ export const DemoBanner: FC = () => {
   if (!session?.isDemo) return null;
 
   return (
-    <div className="flex w-full shrink-0 items-center justify-between gap-4 border-b border-yellow-600/40! bg-yellow-600/10 px-4 py-3 text-sm">
+    <div className="flex w-full shrink-0 items-center justify-between gap-4 border-b border-warning/40! bg-warning/10 px-4 py-3 text-sm">
       <span className="flex min-w-0 items-center gap-2 text-text/80">
         <Eye className="size-4 shrink-0" aria-hidden />
         <span className="truncate">{message}</span>

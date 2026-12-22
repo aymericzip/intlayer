@@ -61,10 +61,12 @@ const DitherBand: FC = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      const borderColor = getComputedStyle(canvas)
-        .getPropertyValue('--border')
-        .trim();
-      ctx.fillStyle = borderColor || '#8a8a8a';
+      const computedStyle = getComputedStyle(canvas);
+      const borderColor =
+        computedStyle.getPropertyValue('--border').trim() ||
+        computedStyle.getPropertyValue('--neutral').trim();
+      if (!borderColor) return;
+      ctx.fillStyle = borderColor;
       const cols = Math.ceil(width / CELL);
       const rows = Math.ceil(height / CELL);
 

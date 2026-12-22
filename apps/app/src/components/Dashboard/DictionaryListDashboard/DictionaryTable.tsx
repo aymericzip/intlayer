@@ -87,7 +87,7 @@ const DataTableComponent = <TData extends RowData>({
           ))}
         </ResponsiveCardGrid>
       ) : (
-        <div className="mx-10 overflow-hidden rounded-lg border border-neutral-200 bg-card/20 dark:border-neutral-700">
+        <div className="mx-10 overflow-hidden rounded-lg border border-neutral/20 bg-card/20">
           <div className="overflow-x-auto">
             <Table
               className={cn(

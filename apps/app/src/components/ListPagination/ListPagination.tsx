@@ -39,7 +39,7 @@ export const ListPagination: FC<ListPaginationProps> = ({
   return (
     <div
       className={cn(
-        'flex w-full flex-wrap items-center justify-between gap-4 border-t border-neutral-200 pt-4 dark:border-neutral-700',
+        'flex w-full flex-wrap items-center justify-between gap-4 border-t border-neutral/20 pt-4',
         className
       )}
     >

@@ -3,6 +3,28 @@ import { type Dictionary, t } from 'intlayer';
 const dashboardNavbar1Content = {
   key: 'dashboard-navbar1',
   content: {
+    studioTitle: t({
+      en: 'Intlayer Studio',
+      ar: 'Intlayer Studio',
+      de: 'Intlayer Studio',
+      'en-GB': 'Intlayer Studio',
+      es: 'Intlayer Studio',
+      fr: 'Intlayer Studio',
+      'he-IL': 'Intlayer Studio',
+      hi: 'Intlayer Studio',
+      id: 'Intlayer Studio',
+      it: 'Intlayer Studio',
+      ja: 'Intlayer Studio',
+      ko: 'Intlayer Studio',
+      pl: 'Intlayer Studio',
+      pt: 'Intlayer Studio',
+      ru: 'Intlayer Studio',
+      tr: 'Intlayer Studio',
+      uk: 'Intlayer Studio',
+      vi: 'Intlayer Studio',
+      zh: 'Intlayer Studio',
+    }),
+
     closeBreadcrumb: t({
       en: 'Close breadcrumb',
       ar: 'إغلاق مسار التنقل',
