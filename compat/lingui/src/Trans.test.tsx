@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 // Mock getIntlayer so tests don't need real compiled dictionaries: every
 // message falls back to its `message` prop.
-vi.mock('@intlayer/core/interpreter', () => ({
+vi.mock('@intlayer/core/interpreter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@intlayer/core/interpreter')>()),
   getIntlayer: () => undefined,
 }));
 

@@ -1,6 +1,13 @@
 import type { InsertionContent } from '../transpiler';
 
 /**
+ * Placeholders of a template, with the text between their braces. `(?!\s)`
+ * stops the leading spaces from being split again on a failed match, which
+ * made an unclosed `{{` cubic in its spaces.
+ */
+export const INSERTION_PATTERN = /\{\{\s*(?!\s)(.*?)\s*\}\}/g;
+
+/**
  * Reads the value of a placeholder.
  *
  * @param placeholder - Text between the braces of the placeholder.
@@ -33,6 +40,6 @@ export const getInsertion = (
   content: string,
   values: { [K in InsertionContent['fields'][number]]: string | number }
 ) =>
-  content.replace(/\{\{\s*(.*?)\s*\}\}/g, (_, placeholder) =>
+  content.replace(INSERTION_PATTERN, (_, placeholder) =>
     (getInsertedValue(placeholder, values) ?? '').toString()
   );

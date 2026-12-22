@@ -369,7 +369,16 @@ export const seedLiveTransfer = (record: LiveTransferRecord): void => {
 
   if (record.flags) {
     transferredFlagValues = record.flags;
-    applyLiveState({ flags: record.flags });
+
+    // Definitions are only known once a state is received: its flags are newer.
+    // Until then, the CMS rules of the build keep applying.
+    if (latestFlagDefinitions === undefined) {
+      latestFlagValues = record.flags;
+
+      for (const listener of stateListeners) {
+        listener({ flags: record.flags }, { tag: undefined, isChange: false });
+      }
+    }
   }
 };
 

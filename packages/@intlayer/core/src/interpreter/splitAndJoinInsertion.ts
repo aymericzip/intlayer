@@ -1,4 +1,8 @@
-import { getInsertedValue, getInsertion } from './getInsertion';
+import {
+  getInsertedValue,
+  getInsertion,
+  INSERTION_PATTERN,
+} from './getInsertion';
 
 /**
  * Check if a value is a complex object (not a primitive)
@@ -9,9 +13,6 @@ const isComplexValue = (value: any): boolean =>
   typeof value !== 'string' &&
   typeof value !== 'number' &&
   typeof value !== 'boolean';
-
-// Hoisted: replace/split do not suffer from the stateful lastIndex mutation of .exec()
-const insertionRegex = /\{\{\s*(.*?)\s*\}\}/g;
 
 /**
  * Splits an insertion template around its placeholders, in the order of the
@@ -33,7 +34,7 @@ export const splitInsertionTemplate = <T = any>(
     };
   }
 
-  const chunks = template.split(insertionRegex);
+  const chunks = template.split(INSERTION_PATTERN);
   const parts: any[] = [];
 
   for (let i = 0; i < chunks.length; i++) {

@@ -16,6 +16,28 @@ import {
 } from './resolveMessage';
 
 describe('interpolateMessage', () => {
+  it('never reads the placeholders held by a value', () => {
+    const values = { name: '{secret} {{secret}}', secret: 'hidden' };
+
+    expect(interpolateMessage('Hello {{name}}', values)).toBe(
+      'Hello {secret} {{secret}}'
+    );
+    expect(interpolateMessage('Hello {name}', values)).toBe(
+      'Hello {secret} {{secret}}'
+    );
+  });
+
+  it('stays linear on unclosed placeholders followed by many spaces', () => {
+    const spaces = ' '.repeat(3000);
+    const startTime = performance.now();
+
+    interpolateMessage('Hello {{name}}', { name: `{a,b,${spaces}` });
+    interpolateMessage(`{{${spaces}`);
+    interpolateMessage(`{{a,b,${spaces}`);
+
+    expect(performance.now() - startTime).toBeLessThan(500);
+  });
+
   it('should interpolate double-brace insertions', () => {
     expect(interpolateMessage('Hello {{name}}!', { name: 'John' })).toBe(
       'Hello John!'
