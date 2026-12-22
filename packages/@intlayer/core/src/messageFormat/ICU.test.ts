@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { enu, gender, html, insert, plural, select } from '../transpiler';
 import { icuToIntlayerFormatter, intlayerToICUFormatter } from './ICU';
+import { resolveMessageNode } from './resolveMessage';
 
 describe('ICU Formatter', () => {
   describe('icuToIntlayerFormatter', () => {
@@ -545,6 +546,24 @@ describe('ICU Formatter', () => {
       expect(
         icuToIntlayerFormatter('{g, select, male {He} other {They}}')
       ).toEqual(select({ male: 'He', fallback: 'They' }, 'g'));
+    });
+
+    it('reads the # of a select nested in a plural case', () => {
+      const message =
+        '{count, plural, one {# item} other {{gender, select, male {# items of him} other {# items}}}}';
+      const content = icuToIntlayerFormatter(message);
+
+      expect(
+        resolveMessageNode(content, { count: 3, gender: 'male' }, 'en')
+      ).toBe('3 items of him');
+      expect(intlayerToICUFormatter(content)).toBe(message);
+    });
+
+    it('keeps the outer variable of a plural nested in a plural case', () => {
+      const message =
+        '{total, plural, other {{done, plural, other {# of {total}}}}}';
+
+      expect(roundTrip(message)).toBe(message);
     });
   });
 });

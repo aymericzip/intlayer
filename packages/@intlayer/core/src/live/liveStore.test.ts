@@ -17,6 +17,9 @@ import {
   addLiveDictionaryListener,
   applyLiveState,
   getLiveDictionaryVersion,
+  getLiveFlagDefinitions,
+  getLiveFlagValues,
+  getTransferredFlagValues,
   getTransferredLiveDictionary,
   isLiveDictionary,
   readLiveDictionary,
@@ -244,5 +247,25 @@ describe('seedLiveTransfer', () => {
       content: { title: 'Live' },
     });
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps the CMS rules of the build until a state is received', () => {
+    seedLiveTransfer({ flags: { beta: true } });
+
+    expect(getLiveFlagValues()).toEqual({ beta: true });
+    expect(getLiveFlagDefinitions()).toBeUndefined();
+  });
+
+  it('never replaces a received state with a transfer streamed later', () => {
+    const flagDefinitions = {
+      beta: { rules: [{ kind: 'target' as const, when: {}, value: true }] },
+    };
+    applyLiveState({ flags: { beta: false }, flagDefinitions }, 'k2x9');
+
+    seedLiveTransfer({ flags: { beta: true } });
+
+    expect(getTransferredFlagValues()).toEqual({ beta: true });
+    expect(getLiveFlagValues()).toEqual({ beta: false });
+    expect(getLiveFlagDefinitions()).toEqual(flagDefinitions);
   });
 });

@@ -285,6 +285,9 @@ const parseICU = (text: string): ICUNode[] => {
 const hasLiteralBrace = (text: string): boolean =>
   /[{}]/.test(text.replace(/\{\{[^{}]+\}\}/g, ''));
 
+/** A plural or ordinal block, inside which `#` is its own number. */
+const PLURAL_BLOCK_PATTERN = /,\s*(?:plural|selectordinal)\s*,/;
+
 const HTML_TAG_PATTERN = /<[a-zA-Z0-9-]+[^>]*>/;
 
 /** Intlayer content of a text: `html` with tags, `insert` with variables. */
@@ -307,6 +310,26 @@ const hashToVariable = (text: string, variableName: string): string =>
   text
     .replaceAll(QUOTED_HASH, HASH_PLACEHOLDER)
     .replaceAll('#', `{{${variableName}}}`);
+
+/**
+ * Replaces the `#` of a plural case, in the cases of its selects too. A nested
+ * plural is left as is: its `#` is its own number.
+ */
+const replaceHashes = (nodes: ICUNode[], variableName: string): ICUNode[] =>
+  nodes.map((node) => {
+    if (typeof node === 'string') return hashToVariable(node, variableName);
+    if (node.type !== 'select') return node;
+
+    return {
+      ...node,
+      options: Object.fromEntries(
+        Object.entries(node.options).map(([key, value]) => [
+          key,
+          replaceHashes(value, variableName),
+        ])
+      ),
+    };
+  });
 
 const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
   if (nodes.length === 0) return '';
@@ -348,15 +371,7 @@ const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
       const options: Record<string, any> = {};
 
       for (const [key, val] of Object.entries(node.options)) {
-        // Handle # in plural value
-        const replacedVal = val?.map((v) => {
-          if (typeof v === 'string') {
-            return hashToVariable(v, node.name);
-          }
-          return v;
-        });
-
-        options[key] = icuNodesToIntlayer(replacedVal);
+        options[key] = icuNodesToIntlayer(replaceHashes(val, node.name));
       }
 
       // Keep the selector name: it cannot be inferred back from the
@@ -407,14 +422,7 @@ const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
             ? 'fallback'
             : key;
 
-        const replacedVal = val.map((value) => {
-          if (typeof value === 'string') {
-            return hashToVariable(value, node.name);
-          }
-          return value;
-        });
-
-        options[newKey] = icuNodesToIntlayer(replacedVal);
+        options[newKey] = icuNodesToIntlayer(replaceHashes(val, node.name));
       }
 
       options.__intlayer_icu_var = node.name;
@@ -469,7 +477,10 @@ const createIntlayerToIcuPlugin = ({
         ? message.replaceAll("'#", "''#").replaceAll('#', QUOTED_HASH)
         : message;
 
-    return text.replaceAll(`{${variableName}}`, '#');
+    // Inside a nested plural, `#` would read the variable of that plural
+    return PLURAL_BLOCK_PATTERN.test(text)
+      ? text
+      : text.replaceAll(`{${variableName}}`, '#');
   };
 
   return {
