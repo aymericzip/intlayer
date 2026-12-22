@@ -10,6 +10,7 @@ vi.mock('@intlayer/config/node', () => ({
     system: {
       baseDir: project.dir,
       mainDir: `${project.dir}/.intlayer/main`,
+      navigationDir: `${project.dir}/.intlayer/navigation`,
     },
     content: { fileExtensions: ['.content.ts'] },
   }),
