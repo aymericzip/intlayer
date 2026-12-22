@@ -15,7 +15,7 @@ import {
   HeadContent,
   Scripts,
 } from '@tanstack/react-router';
-import { defaultLocale, getHTMLTextDir } from 'intlayer';
+import { defaultLocale, getHTMLTextDir, validatePrefix } from 'intlayer';
 import { IntlayerProvider } from 'react-intlayer';
 import { ChunkErrorListener } from '~/components/ChunkErrorListener';
 import { ServiceWorkerSubscriber } from '~/components/ServiceWorker/ServiceWorkerSubscriber';
@@ -191,7 +191,10 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const { locale = defaultLocale } = localeRoute.useParams();
+  // An unknown first segment (`/concept`) is not a locale: its 404 page uses
+  // the default one
+  const { localePrefix } = validatePrefix(localeRoute.useParams().locale);
+  const locale = localePrefix ?? defaultLocale;
   const { queryClient } = Route.useRouteContext();
 
   return (
