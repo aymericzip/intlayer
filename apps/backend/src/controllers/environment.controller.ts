@@ -7,6 +7,7 @@ import { getStorageLimitBytes } from '@services/database/databaseStorage.service
 import * as dictionaryService from '@services/dictionary.service';
 import * as projectService from '@services/project.service';
 import { setActiveEnvironment } from '@services/session.service';
+import { assertEnvironmentAllowed } from '@utils/environmentAccess';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import {
   mapProjectToAPI,
@@ -325,6 +326,11 @@ export const selectEnvironment = async (
         reply,
         'ENVIRONMENT_NOT_FOUND'
       );
+
+    assertEnvironmentAllowed(
+      request.session,
+      environment.isDefault ? null : environmentId
+    );
 
     // Store null for the default (production) env; the real ObjectId for others
     const sessionEnvironmentId = toSessionEnvironmentId(

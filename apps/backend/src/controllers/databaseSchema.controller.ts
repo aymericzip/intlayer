@@ -47,6 +47,7 @@ import {
   getDatabaseRequestContext,
   handleDatabaseRequest,
 } from '@utils/database/databaseRequest';
+import { isEnvironmentAllowed } from '@utils/environmentAccess';
 import { GenericError } from '@utils/errors';
 import {
   mapDatabaseMigrationToAPI,
@@ -415,14 +416,6 @@ export const getEnvironmentsOverview = async (
     const projectEnvironments = (session.project?.environments ?? []).filter(
       (environment) => !environment.isDefault
     );
-    const allowedEnvironmentIds = session.allowedEnvironmentIds ?? null;
-    const isAllowed = (environmentId: string | null): boolean =>
-      allowedEnvironmentIds === null ||
-      allowedEnvironmentIds.some((allowedId) =>
-        environmentId === null
-          ? allowedId === null
-          : String(allowedId) === environmentId
-      );
     const environments = [
       {
         environmentId: null,
@@ -437,7 +430,9 @@ export const getEnvironmentsOverview = async (
         name: environment.name,
         isProduction: false,
       })),
-    ].filter((environment) => isAllowed(environment.environmentId));
+    ].filter((environment) =>
+      isEnvironmentAllowed(session, environment.environmentId)
+    );
 
     const environmentObjectIds = environments.map((environment) =>
       environment.environmentId

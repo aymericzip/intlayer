@@ -18,6 +18,13 @@ import * as webhooksService from '@services/webhook.service';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import { ensureArrayQueryFilter } from '@utils/ensureArrayQueryFilter';
 import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
+import {
+  assertEnvironmentAllowed,
+  getEnvironmentLimitsFilter,
+  getNewDictionaryEnvironmentId,
+  isEnvironmentAllowed,
+  requireDictionaryEnvironmentFilter,
+} from '@utils/environmentAccess';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import {
   type DictionaryFiltersParams,
@@ -152,8 +159,9 @@ export const getDictionariesKeys = async (
   try {
     const { project } = requireSession(_request, 'project');
 
-    const dictionaries = await dictionaryService.findDictionaries({
+    const dictionaries = await dictionaryService.findDictionarySummaries({
       projectIds: project.id,
+      ...requireDictionaryEnvironmentFilter(_request.session),
     });
 
     assertPermission(_request.session, 'dictionary:read', {
@@ -186,8 +194,9 @@ export const getDictionariesUpdateTimestamp = async (
   try {
     const { project } = requireSession(_request, 'project');
 
-    const dictionaries = await dictionaryService.findDictionaries({
+    const dictionaries = await dictionaryService.findDictionarySummaries({
       projectIds: project.id,
+      ...requireDictionaryEnvironmentFilter(_request.session),
     });
 
     assertPermission(_request.session, 'dictionary:read', {
@@ -199,7 +208,7 @@ export const getDictionariesUpdateTimestamp = async (
       { key: string; updatedAt: number }
     > = {};
     for (const dictionary of dictionaries) {
-      dictionariesUpdateTimestamp[String(dictionary.id)] = {
+      dictionariesUpdateTimestamp[String(dictionary._id)] = {
         key: dictionary.key,
         updatedAt: new Date(dictionary.updatedAt).getTime(),
       };
@@ -239,7 +248,8 @@ export const getDictionaryByKey = async (
 
     const dictionary = await dictionaryService.getDictionaryByKey(
       dictionaryKey,
-      project.id
+      project.id,
+      requireDictionaryEnvironmentFilter(request.session).environmentId
     );
 
     if (!dictionary) {
@@ -339,7 +349,8 @@ export const getDictionariesByKeys = async (
   try {
     const dictionaries = await dictionaryService.getDictionariesByKeys(
       dictionaryKeys,
-      project.id
+      project.id,
+      requireDictionaryEnvironmentFilter(request.session).environmentId
     );
 
     assertPermission(request.session, 'dictionary:read', {
@@ -433,7 +444,7 @@ export const addDictionary = async (
     );
   }
 
-  const dictionary: DictionaryData = {
+  const dictionary: Omit<DictionaryData, 'environmentId'> = {
     key: dictionaryData.key,
     title: dictionaryData.title,
     description: dictionaryData.description,
@@ -455,7 +466,10 @@ export const addDictionary = async (
   try {
     assertPermission(request.session, 'dictionary:write');
 
-    const newDictionary = await dictionaryService.createDictionary(dictionary);
+    const newDictionary = await dictionaryService.createDictionary({
+      ...dictionary,
+      environmentId: getNewDictionaryEnvironmentId(request.session),
+    });
 
     const apiResult = mapDictionaryToAPI(newDictionary);
 
@@ -652,8 +666,10 @@ export const pushDictionaries = async (
       };
 
       try {
-        const newDictionary =
-          await dictionaryService.createDictionary(dictionary);
+        const newDictionary = await dictionaryService.createDictionary({
+          ...dictionary,
+          environmentId: getNewDictionaryEnvironmentId(request.session),
+        });
         newDictionariesResult.push({
           key: newDictionary.key,
           localId: dictionaryDataEl.localId!,
@@ -687,6 +703,18 @@ export const pushDictionaries = async (
           key: dictionaryDataEl.key,
           localId: dictionaryDataEl.localId!,
           message: 'Dictionary does not belong to the selected project',
+        });
+        continue;
+      }
+
+      if (
+        !isEnvironmentAllowed(request.session, remoteDictionary.environmentId)
+      ) {
+        errorResult.push({
+          id: dictionaryDataEl.id!,
+          key: dictionaryDataEl.key,
+          localId: dictionaryDataEl.localId!,
+          message: 'Access to the environment of the dictionary is not allowed',
         });
         continue;
       }
@@ -753,6 +781,7 @@ export const pushDictionaries = async (
         ...dictionaryDataEl,
         content: newContent,
         projectIds: [String(project.id)],
+        environmentId: remoteDictionary.environmentId,
         creatorId: user.id,
         key: remoteDictionary.key,
       };
@@ -992,9 +1021,12 @@ export const updateDictionary = async (
       );
     }
 
+    assertEnvironmentAllowed(request.session, storedDictionary.environmentId);
+
     const {
       content,
       id: _id,
+      environmentId: _environmentId,
       creatorId: _creatorId,
       versionList: _versionList,
       createdAt: _createdAt,
@@ -1145,6 +1177,8 @@ export const deleteDictionary = async (
       );
     }
 
+    assertEnvironmentAllowed(request.session, dictionaryToDelete.environmentId);
+
     const deletedDictionary =
       await dictionaryService.deleteDictionaryById(dictionaryId);
 
@@ -1237,7 +1271,8 @@ export const deleteDictionaries = async (
 
     const deletedDictionaries = await dictionaryService.deleteDictionariesByIds(
       [...new Set(dictionaryIds)],
-      project.id
+      project.id,
+      getEnvironmentLimitsFilter(request.session)
     );
     const deletedDictionariesAPI = deletedDictionaries.map((dictionary) =>
       mapDictionaryToAPI(dictionary)
