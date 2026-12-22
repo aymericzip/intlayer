@@ -25,7 +25,6 @@ import {
 } from '@utils/filtersAndPagination/getDictionaryFiltersAndPagination';
 import type { FiltersAndPagination } from '@utils/filtersAndPagination/getFiltersAndPaginationFromBody';
 import { mapDictionaryToAPI } from '@utils/mapper/dictionary';
-import { hasPermission } from '@utils/permissions';
 import { isRedisEnabled } from '@utils/redis/connectRedis';
 import {
   formatPaginatedResponse,
@@ -33,6 +32,7 @@ import {
   type PaginatedResponse,
   type ResponseData,
 } from '@utils/responseData';
+import { assertPermission, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import type { Types } from 'mongoose';
@@ -103,22 +103,12 @@ export const getDictionaries = async (
   request: FastifyRequest<{ Querystring: GetDictionariesParams }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, roles } = request.session || {};
   const { filters, sortOptions, pageSize, skip, page, getNumberOfPages } =
     getDictionaryFiltersAndPagination(request);
 
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
   try {
+    const { project } = requireSession(request, 'project', 'user');
+
     const projectFilters = { ...filters, projectIds: project.id };
     const dictionaries = await dictionaryService.findDictionaries(
       projectFilters,
@@ -127,20 +117,9 @@ export const getDictionaries = async (
       sortOptions
     );
 
-    if (
-      !hasPermission(
-        roles || [],
-        'dictionary:read'
-      )({
-        ...request.session,
-        targetDictionaries: dictionaries,
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'dictionary:read', {
+      targetDictionaries: dictionaries,
+    });
 
     const totalItems =
       await dictionaryService.countDictionaries(projectFilters);
@@ -170,34 +149,16 @@ export const getDictionariesKeys = async (
   _request: FastifyRequest,
   reply: FastifyReply
 ) => {
-  const { project, roles } = _request.session || {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
   try {
+    const { project } = requireSession(_request, 'project');
+
     const dictionaries = await dictionaryService.findDictionaries({
       projectIds: project.id,
     });
 
-    if (
-      !hasPermission(
-        roles || [],
-        'dictionary:read'
-      )({
-        ..._request.session,
-        targetDictionaries: dictionaries,
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(_request.session, 'dictionary:read', {
+      targetDictionaries: dictionaries,
+    });
 
     const dictionariesKeys = dictionaries.map((dictionary) => dictionary.key);
 
@@ -222,34 +183,16 @@ export const getDictionariesUpdateTimestamp = async (
   _request: FastifyRequest,
   reply: FastifyReply
 ) => {
-  const { project, roles } = _request.session || {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
   try {
+    const { project } = requireSession(_request, 'project');
+
     const dictionaries = await dictionaryService.findDictionaries({
       projectIds: project.id,
     });
 
-    if (
-      !hasPermission(
-        roles || [],
-        'dictionary:read'
-      )({
-        ..._request.session,
-        targetDictionaries: dictionaries,
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(_request.session, 'dictionary:read', {
+      targetDictionaries: dictionaries,
+    });
 
     const dictionariesUpdateTimestamp: Record<
       string,
@@ -288,21 +231,12 @@ export const getDictionaryByKey = async (
   }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, user, roles } = request.session || {};
   const { dictionaryKey } = request.params;
   const version = request.query.version;
 
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
   try {
+    const { project } = requireSession(request, 'project', 'user');
+
     const dictionary = await dictionaryService.getDictionaryByKey(
       dictionaryKey,
       project.id
@@ -315,20 +249,9 @@ export const getDictionaryByKey = async (
       );
     }
 
-    if (
-      !hasPermission(
-        roles || [],
-        'dictionary:read'
-      )({
-        ...request.session,
-        targetDictionaries: [dictionary],
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'dictionary:read', {
+      targetDictionaries: [dictionary],
+    });
 
     if (!dictionary.projectIds.map(String).includes(String(project.id))) {
       return ErrorHandler.handleGenericErrorResponse(
@@ -378,7 +301,7 @@ export const getDictionariesByKeys = async (
   request: FastifyRequest<{ Querystring: GetDictionariesByKeysQuery }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, user, roles } = request.session || {};
+  const { project, user } = request.session || {};
   const { keys, version } = request.query;
 
   if (!project) {
@@ -419,20 +342,9 @@ export const getDictionariesByKeys = async (
       project.id
     );
 
-    if (
-      !hasPermission(
-        roles || [],
-        'dictionary:read'
-      )({
-        ...request.session,
-        targetDictionaries: dictionaries,
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'dictionary:read', {
+      targetDictionaries: dictionaries,
+    });
 
     const dictionariesAPI = dictionaries.map((dictionary) =>
       mapDictionaryToAPI(dictionary, version)
@@ -481,7 +393,7 @@ export const addDictionary = async (
   request: FastifyRequest<{ Body: AddDictionaryBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, user, roles } = request.session || {};
+  const { project, user } = request.session || {};
   const dictionaryData = request.body.dictionary;
 
   if (!dictionaryData) {
@@ -540,11 +452,9 @@ export const addDictionary = async (
     projectIds: dictionaryData.projectIds ?? [String(project.id)],
   };
 
-  if (!hasPermission(roles || [], 'dictionary:write')(request.session ?? {})) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    assertPermission(request.session, 'dictionary:write');
+
     const newDictionary = await dictionaryService.createDictionary(dictionary);
 
     const apiResult = mapDictionaryToAPI(newDictionary);
@@ -657,8 +567,6 @@ export const pushDictionaries = async (
   request: FastifyRequest<{ Body: PushDictionariesBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, user, roles } = request.session || {};
-
   // Normalize the input: handle both { dictionaries: [...] } and { dictionaries: { dictionaries: [...] } }
   // The latter can happen due to client-side double-wrapping issues
   let dictionaryData = request.body.dictionaries;
@@ -691,22 +599,10 @@ export const pushDictionaries = async (
     );
   }
 
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
-  if (!hasPermission(roles || [], 'dictionary:write')(request.session ?? {})) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { project, user } = requireSession(request, 'project', 'user');
+    assertPermission(request.session, 'dictionary:write');
+
     const existingDictionaries = dictionaryData.filter(
       (dictionary) => dictionary.id !== undefined
     );
@@ -1041,7 +937,7 @@ export const updateDictionary = async (
   reply: FastifyReply
 ): Promise<void> => {
   const { dictionaryId } = request.params;
-  const { project, roles } = request.session || {};
+  const { project } = request.session || {};
   const dictionaryData = request.body;
 
   if (!dictionaryData) {
@@ -1076,11 +972,9 @@ export const updateDictionary = async (
     );
   }
 
-  if (!hasPermission(roles || [], 'dictionary:write')(request.session ?? {})) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    assertPermission(request.session, 'dictionary:write');
+
     // Ownership comes from the stored dictionary, never from the request body
     const storedDictionary =
       await dictionaryService.getDictionaryById(dictionaryId);
@@ -1228,7 +1122,6 @@ export const deleteDictionary = async (
   request: FastifyRequest<{ Params: DeleteDictionaryParam }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, roles } = request.session || {};
   const { dictionaryId } = request.params;
 
   if (!dictionaryId) {
@@ -1238,18 +1131,10 @@ export const deleteDictionary = async (
     );
   }
 
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!hasPermission(roles || [], 'dictionary:admin')(request.session ?? {})) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { project } = requireSession(request, 'project');
+    assertPermission(request.session, 'dictionary:admin');
+
     const dictionaryToDelete =
       await dictionaryService.getDictionaryById(dictionaryId);
 
@@ -1344,21 +1229,12 @@ export const deleteDictionaries = async (
   request: ContractRequest<DictionaryRoutes['deleteDictionaries']>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, roles } = request.session || {};
   const { dictionaryIds } = request.body;
 
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!hasPermission(roles || [], 'dictionary:admin')(request.session ?? {})) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { project } = requireSession(request, 'project');
+    assertPermission(request.session, 'dictionary:admin');
+
     const deletedDictionaries = await dictionaryService.deleteDictionariesByIds(
       [...new Set(dictionaryIds)],
       project.id

@@ -37,6 +37,11 @@ import {
   type PaginatedResponse,
   type ResponseData,
 } from '@utils/responseData';
+import {
+  assertPermission,
+  assertProjectInOrganization,
+  requireSession,
+} from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import type { Types } from 'mongoose';
@@ -128,20 +133,9 @@ export const getProjectInsights = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, user, roles } = request.session || {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
   try {
+    const { project } = requireSession(request, 'project', 'user');
+
     const dictionaries = await findDictionaries(
       { projectIds: project.id },
       0,
@@ -150,20 +144,9 @@ export const getProjectInsights = async (
       true
     );
 
-    if (
-      !hasPermission(
-        roles || [],
-        'dictionary:read'
-      )({
-        ...request.session,
-        targetDictionaries: dictionaries,
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'dictionary:read', {
+      targetDictionaries: dictionaries,
+    });
 
     // Fetch the full project so member/environment/repository metadata is
     // available regardless of how much the session embeds.
@@ -372,7 +355,7 @@ export const updateProject = async (
   request: FastifyRequest<{ Body: UpdateProjectBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { organization, project, user, session, roles } = request.session || {};
+  const { organization, project, user, session } = request.session || {};
   const projectData = request.body;
 
   if (!user) {
@@ -393,33 +376,19 @@ export const updateProject = async (
     );
   }
 
-  if (String(project.organizationId) !== String(organization.id)) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_IN_ORGANIZATION'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
-  if (typeof session === 'undefined') {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'SESSION_NOT_DEFINED'
-    );
-  }
-
   try {
+    assertProjectInOrganization({ project, organization });
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [String(project.id)],
+    });
+
+    if (typeof session === 'undefined') {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'SESSION_NOT_DEFINED'
+      );
+    }
+
     const existingProject = await projectService.getProjectById(project.id);
 
     const previousApplicationUrl =
@@ -546,7 +515,7 @@ export const updateProjectMembers = async (
   request: FastifyRequest<{ Body: UpdateProjectMembersBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, organization, roles } = request.session || {};
+  const { user, project, organization } = request.session || {};
   const { membersIds } = request.body;
 
   if (!user) {
@@ -584,19 +553,11 @@ export const updateProjectMembers = async (
     );
   }
 
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [String(project.id)],
+    });
+
     const existingUsers: UserAndRole[] = [];
 
     if (membersIds) {
@@ -730,47 +691,20 @@ export const pushProjectConfiguration = async (
   request: FastifyRequest<{ Body: PushProjectConfigurationBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, organization, roles } = request.session || {};
   const { sidebarSections, ...projectConfiguration } = request.body;
 
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
-
-  if (String(project.organizationId) !== String(organization.id)) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_IN_ORGANIZATION'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { project, organization } = requireSession(
+      request,
+      'user',
+      'project',
+      'organization'
+    );
+    assertProjectInOrganization({ project, organization });
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [String(project.id)],
+    });
+
     const projectObject = await projectService.getProjectById(project.id);
 
     // Preserve existing API key if not provided in the update
@@ -884,42 +818,17 @@ export const regenerateProjectScreenshot = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, organization, roles } = request.session || {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
-
-  if (String(project.organizationId) !== String(organization.id)) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_IN_ORGANIZATION'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { project, organization } = requireSession(
+      request,
+      'project',
+      'organization'
+    );
+    assertProjectInOrganization({ project, organization });
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [String(project.id)],
+    });
+
     const projectObject = await projectService.getProjectById(project.id);
     const applicationUrl = projectObject.configuration?.editor?.applicationURL;
 
@@ -1022,42 +931,17 @@ export const triggerBuild = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, organization, roles } = request.session || {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
-
-  if (String(project.organizationId) !== String(organization.id)) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_IN_ORGANIZATION'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { project, organization } = requireSession(
+      request,
+      'project',
+      'organization'
+    );
+    assertProjectInOrganization({ project, organization });
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [String(project.id)],
+    });
+
     // Get full project with all relations
     const fullProject = await projectService.getProjectById(project.id);
     const results = await webhooksService.triggerAll(fullProject);
@@ -1127,42 +1011,17 @@ export const triggerWebhook = async (
   request: FastifyRequest<{ Body: TriggerWebhookBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, organization, roles } = request.session || {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
-
-  if (String(project.organizationId) !== String(organization.id)) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_IN_ORGANIZATION'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { project, organization } = requireSession(
+      request,
+      'project',
+      'organization'
+    );
+    assertProjectInOrganization({ project, organization });
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [String(project.id)],
+    });
+
     const { webhookIndex } = request.body;
 
     if (typeof webhookIndex !== 'number' || webhookIndex < 0) {
@@ -1244,8 +1103,7 @@ export const deleteProject = async (
   _request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, organization, project, session, roles } =
-    _request.session || {};
+  const { user, organization, project, session } = _request.session || {};
 
   if (!user) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
@@ -1280,19 +1138,11 @@ export const deleteProject = async (
     );
   }
 
-  if (
-    !hasPermission(
-      roles || [],
-      'project:admin'
-    )({
-      ..._request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    assertPermission(_request.session, 'project:admin', {
+      targetProjectIds: [String(project.id)],
+    });
+
     const projectToDelete = await projectService.getProjectById(project.id);
 
     if (String(projectToDelete.organizationId) !== String(organization.id)) {
@@ -1390,7 +1240,6 @@ export const deleteProjectByIdAdmin = async (
   reply: FastifyReply
 ): Promise<void> => {
   const { projectId } = request.params;
-  const { roles } = request.session || {};
 
   try {
     const project = await projectService.getProjectById(projectId);
@@ -1402,20 +1251,9 @@ export const deleteProjectByIdAdmin = async (
       );
     }
 
-    if (
-      !hasPermission(
-        roles || [],
-        'project:admin'
-      )({
-        ...request.session,
-        targetProjectIds: [String(project.id)],
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'project:admin', {
+      targetProjectIds: [String(project.id)],
+    });
 
     const deletedProject = await projectService.deleteProjectById(project.id);
 
@@ -1667,20 +1505,9 @@ export const getCIConfiguration = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, user } = request.session || {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
   try {
+    const { project, user } = requireSession(request, 'project', 'user');
+
     const ciStatus = await ciService.getCIStatus(project, user.id);
 
     const responseData = formatResponse<ciService.CIStatus>({
@@ -1712,46 +1539,18 @@ export const pushCIConfiguration = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, organization, roles } = request.session || {};
-
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
-
-  if (String(project.organizationId) !== String(organization.id)) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_IN_ORGANIZATION'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { user, project, organization } = requireSession(
+      request,
+      'user',
+      'project',
+      'organization'
+    );
+    assertProjectInOrganization({ project, organization });
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [String(project.id)],
+    });
+
     await ciService.installCI(project, user.id);
 
     const responseData = formatResponse<{ success: boolean }>({

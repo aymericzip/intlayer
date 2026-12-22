@@ -18,6 +18,7 @@ import {
   type PaginatedResponse,
   type ResponseData,
 } from '@utils/responseData';
+import { assertPermission, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import { Types } from 'mongoose';
@@ -52,30 +53,14 @@ export const getAssets = async (
   }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, roles } = request.session || {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'project:read'
-    )({
-      ...request.session,
-      targetProjects: [project],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
-  const { page, pageSize } = request.query;
-
   try {
+    const { project } = requireSession(request, 'project');
+    assertPermission(request.session, 'project:read', {
+      targetProjects: [project],
+    });
+
+    const { page, pageSize } = request.query;
+
     const result = await assetService.findAssets({
       projectId: project.id.toString(),
       page: page ? Number(page) : 1,
@@ -107,30 +92,14 @@ export const getAssetById = async (
   request: FastifyRequest<{ Params: { assetId: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, roles } = request.session || {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'project:read'
-    )({
-      ...request.session,
-      targetProjects: [project],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
-  const { assetId } = request.params;
-
   try {
+    const { project } = requireSession(request, 'project');
+    assertPermission(request.session, 'project:read', {
+      targetProjects: [project],
+    });
+
+    const { assetId } = request.params;
+
     const asset = await assetService.getAssetById(
       assetId,
       project.id.toString()
@@ -328,22 +297,12 @@ export const deleteAsset = async (
   request: FastifyRequest<{ Params: { assetId: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project, roles } = request.session || {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!hasPermission(roles || [], 'dictionary:write')(request.session as any)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
-  const { assetId } = request.params;
-
   try {
+    const { project } = requireSession(request, 'project');
+    assertPermission(request.session, 'dictionary:write');
+
+    const { assetId } = request.params;
+
     const { s3Key } = await assetService.deleteAsset(
       assetId,
       project.id.toString()

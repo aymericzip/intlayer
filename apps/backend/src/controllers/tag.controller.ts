@@ -7,13 +7,13 @@ import {
   type TagFiltersParams,
 } from '@utils/filtersAndPagination/getTagFiltersAndPagination';
 import { mapTagsToAPI, mapTagToAPI } from '@utils/mapper/tag';
-import { hasPermission } from '@utils/permissions';
 import {
   formatPaginatedResponse,
   formatResponse,
   type PaginatedResponse,
   type ResponseData,
 } from '@utils/responseData';
+import { assertPermission, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import type {
@@ -34,22 +34,12 @@ export const getTags = async (
   request: FastifyRequest<{ Querystring: GetTagsParams }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, organization, roles } = request.session || {};
   const { filters, sortOptions, pageSize, skip, page, getNumberOfPages } =
     getTagFiltersAndPagination(request);
 
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
-
   try {
+    requireSession(request, 'user', 'organization');
+
     const tags = await tagService.findTags(
       filters,
       skip,
@@ -57,20 +47,7 @@ export const getTags = async (
       sortOptions
     );
 
-    if (
-      !hasPermission(
-        roles || [],
-        'tag:read'
-      )({
-        ...request.session,
-        targetTags: tags,
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'tag:read', { targetTags: tags });
 
     const totalItems = await tagService.countTags(filters);
 
@@ -100,54 +77,34 @@ export const addTag = async (
   request: FastifyRequest<{ Body: AddTagBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { organization, project, user, roles } = request.session || {};
   const tagData = request.body;
 
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!tagData) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_DATA_NOT_FOUND'
-    );
-  }
-
-  const tag: TagData = {
-    creatorId: user.id,
-    organizationId: organization.id,
-    projectId: project.id,
-    ...tagData,
-  };
-
-  if (
-    !hasPermission(
-      roles || [],
-      'tag:admin'
-    )({
-      ...request.session,
-      targetTags: [tag as Tag],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { user, organization, project } = requireSession(
+      request,
+      'user',
+      'organization',
+      'project'
+    );
+
+    if (!tagData) {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'PROJECT_DATA_NOT_FOUND'
+      );
+    }
+
+    const tag: TagData = {
+      creatorId: user.id,
+      organizationId: organization.id,
+      projectId: project.id,
+      ...tagData,
+    };
+
+    assertPermission(request.session, 'tag:admin', {
+      targetTags: [tag as Tag],
+    });
+
     const newTag = await tagService.createTag(tag);
 
     const formattedTag = mapTagToAPI(newTag);
@@ -216,20 +173,10 @@ export const updateTag = async (
   reply: FastifyReply
 ): Promise<void> => {
   const { tagId } = request.params;
-  const { organization, user, roles } = request.session || {};
-
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
 
   try {
+    const { organization } = requireSession(request, 'user', 'organization');
+
     const tag = {
       _id: tagId,
       name: request.body.name,
@@ -240,20 +187,9 @@ export const updateTag = async (
 
     const tagToDelete = await tagService.getTagById(tagId);
 
-    if (
-      !hasPermission(
-        roles || [],
-        'tag:write'
-      )({
-        ...request.session,
-        targetTags: [tagToDelete],
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'tag:write', {
+      targetTags: [tagToDelete],
+    });
 
     if (String(tagToDelete.organizationId) !== String(organization.id)) {
       return ErrorHandler.handleGenericErrorResponse(
@@ -328,41 +264,20 @@ export const deleteTag = async (
   request: FastifyRequest<{ Params: DeleteTagParams }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, organization, roles } = request.session || {};
   const { tagId } = request.params;
 
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
-
-  if (!tagId) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'TAG_ID_NOT_FOUND');
-  }
-
   try {
+    const { organization } = requireSession(request, 'user', 'organization');
+
+    if (!tagId) {
+      return ErrorHandler.handleGenericErrorResponse(reply, 'TAG_ID_NOT_FOUND');
+    }
+
     const tagToDelete = await tagService.getTagById(tagId);
 
-    if (
-      !hasPermission(
-        roles || [],
-        'tag:admin'
-      )({
-        ...request.session,
-        targetTags: [tagToDelete],
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'tag:admin', {
+      targetTags: [tagToDelete],
+    });
 
     if (String(tagToDelete.organizationId) !== String(organization.id)) {
       return ErrorHandler.handleGenericErrorResponse(

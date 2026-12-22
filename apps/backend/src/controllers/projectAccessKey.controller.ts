@@ -11,6 +11,7 @@ import {
   type Permission,
 } from '@utils/permissions';
 import { formatResponse, type ResponseData } from '@utils/responseData';
+import { assertPermission, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import type { AccessKeyData, OAuth2Access } from '@/types/project.types';
@@ -145,40 +146,22 @@ export const deleteAccessKey = async (
   request: FastifyRequest<{ Body: DeleteAccessKeyBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, roles } = request.session || {};
   const { clientId } = request.body;
 
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
-  if (!clientId) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'CLIENT_ID_NOT_FOUND'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [project.id],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { user, project } = requireSession(request, 'project', 'user');
+
+    if (!clientId) {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'CLIENT_ID_NOT_FOUND'
+      );
+    }
+
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [project.id],
+    });
+
     const deletedAccessKey = await projectAccessKeyService.deleteAccessKey(
       clientId,
       project,
@@ -266,40 +249,22 @@ export const refreshAccessKey = async (
   request: FastifyRequest<{ Body: RefreshAccessKeyBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, roles } = request.session || {};
   const { clientId } = request.body;
 
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  }
-
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
-  if (!clientId) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'CLIENT_ID_NOT_FOUND'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [project?.id],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { user, project } = requireSession(request, 'project', 'user');
+
+    if (!clientId) {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'CLIENT_ID_NOT_FOUND'
+      );
+    }
+
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [project?.id],
+    });
+
     const newAccessKey = await projectAccessKeyService.refreshAccessKey(
       clientId,
       project?.id,
