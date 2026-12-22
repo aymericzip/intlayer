@@ -1,6 +1,6 @@
 import { type AIConfig, getAIConfig } from '@intlayer/ai';
 import {
-  type DatabaseError,
+  DatabaseError,
   getAtPath,
   isDatabaseError,
   isPlainObject,
@@ -350,6 +350,15 @@ const applyResults = (
 };
 
 /**
+ * Whether a record was migrated since the job read its table: the values of
+ * the job belong to the previous schema.
+ */
+const isMigratedAfter = (
+  record: RecordDocument,
+  context: TableContext
+): boolean => record.schemaVersion > context.document.version;
+
+/**
  * Writes the translations of a record: only when its source did not change
  * since the job read it (spec §7.5), retried when another write landed in the
  * meantime.
@@ -373,6 +382,11 @@ const writeRecordResults = async (
     const current = await store.findRecord(context.definition.name, recordId);
 
     if (!current) return { written: 0, failures: [] };
+
+    if (isMigratedAfter(current, context)) {
+      failureReason = 'TABLE_MIGRATING';
+      break;
+    }
 
     const { data, translations, written, failures } = applyResults(
       context,
@@ -550,6 +564,15 @@ export const runRecordTranslationJob = async (
       });
 
       if (targets.length === 0) continue;
+
+      // Every other record follows: no AI credit is spent on them
+      if (isMigratedAfter(record, input.translationScope.context)) {
+        throw new DatabaseError(
+          'TABLE_MIGRATING',
+          { table },
+          `Table "${table}" was migrated during the translation: start it again.`
+        );
+      }
 
       if (!(await waitWhileRunnable())) {
         finalStatus = 'cancelled';

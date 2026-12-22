@@ -32,8 +32,12 @@ import {
 import { adjustTableCounters, reserveStorage } from './databaseStorage.service';
 import { enqueueDatabaseWork } from './databaseWorkQueue';
 import { toRecordObjectId } from './filterToMongo';
-import { hashSourceValue } from './recordData';
-import { createRecordStore, type RecordStore } from './recordStore';
+import { getUniqueKeys, hashSourceValue } from './recordData';
+import {
+  createRecordStore,
+  isDuplicateKeyError,
+  type RecordStore,
+} from './recordStore';
 import { getScopeKey, scopeFilter } from './scopeFilter';
 import {
   createTableContext,
@@ -184,6 +188,44 @@ export const isRecordValidAfterSteps = (
 };
 
 /**
+ * Registers the `unique` values of a migrated record. When another record
+ * holds one, the record is marked invalid.
+ *
+ * @returns Whether every value is its own.
+ */
+const replaceMigratedUniqueKeys = async (
+  store: RecordStore,
+  context: TableContext,
+  recordId: Types.ObjectId,
+  data: PlainObject
+): Promise<boolean> => {
+  if (context.uniqueIndexes.length === 0) return true;
+
+  const table = context.definition.name;
+
+  try {
+    await store.replaceUniqueKeys(
+      table,
+      recordId,
+      getUniqueKeys(context, data)
+    );
+
+    return true;
+  } catch (error) {
+    if (!isDuplicateKeyError(error)) throw error;
+
+    await store.markSchemaValidity(
+      table,
+      [recordId],
+      false,
+      context.document.version
+    );
+
+    return false;
+  }
+};
+
+/**
  * Migrates one stored record. A record that cannot be is kept as it was and
  * marked invalid; one modified in the meantime is read and migrated again.
  *
@@ -223,9 +265,18 @@ const migrateStoredRecord = async (
     );
 
     if (isWritten) {
+      const isUnique = await replaceMigratedUniqueKeys(
+        store,
+        context,
+        record._id,
+        data
+      );
+      const failureReason =
+        result.reason ?? (isUnique ? undefined : 'UNIQUE_CONSTRAINT_FAILED');
+
       return {
         addedBytes: sizeBytes - record.sizeBytes,
-        ...(result.reason ? { reason: result.reason } : {}),
+        ...(failureReason ? { reason: failureReason } : {}),
       };
     }
 
@@ -546,7 +597,13 @@ export const getFunctionMigrationRecords = async (
   const records = (await operationContext.store.queryRecords(migration.table, {
     filter: {
       $and: [
-        { schemaVersion: { $lt: migration.toVersion } },
+        // Without a new version, migrated records cannot be told from the
+        // others: the run goes on after the last one written
+        ...(migration.fromVersion < migration.toVersion
+          ? [{ schemaVersion: { $lt: migration.toVersion } }]
+          : migration.lastRecordId
+            ? [{ _id: { $gt: migration.lastRecordId } }]
+            : []),
         ...(cursorId ? [{ _id: { $gt: cursorId } }] : []),
       ],
     },
@@ -599,6 +656,7 @@ export const writeFunctionMigrationRecords = async (
       record,
     ])
   );
+  const lastRecordId = toRecordObjectId(records.at(-1)?._id ?? '');
   let processed = 0;
 
   for (const { _id: recordId, data } of records) {
@@ -670,6 +728,7 @@ export const writeFunctionMigrationRecords = async (
     { _id: migration._id },
     {
       $set: { status: 'running' },
+      ...(lastRecordId ? { $max: { lastRecordId } } : {}),
       $inc: { processed },
       $push: {
         failures: { $each: failures, $slice: MAX_MIGRATION_FAILURES },

@@ -1,7 +1,7 @@
 import { logger } from '@logger';
 // Default import: Bun does not expose `connection` as a named export of the
 // CommonJS build of Mongoose
-import mongoose, { type mongo, type Types } from 'mongoose';
+import mongoose, { type mongo, Types } from 'mongoose';
 import type {
   DatabaseScope,
   RecordDocument,
@@ -15,6 +15,10 @@ import type { RecordFilter } from './filterToMongo';
  * module that reads or writes `database_records`, `database_references` and
  * `database_unique_keys`. Every query goes through `scoped()`, which injects
  * the project and environment of the session: a caller cannot forget them.
+ *
+ * A record keeps its id when it is copied to another environment, and the
+ * environments share one collection: the id is stored as `recordId`, unique in
+ * its scope, and only this module knows the `_id` of MongoDB.
  */
 
 /** Collection of the records of every table in shared storage. */
@@ -40,8 +44,38 @@ const getDatabase = (): mongo.Db => {
   return database;
 };
 
+/** Record as stored: its id is `recordId`, `_id` belongs to MongoDB. */
+type StoredRecord = RecordDocument & { recordId: Types.ObjectId };
+type StoredFilter = mongo.Filter<StoredRecord>;
+
+/** Stored form of a record. */
+const toStoredRecord = (record: RecordDocument): StoredRecord => ({
+  ...record,
+  _id: new Types.ObjectId(),
+  recordId: record._id,
+});
+
+/** Record as the services know it. */
+const fromStoredRecord = ({
+  recordId,
+  ...record
+}: StoredRecord): RecordDocument => ({ ...record, _id: recordId });
+
+/** Stored form of a filter on records, at any depth. */
+const toStoredFilter = (filter: RecordFilter): StoredFilter =>
+  Object.fromEntries(
+    Object.entries(filter).map(([key, value]) => {
+      if (key === '_id') return ['recordId', value];
+      if (key === '$and' || key === '$or' || key === '$nor') {
+        return [key, (value as RecordFilter[]).map(toStoredFilter)];
+      }
+
+      return [key, value];
+    })
+  );
+
 const getRecordsCollection = () =>
-  getDatabase().collection<RecordDocument>(RECORDS_COLLECTION);
+  getDatabase().collection<StoredRecord>(RECORDS_COLLECTION);
 const getReferencesCollection = () =>
   getDatabase().collection<ReferenceDocument>(REFERENCES_COLLECTION);
 const getUniqueKeysCollection = () =>
@@ -122,16 +156,56 @@ export const findTableVariantNames = async (
     .sort();
 };
 
+/** Indexes of the records stored before `recordId`, when `_id` was the id. */
+const LEGACY_ID_INDEXES = [
+  'scope_table_pendingTranslations',
+  'scope_table_variantOf_id',
+];
+
+/** Gives their `recordId` to the records stored before it, once. */
+const migrateRecordIds = async (): Promise<void> => {
+  const collection = getRecordsCollection();
+  const indexes = await collection
+    .listIndexes()
+    .toArray()
+    // The collection does not exist yet
+    .catch(() => []);
+  const legacyIndexes = LEGACY_ID_INDEXES.filter((name) =>
+    indexes.some((index) => index.name === name)
+  );
+
+  if (legacyIndexes.length === 0) return;
+
+  await collection.updateMany({ recordId: { $exists: false } }, [
+    { $set: { recordId: '$_id' } },
+  ]);
+
+  // Dropped last: an interrupted migration starts again
+  for (const name of legacyIndexes) await collection.dropIndex(name);
+};
+
 /**
  * Creates the indexes of the data plane. Shared storage only indexes the
  * scope (spec §6.3): a table is scanned within its scope, bounded by the
  * promotion threshold.
  */
 export const ensureRecordStoreIndexes = async (): Promise<void> => {
+  await migrateRecordIds();
   await getRecordsCollection().createIndexes([
     {
-      key: { projectId: 1, environmentId: 1, table: 1, variantOf: 1, _id: 1 },
-      name: 'scope_table_variantOf_id',
+      key: { projectId: 1, environmentId: 1, table: 1, recordId: 1 },
+      name: 'scope_table_recordId',
+      unique: true,
+    },
+    {
+      key: {
+        projectId: 1,
+        environmentId: 1,
+        table: 1,
+        variantOf: 1,
+        recordId: 1,
+      },
+      name: 'scope_table_variantOf_recordId',
     },
     {
       key: { projectId: 1, environmentId: 1, table: 1, updatedAt: -1 },
@@ -139,8 +213,8 @@ export const ensureRecordStoreIndexes = async (): Promise<void> => {
     },
     {
       // Records Auto-fill still has to translate (spec §7.4)
-      key: { projectId: 1, environmentId: 1, table: 1, _id: 1 },
-      name: 'scope_table_pendingTranslations',
+      key: { projectId: 1, environmentId: 1, table: 1, recordId: 1 },
+      name: 'scope_table_pendingRecordTranslations',
       partialFilterExpression: { hasPendingTranslations: true },
     },
   ]);
@@ -255,8 +329,8 @@ const createRecordOperations = (
   const options = session ? { session } : {};
 
   /** Filter of the base records of a table. */
-  const scoped = (table: string, filter: RecordFilter = {}): RecordFilter => ({
-    ...filter,
+  const scoped = (table: string, filter: RecordFilter = {}): StoredFilter => ({
+    ...toStoredFilter(filter),
     ...scopeFilter,
     table,
     variantOf: null,
@@ -267,8 +341,8 @@ const createRecordOperations = (
     table: string,
     baseIds: Types.ObjectId[],
     filter: RecordFilter = {}
-  ): RecordFilter => ({
-    ...filter,
+  ): StoredFilter => ({
+    ...toStoredFilter(filter),
     ...scopeFilter,
     table,
     variantOf: { $in: baseIds },
@@ -335,19 +409,59 @@ const createRecordOperations = (
     }
   };
 
+  /** Records matching a stored filter. */
+  const findStored = async (
+    filter: StoredFilter,
+    findOptions: mongo.FindOptions = {}
+  ): Promise<RecordDocument[]> => {
+    const records = await getRecordsCollection()
+      .find(filter, { ...options, ...findOptions })
+      .toArray();
+
+    return records.map(fromStoredRecord);
+  };
+
+  /**
+   * Stores the values of `unique` indexes nobody holds yet; the others are
+   * left to their record.
+   */
+  const insertMissingUniqueKeys = async (
+    table: string,
+    entries: UniqueKeyEntry[]
+  ): Promise<void> => {
+    if (entries.length === 0) return;
+
+    try {
+      await getUniqueKeysCollection().insertMany(
+        entries.map((entry) => ({ ...entry, ...scopeFilter, table })),
+        { ...options, ordered: false }
+      );
+    } catch (error) {
+      if (!isDuplicateKeyError(error)) throw error;
+    }
+  };
+
   return {
     scope,
     insertOutgoingReferences,
+    insertMissingUniqueKeys,
     insertUniqueKeys,
     deleteUniqueKeyEntries,
 
-    findRecord: (table: string, recordId: Types.ObjectId) =>
-      getRecordsCollection().findOne(scoped(table, { _id: recordId }), options),
+    findRecord: async (
+      table: string,
+      recordId: Types.ObjectId
+    ): Promise<RecordDocument | null> => {
+      const record = await getRecordsCollection().findOne(
+        scoped(table, { _id: recordId }),
+        options
+      );
+
+      return record && fromStoredRecord(record);
+    },
 
     findRecords: (table: string, recordIds: Types.ObjectId[]) =>
-      getRecordsCollection()
-        .find(scoped(table, { _id: { $in: recordIds } }), options)
-        .toArray(),
+      findStored(scoped(table, { _id: { $in: recordIds } })),
 
     /** Ids of `recordIds` that exist as base records of `table`. */
     findExistingIds: async (
@@ -357,11 +471,11 @@ const createRecordOperations = (
       const records = await getRecordsCollection()
         .find(scoped(table, { _id: { $in: recordIds } }), {
           ...options,
-          projection: { _id: 1 },
+          projection: { recordId: 1 },
         })
         .toArray();
 
-      return new Set(records.map((record) => record._id.toHexString()));
+      return new Set(records.map((record) => record.recordId.toHexString()));
     },
 
     queryRecords: (
@@ -373,15 +487,16 @@ const createRecordOperations = (
         collation?: mongo.CollationOptions;
       }
     ) =>
-      getRecordsCollection()
-        .find(scoped(table, query.filter), {
-          ...options,
-          sort: query.sort,
-          limit: query.limit,
-          ...(query.collation ? { collation: query.collation } : {}),
-          maxTimeMS: 2_000,
-        })
-        .toArray(),
+      findStored(scoped(table, query.filter), {
+        // Entries, not a record: the order of the keys is the one of the sort
+        sort: Object.entries(query.sort).map(([path, direction]) => [
+          path === '_id' ? 'recordId' : path,
+          direction,
+        ]),
+        limit: query.limit,
+        ...(query.collation ? { collation: query.collation } : {}),
+        maxTimeMS: 2_000,
+      }),
 
     /**
      * Every base record of a table, in id order. Read page by page: a cursor
@@ -397,13 +512,10 @@ const createRecordOperations = (
         const pageFilter: RecordFilter = lastRecordId
           ? { $and: [filter, { _id: { $gt: lastRecordId } }] }
           : filter;
-        const page: RecordDocument[] = await getRecordsCollection()
-          .find(scoped(table, pageFilter), {
-            ...options,
-            sort: { _id: 1 },
-            limit: ITERATION_PAGE_SIZE,
-          })
-          .toArray();
+        const page: RecordDocument[] = await findStored(
+          scoped(table, pageFilter),
+          { sort: { recordId: 1 }, limit: ITERATION_PAGE_SIZE }
+        );
 
         yield* page;
 
@@ -462,7 +574,9 @@ const createRecordOperations = (
       if (records.length === 0) return;
 
       await getRecordsCollection().insertMany(
-        records.map(withPendingTranslationsFlag),
+        records.map((record) =>
+          toStoredRecord(withPendingTranslationsFlag(record))
+        ),
         options
       );
     },
@@ -483,7 +597,7 @@ const createRecordOperations = (
         {
           ...scopeFilter,
           table,
-          _id: recordId,
+          recordId,
           updatedAt: expectedUpdatedAt,
         },
         { $set: withPendingTranslationsFlag(fields) },
@@ -502,14 +616,17 @@ const createRecordOperations = (
       table: string,
       recordIds: Types.ObjectId[]
     ): Promise<RecordDocument[]> => {
-      const filter: RecordFilter = {
+      const filter: StoredFilter = {
         ...scopeFilter,
         table,
-        $or: [{ _id: { $in: recordIds } }, { variantOf: { $in: recordIds } }],
+        $or: [
+          { recordId: { $in: recordIds } },
+          { variantOf: { $in: recordIds } },
+        ],
       };
-      const documents = await getRecordsCollection()
-        .find(filter, { ...options, projection: { data: 0, translations: 0 } })
-        .toArray();
+      const documents = await findStored(filter, {
+        projection: { data: 0, translations: 0 },
+      });
 
       await getRecordsCollection().deleteMany(filter, options);
 
@@ -521,30 +638,31 @@ const createRecordOperations = (
       baseIds: Types.ObjectId[],
       variantKeys?: string[]
     ) =>
-      getRecordsCollection()
-        .find(
-          scopedVariants(
-            table,
-            baseIds,
-            variantKeys ? { variantKey: { $in: variantKeys } } : {}
-          ),
-          { ...options, sort: { createdAt: 1 } }
-        )
-        .toArray(),
+      findStored(
+        scopedVariants(
+          table,
+          baseIds,
+          variantKeys ? { variantKey: { $in: variantKeys } } : {}
+        ),
+        { sort: { createdAt: 1 } }
+      ),
 
     insertVariant: async (variant: RecordDocument): Promise<void> => {
-      await getRecordsCollection().insertOne(variant, options);
+      await getRecordsCollection().insertOne(toStoredRecord(variant), options);
     },
 
     deleteVariant: async (
       table: string,
       baseId: Types.ObjectId,
       variantKey: string
-    ): Promise<RecordDocument | null> =>
-      getRecordsCollection().findOneAndDelete(
+    ): Promise<RecordDocument | null> => {
+      const variant = await getRecordsCollection().findOneAndDelete(
         scopedVariants(table, [baseId], { variantKey }),
         options
-      ),
+      );
+
+      return variant && fromStoredRecord(variant);
+    },
 
     /** Number of variants of each base record. */
     countVariantsByRecord: async (
@@ -599,12 +717,12 @@ const createRecordOperations = (
 
     /** Variants of a table with the given key. */
     findTableVariants: (table: string, variantKey: string) =>
-      getRecordsCollection()
-        .find(
-          { ...scopeFilter, table, variantOf: { $ne: null }, variantKey },
-          options
-        )
-        .toArray(),
+      findStored({
+        ...scopeFilter,
+        table,
+        variantOf: { $ne: null },
+        variantKey,
+      }),
 
     /**
      * Deletes the variants of a table with the given key.
@@ -647,6 +765,25 @@ const createRecordOperations = (
       getReferencesCollection()
         .find({ ...scopeFilter, toTable, toId: { $in: toIds } }, options)
         .toArray(),
+
+    /** Ids of a table that records reference, whether they exist or not. */
+    findReferencedIds: (toTable: string): Promise<Types.ObjectId[]> =>
+      getReferencesCollection().distinct(
+        'toId',
+        { ...scopeFilter, toTable },
+        options
+      ),
+
+    /** Forgets the references to the given ids. */
+    deleteIncomingReferences: async (
+      toTable: string,
+      toIds: Types.ObjectId[]
+    ): Promise<void> => {
+      await getReferencesCollection().deleteMany(
+        { ...scopeFilter, toTable, toId: { $in: toIds } },
+        options
+      );
+    },
 
     /** Replaces the references held by one record. */
     replaceOutgoingReferences: async (
@@ -769,7 +906,7 @@ const createRecordOperations = (
       if (recordIds.length === 0) return;
 
       await getRecordsCollection().updateMany(
-        { ...scopeFilter, table, _id: { $in: recordIds } },
+        { ...scopeFilter, table, recordId: { $in: recordIds } },
         { $set: { schemaValid, schemaVersion } },
         options
       );
@@ -778,10 +915,13 @@ const createRecordOperations = (
     /**
      * Deletes every record of a table, its references and unique values.
      *
+     * @param keepsIncomingReferences - Keeps what other records reference, for
+     * a table filled again with the same ids.
      * @returns The number of base records and the bytes freed.
      */
     clearTable: async (
-      table: string
+      table: string,
+      { keepsIncomingReferences = false } = {}
     ): Promise<{ recordCount: number; freedBytes: number }> => {
       const [measure] = await getRecordsCollection()
         .aggregate<{ recordCount: number; freedBytes: number }>(
@@ -806,7 +946,9 @@ const createRecordOperations = (
         options
       );
       await getReferencesCollection().deleteMany(
-        { ...scopeFilter, $or: [{ fromTable: table }, { toTable: table }] },
+        keepsIncomingReferences
+          ? { ...scopeFilter, fromTable: table }
+          : { ...scopeFilter, $or: [{ fromTable: table }, { toTable: table }] },
         options
       );
       await getUniqueKeysCollection().deleteMany(

@@ -606,6 +606,13 @@ const unlinkReferences = async (
   });
 };
 
+const createCascadeLimitError = (table: string): DatabaseError =>
+  new DatabaseError(
+    'QUOTA_EXCEEDED',
+    { table, limit: DATABASE_LIMITS.maxDeleteCascade },
+    `A delete touches at most ${DATABASE_LIMITS.maxDeleteCascade} records, cascades included.`
+  );
+
 /**
  * Deletes records, applying the `onDelete` rule of every record referencing
  * them (spec §4.6): `restrict` refuses, `cascade` deletes, `unlink` clears
@@ -679,11 +686,7 @@ const deleteRecordsWithReferences = async (
           deletionCount += 1;
 
           if (deletionCount > DATABASE_LIMITS.maxDeleteCascade) {
-            throw new DatabaseError(
-              'QUOTA_EXCEEDED',
-              { table, limit: DATABASE_LIMITS.maxDeleteCascade },
-              `A delete touches at most ${DATABASE_LIMITS.maxDeleteCascade} records, cascades included.`
-            );
+            throw createCascadeLimitError(table);
           }
           continue;
         }
@@ -695,6 +698,10 @@ const deleteRecordsWithReferences = async (
             id: reference.fromId,
           }
         );
+
+        if (deletionCount + unlinks.size > DATABASE_LIMITS.maxDeleteCascade) {
+          throw createCascadeLimitError(table);
+        }
       }
     }
 
@@ -1748,6 +1755,20 @@ const toParts = <Item>(items: Item[], size: number): Item[][] =>
     items.slice(index * size, (index + 1) * size)
   );
 
+/** Forgets the references to records a replaced table no longer holds. */
+const forgetMissingReferences = async (
+  store: RecordStore,
+  table: string
+): Promise<void> => {
+  const referencedIds = await store.findReferencedIds(table);
+  const existingIds = await store.findExistingIds(table, referencedIds);
+
+  await store.deleteIncomingReferences(
+    table,
+    referencedIds.filter((id) => !existingIds.has(id.toHexString()))
+  );
+};
+
 /**
  * Imports records (spec §10.1): an entry with the `_id` of an existing record
  * replaces its fields; any other entry is inserted, with its `_id` when it
@@ -1770,7 +1791,9 @@ export const importRecords = async (
   assertWritable(context);
 
   if (mode === 'replace') {
-    await clearTableRecords(operationContext.store, table);
+    await clearTableRecords(operationContext.store, table, {
+      keepsIncomingReferences: true,
+    });
   }
 
   const report = { inserted: 0, replaced: 0, skipped: 0, failed: 0 };
@@ -1829,6 +1852,10 @@ export const importRecords = async (
 
   for (const batch of toParts(importEntries, batchSize)) {
     await importBatch(batch);
+  }
+
+  if (mode === 'replace') {
+    await forgetMissingReferences(operationContext.store, table);
   }
 
   return { report, failures };

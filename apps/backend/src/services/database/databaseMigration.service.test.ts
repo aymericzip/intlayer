@@ -12,6 +12,8 @@ const state = vi.hoisted(() => ({
   migrations: [] as Record<string, unknown>[],
   records: [] as Record<string, unknown>[],
   tableStatus: 'migrating',
+  /** Holder of each `unique` value. */
+  uniqueValues: new Map<string, string>(),
   /** Runs after each record written. */
   onRecordWritten: undefined as (() => void) | undefined,
 }));
@@ -79,7 +81,22 @@ vi.mock('./databaseStorage.service', () => ({
 }));
 
 vi.mock('./recordStore', () => ({
+  isDuplicateKeyError: (error: { code?: number }) => error.code === 11000,
   createRecordStore: () => ({
+    replaceUniqueKeys: async (
+      _table: string,
+      recordId: Types.ObjectId,
+      keys: { value: string }[]
+    ) => {
+      for (const { value } of keys) {
+        const holderId = state.uniqueValues.get(value);
+
+        if (holderId && holderId !== String(recordId)) {
+          throw Object.assign(new Error('E11000'), { code: 11000 });
+        }
+        state.uniqueValues.set(value, String(recordId));
+      }
+    },
     countRecords: async () => state.records.length,
     iterateRecords: async function* () {
       yield* state.records;
@@ -159,6 +176,7 @@ beforeEach(() => {
   state.records = [];
   state.migrations = [];
   state.onRecordWritten = undefined;
+  state.uniqueValues.clear();
 });
 
 describe('runTableMigrations', () => {
@@ -251,6 +269,26 @@ describe('runTableMigrations', () => {
     expect(state.records[0]?.schemaValid).toBe(false);
     expect(state.records[1]?.data).toHaveProperty('title', 'Hi');
     expect(state.migrations[0]?.status).toBe('done');
+  });
+
+  it('marks a record whose unique value is held by another one', async () => {
+    state.records = [createRecord('Hello'), createRecord('World')];
+    state.migrations = [
+      createMigration([
+        { type: 'rename', from: 'name', to: 'title' },
+        { type: 'toTranslatable', field: 'title' },
+      ]),
+    ];
+
+    await runTableMigrations(scope, 'post', testLocales);
+
+    expect(state.records.map((record) => record.schemaValid)).toEqual([
+      true,
+      false,
+    ]);
+    expect(state.migrations[0]?.failures).toEqual([
+      expect.objectContaining({ reason: 'UNIQUE_CONSTRAINT_FAILED' }),
+    ]);
   });
 
   it('does not run a paused migration', async () => {
