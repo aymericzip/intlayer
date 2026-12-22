@@ -220,8 +220,25 @@ export const withPendingTranslationsFlag = <
   return { ...fields, hasPendingTranslations };
 };
 
-/** A record id with the table it belongs to. */
-export type TableRecordId = { table: string; id: Types.ObjectId };
+/** Value of a `unique` index. */
+export type UniqueKeyValue = Pick<
+  UniqueKeyDocument,
+  'field' | 'locale' | 'value'
+>;
+
+/** Value of a `unique` index, with the record holding it. */
+export type UniqueKeyEntry = UniqueKeyValue &
+  Pick<UniqueKeyDocument, 'recordId'>;
+
+/** Reference held by a record. */
+export type OutgoingReference = Omit<
+  ReferenceDocument,
+  'projectId' | 'environmentId' | 'fromTable' | 'fromId'
+>;
+
+/** Reference, with the record holding it. */
+export type ReferenceEntry = OutgoingReference &
+  Pick<ReferenceDocument, 'fromId'>;
 
 /** Operations of the data plane of one scope. */
 const createRecordOperations = (
@@ -254,8 +271,60 @@ const createRecordOperations = (
     variantOf: { $in: baseIds },
   });
 
+  /** Stores references held by records of `fromTable`. */
+  const insertOutgoingReferences = async (
+    fromTable: string,
+    references: ReferenceEntry[]
+  ): Promise<void> => {
+    if (references.length === 0) return;
+
+    await getReferencesCollection().insertMany(
+      references.map((reference) => ({
+        ...reference,
+        ...scopeFilter,
+        fromTable,
+      })),
+      options
+    );
+  };
+
+  /**
+   * Stores values of `unique` indexes, all or none. A value already held
+   * raises the duplicate key error of MongoDB.
+   */
+  const insertUniqueKeys = async (
+    table: string,
+    entries: UniqueKeyEntry[]
+  ): Promise<void> => {
+    if (entries.length === 0) return;
+
+    try {
+      await getUniqueKeysCollection().insertMany(
+        entries.map((entry) => ({ ...entry, ...scopeFilter, table })),
+        { ...options, ordered: true }
+      );
+    } catch (error) {
+      // Without a transaction, undo the keys inserted before the conflict
+      if (!session) {
+        await getUniqueKeysCollection().deleteMany({
+          ...scopeFilter,
+          table,
+          $or: entries.map(({ recordId, field, locale, value }) => ({
+            recordId,
+            field,
+            locale,
+            value,
+          })),
+        });
+      }
+      throw error;
+    }
+  };
+
   return {
     scope,
+    insertOutgoingReferences,
+    insertUniqueKeys,
 
     findRecord: (table: string, recordId: Types.ObjectId) =>
       getRecordsCollection().findOne(scoped(table, { _id: recordId }), options),
@@ -467,26 +536,15 @@ const createRecordOperations = (
     replaceOutgoingReferences: async (
       fromTable: string,
       fromId: Types.ObjectId,
-      references: Omit<
-        ReferenceDocument,
-        'projectId' | 'environmentId' | 'fromTable' | 'fromId'
-      >[]
+      references: OutgoingReference[]
     ): Promise<void> => {
       await getReferencesCollection().deleteMany(
         { ...scopeFilter, fromTable, fromId },
         options
       );
-
-      if (references.length === 0) return;
-
-      await getReferencesCollection().insertMany(
-        references.map((reference) => ({
-          ...reference,
-          ...scopeFilter,
-          fromTable,
-          fromId,
-        })),
-        options
+      await insertOutgoingReferences(
+        fromTable,
+        references.map((reference) => ({ ...reference, fromId }))
       );
     },
 
@@ -507,15 +565,14 @@ const createRecordOperations = (
     replaceUniqueKeys: async (
       table: string,
       recordId: Types.ObjectId,
-      keys: Pick<UniqueKeyDocument, 'field' | 'locale' | 'value'>[]
+      keys: UniqueKeyValue[]
     ): Promise<void> => {
       const recordFilter = { ...scopeFilter, table, recordId };
       const previousKeys = await getUniqueKeysCollection()
         .find(recordFilter, options)
         .toArray();
-      const toKey = (
-        key: Pick<UniqueKeyDocument, 'field' | 'locale' | 'value'>
-      ) => `${key.field}\0${key.locale ?? ''}\0${key.value}`;
+      const toKey = (key: UniqueKeyValue) =>
+        `${key.field}\0${key.locale ?? ''}\0${key.value}`;
       const previousKeySet = new Set(previousKeys.map(toKey));
       const nextKeySet = new Set(keys.map(toKey));
       const addedKeys = keys.filter((key) => !previousKeySet.has(toKey(key)));
@@ -523,27 +580,10 @@ const createRecordOperations = (
         (key) => !nextKeySet.has(toKey(key))
       );
 
-      if (addedKeys.length) {
-        try {
-          await getUniqueKeysCollection().insertMany(
-            addedKeys.map((key) => ({ ...key, ...recordFilter })),
-            { ...options, ordered: true }
-          );
-        } catch (error) {
-          // Without a transaction, undo the keys inserted before the conflict
-          if (!session) {
-            await getUniqueKeysCollection().deleteMany({
-              ...recordFilter,
-              $or: addedKeys.map(({ field, locale, value }) => ({
-                field,
-                locale,
-                value,
-              })),
-            });
-          }
-          throw error;
-        }
-      }
+      await insertUniqueKeys(
+        table,
+        addedKeys.map((key) => ({ ...key, recordId }))
+      );
 
       if (removedKeys.length) {
         await getUniqueKeysCollection().deleteMany(
@@ -553,27 +593,30 @@ const createRecordOperations = (
       }
     },
 
-    /** Field of the `unique` index a value conflicts with, if any. */
+    /**
+     * Stored `unique` value other records hold among `keys`, if any.
+     *
+     * Reads outside the transaction: the duplicate key error aborted it, and
+     * a read in it would fail as transient, making the driver retry the whole
+     * write for two minutes.
+     */
     findUniqueConflict: async (
       table: string,
-      keys: Pick<UniqueKeyDocument, 'field' | 'locale' | 'value'>[],
-      recordId: Types.ObjectId
+      keys: UniqueKeyValue[],
+      recordIds: Types.ObjectId[]
     ): Promise<UniqueKeyDocument | null> =>
       keys.length === 0
         ? null
-        : getUniqueKeysCollection().findOne(
-            {
-              ...scopeFilter,
-              table,
-              recordId: { $ne: recordId },
-              $or: keys.map(({ field, locale, value }) => ({
-                field,
-                locale,
-                value,
-              })),
-            },
-            options
-          ),
+        : getUniqueKeysCollection().findOne({
+            ...scopeFilter,
+            table,
+            recordId: { $nin: recordIds },
+            $or: keys.map(({ field, locale, value }) => ({
+              field,
+              locale,
+              value,
+            })),
+          }),
 
     deleteUniqueKeys: async (
       table: string,
