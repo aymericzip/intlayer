@@ -767,6 +767,15 @@ describe('editor-only usages', () => {
     expect(summarize(text)).toEqual([['home', 'hero.title']]);
   });
 
+  it('prefers the `ns` option of i18next instance calls', () => {
+    const text = [
+      `import i18n from 'i18next';`,
+      `i18n.t('hero.title', { ns: 'home' });`,
+    ].join('\n');
+
+    expect(summarize(text)).toEqual([['home', 'hero.title']]);
+  });
+
   it('ignores `.t()` methods in files importing no i18n library', () => {
     expect(summarize(`router.t('home.title');`)).toEqual([]);
   });
