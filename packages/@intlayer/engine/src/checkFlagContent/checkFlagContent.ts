@@ -1,3 +1,5 @@
+import * as ANSIColors from '@intlayer/config/colors';
+import { colorize, colorizeKey } from '@intlayer/config/logger';
 import { getVariantIds } from '@intlayer/core/dictionaryManipulator';
 import { getFlagContentVariant } from '@intlayer/core/flags';
 import type { Dictionary } from '@intlayer/types/dictionary';
@@ -87,5 +89,5 @@ export const checkFlagContent = (
  */
 export const formatFlagContentIssue = (issue: FlagContentIssue): string =>
   issue.kind === 'unknown-dictionary'
-    ? `The dictionary "${issue.dictionaryKey}" follows the flag "${issue.flagKey}" but is not declared`
-    : `The dictionary "${issue.dictionaryKey}" has no variant "${issue.variant}" for the value ${JSON.stringify(issue.value)} of the flag "${issue.flagKey}": these visitors see the default content`;
+    ? `The dictionary ${colorizeKey(issue.dictionaryKey)} follows the flag ${colorizeKey(issue.flagKey)} but is not declared`
+    : `The dictionary ${colorizeKey(issue.dictionaryKey)} has no variant ${colorizeKey(issue.variant)} for the value ${colorize(JSON.stringify(issue.value), ANSIColors.BLUE)} of the flag ${colorizeKey(issue.flagKey)}: these visitors see the default content`;
