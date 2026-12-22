@@ -1222,11 +1222,11 @@ const collectCallUsages = (state: AnalyzerState, program: OxcNode): void => {
       node,
       descriptor.namespaceSources
     );
-    const resolved = resolveMessageId(
-      descriptor,
-      fixedDictionaryKey,
-      messageId
-    );
+    // No declared namespace (i18next `t('home.title')` without `ns`): the
+    // first id segment names the dictionary.
+    const resolved =
+      resolveMessageId(descriptor, fixedDictionaryKey, messageId) ??
+      splitMessageIdAtFirstSegment(messageId);
 
     if (!resolved) return;
 
