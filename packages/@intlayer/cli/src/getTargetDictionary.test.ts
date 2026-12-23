@@ -12,6 +12,14 @@ vi.mock('@intlayer/entry/unmerged', () => ({
   getUnmergedDictionaries: () => ({
     home: [{ key: 'home', content: {}, filePath: 'src/home.content.ts' }],
     about: [{ key: 'about', content: {}, filePath: 'src/about.content.ts' }],
+    header: [
+      {
+        key: 'header',
+        content: {},
+        filePath: 'src/header.content.json',
+        componentFilePath: 'src/Header.tsx',
+      },
+    ],
     remote: [{ key: 'remote', content: {} }],
   }),
 }));
@@ -35,6 +43,12 @@ describe('getTargetUnmergedDictionaries with git options', () => {
     expect(await getKeys({ mode: ['gitDiff'], absolute: true })).toEqual([
       'home',
     ]);
+  });
+
+  it('keeps the dictionaries extracted from a changed component', async () => {
+    listGitFiles.mockResolvedValue(['/repository/apps/web/src/Header.tsx']);
+
+    expect(await getKeys({ mode: ['gitDiff'] })).toEqual(['header']);
   });
 
   it('always compares absolute paths', async () => {

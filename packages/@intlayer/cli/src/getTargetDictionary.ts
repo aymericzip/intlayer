@@ -83,10 +83,14 @@ export const getTargetUnmergedDictionaries = async (
       // Absolute, as the git root may be above the project
       const changedFilePaths = new Set(gitChangedFiles.map(normalizePath));
 
+      const isChanged = (path?: string): boolean =>
+        !!path && changedFilePaths.has(normalizePath(resolve(baseDir, path)));
+
+      // An edited component changes the content the compiler extracts from it,
+      // even when the generated declaration is not committed
       result = result.filter(
-        ({ filePath }) =>
-          filePath &&
-          changedFilePaths.has(normalizePath(resolve(baseDir, filePath)))
+        ({ filePath, componentFilePath }) =>
+          isChanged(filePath) || isChanged(componentFilePath)
       );
     }
   }
