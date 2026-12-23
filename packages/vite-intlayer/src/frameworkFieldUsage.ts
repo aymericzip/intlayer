@@ -15,25 +15,78 @@ type FieldUsageExtractor = (
 /** The frontmatter fence of an Astro file, analysed by Babel on its own. */
 const ASTRO_FRONTMATTER_PATTERN = /^---\r?\n[\s\S]*?\r?\n---/;
 
+/** Body of a `<script>` or `<style>`: Babel follows the reads of the scripts. */
+const SCRIPT_OR_STYLE_BODY_PATTERN =
+  /(<(script|style)\b[^>]*>)[\s\S]*?<\/\2\s*>/g;
+
+/** Quoted strings holding no interpolation, whose text is no variable read. */
+const STRING_LITERAL_PATTERN = /(['"])(?:(?!\1|\$\{)[^\\\n]|\\.)*\1/g;
+
+/** `.title`, `?.title`, `!.title`, `['title']` or `?.['title']`. */
+const MEMBER_READ_SOURCE = String.raw`\s*!?\s*(?:\??\.\s*([\w$]+)|(?:\?\.\s*)?\[\s*(['"\`])([^'"\`$]+)\2\s*\])`;
+
+/** Lists the `{…}` expressions of a template, nested braces included. */
+const getTemplateExpressions = (template: string): string[] => {
+  const markup = template.replace(SCRIPT_OR_STYLE_BODY_PATTERN, '$1');
+  const expressions: string[] = [];
+  let depth = 0;
+  let startIndex = 0;
+
+  for (let index = 0; index < markup.length; index++) {
+    if (markup[index] === '{') {
+      if (depth === 0) startIndex = index + 1;
+      depth++;
+    } else if (markup[index] === '}' && depth > 0) {
+      depth--;
+      if (depth === 0) expressions.push(markup.slice(startIndex, index));
+    }
+  }
+
+  // A brace in a string left the last expression open
+  if (depth > 0) expressions.push(markup.slice(startIndex));
+
+  return expressions;
+};
+
 /**
- * Reads the `variableName.fieldName` accesses of an Astro template, where the
- * frontmatter variables are out of sight of Babel's scope analysis.
+ * Reads the accesses to the frontmatter variables of an Astro template, out of
+ * sight of Babel's scope analysis: `variableName.fieldName`, with optional
+ * chaining or a quoted key. A variable used whole (`<Card {...content} />`,
+ * `content[key]`) keeps every field.
  */
 export const extractAstroFieldUsage: FieldUsageExtractor = (code, bindings) => {
   const template = code.replace(ASTRO_FRONTMATTER_PATTERN, '');
+  const templateExpressions = getTemplateExpressions(template);
   const fieldsByDictionaryKey = new Map<string, Set<string>>();
   const untrackedDictionaryKeys = new Set<string>();
 
   for (const { variableName, dictionaryKey } of bindings) {
-    const fieldPattern = new RegExp(
-      `\\b${escapeRegExp(variableName)}\\.([a-zA-Z_$][a-zA-Z0-9_$]*)`,
+    // `...content` is a read, `other.content` is not
+    const mentionSource = String.raw`(?<![\w$-]|(?<!\.\.)\.)${escapeRegExp(variableName)}(?![\w$-])`;
+    const memberReadPattern = new RegExp(
+      `${mentionSource}${MEMBER_READ_SOURCE}`,
       'g'
     );
-    const fields = fieldsByDictionaryKey.get(dictionaryKey) ?? new Set();
-    const accesses = [...template.matchAll(fieldPattern)];
+    // Neither tested (`content && …`, `content ? …`), nor the name of an
+    // attribute or of a property
+    const wholeReadPattern = new RegExp(
+      String.raw`${mentionSource}(?!\s*(?:&&|\?(?![.?])|:|=(?![=>])))`
+    );
 
-    if (accesses.length === 0) untrackedDictionaryKeys.add(dictionaryKey);
-    for (const access of accesses) fields.add(access[1]!);
+    const fields = fieldsByDictionaryKey.get(dictionaryKey) ?? new Set();
+    const accesses = [...template.matchAll(memberReadPattern)];
+    const isReadWhole = templateExpressions.some((expression) =>
+      wholeReadPattern.test(
+        expression
+          .replace(memberReadPattern, '')
+          .replace(STRING_LITERAL_PATTERN, '')
+      )
+    );
+
+    if (accesses.length === 0 || isReadWhole) {
+      untrackedDictionaryKeys.add(dictionaryKey);
+    }
+    for (const access of accesses) fields.add((access[1] ?? access[3])!);
 
     fieldsByDictionaryKey.set(dictionaryKey, fields);
   }
