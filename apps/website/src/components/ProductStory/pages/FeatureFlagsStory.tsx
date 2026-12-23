@@ -2,78 +2,63 @@ import {
   App_Dashboard_Flags,
   Website_Doc_FeatureFlags_Path,
 } from '@intlayer/design-system/routes';
+import { useMotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { FEATURE_FLAGS_STEP_CODE } from '~/components/FeatureFlagsLandingPage/codeExamples';
-import { FAQSection } from '~/components/FeatureFlagsLandingPage/FAQSection';
-import { FeaturesSection } from '~/components/FeatureFlagsLandingPage/FeaturesSection';
-import { FinalCTASection } from '~/components/FeatureFlagsLandingPage/FinalCTASection';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
+import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
+import { IDEStage } from '../IDEStage';
 import { ProductStory } from '../ProductStory';
 import { StoryHero } from '../StoryHero';
-import type { StoryFile } from '../StoryIDE';
-import { type StudioScene, StudioStage } from '../StudioStage';
-import { StudioWindow } from '../StudioWindow';
-
-/** Screen and framing of each step. */
-const SCENES: readonly StudioScene[] = [
-  { screen: 'flags-off' },
-  { screen: 'flags-off' },
-  { screen: 'flags-off', focus: { x: 0.585, y: 0.41, zoom: 1.22 } },
-  { screen: 'flags-on', focus: { x: 0.479, y: 0.46, zoom: 1.7 } },
-];
-
-const FILES: readonly StoryFile[] = [
-  {
-    path: 'intlayer.config.ts',
-    lang: 'typescript',
-    code: FEATURE_FLAGS_STEP_CODE.declare.code,
-  },
-  {
-    path: 'src/Checkout.tsx',
-    lang: 'tsx',
-    code: FEATURE_FLAGS_STEP_CODE.read.code,
-  },
-];
+import { FlagsStudio } from '../studio/FlagsStudio';
+import { FeatureFlagsComparison } from './FeatureFlagsComparison';
+import { FEATURE_FLAGS_FILES } from './featureFlagsFiles';
+import { FeatureFlagsQuestions } from './FeatureFlagsQuestions';
 
 /** Feature flags page: the IDE first, then the flags in Studio. */
 export const FeatureFlagsStory: FC = () => {
-  const { title, description, screenAlt, steps } = useIntlayer(
-    'feature-flags-story'
+  // The hero rests on the fifth step: the flag is on
+  const heroPosition = useMotionValue(4);
+  const { title, description, screenAlt, steps, closingDescription } =
+    useIntlayer('feature-flags-story');
+  const { hero, finalCta } = useIntlayer('feature-flags-landing');
+
+  const actions = (
+    <>
+      <ProductAction
+        isPrimary
+        to={Website_Doc_FeatureFlags_Path}
+        label={hero.documentation.value}
+      >
+        {hero.documentation}
+      </ProductAction>
+      <ProductAction to={App_Dashboard_Flags} label={hero.dashboard.value}>
+        {hero.dashboard}
+      </ProductAction>
+    </>
   );
-  const { hero } = useIntlayer('feature-flags-landing');
 
   return (
     <div className="flex w-full flex-col">
       <StoryHero
         title={title}
         description={description}
-        actions={
-          <>
-            <ProductAction
-              isPrimary
-              to={Website_Doc_FeatureFlags_Path}
-              label={hero.documentation.value}
-            >
-              {hero.documentation}
-            </ProductAction>
-            <ProductAction
-              to={App_Dashboard_Flags}
-              label={hero.dashboard.value}
-            >
-              {hero.dashboard}
-            </ProductAction>
-          </>
+        actions={actions}
+        visual={
+          <figure aria-label={screenAlt.value}>
+            <FlagsStudio position={heroPosition} />
+          </figure>
         }
-        visual={<StudioWindow name="flags-on" alt={screenAlt.value} />}
       />
       <div className="border-t border-neutral">
         <ProductStrip />
       </div>
       <ProductStory
         renderStage={(position) => (
-          <StudioStage scenes={SCENES} position={position} files={FILES} />
+          <IDEStage files={FEATURE_FLAGS_FILES} position={position}>
+            <FlagsStudio position={position} />
+          </IDEStage>
         )}
         steps={steps.map((step) => ({
           key: step.key.value,
@@ -83,9 +68,13 @@ export const FeatureFlagsStory: FC = () => {
       />
       <div className="border-t border-neutral">
         <div className="mx-auto w-full max-w-325">
-          <FeaturesSection />
-          <FAQSection />
-          <FinalCTASection />
+          <FeatureFlagsComparison />
+          <FeatureFlagsQuestions />
+          <ProductFinalCTA
+            title={finalCta.title}
+            description={closingDescription}
+            actions={actions}
+          />
         </div>
       </div>
     </div>

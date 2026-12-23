@@ -1,20 +1,14 @@
 import type { MotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { ChangeReview } from './ChangeReview';
-import { ChatPanel } from './ChatPanel';
 import {
-  type CheckoutProgress,
-  getCell,
+  getTypedDelivery,
   MISSING_CELL_COUNT,
   type PreviewLocale,
   REVIEWED_SUBMIT,
   REWRITTEN_DELIVERY,
 } from './checkoutContent';
-import { ContentPanel } from './ContentPanel';
-import { PagePreview } from './PagePreview';
-import { StudioFrame, StudioView } from './StudioFrame';
-import { TranslationGrid } from './TranslationGrid';
+import { type CheckoutScene, CheckoutStudio } from './CheckoutStudio';
 import { useStoryCount, useStoryReached } from './useStoryCount';
 
 type TMSStudioProps = {
@@ -27,10 +21,9 @@ type TMSStudioProps = {
  * of the story, so scrolling back undoes what was typed, filled or approved.
  */
 export const TMSStudio: FC<TMSStudioProps> = ({ position }) => {
-  const { chatRequest } = useIntlayer('studio-story-ui');
+  const { chatRequest, articleSource } = useIntlayer('studio-story-ui');
   const { locale } = useLocale();
   const previewLocale: PreviewLocale = locale === 'fr' ? 'fr' : 'en';
-  const rewrittenDelivery = REWRITTEN_DELIVERY[previewLocale];
 
   // 1. The AI fills the empty cells
   const filledCount = useStoryCount(position, [0.45, 0.95], MISSING_CELL_COUNT);
@@ -50,7 +43,7 @@ export const TMSStudio: FC<TMSStudioProps> = ({ position }) => {
   const rewrittenLength = useStoryCount(
     position,
     [3.5, 3.95],
-    rewrittenDelivery.length
+    REWRITTEN_DELIVERY[previewLocale].length
   );
   const isEditorClosed = useStoryReached(position, 4.5);
 
@@ -64,55 +57,40 @@ export const TMSStudio: FC<TMSStudioProps> = ({ position }) => {
   const isReviewOpened = useStoryReached(position, 5.55);
   const isApproved = useStoryReached(position, 6.5);
 
-  const progress: CheckoutProgress = {
-    filledCount,
-    reviewedLength,
-    isDeliveryRewritten: isEditorClosed,
-    isSubmitRenamed: isApproved,
-    previewLocale,
+  const getPanel = (): CheckoutScene['panel'] => {
+    if (isEditorClosed) return 'chat';
+    return isPanelOpened ? 'content' : 'none';
   };
-  const isEditorVisible = isEditorOpened && !isEditorClosed;
-  const delivery =
-    rewrittenLength > 0
-      ? rewrittenDelivery.slice(0, rewrittenLength)
-      : getCell('delivery', previewLocale, progress).text;
-
-  const renderPanel = () => {
-    if (isEditorClosed) {
-      return (
-        <ChatPanel
-          typedLength={requestLength}
-          isSent={isRequestSent}
-          isApproved={isApproved}
-        />
-      );
-    }
-    return isPanelOpened ? <ContentPanel value={delivery} /> : undefined;
-  };
+  const isPointing = isSelecting && !isEditorClosed;
 
   return (
-    <StudioFrame
-      activePage={isEditorVisible ? 'editor' : 'content'}
-      panel={renderPanel()}
-      dialog={<ChangeReview isOpen={isReviewOpened && !isApproved} />}
-    >
-      <StudioView isVisible={!isEditorVisible}>
-        <TranslationGrid
-          progress={progress}
-          editedCell={
-            isReviewing && !isEditorOpened
-              ? { fieldKey: 'payment.submit', locale: 'fr' }
-              : undefined
-          }
-        />
-      </StudioView>
-      <StudioView isVisible={isEditorVisible}>
-        <PagePreview
-          progress={progress}
-          delivery={delivery}
-          isSelecting={isSelecting && !isEditorClosed}
-        />
-      </StudioView>
-    </StudioFrame>
+    <CheckoutStudio
+      position={position}
+      scene={{
+        view: isEditorOpened && !isEditorClosed ? 'page' : 'grid',
+        panel: getPanel(),
+        progress: {
+          filledCount,
+          reviewedLength,
+          isDeliveryRewritten: isEditorClosed,
+          isSubmitRenamed: isApproved,
+          previewLocale,
+          edits: isEditorClosed
+            ? undefined
+            : getTypedDelivery(previewLocale, rewrittenLength),
+        },
+        selectedField: isPointing ? 'delivery' : undefined,
+        isPointing,
+        editedCell:
+          isReviewing && !isEditorOpened
+            ? { fieldKey: 'payment.submit', locale: 'fr' }
+            : undefined,
+        articleSource: articleSource.value,
+        requestLength,
+        isRequestSent,
+        isReviewOpened,
+        isApproved,
+      }}
+    />
   );
 };

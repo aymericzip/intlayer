@@ -46,6 +46,7 @@ const FAQItem: FC<FAQItemProps> = ({
     label={question.value}
     header={question}
     defaultIsOpen={false}
+    headerClassName="[&_span]:text-start [&_span]:whitespace-normal"
     contentId={answerId}
   >
     <div className="overflow-hidden px-8 pb-4">

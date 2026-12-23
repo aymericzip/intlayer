@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/analytics';
-import { getSamplePageFlow, samplePageOptions } from './samplePageFlow';
+import {
+  getFlowOutcome,
+  getSamplePageFlow,
+  samplePageOptions,
+} from './samplePageFlow';
 
 describe('sample navigation reports', () => {
   it('supports every selectable page and session entrance', () => {
@@ -49,5 +53,17 @@ describe('sample navigation reports', () => {
     expect(report.steps).toHaveLength(1);
     expect(report.steps[0][0].exits).toBe(report.steps[0][0].value);
     expect(getSamplePageFlow('/unknown').steps).toEqual([]);
+  });
+
+  it('measures the way to the next milestone', () => {
+    expect(getFlowOutcome('/signup').targetUrl).toBe('/onboarding');
+    expect(getFlowOutcome('/dashboard')).toEqual({ targetUrl: null, share: 0 });
+
+    for (const startUrl of [PAGE_FLOW_ENTRANCE, '/', '/pricing']) {
+      const { targetUrl, share } = getFlowOutcome(startUrl);
+      expect(targetUrl).toBe('/signup');
+      expect(share).toBeGreaterThan(0);
+      expect(share).toBeLessThan(1);
+    }
   });
 });

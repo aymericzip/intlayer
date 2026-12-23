@@ -116,6 +116,7 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
     selectedIndex,
     indicatorIndex,
     handleChange,
+    handleKeyDown,
     optionsRefs,
     indicatorRef,
     choiceIndicatorPosition,
@@ -137,6 +138,7 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
     <div
       className={cn(switchSelectorVariant({ color, disabled }), className)}
       role="tablist"
+      aria-label={props['aria-label']}
       aria-disabled={disabled ? 'true' : undefined}
     >
       <div className="relative flex size-full flex-row items-center justify-center">
@@ -163,6 +165,7 @@ export const SwitchSelector = <T,>(props: SwitchSelectorProps<T>) => {
               key={isKeyOfKey ? value : index}
               role="tab"
               onClick={() => handleChange(value)}
+              onKeyDown={(event) => handleKeyDown(event, index)}
               aria-selected={isSelected ? 'true' : undefined}
               data-indicator={isIndicatorOwner ? 'true' : undefined}
               disabled={disabled}

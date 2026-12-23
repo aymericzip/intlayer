@@ -48,6 +48,7 @@ const landingListContent = {
     }),
     cli: 'CLI',
     studio: 'Studio',
+    cms: 'CMS',
     database: t({
       en: 'Database',
       ar: 'قاعدة البيانات',

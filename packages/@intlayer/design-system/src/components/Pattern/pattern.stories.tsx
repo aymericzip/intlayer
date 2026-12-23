@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Container } from '../Container';
 import { H3 } from '../Headers';
-import { DotPattern, GridPattern, Spotlight } from './index';
+import { DotPattern, GridPattern, SquarePattern } from './index';
 
 /**
  * Pattern Components Stories
  *
  * Collection of SVG-based decorative pattern components for backgrounds and visual effects.
- * Includes DotPattern, GridPattern, and Spotlight components with comprehensive customization options.
+ * Includes DotPattern, GridPattern, and SquarePattern components with comprehensive customization options.
  */
 const meta: Meta = {
   title: 'Components/Pattern',
@@ -234,96 +234,20 @@ export const GridPatternVariations: StoryObj<typeof GridPattern> = {
 };
 
 /**
- * Spotlight Stories
+ * SquarePattern Stories
  */
-export const SpotlightBasic: StoryObj<typeof Spotlight> = {
-  name: 'Spotlight - Basic',
+export const SquarePatternBasic: StoryObj<typeof SquarePattern> = {
+  name: 'SquarePattern - Basic',
   render: () => (
-    <div className="relative h-96 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-900">
-      <Spotlight className="animate-pulse" />
-      <Container className="relative z-10 flex h-full items-center justify-center">
-        <div className="text-center text-white">
-          <H3 className="text-white">Spotlight Effect</H3>
-          <p className="mt-2 text-neutral-300">
-            Dramatic lighting for hero sections
-          </p>
-        </div>
-      </Container>
+    <div className="relative h-screen overflow-hidden bg-background">
+      <GridPattern width={70} height={70} />
+      <SquarePattern />
     </div>
   ),
   parameters: {
     docs: {
       description: {
-        story: 'Basic spotlight effect with default positioning and animation.',
-      },
-    },
-  },
-};
-
-export const SpotlightVariations: StoryObj<typeof Spotlight> = {
-  name: 'Spotlight - Variations',
-  render: () => (
-    <div className="space-y-6">
-      {/* Blue Spotlight */}
-      <div className="relative h-48 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-900">
-        <Spotlight fill="#3b82f6" opacity={0.3} className="animate-pulse" />
-        <Container className="relative z-10 flex h-full items-center justify-center">
-          <div className="text-center text-white">
-            <H3 className="text-lg text-white">Blue Spotlight</H3>
-            <p className="text-sm text-blue-200">
-              Custom blue color with higher opacity
-            </p>
-          </div>
-        </Container>
-      </div>
-
-      {/* Purple Spotlight */}
-      <div className="relative h-48 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-900">
-        <Spotlight
-          fill="rgb(236, 72, 153)"
-          opacity={0.25}
-          cx={2000}
-          cy={400}
-          className="animate-pulse delay-300"
-        />
-        <Container className="relative z-10 flex h-full items-center justify-center">
-          <div className="text-center text-white">
-            <H3 className="text-lg text-white">Purple Spotlight</H3>
-            <p className="text-sm text-pink-200">Custom position and color</p>
-          </div>
-        </Container>
-      </div>
-
-      {/* Multiple Spotlights */}
-      <div className="relative h-48 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-900">
-        <Spotlight
-          fill="#3b82f6"
-          opacity={0.15}
-          cx={1000}
-          cy={300}
-          className="animate-pulse"
-        />
-        <Spotlight
-          fill="#ec4899"
-          opacity={0.15}
-          cx={2800}
-          cy={600}
-          className="animate-pulse delay-500"
-        />
-        <Container className="relative z-10 flex h-full items-center justify-center">
-          <div className="text-center text-white">
-            <H3 className="text-lg text-white">Multiple Spotlights</H3>
-            <p className="text-sm text-neutral-300">Layered lighting effects</p>
-          </div>
-        </Container>
-      </div>
-    </div>
-  ),
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Spotlight variations showing different colors, positions, and layering effects.',
+        story: 'Small squares lighting up around the pointer, over a grid.',
       },
     },
   },
@@ -345,14 +269,13 @@ export const CombinedPatterns: StoryObj = {
           className="stroke-white/10"
         />
         <DotPattern width={24} height={24} cr={1} className="fill-white/5" />
-        <Spotlight fill="#8b5cf6" opacity={0.3} className="animate-pulse" />
         <Container className="relative z-10 flex h-full items-center justify-center">
           <div className="text-center text-white">
             <H3 className="text-2xl font-bold text-white">
               Modern Hero Section
             </H3>
             <p className="mt-2 text-purple-200">
-              Combining grid, dots, and spotlight for depth
+              Combining grid and dots for depth
             </p>
           </div>
         </Container>
@@ -467,7 +390,6 @@ export const PatternPlayground: StoryObj = {
               height={20}
               className="fill-emerald-400/20"
             />
-            <Spotlight fill="#10b981" opacity={0.2} className="animate-pulse" />
             <div className="relative z-10 flex h-full items-center justify-center">
               <span className="text-sm font-medium text-white">
                 Emerald Glow
@@ -477,12 +399,6 @@ export const PatternPlayground: StoryObj = {
 
           <div className="relative h-40 overflow-hidden rounded-lg bg-neutral-900">
             <GridPattern strokeDasharray={3} className="stroke-violet-400/20" />
-            <Spotlight
-              fill="#8b5cf6"
-              opacity={0.25}
-              cx={2500}
-              className="animate-pulse delay-700"
-            />
             <div className="relative z-10 flex h-full items-center justify-center">
               <span className="text-sm font-medium text-white">
                 Violet Focus

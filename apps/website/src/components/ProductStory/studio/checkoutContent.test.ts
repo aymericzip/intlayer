@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 import {
   type CheckoutProgress,
+  countCells,
   getCell,
+  getTypedDelivery,
   MISSING_CELL_COUNT,
+  removeFieldEdits,
 } from './checkoutContent';
 
 const START: CheckoutProgress = {
@@ -45,5 +48,36 @@ describe('getCell', () => {
   it('renames the button in every language', () => {
     const progress = { ...START, isSubmitRenamed: true };
     expect(getCell('payment.submit', 'ja', progress).text).toBe('支払う');
+  });
+});
+
+describe('edits', () => {
+  it('show over the texts of the project', () => {
+    const progress = { ...START, edits: { 'title:fr': 'Mon panier' } };
+
+    expect(getCell('title', 'fr', progress)).toEqual({
+      text: 'Mon panier',
+      status: 'edited',
+    });
+    expect(getCell('title', 'en', progress).text).toBe('Your cart');
+  });
+
+  it('are counted as missing once emptied', () => {
+    expect(countCells('missing', START)).toBe(MISSING_CELL_COUNT);
+    expect(countCells('missing', { ...START, edits: { 'title:fr': '' } })).toBe(
+      MISSING_CELL_COUNT + 1
+    );
+  });
+
+  it('are removed for one field only', () => {
+    expect(
+      removeFieldEdits({ 'title:fr': 'A', 'delivery:fr': 'B' }, 'title')
+    ).toEqual({ 'delivery:fr': 'B' });
+    expect(removeFieldEdits(undefined, 'title')).toEqual({});
+  });
+
+  it('follow the delivery text typed by the story', () => {
+    expect(getTypedDelivery('fr', 0)).toBeUndefined();
+    expect(getTypedDelivery('fr', 5)).toEqual({ 'delivery:fr': 'Livré' });
   });
 });

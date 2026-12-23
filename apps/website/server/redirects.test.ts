@@ -71,11 +71,11 @@ describe('redirects middleware', () => {
     );
   });
 
-  it('permanently redirects CMS pages and Markdown links to Studio', () => {
+  it('permanently redirects the former CMS documentation and Markdown links', () => {
     for (const [source, destination] of [
-      ['/cms', '/studio'],
-      ['/cms.md', '/studio'],
-      ['/fr/cms/?ref=home', '/fr/studio?ref=home'],
+      ['/studio.md', '/studio'],
+      ['/cms.md', '/cms'],
+      ['/fr/cms.md?ref=home', '/fr/cms?ref=home'],
       ['/en-GB/doc/concept/cms', '/en-GB/doc/concept/studio'],
       ['/doc/concept/cms.md', '/doc/concept/studio.md'],
       ['/ar/doc/raw/concept/cms', '/ar/doc/raw/concept/studio'],

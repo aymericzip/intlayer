@@ -3,6 +3,7 @@ import {
   Website_Analytics_Path,
   Website_Blog_Path,
   Website_Studio_Path,
+  Website_CMS_Path,
   Website_Contributors_Path,
   Website_Database_Path,
   Website_Demo_Path,
@@ -128,6 +129,7 @@ export const staticSitemapEntries: Omit<SitemapUrlEntry, 'lastmod'>[] = [
   { path: '/llms.txt', changefreq: 'monthly', priority: 0.1 },
   { path: Website_Contributors_Path, changefreq: 'weekly', priority: 0.2 },
   { path: Website_Studio_Path, changefreq: 'monthly', priority: 0.8 },
+  { path: Website_CMS_Path, changefreq: 'monthly', priority: 0.8 },
   { path: Website_TMS_Path, changefreq: 'monthly', priority: 0.8 },
   { path: Website_Translate_Path, changefreq: 'monthly', priority: 0.8 },
   { path: Website_Markdown_Path, changefreq: 'monthly', priority: 0.8 },
@@ -163,6 +165,7 @@ export const staticSitemapEntries: Omit<SitemapUrlEntry, 'lastmod'>[] = [
 export const staticPrerenderPaths: string[] = [
   Website_Home_Path,
   Website_Studio_Path,
+  Website_CMS_Path,
   Website_TMS_Path,
   Website_Markdown_Path,
   Website_Analytics_Path,

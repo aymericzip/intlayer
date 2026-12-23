@@ -1,6 +1,12 @@
 import { cn } from '@intlayer/design-system/utils';
 import type { FC, ReactNode } from 'react';
 import { Reveal } from '~/components/ProductLanding/motion';
+import { ComparisonPanel } from './ComparisonPanel';
+import {
+  COMPARISON_CELL,
+  COMPARISON_INTLAYER_CELL,
+  COMPARISON_INTLAYER_HEADER,
+} from './comparisonStyles';
 
 export type StoryComparisonRow = {
   key: string;
@@ -19,10 +25,6 @@ type StoryComparisonProps = {
   rows: readonly StoryComparisonRow[];
 };
 
-/** Hairline above each row; the Intlayer column has its own frame. */
-const CELL = 'border-t border-text/10 py-3';
-const INTLAYER_CELL = 'border-x bg-card px-4 text-foreground md:px-6';
-
 /**
  * Comparison where the Intlayer column stands out as a raised
  * panel. Phones move the topic above its two values.
@@ -34,13 +36,14 @@ export const StoryComparison: FC<StoryComparisonProps> = ({
 }) => (
   <section className="border-b border-neutral px-4 py-16 sm:px-6 md:px-12 md:py-24">
     <Reveal>
-      <h2 className="mx-auto max-w-2xl text-center text-3xl leading-tight font-medium text-balance text-foreground md:text-4xl">
+      <h2 className="mx-auto max-w-2xl text-center text-3xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-4xl">
         {title}
       </h2>
     </Reveal>
 
-    <Reveal className="mx-auto mt-8 max-w-4xl md:mt-12">
-      <table className="w-full table-fixed border-separate border-spacing-0 text-start text-sm leading-snug md:text-base">
+    <Reveal className="relative mx-auto mt-8 max-w-4xl md:mt-12">
+      <ComparisonPanel className="start-0 w-1/2 md:start-[28%] md:w-[36%]" />
+      <table className="relative w-full table-fixed border-separate border-spacing-0 text-start text-sm leading-snug md:text-base">
         <thead>
           <tr className="text-sm">
             <th
@@ -52,8 +55,8 @@ export const StoryComparison: FC<StoryComparisonProps> = ({
             <th
               scope="col"
               className={cn(
-                INTLAYER_CELL,
-                'rounded-t-2xl border-t border-text/10 py-3.5 text-start text-base font-bold'
+                COMPARISON_INTLAYER_CELL,
+                COMPARISON_INTLAYER_HEADER
               )}
             >
               {headers.intlayer}
@@ -68,57 +71,49 @@ export const StoryComparison: FC<StoryComparisonProps> = ({
         </thead>
         <tbody>
           {rows.map(
-            (
-              { key, topic, intlayer, others, detail, isLimitation },
-              rowIndex
-            ) => {
-              const isLast = rowIndex === rows.length - 1;
-
-              return (
-                <tr key={key}>
-                  <th
-                    scope="row"
-                    className={cn(
-                      CELL,
-                      'text-start align-top text-sm leading-6 font-normal text-muted-foreground max-md:border-0 max-md:p-0 md:pe-4'
-                    )}
+            ({ key, topic, intlayer, others, detail, isLimitation }) => (
+              <tr key={key}>
+                <th
+                  scope="row"
+                  className={cn(
+                    COMPARISON_CELL,
+                    'text-start align-top text-sm leading-6 font-normal text-muted-foreground max-md:border-0 max-md:p-0 md:pe-4'
+                  )}
+                >
+                  <span className="max-md:sr-only">{topic}</span>
+                </th>
+                <td
+                  className={cn(
+                    COMPARISON_CELL,
+                    COMPARISON_INTLAYER_CELL,
+                    'align-top',
+                    isLimitation ? 'text-muted-foreground' : 'font-medium'
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className="mb-1 block text-xs font-normal text-muted-foreground md:hidden"
                   >
-                    <span className="max-md:sr-only">{topic}</span>
-                  </th>
-                  <td
-                    className={cn(
-                      CELL,
-                      INTLAYER_CELL,
-                      'align-top',
-                      isLimitation ? 'text-muted-foreground' : 'font-medium',
-                      isLast && 'rounded-b-2xl border-b'
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className="mb-1 block text-xs font-normal text-muted-foreground md:hidden"
-                    >
-                      {topic}
-                    </span>
-                    <span className="flex items-start justify-between gap-2">
-                      {intlayer}
-                      {detail}
-                    </span>
-                  </td>
-                  <td
-                    className={cn(
-                      CELL,
-                      'ps-4 align-top max-md:pt-8.5 md:ps-6',
-                      isLimitation
-                        ? 'font-medium text-foreground'
-                        : 'text-muted-foreground'
-                    )}
-                  >
-                    {others}
-                  </td>
-                </tr>
-              );
-            }
+                    {topic}
+                  </span>
+                  <span className="flex items-start justify-between gap-2">
+                    {intlayer}
+                    {detail}
+                  </span>
+                </td>
+                <td
+                  className={cn(
+                    COMPARISON_CELL,
+                    'ps-4 align-top max-md:pt-8.5 md:ps-6',
+                    isLimitation
+                      ? 'font-medium text-foreground'
+                      : 'text-muted-foreground'
+                  )}
+                >
+                  {others}
+                </td>
+              </tr>
+            )
           )}
         </tbody>
       </table>

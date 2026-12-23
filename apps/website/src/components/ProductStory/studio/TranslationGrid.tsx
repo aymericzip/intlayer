@@ -1,4 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
+import { useDevice } from '@intlayer/design-system/hooks';
 import { cn } from '@intlayer/design-system/utils';
 import { Check, Sparkles } from 'lucide-react';
 import { type FC, Fragment } from 'react';
@@ -7,12 +8,13 @@ import {
   type CellStatus,
   CHECKOUT_FIELDS,
   type CheckoutProgress,
+  countCells,
   type FieldKey,
   getCell,
-  MISSING_CELL_COUNT,
   SAMPLE_LOCALES,
   type SampleLocale,
 } from './checkoutContent';
+import { EditableValue } from './EditableValue';
 import { TextCaret } from './TextCaret';
 
 const ROW_GRID =
@@ -40,16 +42,27 @@ type TranslationGridProps = {
   progress: CheckoutProgress;
   /** Cell being typed in. */
   editedCell?: { fieldKey: FieldKey; locale: SampleLocale };
+  onChangeCell: (
+    fieldKey: FieldKey,
+    locale: SampleLocale,
+    text: string
+  ) => void;
+  /** Fills the empty cells. */
+  onFill: () => void;
 };
 
 /** Translation grid of Studio: one row per text, one column per language. */
 export const TranslationGrid: FC<TranslationGridProps> = ({
   progress,
   editedCell,
+  onChangeCell,
+  onFill,
 }) => {
+  // Cells are too small to type in on a phone
+  const { isMobile } = useDevice();
   const { missingLabel, filledLabel, emptyLabel, fillLabel } =
     useIntlayer('studio-story-ui');
-  const { filledCount } = progress;
+  const missingCount = countCells('missing', progress);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col px-3 md:px-6">
@@ -57,20 +70,21 @@ export const TranslationGrid: FC<TranslationGridProps> = ({
         <span className="hidden text-lg font-medium md:block">Checkout</span>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
           <StatusMarker status="missing" />
-          {missingLabel} {MISSING_CELL_COUNT - filledCount}
+          {missingLabel} {missingCount}
         </span>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
           <StatusMarker status="ai" />
-          {filledLabel} {filledCount}
+          {filledLabel} {countCells('ai', progress)}
         </span>
         <Button
           label={fillLabel.value}
           Icon={Sparkles}
           color="text"
           size="sm"
+          onClick={onFill}
           className={cn(
             'ms-auto transition-opacity duration-300',
-            filledCount === MISSING_CELL_COUNT && 'opacity-40'
+            missingCount === 0 && 'opacity-40'
           )}
         >
           {fillLabel}
@@ -129,24 +143,37 @@ export const TranslationGrid: FC<TranslationGridProps> = ({
                     key={locale}
                     className={cn(
                       'flex h-10 min-w-0 items-center gap-2 rounded-lg px-2 transition-[background-color,box-shadow] duration-300 ring-inset',
+                      !isMobile &&
+                        'focus-within:bg-text/5 focus-within:ring-2 focus-within:ring-text/40 hover:bg-text/5',
                       isEdited && 'bg-text/5 ring-2 ring-text/40'
                     )}
                   >
                     <StatusMarker status={status} />
-                    {status === 'missing' ? (
-                      <span className="truncate text-neutral italic">
-                        {emptyLabel}
-                      </span>
-                    ) : (
+                    {isMobile ? (
                       <span
-                        // Replays the entrance each time the value is replaced
-                        key={status}
                         dir="auto"
-                        className="animate-in fade-in truncate duration-300 motion-reduce:animate-none"
+                        className={cn(
+                          'truncate',
+                          status === 'missing' && 'text-neutral italic'
+                        )}
                       >
-                        {text}
+                        {status === 'missing' ? emptyLabel : text}
                         {isEdited && <TextCaret />}
                       </span>
+                    ) : (
+                      <EditableValue
+                        label={`${field.label} (${LOCALE_NAMES[locale]})`}
+                        value={text}
+                        placeholder={emptyLabel.value}
+                        onChange={(value) =>
+                          onChangeCell(field.key, locale, value)
+                        }
+                        isTyping={isEdited}
+                        className={cn(
+                          status === 'ai' &&
+                            'animate-in fade-in duration-300 motion-reduce:animate-none'
+                        )}
+                      />
                     )}
                   </span>
                 );

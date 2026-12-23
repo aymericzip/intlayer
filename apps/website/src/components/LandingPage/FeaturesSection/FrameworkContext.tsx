@@ -6,16 +6,21 @@ import {
   useContext,
 } from 'react';
 
-export type Framework =
-  | 'next'
-  | 'react'
-  | 'vue'
-  | 'svelte'
-  | 'lit'
-  | 'angular'
-  | 'preact'
-  | 'solid'
-  | 'vanilla';
+const FRAMEWORKS = [
+  'next',
+  'react',
+  'vue',
+  'svelte',
+  'lit',
+  'angular',
+  'preact',
+  'solid',
+  'vanilla',
+] as const;
+
+export type Framework = (typeof FRAMEWORKS)[number];
+
+const DEFAULT_FRAMEWORK: Framework = 'next';
 
 type FrameworkContextValue = {
   framework: Framework;
@@ -23,20 +28,22 @@ type FrameworkContextValue = {
 };
 
 const FrameworkContext = createContext<FrameworkContextValue>({
-  framework: 'next',
+  framework: DEFAULT_FRAMEWORK,
   setFramework: () => {},
 });
 
 export const FrameworkProvider: FC<PropsWithChildren> = ({ children }) => {
-  const [framework, setFramework] = usePersistedStore<Framework>(
+  const [storedFramework, setFramework] = usePersistedStore<Framework>(
     'landing-framework',
-    'next'
+    DEFAULT_FRAMEWORK
   );
+  // The browser may hold a value written by another version of the site
+  const framework = FRAMEWORKS.includes(storedFramework)
+    ? storedFramework
+    : DEFAULT_FRAMEWORK;
 
   return (
-    <FrameworkContext.Provider
-      value={{ framework: framework ?? 'next', setFramework }}
-    >
+    <FrameworkContext.Provider value={{ framework, setFramework }}>
       {children}
     </FrameworkContext.Provider>
   );

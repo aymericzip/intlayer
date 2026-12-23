@@ -2,23 +2,38 @@ import { Button } from '@intlayer/design-system/button';
 import { ChevronDown, ChevronUp, Upload } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { CHECKOUT_FIELDS } from './checkoutContent';
-import { TextCaret } from './TextCaret';
+import {
+  CHECKOUT_FIELDS,
+  type CheckoutProgress,
+  type FieldKey,
+  getCell,
+} from './checkoutContent';
+import { EditableValue } from './EditableValue';
+import { PanelHeader } from './PanelHeader';
 
 type ContentPanelProps = {
-  /** Text of the selected field. */
-  value: string;
+  progress: CheckoutProgress;
+  selectedField?: FieldKey;
+  onSelectField: (fieldKey: FieldKey) => void;
+  onChangeField: (fieldKey: FieldKey, text: string) => void;
+  onPublish: () => void;
+  onClose: () => void;
 };
 
 /** Content of the selected element, beside the page. */
-export const ContentPanel: FC<ContentPanelProps> = ({ value }) => {
+export const ContentPanel: FC<ContentPanelProps> = ({
+  progress,
+  selectedField,
+  onSelectField,
+  onChangeField,
+  onPublish,
+  onClose,
+}) => {
   const { panelTitle, publishLabel } = useIntlayer('studio-story-ui');
 
   return (
     <>
-      <div className="flex h-11 shrink-0 items-center border-b border-neutral/20 px-4 text-xs font-medium">
-        {panelTitle}
-      </div>
+      <PanelHeader onClose={onClose}>{panelTitle}</PanelHeader>
       <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-hidden p-3">
         <div className="mb-2 flex flex-col items-center gap-1">
           <span className="text-base font-medium">Checkout</span>
@@ -30,7 +45,7 @@ export const ContentPanel: FC<ContentPanelProps> = ({ value }) => {
           </span>
         </div>
         {CHECKOUT_FIELDS.map(({ key, ...field }) => {
-          const isSelected = key === 'delivery';
+          const isSelected = key === selectedField;
           const Icon = isSelected ? ChevronDown : ChevronUp;
           const label =
             'group' in field ? `${field.group} / ${field.label}` : field.label;
@@ -39,17 +54,27 @@ export const ContentPanel: FC<ContentPanelProps> = ({ value }) => {
             <div
               key={key}
               className={
-                isSelected ? 'rounded-xl bg-text/5 px-3 py-2.5' : 'px-3 py-2.5'
+                isSelected
+                  ? 'rounded-xl bg-text/5 px-3 py-2.5'
+                  : 'rounded-xl px-3 py-2.5 transition-colors hover:bg-text/5'
               }
             >
-              <span className="flex items-center justify-between font-medium">
+              <button
+                type="button"
+                onClick={() => onSelectField(key)}
+                className="flex w-full cursor-pointer items-center justify-between font-medium"
+              >
                 {label}
                 <Icon className="size-3.5" />
-              </span>
+              </button>
               {isSelected && (
-                <span className="mt-2 block rounded-lg bg-background px-3 py-2.5 ring-2 ring-text/40">
-                  {value}
-                  <TextCaret />
+                <span className="mt-2 flex rounded-lg bg-background px-3 py-2.5 ring-2 ring-text/40 max-md:text-base">
+                  <EditableValue
+                    label={label}
+                    value={getCell(key, progress.previewLocale, progress).text}
+                    onChange={(text) => onChangeField(key, text)}
+                    isTyping
+                  />
                 </span>
               )}
             </div>
@@ -63,6 +88,7 @@ export const ContentPanel: FC<ContentPanelProps> = ({ value }) => {
           color="text"
           size="md"
           isFullWidth
+          onClick={onPublish}
         >
           {publishLabel}
         </Button>

@@ -6,6 +6,8 @@ export type ProductStoryStep = {
   key: string;
   title: ReactNode;
   description: ReactNode;
+  /** Link to go further. */
+  action?: ReactNode;
 };
 
 type ProductStoryProps = {
@@ -36,18 +38,19 @@ export const ProductStory: FC<ProductStoryProps> = ({ steps, renderStage }) => {
       </div>
 
       <div className="lg:col-span-4">
-        {steps.map(({ key, title, description }) => (
+        {steps.map(({ key, title, description, action }) => (
           <section
             key={key}
             data-story-step
             className="flex min-h-[60svh] flex-col justify-center gap-4 py-10 lg:min-h-[90svh]"
           >
-            <h2 className="text-3xl leading-tight font-medium text-balance text-foreground lg:text-4xl lg:leading-[1.1]">
+            <h2 className="text-3xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground lg:text-4xl lg:leading-[1.1]">
               {title}
             </h2>
             <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
               {description}
             </p>
+            {action}
           </section>
         ))}
       </div>

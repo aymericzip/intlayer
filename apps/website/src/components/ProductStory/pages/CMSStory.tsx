@@ -2,29 +2,23 @@ import {
   Studio_Origin,
   Website_Doc_IntlayerStudio_Path,
 } from '@intlayer/design-system/routes';
+import { useMotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
-import { FAQSection } from '~/components/StudioLandingPage/FAQSection';
-import { FeaturesSection } from '~/components/StudioLandingPage/FeaturesSection';
 import { FinalCTASection } from '~/components/StudioLandingPage/FinalCTASection';
 import { ProductStory } from '../ProductStory';
 import { StoryHero } from '../StoryHero';
-import { type StudioScene, StudioStage } from '../StudioStage';
-import { StudioWindow } from '../StudioWindow';
+import { CMSStudio } from '../studio/CMSStudio';
+import { CMSComparison } from './CMSComparison';
+import { CMSQuestions } from './CMSQuestions';
 
-/** Screen and framing of each step. */
-const SCENES: readonly StudioScene[] = [
-  { screen: 'hover' },
-  { screen: 'selected' },
-  { screen: 'live' },
-  { screen: 'list' },
-];
-
-/** CMS page: a text picked and rewritten in the visual editor. */
+/** CMS page: a content found, rewritten, translated, then published in Studio. */
 export const CMSStory: FC = () => {
-  const { title, description, screenAlt, steps } = useIntlayer('studio-story');
+  // The hero rests on the third step: a text rewritten beside its page
+  const rewrittenPosition = useMotionValue(2);
+  const { title, description, screenAlt, steps } = useIntlayer('cms-story');
   const { primaryCta, secondaryCta } = useIntlayer('studio-landing-hero');
 
   return (
@@ -49,15 +43,17 @@ export const CMSStory: FC = () => {
             </ProductAction>
           </>
         }
-        visual={<StudioWindow name="selected" alt={screenAlt.value} />}
+        visual={
+          <figure aria-label={screenAlt.value}>
+            <CMSStudio position={rewrittenPosition} />
+          </figure>
+        }
       />
       <div className="border-t border-neutral">
         <ProductStrip />
       </div>
       <ProductStory
-        renderStage={(position) => (
-          <StudioStage scenes={SCENES} position={position} />
-        )}
+        renderStage={(position) => <CMSStudio position={position} />}
         steps={steps.map((step) => ({
           key: step.key.value,
           title: step.title,
@@ -66,8 +62,8 @@ export const CMSStory: FC = () => {
       />
       <div className="border-t border-neutral">
         <div className="mx-auto w-full max-w-325">
-          <FeaturesSection />
-          <FAQSection />
+          <CMSComparison />
+          <CMSQuestions />
           <FinalCTASection />
         </div>
       </div>

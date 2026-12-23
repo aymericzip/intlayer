@@ -1,5 +1,4 @@
-import type { Dictionary } from 'intlayer';
-import { draft } from '../draftCopy';
+import { type Dictionary, t } from 'intlayer';
 
 const studioStoryContent = {
   key: 'studio-story-ui',
@@ -7,56 +6,922 @@ const studioStoryContent = {
   description:
     'Interface texts of the Studio rebuilt in HTML with sample data for the landing pages.',
   content: {
-    searchLabel: draft({ en: 'Search…', fr: 'Rechercher…' }),
-    missingLabel: draft({ en: 'Missing', fr: 'Manquants' }),
-    filledLabel: draft({ en: 'AI-filled', fr: 'Remplis par IA' }),
-    emptyLabel: draft({ en: 'Empty', fr: 'Vide' }),
-    fillLabel: draft({ en: 'Translate missing', fr: 'Traduire les manquants' }),
-    lamp: draft({ en: 'Desk lamp', fr: 'Lampe de bureau' }),
-    chair: draft({ en: 'Oak chair', fr: 'Chaise en chêne' }),
-    totalLabel: draft({ en: 'Total', fr: 'Total' }),
-    selectHint: draft({
-      en: 'Press and hold to edit this text',
-      fr: 'Maintenez pour modifier ce texte',
+    demoLabel: t({
+      en: 'Interactive demo of Intlayer Studio',
+      fr: 'Démo interactive d’Intlayer Studio',
+      ru: 'Интерактивное демо Intlayer Studio',
+      ja: 'Intlayer Studio のインタラクティブデモ',
+      ko: 'Intlayer Studio 인터랙티브 데모',
+      zh: 'Intlayer Studio 交互演示',
+      es: 'Demo interactiva de Intlayer Studio',
+      de: 'Interaktive Demo von Intlayer Studio',
+      ar: 'عرض تفاعلي لـ Intlayer Studio',
+      it: 'Demo interattiva di Intlayer Studio',
+      pt: 'Demonstração interativa do Intlayer Studio',
+      hi: 'Intlayer Studio का इंटरैक्टिव डेमो',
+      tr: 'Intlayer Studio etkileşimli demosu',
+      pl: 'Interaktywne demo Intlayer Studio',
+      id: 'Demo interaktif Intlayer Studio',
+      vi: 'Bản demo tương tác của Intlayer Studio',
+      uk: 'Інтерактивне демо Intlayer Studio',
+      'he-IL': 'הדגמה אינטראקטיבית של Intlayer Studio',
+      'en-GB': 'Interactive demo of Intlayer Studio',
     }),
-    panelTitle: draft({ en: 'Content', fr: 'Contenu' }),
-    publishLabel: draft({ en: 'Publish', fr: 'Publier' }),
-    chatTitle: draft({ en: 'AI assistant', fr: 'Assistant IA' }),
-    chatGreeting: draft({
+    closeLabel: t({
+      en: 'Close',
+      fr: 'Fermer',
+      ru: 'Закрыть',
+      ja: '閉じる',
+      ko: '닫기',
+      zh: '关闭',
+      es: 'Cerrar',
+      de: 'Schließen',
+      ar: 'إغلاق',
+      it: 'Chiudi',
+      pt: 'Fechar',
+      hi: 'बंद करें',
+      tr: 'Kapat',
+      pl: 'Zamknij',
+      id: 'Tutup',
+      vi: 'Đóng',
+      uk: 'Закрити',
+      'he-IL': 'סגירה',
+      'en-GB': 'Close',
+    }),
+    articleLabel: t({
+      en: 'Article source',
+      fr: 'Source de l’article',
+      ru: 'Исходник статьи',
+      ja: '記事のソース',
+      ko: '글 원본',
+      zh: '文章源码',
+      es: 'Fuente del artículo',
+      de: 'Quelltext des Artikels',
+      ar: 'مصدر المقال',
+      it: 'Sorgente dell’articolo',
+      pt: 'Fonte do artigo',
+      hi: 'लेख का सोर्स',
+      tr: 'Makale kaynağı',
+      pl: 'Źródło artykułu',
+      id: 'Sumber artikel',
+      vi: 'Mã nguồn bài viết',
+      uk: 'Вихідний текст статті',
+      'he-IL': 'מקור המאמר',
+      'en-GB': 'Article source',
+    }),
+    pageNames: {
+      content: t({
+        en: 'Content',
+        fr: 'Contenu',
+        ru: 'Контент',
+        ja: 'コンテンツ',
+        ko: '콘텐츠',
+        zh: '内容',
+        es: 'Contenido',
+        de: 'Inhalte',
+        ar: 'المحتوى',
+        it: 'Contenuti',
+        pt: 'Conteúdo',
+        hi: 'कॉन्टेंट',
+        tr: 'İçerik',
+        pl: 'Treści',
+        id: 'Konten',
+        vi: 'Nội dung',
+        uk: 'Контент',
+        'he-IL': 'תוכן',
+        'en-GB': 'Content',
+      }),
+      editor: t({
+        en: 'Editor',
+        fr: 'Éditeur',
+        ru: 'Редактор',
+        ja: 'エディター',
+        ko: '에디터',
+        zh: '编辑器',
+        es: 'Editor',
+        de: 'Editor',
+        ar: 'المحرر',
+        it: 'Editor',
+        pt: 'Editor',
+        hi: 'एडिटर',
+        tr: 'Editör',
+        pl: 'Edytor',
+        id: 'Editor',
+        vi: 'Trình chỉnh sửa',
+        uk: 'Редактор',
+        'he-IL': 'עורך',
+        'en-GB': 'Editor',
+      }),
+      translate: t({
+        en: 'Translate',
+        fr: 'Traduire',
+        ru: 'Перевод',
+        ja: '翻訳',
+        ko: '번역',
+        zh: '翻译',
+        es: 'Traducir',
+        de: 'Übersetzen',
+        ar: 'الترجمة',
+        it: 'Traduci',
+        pt: 'Traduzir',
+        hi: 'अनुवाद',
+        tr: 'Çeviri',
+        pl: 'Tłumaczenie',
+        id: 'Terjemahkan',
+        vi: 'Dịch',
+        uk: 'Переклад',
+        'he-IL': 'תרגום',
+        'en-GB': 'Translate',
+      }),
+      flags: 'Feature flags',
+      experiments: t({
+        en: 'Experiments',
+        fr: 'Expériences',
+        ru: 'Эксперименты',
+        ja: '実験',
+        ko: '실험',
+        zh: '实验',
+        es: 'Experimentos',
+        de: 'Experimente',
+        ar: 'التجارب',
+        it: 'Esperimenti',
+        pt: 'Experimentos',
+        hi: 'एक्सपेरिमेंट',
+        tr: 'Deneyler',
+        pl: 'Eksperymenty',
+        id: 'Eksperimen',
+        vi: 'Thử nghiệm',
+        uk: 'Експерименти',
+        'he-IL': 'ניסויים',
+        'en-GB': 'Experiments',
+      }),
+      analytics: 'Analytics',
+    },
+    searchLabel: t({
+      en: 'Search…',
+      fr: 'Rechercher…',
+      ru: 'Поиск…',
+      ja: '検索…',
+      ko: '검색…',
+      zh: '搜索…',
+      es: 'Buscar…',
+      de: 'Suchen…',
+      ar: 'بحث…',
+      it: 'Cerca…',
+      pt: 'Buscar…',
+      hi: 'खोजें…',
+      tr: 'Ara…',
+      pl: 'Szukaj…',
+      id: 'Cari…',
+      vi: 'Tìm kiếm…',
+      uk: 'Пошук…',
+      'he-IL': 'חיפוש…',
+      'en-GB': 'Search…',
+    }),
+    missingLabel: t({
+      en: 'Missing',
+      fr: 'Manquants',
+      ru: 'Нет перевода',
+      ja: '未翻訳',
+      ko: '누락',
+      zh: '缺失',
+      es: 'Faltantes',
+      de: 'Fehlend',
+      ar: 'ناقصة',
+      it: 'Mancanti',
+      pt: 'Faltando',
+      hi: 'बाकी',
+      tr: 'Eksik',
+      pl: 'Brakujące',
+      id: 'Belum ada',
+      vi: 'Còn thiếu',
+      uk: 'Немає перекладу',
+      'he-IL': 'חסרים',
+      'en-GB': 'Missing',
+    }),
+    filledLabel: t({
+      en: 'AI-filled',
+      fr: 'Remplis par IA',
+      ru: 'Заполнено ИИ',
+      ja: 'AIが入力',
+      ko: 'AI가 채움',
+      zh: 'AI 填充',
+      es: 'Rellenados por IA',
+      de: 'Von KI ergänzt',
+      ar: 'بالذكاء الاصطناعي',
+      it: 'Compilati dall’IA',
+      pt: 'Preenchidos por IA',
+      hi: 'AI से भरे',
+      tr: 'AI ile dolduruldu',
+      pl: 'Uzupełnione przez AI',
+      id: 'Diisi AI',
+      vi: 'AI đã điền',
+      uk: 'Заповнено ШІ',
+      'he-IL': 'מולאו ב־AI',
+      'en-GB': 'AI-filled',
+    }),
+    emptyLabel: t({
+      en: 'Empty',
+      fr: 'Vide',
+      ru: 'Пусто',
+      ja: '空',
+      ko: '비어 있음',
+      zh: '空',
+      es: 'Vacío',
+      de: 'Leer',
+      ar: 'فارغ',
+      it: 'Vuoto',
+      pt: 'Vazio',
+      hi: 'खाली',
+      tr: 'Boş',
+      pl: 'Puste',
+      id: 'Kosong',
+      vi: 'Trống',
+      uk: 'Порожньо',
+      'he-IL': 'ריק',
+      'en-GB': 'Empty',
+    }),
+    fillLabel: t({
+      en: 'Translate missing',
+      fr: 'Traduire les manquants',
+      ru: 'Перевести недостающее',
+      ja: '未翻訳を翻訳',
+      ko: '누락 항목 번역',
+      zh: '翻译缺失项',
+      es: 'Traducir los faltantes',
+      de: 'Fehlende übersetzen',
+      ar: 'ترجمة الناقص',
+      it: 'Traduci i mancanti',
+      pt: 'Traduzir o que falta',
+      hi: 'बाकी का अनुवाद करें',
+      tr: 'Eksikleri çevir',
+      pl: 'Przetłumacz brakujące',
+      id: 'Terjemahkan yang kosong',
+      vi: 'Dịch phần còn thiếu',
+      uk: 'Перекласти відсутнє',
+      'he-IL': 'תרגום החסרים',
+      'en-GB': 'Translate missing',
+    }),
+    lamp: t({
+      en: 'Desk lamp',
+      fr: 'Lampe de bureau',
+      ru: 'Настольная лампа',
+      ja: 'デスクランプ',
+      ko: '책상 조명',
+      zh: '台灯',
+      es: 'Lámpara de escritorio',
+      de: 'Schreibtischlampe',
+      ar: 'مصباح مكتب',
+      it: 'Lampada da scrivania',
+      pt: 'Luminária de mesa',
+      hi: 'डेस्क लैंप',
+      tr: 'Masa lambası',
+      pl: 'Lampka biurkowa',
+      id: 'Lampu meja',
+      vi: 'Đèn bàn',
+      uk: 'Настільна лампа',
+      'he-IL': 'מנורת שולחן',
+      'en-GB': 'Desk lamp',
+    }),
+    chair: t({
+      en: 'Oak chair',
+      fr: 'Chaise en chêne',
+      ru: 'Дубовый стул',
+      ja: 'オークチェア',
+      ko: '오크 의자',
+      zh: '橡木椅',
+      es: 'Silla de roble',
+      de: 'Eichenstuhl',
+      ar: 'كرسي من البلوط',
+      it: 'Sedia in rovere',
+      pt: 'Cadeira de carvalho',
+      hi: 'ओक की कुर्सी',
+      tr: 'Meşe sandalye',
+      pl: 'Dębowe krzesło',
+      id: 'Kursi kayu ek',
+      vi: 'Ghế gỗ sồi',
+      uk: 'Дубовий стілець',
+      'he-IL': 'כיסא אלון',
+      'en-GB': 'Oak chair',
+    }),
+    totalLabel: t({
+      en: 'Total',
+      fr: 'Total',
+      ru: 'Итого',
+      ja: '合計',
+      ko: '합계',
+      zh: '合计',
+      es: 'Total',
+      de: 'Gesamt',
+      ar: 'الإجمالي',
+      it: 'Totale',
+      pt: 'Total',
+      hi: 'कुल',
+      tr: 'Toplam',
+      pl: 'Razem',
+      id: 'Total',
+      vi: 'Tổng cộng',
+      uk: 'Разом',
+      'he-IL': 'סה״כ',
+      'en-GB': 'Total',
+    }),
+    selectHint: t({
+      en: 'Select a text to edit it',
+      fr: 'Sélectionnez un texte pour le modifier',
+      ru: 'Выберите текст, чтобы изменить его',
+      ja: 'テキストを選択して編集',
+      ko: '수정할 텍스트를 선택하세요',
+      zh: '选择文本即可编辑',
+      es: 'Selecciona un texto para editarlo',
+      de: 'Text zum Bearbeiten auswählen',
+      ar: 'حدّد نصًا لتعديله',
+      it: 'Seleziona un testo per modificarlo',
+      pt: 'Selecione um texto para editar',
+      hi: 'बदलने के लिए कोई टेक्स्ट चुनें',
+      tr: 'Düzenlemek için bir metin seçin',
+      pl: 'Wybierz tekst, aby go edytować',
+      id: 'Pilih teks untuk mengeditnya',
+      vi: 'Chọn một đoạn văn bản để chỉnh sửa',
+      uk: 'Виберіть текст, щоб змінити його',
+      'he-IL': 'בחרו טקסט כדי לערוך אותו',
+      'en-GB': 'Select a text to edit it',
+    }),
+    panelTitle: t({
+      en: 'Content',
+      fr: 'Contenu',
+      ru: 'Контент',
+      ja: 'コンテンツ',
+      ko: '콘텐츠',
+      zh: '内容',
+      es: 'Contenido',
+      de: 'Inhalte',
+      ar: 'المحتوى',
+      it: 'Contenuti',
+      pt: 'Conteúdo',
+      hi: 'कॉन्टेंट',
+      tr: 'İçerik',
+      pl: 'Treści',
+      id: 'Konten',
+      vi: 'Nội dung',
+      uk: 'Контент',
+      'he-IL': 'תוכן',
+      'en-GB': 'Content',
+    }),
+    publishLabel: t({
+      en: 'Publish',
+      fr: 'Publier',
+      ru: 'Опубликовать',
+      ja: '公開',
+      ko: '게시',
+      zh: '发布',
+      es: 'Publicar',
+      de: 'Veröffentlichen',
+      ar: 'نشر',
+      it: 'Pubblica',
+      pt: 'Publicar',
+      hi: 'पब्लिश करें',
+      tr: 'Yayınla',
+      pl: 'Opublikuj',
+      id: 'Publikasikan',
+      vi: 'Xuất bản',
+      uk: 'Опублікувати',
+      'he-IL': 'פרסום',
+      'en-GB': 'Publish',
+    }),
+    chatTitle: t({
+      en: 'AI assistant',
+      fr: 'Assistant IA',
+      ru: 'ИИ-ассистент',
+      ja: 'AIアシスタント',
+      ko: 'AI 어시스턴트',
+      zh: 'AI 助手',
+      es: 'Asistente de IA',
+      de: 'KI-Assistent',
+      ar: 'مساعد الذكاء الاصطناعي',
+      it: 'Assistente IA',
+      pt: 'Assistente de IA',
+      hi: 'AI असिस्टेंट',
+      tr: 'AI asistanı',
+      pl: 'Asystent AI',
+      id: 'Asisten AI',
+      vi: 'Trợ lý AI',
+      uk: 'ШІ-асистент',
+      'he-IL': 'עוזר AI',
+      'en-GB': 'AI assistant',
+    }),
+    chatGreeting: t({
       en: 'Hey! How can I help you with your project?',
-      fr: 'Bonjour ! Comment puis-je vous aider sur votre projet ?',
+      fr: 'Bonjour ! Comment puis-je vous aider sur votre projet ?',
+      ru: 'Здравствуйте! Чем помочь с вашим проектом?',
+      ja: 'こんにちは。プロジェクトについて何かお手伝いしましょうか？',
+      ko: '안녕하세요. 프로젝트에서 무엇을 도와드릴까요?',
+      zh: '你好，有什么可以帮到你的项目？',
+      es: '¡Hola! ¿En qué puedo ayudarte con tu proyecto?',
+      de: 'Hallo! Wie kann ich Ihnen bei Ihrem Projekt helfen?',
+      ar: 'مرحبًا، كيف يمكنني مساعدتك في مشروعك؟',
+      it: 'Ciao! Come posso aiutarti con il tuo progetto?',
+      pt: 'Olá! Como posso ajudar com o seu projeto?',
+      hi: 'नमस्ते, आपके प्रोजेक्ट में क्या मदद चाहिए?',
+      tr: 'Merhaba! Projenizde size nasıl yardımcı olabilirim?',
+      pl: 'Cześć! Jak mogę pomóc w Twoim projekcie?',
+      id: 'Halo, ada yang bisa saya bantu untuk proyek Anda?',
+      vi: 'Xin chào, tôi có thể giúp gì cho dự án của bạn?',
+      uk: 'Вітаємо! Чим допомогти з вашим проєктом?',
+      'he-IL': 'היי, איך אפשר לעזור לך בפרויקט?',
+      'en-GB': 'Hey! How can I help you with your project?',
     }),
-    chatPlaceholder: draft({
+    chatPlaceholder: t({
       en: 'Ask me anything…',
       fr: 'Posez-moi une question…',
+      ru: 'Спросите что угодно…',
+      ja: '何でも聞いてください…',
+      ko: '무엇이든 물어보세요…',
+      zh: '随便问点什么…',
+      es: 'Pregunta lo que quieras…',
+      de: 'Fragen Sie mich etwas…',
+      ar: 'اسألني عن أي شيء…',
+      it: 'Chiedimi qualsiasi cosa…',
+      pt: 'Pergunte o que quiser…',
+      hi: 'कुछ भी पूछें…',
+      tr: 'Bir şey sorun…',
+      pl: 'Zapytaj o cokolwiek…',
+      id: 'Tanyakan apa saja…',
+      vi: 'Hỏi tôi bất cứ điều gì…',
+      uk: 'Запитайте що завгодно…',
+      'he-IL': 'אפשר לשאול הכול…',
+      'en-GB': 'Ask me anything…',
     }),
-    chatRequest: draft({
+    chatRequest: t({
       en: 'Rename the checkout button to “Pay now” in every language',
-      fr: 'Renomme le bouton de paiement en « Payer » dans toutes les langues',
+      fr: 'Renomme le bouton de paiement en « Payer » dans toutes les langues',
+      ru: 'Переименуй кнопку оформления заказа в «Оплатить» на всех языках',
+      ja: '購入ボタンの名前をすべての言語で「今すぐ支払う」に変更して',
+      ko: '결제 버튼 이름을 모든 언어에서 “지금 결제”로 바꿔 줘',
+      zh: '把所有语言的结账按钮改名为“立即付款”',
+      es: 'Cambia el texto del botón de pago a «Pagar ahora» en todos los idiomas',
+      de: 'Benenne den Checkout-Button in allen Sprachen in „Jetzt bezahlen“ um',
+      ar: 'غيّر نص زر الدفع إلى «ادفع الآن» بكل اللغات',
+      it: 'Rinomina il pulsante di pagamento in «Paga ora» in tutte le lingue',
+      pt: 'Mude o texto do botão de pagamento para “Pagar agora” em todos os idiomas',
+      hi: 'चेकआउट बटन का नाम हर भाषा में “अभी भुगतान करें” कर दो',
+      tr: 'Ödeme düğmesinin adını her dilde “Şimdi öde” yap',
+      pl: 'Zmień nazwę przycisku zamówienia na „Zapłać teraz” we wszystkich językach',
+      id: 'Ubah tombol checkout menjadi “Bayar sekarang” di semua bahasa',
+      vi: 'Đổi tên nút thanh toán thành “Thanh toán ngay” trong mọi ngôn ngữ',
+      uk: 'Перейменуй кнопку оформлення замовлення на «Сплатити» всіма мовами',
+      'he-IL': 'שנה את כפתור התשלום ל״לתשלום עכשיו״ בכל השפות',
+      'en-GB': 'Rename the checkout button to “Pay now” in every language',
     }),
-    chatProposal: draft({
+    chatProposal: t({
       en: 'The change is ready in your four languages. Check it before it is saved.',
       fr: 'La modification est prête dans vos quatre langues. Vérifiez-la avant l’enregistrement.',
+      ru: 'Изменение готово на четырёх ваших языках. Проверьте его перед сохранением.',
+      ja: '4つの言語の変更を用意しました。保存する前にご確認ください。',
+      ko: '네 가지 언어의 변경 사항이 준비되었습니다. 저장하기 전에 확인하세요.',
+      zh: '四种语言的更改已准备好。保存前请先检查。',
+      es: 'El cambio está listo en tus cuatro idiomas. Revísalo antes de que se guarde.',
+      de: 'Die Änderung ist in Ihren vier Sprachen bereit. Prüfen Sie sie, bevor sie gespeichert wird.',
+      ar: 'التعديل جاهز بلغاتك الأربع. راجعه قبل حفظه.',
+      it: 'La modifica è pronta nelle tue quattro lingue. Controllala prima che venga salvata.',
+      pt: 'A alteração está pronta nos seus quatro idiomas. Confira antes de salvar.',
+      hi: 'बदलाव आपकी चारों भाषाओं में तैयार है। सेव होने से पहले इसे जाँच लें।',
+      tr: 'Değişiklik dört dilinizde hazır. Kaydedilmeden önce kontrol edin.',
+      pl: 'Zmiana jest gotowa w czterech językach. Sprawdź ją przed zapisaniem.',
+      id: 'Perubahan sudah siap dalam empat bahasa Anda. Periksa dulu sebelum disimpan.',
+      vi: 'Thay đổi đã sẵn sàng cho cả bốn ngôn ngữ. Hãy kiểm tra trước khi lưu.',
+      uk: 'Зміна готова чотирма вашими мовами. Перевірте її перед збереженням.',
+      'he-IL': 'השינוי מוכן בארבע השפות שלך. כדאי לבדוק אותו לפני השמירה.',
+      'en-GB':
+        'The change is ready in your four languages. Check it before it is saved.',
     }),
-    chatApproval: draft({
+    chatApproval: t({
       en: 'Change approved.',
       fr: 'Modification approuvée.',
+      ru: 'Изменение одобрено.',
+      ja: '変更を承認しました。',
+      ko: '변경 사항이 승인되었습니다.',
+      zh: '更改已批准。',
+      es: 'Cambio aprobado.',
+      de: 'Änderung genehmigt.',
+      ar: 'تمت الموافقة على التعديل.',
+      it: 'Modifica approvata.',
+      pt: 'Alteração aprovada.',
+      hi: 'बदलाव को मंज़ूरी मिल गई।',
+      tr: 'Değişiklik onaylandı.',
+      pl: 'Zmiana zatwierdzona.',
+      id: 'Perubahan disetujui.',
+      vi: 'Đã duyệt thay đổi.',
+      uk: 'Зміну схвалено.',
+      'he-IL': 'השינוי אושר.',
+      'en-GB': 'Change approved.',
     }),
-    chatResult: draft({
+    chatResult: t({
       en: 'Done. The button is up to date in English, French, German and Japanese.',
       fr: 'C’est fait. Le bouton est à jour en anglais, français, allemand et japonais.',
+      ru: 'Готово. Кнопка обновлена на английском, французском, немецком и японском.',
+      ja: '完了しました。英語、フランス語、ドイツ語、日本語のボタンを更新しました。',
+      ko: '완료했습니다. 영어, 프랑스어, 독일어, 일본어 버튼을 모두 업데이트했습니다.',
+      zh: '已完成。英语、法语、德语和日语的按钮均已更新。',
+      es: 'Hecho. El botón está actualizado en inglés, francés, alemán y japonés.',
+      de: 'Erledigt. Der Button ist auf Englisch, Französisch, Deutsch und Japanisch aktuell.',
+      ar: 'تم. أصبح الزر محدّثًا بالإنجليزية والفرنسية والألمانية واليابانية.',
+      it: 'Fatto. Il pulsante è aggiornato in inglese, francese, tedesco e giapponese.',
+      pt: 'Pronto. O botão está atualizado em inglês, francês, alemão e japonês.',
+      hi: 'हो गया। बटन अंग्रेज़ी, फ़्रेंच, जर्मन और जापानी में अपडेट है।',
+      tr: 'Tamamlandı. Düğme İngilizce, Fransızca, Almanca ve Japoncada güncel.',
+      pl: 'Gotowe. Przycisk jest aktualny po angielsku, francusku, niemiecku i japońsku.',
+      id: 'Selesai. Tombol sudah diperbarui dalam bahasa Inggris, Prancis, Jerman, dan Jepang.',
+      vi: 'Đã xong. Nút đã được cập nhật trong tiếng Anh, Pháp, Đức và Nhật.',
+      uk: 'Готово. Кнопку оновлено англійською, французькою, німецькою та японською.',
+      'he-IL': 'בוצע. הכפתור מעודכן באנגלית, בצרפתית, בגרמנית וביפנית.',
+      'en-GB':
+        'Done. The button is up to date in English, French, German and Japanese.',
     }),
-    sendLabel: draft({ en: 'Send', fr: 'Envoyer' }),
-    reviewTitle: draft({
+    sendLabel: t({
+      en: 'Send',
+      fr: 'Envoyer',
+      ru: 'Отправить',
+      ja: '送信',
+      ko: '보내기',
+      zh: '发送',
+      es: 'Enviar',
+      de: 'Senden',
+      ar: 'إرسال',
+      it: 'Invia',
+      pt: 'Enviar',
+      hi: 'भेजें',
+      tr: 'Gönder',
+      pl: 'Wyślij',
+      id: 'Kirim',
+      vi: 'Gửi',
+      uk: 'Надіслати',
+      'he-IL': 'שליחה',
+      'en-GB': 'Send',
+    }),
+    reviewTitle: t({
       en: 'Review this change',
       fr: 'Vérifiez cette modification',
+      ru: 'Проверьте изменение',
+      ja: 'この変更を確認',
+      ko: '변경 사항 검토',
+      zh: '检查此更改',
+      es: 'Revisa este cambio',
+      de: 'Prüfen Sie diese Änderung',
+      ar: 'راجع هذا التعديل',
+      it: 'Controlla questa modifica',
+      pt: 'Revise esta alteração',
+      hi: 'यह बदलाव जाँचें',
+      tr: 'Bu değişikliği inceleyin',
+      pl: 'Sprawdź tę zmianę',
+      id: 'Tinjau perubahan ini',
+      vi: 'Xem lại thay đổi này',
+      uk: 'Перевірте зміну',
+      'he-IL': 'בדיקת השינוי',
+      'en-GB': 'Review this change',
     }),
-    reviewSummary: draft({
+    reviewSummary: t({
       en: 'Renames the checkout button in every language.',
       fr: 'Renomme le bouton de paiement dans toutes les langues.',
+      ru: 'Переименовывает кнопку оформления заказа на всех языках.',
+      ja: '購入ボタンの名前をすべての言語で変更します。',
+      ko: '모든 언어에서 결제 버튼의 이름을 바꿉니다.',
+      zh: '在所有语言中重命名结账按钮。',
+      es: 'Cambia el texto del botón de pago en todos los idiomas.',
+      de: 'Benennt den Checkout-Button in allen Sprachen um.',
+      ar: 'يغيّر نص زر الدفع بكل اللغات.',
+      it: 'Rinomina il pulsante di pagamento in tutte le lingue.',
+      pt: 'Muda o texto do botão de pagamento em todos os idiomas.',
+      hi: 'हर भाषा में चेकआउट बटन का नाम बदलता है।',
+      tr: 'Ödeme düğmesinin adını her dilde değiştirir.',
+      pl: 'Zmienia nazwę przycisku zamówienia we wszystkich językach.',
+      id: 'Mengubah nama tombol checkout di semua bahasa.',
+      vi: 'Đổi tên nút thanh toán trong mọi ngôn ngữ.',
+      uk: 'Перейменовує кнопку оформлення замовлення всіма мовами.',
+      'he-IL': 'משנה את כפתור התשלום בכל השפות.',
+      'en-GB': 'Renames the checkout button in every language.',
     }),
-    approveLabel: draft({ en: 'Approve', fr: 'Approuver' }),
-    declineLabel: draft({ en: 'Decline', fr: 'Refuser' }),
+    approveLabel: t({
+      en: 'Approve',
+      fr: 'Approuver',
+      ru: 'Одобрить',
+      ja: '承認',
+      ko: '승인',
+      zh: '批准',
+      es: 'Aprobar',
+      de: 'Genehmigen',
+      ar: 'موافقة',
+      it: 'Approva',
+      pt: 'Aprovar',
+      hi: 'मंज़ूर करें',
+      tr: 'Onayla',
+      pl: 'Zatwierdź',
+      id: 'Setujui',
+      vi: 'Duyệt',
+      uk: 'Схвалити',
+      'he-IL': 'אישור',
+      'en-GB': 'Approve',
+    }),
+    contentColumn: t({
+      en: 'Content',
+      fr: 'Contenu',
+      ru: 'Контент',
+      ja: 'コンテンツ',
+      ko: '콘텐츠',
+      zh: '内容',
+      es: 'Contenido',
+      de: 'Inhalte',
+      ar: 'المحتوى',
+      it: 'Contenuti',
+      pt: 'Conteúdo',
+      hi: 'कॉन्टेंट',
+      tr: 'İçerik',
+      pl: 'Treści',
+      id: 'Konten',
+      vi: 'Nội dung',
+      uk: 'Контент',
+      'he-IL': 'תוכן',
+      'en-GB': 'Content',
+    }),
+    tagsColumn: t({
+      en: 'Tags',
+      fr: 'Tags',
+      ru: 'Теги',
+      ja: 'タグ',
+      ko: '태그',
+      zh: '标签',
+      es: 'Etiquetas',
+      de: 'Tags',
+      ar: 'الوسوم',
+      it: 'Tag',
+      pt: 'Tags',
+      hi: 'टैग',
+      tr: 'Etiketler',
+      pl: 'Tagi',
+      id: 'Tag',
+      vi: 'Thẻ',
+      uk: 'Теги',
+      'he-IL': 'תגיות',
+      'en-GB': 'Tags',
+    }),
+    languagesColumn: t({
+      en: 'Languages',
+      fr: 'Langues',
+      ru: 'Языки',
+      ja: '言語',
+      ko: '언어',
+      zh: '语言',
+      es: 'Idiomas',
+      de: 'Sprachen',
+      ar: 'اللغات',
+      it: 'Lingue',
+      pt: 'Idiomas',
+      hi: 'भाषाएँ',
+      tr: 'Diller',
+      pl: 'Języki',
+      id: 'Bahasa',
+      vi: 'Ngôn ngữ',
+      uk: 'Мови',
+      'he-IL': 'שפות',
+      'en-GB': 'Languages',
+    }),
+    updatedColumn: t({
+      en: 'Updated',
+      fr: 'Modifié',
+      ru: 'Изменён',
+      ja: '更新日',
+      ko: '수정일',
+      zh: '更新时间',
+      es: 'Actualizado',
+      de: 'Geändert',
+      ar: 'آخر تعديل',
+      it: 'Aggiornato',
+      pt: 'Atualizado',
+      hi: 'अपडेट',
+      tr: 'Güncellendi',
+      pl: 'Zmieniono',
+      id: 'Diperbarui',
+      vi: 'Cập nhật',
+      uk: 'Змінено',
+      'he-IL': 'עודכן',
+      'en-GB': 'Updated',
+    }),
+    createLabel: t({
+      en: 'Create',
+      fr: 'Créer',
+      ru: 'Создать',
+      ja: '作成',
+      ko: '만들기',
+      zh: '创建',
+      es: 'Crear',
+      de: 'Erstellen',
+      ar: 'إنشاء',
+      it: 'Crea',
+      pt: 'Criar',
+      hi: 'बनाएँ',
+      tr: 'Oluştur',
+      pl: 'Utwórz',
+      id: 'Buat',
+      vi: 'Tạo',
+      uk: 'Створити',
+      'he-IL': 'יצירה',
+      'en-GB': 'Create',
+    }),
+    publishedLabel: t({
+      en: 'Published, no redeploy',
+      fr: 'Publié, sans redéploiement',
+      ru: 'Опубликовано без деплоя',
+      ja: '再デプロイなしで公開済み',
+      ko: '재배포 없이 게시됨',
+      zh: '已发布，无需重新部署',
+      es: 'Publicado, sin redesplegar',
+      de: 'Veröffentlicht, ohne Redeploy',
+      ar: 'نُشر دون إعادة نشر التطبيق',
+      it: 'Pubblicato, senza nuovo deploy',
+      pt: 'Publicado, sem novo deploy',
+      hi: 'पब्लिश हुआ, दोबारा डिप्लॉय के बिना',
+      tr: 'Yayınlandı, yeniden dağıtım yok',
+      pl: 'Opublikowano bez wdrożenia',
+      id: 'Terbit, tanpa deploy ulang',
+      vi: 'Đã xuất bản, không cần triển khai lại',
+      uk: 'Опубліковано без деплою',
+      'he-IL': 'פורסם, בלי פריסה מחדש',
+      'en-GB': 'Published, no redeploy',
+    }),
+    articleSource: t({
+      en: `# Caring for your oak chair
+
+Oak lasts for decades with little care.
+
+![Oak chair](/oak-chair.webp)
+
+- Dust it with a dry cloth
+- Oil it once a year`,
+      fr: `# Entretenir votre chaise en chêne
+
+Le chêne dure des décennies avec peu de soin.
+
+![Chaise en chêne](/chaise-chene.webp)
+
+- Dépoussiérez avec un chiffon sec
+- Huilez une fois par an`,
+      ru: `# Уход за дубовым стулом
+
+Дуб служит десятилетиями и почти не требует ухода.
+
+![Дубовый стул](/oak-chair.webp)
+
+- Протирайте пыль сухой тканью
+- Раз в год обрабатывайте маслом`,
+      ja: `# オークチェアのお手入れ
+
+オーク材は、わずかなお手入れで何十年も長持ちします。
+
+![オークチェア](/oak-chair.webp)
+
+- 乾いた布でほこりを拭き取る
+- 年に一度オイルを塗る`,
+      ko: `# 오크 의자 관리법
+
+오크는 조금만 관리해도 수십 년을 갑니다.
+
+![오크 의자](/oak-chair.webp)
+
+- 마른 천으로 먼지를 닦으세요
+- 1년에 한 번 오일을 바르세요`,
+      zh: `# 橡木椅保养指南
+
+橡木只需少量保养，就能用上几十年。
+
+![橡木椅](/oak-chair.webp)
+
+- 用干布擦去灰尘
+- 每年上一次油`,
+      es: `# Cómo cuidar tu silla de roble
+
+El roble dura décadas con pocos cuidados.
+
+![Silla de roble](/oak-chair.webp)
+
+- Quítale el polvo con un paño seco
+- Aplícale aceite una vez al año`,
+      de: `# So pflegen Sie Ihren Eichenstuhl
+
+Eiche hält mit wenig Pflege jahrzehntelang.
+
+![Eichenstuhl](/oak-chair.webp)
+
+- Mit einem trockenen Tuch abstauben
+- Einmal im Jahr ölen`,
+      ar: `# العناية بكرسي البلوط
+
+يدوم خشب البلوط لعقود بقليل من العناية.
+
+![كرسي من البلوط](/oak-chair.webp)
+
+- امسح الغبار بقطعة قماش جافة
+- ادهنه بالزيت مرة في السنة`,
+      it: `# Come curare la tua sedia in rovere
+
+Il rovere dura decenni con poca cura.
+
+![Sedia in rovere](/oak-chair.webp)
+
+- Spolverala con un panno asciutto
+- Passa l’olio una volta all’anno`,
+      pt: `# Como cuidar da sua cadeira de carvalho
+
+O carvalho dura décadas com poucos cuidados.
+
+![Cadeira de carvalho](/oak-chair.webp)
+
+- Tire o pó com um pano seco
+- Passe óleo uma vez por ano`,
+      hi: `# अपनी ओक की कुर्सी की देखभाल
+
+थोड़ी सी देखभाल से ओक दशकों तक चलता है।
+
+![ओक की कुर्सी](/oak-chair.webp)
+
+- सूखे कपड़े से धूल साफ़ करें
+- साल में एक बार तेल लगाएँ`,
+      tr: `# Meşe sandalyenizin bakımı
+
+Meşe, az bakımla onlarca yıl dayanır.
+
+![Meşe sandalye](/oak-chair.webp)
+
+- Tozunu kuru bir bezle alın
+- Yılda bir kez yağlayın`,
+      pl: `# Jak dbać o dębowe krzesło
+
+Dąb służy przez dziesięciolecia i wymaga niewiele pielęgnacji.
+
+![Dębowe krzesło](/oak-chair.webp)
+
+- Ścieraj kurz suchą ściereczką
+- Raz w roku olejuj`,
+      id: `# Merawat kursi kayu ek Anda
+
+Kayu ek tahan puluhan tahun dengan sedikit perawatan.
+
+![Kursi kayu ek](/oak-chair.webp)
+
+- Bersihkan debunya dengan kain kering
+- Beri minyak setahun sekali`,
+      vi: `# Chăm sóc ghế gỗ sồi
+
+Gỗ sồi bền hàng chục năm mà không cần chăm sóc nhiều.
+
+![Ghế gỗ sồi](/oak-chair.webp)
+
+- Lau bụi bằng khăn khô
+- Thoa dầu mỗi năm một lần`,
+      uk: `# Догляд за дубовим стільцем
+
+Дуб служить десятиліттями й майже не потребує догляду.
+
+![Дубовий стілець](/oak-chair.webp)
+
+- Витирайте пил сухою тканиною
+- Раз на рік обробляйте олією`,
+      'he-IL': `# איך לטפל בכיסא האלון שלכם
+
+עץ אלון מחזיק עשרות שנים עם מעט טיפול.
+
+![כיסא אלון](/oak-chair.webp)
+
+- נגבו אבק במטלית יבשה
+- שמנו אותו פעם בשנה`,
+      'en-GB': `# Caring for your oak chair
+
+Oak lasts for decades with little care.
+
+![Oak chair](/oak-chair.webp)
+
+- Dust it with a dry cloth
+- Oil it once a year`,
+    }),
+    declineLabel: t({
+      en: 'Decline',
+      fr: 'Refuser',
+      ru: 'Отклонить',
+      ja: '却下',
+      ko: '거절',
+      zh: '拒绝',
+      es: 'Rechazar',
+      de: 'Ablehnen',
+      ar: 'رفض',
+      it: 'Rifiuta',
+      pt: 'Recusar',
+      hi: 'अस्वीकार करें',
+      tr: 'Reddet',
+      pl: 'Odrzuć',
+      id: 'Tolak',
+      vi: 'Từ chối',
+      uk: 'Відхилити',
+      'he-IL': 'דחייה',
+      'en-GB': 'Decline',
+    }),
   },
 } satisfies Dictionary;
 

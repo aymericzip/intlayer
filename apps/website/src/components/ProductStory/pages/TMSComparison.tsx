@@ -9,8 +9,7 @@ import {
 } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { DetailPopover } from '../DetailPopover';
-import { StoryComparison } from '../StoryComparison';
+import { ProductComparison } from './ProductComparison';
 
 /** Documentation page of each row. */
 const DOCUMENTATION_PATHS: Record<string, string> = {
@@ -29,34 +28,16 @@ const DOCUMENTATION_PATHS: Record<string, string> = {
   stacks: '/doc/get-started',
 };
 
-/** Intlayer beside Crowdin and Lokalise, each point explained in a popover. */
+/** Intlayer beside Crowdin and Lokalise. */
 export const TMSComparison: FC = () => {
-  const { title, platform, intlayer, others, learnMore, details, rows } =
-    useIntlayer('tms-comparison');
+  const content = useIntlayer('tms-comparison');
 
   return (
-    <StoryComparison
-      title={title}
-      headers={{ topic: platform, intlayer, others }}
-      rows={rows.map((row) => ({
-        key: row.key.value,
-        topic: row.topic,
-        intlayer: row.intlayer,
-        others: row.others,
-        isLimitation: row.key.value === 'stacks',
-        detail: (
-          <DetailPopover
-            identifier={`tms-comparison-${row.key.value}`}
-            label={`${details.value}: ${row.topic.value}`}
-            title={row.topic}
-            description={row.detail}
-            link={{
-              to: DOCUMENTATION_PATHS[row.key.value],
-              label: learnMore.value,
-            }}
-          />
-        ),
-      }))}
+    <ProductComparison
+      identifier="tms-comparison"
+      content={content}
+      documentationPaths={DOCUMENTATION_PATHS}
+      limitationKey="stacks"
     />
   );
 };

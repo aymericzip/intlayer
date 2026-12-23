@@ -35,7 +35,7 @@ Intlayer là giải pháp quốc tế hóa (i18n) tiên tiến nhất cho các �
 
 - **Một thư viện i18n** cho từng framework. Nội dung được khai báo trong các dictionary có scope riêng, ở bất kỳ đâu bạn muốn trong codebase, và kiểu TypeScript được tạo ra từ nội dung đó.
 - **Một compiler** trích xuất các string viết cứng trong component, để dịch một ứng dụng có sẵn mà không phải viết lại bằng tay.
-- **Một [CMS](https://intlayer.org/studio) đa ngôn ngữ** với trình chỉnh sửa trực quan. Biên tập viên sửa văn bản ngay trên trang đang chạy, dù văn bản đó đi kèm code hay được lưu từ xa.
+- **Một [CMS](https://intlayer.org/cms) đa ngôn ngữ** với trình chỉnh sửa trực quan. Biên tập viên sửa văn bản ngay trên trang đang chạy, dù văn bản đó đi kèm code hay được lưu từ xa.
 - **Một cơ sở dữ liệu nội dung** lưu các dictionary được quản lý trong CMS, để có thể thay đổi nội dung sau khi deploy.
 - **Các công cụ quét**, trong đó có [công cụ quét SEO i18n](https://intlayer.org/i18n-seo-scanner) miễn phí, kiểm tra thẻ hreflang, `html lang`, liên kết canonical, sitemap và robots.txt.
 - **Công cụ cho lập trình viên**: CLI, extension VS Code, server MCP cho agent AI, extension Chrome và các quy tắc lint đánh dấu string viết cứng.

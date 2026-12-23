@@ -5,6 +5,8 @@ import {
   BookOpen,
   ChartNoAxesColumn,
   ChevronRight,
+  Flag,
+  FlaskConical,
   Folder,
   Globe,
   Image,
@@ -17,7 +19,13 @@ import {
 import type { FC, PropsWithChildren, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 
-export type StudioPage = 'content' | 'editor';
+export type StudioPage =
+  | 'content'
+  | 'editor'
+  | 'translate'
+  | 'flags'
+  | 'experiments'
+  | 'analytics';
 
 const NAVIGATION = [
   { key: 'overview', Icon: LayoutDashboard },
@@ -26,14 +34,21 @@ const NAVIGATION = [
   { key: 'content', Icon: BookOpen },
   { key: 'tags', Icon: Tag },
   { key: 'assets', Icon: Image },
+  { key: 'flags', Icon: Flag },
+  { key: 'experiments', Icon: FlaskConical },
   { key: 'analytics', Icon: ChartNoAxesColumn },
   { key: 'project', Icon: Folder },
 ] as const;
 
 type StudioFrameProps = PropsWithChildren<{
   activePage: StudioPage;
+  /** Pages of the navigation that can be opened. */
+  onNavigate?: Partial<Record<StudioPage, () => void>>;
+  onToggleChat?: () => void;
   /** Side panel, slid in when defined. */
   panel?: ReactNode;
+  /** Keeps the content readable beside the panel on phones. */
+  isPanelNarrow?: boolean;
   /** Dialog over the whole window. */
   dialog?: ReactNode;
 }>;
@@ -45,16 +60,20 @@ type StudioFrameProps = PropsWithChildren<{
  */
 export const StudioFrame: FC<StudioFrameProps> = ({
   activePage,
+  onNavigate = {},
+  onToggleChat,
   panel,
+  isPanelNarrow = false,
   dialog,
   children,
 }) => {
-  const { searchLabel } = useIntlayer('studio-story-ui');
+  const { searchLabel, demoLabel, chatTitle, pageNames } =
+    useIntlayer('studio-story-ui');
 
   return (
     <div
-      aria-hidden
-      inert
+      role="group"
+      aria-label={demoLabel.value}
       className="@container relative aspect-5/4 w-full overflow-hidden rounded-xl border border-text/10 bg-background shadow-lg select-none [--studio-width:520px] md:aspect-1440/860 md:rounded-2xl md:[--studio-width:960px]"
     >
       <div
@@ -72,34 +91,61 @@ export const StudioFrame: FC<StudioFrameProps> = ({
             <Search className="size-3.5" />
             {searchLabel}
           </span>
-          <MessageSquare className="ms-auto size-4 md:ms-1" />
+          <button
+            type="button"
+            aria-label={chatTitle.value}
+            disabled={!onToggleChat}
+            onClick={onToggleChat}
+            className="-me-1 flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-text/10 disabled:pointer-events-none max-md:ms-auto"
+          >
+            <MessageSquare className="size-4" />
+          </button>
           <Avatar fullname="Camille Laurent" size="sm" />
         </header>
 
         <div className="relative flex min-h-0 flex-1">
           <nav className="hidden w-14 shrink-0 flex-col items-center gap-2 border-e border-neutral/20 py-4 md:flex">
-            {NAVIGATION.map(({ key, Icon }) => (
-              <span
-                key={key}
-                className={cn(
-                  'flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-300',
-                  key === activePage && 'bg-text/10 text-foreground'
-                )}
-              >
-                <Icon className="size-4" />
-              </span>
-            ))}
+            {NAVIGATION.map(({ key, Icon }) => {
+              const open = onNavigate[key as StudioPage];
+              const className = cn(
+                'flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-300',
+                key === activePage && 'bg-text/10 text-foreground'
+              );
+
+              return open ? (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={pageNames[key as StudioPage].value}
+                  aria-current={key === activePage ? 'page' : undefined}
+                  onClick={open}
+                  className={cn(
+                    className,
+                    'cursor-pointer hover:bg-text/10 hover:text-foreground'
+                  )}
+                >
+                  <Icon className="size-4" />
+                </button>
+              ) : (
+                <span key={key} className={className}>
+                  <Icon className="size-4" />
+                </span>
+              );
+            })}
           </nav>
 
-          <div className="relative min-w-0 flex-1">{children}</div>
+          <div className="relative isolate min-w-0 flex-1">{children}</div>
 
           <div
             className={cn(
               'overflow-hidden bg-background transition-[width] duration-500 ease-out motion-reduce:transition-none max-md:absolute max-md:inset-y-0 max-md:inset-e-0 max-md:shadow-lg',
-              panel ? 'w-72' : 'w-0'
+              isPanelNarrow
+                ? '[--panel-width:11rem] md:[--panel-width:18rem]'
+                : '[--panel-width:18rem]',
+              panel ? 'w-(--panel-width)' : 'w-0'
             )}
           >
-            <div className="flex h-full w-72 flex-col border-s border-neutral/20">
+            <div className="flex h-full w-(--panel-width) flex-col border-s border-neutral/20">
               {panel}
             </div>
           </div>
@@ -116,6 +162,7 @@ type StudioViewProps = PropsWithChildren<{ isVisible: boolean }>;
 /** One page of Studio, faded in when it becomes the current one. */
 export const StudioView: FC<StudioViewProps> = ({ isVisible, children }) => (
   <div
+    inert={!isVisible}
     className={cn(
       'absolute inset-0 flex flex-col transition-opacity duration-300 motion-reduce:transition-none',
       isVisible ? 'opacity-100' : 'opacity-0'

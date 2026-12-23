@@ -45,8 +45,8 @@ const REMOVED_BLOG_SLUGS = new Set([
  * Key: former locale-agnostic path — Value: current locale-agnostic path.
  */
 const MOVED_PATHS = new Map<string, string>([
-  ['/cms', '/studio'],
-  ['/cms.md', '/studio'],
+  ['/studio.md', '/studio'],
+  ['/cms.md', '/cms'],
   ['/doc/concept/cms', '/doc/concept/studio'],
   ['/doc/concept/cms.md', '/doc/concept/studio.md'],
   ['/doc/raw/concept/cms', '/doc/raw/concept/studio'],

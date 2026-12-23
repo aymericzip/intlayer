@@ -107,6 +107,20 @@
   margin: 0.5rem 0;
 }
 
+.ProseMirror ul,
+.ProseMirror ol {
+  margin-block: 0.75rem;
+}
+
+.ProseMirror :is(ul, ol) :is(ul, ol) {
+  margin-block: 0;
+}
+
+.ProseMirror blockquote {
+  margin-block: 1rem;
+  padding-inline-start: 1rem;
+}
+
 .ProseMirror > :first-child {
   margin-top: 0;
 }
@@ -267,6 +281,12 @@ ul[data-type='taskList'] li[data-checked='true'] > div > p {
  * CSS variable on every token for the dark theme. Keep the block background
  * consistent with the rest of the editor (`bg-muted`) and swap token colors
  * under the dark theme. */
+/* Code reads left to right in every language */
+.ProseMirror pre {
+  direction: ltr;
+  text-align: left;
+}
+
 .ProseMirror pre.shiki {
   background-color: var(--muted) !important;
 }

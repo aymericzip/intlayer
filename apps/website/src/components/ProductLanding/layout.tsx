@@ -42,7 +42,7 @@ export const SectionHeading: FC<SectionHeadingProps> = ({
       className
     )}
   >
-    <h2 className="text-3xl leading-tight font-medium text-balance text-foreground md:text-4xl lg:col-span-6">
+    <h2 className="text-3xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-4xl lg:col-span-6">
       {title}
     </h2>
     {description && (

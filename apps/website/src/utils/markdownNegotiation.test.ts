@@ -110,7 +110,7 @@ describe('getRawMarkdownPath', () => {
 
   it('ignores paths outside the negotiable sections', () => {
     expect(getRawMarkdownPath('/')).toBeUndefined();
-    expect(getRawMarkdownPath('/studio')).toBeUndefined();
+    expect(getRawMarkdownPath('/cms')).toBeUndefined();
     expect(getRawMarkdownPath('/fr/playground/anything')).toBeUndefined();
   });
 

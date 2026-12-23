@@ -2,7 +2,7 @@ import { Studio_Origin, Website_Studio } from '@intlayer/design-system/routes';
 import { buildProductJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
 import { defaultLocale, getIntlayer } from 'intlayer';
-import { StudioLandingPage } from '~/components/StudioLandingPage';
+import { StudioStory } from '~/components/ProductStory/pages/StudioStory';
 import { PageLayout } from '~/layouts/PageLayout';
 import { getAbsoluteUrl, getHreflangLinks } from '~/utils/seo';
 import { formatStructuredDataOffers, getPricing } from '~/utils/stripe';
@@ -87,8 +87,8 @@ export const Route = createFileRoute('/{-$locale}/studio')({
 
 function StudioPage() {
   return (
-    <PageLayout mainClassName="relative mx-auto max-w-325 border-neutral xl:border-x">
-      <StudioLandingPage />
+    <PageLayout>
+      <StudioStory />
     </PageLayout>
   );
 }

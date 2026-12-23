@@ -35,7 +35,7 @@ Intlayer to najbardziej zaawansowane rozwiązanie do internacjonalizacji (i18n) 
 
 - **Bibliotekę i18n** dla każdego frameworka. Treść deklaruje się w słownikach z własnym scope, w dowolnym miejscu codebase'u, a typy TypeScript są z niej generowane.
 - **Kompilator**, który wyciąga stringi wpisane na sztywno w komponentach, dzięki czemu istniejącą aplikację można przetłumaczyć bez ręcznego przepisywania.
-- **Wielojęzyczny [CMS](https://intlayer.org/studio)** z edytorem wizualnym. Redaktorzy zmieniają tekst bezpośrednio na działającej stronie, niezależnie od tego, czy tekst jest dostarczany z kodem, czy przechowywany zdalnie.
+- **Wielojęzyczny [CMS](https://intlayer.org/cms)** z edytorem wizualnym. Redaktorzy zmieniają tekst bezpośrednio na działającej stronie, niezależnie od tego, czy tekst jest dostarczany z kodem, czy przechowywany zdalnie.
 - **Bazę danych treści**, która przechowuje słowniki zarządzane w CMS, aby treść można było zmieniać po wdrożeniu.
 - **Skanery**, w tym darmowy [skaner SEO i18n](https://intlayer.org/i18n-seo-scanner), który sprawdza tagi hreflang, `html lang`, linki kanoniczne, sitemapę i robots.txt.
 - **Narzędzia deweloperskie**: CLI, rozszerzenie VS Code, serwer MCP dla agentów AI, rozszerzenie Chrome oraz reguły lint, które wskazują stringi wpisane na sztywno.

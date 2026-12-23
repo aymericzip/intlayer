@@ -1,0 +1,65 @@
+import { type Dictionary, t } from 'intlayer';
+
+const studioMetadata = {
+  key: 'cms-metadata',
+  content: {
+    description: t({
+      en: 'Open-source, multilingual headless CMS for the app you already have. Edit texts, images and articles on the page, translate them with AI and publish without a rebuild.',
+      ar: 'نظام Headless CMS مفتوح المصدر ومتعدد اللغات لتطبيقك الحالي. عدّل النصوص والصور والمقالات على الصفحة، وترجمها بالذكاء الاصطناعي، وانشرها دون إعادة بناء.',
+      de: 'Mehrsprachiges Open-Source-Headless-CMS für Ihre bestehende App. Texte, Bilder und Artikel direkt auf der Seite bearbeiten, mit KI übersetzen und ohne Rebuild veröffentlichen.',
+      'en-GB':
+        'Open-source, multilingual headless CMS for the app you already have. Edit texts, images and articles on the page, translate them with AI and publish without a rebuild.',
+      es: 'Headless CMS multilingüe y open source para la aplicación que ya tienes. Edita textos, imágenes y artículos en la página, tradúcelos con IA y publica sin rebuild.',
+      fr: 'Headless CMS open source et multilingue pour l’application que vous avez déjà. Modifiez textes, images et articles sur la page, traduisez-les par IA et publiez sans rebuild.',
+      'he-IL':
+        'מערכת Headless CMS רב־לשונית בקוד פתוח לאפליקציה הקיימת שלכם. ערכו טקסטים, תמונות ומאמרים על הדף, תרגמו עם AI ופרסמו בלי build מחדש.',
+      hi: 'आपके मौजूदा ऐप के लिए ओपन सोर्स, बहुभाषी Headless CMS। पेज पर ही टेक्स्ट, इमेज और लेख संपादित करें, AI से अनुवाद करें और बिना rebuild प्रकाशित करें।',
+      id: 'Headless CMS multibahasa dan open source untuk aplikasi yang sudah Anda miliki. Edit teks, gambar, dan artikel di halaman, terjemahkan dengan AI, lalu terbitkan tanpa rebuild.',
+      it: "Headless CMS multilingue e open source per l'app che hai già. Modifica testi, immagini e articoli sulla pagina, traducili con l'IA e pubblica senza rebuild.",
+      ja: '既存のアプリに使える、オープンソースの多言語ヘッドレスCMS。ページ上でテキスト、画像、記事を編集し、AIで翻訳して、再ビルドなしで公開できます。',
+      ko: '기존 앱에 바로 쓰는 오픈 소스 다국어 헤드리스 CMS. 페이지에서 텍스트, 이미지, 글을 수정하고 AI로 번역한 뒤 다시 빌드하지 않고 게시하세요.',
+      pl: 'Wielojęzyczny headless CMS open source dla aplikacji, którą już masz. Edytuj teksty, obrazy i artykuły na stronie, tłumacz je z AI i publikuj bez ponownego buildu.',
+      pt: 'Headless CMS multilíngue e open source para o app que você já tem. Edite textos, imagens e artigos na página, traduza com IA e publique sem rebuild.',
+      ru: 'Многоязычная headless CMS с открытым кодом для вашего приложения. Редактируйте тексты, изображения и статьи прямо на странице, переводите с ИИ и публикуйте без пересборки.',
+      tr: 'Mevcut uygulamanız için açık kaynaklı, çok dilli headless CMS. Metinleri, görselleri ve makaleleri sayfada düzenleyin, yapay zekâ ile çevirin ve yeniden build almadan yayınlayın.',
+      uk: 'Багатомовна headless CMS з відкритим кодом для вашого застосунку. Редагуйте тексти, зображення й статті просто на сторінці, перекладайте з ШІ та публікуйте без перезбирання.',
+      vi: 'Headless CMS đa ngôn ngữ, mã nguồn mở cho ứng dụng bạn đang có. Sửa văn bản, hình ảnh và bài viết ngay trên trang, dịch bằng AI và xuất bản không cần build lại.',
+      zh: '面向现有应用的开源多语言 Headless CMS。直接在页面上编辑文本、图片和文章，用 AI 翻译，无需重新构建即可发布。',
+    }),
+    keywords: [
+      'Intlayer Studio',
+      'multilingual CMS',
+      'headless CMS',
+      'i18n',
+      'translation management',
+      'database',
+      'analytics',
+      'feature flags',
+    ],
+    title: t({
+      en: 'Intlayer CMS | Multilingual headless CMS with a visual editor',
+      ar: 'Intlayer CMS | نظام إدارة محتوى Headless متعدد اللغات مع محرر مرئي',
+      de: 'Intlayer CMS | Mehrsprachiges Headless CMS mit visuellem Editor',
+      'en-GB': 'Intlayer CMS | Multilingual headless CMS with a visual editor',
+      es: 'Intlayer CMS | Headless CMS multilingüe con editor visual',
+      fr: 'Intlayer CMS | Headless CMS multilingue avec éditeur visuel',
+      'he-IL': 'Intlayer CMS | מערכת Headless CMS רב־לשונית עם עורך ויזואלי',
+      hi: 'Intlayer CMS | विज़ुअल एडिटर वाला बहुभाषी Headless CMS',
+      id: 'Intlayer CMS | Headless CMS multibahasa dengan editor visual',
+      it: 'Intlayer CMS | Headless CMS multilingue con editor visuale',
+      ja: 'Intlayer CMS | ビジュアルエディター付き多言語ヘッドレスCMS',
+      ko: 'Intlayer CMS | 비주얼 에디터를 갖춘 다국어 헤드리스 CMS',
+      pl: 'Intlayer CMS | Wielojęzyczny headless CMS z edytorem wizualnym',
+      pt: 'Intlayer CMS | Headless CMS multilíngue com editor visual',
+      ru: 'Intlayer CMS | Многоязычная headless CMS с визуальным редактором',
+      tr: 'Intlayer CMS | Görsel editörlü çok dilli headless CMS',
+      uk: 'Intlayer CMS | Багатомовна headless CMS з візуальним редактором',
+      vi: 'Intlayer CMS | Headless CMS đa ngôn ngữ với trình chỉnh sửa trực quan',
+      zh: 'Intlayer CMS | 带可视化编辑器的多语言 Headless CMS',
+    }),
+  },
+  title: 'CMS landing page metadata',
+  tags: ['studio', 'metadata'],
+} satisfies Dictionary;
+
+export default studioMetadata;

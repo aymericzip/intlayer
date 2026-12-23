@@ -9,6 +9,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import {
   cloneElement,
   type HTMLAttributes,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
   useEffect,
@@ -36,7 +37,7 @@ const tabSelectorVariant = cva(
 );
 
 const indicatorVariant = cva(
-  'absolute -z-1 rounded-lg duration-300 ease-in-out motion-reduce:transition-none',
+  'absolute -z-1 rounded-lg duration-300 ease-in-out [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl motion-reduce:transition-none',
   {
     variants: {
       color: {
@@ -97,6 +98,7 @@ export const TabSelector = <T extends TabSelectorItemProps>({
   hoverable = false,
   orientation = 'horizontal',
   className,
+  'aria-label': ariaLabel,
 }: TabSelectorProps<T>) => {
   const optionsRefs = useRef<HTMLElement[]>([]);
   const indicatorRef = useRef<HTMLDivElement | null>(null);
@@ -110,8 +112,34 @@ export const TabSelector = <T extends TabSelectorItemProps>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedChoice]);
 
+  /**
+   * Arrow keys move the focus between the tabs. Enter or Space selects the
+   * focused one: tabs can be links, which must not open while browsing them.
+   */
+  const moveFocus = (event: KeyboardEvent<HTMLElement>) => {
+    const isRightToLeft =
+      getComputedStyle(event.currentTarget).direction === 'rtl';
+    const offsetsByKey: Record<string, number> =
+      orientation === 'vertical'
+        ? { ArrowDown: 1, ArrowUp: -1 }
+        : {
+            ArrowRight: isRightToLeft ? -1 : 1,
+            ArrowLeft: isRightToLeft ? 1 : -1,
+          };
+    const offset = offsetsByKey[event.key];
+    const tabElements = optionsRefs.current.filter(Boolean);
+    const focusedIndex = tabElements.indexOf(event.currentTarget);
+    if (offset === undefined || focusedIndex === -1) return;
+
+    event.preventDefault();
+    tabElements[
+      (focusedIndex + offset + tabElements.length) % tabElements.length
+    ]?.focus();
+  };
+
   return (
     <div
+      aria-label={ariaLabel}
       className={cn(
         tabSelectorVariant({
           color,
@@ -136,6 +164,10 @@ export const TabSelector = <T extends TabSelectorItemProps>({
           onClick: (e: MouseEvent<HTMLElement>) => {
             Tab.props?.onClick?.(e);
             onTabClick?.(key);
+          },
+          onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+            Tab.props?.onKeyDown?.(event);
+            moveFocus(event);
           },
           'aria-selected': isSelected,
           'data-active': isSelected as unknown as string,

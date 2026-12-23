@@ -82,7 +82,10 @@ export const CHECKOUT_FIELDS = [
 
 export type FieldKey = (typeof CHECKOUT_FIELDS)[number]['key'];
 
-const toCellKey = (fieldKey: FieldKey, locale: SampleLocale) =>
+/** Texts typed over the ones of the project, by cell. */
+export type CheckoutEdits = Partial<Record<string, string>>;
+
+export const toCellKey = (fieldKey: FieldKey, locale: SampleLocale) =>
   `${fieldKey}:${locale}`;
 
 /** Cells empty at first, in the order the AI fills them. */
@@ -122,7 +125,43 @@ export type CheckoutProgress = {
   isDeliveryRewritten: boolean;
   isSubmitRenamed: boolean;
   previewLocale: PreviewLocale;
+  edits?: CheckoutEdits;
 };
+
+/**
+ * Delivery text while the story types it over the previous one.
+ *
+ * @param locale - Language of the page.
+ * @param length - Characters typed so far.
+ */
+export const getTypedDelivery = (
+  locale: PreviewLocale,
+  length: number
+): CheckoutEdits | undefined =>
+  length === 0
+    ? undefined
+    : {
+        [toCellKey('delivery', locale)]: REWRITTEN_DELIVERY[locale].slice(
+          0,
+          length
+        ),
+      };
+
+/**
+ * Drops the edits of a field, in every language.
+ *
+ * @param edits - Texts typed so far.
+ * @param fieldKey - Field to restore.
+ */
+export const removeFieldEdits = (
+  edits: CheckoutEdits | undefined,
+  fieldKey: FieldKey
+): CheckoutEdits =>
+  Object.fromEntries(
+    Object.entries(edits ?? {}).filter(
+      ([cellKey]) => !cellKey.startsWith(`${fieldKey}:`)
+    )
+  );
 
 export type CellStatus = 'missing' | 'ai' | 'edited' | 'done';
 
@@ -151,6 +190,12 @@ export const getCell = (
   progress: CheckoutProgress
 ): { text: string; status: CellStatus } => {
   const { values } = CHECKOUT_FIELDS.find(({ key }) => key === fieldKey)!;
+
+  const edit = progress.edits?.[toCellKey(fieldKey, locale)];
+
+  if (edit !== undefined) {
+    return { text: edit, status: edit === '' ? 'missing' : 'edited' };
+  }
 
   if (fieldKey === 'payment.submit') {
     if (progress.isSubmitRenamed) {
@@ -181,3 +226,17 @@ export const getCell = (
 
   return { text: values[locale], status: 'ai' };
 };
+
+/**
+ * Number of cells of the grid in a status.
+ *
+ * @param status - Status to count.
+ * @param progress - How far the project has been edited.
+ */
+export const countCells = (
+  status: CellStatus,
+  progress: CheckoutProgress
+): number =>
+  CHECKOUT_FIELDS.flatMap(({ key }) =>
+    SAMPLE_LOCALES.map((locale) => getCell(key, locale, progress).status)
+  ).filter((cellStatus) => cellStatus === status).length;

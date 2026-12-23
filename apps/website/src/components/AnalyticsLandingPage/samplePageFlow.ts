@@ -44,10 +44,10 @@ export const sampleJourneys = [
     visitors: 54,
     pages: ['/', '/pricing', '/doc', '/pricing', '/signup', '/onboarding'],
   },
-  { visitors: 42, pages: ['/', '/pricing'] },
-  { visitors: 31, pages: ['/', '/en/features'] },
-  { visitors: 18, pages: ['/', '/fr/features'] },
-  { visitors: 22, pages: ['/'] },
+  { visitors: 168, pages: ['/', '/pricing'] },
+  { visitors: 190, pages: ['/', '/en/features'] },
+  { visitors: 96, pages: ['/', '/fr/features'] },
+  { visitors: 320, pages: ['/'] },
   {
     visitors: 62,
     pages: ['/doc', '/en/features', '/pricing', '/signup', '/onboarding'],
@@ -118,4 +118,38 @@ export const getSamplePageFlow = (startUrl: string): PageFlow => {
   }
 
   return { startUrl, range: '30d', steps, links };
+};
+
+/** Pages that mark progress, in order. */
+const FUNNEL_PAGES = ['/signup', '/onboarding', '/dashboard'] as const;
+
+export type FlowOutcome = {
+  /** Next page that marks progress, `null` when the last one is reached. */
+  targetUrl: string | null;
+  /** Share of the visitors of the starting page who then open it. */
+  share: number;
+};
+
+/** What the visitors of a page do next: how many reach the next milestone. */
+export const getFlowOutcome = (startUrl: string): FlowOutcome => {
+  const reachedIndex = FUNNEL_PAGES.findIndex((page) => page === startUrl);
+  const targetUrl = FUNNEL_PAGES[reachedIndex + 1] ?? null;
+  let visitorCount = 0;
+  let reachedCount = 0;
+
+  for (const { visitors, pages } of sampleJourneys) {
+    const startIndex =
+      startUrl === PAGE_FLOW_ENTRANCE ? 0 : pages.indexOf(startUrl);
+    if (startIndex === -1) continue;
+
+    visitorCount += visitors;
+    if (targetUrl && pages.indexOf(targetUrl, startIndex) !== -1) {
+      reachedCount += visitors;
+    }
+  }
+
+  return {
+    targetUrl,
+    share: visitorCount === 0 ? 0 : reachedCount / visitorCount,
+  };
 };

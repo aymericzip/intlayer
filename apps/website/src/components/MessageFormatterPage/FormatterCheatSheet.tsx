@@ -1,7 +1,14 @@
 import { Container } from '@intlayer/design-system/container';
-import { BookOpen, CheckCircle2, Code2, Sparkles } from 'lucide-react';
+import { cn } from '@intlayer/design-system/utils';
+import { BookOpen, CheckCircle2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ComparisonPanel } from '~/components/ProductStory/ComparisonPanel';
+import {
+  COMPARISON_CELL,
+  COMPARISON_INTLAYER_CELL,
+  COMPARISON_INTLAYER_HEADER,
+} from '~/components/ProductStory/comparisonStyles';
 import type { FormatterDialect } from './types';
 
 type CheatSheetRow = {
@@ -304,50 +311,86 @@ export const FormatterCheatSheet: FC<{ dialect: FormatterDialect }> = ({
 
       {/* Table */}
       <div className="overflow-x-auto">
-        <table className="w-full text-start text-xs sm:text-sm">
-          <thead>
-            <tr className="border-b border-border/60 bg-muted/40 font-semibold text-muted-foreground">
-              <th className="px-4 py-3">{content.cheatSheet.featureHeader}</th>
-              <th className="px-4 py-3">{content.cheatSheet.syntaxHeader}</th>
-              <th className="px-4 py-3">{content.cheatSheet.exampleHeader}</th>
-              <th className="px-4 py-3">{content.cheatSheet.notesHeader}</th>
-              <th className="px-4 py-3 font-bold text-foreground">
-                <span className="flex items-center gap-1.5">
-                  <Sparkles className="size-3.5 text-foreground" />
+        <div className="relative min-w-4xl">
+          <ComparisonPanel className="end-0 w-[28%]" />
+          <table className="relative w-full table-fixed border-separate border-spacing-0 text-start text-xs sm:text-sm">
+            <thead>
+              <tr className="font-medium text-foreground">
+                <th scope="col" className="py-3 pe-4 text-start">
+                  {content.cheatSheet.featureHeader}
+                </th>
+                <th scope="col" className="py-3 pe-4 text-start">
+                  {content.cheatSheet.syntaxHeader}
+                </th>
+                <th scope="col" className="py-3 pe-4 text-start">
+                  {content.cheatSheet.exampleHeader}
+                </th>
+                <th scope="col" className="py-3 pe-4 text-start">
+                  {content.cheatSheet.notesHeader}
+                </th>
+                <th
+                  scope="col"
+                  className={cn(
+                    'w-[28%]',
+                    COMPARISON_INTLAYER_CELL,
+                    COMPARISON_INTLAYER_HEADER
+                  )}
+                >
                   {content.cheatSheet.intlayerEquivalentHeader}
-                </span>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/30">
-            {sheet.rows.map((row) => (
-              <tr
-                key={row.feature}
-                className="transition-colors hover:bg-muted/20"
-              >
-                <td className="px-4 py-3.5 font-medium text-foreground">
-                  {row.feature}
-                </td>
-                <td className="px-4 py-3.5 font-mono text-xs text-muted-foreground">
-                  <code className="rounded bg-muted/70 px-1.5 py-0.5 text-foreground">
-                    {row.syntax}
-                  </code>
-                </td>
-                <td className="px-4 py-3.5 font-mono text-xs text-foreground">
-                  {row.example}
-                </td>
-                <td className="px-4 py-3.5 text-xs text-muted-foreground">
-                  {row.notes}
-                </td>
-                <td className="px-4 py-3.5 font-mono text-xs font-medium text-foreground">
-                  <code className="rounded bg-muted/80 px-1.5 py-0.5 text-foreground">
-                    {row.intlayerEquivalent}
-                  </code>
-                </td>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sheet.rows.map((row) => (
+                <tr key={row.feature}>
+                  <td
+                    className={cn(
+                      COMPARISON_CELL,
+                      'pe-4 align-top font-medium text-foreground'
+                    )}
+                  >
+                    {row.feature}
+                  </td>
+                  <td
+                    className={cn(
+                      COMPARISON_CELL,
+                      'pe-4 align-top font-mono text-xs'
+                    )}
+                  >
+                    <code className="rounded bg-muted/70 px-1.5 py-0.5 text-foreground">
+                      {row.syntax}
+                    </code>
+                  </td>
+                  <td
+                    className={cn(
+                      COMPARISON_CELL,
+                      'pe-4 align-top font-mono text-xs text-foreground'
+                    )}
+                  >
+                    {row.example}
+                  </td>
+                  <td
+                    className={cn(
+                      COMPARISON_CELL,
+                      'pe-4 align-top text-xs text-muted-foreground'
+                    )}
+                  >
+                    {row.notes}
+                  </td>
+                  <td
+                    className={cn(
+                      COMPARISON_CELL,
+                      COMPARISON_INTLAYER_CELL,
+                      'align-top font-mono text-xs font-medium'
+                    )}
+                  >
+                    <code>{row.intlayerEquivalent}</code>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">

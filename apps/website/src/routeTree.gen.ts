@@ -27,6 +27,7 @@ import { Route as Char123LocaleChar125DocsRouteRouteImport } from './routes/{-$l
 import { Route as Char123LocaleChar125PlaygroundRouteRouteImport } from './routes/{-$locale}/_playground/route'
 import { Route as Char123LocaleChar125AbTestingRouteImport } from './routes/{-$locale}/ab-testing'
 import { Route as Char123LocaleChar125AnalyticsRouteImport } from './routes/{-$locale}/analytics'
+import { Route as Char123LocaleChar125CmsRouteImport } from './routes/{-$locale}/cms'
 import { Route as Char123LocaleChar125ContributorsRouteImport } from './routes/{-$locale}/contributors'
 import { Route as Char123LocaleChar125DatabaseRouteImport } from './routes/{-$locale}/database'
 import { Route as Char123LocaleChar125DemoRouteImport } from './routes/{-$locale}/demo'
@@ -51,7 +52,6 @@ import { Route as Char123LocaleChar125DocsPrivacyNoticeDotmdRouteImport } from '
 import { Route as Char123LocaleChar125DocsTermsOfServiceRouteImport } from './routes/{-$locale}/_docs/terms-of-service'
 import { Route as Char123LocaleChar125DocsTermsOfServiceDotmdRouteImport } from './routes/{-$locale}/_docs/terms-of-service[.]md'
 import { Route as Char123LocaleChar125PlaygroundPlaygroundRouteImport } from './routes/{-$locale}/_playground/playground'
-import { Route as Char123LocaleChar125LandingPreviewPageRouteImport } from './routes/{-$locale}/landing-preview.$page'
 import { Route as Char123LocaleChar125TmsPreviewConceptRouteImport } from './routes/{-$locale}/tms-preview.$concept'
 import { Route as DotwellKnownAgentSkillsSkillSKILLDotmdRouteImport } from './routes/[.]well-known/agent-skills/$skill/SKILL[.]md'
 import { Route as Char123LocaleChar125DocsBlogIndexRouteImport } from './routes/{-$locale}/_docs/blog/index'
@@ -164,6 +164,11 @@ const Char123LocaleChar125AnalyticsRoute =
     path: '/analytics',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const Char123LocaleChar125CmsRoute = Char123LocaleChar125CmsRouteImport.update({
+  id: '/cms',
+  path: '/cms',
+  getParentRoute: () => Char123LocaleChar125RouteRoute,
+} as any)
 const Char123LocaleChar125ContributorsRoute =
   Char123LocaleChar125ContributorsRouteImport.update({
     id: '/contributors',
@@ -307,12 +312,6 @@ const Char123LocaleChar125PlaygroundPlaygroundRoute =
     path: '/playground',
     getParentRoute: () => Char123LocaleChar125PlaygroundRouteRoute,
   } as any)
-const Char123LocaleChar125LandingPreviewPageRoute =
-  Char123LocaleChar125LandingPreviewPageRouteImport.update({
-    id: '/landing-preview/$page',
-    path: '/landing-preview/$page',
-    getParentRoute: () => Char123LocaleChar125RouteRoute,
-  } as any)
 const Char123LocaleChar125TmsPreviewConceptRoute =
   Char123LocaleChar125TmsPreviewConceptRouteImport.update({
     id: '/tms-preview/$concept',
@@ -414,6 +413,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/ab-testing': typeof Char123LocaleChar125AbTestingRoute
   '/{-$locale}/analytics': typeof Char123LocaleChar125AnalyticsRoute
+  '/{-$locale}/cms': typeof Char123LocaleChar125CmsRoute
   '/{-$locale}/contributors': typeof Char123LocaleChar125ContributorsRoute
   '/{-$locale}/database': typeof Char123LocaleChar125DatabaseRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
@@ -439,7 +439,6 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125DocsTermsOfServiceRoute
   '/{-$locale}/terms-of-service.md': typeof Char123LocaleChar125DocsTermsOfServiceDotmdRoute
   '/{-$locale}/playground': typeof Char123LocaleChar125PlaygroundPlaygroundRoute
-  '/{-$locale}/landing-preview/$page': typeof Char123LocaleChar125LandingPreviewPageRoute
   '/{-$locale}/tms-preview/$concept': typeof Char123LocaleChar125TmsPreviewConceptRoute
   '/.well-known/agent-skills/$skill/SKILL.md': typeof DotwellKnownAgentSkillsSkillSKILLDotmdRoute
   '/{-$locale}/blog/$': typeof Char123LocaleChar125DocsBlogSplatRoute
@@ -471,6 +470,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/ab-testing': typeof Char123LocaleChar125AbTestingRoute
   '/{-$locale}/analytics': typeof Char123LocaleChar125AnalyticsRoute
+  '/{-$locale}/cms': typeof Char123LocaleChar125CmsRoute
   '/{-$locale}/contributors': typeof Char123LocaleChar125ContributorsRoute
   '/{-$locale}/database': typeof Char123LocaleChar125DatabaseRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
@@ -495,7 +495,6 @@ export interface FileRoutesByTo {
   '/{-$locale}/terms-of-service': typeof Char123LocaleChar125DocsTermsOfServiceRoute
   '/{-$locale}/terms-of-service.md': typeof Char123LocaleChar125DocsTermsOfServiceDotmdRoute
   '/{-$locale}/playground': typeof Char123LocaleChar125PlaygroundPlaygroundRoute
-  '/{-$locale}/landing-preview/$page': typeof Char123LocaleChar125LandingPreviewPageRoute
   '/{-$locale}/tms-preview/$concept': typeof Char123LocaleChar125TmsPreviewConceptRoute
   '/.well-known/agent-skills/$skill/SKILL.md': typeof DotwellKnownAgentSkillsSkillSKILLDotmdRoute
   '/{-$locale}/blog/$': typeof Char123LocaleChar125DocsBlogSplatRoute
@@ -530,6 +529,7 @@ export interface FileRoutesById {
   '/{-$locale}/$': typeof Char123LocaleChar125SplatRoute
   '/{-$locale}/ab-testing': typeof Char123LocaleChar125AbTestingRoute
   '/{-$locale}/analytics': typeof Char123LocaleChar125AnalyticsRoute
+  '/{-$locale}/cms': typeof Char123LocaleChar125CmsRoute
   '/{-$locale}/contributors': typeof Char123LocaleChar125ContributorsRoute
   '/{-$locale}/database': typeof Char123LocaleChar125DatabaseRoute
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
@@ -555,7 +555,6 @@ export interface FileRoutesById {
   '/{-$locale}/_docs/terms-of-service': typeof Char123LocaleChar125DocsTermsOfServiceRoute
   '/{-$locale}/_docs/terms-of-service.md': typeof Char123LocaleChar125DocsTermsOfServiceDotmdRoute
   '/{-$locale}/_playground/playground': typeof Char123LocaleChar125PlaygroundPlaygroundRoute
-  '/{-$locale}/landing-preview/$page': typeof Char123LocaleChar125LandingPreviewPageRoute
   '/{-$locale}/tms-preview/$concept': typeof Char123LocaleChar125TmsPreviewConceptRoute
   '/.well-known/agent-skills/$skill/SKILL.md': typeof DotwellKnownAgentSkillsSkillSKILLDotmdRoute
   '/{-$locale}/_docs/blog/$': typeof Char123LocaleChar125DocsBlogSplatRoute
@@ -589,6 +588,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/ab-testing'
     | '/{-$locale}/analytics'
+    | '/{-$locale}/cms'
     | '/{-$locale}/contributors'
     | '/{-$locale}/database'
     | '/{-$locale}/demo'
@@ -614,7 +614,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/terms-of-service'
     | '/{-$locale}/terms-of-service.md'
     | '/{-$locale}/playground'
-    | '/{-$locale}/landing-preview/$page'
     | '/{-$locale}/tms-preview/$concept'
     | '/.well-known/agent-skills/$skill/SKILL.md'
     | '/{-$locale}/blog/$'
@@ -646,6 +645,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/ab-testing'
     | '/{-$locale}/analytics'
+    | '/{-$locale}/cms'
     | '/{-$locale}/contributors'
     | '/{-$locale}/database'
     | '/{-$locale}/demo'
@@ -670,7 +670,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/terms-of-service'
     | '/{-$locale}/terms-of-service.md'
     | '/{-$locale}/playground'
-    | '/{-$locale}/landing-preview/$page'
     | '/{-$locale}/tms-preview/$concept'
     | '/.well-known/agent-skills/$skill/SKILL.md'
     | '/{-$locale}/blog/$'
@@ -704,6 +703,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/$'
     | '/{-$locale}/ab-testing'
     | '/{-$locale}/analytics'
+    | '/{-$locale}/cms'
     | '/{-$locale}/contributors'
     | '/{-$locale}/database'
     | '/{-$locale}/demo'
@@ -729,7 +729,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/_docs/terms-of-service'
     | '/{-$locale}/_docs/terms-of-service.md'
     | '/{-$locale}/_playground/playground'
-    | '/{-$locale}/landing-preview/$page'
     | '/{-$locale}/tms-preview/$concept'
     | '/.well-known/agent-skills/$skill/SKILL.md'
     | '/{-$locale}/_docs/blog/$'
@@ -891,6 +890,13 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/{-$locale}/analytics'
       preLoaderRoute: typeof Char123LocaleChar125AnalyticsRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/cms': {
+      id: '/{-$locale}/cms'
+      path: '/cms'
+      fullPath: '/{-$locale}/cms'
+      preLoaderRoute: typeof Char123LocaleChar125CmsRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/contributors': {
@@ -1060,13 +1066,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/{-$locale}/playground'
       preLoaderRoute: typeof Char123LocaleChar125PlaygroundPlaygroundRouteImport
       parentRoute: typeof Char123LocaleChar125PlaygroundRouteRoute
-    }
-    '/{-$locale}/landing-preview/$page': {
-      id: '/{-$locale}/landing-preview/$page'
-      path: '/landing-preview/$page'
-      fullPath: '/{-$locale}/landing-preview/$page'
-      preLoaderRoute: typeof Char123LocaleChar125LandingPreviewPageRouteImport
-      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/tms-preview/$concept': {
       id: '/{-$locale}/tms-preview/$concept'
@@ -1242,6 +1241,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125SplatRoute: typeof Char123LocaleChar125SplatRoute
   Char123LocaleChar125AbTestingRoute: typeof Char123LocaleChar125AbTestingRoute
   Char123LocaleChar125AnalyticsRoute: typeof Char123LocaleChar125AnalyticsRoute
+  Char123LocaleChar125CmsRoute: typeof Char123LocaleChar125CmsRoute
   Char123LocaleChar125ContributorsRoute: typeof Char123LocaleChar125ContributorsRoute
   Char123LocaleChar125DatabaseRoute: typeof Char123LocaleChar125DatabaseRoute
   Char123LocaleChar125DemoRoute: typeof Char123LocaleChar125DemoRoute
@@ -1258,7 +1258,6 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125TranslateRoute: typeof Char123LocaleChar125TranslateRoute
   Char123LocaleChar125VueI18nMessageFormatterRoute: typeof Char123LocaleChar125VueI18nMessageFormatterRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
-  Char123LocaleChar125LandingPreviewPageRoute: typeof Char123LocaleChar125LandingPreviewPageRoute
   Char123LocaleChar125TmsPreviewConceptRoute: typeof Char123LocaleChar125TmsPreviewConceptRoute
   Char123LocaleChar125BlogRawSplatRoute: typeof Char123LocaleChar125BlogRawSplatRoute
   Char123LocaleChar125DocRawSplatRoute: typeof Char123LocaleChar125DocRawSplatRoute
@@ -1274,6 +1273,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125SplatRoute: Char123LocaleChar125SplatRoute,
     Char123LocaleChar125AbTestingRoute: Char123LocaleChar125AbTestingRoute,
     Char123LocaleChar125AnalyticsRoute: Char123LocaleChar125AnalyticsRoute,
+    Char123LocaleChar125CmsRoute: Char123LocaleChar125CmsRoute,
     Char123LocaleChar125ContributorsRoute:
       Char123LocaleChar125ContributorsRoute,
     Char123LocaleChar125DatabaseRoute: Char123LocaleChar125DatabaseRoute,
@@ -1299,8 +1299,6 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125VueI18nMessageFormatterRoute:
       Char123LocaleChar125VueI18nMessageFormatterRoute,
     Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
-    Char123LocaleChar125LandingPreviewPageRoute:
-      Char123LocaleChar125LandingPreviewPageRoute,
     Char123LocaleChar125TmsPreviewConceptRoute:
       Char123LocaleChar125TmsPreviewConceptRoute,
     Char123LocaleChar125BlogRawSplatRoute:

@@ -10,6 +10,8 @@ type FrameworkChoice = {
 
 type FrameworkSelectorProps = {
   frameworks?: Framework[];
+  /** Called when the visitor picks a framework. */
+  onSelect?: (framework: Framework) => void;
 };
 
 const allFrameworks: { value: Framework; logo: TechLogoName }[] = [
@@ -24,7 +26,10 @@ const allFrameworks: { value: Framework; logo: TechLogoName }[] = [
   { value: 'vanilla', logo: 'vanilla' },
 ];
 
-export const FrameworkSelector = ({ frameworks }: FrameworkSelectorProps) => {
+export const FrameworkSelector = ({
+  frameworks,
+  onSelect,
+}: FrameworkSelectorProps) => {
   const { framework, setFramework } = useFramework();
 
   const filtered = frameworks
@@ -36,9 +41,11 @@ export const FrameworkSelector = ({ frameworks }: FrameworkSelectorProps) => {
     content: (
       <TechLogo
         name={logo}
+        aria-label={logo}
         className={cn(
           'size-4',
-          value === 'next' && 'text-foreground',
+          value === 'next' &&
+            (framework === value ? 'text-text-opposite' : 'text-foreground'),
           framework !== value && 'opacity-60 grayscale-60'
         )}
       />
@@ -49,7 +56,10 @@ export const FrameworkSelector = ({ frameworks }: FrameworkSelectorProps) => {
     <SwitchSelector
       choices={choices}
       value={framework}
-      onChange={setFramework}
+      onChange={(selectedFramework: Framework) => {
+        setFramework(selectedFramework);
+        onSelect?.(selectedFramework);
+      }}
       size="sm"
       color="neutral"
     />

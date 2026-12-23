@@ -2,7 +2,7 @@ import { App_Dashboard, Website_TMS } from '@intlayer/design-system/routes';
 import { buildProductJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
 import { defaultLocale, getIntlayer } from 'intlayer';
-import { TMSLandingPage } from '~/components/TMSLandingPage';
+import { TMSStory } from '~/components/ProductStory/pages/TMSStory';
 import { PageLayout } from '~/layouts/PageLayout';
 import { getAbsoluteUrl, getHreflangLinks } from '~/utils/seo';
 import { formatStructuredDataOffers, getPricing } from '~/utils/stripe';
@@ -95,8 +95,8 @@ export const Route = createFileRoute('/{-$locale}/tms')({
 
 function TMSPage() {
   return (
-    <PageLayout mainClassName="relative mx-auto max-w-325 border-neutral xl:border-x">
-      <TMSLandingPage />
+    <PageLayout>
+      <TMSStory />
     </PageLayout>
   );
 }

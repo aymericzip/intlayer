@@ -35,7 +35,7 @@ Intlayer es la solución de internacionalización (i18n) más avanzada para apli
 
 - **Una librería i18n** para cada framework. El contenido se declara en diccionarios con su propio scope, donde quieras en la codebase, y los tipos TypeScript se generan a partir de él.
 - **Un compilador** que extrae los strings escritos directamente en los componentes, para traducir una aplicación existente sin reescribirla a mano.
-- **Un [CMS](https://intlayer.org/studio) multilingüe** con editor visual. Los editores cambian el texto sobre la página en vivo, tanto si se entrega con el código como si está almacenado en remoto.
+- **Un [CMS](https://intlayer.org/cms) multilingüe** con editor visual. Los editores cambian el texto sobre la página en vivo, tanto si se entrega con el código como si está almacenado en remoto.
 - **Una base de datos de contenido** que guarda los diccionarios gestionados en el CMS, para modificar el contenido después del despliegue.
 - **Escáneres**, entre ellos el [escáner SEO i18n](https://intlayer.org/i18n-seo-scanner) gratuito, que revisa las etiquetas hreflang, `html lang`, los enlaces canónicos, el sitemap y el robots.txt.
 - **Herramientas de desarrollo**: una CLI, una extensión de VS Code, un servidor MCP para agentes de IA, una extensión de Chrome y reglas de lint que señalan los strings escritos directamente en el código.

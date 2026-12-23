@@ -119,7 +119,7 @@ export const Route = createFileRoute('/{-$locale}/translate')({
 
 function TranslatePage() {
   return (
-    <PageLayout mainClassName="relative mx-auto max-w-325 border-neutral xl:border-x">
+    <PageLayout>
       <AiTranslationLandingCore />
     </PageLayout>
   );

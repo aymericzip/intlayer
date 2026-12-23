@@ -33,8 +33,8 @@ export const ProductHero: FC<ProductHeroProps> = ({
   visual,
 }) => (
   <section className="relative isolate grid w-full grid-cols-1 items-center gap-12 overflow-hidden border-b border-neutral px-4 pt-12 pb-16 sm:px-6 md:px-12 lg:grid-cols-12 lg:gap-16 lg:py-24">
-    {/* Grid stays behind the hero only */}
-    <BackgroundLayout />
+    {/* Grid stays behind the hero only, squares on the side of the visual */}
+    <BackgroundLayout squaresSide="end" />
     <div className="product-hero-enter flex flex-col items-start gap-6 lg:col-span-5">
       {eyebrow && (
         <span className="font-mono text-sm text-muted-foreground">

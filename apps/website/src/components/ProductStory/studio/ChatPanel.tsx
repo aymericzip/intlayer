@@ -2,7 +2,8 @@ import { Button } from '@intlayer/design-system/button';
 import { cn } from '@intlayer/design-system/utils';
 import { ArrowUp } from 'lucide-react';
 import type { FC, PropsWithChildren } from 'react';
-import { useIntlayer } from 'react-intlayer';
+import { type IntlayerNode, useIntlayer } from 'react-intlayer';
+import { PanelHeader } from './PanelHeader';
 import { TextCaret } from './TextCaret';
 
 type ChatMessageProps = PropsWithChildren<{ isFromUser?: boolean }>;
@@ -20,11 +21,24 @@ const ChatMessage: FC<ChatMessageProps> = ({ isFromUser, children }) => (
   </p>
 );
 
+/** Exchange shown in the chat, from the request to the result. */
+type ChatConversation = Record<
+  'request' | 'proposal' | 'result',
+  IntlayerNode<string>
+>;
+
 type ChatPanelProps = {
   /** Characters of the request typed so far. */
   typedLength: number;
   isSent: boolean;
   isApproved: boolean;
+  /** Renames the checkout button by default. */
+  conversation?: ChatConversation;
+  onSend: () => void;
+  onClose: () => void;
+  /** Answers under the proposal, when no dialog asks for the approval. */
+  onApprove?: () => void;
+  onDecline?: () => void;
 };
 
 /** Assistant of Studio, answering a request about the whole project. */
@@ -32,6 +46,11 @@ export const ChatPanel: FC<ChatPanelProps> = ({
   typedLength,
   isSent,
   isApproved,
+  conversation,
+  onSend,
+  onClose,
+  onApprove,
+  onDecline,
 }) => {
   const {
     chatTitle,
@@ -42,13 +61,18 @@ export const ChatPanel: FC<ChatPanelProps> = ({
     chatApproval,
     chatResult,
     sendLabel,
+    approveLabel,
+    declineLabel,
   } = useIntlayer('studio-story-ui');
+  const { request, proposal, result } = conversation ?? {
+    request: chatRequest,
+    proposal: chatProposal,
+    result: chatResult,
+  };
 
   return (
     <>
-      <div className="flex h-11 shrink-0 items-center border-b border-neutral/20 px-4 text-xs font-medium">
-        {chatTitle}
-      </div>
+      <PanelHeader onClose={onClose}>{chatTitle}</PanelHeader>
       <div
         className={cn(
           'flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4',
@@ -59,14 +83,35 @@ export const ChatPanel: FC<ChatPanelProps> = ({
         <ChatMessage>{chatGreeting}</ChatMessage>
         {isSent && (
           <>
-            <ChatMessage isFromUser>{chatRequest}</ChatMessage>
-            <ChatMessage>{chatProposal}</ChatMessage>
+            <ChatMessage isFromUser>{request}</ChatMessage>
+            <ChatMessage>{proposal}</ChatMessage>
+            {onApprove && onDecline && !isApproved && (
+              <span className="flex gap-2">
+                <Button
+                  label={approveLabel.value}
+                  color="text"
+                  size="sm"
+                  onClick={onApprove}
+                >
+                  {approveLabel}
+                </Button>
+                <Button
+                  label={declineLabel.value}
+                  variant="outline"
+                  color="text"
+                  size="sm"
+                  onClick={onDecline}
+                >
+                  {declineLabel}
+                </Button>
+              </span>
+            )}
           </>
         )}
         {isApproved && (
           <>
             <ChatMessage isFromUser>{chatApproval}</ChatMessage>
-            <ChatMessage>{chatResult}</ChatMessage>
+            <ChatMessage>{result}</ChatMessage>
           </>
         )}
       </div>
@@ -76,7 +121,7 @@ export const ChatPanel: FC<ChatPanelProps> = ({
             <span className="text-neutral">{chatPlaceholder}</span>
           ) : (
             <>
-              {chatRequest.value.slice(0, typedLength)}
+              {request.value.slice(0, typedLength)}
               <TextCaret />
             </>
           )}
@@ -87,6 +132,8 @@ export const ChatPanel: FC<ChatPanelProps> = ({
           color="text"
           size="icon-md"
           className="ms-auto"
+          disabled={isSent || typedLength === 0}
+          onClick={onSend}
         />
       </div>
     </>

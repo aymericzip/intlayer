@@ -1,7 +1,13 @@
-import { Container } from '@intlayer/design-system/container';
+import { cn } from '@intlayer/design-system/utils';
 import { CheckCircle2, FileText, Layers } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ComparisonPanel } from '~/components/ProductStory/ComparisonPanel';
+import {
+  COMPARISON_CELL,
+  COMPARISON_INTLAYER_CELL,
+  COMPARISON_INTLAYER_HEADER,
+} from '~/components/ProductStory/comparisonStyles';
 
 type SyntaxRowConfig = {
   key:
@@ -77,56 +83,93 @@ export const ConverterCheatSheet: FC = () => {
       </div>
 
       {/* Comparison Table */}
-      <Container
-        roundedSize="xl"
-        transparency="sm"
-        className="overflow-x-auto border border-border/80 bg-card/60 p-0 shadow-sm backdrop-blur-md"
-      >
-        <table className="w-full border-collapse text-start text-xs sm:text-sm">
-          <thead>
-            <tr className="border-b border-border/60 bg-muted/40 font-medium text-foreground">
-              <th className="p-4">{content.cheatSheetColumns.feature}</th>
-              <th className="p-4">{content.cheatSheetColumns.icu}</th>
-              <th className="p-4">{content.cheatSheetColumns.i18next}</th>
-              <th className="p-4">{content.cheatSheetColumns.vue}</th>
-              <th className="bg-muted/40 p-4 font-semibold text-foreground">
-                {content.cheatSheetColumns.intlayer}
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/40">
-            {SYNTAX_CONFIGS.map((row) => {
-              const rowContent = content.cheatSheetRows[row.key];
-
-              return (
-                <tr
-                  key={row.key}
-                  className="transition-colors hover:bg-muted/20"
+      <div className="overflow-x-auto">
+        <div className="relative min-w-4xl">
+          <ComparisonPanel className="end-0 w-[28%]" />
+          <table className="relative w-full table-fixed border-separate border-spacing-0 text-start text-xs sm:text-sm">
+            <thead>
+              <tr className="font-medium text-foreground">
+                <th scope="col" className="py-3 pe-4 text-start">
+                  {content.cheatSheetColumns.feature}
+                </th>
+                <th scope="col" className="py-3 pe-4 text-start">
+                  {content.cheatSheetColumns.icu}
+                </th>
+                <th scope="col" className="py-3 pe-4 text-start">
+                  {content.cheatSheetColumns.i18next}
+                </th>
+                <th scope="col" className="py-3 pe-4 text-start">
+                  {content.cheatSheetColumns.vue}
+                </th>
+                <th
+                  scope="col"
+                  className={cn(
+                    'w-[28%]',
+                    COMPARISON_INTLAYER_CELL,
+                    COMPARISON_INTLAYER_HEADER
+                  )}
                 >
-                  <td className="p-4 font-medium text-foreground">
-                    <div>{rowContent.feature}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {rowContent.description}
-                    </div>
-                  </td>
-                  <td className="p-4 font-mono text-xs text-muted-foreground">
-                    <code>{row.icu}</code>
-                  </td>
-                  <td className="p-4 font-mono text-xs text-muted-foreground">
-                    <code>{row.i18next}</code>
-                  </td>
-                  <td className="p-4 font-mono text-xs text-muted-foreground">
-                    <code>{row.vue}</code>
-                  </td>
-                  <td className="bg-muted/25 p-4 font-mono text-xs font-medium text-foreground">
-                    <code>{row.intlayer}</code>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </Container>
+                  {content.cheatSheetColumns.intlayer}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {SYNTAX_CONFIGS.map((row) => {
+                const rowContent = content.cheatSheetRows[row.key];
+
+                return (
+                  <tr key={row.key}>
+                    <td
+                      className={cn(
+                        COMPARISON_CELL,
+                        'pe-4 align-top font-medium text-foreground'
+                      )}
+                    >
+                      <div>{rowContent.feature}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {rowContent.description}
+                      </div>
+                    </td>
+                    <td
+                      className={cn(
+                        COMPARISON_CELL,
+                        'pe-4 align-top font-mono text-xs text-muted-foreground'
+                      )}
+                    >
+                      <code>{row.icu}</code>
+                    </td>
+                    <td
+                      className={cn(
+                        COMPARISON_CELL,
+                        'pe-4 align-top font-mono text-xs text-muted-foreground'
+                      )}
+                    >
+                      <code>{row.i18next}</code>
+                    </td>
+                    <td
+                      className={cn(
+                        COMPARISON_CELL,
+                        'pe-4 align-top font-mono text-xs text-muted-foreground'
+                      )}
+                    >
+                      <code>{row.vue}</code>
+                    </td>
+                    <td
+                      className={cn(
+                        COMPARISON_CELL,
+                        COMPARISON_INTLAYER_CELL,
+                        'align-top font-mono text-xs font-medium'
+                      )}
+                    >
+                      <code>{row.intlayer}</code>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       {/* Key Advantages Cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

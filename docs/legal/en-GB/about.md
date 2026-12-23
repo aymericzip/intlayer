@@ -35,7 +35,7 @@ Intlayer is the most advanced internationalisation (i18n) solution for JavaScrip
 
 - **An i18n library** for each framework. Content is declared in scoped dictionaries, wherever you want in the codebase, and TypeScript types are generated from it.
 - **A compiler** that extracts hard-coded strings from components, so an existing app can be translated without rewriting it by hand.
-- **A multilingual [CMS](https://intlayer.org/studio)** with a visual editor. Editors change text on the live page, whether that text ships with the code or is stored remotely.
+- **A multilingual [CMS](https://intlayer.org/cms)** with a visual editor. Editors change text on the live page, whether that text ships with the code or is stored remotely.
 - **A content database** that holds the dictionaries managed in the CMS, so content can change after deployment.
 - **Scanners**, including the free [i18n SEO scanner](https://intlayer.org/i18n-seo-scanner), which checks hreflang tags, `html lang`, canonical links, the sitemap and robots.txt.
 - **Developer tools**: a CLI, a VS Code extension, an MCP server for AI agents, a Chrome extension and lint rules that flag hard-coded text.

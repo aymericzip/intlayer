@@ -35,6 +35,7 @@ For more information, see the [Intlayer MCP Server documentation](https://intlay
 - [About Intlayer](https://intlayer.org/about.md)
 - [Contributors](https://intlayer.org/contributors.md)
 - [Studio](https://intlayer.org/studio)
+- [CMS](https://intlayer.org/cms)
 - [TMS](https://intlayer.org/tms.md)
 - [Demo](https://intlayer.org/demo.md)
 - [Playground](https://intlayer.org/playground.md)

@@ -135,13 +135,17 @@ export const Route = createFileRoute('/{-$locale}/markdown')({
 function MarkdownPage() {
   const loaderData = Route.useLoaderData();
 
-  return (
-    <PageLayout mainClassName="relative mx-auto max-w-325 border-neutral xl:border-x">
-      {loaderData.mode === 'preview' ? (
+  if (loaderData.mode === 'preview') {
+    return (
+      <PageLayout mainClassName="relative mx-auto max-w-325 border-neutral xl:border-x">
         <MarkdownPreview result={loaderData.result} />
-      ) : (
-        <MarkdownLandingPage />
-      )}
+      </PageLayout>
+    );
+  }
+
+  return (
+    <PageLayout>
+      <MarkdownLandingPage />
     </PageLayout>
   );
 }

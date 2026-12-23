@@ -1,76 +1,53 @@
-import { type FC, lazy, Suspense } from 'react';
+import {
+  App_Dashboard_Database,
+  Website_Doc_Database_Path,
+} from '@intlayer/design-system/routes';
+import type { FC } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { ProductAction } from '~/components/ProductLanding/ProductAction';
+import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
-import { HeroSection } from './HeroSection';
+import { DatabaseComparison } from './DatabaseComparison';
+import { DatabaseHero } from './DatabaseHero';
+import { DatabaseQuestions } from './DatabaseQuestions';
+import { QueryBuilder } from './QueryBuilder';
+import { RecordLanguages } from './RecordLanguages';
+import { SchemaWorkbench } from './SchemaWorkbench';
 
-const StepsSection = lazy(() =>
-  import('./StepsSection').then((module) => ({
-    default: module.StepsSection,
-  }))
-);
-const FeaturesSection = lazy(() =>
-  import('./FeaturesSection').then((module) => ({
-    default: module.FeaturesSection,
-  }))
-);
-const FAQSection = lazy(() =>
-  import('./FAQSection').then((module) => ({
-    default: module.FAQSection,
-  }))
-);
-const FinalCTASection = lazy(() =>
-  import('./FinalCTASection').then((module) => ({
-    default: module.FinalCTASection,
-  }))
-);
-const ProductsSection = lazy(() =>
-  import('~/components/LandingPage/ProductsSection').then((module) => ({
-    default: module.ProductsSection,
-  }))
-);
-const ContributorSection = lazy(() =>
-  import('~/components/LandingPage/ContributorSection').then((module) => ({
-    default: module.ContributorSection,
-  }))
-);
+/** Database page: the table first, then how the schema draws it. */
+export const DatabaseLandingPage: FC = () => {
+  const { hero, finalCta } = useIntlayer('database-landing');
+  const { closingDescription } = useIntlayer('database-page');
 
-export const DatabaseLandingPage: FC = () => (
-  <div className="flex flex-col">
-    {/* Hero, with a record shown in each locale */}
-    <HeroSection />
+  const actions = (
+    <>
+      <ProductAction
+        isPrimary
+        to={Website_Doc_Database_Path}
+        label={hero.documentation.value}
+      >
+        {hero.documentation}
+      </ProductAction>
+      <ProductAction to={App_Dashboard_Database} label={hero.dashboard.value}>
+        {hero.dashboard}
+      </ProductAction>
+    </>
+  );
 
-    {/* Products strip */}
-    <ProductStrip />
-
-    {/* Declare, write, read */}
-    <Suspense>
-      <StepsSection />
-    </Suspense>
-
-    {/* Features */}
-    <Suspense>
-      <FeaturesSection />
-    </Suspense>
-
-    {/* FAQ */}
-    <Suspense>
-      <FAQSection />
-    </Suspense>
-
-    {/* Products */}
-    <Suspense>
-      <ProductsSection />
-    </Suspense>
-
-    {/* Community */}
-    <section>
-      <Suspense>
-        <ContributorSection />
-      </Suspense>
-    </section>
-
-    {/* Final CTA */}
-    <Suspense>
-      <FinalCTASection />
-    </Suspense>
-  </div>
-);
+  return (
+    <div className="flex w-full flex-col">
+      <DatabaseHero actions={actions} />
+      <ProductStrip />
+      <SchemaWorkbench />
+      <RecordLanguages />
+      <QueryBuilder />
+      <DatabaseComparison />
+      <DatabaseQuestions />
+      <ProductFinalCTA
+        title={finalCta.title}
+        description={closingDescription}
+        actions={actions}
+      />
+    </div>
+  );
+};

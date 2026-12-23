@@ -2,11 +2,12 @@ import { getPathWithoutLocale } from '@intlayer/core/localization';
 import {
   Website_ABTesting_Path,
   Website_Analytics_Path,
-  Website_Studio_Path,
+  Website_CMS_Path,
   Website_Database_Path,
   Website_FeatureFlags_Path,
   Website_Home_Path,
   Website_Markdown_Path,
+  Website_Studio_Path,
   Website_TMS_Path,
   Website_Translate_Path,
 } from '@intlayer/design-system/routes';
@@ -22,6 +23,7 @@ import { Link } from '~/components/Link/Link';
  */
 const products = [
   { contentKey: 'studio', route: Website_Studio_Path },
+  { contentKey: 'cms', route: Website_CMS_Path },
   { contentKey: 'tms', route: Website_TMS_Path },
   { contentKey: 'abTest', route: Website_ABTesting_Path },
   { contentKey: 'featureFlags', route: Website_FeatureFlags_Path },
@@ -32,7 +34,7 @@ const products = [
   { contentKey: 'analytics', route: Website_Analytics_Path },
 ] as const;
 
-/** Drops the trailing slash so `/studio/` and `/studio` compare equal. */
+/** Drops the trailing slash so `/cms/` and `/cms` compare equal. */
 const normalizePath = (path: string): string =>
   path.length > 1 ? path.replace(/\/+$/, '') || Website_Home_Path : path;
 
@@ -79,7 +81,7 @@ export const LandingList: FC = () => {
       aria-label={content.ariaLabel.value}
       className="w-full overflow-hidden mask-[linear-gradient(to_right,transparent_0,black_170px,black_calc(100%-170px),transparent_100%)]"
     >
-      {/* Slower than the shared loop: the strip lists nine products */}
+      {/* Slower than the shared loop: the strip lists ten products */}
       <div className="horizontal-loop-4 inline-flex items-center whitespace-nowrap [animation-duration:65s]">
         {renderProducts(1)}
         {renderProducts(2)}

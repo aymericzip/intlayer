@@ -1,6 +1,7 @@
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { Link, type LinkProps } from '~/components/Link/Link';
+import { handleSectionLinkClick } from './scrollToSection';
 
 type ProductActionProps = Omit<
   LinkProps,
@@ -10,6 +11,9 @@ type ProductActionProps = Omit<
   isPrimary?: boolean;
 };
 
+const isSectionLink = (to: LinkProps['to']): boolean =>
+  typeof to === 'string' && to.startsWith('#');
+
 /** Pill action button shared by the product landing pages, never wrapping. */
 export const ProductAction: FC<ProductActionProps> = ({
   isPrimary = false,
@@ -17,6 +21,7 @@ export const ProductAction: FC<ProductActionProps> = ({
   ...linkProps
 }) => (
   <Link
+    onClick={isSectionLink(linkProps.to) ? handleSectionLinkClick : undefined}
     {...linkProps}
     variant={isPrimary ? 'button' : 'button-outlined'}
     color="text"

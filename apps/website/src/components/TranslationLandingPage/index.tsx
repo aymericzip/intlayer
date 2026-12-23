@@ -1,118 +1,68 @@
-import { type FC, lazy, Suspense } from 'react';
+import { Website_Doc_CLI_Fill_Path } from '@intlayer/design-system/routes';
+import type { FC } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { CodePanel } from '~/components/ProductLanding/CodePanel';
+import { ProductAction } from '~/components/ProductLanding/ProductAction';
+import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
+import { FAQSection } from './FAQSection';
+import { HeroSection } from './HeroSection';
+import { ProvidersSection } from './ProvidersSection';
+import { RunSection } from './RunSection';
+import { SheetStack } from './sheets/SheetStack';
+import { TranslateComparison } from './TranslateComparison';
 
-const HeroSection = lazy(() =>
-  import('./HeroSection').then((module) => ({ default: module.HeroSection }))
-);
-const ProvidersCarousel = lazy(() =>
-  import('./ProvidersCarousel').then((module) => ({
-    default: module.ProvidersCarousel,
-  }))
-);
-const CommandsSection = lazy(() =>
-  import('./CommandsSection').then((module) => ({
-    default: module.CommandsSection,
-  }))
-);
-const KeyPointsSection = lazy(() =>
-  import('./KeyPointsSection').then((module) => ({
-    default: module.KeyPointsSection,
-  }))
-);
-const LocalVsServerSection = lazy(() =>
-  import('./LocalVsServerSection').then((module) => ({
-    default: module.LocalVsServerSection,
-  }))
-);
-const HowItWorksSection = lazy(() =>
-  import('./HowItWorksSection').then((module) => ({
-    default: module.HowItWorksSection,
-  }))
-);
-const FAQSection = lazy(() =>
-  import('./FAQSection').then((module) => ({
-    default: module.FAQSection,
-  }))
-);
-const CTASection = lazy(() =>
-  import('./CTASection').then((module) => ({ default: module.CTASection }))
-);
-const ProductsSection = lazy(() =>
-  import('~/components/LandingPage/ProductsSection').then((module) => ({
-    default: module.ProductsSection,
-  }))
-);
-const ContributorSection = lazy(() =>
-  import('~/components/LandingPage/ContributorSection').then((module) => ({
-    default: module.ContributorSection,
-  }))
-);
-const LanguageSection = lazy(() =>
-  import('@intlayer/design-system/language-background').then((module) => ({
-    default: module.LanguageSection,
-  }))
-);
+/** Commands from the setup of a provider to the check of the result. */
+const QUICK_START = [
+  'npx intlayer init ai',
+  'npx intlayer fill',
+  'npx intlayer test',
+].join('\n');
 
+/** Translate page: words, a terminal, then sheets stacked by the scroll. */
 export const AiTranslationLandingCore: FC = () => {
+  const { hero, closing } = useIntlayer('translate-story');
+
   return (
-    <div className="flex flex-col">
-      {/* Hero Section */}
+    <div className="flex w-full flex-col">
       <HeroSection />
-
-      {/* Products strip */}
-      <ProductStrip />
-
-      {/* Providers Carousel */}
-      <Suspense>
-        <ProvidersCarousel />
-      </Suspense>
-
-      {/* Commands Section */}
-      <Suspense>
-        <CommandsSection />
-      </Suspense>
-
-      {/* Key Points Section */}
-      <Suspense>
-        <KeyPointsSection />
-      </Suspense>
-
-      {/* Local vs Server Section */}
-      <Suspense>
-        <LocalVsServerSection />
-      </Suspense>
-
-      {/* Language Section (from design-system, not lazy) */}
-      <Suspense>
-        <LanguageSection />
-      </Suspense>
-
-      {/* How It Works Section */}
-      <Suspense>
-        <HowItWorksSection />
-      </Suspense>
-
-      {/* FAQ Section */}
-      <Suspense>
-        <FAQSection />
-      </Suspense>
-
-      {/* Products Section */}
-      <Suspense>
-        <ProductsSection />
-      </Suspense>
-
-      {/* Community Section */}
-      <section>
-        <Suspense>
-          <ContributorSection />
-        </Suspense>
-      </section>
-
-      {/* CTA Section */}
-      <Suspense>
-        <CTASection />
-      </Suspense>
+      <div className="border-t border-neutral">
+        <ProductStrip />
+      </div>
+      <RunSection />
+      <SheetStack />
+      <ProvidersSection />
+      <div className="border-t border-neutral">
+        <div className="mx-auto w-full max-w-325">
+          <TranslateComparison />
+          <FAQSection />
+          <ProductFinalCTA
+            title={closing.title}
+            description={closing.description}
+            actions={
+              <>
+                <ProductAction
+                  isPrimary
+                  to={Website_Doc_CLI_Fill_Path}
+                  label={hero.documentation.value}
+                >
+                  {hero.documentation}
+                </ProductAction>
+                <ProductAction to="#run" label={hero.tryIt.value}>
+                  {hero.tryIt}
+                </ProductAction>
+              </>
+            }
+            aside={
+              <CodePanel
+                label={closing.setupLabel}
+                code={QUICK_START}
+                lang="bash"
+              />
+            }
+          />
+        </div>
+      </div>
     </div>
   );
 };

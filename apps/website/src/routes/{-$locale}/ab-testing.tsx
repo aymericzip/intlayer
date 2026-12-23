@@ -4,7 +4,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import { defaultLocale, getIntlayer } from 'intlayer';
-import { ABTestingLandingPage } from '~/components/ABTestingLandingPage';
+import { ABTestingStory } from '~/components/ProductStory/pages/ABTestingStory';
 import { PageLayout } from '~/layouts/PageLayout';
 import { buildProductLandingHead } from '~/utils/productLandingHead';
 import {
@@ -41,8 +41,8 @@ export const Route = createFileRoute('/{-$locale}/ab-testing')({
 
 function ABTestingPage() {
   return (
-    <PageLayout mainClassName="relative mx-auto max-w-325 border-neutral xl:border-x">
-      <ABTestingLandingPage />
+    <PageLayout>
+      <ABTestingStory />
     </PageLayout>
   );
 }

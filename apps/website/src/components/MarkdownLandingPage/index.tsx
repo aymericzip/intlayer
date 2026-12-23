@@ -1,114 +1,83 @@
+import { Website_Doc_Markdown_Path } from '@intlayer/design-system/routes';
 import { type FC, lazy, Suspense } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { FrameworkProvider } from '~/components/LandingPage/FeaturesSection/FrameworkContext';
+import { ProductAction } from '~/components/ProductLanding/ProductAction';
+import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
-import { HeroSection } from './HeroSection';
+import { DocumentHero } from './DocumentHero';
 
-const BenchmarkSection = lazy(() =>
-  import('./BenchmarkSection').then((module) => ({
-    default: module.BenchmarkSection,
-  }))
+const LiveSheet = lazy(() =>
+  import('./editor/LiveSheet').then((module) => ({ default: module.LiveSheet }))
 );
-const ComparisonSection = lazy(() =>
-  import('./ComparisonSection').then((module) => ({
-    default: module.ComparisonSection,
-  }))
+const Essay = lazy(() =>
+  import('./essay/Essay').then((module) => ({ default: module.Essay }))
 );
-const FrameworksSection = lazy(() =>
-  import('./FrameworksSection').then((module) => ({
-    default: module.FrameworksSection,
-  }))
+const ServerFlow = lazy(() =>
+  import('./ServerFlow').then((module) => ({ default: module.ServerFlow }))
 );
-const SSRSection = lazy(() =>
-  import('./SSRSection').then((module) => ({ default: module.SSRSection }))
+const BundleSizes = lazy(() =>
+  import('./BundleSizes').then((module) => ({ default: module.BundleSizes }))
 );
-const CustomizationSection = lazy(() =>
-  import('./CustomizationSection').then((module) => ({
-    default: module.CustomizationSection,
-  }))
-);
-const FrontmatterSection = lazy(() =>
-  import('./FrontmatterSection').then((module) => ({
-    default: module.FrontmatterSection,
+const MarkdownComparison = lazy(() =>
+  import('./MarkdownComparison').then((module) => ({
+    default: module.MarkdownComparison,
   }))
 );
 const FAQSection = lazy(() =>
-  import('./FAQSection').then((module) => ({
-    default: module.FAQSection,
-  }))
-);
-const FinalCTASection = lazy(() =>
-  import('./FinalCTASection').then((module) => ({
-    default: module.FinalCTASection,
-  }))
-);
-const ProductsSection = lazy(() =>
-  import('~/components/LandingPage/ProductsSection').then((module) => ({
-    default: module.ProductsSection,
-  }))
-);
-const ContributorSection = lazy(() =>
-  import('~/components/LandingPage/ContributorSection').then((module) => ({
-    default: module.ContributorSection,
-  }))
+  import('./FAQSection').then((module) => ({ default: module.FAQSection }))
 );
 
-export const MarkdownLandingPage: FC = () => (
-  <div className="flex flex-col">
-    {/* Hero */}
-    <HeroSection />
+/** Markdown page, read like a document: a sheet, an essay and its margin. */
+export const MarkdownLandingPage: FC = () => {
+  const { closing, readTheDocs, hero } = useIntlayer('markdown-landing');
 
-    {/* Products strip */}
-    <ProductStrip />
-
-    {/* Performance numbers */}
-    <Suspense>
-      <BenchmarkSection />
-    </Suspense>
-
-    {/* Why not a standalone renderer */}
-    <Suspense>
-      <ComparisonSection />
-    </Suspense>
-
-    {/* Cross-framework coverage */}
-    <Suspense>
-      <FrameworksSection />
-    </Suspense>
-
-    {/* Parse on the server, render on the client */}
-    <Suspense>
-      <SSRSection />
-    </Suspense>
-
-    {/* Global configuration and per-node overrides */}
-    <Suspense>
-      <CustomizationSection />
-    </Suspense>
-
-    {/* Typed frontmatter, and the HTML parser */}
-    <Suspense>
-      <FrontmatterSection />
-    </Suspense>
-
-    {/* FAQ */}
-    <Suspense>
-      <FAQSection />
-    </Suspense>
-
-    {/* Products */}
-    <Suspense>
-      <ProductsSection />
-    </Suspense>
-
-    {/* Community */}
-    <section>
-      <Suspense>
-        <ContributorSection />
-      </Suspense>
-    </section>
-
-    {/* Final CTA */}
-    <Suspense>
-      <FinalCTASection />
-    </Suspense>
-  </div>
-);
+  return (
+    <div className="flex w-full flex-col">
+      <DocumentHero />
+      <div className="border-t border-neutral">
+        <ProductStrip />
+      </div>
+      <div className="mx-auto w-full max-w-325">
+        <Suspense>
+          <LiveSheet />
+        </Suspense>
+        <FrameworkProvider>
+          <Suspense>
+            <Essay />
+          </Suspense>
+          <Suspense>
+            <ServerFlow />
+          </Suspense>
+        </FrameworkProvider>
+        <Suspense>
+          <BundleSizes />
+        </Suspense>
+        <Suspense>
+          <MarkdownComparison />
+        </Suspense>
+        <Suspense>
+          <FAQSection />
+        </Suspense>
+        <ProductFinalCTA
+          title={closing.title}
+          description={closing.description}
+          actions={
+            <>
+              <ProductAction
+                isPrimary
+                to={Website_Doc_Markdown_Path}
+                label={readTheDocs.value}
+              >
+                {readTheDocs}
+              </ProductAction>
+              <ProductAction to="#write" label={hero.edit.value}>
+                {hero.edit}
+              </ProductAction>
+            </>
+          }
+        />
+      </div>
+    </div>
+  );
+};

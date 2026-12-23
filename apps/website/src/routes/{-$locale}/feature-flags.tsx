@@ -4,7 +4,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import { defaultLocale, getIntlayer } from 'intlayer';
-import { FeatureFlagsLandingPage } from '~/components/FeatureFlagsLandingPage';
+import { FeatureFlagsStory } from '~/components/ProductStory/pages/FeatureFlagsStory';
 import { PageLayout } from '~/layouts/PageLayout';
 import { buildProductLandingHead } from '~/utils/productLandingHead';
 import {
@@ -41,8 +41,8 @@ export const Route = createFileRoute('/{-$locale}/feature-flags')({
 
 function FeatureFlagsPage() {
   return (
-    <PageLayout mainClassName="relative mx-auto max-w-325 border-neutral xl:border-x">
-      <FeatureFlagsLandingPage />
+    <PageLayout>
+      <FeatureFlagsStory />
     </PageLayout>
   );
 }

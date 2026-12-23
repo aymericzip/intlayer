@@ -1,8 +1,9 @@
 import { Button } from '@intlayer/design-system/button';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowLeft, ArrowRight, MousePointer2, RotateCw } from 'lucide-react';
+import { Check, MousePointer2 } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { BrowserFrame } from './BrowserFrame';
 import {
   type CheckoutProgress,
   type FieldKey,
@@ -16,19 +17,24 @@ const PRODUCTS = [
 
 type PagePreviewProps = {
   progress: CheckoutProgress;
-  /** Text shown in place of the delivery line while it is rewritten. */
-  delivery: string;
-  /** Whether the pointer is on the delivery line. */
-  isSelecting: boolean;
+  /** Text selected on the page. */
+  selectedField?: FieldKey;
+  onSelectField: (fieldKey: FieldKey) => void;
+  /** Whether the pointer of the story is on the delivery line. */
+  isPointing: boolean;
+  /** Whether the page shows content that has just been published. */
+  isPublished?: boolean;
 };
 
 /** The sample shop, open in the visual editor of Studio. */
 export const PagePreview: FC<PagePreviewProps> = ({
   progress,
-  delivery,
-  isSelecting,
+  selectedField,
+  onSelectField,
+  isPointing,
+  isPublished = false,
 }) => {
-  const { lamp, chair, totalLabel, selectHint } =
+  const { lamp, chair, totalLabel, selectHint, publishedLabel } =
     useIntlayer('studio-story-ui');
   const { previewLocale } = progress;
   const productNames = { lamp, chair };
@@ -40,40 +46,38 @@ export const PagePreview: FC<PagePreviewProps> = ({
     }).format(price);
   const getText = (fieldKey: FieldKey) =>
     getCell(fieldKey, previewLocale, progress).text;
+  const getFieldProps = (fieldKey: FieldKey) =>
+    ({
+      onClick: () => onSelectField(fieldKey),
+      className: cn(
+        'cursor-pointer rounded-md text-start outline-2 outline-offset-4 outline-transparent transition-[outline-color] duration-200 hover:outline-text/25',
+        selectedField === fieldKey && 'outline-text/60 hover:outline-text/60'
+      ),
+    }) as const;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col p-2.5 md:p-4">
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-neutral/20">
-        <div className="flex h-10 shrink-0 items-center gap-3 border-b border-neutral/20 bg-card px-3 text-muted-foreground">
-          <ArrowLeft className="size-3.5 rtl:rotate-180" />
-          <ArrowRight className="size-3.5 opacity-40 rtl:rotate-180" />
-          <span
-            dir="ltr"
-            className="flex h-6 flex-1 items-center rounded-lg bg-neutral/10 px-3 text-xs"
-          >
-            storefront.example/checkout
-          </span>
-          <RotateCw className="size-3.5" />
-        </div>
-
+      <BrowserFrame url="storefront.example/checkout">
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-3 px-5 md:gap-6">
           <div className="flex flex-col gap-1.5">
-            <span className="text-2xl font-medium md:text-4xl">
+            <button
+              type="button"
+              {...getFieldProps('title')}
+              className={cn(
+                getFieldProps('title').className,
+                'w-fit text-2xl font-medium md:text-4xl'
+              )}
+            >
               {getText('title')}
-            </span>
+            </button>
             <span className="relative w-fit text-base text-muted-foreground md:text-lg">
-              <span
-                className={cn(
-                  'rounded-md outline-2 outline-offset-4 outline-transparent transition-[outline-color] duration-200',
-                  isSelecting && 'outline-text/60'
-                )}
-              >
-                {delivery}
-              </span>
+              <button type="button" {...getFieldProps('delivery')}>
+                {getText('delivery')}
+              </button>
               <MousePointer2
                 className={cn(
                   'absolute -inset-e-4 -bottom-4 size-5 fill-foreground text-background transition-all duration-500 motion-reduce:transition-none',
-                  isSelecting
+                  isPointing
                     ? 'opacity-100'
                     : 'translate-x-24 translate-y-20 opacity-0'
                 )}
@@ -106,6 +110,11 @@ export const PagePreview: FC<PagePreviewProps> = ({
             color="text"
             size="lg"
             isFullWidth
+            onClick={() => onSelectField('payment.submit')}
+            className={cn(
+              'outline-2 outline-offset-4 outline-transparent',
+              selectedField === 'payment.submit' && 'outline-text/60'
+            )}
           >
             {getText('payment.submit')}
           </Button>
@@ -113,13 +122,15 @@ export const PagePreview: FC<PagePreviewProps> = ({
 
         <span
           className={cn(
-            'absolute inset-e-3 bottom-3 hidden rounded-lg border border-neutral/20 bg-card px-2.5 py-1 text-xs text-muted-foreground transition-opacity duration-300 md:block',
-            isSelecting ? 'opacity-100' : 'opacity-0'
+            'absolute inset-e-3 items-center gap-1.5 rounded-lg border border-neutral/20 bg-card px-2.5 py-1 text-xs text-muted-foreground transition-opacity duration-300 max-md:top-12 md:bottom-3',
+            isPublished ? 'flex' : 'hidden md:flex',
+            selectedField || isPublished ? 'opacity-100' : 'opacity-0'
           )}
         >
-          {selectHint}
+          {isPublished && <Check className="size-3.5" />}
+          {isPublished ? publishedLabel : selectHint}
         </span>
-      </div>
+      </BrowserFrame>
     </div>
   );
 };

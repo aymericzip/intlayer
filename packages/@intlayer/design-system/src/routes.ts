@@ -269,6 +269,7 @@ export const getAppOnboardingFlowAbsoluteRoute = (
 // ============================================================
 export const Website_Home_Path = '/' as const;
 export const Website_Studio_Path = '/studio' as const;
+export const Website_CMS_Path = '/cms' as const;
 export const Website_TMS_Path = '/tms' as const;
 export const Website_Translate_Path = '/translate' as const;
 export const Website_Markdown_Path = '/markdown' as const;
@@ -303,6 +304,7 @@ export const Website_Doc_SelfHosting_Path = '/doc/self-hosting' as const;
 export const Website_Doc_Database_Path = '/doc/concept/database' as const;
 export const Website_Doc_Analytics_Path = '/doc/concept/analytics' as const;
 export const Website_Doc_Variants_Path = '/doc/concept/variants' as const;
+export const Website_Doc_ABTesting_Path = '/doc/concept/ab-testing' as const;
 export const Website_Doc_FeatureFlags_Path =
   '/doc/concept/feature-flags' as const;
 export const Website_Doc_Markdown_Path =
@@ -404,6 +406,7 @@ export const Website_Contributors_Path = '/contributors' as const;
 export const Website_Home = `${Website_Origin}${Website_Home_Path}` as const;
 export const Website_Studio =
   `${Website_Origin}${Website_Studio_Path}` as const;
+export const Website_CMS = `${Website_Origin}${Website_CMS_Path}` as const;
 export const Website_TMS = `${Website_Origin}${Website_TMS_Path}` as const;
 export const Website_Translate =
   `${Website_Origin}${Website_Translate_Path}` as const;

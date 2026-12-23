@@ -1,3 +1,5 @@
+import { Container } from '@intlayer/design-system/container';
+import { CopyButton } from '@intlayer/design-system/copy-button';
 import { CodeBlock, type CodeBlockProps } from '@intlayer/design-system/ide';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC, ReactNode } from 'react';
@@ -14,7 +16,7 @@ type CodePanelProps = {
   className?: string;
 };
 
-/** Bordered code sample with a mono file label. */
+/** Code sample to copy, with a mono file label. */
 export const CodePanel: FC<CodePanelProps> = ({
   label,
   code,
@@ -23,10 +25,11 @@ export const CodePanel: FC<CodePanelProps> = ({
   isFlat = false,
   className,
 }) => (
-  <div
+  <Container
+    roundedSize={isFlat ? 'none' : 'lg'}
+    border={!isFlat}
     className={cn(
-      'flex min-w-0 flex-col overflow-hidden bg-background',
-      !isFlat && 'rounded-xl border border-text/10',
+      'min-w-0 overflow-hidden border-text/10 bg-background',
       className
     )}
   >
@@ -35,11 +38,12 @@ export const CodePanel: FC<CodePanelProps> = ({
       <span className="truncate font-mono text-xs text-muted-foreground">
         {label}
       </span>
+      <CopyButton content={code} className="ms-auto -me-2" />
     </div>
-    <div className="min-w-0 overflow-x-auto px-4 py-3">
+    <div dir="ltr" className="min-w-0 overflow-x-auto px-4 py-3 text-left">
       <CodeBlock lang={lang} className="text-sm">
         {code}
       </CodeBlock>
     </div>
-  </div>
+  </Container>
 );
