@@ -1,12 +1,12 @@
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, Fragment, type ReactNode } from 'react';
+import { highlightCommand } from '~/components/ProductLanding/highlight/highlightCommand';
 import { HighlightedTokens } from '~/components/ProductLanding/highlight/HighlightedCode';
 import {
   type HighlightedLine,
   sliceLine,
 } from '~/components/ProductLanding/highlight/highlightedLine';
-import { useHighlightedLines } from '~/components/ProductLanding/highlight/useHighlightedLines';
 
 type CommandLineProps = {
   command: string;
@@ -40,12 +40,7 @@ export const CommandLine: FC<CommandLineProps> = ({
   className,
   children,
 }) => {
-  const { elementRef, highlightedLines } = useHighlightedLines<HTMLElement>(
-    command,
-    'bash'
-  );
-  const [line] = highlightedLines ?? [];
-  const words = getCommandWords(command, line ?? [{ content: command }]);
+  const words = getCommandWords(command, highlightCommand(command));
 
   return (
     <div
@@ -55,10 +50,7 @@ export const CommandLine: FC<CommandLineProps> = ({
       <span aria-hidden className="py-1 text-muted-foreground select-none">
         $
       </span>
-      <code
-        ref={elementRef}
-        className="shiki min-w-0 flex-1 py-1 text-left wrap-break-word text-foreground"
-      >
+      <code className="shiki min-w-0 flex-1 py-1 text-left wrap-break-word text-foreground">
         {words.map(({ text, tokens }, index) => (
           // Breaks between the words only, never inside a flag
           // oxlint-disable-next-line react/no-array-index-key -- words may repeat

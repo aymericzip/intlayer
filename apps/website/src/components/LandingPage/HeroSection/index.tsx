@@ -1,7 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useCopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
-import { CodeBlock } from '@intlayer/design-system/ide';
 import {
   External_Github,
   Website_Doc_Path,
@@ -12,6 +11,8 @@ import type { FC } from 'react';
 import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { Link } from '~/components/Link/Link';
+import { highlightCommand } from '~/components/ProductLanding/highlight/highlightCommand';
+import { HighlightedTokens } from '~/components/ProductLanding/highlight/HighlightedCode';
 import { useRevalidatedValue } from '~/hooks/useRevalidatedValue';
 import { revalidateLatestVersion } from '~/serverFunctions/latestVersion';
 import packageJSON from '../../../../package_mock.json' with { type: 'json' };
@@ -20,6 +21,8 @@ import { TechLogos } from './TechLogos';
 import { TypewriterTitle } from './TypewriterTitle';
 
 const SHOW_WHATS_NEW = true;
+
+const INIT_COMMAND = 'npx intlayer init';
 
 export const HeroSection: FC = () => {
   const {
@@ -34,7 +37,7 @@ export const HeroSection: FC = () => {
     copyButton,
   } = useIntlayer('hero-section');
 
-  const { isCopied, copy } = useCopyToClipboard('npx intlayer init');
+  const { isCopied, copy } = useCopyToClipboard(INIT_COMMAND);
   // Bundled version renders first; refreshed from GitHub once the page is idle
   const latestVersion = useRevalidatedValue(
     packageJSON.version,
@@ -97,12 +100,9 @@ export const HeroSection: FC = () => {
             style={{ animationDelay: '0.7s' }}
           >
             <ChevronRight className="size-6 shrink-0 text-neutral" />
-            <CodeBlock
-              className="justify-left min-w-0 flex-1 overflow-x-auto ps-6 text-sm whitespace-nowrap sm:text-base"
-              lang="bash"
-            >
-              npx intlayer init
-            </CodeBlock>
+            <code className="shiki min-w-0 flex-1 scrollbar-none overflow-x-auto ps-6 text-sm whitespace-nowrap sm:text-base">
+              <HighlightedTokens tokens={highlightCommand(INIT_COMMAND)} />
+            </code>
             <Button
               variant="hoverable"
               color="neutral"
