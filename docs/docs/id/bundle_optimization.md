@@ -59,7 +59,7 @@ Solusi i18n menambah ukuran bundle Anda melalui lima cara. Intlayer menangani ma
 
 2. **Konten dari halaman dan locale lain.** Rata-rata library i18n berukuran 5 KB hingga 25 KB, sedangkan konten teks dari sebuah halaman dalam JS chunk berukuran 20 KB hingga 60 KB. Biaya sebenarnya adalah kebocoran konten (content leakage): aplikasi dengan 10 halaman dalam 10 bahasa dapat mengirimkan konten 100 halaman padahal yang dibutuhkan hanyalah **satu** halaman. Intlayer mentransformasi kode Anda pada waktu build (plugin Babel / SWC / Vite) untuk hanya memuat konten dari halaman saat ini dalam bahasa saat ini.
 
-   ![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+   ![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    Grafik memperkirakan biaya tersebut untuk 1 hingga 10 halaman dalam 1 hingga 10 bahasa, dengan sekitar 30 KB teks per halaman. Dynamic import menghilangkan sumbu bahasa, konten per komponen menghilangkan sumbu halaman, dan hanya kombinasi keduanya yang menjaga payload tetap datar.
 

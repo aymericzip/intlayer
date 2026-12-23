@@ -27,7 +27,7 @@ author: aymericzip
 
 # next-intl מול @intlayer/next-intl: אותו ה-API, חבילת קוד (Bundle) שונה
 
-![next-intl מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-intl_vs_intlayer-next-intl.svg?raw=true)
 
 `@intlayer/next-intl` הוא מתאם תאימות (compat adapter): הוא חושף את ה-API המוכר של `next-intl` (כגון `useTranslations`, ‏`getTranslations`, ‏`useLocale`, ‏`t.rich()`, צורות רבים ב-ICU, ‏`NextIntlClientProvider`...) ומגיש אותו מתוך מילונים שקומפלו על ידי Intlayer. קוד האפליקציה אינו משתנה, אך ה-bundle משתנה באופן משמעותי.
 
@@ -183,13 +183,13 @@ style="border:none;"
 
 ## מדוע המספרים משתנים
 
-![קומפיילר Intlayer מחלץ תוכן מקומפוננטות](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![קומפיילר Intlayer מחלץ תוכן מקומפוננטות](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 שום דבר בקומפוננטה עצמה לא השתנה, ולכן השיפורים נובעים במלואם מהגורם שאליו `useTranslations` קשורה.
 
 **עם `next-intl`**, הקישור נעשה דרך ה-provider. ‏`NextIntlClientProvider` מקבל את כל אובייקט ה-`messages` עבור השפה; כל קריאת `useTranslations("about")` קוראת ממנו. ה-bundler רואה קומפוננטה שמייבאת hook יחיד הקורא מ-context אחד, ואינו יכול לדעת שנעשה שימוש רק בענף של `about`. כל הנתיבים חולקים את אותו אובייקט הודעות, ולכן דליפת הדפים עומדת על כ-90% עד שמפצלים את הקבצים ידנית, והבזבוז גדל בשני הצירים במקביל:
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 ```bash
 .

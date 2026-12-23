@@ -105,7 +105,7 @@ GT, T3 Code के स्टार्टअप पथ पर सात पैक
 
 बेंचमार्क में यह सबसे भारी रनटाइम है: react-i18next का दोगुना, Lingui से दस गुना से भी ज़्यादा।
 
-[![केवल i18n लाइब्रेरी की रनटाइम लागत (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.webp?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
+[![केवल i18n लाइब्रेरी की रनटाइम लागत (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.svg?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
 
 ### टेक्स्ट लाइब्रेरी से भारी है
 
@@ -143,7 +143,7 @@ export const startup = Promise.all([
 
 इरादा अच्छा है: कोई अंग्रेज़ी की झलक नहीं चाहता। लेकिन पहले फ़्रेम से पहले, एक अंग्रेज़ी यूज़र 39 KB का i18n डाउनलोड करता है। एक फ़्रेंच यूज़र: **370 KB**।
 
-![पहले पेंट से पहले डाउनलोड हुआ i18n JavaScript, वेब ऐप (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.webp?raw=true)
+![पहले पेंट से पहले डाउनलोड हुआ i18n JavaScript, वेब ऐप (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.svg?raw=true)
 
 यह एक फ़्रेंच यूज़र के लिए पहले फ़्रेम से पहले **+18% gzipped JavaScript** है।
 
@@ -153,7 +153,7 @@ export const startup = Promise.all([
 
 तो उन 331 KB में क्या है? मैंने 10,298 फ़्रेंच एंट्री में से हर एक को उन JavaScript चंक्स से मिलाया जिनमें उसका अंग्रेज़ी स्रोत है:
 
-![T3 Code के फ़्रेंच कैटलॉग की 10,298 स्ट्रिंग किसे चाहिए?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.webp?raw=true)
+![T3 Code के फ़्रेंच कैटलॉग की 10,298 स्ट्रिंग किसे चाहिए?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.svg?raw=true)
 
 **स्टार्टअप पर केवल 35% इस्तेमाल होती हैं। 63% उन स्क्रीन के लिए हैं जो आपने अभी खोली ही नहीं**: थ्रेड व्यू (1,014 स्ट्रिंग), पैनल लेआउट कंट्रोल (630), कनेक्शन सेटिंग्स (510), "add provider" डायलॉग (392)… और 177 स्ट्रिंग क्लाइंट द्वारा बिल्कुल इस्तेमाल नहीं होतीं।
 
@@ -185,7 +185,7 @@ GT रनटाइम पर अंग्रेज़ी को हैश कर
 
 एक फ़्रेंच यूज़र हर स्ट्रिंग दो बार डाउनलोड करता है: कंपोनेंट्स के अंदर अंग्रेज़ी में, कैटलॉग में फ़्रेंच में।
 
-![कंटेंट बनाम लाइब्रेरी बनाम ICU पार्सर, वेब स्टार्टअप (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.webp?raw=true)
+![कंटेंट बनाम लाइब्रेरी बनाम ICU पार्सर, वेब स्टार्टअप (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.svg?raw=true)
 
 स्टार्टअप पर सबके लिए **39 KB अंग्रेज़ी** (162 KB raw)। उसके ऊपर **331 KB फ़्रेंच**। इसके मुकाबले, लाइब्रेरी का बाकी पूरा हिस्सा 32 KB है। वज़न कंटेंट में है।
 
@@ -243,7 +243,7 @@ T3 Code के पैच करने तक GT हर रेंडर पर �
 
 मैंने इसे बेंचमार्क किया: `react-dom/server` से 2,000 पैराग्राफ़ रेंडर किए, दोनों तरीकों में फ़्रेंच आउटपुट एक जैसा।
 
-![2,000 अनूदित पैराग्राफ़ रेंडर करना: सादा JSX 1.1 ms बनाम T कंपोनेंट 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.webp?raw=true)
+![2,000 अनूदित पैराग्राफ़ रेंडर करना: सादा JSX 1.1 ms बनाम T कंपोनेंट 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.svg?raw=true)
 
 लगभग **प्रति `<T>` 16 µs, सादे JSX से लगभग 30 गुना।** यह विनाशकारी नहीं है: `<T>` लोकेल, params और चिल्ड्रन पर मेमोइज़ करता है, T3 Code React Compiler के साथ बिल्ड करता है जो इसका एक हिस्सा छोड़ देता है, और ऐप इस्तेमाल करने लायक रहता है। यह एक ऊपरी सीमा है: पहला रेंडर, या ऐसा री-रेंडर जिसमें चिल्ड्रन बदले हों।
 
@@ -275,7 +275,7 @@ const CATALOGS = {
 
 लेज़ी `require()` यह देर करता है कि वे कब _चलते_ हैं, लेकिन वे _शिप_ फिर भी होते हैं: Metro कोड स्प्लिट नहीं करता, इसलिए सभी नौ कैटलॉग ऐप में हैं।
 
-![T3 Code के iOS बंडल के अंदर अनुवाद कैटलॉग](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.webp?raw=true)
+![T3 Code के iOS बंडल के अंदर अनुवाद कैटलॉग](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.svg?raw=true)
 
 - **JavaScript बंडल का 21.7%** (22.4 MB में से 4.86 MB) अनुवाद हैं।
 - Hermes बाइटकोड के रूप में, **+3.61 MB** (28.53 → 32.14 MB)। मैंने जाँचने के लिए इसे उनके साथ और उनके बिना बनाया।
@@ -338,13 +338,13 @@ throw new Error(msg("Connection lost"));
 
 `gt-react` एक साल पहले 3,300 साप्ताहिक डाउनलोड से पिछले हफ़्ते **443,000** पर पहुँच गया:
 
-[![gt-react के साप्ताहिक npm डाउनलोड](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.webp?raw=true)](https://www.npmjs.com/package/gt-react)
+[![gt-react के साप्ताहिक npm डाउनलोड](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.svg?raw=true)](https://www.npmjs.com/package/gt-react)
 
 बिज़नेस मॉडल? AI अनुवाद बेचना। और उनका CLI केवल GT की कुंजी (`GT_API_KEY`) लेता है। अपनी OpenAI या Anthropic कुंजी इस्तेमाल करने का कोई विकल्प नहीं।
 
 लेकिन ज़ूम आउट कीजिए। पिछले बारह महीनों में react-i18next लगभग **700 मिलियन** बार डाउनलोड हुआ। `gt-react`: **3.4 मिलियन**। दो सौ गुना कम।
 
-![पिछले 12 महीनों में npm डाउनलोड](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.webp?raw=true)
+![पिछले 12 महीनों में npm डाउनलोड](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.svg?raw=true)
 
 फ़ंडिंग अनुवाद सेवा पर एक दाँव है। क्या SDK टिकता है, यह अलग सवाल है। T3 Code अब तक का सबसे बड़ा सार्वजनिक जवाब है।
 
@@ -463,7 +463,7 @@ Intlayer के कंपाइलर के साथ बिल्ड 33 से
 <Columns>
   <Column className="flex flex-col justify-between">
 
-[![पहले पेंट से पहले i18n बाइट्स, वेब ऐप (gzip): General Translation बनाम Intlayer, अंग्रेज़ी और फ़्रेंच यूज़र](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.webp?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
+[![पहले पेंट से पहले i18n बाइट्स, वेब ऐप (gzip): General Translation बनाम Intlayer, अंग्रेज़ी और फ़्रेंच यूज़र](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.svg?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
 
 _पहले पेंट से पहले i18n बाइट्स, वेब ऐप (gzip)_
 
@@ -487,7 +487,7 @@ Intlayer भी परफ़ेक्ट नहीं है। इस समस
 
 निष्पक्ष रहें तो GT अभी नया है। नए पैसे और AI जो बदल रहा है, उसके साथ SDK बेहतर हो सकता है। बिज़नेस के लिहाज़ से $27M प्रभावशाली है, localization tooling के सबसे बड़े राउंड्स में से एक:
 
-![Localization tooling में फ़ंडिंग राउंड्स: Smartling $160M, Lokalise $50M, Weglot €45M, Smartcat $43M, General Translation $27M, Lingo.dev $4.2M](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.webp?raw=true)
+![Localization tooling में फ़ंडिंग राउंड्स: Smartling $160M, Lokalise $50M, Weglot €45M, Smartcat $43M, General Translation $27M, Lingo.dev $4.2M](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.svg?raw=true)
 
 मुझे लगता है GT ने पैसे को SDK से आगे रखा। और आज translation बेचना एक अजीब बिज़नेस मॉडल है, जब कोई भी AI मॉडल आपकी strings का अनुवाद कर सकता है (फिर से, Intlayer की CLI आपकी अपनी AI provider key पर चलती है)।
 

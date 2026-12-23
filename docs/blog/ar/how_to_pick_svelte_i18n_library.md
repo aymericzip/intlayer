@@ -93,7 +93,7 @@ author: aymericzip
 
 يقدّر الرسم البياني الـ payload لتطبيق نظري من 1 إلى 10 صفحات، مترجم إلى 1 إلى 10 لغات، مع نحو 30 KB من النص لكل صفحة.
 
-![تسرّب المحتوى النظري حسب البنية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![تسرّب المحتوى النظري حسب البنية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 يقع `svelte-i18n` افتراضيًا في الزاوية العليا اليسرى: يمنحك `register("fr", () => import("./fr.json"))` تحميلًا ديناميكيًا لكل لغة، لكن كتالوج اللغة كائن واحد، وتحميله يحمّل نصوص كل الصفحات. ويسلك Paraglide الطريق المعاكس: كل رسالة export مستقل، فيزيل الـ tree-shaking محور الصفحات، لكن لا يوجد تحميل لكل لغة. ويعالج Intlayer محور الصفحات عبر تعريفات لكل مكوّن، ومحور اللغات عبر الاستيراد الديناميكي.
 
@@ -103,7 +103,7 @@ author: aymericzip
 
 ## المكتبات المرشحة
 
-![منظومة مكتبات i18n في Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![منظومة مكتبات i18n في Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | المكتبة           | نموذج المحتوى                      | أنواع المفاتيح         | صيغة الرسائل                | حجم المكتبة (gzip) |
 | :---------------- | :--------------------------------- | :--------------------- | :-------------------------- | :----------------- |

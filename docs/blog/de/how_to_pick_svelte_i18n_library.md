@@ -93,7 +93,7 @@ Zwei strukturelle Entscheidungen erklären den größten Teil des Bundle-Untersc
 
 Die Grafik schätzt die Payload für eine theoretische App mit 1 bis 10 Seiten, übersetzt in 1 bis 10 Locales, mit etwa 30 KB Text pro Seite.
 
-![Theoretisches Content-Leakage je nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretisches Content-Leakage je nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `svelte-i18n` liegt standardmäßig oben links: `register("fr", () => import("./fr.json"))` liefert dynamisches Laden pro Locale, aber ein Locale-Katalog ist ein einziges Objekt, und wer ihn lädt, lädt die Texte aller Seiten. Paraglide geht den umgekehrten Weg: Jede Nachricht ist ein eigener Export, daher entfernt Tree-Shaking die Seitenachse, aber es gibt kein Laden pro Locale. Intlayer behandelt die Seitenachse über Deklarationen pro Komponente und die Locale-Achse über dynamische Imports.
 
@@ -103,7 +103,7 @@ Wenn Ihre Antwort auf Frage 3 „viele Seiten“ lautete, gewichten Sie diesen A
 
 ## Die Kandidaten
 
-![Ökosystem der Svelte-i18n-Bibliotheken](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ökosystem der Svelte-i18n-Bibliotheken](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Bibliothek        | Content-Modell                       | Schlüsseltypen                 | Nachrichtenformat             | Bibliotheksgröße (gzip) |
 | :---------------- | :----------------------------------- | :----------------------------- | :---------------------------- | :---------------------- |

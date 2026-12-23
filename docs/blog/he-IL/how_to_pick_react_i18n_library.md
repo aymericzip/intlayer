@@ -99,7 +99,7 @@ React אינה מגיעה עם פרימיטיב i18n מובנה. הספרייה 
 
 התרשים שלהלן מעריך את ה-payload של אפליקציה תיאורטית בעלת 1 עד 10 עמודים, המתורגמת ל-1 עד 10 שפות, עם כ-30 KB של טקסט לכל עמוד.
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 תוכן מרוכז עם ייבוא סטטי גדל בשני הצירים: 10 עמודים כפול 10 שפות שווים 300 KB של טקסט בכל עמוד. ייבוא דינמי מסיר את ציר השפות. תיחום (Scoping) מסיר את ציר העמודים. רק השילוב של שניהם שומר על גודל קבוע ושטוח.
 
@@ -115,7 +115,7 @@ React אינה מגיעה עם פרימיטיב i18n מובנה. הספרייה 
 
 <iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=2081&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-![אקוסיסטם של ספריות React i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![אקוסיסטם של ספריות React i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | ספרייה                  | מודל תוכן                        | טיפוסים למפתחות                    | פורמט הודעות                | גודל ספרייה (gzip) |
 | :---------------------- | :------------------------------- | :--------------------------------- | :-------------------------- | :----------------- |

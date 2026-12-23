@@ -29,7 +29,7 @@ author: aymericzip
 
 # i18next VS @intlayer/i18next: Aynı API, Farklı Paket Boyutu
 
-![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/i18next_vs_intlayer-i18next.svg?raw=true)
 
 `@intlayer/i18next`, `@intlayer/react-i18next` ve `@intlayer/next-i18next` uyumluluk bağdaştırıcılarıdır. Kodunuzun zaten kullanmakta olduğu `i18next` API'sini (`useTranslation`, `t()`, `<Trans>`, `i18n.changeLanguage()`, `getFixedT`, `serverSideTranslations`...) doğrudan sunar ve Intlayer tarafından derlenen sözlüklerden besler. Bileşenleriniz değişmez; yalnızca altlarındaki çalışma zamanı (runtime) değişir.
 
@@ -176,7 +176,7 @@ style="border:none;"
 
 ## Rakamların Değişme Sebebi
 
-![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 `components/` klasöründeki kodlar hiç değişmedi; tüm kazanımlar `useTranslation` fonksiyonunun neye bağlandığından kaynaklanmaktadır.
 
@@ -196,7 +196,7 @@ style="border:none;"
 
 Örneğin içerdiği her şey her sayfaya gönderilir ve israf iki eksende büyür, sayfalar ve diller:
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 **`@intlayer/next-i18next` ile** binding sözlüğün kendisidir. İçerik kuralı her namespace dosyasını bir sözlüğe dönüştürür; optimizasyon adımı bileşene, adını verdiği sözlüğü bundler'ın izleyip sayfa ve locale bazında bölebileceği bir import olarak verir.
 

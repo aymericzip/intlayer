@@ -72,7 +72,7 @@ const AppContent = () => {
 
 Intlayer は、CMS / ビジュアルエディタのコンテキストでビジュアルエディタのセレクタをレンダリングできるようにするために、IntlayerNode を挿入します。
 
-![ビジュアルエディタのデモ](https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/visual_editor.gif?raw=true)
+![ビジュアルエディタのデモ](https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/visual_editor.webp?raw=true)
 
 IntlayerNode は、拡張された React/Vue/Preact/Solid/Angular/Svelte/Lit/Vanilla ノードですが、ベースとなるプリミティブノードのプロパティにアクセスすることも可能です。
 

@@ -72,7 +72,7 @@ const AppContent = () => {
 
 Intlayer insère un IntlayerNode pour pouvoir afficher les sélecteurs de l'éditeur visuel dans le contexte du CMS / Éditeur Visuel.
 
-![Démo de l'éditeur visuel](https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/visual_editor.gif?raw=true)
+![Démo de l'éditeur visuel](https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/visual_editor.webp?raw=true)
 
 Un IntlayerNode est un nœud React/Vue/Preact/Solid/Angular/Svelte/Lit/Vanilla enrichi, mais il permet aussi d'accéder aux propriétés du nœud primitif de base.
 

@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: Welche i18n-Bibliothek für Next.js im Jahr 2026?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 Alle drei Bibliotheken übersetzen eine Next.js-16-App mit App Router, inklusive Server Components und `proxy.ts`. Sie unterscheiden sich darin, wo die Inhalte liegen, wie viel davon beim Browser ankommt und wie viel Typisierung und Aufteilung Sie selbst verdrahten müssen.
 
@@ -87,7 +87,7 @@ Wichtige Kennzahlen (gzip):
 
 „Leak anderer Seiten“ ist der Anteil der übersetzten Inhalte einer Seite, der zu anderen Routen gehört. „Leak anderer Locales“ ist der Anteil, der in anderen Sprachen geschrieben ist. Bei einer App mit 10 Seiten und 10 Locales heißt „alles ausliefern“, dass ein Besuch bis zu 100-mal so viele Inhalte herunterlädt, wie er rendert.
 
-![Theoretisches Content-Leakage je nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretisches Content-Leakage je nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl und next-i18next**: Mit im Layout geladenen Nachrichten gehören etwa 90% der Inhalte, die eine Seite erhält, zu anderen Seiten. Scoping pro Route entfernt sie (`pick` vor `NextIntlClientProvider`, Namespaces bei next-i18next), aber nichts erzwingt es. Eine gemeinsam genutzte Komponente, die einen `common`-Schlüssel liest, macht `common` zu einer Abhängigkeit jeder Route.
 - **next-i18next mit dynamischem Laden** lieferte in diesem Durchlauf weiterhin 50% Inhalte aus anderen Locales aus. Rufen Sie im Layout `getResources(i18n, namespaces, languages)` mit expliziten Argumenten auf: Ohne sie wird jede Sprache ins HTML serialisiert.

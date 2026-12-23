@@ -28,7 +28,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1617s
 
 <iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1617&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-![next-intl מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-intl_vs_intlayer.svg?raw=true)
 
 `next-intl` היא ספריית ה-i18n הפופולרית ביותר עבור Next.js. Intlayer היא חלופה מבוססת קומפיילר עם תוכן מבודד ברמת הקומפוננטה. שתיהן מאפשרות בינאום מלא ביישומי App Router. השאלה המרכזית היא מה העלות שכל אחת מהן גובה ברגע שהאפליקציה נבנית לפרודקשן.
 
@@ -170,8 +170,6 @@ style="border:none;"
 
 ## מדוע הפער? קטלוגים מרכזיים לעומת מילונים מקומפלים
 
-![קטלוגים מרוכזים לעומת מילונים לפי קומפוננטה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/project_stucture_18n_vs_intlayer.png?raw=true)
-
 `next-intl` פועלת לפי המודל הקלאסי: קובץ JSON אחד לכל שפה, הנטען ב-`getRequestConfig`, מוזן ל-`NextIntlClientProvider`, ונקרא דרך `t("namespace.key")`.
 
 ```bash
@@ -195,7 +193,7 @@ style="border:none;"
 
 המחיר של אי-ביצוע אופטימיזציה זו גדל בשני צירים במקביל:
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Intlayer הופכת את כיוון האחריות. התוכן מוגדר בצמוד לקומפוננטה:
 

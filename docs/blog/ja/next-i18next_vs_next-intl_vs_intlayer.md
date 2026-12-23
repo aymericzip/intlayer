@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer：2026年、Next.jsで選ぶべきi18nライブラリは？
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 3つのライブラリはいずれも、サーバーコンポーネントや`proxy.ts`を含めて、Next.js 16のApp Routerアプリを翻訳できます。違いは、コンテンツをどこに置くか、そのうちどれだけがブラウザに届くか、そして型付けと分割をどこまで自分で組み込む必要があるか、という点にあります。
 
@@ -87,7 +87,7 @@ Intlayerの制約：ビルドプラグインが必要で、エコシステムが
 
 「他ページの漏れ」は、ページ上の翻訳コンテンツのうち他のルートに属するものの割合です。「他ロケールの漏れ」は、他の言語で書かれたものの割合です。10ページ・10ロケールのアプリですべてを送ると、1回の訪問で、実際にレンダリングする量の最大100倍のコンテンツをダウンロードすることになります。
 
-![アーキテクチャ別の理論上のコンテンツ漏れ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![アーキテクチャ別の理論上のコンテンツ漏れ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intlとnext-i18next**：メッセージをレイアウトで読み込むと、ページが受け取るコンテンツの約90%が他のページのものになります。ルートごとにスコープを絞れば（`NextIntlClientProvider`の前に`pick`、next-i18nextでは名前空間）これを取り除けますが、それを強制する仕組みはありません。共有コンポーネントが`common`のキーを1つ読むだけで、`common`はすべてのルートの依存になります。
 - **動的読み込みのnext-i18next**は、今回の計測でも他ロケールのコンテンツを50%送っていました。レイアウトでは`getResources(i18n, namespaces, languages)`を明示的な引数付きで呼び出してください。引数がないと、すべての言語がHTMLにシリアライズされます。

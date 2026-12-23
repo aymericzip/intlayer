@@ -59,7 +59,7 @@ Bir i18n çözümü, paketinizin (bundle) boyutunu beş farklı şekilde artır�
 
 2. **Diğer sayfalardan ve yerel ayarlardan (locales) gelen içerik.** Ortalama bir i18n kütüphanesi 5 KB ile 25 KB ağırlığındadır, oysa bir JS parçasındaki (chunk) bir sayfanın metin içeriği 20 KB ile 60 KB tutar. Asıl maliyet içerik sızıntısıdır: 10 dilde 10 sayfalı bir uygulama, yalnızca **tek bir** sayfaya ihtiyaç duyulduğunda 100 sayfalık içerik gönderebilir. Intlayer, yalnızca geçerli dildeki geçerli sayfanın içeriğini yüklemek için derleme zamanında (Babel / SWC / Vite eklentileri) kodunuzu dönüştürür.
 
-   ![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+   ![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    Grafik, sayfa başına yaklaşık 30 KB metin içeren 1 ila 10 dildeki 1 ila 10 sayfa için bu maliyeti tahmin eder. Dinamik içe aktarmalar dil eksenini kaldırır, bileşen bazında içerik sayfa eksenini kaldırır ve yalnızca ikisinin kombinasyonu yükü sabit tutar.
 

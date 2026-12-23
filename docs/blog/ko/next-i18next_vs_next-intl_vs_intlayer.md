@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: 2026년 Next.js i18n 라이브러리, 무엇을 고를까?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 세 라이브러리 모두 서버 컴포넌트와 `proxy.ts`를 포함해 Next.js 16 App Router 앱을 번역할 수 있습니다. 차이는 콘텐츠를 어디에 두는지, 그중 얼마나 브라우저에 도달하는지, 그리고 타입 지정과 분할을 얼마나 직접 연결해야 하는지에 있습니다.
 
@@ -87,7 +87,7 @@ Intlayer의 한계: 빌드 플러그인이 필요하고, 생태계가 더 작으
 
 "다른 페이지 누출"은 한 페이지의 번역 콘텐츠 중 다른 라우트에 속한 비율입니다. "다른 로케일 누출"은 다른 언어로 쓰인 콘텐츠의 비율입니다. 10개 페이지, 10개 로케일 앱에서 모든 것을 전송하면, 한 번 방문할 때 렌더링하는 콘텐츠의 최대 100배를 다운로드하게 됩니다.
 
-![아키텍처별 이론적 콘텐츠 누출](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![아키텍처별 이론적 콘텐츠 누출](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl과 next-i18next**: 메시지를 레이아웃에서 로드하면, 페이지가 받는 콘텐츠의 약 90%가 다른 페이지의 것입니다. 라우트별로 범위를 좁히면(`NextIntlClientProvider` 전에 `pick`, next-i18next에서는 네임스페이스) 이를 없앨 수 있지만, 이를 강제하는 장치는 없습니다. 공유 컴포넌트가 `common` 키를 하나 읽기만 해도 `common`은 모든 라우트의 의존성이 됩니다.
 - **동적 로딩을 쓰는 next-i18next**는 이번 실행에서도 다른 로케일 콘텐츠를 50% 전송했습니다. 레이아웃에서 `getResources(i18n, namespaces, languages)`를 명시적인 인자와 함께 호출하세요. 인자가 없으면 모든 언어가 HTML에 직렬화됩니다.

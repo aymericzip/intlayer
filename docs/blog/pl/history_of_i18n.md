@@ -145,7 +145,7 @@ Słowniki znajdowały się w odrębnych plikach JSON oddalonych od komponentów,
 
 W latach 2016-2026 architektura frontendu uległa gruntownemu przeobrażeniu. TypeScript stał się powszechnym standardem, dojrzały architektury oparte na komponentach, bundlery takie jak Webpack, Vite i Turbopack spopularyzowały code splitting, React Server Components przeniosły część renderowania z powrotem na serwer, a kompilatory zaczęły bezpośrednio analizować kod aplikacji.
 
-![Ekosystem bibliotek internacjonalizacji JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ekosystem bibliotek internacjonalizacji JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 Poniższe zakładki ilustrują, jak poszczególne ekosystemy odpowiadały na te wyzwania. W tych środowiskach `react-intlayer` oraz jego odpowiedniki (`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer` i `solid-intlayer`) zapewniają wydajne rozwiązania dopasowane do każdego runtime'u.
 

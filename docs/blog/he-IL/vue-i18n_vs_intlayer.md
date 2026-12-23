@@ -28,6 +28,8 @@ author: aymericzip
 
 # vue-i18n מול Intlayer
 
+![vue-i18n VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/vue-i18n_vs_intlayer.svg?raw=true)
+
 `vue-i18n` היא ספריית ה-i18n המקובלת בעולם ה-Vue. לעומתה, Intlayer היא חלופה מבוססת קומפיילר עם תיחום לפי-רכיב ואינטגרציה ייעודית ל-Vue (`vue-intlayer`). מאמר זה בוחן מה כל אחת עולה לחבילה לאחר בניית האפליקציה.
 
 הנתונים לקוחים מתוך [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom), סוויטת קוד פתוח הבונה את אותה אפליקציה בדיוק בכל אחת מהספריות ומודדת מה הדפדפן מוריד ומבצע בפועל.

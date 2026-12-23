@@ -221,7 +221,7 @@ Con 2 lingue, metà del payload delle traduzioni viene sprecato, in linea con il
 
 Il grafico qui sotto stima il payload di un'app teorica da 1 a 10 pagine in 1 a 10 lingue, con circa 30 KB di testo per pagina. Suddividere il contenuto per route elimina un asse, caricarlo dinamicamente per lingua elimina l'altro, e solo la combinazione dei due mantiene il payload costante. Paraglide copre al massimo il primo asse, mai il secondo.
 
-![Leakage di contenuto teorico per architettura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Leakage di contenuto teorico per architettura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Passare al caricamento dinamico non risolverebbe il problema: disponendo di una funzione per ciascun messaggio, caricare ogni funzione in modalità lazy comporterebbe migliaia di richieste di rete.
 

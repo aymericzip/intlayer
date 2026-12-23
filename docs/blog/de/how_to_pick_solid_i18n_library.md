@@ -78,7 +78,7 @@ Zwei strukturelle Entscheidungen erklären den Großteil der Bundle-Unterschiede
 
 Die Grafik schätzt die Payload für eine theoretische App mit 1 bis 10 Seiten ab, übersetzt in 1 bis 10 Sprachen, mit etwa 30 KB Text pro Seite.
 
-![Theoretischer Content-Leakage nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretischer Content-Leakage nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `@solid-primitives/i18n` kümmert sich um keine dieser beiden Achsen: Sie laden per `createResource` ein Dictionary pro Locale dynamisch nach, der Rest liegt bei Ihnen. `solid-i18next` bietet Namespaces und Lazy-Backends, erzwingt das Mapping jedoch nicht, sodass eine geteilte Komponente, die `common` importiert, dieses zur Abhängigkeit jeder Route macht. Paraglide deckt die Seiten-Achse über Tree-Shaking ab, auch wenn dies im [Solid-Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/solid.md) nicht griff. Intlayer löst dies über komponentenbezogene Deklarationen.
 
@@ -94,7 +94,7 @@ Die Bibliotheksgrößen stammen aus dem [Solid-Benchmark](https://github.com/aym
 
 - [Solid-Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/solid.md)
 
-![Solid i18n-Bibliotheken-Ökosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Solid i18n-Bibliotheken-Ökosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Bibliothek               | Content-Modell                          | Reaktivität bei Sprachwechsel      | Typsicherheit                             | Scoping und Lazy Loading     | Bibliotheksgröße                              |
 | :----------------------- | :-------------------------------------- | :--------------------------------- | :---------------------------------------- | :--------------------------- | :-------------------------------------------- |

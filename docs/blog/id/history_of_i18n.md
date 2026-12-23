@@ -145,7 +145,7 @@ Kamus disimpan dalam file JSON terpusat yang jauh dari komponen yang menampilkan
 
 Antara tahun 2016 dan 2026, arsitektur frontend berubah secara mendasar. TypeScript menjadi standar industri, arsitektur berbasis komponen semakin matang, bundler seperti Webpack, Vite, dan Turbopack memperkenalkan code-splitting, React Server Components mengembalikan rendering ke server, dan compiler mulai menganalisis kode aplikasi.
 
-![Ekosistem Pustaka Internasionalisasi JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ekosistem Pustaka Internasionalisasi JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 Tab berikut menyajikan bagaimana setiap framework dan ekosistem menjawab tantangan ini, mendokumentasikan tanggal rilis, motivasi utama, dan inovasi penting dalam tabel perbandingan. Di seluruh ekosistem ini, `react-intlayer` dan seluruh padanannya (`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer`, dan `solid-intlayer`) merupakan implementasi berkinerja tinggi yang dirancang khusus untuk lingkungan runtime masing-masing.
 

@@ -93,7 +93,7 @@ Dua pilihan struktural menjelaskan sebagian besar perbedaan bundle antar setup:
 
 Grafik ini memperkirakan payload untuk aplikasi teoretis dengan 1 hingga 10 halaman, diterjemahkan ke 1 hingga 10 locale, dengan sekitar 30 KB teks per halaman.
 
-![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n` mendukung sumbu dinamis: `setLocaleMessage` setelah `import()` berarti Anda berhenti mengirim sembilan locale yang tidak dibaca siapa pun. Yang tidak diberikannya adalah sumbu halaman. Katalog sebuah locale adalah satu objek, dan memuatnya berarti memuat teks semua halaman. Di SPA tidak ada yang menyadarinya. Di Nuxt, dengan `@nuxtjs/i18n` dan lebih dari sepuluh halaman, setiap route membawa string dari semua route lain, dua kali: di chunk JS dan di payload SSR.
 
@@ -104,7 +104,7 @@ Grafik ini memperkirakan payload untuk aplikasi teoretis dengan 1 hingga 10 hala
 
 ## Para kandidat
 
-![Ekosistem library i18n Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ekosistem library i18n Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Library        | Model konten                                            | Tipe key                          | Format pesan                              | Ukuran library (gzip)          |
 | :------------- | :------------------------------------------------------ | :-------------------------------- | :---------------------------------------- | :----------------------------- |

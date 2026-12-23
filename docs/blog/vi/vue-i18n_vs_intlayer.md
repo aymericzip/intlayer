@@ -25,6 +25,8 @@ author: aymericzip
 
 # vue-i18n VS Intlayer: Benchmark quốc tế hóa (i18n) cho Vue
 
+![vue-i18n VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/vue-i18n_vs_intlayer.svg?raw=true)
+
 `vue-i18n` là thư viện i18n tham chiếu cho Vue. Intlayer là một giải pháp thay thế dựa trên trình biên dịch, nội dung được giới hạn theo component, với tích hợp Vue (`vue-intlayer`). Bài viết này xem xét chi phí của mỗi thư viện sau khi ứng dụng được build.
 
 Dữ liệu đến từ [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom), một bộ công cụ mã nguồn mở build cùng một ứng dụng với từng thư viện và ghi lại những gì trình duyệt thực sự tải xuống và thực thi.

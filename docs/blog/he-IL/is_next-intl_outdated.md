@@ -149,7 +149,7 @@ export default async function RootLayout({ children, params }) {
 
 הגרף להלן מעריך את נפח הנתונים עבור יישום תיאורטי של 1 עד 10 דפים ב-1 עד 10 שפות, עם כ-30 KB של טקסט לכל דף. טעינה דינמית של הודעות לפי שפה מסירה ציר אחד, חלוקתן לפי נתיב מסירה את הציר השני, ורק השילוב ביניהן שומר על נפח נמוך וקבוע.
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Intlayer פותרת זאת באמצעות ניתוח סטטי: ה-[קומפיילר של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) אורז רק את הטקסטים שנעשה בהם שימוש בפועל באותו נתיב, ומוריד את דליפת הדפים האחרים ל-**0.0%**.
 

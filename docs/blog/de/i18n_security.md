@@ -63,11 +63,11 @@ In beiden Fällen helfen ein von jemandem geprüftes Diff und eine Kontrolle der
 
 Sieben Angriffsvektoren tauchen in i18n-Bibliotheken immer wieder auf. Ich habe sie nach Wahrscheinlichkeit und Auswirkung eingeordnet. Das ist eine Einschätzung, gestützt auf die veröffentlichten Sicherheitshinweise und das Lesen des Codes jeder Bibliothek.
 
-![Risikomatrix mit sieben i18n-Angriffsvektoren nach Wahrscheinlichkeit und Auswirkung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+![Risikomatrix mit sieben i18n-Angriffsvektoren nach Wahrscheinlichkeit und Auswirkung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/risk_matrix.svg?raw=true)
 
 Den wahrscheinlichsten Vektor kann keine Bibliothek beheben: eine Locale, die niemand im Team liest. Die größten Auswirkungen haben eine Locale aus dem Request, die einen Dateipfad oder eine URL erreicht, und Code, der während des Builds läuft.
 
-![Exposition von zehn i18n-Bibliotheken gegenüber den sieben Angriffsvektoren](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+![Exposition von zehn i18n-Bibliotheken gegenüber den sieben Angriffsvektoren](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/exposure_matrix.svg?raw=true)
 
 „Mechanism“ bedeutet, dass die Bibliothek den riskanten Schritt enthält, etwa eine Nachricht als HTML zu rendern, ohne bekannte Lücke. Intlayer ist V1 nicht ausgesetzt. Seine Exposition stammt aus Code zur Build-Zeit, dem optionalen CMS, dem HTML- und Markdown-Rendering und seiner Routing-Middleware.
 
@@ -82,7 +82,7 @@ Aus OSV.dev, das die GitHub Advisory Database spiegelt, für jede Bibliothek und
 | next-intl                                                                                     | 2                   | 2                | 0 / 0           | 2 / 2                   |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0                   | 0                | -               | -                       |
 
-![Veröffentlichte Sicherheitshinweise nach Bibliothek und Schweregrad, Oktober 2024 bis Dezember 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+![Veröffentlichte Sicherheitshinweise nach Bibliothek und Schweregrad, Oktober 2024 bis Dezember 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/advisories_timeline.svg?raw=true)
 
 Die meisten erschienen 2026, darunter sechs Hinweise zu i18next an einem einzigen Tag, dem 22. April.
 
@@ -107,7 +107,7 @@ Keine Hinweise beweisen keine Sicherheit. i18next wird wöchentlich etwa 37 Mill
 
 Eine Lücke behebt jemand, der noch da ist. Für die letzten zwölf Monate, gezählt wurden nur menschliche Commits (keine Bots oder Merges) in den Projekt-Repositories, auf npm veröffentlichte Versionen des Hauptpackages (einschließlich Vorabversionen) und in den letzten 180 Tagen eröffnete Issues:
 
-![Menschliche Commits pro Woche in den letzten 52 Wochen, nach Bibliothek](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
+![Menschliche Commits pro Woche in den letzten 52 Wochen, nach Bibliothek](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/commit_activity.svg?raw=true)
 
 | Bibliothek        | Commits | Tage mit Commit | npm-Releases | Innerhalb von 7 Tagen geschlossene Issues | Median der Tage bis zum Schließen | Letzter Commit |
 | ----------------- | ------- | --------------- | ------------ | ----------------------------------------- | --------------------------------- | -------------- |
@@ -151,7 +151,7 @@ Intlayer installiert den größten Baum, weil Compiler, CLI und Build-Plugins da
 
 Dieselben Daten, pro Faktor von 0 bis 10 bewertet und dann gewichtet: Reaktionsfähigkeit 25%, Angriffsfläche 20%, Sicherheitshinweise der letzten 12 Monate 15%, Lieferkette 15%, Verbreitung 15%, Bus-Faktor 10%. Die Gewichte habe ich gewählt, andere Gewichte ergeben eine andere Reihenfolge.
 
-![Sicherheits-Entscheidungsmatrix für zehn i18n-Bibliotheken: sechs Faktoren von 0 bis 10 und eine gewichtete Gesamtnote](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+![Sicherheits-Entscheidungsmatrix für zehn i18n-Bibliotheken: sechs Faktoren von 0 bis 10 und eine gewichtete Gesamtnote](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/decision_matrix.svg?raw=true)
 
 FormatJS liegt vorn: keine Sicherheitshinweise, sechs installierte Packages und schnelle Bearbeitung von Issues. Intlayer führt bei der Reaktionsfähigkeit und verliert Punkte bei Angriffsfläche, Verbreitung und Bus-Faktor. i18next landet wegen seiner 13 Hinweise in den letzten 12 Monaten auf dem letzten Platz, obwohl jeder vor der Veröffentlichung behoben war.
 

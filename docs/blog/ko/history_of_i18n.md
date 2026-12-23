@@ -145,7 +145,7 @@ Jan Mühlemann은 고차 컴포넌트(`withTranslation`)와 React Context를 도
 
 2016년부터 2026년 사이 프론트엔드 아키텍처는 비약적으로 발전했습니다. TypeScript가 사실상의 표준이 되었고, 컴포넌트 기반 아키텍처가 정착되었으며, Webpack, Vite, Turbopack을 통한 세밀한 코드 분할이 보편화되었습니다. React Server Components는 렌더링 일부를 다시 서버로 되돌렸고, 컴파일러가 애플리케이션 코드를 직접 분석하기 시작했습니다.
 
-![JavaScript 국제화 라이브러리 생태계 변천사](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![JavaScript 국제화 라이브러리 생태계 변천사](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 다음 탭에서는 각 프레임워크 생태계가 이러한 흐름에 발맞추어 어떻게 발전해왔는지를 정리합니다. 이들 생태계 전반에서 `react-intlayer` 및 동등한 패키지들(`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer`, `solid-intlayer`)은 각 런타임 환경에 맞춤 설계된 고성능 구현체를 제공합니다.
 

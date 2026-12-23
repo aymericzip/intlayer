@@ -26,6 +26,8 @@ author: aymericzip
 
 # Lingui VS @intlayer/lingui: Same Macros, Different Runtime
 
+![Lingui VS @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/lingui_vs_intlayer-lingui.svg?raw=true)
+
 `@intlayer/lingui` is a compat adapter for `@lingui/core` and `@lingui/react`. Your `` t`...` ``, `<Trans>`, `useLingui()` and `i18n._()` calls stay exactly as they are; the macros keep compiling; what changes is where the messages come from at runtime. Instead of one compiled catalogue per locale, each call site is bound to an Intlayer dictionary compiled for it.
 
 This article measures that swap on the same TanStack Start application, built once with Lingui and once with the adapter. The numbers come from [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). For the two libraries compared as libraries, read [Lingui vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en-GB/lingui_vs_intlayer.md). This one is about what the adapter changes, and where it does not help.

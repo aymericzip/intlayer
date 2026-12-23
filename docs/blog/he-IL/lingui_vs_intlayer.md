@@ -28,6 +28,8 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1691s
 
 <iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1691&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
+![Lingui VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/lingui_vs_intlayer.svg?raw=true)
+
 Lingui ו-Intlayer הן שתי הספריות במבחן ביצועים זה המסתמכות על **קומפיילר** ולא על ספריית זמן ריצה (runtime) טהורה. Lingui מחלצת הודעות ממאקרואים בזמן build ומקמפלת קטלוגים לכל שפה. Intlayer מקמפלת מילונים ברמת הקומפוננטה ומבצעת tree-shaking לכל שפה. על הנייר הן אמורות להיות קרובות מאוד. המספרים מראים היכן הן נפרדות.
 
 הנתונים מגיעים מ-[Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom), חבילת בדיקות קוד פתוח הבונה את אותו יישום בדיוק בכל ספרייה ומתעדת מה שהדפדפן מוריד ומריץ בפועל.
@@ -167,7 +169,7 @@ style="border:none;"
 
 ## מדוע הפער? שני קומפיילרים, שתי יחידות עבודה
 
-![קומפיילר Intlayer מחלץ תוכן מקומפוננטות](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![קומפיילר Intlayer מחלץ תוכן מקומפוננטות](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 שתי הספריות מבצעות קומפילציה. ההבדל המהותי הוא **מה** הן מקמפלות.
 
@@ -210,7 +212,7 @@ style="border:none;"
 
 זו הסיבה לכך שתבנית `scoped-dynamic` היא פלט בנייה טבעי ב-Intlayer, בעוד שב-Lingui היא פרויקט הגדרה בפני עצמו. הפער מתרחב בשני צירים במקביל, דפים ושפות:
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 > כדי לקבל את מספרי שורת ה-`dynamic`, הגדירו `dictionary.importMode: 'dynamic'` בתוך `intlayer.config.ts`. ראו את [תיעוד אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md).
 
@@ -474,7 +476,7 @@ export default defineConfig({
 
 ## השוואות קשורות
 
-![אקוסיסטם ספריות i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![אקוסיסטם ספריות i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 אותו מבחן ביצועים, ספריות אחרות:
 

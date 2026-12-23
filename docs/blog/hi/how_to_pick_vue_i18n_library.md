@@ -93,7 +93,7 @@ Paraglide हर मैसेज के लिए एक function generate क�
 
 ग्राफ़ एक सैद्धांतिक ऐप के payload का अनुमान लगाता है, जिसमें 1 से 10 पेज हैं, 1 से 10 locales में अनुवादित, और हर पेज पर लगभग 30 KB text है।
 
-![Architecture के अनुसार सैद्धांतिक content leakage](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Architecture के अनुसार सैद्धांतिक content leakage](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n` dynamic axis को सपोर्ट करता है: `import()` के बाद `setLocaleMessage` का मतलब है कि आप वे नौ locales ship करना बंद कर देते हैं जिन्हें कोई नहीं पढ़ता। जो यह नहीं देता, वह है पेज वाला axis। Locale catalog एक ही object है, और उसे लोड करने पर हर पेज का text लोड हो जाता है। SPA में किसी को पता नहीं चलता। Nuxt में, `@nuxtjs/i18n` और दस से ज़्यादा पेजों के साथ, हर route बाकी हर route की strings दो बार ढोता है: JS chunk में और SSR payload में।
 
@@ -104,7 +104,7 @@ Paraglide हर मैसेज के लिए एक function generate क�
 
 ## विकल्प
 
-![Vue i18n लाइब्रेरी ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Vue i18n लाइब्रेरी ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | लाइब्रेरी        | Content मॉडल                                                 | Key types                   | Message format                        | लाइब्रेरी साइज़ (gzip)  |
 | :------------- | :----------------------------------------------------------- | :-------------------------- | :------------------------------------ | :------------------- |

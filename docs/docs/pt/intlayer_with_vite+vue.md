@@ -1163,9 +1163,9 @@ Ajuste os comandos se usar pnpm ou yarn. Também pode invocar o script a partir 
 
 O Intlayer utiliza a ampliação de módulos para aproveitar os benefícios do TypeScript e tornar sua base de código mais robusta.
 
-![texto alternativo](https://github.com/aymericzip/intlayer/blob/main/docs/assets/autocompletion.png)
+![texto alternativo](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg)
 
-![texto alternativo](https://github.com/aymericzip/intlayer/blob/main/docs/assets/translation_error.webp)
+![texto alternativo](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg)
 
 Certifique-se de que sua configuração do TypeScript inclua os tipos gerados automaticamente.
 

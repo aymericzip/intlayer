@@ -29,7 +29,7 @@
   </a>
 </p>
 
-![비디오 시청하기](https://github.com/aymericzip/intlayer/blob/main/docs/assets/demo_video.gif)
+![비디오 시청하기](https://github.com/aymericzip/intlayer/blob/main/docs/assets/demo_video.webp)
 
 <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md" rel="">
   <img src="https://img.shields.io/badge/시작하기-FFFFFF?style=for-the-badge&logo=rocket&logoColor=black" />

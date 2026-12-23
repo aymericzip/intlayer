@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: qual biblioteca i18n para Next.js em 2026?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 As três bibliotecas traduzem um app Next.js 16 com App Router, incluindo Server Components e `proxy.ts`. Elas diferem em onde o conteúdo fica, em quanto dele chega ao navegador e em quanto da tipagem e da divisão você precisa configurar por conta própria.
 
@@ -87,7 +87,7 @@ Números-chave (gzip):
 
 "Vazamento de outras páginas" é a parte do conteúdo traduzido de uma página que pertence a outras rotas. "Vazamento de outros locales" é a parte escrita em outros idiomas. Em um app de 10 páginas e 10 locales, enviar tudo significa que uma visita baixa até 100 vezes o conteúdo que renderiza.
 
-![Vazamento teórico de conteúdo por arquitetura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Vazamento teórico de conteúdo por arquitetura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl e next-i18next**: com as mensagens carregadas no layout, cerca de 90% do conteúdo que uma página recebe pertence a outras páginas. Limitar o escopo por rota elimina isso (`pick` antes do `NextIntlClientProvider`, namespaces no next-i18next), mas nada garante que isso seja feito. Um componente compartilhado que lê uma chave de `common` transforma `common` em dependência de todas as rotas.
 - **next-i18next com carregamento dinâmico** ainda enviou 50% de conteúdo de outros locales nesta execução. No layout, chame `getResources(i18n, namespaces, languages)` com argumentos explícitos: sem eles, todos os idiomas são serializados no HTML.

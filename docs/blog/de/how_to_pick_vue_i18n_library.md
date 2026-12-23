@@ -93,7 +93,7 @@ Zwei strukturelle Entscheidungen erklären den größten Teil des Bundle-Untersc
 
 Die Grafik schätzt den Payload für eine theoretische App mit 1 bis 10 Seiten, übersetzt in 1 bis 10 Locales, mit etwa 30 KB Text pro Seite.
 
-![Theoretisches Content-Leakage je nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretisches Content-Leakage je nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n` unterstützt die dynamische Achse: Mit `setLocaleMessage` nach einem `import()` lieferst du keine neun Locales mehr aus, die niemand liest. Was es dir nicht gibt, ist die Seitenachse. Ein Locale-Katalog ist ein einziges Objekt, und wer ihn lädt, lädt die Texte aller Seiten. In einer SPA merkt das niemand. In Nuxt, mit `@nuxtjs/i18n` und mehr als zehn Seiten, trägt jede Route die Strings aller anderen Routes mit, und zwar doppelt: im JS-Chunk und im SSR-Payload.
 
@@ -104,7 +104,7 @@ Der [Vue-Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/d
 
 ## Die Kandidaten
 
-![Ökosystem der Vue-i18n-Bibliotheken](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ökosystem der Vue-i18n-Bibliotheken](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Bibliothek     | Content-Modell                                              | Schlüsseltypen                 | Nachrichtenformat                        | Bibliotheksgröße (gzip)   |
 | :------------- | :---------------------------------------------------------- | :----------------------------- | :--------------------------------------- | :------------------------ |

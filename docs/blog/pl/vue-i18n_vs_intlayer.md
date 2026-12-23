@@ -25,6 +25,8 @@ author: aymericzip
 
 # vue-i18n VS Intlayer: Benchmark internacjonalizacji (i18n) dla Vue
 
+![vue-i18n VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/vue-i18n_vs_intlayer.svg?raw=true)
+
 `vue-i18n` to referencyjna biblioteka i18n dla Vue. Intlayer to alternatywa oparta na kompilatorze, z treścią ograniczoną do komponentu, z integracją z Vue (`vue-intlayer`). Ten artykuł przygląda się temu, ile każda z nich kosztuje po zbudowaniu aplikacji.
 
 Dane pochodzą z [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom), open-source'owego zestawu, który buduje tę samą aplikację z każdą biblioteką i rejestruje, co przeglądarka faktycznie pobiera i wykonuje.

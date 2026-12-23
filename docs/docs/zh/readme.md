@@ -29,7 +29,7 @@
   </a>
 </p>
 
-![观看视频](https://github.com/aymericzip/intlayer/blob/main/docs/assets/demo_video.gif)
+![观看视频](https://github.com/aymericzip/intlayer/blob/main/docs/assets/demo_video.webp)
 
 <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md" rel="">
   <img src="https://img.shields.io/badge/开始使用-FFFFFF?style=for-the-badge&logo=rocket&logoColor=black" />

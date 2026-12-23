@@ -59,7 +59,7 @@ Rozwiązanie i18n zwiększa rozmiar paczki na pięć sposobów. Intlayer rozwią
 
 2. **Zawartość z innych stron i języków.** Przeciętna biblioteka i18n waży od 5 KB do 25 KB, podczas gdy zawartość tekstowa strony w chunku JS to od 20 KB do 60 KB. Prawdziwym kosztem jest wyciek treści (content leakage): aplikacja z 10 stronami w 10 językach może dostarczać zawartość 100 stron, podczas gdy potrzebna jest tylko **jedna**. Intlayer przekształca kod w czasie budowania (wtyczki Babel / SWC / Vite), aby ładować wyłącznie zawartość bieżącej strony w bieżącym języku.
 
-   ![Teoretyczny wyciek treści w zależności od architektury](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+   ![Teoretyczny wyciek treści w zależności od architektury](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    Wykres szacuje ten koszt dla aplikacji od 1 do 10 stron w 1 do 10 językach, z około 30 KB tekstu na stronę. Dynamiczny import eliminuje oś języków, rozbicie treści na komponenty eliminuje oś stron, a tylko połączenie obu utrzymuje rozmiar paczki na stałym poziomie.
 

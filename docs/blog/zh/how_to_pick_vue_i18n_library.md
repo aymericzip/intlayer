@@ -93,7 +93,7 @@ Paraglide 为每条消息生成一个函数，由打包工具 tree-shake 掉其�
 
 下图估算了一个理论应用的负载：1 到 10 个页面，翻译成 1 到 10 种语言，每个页面约 30 KB 文本。
 
-![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n` 支持动态这一维度：在 `import()` 之后调用 `setLocaleMessage`，就不必再发送九个没人看的 locale。它没有提供的是页面维度。一个 locale 的 catalog 是一个整体对象，加载它就会加载所有页面的文案。在 SPA 中没人会注意到。在 Nuxt 中，使用 `@nuxtjs/i18n` 且页面超过十个时，每个路由都会携带其他所有路由的字符串，而且是两份：一份在 JS chunk 中，一份在 SSR payload 中。
 
@@ -104,7 +104,7 @@ Paraglide 为每条消息生成一个函数，由打包工具 tree-shake 掉其�
 
 ## 候选方案
 
-![Vue i18n 库生态](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Vue i18n 库生态](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | 库             | 内容模型                                             | key 类型            | 消息格式                                       | 库体积（gzip）        |
 | :------------- | :--------------------------------------------------- | :------------------ | :--------------------------------------------- | :-------------------- |

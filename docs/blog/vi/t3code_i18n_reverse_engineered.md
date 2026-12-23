@@ -105,7 +105,7 @@ GT đặt bảy package vào đường khởi động của T3 Code: **117 KB mi
 
 Đây là runtime nặng nhất trong benchmark: gấp đôi react-i18next, hơn mười lần Lingui.
 
-[![Chi phí runtime của riêng thư viện i18n (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.webp?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
+[![Chi phí runtime của riêng thư viện i18n (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.svg?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
 
 ### Văn bản nặng hơn thư viện
 
@@ -143,7 +143,7 @@ export const startup = Promise.all([
 
 Ý định thì tốt: không ai muốn thấy một khoảnh khắc nhấp nháy tiếng Anh. Nhưng trước khung hình đầu tiên, người dùng tiếng Anh tải 39 KB i18n. Người dùng tiếng Pháp: **370 KB**.
 
-![JavaScript i18n tải xuống trước lần paint đầu tiên, ứng dụng web (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.webp?raw=true)
+![JavaScript i18n tải xuống trước lần paint đầu tiên, ứng dụng web (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.svg?raw=true)
 
 Đó là **thêm 18% JavaScript gzip trước khung hình đầu tiên** cho người dùng tiếng Pháp.
 
@@ -153,7 +153,7 @@ Trên desktop, Electron đọc từ đĩa nên không ai nhận ra. Trên web th
 
 Vậy 331 KB đó chứa gì? Tôi đối chiếu từng mục trong số 10.298 mục tiếng Pháp với các chunk JavaScript chứa nguồn tiếng Anh của nó:
 
-![Ai cần 10.298 string trong catalog tiếng Pháp của T3 Code?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.webp?raw=true)
+![Ai cần 10.298 string trong catalog tiếng Pháp của T3 Code?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.svg?raw=true)
 
 **Chỉ 35% được dùng lúc khởi động. 63% dành cho các màn hình bạn chưa mở**: giao diện thread (1.014 string), các điều khiển bố cục panel (630), cài đặt kết nối (510), hộp thoại "add provider" (392)… Và 177 string hoàn toàn không được client sử dụng.
 
@@ -185,7 +185,7 @@ GT tìm bản dịch bằng cách hash văn bản tiếng Anh, ngay lúc runtime
 
 Một người dùng tiếng Pháp tải mỗi string hai lần: bằng tiếng Anh bên trong các component, bằng tiếng Pháp trong catalog.
 
-![Nội dung so với thư viện so với parser ICU, khởi động web (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.webp?raw=true)
+![Nội dung so với thư viện so với parser ICU, khởi động web (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.svg?raw=true)
 
 **39 KB tiếng Anh** cho mọi người lúc khởi động (162 KB thô). **331 KB tiếng Pháp** cộng thêm. So với đó, toàn bộ phần còn lại của thư viện chỉ là 32 KB. Trọng lượng nằm ở nội dung.
 
@@ -243,7 +243,7 @@ Mỗi lần children của nó thay đổi.
 
 Tôi đã benchmark nó: 2.000 đoạn văn được render bằng `react-dom/server`, cùng đầu ra tiếng Pháp theo cả hai cách.
 
-![Render 2.000 đoạn văn đã dịch: JSX thuần 1,1 ms so với component T 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.webp?raw=true)
+![Render 2.000 đoạn văn đã dịch: JSX thuần 1,1 ms so với component T 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.svg?raw=true)
 
 Khoảng **16 µs cho mỗi `<T>`, gần gấp 30 lần JSX thuần.** Không đến mức thảm họa: `<T>` memoize theo locale, tham số và children, T3 Code build với React Compiler vốn bỏ qua một phần việc này, và ứng dụng vẫn dùng được. Đây là một cận trên: lần render đầu tiên, hoặc một lần re-render mà children đã thay đổi.
 
@@ -275,7 +275,7 @@ const CATALOGS = {
 
 `require()` lười trì hoãn thời điểm chúng _chạy_, nhưng chúng vẫn được _gửi đi_: Metro không chia tách mã, nên cả chín catalog đều nằm trong ứng dụng.
 
-![Các catalog bản dịch bên trong bundle iOS của T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.webp?raw=true)
+![Các catalog bản dịch bên trong bundle iOS của T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.svg?raw=true)
 
 - **21,7% bundle JavaScript** (4,86 MB trên 22,4 MB) là bản dịch.
 - Ở dạng bytecode Hermes, **thêm 3,61 MB** (28,53 → 32,14 MB). Tôi đã build có và không có để kiểm tra.
@@ -338,13 +338,13 @@ Ngày 10 tháng 11, GT [công bố huy động 27 triệu USD](https://slator.co
 
 `gt-react` đã đi từ 3.300 lượt tải mỗi tuần một năm trước lên **443.000** tuần trước:
 
-[![Lượt tải npm hàng tuần của gt-react](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.webp?raw=true)](https://www.npmjs.com/package/gt-react)
+[![Lượt tải npm hàng tuần của gt-react](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.svg?raw=true)](https://www.npmjs.com/package/gt-react)
 
 Mô hình kinh doanh? Bán bản dịch AI. Và CLI của họ chỉ nhận key GT (`GT_API_KEY`). Không thể mang theo key OpenAI hay Anthropic của riêng bạn.
 
 Nhưng hãy nhìn rộng ra. Trong mười hai tháng qua, react-i18next được tải xuống gần **700 triệu** lần. `gt-react`: **3,4 triệu**. Ít hơn hai trăm lần.
 
-![Lượt tải npm trong 12 tháng qua](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.webp?raw=true)
+![Lượt tải npm trong 12 tháng qua](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.svg?raw=true)
 
 Khoản vốn đầu tư là một canh bạc vào dịch vụ dịch thuật. Còn việc SDK có trụ vững hay không lại là câu hỏi khác. T3 Code là câu trả lời công khai lớn nhất cho đến nay.
 
@@ -463,7 +463,7 @@ Bản build mất 33 giây với compiler của Intlayer, so với 19 giây vớ
 <Columns>
   <Column className="flex flex-col justify-between">
 
-[![Số byte i18n trước lần paint đầu tiên, ứng dụng web (gzip): General Translation so với Intlayer, người dùng tiếng Anh và tiếng Pháp](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.webp?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
+[![Số byte i18n trước lần paint đầu tiên, ứng dụng web (gzip): General Translation so với Intlayer, người dùng tiếng Anh và tiếng Pháp](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.svg?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
 
 _Số byte i18n trước lần paint đầu tiên, ứng dụng web (gzip)_
 
@@ -487,7 +487,7 @@ Nhưng GT là một trong những cách triển khai tệ nhất mà tôi từng
 
 Công bằng mà nói, GT còn non trẻ. Với số tiền mới, và với những gì AI đang thay đổi, SDK có thể tốt lên. Về mặt kinh doanh, 27 triệu USD là con số ấn tượng, một trong những vòng gọi vốn lớn nhất trong mảng công cụ bản địa hóa:
 
-![Các vòng gọi vốn trong mảng công cụ bản địa hóa: Smartling 160 triệu USD, Lokalise 50 triệu USD, Weglot 45 triệu EUR, Smartcat 43 triệu USD, General Translation 27 triệu USD, Lingo.dev 4,2 triệu USD](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.webp?raw=true)
+![Các vòng gọi vốn trong mảng công cụ bản địa hóa: Smartling 160 triệu USD, Lokalise 50 triệu USD, Weglot 45 triệu EUR, Smartcat 43 triệu USD, General Translation 27 triệu USD, Lingo.dev 4,2 triệu USD](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.svg?raw=true)
 
 Tôi nghĩ GT đã đặt tiền lên trước SDK. Và bán dịch thuật là một mô hình kinh doanh kỳ lạ ở thời điểm này, khi bất kỳ mô hình AI nào cũng có thể dịch các string của bạn (nhắc lại, CLI của Intlayer chạy bằng API key provider AI của chính bạn).
 

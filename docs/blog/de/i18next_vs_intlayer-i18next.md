@@ -29,7 +29,7 @@ author: aymericzip
 
 # i18next VS @intlayer/i18next: Gleiche API, anderes Bundle
 
-![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/i18next_vs_intlayer-i18next.svg?raw=true)
 
 `@intlayer/i18next`, `@intlayer/react-i18next` und `@intlayer/next-i18next` sind Kompatibilitätsadapter. Sie stellen die `i18next`-API bereit, die Ihr Code bereits verwendet (`useTranslation`, `t()`, `<Trans>`, `i18n.changeLanguage()`, `getFixedT`, `serverSideTranslations`...), und bedienen sie aus von Intlayer kompilierten Wörterbüchern. Die Komponenten ändern sich nicht. Die Runtime darunter jedoch schon.
 
@@ -176,7 +176,7 @@ style="border:none;"
 
 ## Warum sich die Zahlen verändern
 
-![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 Am Ordner `components/` wurde nichts geändert; die Einsparungen resultieren daraus, woran `useTranslation` gebunden ist.
 
@@ -196,7 +196,7 @@ Am Ordner `components/` wurde nichts geändert; die Einsparungen resultieren dar
 
 Alles, was die Instanz enthält, wird an jede Seite ausgeliefert, und die Verschwendung wächst auf zwei Achsen, Seiten und Sprachen:
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 **Mit `@intlayer/next-i18next`** ist das Binding das Wörterbuch. Die Inhaltsregel macht aus jeder Namespace-Datei ein Wörterbuch; der Optimierungsschritt übergibt der Komponente das Wörterbuch, das sie benennt, als Import, den der Bundler verfolgen und pro Seite und Locale aufteilen kann.
 

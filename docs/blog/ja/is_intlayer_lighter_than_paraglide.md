@@ -221,7 +221,7 @@ Tree Shaking の成否は、バンドラー（Turbopack、Rolldown、Rollup）�
 
 以下のグラフは、1 ページあたり約 30 KB のテキストを持つ、1〜10 ページ・1〜10 言語の理論上のアプリのペイロードを推定したものです。ルートごとのコンテンツ分割で一方の軸が、ロケールごとの動的読み込みでもう一方の軸が取り除かれ、両方を組み合わせた場合にのみペイロードが一定に保たれます。Paraglide がカバーできるのはせいぜい最初の軸だけで、2 つ目の軸は決してカバーできません。
 
-![アーキテクチャ別の理論的コンテンツ漏洩](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![アーキテクチャ別の理論的コンテンツ漏洩](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 動的読み込みに変更しても解決にはなりません。メッセージごとに関数が分かれているため、それぞれを遅延読み込みすると数千回ものネットワークリクエストが発生してしまうからです。
 

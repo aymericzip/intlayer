@@ -93,7 +93,7 @@ Two structural choices explain most of the bundle difference between setups:
 
 The graph estimates the payload for a theoretical app of 1 to 10 pages, translated into 1 to 10 locales, with about 30 KB of text per page.
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `svelte-i18n` sits in the top-left by default: `register("fr", () => import("./fr.json"))` gives you dynamic loading per locale, but a locale catalogue is one object and loading it loads every page's copy. Paraglide takes the opposite path: every message is its own export, so tree-shaking removes the page axis, but there is no per-locale loading. Intlayer handles the page axis through per-component declarations and the locale axis through dynamic imports.
 
@@ -103,7 +103,7 @@ If your answer to question 3 was "many pages", weigh this section more than any 
 
 ## The candidates
 
-![Svelte i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Svelte i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Library           | Content model                       | Key types                | Message format               | Library size (gzip) |
 | :---------------- | :---------------------------------- | :----------------------- | :--------------------------- | :------------------ |

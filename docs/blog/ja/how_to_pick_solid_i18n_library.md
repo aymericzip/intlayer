@@ -78,7 +78,7 @@ Paraglideはメッセージごとに1つの関数を生成します。Intlayer�
 
 以下のグラフは、1〜10ページ、1〜10ロケール、1ページあたり約30 KBのテキストを持つ理論上のアプリにおけるペイロードの推定値を示しています。
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `@solid-primitives/i18n`はどちらの軸も自動では対応しません。ロケールごとに辞書を`createResource`することで動的ロードは実現できますが、それ以外の制御は自作する必要があります。`solid-i18next`にはネームスペースと遅延バックエンドがありますが、マッピングが強制されないため、共通コンポーネントが`common`をインポートすると、それがすべてのルートの依存関係になってしまいます。Paraglideはツリーシェイキング（tree-shaking）によってページ単位の最適化を行いますが、[Solidベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/solid.md)の実装では効果が現れませんでした。Intlayerはコンポーネントごとの宣言によってこれを実現します。
 
@@ -94,7 +94,7 @@ Paraglideはメッセージごとに1つの関数を生成します。Intlayer�
 
 - [Solidベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/solid.md)
 
-![Solid i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Solid i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | ライブラリ               | コンテンツモデル                                 | ロケール変更時のリアクティビティ              | 型安全性                         | スコープ管理と遅延ロード         | ライブラリサイズ                                 |
 | :----------------------- | :----------------------------------------------- | :-------------------------------------------- | :------------------------------- | :------------------------------- | :----------------------------------------------- |

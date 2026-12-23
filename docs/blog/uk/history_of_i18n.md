@@ -145,7 +145,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=716s
 
 Між 2016 та 2026 роками архітектура фронтенду зазнала помітних змін. TypeScript став галузевим стандартом, компоненти дозріли, бандлери Webpack, Vite та Turbopack запровадили поділ коду, React Server Components повернули частину рендерингу на сервер, а компілятори почали аналізувати безпосередньо код застосунку.
 
-![Екосистема бібліотек інтернаціоналізації JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Екосистема бібліотек інтернаціоналізації JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 Нижче показано, як кожна екосистема відповідала на ці виклики. У цих середовищах `react-intlayer` та його версії для інших фреймворків (`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer` та `solid-intlayer`) пропонують оптимізовані рішення, створені під специфіку кожного середовища.
 

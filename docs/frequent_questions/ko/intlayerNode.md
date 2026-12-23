@@ -72,7 +72,7 @@ const AppContent = () => {
 
 Intlayer는 CMS / 비주얼 에디터의 컨텍스트에서 비주얼 에디터 셀렉터(Selectors)를 렌더링할 수 있도록 IntlayerNode를 삽입합니다.
 
-![비주얼 에디터 데모](https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/visual_editor.gif?raw=true)
+![비주얼 에디터 데모](https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/visual_editor.webp?raw=true)
 
 IntlayerNode는 강화된 React/Vue/Preact/Solid/Angular/Svelte/Lit/Vanilla 노드이지만, 기본 원시 노드의 속성에도 접근할 수 있게 해줍니다.
 

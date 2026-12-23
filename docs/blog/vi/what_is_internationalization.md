@@ -115,7 +115,7 @@ Những người không đọc được tiếng Anh chỉ có thể dùng sản 
 
 ## Những thách thức thường gặp của i18n
 
-![minh họa khó khăn i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![minh họa khó khăn i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - Bảo trì: mọi thay đổi nội dung phải đến được mọi ngôn ngữ, nếu không các phiên bản sẽ lệch nhau.
 - Nối strings: `"Hello, " + username + "!"` bị hỏng trong những ngôn ngữ có thứ tự từ khác. Hãy dùng placeholder như `Hello, {username}!`.

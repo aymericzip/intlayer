@@ -858,9 +858,9 @@ bun add @intlayer/swc --dev
 
 Intlayer utiliza la ampliación de módulos para aprovechar las ventajas de TypeScript y fortalecer tu base de código.
 
-![texto alternativo](https://github.com/aymericzip/intlayer/blob/main/docs/assets/autocompletion.png)
+![texto alternativo](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg)
 
-![texto alternativo](https://github.com/aymericzip/intlayer/blob/main/docs/assets/translation_error.webp)
+![texto alternativo](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg)
 
 Asegúrate de que tu configuración de TypeScript incluya los tipos autogenerados.
 

@@ -221,7 +221,7 @@ Przy 2 językach marnuje się połowa przesyłanych danych tłumaczeń, co odpow
 
 Poniższy wykres szacuje payload teoretycznej aplikacji liczącej od 1 do 10 stron w 1 do 10 językach, z około 30 KB tekstu na stronę. Podział treści według route'ów usuwa jedną oś, dynamiczne ładowanie według języka usuwa drugą, a dopiero połączenie obu utrzymuje stały payload. Paraglide w najlepszym razie pokrywa pierwszą oś, nigdy drugiej.
 
-![Teoretyczny wyciek treści w zależności od architektury](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Teoretyczny wyciek treści w zależności od architektury](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Przejście na dynamiczne ładowanie również nie rozwiązałoby problemu: przy jednej funkcji na każdy komunikat leniwe ładowanie każdej z nich generowałoby tysiące zapytań sieciowych.
 

@@ -21,6 +21,8 @@ author: aymericzip
 
 # השוואת ngx-translate, Angular i18n, Transloco ו-Intlayer
 
+![ngx-translate VS Angular i18n VS Transloco VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.svg?raw=true)
+
 Angular היא מסגרת העבודה המרכזית היחידה שמספקת i18n משלה, בגישה הפוכה מזו של ספריות הקהילה. `@angular/localize` מתרגמת בזמן הבנייה ומייצרת יישום לכל שפה. `ngx-translate` ו-Transloco מתרגמות בזמן ריצה מתוך JSON. Intlayer מקמפלת את התוכן בזמן הבנייה, אך שומרת על יישום יחיד שמחליף שפה בזמן ריצה.
 
 ההשוואה מתמקדת במה שמכריע בפועל: כיצד מחליפים שפה, היכן נמצא התוכן, מה המהדר מזהה ומה נטען בדפדפן.

@@ -93,7 +93,7 @@ Paraglide 把每条消息编译成一个导出函数，让打包工具 tree-shak
 
 下图估算了一个理论应用的负载：1 到 10 个页面，翻译成 1 到 10 种语言，每个页面约 30 KB 文本。
 
-![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `svelte-i18n` 默认位于左上角：`register("fr", () => import("./fr.json"))` 可以按 locale 动态加载，但一个 locale 的 catalog 是一个整体对象，加载它就会加载所有页面的文案。Paraglide 走的是相反的路线：每条消息都是独立的导出，所以 tree-shaking 消除了页面维度，但没有按 locale 加载。Intlayer 通过按组件声明处理页面维度，通过动态导入处理 locale 维度。
 
@@ -103,7 +103,7 @@ Paraglide 把每条消息编译成一个导出函数，让打包工具 tree-shak
 
 ## 候选方案
 
-![Svelte i18n 库生态](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Svelte i18n 库生态](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | 库                | 内容模型                      | key 类型           | 消息格式                         | 库体积（gzip） |
 | :---------------- | :---------------------------- | :----------------- | :------------------------------- | :------------- |

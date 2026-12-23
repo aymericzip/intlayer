@@ -93,7 +93,7 @@ Kurulumlar arasındaki bundle farkının çoğunu iki yapısal tercih açıklar:
 
 Grafik, 1 ila 10 sayfalık, 1 ila 10 locale'e çevrilmiş ve sayfa başına yaklaşık 30 KB metin içeren teorik bir uygulamanın payload'unu tahmin eder.
 
-![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n` dinamik ekseni destekler: bir `import()` sonrasında `setLocaleMessage`, kimsenin okumadığı dokuz locale'i göndermeyi bırakmanız demektir. Size vermediği şey sayfa eksenidir. Bir locale kataloğu tek bir nesnedir ve onu yüklemek her sayfanın metnini yükler. Bir SPA'da kimse fark etmez. Nuxt'ta ise `@nuxtjs/i18n` ve ondan fazla sayfayla her route, diğer her route'un string'lerini iki kez taşır: JS chunk'ında ve SSR payload'unda.
 
@@ -104,7 +104,7 @@ Grafik, 1 ila 10 sayfalık, 1 ila 10 locale'e çevrilmiş ve sayfa başına yakl
 
 ## Adaylar
 
-![Vue i18n kütüphane ekosistemi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Vue i18n kütüphane ekosistemi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Kütüphane      | İçerik modeli                                                        | Key tipleri                      | Mesaj formatı                           | Kütüphane boyutu (gzip) |
 | :------------- | :------------------------------------------------------------------- | :------------------------------- | :-------------------------------------- | :---------------------- |

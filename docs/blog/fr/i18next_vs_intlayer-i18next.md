@@ -29,7 +29,7 @@ author: aymericzip
 
 # i18next VS @intlayer/i18next: Même API, Bundle Différent
 
-![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/i18next_vs_intlayer-i18next.svg?raw=true)
 
 `@intlayer/i18next`, `@intlayer/react-i18next` et `@intlayer/next-i18next` sont des adaptateurs de compatibilité. Ils exposent l'API `i18next` que votre code utilise déjà (`useTranslation`, `t()`, `<Trans>`, `i18n.changeLanguage()`, `getFixedT`, `serverSideTranslations`...) et la distribuent à partir de dictionnaires compilés par Intlayer. Les composants ne changent pas. Le runtime sous-jacent, lui, change.
 
@@ -176,7 +176,7 @@ style="border:none;"
 
 ## Pourquoi ces écarts de métriques
 
-![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 Rien n'a changé dans le dossier `components/` : les gains proviennent donc exclusivement de la cible à laquelle `useTranslation` est relié.
 
@@ -196,7 +196,7 @@ Rien n'a changé dans le dossier `components/` : les gains proviennent donc excl
 
 Tout ce que l'instance contient est expédié sur chaque page, et le gaspillage croît sur deux axes, les pages et les locales :
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 **Avec `@intlayer/next-i18next`**, le binding est le dictionnaire. La règle de contenu transforme chaque fichier de namespace en dictionnaire ; la passe d'optimisation remet au composant le dictionnaire qu'il nomme, sous forme d'import que le bundler peut tracer et découper par page et par locale.
 

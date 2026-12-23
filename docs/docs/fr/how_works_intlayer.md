@@ -110,7 +110,7 @@ Intlayer fournit également un éditeur visuel pour vous permettre d'éditer vot
 
 - [éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)
 
-![éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.gif?raw=true)
+![éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
 - Le serveur est une simple application Express qui écoute les requêtes du client et récupère le contenu de votre application, tels que les `dictionaries` et la configuration pour les rendre accessibles côté client.
 - D'autre part, le client est une application React qui est utilisée pour interagir avec votre contenu via une interface visuelle.

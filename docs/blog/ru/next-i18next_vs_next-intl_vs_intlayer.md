@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: какую i18n-библиотеку для Next.js выбрать в 2026 году?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 Все три библиотеки переводят приложение на Next.js 16 App Router, включая Server Components и `proxy.ts`. Они различаются тем, где живёт контент, сколько его доходит до браузера и какую часть типизации и разбиения вам приходится настраивать самим.
 
@@ -87,7 +87,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 "Утечка других страниц" это доля переведённого контента на странице, которая относится к другим маршрутам. "Утечка других локалей" это доля контента на других языках. В приложении на 10 страниц и 10 локалей отправка всего подряд означает, что визит скачивает до 100 раз больше контента, чем отображает.
 
-![Теоретическая утечка контента в зависимости от архитектуры](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Теоретическая утечка контента в зависимости от архитектуры](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl и next-i18next**: когда сообщения загружаются в layout, около 90% контента, который получает страница, относится к другим страницам. Ограничение по маршрутам это убирает (`pick` перед `NextIntlClientProvider`, namespaces в next-i18next), но ничто его не гарантирует. Общий компонент, читающий ключ из `common`, делает `common` зависимостью каждого маршрута.
 - **next-i18next с динамической загрузкой** в этом прогоне всё равно отправлял 50% контента других локалей. В layout вызывайте `getResources(i18n, namespaces, languages)` с явными аргументами: без них в HTML сериализуются все языки.

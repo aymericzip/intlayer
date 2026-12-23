@@ -26,6 +26,8 @@ author: aymericzip
 
 # Lingui VS @intlayer/lingui：同じマクロ、異なるランタイム
 
+![Lingui VS @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/lingui_vs_intlayer-lingui.svg?raw=true)
+
 `@intlayer/lingui` は、`@lingui/core` および `@lingui/react` 向けの互換アダプターです。`` t`...` ``、`<Trans>`、`useLingui()`、`i18n._()` の呼び出しは一切変更する必要がなく、マクロもそのままコンパイルされます。変化するのは、実行時にメッセージがどこから提供されるかという点です。ロケールごとに1つにまとめられたカタログではなく、各呼び出し箇所ごとに専用コンパイルされたIntlayerディクショナリへとバインドされます。
 
 本記事では、同じTanStack StartアプリケーションをLingui単体とアダプター併用の両方でビルドし、その差異を検証します。数値は [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom) に基づいています。ライブラリ同士の純粋な比較については [Lingui vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/lingui_vs_intlayer.md) をご覧ください。本稿では、アダプターの導入によって何が変わり、どこで利点が得られないのかに焦点を当てます。

@@ -29,7 +29,7 @@ author: aymericzip
 
 # i18next VS @intlayer/i18next: Mesma API, Outro Bundle
 
-![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/i18next_vs_intlayer-i18next.svg?raw=true)
 
 `@intlayer/i18next`, `@intlayer/react-i18next` e `@intlayer/next-i18next` são adaptadores de compatibilidade. Eles expõem a API do `i18next` que seu código já utiliza (`useTranslation`, `t()`, `<Trans>`, `i18n.changeLanguage()`, `getFixedT`, `serverSideTranslations`...) e a fornecem a partir de dicionários compilados pelo Intlayer. Os componentes não mudam. O runtime abaixo deles sim.
 
@@ -176,7 +176,7 @@ style="border:none;"
 
 ## O motivo da mudança nos indicadores
 
-![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 Nenhum arquivo em `components/` foi alterado, logo o ganho advém da entidade à qual `useTranslation` se acopla.
 
@@ -196,7 +196,7 @@ Nenhum arquivo em `components/` foi alterado, logo o ganho advém da entidade à
 
 Tudo o que a instância contém é enviado para todas as páginas, e o desperdício cresce em dois eixos, páginas e idiomas:
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 **Com `@intlayer/next-i18next`**, o binding é o dicionário. A regra de conteúdo transforma cada arquivo de namespace em um dicionário; a etapa de otimização entrega ao componente o dicionário que ele nomeia, como um import que o bundler pode rastrear e dividir por página e por locale.
 

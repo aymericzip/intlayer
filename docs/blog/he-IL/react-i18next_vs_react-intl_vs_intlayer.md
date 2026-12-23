@@ -26,6 +26,8 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 <iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1465&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
+![react-i18next VS react-intl VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/react-i18next_vs_react-intl_vs_intlayer.svg?raw=true)
+
 מדריך זה משווה בין שלוש אפשרויות i18n מבוססות עבור **React**: **react-intl** (FormatJS), **react-i18next** (i18next) ו-**Intlayer**.
 אנו מתמקדים באפליקציות **React טהורות** (כגון Vite, CRA, SPA). אם אתם משתמשים ב-Next.js, ראו את מדריך ההשוואה הייעודי שלנו ל-Next.js.
 
@@ -118,7 +120,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 הגרף להלן מעריך את משקל המידע עבור אפליקציה תיאורטית של 1 עד 10 דפים ב-1 עד 10 שפות, עם כ-30KB טקסט לכל דף. טעינה עצלה לכל שפה מבטלת את ציר השפות, תיחום תוכן לפי רכיב מבטל את ציר הדפים, ורק השילוב ביניהם נשאר שטוח ויציב.
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 #### תוצאות ביצועים ב-React (TanStack Start / Vite)
 

@@ -26,6 +26,8 @@ author: aymericzip
 
 # Lingui مقابل @intlayer/lingui: نفس وحدات الماكرو، بيئة تشغيل مختلفة
 
+![Lingui VS @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/lingui_vs_intlayer-lingui.svg?raw=true)
+
 حزمة `@intlayer/lingui` هي محول توافق (compat adapter) لمكتبتي `@lingui/core` و `@lingui/react`. استدعاءاتك لكل من `` t`...` `` و `<Trans>` و `useLingui()` و `i18n._()` تبقى كما هي تماما؛ تواصل وحدات الماكرو التصريف دون تغيير؛ والشيء الوحيد الذي يتغير هو مصدر النصوص في وقت التشغيل (runtime). بدلا من وجود فهرس مجمع واحد لكل لغة، يرتبط كل موقع استدعاء بقاموس Intlayer تم تجميعه خصيصا له.
 
 تقيس هذه المقالة هذا التحول على نفس تطبيق TanStack Start، مبنيا مرة باستخدام Lingui الصافي ومرة باستخدام المحول. الأرقام مأخوذة من [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). للمقارنة بين المكتبتين كمكتبتين مستقلتين، اقرأ [Lingui مقابل Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/lingui_vs_intlayer.md). تركز هذه المقالة على ما يغيره المحول، وأين لا يقدم فائدة إضافية.

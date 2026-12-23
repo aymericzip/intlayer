@@ -235,6 +235,51 @@ describe('migrateIntlayerConfig', () => {
     expect(content).not.toContain('liveSyncURL');
   });
 
+  it('renames `editorURL` when `cmsURL` is declared before it', () => {
+    const { content, skippedKeys } = migrateIntlayerConfig(
+      `export default {
+  editor: {
+    enabled: true,
+    cmsURL: 'http://localhost:3000',
+    editorURL: 'http://localhost:8000',
+  },
+};
+`,
+      'ts'
+    );
+
+    expect(skippedKeys).toEqual([]);
+    expect(content).toBe(`export default {
+  editor: {
+    enabled: true,
+    url: 'http://localhost:8000',
+  },
+  studio: {
+    url: 'http://localhost:3000',
+  },
+};
+`);
+  });
+
+  it('keeps `editorURL` when `editor.url` is set next to `cmsURL`', () => {
+    const { content, skippedKeys } = migrateIntlayerConfig(
+      `export default {
+  editor: {
+    cmsURL: 'http://localhost:3000',
+    editorURL: 'http://localhost:8000',
+    url: 'http://localhost:9000',
+  },
+};
+`,
+      'ts'
+    );
+
+    expect(skippedKeys).toEqual([
+      { path: 'editor.editorURL', reason: '`editor.url` is already set' },
+    ]);
+    expect(content).toContain("url: 'http://localhost:9000'");
+  });
+
   it('keeps a key whose v10 path is already set, and reports it', () => {
     const { content, skippedKeys } = migrateIntlayerConfig(
       `export default {

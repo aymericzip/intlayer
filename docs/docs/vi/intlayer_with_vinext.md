@@ -984,9 +984,9 @@ bun run build # Or bun run dev
 
 Intlayer dùng module augmentation để định kiểu cho các key và giá trị nội dung của bạn.
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/autocompletion.png?raw=true)
+![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/translation_error.webp?raw=true)
+![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 Thêm các kiểu được sinh ra vào cấu hình TypeScript của bạn:
 

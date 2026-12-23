@@ -2,7 +2,7 @@ Images used by the docs, the READMEs and the social previews.
 
 ## Visual style
 
-Monochrome, white, built from squares. Same pattern as the Studio header (`apps/studio/src/components/Dashboard/DashboardContentLayout.tsx`). Applies to social previews and new illustrations.
+Black and white, rounded, with small squares as the brand pattern. Same pattern as the Studio header (`apps/studio/src/components/Dashboard/DashboardContentLayout.tsx`). Applies to social previews and new illustrations.
 
 ### Colors
 
@@ -12,8 +12,19 @@ Monochrome, white, built from squares. Same pattern as the Studio header (`apps/
 | Titles, logo, squares   | `#0a0a0a` |
 | Subtitles, descriptions | `#737373` |
 
-- White version everywhere, no dark variant
-- Only the framework logos are in color. No gradient, no shadow, no accent color
+- Social previews: white version only, opaque
+- README cards (`readme/*.svg`): dark version only, see "README cards"
+- Docs images: transparent background, one light and one dark version (see "Docs images")
+- Social previews: only the framework logos are in color. No gradient, no shadow, no accent color
+- Elsewhere, use color when it makes the image clearer: categories, severity, series, syntax, logos
+- Categories: one hue each, as a pale fill with a darker border and text, explained by a legend. See `packages_dependency_graph_*.svg`
+- No default or "action" color: a color always means something. What has no category stays black, white or gray
+
+### Shapes
+
+- Same language as the README cards: rounded panels with a light gradient and a thin border. Avoid sharp rectangles and long separator lines
+- Icon tiles, locale badges, buttons and highlights: squircles (continuous curvature, not a plain `rx`)
+- Code always has syntax colors: pink keywords, blue names, yellow functions, green strings, purple tags. Darker tones of the same colors in light mode
 
 ### Square pattern
 
@@ -35,6 +46,71 @@ Monochrome, white, built from squares. Same pattern as the Studio header (`apps/
 - From top to bottom: Intlayer logo, title and optional subtitle, row of framework logos
 - Framework order: React, Next.js, Vue, Nuxt, Svelte, Angular, Solid, Astro
 - One message per image. No feature grid, no screenshot, no window frame
+
+## README cards
+
+`readme/*.svg` are dark cards, the same in both themes. The docs link these same files: do not export copies of them. They keep their own look:
+
+- Rounded card, `#1c1c1c` to `#0a0a0a` background, faint squares (12px grid, 10% opacity at most) that gather near the edges
+- Rounded panels with a thin gray border, window dots on code panels
+- Pastel syntax colors: pink keywords, blue names, yellow functions, green strings
+- Icon tiles, locale badges and highlighted rows in squircle, highlight in white
+
+## Docs images
+
+The dark version of `docs/assets/<path>` is `docs/assets/dark/<path>`. Docs keep linking the light one: the website shows the dark file in dark mode when it exists (`getDarkDocImageSource` in `apps/website/src/utils/localDocAsset.ts`).
+
+| Role                    | Light     | Dark      |
+| ----------------------- | --------- | --------- |
+| Panels, tiles           | `#ffffff` | `#0a0a0a` |
+| Titles, highlight       | `#0a0a0a` | `#fafafa` |
+| Subtitles, descriptions | `#737373` | `#a3a3a3` |
+| Borders                 | `#d4d4d4` | `#404040` |
+| Grid lines              | `#e5e5e5` | `#262626` |
+
+This applies to the images that have no README card.
+
+### Format
+
+Keep one file per image and theme, never an SVG and its WebP export side by side:
+
+- **SVG first** for anything drawn (charts, diagrams, cards, icons): easy to edit, sharp at any size, and 2 to 6 times lighter than WebP here
+- **WebP** for screenshots, photos and thumbnails, or when the SVG would be heavier
+- **Animated WebP** for screen recordings, never GIF (see "Screen recordings")
+
+An SVG shown in an `<img>` cannot load anything from outside, so it must be self-contained:
+
+- Embed Geist as a base64 `@font-face`, limited to the characters used (`text=` parameter of Google Fonts), with Arial as fallback. After a text change, embed the subset again
+- Embed bitmap logos as small PNGs (about 100px, reduced palette)
+- Set `width`, `height` and `viewBox`, and leave the background transparent
+
+Folders, mirrored in `dark/`:
+
+- `compare/`: one card per comparison article, named after the article. "vs" between libraries, an arrow toward the `@intlayer/*` adapters
+- `i18n_security/`, `t3_code/`: charts of these articles
+
+Charts:
+
+- Rounded cells, bars and dots. Color carries the data (severity, score, framework), never decoration
+- Always label the values, color alone is not enough
+- Keep the source and the read date in the footer. Never move a point or change a value for the layout
+- Check the image at 700px wide: articles cap it at that width and at 65% of the screen height. Prefer wide formats, with text of at least 1/80 of the width
+
+## Screen recordings
+
+Animated WebP plays in the docs, on GitHub and in the VS Code extension page. The Marketplace packaging (`vsce`) only refuses SVG, so the extension README can use it too.
+
+- **Lossless**: on interface text it is lighter than lossy WebP at quality 85 to 90, and lossy leaves faint blocks on flat backgrounds
+- **1512px wide** at most: twice the width of an article. Reduce a Retina capture (3024px) by exactly half, so the text stays sharp
+- **Steady frame rate**, 12 to 30 frames per second. Browsers play any frame of 10ms or less at 100ms, which makes the recording stutter
+- Start from the original video, not from a GIF: its 256 colors add noise that changes on every frame and multiplies the size
+- Aim for less than 5MB: record a small window, keep it under 15 seconds, avoid long scrolls
+
+```sh
+ffmpeg -i recording.mov -vf "fps=25,scale='min(1512,iw)':-2:flags=lanczos" -c:v libwebp_anim -lossless 1 -loop 0 recording.webp
+```
+
+Compare a few still frames with the source before replacing a recording: look for ghosts of previous frames on flat backgrounds.
 
 ## Social previews
 

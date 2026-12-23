@@ -93,7 +93,7 @@ author: aymericzip
 
 يقدّر الرسم البياني الـ payload لتطبيق نظري من 1 إلى 10 صفحات، مترجم إلى 1 إلى 10 لغات، مع نحو 30 KB من النص لكل صفحة.
 
-![تسرّب المحتوى النظري حسب البنية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![تسرّب المحتوى النظري حسب البنية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 يدعم `vue-i18n` المحور الديناميكي: استدعاء `setLocaleMessage` بعد `import()` يعني أنك تتوقف عن إرسال تسع لغات لا يقرؤها أحد. ما لا يمنحك إياه هو محور الصفحات. كتالوج اللغة كائن واحد، وتحميله يحمّل نصوص كل الصفحات. في الـ SPA لا يلاحظ أحد ذلك. أما في Nuxt، مع `@nuxtjs/i18n` وأكثر من عشر صفحات، فيحمل كل route الـ strings الخاصة بكل route آخر، مرتين: في الـ chunk الخاص بـ JS وفي الـ payload الخاص بـ SSR.
 
@@ -104,7 +104,7 @@ author: aymericzip
 
 ## المكتبات المرشحة
 
-![منظومة مكتبات i18n في Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![منظومة مكتبات i18n في Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | المكتبة        | نموذج المحتوى                                       | أنواع المفاتيح            | صيغة الرسائل                            | حجم المكتبة (gzip)       |
 | :------------- | :-------------------------------------------------- | :------------------------ | :-------------------------------------- | :----------------------- |

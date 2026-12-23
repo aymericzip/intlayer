@@ -32,6 +32,8 @@ author: aymericzip
 
 # vue-i18n מול @intlayer/vue-i18n: אותו API, חבילה שונה לחלוטין
 
+![vue-i18n VS @intlayer/vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/vue-i18n_vs_intlayer-vue-i18n.svg?raw=true)
+
 `@intlayer/vue-i18n` הוא מתאם תאימות (compat adapter): הוא חושף במדויק את ה-API של `vue-i18n` (כגון `createI18n`, `useI18n`, `t()`, `d()`, `n()`, `$t`, `v-t`, `i18n.global.locale`...) ומגיש אותו מתוך מילונים שקומפלו על ידי Intlayer. קובצי ה-`.vue` שלכם אינם משתנים. מה שאליו קשורה הקריאה `t("footer.github")` משתנה מהיסוד.
 
 מאמר זה מודד את ההחלפה הזו על אותה אפליקציית Vite + Vue 3 בדיוק, שנבנתה פעם אחת עם `vue-i18n` ופעם שנייה עם המתאם. המספרים מגיעים מתוך [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). להשוואה מלאה בין ספריות `vue-i18n` ו-Intlayer, קראו את [vue-i18n מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/vue-i18n_vs_intlayer.md). מאמר זה מתמקד במה שהמתאם משנה כאשר אתם שומרים על הרכיבים הקיימים שלכם בדיוק כפי שהם.
@@ -150,13 +152,13 @@ style="border:none;"
 
 ## מדוע המספרים משתנים
 
-![קומפיילר Intlayer מחלץ תוכן מתוך רכיבים](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![קומפיילר Intlayer מחלץ תוכן מתוך רכיבים](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 שום דבר בתיקיית `src/components/` לא השתנה, ולכן כל הרווח מגיע ממה ש-`useI18n` קשור אליו.
 
 **עם `vue-i18n`**, הקשירה נעשית למופע הגלובלי. הקריאה `createI18n({ messages: { en, fr, ... } })` היא ייבוא בודד שמחזיק הכל; כל רכיב שקורא ל-`useI18n()` יכול לגשת לכל התוכן, כך שה-bundler אינו יכול לפצל ברמה נמוכה יותר מהמופע עצמו. אופטימיזציה דורשת ש_אתם_ תפצלו את `en.json` לפי נתיב, תקראו ל-`setLocaleMessage()` ב-guard של הראוטר ותתחזקו את המיפוי בין נתיבים לקבצים כשרכיבים זזים. הבזבוז גדל בשני צירים במקביל, דפים ושפות:
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 ```bash
 .
@@ -375,7 +377,7 @@ export const i18n = createI18n({ locale: "en" });
 
 ## השוואות קשורות
 
-![אקוסיסטם ספריות i18n של Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![אקוסיסטם ספריות i18n של Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 סדרת מתאמים דומים:
 

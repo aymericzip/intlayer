@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: chọn thư viện i18n nào cho Next.js năm 2026?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 Cả ba thư viện đều dịch được một ứng dụng Next.js 16 App Router, bao gồm cả Server Components và `proxy.ts`. Chúng khác nhau ở chỗ nội dung nằm ở đâu, bao nhiêu phần trong đó đến được trình duyệt, và bạn phải tự cấu hình bao nhiêu phần về kiểu dữ liệu và việc tách nội dung.
 
@@ -87,7 +87,7 @@ Số liệu chính (gzip):
 
 "Rò rỉ trang khác" là tỷ lệ nội dung đã dịch trên một trang nhưng thuộc về các route khác. "Rò rỉ locale khác" là tỷ lệ nội dung được viết bằng các ngôn ngữ khác. Với một ứng dụng 10 trang, 10 locale, gửi đi mọi thứ nghĩa là một lượt truy cập tải về tới 100 lần lượng nội dung mà nó hiển thị.
 
-![Rò rỉ nội dung lý thuyết theo kiến trúc](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Rò rỉ nội dung lý thuyết theo kiến trúc](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl và next-i18next**: khi message được tải trong layout, khoảng 90% nội dung mà một trang nhận được thuộc về các trang khác. Giới hạn phạm vi theo route sẽ loại bỏ phần này (`pick` trước `NextIntlClientProvider`, namespace trong next-i18next), nhưng không có gì bắt buộc điều đó. Một component dùng chung đọc một key `common` sẽ biến `common` thành dependency của mọi route.
 - **next-i18next với dynamic loading** vẫn gửi đi 50% nội dung từ các locale khác trong lần chạy này. Trong layout, hãy gọi `getResources(i18n, namespaces, languages)` với các tham số tường minh: nếu thiếu, mọi ngôn ngữ đều bị serialize vào HTML.

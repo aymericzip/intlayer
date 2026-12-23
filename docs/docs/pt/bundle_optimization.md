@@ -59,7 +59,7 @@ Uma solução de i18n adiciona peso ao seu bundle de cinco maneiras. O Intlayer 
 
 2. **Conteúdo de outras páginas e locais.** Uma biblioteca i18n comum pesa de 5 KB a 25 KB, enquanto o conteúdo de texto de uma página em um chunk JS pesa de 20 KB a 60 KB. O custo real está no vazamento de conteúdo: um aplicativo com 10 páginas em 10 idiomas pode entregar o conteúdo de 100 páginas quando apenas **uma** é necessária. O Intlayer transforma seu código em tempo de compilação (plugins Babel / SWC / Vite) para carregar apenas o conteúdo da página atual no idioma atual.
 
-   ![Vazamento de conteúdo teórico por arquitetura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+   ![Vazamento de conteúdo teórico por arquitetura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    O gráfico estima esse custo para 1 a 10 páginas em 1 a 10 idiomas, com cerca de 30 KB de texto por página. Importações dinâmicas removem o eixo de idiomas, conteúdo por componente remove o eixo de páginas, e apenas a combinação mantém o payload estável.
 

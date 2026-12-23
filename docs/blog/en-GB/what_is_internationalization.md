@@ -115,7 +115,7 @@ People who do not read English can only use your product if it speaks their lang
 
 ## Common i18n challenges
 
-![i18n pain illustration](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![i18n pain illustration](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - Maintenance: every content change has to reach every language, or versions drift apart.
 - String concatenation: `"Hello, " + username + "!"` breaks in languages with a different word order. Use placeholders such as `Hello, {username}!`.

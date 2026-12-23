@@ -59,7 +59,7 @@ Eine i18n-Lösung erhöht das Gewicht Ihres Bundles auf fünf Arten. Intlayer ad
 
 2. **Inhalt anderer Seiten und Locales.** Eine durchschnittliche i18n-Bibliothek wiegt 5 KB bis 25 KB, während der Textinhalt einer Seite in einem JS-Chunk 20 KB bis 60 KB wiegt. Die tatsächlichen Kosten liegen im Content-Leakage: Eine Anwendung mit 10 Seiten in 10 Locales kann den Inhalt von 100 Seiten ausliefern, obwohl nur **eine** benötigt wird. Intlayer transformiert Ihren Code zur Build-Zeit (Babel- / SWC- / Vite-Plugins), um nur den Inhalt der aktuellen Seite in der aktuellen Locale zu laden.
 
-   ![Theoretisches Content-Leakage nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+   ![Theoretisches Content-Leakage nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    Das Diagramm schätzt diese Kosten für 1 bis 10 Seiten in 1 bis 10 Locales mit etwa 30 KB Text pro Seite. Dynamische Imports eliminieren die Locale-Achse, komponentenbasierter Inhalt eliminiert die Seiten-Achse, und nur die Kombination hält die Nutzlast flach.
 

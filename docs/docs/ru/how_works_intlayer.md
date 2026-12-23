@@ -112,7 +112,7 @@ Intlayer также предоставляет визуальный редакт
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 
-![визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.gif?raw=true)
+![визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
 - Сервер это простое приложение Express, которое прослушивает запросы от клиента и получает содержимое вашего приложения, такое как `dictionaries` и конфигурация, чтобы сделать его доступным на стороне клиента.
 - С другой стороны, клиент это приложение React, которое используется для взаимодействия с вашим содержимым через визуальный интерфейс.

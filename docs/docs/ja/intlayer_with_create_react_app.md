@@ -755,9 +755,9 @@ module.exports = {
 
 Intlayerはモジュール拡張を使用してTypeScriptの利点を活用し、コードベースを強化します。
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/autocompletion.png?raw=true)
+![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/translation_error.webp?raw=true)
+![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 自動生成された型を含めるようにTypeScriptの設定を確認してください。
 

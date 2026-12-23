@@ -137,7 +137,7 @@ style="border:none;"
 
 מבחן הביצועים הוא נקודת מידע אחת. ביישום תיאורטי של 1 עד 10 דפים ב-1 עד 10 שפות (כ-30 KB של טקסט לדף), קטלוג מרכזי עם ייבוא סטטי צומח בשני הצירים. טעינה עצלה לפי שפה מסירה ציר אחד, הגדרת תוכן מקומית לכל קומפוננטה מסירה את הציר השני, ורק השילוב ביניהן שומר על נפח נמוך וקבוע.
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 ## מדוע vue-i18n כבדה כל כך?
 

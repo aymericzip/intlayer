@@ -145,7 +145,7 @@ Jan Mühlemann הביא את `i18next` לקהילת React הצומחת במהי�
 
 בין 2016 ל-2026 השתנתה לחלוטין ארכיטקטורת ה-frontend. TypeScript הפך לתקן ברירת המחדל, ארכיטקטורות מבוססות רכיבים הבשילו, כלי bundling כמו Webpack, Vite ו-Turbopack הציגו פיצול קוד (code splitting), רכיבי שרת ב-React (RSC) החזירו את הרינדור לצד השרת, ומהדרים החלו לנתח את קוד האפליקציה באופן פעיל.
 
-![אקוסיסטם של ספריות בינאום ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![אקוסיסטם של ספריות בינאום ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 הלשוניות הבאות מציגות כיצד כל פריימוורק ואקוסיסטם התמודדו עם אתגרים אלה, תוך תיעוד תאריכי השקה, מניעים עיקריים וחידושים משמעותיים בטבלאות השוואתיות. בכל המערכות הללו, `react-intlayer` וכל המקבילים שלו (`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer` ו-`solid-intlayer`) הם מימושים בעלי ביצועים גבוהים המותאמים במיוחד לסביבות הריצה הייעודיות שלהם.
 

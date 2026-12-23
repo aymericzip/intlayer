@@ -115,7 +115,7 @@ Quem não lê inglês só consegue usar o seu produto se ele falar o seu idioma,
 
 ## Desafios comuns da i18n
 
-![ilustração das dores da i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![ilustração das dores da i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - Manutenção: cada mudança de conteúdo precisa chegar a todos os idiomas, senão as versões se distanciam.
 - Concatenação de strings: `"Hello, " + username + "!"` quebra em idiomas com outra ordem de palavras. Use placeholders como `Hello, {username}!`.

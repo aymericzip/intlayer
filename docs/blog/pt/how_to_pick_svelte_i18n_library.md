@@ -93,7 +93,7 @@ Duas escolhas estruturais explicam a maior parte da diferença de bundle entre a
 
 O gráfico estima o payload de um app teórico de 1 a 10 páginas, traduzido em 1 a 10 locales, com cerca de 30 KB de texto por página.
 
-![Vazamento teórico de conteúdo por arquitetura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Vazamento teórico de conteúdo por arquitetura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 O `svelte-i18n` fica no canto superior esquerdo por padrão: `register("fr", () => import("./fr.json"))` dá carregamento dinâmico por locale, mas um catálogo de locale é um único objeto, e carregá-lo carrega o texto de todas as páginas. O Paraglide segue o caminho oposto: cada mensagem é um export próprio, então o tree-shaking elimina o eixo das páginas, mas não há carregamento por locale. O Intlayer trata o eixo das páginas com declarações por componente e o eixo dos locales com imports dinâmicos.
 
@@ -103,7 +103,7 @@ Se a sua resposta à pergunta 3 foi "muitas páginas", dê mais peso a esta seç
 
 ## Os candidatos
 
-![Ecossistema de bibliotecas i18n para Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ecossistema de bibliotecas i18n para Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Biblioteca        | Modelo de conteúdo                  | Tipos de chaves             | Formato de mensagem            | Tamanho da biblioteca (gzip) |
 | :---------------- | :---------------------------------- | :-------------------------- | :----------------------------- | :--------------------------- |

@@ -78,7 +78,7 @@ Paraglide प्रति संदेश एक फ़ंक्शन generate 
 
 यह ग्राफ 1 से 10 पेजों वाले एक सैद्धांतिक ऐप के लिए पेलोड का अनुमान लगाता है, जिसका 1 से 10 locales में अनुवाद किया गया है, जिसमें प्रति पेज लगभग 30 KB टेक्स्ट है।
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `@solid-primitives/i18n` किसी भी अक्ष पर कुछ नहीं करता है: आप प्रति locale एक dictionary `createResource` करते हैं, जिससे आपको dynamic loading मिलती है, और बाकी सब आपके ऊपर है। `solid-i18next` में namespaces और lazy backends हैं, लेकिन कोई भी चीज़ मैपिंग को लागू नहीं करती है, इसलिए `common` को इम्पोर्ट करने वाला एक शेयर्ड कंपोनेंट इसे हर रूट की डिपेंडेंसी बना देता है। Paraglide tree-shaking के माध्यम से पेज अक्ष प्राप्त करता है, हालाँकि यह [Solid बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/solid.md) कार्यान्वयन में प्रभावी नहीं हुआ। Intlayer इसे per-component डिक्लेरेशन के माध्यम से प्राप्त करता है।
 
@@ -94,7 +94,7 @@ Paraglide प्रति संदेश एक फ़ंक्शन generate 
 
 - [Solid बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/solid.md)
 
-![Solid i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Solid i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Library                  | Content model                        | Reactivity on locale change                     | टाइप सुरक्षा                             | Scoping and lazy loading    | Library size                              |
 | :----------------------- | :----------------------------------- | :---------------------------------------------- | :------------------------------------- | :-------------------------- | :---------------------------------------- |

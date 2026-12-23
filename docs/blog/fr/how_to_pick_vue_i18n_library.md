@@ -93,7 +93,7 @@ Deux choix structurels expliquent l'essentiel des différences de bundle entre l
 
 Le graphique estime la charge utile d'une application théorique de 1 à 10 pages, traduite en 1 à 10 locales, avec environ 30 Ko de texte par page.
 
-![Fuite de contenu théorique selon l'architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Fuite de contenu théorique selon l'architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n` gère l'axe dynamique : `setLocaleMessage` après un `import()` vous évite d'envoyer neuf locales que personne ne lit. Ce qu'il ne vous donne pas, c'est l'axe des pages. Un catalogue de locale est un seul objet, et le charger charge le texte de toutes les pages. Dans une SPA, personne ne le remarque. Dans Nuxt, avec `@nuxtjs/i18n` et plus de dix pages, chaque route transporte les strings de toutes les autres routes, deux fois : dans le chunk JS et dans le payload SSR.
 
@@ -104,7 +104,7 @@ Le [benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr
 
 ## Les candidats
 
-![Écosystème des bibliothèques i18n pour Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Écosystème des bibliothèques i18n pour Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Bibliothèque   | Modèle de contenu                                             | Types des clés                 | Format des messages                     | Taille de la bibliothèque (gzip) |
 | :------------- | :------------------------------------------------------------ | :----------------------------- | :-------------------------------------- | :------------------------------- |

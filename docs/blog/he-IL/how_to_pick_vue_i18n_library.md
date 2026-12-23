@@ -93,7 +93,7 @@ Paraglide מג'נרטת פונקציה אחת לכל הודעה ומשאירה �
 
 הגרף מעריך את ה-payload עבור אפליקציה תיאורטית של 1 עד 10 דפים, שמתורגמת ל-1 עד 10 לוקאלים, עם כ-30 KB טקסט לכל דף.
 
-![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n` תומכת בציר הדינמי: `setLocaleMessage` אחרי `import()` אומר שאתם מפסיקים לשלוח תשעה לוקאלים שאף אחד לא קורא. מה שהיא לא נותנת לכם הוא ציר הדפים. קטלוג לוקאל הוא אובייקט אחד, וטעינה שלו טוענת את הטקסטים של כל הדפים. ב-SPA אף אחד לא שם לב. ב-Nuxt, עם `@nuxtjs/i18n` ויותר מעשרה דפים, כל נתיב נושא את הסטרינגים של כל שאר הנתיבים, פעמיים: ב-chunk של ה-JS וב-payload של ה-SSR.
 
@@ -104,7 +104,7 @@ Paraglide מג'נרטת פונקציה אחת לכל הודעה ומשאירה �
 
 ## הספריות המועמדות
 
-![האקוסיסטם של ספריות i18n ל-Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![האקוסיסטם של ספריות i18n ל-Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | ספרייה         | מודל התוכן                                                  | טיפוסים למפתחות               | פורמט הודעות                            | גודל הספרייה (gzip)    |
 | :------------- | :---------------------------------------------------------- | :---------------------------- | :-------------------------------------- | :--------------------- |

@@ -93,7 +93,7 @@ Hai lựa chọn về cấu trúc giải thích phần lớn sự khác biệt v
 
 Biểu đồ ước tính payload cho một ứng dụng lý thuyết từ 1 đến 10 trang, được dịch sang 1 đến 10 locale, với khoảng 30 KB văn bản mỗi trang.
 
-![Rò rỉ nội dung lý thuyết theo kiến trúc](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Rò rỉ nội dung lý thuyết theo kiến trúc](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Mặc định, `svelte-i18n` nằm ở góc trên bên trái: `register("fr", () => import("./fr.json"))` cho bạn dynamic loading theo locale, nhưng catalog của một locale là một object duy nhất, và tải nó nghĩa là tải nội dung của mọi trang. Paraglide đi theo hướng ngược lại: mỗi message là một export riêng, nên tree-shaking loại bỏ trục trang, nhưng không có tải theo locale. Intlayer xử lý trục trang qua khai báo theo từng component và trục locale qua dynamic import.
 
@@ -103,7 +103,7 @@ Nếu câu trả lời của bạn cho câu hỏi 3 là "nhiều trang", hãy co
 
 ## Các ứng viên
 
-![Hệ sinh thái thư viện i18n cho Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Hệ sinh thái thư viện i18n cho Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Thư viện          | Mô hình nội dung                    | Kiểu của key                | Định dạng message            | Kích thước thư viện (gzip) |
 | :---------------- | :---------------------------------- | :-------------------------- | :--------------------------- | :------------------------- |

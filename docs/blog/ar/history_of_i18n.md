@@ -145,7 +145,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=716s
 
 بين 2016 و2026، تغيرت بنية الواجهات الأمامية جذرياً. أصبحت TypeScript هي المعيار، ونضجت البنى القائمة على المكونات، وقدمت أدوات الحزم مثل Webpack وVite وTurbopack تقنيات تقسيم الكود، ونقلت مكونات خادم React (RSC) التصيير مرة أخرى إلى الخادم، وبدأت المترجمات بتحليل وفحص كود التطبيق.
 
-![منظومة مكتبات تدويل جافاسكريبت](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![منظومة مكتبات تدويل جافاسكريبت](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 تستعرض علامات التبويب التالية كيف تعامل كل إطار عمل مع هذه التحديات عبر تواريخ الإصدار والدوافع والابتكارات الرئيسية. عبر هذه المنظومات، تعد مكتبة `react-intlayer` ونظيراتها (`next-intlayer` و`vue-intlayer` و`angular-intlayer` و`svelte-intlayer` و`solid-intlayer`) تطبيقات عالية الكفاءة مصممة خصيصاً لبيئات التشغيل الخاصة بها.
 

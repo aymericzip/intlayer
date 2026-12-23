@@ -221,7 +221,7 @@ Với 2 ngôn ngữ, bạn đã lãng phí một nửa dữ liệu dịch thuậ
 
 Biểu đồ dưới đây ước tính payload cho một ứng dụng lý thuyết gồm 1 đến 10 trang với 1 đến 10 ngôn ngữ, khoảng 30 KB văn bản mỗi trang. Chia nội dung theo route loại bỏ một trục, tải động theo từng ngôn ngữ loại bỏ trục còn lại, và chỉ khi kết hợp cả hai thì payload mới giữ ổn định. Paraglide tốt nhất cũng chỉ xử lý được trục thứ nhất, không bao giờ xử lý được trục thứ hai.
 
-![Rò rỉ nội dung lý thuyết theo kiến trúc](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Rò rỉ nội dung lý thuyết theo kiến trúc](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Chuyển sang tải động cũng không thể giải quyết triệt để: với mỗi thông điệp là một hàm riêng biệt, việc lazy load từng hàm sẽ tạo ra hàng nghìn request qua mạng.
 

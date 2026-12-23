@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl مقابل next-i18next مقابل Intlayer: أي مكتبة i18n لـ Next.js في 2026؟
 
-![next-intl مقابل next-i18next مقابل Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl مقابل next-i18next مقابل Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 تترجم المكتبات الثلاث تطبيق Next.js 16 بـ App Router، بما في ذلك Server Components و`proxy.ts`. وتختلف في مكان وجود المحتوى، وفي مقدار ما يصل منه إلى المتصفح، وفي مقدار الـ typing والتقسيم الذي تربطه بنفسك.
 
@@ -87,7 +87,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 "تسرّب الصفحات الأخرى" هو نسبة المحتوى المترجم في الصفحة الذي ينتمي إلى routes أخرى. و"تسرّب اللغات الأخرى" هو النسبة المكتوبة بلغات أخرى. في تطبيق من 10 صفحات و10 لغات، يعني إرسال كل شيء أن الزيارة الواحدة تنزّل حتى 100 ضعف المحتوى الذي تعرضه.
 
-![تسرّب المحتوى النظري حسب البنية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![تسرّب المحتوى النظري حسب البنية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl وnext-i18next**: مع تحميل الرسائل في الـ layout، ينتمي نحو 90% من المحتوى الذي تتلقاه الصفحة إلى صفحات أخرى. يزيله تقييد المحتوى لكل route (`pick` قبل `NextIntlClientProvider`، والـ namespaces في next-i18next)، لكن لا شيء يفرضه. ومكوّن مشترك يقرأ مفتاحًا من `common` يجعل `common` اعتمادية (dependency) لكل route.
 - **next-i18next مع التحميل الديناميكي** أرسل رغم ذلك 50% من المحتوى بلغات أخرى في هذا التشغيل. في الـ layout، استدعِ `getResources(i18n, namespaces, languages)` بوسائط صريحة: بدونها، تُسلسَل كل اللغات داخل الـ HTML.

@@ -26,6 +26,8 @@ author: aymericzip
 
 # Lingui VS @intlayer/lingui: Mesmas Macros, Runtime Diferente
 
+![Lingui VS @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/lingui_vs_intlayer-lingui.svg?raw=true)
+
 `@intlayer/lingui` é um adaptador de compatibilidade para `@lingui/core` e `@lingui/react`. Suas chamadas a `` t`...` ``, `<Trans>`, `useLingui()` e `i18n._()` permanecem rigorosamente as mesmas; as macros continuam compilando; o que muda é de onde as mensagens se originam em tempo de execução. Em vez de um catálogo compilado por idioma, cada ponto de chamada é vinculado a um dicionário Intlayer compilado especialmente para ele.
 
 Este artigo mede essa troca na mesma aplicação TanStack Start, construída uma vez com o Lingui e outra com o adaptador. Os números são provenientes do [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). Para avaliar as duas bibliotecas diretamente, leia [Lingui vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/lingui_vs_intlayer.md). Este texto foca nas transformações proporcionadas pelo adaptador e nas situações em que ele não traz vantagens.

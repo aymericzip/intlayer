@@ -93,7 +93,7 @@ Dwa wybory strukturalne wyjaśniają większość różnic w rozmiarze bundle mi
 
 Wykres szacuje payload teoretycznej aplikacji z 1 do 10 stron, przetłumaczonej na 1 do 10 locale, z około 30 KB tekstu na stronę.
 
-![Teoretyczny wyciek treści w zależności od architektury](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Teoretyczny wyciek treści w zależności od architektury](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n` obsługuje oś dynamiczną: `setLocaleMessage` po `import()` sprawia, że przestajesz wysyłać dziewięć locale, których nikt nie czyta. Nie daje Ci natomiast osi stron. Katalog locale to jeden obiekt i jego załadowanie wczytuje teksty wszystkich stron. W SPA nikt tego nie zauważa. W Nuxt, z `@nuxtjs/i18n` i ponad dziesięcioma stronami, każda trasa niesie teksty wszystkich innych tras, i to podwójnie: w chunku JS i w payloadzie SSR.
 
@@ -104,7 +104,7 @@ Wykres szacuje payload teoretycznej aplikacji z 1 do 10 stron, przetłumaczonej 
 
 ## Kandydaci
 
-![Ekosystem bibliotek i18n dla Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ekosystem bibliotek i18n dla Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Biblioteka     | Model treści                                                 | Typy kluczy                       | Format komunikatów                        | Rozmiar biblioteki (gzip) |
 | :------------- | :----------------------------------------------------------- | :-------------------------------- | :---------------------------------------- | :------------------------ |

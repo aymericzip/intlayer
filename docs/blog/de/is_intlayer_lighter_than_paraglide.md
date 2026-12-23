@@ -221,7 +221,7 @@ Bei 2 Sprachen wird die Hälfte der Übersetzungsdaten verschwendet, was den obe
 
 Die folgende Grafik schätzt den Payload für eine theoretische App mit 1 bis 10 Seiten in 1 bis 10 Sprachen, mit etwa 30 KB Text pro Seite. Das Aufteilen von Content pro Route entfernt eine Achse, das dynamische Laden pro Sprache die andere, und nur die Kombination beider hält den Payload konstant. Paraglide deckt bestenfalls die erste Achse ab, niemals die zweite.
 
-![Theoretisches Content-Leakage nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretisches Content-Leakage nach Architektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Der Wechsel zu dynamischem Laden würde das Problem nicht beheben: Bei einer Funktion pro Nachricht würde das verzögerte Laden jeder einzelnen Funktion tausende Anfragen bedeuten.
 

@@ -105,7 +105,7 @@ GT 在 T3 Code 的启动路径上放了七个包：**117 KB minified，gzip 后�
 
 这是基准测试中最重的运行时：react-i18next 的两倍，Lingui 的十多倍。
 
-[![仅 i18n 库本身的运行时成本（gzip）](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.webp?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
+[![仅 i18n 库本身的运行时成本（gzip）](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.svg?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
 
 ### 文本比库更重
 
@@ -143,7 +143,7 @@ export const startup = Promise.all([
 
 出发点是好的：没人想看到英文一闪而过。但在第一帧之前，英语用户要下载 39 KB 的 i18n。法语用户：**370 KB**。
 
-![首次绘制前下载的 i18n JavaScript，网页应用（gzip）](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.webp?raw=true)
+![首次绘制前下载的 i18n JavaScript，网页应用（gzip）](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.svg?raw=true)
 
 对法语用户来说，这意味着在第一帧之前 **gzip 后的 JavaScript 增加了 18%**。
 
@@ -153,7 +153,7 @@ export const startup = Promise.all([
 
 那么这 331 KB 里到底有什么？我把 10,298 个法语条目逐一与包含其英文源文本的 JavaScript 分块进行了匹配：
 
-![谁需要 T3 Code 法语语言包中的 10,298 个字符串？](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.webp?raw=true)
+![谁需要 T3 Code 法语语言包中的 10,298 个字符串？](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.svg?raw=true)
 
 **启动时只用到 35%。63% 属于你还没打开的页面**：线程视图（1,014 个字符串）、面板布局控件（630）、连接设置（510）、“添加提供方”对话框（392）……另有 177 个字符串客户端根本没用到。
 
@@ -185,7 +185,7 @@ GT 在运行时通过对英文做哈希来查找翻译。所以英文也必须�
 
 法语用户把每个字符串下载了两遍：一遍是组件里的英语，一遍是语言包里的法语。
 
-![内容 vs 库 vs ICU 解析器，网页端启动（gzip）](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.webp?raw=true)
+![内容 vs 库 vs ICU 解析器，网页端启动（gzip）](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.svg?raw=true)
 
 启动时，所有人都要加载 **39 KB 的英语**（原始 162 KB）。在此之上还有 **331 KB 的法语**。相比之下，库的其余部分加起来只有 32 KB。体积主要来自内容。
 
@@ -243,7 +243,7 @@ GT 在运行时通过对英文做哈希来查找翻译。所以英文也必须�
 
 我做了基准测试：用 `react-dom/server` 渲染 2,000 个段落，两种方式的法语输出完全相同。
 
-![渲染 2,000 个翻译段落：普通 JSX 1.1 ms vs T 组件 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.webp?raw=true)
+![渲染 2,000 个翻译段落：普通 JSX 1.1 ms vs T 组件 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.svg?raw=true)
 
 每个 `<T>` 大约 **16 µs，接近普通 JSX 的 30 倍**。这并不算灾难：`<T>` 会根据语言、参数和 children 做记忆化，T3 Code 使用 React Compiler 构建，能跳过其中一部分，应用依然可用。这是一个上限：首次渲染，或 children 发生变化的重新渲染。
 
@@ -275,7 +275,7 @@ const CATALOGS = {
 
 惰性 `require()` 推迟了它们_运行_的时间，但它们照样会被_打包进去_：Metro 不做代码分割，所以全部九个语言包都在应用里。
 
-![T3 Code iOS 包内的翻译语言包](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.webp?raw=true)
+![T3 Code iOS 包内的翻译语言包](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.svg?raw=true)
 
 - **JavaScript 包的 21.7%**（22.4 MB 中的 4.86 MB）是翻译。
 - 以 Hermes 字节码计，**增加 3.61 MB**（28.53 → 32.14 MB）。我分别在带翻译和不带翻译的情况下构建，加以验证。
@@ -338,13 +338,13 @@ throw new Error(msg("Connection lost"));
 
 `gt-react` 的周下载量从一年前的 3,300 增长到上周的 **443,000**：
 
-[![gt-react 每周 npm 下载量](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.webp?raw=true)](https://www.npmjs.com/package/gt-react)
+[![gt-react 每周 npm 下载量](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.svg?raw=true)](https://www.npmjs.com/package/gt-react)
 
 商业模式？卖 AI 翻译。而且他们的 CLI 只接受 GT 的密钥（`GT_API_KEY`）。不支持自带 OpenAI 或 Anthropic 密钥。
 
 但把视野拉远一点。过去十二个月里，react-i18next 被下载了近 **7 亿**次。`gt-react`：**340 万**次。差了两百倍。
 
-![过去 12 个月的 npm 下载量](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.webp?raw=true)
+![过去 12 个月的 npm 下载量](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.svg?raw=true)
 
 融资押注的是翻译服务。SDK 能否扛得住，则是另一个问题。到目前为止，T3 Code 是最大的公开答案。
 
@@ -463,7 +463,7 @@ T3 Code 自己的指南说，现在大部分贡献都来自 T3 Code 本身：
 <Columns>
   <Column className="flex flex-col justify-between">
 
-[![首次绘制前的 i18n 字节数，网页应用（gzip）：General Translation vs. Intlayer，英语和法语用户](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.webp?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
+[![首次绘制前的 i18n 字节数，网页应用（gzip）：General Translation vs. Intlayer，英语和法语用户](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.svg?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
 
 _首次绘制前的 i18n 字节数，网页应用（gzip）_
 
@@ -487,7 +487,7 @@ Intlayer 也不完美。在这个问题上搞了多年工程之后，我确信�
 
 公平地说，GT 还很年轻。有了新资金，再加上 AI 正在带来的变化，SDK 可能会变好。从商业角度看，2700 万美元令人印象深刻，是本地化工具领域最大的几轮融资之一：
 
-![本地化工具领域的融资轮次：Smartling 1.6 亿美元、Lokalise 5000 万美元、Weglot 4500 万欧元、Smartcat 4300 万美元、General Translation 2700 万美元、Lingo.dev 420 万美元](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.webp?raw=true)
+![本地化工具领域的融资轮次：Smartling 1.6 亿美元、Lokalise 5000 万美元、Weglot 4500 万欧元、Smartcat 4300 万美元、General Translation 2700 万美元、Lingo.dev 420 万美元](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.svg?raw=true)
 
 我认为 GT 把钱放在了 SDK 前面。而且如今任何 AI 模型都能翻译你的字符串，卖翻译是一种奇怪的商业模式（再说一次，Intlayer 的 CLI 使用你自己的 AI 服务商密钥运行）。
 

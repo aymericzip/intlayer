@@ -29,7 +29,7 @@
   </a>
 </p>
 
-![वीडियो देखें](https://github.com/aymericzip/intlayer/blob/main/docs/assets/demo_video.gif)
+![वीडियो देखें](https://github.com/aymericzip/intlayer/blob/main/docs/assets/demo_video.webp)
 
 <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md" rel="">
   <img src="https://img.shields.io/badge/शुरू_करें-FFFFFF?style=for-the-badge&logo=rocket&logoColor=black" />

@@ -221,7 +221,7 @@ Tree Shaking 效果取决于你的打包工具（Turbopack、Rolldown、Rollup�
 
 下图估算了一个理论应用的 payload，该应用包含 1 到 10 个页面、1 到 10 种语言，每个页面约 30 KB 文本。按路由拆分内容消除了一个维度，按语言动态加载消除了另一个维度，只有两者结合才能让 payload 保持不变。Paraglide 最多只能覆盖第一个维度，永远无法覆盖第二个。
 
-![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 即使改成动态加载也无法根治：由于每个消息是一个独立函数，如果按函数进行懒加载，将会导致成千上万次碎小的网络请求。
 

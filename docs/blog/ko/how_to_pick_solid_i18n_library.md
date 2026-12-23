@@ -78,7 +78,7 @@ Paraglide는 메시지당 하나의 함수를 생성합니다. Intlayer는 컴�
 
 다음 그래프는 페이지당 약 30 KB의 텍스트를 포함하고 1~10개 로케일로 번역된 1~10개 페이지 규모의 가상 앱에 대한 페이로드를 추정한 것입니다.
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `@solid-primitives/i18n`은 두 축 모두 기본 제공하지 않습니다. 로케일당 딕셔너리를 `createResource`하여 동적 로딩을 구현할 수 있으며, 나머지는 직접 구현해야 합니다. `solid-i18next`는 네임스페이스와 지연 로딩 백엔드를 갖추고 있지만 매핑을 강제하지 않으므로, `common`을 임포트하는 공통 컴포넌트가 모든 라우트의 의존성이 됩니다. Paraglide는 tree-shaking을 통해 페이지 단위 분할을 달성하지만, [Solid 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/solid.md) 구현에서는 적용되지 않았습니다. Intlayer는 컴포넌트별 선언을 통해 이를 해결합니다.
 
@@ -94,7 +94,7 @@ Paraglide는 메시지당 하나의 함수를 생성합니다. Intlayer는 컴�
 
 - [Solid 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/solid.md)
 
-![Solid i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Solid i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | 라이브러리               | 콘텐츠 모델                            | 로케일 변경 시 반응성                   | 타입 안전성                    | 스코핑 및 지연 로딩          | 라이브러리 크기                                   |
 | :----------------------- | :------------------------------------- | :-------------------------------------- | :----------------------------- | :--------------------------- | :------------------------------------------------ |

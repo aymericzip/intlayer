@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: quale libreria i18n per Next.js nel 2026?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 Tutte e tre le librerie traducono un'app Next.js 16 con App Router, Server Components e `proxy.ts` compresi. Si differenziano per dove vivono i contenuti, per quanta parte di essi arriva al browser e per quanto lavoro di tipizzazione e suddivisione devi configurare da solo.
 
@@ -87,7 +87,7 @@ Dati chiave (gzip):
 
 "Leak altre pagine" è la quota di contenuti tradotti presenti in una pagina che appartiene ad altre route. "Leak altre locale" è la quota scritta in altre lingue. In un'app con 10 pagine e 10 locale, inviare tutto significa che una visita scarica fino a 100 volte i contenuti che mostra.
 
-![Leak teorico di contenuti per architettura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Leak teorico di contenuti per architettura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl e next-i18next**: con i messaggi caricati nel layout, circa il 90% dei contenuti che riceve una pagina appartiene ad altre pagine. Limitare i contenuti per route lo elimina (`pick` prima di `NextIntlClientProvider`, namespace in next-i18next), ma niente lo impone. Un componente condiviso che legge una chiave `common` rende `common` una dipendenza di ogni route.
 - **next-i18next con caricamento dinamico** ha comunque inviato il 50% di contenuti di altre locale in questa esecuzione. Nel layout, chiama `getResources(i18n, namespaces, languages)` con argomenti espliciti: senza di essi, tutte le lingue vengono serializzate nell'HTML.

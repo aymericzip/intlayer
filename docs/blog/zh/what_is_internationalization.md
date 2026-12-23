@@ -115,7 +115,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 
 ## 常见的 i18n 挑战
 
-![i18n pain illustration](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![i18n pain illustration](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - 维护：每一次内容变更都必须同步到所有语言，否则各版本会逐渐不一致。
 - 字符串拼接：`"Hello, " + username + "!"` 在词序不同的语言中会出错。请使用占位符，例如 `Hello, {username}!`。

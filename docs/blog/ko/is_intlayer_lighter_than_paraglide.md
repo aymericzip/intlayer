@@ -221,7 +221,7 @@ Tree Shaking은 번들러(Turbopack, Rolldown, Rollup), 메시지 import 방식(
 
 아래 그래프는 페이지당 약 30 KB의 텍스트를 가진 1~10개 페이지, 1~10개 언어로 구성된 이론적인 앱의 페이로드를 추정한 것입니다. 라우트별 콘텐츠 분할은 한 축을, 로케일별 동적 로딩은 다른 축을 제거하며, 두 가지를 결합해야만 페이로드가 일정하게 유지됩니다. Paraglide는 기껏해야 첫 번째 축만 해결할 뿐, 두 번째 축은 절대 해결하지 못합니다.
 
-![아키텍처별 이론상의 콘텐츠 누수](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![아키텍처별 이론상의 콘텐츠 누수](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 이를 동적 로딩으로 바꾼다고 해결되지는 않습니다. 메시지마다 별도의 함수가 존재하므로, 각 함수를 지연 로딩하면 수천 번의 네트워크 요청이 발생하게 됩니다.
 

@@ -115,7 +115,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 
 ## i18nでよくある課題
 
-![i18n pain illustration](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![i18n pain illustration](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - メンテナンス：コンテンツの変更をすべての言語に反映しないと、各バージョンの内容がずれていきます。
 - 文字列の連結：`"Hello, " + username + "!"`は、語順が異なる言語では成り立ちません。`Hello, {username}!`のようなプレースホルダーを使いましょう。

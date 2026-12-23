@@ -29,7 +29,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 <iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1465&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-![i18next מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![i18next מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/i18next_vs_intlayer.svg?raw=true)
 
 `i18next` היא מסגרת הבינאום הנפוצה ביותר באקוסיסטם של JavaScript. דרך `react-i18next` ו-`next-i18next`, היא מניעה נתח נכבד מאפליקציות React ו-Next.js. Intlayer היא חלופה מודרנית מבוססת קומפיילר עם תחימת תוכן ברמת הקומפוננטה (component-scoped).
 
@@ -175,8 +175,6 @@ style="border:none;"
 
 ## מה גורם לפער? מופע גלובלי לעומת מילונים מקומפלים
 
-![קטלוגים מרוכזים לעומת מילונים לפי קומפוננטה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/project_stucture_18n_vs_intlayer.png?raw=true)
-
 `i18next` תוכננה בשנת 2012 כספריית זמן ריצה: מופע גלובלי מחזיק את מאגר המשאבים, תוספים מרחיבים אותו, והקריאה `t()` מחפשת מפתחות בזמן רינדור. זה מה שהופך אותה לכל כך גמישה (בכל פריימוורק ובכל פורמט), וזה גם מה שהופך אותה לכבדה:
 
 ```bash
@@ -204,7 +202,7 @@ style="border:none;"
 
 המחיר גדל בשני צירים במקביל:
 
-![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Intlayer מסירה את המופע הגלובלי. התוכן מוצהר ישירות לצד הקומפוננטה, והקומפיילר פותר את גרף התלויות בזמן build:
 

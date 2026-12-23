@@ -29,7 +29,7 @@
   </a>
 </p>
 
-![Video ansehen](https://github.com/aymericzip/intlayer/blob/main/docs/assets/demo_video.gif)
+![Video ansehen](https://github.com/aymericzip/intlayer/blob/main/docs/assets/demo_video.webp)
 
 <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md" rel="">
   <img src="https://img.shields.io/badge/Erste_Schritte-FFFFFF?style=for-the-badge&logo=rocket&logoColor=black" />

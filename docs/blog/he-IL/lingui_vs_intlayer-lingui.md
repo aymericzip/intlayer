@@ -26,6 +26,8 @@ author: aymericzip
 
 # Lingui מול @intlayer/lingui: אותם מאקרואים, זמן ריצה שונה
 
+![Lingui VS @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/lingui_vs_intlayer-lingui.svg?raw=true)
+
 `@intlayer/lingui` הוא מתאם תאימות (compat adapter) עבור `@lingui/core` ו-`@lingui/react`. קריאות ה-`` t`...` ``, ה-`<Trans>`, ה-`useLingui()` וה-`i18n._()` שלכם נשארות בדיוק כפי שהן; המאקרואים ממשיכים להתקמפל; מה שמשתנה הוא המקור שממנו מגיעות ההודעות בזמן ריצה. במקום קטלוג מקומפל יחיד לכל שפה, כל מוקד קריאה בקוד (call site) מקושר למילון Intlayer שקומפל במיוחד עבורו.
 
 מאמר זה בוחן את השינוי הזה על אותו יישום TanStack Start, שנבנה פעם אחת עם Lingui ופעם שנייה עם המתאם. הנתונים מגיעים מ-[Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). להשוואה בין שתי הספריות כספריות עצמאיות, קראו את [Lingui מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/lingui_vs_intlayer.md). מאמר זה עוסק במה שהמתאם משנה, והיכן הוא אינו מסייע.

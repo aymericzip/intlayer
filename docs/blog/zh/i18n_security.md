@@ -63,11 +63,11 @@ author: aymericzip
 
 七类攻击向量在各个 i18n 库中反复出现。我按可能性和影响程度对它们进行了排布。这是基于已发布的安全公告和对各库代码的阅读所作的判断。
 
-![按可能性和影响程度排布的七类 i18n 攻击向量风险矩阵](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+![按可能性和影响程度排布的七类 i18n 攻击向量风险矩阵](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/risk_matrix.svg?raw=true)
 
 最可能出现的向量是任何库都修复不了的：团队里没人读得懂的语言版本。影响最大的是：来自请求的 locale 进入文件路径或 URL，以及在构建期间运行的代码。
 
-![十个 i18n 库对七类攻击向量的暴露情况](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+![十个 i18n 库对七类攻击向量的暴露情况](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/exposure_matrix.svg?raw=true)
 
 “Mechanism” 表示库中存在有风险的步骤，例如把消息渲染为 HTML，但没有已知漏洞。Intlayer 不受 V1 影响。它的暴露面来自构建时运行的代码、可选的 CMS、HTML 与 Markdown 渲染，以及路由 middleware。
 
@@ -82,7 +82,7 @@ author: aymericzip
 | next-intl                                                                                     | 2        | 2            | 0 / 0       | 2 / 2        |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0        | 0            | -           | -            |
 
-![按库和严重程度划分的已发布安全公告，2024 年 10 月至 2026 年 12 月](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+![按库和严重程度划分的已发布安全公告，2024 年 10 月至 2026 年 12 月](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/advisories_timeline.svg?raw=true)
 
 大部分发布于 2026 年，其中 i18next 仅 4 月 22 日一天就发布了六条公告。
 
@@ -107,7 +107,7 @@ i18next 的数量包含文件和 HTTP 后端、HTTP 中间件及 Locize SDK。�
 
 修复漏洞需要仍然活跃的维护者。以下统计过去十二个月各项目仓库中的人工提交（不含机器人与合并提交）、主包在 npm 发布的版本（含预发布版），以及过去 180 天内新建的 issue：
 
-![过去 52 周各库每周的人工提交数](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
+![过去 52 周各库每周的人工提交数](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/commit_activity.svg?raw=true)
 
 | 库             | 提交数 | 有提交的天数 | npm 发布数 | 7 天内关闭的 issue | 关闭天数中位数 | 最近提交   |
 | -------------- | ------ | ------------ | ---------- | ------------------ | -------------- | ---------- |
@@ -151,7 +151,7 @@ Intlayer 的依赖树最大，因为包含编译器、CLI 与构建插件。大�
 
 同样的数据，按每个因素 0 到 10 分打分后加权：响应速度 25%、攻击面 20%、过去 12 个月的安全公告 15%、供应链 15%、使用规模 15%、巴士因子 10%。权重由我选定，换一组权重，排名就会变化。
 
-![十个 i18n 库的安全决策矩阵：六个因素按 0 到 10 分打分，并给出加权总分](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+![十个 i18n 库的安全决策矩阵：六个因素按 0 到 10 分打分，并给出加权总分](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/decision_matrix.svg?raw=true)
 
 FormatJS 排名第一：没有安全公告，只安装六个包，issue 处理迅速。Intlayer 在响应速度上领先，但在攻击面、使用规模和巴士因子上失分。i18next 因过去 12 个月的 13 条公告排在最后，尽管每一条都在披露前已修复。
 

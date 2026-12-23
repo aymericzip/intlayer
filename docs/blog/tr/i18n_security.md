@@ -63,11 +63,11 @@ Her iki durumda da savunma, birinin incelediği diff ve gerçekten yayımlanan i
 
 Yedi saldırı vektörü i18n kütüphanelerinde tekrar tekrar karşımıza çıkıyor. Bunları olasılık ve etkiye göre yerleştirdim. Bu, yayımlanan duyurulara ve her kütüphanenin kodunu okumaya dayanan bir değerlendirme.
 
-![Risk matrisi: olasılık ve etkiye göre yerleştirilmiş yedi i18n saldırı vektörü](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+![Risk matrisi: olasılık ve etkiye göre yerleştirilmiş yedi i18n saldırı vektörü](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/risk_matrix.svg?raw=true)
 
 En olası vektörü hiçbir kütüphane düzeltemez: ekipte kimsenin okumadığı bir locale. En yüksek etki, istekten alınıp bir dosya yoluna veya URL'ye ulaşan locale'den ve build sırasında çalışan koddan gelir.
 
-![On i18n kütüphanesinin yedi saldırı vektörüne maruziyeti](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+![On i18n kütüphanesinin yedi saldırı vektörüne maruziyeti](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/exposure_matrix.svg?raw=true)
 
 "Mechanism", kütüphanede riskli adımın bulunduğu ama bilinen bir açık olmadığı anlamına gelir; örneğin bir mesajı HTML olarak render etmek. Intlayer V1'e maruz değildir. Maruziyeti build sırasında çalışan koddan, isteğe bağlı CMS'ten, HTML ve Markdown render'ından ve routing middleware'inden gelir.
 
@@ -82,7 +82,7 @@ GitHub Advisory Database'i yansıtan OSV.dev'den, her kütüphane ve resmi packa
 | next-intl                                                                                     | 2         | 2         | 0 / 0           | 2 / 2                        |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0         | 0         | -               | -                            |
 
-![Kütüphaneye ve önem derecesine göre yayımlanan duyurular, Ekim 2024'ten Aralık 2026'ya](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+![Kütüphaneye ve önem derecesine göre yayımlanan duyurular, Ekim 2024'ten Aralık 2026'ya](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/advisories_timeline.svg?raw=true)
 
 Çoğu 2026'da yayımlandı; bunlara tek bir günde, 22 Nisan'da çıkan altı i18next duyurusu dahil.
 
@@ -107,7 +107,7 @@ Sıfır duyuru güvenliği kanıtlamaz. i18next haftada yaklaşık 37 milyon, In
 
 Açığı, hâlâ orada olan biri kapatır. Son on iki ayda proje repository'lerinde yalnızca insan commit'leri (bot ve merge hariç), npm'deki ana package sürümleri (ön sürümler dahil) ve son 180 günde açılan issue'lar sayılmıştır:
 
-![Son 52 haftada kütüphane başına haftalık insan commit'leri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
+![Son 52 haftada kütüphane başına haftalık insan commit'leri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/commit_activity.svg?raw=true)
 
 | Kütüphane            | Commit | Commit yapılan gün | npm sürümü | 7 günde kapanan issue'lar | Medyan kapanma süresi (gün) | Son commit |
 | -------------------- | ------ | ------------------ | ---------- | ------------------------- | --------------------------- | ---------- |
@@ -151,7 +151,7 @@ Intlayer en büyük ağacı yükler; compiler, CLI ve build plugin'leri birlikte
 
 Aynı veriler, her faktör için 0 ile 10 arasında puanlandı ve ağırlıklandırıldı: tepki hızı %25, saldırı yüzeyi %20, son 12 aydaki duyurular %15, tedarik zinciri %15, kullanım %15, bus factor %10. Ağırlıkları ben seçtim; farklı ağırlıklar farklı bir sıralama verir.
 
-![On i18n kütüphanesi için güvenlik karar matrisi: 0 ile 10 arasında puanlanan altı faktör ve ağırlıklı genel puan](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+![On i18n kütüphanesi için güvenlik karar matrisi: 0 ile 10 arasında puanlanan altı faktör ve ağırlıklı genel puan](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/decision_matrix.svg?raw=true)
 
 FormatJS birinci: hiç duyuru yok, altı paket kuruluyor ve issue'lar hızlı ele alınıyor. Intlayer tepki hızında önde, saldırı yüzeyi, kullanım ve bus factor'de puan kaybediyor. i18next, son 12 aydaki 13 duyurusu nedeniyle sonuncu; oysa her biri açıklanmadan önce düzeltilmişti.
 

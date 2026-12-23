@@ -59,7 +59,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 2. **תוכן מדפים ומשפות אחרות.** ספריית i18n ממוצעת שוקלת בין 5KB ל-25KB, בעוד שתוכן הטקסט של דף במקטע (chunk) של JS שוקל בין 20KB ל-60KB. העלות האמיתית היא "דליפת תוכן" (content leakage): אפליקציה עם 10 דפים ב-10 שפות עלולה לשלוח תוכן של 100 דפים כאשר רק **אחד** נחוץ בפועל. Intlayer מבצע טרנספורמציה לקוד שלכם בזמן הבנייה (תוספי Babel / SWC / Vite) כדי לטעון אך ורק את התוכן של הדף הנוכחי בשפה הנוכחית.
 
-   ![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+   ![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    הגרף מעריך עלות זו עבור 1 עד 10 דפים ב-1 עד 10 שפות, עם כ-30KB של טקסט לדף. ייבוא דינמי מסיר את ציר השפות, תוכן לפי רכיב מסיר את ציר הדפים, ורק השילוב ביניהם שומר על גודל נתונים מינימלי וקבוע.
 

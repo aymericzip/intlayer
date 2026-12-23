@@ -115,7 +115,7 @@ Osoby, które nie czytają po angielsku, mogą korzystać z Twojego produktu tyl
 
 ## Typowe wyzwania i18n
 
-![ilustracja problemów i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![ilustracja problemów i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - Utrzymanie: każda zmiana treści musi trafić do każdego języka, inaczej wersje się rozjeżdżają.
 - Konkatenacja stringów: `"Hello, " + username + "!"` psuje się w językach o innym szyku zdania. Używaj placeholderów, takich jak `Hello, {username}!`.

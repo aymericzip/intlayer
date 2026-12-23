@@ -93,7 +93,7 @@ Duas escolhas estruturais explicam a maior parte da diferença de bundle entre a
 
 O gráfico estima o payload de um app teórico de 1 a 10 páginas, traduzido em 1 a 10 locales, com cerca de 30 KB de texto por página.
 
-![Vazamento teórico de conteúdo por arquitetura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Vazamento teórico de conteúdo por arquitetura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 O `vue-i18n` suporta o eixo dinâmico: `setLocaleMessage` depois de um `import()` significa que você para de enviar nove locales que ninguém lê. O que ele não oferece é o eixo das páginas. Um catálogo de locale é um único objeto, e carregá-lo carrega o texto de todas as páginas. Em uma SPA, ninguém percebe. No Nuxt, com `@nuxtjs/i18n` e mais de dez páginas, cada rota carrega as strings de todas as outras rotas, duas vezes: no chunk JS e no payload de SSR.
 
@@ -104,7 +104,7 @@ O [benchmark Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/
 
 ## Os candidatos
 
-![Ecossistema de bibliotecas i18n para Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ecossistema de bibliotecas i18n para Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Biblioteca     | Modelo de conteúdo                                           | Tipos de chaves              | Formato de mensagem                     | Tamanho da biblioteca (gzip) |
 | :------------- | :----------------------------------------------------------- | :--------------------------- | :-------------------------------------- | :--------------------------- |

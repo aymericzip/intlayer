@@ -93,7 +93,7 @@ Paraglideは各メッセージをexportされた関数にコンパイルする�
 
 このグラフは、1〜10ページ、1〜10ロケールに翻訳され、1ページあたり約30 KBのテキストを持つ理論上のアプリのペイロードを見積もったものです。
 
-![アーキテクチャ別の理論上のコンテンツ漏れ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![アーキテクチャ別の理論上のコンテンツ漏れ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `svelte-i18n`はデフォルトでは左上に位置します。`register("fr", () => import("./fr.json"))`でロケールごとの動的読み込みはできますが、ロケールのカタログは1つのオブジェクトなので、それを読み込むとすべてのページの文言が読み込まれます。Paraglideは逆の道を取ります。すべてのメッセージが個別のexportなので、tree-shakingでページの軸は取り除けますが、ロケールごとの読み込みはありません。Intlayerは、ページの軸をコンポーネントごとの宣言で、ロケールの軸を動的importで処理します。
 
@@ -103,7 +103,7 @@ Paraglideは各メッセージをexportされた関数にコンパイルする�
 
 ## 候補
 
-![Svelte i18nライブラリのエコシステム](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Svelte i18nライブラリのエコシステム](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | ライブラリ        | コンテンツモデル                  | キーの型                   | メッセージフォーマット          | ライブラリサイズ（gzip） |
 | :---------------- | :-------------------------------- | :------------------------- | :------------------------------ | :----------------------- |

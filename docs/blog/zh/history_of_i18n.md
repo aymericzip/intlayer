@@ -145,7 +145,7 @@ Jan Mühlemann 为快速成长的 React 社区带来了 `i18next` 适配，早�
 
 2016 至 2026 年间，前端基础架构发生了质的飞跃。TypeScript 成为开发标配，组件化开发深入人心，Webpack、Vite 与 Turbopack 普及了精细化代码拆分，React Server Components 重塑了服务端与客户端的边界，编译器技术更开始直接介入应用源码分析。
 
-![JavaScript 国际化库生态演进](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![JavaScript 国际化库生态演进](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 下方展示了主流框架生态如何应对国际化挑战的演进脉络。在这些生态中，`react-intlayer` 及其同系方案（`next-intlayer`、`vue-intlayer`、`angular-intlayer`、`svelte-intlayer` 和 `solid-intlayer`）分别针对各自运行时的特性进行了针对性优化。
 

@@ -221,7 +221,7 @@ Tree shaking תלוי בבנדלר שלכם (Turbopack, Rolldown, Rollup), בא�
 
 הגרף שלהלן מעריך את נפח הנתונים עבור אפליקציה תיאורטית של 1 עד 10 דפים ב-1 עד 10 שפות, עם כ-30 KB טקסט לכל דף. פיצול תוכן פר נתיב מסיר ציר אחד, טעינתו באופן דינמי פר שפה מסירה את הציר השני, ורק השילוב ביניהם שומר על נפח נתונים שטוח ומינימלי. Paraglide מכסה במקרה הטוב את הציר הראשון, ולעולם לא את השני.
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 מעבר לטעינה דינמית לא יפתור זאת: עם פונקציה אחת לכל הודעה, טעינה עצלה של כל אחת בנפרד תגרום לאלפי בקשות רשת.
 

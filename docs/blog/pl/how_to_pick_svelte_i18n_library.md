@@ -93,7 +93,7 @@ Dwa wybory strukturalne wyjaśniają większość różnic w rozmiarze bundle mi
 
 Wykres szacuje payload teoretycznej aplikacji z 1 do 10 stron, przetłumaczonej na 1 do 10 locale, z około 30 KB tekstu na stronę.
 
-![Teoretyczny wyciek treści w zależności od architektury](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Teoretyczny wyciek treści w zależności od architektury](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `svelte-i18n` domyślnie ląduje w lewym górnym rogu: `register("fr", () => import("./fr.json"))` daje dynamiczne ładowanie per locale, ale katalog locale to jeden obiekt i jego załadowanie wczytuje teksty wszystkich stron. Paraglide idzie w przeciwną stronę: każdy komunikat jest osobnym eksportem, więc tree-shaking usuwa oś stron, ale nie ma ładowania per locale. Intlayer obsługuje oś stron przez deklaracje per komponent, a oś locale przez dynamiczne importy.
 
@@ -103,7 +103,7 @@ Jeśli Twoja odpowiedź na pytanie 3 brzmiała "wiele stron", ta sekcja waży wi
 
 ## Kandydaci
 
-![Ekosystem bibliotek i18n dla Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ekosystem bibliotek i18n dla Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Biblioteka        | Model treści                          | Typy kluczy                    | Format komunikatów             | Rozmiar biblioteki (gzip) |
 | :---------------- | :------------------------------------ | :----------------------------- | :----------------------------- | :------------------------ |

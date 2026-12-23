@@ -93,7 +93,7 @@ Paraglide מקמפלת כל הודעה לפונקציה מיוצאת, כך שה-
 
 הגרף מעריך את המטען עבור אפליקציה תיאורטית של 1 עד 10 דפים, שמתורגמת ל-1 עד 10 לוקאלים, עם כ-30 KB טקסט לכל דף.
 
-![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `svelte-i18n` יושבת כברירת מחדל בפינה השמאלית העליונה: `register("fr", () => import("./fr.json"))` נותן טעינה דינמית לכל לוקאל, אבל קטלוג לוקאל הוא אובייקט אחד, וטעינה שלו טוענת את הטקסטים של כל הדפים. Paraglide הולכת בדרך ההפוכה: כל הודעה היא export נפרד, כך שה-tree-shaking מסיר את ציר הדפים, אבל אין טעינה לפי לוקאל. Intlayer מטפלת בציר הדפים דרך הצהרות לכל קומפוננטה, ובציר הלוקאלים דרך imports דינמיים.
 
@@ -103,7 +103,7 @@ Paraglide מקמפלת כל הודעה לפונקציה מיוצאת, כך שה-
 
 ## הספריות המועמדות
 
-![האקוסיסטם של ספריות i18n ל-Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![האקוסיסטם של ספריות i18n ל-Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | ספרייה            | מודל התוכן                   | טיפוסים למפתחות               | פורמט הודעות              | גודל הספרייה (gzip) |
 | :---------------- | :--------------------------- | :---------------------------- | :------------------------ | :------------------ |

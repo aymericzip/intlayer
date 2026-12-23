@@ -145,7 +145,7 @@ Zentralisierte JSON-Dateien lagen weit entfernt von den Komponenten, die sie ver
 
 Zwischen 2016 und 2026 wandelte sich die Frontend-Entwicklung grundlegend. TypeScript wurde zum Branchenstandard, Komponentenmodelle reiften aus, Bundler wie Webpack, Vite und Turbopack etablierten granulares Code-Splitting, React Server Components verlagerten Render-Logik zurück auf den Server, und Compiler begannen, Anwendungscode direkt zu analysieren.
 
-![JavaScript Internationalisierungs-Ökosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![JavaScript Internationalisierungs-Ökosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 Die folgenden Tabs zeigen, wie die einzelnen Ökosysteme auf diese Herausforderungen reagierten. In diesen Umgebungen bieten `react-intlayer` und seine Pendants (`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer` und `solid-intlayer`) leistungsfähige Implementierungen, die auf die jeweilige Laufzeitumgebung zugeschnitten sind.
 

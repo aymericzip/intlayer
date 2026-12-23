@@ -147,7 +147,7 @@ style="border:none;"
 
 הגרף שלהלן ממחיש זאת עבור אפליקציה תיאורטית של 1 עד 10 דפים ב-1 עד 10 שפות, עם כ-30 KB טקסט לכל דף. טעינה עצלה בצד השרת מסירה את ציר השפות, מרחבי שמות מותאמים פר נתיב או קומפוננטה מסירים את ציר הדפים, ורק השילוב ביניהם שומר על גודל נתונים קבוע ורזה.
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 **עיכוב בהידרציה (Hydration lag):**
 

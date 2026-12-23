@@ -59,7 +59,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 2. **其他页面与语言环境的内容泄露。** 一般的 i18n 库体积在 5 KB 到 25 KB 之间，但 JS chunk 中一个页面的文本内容往往在 20 KB 到 60 KB 之间。真正的开销在于内容泄露：一个拥有 10 个页面、支持 10 种语言的应用程序，在用户只需要 **1 个** 页面时，可能会打包发送 100 个页面的内容。Intlayer 在构建阶段（通过 Babel / SWC / Vite 插件）转换代码，仅加载当前语言环境下的当前页面内容。
 
-   ![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+   ![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    该图表估算了 1 到 10 个页面在 1 到 10 种语言环境下的成本（每页约 30 KB 文本）。动态导入消除了语言轴的冗余，按组件作用域拆分内容消除了页面轴的冗余，只有两者结合才能让打包负载保持平稳。
 

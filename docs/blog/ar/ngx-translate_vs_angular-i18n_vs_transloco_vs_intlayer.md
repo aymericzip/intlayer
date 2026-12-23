@@ -21,6 +21,8 @@ author: aymericzip
 
 # مقارنة ngx-translate وAngular i18n وTransloco وIntlayer
 
+![ngx-translate VS Angular i18n VS Transloco VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.svg?raw=true)
+
 Angular هو إطار العمل الرئيسي الوحيد الذي يوفر i18n خاصًا به، ويتبع نهجًا معاكسًا لمكتبات المجتمع. يترجم `@angular/localize` وقت البناء وينتج تطبيقًا لكل لغة. أما `ngx-translate` وTransloco فيترجمان وقت التشغيل من ملفات JSON. يجمع Intlayer المحتوى وقت البناء، لكنه يحتفظ بتطبيق واحد يبدّل اللغة وقت التشغيل.
 
 نقارن الخيارات الأربعة وفق ما يحسم القرار عمليًا: كيفية تبديل اللغة، ومكان المحتوى، وما يكتشفه المصرّف، وما يُحمّل في المتصفح.

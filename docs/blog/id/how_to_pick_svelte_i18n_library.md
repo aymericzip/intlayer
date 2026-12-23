@@ -93,7 +93,7 @@ Dua pilihan struktural menjelaskan sebagian besar perbedaan bundle antar setup:
 
 Grafik ini memperkirakan payload untuk aplikasi teoretis dengan 1 hingga 10 halaman, diterjemahkan ke 1 hingga 10 locale, dengan sekitar 30 KB teks per halaman.
 
-![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Secara default, `svelte-i18n` berada di kiri atas: `register("fr", () => import("./fr.json"))` memberi Anda dynamic loading per locale, tetapi katalog sebuah locale adalah satu objek, dan memuatnya berarti memuat teks semua halaman. Paraglide mengambil jalan sebaliknya: setiap pesan adalah export tersendiri, sehingga tree-shaking menghilangkan sumbu halaman, tetapi tidak ada pemuatan per locale. Intlayer menangani sumbu halaman melalui deklarasi per komponen dan sumbu locale melalui dynamic import.
 
@@ -103,7 +103,7 @@ Jika jawaban Anda untuk pertanyaan 3 adalah "banyak halaman", beri bobot lebih p
 
 ## Para kandidat
 
-![Ekosistem library i18n Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ekosistem library i18n Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Library           | Model konten                      | Tipe key                          | Format pesan                   | Ukuran library (gzip) |
 | :---------------- | :-------------------------------- | :-------------------------------- | :----------------------------- | :-------------------- |

@@ -63,11 +63,11 @@ author: aymericzip
 
 i18n लाइब्रेरियों में सात अटैक वेक्टर बार-बार सामने आते हैं। मैंने उन्हें संभावना और प्रभाव के आधार पर रखा है। यह प्रकाशित एडवाइज़री और हर लाइब्रेरी का कोड पढ़कर किया गया आकलन है।
 
-![संभावना और प्रभाव के आधार पर रखे गए सात i18n अटैक वेक्टर का रिस्क मैट्रिक्स](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+![संभावना और प्रभाव के आधार पर रखे गए सात i18n अटैक वेक्टर का रिस्क मैट्रिक्स](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/risk_matrix.svg?raw=true)
 
 सबसे संभावित वेक्टर वह है जिसे कोई लाइब्रेरी ठीक नहीं कर सकती: ऐसी locale जिसे टीम में कोई नहीं पढ़ता। सबसे बड़ा प्रभाव request से ली गई उस locale से आता है जो फ़ाइल पाथ या URL तक पहुँचती है, और build के दौरान चलने वाले कोड से।
 
-![सात अटैक वेक्टर के प्रति दस i18n लाइब्रेरियों का एक्सपोज़र](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+![सात अटैक वेक्टर के प्रति दस i18n लाइब्रेरियों का एक्सपोज़र](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/exposure_matrix.svg?raw=true)
 
 "Mechanism" का मतलब है कि लाइब्रेरी में जोखिम वाला कदम मौजूद है, जैसे किसी मैसेज को HTML के रूप में रेंडर करना, लेकिन कोई ज्ञात खामी नहीं है। Intlayer पर V1 लागू नहीं होता। उसका एक्सपोज़र build के समय चलने वाले कोड, वैकल्पिक CMS, HTML और Markdown रेंडरिंग, और उसके routing middleware से आता है।
 
@@ -82,7 +82,7 @@ GitHub Advisory Database को मिरर करने वाले OSV.dev �
 | next-intl                                                                                     | 2        | 2            | 0 / 0      | 2 / 2          |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0        | 0            | -          | -              |
 
-![लाइब्रेरी और गंभीरता के अनुसार प्रकाशित एडवाइज़री, अक्टूबर 2024 से दिसंबर 2026 तक](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+![लाइब्रेरी और गंभीरता के अनुसार प्रकाशित एडवाइज़री, अक्टूबर 2024 से दिसंबर 2026 तक](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/advisories_timeline.svg?raw=true)
 
 ज़्यादातर 2026 में आईं, जिनमें 22 अप्रैल के एक ही दिन आई i18next की छह एडवाइज़री शामिल हैं।
 
@@ -107,7 +107,7 @@ i18next की संख्या में उसके फ़ाइल और 
 
 खामी वही ठीक करता है जो अब भी सक्रिय है। पिछले बारह महीनों में हर प्रोजेक्ट के repository पर केवल इंसानों के commit (bot और merge छोड़कर), npm पर मुख्य पैकेज के संस्करण (प्रीरिलीज़ सहित) और पिछले 180 दिनों में खोली गई issues गिनी गईं:
 
-![पिछले 52 हफ़्तों में लाइब्रेरी के अनुसार हर हफ़्ते इंसानी commits](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
+![पिछले 52 हफ़्तों में लाइब्रेरी के अनुसार हर हफ़्ते इंसानी commits](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/commit_activity.svg?raw=true)
 
 | लाइब्रेरी           | Commits | Commit वाले दिन | npm रिलीज़ | 7 दिन में बंद issues | बंद होने तक दिनों का माध्यिका मान | आखिरी commit |
 | ----------------- | ------- | -------------- | --------- | ----------------- | ----------------------------- | ------------ |
@@ -151,7 +151,7 @@ Intlayer सबसे बड़ा tree इंस्टॉल करता ह�
 
 यही डेटा, हर फ़ैक्टर पर 0 से 10 तक स्कोर करके वेटेड किया गया: रिस्पॉन्स की रफ़्तार 25%, अटैक सरफ़ेस 20%, पिछले 12 महीनों की एडवाइज़री 15%, सप्लाई चेन 15%, उपयोग 15%, bus factor 10%। वेट मैंने चुने हैं, दूसरे वेट से क्रम बदल जाता है।
 
-![दस i18n लाइब्रेरियों का सिक्योरिटी डिसीज़न मैट्रिक्स: 0 से 10 तक स्कोर किए गए छह फ़ैक्टर और वेटेड कुल स्कोर](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+![दस i18n लाइब्रेरियों का सिक्योरिटी डिसीज़न मैट्रिक्स: 0 से 10 तक स्कोर किए गए छह फ़ैक्टर और वेटेड कुल स्कोर](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/decision_matrix.svg?raw=true)
 
 FormatJS पहले स्थान पर है: कोई एडवाइज़री नहीं, छह इंस्टॉल होने वाले पैकेज और issues का तेज़ निपटारा। Intlayer रिस्पॉन्स की रफ़्तार में आगे है और अटैक सरफ़ेस, उपयोग और bus factor में अंक खोता है। i18next पिछले 12 महीनों की 13 एडवाइज़री की वजह से आख़िरी स्थान पर है, हालाँकि हर एक खुलासे से पहले ठीक कर दी गई थी।
 

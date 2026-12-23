@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: którą bibliotekę i18n dla Next.js wybrać w 2026?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 Wszystkie trzy biblioteki tłumaczą aplikację Next.js 16 na App Router, łącznie z Server Components i `proxy.ts`. Różnią się tym, gdzie żyje treść, ile z niej trafia do przeglądarki oraz ile typowania i podziału musisz skonfigurować sam.
 
@@ -87,7 +87,7 @@ Kluczowe dane (gzip):
 
 "Wyciek innych stron" to udział przetłumaczonej treści na stronie, który należy do innych tras. "Wyciek innych locale" to udział treści napisanej w innych językach. W aplikacji z 10 stronami i 10 locale wysyłanie wszystkiego oznacza, że jedna wizyta pobiera nawet 100 razy więcej treści, niż renderuje.
 
-![Teoretyczny wyciek treści w zależności od architektury](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Teoretyczny wyciek treści w zależności od architektury](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl i next-i18next**: przy komunikatach ładowanych w layoucie około 90% treści, którą dostaje strona, należy do innych stron. Zawężenie per trasa to usuwa (`pick` przed `NextIntlClientProvider`, namespace'y w next-i18next), ale nic go nie wymusza. Wspólny komponent, który czyta klucz z `common`, robi z `common` zależność każdej trasy.
 - **next-i18next z dynamicznym ładowaniem** w tym przebiegu nadal wysyłał 50% treści z innych locale. W layoucie wywołuj `getResources(i18n, namespaces, languages)` z jawnymi argumentami: bez nich każdy język jest serializowany do HTML.

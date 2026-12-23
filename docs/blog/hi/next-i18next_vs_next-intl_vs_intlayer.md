@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl बनाम next-i18next बनाम Intlayer: 2026 में कौन सी Next.js i18n लाइब्रेरी?
 
-![next-intl बनाम next-i18next बनाम Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl बनाम next-i18next बनाम Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 तीनों लाइब्रेरी Next.js 16 App Router ऐप का अनुवाद करती हैं, Server Components और `proxy.ts` समेत। फ़र्क इस बात में है कि content कहाँ रहता है, उसका कितना हिस्सा ब्राउज़र तक पहुँचता है, और typing व splitting का कितना काम आपको खुद जोड़ना पड़ता है।
 
@@ -87,7 +87,7 @@ Intlayer की सीमाएँ: इसे एक build plugin चाहि�
 
 "दूसरे पेज का leak" किसी पेज पर मौजूद अनुवादित content का वह हिस्सा है जो दूसरे routes का है। "दूसरे locale का leak" वह हिस्सा है जो दूसरी भाषाओं में लिखा है। 10-पेज, 10-locale ऐप में सब कुछ भेजने का मतलब है कि एक विज़िट जितना content render करती है, उसका 100 गुना तक डाउनलोड करती है।
 
-![Architecture के अनुसार सैद्धांतिक content leakage](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Architecture के अनुसार सैद्धांतिक content leakage](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl और next-i18next**: layout में मैसेज लोड करने पर किसी पेज को मिलने वाले content का लगभग 90% हिस्सा दूसरे पेजों का होता है। Per-route scoping इसे हटा देती है (`NextIntlClientProvider` से पहले `pick`, next-i18next में namespaces), लेकिन इसे कोई लागू नहीं करवाता। `common` key पढ़ने वाला एक shared component `common` को हर route की dependency बना देता है।
 - **Dynamic loading वाला next-i18next** इस run में अब भी 50% content दूसरे locales का भेज रहा था। Layout में `getResources(i18n, namespaces, languages)` को explicit arguments के साथ कॉल करें: उनके बिना हर भाषा HTML में serialize हो जाती है।

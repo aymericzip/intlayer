@@ -93,7 +93,7 @@ Kurulumlar arasındaki bundle farkının çoğunu iki yapısal tercih açıklar:
 
 Grafik, 1 ila 10 sayfalık, 1 ila 10 locale'e çevrilmiş ve sayfa başına yaklaşık 30 KB metin içeren teorik bir uygulamanın payload'unu tahmin eder.
 
-![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `svelte-i18n` varsayılan olarak sol üstte yer alır: `register("fr", () => import("./fr.json"))` size locale başına dinamik yükleme sağlar, ama bir locale kataloğu tek bir nesnedir ve onu yüklemek her sayfanın metnini yükler. Paraglide tersini yapar: her mesaj kendi export'udur, böylece tree-shaking sayfa eksenini ortadan kaldırır, ama locale başına yükleme yoktur. Intlayer sayfa eksenini bileşen başına deklarasyonlarla, locale eksenini de dinamik import'larla çözer.
 
@@ -103,7 +103,7 @@ Grafik, 1 ila 10 sayfalık, 1 ila 10 locale'e çevrilmiş ve sayfa başına yakl
 
 ## Adaylar
 
-![Svelte i18n kütüphane ekosistemi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Svelte i18n kütüphane ekosistemi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Kütüphane         | İçerik modeli                        | Key tipleri                      | Mesaj formatı              | Kütüphane boyutu (gzip) |
 | :---------------- | :----------------------------------- | :------------------------------- | :------------------------- | :---------------------- |

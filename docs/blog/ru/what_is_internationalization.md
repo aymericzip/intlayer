@@ -115,7 +115,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 
 ## Типичные проблемы i18n
 
-![i18n pain illustration](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![i18n pain illustration](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - Поддержка: каждое изменение контента должно дойти до всех языков, иначе версии расходятся.
 - Склейка строк: `"Hello, " + username + "!"` ломается в языках с другим порядком слов. Используйте плейсхолдеры, например `Hello, {username}!`.

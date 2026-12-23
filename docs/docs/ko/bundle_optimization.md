@@ -59,7 +59,7 @@ i18n 솔루션은 5가지 방식으로 번들 용량을 증가시킵니다. Intl
 
 2. **다른 페이지 및 로케일의 콘텐츠.** 일반적인 i18n 라이브러리의 용량은 5 KB ~ 25 KB인 반면, JS 청크 내 페이지의 텍스트 콘텐츠는 20 KB ~ 60 KB에 달합니다. 실제 비용은 콘텐츠 누수(Content Leakage)에서 발생합니다. 10개 로케일에서 10개 페이지를 가진 앱은 단 **1개**의 페이지만 필요한 상황에서도 100개 페이지 분량의 콘텐츠를 전송할 수 있습니다. Intlayer는 빌드 시점(Babel / SWC / Vite 플러그인)에서 코드를 변환하여 현재 로케일의 현재 페이지 콘텐츠만 로드합니다.
 
-   ![아키텍처별 이론상의 콘텐츠 누수](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+   ![아키텍처별 이론상의 콘텐츠 누수](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    이 그래프는 페이지당 약 30 KB의 텍스트가 포함된 1~10개 로케일의 1~10개 페이지에 대한 비용을 추정합니다. 동적 가져오기는 로케일 축을 제거하고, 컴포넌트별 콘텐츠는 페이지 축을 제거하며, 이 둘의 조합만이 페이로드를 일정하게 유지합니다.
 

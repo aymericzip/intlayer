@@ -145,7 +145,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=716s
 
 В период с 2016 по 2026 год архитектура фронтенда существенно изменилась. TypeScript стал стандартом индустрии, компонентная модель окрепла, сборщики Webpack, Vite и Turbopack принесли гранулярный code splitting, React Server Components вернули часть рендеринга на сервер, а компиляторы начали анализировать код приложения напрямую.
 
-![Экосистема библиотек интернационализации JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Экосистема библиотек интернационализации JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 В приведенных ниже вкладках показано, как развивалась i18n в разных средах. В этих экосистемах `react-intlayer` и его аналоги (`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer` и `solid-intlayer`) представляют собой оптимизированные решения, спроектированные с учетом особенностей каждого фреймворка.
 

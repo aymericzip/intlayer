@@ -105,7 +105,7 @@ GT legt sieben Pakete auf T3 Codes Startpfad: **117 KB minifiziert, etwa 39 KB g
 
 Das ist die schwerste Runtime im Benchmark: doppelt so viel wie react-i18next, mehr als zehnmal so viel wie Lingui.
 
-[![Laufzeitkosten allein der i18n-Library (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.webp?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
+[![Laufzeitkosten allein der i18n-Library (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.svg?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
 
 ### Der Text wiegt mehr als die Library
 
@@ -143,7 +143,7 @@ export const startup = Promise.all([
 
 Die Absicht ist gut: Niemand will einen kurzen Blitz in Englisch. Aber vor dem ersten Frame lädt ein englischer Nutzer 39 KB i18n herunter. Ein französischer Nutzer: **370 KB**.
 
-![Vor dem First Paint heruntergeladenes i18n-JavaScript, Web-App (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.webp?raw=true)
+![Vor dem First Paint heruntergeladenes i18n-JavaScript, Web-App (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.svg?raw=true)
 
 Das sind für einen französischen Nutzer **+18 % gzippetes JavaScript vor dem ersten Frame**.
 
@@ -153,7 +153,7 @@ Auf dem Desktop liest Electron es von der Festplatte, also merkt es niemand. Im 
 
 Was steckt also in diesen 331 KB? Ich habe jeden der 10.298 französischen Einträge den JavaScript-Chunks zugeordnet, die seine englische Quelle enthalten:
 
-![Wer braucht die 10.298 Strings im französischen Katalog von T3 Code?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.webp?raw=true)
+![Wer braucht die 10.298 Strings im französischen Katalog von T3 Code?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.svg?raw=true)
 
 **Nur 35 % werden beim Start benötigt. 63 % sind für Bildschirme, die du noch nicht geöffnet hast**: die Thread-Ansicht (1.014 Strings), Steuerelemente für das Panel-Layout (630), Verbindungseinstellungen (510), der Dialog „Provider hinzufügen“ (392) … Und 177 Strings werden vom Client überhaupt nicht verwendet.
 
@@ -185,7 +185,7 @@ GT findet Übersetzungen, indem es zur Laufzeit das Englische hasht. Also muss d
 
 Ein französischer Nutzer lädt jeden String doppelt herunter: auf Englisch innerhalb der Komponenten, auf Französisch im Katalog.
 
-![Inhalt vs. Library vs. ICU-Parser, Web-Start (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.webp?raw=true)
+![Inhalt vs. Library vs. ICU-Parser, Web-Start (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.svg?raw=true)
 
 **39 KB Englisch** für alle beim Start (162 KB roh). **331 KB Französisch** obendrauf. Daneben sind alle übrigen Teile der Library zusammen 32 KB. Das Gewicht steckt im Inhalt.
 
@@ -243,7 +243,7 @@ Jedes Mal, wenn sich ihre Children ändern.
 
 Ich habe es gebenchmarkt: 2.000 Absätze, gerendert mit `react-dom/server`, in beiden Varianten dieselbe französische Ausgabe.
 
-![Rendern von 2.000 übersetzten Absätzen: einfaches JSX 1,1 ms vs. die T-Komponente 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.webp?raw=true)
+![Rendern von 2.000 übersetzten Absätzen: einfaches JSX 1,1 ms vs. die T-Komponente 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.svg?raw=true)
 
 Etwa **16 µs pro `<T>`, fast 30-mal so viel wie einfaches JSX.** Das ist nicht katastrophal: `<T>` memoisiert nach Locale, Parametern und Children, T3 Code baut mit dem React Compiler, der einen Teil davon überspringt, und die App bleibt nutzbar. Das ist eine Obergrenze: ein erstes Rendern oder ein erneutes Rendern, bei dem sich die Children geändert haben.
 
@@ -275,7 +275,7 @@ const CATALOGS = {
 
 Lazy `require()` verzögert, wann sie _laufen_, aber _ausgeliefert_ werden sie trotzdem: Metro splittet keinen Code, also stecken alle neun Kataloge in der App.
 
-![Übersetzungskataloge im iOS-Bundle von T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.webp?raw=true)
+![Übersetzungskataloge im iOS-Bundle von T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.svg?raw=true)
 
 - **21,7 % des JavaScript-Bundles** (4,86 MB von 22,4 MB) sind Übersetzungen.
 - Als Hermes-Bytecode **+3,61 MB** (28,53 → 32,14 MB). Ich habe es mit und ohne gebaut, um das zu prüfen.
@@ -338,13 +338,13 @@ Am 10. November hat GT [eine Finanzierung über 27 Mio. $ angekündigt](https://
 
 `gt-react` ist von 3.300 wöchentlichen Downloads vor einem Jahr auf **443.000** in der letzten Woche gewachsen:
 
-[![Wöchentliche npm-Downloads von gt-react](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.webp?raw=true)](https://www.npmjs.com/package/gt-react)
+[![Wöchentliche npm-Downloads von gt-react](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.svg?raw=true)](https://www.npmjs.com/package/gt-react)
 
 Das Geschäftsmodell? KI-Übersetzung verkaufen. Und ihre CLI akzeptiert nur einen GT-Schlüssel (`GT_API_KEY`). Kein Bring-your-own-Key für OpenAI oder Anthropic.
 
 Aber zoom heraus. In den letzten zwölf Monaten wurde react-i18next fast **700 Millionen**-mal heruntergeladen. `gt-react`: **3,4 Millionen**. Zweihundertmal weniger.
 
-![npm-Downloads der letzten 12 Monate](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.webp?raw=true)
+![npm-Downloads der letzten 12 Monate](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.svg?raw=true)
 
 Die Finanzierung ist eine Wette auf den Übersetzungsdienst. Ob das SDK hält, was es verspricht, ist eine andere Frage. T3 Code ist bisher die größte öffentliche Antwort darauf.
 
@@ -463,7 +463,7 @@ Der Build dauert mit Intlayers Compiler 33 Sekunden, mit GT 19 Sekunden. Das ist
 <Columns>
   <Column className="flex flex-col justify-between">
 
-[![i18n-Bytes vor dem First Paint, Web-App (gzip): General Translation vs. Intlayer, englischer und französischer Nutzer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.webp?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
+[![i18n-Bytes vor dem First Paint, Web-App (gzip): General Translation vs. Intlayer, englischer und französischer Nutzer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.svg?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
 
 _i18n-Bytes vor dem First Paint, Web-App (gzip)_
 
@@ -487,7 +487,7 @@ Aber GT ist eine der schlechtesten Implementierungen, die ich gesehen habe. Es e
 
 Fairerweise muss man sagen: GT ist jung. Mit dem neuen Geld und mit dem, was KI gerade verändert, könnte das SDK besser werden. Geschäftlich sind 27 Mio. $ beeindruckend, eine der größten Runden im Bereich Lokalisierungs-Tools:
 
-![Finanzierungsrunden bei Lokalisierungs-Tools: Smartling 160 Mio. $, Lokalise 50 Mio. $, Weglot 45 Mio. €, Smartcat 43 Mio. $, General Translation 27 Mio. $, Lingo.dev 4,2 Mio. $](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.webp?raw=true)
+![Finanzierungsrunden bei Lokalisierungs-Tools: Smartling 160 Mio. $, Lokalise 50 Mio. $, Weglot 45 Mio. €, Smartcat 43 Mio. $, General Translation 27 Mio. $, Lingo.dev 4,2 Mio. $](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.svg?raw=true)
 
 Ich glaube, GT hat das Geld vor das SDK gestellt. Und Übersetzungen zu verkaufen ist heute ein seltsames Geschäftsmodell, wo jedes KI-Modell deine Strings übersetzen kann (nochmal: Die CLI von Intlayer läuft mit dem Key deines eigenen KI-Providers).
 

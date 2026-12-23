@@ -105,7 +105,7 @@ GT menaruh tujuh paket di jalur startup T3 Code: **117 KB minified, sekitar 39 K
 
 Ini runtime terberat di benchmark: dua kali react-i18next, lebih dari sepuluh kali Lingui.
 
-[![Biaya runtime library i18n saja (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.webp?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
+[![Biaya runtime library i18n saja (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.svg?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
 
 ### Teksnya lebih berat daripada library
 
@@ -143,7 +143,7 @@ export const startup = Promise.all([
 
 Niatnya baik: tak seorang pun ingin melihat kilasan bahasa Inggris. Tetapi sebelum frame pertama, pengguna berbahasa Inggris mengunduh 39 KB i18n. Pengguna Prancis: **370 KB**.
 
-![JavaScript i18n yang diunduh sebelum first paint, aplikasi web (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.webp?raw=true)
+![JavaScript i18n yang diunduh sebelum first paint, aplikasi web (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.svg?raw=true)
 
 Itu **+18% JavaScript gzip sebelum frame pertama** untuk pengguna Prancis.
 
@@ -153,7 +153,7 @@ Di desktop, Electron membacanya dari disk, jadi tak ada yang menyadarinya. Di we
 
 Jadi apa isi 331 KB itu? Saya mencocokkan setiap dari 10.298 entri Prancis dengan chunk JavaScript yang memuat sumber bahasa Inggrisnya:
 
-![Siapa yang membutuhkan 10.298 string dalam katalog Prancis T3 Code?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.webp?raw=true)
+![Siapa yang membutuhkan 10.298 string dalam katalog Prancis T3 Code?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.svg?raw=true)
 
 **Hanya 35% yang dipakai saat startup. 63% untuk layar yang belum Anda buka**: tampilan thread (1.014 string), kontrol tata letak panel (630), pengaturan koneksi (510), dialog "add provider" (392)… Dan 177 string sama sekali tidak dipakai oleh klien.
 
@@ -185,7 +185,7 @@ GT menemukan terjemahan dengan meng-hash bahasa Inggris, saat runtime. Jadi baha
 
 Pengguna Prancis mengunduh setiap string dua kali: dalam bahasa Inggris di dalam komponen, dalam bahasa Prancis di dalam katalog.
 
-![Konten vs library vs parser ICU, startup web (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.webp?raw=true)
+![Konten vs library vs parser ICU, startup web (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.svg?raw=true)
 
 **39 KB bahasa Inggris** untuk semua orang saat startup (162 KB mentah). **331 KB bahasa Prancis** di atasnya. Dibandingkan itu, seluruh sisa library hanya 32 KB. Bobotnya ada di konten.
 
@@ -243,7 +243,7 @@ Setiap kali children-nya berubah.
 
 Saya membenchmark-nya: 2.000 paragraf dirender dengan `react-dom/server`, hasil Prancis yang sama di kedua cara.
 
-![Merender 2.000 paragraf terjemahan: JSX biasa 1,1 ms vs komponen T 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.webp?raw=true)
+![Merender 2.000 paragraf terjemahan: JSX biasa 1,1 ms vs komponen T 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.svg?raw=true)
 
 Sekitar **16 µs per `<T>`, hampir 30 kali JSX biasa.** Ini tidak katastropik: `<T>` melakukan memoisasi berdasarkan locale, params, dan children, T3 Code dibangun dengan React Compiler yang melewati sebagian pekerjaannya, dan aplikasi tetap bisa dipakai. Ini adalah batas atas: render pertama, atau render ulang saat children berubah.
 
@@ -275,7 +275,7 @@ const CATALOGS = {
 
 `require()` yang lazy menunda kapan katalog itu _dijalankan_, tetapi katalog tetap _dikirim_: Metro tidak memecah kode, jadi kesembilan katalog ada di dalam aplikasi.
 
-![Katalog terjemahan di dalam bundle iOS T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.webp?raw=true)
+![Katalog terjemahan di dalam bundle iOS T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.svg?raw=true)
 
 - **21,7% bundle JavaScript** (4,86 MB dari 22,4 MB) adalah terjemahan.
 - Sebagai bytecode Hermes, **+3,61 MB** (28,53 → 32,14 MB). Saya membangunnya dengan dan tanpa untuk memastikan.
@@ -338,13 +338,13 @@ Pada 10 November, GT [mengumumkan pendanaan $27 juta](https://slator.com/general
 
 `gt-react` naik dari 3.300 unduhan mingguan setahun lalu menjadi **443.000** pekan lalu:
 
-[![Unduhan npm mingguan gt-react](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.webp?raw=true)](https://www.npmjs.com/package/gt-react)
+[![Unduhan npm mingguan gt-react](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.svg?raw=true)](https://www.npmjs.com/package/gt-react)
 
 Model bisnisnya? Menjual terjemahan AI. Dan CLI mereka hanya menerima key GT (`GT_API_KEY`). Tidak bisa membawa key OpenAI atau Anthropic sendiri.
 
 Tetapi lihat gambaran besarnya. Dalam dua belas bulan terakhir, react-i18next diunduh hampir **700 juta** kali. `gt-react`: **3,4 juta**. Dua ratus kali lebih sedikit.
 
-![Unduhan npm dalam 12 bulan terakhir](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.webp?raw=true)
+![Unduhan npm dalam 12 bulan terakhir](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.svg?raw=true)
 
 Pendanaan adalah taruhan pada layanan terjemahan. Apakah SDK-nya bisa diandalkan adalah pertanyaan yang berbeda. T3 Code adalah jawaban publik terbesar sejauh ini.
 
@@ -463,7 +463,7 @@ Build memakan waktu 33 detik dengan compiler Intlayer, dibandingkan 19 detik den
 <Columns>
   <Column className="flex flex-col justify-between">
 
-[![Byte i18n sebelum first paint, aplikasi web (gzip): General Translation vs. Intlayer, pengguna Inggris dan Prancis](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.webp?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
+[![Byte i18n sebelum first paint, aplikasi web (gzip): General Translation vs. Intlayer, pengguna Inggris dan Prancis](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.svg?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
 
 _Byte i18n sebelum first paint, aplikasi web (gzip)_
 
@@ -487,7 +487,7 @@ Tapi GT adalah salah satu implementasi terburuk yang pernah saya lihat. GT mengi
 
 Agar adil, GT masih muda. Dengan uang baru, dan dengan apa yang sedang diubah AI, SDK-nya bisa membaik. Dari sisi bisnis, $27 juta itu mengesankan, salah satu putaran terbesar di perangkat lokalisasi:
 
-![Putaran pendanaan di perangkat lokalisasi: Smartling $160 juta, Lokalise $50 juta, Weglot €45 juta, Smartcat $43 juta, General Translation $27 juta, Lingo.dev $4,2 juta](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.webp?raw=true)
+![Putaran pendanaan di perangkat lokalisasi: Smartling $160 juta, Lokalise $50 juta, Weglot €45 juta, Smartcat $43 juta, General Translation $27 juta, Lingo.dev $4,2 juta](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.svg?raw=true)
 
 Menurut saya GT menaruh uang di atas SDK. Dan menjual terjemahan adalah model bisnis yang aneh saat ini, ketika model AI mana pun bisa menerjemahkan string Anda (sekali lagi, CLI Intlayer berjalan dengan API key provider AI Anda sendiri).
 

@@ -93,7 +93,7 @@ Paraglide는 메시지마다 함수를 하나씩 생성하고, 나머지는 번�
 
 아래 그래프는 페이지당 약 30 KB의 텍스트가 있는 1~10개 페이지의 가상 앱을 1~10개 로케일로 번역했을 때의 페이로드를 추정한 것입니다.
 
-![아키텍처별 이론적 콘텐츠 누출](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![아키텍처별 이론적 콘텐츠 누출](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n`은 동적 축을 지원합니다. `import()` 후에 `setLocaleMessage`를 호출하면 아무도 읽지 않는 9개 로케일을 더 이상 전송하지 않아도 됩니다. 하지만 페이지 축은 지원하지 않습니다. 로케일 카탈로그는 하나의 객체이고, 이를 로드하면 모든 페이지의 텍스트가 로드됩니다. SPA에서는 아무도 눈치채지 못합니다. 하지만 `@nuxtjs/i18n`을 쓰는 Nuxt에서 페이지가 10개를 넘으면, 모든 라우트가 다른 모든 라우트의 문자열을 두 번 싣게 됩니다. JS 청크에 한 번, SSR 페이로드에 한 번입니다.
 
@@ -104,7 +104,7 @@ Paraglide는 메시지마다 함수를 하나씩 생성하고, 나머지는 번�
 
 ## 후보 라이브러리
 
-![Vue i18n 라이브러리 생태계](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Vue i18n 라이브러리 생태계](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | 라이브러리     | 콘텐츠 모델                                      | 키 타입                   | 메시지 포맷                                  | 라이브러리 크기 (gzip) |
 | :------------- | :----------------------------------------------- | :------------------------ | :------------------------------------------- | :--------------------- |

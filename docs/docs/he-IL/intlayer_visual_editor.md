@@ -42,7 +42,7 @@ author: aymericzip
 
 העורך הוויזואלי של Intlayer הוא כלי שעוטף את האתר שלכם כדי לאפשר אינטראקציה עם קובצי הצהרת התוכן שלכם באמצעות עורך ויזואלי.
 
-![ממשק העורך הוויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.gif?raw=true)
+![ממשק העורך הוויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
 חבילת `intlayer-editor` מבוססת על Intlayer וזמינה עבור יישומי JavaScript, כגון React (Create React App), Vite + React, ו-Next.js.
 

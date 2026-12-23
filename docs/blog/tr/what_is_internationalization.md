@@ -115,7 +115,7 @@ Gerçek uygulamalar bundan fazlasına ihtiyaç duyar: çoğul formlar, sayfa ve 
 
 ## Yaygın i18n zorlukları
 
-![i18n sıkıntıları illüstrasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![i18n sıkıntıları illüstrasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - Bakım: her içerik değişikliği her dile ulaşmalıdır, yoksa sürümler birbirinden uzaklaşır.
 - String birleştirme: `"Hello, " + username + "!"` kelime sırası farklı olan dillerde bozulur. `Hello, {username}!` gibi placeholder'lar kullanın.

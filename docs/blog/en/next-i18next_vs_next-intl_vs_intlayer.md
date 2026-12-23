@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: which Next.js i18n library in 2026?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 All three libraries translate a Next.js 16 App Router app, Server Components and `proxy.ts` included. They differ on where the content lives, how much of it reaches the browser, and how much typing and splitting you wire yourself.
 
@@ -87,7 +87,7 @@ Key figures (gzip):
 
 "Other-page leak" is the share of translated content on a page that belongs to other routes. "Other-locale leak" is the share written in other languages. On a 10-page, 10-locale app, shipping everything means a visit downloads up to 100 times the content it renders.
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl and next-i18next**: with messages loaded in the layout, about 90% of the content a page receives belongs to other pages. Per-route scoping removes it (`pick` before `NextIntlClientProvider`, namespaces in next-i18next), but nothing enforces it. A shared component that reads a `common` key makes `common` a dependency of every route.
 - **next-i18next with dynamic loading** still shipped 50% content from other locales in this run. In the layout, call `getResources(i18n, namespaces, languages)` with explicit arguments: without them, every language is serialized into the HTML.

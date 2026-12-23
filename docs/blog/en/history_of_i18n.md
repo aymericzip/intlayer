@@ -145,7 +145,7 @@ Dictionaries were stored in centralized JSON files distant from the components t
 
 Between 2016 and 2026, frontend architecture transformed. TypeScript became the standard, component-based architectures matured, bundlers like Webpack, Vite, and Turbopack introduced code splitting, React Server Components shifted rendering back to the server, and compilers began parsing application code.
 
-![JavaScript Internationalization Library Ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![JavaScript Internationalization Library Ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 The following tabs present how each framework and ecosystem addressed these challenges, documenting release dates, core motivations, and major innovations in comparative tables. Across these ecosystems, `react-intlayer` and all its framework equivalents (`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer`, and `solid-intlayer`) are high-performance implementations tailored specifically for their related runtime environments.
 

@@ -63,11 +63,11 @@ Dans les deux cas, la défense repose sur un diff relu par quelqu'un et un contr
 
 Sept vecteurs d'attaque reviennent d'une librairie i18n à l'autre. Je les ai placés selon leur probabilité et leur impact. Ce placement est un jugement, fondé sur les avis de sécurité publiés et sur la lecture du code de chaque librairie.
 
-![Matrice de risque de sept vecteurs d'attaque i18n, placés selon leur probabilité et leur impact](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+![Matrice de risque de sept vecteurs d'attaque i18n, placés selon leur probabilité et leur impact](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/risk_matrix.svg?raw=true)
 
 Le vecteur le plus probable est celui qu'aucune librairie ne peut corriger : une locale que personne dans l'équipe ne lit. Les impacts les plus forts viennent d'une locale issue de la requête qui atteint un chemin de fichier ou une URL, et du code exécuté pendant le build.
 
-![Exposition de dix librairies i18n aux sept vecteurs d'attaque](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+![Exposition de dix librairies i18n aux sept vecteurs d'attaque](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/exposure_matrix.svg?raw=true)
 
 « Mechanism » signifie que la librairie comporte l'étape risquée, comme le rendu d'un message en HTML, sans faille connue. Intlayer n'est pas exposé au vecteur V1. Son exposition vient du code exécuté au build, du CMS optionnel, du rendu HTML et Markdown, et de son middleware de routage.
 
@@ -82,7 +82,7 @@ D'après OSV.dev, qui reprend la GitHub Advisory Database, pour chaque librairie
 | next-intl                                                                                     | 2                | 2                | 0 / 0              | 2 / 2                      |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0                | 0                | -                  | -                          |
 
-![Avis de sécurité publiés par librairie et par sévérité, d'octobre 2024 à décembre 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+![Avis de sécurité publiés par librairie et par sévérité, d'octobre 2024 à décembre 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/advisories_timeline.svg?raw=true)
 
 La plupart sont sortis en 2026, dont six avis i18next le même jour, le 22 avril.
 
@@ -107,7 +107,7 @@ L'absence d'avis ne prouve pas qu'une librairie est sûre. i18next est télécha
 
 Une faille est corrigée par quelqu'un qui est encore là. Sur les douze derniers mois, en ne comptant que les commits humains (sans bots ni merges) sur les repositories de chaque projet, les versions du package principal publiées sur npm (préversions comprises) et les issues ouvertes dans les 180 derniers jours :
 
-![Commits humains par semaine sur les 52 dernières semaines, par librairie](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
+![Commits humains par semaine sur les 52 dernières semaines, par librairie](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/commit_activity.svg?raw=true)
 
 | Librairie         | Commits | Jours avec un commit | Releases npm | Issues fermées sous 7 jours | Délai médian de fermeture en jours | Dernier commit |
 | ----------------- | ------- | -------------------- | ------------ | --------------------------- | ---------------------------------- | -------------- |
@@ -151,7 +151,7 @@ Intlayer installe l'arbre le plus large, car le compilateur, la CLI et les plugi
 
 Les mêmes données, notées de 0 à 10 par facteur puis pondérées : réactivité 25%, surface d'attaque 20%, avis de sécurité des 12 derniers mois 15%, supply chain 15%, usage 15%, bus factor 10%. J'ai choisi ces pondérations, et d'autres donnent un autre classement.
 
-![Matrice de décision sécurité de dix librairies i18n : six facteurs notés de 0 à 10 et une note globale pondérée](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+![Matrice de décision sécurité de dix librairies i18n : six facteurs notés de 0 à 10 et une note globale pondérée](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/decision_matrix.svg?raw=true)
 
 FormatJS arrive en tête, sans avis de sécurité, avec six packages installés et des issues traitées vite. Intlayer mène en réactivité et perd des points sur la surface d'attaque, l'usage et le bus factor. i18next finit dernier à cause de ses 13 avis des 12 derniers mois, tous corrigés avant leur divulgation.
 

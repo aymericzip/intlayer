@@ -78,7 +78,7 @@ Paraglide מייצרת פונקציה אחת לכל הודעה. Intlayer מצה�
 
 התרשים מעריך את גודל המידע של אפליקציה תיאורטית בעלת 1 עד 10 עמודים, המתורגמת ל-1 עד 10 שפות, עם כ-30 KB של טקסט לכל עמוד.
 
-![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![דליפת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 הספרייה `@solid-primitives/i18n` אינה מטפלת באף אחד מהצירים הללו מעצמה: אתם משתמשים ב-`createResource` למשיכת מילון לכל שפה, מה שמספק טעינה דינמית, אך כל השאר באחריותכם. הספרייה `solid-i18next` מציעה namespaces ו-backends בטעינה מושהית, אך שום דבר אינו כופה את ההפרדה, כך שרכיב משותף המייבא את `common` הופך אותו לתלות של כל נתיב. Paraglide מטפלת בציר העמודים באמצעות tree-shaking, אם כי הדבר לא בא לידי ביטוי במבחן הביצועים של [Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/solid.md). ו-Intlayer פותרת זאת באמצעות הצהרות צמודות-רכיב.
 
@@ -94,7 +94,7 @@ Paraglide מייצרת פונקציה אחת לכל הודעה. Intlayer מצה�
 
 - [דוח Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/solid.md)
 
-![אקוסיסטם ספריות i18n ב-Solid](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![אקוסיסטם ספריות i18n ב-Solid](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | ספרייה                   | מודל תוכן                               | ריאקטיביות בהחלפת שפה                           | בטיחות טיפוסים (Type safety)   | תיחום וטעינה מושהית      | גודל ספרייה                          |
 | :----------------------- | :-------------------------------------- | :---------------------------------------------- | :----------------------------- | :----------------------- | :----------------------------------- |

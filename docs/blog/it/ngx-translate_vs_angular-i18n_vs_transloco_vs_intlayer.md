@@ -21,6 +21,8 @@ author: aymericzip
 
 # ngx-translate vs Angular i18n vs Transloco vs Intlayer
 
+![ngx-translate VS Angular i18n VS Transloco VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.svg?raw=true)
+
 Angular è l'unico grande framework che include un proprio i18n, e adotta l'approccio opposto a quello delle librerie costruite dalla community attorno ad esso. `@angular/localize` traduce in fase di build e produce un'app per ogni lingua. `ngx-translate` e Transloco traducono a runtime a partire da file JSON. Intlayer compila i contenuti in fase di build ma mantiene una sola app che cambia lingua a runtime.
 
 Questo articolo confronta le quattro su ciò che decide la scelta nella pratica: come cambia la lingua, dove vivono i contenuti, cosa intercetta il compilatore e cosa viene caricato nel browser.

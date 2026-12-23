@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: library i18n Next.js mana di 2026?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 Ketiga library ini bisa menerjemahkan aplikasi Next.js 16 App Router, termasuk Server Components dan `proxy.ts`. Bedanya ada pada lokasi konten, seberapa banyak konten yang sampai ke browser, dan seberapa banyak pengetikan dan pemecahan yang harus Anda atur sendiri.
 
@@ -87,7 +87,7 @@ Angka kunci (gzip):
 
 "Kebocoran halaman lain" adalah porsi konten terjemahan di sebuah halaman yang milik route lain. "Kebocoran locale lain" adalah porsi yang ditulis dalam bahasa lain. Pada aplikasi 10 halaman dan 10 locale, mengirim semuanya berarti satu kunjungan mengunduh hingga 100 kali konten yang di-render.
 
-![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl dan next-i18next**: dengan pesan yang dimuat di layout, sekitar 90% konten yang diterima sebuah halaman milik halaman lain. Pembatasan per route menghilangkannya (`pick` sebelum `NextIntlClientProvider`, namespace di next-i18next), tetapi tidak ada yang memaksanya. Komponen bersama yang membaca key `common` menjadikan `common` dependency dari setiap route.
 - **next-i18next dengan dynamic loading** masih mengirim 50% konten dari locale lain pada pengujian ini. Di layout, panggil `getResources(i18n, namespaces, languages)` dengan argumen eksplisit: tanpa argumen itu, semua bahasa diserialisasi ke dalam HTML.

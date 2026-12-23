@@ -63,11 +63,11 @@ Cả hai trường hợp đều cần diff có người review và kiểm tra n�
 
 Bảy vectơ tấn công lặp lại ở các thư viện i18n. Tôi xếp chúng theo khả năng xảy ra và mức tác động. Đây là đánh giá dựa trên các cảnh báo đã công bố và việc đọc mã của từng thư viện.
 
-![Ma trận rủi ro của bảy vectơ tấn công i18n theo khả năng xảy ra và mức tác động](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+![Ma trận rủi ro của bảy vectơ tấn công i18n theo khả năng xảy ra và mức tác động](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/risk_matrix.svg?raw=true)
 
 Vectơ dễ xảy ra nhất là thứ không thư viện nào sửa được: một locale không ai trong nhóm đọc. Tác động lớn nhất đến từ locale lấy từ request đi tới đường dẫn tệp hoặc URL, và từ mã chạy lúc build.
 
-![Mức phơi nhiễm của mười thư viện i18n trước bảy vectơ tấn công](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+![Mức phơi nhiễm của mười thư viện i18n trước bảy vectơ tấn công](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/exposure_matrix.svg?raw=true)
 
 "Mechanism" nghĩa là thư viện có bước rủi ro, ví dụ render thông điệp thành HTML, nhưng chưa có lỗ hổng nào được biết. Intlayer không bị ảnh hưởng bởi V1. Mức phơi nhiễm của nó đến từ mã chạy lúc build, CMS tùy chọn, việc render HTML và Markdown, và middleware định tuyến.
 
@@ -82,7 +82,7 @@ Từ OSV.dev, nơi đồng bộ GitHub Advisory Database, cho từng thư viện
 | next-intl                                                                                     | 2        | 2            | 0 / 0              | 2 / 2                |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0        | 0            | -                  | -                    |
 
-![Cảnh báo đã công bố theo thư viện và mức độ nghiêm trọng, từ tháng 10/2024 đến tháng 12/2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+![Cảnh báo đã công bố theo thư viện và mức độ nghiêm trọng, từ tháng 10/2024 đến tháng 12/2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/advisories_timeline.svg?raw=true)
 
 Phần lớn ra đời năm 2026, trong đó có sáu cảnh báo của i18next trong cùng một ngày, 22 tháng 4.
 
@@ -107,7 +107,7 @@ Không có cảnh báo không chứng minh an toàn. i18next có khoảng 37 tri
 
 Lỗ hổng được sửa bởi người vẫn còn hoạt động. Thống kê mười hai tháng qua chỉ tính commit của người (không bot, không merge) trong repository từng dự án, phiên bản package chính trên npm (kể cả prerelease) và issue mở trong 180 ngày qua:
 
-![Commit của người theo tuần trong 52 tuần gần nhất, theo thư viện](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
+![Commit của người theo tuần trong 52 tuần gần nhất, theo thư viện](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/commit_activity.svg?raw=true)
 
 | Thư viện         | Commit | Ngày có commit | Bản phát hành npm | Issue đóng trong 7 ngày | Trung vị số ngày đến khi đóng | Commit cuối |
 | ---------------- | ------ | -------------- | ----------------- | ----------------------- | ----------------------------- | ----------- |
@@ -151,7 +151,7 @@ Intlayer cài cây lớn nhất vì gồm compiler, CLI và plugin build. Phần
 
 Cùng dữ liệu đó, chấm từ 0 đến 10 cho mỗi yếu tố rồi lấy trọng số: khả năng phản hồi 25%, bề mặt tấn công 20%, cảnh báo trong 12 tháng qua 15%, chuỗi cung ứng 15%, mức sử dụng 15%, bus factor 10%. Trọng số do tôi chọn, trọng số khác sẽ cho thứ tự khác.
 
-![Ma trận quyết định bảo mật của mười thư viện i18n: sáu yếu tố chấm từ 0 đến 10 và điểm tổng có trọng số](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+![Ma trận quyết định bảo mật của mười thư viện i18n: sáu yếu tố chấm từ 0 đến 10 và điểm tổng có trọng số](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/decision_matrix.svg?raw=true)
 
 FormatJS đứng đầu: không có cảnh báo, sáu package được cài và xử lý issue nhanh. Intlayer dẫn đầu về khả năng phản hồi và mất điểm ở bề mặt tấn công, mức sử dụng và bus factor. i18next đứng cuối vì 13 cảnh báo trong 12 tháng qua, dù mỗi cảnh báo đều được sửa trước khi công bố.
 

@@ -105,7 +105,7 @@ GT, T3 Code'un başlangıç yoluna yedi paket koyuyor: **117 KB minify edilmiş,
 
 Bu, kıyaslamadaki en ağır çalışma zamanı: react-i18next'in iki katı, Lingui'nin on katından fazla.
 
-[![Yalnızca i18n kütüphanesinin çalışma zamanı maliyeti (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.webp?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
+[![Yalnızca i18n kütüphanesinin çalışma zamanı maliyeti (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.svg?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
 
 ### Metin kütüphaneden ağır
 
@@ -143,7 +143,7 @@ export const startup = Promise.all([
 
 Niyet iyi: kimse bir anlık İngilizce görmek istemez. Ama ilk kareden önce bir İngilizce kullanıcı 39 KB i18n indiriyor. Bir Fransız kullanıcı: **370 KB**.
 
-![İlk boyamadan önce indirilen i18n JavaScript'i, web uygulaması (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.webp?raw=true)
+![İlk boyamadan önce indirilen i18n JavaScript'i, web uygulaması (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.svg?raw=true)
 
 Bu, bir Fransız kullanıcı için ilk kareden önce **gzip'lenmiş JavaScript'te %18 artış** demek.
 
@@ -153,7 +153,7 @@ Masaüstünde Electron bunu diskten okuyor, kimse fark etmiyor. Webde herkes edi
 
 Peki o 331 KB'ın içinde ne var? 10.298 Fransızca girdinin her birini, İngilizce kaynağını içeren JavaScript parçalarıyla eşleştirdim:
 
-![T3 Code'un Fransızca kataloğundaki 10.298 metne kimin ihtiyacı var?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.webp?raw=true)
+![T3 Code'un Fransızca kataloğundaki 10.298 metne kimin ihtiyacı var?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.svg?raw=true)
 
 **Başlangıçta yalnızca %35'i kullanılıyor. %63'ü henüz açmadığınız ekranlar için**: thread görünümü (1.014 metin), panel yerleşim kontrolleri (630), bağlantı ayarları (510), "add provider" iletişim kutusu (392)… Ve 177 metin istemci tarafından hiç kullanılmıyor.
 
@@ -185,7 +185,7 @@ GT çevirileri, çalışma zamanında İngilizceyi hash'leyerek buluyor. Yani İ
 
 Bir Fransız kullanıcı her metni iki kez indiriyor: bileşenlerin içinde İngilizce, katalogda Fransızca.
 
-![İçerik, kütüphane ve ICU ayrıştırıcısı karşılaştırması, web başlangıcı (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.webp?raw=true)
+![İçerik, kütüphane ve ICU ayrıştırıcısı karşılaştırması, web başlangıcı (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.svg?raw=true)
 
 Başlangıçta herkes için **39 KB İngilizce** (162 KB ham). Üstüne **331 KB Fransızca**. Yanında, kütüphanenin geri kalanının tamamı 32 KB. Ağırlık içerikte.
 
@@ -243,7 +243,7 @@ Elemanlarınızın çevrilmiş bir kopyasını `cloneElement` ile yeniden oluşt
 
 Karşılaştırmasını yaptım: `react-dom/server` ile render edilen 2.000 paragraf, iki yöntemde de aynı Fransızca çıktı.
 
-![2.000 çevrilmiş paragrafın render edilmesi: sade JSX 1,1 ms, T bileşeni 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.webp?raw=true)
+![2.000 çevrilmiş paragrafın render edilmesi: sade JSX 1,1 ms, T bileşeni 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.svg?raw=true)
 
 **`<T>` başına yaklaşık 16 µs, sade JSX'in neredeyse 30 katı.** Felaket değil: `<T>` yerel ayar, parametreler ve çocuklar üzerinden memoize ediyor, T3 Code işin bir kısmını atlayan React Compiler ile derleniyor ve uygulama kullanılabilir kalıyor. Bu bir üst sınır: ilk render ya da çocukların değiştiği bir yeniden render.
 
@@ -275,7 +275,7 @@ const CATALOGS = {
 
 Tembel `require()` onların _ne zaman çalıştığını_ geciktirir, ama yine de _gönderilirler_: Metro kodu bölmüyor, dolayısıyla dokuz katalogun hepsi uygulamanın içinde.
 
-![T3 Code'un iOS paketinin içindeki çeviri katalogları](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.webp?raw=true)
+![T3 Code'un iOS paketinin içindeki çeviri katalogları](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.svg?raw=true)
 
 - **JavaScript paketinin %21,7'si** (22,4 MB'ın 4,86 MB'ı) çeviriler.
 - Hermes bytecode olarak, **+3,61 MB** (28,53 → 32,14 MB). Doğrulamak için onlarla ve onlarsız derledim.
@@ -338,13 +338,13 @@ Peki neden GT?
 
 `gt-react`, bir yıl önceki haftalık 3.300 indirmeden geçen hafta **443.000**'e çıktı:
 
-[![gt-react haftalık npm indirmeleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.webp?raw=true)](https://www.npmjs.com/package/gt-react)
+[![gt-react haftalık npm indirmeleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.svg?raw=true)](https://www.npmjs.com/package/gt-react)
 
 İş modeli mi? Yapay zekâ çevirisi satmak. Ve CLI'ları yalnızca bir GT anahtarı (`GT_API_KEY`) kabul ediyor. Kendi OpenAI ya da Anthropic anahtarınızı getirme seçeneği yok.
 
 Ama bir adım geri çekilin. Son on iki ayda react-i18next neredeyse **700 milyon** kez indirildi. `gt-react`: **3,4 milyon**. İki yüz kat daha az.
 
-![Son 12 ayda npm indirmeleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.webp?raw=true)
+![Son 12 ayda npm indirmeleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.svg?raw=true)
 
 Finansman, çeviri hizmeti üzerine bir bahis. SDK'nın ayakta kalıp kalmayacağı ise başka bir soru. T3 Code şu ana kadarki en büyük herkese açık cevap.
 
@@ -463,7 +463,7 @@ Derleme Intlayer'ın derleyicisiyle 33 saniye, GT ile 19 saniye sürüyor. Ekstr
 <Columns>
   <Column className="flex flex-col justify-between">
 
-[![İlk boyamadan önce i18n baytları, web uygulaması (gzip): General Translation ve Intlayer, İngilizce ve Fransızca kullanıcı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.webp?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
+[![İlk boyamadan önce i18n baytları, web uygulaması (gzip): General Translation ve Intlayer, İngilizce ve Fransızca kullanıcı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.svg?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
 
 _İlk boyamadan önce i18n baytları, web uygulaması (gzip)_
 
@@ -487,7 +487,7 @@ Ama GT gördüğüm en kötü uygulamalardan biri. Bana [Lingo.dev](https://gith
 
 Adil olmak gerekirse GT genç. Yeni parayla ve yapay zekânın değiştirdikleriyle SDK daha iyi hâle gelebilir. İş tarafında 27 milyon dolar etkileyici, yerelleştirme araçlarındaki en büyük turlardan biri:
 
-![Yerelleştirme araçlarındaki yatırım turları: Smartling 160 milyon $, Lokalise 50 milyon $, Weglot 45 milyon €, Smartcat 43 milyon $, General Translation 27 milyon $, Lingo.dev 4,2 milyon $](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.webp?raw=true)
+![Yerelleştirme araçlarındaki yatırım turları: Smartling 160 milyon $, Lokalise 50 milyon $, Weglot 45 milyon €, Smartcat 43 milyon $, General Translation 27 milyon $, Lingo.dev 4,2 milyon $](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.svg?raw=true)
 
 Bence GT parayı SDK'nın önüne koydu. Üstelik bugün herhangi bir yapay zekâ modeli string'lerinizi çevirebiliyorken çeviri satmak tuhaf bir iş modeli (tekrar edeyim, Intlayer'ın CLI'ı kendi AI provider key'inizle çalışır).
 

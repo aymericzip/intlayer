@@ -44,38 +44,38 @@ author: aymericzip
 
 [**Intlayer**](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension) היא ההרחבה הרשמית ל-Visual Studio Code עבור **Intlayer**, שנועדה לשפר את חוויית המפתח בעת עבודה עם תוכן מקומי בפרויקטים שלך.
 
-![Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.gif?raw=true)
+![Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vs_code_extension_demo.webp?raw=true)
 
 קישור להרחבה: [https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension](https://marketplace.visualstudio.com/items?itemName=Intlayer.intlayer-vs-code-extension)
 
 ## תכונות
 
-![Extract content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
+![Extract content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.webp?raw=true)
 
 - **חילוץ תוכן (Extract Content)**, חלצו תוכן מקומפוננטות React / Vue / Svelte / Angular שלכם, הכול בבת אחת או טקסט אחר טקסט בעזרת רמזי `Extract · Ignore` בסוף כל שורה
 
-![Fill dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
+![Fill dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.webp?raw=true)
 
 - **ניווט מיידי** – קפיצה מהירה לקובץ התוכן הנכון בעת לחיצה על מפתח של `useIntlayer`.
 - **השלמת מילונים (Fill Dictionaries)**, השלם מילונים עם תוכן מתוך הפרויקט שלך.
 
-![List commands](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.gif?raw=true)
+![List commands](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_list_commands.webp?raw=true)
 
 - **גישה קלה לפקודות Intlayer**, בנייה, העלאה, משיכה, השלמה ובדיקה של מילוני תוכן בקלות.
 
-![Create content file](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.gif?raw=true)
+![Create content file](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_create_content_file.webp?raw=true)
 
 - **מחולל הצהרות תוכן**, צור קובצי תוכן של מילונים בפורמטים שונים (`.ts`, `.esm`, `.cjs`, `.json`).
 
-![Test dictionaties](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.gif?raw=true)
+![Test dictionaties](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_test_missing_dictionary.webp?raw=true)
 
 - **בדיקת מילונים (Test Dictionaries)**, בדוק מילונים עבור תרגומים חסרים.
 
-![Rebuild dictionary](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.gif?raw=true)
+![Rebuild dictionary](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_rebuild_dictionary.webp?raw=true)
 
 - **שמור על המילונים שלך מעודכנים**, שמור על המילונים שלך מעודכנים עם התוכן העדכני ביותר מהפרויקט שלך.
 
-![Intlayer Tab (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.gif?raw=true)
+![Intlayer Tab (Activity Bar)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_search_dictionary.webp?raw=true)
 
 - **לשונית Intlayer (בסרגל הפעילות - Activity Bar)**, עיין וחפש במילונים מתוך לשונית צד ייעודית עם סרגל כלים ופעולות תפריט הקשר (Build, Pull, Push, Fill, Refresh, Test, Create File).
 

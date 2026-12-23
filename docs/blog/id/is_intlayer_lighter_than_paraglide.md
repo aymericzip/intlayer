@@ -221,7 +221,7 @@ Dengan 2 bahasa, separuh muatan terjemahan terbuang sia-sia, cocok dengan ~50% k
 
 Grafik di bawah memperkirakan payload untuk aplikasi teoretis berisi 1 hingga 10 halaman dalam 1 hingga 10 bahasa, dengan sekitar 30 KB teks per halaman. Memecah konten per route menghilangkan satu sumbu, memuatnya secara dinamis per bahasa menghilangkan sumbu lainnya, dan hanya kombinasi keduanya yang menjaga payload tetap datar. Paraglide paling banter hanya menangani sumbu pertama, tidak pernah sumbu kedua.
 
-![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Beralih ke pemuatan dinamis pun tidak serta-merta menyelesaikan masalah: dengan satu fungsi untuk setiap pesan, memuat setiap fungsi secara lazy akan memicu ribuan permintaan jaringan yang terpisah-pisah.
 

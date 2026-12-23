@@ -26,6 +26,8 @@ author: aymericzip
 
 # Lingui VS @intlayer/lingui: Te same makra, inny runtime
 
+![Lingui VS @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/lingui_vs_intlayer-lingui.svg?raw=true)
+
 `@intlayer/lingui` to adapter kompatybilności (compat adapter) dla bibliotek `@lingui/core` i `@lingui/react`. Twoje wywołania `` t`...` ``, `<Trans>`, `useLingui()` oraz `i18n._()` pozostają dokładnie takie same; makra nadal kompilują się bez zmian; to, co ulega zmianie, to źródło pochodzenia wiadomości w czasie wykonywania (runtime). Zamiast jednego skompilowanego katalogu przypadającego na język, każde miejsce wywołania zostaje powiązane ze słownikiem Intlayer skompilowanym specjalnie dla niego.
 
 Niniejszy artykuł mierzy tę zamianę na tej samej aplikacji TanStack Start, zbudowanej raz z czystym Lingui, a raz z adapterem. Dane liczbowe pochodzą z repozytorium [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). Bezpośrednie porównanie obu bibliotek znajdziesz w artykule [Lingui vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/lingui_vs_intlayer.md). Ten wpis skupia się na tym, co zmienia adapter i w jakich kwestiach nie przynosi on korzyści.

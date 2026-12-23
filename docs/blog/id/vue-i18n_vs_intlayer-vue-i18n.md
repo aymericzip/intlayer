@@ -26,6 +26,8 @@ author: aymericzip
 
 # vue-i18n VERSUS @intlayer/vue-i18n: API yang Sama, Bundle Berbeda
 
+![vue-i18n VS @intlayer/vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/vue-i18n_vs_intlayer-vue-i18n.svg?raw=true)
+
 `@intlayer/vue-i18n` adalah adapter kompatibilitas: ini mengekspos API `vue-i18n` (`createI18n`, `useI18n`, `t()`, `d()`, `n()`, `$t`, `v-t`, `i18n.global.locale`...) dan melayaninya dari kamus yang dikompilasi oleh Intlayer. File `.vue` Anda tidak berubah. Apa yang terikat pada `t("footer.github")` yang berubah.
 
 Artikel ini mengukur pertukaran tersebut pada aplikasi Vite + Vue 3 yang sama, dibangun sekali dengan `vue-i18n` dan sekali dengan adapter. Angka-angka tersebut berasal dari [Benchmark Bloom](https://github.com/intlayer-org/benchmark-bloom). Untuk perbandingan `vue-i18n` dan Intlayer sebagai library, baca [vue-i18n vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/vue-i18n_vs_intlayer.md) dan [benchmark vue-i18n vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/vue-i18n_vs_intlayer.md). Yang ini tentang apa yang berubah adapter ketika Anda mempertahankan komponen seperti apa adanya.
@@ -144,13 +146,13 @@ style="border:none;"
 
 ## Mengapa angka berubah
 
-![Kompiler Intlayer mengekstrak konten dari komponen](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![Kompiler Intlayer mengekstrak konten dari komponen](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 Tidak ada apa pun di `src/components/` yang berubah, jadi keuntungan berasal dari apa yang terikat pada `useI18n`.
 
 **Dengan `vue-i18n`**, pengikatannya adalah instans global. `createI18n({ messages: { en, fr, ... } })` adalah satu impor yang menampung semuanya; setiap komponen yang memanggil `useI18n()` dapat mengakses semuanya, sehingga bundler tidak dapat memecahnya di bawah tingkat instans. Mengoptimalkan berarti _Anda_ memecah `en.json` berdasarkan rute, memanggil `setLocaleMessage()` dalam guard router, dan menjaga peta rute-ke-berkas tetap benar saat komponen dipindahkan. Pemborosan tumbuh pada dua sumbu sekaligus, halaman dan lokal:
 
-![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Kebocoran konten teoretis berdasarkan arsitektur](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 ```bash
 .
@@ -369,7 +371,7 @@ Ya. Setiap komponen dapat beralih dari `useI18n()` ke `useIntlayer("footer")` de
 
 ## Perbandingan terkait
 
-![Ekosistem library i18n Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ekosistem library i18n Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 Seri adaptor yang sama:
 

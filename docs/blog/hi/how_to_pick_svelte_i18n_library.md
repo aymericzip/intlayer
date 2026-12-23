@@ -93,7 +93,7 @@ Paraglide हर मैसेज को एक exported function में compi
 
 ग्राफ़ एक सैद्धांतिक ऐप के payload का अनुमान लगाता है, जिसमें 1 से 10 पेज हैं, 1 से 10 locales में अनुवादित, और हर पेज पर लगभग 30 KB text है।
 
-![Architecture के अनुसार सैद्धांतिक content leakage](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Architecture के अनुसार सैद्धांतिक content leakage](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `svelte-i18n` default रूप से ऊपर-बाएँ कोने में रहता है: `register("fr", () => import("./fr.json"))` आपको हर locale के लिए dynamic loading देता है, लेकिन locale catalog एक ही object है और उसे लोड करने पर हर पेज का text लोड हो जाता है। Paraglide उल्टा रास्ता अपनाता है: हर मैसेज अपना अलग export है, इसलिए tree-shaking पेज वाला axis हटा देता है, लेकिन per-locale loading नहीं है। Intlayer पेज वाले axis को per-component declarations से और locale वाले axis को dynamic imports से संभालता है।
 
@@ -103,7 +103,7 @@ Paraglide हर मैसेज को एक exported function में compi
 
 ## विकल्प
 
-![Svelte i18n लाइब्रेरी ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Svelte i18n लाइब्रेरी ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | लाइब्रेरी           | Content मॉडल                    | Key types                   | Message format             | लाइब्रेरी साइज़ (gzip) |
 | :---------------- | :------------------------------ | :-------------------------- | :------------------------- | :------------------ |

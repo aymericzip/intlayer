@@ -93,7 +93,7 @@ Paraglideはメッセージごとに1つの関数を生成し、残りはバン�
 
 このグラフは、1〜10ページ、1〜10ロケールに翻訳され、1ページあたり約30 KBのテキストを持つ理論上のアプリのペイロードを見積もったものです。
 
-![アーキテクチャ別の理論上のコンテンツ漏れ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![アーキテクチャ別の理論上のコンテンツ漏れ](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n`は動的の軸に対応しています。`import()`のあとに`setLocaleMessage`を使えば、誰も読まない9つのロケールを配信せずに済みます。ただし、ページの軸は提供されません。ロケールのカタログは1つのオブジェクトなので、それを読み込むとすべてのページの文言が読み込まれます。SPAでは誰も気づきません。Nuxtで`@nuxtjs/i18n`を使い、ページが10を超えると、すべてのルートが他のすべてのルートの文字列を2回運ぶことになります。JSチャンクとSSRペイロードの両方でです。
 
@@ -104,7 +104,7 @@ Paraglideはメッセージごとに1つの関数を生成し、残りはバン�
 
 ## 候補
 
-![Vue i18nライブラリのエコシステム](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Vue i18nライブラリのエコシステム](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | ライブラリ     | コンテンツモデル                                                  | キーの型                             | メッセージフォーマット                  | ライブラリサイズ（gzip） |
 | :------------- | :---------------------------------------------------------------- | :----------------------------------- | :-------------------------------------- | :----------------------- |

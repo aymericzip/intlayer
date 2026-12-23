@@ -93,7 +93,7 @@ Paraglide는 각 메시지를 export된 함수로 컴파일해, 라우트가 호
 
 아래 그래프는 페이지당 약 30 KB의 텍스트가 있는 1~10개 페이지의 가상 앱을 1~10개 로케일로 번역했을 때의 페이로드를 추정한 것입니다.
 
-![아키텍처별 이론적 콘텐츠 누출](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![아키텍처별 이론적 콘텐츠 누출](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `svelte-i18n`은 기본적으로 왼쪽 위에 위치합니다. `register("fr", () => import("./fr.json"))`로 로케일별 동적 로딩은 가능하지만, 로케일 카탈로그가 하나의 객체이기 때문에 이를 로드하면 모든 페이지의 텍스트가 로드됩니다. Paraglide는 반대 방향을 택합니다. 모든 메시지가 개별 export이므로 tree-shaking이 페이지 축을 없애지만, 로케일별 로딩은 없습니다. Intlayer는 컴포넌트별 선언으로 페이지 축을, 동적 import로 로케일 축을 처리합니다.
 
@@ -103,7 +103,7 @@ Paraglide는 각 메시지를 export된 함수로 컴파일해, 라우트가 호
 
 ## 후보 라이브러리
 
-![Svelte i18n 라이브러리 생태계](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Svelte i18n 라이브러리 생태계](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | 라이브러리        | 콘텐츠 모델                  | 키 타입                  | 메시지 포맷                    | 라이브러리 크기 (gzip) |
 | :---------------- | :--------------------------- | :----------------------- | :----------------------------- | :--------------------- |

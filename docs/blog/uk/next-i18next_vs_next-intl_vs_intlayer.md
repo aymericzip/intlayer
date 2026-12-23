@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: яку i18n-бібліотеку для Next.js обрати у 2026?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 Усі три бібліотеки перекладають застосунок на Next.js 16 App Router, разом із серверними компонентами та `proxy.ts`. Вони відрізняються тим, де живе контент, скільки його потрапляє в браузер і скільки типізації та розбиття вам доводиться налаштовувати самостійно.
 
@@ -87,7 +87,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 «Витік інших сторінок» це частка перекладеного контенту на сторінці, яка належить іншим маршрутам. «Витік інших локалей» це частка, написана іншими мовами. У застосунку з 10 сторінками та 10 локалями надсилання всього підряд означає, що одне відвідування завантажує до 100 разів більше контенту, ніж рендерить.
 
-![Теоретичний витік контенту залежно від архітектури](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Теоретичний витік контенту залежно від архітектури](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl і next-i18next**: коли повідомлення завантажуються в layout, близько 90% контенту, який отримує сторінка, належить іншим сторінкам. Обмеження за маршрутом це прибирає (`pick` перед `NextIntlClientProvider`, простори імен у next-i18next), але ніщо цього не вимагає. Спільний компонент, що читає ключ з `common`, робить `common` залежністю кожного маршруту.
 - **next-i18next з динамічним завантаженням** у цьому прогоні все одно надсилав 50% контенту з інших локалей. У layout викликайте `getResources(i18n, namespaces, languages)` з явними аргументами: без них у HTML серіалізується кожна мова.

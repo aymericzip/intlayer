@@ -25,7 +25,7 @@ import type { FrameworkKey } from '~/components/I18nBenchmark';
 import { Link } from '~/components/Link/Link';
 import { TableOfContents } from '~/components/TableOfContents';
 import { getNodeText } from '~/utils/getNodeText';
-import { getDocImageProps } from '~/utils/localDocAsset';
+import { getDarkDocImageSource, getDocImageProps } from '~/utils/localDocAsset';
 import {
   type NpmDownloadPeriod,
   splitCommaList,
@@ -334,12 +334,26 @@ const NpmDownloadsRenderer = (props: {
 );
 
 /** Vite emits content-hashed URLs for documentation images and video posters. */
-const docImages = import.meta.glob<string>('./**/*.webp', {
-  base: '../../../../../docs/assets',
-  eager: true,
-  query: '?url&no-inline',
-  import: 'default',
-});
+const docImages = import.meta.glob<string>(
+  ['./**/*.{svg,webp}', '!./dark/**'],
+  {
+    base: '../../../../../docs/assets',
+    eager: true,
+    query: '?url&no-inline',
+    import: 'default',
+  }
+);
+
+/** Dark variants, at the same path as the light image. */
+const darkDocImages = import.meta.glob<string>(
+  './dark/**/*.{jpg,png,svg,webp}',
+  {
+    base: '../../../../../docs/assets',
+    eager: true,
+    query: '?url&no-inline',
+    import: 'default',
+  }
+);
 
 const IframeRenderer = ({ src, ...props }: ComponentProps<'iframe'>) => {
   const videoId = getYoutubeVideoId(src);
@@ -356,9 +370,32 @@ const IframeRenderer = ({ src, ...props }: ComponentProps<'iframe'>) => {
 
 const BaseImageRenderer = baseMarkdownComponents.img;
 
-const ImageRenderer = ({ src, ...props }: ComponentProps<'img'>) => (
-  <BaseImageRenderer {...props} {...getDocImageProps(src, docImages)} />
-);
+/** Lazy images hidden by CSS are not downloaded: only one variant loads. */
+const ImageRenderer = ({ src, className, ...props }: ComponentProps<'img'>) => {
+  const imageProps = getDocImageProps(src, docImages);
+  const darkSource = getDarkDocImageSource(src, darkDocImages);
+
+  if (!darkSource) {
+    return (
+      <BaseImageRenderer {...props} className={className} {...imageProps} />
+    );
+  }
+
+  return (
+    <>
+      <BaseImageRenderer
+        {...props}
+        className={cn(className, 'dark:hidden')}
+        {...imageProps}
+      />
+      <BaseImageRenderer
+        {...props}
+        className={cn(className, 'hidden dark:block')}
+        src={darkSource}
+      />
+    </>
+  );
+};
 
 const ClickToOpenIframeRenderer = ({
   src,

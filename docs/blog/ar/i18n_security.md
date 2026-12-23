@@ -63,11 +63,11 @@ author: aymericzip
 
 تتكرر سبعة نواقل هجوم في مكتبات i18n. رتّبتها حسب الاحتمال والأثر، وهو تقدير مبني على التنبيهات المنشورة وعلى قراءة كود كل مكتبة.
 
-![مصفوفة مخاطر لسبعة نواقل هجوم في i18n مرتبة حسب الاحتمال والأثر](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+![مصفوفة مخاطر لسبعة نواقل هجوم في i18n مرتبة حسب الاحتمال والأثر](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/risk_matrix.svg?raw=true)
 
 الناقل الأكثر احتمالًا لا تستطيع أي مكتبة إصلاحه: لغة لا يقرؤها أحد في الفريق. وأعلى أثر يأتي من لغة مأخوذة من الطلب تصل إلى مسار ملف أو URL، ومن الكود الذي يعمل أثناء build.
 
-![مدى تعرّض عشر مكتبات i18n لنواقل الهجوم السبعة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+![مدى تعرّض عشر مكتبات i18n لنواقل الهجوم السبعة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/exposure_matrix.svg?raw=true)
 
 تعني "Mechanism" أن المكتبة تتضمن الخطوة الخطرة، مثل عرض رسالة بصيغة HTML، دون ثغرة معروفة. لا تتعرض Intlayer للناقل V1، ويأتي تعرّضها من الكود الذي يعمل أثناء build، ومن CMS الاختياري، ومن عرض HTML وMarkdown، ومن middleware التوجيه الخاص بها.
 
@@ -82,7 +82,7 @@ author: aymericzip
 | next-intl                                                                                     | 2         | 2           | 0 / 0        | 2 / 2            |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0         | 0           | -            | -                |
 
-![التنبيهات المنشورة حسب المكتبة ودرجة الخطورة، من أكتوبر 2024 إلى ديسمبر 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+![التنبيهات المنشورة حسب المكتبة ودرجة الخطورة، من أكتوبر 2024 إلى ديسمبر 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/advisories_timeline.svg?raw=true)
 
 صدر معظمها في 2026، منها ستة تنبيهات لـi18next في يوم واحد هو 22 أبريل.
 
@@ -107,7 +107,7 @@ author: aymericzip
 
 يصلح الثغرة شخص ما زال حاضرًا. خلال الاثني عشر شهرًا الماضية، حُسبت فقط commits البشر (دون bots أو merges) في مستودعات كل مشروع، وإصدارات الحزمة الرئيسية على npm (بما فيها الإصدارات التمهيدية)، وissues المفتوحة خلال آخر 180 يومًا:
 
-![عدد commits البشرية أسبوعيًا خلال آخر 52 أسبوعًا، حسب المكتبة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
+![عدد commits البشرية أسبوعيًا خلال آخر 52 أسبوعًا، حسب المكتبة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/commit_activity.svg?raw=true)
 
 | المكتبة          | Commits | أيام بها commit | إصدارات npm | Issues أُغلقت خلال 7 أيام | وسيط أيام الإغلاق | آخر commit |
 | ---------------- | ------- | --------------- | ----------- | ----------------------- | --------------- | ---------- |
@@ -151,7 +151,7 @@ author: aymericzip
 
 البيانات نفسها، مُقيّمة من 0 إلى 10 لكل عامل ثم مرجّحة: سرعة الاستجابة 25%، وسطح الهجوم 20%، وتنبيهات آخر 12 شهرًا 15%، وسلسلة التوريد 15%، وحجم الاستخدام 15%، وbus factor بنسبة 10%. أنا من اختار الأوزان، وأوزان أخرى تعطي ترتيبًا آخر.
 
-![مصفوفة قرار أمني لعشر مكتبات i18n: ستة عوامل من 0 إلى 10 ودرجة إجمالية مرجّحة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+![مصفوفة قرار أمني لعشر مكتبات i18n: ستة عوامل من 0 إلى 10 ودرجة إجمالية مرجّحة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/decision_matrix.svg?raw=true)
 
 تأتي FormatJS في المقدمة: بلا تنبيهات، وست حزم مثبّتة، ومعالجة سريعة للـissues. تتصدر Intlayer في سرعة الاستجابة وتخسر نقاطًا في سطح الهجوم وحجم الاستخدام وbus factor. وتأتي i18next أخيرة بسبب 13 تنبيهًا خلال آخر 12 شهرًا، مع أن كلًّا منها أُصلح قبل الإفصاح.
 

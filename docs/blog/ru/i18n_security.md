@@ -63,11 +63,11 @@ author: aymericzip
 
 Семь векторов атак повторяются в i18n-библиотеках. Я расположил их по вероятности и последствиям. Это экспертная оценка на основе опубликованных бюллетеней и чтения кода каждой библиотеки.
 
-![Матрица рисков: семь векторов атак на i18n по вероятности и последствиям](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+![Матрица рисков: семь векторов атак на i18n по вероятности и последствиям](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/risk_matrix.svg?raw=true)
 
 Самый вероятный вектор не исправит ни одна библиотека: локаль, которую никто в команде не читает. Самые тяжёлые последствия дают локаль из запроса, которая попадает в путь к файлу или URL, и код, выполняемый при сборке.
 
-![Подверженность десяти i18n-библиотек семи векторам атак](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+![Подверженность десяти i18n-библиотек семи векторам атак](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/exposure_matrix.svg?raw=true)
 
 «Mechanism» означает, что в библиотеке есть рискованный шаг, например рендеринг сообщения как HTML, но известной уязвимости нет. Intlayer не подвержен V1. Его подверженность связана с кодом, выполняемым при сборке, опциональной CMS, рендерингом HTML и Markdown и middleware маршрутизации.
 
@@ -82,7 +82,7 @@ author: aymericzip
 | next-intl                                                                                     | 2         | 2                    | 0 / 0                 | 2 / 2                   |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0         | 0                    | -                     | -                       |
 
-![Опубликованные бюллетени по библиотекам и уровню критичности, с октября 2024 по декабрь 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+![Опубликованные бюллетени по библиотекам и уровню критичности, с октября 2024 по декабрь 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/advisories_timeline.svg?raw=true)
 
 Большинство вышло в 2026 году, в том числе шесть бюллетеней по i18next за один день, 22 апреля.
 
@@ -107,7 +107,7 @@ author: aymericzip
 
 Уязвимость исправляет тот, кто ещё занимается проектом. За последние двенадцать месяцев учтены только человеческие коммиты (без ботов и merge-коммитов) в репозиториях проектов, версии основного пакета в npm (включая предварительные) и issues, открытые за последние 180 дней:
 
-![Коммиты людей по неделям за последние 52 недели, по библиотекам](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
+![Коммиты людей по неделям за последние 52 недели, по библиотекам](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/commit_activity.svg?raw=true)
 
 | Библиотека        | Коммиты | Дни с коммитами | Релизы npm | Issues, закрытые за 7 дней | Медиана дней до закрытия | Последний коммит |
 | ----------------- | ------- | --------------- | ---------- | -------------------------- | ------------------------ | ---------------- |
@@ -151,7 +151,7 @@ Intlayer устанавливает самое большое дерево, по
 
 Те же данные, оценённые от 0 до 10 по каждому фактору и затем взвешенные: скорость реакции 25%, поверхность атаки 20%, бюллетени за последние 12 месяцев 15%, цепочка поставок 15%, распространённость 15%, bus factor 10%. Веса выбрал я, другие веса дают другой порядок.
 
-![Матрица решений по безопасности для десяти i18n-библиотек: шесть факторов от 0 до 10 и взвешенная итоговая оценка](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+![Матрица решений по безопасности для десяти i18n-библиотек: шесть факторов от 0 до 10 и взвешенная итоговая оценка](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/decision_matrix.svg?raw=true)
 
 FormatJS на первом месте: ни одного бюллетеня, шесть устанавливаемых пакетов и быстрая обработка issues. Intlayer лидирует по скорости реакции и теряет баллы на поверхности атаки, распространённости и bus factor. i18next на последнем месте из-за 13 бюллетеней за последние 12 месяцев, хотя каждый был исправлен до раскрытия.
 

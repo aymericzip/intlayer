@@ -145,7 +145,7 @@ Các từ điển được lưu trữ trong các tệp JSON tập trung cách xa
 
 Từ năm 2016 đến 2026, kiến trúc frontend đã thay đổi sâu sắc. TypeScript trở thành tiêu chuẩn, kiến trúc dựa trên component trưởng thành, các công cụ đóng gói như Webpack, Vite và Turbopack giới thiệu khả năng chia tách mã, React Server Components chuyển việc render trở lại máy chủ, và các trình biên dịch bắt đầu phân tích mã ứng dụng.
 
-![Hệ sinh thái thư viện quốc tế hóa JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Hệ sinh thái thư viện quốc tế hóa JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 Các tab sau đây trình bày cách mỗi framework và hệ sinh thái giải quyết những thách thức này, ghi nhận ngày phát hành, động lực cốt lõi và các đổi mới quan trọng trong các bảng so sánh. Trong toàn bộ các hệ sinh thái này, `react-intlayer` cùng các giải pháp tương đương (`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer`, và `solid-intlayer`) là những triển khai hiệu năng cao được thiết kế riêng cho từng môi trường runtime.
 

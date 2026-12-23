@@ -19,6 +19,21 @@ const responsiveScreenshots: Readonly<
   't3_code/t3code_agents_md_note_from_theo.webp': { width: 2058, height: 692 },
 };
 
+const getDocAssetPath = (source: string | undefined): string | undefined =>
+  source?.match(GITHUB_DOC_ASSET_PATTERN)?.[1];
+
+/**
+ * Finds the dark variant of a repository image: the same path inside
+ * `docs/assets/dark`. Images without one are shown as is in both themes.
+ */
+export const getDarkDocImageSource = (
+  source: string | undefined,
+  darkImages: Readonly<Record<string, string>>
+): string | undefined => {
+  const assetPath = getDocAssetPath(source);
+  return assetPath ? darkImages[`./dark/${assetPath}`] : undefined;
+};
+
 /** Resolves repository images and their available sizes for the article column. */
 export const getDocImageProps = (
   source: string | undefined,
@@ -27,7 +42,7 @@ export const getDocImageProps = (
   ComponentProps<'img'>,
   'src' | 'srcSet' | 'sizes' | 'width' | 'height'
 > => {
-  const assetPath = source?.match(GITHUB_DOC_ASSET_PATTERN)?.[1];
+  const assetPath = getDocAssetPath(source);
 
   if (!assetPath) return { src: source };
 

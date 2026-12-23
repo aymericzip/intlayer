@@ -1086,9 +1086,9 @@ console.log("SEO files generated successfully.");
 
 يستخدم Intlayer module augmentation للاستفادة من مميزات TypeScript وجعل codebase الخاص بك أقوى.
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/autocompletion.png?raw=true)
+![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/translation_error.webp?raw=true)
+![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 تأكد من أن إعدادات TypeScript الخاصة بك تتضمن الأنواع المُنشأة تلقائياً.
 

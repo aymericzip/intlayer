@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer : quelle bibliothèque i18n pour Next.js en 2026 ?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 Les trois bibliothèques traduisent une application Next.js 16 App Router, Server Components et `proxy.ts` compris. Elles diffèrent sur l'endroit où vit le contenu, sur la part de ce contenu qui atteint le navigateur, et sur la quantité de typage et de découpage que vous devez câbler vous-même.
 
@@ -87,7 +87,7 @@ Chiffres clés (gzip) :
 
 La « fuite autre page » est la part du contenu traduit d'une page qui appartient à d'autres routes. La « fuite autre locale » est la part écrite dans d'autres langues. Sur une application de 10 pages et 10 locales, tout envoyer signifie qu'une visite télécharge jusqu'à 100 fois le contenu qu'elle affiche.
 
-![Fuite de contenu théorique selon l'architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Fuite de contenu théorique selon l'architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl et next-i18next** : avec les messages chargés dans le layout, environ 90% du contenu reçu par une page appartient à d'autres pages. Un découpage par route le supprime (`pick` avant `NextIntlClientProvider`, namespaces dans next-i18next), mais rien ne l'impose. Un composant partagé qui lit une clé de `common` fait de `common` une dépendance de chaque route.
 - **next-i18next avec chargement dynamique** a encore envoyé 50% de contenu d'autres locales dans cette exécution. Dans le layout, appelez `getResources(i18n, namespaces, languages)` avec des arguments explicites : sans eux, toutes les langues sont sérialisées dans le HTML.

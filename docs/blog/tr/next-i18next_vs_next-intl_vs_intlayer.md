@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer: 2026'da hangi Next.js i18n kütüphanesi?
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 Üç kütüphane de bir Next.js 16 App Router uygulamasını, Server Components ve `proxy.ts` dahil, çevirebilir. Farkları; içeriğin nerede durduğu, ne kadarının tarayıcıya ulaştığı ve tiplemeyi ve bölmeyi ne kadar kendiniz bağlamanız gerektiğidir.
 
@@ -87,7 +87,7 @@ Temel rakamlar (gzip):
 
 "Diğer sayfa sızıntısı", bir sayfadaki çevrilmiş içeriğin başka route'lara ait olan payıdır. "Diğer locale sızıntısı" ise başka dillerde yazılmış olan payıdır. 10 sayfalı, 10 locale'li bir uygulamada her şeyi göndermek, bir ziyaretin render ettiği içeriğin 100 katına kadarını indirmesi demektir.
 
-![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl ve next-i18next**: mesajlar layout'ta yüklendiğinde, bir sayfanın aldığı içeriğin yaklaşık %90'ı başka sayfalara aittir. Route başına kapsamlama bunu ortadan kaldırır (`NextIntlClientProvider`'dan önce `pick`, next-i18next'te namespace'ler), ama hiçbir şey bunu zorunlu kılmaz. Bir `common` anahtarı okuyan paylaşılan bir bileşen, `common`'ı her route'un bağımlılığı haline getirir.
 - **Dinamik yüklemeli next-i18next**, bu çalıştırmada hâlâ diğer locale'lerden %50 içerik gönderdi. Layout'ta `getResources(i18n, namespaces, languages)`'i açık argümanlarla çağırın: bunlar olmadan her dil HTML'e serialize edilir.

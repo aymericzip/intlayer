@@ -29,7 +29,7 @@ author: aymericzip
 
 # i18next מול @intlayer/i18next: אותו API, Bundle שונה
 
-![i18next מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![i18next מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/i18next_vs_intlayer-i18next.svg?raw=true)
 
 החבילות `@intlayer/i18next`, `@intlayer/react-i18next` ו-`@intlayer/next-i18next` הן מתאמי תאימות (compat adapters). הן חושפות בדיוק את אותו ה-API של `i18next` שהקוד שלכם כבר משתמש בו (`useTranslation`, `t()`, `<Trans>`, `i18n.changeLanguage()`, `getFixedT`, `serverSideTranslations`...) ומגישות אותו מתוך מילונים המקומפלים על ידי Intlayer. הקומפוננטות שלכם אינן משתנות כלל, אך שכבת זמן הריצה מתחתיהן מוחלפת.
 
@@ -176,7 +176,7 @@ style="border:none;"
 
 ## מדוע המספרים משתנים
 
-![קומפיילר Intlayer מחלץ תוכן מקומפוננטות](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![קומפיילר Intlayer מחלץ תוכן מקומפוננטות](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 שום דבר בתיקיית `components/` לא השתנה, כך שהחיסכון נובע אך ורק ממה ש-`useTranslation` מקושר אליו.
 
@@ -196,7 +196,7 @@ style="border:none;"
 
 כל מה שהמופע מחזיק נשלח לכל עמוד, והבזבוז גדל בשני צירים במקביל, עמודים ושפות:
 
-![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 **עם `@intlayer/next-i18next`** ה-binding הוא המילון. כלל התוכן הופך כל קובץ namespace למילון; שלב האופטימיזציה מעביר לרכיב את המילון שהוא מציין, כ-import שה-bundler יכול לעקוב אחריו ולפצל לפי עמוד ולפי שפה.
 

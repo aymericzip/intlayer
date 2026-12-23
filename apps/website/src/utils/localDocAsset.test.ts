@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'bun:test';
-import { LOCAL_DOC_ASSETS_PATH, getDocImageProps } from './localDocAsset';
+import {
+  LOCAL_DOC_ASSETS_PATH,
+  getDarkDocImageSource,
+  getDocImageProps,
+} from './localDocAsset';
 
-const assetPath = 't3_code/gt_react_npm_downloads.webp';
-const bundledUrl = '/assets/gt_react_npm_downloads-hash.webp';
+const assetPath = 't3_code/gt_react_npm_downloads.svg';
+const bundledUrl = '/assets/gt_react_npm_downloads-hash.svg';
 const bundledImages = { [`./${assetPath}`]: bundledUrl };
 const repository = 'aymericzip/intlayer';
 
@@ -67,4 +71,23 @@ describe('getDocImageProps', () => {
       expect(getDocImageProps(url, bundledImages)).toEqual({ src: url });
     }
   });
+});
+
+describe('getDarkDocImageSource', () => {
+  const darkImages = { './dark/mcp.png': '/assets/mcp-dark-hash.png' };
+  const getSource = (name: string) =>
+    `https://github.com/${repository}/blob/main/docs/assets/${name}?raw=true`;
+
+  it('finds the variant stored at the same path in the dark folder', () => {
+    expect(getDarkDocImageSource(getSource('mcp.png'), darkImages)).toBe(
+      '/assets/mcp-dark-hash.png'
+    );
+  });
+
+  it.each([getSource('demo.gif'), 'https://example.com/mcp.png', undefined])(
+    'returns nothing for %s',
+    (source) => {
+      expect(getDarkDocImageSource(source, darkImages)).toBeUndefined();
+    }
+  );
 });

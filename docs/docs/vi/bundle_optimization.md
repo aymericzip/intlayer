@@ -59,7 +59,7 @@ Một giải pháp i18n làm tăng dung lượng bundle của bạn theo năm c�
 
 2. **Nội dung từ các trang và ngôn ngữ khác.** Một thư viện i18n trung bình nặng từ 5 KB đến 25 KB, trong khi nội dung văn bản của một trang trong một JS chunk nặng từ 20 KB đến 60 KB. Chi phí thực sự nằm ở sự rò rỉ nội dung (content leakage): một ứng dụng có 10 trang trong 10 ngôn ngữ có thể tải về nội dung của 100 trang trong khi chỉ cần **một** trang. Intlayer biến đổi mã nguồn của bạn tại thời điểm build (thông qua plugin Babel / SWC / Vite) để chỉ tải nội dung của trang hiện tại trong ngôn ngữ hiện tại.
 
-   ![Rò rỉ nội dung lý thuyết theo kiến trúc](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+   ![Rò rỉ nội dung lý thuyết theo kiến trúc](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    Biểu đồ ước tính chi phí đó cho 1 đến 10 trang trong 1 đến 10 ngôn ngữ, với khoảng 30 KB văn bản trên mỗi trang. Dynamic import loại bỏ trục ngôn ngữ, chia nội dung theo component loại bỏ trục trang, và chỉ sự kết hợp của cả hai mới giữ cho dung lượng payload không bị tăng vọt.
 

@@ -63,11 +63,11 @@ Dalam kedua kasus, pertahanannya adalah diff yang ditinjau seseorang dan pemerik
 
 Tujuh vektor serangan muncul berulang kali di library i18n. Saya menempatkannya berdasarkan kemungkinan dan dampak. Ini penilaian berdasarkan advisori yang dipublikasikan dan pembacaan kode setiap library.
 
-![Matriks risiko tujuh vektor serangan i18n berdasarkan kemungkinan dan dampak](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_risk_matrix.webp?raw=true)
+![Matriks risiko tujuh vektor serangan i18n berdasarkan kemungkinan dan dampak](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/risk_matrix.svg?raw=true)
 
 Vektor yang paling mungkin tidak bisa diperbaiki library mana pun: locale yang tidak dibaca siapa pun di tim. Dampak tertinggi datang dari locale dari request yang mencapai path file atau URL, dan dari kode yang berjalan saat build.
 
-![Paparan sepuluh library i18n terhadap tujuh vektor serangan](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_exposure_matrix.webp?raw=true)
+![Paparan sepuluh library i18n terhadap tujuh vektor serangan](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/exposure_matrix.svg?raw=true)
 
 "Mechanism" berarti library memiliki langkah berisiko, misalnya merender pesan sebagai HTML, tanpa celah yang diketahui. Intlayer tidak terpapar V1. Paparannya berasal dari kode yang berjalan saat build, CMS opsional, rendering HTML dan Markdown, serta middleware routing-nya.
 
@@ -82,7 +82,7 @@ Dari OSV.dev, yang mencerminkan GitHub Advisory Database, untuk setiap library d
 | next-intl                                                                                     | 2        | 2                 | 0 / 0           | 2 / 2                           |
 | FormatJS (react-intl), Lingui, Paraglide, svelte-i18n, ngx-translate, typesafe-i18n, Intlayer | 0        | 0                 | -               | -                               |
 
-![Advisori yang dipublikasikan per library dan tingkat keparahan, Oktober 2024 hingga Desember 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_advisories_timeline.webp?raw=true)
+![Advisori yang dipublikasikan per library dan tingkat keparahan, Oktober 2024 hingga Desember 2026](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/advisories_timeline.svg?raw=true)
 
 Sebagian besar terbit pada 2026, termasuk enam advisori i18next dalam satu hari, 22 April.
 
@@ -107,7 +107,7 @@ Nol advisori tidak membuktikan library aman. i18next diunduh sekitar 37 juta kal
 
 Celah diperbaiki oleh seseorang yang masih aktif. Selama dua belas bulan terakhir, hanya menghitung commit manusia (tanpa bot atau merge) pada repositori tiap proyek, versi package utama yang diterbitkan di npm (termasuk prerelease), serta issue yang dibuka dalam 180 hari terakhir:
 
-![Commit manusia per minggu selama 52 minggu terakhir, per library](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_commit_activity.webp?raw=true)
+![Commit manusia per minggu selama 52 minggu terakhir, per library](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/commit_activity.svg?raw=true)
 
 | Library          | Commit | Hari dengan commit | Rilis npm | Issue ditutup dalam 7 hari | Median hari hingga penutupan | Commit terakhir |
 | ---------------- | ------ | ------------------ | --------- | -------------------------- | ---------------------------- | --------------- |
@@ -151,7 +151,7 @@ Intlayer menginstal pohon terbesar karena menyertakan compiler, CLI, dan plugin 
 
 Data yang sama, dinilai 0 sampai 10 per faktor lalu diberi bobot: reaktivitas 25%, permukaan serangan 20%, advisori 12 bulan terakhir 15%, rantai pasok 15%, penggunaan 15%, bus factor 10%. Bobotnya saya pilih sendiri, dan bobot lain menghasilkan urutan lain.
 
-![Matriks keputusan keamanan sepuluh library i18n: enam faktor bernilai 0 sampai 10 dan skor total berbobot](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security_decision_matrix.webp?raw=true)
+![Matriks keputusan keamanan sepuluh library i18n: enam faktor bernilai 0 sampai 10 dan skor total berbobot](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18n_security/decision_matrix.svg?raw=true)
 
 FormatJS di posisi pertama: tanpa advisori, enam package terpasang, dan issue ditangani cepat. Intlayer unggul dalam reaktivitas dan kehilangan poin pada permukaan serangan, penggunaan, dan bus factor. i18next di posisi terakhir karena 13 advisori dalam 12 bulan terakhir, meski masing-masing diperbaiki sebelum diungkapkan.
 

@@ -115,7 +115,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 
 ## i18n की आम चुनौतियाँ
 
-![i18n की परेशानियों का चित्रण](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![i18n की परेशानियों का चित्रण](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - मेंटेनेंस: सामग्री का हर बदलाव हर भाषा तक पहुँचना चाहिए, वरना वर्शन एक-दूसरे से अलग होते जाते हैं।
 - String concatenation: `"Hello, " + username + "!"` उन भाषाओं में टूट जाता है जिनमें शब्दों का क्रम अलग होता है। `Hello, {username}!` जैसे placeholders का उपयोग करें।

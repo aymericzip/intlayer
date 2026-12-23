@@ -93,7 +93,7 @@ Due scelte strutturali spiegano la maggior parte delle differenze di bundle tra 
 
 Il grafico stima il payload per un'app teorica da 1 a 10 pagine, tradotta in 1-10 lingue, con circa 30 KB di testo per pagina.
 
-![Leak teorico di contenuti per architettura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Leak teorico di contenuti per architettura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `vue-i18n` supporta l'asse dinamico: `setLocaleMessage` dopo un `import()` significa smettere di inviare nove lingue che nessuno legge. Quello che non vi dà è l'asse delle pagine. Il catalogo di una lingua è un unico oggetto, e caricarlo significa caricare il testo di tutte le pagine. In una SPA nessuno se ne accorge. In Nuxt, con `@nuxtjs/i18n` e più di dieci pagine, ogni route si porta dietro le strings di tutte le altre route, due volte: nel chunk JS e nel payload SSR.
 
@@ -104,7 +104,7 @@ Il [benchmark per Vue](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 ## I candidati
 
-![Ecosistema delle librerie i18n per Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ecosistema delle librerie i18n per Vue](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Libreria       | Modello dei contenuti                                              | Types delle chiavi               | Formato dei messaggi                        | Dimensione libreria (gzip) |
 | :------------- | :----------------------------------------------------------------- | :------------------------------- | :------------------------------------------ | :------------------------- |

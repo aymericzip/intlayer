@@ -743,9 +743,9 @@ bun run build # 或 bun run dev
 
 Intlayer 使用模块扩展来利用 TypeScript，使您的代码库更加健壮。
 
-![自动补全](https://github.com/aymericzip/intlayer/blob/main/docs/assets/autocompletion.png?raw=true)
+![自动补全](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
-![翻译错误](https://github.com/aymericzip/intlayer/blob/main/docs/assets/translation_error.webp?raw=true)
+![翻译错误](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 确保您的 TypeScript 配置包含自动生成的类型。
 

@@ -1180,9 +1180,9 @@ console.log("SEO files generated successfully.");
 
 Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ליהנות מהיתרונות של TypeScript ולהפוך את בסיס הקוד שלך לחזק יותר.
 
-![השלמה אוטומטית](https://github.com/aymericzip/intlayer/blob/main/docs/assets/autocompletion.png?raw=true)
+![השלמה אוטומטית](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
-![שגיאת תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/assets/translation_error.webp?raw=true)
+![שגיאת תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 ודא שתצורת ה-TypeScript שלך כוללת את הטיפוסים שנוצרו אוטומטית.
 

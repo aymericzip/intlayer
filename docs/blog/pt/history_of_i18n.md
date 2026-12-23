@@ -145,7 +145,7 @@ Os dicionários ficavam em arquivos JSON separados dos componentes de interface,
 
 Entre 2016 e 2026, a arquitetura frontend passou por uma reformulação profunda. O TypeScript consolidou-se como padrão, o desenvolvimento em componentes amadureceu, empacotadores como Webpack, Vite e Turbopack popularizaram o code splitting, React Server Components reposicionou parte da renderização no servidor, e compiladores passaram a inspecionar o código da aplicação diretamente.
 
-![Ecossistema de bibliotecas de internacionalização em JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Ecossistema de bibliotecas de internacionalização em JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 As abas a seguir mostram como cada ecossistema respondeu a essas demandas, organizando datas de lançamento, objetivos e inovações em tabelas comparativas. Nesses cenários, o `react-intlayer` e seus equivalentes (`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer` e `solid-intlayer`) trazem soluções eficientes projetadas para seus respectivos ambientes.
 

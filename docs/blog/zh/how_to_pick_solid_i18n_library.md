@@ -78,7 +78,7 @@ Paraglide 为每条消息生成一个独立函数。Intlayer 在 `.content.ts` �
 
 下图估算了一个包含 1 到 10 个页面、翻译为 1 到 10 种语言环境、每页约 30 KB 文本的理论应用的 payload 大小。
 
-![不同架构下的理论内容泄漏对比](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![不同架构下的理论内容泄漏对比](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `@solid-primitives/i18n` 在这两个维度上都不做处理：你通过 `createResource` 按 locale 加载 dictionary，从而实现动态加载，其余部分完全由你自行实现。`solid-i18next` 支持 namespace 和 lazy backend，但没有强制映射机制，因此一个导入了 `common` 的公共组件会使该文件成为每个路由的依赖项。Paraglide 通过 tree-shaking 实现页面维度的拆分，但在 [Solid 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md) 的实现中并未生效。Intlayer 则通过按组件声明来实现这一目标。
 
@@ -94,7 +94,7 @@ Paraglide 为每条消息生成一个独立函数。Intlayer 在 `.content.ts` �
 
 - [Solid 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)
 
-![Solid i18n 库生态系统](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Solid i18n 库生态系统](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | 库                       | 内容模型                       | 语言切换时的响应性                   | 类型安全                   | Scoping 与 Lazy Loading      | 库体积                             |
 | :----------------------- | :----------------------------- | :----------------------------------- | :------------------------- | :--------------------------- | :--------------------------------- |

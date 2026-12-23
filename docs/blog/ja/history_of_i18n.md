@@ -145,7 +145,7 @@ ICU メッセージ構文の解釈や正規表現による変数展開を実行�
 
 2016 年から 2026 年にかけて、フロントエンドの構造は大きく成熟しました。TypeScript が標準化され、コンポーネント設計が洗練され、Webpack、Vite、Turbopack によりきめ細やかなコード分割が普及し、React Server Components がサーバー描画の利点を復活させ、コンパイラがコードを直接解析する時代が訪れました。
 
-![JavaScript 国際化ライブラリのエコシステム](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![JavaScript 国際化ライブラリのエコシステム](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 以下のタブでは、各エコシステムがこれらの課題にどう向き合ってきたかをまとめています。これらの環境において、`react-intlayer` やその同系列パッケージ（`next-intlayer`、`vue-intlayer`、`angular-intlayer`、`svelte-intlayer`、`solid-intlayer`）は、各フレームワークの実行特性に合わせた高速な実装を提供しています。
 

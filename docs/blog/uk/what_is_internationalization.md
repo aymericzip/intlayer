@@ -115,7 +115,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 
 ## Типові проблеми i18n
 
-![ілюстрація проблем i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![ілюстрація проблем i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - Підтримка: кожна зміна контенту має дійти до всіх мов, інакше версії розходяться.
 - Конкатенація рядків: `"Hello, " + username + "!"` ламається в мовах з іншим порядком слів. Використовуйте плейсхолдери, наприклад `Hello, {username}!`.

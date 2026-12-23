@@ -110,7 +110,7 @@ Intlayer מספק בנוסף עורך ויזואלי המאפשר לכם לער�
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 
-![עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.gif?raw=true)
+![עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)
 
 - השרת הוא אפליקציית Express פשוטה שמאזינה לבקשות מהלקוח ושולפת את תוכן האפליקציה שלכם, כגון ה-`dictionaries` והתצורה, כדי להנגישם בצד הלקוח.
 - מצד שני, הלקוח הוא אפליקציית React המשמשת לאינטראקציה עם התוכן שלכם באמצעות ממשק ויזואלי.

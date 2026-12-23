@@ -115,7 +115,7 @@ Orang yang tidak bisa membaca bahasa Inggris hanya bisa memakai produk Anda jika
 
 ## Tantangan umum i18n
 
-![ilustrasi tantangan i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![ilustrasi tantangan i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - Pemeliharaan: setiap perubahan konten harus sampai ke semua bahasa, kalau tidak versi-versinya akan berbeda satu sama lain.
 - Penggabungan string: `"Hello, " + username + "!"` rusak di bahasa dengan urutan kata yang berbeda. Gunakan placeholder seperti `Hello, {username}!`.

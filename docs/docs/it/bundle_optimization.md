@@ -59,7 +59,7 @@ Una soluzione i18n appesantisce il bundle in cinque modi. Intlayer affronta cias
 
 2. **Contenuto di altre pagine e locale.** Una libreria i18n media pesa da 5 KB a 25 KB, mentre il contenuto testuale di una pagina in un chunk JS pesa da 20 KB a 60 KB. Il vero costo è la fuga di contenuti (content leakage): un'app con 10 pagine in 10 locale può inviare il contenuto di 100 pagine quando ne serve solo **una**. Intlayer trasforma il codice in fase di build (plugin Babel / SWC / Vite) per caricare solo il contenuto della pagina corrente nella lingua corrente.
 
-   ![Leakage di contenuto teorico per architettura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+   ![Leakage di contenuto teorico per architettura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
    Il grafico stima tale costo per un intervallo da 1 a 10 pagine in 1 a 10 lingue, con circa 30 KB di testo per pagina. Le importazioni dinamiche rimuovono l'asse delle lingue, il contenuto suddiviso per componente rimuove l'asse delle pagine, e solo la loro combinazione mantiene il payload costante.
 

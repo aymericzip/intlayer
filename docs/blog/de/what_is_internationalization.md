@@ -115,7 +115,7 @@ Menschen, die kein Englisch lesen, können Ihr Produkt nur nutzen, wenn es ihre 
 
 ## Häufige i18n-Herausforderungen
 
-![i18n pain illustration](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![i18n pain illustration](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - Wartung: Jede Inhaltsänderung muss in jeder Sprache ankommen, sonst driften die Versionen auseinander.
 - String-Verkettung: `"Hello, " + username + "!"` funktioniert nicht in Sprachen mit anderer Wortstellung. Verwenden Sie Platzhalter wie `Hello, {username}!`.

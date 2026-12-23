@@ -115,7 +115,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 
 ## אתגרים נפוצים ב-i18n
 
-![איור אתגרי i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![איור אתגרי i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - תחזוקה: כל שינוי תוכן צריך להגיע לכל השפות, אחרת הגרסאות מתרחקות זו מזו.
 - שרשור סטרינגים: `"Hello, " + username + "!"` נשבר בשפות עם סדר מילים שונה. השתמשו ב-placeholders כמו `Hello, {username}!`.

@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl מול next-i18next מול Intlayer: איזו ספריית i18n ל-Next.js ב-2026?
 
-![next-intl מול next-i18next מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl מול next-i18next מול Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 שלוש הספריות מתרגמות אפליקציית App Router של Next.js 16, כולל Server Components ו-`proxy.ts`. ההבדלים ביניהן הם איפה התוכן נמצא, כמה ממנו מגיע לדפדפן, וכמה מהטיפוסים והפיצול אתם מחברים בעצמכם.
 
@@ -87,7 +87,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 "זליגת דפים אחרים" היא החלק מהתוכן המתורגם בדף ששייך לנתיבים אחרים. "זליגת לוקאלים אחרים" היא החלק שכתוב בשפות אחרות. באפליקציה של 10 דפים ו-10 לוקאלים, שליחה של הכול פירושה שביקור מוריד עד פי 100 מהתוכן שהוא מציג.
 
-![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl ו-next-i18next**: כשההודעות נטענות ב-layout, כ-90% מהתוכן שדף מקבל שייך לדפים אחרים. הגבלה לפי נתיב מסירה את זה (`pick` לפני `NextIntlClientProvider`, ‏namespaces ב-next-i18next), אבל שום דבר לא אוכף אותה. קומפוננטה משותפת שקוראת מפתח מ-`common` הופכת את `common` לתלות של כל הנתיבים.
 - **next-i18next עם טעינה דינמית** עדיין שלחה בהרצה הזו 50% תוכן מלוקאלים אחרים. ב-layout, קראו ל-`getResources(i18n, namespaces, languages)` עם ארגומנטים מפורשים: בלעדיהם, כל השפות עוברות serialization לתוך ה-HTML.

@@ -984,9 +984,9 @@ bun run build # Or bun run dev
 
 Intlayer משתמש ב-module augmentation כדי להקליד את מפתחות התוכן והערכים שלכם.
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/autocompletion.png?raw=true)
+![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/translation_error.webp?raw=true)
+![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
 כללו את הטיפוסים שנוצרו בתצורת ה-TypeScript שלכם:
 

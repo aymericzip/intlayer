@@ -29,7 +29,7 @@ author: aymericzip
 
 # i18next VS @intlayer/i18next：同じAPI、異なるバンドルサイズ
 
-![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/i18next_vs_intlayer-i18next.svg?raw=true)
 
 `@intlayer/i18next`、`@intlayer/react-i18next`、`@intlayer/next-i18next` は互換アダプターです。既存のコードが使用している `i18next` のAPI（`useTranslation`、`t()`、`<Trans>`、`i18n.changeLanguage()`、`getFixedT`、`serverSideTranslations` など）をそのまま公開し、Intlayerによってコンパイルされた辞書からデータを提供します。コンポーネント自体は変更されず、内部のランタイムのみが置き換わります。
 
@@ -176,7 +176,7 @@ style="border:none;"
 
 ## なぜ数値が改善するのか
 
-![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 `components/` 配下のソースコードは一切変わっていません。この改善は、`useTranslation` が何にバインドされているかの違いによるものです。
 
@@ -196,7 +196,7 @@ style="border:none;"
 
 インスタンスが保持するすべてのものが各ページに送信され、無駄はページと言語の2つの軸で増加します：
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 **`@intlayer/next-i18next` では**、バインディングは辞書です。コンテンツルールが各 namespace ファイルを辞書に変換し、最適化パスがコンポーネントの指定した辞書を、bundler が追跡してページとロケールごとに分割できる import として渡します。
 

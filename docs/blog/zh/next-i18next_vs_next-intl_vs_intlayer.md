@@ -25,7 +25,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 
 # next-intl vs next-i18next vs Intlayer：2026 年该选哪个 Next.js i18n 库？
 
-![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 
 这三个库都能翻译 Next.js 16 App Router 应用，包括服务端组件和 `proxy.ts`。它们的区别在于：内容存放在哪里、有多少内容会到达浏览器，以及类型和拆分有多少需要你自己来接。
 
@@ -87,7 +87,7 @@ Intlayer 的局限：它需要一个构建插件，生态较小，而且分散�
 
 "其他页面泄漏" 指页面上的翻译内容中属于其他路由的比例。"其他语言泄漏" 指以其他语言写成的内容所占的比例。在一个 10 页面、10 种语言的应用中，如果把所有内容都发送出去，一次访问下载的内容最多可达实际渲染内容的 100 倍。
 
-![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![按架构划分的理论内容泄漏](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 - **next-intl 和 next-i18next**：当消息在 layout 中加载时，页面收到的内容中约 90% 属于其他页面。按路由限定作用域可以消除这部分内容（在 `NextIntlClientProvider` 之前使用 `pick`，在 next-i18next 中使用命名空间），但没有任何机制强制这样做。一个读取 `common` key 的共享组件，会让 `common` 成为每个路由的依赖。
 - **使用动态加载的 next-i18next** 在本次运行中仍有 50% 的内容来自其他语言。在 layout 中调用 `getResources(i18n, namespaces, languages)` 时请显式传入参数：不传的话，所有语言都会被序列化到 HTML 中。

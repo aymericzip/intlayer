@@ -145,7 +145,7 @@ Sözlükler, onları kullanan bileşenlerden uzakta merkezi JSON dosyalarında t
 
 2016 ile 2026 yılları arasında frontend mimarisi kökten değişti. TypeScript endüstri standardına dönüştü, bileşen yapıları olgunlaştı, Webpack, Vite ve Turbopack gibi paketleyiciler kod bölmeyi yaygınlaştırdı, React Server Components render işlemlerini yeniden sunucuya yönlendirdi ve derleyiciler uygulama kodunu doğrudan analiz etmeye başladı.
 
-![JavaScript Uluslararasılaştırma Kütüphaneleri Ekosistemi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![JavaScript Uluslararasılaştırma Kütüphaneleri Ekosistemi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 Aşağıdaki sekmeler, farklı ekosistemlerin bu gereksinimlere nasıl yanıt verdiğini özetlemektedir. Bu ortamlar genelinde `react-intlayer` ve ilgili diğer sürümler (`next-intlayer`, `vue-intlayer`, `angular-intlayer`, `svelte-intlayer` ve `solid-intlayer`), her bir çatının çalışma zamanına özel yüksek performanslı çözümler sunmaktadır.
 

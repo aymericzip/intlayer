@@ -221,7 +221,7 @@ Avec 2 langues, cela représente la moitié de votre payload de traduction gaspi
 
 Le graphique ci-dessous estime le payload d'une application théorique de 1 à 10 pages en 1 à 10 langues, avec environ 30 Ko de texte par page. Découper le contenu par route supprime un axe, le charger dynamiquement par langue supprime l'autre, et seule la combinaison des deux garde le payload constant. Paraglide couvre au mieux le premier axe, jamais le second.
 
-![Fuite de contenu théorique selon l'architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Fuite de contenu théorique selon l'architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Passer à un chargement dynamique ne résoudrait rien : avec une fonction par message, charger chaque fonction à la demande impliquerait des milliers de requêtes réseau.
 

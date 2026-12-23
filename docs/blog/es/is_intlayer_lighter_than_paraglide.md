@@ -221,7 +221,7 @@ Con 2 idiomas, se desperdicia la mitad de los datos de traducción, lo cual coin
 
 El gráfico siguiente estima el payload de una aplicación teórica de 1 a 10 páginas en 1 a 10 idiomas, con unos 30 KB de texto por página. Dividir el contenido por ruta elimina un eje, cargarlo dinámicamente por idioma elimina el otro, y solo la combinación de ambos mantiene el payload estable. Paraglide cubre como mucho el primer eje, nunca el segundo.
 
-![Fuga de contenido teórica según la arquitectura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Fuga de contenido teórica según la arquitectura](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Pasar a una carga dinámica tampoco solucionaría el problema: al tener una función por mensaje, cargar cada función de forma diferida implicaría miles de peticiones individuales.
 

@@ -78,7 +78,7 @@ author: aymericzip
 
 يقدر الرسم البياني الحمولة لتطبيق نظري يتكون من 1 إلى 10 صفحات، مترجم إلى 1 إلى 10 لغات، مع حوالي 30 كيلوبايت من النصوص لكل صفحة.
 
-![تسريب المحتوى النظري حسب البنية المعمارية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![تسريب المحتوى النظري حسب البنية المعمارية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 لا تقدم `@solid-primitives/i18n` أي حل مدمج لأي من المحورين: يمكنك استخدام `createResource` لتحميل قاموس لكل لغة، مما يمنحك تحميلاً ديناميكياً، والباقي متروك لك. تمتلك `solid-i18next` مساحات أسماء وخلفيات كسولة (lazy backends)، ولكن لا يوجد ما يفرض هذا التعيين تلقائياً، وبالتالي فإن مكوناً مشتركاً يستورد `common` يجعله اعتمادية لكل مسار. تحقق Paraglide تقسيم الصفحات عبر الـ tree-shaking، على الرغم من أنه لم يكن فعالاً في تطبيق [اختبار أداء Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/solid.md). بينما تحقق Intlayer ذلك من خلال التصريحات الخاصة بكل مكون.
 
@@ -94,7 +94,7 @@ author: aymericzip
 
 - [اختبار أداء Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/solid.md)
 
-![النظام البيئي لمكتبات Solid i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![النظام البيئي لمكتبات Solid i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | المكتبة                  | نموذج المحتوى                      | التفاعلية عند تغيير اللغة                      | أمان الأنواع                         | تحديد النطاق والتحميل الكسول      | حجم المكتبة                                    |
 | :----------------------- | :--------------------------------- | :--------------------------------------------- | :---------------------------------- | :-------------------------------- | :--------------------------------------------- |

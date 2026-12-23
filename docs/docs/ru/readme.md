@@ -29,7 +29,7 @@
   </a>
 </p>
 
-![Смотреть видео](https://github.com/aymericzip/intlayer/blob/main/docs/assets/demo_video.gif)
+![Смотреть видео](https://github.com/aymericzip/intlayer/blob/main/docs/assets/demo_video.webp)
 
 <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md" rel="">
   <img src="https://img.shields.io/badge/Начать-FFFFFF?style=for-the-badge&logo=rocket&logoColor=black" />

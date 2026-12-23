@@ -29,7 +29,7 @@ author: aymericzip
 
 # i18next VS @intlayer/i18next: 동일한 API, 완전히 다른 번들 크기
 
-![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/i18next-next-intl-intlayer.webp?raw=true)
+![i18next VS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/i18next_vs_intlayer-i18next.svg?raw=true)
 
 `@intlayer/i18next`, `@intlayer/react-i18next`, `@intlayer/next-i18next`는 호환성 어댑터입니다. 기존 코드에서 이미 사용 중인 `i18next` API(`useTranslation`, `t()`, `<Trans>`, `i18n.changeLanguage()`, `getFixedT`, `serverSideTranslations` 등)를 그대로 노출하면서, Intlayer가 컴파일한 딕셔너리로부터 번역 데이터를 공급합니다. 컴포넌트는 단 한 줄도 바꿀 필요가 없으며, 그 밑에서 동작하는 런타임만 교체됩니다.
 
@@ -176,7 +176,7 @@ style="border:none;"
 
 ## 수치가 개선되는 이유
 
-![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compiler.webp?raw=true)
+![The Intlayer compiler extracts content from components](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/compiler.svg?raw=true)
 
 `components/` 디렉터리의 소스 코드는 전혀 바뀌지 않았습니다. 모든 차이는 `useTranslation`이 무엇에 바인딩되는지에서 기인합니다.
 
@@ -196,7 +196,7 @@ style="border:none;"
 
 인스턴스가 보유한 모든 것이 모든 페이지로 전송되며, 낭비는 페이지와 로케일이라는 두 축에서 증가합니다:
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 **`@intlayer/next-i18next`에서는** 바인딩이 곧 딕셔너리입니다. 콘텐츠 규칙이 각 namespace 파일을 딕셔너리로 바꾸고, 최적화 단계가 컴포넌트가 지정한 딕셔너리를 bundler가 추적해 페이지와 로케일별로 나눌 수 있는 import로 전달합니다.
 

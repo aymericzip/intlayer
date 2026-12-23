@@ -99,7 +99,7 @@ JSON-каталоги, завантажені в пам'ять, пошук `t("a
 
 Графік нижче оцінює payload для теоретичного застосунку від 1 до 10 сторінок, перекладеного на 1–10 локалей, приблизно по 30 KB тексту на сторінку.
 
-![Теоретичний витік контенту за архітектурою](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Теоретичний витік контенту за архітектурою](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Централізований контент зі статичними імпортами зростає за обома осями: 10 сторінок, помножені на 10 локалей, дають 300 KB тексту на кожній сторінці. Динамічні імпорти прибирають вісь локалей. Scoping прибирає вісь сторінок. Лише їхня комбінація залишає графік плоским.
 
@@ -115,7 +115,7 @@ JSON-каталоги, завантажені в пам'ять, пошук `t("a
 
 <iframe title="Усе про i18n: повний посібник з інтернаціоналізації вебу" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=2081&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-![Екосистема бібліотек i18n для React](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Екосистема бібліотек i18n для React](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Бібліотека              | Модель контенту                               | Типи ключів                             | Формат повідомлень              | Розмір бібліотеки (gzip) |
 | :---------------------- | :-------------------------------------------- | :-------------------------------------- | :------------------------------ | :----------------------- |

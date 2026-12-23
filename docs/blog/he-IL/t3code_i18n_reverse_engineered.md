@@ -105,7 +105,7 @@ GT מציבה שבע חבילות בנתיב ההפעלה של T3 Code: **117 KB
 
 זו סביבת הריצה הכבדה ביותר בבנצ'מרק: פי שניים מ-react-i18next, יותר מפי עשרה מ-Lingui.
 
-[![עלות סביבת הריצה של ספריית ה-i18n בלבד (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.webp?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
+[![עלות סביבת הריצה של ספריית ה-i18n בלבד (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_library_size.svg?raw=true)](https://github.com/intlayer-org/benchmark-i18n)
 
 ### הטקסט שוקל יותר מהספרייה
 
@@ -143,7 +143,7 @@ export const startup = Promise.all([
 
 הכוונה טובה: אף אחד לא רוצה הבהוב של אנגלית. אבל לפני הפריים הראשון, משתמש אנגלית מוריד 39 KB של i18n. משתמש צרפתית: **370 KB**.
 
-![JavaScript של i18n שהורד לפני הצביעה הראשונה, אפליקציית ווב (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.webp?raw=true)
+![JavaScript של i18n שהורד לפני הצביעה הראשונה, אפליקציית ווב (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_first_paint.svg?raw=true)
 
 זה **+18% JavaScript ב-gzip לפני הפריים הראשון** עבור משתמש צרפתית.
 
@@ -153,7 +153,7 @@ export const startup = Promise.all([
 
 אז מה יש ב-331 ה-KB האלה? התאמתי כל אחת מ-10,298 הרשומות הצרפתיות ל-chunks של JavaScript שמכילים את המקור האנגלי שלהן:
 
-![מי צריך את 10,298 הסטרינגים בקטלוג הצרפתי של T3 Code?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.webp?raw=true)
+![מי צריך את 10,298 הסטרינגים בקטלוג הצרפתי של T3 Code?](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_catalog_usage.svg?raw=true)
 
 **רק 35% בשימוש בהפעלה. 63% מיועדים למסכים שעדיין לא פתחתם**: תצוגת השרשור (1,014 סטרינגים), בקרות פריסת הפאנלים (630), הגדרות חיבור (510), דיאלוג "add provider" (392)… ו-177 סטרינגים בכלל לא בשימוש על ידי הלקוח.
 
@@ -185,7 +185,7 @@ GT מוצאת תרגומים על ידי חישוב האש של האנגלית, 
 
 משתמש צרפתית מוריד כל סטרינג פעמיים: באנגלית בתוך הרכיבים, בצרפתית בקטלוג.
 
-![תוכן מול ספרייה מול מפרש ICU, הפעלת הווב (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.webp?raw=true)
+![תוכן מול ספרייה מול מפרש ICU, הפעלת הווב (gzip)](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_icu_share.svg?raw=true)
 
 **39 KB של אנגלית** לכולם בהפעלה (162 KB גולמיים). **331 KB של צרפתית** מעל זה. לעומת זאת, כל שאר הספרייה היא 32 KB. המשקל נמצא בתוכן.
 
@@ -243,7 +243,7 @@ GT מוצאת תרגומים על ידי חישוב האש של האנגלית, 
 
 הרצתי בנצ'מרק: 2,000 פסקאות שרונדרו עם `react-dom/server`, אותו פלט צרפתי בשני המקרים.
 
-![רינדור של 2,000 פסקאות מתורגמות: JSX רגיל 1.1 ms מול רכיב T 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.webp?raw=true)
+![רינדור של 2,000 פסקאות מתורגמות: JSX רגיל 1.1 ms מול רכיב T 32 ms](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_t_render_cost.svg?raw=true)
 
 בערך **16 µs לכל `<T>`, כמעט פי 30 מ-JSX רגיל.** זה לא קטסטרופלי: `<T>` מבצע memoization לפי locale, פרמטרים וילדים, T3 Code נבנית עם React Compiler שמדלג על חלק מזה, והאפליקציה נשארת שמישה. זה חסם עליון: רינדור ראשון, או רינדור מחדש שבו הילדים השתנו.
 
@@ -275,7 +275,7 @@ const CATALOGS = {
 
 `require()` עצל מעכב מתי הם _רצים_, אבל הם עדיין _נשלחים_: Metro לא מפצל קוד, אז כל תשעת הקטלוגים נמצאים באפליקציה.
 
-![קטלוגי תרגום בתוך חבילת ה-iOS של T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.webp?raw=true)
+![קטלוגי תרגום בתוך חבילת ה-iOS של T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_i18n_mobile_catalogs.svg?raw=true)
 
 - **21.7% מחבילת ה-JavaScript** (4.86 MB מתוך 22.4 MB) הם תרגומים.
 - כבייטקוד Hermes, **+3.61 MB** (28.53 ← 32.14 MB). בניתי עם ובלי כדי לאמת.
@@ -338,13 +338,13 @@ throw new Error(msg("Connection lost"));
 
 `gt-react` עבר מ-3,300 הורדות שבועיות לפני שנה ל-**443,000** בשבוע שעבר:
 
-[![הורדות npm שבועיות של gt-react](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.webp?raw=true)](https://www.npmjs.com/package/gt-react)
+[![הורדות npm שבועיות של gt-react](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/gt_react_npm_downloads.svg?raw=true)](https://www.npmjs.com/package/gt-react)
 
 המודל העסקי? מכירת תרגום בינה מלאכותית. וה-CLI שלהם מקבל רק מפתח GT (`GT_API_KEY`). בלי להביא מפתח OpenAI או Anthropic משלכם.
 
 אבל תתרחקו קצת. ב-12 החודשים האחרונים, react-i18next הורדה כמעט **700 מיליון** פעמים. `gt-react`: **3.4 מיליון**. פי מאתיים פחות.
 
-![הורדות npm ב-12 החודשים האחרונים](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.webp?raw=true)
+![הורדות npm ב-12 החודשים האחרונים](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/i18n_npm_downloads_yearly.svg?raw=true)
 
 המימון הוא הימור על שירות התרגום. אם ה-SDK עומד במבחן, זו שאלה אחרת. T3 Code היא התשובה הציבורית הגדולה ביותר עד כה.
 
@@ -463,7 +463,7 @@ T3 Code כן מדדה את GT. פעם אחת, על עמוד הגדרות, עם �
 <Columns>
   <Column className="flex flex-col justify-between">
 
-[![בייטים של i18n לפני הצביעה הראשונה, אפליקציית ווב (gzip): General Translation מול Intlayer, משתמש באנגלית ומשתמש בצרפתית](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.webp?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
+[![בייטים של i18n לפני הצביעה הראשונה, אפליקציית ווב (gzip): General Translation מול Intlayer, משתמש באנגלית ומשתמש בצרפתית](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/t3code_first_paint_by_language.svg?raw=true)](https://github.com/aymericzip/t3code/commit/030974a108d0d3f4ee3e6c7d146c73d876935aa3)
 
 _בייטים של i18n לפני הצביעה הראשונה, אפליקציית ווב (gzip)_
 
@@ -487,7 +487,7 @@ _Intlayer: chunks המילונים שנטענים בהפעלה_
 
 כדי להיות הוגן, GT צעירה. עם הכסף החדש, ועם מה שהבינה המלאכותית משנה, ה-SDK עשוי להשתפר. מהצד העסקי, 27 מיליון דולר זה מרשים, אחד מסבבי הגיוס הגדולים ביותר בתחום כלי הלוקליזציה:
 
-![סבבי גיוס בתחום כלי הלוקליזציה: Smartling 160 מיליון דולר, Lokalise 50 מיליון דולר, Weglot 45 מיליון אירו, Smartcat 43 מיליון דולר, General Translation 27 מיליון דולר, Lingo.dev 4.2 מיליון דולר](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.webp?raw=true)
+![סבבי גיוס בתחום כלי הלוקליזציה: Smartling 160 מיליון דולר, Lokalise 50 מיליון דולר, Weglot 45 מיליון אירו, Smartcat 43 מיליון דולר, General Translation 27 מיליון דולר, Lingo.dev 4.2 מיליון דולר](https://github.com/aymericzip/intlayer/blob/main/docs/assets/t3_code/localization_funding_rounds.svg?raw=true)
 
 אני חושב ש-GT שמה את הכסף לפני ה-SDK. וחוץ מזה, מכירת תרגום היא מודל עסקי מוזר היום, כשכל מודל בינה מלאכותית יכול לתרגם את הסטרינגים שלכם (שוב, ה-CLI של Intlayer רץ עם מפתח ספק ה-AI שלכם).
 

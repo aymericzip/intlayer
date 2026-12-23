@@ -221,7 +221,7 @@ Yapısal olarak en büyük sınır budur. Paraglide'ın dilleri teker teker yük
 
 Aşağıdaki grafik, sayfa başına yaklaşık 30 KB metin içeren, 1 ile 10 sayfa ve 1 ile 10 dilden oluşan teorik bir uygulamanın payload'unu tahmin eder. İçeriği route bazında bölmek bir ekseni ortadan kaldırır, dil bazında dinamik olarak yüklemek diğerini kaldırır ve yalnızca ikisinin birleşimi payload'u sabit tutar. Paraglide en iyi ihtimalle ilk ekseni karşılar, ikincisini asla.
 
-![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 Dinamik yüklemeye geçmek de bu sorunu çözmez: mesaj başına tek bir fonksiyon varken her fonksiyonu tembel (lazy) yüklemek binlerce ağ isteği anlamına gelir.
 

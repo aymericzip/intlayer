@@ -93,7 +93,7 @@ Deux choix structurels expliquent l'essentiel des différences de bundle entre l
 
 Le graphique estime la charge utile d'une application théorique de 1 à 10 pages, traduite en 1 à 10 locales, avec environ 30 Ko de texte par page.
 
-![Fuite de contenu théorique selon l'architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Fuite de contenu théorique selon l'architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.svg?raw=true)
 
 `svelte-i18n` se place par défaut en haut à gauche : `register("fr", () => import("./fr.json"))` vous donne un chargement dynamique par locale, mais un catalogue de locale est un seul objet, et le charger charge le texte de toutes les pages. Paraglide prend le chemin inverse : chaque message est son propre export, le tree-shaking supprime donc l'axe des pages, mais il n'y a pas de chargement par locale. Intlayer gère l'axe des pages avec des déclarations par composant et l'axe des locales avec des imports dynamiques.
 
@@ -103,7 +103,7 @@ Si votre réponse à la question 3 était « beaucoup de pages », donnez plus d
 
 ## Les candidats
 
-![Écosystème des bibliothèques i18n pour Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+![Écosystème des bibliothèques i18n pour Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.svg?raw=true)
 
 | Bibliothèque      | Modèle de contenu                 | Types des clés               | Format des messages             | Taille de la bibliothèque (gzip) |
 | :---------------- | :-------------------------------- | :--------------------------- | :------------------------------ | :------------------------------- |

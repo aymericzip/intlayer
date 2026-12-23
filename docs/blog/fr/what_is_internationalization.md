@@ -115,7 +115,7 @@ Les personnes qui ne lisent pas l'anglais ne peuvent utiliser votre produit que 
 
 ## Les défis courants de l'i18n
 
-![illustration des difficultés de l'i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![illustration des difficultés de l'i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - Maintenance : chaque changement de contenu doit atteindre toutes les langues, sinon les versions divergent.
 - Concaténation de strings : `"Hello, " + username + "!"` ne fonctionne pas dans les langues où l'ordre des mots est différent. Utilisez des placeholders comme `Hello, {username}!`.

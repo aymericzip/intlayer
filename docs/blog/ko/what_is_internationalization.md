@@ -115,7 +115,7 @@ new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
 
 ## 흔한 i18n 과제
 
-![i18n 문제 일러스트](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.webp)
+![i18n 문제 일러스트](https://github.com/aymericzip/intlayer/blob/main/docs/assets/pain_i18n.svg)
 
 - 유지보수: 콘텐츠가 바뀔 때마다 모든 언어에 반영해야 합니다. 그렇지 않으면 버전 간에 차이가 벌어집니다.
 - 문자열 연결: `"Hello, " + username + "!"`는 어순이 다른 언어에서 깨집니다. `Hello, {username}!` 같은 플레이스홀더를 쓰세요.

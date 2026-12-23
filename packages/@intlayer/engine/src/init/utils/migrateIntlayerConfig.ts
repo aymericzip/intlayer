@@ -430,7 +430,15 @@ const migrateConfigObject = (
       continue;
     }
 
-    if (findProperty(sectionObject, field)) {
+    // `cmsURL`, renamed to `url`, is still in `editor` until the loop ends: it
+    // does not set `editor.url`
+    const isAlreadySet = sectionObject.properties.some(
+      (candidate) =>
+        !propertiesLeavingEditor.has(candidate) &&
+        getPropertyName(candidate) === field
+    );
+
+    if (isAlreadySet) {
       result.skippedKeys.push({
         path: `editor.${name}`,
         reason: `\`${targetPath}\` is already set`,
