@@ -71,7 +71,9 @@ export const loadAngularBuild = (): AngularBuildModules => {
 };
 
 /** Options of a builder or target, as Architect passes them. */
-type JsonObject = Awaited<ReturnType<BuilderContext['getTargetOptions']>>;
+export type JsonObject = Awaited<
+  ReturnType<BuilderContext['getTargetOptions']>
+>;
 
 /** Whether a value is a JSON object (not an array). */
 const isJsonObject = (value: unknown): value is JsonObject =>

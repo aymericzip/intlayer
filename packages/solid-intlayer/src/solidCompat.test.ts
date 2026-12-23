@@ -164,7 +164,7 @@ describe('solidCompat', () => {
       expect(getUrls).not.toHaveBeenCalled();
     });
 
-    it.runIf(sharedConfig)(
+    it.runIf(sharedConfig !== undefined)(
       'queues the tags, keyed on the queue shared by copied contexts',
       () => {
         const assets: Array<() => string> = [];

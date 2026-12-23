@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it, vi } from 'bun:test';
-import { defineComponent, Fragment, h } from 'vue';
+import { defineComponent, Fragment, h, type VNode } from 'vue';
 import { vueRuntime } from './runtime';
 
 describe('Vue Runtime', () => {
@@ -124,10 +124,14 @@ describe('Vue Runtime', () => {
   describe('cloneElement', () => {
     it('should clone VNode with new props', () => {
       const original = h('div', { class: 'original' }, 'Content');
-      const cloned = vueRuntime.cloneElement?.(original, { id: 'new-id' });
+      const cloneElement = vueRuntime.cloneElement as (
+        element: VNode,
+        props: Record<string, unknown>
+      ) => VNode;
+      const cloned = cloneElement(original, { id: 'new-id' });
 
       expect(cloned).toBeDefined();
-      expect((cloned as any).props?.id).toBe('new-id');
+      expect(cloned.props?.id).toBe('new-id');
     });
   });
 

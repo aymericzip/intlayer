@@ -49,7 +49,7 @@ describe('CrossFrameStateManager', () => {
       keyPath: [],
     }));
 
-    const [, payload] = messenger.send.mock.calls[0];
+    const payload = messenger.send.mock.calls[0]?.[1];
     expect(typeof payload).not.toBe('function');
     expect(payload).toEqual({ dictionaryKey: 'home', keyPath: [] });
     // structuredClone throws DataCloneError on a function — this is the guard.
@@ -70,7 +70,7 @@ describe('CrossFrameStateManager', () => {
       keyPath: [],
     }));
 
-    const event = handler.mock.calls[0][0] as CustomEvent<TestValue>;
+    const event = handler.mock.calls[0]?.[0] as CustomEvent<TestValue>;
     expect(event.detail).toEqual({ dictionaryKey: 'home', keyPath: [] });
   });
 

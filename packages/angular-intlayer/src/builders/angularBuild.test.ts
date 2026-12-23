@@ -1,16 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from 'bun:test';
-import type { BuilderContext, Target, json } from '@angular-devkit/architect';
+import type { BuilderContext, Target } from '@angular-devkit/architect';
 import {
   ANGULAR_APPLICATION_BUILDER,
   CUSTOM_ESBUILD_APPLICATION_BUILDER,
   INTLAYER_APPLICATION_BUILDER,
+  type JsonObject,
   presentPluginBuildTargetsAsAngular,
   removeUnsetListOptions,
   runAfter,
 } from './angularBuild';
 
-type TargetDefinition = { builderName: string; options: json.JsonObject };
+type TargetDefinition = { builderName: string; options: JsonObject };
 
 /** Builder context whose targets use the given builders and options. */
 const createContext = (
@@ -23,7 +24,7 @@ const createContext = (
       ...targets[target.target]!.options,
     }),
     // Fills in an unset list, as the Angular CLI does for third-party builders.
-    validateOptions: async (options: json.JsonObject) => ({
+    validateOptions: async (options: JsonObject) => ({
       conditions: [],
       ...options,
     }),
@@ -108,8 +109,8 @@ describe('presentPluginBuildTargetsAsAngular', () => {
 
 describe('removeUnsetListOptions', () => {
   it('removes empty lists the options do not provide, at any depth', () => {
-    expect(
-      removeUnsetListOptions(
+    expect<JsonObject>(
+      removeUnsetListOptions<JsonObject>(
         {
           conditions: [],
           styles: ['src/styles.css'],

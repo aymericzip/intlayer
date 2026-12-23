@@ -90,7 +90,7 @@ describe('renderIntlayerNode', () => {
       value: 'Hello',
     });
 
-    expect(node.slice()).toEqual(['Hello']);
+    expect<unknown>(node.slice()).toEqual(['Hello']);
   });
 });
 

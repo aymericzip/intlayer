@@ -29,7 +29,9 @@ const mockConfig = vi.hoisted(() => ({
 }));
 
 vi.mock('solid-js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('solid-js')>();
+  const actual = await importOriginal<
+    typeof import('solid-js') & { createResource?: unknown }
+  >();
 
   return {
     // Compiled JSX in the module graph needs the rest of the real runtime.

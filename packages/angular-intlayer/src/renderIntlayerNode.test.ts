@@ -83,7 +83,7 @@ describe('renderIntlayerNode', () => {
 
     const node = renderIntlayerNode({ children: renderer, value: 'Hello' });
 
-    expect(node).toBe(renderer);
+    expect<unknown>(node).toBe(renderer);
   });
 
   it('wraps a frozen renderer instead of changing it', () => {

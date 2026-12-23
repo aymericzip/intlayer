@@ -25,7 +25,9 @@ vi.mock('@intlayer/config/built', () => ({
 }));
 
 vi.mock('solid-js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('solid-js')>();
+  const actual = await importOriginal<
+    typeof import('solid-js') & { createResource?: unknown }
+  >();
 
   return {
     ...actual,

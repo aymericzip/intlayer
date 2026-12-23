@@ -171,7 +171,7 @@ describe('createCodePlugins', () => {
       Symbol.for('angular-intlayer.plugin')
     ];
 
-    expect(marker.watch).toBe(true);
+    expect(marker?.watch).toBe(true);
   });
 
   it('rejects an entry that cannot be found', async () => {
