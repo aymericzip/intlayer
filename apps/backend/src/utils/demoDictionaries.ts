@@ -27,7 +27,7 @@ export const getDemoDictionaries = (
               t({
                 en: '## Getting Started \n This is a **randomly generated** dictionary to demonstrate the capabilities of Intlayer.',
                 fr: "## Commencer \n Ceci est un dictionnaire **généré aléatoirement** pour démontrer les capacités d'Intlayer.",
-                es: "## Empezando \n Este es un diccionario **generado aléatoirement** pour démontrer les capacités d'Intlayer.",
+                es: '## Empezando \n Este es un diccionario **generado aleatoriamente** para demostrar las capacidades de Intlayer.',
               })
             ),
 
@@ -36,7 +36,7 @@ export const getDemoDictionaries = (
               t({
                 en: 'Hello, {{ userName }}! You have {{ notificationCount }} new messages.',
                 fr: 'Bonjour, {{ userName }} ! Vous avez {{ notificationCount }} nouveaux messages.',
-                es: '¡Hola, {{ userName }}! Tienes {{ notificationCount }} nuevos messages.',
+                es: '¡Hola, {{ userName }}! Tienes {{ notificationCount }} mensajes nuevos.',
               })
             ),
 
@@ -55,7 +55,7 @@ export const getDemoDictionaries = (
               fallback: t({
                 en: 'They updated their profile.',
                 fr: 'Ils ont mis à jour leur profil.',
-                es: 'Ellos actualizaron su profil.',
+                es: 'Actualizaron su perfil.',
               }),
             }),
 
