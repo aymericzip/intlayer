@@ -297,23 +297,30 @@ export const checkPipelineFileExists = async (
 };
 
 /**
- * Create or update a Bitbucket pipeline file
- * Note: Bitbucket API doesn't support direct file creation via API v2.0
- * This function returns false for allowAutoPush, requiring manual installation
+ * Creates or updates the Bitbucket pipeline file, in a commit on the branch.
+ * The token needs the `repository:write` scope.
  */
 export const createPipelineFile = async (
-  _accessToken: string,
-  _workspace: string,
-  _repoSlug: string,
-  _filename: string = 'bitbucket-pipelines.yml',
-  _content: string,
-  _branch: string = 'main',
-  _message: string = 'Add Intlayer CI pipeline'
+  accessToken: string,
+  workspace: string,
+  repoSlug: string,
+  filename: string = 'bitbucket-pipelines.yml',
+  content: string,
+  branch: string = 'main',
+  message: string = 'Add Intlayer CI pipeline'
 ): Promise<void> => {
-  // Bitbucket API v2.0 doesn't support direct file creation/update
-  // Users need to manually add the file or use the web interface
-  // We'll throw an error indicating manual installation is required
-  throw new Error(
-    'Bitbucket API does not support automatic file creation. Please manually add the pipeline file to your repository.'
+  const response = await fetch(
+    `${BITBUCKET_API_URL}/repositories/${workspace}/${repoSlug}/src`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: new URLSearchParams({ [filename]: content, branch, message }),
+    }
   );
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to create pipeline file: ${response.status} - ${await response.text()}`
+    );
+  }
 };

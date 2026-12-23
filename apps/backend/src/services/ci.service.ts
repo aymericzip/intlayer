@@ -251,7 +251,7 @@ export const getCIStatus = async (
           content,
           path: filename,
           fileUrl,
-          allowAutoPush: false, // Bitbucket API doesn't support automatic file creation
+          allowAutoPush: true, // Created through the source API
         };
       }
 
@@ -344,11 +344,17 @@ export const installCI = async (
       }
 
       case 'bitbucket': {
-        // Bitbucket API doesn't support automatic file creation
-        // This should not be called if allowAutoPush is false
-        throw new Error(
-          'Bitbucket does not support automatic CI file installation. Please add the file manually.'
+        const { workspace, repository: repoSlug } = repository;
+        await bitbucketService.createPipelineFile(
+          accessToken,
+          workspace,
+          repoSlug,
+          BITBUCKET_PIPELINE_FILENAME,
+          BITBUCKET_TEMPLATE,
+          branch,
+          'Add Intlayer Studio pipeline'
         );
+        break;
       }
 
       case 'codeberg':
