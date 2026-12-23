@@ -1,5 +1,6 @@
 import { useUser } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
+import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { App_Dashboard_Profile_Path } from '@intlayer/design-system/routes';
@@ -52,7 +53,7 @@ export const DashboardNavbarProfile: FC = () => {
         yAlign="above"
       >
         <Container
-          className="max-h-[calc(100dvh-6rem)] w-72 max-w-[calc(100vw-1rem)] gap-0 overflow-y-auto rounded-xl border border-neutral/15 bg-card p-1.5 shadow-lg"
+          className="max-h-[calc(100dvh-6rem)] w-72 max-w-[calc(100vw-1rem)] overflow-y-auto border border-neutral/15 bg-card p-1.5 shadow-lg"
           transparency="none"
           padding="none"
           roundedSize="xl"
@@ -80,21 +81,28 @@ export const DashboardNavbarProfile: FC = () => {
             </span>
           </Link>
 
-          <button
-            type="button"
+          <Button
+            label={navigation.logout.label.value}
             onClick={logout}
-            aria-label={navigation.logout.label.value}
-            className="group flex w-full items-center gap-3 rounded-lg px-2 py-2 text-start transition-colors hover:bg-error/10 focus-visible:bg-error/10 focus-visible:outline-none"
+            variant="hoverable"
+            color="custom"
+            size="custom"
+            roundedSize="sm"
+            textAlign="left"
+            isFullWidth
+            className="group p-2 text-text hover:text-error focus-visible:bg-error/10 focus-visible:text-error"
           >
-            <LogOut
-              size={14}
-              className="shrink-0 text-neutral transition-colors group-hover:text-error group-focus-visible:text-error"
-              aria-hidden="true"
-            />
-            <span className="truncate text-sm font-medium text-text transition-colors group-hover:text-error group-focus-visible:text-error">
-              {navigation.logout.text}
+            <span className="flex items-center gap-3">
+              <LogOut
+                size={14}
+                className="shrink-0 text-neutral transition-colors group-hover:text-error group-focus-visible:text-error"
+                aria-hidden="true"
+              />
+              <span className="truncate text-sm font-medium">
+                {navigation.logout.text}
+              </span>
             </span>
-          </button>
+          </Button>
         </Container>
       </DropDown.Panel>
     </DropDown>
