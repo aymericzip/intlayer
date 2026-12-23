@@ -18,6 +18,12 @@ vi.mock('@services/aiCredit.service', () => ({
   consumeAICredits: vi.fn(async () => {}),
 }));
 
+const loadComponentContext = vi.hoisted(() => vi.fn());
+
+vi.mock('@services/componentContext.service', () => ({
+  createComponentContextLoader: () => loadComponentContext,
+}));
+
 vi.mock('@services/user.service', () => ({
   getUserById: vi.fn(),
 }));
@@ -269,6 +275,37 @@ describe('processTranslationJob', () => {
     const final = lastProgress(job);
     expect(final.completedKeys).toContain('nav');
     expect(mockUpdateDictionaryById).not.toHaveBeenCalled();
+  });
+
+  it('gives the AI the source component and the application context', async () => {
+    const componentContext = {
+      filePath: 'src/Header.tsx',
+      sourceCode: '<h1>Source</h1>',
+    };
+    loadComponentContext.mockResolvedValueOnce(componentContext);
+    mockGetProjectById.mockResolvedValue({
+      ...FAKE_PROJECT,
+      configuration: {
+        ...FAKE_PROJECT.configuration,
+        ai: { applicationContext: 'A cat store' },
+      },
+    });
+    registerDictionaries(makeFakeDict('d1', 'header'));
+
+    await processTranslationJob(
+      makeJob('job-context', {
+        dictionaryTargets: [{ dictionaryId: 'd1', locales: ['fr'] }],
+        projectId: 'proj-1',
+        userId: 'user-1',
+      })
+    );
+
+    expect(mockTranslateDictionaryDB).toHaveBeenCalledWith(
+      expect.objectContaining({
+        componentContext,
+        applicationContext: 'A cat store',
+      })
+    );
   });
 
   // ── edited-source re-translation (auto-fill on default-locale edit) ────────

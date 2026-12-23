@@ -2,6 +2,7 @@ import {
   type AIConfig,
   type AIOptions,
   type ChatCompletionRequestMessage,
+  type ComponentContext,
   getAIConfig,
 } from '@intlayer/ai';
 import type {
@@ -16,7 +17,11 @@ import {
   getAICreditBalance,
   getAICreditDailyUsage,
 } from '@services/aiCredit.service';
-import { getDictionariesByTags } from '@services/dictionary.service';
+import { createComponentContextLoader } from '@services/componentContext.service';
+import {
+  findDictionaries,
+  getDictionariesByTags,
+} from '@services/dictionary.service';
 import * as tagService from '@services/tag.service';
 import { getTagsByKeys } from '@services/tag.service';
 import {
@@ -46,6 +51,7 @@ import {
   type DiscussionFiltersParams,
   getDiscussionFiltersAndPagination,
 } from '@utils/filtersAndPagination/getDiscussionFiltersAndPagination';
+import { hasPermission } from '@utils/permissions';
 import {
   formatPaginatedResponse,
   formatResponse,
@@ -53,6 +59,7 @@ import {
   type ResponseData,
 } from '@utils/responseData';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { Types } from 'mongoose';
 import type {
   AICreditBalance,
   AICreditDailyUsage,
@@ -160,12 +167,48 @@ export type TranslateJSONResult = ResponseData<
   translateJSONUtil.TranslateJSONResultData<JSON>
 >;
 
+/**
+ * Reads the component of a dictionary of the session project from its
+ * connected repository. The dictionary is resolved on the server, so a client
+ * cannot ask for an arbitrary repository file.
+ */
+const getDictionaryComponentContext = async (
+  session: FastifyRequest['session'],
+  dictionaryId: string | undefined
+): Promise<ComponentContext | undefined> => {
+  const { project, user, roles } = session ?? {};
+
+  if (!project || !user || !dictionaryId) return undefined;
+  if (!Types.ObjectId.isValid(dictionaryId)) return undefined;
+
+  const [dictionary] = await findDictionaries(
+    { _id: new Types.ObjectId(dictionaryId), projectIds: project.id },
+    0,
+    1,
+    undefined,
+    false
+  );
+
+  if (
+    !dictionary ||
+    !hasPermission(
+      roles ?? [],
+      'dictionary:read'
+    )({ ...session, targetDictionaries: [dictionary] })
+  ) {
+    return undefined;
+  }
+
+  return createComponentContextLoader(project, String(user.id))(dictionary);
+};
+
 export const translateJSON = async (
   request: ContractRequest<AIRoutes['translateJSON']>,
   reply: FastifyReply
 ): Promise<void> => {
   const { project, user, organization } = request.session || {};
-  const { aiOptions, tagsKeys, ...rest } = request.body;
+  const { aiOptions, tagsKeys, dictionaryId, componentContext, ...rest } =
+    request.body;
 
   const projectAIOptions = await getProjectAIOptions(project);
 
@@ -206,7 +249,13 @@ export const translateJSON = async (
     const auditResponse = await translateJSONUtil.translateJSON<any>({
       ...rest,
       aiConfig,
-      applicationContext: aiOptions?.applicationContext,
+      applicationContext:
+        aiOptions?.applicationContext ??
+        rest.applicationContext ??
+        project?.configuration?.ai?.applicationContext,
+      componentContext:
+        componentContext ??
+        (await getDictionaryComponentContext(request.session, dictionaryId)),
       tags,
     });
 

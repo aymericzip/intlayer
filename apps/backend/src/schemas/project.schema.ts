@@ -109,6 +109,7 @@ const webhooksConfigSchema = new Schema<Project['webhooks']>(
   {
     autoTriggerBuilds: { type: Boolean, default: false }, // Master toggle
     autoCommitDictionaries: { type: Boolean, default: false },
+    includeComponentContext: { type: Boolean, default: true },
     webhooks: [webhookSchema], // Generic hooks (Vercel, Netlify, Custom)
   },
   {

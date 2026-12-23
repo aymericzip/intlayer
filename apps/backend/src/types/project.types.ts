@@ -57,6 +57,11 @@ export type ProjectConfigCI = {
   autoTriggerBuilds?: boolean;
   /** Commit CMS edits of `hybrid` dictionaries back to their `.content` file */
   autoCommitDictionaries?: boolean;
+  /**
+   * Send the source component of compiler-extracted dictionaries, read from
+   * the repository, to the AI as translation context (missing = on)
+   */
+  includeComponentContext?: boolean;
   webhooks?: Webhook[];
 };
 

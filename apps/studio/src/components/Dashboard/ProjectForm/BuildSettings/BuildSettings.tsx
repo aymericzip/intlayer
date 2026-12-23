@@ -103,6 +103,7 @@ const WebhookItem: FC<WebhookItemProps> = ({
 const buildSettingsSchema = z.object({
   autoTriggerBuilds: z.boolean(),
   autoCommitDictionaries: z.boolean(),
+  includeComponentContext: z.boolean(),
 });
 
 type BuildSettingsFormData = z.infer<typeof buildSettingsSchema>;
@@ -121,6 +122,7 @@ export const BuildSettings: FC = () => {
     title,
     gitProviderSection,
     autoCommitSection,
+    componentContextSection,
     webhooksSection,
     saveButton,
   } = useIntlayer('build-settings');
@@ -150,6 +152,7 @@ export const BuildSettings: FC = () => {
   const defaultValues: BuildSettingsFormData = {
     autoTriggerBuilds: project?.webhooks?.autoTriggerBuilds ?? false,
     autoCommitDictionaries: project?.webhooks?.autoCommitDictionaries ?? false,
+    includeComponentContext: project?.webhooks?.includeComponentContext ?? true,
   };
 
   const form = useForm(buildSettingsSchema, {
@@ -182,6 +185,7 @@ export const BuildSettings: FC = () => {
       webhooks: {
         autoTriggerBuilds: form.getValues('autoTriggerBuilds'),
         autoCommitDictionaries: form.getValues('autoCommitDictionaries'),
+        includeComponentContext: form.getValues('includeComponentContext'),
         webhooks: newList,
       },
     });
@@ -195,6 +199,7 @@ export const BuildSettings: FC = () => {
     const config: ProjectConfigCI = {
       autoTriggerBuilds: formData.autoTriggerBuilds,
       autoCommitDictionaries: formData.autoCommitDictionaries,
+      includeComponentContext: formData.includeComponentContext,
       webhooks: webhooksList,
     };
 
@@ -290,6 +295,31 @@ export const BuildSettings: FC = () => {
             <div className="flex-0">
               <FormSwitchSelector
                 name="autoCommitDictionaries"
+                disabled={!isProjectAdmin || !provider}
+                color="text"
+                size="sm"
+              />
+            </div>
+          </div>
+        </Container>
+
+        {/* Component code sent to the AI as translation context */}
+        <Container
+          roundedSize="2xl"
+          border={true}
+          borderColor="text"
+          className="flex flex-col gap-4 px-6 py-4"
+        >
+          <div className="flex gap-4">
+            <div className="flex flex-1 flex-col gap-1">
+              <H4>{componentContextSection.title}</H4>
+              <p className="max-w-md text-sm text-neutral">
+                {componentContextSection.description}
+              </p>
+            </div>
+            <div className="flex-0">
+              <FormSwitchSelector
+                name="includeComponentContext"
                 disabled={!isProjectAdmin || !provider}
                 color="text"
                 size="sm"

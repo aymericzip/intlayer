@@ -127,6 +127,8 @@ export const useConfigurationWebMCPTools = (): AnyWebMCPTool[] => {
           autoTriggerBuilds: project.webhooks?.autoTriggerBuilds ?? false,
           autoCommitDictionaries:
             project.webhooks?.autoCommitDictionaries ?? false,
+          includeComponentContext:
+            project.webhooks?.includeComponentContext ?? true,
           webhooks: (project.webhooks?.webhooks ?? []).map((webhook) => ({
             name: webhook.name,
             enabled: webhook.enabled ?? true,

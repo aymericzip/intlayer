@@ -275,6 +275,11 @@ export const aiContract = defineRouteGroup({
           mode: z.enum(['complete', 'review']),
           applicationContext: z.optional(z.string()),
           componentContext: z.optional(componentContextSchema),
+          /**
+           * Dictionary of the content. Without `componentContext`, its source
+           * component is read from the repository connected to the project.
+           */
+          dictionaryId: z.optional(z.string()),
         }),
         response: {
           200: responseDataSchema(

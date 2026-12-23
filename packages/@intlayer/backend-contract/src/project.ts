@@ -74,6 +74,11 @@ export const projectCISchema = z.object({
   autoTriggerBuilds: z.optional(z.boolean()),
   /** Commit CMS edits of `hybrid` dictionaries back to their source file. */
   autoCommitDictionaries: z.optional(z.boolean()),
+  /**
+   * Send the source component of compiler-extracted dictionaries, read from
+   * the repository, to the AI as translation context. Missing = on.
+   */
+  includeComponentContext: z.optional(z.boolean()),
   webhooks: z.optional(z.array(webhookSchema)),
 });
 

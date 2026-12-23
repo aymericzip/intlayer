@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'bun:test';
+import { resolveRepositoryPath } from './repositoryPath';
 import {
   getFlushTime,
   SOURCE_SYNC_DEBOUNCE_MS,
   SOURCE_SYNC_MAX_WAIT_MS,
 } from './sourceSyncQueue';
-import {
-  isDictionarySourceSynced,
-  resolveRepositoryPath,
-} from './syncDictionariesToSource';
+import { isDictionarySourceSynced } from './syncDictionariesToSource';
 
 describe('getFlushTime', () => {
   it('waits for the CMS to be quiet', () => {

@@ -1,4 +1,4 @@
-import type { AIConfig } from '@intlayer/ai';
+import type { AIConfig, ComponentContext } from '@intlayer/ai';
 import {
   chunkJSON,
   type JSONObject,
@@ -45,6 +45,8 @@ export type TranslateDictionaryDBOptions = {
   mode?: 'complete' | 'review';
   dictionaryDescription?: string;
   applicationContext?: string;
+  /** Component the content was extracted from, used as translation context. */
+  componentContext?: ComponentContext;
   /** Called between chunks. Return true to abort the translation. */
   shouldStop?: () => Promise<boolean> | boolean;
   /** Called just before each chunk starts translating. */
@@ -69,6 +71,7 @@ export const translateDictionaryDB = async ({
   mode = 'complete',
   dictionaryDescription,
   applicationContext,
+  componentContext,
   shouldStop,
   onChunkStart,
   onTokensUsed,
@@ -123,6 +126,7 @@ export const translateDictionaryDB = async ({
           aiConfig,
           dictionaryDescription,
           applicationContext,
+          componentContext,
           tags: [], // Tags handling could be added if needed
         });
 

@@ -12,6 +12,7 @@ import {
 import type { Locale } from '@intlayer/types/allLocales';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import { logger } from '@logger';
+import { createComponentContextLoader } from '@services/componentContext.service';
 import * as dictionaryService from '@services/dictionary.service';
 import * as projectService from '@services/project.service';
 import { scheduleDictionarySourceSync } from '@services/sourceSync/sourceSyncQueue';
@@ -159,6 +160,9 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
   const chargeTokens = (tokens: number) =>
     chargeAICredits(creditMeter, tokens, aiConfig);
 
+  const applicationContext = project.configuration?.ai?.applicationContext;
+  const loadComponentContext = createComponentContextLoader(project, userId);
+
   const sourceLocale = (project.configuration?.internationalization
     ?.defaultLocale || DEFAULT_LOCALE) as Locale;
 
@@ -286,6 +290,26 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
 
     const sourceContent = dictionaryContentNode.content;
 
+    // Resolved on the first AI call, so complete dictionaries read no file
+    const translateContent = async (
+      content: Parameters<typeof translateDictionaryDB>[0]['content'],
+      targetLocale: Locale,
+      translationMode: 'complete' | 'review'
+    ) =>
+      translateDictionaryDB({
+        content,
+        sourceLocale,
+        targetLocales: [targetLocale],
+        aiConfig,
+        mode: translationMode,
+        dictionaryDescription: dictionary.description,
+        applicationContext,
+        componentContext: await loadComponentContext(dictionary),
+        shouldStop,
+        onChunkStart,
+        onTokensUsed: chargeTokens,
+      });
+
     const onChunkStart = async ({
       locale,
       chunkIndex,
@@ -356,17 +380,11 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
         continue;
       }
 
-      const localeResult = await translateDictionaryDB({
-        content: contentToTranslate as any,
-        sourceLocale,
-        targetLocales: [targetLocale],
-        aiConfig,
-        mode,
-        dictionaryDescription: dictionary.description,
-        shouldStop,
-        onChunkStart,
-        onTokensUsed: chargeTokens,
-      });
+      const localeResult = await translateContent(
+        contentToTranslate as any,
+        targetLocale,
+        mode
+      );
 
       if (localeResult[targetLocale]) {
         translationResult[targetLocale] = localeResult[targetLocale];
@@ -401,17 +419,11 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
       };
 
       for (const targetLocale of taskTargetLocales) {
-        const localeResult = await translateDictionaryDB({
-          content: editedSource.content as any,
-          sourceLocale,
-          targetLocales: [targetLocale],
-          aiConfig,
-          mode: 'complete',
-          dictionaryDescription: dictionary.description,
-          shouldStop,
-          onChunkStart,
-          onTokensUsed: chargeTokens,
-        });
+        const localeResult = await translateContent(
+          editedSource.content as any,
+          targetLocale,
+          'complete'
+        );
 
         if (localeResult[targetLocale]) {
           editedDict = insertContentInDictionary(

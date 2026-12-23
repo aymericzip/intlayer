@@ -306,6 +306,8 @@ export const ContentGridProvider: FC<ContentGridProviderProps> = ({
           entryFileContent,
           presetOutputContent: {},
           dictionaryDescription: dictionary.description,
+          // Lets the server attach the source component as context
+          dictionaryId: dictionary.id,
           entryLocale: sourceLocale as never,
           outputLocale: outputLocale as never,
           mode: 'complete',
@@ -341,6 +343,7 @@ export const ContentGridProvider: FC<ContentGridProviderProps> = ({
       sourceLocale,
       translateJSON,
       dictionary.description,
+      dictionary.id,
       configuration,
       writeCell,
       updateAICellIds,

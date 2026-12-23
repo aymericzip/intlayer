@@ -1,4 +1,3 @@
-import { posix } from 'node:path';
 import {
   isRenderableContentDeclarationPath,
   renderContentDeclaration,
@@ -25,6 +24,7 @@ import {
   getGitRepositoryClient,
   type RepositoryFile,
 } from './gitRepository';
+import { getRepositoryBaseDir, resolveRepositoryPath } from './repositoryPath';
 
 /** Only dictionaries both declared in the codebase and edited in the CMS */
 export const SYNCED_DICTIONARY_LOCATION = 'hybrid';
@@ -64,41 +64,6 @@ export const isDictionarySourceSynced = (
     dictionary.location === SYNCED_DICTIONARY_LOCATION &&
     dictionary.filePath
   );
-
-/**
- * Directory of the intlayer config in the repository: dictionaries
- * `filePath` are relative to it.
- */
-const getRepositoryBaseDir = (repository: RepositoryConnection): string => {
-  const configDirectory = posix.dirname(
-    repository.configFilePath.replaceAll('\\', '/')
-  );
-
-  return configDirectory === '.' ? '' : configDirectory;
-};
-
-/**
- * Resolves a path relative to the intlayer base dir to a repository path.
- * Returns `undefined` for paths escaping the repository.
- */
-export const resolveRepositoryPath = (
-  baseDir: string,
-  relativePath: string
-): string | undefined => {
-  const resolvedPath = posix.normalize(
-    posix.join(baseDir, relativePath.replaceAll('\\', '/'))
-  );
-
-  if (
-    posix.isAbsolute(resolvedPath) ||
-    resolvedPath === '..' ||
-    resolvedPath.startsWith('../')
-  ) {
-    return undefined;
-  }
-
-  return resolvedPath;
-};
 
 /**
  * Whether the dictionary is in the environment the repository branch tracks:
