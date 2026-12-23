@@ -5,6 +5,7 @@ import type { SchemaIssue, SchemaIssues } from './schemaIssues';
 import { normalizeTableIndex } from './tableDefinition';
 import { validateTableAccessRules } from './validateAccessRules';
 import { validateTableSchema } from './validateTableSchema';
+import { DEFAULT_VARIANT } from './variants';
 
 /** One entry of `database.tables`, with the JSON Schema of its shape. */
 export type DatabaseTableDeclaration = {
@@ -211,7 +212,7 @@ export const validateDatabaseDeclarations = (
 
     for (const variantName of variantNames) {
       if (
-        variantName === 'default' ||
+        variantName === DEFAULT_VARIANT ||
         !DATABASE_LIMITS.variantNamePattern.test(variantName)
       ) {
         issues.push(
