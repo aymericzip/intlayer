@@ -5,7 +5,8 @@ const indexContent = {
   content: {
     description: t({
       en: 'This is an AdonisJS application integrated with Intlayer',
-      es: 'Esta es una aplicación AdonisJS integrada con Intlayer',
+      'es-ES': 'Esta es una aplicación AdonisJS integrada con Intlayer',
+      'es-MX': 'Esta es una aplicación AdonisJS integrada con Intlayer',
       fr: "C'est une application AdonisJS intégrée avec Intlayer",
     }),
     exampleOfContent: t({
@@ -16,17 +17,22 @@ const indexContent = {
     }),
     functionsDescription: t({
       en: 'You can use t(), getIntlayer(), and getDictionary() to manage your translations.',
-      es: 'Puedes usar t(), getIntlayer() y getDictionary() para gestionar tus traducciones.',
+      'es-ES':
+        'Puedes usar t(), getIntlayer() y getDictionary() para gestionar tus traducciones.',
+      'es-MX':
+        'Puedes usar t(), getIntlayer() y getDictionary() para gestionar tus traducciones.',
       fr: 'Vous pouvez utiliser t(), getIntlayer(), et getDictionary() pour gérer vos traductions.',
     }),
     functionsTitle: t({
       en: 'Available Functions',
-      es: 'Funciones Disponibles',
+      'es-ES': 'Funciones Disponibles',
+      'es-MX': 'Funciones Disponibles',
       fr: 'Fonctions Disponibles',
     }),
     welcome: t({
       en: 'Welcome to our application',
-      es: 'Bienvenido a nuestra aplicación',
+      'es-ES': 'Bienvenido a nuestra aplicación',
+      'es-MX': 'Bienvenido a nuestra aplicación',
       fr: 'Bienvenue sur notre application',
     }),
   },

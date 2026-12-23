@@ -19,7 +19,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build:ci": "bun --bun tsdown --config tsdown.config.ts",
+    "build:ci": "intlayer build && bun --bun tsdown --config tsdown.config.ts",
     "dev": "bun --watch ./src/index.ts",
     "email": "email dev --dir ./src/emails",
     "format": "bun fmt --check",
