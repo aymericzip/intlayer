@@ -27,6 +27,51 @@ const walkPath = (content: unknown, path: string): unknown => {
   return current;
 };
 
+type NestedDictionaries = NonNullable<Dictionary['nestedDictionaries']>;
+
+/** Dictionaries with the nested ones attached, by dictionary then by map. */
+const attachedDictionaries = new WeakMap<
+  Dictionary,
+  WeakMap<NestedDictionaries, Dictionary>
+>();
+
+/**
+ * A nest target holding the dictionaries it nests in turn. One object per
+ * target and map: `getDictionary` caches its content on that identity, and
+ * recognizes a `nest()` cycle by it.
+ */
+const attachNestedDictionaries = (
+  dictionary: Dictionary,
+  nestedDictionaries: NestedDictionaries
+): Dictionary => {
+  let dictionariesByMap = attachedDictionaries.get(dictionary);
+
+  if (!dictionariesByMap) {
+    dictionariesByMap = new WeakMap();
+    attachedDictionaries.set(dictionary, dictionariesByMap);
+  }
+
+  let attachedDictionary = dictionariesByMap.get(nestedDictionaries);
+
+  if (!attachedDictionary) {
+    const ownDictionaries = dictionary.nestedDictionaries ?? {};
+    // The same map is handed down unless the target brings other dictionaries
+    const isCovered = Object.keys(ownDictionaries).every(
+      (key) => key in nestedDictionaries
+    );
+
+    attachedDictionary = {
+      ...dictionary,
+      nestedDictionaries: isCovered
+        ? nestedDictionaries
+        : { ...nestedDictionaries, ...ownDictionaries },
+    };
+    dictionariesByMap.set(nestedDictionaries, attachedDictionary);
+  }
+
+  return attachedDictionary;
+};
+
 /**
  * Optimized-build replacement for `getNesting`.
  *
@@ -57,7 +102,9 @@ export const getNesting = <const K extends DictionaryKeys, const P>(
   const nestedDictionaries = props?.nestedDictionaries;
   const nestedDictionary = nestedDictionaries?.[dictionaryKey as string];
 
-  if (!nestedDictionary) return undefined as GetNestingResult<K, P>;
+  if (!nestedDictionaries || !nestedDictionary) {
+    return undefined as GetNestingResult<K, P>;
+  }
 
   // The attached dictionaries are the raw compiled artifacts, which carry no
   // attachment of their own. Hand the consumer's map down so a nest target that
@@ -65,13 +112,10 @@ export const getNesting = <const K extends DictionaryKeys, const P>(
   // closure, so one level of propagation covers any depth, and cycles simply
   // re-read the same finite map.
   const content = getDictionary(
-    {
-      ...(nestedDictionary as Dictionary),
-      nestedDictionaries: {
-        ...nestedDictionaries,
-        ...(nestedDictionary as Dictionary).nestedDictionaries,
-      },
-    } as Dictionary,
+    attachNestedDictionaries(
+      nestedDictionary as Dictionary,
+      nestedDictionaries
+    ),
     props?.locale as LocalesValues,
     props?.plugins
   );
