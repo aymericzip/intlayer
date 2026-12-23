@@ -279,4 +279,17 @@ describe('getFlag with rules', () => {
       getVisitorTableFlagVariant('author', { locale: 'fr' })
     ).toBeUndefined();
   });
+
+  it('does not resolve the visitor without any rule', async () => {
+    flagDefinitions.current = {};
+    const { getFlags } = await loadGetFlag();
+    const { setFlagContextResolver } = await import('./flagContext');
+    const resolveContext = vi.fn(() => ({ visitorId: 'visitor-1' }));
+    setFlagContextResolver(resolveContext);
+
+    expect(getFlags()).toEqual({ beta: false, copy: 'default' } as never);
+    expect(resolveContext).not.toHaveBeenCalled();
+
+    setFlagContextResolver(undefined);
+  });
 });

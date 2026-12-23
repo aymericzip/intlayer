@@ -100,12 +100,15 @@ export const createFlagStore = ({
       for (const listener of listeners) listener(receivedValues);
     },
     subscribe: (listener) => {
-      listeners.add(listener);
+      // One entry per subscription: the same function can subscribe twice
+      const entry: FlagListener = (values) => listener(values);
+
+      listeners.add(entry);
 
       if (listeners.size === 1) stopConnection = onFirstSubscriber?.(store);
 
       return () => {
-        if (!listeners.delete(listener) || listeners.size > 0) return;
+        if (!listeners.delete(entry) || listeners.size > 0) return;
 
         stopConnection?.();
         stopConnection = undefined;

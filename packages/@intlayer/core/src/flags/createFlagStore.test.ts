@@ -85,4 +85,23 @@ describe('createFlagStore', () => {
     expect(onRead).toHaveBeenCalledWith(store);
     expect(store.getValue('beta')).toBe(true);
   });
+
+  it('keeps one connection for a listener subscribed twice', () => {
+    const onFirstSubscriber = vi.fn(() => () => {});
+    const store = createFlagStore({
+      readInitialValues: () => ({ beta: false }),
+      onFirstSubscriber,
+    });
+    const listener = vi.fn();
+
+    const unsubscribeFirst = store.subscribe(listener);
+    store.subscribe(listener);
+
+    expect(onFirstSubscriber).toHaveBeenCalledOnce();
+
+    unsubscribeFirst();
+    store.setValues({ beta: true });
+
+    expect(listener).toHaveBeenCalledOnce();
+  });
 });

@@ -400,13 +400,17 @@ export const decideFlagValues = (
  */
 export const getVisitorFlags = (
   contextOverrides?: FlagContext
-): FlagRegistryValues =>
-  (process.env.INTLAYER_FLAG_RULES === 'false'
-    ? getFlagStore().getValues()
-    : decideFlagValues(
-        getFlagStore().getValues(),
-        getFlagContext(contextOverrides)
-      )) as FlagRegistryValues;
+): FlagRegistryValues => {
+  const values = getFlagStore().getValues();
+
+  // Nothing to decide: resolving the visitor would set its cookie for nothing
+  return (
+    process.env.INTLAYER_FLAG_RULES === 'false' ||
+    Object.keys(getFlagDefinitions()).length === 0
+      ? values
+      : decideFlagValues(values, getFlagContext(contextOverrides))
+  ) as FlagRegistryValues;
+};
 
 /**
  * Values bindings render on the server and while hydrating: the hydration
