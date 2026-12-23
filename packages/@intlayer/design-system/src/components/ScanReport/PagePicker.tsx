@@ -6,15 +6,10 @@ import { Button } from '../Button';
 import { Container } from '../Container';
 import { Checkbox, SearchInput } from '../Input';
 import { ScrollFade } from '../ScrollFade';
+import { getUrlPath } from './getUrlPath';
 
 /** Pages the backend accepts in one audit. */
 const MAX_PAGES = 10;
-
-/** Path of a URL, or the URL itself when it cannot be parsed. */
-const getPath = (url: string): string => {
-  const parsedUrl = URL.parse(url);
-  return parsedUrl ? `${parsedUrl.pathname}${parsedUrl.search}` : url;
-};
 
 type PagePickerProps = {
   urls: string[];
@@ -97,7 +92,7 @@ export const PagePicker: FC<PagePickerProps> = ({
                     labelClassName="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-text/4"
                     label={
                       <span dir="ltr" className="truncate font-mono">
-                        {getPath(url)}
+                        {getUrlPath(url)}
                       </span>
                     }
                   />

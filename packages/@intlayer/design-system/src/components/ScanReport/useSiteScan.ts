@@ -13,8 +13,11 @@ export type ScanOptions = {
 };
 
 export type ScanError = {
-  /** `site`: the page could not be audited. `request`: the scan did not run. */
-  origin: 'site' | 'request';
+  /**
+   * `url`: the URL is invalid. `site`: the page could not be audited.
+   * `request`: the scan did not run.
+   */
+  origin: 'url' | 'site' | 'request';
   message: string;
 };
 

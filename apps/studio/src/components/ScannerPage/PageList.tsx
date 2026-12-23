@@ -1,13 +1,11 @@
 import { Button } from '@intlayer/design-system/button';
 import { SearchInput } from '@intlayer/design-system/input';
+import { getUrlPath } from '@intlayer/design-system/scan-report';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { cn } from '@intlayer/design-system/utils';
 import { RefreshCw } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-
-/** Path of a URL, or the URL itself when it cannot be parsed. */
-const getPath = (url: string): string => URL.parse(url)?.pathname ?? url;
 
 type PageListProps = {
   urls: string[];
@@ -96,7 +94,7 @@ export const PageList: FC<PageListProps> = ({
                         isActive ? 'text-text' : 'text-neutral'
                       )}
                     >
-                      {getPath(url)}
+                      {getUrlPath(url)}
                     </span>
                   </Button>
                 </li>

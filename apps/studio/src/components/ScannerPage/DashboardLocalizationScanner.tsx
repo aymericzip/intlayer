@@ -1,13 +1,14 @@
-import { useAuditAPI, useSession } from '@intlayer/design-system/api';
+import { useSession } from '@intlayer/design-system/api';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
 import {
   FullSiteAudit,
+  ScanErrorMessage,
   ScanReport,
+  useDiscoverUrls,
   useSiteScan,
 } from '@intlayer/design-system/scan-report';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { useMutation } from '@tanstack/react-query';
 import { Globe, ScanSearch } from 'lucide-react';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -63,8 +64,6 @@ const ProjectScanner: FC<ProjectScannerProps> = ({
   applicationURL,
 }) => {
   const { selectUrlPrompt } = useIntlayer('dashboard-localization-scanner');
-  const { globalError } = useIntlayer('localization-analyzer');
-  const auditAPI = useAuditAPI();
   const { result, progress, error, scan } = useSiteScan(
     `site-scan-result-${projectId}`
   );
@@ -74,16 +73,11 @@ const ProjectScanner: FC<ProjectScannerProps> = ({
   );
   const urls = Array.isArray(storedUrls) ? storedUrls : [];
 
-  const { mutate: discoverUrls, isPending: isDiscovering } = useMutation({
-    mutationKey: ['audit-discover-urls'],
-    mutationFn: () => auditAPI.discoverUrls({ url: applicationURL }),
-    // The page itself can always be scanned, even without a sitemap.
-    onSuccess: (data) =>
-      setStoredUrls(data.urls.length > 0 ? data.urls : [applicationURL]),
-  });
+  const { mutate: discoverUrls, isPending: isDiscovering } =
+    useDiscoverUrls(setStoredUrls);
 
   useEffect(() => {
-    if (urls.length === 0) discoverUrls();
+    if (urls.length === 0) discoverUrls(applicationURL);
   }, []);
 
   return (
@@ -93,18 +87,11 @@ const ProjectScanner: FC<ProjectScannerProps> = ({
         activeUrl={result?.url}
         isLoading={isDiscovering}
         onSelect={scan}
-        onRefresh={() => discoverUrls()}
+        onRefresh={() => discoverUrls(applicationURL)}
       />
 
       <ScrollFade className="flex min-w-0 flex-1 flex-col items-center p-4 md:p-6">
-        {error && (
-          <p
-            role="alert"
-            className="my-6 max-w-xl text-center text-sm leading-relaxed text-error"
-          >
-            {error.origin === 'site' ? globalError : error.message}
-          </p>
-        )}
+        {error && <ScanErrorMessage error={error} className="my-6" />}
         {result ? (
           <ScanReport
             className="max-w-5xl"

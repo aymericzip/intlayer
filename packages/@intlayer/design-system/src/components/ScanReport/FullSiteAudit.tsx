@@ -1,12 +1,11 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useAuditAPI } from '../../api/useIntlayerAPI';
 import { Button } from '../Button';
 import { AuditedPages } from './AuditedPages';
 import { PagePicker } from './PagePicker';
+import { useDiscoverUrls } from './useDiscoverUrls';
 import { useFullSiteAudit } from './useFullSiteAudit';
 
 type FullSiteAuditProps = {
@@ -26,7 +25,6 @@ export const FullSiteAudit: FC<FullSiteAuditProps> = ({
 }) => {
   const { wantToAnalyzeFullSite, fullSiteAudit, discoveringUrlsButton } =
     useIntlayer('full-site-audit');
-  const auditAPI = useAuditAPI();
   const [isPicking, setIsPicking] = useState(false);
   const { audit, isActive, isStarting, start, ...controls } =
     useFullSiteAudit();
@@ -35,14 +33,7 @@ export const FullSiteAudit: FC<FullSiteAuditProps> = ({
     data: discoveredUrls,
     mutate: discoverUrls,
     isPending: isDiscovering,
-  } = useMutation({
-    mutationKey: ['audit-discover-urls'],
-    mutationFn: async (siteUrl: string) => {
-      const { urls } = await auditAPI.discoverUrls({ url: siteUrl });
-      return urls.length > 0 ? urls : [siteUrl];
-    },
-    onSuccess: () => setIsPicking(true),
-  });
+  } = useDiscoverUrls(() => setIsPicking(true));
 
   const urls = knownUrls ?? discoveredUrls ?? [];
 

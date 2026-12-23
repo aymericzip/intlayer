@@ -1,5 +1,7 @@
 export { CheckGroups } from './CheckGroups';
 export { FullSiteAudit } from './FullSiteAudit';
+export { getUrlPath } from './getUrlPath';
+export { ScanErrorMessage } from './ScanErrorMessage';
 export { ScanReport } from './ScanReport';
 export { getCheckId, toScanChecks } from './scanResult';
 export type {
@@ -9,5 +11,6 @@ export type {
   ScanProgress,
   ScanResult,
 } from './types';
+export { useDiscoverUrls } from './useDiscoverUrls';
 export { useScanCheckGroups } from './useScanCheckGroups';
 export { type ScanError, type ScanOptions, useSiteScan } from './useSiteScan';

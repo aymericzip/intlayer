@@ -3,6 +3,8 @@ import { useIsMounted, useWebMCPTools } from '@intlayer/design-system/hooks';
 import { App_Auth_SignIn } from '@intlayer/design-system/routes';
 import {
   FullSiteAudit,
+  type ScanError,
+  ScanErrorMessage,
   ScanReport,
   useSiteScan,
 } from '@intlayer/design-system/scan-report';
@@ -18,7 +20,7 @@ import { useScannerWebMCPTools } from './useScannerWebMCPTools';
 export const LocalizationAnalyzer: FC = () => {
   const { session } = useSession();
   const isMounted = useIsMounted();
-  const content = useIntlayer('localization-analyzer');
+  const { loginToAuditFullSite } = useIntlayer('localization-analyzer');
   const urlSchema = useAnalyzerUrlSchema();
   const siteScan = useSiteScan();
   const { progress, isScanning, error, scan, cancel } = siteScan;
@@ -68,11 +70,9 @@ export const LocalizationAnalyzer: FC = () => {
     }
   }, [isMounted, params.auto_start, params.url]);
 
-  const errorMessage =
-    invalidUrlMessage ??
-    (error?.origin === 'site'
-      ? content.globalError
-      : error && `${content.error.value} ${error.message}`);
+  const displayedError: ScanError | null = invalidUrlMessage
+    ? { origin: 'url', message: invalidUrlMessage }
+    : error;
 
   return (
     <>
@@ -86,13 +86,8 @@ export const LocalizationAnalyzer: FC = () => {
         onCancel={cancel}
       />
 
-      {errorMessage && (
-        <p
-          role="alert"
-          className="mt-6 max-w-2xl text-center text-sm leading-relaxed text-error"
-        >
-          {errorMessage}
-        </p>
+      {displayedError && (
+        <ScanErrorMessage error={displayedError} className="mt-6" />
       )}
 
       {result ? (
@@ -114,9 +109,9 @@ export const LocalizationAnalyzer: FC = () => {
                   )}`}
                   color="text"
                   variant="button"
-                  label={content.loginToAuditFullSite.value}
+                  label={loginToAuditFullSite.value}
                 >
-                  {content.loginToAuditFullSite}
+                  {loginToAuditFullSite}
                 </Link>
               )
             }
