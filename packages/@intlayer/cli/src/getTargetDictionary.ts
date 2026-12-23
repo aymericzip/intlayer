@@ -1,4 +1,4 @@
-import { isAbsolute, join, relative } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 import {
   type GetConfigurationOptions,
   getConfiguration,
@@ -74,22 +74,20 @@ export const getTargetUnmergedDictionaries = async (
 
   const gitOptions = options?.gitOptions;
   if (gitOptions) {
-    const gitChangedFiles = await listGitFiles(gitOptions);
+    const gitChangedFiles = await listGitFiles({
+      ...gitOptions,
+      absolute: true,
+    });
 
     if (gitChangedFiles) {
-      // Convert dictionary file paths to be relative to git root for comparison
+      // Absolute, as the git root may be above the project
+      const changedFilePaths = new Set(gitChangedFiles.map(normalizePath));
 
-      // Filter dictionaries based on git changed files
-      result = result.filter((dict) => {
-        if (!dict.filePath) return false;
-
-        const dictionaryFilePath = normalizePath(dict.filePath);
-
-        // git always lists paths with forward slashes
-        return gitChangedFiles.some(
-          (gitFile) => dictionaryFilePath === normalizePath(gitFile)
-        );
-      });
+      result = result.filter(
+        ({ filePath }) =>
+          filePath &&
+          changedFilePaths.has(normalizePath(resolve(baseDir, filePath)))
+      );
     }
   }
 
