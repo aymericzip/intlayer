@@ -28,7 +28,8 @@ export const assertSafeRemoteMarkdownUrl = (input: string): URL => {
   if (
     host === 'localhost' ||
     host === '0.0.0.0' ||
-    host === '[::1]' ||
+    // IPv6 literals: `[::1]`, private ranges and IPv4-mapped addresses
+    host.startsWith('[') ||
     host.endsWith('.localhost') ||
     host.endsWith('.local')
   ) {
@@ -40,4 +41,42 @@ export const assertSafeRemoteMarkdownUrl = (input: string): URL => {
   }
 
   return url;
+};
+
+/** Upper bound on the remote fetch, so a stalled host cannot hang the render. */
+const REMOTE_MARKDOWN_TIMEOUT_MS = 20_000;
+
+const MAX_REDIRECTS = 5;
+
+/**
+ * Downloads a remote markdown document. Redirects are followed by hand, so
+ * each target passes the same checks: a public host could otherwise redirect
+ * the server to a private one.
+ */
+export const fetchRemoteMarkdown = async (source: URL): Promise<string> => {
+  const signal = AbortSignal.timeout(REMOTE_MARKDOWN_TIMEOUT_MS);
+  let url = source;
+
+  for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount++) {
+    const response = await fetch(url.toString(), {
+      cache: 'no-store',
+      headers: { Accept: 'text/markdown, text/plain, */*' },
+      redirect: 'manual',
+      signal,
+    });
+    const location = response.headers.get('location');
+
+    if (response.status >= 300 && response.status < 400 && location) {
+      url = assertSafeRemoteMarkdownUrl(new URL(location, url).toString());
+      continue;
+    }
+
+    if (!response.ok) {
+      throw new Error(`Failed to load markdown (${response.status})`);
+    }
+
+    return response.text();
+  }
+
+  throw new Error('Failed to load markdown (too many redirects)');
 };

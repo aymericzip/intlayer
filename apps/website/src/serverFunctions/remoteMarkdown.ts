@@ -2,10 +2,10 @@ import { createServerFn } from '@tanstack/react-start';
 import type { LocalesValues } from 'intlayer';
 import { type ParsedMarkdown, parseMarkdown } from 'react-intlayer/markdown';
 import { urlRenamer } from '~/utils/markdown';
-import { assertSafeRemoteMarkdownUrl } from '~/utils/remoteMarkdownUrl';
-
-/** Upper bound on the remote fetch, so a stalled host cannot hang the render. */
-const REMOTE_MARKDOWN_TIMEOUT_MS = 20_000;
+import {
+  assertSafeRemoteMarkdownUrl,
+  fetchRemoteMarkdown,
+} from '~/utils/remoteMarkdownUrl';
 
 export type RemoteMarkdownResult =
   | {
@@ -14,20 +14,6 @@ export type RemoteMarkdownResult =
       codeStyleSheet: string;
     }
   | { status: 'error'; message: string };
-
-const fetchRemoteMarkdown = async (source: URL): Promise<string> => {
-  const response = await fetch(source.toString(), {
-    cache: 'no-store',
-    headers: { Accept: 'text/markdown, text/plain, */*' },
-    signal: AbortSignal.timeout(REMOTE_MARKDOWN_TIMEOUT_MS),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to load markdown (${response.status})`);
-  }
-
-  return response.text();
-};
 
 /**
  * Fetches a public markdown document and prepares it for `DocumentationRender`.
