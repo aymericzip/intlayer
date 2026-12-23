@@ -25,6 +25,7 @@ import {
   markRaw,
   type Ref,
   shallowRef,
+  toRef,
   toValue,
   watch,
 } from 'vue';
@@ -79,6 +80,57 @@ export const toComponent = (getter: () => any) =>
     })
   );
 
+/** Shared by every leaf proxy, whose target is the ref of its node. */
+const leafProxyHandler: ProxyHandler<Readonly<Ref<any>>> = {
+  get(leafRef, prop) {
+    // Vue reads its flags several times per rendered text: answer them before
+    // reading the node.
+    // Ref-like, so Vue auto-unwraps and tracks reactivity
+    if (prop === '__v_isRef') return true;
+
+    // Prevent Vue from making this reactive
+    if (prop === '__v_skip') return true;
+
+    // $raw returns the underlying ref
+    if (prop === '$raw') return leafRef;
+
+    // Coerce to component
+    if (prop === 'c' || prop === 'asComponent') {
+      return toComponent(() => leafRef.value);
+    }
+
+    const node = leafRef.value;
+
+    // .value returns the IntlayerNode for Vue's ref unwrapping (component :is="..." usage)
+    if (prop === 'value') return node ?? '';
+
+    // Pass through to IntlayerNode (including .raw for primitive access)
+    if (node == null) {
+      if (prop === Symbol.toPrimitive || prop === 'toString') {
+        return () => '';
+      }
+      return undefined;
+    }
+    const member = node[prop];
+    return typeof member === 'function' ? member.bind(node) : member;
+  },
+
+  // Looks like a plain object: the members of the ref stay hidden
+  has: (_leafRef, prop) => prop in Object.prototype,
+  getPrototypeOf: () => Object.prototype,
+
+  // Make Object.keys() work
+  ownKeys(leafRef) {
+    const node = leafRef.value;
+    return node != null && typeof node === 'object'
+      ? Reflect.ownKeys(node)
+      : [];
+  },
+  getOwnPropertyDescriptor() {
+    return { enumerable: true, configurable: true };
+  },
+};
+
 /**
  * Create a proxy for IntlayerNode leaves that:
  * - Is ref-like (__v_isRef) so Vue tracks reactivity and unwraps in templates
@@ -86,57 +138,8 @@ export const toComponent = (getter: () => any) =>
  * - .raw returns the primitive string (for script access)
  * - Passes through other IntlayerNode properties (render, toString, etc.)
  */
-export const createIntlayerLeafProxy = (leafRef: ComputedRef<any>) => {
-  const handler: ProxyHandler<any> = {
-    get(_t, prop: any) {
-      const node = leafRef.value;
-
-      // Make this ref-like so Vue auto-unwraps and tracks reactivity
-      if (prop === '__v_isRef') return true;
-
-      // .value returns the IntlayerNode for Vue's ref unwrapping (component :is="..." usage)
-      if (prop === 'value') {
-        return node ?? '';
-      }
-
-      // $raw returns the underlying computed ref
-      if (prop === '$raw') {
-        return leafRef;
-      }
-
-      // Prevent Vue from making this reactive
-      if (prop === '__v_skip') return true;
-
-      // Coerce to component
-      if (prop === 'c' || prop === 'asComponent') {
-        return toComponent(() => leafRef.value);
-      }
-
-      // Pass through to IntlayerNode (including .raw for primitive access)
-      if (node == null) {
-        if (prop === Symbol.toPrimitive || prop === 'toString') {
-          return () => '';
-        }
-        return undefined;
-      }
-      const val = node[prop];
-      return typeof val === 'function' ? val.bind(node) : val;
-    },
-
-    // Make Object.keys() work
-    ownKeys() {
-      const node = leafRef.value;
-      return node != null && typeof node === 'object'
-        ? Reflect.ownKeys(node)
-        : [];
-    },
-    getOwnPropertyDescriptor() {
-      return { enumerable: true, configurable: true };
-    },
-  };
-
-  return new Proxy({}, handler);
-};
+export const createIntlayerLeafProxy = (leafRef: Readonly<Ref<any>>): any =>
+  new Proxy(leafRef, leafProxyHandler);
 
 /**
  * The provider installed by `installIntlayer`, when called where `inject` works
@@ -167,6 +170,12 @@ export const createContentProxy = (source: Ref<unknown>): any => {
     const leafRef: ComputedRef<any> = computed(() =>
       atPath(source.value, path)
     );
+
+    /**
+     * Last leaf proxy of each field. Reused while the field holds the same
+     * node, so a render the content did not change passes the same props down.
+     */
+    const leafProxies = new Map<string, { node: unknown; proxy: any }>();
 
     const handler: ProxyHandler<any> = {
       get(_t, prop: any, _r) {
@@ -219,9 +228,20 @@ export const createContentProxy = (source: Ref<unknown>): any => {
 
         // For IntlayerNode leaves, use special proxy for nice .value access
         if (isIntlayerNode(snapshot)) {
-          return createIntlayerLeafProxy(
-            computed(() => atPath(source.value, nextPath))
+          const cachedLeaf = leafProxies.get(prop);
+
+          if (cachedLeaf && cachedLeaf.node === snapshot) {
+            return cachedLeaf.proxy;
+          }
+
+          // A getter ref: the node changes with the content, so a `computed`
+          // per field would never spare an update
+          const leafProxy = createIntlayerLeafProxy(
+            toRef(() => atPath(source.value, nextPath))
           );
+          leafProxies.set(prop, { node: snapshot, proxy: leafProxy });
+
+          return leafProxy;
         }
 
         if (typeof snapshot === 'function') {
