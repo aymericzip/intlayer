@@ -41,6 +41,8 @@ export type {
   CallerDescriptor,
   CallerResultShape,
   CallerValueSource,
+  SerializedFieldRenameEntry,
+  SerializedFieldRenameMap,
 } from './types';
 
 /**

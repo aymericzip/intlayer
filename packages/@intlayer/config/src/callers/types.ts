@@ -189,3 +189,20 @@ export type CallerDescriptor = {
    */
   readsRegistryOutsideCallSites?: boolean;
 };
+
+/**
+ * Alias of a content field, as the build passes it to the `@intlayer/swc`
+ * plugin. Mirrors `FieldRenameNode` in the crate: both sides must stay in sync.
+ */
+export type SerializedFieldRenameEntry = {
+  /** Short alphabetic alias the field is renamed to (`'a'`, `'b'`, …). */
+  shortName: string;
+  /** Rename table of the fields nested inside this one. */
+  children: SerializedFieldRenameMap;
+};
+
+/** Aliases of the fields of a dictionary, keyed by field name. */
+export type SerializedFieldRenameMap = Record<
+  string,
+  SerializedFieldRenameEntry
+>;
