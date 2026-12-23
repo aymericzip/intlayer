@@ -1138,8 +1138,9 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
           className={cn(
             // Matches the paginated list footer (pt-4 + 38px row + 16px bottom,
             // plus a 1px tweak) so both bottom dividers line up.
-            'flex w-full border-t border-text/10 pt-4 pb-2.25',
-            isCollapsed ? 'justify-center' : 'justify-start'
+            'flex border-t border-text/10 pt-4 pb-2.25',
+            // Bleeds over the padding, so the divider spans the whole sidebar
+            isCollapsed ? '-mx-2 justify-center px-2' : 'w-full justify-start'
           )}
         >
           <PopoverStatic identifier="dashboard-nav-collapse" className="w-full">
