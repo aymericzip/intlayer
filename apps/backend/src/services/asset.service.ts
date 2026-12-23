@@ -51,8 +51,7 @@ export const findAssets = async (
   const data = await AssetModel.find(query)
     .sort({ createdAt: -1 })
     .skip((page - 1) * pageSize)
-    .limit(pageSize)
-    .lean();
+    .limit(pageSize);
 
   return {
     data: data as unknown as AssetDocument[],
@@ -71,7 +70,7 @@ export const getAssetById = async (
   const asset = await AssetModel.findOne({
     _id: assetId,
     projectId,
-  }).lean();
+  });
 
   if (!asset) {
     throw new GenericError('BLOG_ASSET_NOT_FOUND', { assetId });
@@ -96,7 +95,7 @@ export const updateAsset = async (
     { _id: assetId, projectId },
     { $set: data },
     { new: true }
-  ).lean();
+  );
 
   if (!asset) {
     throw new GenericError('BLOG_ASSET_NOT_FOUND', { assetId });
