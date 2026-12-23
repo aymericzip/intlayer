@@ -40,6 +40,7 @@ export const ProjectList: FC = () => {
   const totalPages = projectsResponse?.total_pages ?? 1;
   const totalItems = projectsResponse?.total_items ?? 0;
   const projects = projectsResponse?.data ?? [];
+  const hasProjectImage = projects.some(({ imageUrl }) => Boolean(imageUrl));
 
   const { searchPlaceholder, createProjectButton, noProjectFound } =
     useIntlayer('project-list');
@@ -88,6 +89,7 @@ export const ProjectList: FC = () => {
                   <ProjectCard
                     project={project}
                     onSelect={selectProject}
+                    hasCover={hasProjectImage}
                     isPending={
                       isSelectingProject && selectedProjectId === project.id
                     }

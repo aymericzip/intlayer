@@ -3,6 +3,7 @@ import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
 import { GitBranch } from 'lucide-react';
 import { type FC, useState } from 'react';
+import { EntityLogo } from '#components/EntityLogo/EntityLogo';
 import { MemberAvatars } from '../Members/MemberAvatars';
 import { ProjectLogo } from './ProjectLogo';
 
@@ -11,6 +12,11 @@ type ProjectCardProps = {
   onSelect: (projectId: string) => void;
   /** The project is being opened. */
   isPending: boolean;
+  /**
+   * Reserves the cover area: the project image, or its first letter when it has
+   * none. Set for every card of a list so that they stay aligned.
+   */
+  hasCover: boolean;
 };
 
 /** Host and path of a URL, without the protocol. */
@@ -25,6 +31,7 @@ export const ProjectCard: FC<ProjectCardProps> = ({
   project,
   onSelect,
   isPending,
+  hasCover,
 }) => {
   const [failedImageUrl, setFailedImageUrl] = useState<string>();
 
@@ -48,26 +55,28 @@ export const ProjectCard: FC<ProjectCardProps> = ({
         className="absolute inset-0 z-10 cursor-pointer rounded-[inherit] focus-visible:ring-2 focus-visible:ring-text/40 focus-visible:outline-none focus-visible:ring-inset"
       />
 
-      <div className="flex aspect-16/9 w-full items-center justify-center overflow-hidden border-b border-neutral/15 bg-text/5">
-        {hasImage ? (
-          <img
-            src={imageUrl}
-            alt=""
-            width={1280}
-            height={720}
-            loading="lazy"
-            crossOrigin="anonymous"
-            className="size-full object-cover object-top"
-            onError={() => setFailedImageUrl(imageUrl)}
-          />
-        ) : (
-          <ProjectLogo
-            project={project}
-            size="lg"
-            className="size-16 bg-transparent text-3xl text-neutral inset-ring-0"
-          />
-        )}
-      </div>
+      {hasCover && (
+        <div className="flex aspect-16/9 w-full items-center justify-center overflow-hidden border-b border-neutral/15 bg-text/5">
+          {hasImage ? (
+            <img
+              src={imageUrl}
+              alt=""
+              width={1280}
+              height={720}
+              loading="lazy"
+              crossOrigin="anonymous"
+              className="size-full object-cover object-top"
+              onError={() => setFailedImageUrl(imageUrl)}
+            />
+          ) : (
+            <EntityLogo
+              name={name}
+              size="lg"
+              className="size-16 rounded-full text-2xl"
+            />
+          )}
+        </div>
+      )}
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
