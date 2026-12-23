@@ -75,7 +75,11 @@ const toStoredSchema = (node: JsonSchemaNode): JsonSchemaNode => {
   return node;
 };
 
-/** Validators by schema hash: a schema is compiled once per process. */
+/**
+ * Validators by serialized schema: a schema is compiled once per process. Not
+ * by `schemaHash`, which the push sends: a project could reuse the hash of
+ * another one and have its schema applied there.
+ */
 const validatorCache = new Map<string, ZodType>();
 
 /** Most validators kept in memory. */
@@ -88,7 +92,8 @@ const VALIDATOR_CACHE_SIZE = 500;
  * @param definition - Table definition.
  */
 export const getRecordValidator = (definition: TableDefinition): ZodType => {
-  const cachedValidator = validatorCache.get(definition.schemaHash);
+  const cacheKey = JSON.stringify(definition.jsonSchema);
+  const cachedValidator = validatorCache.get(cacheKey);
 
   if (cachedValidator) return cachedValidator;
 
@@ -99,7 +104,7 @@ export const getRecordValidator = (definition: TableDefinition): ZodType => {
   );
 
   if (validatorCache.size >= VALIDATOR_CACHE_SIZE) validatorCache.clear();
-  validatorCache.set(definition.schemaHash, validator);
+  validatorCache.set(cacheKey, validator);
 
   return validator;
 };
