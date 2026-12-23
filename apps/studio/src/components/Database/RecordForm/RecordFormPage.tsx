@@ -44,6 +44,7 @@ import {
   getRequestErrorPayload,
   mergeRecordEdits,
   type RecordEdits,
+  removeSavedEdits,
 } from '../utils/recordEdits';
 import {
   formatCellText,
@@ -277,7 +278,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
           ...(savedRecord ? { expectedUpdatedAt: savedRecord.updatedAt } : {}),
         },
       });
-      setEdits({});
+      setEdits((currentEdits) => removeSavedEdits(currentEdits, edits));
       setIsConflict(false);
     } catch (error) {
       const payload = getRequestErrorPayload(error);

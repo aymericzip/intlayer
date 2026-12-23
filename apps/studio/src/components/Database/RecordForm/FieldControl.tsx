@@ -63,10 +63,18 @@ const JsonControl: FC<ValueControlProps> = ({
   describedBy,
 }) => {
   const { fieldControl } = useIntlayer('database-record-form');
-  const [text, setText] = useState(() =>
-    value === undefined ? '' : JSON.stringify(value, null, 2)
-  );
+  const valueText = value === undefined ? '' : JSON.stringify(value, null, 2);
+  const [text, setText] = useState(valueText);
   const [isInvalid, setIsInvalid] = useState(false);
+  const [displayedValueText, setDisplayedValueText] = useState(valueText);
+
+  // The value changed (discarded edits, reordered items): a stale text would
+  // be written back on blur
+  if (valueText !== displayedValueText) {
+    setDisplayedValueText(valueText);
+    setText(valueText);
+    setIsInvalid(false);
+  }
 
   return (
     <div className="flex flex-col gap-1">

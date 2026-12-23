@@ -80,6 +80,20 @@ export const applyFieldEdit = (
 };
 
 /**
+ * Edits left once a save succeeds: those made while it was running.
+ *
+ * @param edits - Current edits.
+ * @param savedEdits - Edits the save sent.
+ */
+export const removeSavedEdits = (
+  edits: RecordEdits,
+  savedEdits: RecordEdits
+): RecordEdits =>
+  Object.fromEntries(
+    Object.entries(edits).filter(([name, value]) => value !== savedEdits[name])
+  );
+
+/**
  * Initial content of a new record: the defaults of the schema; translatable
  * fields start empty.
  *
