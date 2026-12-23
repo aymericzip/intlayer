@@ -139,6 +139,10 @@ export const IntlayerProviderContent: Component<IntlayerProviderProps> = (
         setLocale,
         // Kept as an accessor so reading it stays reactive to the prop.
         variant: () => props.variant,
+        // A getter, for the same reason
+        get isCookieEnabled() {
+          return props.isCookieEnabled;
+        },
         liveTransferCollector,
       }}
     >

@@ -192,8 +192,9 @@ export const IntlayerProviderContent: FC<IntlayerProviderProps> = ({
       setLocale,
       variant,
       disableEditor,
+      isCookieEnabled,
     }),
-    [resolvedLocale, setLocale, variant, disableEditor]
+    [resolvedLocale, setLocale, variant, disableEditor, isCookieEnabled]
   );
 
   return (

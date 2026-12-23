@@ -70,7 +70,13 @@ export const useLocale = ({
       );
       onLocaleChange?.(locale as DeclaredLocales);
     },
-    [availableLocales, onLocaleChange, setLocaleState, isCookieEnabled]
+    [
+      availableLocales,
+      onLocaleChange,
+      setLocaleState,
+      isCookieEnabled,
+      isCookieEnabledContext,
+    ]
   );
 
   return {

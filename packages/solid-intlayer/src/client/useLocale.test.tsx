@@ -8,9 +8,11 @@ vi.mock('@intlayer/config/built', () => ({
   internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
 }));
 
+const setLocaleInStorage = vi.hoisted(() => vi.fn());
+
 vi.mock('./useLocaleStorage', () => ({
   getLocaleInStorage: () => undefined,
-  setLocaleInStorage: () => undefined,
+  setLocaleInStorage,
 }));
 
 describe('useLocale', () => {
@@ -38,5 +40,30 @@ describe('useLocale', () => {
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith('fr');
     expect(otherNavigate).not.toHaveBeenCalled();
+  });
+
+  it('writes no cookie when the provider disables them', async () => {
+    const Switcher = () => {
+      const { locale, setLocale } = useLocale();
+
+      return (
+        <button type="button" onClick={() => setLocale('fr')}>
+          {locale()}
+        </button>
+      );
+    };
+    const { container } = render(() => (
+      <IntlayerProviderContent locale="en" isCookieEnabled={false}>
+        <Switcher />
+      </IntlayerProviderContent>
+    ));
+
+    setLocaleInStorage.mockClear();
+    container.querySelector('button')?.click();
+    await vi.waitFor(() => expect(container.textContent).toBe('fr'));
+
+    expect(
+      setLocaleInStorage.mock.calls.map(([, isEnabled]) => isEnabled)
+    ).not.toContain(true);
   });
 });
