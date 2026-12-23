@@ -58,6 +58,7 @@ const checkRequest = async (
 
 const describeExampleApp = ({
   name,
+  skipReason,
   buildCommands = [['bun', 'run', 'build']],
   extractionDirectories = [],
   server,
@@ -65,6 +66,11 @@ const describeExampleApp = ({
   browser,
   outputs = [],
 }: ExampleApp): void => {
+  if (skipReason) {
+    it.skip(`${name}: ${skipReason}`, () => {});
+    return;
+  }
+
   describe(name, () => {
     const directory = join(EXAMPLES_DIRECTORY, name);
     let restoreDirectories: (() => Promise<void>) | undefined;
@@ -156,7 +162,7 @@ describe('examples', () => {
   it('has an integration test for every app', async () => {
     const entries = await readdir(EXAMPLES_DIRECTORY, { withFileTypes: true });
     const directories = entries
-      .filter((entry) => entry.isDirectory())
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
       .map(({ name }) => name);
 
     expect(exampleApps.map(({ name }) => name).sort()).toEqual(

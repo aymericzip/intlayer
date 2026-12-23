@@ -1,0 +1,40 @@
+name: 🧩 Test examples
+
+# Builds and starts every app of `examples/`: slower than the package tests,
+# so it runs apart and does not hold them back.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'examples/**'
+      - 'packages/**'
+      - 'compat/**'
+      - 'plugins/**'
+      - 'tests/examples/**'
+      - 'bun.lock'
+      - '.github/workflows/test_examples.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-examples-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-examples:
+    if: ${{ github.repository_owner == 'aymericzip' && github.actor != 'github-actions' }}
+    name: 🧩 Test examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - uses: ./.github/actions/install-workspaces
+      - name: 🏗️ Build workspaces
+        run: bun run build:ci
+      - name: 🧪 Build, start and request every example
+        run: bun run test:examples

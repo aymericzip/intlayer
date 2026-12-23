@@ -47,6 +47,8 @@ export type OutputCheck = { file: string; texts: string[] };
 export type ExampleApp = {
   /** Folder in `examples/`. */
   name: string;
+  /** Why the app cannot be tested for now. */
+  skipReason?: string;
   /** @default [['bun', 'run', 'build']] */
   buildCommands?: string[][];
   /** Tracked folders the Intlayer compiler writes to during the build. */
@@ -209,7 +211,8 @@ export const exampleApps: ExampleApp[] = [
   createShowcaseApp({
     name: 'astro-app',
     framework: 'Astro',
-    server: runScriptWithPortArgument('preview'),
+    // Without the flag, Astro detaches the preview when an AI agent runs it
+    server: runScriptWithPortArgument('preview', '--ignore-lock'),
     localeSwitch: {
       menu: 'button[aria-label="Change the language"]',
       option: 'a[data-locale="fr"]',
@@ -528,6 +531,8 @@ export const exampleApps: ExampleApp[] = [
   },
   {
     name: 'vanilla-js-app',
+    skipReason:
+      '`intlayer standalone` bundles the packages published on npm, not those of the workspace',
     buildCommands: [
       ['bun', 'x', 'intlayer', 'build'],
       [

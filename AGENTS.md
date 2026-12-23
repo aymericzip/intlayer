@@ -67,7 +67,11 @@ bun run check:style       # lint and check formatting
 bun check -p scripts      # check one TypeScript project
 bun run typecheck         # check workspace projects sequentially
 bun run test              # run workspace tests with Turbo (concurrency=2)
+bun run test:examples     # build, start and request every app of examples/ (-t <app> for one)
 ```
+
+`test:examples` needs the packages built first (`bun run build:ci`) and the latest Node LTS.
+A new app in `examples/` must be added to `tests/examples/exampleApps.ts`.
 
 ## Content declaration flow
 

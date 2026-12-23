@@ -5,6 +5,9 @@ import { spawnCommand } from './runCommand.ts';
 const READY_TIMEOUT_MILLISECONDS = 60_000;
 const POLL_INTERVAL_MILLISECONDS = 200;
 
+/** Not `localhost`: another process may own the same port in IPv4 or IPv6. */
+const LOOPBACK_ADDRESS = '127.0.0.1';
+
 /** Server of a built example. */
 export type StartedServer = {
   /** Origin of the server, without trailing slash. */
@@ -14,7 +17,11 @@ export type StartedServer = {
 
 /** Asks the system for a free port. */
 const getFreePort = async (): Promise<number> => {
-  const probe = Bun.serve({ port: 0, fetch: () => new Response() });
+  const probe = Bun.serve({
+    hostname: LOOPBACK_ADDRESS,
+    port: 0,
+    fetch: () => new Response(),
+  });
   const { port } = probe;
   await probe.stop(true);
 
@@ -25,6 +32,7 @@ const getFreePort = async (): Promise<number> => {
 /** Serves a directory the way static hosts serve a single-page app. */
 const serveDirectory = (directory: string): StartedServer => {
   const server = Bun.serve({
+    hostname: LOOPBACK_ADDRESS,
     port: 0,
     fetch: async (request) => {
       const { pathname } = new URL(request.url);
@@ -39,7 +47,7 @@ const serveDirectory = (directory: string): StartedServer => {
   });
 
   return {
-    origin: `http://localhost:${server.port}`,
+    origin: `http://${LOOPBACK_ADDRESS}:${server.port}`,
     stop: () => server.stop(true),
   };
 };
