@@ -58,4 +58,23 @@ describe('onChange', () => {
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps following the locale after a read pinned to a locale', () => {
+    const client = getIntlayerClient();
+    client.setLocale('en');
+    const titles: string[] = [];
+
+    // Both reads resolve to the same cached content
+    const content = useDictionary(dictionary);
+    useDictionary(dictionary, 'en');
+
+    const subscribed = content.onChange((nextContent) =>
+      titles.push(String(nextContent.title))
+    );
+    client.setLocale('fr');
+    subscribed.unsubscribe();
+
+    expect(titles).toEqual(['Bonjour']);
+    expect(Object.keys(content)).toEqual(['title']);
+  });
 });

@@ -123,18 +123,25 @@ export const attachOnChange = <Content>(
   ) => void,
   dictionaryKey?: string
 ): WithOnChange<Content> => {
-  // A selector can resolve to null/array; only objects carry `.onChange`.
-  if (content != null && typeof content === 'object') {
-    const contentWithOnChange = content as WithOnChange<Content>;
-
-    contentWithOnChange.onChange = (callback) =>
-      withUnsubscribe(
-        contentWithOnChange,
-        subscribeContentChanges(readForLocale, callback, dictionaryKey)
-      );
+  // A selector can resolve to null; only objects carry `.onChange`.
+  if (content === null || typeof content !== 'object') {
+    return content as WithOnChange<Content>;
   }
 
-  return content as WithOnChange<Content>;
+  const onChange = (callback: (content: unknown) => void) =>
+    withUnsubscribe(
+      contentWithOnChange,
+      subscribeContentChanges(readForLocale, callback, dictionaryKey)
+    );
+
+  // Never written on the content: it is cached and shared by other reads
+  const contentWithOnChange = new Proxy(content, {
+    // Getters run against the content itself, not the proxy
+    get: (target, property) =>
+      property === 'onChange' ? onChange : Reflect.get(target, property),
+  }) as WithOnChange<Content & object>;
+
+  return contentWithOnChange;
 };
 
 /**
