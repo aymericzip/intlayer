@@ -16,7 +16,6 @@ import { BuildSettings } from './BuildSettings/BuildSettings';
 import { ConfigDetails } from './Config/ConfigDetails';
 import { DeleteProjectModal } from './DeleteProjectModal';
 import { EnvironmentsForm } from './Environments/EnvironmentsForm';
-import { GitImportPrompt } from './GitImportPrompt';
 import { MembersForm } from './Members/MembersKeyForm';
 import { OpenRouterSettings } from './OpenRouter';
 import { ProjectDetailsSkeleton } from './ProjectDetailsSkeleton';
@@ -125,11 +124,6 @@ export const ProjectFormContent: FC = () => {
       ),
       repository: (
         <>
-          {isProjectAdmin && !project.repository && (
-            <SettingsCard>
-              <GitImportPrompt />
-            </SettingsCard>
-          )}
           <SettingsCard>
             <RepositoryLink />
           </SettingsCard>

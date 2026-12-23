@@ -349,6 +349,29 @@ const repositoryLinkContent = {
       zh: '链接您的账户以浏览和导入仓库。',
     }),
 
+    connectRepositoryDescription: t({
+      en: 'Load your intlayer.config from GitHub, GitLab, Bitbucket and more, and keep it in sync.',
+      ar: 'حمّل ملف intlayer.config من GitHub وGitLab وBitbucket وغيرها، وأبقه متزامنًا.',
+      de: 'Laden Sie Ihre intlayer.config aus GitHub, GitLab, Bitbucket und mehr und halten Sie sie synchron.',
+      'en-GB':
+        'Load your intlayer.config from GitHub, GitLab, Bitbucket and more, and keep it in sync.',
+      es: 'Carga tu intlayer.config desde GitHub, GitLab, Bitbucket y más, y mantenlo sincronizado.',
+      fr: 'Chargez votre intlayer.config depuis GitHub, GitLab, Bitbucket et plus, et gardez-le synchronisé.',
+      'he-IL':
+        'טענו את intlayer.config מ-GitHub, GitLab, Bitbucket ועוד, ושמרו אותו מסונכרן.',
+      hi: 'GitHub, GitLab, Bitbucket और अन्य से अपनी intlayer.config लोड करें और उसे सिंक में रखें।',
+      id: 'Muat intlayer.config Anda dari GitHub, GitLab, Bitbucket, dan lainnya, serta jaga tetap sinkron.',
+      it: 'Carica il tuo intlayer.config da GitHub, GitLab, Bitbucket e altri, e mantienilo sincronizzato.',
+      ja: 'GitHub、GitLab、Bitbucket などから intlayer.config を読み込み、同期を保ちます。',
+      ko: 'GitHub, GitLab, Bitbucket 등에서 intlayer.config를 불러오고 동기화 상태로 유지하세요.',
+      pl: 'Wczytaj intlayer.config z GitHub, GitLab, Bitbucket i innych oraz utrzymuj go w synchronizacji.',
+      pt: 'Carregue seu intlayer.config do GitHub, GitLab, Bitbucket e outros, e mantenha-o sincronizado.',
+      ru: 'Загрузите intlayer.config из GitHub, GitLab, Bitbucket и других сервисов и держите его в актуальном состоянии.',
+      tr: 'intlayer.config dosyanızı GitHub, GitLab, Bitbucket ve diğerlerinden yükleyin ve senkronize tutun.',
+      uk: 'Завантажте intlayer.config із GitHub, GitLab, Bitbucket та інших сервісів і тримайте його синхронізованим.',
+      vi: 'Tải intlayer.config từ GitHub, GitLab, Bitbucket và nhiều nơi khác, và giữ nó luôn đồng bộ.',
+      zh: '从 GitHub、GitLab、Bitbucket 等加载您的 intlayer.config 并保持同步。',
+    }),
     connectTitle: insert(
       t({
         en: 'Connect {{provider}}',

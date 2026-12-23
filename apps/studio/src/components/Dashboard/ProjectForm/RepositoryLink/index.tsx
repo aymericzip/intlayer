@@ -184,6 +184,10 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
       {/* Not Connected - Show Provider Selection */}
       {!isConnectedToRepo && (
         <>
+          <p className="text-sm text-neutral">
+            {content.connectRepositoryDescription}
+          </p>
+
           {/* Provider Selection */}
           <ProviderSelector
             selectedProvider={selectedProvider}

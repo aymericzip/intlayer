@@ -56,12 +56,7 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
   const creationForm = (title?: ReactNode) => (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
       <Suspense>
-        <GitImportOptions
-          mode="create"
-          layout="tabs"
-          title={title}
-          onSelectProvider={setProvider}
-        />
+        <GitImportOptions title={title} onSelectProvider={setProvider} />
       </Suspense>
       <div className="flex w-full items-center gap-3 text-sm text-neutral">
         <span className="h-px flex-1 bg-neutral/20" aria-hidden="true" />
