@@ -262,6 +262,12 @@ export default class ExampleController {
 }
 ```
 
+### Desplegar en producción
+
+El middleware compila los diccionarios cuando arranca el servidor y, si todavía no existe ninguno, las primeras solicitudes esperan a que estén listos. Incluye tus archivos de declaración de contenido (`.content.*`) al desplegar el servidor.
+
+> En un sistema de archivos de solo lectura, como un contenedor reforzado (hardened), los diccionarios se compilan en memoria en cada arranque. Para omitir este paso, ejecuta `npx intlayer build` al construir la imagen y copia en ella el directorio `.intlayer`.
+
 ### Compatibilidad
 
 `adonis-intlayer` es totalmente compatible con:

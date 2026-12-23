@@ -205,6 +205,12 @@ export class AppService {
 }
 ```
 
+### Déployer en production
+
+Le middleware construit les dictionnaires au démarrage du serveur, et les premières requêtes les attendent s’il n’en existe pas encore. Déployez vos fichiers de déclaration de contenu (`.content.*`) avec le serveur.
+
+> Sur un système de fichiers en lecture seule, comme celui d’un conteneur durci, les dictionnaires sont construits en mémoire à chaque démarrage. Pour éviter cette étape, exécutez `npx intlayer build` lors de la construction de l’image et copiez-y le répertoire `.intlayer`.
+
 ### Compatibilité
 
 `express-intlayer` est entièrement compatible avec :

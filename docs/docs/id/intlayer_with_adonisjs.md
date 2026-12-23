@@ -266,6 +266,12 @@ export default class ExampleController {
 }
 ```
 
+### Deploy ke produksi
+
+Middleware membangun kamus saat server dimulai, dan permintaan pertama akan menunggu jika kamus belum ada. Sertakan file deklarasi konten Anda (`.content.*`) bersama server.
+
+> Pada sistem file read-only, seperti container yang diperketat keamanannya (hardened), kamus dibangun di memori setiap kali dimulai. Untuk melewati langkah ini, jalankan `npx intlayer build` saat membangun image dan salin direktori `.intlayer` ke dalamnya.
+
 ### Kompatibilitas
 
 `adonis-intlayer` sepenuhnya kompatibel dengan:

@@ -231,6 +231,12 @@ const start = async () => {
 start();
 ```
 
+### In Produktion bereitstellen
+
+Das Plugin erstellt die Wörterbücher beim Start des Servers, und die ersten Anfragen warten darauf, falls noch keine vorhanden sind. Liefern Sie Ihre Inhaltsdeklarationsdateien (`.content.*`) zusammen mit dem Server aus.
+
+> Auf einem schreibgeschützten Dateisystem, etwa in einem gehärteten Container, werden die Wörterbücher bei jedem Start im Arbeitsspeicher erstellt. Um diesen Schritt zu überspringen, führen Sie beim Bauen des Images `npx intlayer build` aus und kopieren Sie das Verzeichnis `.intlayer` hinein.
+
 ### Kompatibilität
 
 `fastify-intlayer` ist vollständig kompatibel mit:

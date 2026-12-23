@@ -229,6 +229,12 @@ app.get("/getDictionary_example", (_req, res) => {
 app.listen(3000, () => console.log(`Ouvindo na porta 3000`));
 ```
 
+### Implantar em produção
+
+O middleware compila os dicionários quando o servidor é iniciado, e as primeiras requisições aguardam por eles caso ainda não exista nenhum. Envie seus arquivos de declaração de conteúdo (`.content.*`) junto com o servidor.
+
+> Em um sistema de arquivos somente leitura, como um contêiner com segurança reforçada (hardened), os dicionários são compilados em memória a cada inicialização. Para pular essa etapa, execute `npx intlayer build` ao construir a imagem e copie o diretório `.intlayer` para dentro dela.
+
 ### Compatibilidade
 
 `express-intlayer` é totalmente compatível com:

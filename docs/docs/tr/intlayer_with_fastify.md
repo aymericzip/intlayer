@@ -231,6 +231,12 @@ const start = async () => {
 start();
 ```
 
+### Production ortamına dağıtım
+
+Plugin, sunucu başlarken sözlükleri derler; henüz hiç sözlük yoksa ilk istekler derlemenin bitmesini bekler. İçerik bildirimi dosyalarınızı (`.content.*`) sunucuyla birlikte dağıtın.
+
+> Güvenliği sıkılaştırılmış bir container gibi salt okunur dosya sistemlerinde sözlükler her başlangıçta bellekte derlenir. Bu adımı atlamak için image'ı oluştururken `npx intlayer build` komutunu çalıştırın ve `.intlayer` dizinini image'ın içine kopyalayın.
+
 ### Uyumluluk
 
 `fastify-intlayer`, şunlarla tam uyumludur:

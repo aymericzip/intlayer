@@ -231,6 +231,12 @@ const start = async () => {
 start();
 ```
 
+### Deploy to production
+
+The plugin builds the dictionaries when the server starts, and the first requests wait for them if none exist yet. Ship your content declaration files (`.content.*`) with the server.
+
+> On a read-only file system, such as a hardened container, the dictionaries are built in memory at each start. To skip this step, run `npx intlayer build` when building the image and copy the `.intlayer` directory into it.
+
 ### Compatibility
 
 `fastify-intlayer` is fully compatible with:

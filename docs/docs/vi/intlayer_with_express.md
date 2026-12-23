@@ -226,6 +226,12 @@ app.get("/getDictionary_example", (_req, res) => {
 app.listen(3000, () => console.log(`Lắng nghe trên cổng 3000`));
 ```
 
+### Triển khai lên production
+
+Middleware sẽ build các từ điển khi server khởi động, và những request đầu tiên sẽ chờ nếu chưa có từ điển nào. Hãy triển khai các tệp khai báo nội dung (`.content.*`) cùng với server.
+
+> Trên hệ thống tệp chỉ đọc, chẳng hạn như một container được gia cố bảo mật, các từ điển được build trong bộ nhớ ở mỗi lần khởi động. Để bỏ qua bước này, hãy chạy `npx intlayer build` khi build image và sao chép thư mục `.intlayer` vào image đó.
+
 ### Tương thích
 
 `express-intlayer` hoàn toàn tương thích với:

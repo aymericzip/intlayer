@@ -231,6 +231,12 @@ const start = async () => {
 start();
 ```
 
+### Distribuire in produzione
+
+Il plugin compila i dizionari all’avvio del server e, se non ne esiste ancora nessuno, le prime richieste attendono che siano pronti. Distribuisci insieme al server i tuoi file di dichiarazione del contenuto (`.content.*`).
+
+> Su un file system in sola lettura, come un container sottoposto a hardening, i dizionari vengono compilati in memoria a ogni avvio. Per saltare questo passaggio, esegui `npx intlayer build` durante la creazione dell’immagine e copia al suo interno la directory `.intlayer`.
+
 ### Compatibilità
 
 `fastify-intlayer` è completamente compatibile con:

@@ -226,6 +226,12 @@ app.get("/getDictionary_example", (_req, res) => {
 app.listen(3000, () => console.log(`Port 3000'de dinleniyor`));
 ```
 
+### Production ortamına dağıtım
+
+Middleware, sunucu başlarken sözlükleri derler; henüz hiç sözlük yoksa ilk istekler derlemenin bitmesini bekler. İçerik bildirimi dosyalarınızı (`.content.*`) sunucuyla birlikte dağıtın.
+
+> Güvenliği sıkılaştırılmış bir container gibi salt okunur dosya sistemlerinde sözlükler her başlangıçta bellekte derlenir. Bu adımı atlamak için image'ı oluştururken `npx intlayer build` komutunu çalıştırın ve `.intlayer` dizinini image'ın içine kopyalayın.
+
 ### Uyumluluk
 
 `express-intlayer` tamamen uyumludur:

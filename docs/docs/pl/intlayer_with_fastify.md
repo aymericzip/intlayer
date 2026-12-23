@@ -231,6 +231,12 @@ const start = async () => {
 start();
 ```
 
+### Wdrożenie na produkcję
+
+Plugin buduje słowniki przy starcie serwera, a jeśli żadne jeszcze nie istnieją, pierwsze żądania czekają na ich zbudowanie. Wdrażaj pliki deklaracji treści (`.content.*`) razem z serwerem.
+
+> W systemie plików tylko do odczytu, na przykład w utwardzonym kontenerze, słowniki są przy każdym starcie budowane w pamięci. Aby pominąć ten krok, uruchom `npx intlayer build` podczas budowania obrazu i skopiuj do niego katalog `.intlayer`.
+
 ### Kompatybilność
 
 `fastify-intlayer` jest w pełni kompatybilny z:
