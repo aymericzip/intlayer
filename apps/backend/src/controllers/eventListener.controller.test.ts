@@ -20,6 +20,8 @@ type TestSession = {
   environmentId?: string | null;
   permissions?: string[];
   roles?: string[];
+  accessKeyId?: string;
+  allowedEnvironmentIds?: (string | null)[];
 };
 
 const createSession = ({
@@ -27,6 +29,8 @@ const createSession = ({
   environmentId = null,
   permissions = ['dictionary:read', 'flag:read'],
   roles = ['project_user'],
+  accessKeyId,
+  allowedEnvironmentIds,
 }: TestSession = {}) => ({
   user: { id: 'user' },
   project: { id: projectId, membersIds: ['user'], adminsIds: [] },
@@ -34,6 +38,8 @@ const createSession = ({
   environment: environmentId ? { isDefault: false } : null,
   roles,
   permissions,
+  accessKeyId,
+  allowedEnvironmentIds,
 });
 
 /** Opens a stream, and records what it receives. */
@@ -189,6 +195,32 @@ describe('sendDictionaryUpdate', () => {
     expect(await flagReader.getMessages()).toMatchObject([
       { object: 'FLAG', data: { key: 'beta' } },
     ]);
+  });
+
+  it('sends a limited access key the changes of its environments', async () => {
+    const accessKey = await connect(
+      createSession({
+        accessKeyId: 'key',
+        allowedEnvironmentIds: ['staging'],
+      })
+    );
+
+    sendDictionaryUpdate([
+      createChange('live', 'project-a'),
+      createChange('draft', 'project-a', 'staging'),
+    ]);
+
+    expect(await accessKey.getMessages()).toMatchObject([
+      { data: { key: 'draft' } },
+    ]);
+  });
+
+  it('refuses a member in an environment they may not reach', async () => {
+    const member = await connect(
+      createSession({ allowedEnvironmentIds: ['staging'] })
+    );
+
+    expect(member.isOpen).toBe(false);
   });
 
   it('sends v9 listeners the v9 content syntax', async () => {

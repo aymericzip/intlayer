@@ -4,6 +4,7 @@ import {
   type ContentSyntax,
   getClientContentSyntax,
 } from '@utils/contentSyntax/clientContentSyntax';
+import { isEnvironmentAllowed } from '@utils/environmentAccess';
 import { ErrorHandler } from '@utils/errors';
 import { HttpStatusCodes } from '@utils/httpStatusCodes';
 import { hasPermission, isProductionEnvironment } from '@utils/permissions';
@@ -23,8 +24,8 @@ export type MessageEventData = {
 
 type EventListenerClient = {
   projectId: string;
-  /** Environment of the session, `null` for production. */
-  environmentId: string | null;
+  /** Environments the session reads, `null` for production. */
+  environmentIds: (string | null)[];
   /** Whether the session may receive dictionaries (`dictionary:read`). */
   canReadDictionaries: boolean;
   /** Whether the session may receive flag values (`flag:read`). */
@@ -95,10 +96,9 @@ export const sendDictionaryUpdate = (args: SendDictionaryUpdateArg[]) => {
         .filter(
           ({ dictionary }) =>
             dictionary.projectIds?.map(String).includes(client.projectId) &&
-            client.environmentId ===
-              (dictionary.environmentId
-                ? String(dictionary.environmentId)
-                : null)
+            client.environmentIds.includes(
+              dictionary.environmentId ? String(dictionary.environmentId) : null
+            )
         )
         .map(({ dictionary, status }): MessageEventData => ({
           object: 'DICTIONARY',
@@ -128,7 +128,7 @@ export const sendFlagUpdate = ({ flags, status }: SendFlagUpdateArg) => {
       for (const flag of flags) {
         if (
           client.projectId === String(flag.projectId) &&
-          client.environmentId === (flag.environmentId ?? null)
+          client.environmentIds.includes(flag.environmentId ?? null)
         ) {
           sendMessage(client, [{ object: 'FLAG', status, data: flag }]);
         }
@@ -179,6 +179,23 @@ export const listenChangeSSE = async (
     return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
   }
 
+  const activeEnvironmentId =
+    !session?.activeEnvironmentId || isProductionEnvironment(environment)
+      ? null
+      : String(session.activeEnvironmentId);
+  const isActiveEnvironmentAllowed = isEnvironmentAllowed(
+    requestSession,
+    activeEnvironmentId
+  );
+
+  // An access key selects no environment: a limited one listens to its own
+  if (!isActiveEnvironmentAllowed && !requestSession.accessKeyId) {
+    return ErrorHandler.handleGenericErrorResponse(
+      reply,
+      'ENVIRONMENT_NOT_ALLOWED'
+    );
+  }
+
   const projectId = String(project.id);
   const projectConnectionCount = [...clients].filter(
     (client) => client.projectId === projectId
@@ -198,13 +215,11 @@ export const listenChangeSSE = async (
 
   beginServerSentEventStream(reply);
 
-  const activeEnvironmentId = session?.activeEnvironmentId;
   const client: EventListenerClient = {
     projectId,
-    environmentId:
-      !activeEnvironmentId || isProductionEnvironment(environment)
-        ? null
-        : String(activeEnvironmentId),
+    environmentIds: isActiveEnvironmentAllowed
+      ? [activeEnvironmentId]
+      : (requestSession.allowedEnvironmentIds ?? []),
     canReadDictionaries,
     canReadFlags,
     contentSyntax: getClientContentSyntax(request.headers),
