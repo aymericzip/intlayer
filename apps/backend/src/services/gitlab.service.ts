@@ -2,6 +2,7 @@ import { configurationFilesCandidates } from '@intlayer/config/node';
 import { logger } from '@logger';
 import { AccountModel } from '@schemas/account.schema';
 import { fetchPublicHttpUrl } from '@utils/isPublicUrl';
+import { isSelfHosted } from '@utils/isSelfHosted';
 
 const GITLAB_DEFAULT_URL = 'https://gitlab.com';
 
@@ -59,7 +60,19 @@ export const getAuthorizationUrl = (
 };
 
 /**
+ * Whether an instance URL is gitlab.com, the default one: the only instance
+ * the credentials issued by gitlab.com may be sent to.
+ */
+export const isDefaultGitLabInstance = (instanceUrl?: string): boolean =>
+  !instanceUrl ||
+  (URL.canParse(instanceUrl) &&
+    new URL(instanceUrl).origin === GITLAB_DEFAULT_URL);
+
+/**
  * Exchange GitLab authorization code for access token
+ *
+ * @throws For another instance than gitlab.com, unless self-hosted: the
+ * request carries the client secret of the application.
  */
 export const exchangeCodeForToken = async (
   code: string,
@@ -72,6 +85,10 @@ export const exchangeCodeForToken = async (
 
   if (!clientId || !clientSecret) {
     throw new Error('GitLab OAuth credentials are not configured');
+  }
+
+  if (!isDefaultGitLabInstance(instanceUrl) && !isSelfHosted()) {
+    throw new Error('GitLab OAuth is only available on gitlab.com');
   }
 
   try {

@@ -138,7 +138,11 @@ export const getProviderToken = async (
     case 'github':
       return githubService.getGitHubTokenFromUser(userIdStr);
     case 'gitlab':
-      return gitlabService.getGitLabTokenFromUser(userIdStr);
+      // `instanceUrl` is chosen by a project admin: never send it the
+      // gitlab.com token of another member
+      return gitlabService.isDefaultGitLabInstance(repository.instanceUrl)
+        ? gitlabService.getGitLabTokenFromUser(userIdStr)
+        : null;
     case 'bitbucket':
       return bitbucketService.getBitbucketTokenFromUser(userIdStr);
     case 'codeberg':
