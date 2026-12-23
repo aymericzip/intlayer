@@ -141,28 +141,19 @@ export const getConfigEnvVars = (
     envVars[wrapKey('INTLAYER_ROUTING_BASE_PATH')] = wrapValue('false');
   }
 
-  if (!routing.storage.cookies || routing.storage.cookies.length === 0) {
-    envVars[wrapKey('INTLAYER_ROUTING_STORAGE_COOKIES')] = wrapValue('false');
-  }
+  // Both states are emitted: a bundler cannot fold the test of an absent
+  // variable, and would keep it in the bundle
+  const { cookies, localStorage, sessionStorage, headers } = routing.storage;
 
-  if (
-    !routing.storage.localStorage ||
-    routing.storage.localStorage.length === 0
-  ) {
-    envVars[wrapKey('INTLAYER_ROUTING_STORAGE_LOCALSTORAGE')] =
-      wrapValue('false');
-  }
-
-  if (
-    !routing.storage.sessionStorage ||
-    routing.storage.sessionStorage.length === 0
-  ) {
-    envVars[wrapKey('INTLAYER_ROUTING_STORAGE_SESSIONSTORAGE')] =
-      wrapValue('false');
-  }
-
-  if (!routing.storage.headers || routing.storage.headers.length === 0) {
-    envVars[wrapKey('INTLAYER_ROUTING_STORAGE_HEADERS')] = wrapValue('false');
+  for (const [name, entries] of Object.entries({
+    COOKIES: cookies,
+    LOCALSTORAGE: localStorage,
+    SESSIONSTORAGE: sessionStorage,
+    HEADERS: headers,
+  })) {
+    envVars[wrapKey(`INTLAYER_ROUTING_STORAGE_${name}`)] = wrapValue(
+      entries?.length ? 'true' : 'false'
+    );
   }
 
   if (editor?.enabled === false) {

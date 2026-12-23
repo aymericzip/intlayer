@@ -84,15 +84,23 @@ export const localeStorageOptions: LocaleStorageClientOptions = {
       .split(';')
       .find((c) => c.trim().startsWith(`${name}=`))
       ?.split('=')[1],
-  getLocaleStorage: (name: string) => localStorage.getItem(name),
-  getSessionStorage: (name: string) => sessionStorage.getItem(name),
+  getLocaleStorage: TREE_SHAKE_STORAGE_LOCAL_STORAGE
+    ? undefined
+    : (name) => localStorage.getItem(name),
+  getSessionStorage: TREE_SHAKE_STORAGE_SESSION_STORAGE
+    ? undefined
+    : (name) => sessionStorage.getItem(name),
   isCookieEnabled: true,
   setCookieString: (_name, cookie) => {
     // oxlint-disable-next-line unicorn/no-document-cookie -- set cookie fallback
     document.cookie = cookie;
   },
-  setSessionStorage: (name, value) => sessionStorage.setItem(name, value),
-  setLocaleStorage: (name, value) => localStorage.setItem(name, value),
+  setSessionStorage: TREE_SHAKE_STORAGE_SESSION_STORAGE
+    ? undefined
+    : (name, value) => sessionStorage.setItem(name, value),
+  setLocaleStorage: TREE_SHAKE_STORAGE_LOCAL_STORAGE
+    ? undefined
+    : (name, value) => localStorage.setItem(name, value),
 };
 
 /**

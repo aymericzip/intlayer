@@ -43,6 +43,25 @@ describe('getConfigEnvVars: live sync', () => {
   });
 });
 
+describe('getConfigEnvVars: locale storage', () => {
+  it('emits both states, so bundlers can fold every test', () => {
+    const envVars = getConfigEnvVars({
+      routing: {
+        mode: 'prefix-no-default',
+        storage: { cookies: [{ name: 'INTLAYER_LOCALE' }], headers: [] },
+      },
+      editor: {},
+    } as unknown as Parameters<typeof getConfigEnvVars>[0]);
+
+    expect(envVars).toMatchObject({
+      INTLAYER_ROUTING_STORAGE_COOKIES: 'true',
+      INTLAYER_ROUTING_STORAGE_LOCALSTORAGE: 'false',
+      INTLAYER_ROUTING_STORAGE_SESSIONSTORAGE: 'false',
+      INTLAYER_ROUTING_STORAGE_HEADERS: 'false',
+    });
+  });
+});
+
 describe('getConfigEnvVars: base path', () => {
   const getBasePathEnvVar = (basePath: string | undefined) =>
     getConfigEnvVars({
