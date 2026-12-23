@@ -1,15 +1,12 @@
 import { createRequire } from 'node:module';
 import { posix } from 'node:path';
-import { IMPORT_MODE } from '@intlayer/config/defaultValues';
 import {
   buildDictionaryPreloadRuntime,
   resolveDynamicReadModuleId,
   resolvePreloadModuleId,
 } from '@intlayer/config/dictionaryPreload';
 import { normalizePath } from '@intlayer/config/utils';
-import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { Dictionary } from '@intlayer/types/dictionary';
 import MagicString from 'magic-string';
 import type { Plugin } from 'vite';
 import {
@@ -28,6 +25,7 @@ import {
   getStaticImportSpecifier,
   isEstreeNode,
 } from './estreeImports';
+import { createDynamicDictionariesCheck } from './hasDynamicDictionaries';
 
 export { DICTIONARY_PRELOAD_RUNTIME_ID } from './dictionaryChunks';
 export {
@@ -312,24 +310,7 @@ export const intlayerAwaitPreloads = (
   /** Imported module ids, indexed by their marker. */
   const targetIds: string[] = [];
   const targetIndexById = new Map<string, number>();
-  let hasDynamicDictionaries: boolean | undefined;
-
-  /** Built on first use: the import modes need the dictionaries on disk. */
-  const getHasDynamicDictionaries = (): boolean => {
-    if (hasDynamicDictionaries !== undefined) return hasDynamicDictionaries;
-
-    const configuredImportMode =
-      intlayerConfig.dictionary?.importMode ?? IMPORT_MODE;
-
-    hasDynamicDictionaries = (
-      Object.values(getDictionaries(intlayerConfig)) as Dictionary[]
-    ).some(
-      (dictionary) =>
-        (dictionary.importMode ?? configuredImportMode) === 'dynamic'
-    );
-
-    return hasDynamicDictionaries;
-  };
+  const hasDynamicDictionaries = createDynamicDictionariesCheck(intlayerConfig);
 
   return {
     name: 'vite-intlayer-await-preloads-plugin',
@@ -360,7 +341,7 @@ export const intlayerAwaitPreloads = (
           return null;
         }
 
-        if (!getHasDynamicDictionaries()) return null;
+        if (!hasDynamicDictionaries()) return null;
 
         let program: unknown;
         try {

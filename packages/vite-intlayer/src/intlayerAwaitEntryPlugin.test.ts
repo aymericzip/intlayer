@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { parseSync, type Plugin } from 'vite';
 import type { BundleChunk } from './dictionaryChunks';
@@ -8,6 +8,17 @@ import {
   shouldAwaitStartupDictionaries,
   supportsTopLevelAwait,
 } from './intlayerAwaitEntryPlugin';
+
+const dictionaries = vi.hoisted(() => ({
+  current: { home: { key: 'home', importMode: 'dynamic' } } as Record<
+    string,
+    { key: string; importMode?: string }
+  >,
+}));
+
+vi.mock('@intlayer/entry', () => ({
+  getDictionaries: () => dictionaries.current,
+}));
 
 const dynamicDictionariesDir = '/app/.intlayer/dynamic_dictionary';
 const entryModuleId = '/app/src/main.ts';
@@ -117,6 +128,12 @@ describe('shouldAwaitStartupDictionaries', () => {
 });
 
 describe('intlayerAwaitEntry', () => {
+  const dynamicDictionaries = dictionaries.current;
+
+  afterEach(() => {
+    dictionaries.current = dynamicDictionaries;
+  });
+
   const renderChunk = (code: string, binding: string): string => {
     const plugin = intlayerAwaitEntry(intlayerConfig);
     const chunks = createChunks(binding);
@@ -161,6 +178,20 @@ describe('intlayerAwaitEntry', () => {
     expect(result?.code.includes('enable-startup-loads') ?? false).toBe(
       isEnabled
     );
+  });
+
+  it('adds nothing when no dictionary loads dynamically', async () => {
+    dictionaries.current = { home: { key: 'home', importMode: 'static' } };
+    const plugin = intlayerAwaitEntry(intlayerConfig);
+
+    expect(await transformEntry(plugin, '/app/index.html')).toBeNull();
+    expect(
+      (plugin.transform as unknown as { handler: Hook }).handler(
+        'export {};',
+        '/app/node_modules/lit-intlayer/dist/esm/client/index.mjs',
+        {}
+      )
+    ).toBeNull();
   });
 
   it('drops the wait of an entry module wrapped in a function', () => {

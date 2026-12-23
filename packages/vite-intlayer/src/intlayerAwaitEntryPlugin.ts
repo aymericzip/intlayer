@@ -10,6 +10,7 @@ import {
   toPosixModuleId,
 } from './dictionaryChunks';
 import type { EstreeNode } from './estreeImports';
+import { createDynamicDictionariesCheck } from './hasDynamicDictionaries';
 import { getDirectivePrologueEnd } from './intlayerAwaitPreloadsPlugin';
 
 /** Local name the runtime is imported under in a page's entry module. */
@@ -128,7 +129,8 @@ export const shouldAwaitStartupDictionaries = (
  * entry module of each HTML page awaits the loads its static imports started,
  * which `intlayerHtmlPreload` requested from the HTML, then runs as written.
  *
- * Client production builds only, and only for targets that support a top-level
+ * Client production builds only, only when a dictionary loads dynamically (the
+ * runtime would be dead weight otherwise), and only for targets that support a top-level
  * `await`. Collections and variants are awaited too, once `intlayerPreloadReads`
  * registered what the page reads of them.
  *
@@ -137,6 +139,7 @@ export const shouldAwaitStartupDictionaries = (
 export const intlayerAwaitEntry = (intlayerConfig: IntlayerConfig): Plugin => {
   /** Modules the HTML pages load through `<script type="module">`. */
   const entryModuleIds = new Set<string>();
+  const hasDynamicDictionaries = createDynamicDictionariesCheck(intlayerConfig);
   let isSupported = false;
 
   return {
@@ -187,19 +190,21 @@ export const intlayerAwaitEntry = (intlayerConfig: IntlayerConfig): Plugin => {
       handler(code, moduleId, options) {
         if (options?.ssr) return null;
 
-        if (
+        const isNotifyingBinding =
           isSupported &&
           NOTIFYING_BINDING_PATTERN.test(toPosixModuleId(moduleId)) &&
-          ES_MODULE_PATTERN.test(moduleId)
-        ) {
+          ES_MODULE_PATTERN.test(moduleId);
+
+        if (!isNotifyingBinding && !entryModuleIds.has(moduleId)) return null;
+        if (!hasDynamicDictionaries()) return null;
+
+        if (isNotifyingBinding) {
           // Appended, so the source map stays valid
           return {
             code: `${code}\nimport '${ENABLE_STARTUP_LOADS_ID}';\n`,
             map: null,
           };
         }
-
-        if (!entryModuleIds.has(moduleId)) return null;
 
         let program: EstreeNode;
         try {
