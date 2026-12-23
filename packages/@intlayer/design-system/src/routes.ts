@@ -12,8 +12,7 @@ export const Backend_Origin = ((import.meta as any).env?.VITE_BACKEND_URL ||
   'https://back.intlayer.org') as 'https://back.intlayer.org';
 export const Showcase_Origin = 'https://showcase.intlayer.org' as const;
 export const Mcp_Origin = 'https://mcp.intlayer.org' as const;
-export const Marketplace_Origin = ((import.meta as any).env
-  ?.VITE_MARKETPLACE_URL ||
+export const Marketplace_Origin = ((import.meta as any).env?.VITE_SITE_URL ||
   'https://marketplace.intlayer.org') as 'https://marketplace.intlayer.org';
 
 // ============================================================
@@ -24,6 +23,10 @@ export const Marketplace_Reviewer_Path = '/$reviewerId' as const;
 export const Marketplace_Dashboard_Path = '/dashboard' as const;
 export const Marketplace_Dashboard_Mission_Path =
   '/dashboard/mission/$missionId' as const;
+export const Marketplace_Admin_Path = '/admin' as const;
+export const Marketplace_Admin_Reviewers_Path = '/admin/reviewers' as const;
+export const Marketplace_Admin_Reviewer_Path =
+  '/admin/reviewers/$reviewerId' as const;
 
 export const getMarketplaceReviewerRoute = (reviewerId: string) =>
   `/${reviewerId}` as const;
@@ -36,6 +39,8 @@ export const getMarketplaceMissionRoute = (missionId: string) =>
 export const Marketplace_Root = Marketplace_Origin;
 export const Marketplace_Dashboard =
   `${Marketplace_Origin}${Marketplace_Dashboard_Path}` as const;
+export const Marketplace_Admin_Reviewers =
+  `${Marketplace_Origin}${Marketplace_Admin_Reviewers_Path}` as const;
 export const getMarketplaceReviewerUrl = (reviewerId: string) =>
   `${Marketplace_Origin}/${reviewerId}` as const;
 export const getMarketplaceMissionUrl = (missionId: string) =>

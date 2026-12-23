@@ -22,14 +22,6 @@ import {
   getMagicLinkSubject,
 } from '@emails/MagicLinkEmail';
 import {
-  createMissionRequestedClientEmail,
-  getMissionRequestedClientSubject,
-} from '@emails/MissionRequestedClientEmail';
-import {
-  createMissionRequestedReviewerEmail,
-  getMissionRequestedReviewerSubject,
-} from '@emails/MissionRequestedReviewerEmail';
-import {
   createOAuthTokenCreatedEmail,
   getOAuthTokenCreatedSubject,
 } from '@emails/OAuthTokenCreatedEmail';
@@ -45,13 +37,6 @@ import {
   createResetPasswordEmail,
   getResetPasswordSubject,
 } from '@emails/ResetUserPassword';
-import { createReviewerApplicationEmail } from '@emails/ReviewerApplicationEmail';
-import {
-  createReviewerApprovedEmail,
-  getReviewerApprovedSubject,
-} from '@emails/ReviewerApprovedEmail';
-import { ReviewerContactEmail } from '@emails/ReviewerContactEmail';
-import { ShowcaseProjectSubmittedEmail } from '@emails/ShowcaseProjectSubmittedEmail';
 import {
   createSubscriptionPaymentCancellationEmail,
   getSubscriptionPaymentCancellationSubject,
@@ -193,30 +178,6 @@ const getEmailComponents = (locale?: Locale) => {
     oAuthTokenCreated: {
       template: createOAuthTokenCreatedEmail(emailLocale),
       subject: getOAuthTokenCreatedSubject(emailLocale),
-    },
-    missionRequestedClient: {
-      template: createMissionRequestedClientEmail(emailLocale),
-      subject: getMissionRequestedClientSubject(emailLocale),
-    },
-    missionRequestedReviewer: {
-      template: createMissionRequestedReviewerEmail(emailLocale),
-      subject: getMissionRequestedReviewerSubject(emailLocale),
-    },
-    reviewerApplication: {
-      template: createReviewerApplicationEmail(emailLocale),
-      subject: 'New reviewer application on Intlayer',
-    },
-    reviewerApproved: {
-      template: createReviewerApprovedEmail(emailLocale),
-      subject: getReviewerApprovedSubject(emailLocale),
-    },
-    reviewerContactInquiry: {
-      template: ReviewerContactEmail,
-      subject: 'New message from a client — Intlayer',
-    },
-    showcaseProjectSubmitted: {
-      template: ShowcaseProjectSubmittedEmail,
-      subject: 'New showcase project submitted — Intlayer',
     },
     blogCommentSubmitted: {
       template: BlogCommentSubmittedEmail,

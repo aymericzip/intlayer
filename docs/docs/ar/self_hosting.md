@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "استضافة Intlayer ذاتيًا عبر Docker"
 description: "شغّل Intlayer على بنيتك التحتية: تطبيق سطح مكتب، أو حاوية Docker متكاملة، أو مجموعة Docker Compose، دون حساب سحابي."
@@ -434,7 +434,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                 |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | مفتاح الوصول لـ MinIO                                                       |
 
-تتلقى خدمة `app` في Compose أيضًا `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: يصل المتصفح إلى واجهة برمجة التطبيقات على `localhost:3100`، ولكن العرض من جانب الخادم يتم داخل شبكة Compose ولذلك يجب استخدام اسم الخدمة.
+تشارك خدمة `app` في Compose شبكة خدمة `backend` (`network_mode: service:backend`): يصل العرض من جانب الخادم إلى واجهة برمجة التطبيقات على `localhost:3100`، تمامًا مثل المتصفح. لذلك تنشر خدمة `backend` منفذ لوحة التحكم، ويجب إعادة إنشاء `app` في كل مرة يُعاد فيها إنشاء `backend` (`docker compose up -d --force-recreate app`).
 
 ### النطاق المخصص
 

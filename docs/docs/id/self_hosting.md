@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Self-host Intlayer dengan Docker"
 description: "Jalankan Intlayer di infrastruktur Anda sendiri: aplikasi desktop, container Docker all-in-one, atau stack Docker Compose, tanpa akun cloud."
@@ -434,7 +434,7 @@ Variabel ini diatur oleh image (all-in-one) atau oleh file compose, dan hanya pe
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Nama bucket                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | Kunci akses MinIO                                                             |
 
-Layanan Compose `app` juga menerima `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: browser menjangkau API di `localhost:3100`, tetapi rendering sisi server berjalan di dalam jaringan Compose sehingga harus menggunakan nama layanan.
+Layanan Compose `app` berbagi jaringan dengan layanan `backend` (`network_mode: service:backend`): rendering sisi server menjangkau API di `localhost:3100`, sama seperti browser. Karena itu port dashboard dipublikasikan oleh `backend`, dan `app` harus dibuat ulang setiap kali `backend` dibuat ulang (`docker compose up -d --force-recreate app`).
 
 ### Domain kustom
 

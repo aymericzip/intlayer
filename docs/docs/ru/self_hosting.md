@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Самостоятельный хостинг Intlayer в Docker"
 description: "Запускайте Intlayer на своей инфраструктуре: десктопное приложение, единый Docker-контейнер или стек Docker Compose, без облачного аккаунта."
@@ -434,7 +434,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-Служба `app` в Compose дополнительно получает `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: браузер обращается к API через `localhost:3100`, но SSR выполняется внутри сети Compose и должен использовать имя службы.
+Служба `app` в Compose использует сеть службы `backend` (`network_mode: service:backend`): SSR обращается к API через `localhost:3100`, как и браузер. Поэтому порт дашборда публикует `backend`, а `app` нужно пересоздавать каждый раз, когда пересоздаётся `backend` (`docker compose up -d --force-recreate app`).
 
 ### Пользовательский домен
 

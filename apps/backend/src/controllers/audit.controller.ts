@@ -68,12 +68,30 @@ export const auditGetHandler = async (
 
   res.raw.write(': connected\n\n');
 
-  const { url: targetUrl, refresh } = req.query as {
+  const {
+    url: targetUrl,
+    refresh,
+    screenshot,
+  } = req.query as {
     url?: string;
     refresh?: string;
+    screenshot?: string;
   };
-  const isRefreshRequested = refresh === 'true' || refresh === '1';
+  const isScreenshotRequested = screenshot === 'true' || screenshot === '1';
+  // A screenshot needs a fresh page load: the cache does not keep one
+  const isRefreshRequested =
+    isScreenshotRequested || refresh === 'true' || refresh === '1';
   const scoreTracker = createScoreTracker();
+
+  // Screenshots load every image and font: signed-in users only
+  if (isScreenshotRequested && !req.session?.user) {
+    sendSSE(res, {
+      status: 'error',
+      globalError: 'Sign in to take a screenshot',
+    });
+    res.raw.end();
+    return;
+  }
 
   if (!targetUrl) {
     sendSSE(res, { status: 'error', globalError: 'Missing URL parameter' });
@@ -130,10 +148,24 @@ export const auditGetHandler = async (
   });
 
   try {
-    const { events } = await runSingleAudit(targetUrl, (event) => {
-      const trackedEvent = scoreTracker.track(event);
-      if (!aborted) sendSSE(res, trackedEvent);
-    });
+    const { events } = await runSingleAudit(
+      targetUrl,
+      (event) => {
+        const trackedEvent = scoreTracker.track(event);
+        if (!aborted) sendSSE(res, trackedEvent);
+      },
+      {
+        onScreenshot: isScreenshotRequested
+          ? (screenshotBuffer) => {
+              if (!aborted) {
+                sendSSE(res, {
+                  screenshot: screenshotBuffer.toString('base64'),
+                });
+              }
+            }
+          : undefined,
+      }
+    );
 
     await setCachedAudit(parsedUrl.href, events);
     await saveAuditHostScan(

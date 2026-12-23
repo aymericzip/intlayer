@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Docker로 Intlayer 셀프 호스팅"
 description: "데스크톱 앱, 올인원 Docker 컨테이너, Docker Compose 스택으로 클라우드 계정 없이 자체 인프라에서 Intlayer를 운영하세요."
@@ -434,7 +434,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-Compose `app` 서비스는 추가로 `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`을 받습니다: 브라우저는 `localhost:3100`에서 API에 연결하지만 서버 측 렌더링은 Compose 네트워크 내부에서 실행되므로 서비스 이름을 사용해야 합니다.
+Compose `app` 서비스는 `backend` 서비스의 네트워크를 공유합니다(`network_mode: service:backend`): 서버 측 렌더링은 브라우저와 마찬가지로 `localhost:3100`에서 API에 연결합니다. 따라서 대시보드 포트는 `backend`가 게시하며, `backend`를 다시 만들 때마다 `app`도 다시 만들어야 합니다(`docker compose up -d --force-recreate app`).
 
 ### 사용자 지정 도메인
 

@@ -23,6 +23,7 @@ export const auditRoute = scanContract.prefix;
 export const auditRouter = async (fastify: FastifyInstance) => {
   registerContractRoutes(fastify, scanContract, {
     scan: auditGetHandler,
+    // Signed in only (checked in the handler): each call starts a browser
     getTechnologyUsage: getTechnologyUsageHandler,
     getScannedHosts: getScannedHostsHandler,
     getScannedHost: getScannedHostHandler,

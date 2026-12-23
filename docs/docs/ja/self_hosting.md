@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Docker で Intlayer をセルフホストする"
 description: "デスクトップアプリ、オールインワンの Docker コンテナ、Docker Compose スタックとして、クラウドアカウントなしで自前のインフラ上で Intlayer を運用します。"
@@ -434,7 +434,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-Compose の `app` サービスは追加で `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100` を受け取ります: ブラウザは `localhost:3100` で API にアクセスしますが、サーバーサイドレンダリングは Compose ネットワーク内で実行されるため、サービス名を使用する必要があります。
+Compose の `app` サービスは `backend` サービスのネットワークを共有します (`network_mode: service:backend`): サーバーサイドレンダリングはブラウザと同じく `localhost:3100` で API にアクセスします。そのためダッシュボードのポートは `backend` が公開し、`backend` を再作成するたびに `app` も再作成する必要があります (`docker compose up -d --force-recreate app`)。
 
 ### カスタムドメイン
 

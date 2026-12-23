@@ -10,6 +10,7 @@ import {
   pushDictionaries,
   updateDictionary,
 } from '@controllers/dictionary.controller';
+import { countDictionaryWords } from '@controllers/dictionaryWordCount.controller';
 import { dictionaryContract } from '@intlayer/backend-contract/dictionary';
 import { registerContractRoutes } from '@utils/contract/registerContractRoutes';
 import type { FastifyInstance } from 'fastify';
@@ -28,5 +29,6 @@ export const dictionaryRouter = async (fastify: FastifyInstance) => {
     updateDictionary,
     deleteDictionary,
     deleteDictionaries,
+    countDictionaryWords,
   });
 };

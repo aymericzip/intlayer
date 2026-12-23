@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "使用 Docker 自托管 Intlayer"
 description: "在自己的基础设施上运行 Intlayer：桌面应用、一体化 Docker 容器或 Docker Compose 部署，无需云端账号。"
@@ -434,7 +434,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-在 Compose 模式下，`app` 服务还会额外注入 `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`：浏览器在宿主机上通过 `localhost:3100` 访问 API，但前端的服务端渲染（SSR）在容器内网运行，必须通过服务名通信。
+在 Compose 模式下，`app` 服务共享 `backend` 服务的网络（`network_mode: service:backend`）：服务端渲染（SSR）与浏览器一样通过 `localhost:3100` 访问 API。因此仪表盘端口由 `backend` 发布，并且每次重新创建 `backend` 时也必须重新创建 `app`（`docker compose up -d --force-recreate app`）。
 
 ### 自定义域名
 

@@ -1,5 +1,3 @@
-import type { TranslationMissionAPI } from '@intlayer/backend-contract/reviewer';
-import { useUpdateMissionStatus } from '@intlayer/design-system/api';
 import { Badge, type BadgeColor } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
@@ -7,7 +5,9 @@ import { Marketplace_Dashboard_Mission_Path } from '@intlayer/design-system/rout
 import { MessageSquare } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import type { TranslationMissionAPI } from '#/types/reviewer';
 import { Link } from '#components/Link/Link';
+import { useUpdateMissionStatus } from '#hooks/useReviewerAPI';
 
 type ReviewerMissionListProps = {
   missions: TranslationMissionAPI[];

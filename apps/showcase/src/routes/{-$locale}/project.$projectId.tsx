@@ -1,4 +1,3 @@
-import { getIntlayerAPI } from '@intlayer/api';
 import {
   Showcase_Root_Path,
   Website_Home,
@@ -10,26 +9,23 @@ import { useIntlayer } from 'react-intlayer';
 import { ProjectFocus } from '#/components/ProjectFocus/ProjectFocus';
 import { ShowcaseHeader } from '#/components/ShowcaseHeader';
 import { getOgImageUrl } from '#/lib/site';
+import { getShowcaseProject } from '#/serverFunctions/getShowcaseProject';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
 import { getAbsoluteUrl, getHreflangLinks } from '#/utils/seo';
 import { Link } from '#components/Link/Link';
 
 export const Route = createFileRoute('/{-$locale}/project/$projectId')({
   /**
-   * Fetches the project from the backend.
-   * A backend failure must not turn the page into a 500 - during prerendering
+   * Loads the project from the showcase database.
+   * A database failure must not turn the page into a 500 - during prerendering
    * it would abort the whole build - so it degrades to the "project not found"
    * state instead.
    */
   loader: async ({ params }) => {
     try {
-      const projectResponse =
-        await getIntlayerAPI().showcaseProject.getShowcaseProjectById(
-          params.projectId
-        );
-
-      const project = (projectResponse.data ??
-        null) as unknown as ShowcaseProject | null;
+      const project: ShowcaseProject | null = await getShowcaseProject({
+        data: params.projectId,
+      });
 
       return { project };
     } catch (error) {

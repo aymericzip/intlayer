@@ -1,6 +1,6 @@
-import type { PriceDistributionData } from '@intlayer/backend-contract/reviewer';
 import type { FC } from 'react';
 import { useCallback, useId } from 'react';
+import type { PriceDistributionData } from '#/types/reviewer';
 
 type PriceRangeSliderProps = {
   globalMin: number;

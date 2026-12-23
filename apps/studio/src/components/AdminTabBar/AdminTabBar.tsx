@@ -6,9 +6,9 @@ import {
   App_Admin_Organizations_Path,
   App_Admin_Projects_Path,
   App_Admin_PromoCodes_Path,
-  App_Admin_Reviewers_Path,
   App_Admin_Scans_Path,
   App_Admin_Users_Path,
+  Marketplace_Admin_Reviewers,
 } from '@intlayer/design-system/routes';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
@@ -96,7 +96,8 @@ export const AdminTabBar: FC<AdminTabBarProps> = ({ className }) => {
     },
     {
       key: 'reviewers',
-      href: App_Admin_Reviewers_Path,
+      // Reviewer applications are managed in the marketplace app
+      href: Marketplace_Admin_Reviewers,
       icon: Languages,
       label: navigation.management.reviewers.label.value,
       title: navigation.management.reviewers.title,

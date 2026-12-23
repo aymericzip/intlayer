@@ -1,13 +1,12 @@
-import type { ResponseData } from '@intlayer/backend-contract/responseData';
-import type { ReviewerMessageAPI } from '@intlayer/backend-contract/reviewer';
-import {
-  useGetChatHistory,
-  useIntlayerOAuth,
-  useSendReviewerMessage,
-} from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Send } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
+import type { ResponseData, ReviewerMessageAPI } from '#/types/reviewer';
+import {
+  getChatStreamUrl,
+  useGetChatHistory,
+  useSendReviewerMessage,
+} from '#hooks/useReviewerAPI';
 
 type ReviewerChatProps = {
   missionId: string;
@@ -36,7 +35,6 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
 }) => {
   const { data } = useGetChatHistory(missionId);
   const { mutate: sendMessage, isPending } = useSendReviewerMessage();
-  const intlayerOAuth = useIntlayerOAuth();
   const [content, setContent] = useState('');
   const [liveMessages, setLiveMessages] = useState<ReviewerMessageAPI[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -53,8 +51,7 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
   }, [history]);
 
   useEffect(() => {
-    const url = intlayerOAuth.reviewer.getChatStreamUrl(missionId);
-    const es = new EventSource(url, { withCredentials: true });
+    const es = new EventSource(getChatStreamUrl(missionId));
 
     es.onmessage = (event) => {
       try {

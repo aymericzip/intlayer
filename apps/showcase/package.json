@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@intlayer/api": "workspace:*",
+    "@intlayer/backend-contract": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/design-system": "workspace:*",
@@ -47,6 +48,7 @@
     "fuse.js": "7.5.0",
     "intlayer": "workspace:*",
     "lucide-react": "1.95.0",
+    "mongodb": "7.10.1",
     "nitro": "latest",
     "posthog-js": "^1.467.2",
     "react": "19.3.1",

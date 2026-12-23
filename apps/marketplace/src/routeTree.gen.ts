@@ -18,11 +18,30 @@ import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$local
 import { Route as Char123LocaleChar125SplatRouteImport } from './routes/{-$locale}/$'
 import { Route as Char123LocaleChar125ReviewerIdRouteImport } from './routes/{-$locale}/$reviewerId'
 import { Route as Char123LocaleChar125404RouteImport } from './routes/{-$locale}/404'
+import { Route as ApiAdminReviewersRouteImport } from './routes/api/admin/reviewers'
+import { Route as ApiMissionsIndexRouteImport } from './routes/api/missions/index'
+import { Route as ApiMissionsEstimateRouteImport } from './routes/api/missions/estimate'
+import { Route as ApiReviewersIndexRouteImport } from './routes/api/reviewers/index'
+import { Route as ApiReviewersPriceDistributionRouteImport } from './routes/api/reviewers/price-distribution'
 import { Route as Char123LocaleChar125DashboardIndexRouteImport } from './routes/{-$locale}/dashboard/index'
 import { Route as Char123LocaleChar125FindReviewerIndexRouteImport } from './routes/{-$locale}/find-reviewer/index'
 import { Route as Char123LocaleChar125FindReviewerReviewerIdRouteImport } from './routes/{-$locale}/find-reviewer/$reviewerId'
+import { Route as ApiMissionsMissionIdIndexRouteImport } from './routes/api/missions/$missionId/index'
+import { Route as ApiMissionsMissionIdReviewRouteImport } from './routes/api/missions/$missionId/review'
+import { Route as ApiMissionsMissionIdStatusRouteImport } from './routes/api/missions/$missionId/status'
+import { Route as ApiPicturesReviewerIdKindRouteImport } from './routes/api/pictures/$reviewerId/$kind'
+import { Route as ApiReviewersReviewerIdIndexRouteImport } from './routes/api/reviewers/$reviewerId/index'
+import { Route as ApiReviewersReviewerIdContactRouteImport } from './routes/api/reviewers/$reviewerId/contact'
+import { Route as ApiReviewersReviewerIdReviewsRouteImport } from './routes/api/reviewers/$reviewerId/reviews'
+import { Route as ApiReviewersReviewerIdValidateRouteImport } from './routes/api/reviewers/$reviewerId/validate'
+import { Route as ApiReviewersMeIndexRouteImport } from './routes/api/reviewers/me/index'
+import { Route as Char123LocaleChar125AdminReviewersIndexRouteImport } from './routes/{-$locale}/admin/reviewers/index'
+import { Route as Char123LocaleChar125AdminReviewersReviewerIdRouteImport } from './routes/{-$locale}/admin/reviewers/$reviewerId'
 import { Route as Char123LocaleChar125DashboardMissionMissionIdRouteImport } from './routes/{-$locale}/dashboard/mission.$missionId'
 import { Route as Char123LocaleChar125FindReviewerDashboardIndexRouteImport } from './routes/{-$locale}/find-reviewer/dashboard/index'
+import { Route as ApiMissionsMissionIdChatIndexRouteImport } from './routes/api/missions/$missionId/chat/index'
+import { Route as ApiMissionsMissionIdChatStreamRouteImport } from './routes/api/missions/$missionId/chat/stream'
+import { Route as ApiReviewersMePictureKindRouteImport } from './routes/api/reviewers/me/picture/$kind'
 import { Route as Char123LocaleChar125FindReviewerDashboardMissionMissionIdRouteImport } from './routes/{-$locale}/find-reviewer/dashboard/mission.$missionId'
 
 const HealthzRoute = HealthzRouteImport.update({
@@ -74,6 +93,32 @@ const Char123LocaleChar125404Route = Char123LocaleChar125404RouteImport.update({
   path: '/404',
   getParentRoute: () => Char123LocaleChar125RouteRoute,
 } as any)
+const ApiAdminReviewersRoute = ApiAdminReviewersRouteImport.update({
+  id: '/api/admin/reviewers',
+  path: '/api/admin/reviewers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMissionsIndexRoute = ApiMissionsIndexRouteImport.update({
+  id: '/api/missions/',
+  path: '/api/missions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMissionsEstimateRoute = ApiMissionsEstimateRouteImport.update({
+  id: '/api/missions/estimate',
+  path: '/api/missions/estimate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReviewersIndexRoute = ApiReviewersIndexRouteImport.update({
+  id: '/api/reviewers/',
+  path: '/api/reviewers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReviewersPriceDistributionRoute =
+  ApiReviewersPriceDistributionRouteImport.update({
+    id: '/api/reviewers/price-distribution',
+    path: '/api/reviewers/price-distribution',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const Char123LocaleChar125DashboardIndexRoute =
   Char123LocaleChar125DashboardIndexRouteImport.update({
     id: '/dashboard/',
@@ -92,6 +137,71 @@ const Char123LocaleChar125FindReviewerReviewerIdRoute =
     path: '/find-reviewer/$reviewerId',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const ApiMissionsMissionIdIndexRoute =
+  ApiMissionsMissionIdIndexRouteImport.update({
+    id: '/api/missions/$missionId/',
+    path: '/api/missions/$missionId/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMissionsMissionIdReviewRoute =
+  ApiMissionsMissionIdReviewRouteImport.update({
+    id: '/api/missions/$missionId/review',
+    path: '/api/missions/$missionId/review',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMissionsMissionIdStatusRoute =
+  ApiMissionsMissionIdStatusRouteImport.update({
+    id: '/api/missions/$missionId/status',
+    path: '/api/missions/$missionId/status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPicturesReviewerIdKindRoute =
+  ApiPicturesReviewerIdKindRouteImport.update({
+    id: '/api/pictures/$reviewerId/$kind',
+    path: '/api/pictures/$reviewerId/$kind',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReviewersReviewerIdIndexRoute =
+  ApiReviewersReviewerIdIndexRouteImport.update({
+    id: '/api/reviewers/$reviewerId/',
+    path: '/api/reviewers/$reviewerId/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReviewersReviewerIdContactRoute =
+  ApiReviewersReviewerIdContactRouteImport.update({
+    id: '/api/reviewers/$reviewerId/contact',
+    path: '/api/reviewers/$reviewerId/contact',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReviewersReviewerIdReviewsRoute =
+  ApiReviewersReviewerIdReviewsRouteImport.update({
+    id: '/api/reviewers/$reviewerId/reviews',
+    path: '/api/reviewers/$reviewerId/reviews',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReviewersReviewerIdValidateRoute =
+  ApiReviewersReviewerIdValidateRouteImport.update({
+    id: '/api/reviewers/$reviewerId/validate',
+    path: '/api/reviewers/$reviewerId/validate',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReviewersMeIndexRoute = ApiReviewersMeIndexRouteImport.update({
+  id: '/api/reviewers/me/',
+  path: '/api/reviewers/me/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char123LocaleChar125AdminReviewersIndexRoute =
+  Char123LocaleChar125AdminReviewersIndexRouteImport.update({
+    id: '/admin/reviewers/',
+    path: '/admin/reviewers/',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const Char123LocaleChar125AdminReviewersReviewerIdRoute =
+  Char123LocaleChar125AdminReviewersReviewerIdRouteImport.update({
+    id: '/admin/reviewers/$reviewerId',
+    path: '/admin/reviewers/$reviewerId',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
 const Char123LocaleChar125DashboardMissionMissionIdRoute =
   Char123LocaleChar125DashboardMissionMissionIdRouteImport.update({
     id: '/dashboard/mission/$missionId',
@@ -103,6 +213,24 @@ const Char123LocaleChar125FindReviewerDashboardIndexRoute =
     id: '/find-reviewer/dashboard/',
     path: '/find-reviewer/dashboard/',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const ApiMissionsMissionIdChatIndexRoute =
+  ApiMissionsMissionIdChatIndexRouteImport.update({
+    id: '/api/missions/$missionId/chat/',
+    path: '/api/missions/$missionId/chat/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMissionsMissionIdChatStreamRoute =
+  ApiMissionsMissionIdChatStreamRouteImport.update({
+    id: '/api/missions/$missionId/chat/stream',
+    path: '/api/missions/$missionId/chat/stream',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReviewersMePictureKindRoute =
+  ApiReviewersMePictureKindRouteImport.update({
+    id: '/api/reviewers/me/picture/$kind',
+    path: '/api/reviewers/me/picture/$kind',
+    getParentRoute: () => rootRouteImport,
   } as any)
 const Char123LocaleChar125FindReviewerDashboardMissionMissionIdRoute =
   Char123LocaleChar125FindReviewerDashboardMissionMissionIdRouteImport.update({
@@ -121,12 +249,31 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/$reviewerId': typeof Char123LocaleChar125ReviewerIdRoute
   '/{-$locale}/404': typeof Char123LocaleChar125404Route
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/api/admin/reviewers': typeof ApiAdminReviewersRoute
+  '/api/missions/estimate': typeof ApiMissionsEstimateRoute
+  '/api/reviewers/price-distribution': typeof ApiReviewersPriceDistributionRoute
   '/{-$locale}/find-reviewer/$reviewerId': typeof Char123LocaleChar125FindReviewerReviewerIdRoute
+  '/api/missions/': typeof ApiMissionsIndexRoute
+  '/api/reviewers/': typeof ApiReviewersIndexRoute
   '/{-$locale}/dashboard/': typeof Char123LocaleChar125DashboardIndexRoute
   '/{-$locale}/find-reviewer/': typeof Char123LocaleChar125FindReviewerIndexRoute
+  '/api/missions/$missionId/review': typeof ApiMissionsMissionIdReviewRoute
+  '/api/missions/$missionId/status': typeof ApiMissionsMissionIdStatusRoute
+  '/api/pictures/$reviewerId/$kind': typeof ApiPicturesReviewerIdKindRoute
+  '/api/reviewers/$reviewerId/contact': typeof ApiReviewersReviewerIdContactRoute
+  '/api/reviewers/$reviewerId/reviews': typeof ApiReviewersReviewerIdReviewsRoute
+  '/api/reviewers/$reviewerId/validate': typeof ApiReviewersReviewerIdValidateRoute
+  '/{-$locale}/admin/reviewers/$reviewerId': typeof Char123LocaleChar125AdminReviewersReviewerIdRoute
   '/{-$locale}/dashboard/mission/$missionId': typeof Char123LocaleChar125DashboardMissionMissionIdRoute
+  '/api/missions/$missionId/': typeof ApiMissionsMissionIdIndexRoute
+  '/api/reviewers/$reviewerId/': typeof ApiReviewersReviewerIdIndexRoute
+  '/api/reviewers/me/': typeof ApiReviewersMeIndexRoute
+  '/{-$locale}/admin/reviewers/': typeof Char123LocaleChar125AdminReviewersIndexRoute
   '/{-$locale}/find-reviewer/dashboard/': typeof Char123LocaleChar125FindReviewerDashboardIndexRoute
+  '/api/missions/$missionId/chat/stream': typeof ApiMissionsMissionIdChatStreamRoute
+  '/api/reviewers/me/picture/$kind': typeof ApiReviewersMePictureKindRoute
   '/{-$locale}/find-reviewer/dashboard/mission/$missionId': typeof Char123LocaleChar125FindReviewerDashboardMissionMissionIdRoute
+  '/api/missions/$missionId/chat/': typeof ApiMissionsMissionIdChatIndexRoute
 }
 export interface FileRoutesByTo {
   '/healthz': typeof HealthzRoute
@@ -137,12 +284,31 @@ export interface FileRoutesByTo {
   '/{-$locale}/$reviewerId': typeof Char123LocaleChar125ReviewerIdRoute
   '/{-$locale}/404': typeof Char123LocaleChar125404Route
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
+  '/api/admin/reviewers': typeof ApiAdminReviewersRoute
+  '/api/missions/estimate': typeof ApiMissionsEstimateRoute
+  '/api/reviewers/price-distribution': typeof ApiReviewersPriceDistributionRoute
   '/{-$locale}/find-reviewer/$reviewerId': typeof Char123LocaleChar125FindReviewerReviewerIdRoute
+  '/api/missions': typeof ApiMissionsIndexRoute
+  '/api/reviewers': typeof ApiReviewersIndexRoute
   '/{-$locale}/dashboard': typeof Char123LocaleChar125DashboardIndexRoute
   '/{-$locale}/find-reviewer': typeof Char123LocaleChar125FindReviewerIndexRoute
+  '/api/missions/$missionId/review': typeof ApiMissionsMissionIdReviewRoute
+  '/api/missions/$missionId/status': typeof ApiMissionsMissionIdStatusRoute
+  '/api/pictures/$reviewerId/$kind': typeof ApiPicturesReviewerIdKindRoute
+  '/api/reviewers/$reviewerId/contact': typeof ApiReviewersReviewerIdContactRoute
+  '/api/reviewers/$reviewerId/reviews': typeof ApiReviewersReviewerIdReviewsRoute
+  '/api/reviewers/$reviewerId/validate': typeof ApiReviewersReviewerIdValidateRoute
+  '/{-$locale}/admin/reviewers/$reviewerId': typeof Char123LocaleChar125AdminReviewersReviewerIdRoute
   '/{-$locale}/dashboard/mission/$missionId': typeof Char123LocaleChar125DashboardMissionMissionIdRoute
+  '/api/missions/$missionId': typeof ApiMissionsMissionIdIndexRoute
+  '/api/reviewers/$reviewerId': typeof ApiReviewersReviewerIdIndexRoute
+  '/api/reviewers/me': typeof ApiReviewersMeIndexRoute
+  '/{-$locale}/admin/reviewers': typeof Char123LocaleChar125AdminReviewersIndexRoute
   '/{-$locale}/find-reviewer/dashboard': typeof Char123LocaleChar125FindReviewerDashboardIndexRoute
+  '/api/missions/$missionId/chat/stream': typeof ApiMissionsMissionIdChatStreamRoute
+  '/api/reviewers/me/picture/$kind': typeof ApiReviewersMePictureKindRoute
   '/{-$locale}/find-reviewer/dashboard/mission/$missionId': typeof Char123LocaleChar125FindReviewerDashboardMissionMissionIdRoute
+  '/api/missions/$missionId/chat': typeof ApiMissionsMissionIdChatIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -155,12 +321,31 @@ export interface FileRoutesById {
   '/{-$locale}/$reviewerId': typeof Char123LocaleChar125ReviewerIdRoute
   '/{-$locale}/404': typeof Char123LocaleChar125404Route
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/api/admin/reviewers': typeof ApiAdminReviewersRoute
+  '/api/missions/estimate': typeof ApiMissionsEstimateRoute
+  '/api/reviewers/price-distribution': typeof ApiReviewersPriceDistributionRoute
   '/{-$locale}/find-reviewer/$reviewerId': typeof Char123LocaleChar125FindReviewerReviewerIdRoute
+  '/api/missions/': typeof ApiMissionsIndexRoute
+  '/api/reviewers/': typeof ApiReviewersIndexRoute
   '/{-$locale}/dashboard/': typeof Char123LocaleChar125DashboardIndexRoute
   '/{-$locale}/find-reviewer/': typeof Char123LocaleChar125FindReviewerIndexRoute
+  '/api/missions/$missionId/review': typeof ApiMissionsMissionIdReviewRoute
+  '/api/missions/$missionId/status': typeof ApiMissionsMissionIdStatusRoute
+  '/api/pictures/$reviewerId/$kind': typeof ApiPicturesReviewerIdKindRoute
+  '/api/reviewers/$reviewerId/contact': typeof ApiReviewersReviewerIdContactRoute
+  '/api/reviewers/$reviewerId/reviews': typeof ApiReviewersReviewerIdReviewsRoute
+  '/api/reviewers/$reviewerId/validate': typeof ApiReviewersReviewerIdValidateRoute
+  '/{-$locale}/admin/reviewers/$reviewerId': typeof Char123LocaleChar125AdminReviewersReviewerIdRoute
   '/{-$locale}/dashboard/mission/$missionId': typeof Char123LocaleChar125DashboardMissionMissionIdRoute
+  '/api/missions/$missionId/': typeof ApiMissionsMissionIdIndexRoute
+  '/api/reviewers/$reviewerId/': typeof ApiReviewersReviewerIdIndexRoute
+  '/api/reviewers/me/': typeof ApiReviewersMeIndexRoute
+  '/{-$locale}/admin/reviewers/': typeof Char123LocaleChar125AdminReviewersIndexRoute
   '/{-$locale}/find-reviewer/dashboard/': typeof Char123LocaleChar125FindReviewerDashboardIndexRoute
+  '/api/missions/$missionId/chat/stream': typeof ApiMissionsMissionIdChatStreamRoute
+  '/api/reviewers/me/picture/$kind': typeof ApiReviewersMePictureKindRoute
   '/{-$locale}/find-reviewer/dashboard/mission/$missionId': typeof Char123LocaleChar125FindReviewerDashboardMissionMissionIdRoute
+  '/api/missions/$missionId/chat/': typeof ApiMissionsMissionIdChatIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -174,12 +359,31 @@ export interface FileRouteTypes {
     | '/{-$locale}/$reviewerId'
     | '/{-$locale}/404'
     | '/{-$locale}/'
+    | '/api/admin/reviewers'
+    | '/api/missions/estimate'
+    | '/api/reviewers/price-distribution'
     | '/{-$locale}/find-reviewer/$reviewerId'
+    | '/api/missions/'
+    | '/api/reviewers/'
     | '/{-$locale}/dashboard/'
     | '/{-$locale}/find-reviewer/'
+    | '/api/missions/$missionId/review'
+    | '/api/missions/$missionId/status'
+    | '/api/pictures/$reviewerId/$kind'
+    | '/api/reviewers/$reviewerId/contact'
+    | '/api/reviewers/$reviewerId/reviews'
+    | '/api/reviewers/$reviewerId/validate'
+    | '/{-$locale}/admin/reviewers/$reviewerId'
     | '/{-$locale}/dashboard/mission/$missionId'
+    | '/api/missions/$missionId/'
+    | '/api/reviewers/$reviewerId/'
+    | '/api/reviewers/me/'
+    | '/{-$locale}/admin/reviewers/'
     | '/{-$locale}/find-reviewer/dashboard/'
+    | '/api/missions/$missionId/chat/stream'
+    | '/api/reviewers/me/picture/$kind'
     | '/{-$locale}/find-reviewer/dashboard/mission/$missionId'
+    | '/api/missions/$missionId/chat/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/healthz'
@@ -190,12 +394,31 @@ export interface FileRouteTypes {
     | '/{-$locale}/$reviewerId'
     | '/{-$locale}/404'
     | '/{-$locale}'
+    | '/api/admin/reviewers'
+    | '/api/missions/estimate'
+    | '/api/reviewers/price-distribution'
     | '/{-$locale}/find-reviewer/$reviewerId'
+    | '/api/missions'
+    | '/api/reviewers'
     | '/{-$locale}/dashboard'
     | '/{-$locale}/find-reviewer'
+    | '/api/missions/$missionId/review'
+    | '/api/missions/$missionId/status'
+    | '/api/pictures/$reviewerId/$kind'
+    | '/api/reviewers/$reviewerId/contact'
+    | '/api/reviewers/$reviewerId/reviews'
+    | '/api/reviewers/$reviewerId/validate'
+    | '/{-$locale}/admin/reviewers/$reviewerId'
     | '/{-$locale}/dashboard/mission/$missionId'
+    | '/api/missions/$missionId'
+    | '/api/reviewers/$reviewerId'
+    | '/api/reviewers/me'
+    | '/{-$locale}/admin/reviewers'
     | '/{-$locale}/find-reviewer/dashboard'
+    | '/api/missions/$missionId/chat/stream'
+    | '/api/reviewers/me/picture/$kind'
     | '/{-$locale}/find-reviewer/dashboard/mission/$missionId'
+    | '/api/missions/$missionId/chat'
   id:
     | '__root__'
     | '/{-$locale}'
@@ -207,12 +430,31 @@ export interface FileRouteTypes {
     | '/{-$locale}/$reviewerId'
     | '/{-$locale}/404'
     | '/{-$locale}/'
+    | '/api/admin/reviewers'
+    | '/api/missions/estimate'
+    | '/api/reviewers/price-distribution'
     | '/{-$locale}/find-reviewer/$reviewerId'
+    | '/api/missions/'
+    | '/api/reviewers/'
     | '/{-$locale}/dashboard/'
     | '/{-$locale}/find-reviewer/'
+    | '/api/missions/$missionId/review'
+    | '/api/missions/$missionId/status'
+    | '/api/pictures/$reviewerId/$kind'
+    | '/api/reviewers/$reviewerId/contact'
+    | '/api/reviewers/$reviewerId/reviews'
+    | '/api/reviewers/$reviewerId/validate'
+    | '/{-$locale}/admin/reviewers/$reviewerId'
     | '/{-$locale}/dashboard/mission/$missionId'
+    | '/api/missions/$missionId/'
+    | '/api/reviewers/$reviewerId/'
+    | '/api/reviewers/me/'
+    | '/{-$locale}/admin/reviewers/'
     | '/{-$locale}/find-reviewer/dashboard/'
+    | '/api/missions/$missionId/chat/stream'
+    | '/api/reviewers/me/picture/$kind'
     | '/{-$locale}/find-reviewer/dashboard/mission/$missionId'
+    | '/api/missions/$missionId/chat/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -221,6 +463,23 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiOgRoute: typeof ApiOgRoute
+  ApiAdminReviewersRoute: typeof ApiAdminReviewersRoute
+  ApiMissionsEstimateRoute: typeof ApiMissionsEstimateRoute
+  ApiReviewersPriceDistributionRoute: typeof ApiReviewersPriceDistributionRoute
+  ApiMissionsIndexRoute: typeof ApiMissionsIndexRoute
+  ApiReviewersIndexRoute: typeof ApiReviewersIndexRoute
+  ApiMissionsMissionIdReviewRoute: typeof ApiMissionsMissionIdReviewRoute
+  ApiMissionsMissionIdStatusRoute: typeof ApiMissionsMissionIdStatusRoute
+  ApiPicturesReviewerIdKindRoute: typeof ApiPicturesReviewerIdKindRoute
+  ApiReviewersReviewerIdContactRoute: typeof ApiReviewersReviewerIdContactRoute
+  ApiReviewersReviewerIdReviewsRoute: typeof ApiReviewersReviewerIdReviewsRoute
+  ApiReviewersReviewerIdValidateRoute: typeof ApiReviewersReviewerIdValidateRoute
+  ApiMissionsMissionIdIndexRoute: typeof ApiMissionsMissionIdIndexRoute
+  ApiReviewersReviewerIdIndexRoute: typeof ApiReviewersReviewerIdIndexRoute
+  ApiReviewersMeIndexRoute: typeof ApiReviewersMeIndexRoute
+  ApiMissionsMissionIdChatStreamRoute: typeof ApiMissionsMissionIdChatStreamRoute
+  ApiReviewersMePictureKindRoute: typeof ApiReviewersMePictureKindRoute
+  ApiMissionsMissionIdChatIndexRoute: typeof ApiMissionsMissionIdChatIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -288,6 +547,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125404RouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/api/admin/reviewers': {
+      id: '/api/admin/reviewers'
+      path: '/api/admin/reviewers'
+      fullPath: '/api/admin/reviewers'
+      preLoaderRoute: typeof ApiAdminReviewersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/missions/': {
+      id: '/api/missions/'
+      path: '/api/missions'
+      fullPath: '/api/missions/'
+      preLoaderRoute: typeof ApiMissionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/missions/estimate': {
+      id: '/api/missions/estimate'
+      path: '/api/missions/estimate'
+      fullPath: '/api/missions/estimate'
+      preLoaderRoute: typeof ApiMissionsEstimateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviewers/': {
+      id: '/api/reviewers/'
+      path: '/api/reviewers'
+      fullPath: '/api/reviewers/'
+      preLoaderRoute: typeof ApiReviewersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviewers/price-distribution': {
+      id: '/api/reviewers/price-distribution'
+      path: '/api/reviewers/price-distribution'
+      fullPath: '/api/reviewers/price-distribution'
+      preLoaderRoute: typeof ApiReviewersPriceDistributionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/{-$locale}/dashboard/': {
       id: '/{-$locale}/dashboard/'
       path: '/dashboard'
@@ -309,6 +603,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125FindReviewerReviewerIdRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/api/missions/$missionId/': {
+      id: '/api/missions/$missionId/'
+      path: '/api/missions/$missionId'
+      fullPath: '/api/missions/$missionId/'
+      preLoaderRoute: typeof ApiMissionsMissionIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/missions/$missionId/review': {
+      id: '/api/missions/$missionId/review'
+      path: '/api/missions/$missionId/review'
+      fullPath: '/api/missions/$missionId/review'
+      preLoaderRoute: typeof ApiMissionsMissionIdReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/missions/$missionId/status': {
+      id: '/api/missions/$missionId/status'
+      path: '/api/missions/$missionId/status'
+      fullPath: '/api/missions/$missionId/status'
+      preLoaderRoute: typeof ApiMissionsMissionIdStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pictures/$reviewerId/$kind': {
+      id: '/api/pictures/$reviewerId/$kind'
+      path: '/api/pictures/$reviewerId/$kind'
+      fullPath: '/api/pictures/$reviewerId/$kind'
+      preLoaderRoute: typeof ApiPicturesReviewerIdKindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviewers/$reviewerId/': {
+      id: '/api/reviewers/$reviewerId/'
+      path: '/api/reviewers/$reviewerId'
+      fullPath: '/api/reviewers/$reviewerId/'
+      preLoaderRoute: typeof ApiReviewersReviewerIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviewers/$reviewerId/contact': {
+      id: '/api/reviewers/$reviewerId/contact'
+      path: '/api/reviewers/$reviewerId/contact'
+      fullPath: '/api/reviewers/$reviewerId/contact'
+      preLoaderRoute: typeof ApiReviewersReviewerIdContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviewers/$reviewerId/reviews': {
+      id: '/api/reviewers/$reviewerId/reviews'
+      path: '/api/reviewers/$reviewerId/reviews'
+      fullPath: '/api/reviewers/$reviewerId/reviews'
+      preLoaderRoute: typeof ApiReviewersReviewerIdReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviewers/$reviewerId/validate': {
+      id: '/api/reviewers/$reviewerId/validate'
+      path: '/api/reviewers/$reviewerId/validate'
+      fullPath: '/api/reviewers/$reviewerId/validate'
+      preLoaderRoute: typeof ApiReviewersReviewerIdValidateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviewers/me/': {
+      id: '/api/reviewers/me/'
+      path: '/api/reviewers/me'
+      fullPath: '/api/reviewers/me/'
+      preLoaderRoute: typeof ApiReviewersMeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/{-$locale}/admin/reviewers/': {
+      id: '/{-$locale}/admin/reviewers/'
+      path: '/admin/reviewers'
+      fullPath: '/{-$locale}/admin/reviewers/'
+      preLoaderRoute: typeof Char123LocaleChar125AdminReviewersIndexRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/{-$locale}/admin/reviewers/$reviewerId': {
+      id: '/{-$locale}/admin/reviewers/$reviewerId'
+      path: '/admin/reviewers/$reviewerId'
+      fullPath: '/{-$locale}/admin/reviewers/$reviewerId'
+      preLoaderRoute: typeof Char123LocaleChar125AdminReviewersReviewerIdRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
     '/{-$locale}/dashboard/mission/$missionId': {
       id: '/{-$locale}/dashboard/mission/$missionId'
       path: '/dashboard/mission/$missionId'
@@ -322,6 +693,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/{-$locale}/find-reviewer/dashboard/'
       preLoaderRoute: typeof Char123LocaleChar125FindReviewerDashboardIndexRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/api/missions/$missionId/chat/': {
+      id: '/api/missions/$missionId/chat/'
+      path: '/api/missions/$missionId/chat'
+      fullPath: '/api/missions/$missionId/chat/'
+      preLoaderRoute: typeof ApiMissionsMissionIdChatIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/missions/$missionId/chat/stream': {
+      id: '/api/missions/$missionId/chat/stream'
+      path: '/api/missions/$missionId/chat/stream'
+      fullPath: '/api/missions/$missionId/chat/stream'
+      preLoaderRoute: typeof ApiMissionsMissionIdChatStreamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviewers/me/picture/$kind': {
+      id: '/api/reviewers/me/picture/$kind'
+      path: '/api/reviewers/me/picture/$kind'
+      fullPath: '/api/reviewers/me/picture/$kind'
+      preLoaderRoute: typeof ApiReviewersMePictureKindRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/{-$locale}/find-reviewer/dashboard/mission/$missionId': {
       id: '/{-$locale}/find-reviewer/dashboard/mission/$missionId'
@@ -341,7 +733,9 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125FindReviewerReviewerIdRoute: typeof Char123LocaleChar125FindReviewerReviewerIdRoute
   Char123LocaleChar125DashboardIndexRoute: typeof Char123LocaleChar125DashboardIndexRoute
   Char123LocaleChar125FindReviewerIndexRoute: typeof Char123LocaleChar125FindReviewerIndexRoute
+  Char123LocaleChar125AdminReviewersReviewerIdRoute: typeof Char123LocaleChar125AdminReviewersReviewerIdRoute
   Char123LocaleChar125DashboardMissionMissionIdRoute: typeof Char123LocaleChar125DashboardMissionMissionIdRoute
+  Char123LocaleChar125AdminReviewersIndexRoute: typeof Char123LocaleChar125AdminReviewersIndexRoute
   Char123LocaleChar125FindReviewerDashboardIndexRoute: typeof Char123LocaleChar125FindReviewerDashboardIndexRoute
   Char123LocaleChar125FindReviewerDashboardMissionMissionIdRoute: typeof Char123LocaleChar125FindReviewerDashboardMissionMissionIdRoute
 }
@@ -358,8 +752,12 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
       Char123LocaleChar125DashboardIndexRoute,
     Char123LocaleChar125FindReviewerIndexRoute:
       Char123LocaleChar125FindReviewerIndexRoute,
+    Char123LocaleChar125AdminReviewersReviewerIdRoute:
+      Char123LocaleChar125AdminReviewersReviewerIdRoute,
     Char123LocaleChar125DashboardMissionMissionIdRoute:
       Char123LocaleChar125DashboardMissionMissionIdRoute,
+    Char123LocaleChar125AdminReviewersIndexRoute:
+      Char123LocaleChar125AdminReviewersIndexRoute,
     Char123LocaleChar125FindReviewerDashboardIndexRoute:
       Char123LocaleChar125FindReviewerDashboardIndexRoute,
     Char123LocaleChar125FindReviewerDashboardMissionMissionIdRoute:
@@ -377,6 +775,23 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiOgRoute: ApiOgRoute,
+  ApiAdminReviewersRoute: ApiAdminReviewersRoute,
+  ApiMissionsEstimateRoute: ApiMissionsEstimateRoute,
+  ApiReviewersPriceDistributionRoute: ApiReviewersPriceDistributionRoute,
+  ApiMissionsIndexRoute: ApiMissionsIndexRoute,
+  ApiReviewersIndexRoute: ApiReviewersIndexRoute,
+  ApiMissionsMissionIdReviewRoute: ApiMissionsMissionIdReviewRoute,
+  ApiMissionsMissionIdStatusRoute: ApiMissionsMissionIdStatusRoute,
+  ApiPicturesReviewerIdKindRoute: ApiPicturesReviewerIdKindRoute,
+  ApiReviewersReviewerIdContactRoute: ApiReviewersReviewerIdContactRoute,
+  ApiReviewersReviewerIdReviewsRoute: ApiReviewersReviewerIdReviewsRoute,
+  ApiReviewersReviewerIdValidateRoute: ApiReviewersReviewerIdValidateRoute,
+  ApiMissionsMissionIdIndexRoute: ApiMissionsMissionIdIndexRoute,
+  ApiReviewersReviewerIdIndexRoute: ApiReviewersReviewerIdIndexRoute,
+  ApiReviewersMeIndexRoute: ApiReviewersMeIndexRoute,
+  ApiMissionsMissionIdChatStreamRoute: ApiMissionsMissionIdChatStreamRoute,
+  ApiReviewersMePictureKindRoute: ApiReviewersMePictureKindRoute,
+  ApiMissionsMissionIdChatIndexRoute: ApiMissionsMissionIdChatIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

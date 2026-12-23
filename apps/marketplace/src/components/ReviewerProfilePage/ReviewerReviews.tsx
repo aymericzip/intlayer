@@ -1,6 +1,6 @@
-import type { ReviewerReviewAPI } from '@intlayer/backend-contract/reviewer';
 import { Star } from 'lucide-react';
 import type { FC } from 'react';
+import type { ReviewerReviewAPI } from '#/types/reviewer';
 
 type ReviewerReviewsProps = {
   reviews: ReviewerReviewAPI[];

@@ -17,7 +17,14 @@ import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$local
 import { Route as Char123LocaleChar125SplatRouteImport } from './routes/{-$locale}/$'
 import { Route as Char123LocaleChar125404RouteImport } from './routes/{-$locale}/404'
 import { Route as Char123LocaleChar125SubmitRouteImport } from './routes/{-$locale}/submit'
+import { Route as ApiProjectsIndexRouteImport } from './routes/api/projects/index'
+import { Route as ApiProjectsOthersRouteImport } from './routes/api/projects/others'
+import { Route as ApiProjectsSubmitRouteImport } from './routes/api/projects/submit'
+import { Route as ApiScreenshotsProjectIdRouteImport } from './routes/api/screenshots/$projectId'
 import { Route as Char123LocaleChar125ProjectProjectIdRouteImport } from './routes/{-$locale}/project.$projectId'
+import { Route as ApiProjectsProjectIdIndexRouteImport } from './routes/api/projects/$projectId/index'
+import { Route as ApiProjectsProjectIdScanRouteImport } from './routes/api/projects/$projectId/scan'
+import { Route as ApiProjectsProjectIdVoteRouteImport } from './routes/api/projects/$projectId/vote'
 
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
@@ -63,11 +70,49 @@ const Char123LocaleChar125SubmitRoute =
     path: '/submit',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
+const ApiProjectsIndexRoute = ApiProjectsIndexRouteImport.update({
+  id: '/api/projects/',
+  path: '/api/projects/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProjectsOthersRoute = ApiProjectsOthersRouteImport.update({
+  id: '/api/projects/others',
+  path: '/api/projects/others',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProjectsSubmitRoute = ApiProjectsSubmitRouteImport.update({
+  id: '/api/projects/submit',
+  path: '/api/projects/submit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiScreenshotsProjectIdRoute = ApiScreenshotsProjectIdRouteImport.update({
+  id: '/api/screenshots/$projectId',
+  path: '/api/screenshots/$projectId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char123LocaleChar125ProjectProjectIdRoute =
   Char123LocaleChar125ProjectProjectIdRouteImport.update({
     id: '/project/$projectId',
     path: '/project/$projectId',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
+  } as any)
+const ApiProjectsProjectIdIndexRoute =
+  ApiProjectsProjectIdIndexRouteImport.update({
+    id: '/api/projects/$projectId/',
+    path: '/api/projects/$projectId/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiProjectsProjectIdScanRoute =
+  ApiProjectsProjectIdScanRouteImport.update({
+    id: '/api/projects/$projectId/scan',
+    path: '/api/projects/$projectId/scan',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiProjectsProjectIdVoteRoute =
+  ApiProjectsProjectIdVoteRouteImport.update({
+    id: '/api/projects/$projectId/vote',
+    path: '/api/projects/$projectId/vote',
+    getParentRoute: () => rootRouteImport,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -79,7 +124,14 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/404': typeof Char123LocaleChar125404Route
   '/{-$locale}/submit': typeof Char123LocaleChar125SubmitRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/api/projects/others': typeof ApiProjectsOthersRoute
+  '/api/projects/submit': typeof ApiProjectsSubmitRoute
+  '/api/screenshots/$projectId': typeof ApiScreenshotsProjectIdRoute
   '/{-$locale}/project/$projectId': typeof Char123LocaleChar125ProjectProjectIdRoute
+  '/api/projects/': typeof ApiProjectsIndexRoute
+  '/api/projects/$projectId/scan': typeof ApiProjectsProjectIdScanRoute
+  '/api/projects/$projectId/vote': typeof ApiProjectsProjectIdVoteRoute
+  '/api/projects/$projectId/': typeof ApiProjectsProjectIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
@@ -89,7 +141,14 @@ export interface FileRoutesByTo {
   '/{-$locale}/404': typeof Char123LocaleChar125404Route
   '/{-$locale}/submit': typeof Char123LocaleChar125SubmitRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
+  '/api/projects/others': typeof ApiProjectsOthersRoute
+  '/api/projects/submit': typeof ApiProjectsSubmitRoute
+  '/api/screenshots/$projectId': typeof ApiScreenshotsProjectIdRoute
   '/{-$locale}/project/$projectId': typeof Char123LocaleChar125ProjectProjectIdRoute
+  '/api/projects': typeof ApiProjectsIndexRoute
+  '/api/projects/$projectId/scan': typeof ApiProjectsProjectIdScanRoute
+  '/api/projects/$projectId/vote': typeof ApiProjectsProjectIdVoteRoute
+  '/api/projects/$projectId': typeof ApiProjectsProjectIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -101,7 +160,14 @@ export interface FileRoutesById {
   '/{-$locale}/404': typeof Char123LocaleChar125404Route
   '/{-$locale}/submit': typeof Char123LocaleChar125SubmitRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
+  '/api/projects/others': typeof ApiProjectsOthersRoute
+  '/api/projects/submit': typeof ApiProjectsSubmitRoute
+  '/api/screenshots/$projectId': typeof ApiScreenshotsProjectIdRoute
   '/{-$locale}/project/$projectId': typeof Char123LocaleChar125ProjectProjectIdRoute
+  '/api/projects/': typeof ApiProjectsIndexRoute
+  '/api/projects/$projectId/scan': typeof ApiProjectsProjectIdScanRoute
+  '/api/projects/$projectId/vote': typeof ApiProjectsProjectIdVoteRoute
+  '/api/projects/$projectId/': typeof ApiProjectsProjectIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -114,7 +180,14 @@ export interface FileRouteTypes {
     | '/{-$locale}/404'
     | '/{-$locale}/submit'
     | '/{-$locale}/'
+    | '/api/projects/others'
+    | '/api/projects/submit'
+    | '/api/screenshots/$projectId'
     | '/{-$locale}/project/$projectId'
+    | '/api/projects/'
+    | '/api/projects/$projectId/scan'
+    | '/api/projects/$projectId/vote'
+    | '/api/projects/$projectId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/robots.txt'
@@ -124,7 +197,14 @@ export interface FileRouteTypes {
     | '/{-$locale}/404'
     | '/{-$locale}/submit'
     | '/{-$locale}'
+    | '/api/projects/others'
+    | '/api/projects/submit'
+    | '/api/screenshots/$projectId'
     | '/{-$locale}/project/$projectId'
+    | '/api/projects'
+    | '/api/projects/$projectId/scan'
+    | '/api/projects/$projectId/vote'
+    | '/api/projects/$projectId'
   id:
     | '__root__'
     | '/{-$locale}'
@@ -135,7 +215,14 @@ export interface FileRouteTypes {
     | '/{-$locale}/404'
     | '/{-$locale}/submit'
     | '/{-$locale}/'
+    | '/api/projects/others'
+    | '/api/projects/submit'
+    | '/api/screenshots/$projectId'
     | '/{-$locale}/project/$projectId'
+    | '/api/projects/'
+    | '/api/projects/$projectId/scan'
+    | '/api/projects/$projectId/vote'
+    | '/api/projects/$projectId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -143,6 +230,13 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiOgRoute: typeof ApiOgRoute
+  ApiProjectsOthersRoute: typeof ApiProjectsOthersRoute
+  ApiProjectsSubmitRoute: typeof ApiProjectsSubmitRoute
+  ApiScreenshotsProjectIdRoute: typeof ApiScreenshotsProjectIdRoute
+  ApiProjectsIndexRoute: typeof ApiProjectsIndexRoute
+  ApiProjectsProjectIdScanRoute: typeof ApiProjectsProjectIdScanRoute
+  ApiProjectsProjectIdVoteRoute: typeof ApiProjectsProjectIdVoteRoute
+  ApiProjectsProjectIdIndexRoute: typeof ApiProjectsProjectIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -203,12 +297,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125SubmitRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
+    '/api/projects/': {
+      id: '/api/projects/'
+      path: '/api/projects'
+      fullPath: '/api/projects/'
+      preLoaderRoute: typeof ApiProjectsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/projects/others': {
+      id: '/api/projects/others'
+      path: '/api/projects/others'
+      fullPath: '/api/projects/others'
+      preLoaderRoute: typeof ApiProjectsOthersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/projects/submit': {
+      id: '/api/projects/submit'
+      path: '/api/projects/submit'
+      fullPath: '/api/projects/submit'
+      preLoaderRoute: typeof ApiProjectsSubmitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/screenshots/$projectId': {
+      id: '/api/screenshots/$projectId'
+      path: '/api/screenshots/$projectId'
+      fullPath: '/api/screenshots/$projectId'
+      preLoaderRoute: typeof ApiScreenshotsProjectIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/{-$locale}/project/$projectId': {
       id: '/{-$locale}/project/$projectId'
       path: '/project/$projectId'
       fullPath: '/{-$locale}/project/$projectId'
       preLoaderRoute: typeof Char123LocaleChar125ProjectProjectIdRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
+    }
+    '/api/projects/$projectId/': {
+      id: '/api/projects/$projectId/'
+      path: '/api/projects/$projectId'
+      fullPath: '/api/projects/$projectId/'
+      preLoaderRoute: typeof ApiProjectsProjectIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/projects/$projectId/scan': {
+      id: '/api/projects/$projectId/scan'
+      path: '/api/projects/$projectId/scan'
+      fullPath: '/api/projects/$projectId/scan'
+      preLoaderRoute: typeof ApiProjectsProjectIdScanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/projects/$projectId/vote': {
+      id: '/api/projects/$projectId/vote'
+      path: '/api/projects/$projectId/vote'
+      fullPath: '/api/projects/$projectId/vote'
+      preLoaderRoute: typeof ApiProjectsProjectIdVoteRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -241,6 +384,13 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiOgRoute: ApiOgRoute,
+  ApiProjectsOthersRoute: ApiProjectsOthersRoute,
+  ApiProjectsSubmitRoute: ApiProjectsSubmitRoute,
+  ApiScreenshotsProjectIdRoute: ApiScreenshotsProjectIdRoute,
+  ApiProjectsIndexRoute: ApiProjectsIndexRoute,
+  ApiProjectsProjectIdScanRoute: ApiProjectsProjectIdScanRoute,
+  ApiProjectsProjectIdVoteRoute: ApiProjectsProjectIdVoteRoute,
+  ApiProjectsProjectIdIndexRoute: ApiProjectsProjectIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

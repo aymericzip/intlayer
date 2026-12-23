@@ -1,13 +1,4 @@
-import type { ResponseData } from '@intlayer/backend-contract/responseData';
-import type {
-  ReviewerProfileAPI,
-  TranslationMissionAPI,
-} from '@intlayer/backend-contract/reviewer';
-import {
-  useCreateMission,
-  useEstimateMission,
-  useGetDictionaries,
-} from '@intlayer/design-system/api';
+import { useGetDictionaries } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Checkbox } from '@intlayer/design-system/input';
@@ -20,7 +11,13 @@ import { useNavigate } from '@tanstack/react-router';
 import { Plus, X } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import type {
+  ResponseData,
+  ReviewerProfileAPI,
+  TranslationMissionAPI,
+} from '#/types/reviewer';
 import { LocalePicker } from '#components/LocalePicker';
+import { useCreateMission, useEstimateMission } from '#hooks/useReviewerAPI';
 
 type BookingModalProps = {
   reviewer: ReviewerProfileAPI;

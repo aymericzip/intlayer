@@ -1,8 +1,3 @@
-import type {
-  GetMarketplaceQuery,
-  ReviewerCategory,
-} from '@intlayer/backend-contract/reviewer';
-import { useGetReviewerPriceDistribution } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Checkbox } from '@intlayer/design-system/input';
@@ -10,7 +5,9 @@ import { Select } from '@intlayer/design-system/select';
 import { X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import type { GetMarketplaceQuery, ReviewerCategory } from '#/types/reviewer';
 import { LocalePicker } from '#components/LocalePicker';
+import { useGetReviewerPriceDistribution } from '#hooks/useReviewerAPI';
 import { PriceRangeSlider } from './PriceRangeSlider';
 
 export type ReviewerFiltersValue = GetMarketplaceQuery;

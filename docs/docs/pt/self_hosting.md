@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Hospede o Intlayer com Docker"
 description: "Execute o Intlayer na sua própria infraestrutura: app desktop, contêiner Docker tudo em um ou stack Docker Compose, sem conta na nuvem."
@@ -434,7 +434,7 @@ Estas são definidas pela imagem (tudo-em-um) ou pelo arquivo compose, e só pre
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-O serviço Compose `app` recebe adicionalmente `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: o navegador acessa a API em `localhost:3100`, mas a renderização do lado do servidor é executada dentro da rede Compose e deve usar o nome do serviço.
+O serviço Compose `app` compartilha a rede do serviço `backend` (`network_mode: service:backend`): a renderização do lado do servidor acessa a API em `localhost:3100`, como o navegador. Por isso a porta do dashboard é publicada por `backend`, e `app` deve ser recriado sempre que `backend` for (`docker compose up -d --force-recreate app`).
 
 ### Domínio personalizado
 

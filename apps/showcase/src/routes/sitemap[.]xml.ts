@@ -1,4 +1,3 @@
-import { getIntlayerAPI } from '@intlayer/api';
 import {
   Showcase_Root_Path,
   Showcase_Submit_Path,
@@ -7,44 +6,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { generateSitemap, type SitemapUrlEntry } from 'intlayer';
 import { SITE_URL } from '#/lib/site';
 
-/** Projects requested per showcase page. */
-const PROJECT_PAGE_SIZE = 100;
-
-/** A page of a paginated backend listing, as the sitemap reads it. */
-type PaginatedItems<Item> = {
-  data: Item[] | null;
-  total_pages: number | null;
-};
-
-/**
- * Collects every item of a paginated backend listing.
- *
- * A failing page stops the walk and keeps what was already collected: a
- * partial sitemap beats a 500 that drops every URL.
- *
- * @param fetchPage - Fetches one 1-indexed page.
- * @returns The items of every page fetched.
- */
-const fetchAllPages = async <Item>(
-  fetchPage: (page: number) => Promise<PaginatedItems<Item>>
-): Promise<Item[]> => {
-  const items: Item[] = [];
-
-  for (let page = 1; ; page++) {
-    try {
-      const result = await fetchPage(page);
-
-      items.push(...(result.data ?? []));
-
-      if (page >= (result.total_pages ?? 1)) return items;
-    } catch {
-      return items;
-    }
-  }
-};
-
-/** Converts a backend date to the `YYYY-MM-DD` form of `<lastmod>`. */
-const toLastmod = (date: string | undefined): string | undefined =>
+/** Converts a date to the `YYYY-MM-DD` form of `<lastmod>`. */
+const toLastmod = (date: Date | undefined): string | undefined =>
   date ? new Date(date).toISOString().split('T')[0] : undefined;
 
 /**
@@ -52,18 +15,22 @@ const toLastmod = (date: string | undefined): string | undefined =>
  * dates the entry when there is one.
  */
 const getProjectEntries = async (): Promise<SitemapUrlEntry[]> => {
-  const { showcaseProject } = getIntlayerAPI();
+  try {
+    const { findProjectDates } = await import('#/server/projects');
+    const projects = await findProjectDates();
 
-  const projects = await fetchAllPages((page) =>
-    showcaseProject.getShowcaseProjects({ page, pageSize: PROJECT_PAGE_SIZE })
-  );
+    return projects.map((project) => ({
+      path: `/project/${project._id.toHexString()}`,
+      changefreq: 'weekly',
+      priority: 0.8,
+      lastmod: toLastmod(project.lastScanDate ?? project.createdAt),
+    }));
+  } catch (error) {
+    // The static pages are still worth a sitemap
+    console.error('Failed to list the showcase projects:', error);
 
-  return projects.map((project) => ({
-    path: `/project/${project.id}`,
-    changefreq: 'weekly',
-    priority: 0.8,
-    lastmod: toLastmod(project.lastScanDate ?? project.createdAt),
-  }));
+    return [];
+  }
 };
 
 export const Route = createFileRoute('/sitemap.xml')({

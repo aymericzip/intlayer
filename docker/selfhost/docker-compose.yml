@@ -24,12 +24,11 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    ports:
-      - '${INTLAYER_APP_PORT:-3000}:3000'
-    environment:
-      # The browser reaches the API on its public URL (compiled into the bundle);
-      # server-side rendering inside this network must use the service name.
-      INTLAYER_BACKEND_INTERNAL_URL: http://backend:3100
+    # Shares the backend's network: server-side rendering reaches the API on
+    # localhost:3100, the URL compiled into the bundle for the browser. Its
+    # port is therefore published by the backend service. Recreate `app`
+    # whenever `backend` is recreated.
+    network_mode: service:backend
     depends_on:
       backend:
         condition: service_healthy
@@ -56,6 +55,8 @@ services:
       - no-new-privileges:true
     ports:
       - '${INTLAYER_API_PORT:-3100}:3100'
+      # Dashboard (the `app` service shares this network)
+      - '${INTLAYER_APP_PORT:-3000}:3000'
     # Secrets and optional integrations come from .env; the service wiring below
     # is fixed by this file and takes precedence over anything set there.
     env_file: .env

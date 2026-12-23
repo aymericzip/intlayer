@@ -94,9 +94,6 @@
       "responseData": [
         "./dist/types/responseData.d.ts"
       ],
-      "reviewer": [
-        "./dist/types/reviewer.d.ts"
-      ],
       "scan": [
         "./dist/types/scan.d.ts"
       ],
@@ -105,9 +102,6 @@
       ],
       "session": [
         "./dist/types/session.d.ts"
-      ],
-      "showcaseProject": [
-        "./dist/types/showcaseProject.d.ts"
       ],
       "s3": [
         "./dist/types/s3.d.ts"
@@ -231,11 +225,6 @@
       "require": "./dist/cjs/responseData.cjs",
       "import": "./dist/esm/responseData.mjs"
     },
-    "./reviewer": {
-      "types": "./dist/types/reviewer.d.ts",
-      "require": "./dist/cjs/reviewer.cjs",
-      "import": "./dist/esm/reviewer.mjs"
-    },
     "./scan": {
       "types": "./dist/types/scan.d.ts",
       "require": "./dist/cjs/scan.cjs",
@@ -250,11 +239,6 @@
       "types": "./dist/types/session.d.ts",
       "require": "./dist/cjs/session.cjs",
       "import": "./dist/esm/session.mjs"
-    },
-    "./showcaseProject": {
-      "types": "./dist/types/showcaseProject.d.ts",
-      "require": "./dist/cjs/showcaseProject.cjs",
-      "import": "./dist/esm/showcaseProject.mjs"
     },
     "./s3": {
       "types": "./dist/types/s3.d.ts",

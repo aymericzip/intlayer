@@ -3,7 +3,7 @@
  *
  * In self-hosted mode every cloud-only / monetization capability is turned off:
  * the Stripe REST routes, the Stripe webhook, the subscription/affiliate/
- * promo-code endpoints, the reviewer marketplace endpoints and the doc
+ * promo-code endpoints and the doc
  * assistant (`/api/ai/ask`, `/api/search/doc`, whose embeddings are not
  * shipped) are never registered.
  *

@@ -1,4 +1,3 @@
-import { useAuth } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { H2 } from '@intlayer/design-system/headers';
@@ -24,11 +23,10 @@ import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#/hooks/useLocalizedNavigate';
 import { useShowcaseLike } from '#/hooks/useShowcaseLike';
+import { useDeleteShowcaseProject } from '#/hooks/useShowcaseProjects';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
 import { EditProjectModal } from './EditProjectModal';
 import { useScanProject } from './useScanProject';
-
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? '';
 
 interface ProjectSidebarProps {
   project: ShowcaseProject;
@@ -87,7 +85,6 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
   const content = useIntlayer('project-sidebar');
   const submitFormContent = useIntlayer('submit-project-form');
   const appContent = useIntlayer('showcase-index');
-  const { oAuth2AccessToken } = useAuth();
   const navigate = useLocalizedNavigate();
   const {
     scanStep,
@@ -99,7 +96,8 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
   } = useScanProject();
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const { mutateAsync: deleteShowcaseProject, isPending: isDeleting } =
+    useDeleteShowcaseProject();
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editedProject, setEditedProject] = useState<ShowcaseProject | null>(
@@ -119,29 +117,12 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
   } = useShowcaseLike(project);
 
   const handleDelete = async () => {
-    setIsDeleting(true);
     setDeleteError(null);
     try {
-      const headers: Record<string, string> = {};
-      const token =
-        (oAuth2AccessToken as any)?.accessToken ?? oAuth2AccessToken;
-      if (token && typeof token === 'string') {
-        headers.Authorization = `Bearer ${token}`;
-      }
-      const res = await fetch(
-        `${BACKEND_URL}/api/showcase-project/${initialProject.id}`,
-        { method: 'DELETE', headers, credentials: 'include' }
-      );
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        setDeleteError(body?.error?.message ?? 'Failed to delete project');
-        return;
-      }
+      await deleteShowcaseProject(initialProject.id);
       navigate({ to: Showcase_Root_Path });
-    } catch (e) {
-      setDeleteError((e as Error).message ?? 'Failed to delete project');
-    } finally {
-      setIsDeleting(false);
+    } catch (error) {
+      setDeleteError((error as Error).message ?? 'Failed to delete project');
     }
   };
 

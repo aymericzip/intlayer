@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Tự host Intlayer bằng Docker"
 description: "Chạy Intlayer trên hạ tầng của bạn: ứng dụng desktop, container Docker all-in-one hoặc stack Docker Compose, không cần tài khoản cloud."
@@ -435,7 +435,7 @@ Các biến này được đặt bởi hình ảnh (all-in-one) hoặc bởi t�
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-Dịch vụ Compose `app` nhận thêm `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: trình duyệt tiếp cận API tại `localhost:3100`, nhưng quá trình kết xuất phía máy chủ chạy bên trong mạng Compose nên nó phải sử dụng tên dịch vụ.
+Dịch vụ Compose `app` dùng chung mạng với dịch vụ `backend` (`network_mode: service:backend`): quá trình kết xuất phía máy chủ tiếp cận API tại `localhost:3100`, giống như trình duyệt. Vì vậy cổng của dashboard do `backend` công bố, và `app` phải được tạo lại mỗi khi `backend` được tạo lại (`docker compose up -d --force-recreate app`).
 
 ### Tên miền tùy chỉnh
 

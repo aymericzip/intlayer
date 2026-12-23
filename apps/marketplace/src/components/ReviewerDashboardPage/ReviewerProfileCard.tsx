@@ -1,8 +1,3 @@
-import type {
-  ReviewerProfileAPI,
-  ReviewerReviewAPI,
-} from '@intlayer/backend-contract/reviewer';
-import { useGetReviewerReviews } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { Modal } from '@intlayer/design-system/modal';
@@ -10,6 +5,8 @@ import { TechLogos } from '@intlayer/design-system/tech-logo';
 import { Clock, ExternalLink, Globe, Star } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import type { ReviewerProfileAPI, ReviewerReviewAPI } from '#/types/reviewer';
+import { useGetReviewerReviews } from '#hooks/useReviewerAPI';
 
 type Size = 'sm' | 'md' | 'lg';
 

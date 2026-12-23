@@ -51,7 +51,6 @@ import { Route as Char123LocaleChar125DashboardAdminAdminDiscussionsRouteImport 
 import { Route as Char123LocaleChar125DashboardAdminAdminOrganizationsRouteRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/organizations/route'
 import { Route as Char123LocaleChar125DashboardAdminAdminProjectsRouteRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/projects/route'
 import { Route as Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/promo-code/route'
-import { Route as Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/reviewers/route'
 import { Route as Char123LocaleChar125DashboardAdminAdminScansRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/scans'
 import { Route as Char123LocaleChar125DashboardAdminAdminUsersRouteRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/users/route'
 import { Route as Char123LocaleChar125DashboardEditorContentEditorRouteImport } from './routes/{-$locale}/_dashboard/_editor/_content/editor'
@@ -75,8 +74,6 @@ import { Route as Char123LocaleChar125DashboardAdminAdminProjectsIndexRouteImpor
 import { Route as Char123LocaleChar125DashboardAdminAdminProjectsIdRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/projects/$id'
 import { Route as Char123LocaleChar125DashboardAdminAdminPromoCodeIndexRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/promo-code/index'
 import { Route as Char123LocaleChar125DashboardAdminAdminPromoCodeIdRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/promo-code/$id'
-import { Route as Char123LocaleChar125DashboardAdminAdminReviewersIndexRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/reviewers/index'
-import { Route as Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/reviewers/$reviewerId'
 import { Route as Char123LocaleChar125DashboardAdminAdminUsersIndexRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/users/index'
 import { Route as Char123LocaleChar125DashboardAdminAdminUsersIdRouteImport } from './routes/{-$locale}/_dashboard/_admin/admin/users/$id'
 import { Route as Char123LocaleChar125DashboardEditorContentCollectionIndexRouteImport } from './routes/{-$locale}/_dashboard/_editor/_content/collection.index'
@@ -333,12 +330,6 @@ const Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRoute =
     path: '/admin/promo-code',
     getParentRoute: () => Char123LocaleChar125DashboardAdminRouteRoute,
   } as any)
-const Char123LocaleChar125DashboardAdminAdminReviewersRouteRoute =
-  Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteImport.update({
-    id: '/admin/reviewers',
-    path: '/admin/reviewers',
-    getParentRoute: () => Char123LocaleChar125DashboardAdminRouteRoute,
-  } as any)
 const Char123LocaleChar125DashboardAdminAdminScansRoute =
   Char123LocaleChar125DashboardAdminAdminScansRouteImport.update({
     id: '/admin/scans',
@@ -489,20 +480,6 @@ const Char123LocaleChar125DashboardAdminAdminPromoCodeIdRoute =
     getParentRoute: () =>
       Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRoute,
   } as any)
-const Char123LocaleChar125DashboardAdminAdminReviewersIndexRoute =
-  Char123LocaleChar125DashboardAdminAdminReviewersIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () =>
-      Char123LocaleChar125DashboardAdminAdminReviewersRouteRoute,
-  } as any)
-const Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRoute =
-  Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRouteImport.update({
-    id: '/$reviewerId',
-    path: '/$reviewerId',
-    getParentRoute: () =>
-      Char123LocaleChar125DashboardAdminAdminReviewersRouteRoute,
-  } as any)
 const Char123LocaleChar125DashboardAdminAdminUsersIndexRoute =
   Char123LocaleChar125DashboardAdminAdminUsersIndexRouteImport.update({
     id: '/',
@@ -632,7 +609,6 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/admin/organizations': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsRouteRouteWithChildren
   '/{-$locale}/admin/projects': typeof Char123LocaleChar125DashboardAdminAdminProjectsRouteRouteWithChildren
   '/{-$locale}/admin/promo-code': typeof Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteWithChildren
-  '/{-$locale}/admin/reviewers': typeof Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteWithChildren
   '/{-$locale}/admin/users': typeof Char123LocaleChar125DashboardAdminAdminUsersRouteRouteWithChildren
   '/{-$locale}/admin/blog-comments': typeof Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute
   '/{-$locale}/admin/discussions': typeof Char123LocaleChar125DashboardAdminAdminDiscussionsRoute
@@ -654,7 +630,6 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/admin/organizations/$id': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsIdRoute
   '/{-$locale}/admin/projects/$id': typeof Char123LocaleChar125DashboardAdminAdminProjectsIdRoute
   '/{-$locale}/admin/promo-code/$id': typeof Char123LocaleChar125DashboardAdminAdminPromoCodeIdRoute
-  '/{-$locale}/admin/reviewers/$reviewerId': typeof Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRoute
   '/{-$locale}/admin/users/$id': typeof Char123LocaleChar125DashboardAdminAdminUsersIdRoute
   '/{-$locale}/collection/$dictionaryKey': typeof Char123LocaleChar125DashboardEditorContentCollectionDictionaryKeyRoute
   '/{-$locale}/dictionary/$dictionaryKey': typeof Char123LocaleChar125DashboardEditorContentDictionaryDictionaryKeyRoute
@@ -667,7 +642,6 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/admin/organizations/': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsIndexRoute
   '/{-$locale}/admin/projects/': typeof Char123LocaleChar125DashboardAdminAdminProjectsIndexRoute
   '/{-$locale}/admin/promo-code/': typeof Char123LocaleChar125DashboardAdminAdminPromoCodeIndexRoute
-  '/{-$locale}/admin/reviewers/': typeof Char123LocaleChar125DashboardAdminAdminReviewersIndexRoute
   '/{-$locale}/admin/users/': typeof Char123LocaleChar125DashboardAdminAdminUsersIndexRoute
   '/{-$locale}/collection/': typeof Char123LocaleChar125DashboardEditorContentCollectionIndexRoute
   '/{-$locale}/dictionary/': typeof Char123LocaleChar125DashboardEditorContentDictionaryIndexRoute
@@ -725,7 +699,6 @@ export interface FileRoutesByTo {
   '/{-$locale}/admin/organizations/$id': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsIdRoute
   '/{-$locale}/admin/projects/$id': typeof Char123LocaleChar125DashboardAdminAdminProjectsIdRoute
   '/{-$locale}/admin/promo-code/$id': typeof Char123LocaleChar125DashboardAdminAdminPromoCodeIdRoute
-  '/{-$locale}/admin/reviewers/$reviewerId': typeof Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRoute
   '/{-$locale}/admin/users/$id': typeof Char123LocaleChar125DashboardAdminAdminUsersIdRoute
   '/{-$locale}/collection/$dictionaryKey': typeof Char123LocaleChar125DashboardEditorContentCollectionDictionaryKeyRoute
   '/{-$locale}/dictionary/$dictionaryKey': typeof Char123LocaleChar125DashboardEditorContentDictionaryDictionaryKeyRoute
@@ -738,7 +711,6 @@ export interface FileRoutesByTo {
   '/{-$locale}/admin/organizations': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsIndexRoute
   '/{-$locale}/admin/projects': typeof Char123LocaleChar125DashboardAdminAdminProjectsIndexRoute
   '/{-$locale}/admin/promo-code': typeof Char123LocaleChar125DashboardAdminAdminPromoCodeIndexRoute
-  '/{-$locale}/admin/reviewers': typeof Char123LocaleChar125DashboardAdminAdminReviewersIndexRoute
   '/{-$locale}/admin/users': typeof Char123LocaleChar125DashboardAdminAdminUsersIndexRoute
   '/{-$locale}/collection': typeof Char123LocaleChar125DashboardEditorContentCollectionIndexRoute
   '/{-$locale}/dictionary': typeof Char123LocaleChar125DashboardEditorContentDictionaryIndexRoute
@@ -787,7 +759,6 @@ export interface FileRoutesById {
   '/{-$locale}/_dashboard/_admin/admin/organizations': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsRouteRouteWithChildren
   '/{-$locale}/_dashboard/_admin/admin/projects': typeof Char123LocaleChar125DashboardAdminAdminProjectsRouteRouteWithChildren
   '/{-$locale}/_dashboard/_admin/admin/promo-code': typeof Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteWithChildren
-  '/{-$locale}/_dashboard/_admin/admin/reviewers': typeof Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteWithChildren
   '/{-$locale}/_dashboard/_admin/admin/users': typeof Char123LocaleChar125DashboardAdminAdminUsersRouteRouteWithChildren
   '/{-$locale}/_dashboard/_admin/admin/blog-comments': typeof Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute
   '/{-$locale}/_dashboard/_admin/admin/discussions': typeof Char123LocaleChar125DashboardAdminAdminDiscussionsRoute
@@ -809,7 +780,6 @@ export interface FileRoutesById {
   '/{-$locale}/_dashboard/_admin/admin/organizations/$id': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsIdRoute
   '/{-$locale}/_dashboard/_admin/admin/projects/$id': typeof Char123LocaleChar125DashboardAdminAdminProjectsIdRoute
   '/{-$locale}/_dashboard/_admin/admin/promo-code/$id': typeof Char123LocaleChar125DashboardAdminAdminPromoCodeIdRoute
-  '/{-$locale}/_dashboard/_admin/admin/reviewers/$reviewerId': typeof Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRoute
   '/{-$locale}/_dashboard/_admin/admin/users/$id': typeof Char123LocaleChar125DashboardAdminAdminUsersIdRoute
   '/{-$locale}/_dashboard/_editor/_content/collection/$dictionaryKey': typeof Char123LocaleChar125DashboardEditorContentCollectionDictionaryKeyRoute
   '/{-$locale}/_dashboard/_editor/_content/dictionary/$dictionaryKey': typeof Char123LocaleChar125DashboardEditorContentDictionaryDictionaryKeyRoute
@@ -822,7 +792,6 @@ export interface FileRoutesById {
   '/{-$locale}/_dashboard/_admin/admin/organizations/': typeof Char123LocaleChar125DashboardAdminAdminOrganizationsIndexRoute
   '/{-$locale}/_dashboard/_admin/admin/projects/': typeof Char123LocaleChar125DashboardAdminAdminProjectsIndexRoute
   '/{-$locale}/_dashboard/_admin/admin/promo-code/': typeof Char123LocaleChar125DashboardAdminAdminPromoCodeIndexRoute
-  '/{-$locale}/_dashboard/_admin/admin/reviewers/': typeof Char123LocaleChar125DashboardAdminAdminReviewersIndexRoute
   '/{-$locale}/_dashboard/_admin/admin/users/': typeof Char123LocaleChar125DashboardAdminAdminUsersIndexRoute
   '/{-$locale}/_dashboard/_editor/_content/collection/': typeof Char123LocaleChar125DashboardEditorContentCollectionIndexRoute
   '/{-$locale}/_dashboard/_editor/_content/dictionary/': typeof Char123LocaleChar125DashboardEditorContentDictionaryIndexRoute
@@ -867,7 +836,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/admin/organizations'
     | '/{-$locale}/admin/projects'
     | '/{-$locale}/admin/promo-code'
-    | '/{-$locale}/admin/reviewers'
     | '/{-$locale}/admin/users'
     | '/{-$locale}/admin/blog-comments'
     | '/{-$locale}/admin/discussions'
@@ -889,7 +857,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/admin/organizations/$id'
     | '/{-$locale}/admin/projects/$id'
     | '/{-$locale}/admin/promo-code/$id'
-    | '/{-$locale}/admin/reviewers/$reviewerId'
     | '/{-$locale}/admin/users/$id'
     | '/{-$locale}/collection/$dictionaryKey'
     | '/{-$locale}/dictionary/$dictionaryKey'
@@ -902,7 +869,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/admin/organizations/'
     | '/{-$locale}/admin/projects/'
     | '/{-$locale}/admin/promo-code/'
-    | '/{-$locale}/admin/reviewers/'
     | '/{-$locale}/admin/users/'
     | '/{-$locale}/collection/'
     | '/{-$locale}/dictionary/'
@@ -960,7 +926,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/admin/organizations/$id'
     | '/{-$locale}/admin/projects/$id'
     | '/{-$locale}/admin/promo-code/$id'
-    | '/{-$locale}/admin/reviewers/$reviewerId'
     | '/{-$locale}/admin/users/$id'
     | '/{-$locale}/collection/$dictionaryKey'
     | '/{-$locale}/dictionary/$dictionaryKey'
@@ -973,7 +938,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/admin/organizations'
     | '/{-$locale}/admin/projects'
     | '/{-$locale}/admin/promo-code'
-    | '/{-$locale}/admin/reviewers'
     | '/{-$locale}/admin/users'
     | '/{-$locale}/collection'
     | '/{-$locale}/dictionary'
@@ -1021,7 +985,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/_dashboard/_admin/admin/organizations'
     | '/{-$locale}/_dashboard/_admin/admin/projects'
     | '/{-$locale}/_dashboard/_admin/admin/promo-code'
-    | '/{-$locale}/_dashboard/_admin/admin/reviewers'
     | '/{-$locale}/_dashboard/_admin/admin/users'
     | '/{-$locale}/_dashboard/_admin/admin/blog-comments'
     | '/{-$locale}/_dashboard/_admin/admin/discussions'
@@ -1043,7 +1006,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/_dashboard/_admin/admin/organizations/$id'
     | '/{-$locale}/_dashboard/_admin/admin/projects/$id'
     | '/{-$locale}/_dashboard/_admin/admin/promo-code/$id'
-    | '/{-$locale}/_dashboard/_admin/admin/reviewers/$reviewerId'
     | '/{-$locale}/_dashboard/_admin/admin/users/$id'
     | '/{-$locale}/_dashboard/_editor/_content/collection/$dictionaryKey'
     | '/{-$locale}/_dashboard/_editor/_content/dictionary/$dictionaryKey'
@@ -1056,7 +1018,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/_dashboard/_admin/admin/organizations/'
     | '/{-$locale}/_dashboard/_admin/admin/projects/'
     | '/{-$locale}/_dashboard/_admin/admin/promo-code/'
-    | '/{-$locale}/_dashboard/_admin/admin/reviewers/'
     | '/{-$locale}/_dashboard/_admin/admin/users/'
     | '/{-$locale}/_dashboard/_editor/_content/collection/'
     | '/{-$locale}/_dashboard/_editor/_content/dictionary/'
@@ -1369,13 +1330,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteImport
       parentRoute: typeof Char123LocaleChar125DashboardAdminRouteRoute
     }
-    '/{-$locale}/_dashboard/_admin/admin/reviewers': {
-      id: '/{-$locale}/_dashboard/_admin/admin/reviewers'
-      path: '/admin/reviewers'
-      fullPath: '/{-$locale}/admin/reviewers'
-      preLoaderRoute: typeof Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardAdminRouteRoute
-    }
     '/{-$locale}/_dashboard/_admin/admin/scans': {
       id: '/{-$locale}/_dashboard/_admin/admin/scans'
       path: '/admin/scans'
@@ -1536,20 +1490,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/{-$locale}/admin/promo-code/$id'
       preLoaderRoute: typeof Char123LocaleChar125DashboardAdminAdminPromoCodeIdRouteImport
       parentRoute: typeof Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRoute
-    }
-    '/{-$locale}/_dashboard/_admin/admin/reviewers/': {
-      id: '/{-$locale}/_dashboard/_admin/admin/reviewers/'
-      path: '/'
-      fullPath: '/{-$locale}/admin/reviewers/'
-      preLoaderRoute: typeof Char123LocaleChar125DashboardAdminAdminReviewersIndexRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardAdminAdminReviewersRouteRoute
-    }
-    '/{-$locale}/_dashboard/_admin/admin/reviewers/$reviewerId': {
-      id: '/{-$locale}/_dashboard/_admin/admin/reviewers/$reviewerId'
-      path: '/$reviewerId'
-      fullPath: '/{-$locale}/admin/reviewers/$reviewerId'
-      preLoaderRoute: typeof Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardAdminAdminReviewersRouteRoute
     }
     '/{-$locale}/_dashboard/_admin/admin/users/': {
       id: '/{-$locale}/_dashboard/_admin/admin/users/'
@@ -1717,24 +1657,6 @@ const Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteWithChildren =
     Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteChildren,
   )
 
-interface Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteChildren {
-  Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRoute: typeof Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRoute
-  Char123LocaleChar125DashboardAdminAdminReviewersIndexRoute: typeof Char123LocaleChar125DashboardAdminAdminReviewersIndexRoute
-}
-
-const Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteChildren: Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteChildren =
-  {
-    Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRoute:
-      Char123LocaleChar125DashboardAdminAdminReviewersReviewerIdRoute,
-    Char123LocaleChar125DashboardAdminAdminReviewersIndexRoute:
-      Char123LocaleChar125DashboardAdminAdminReviewersIndexRoute,
-  }
-
-const Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteWithChildren =
-  Char123LocaleChar125DashboardAdminAdminReviewersRouteRoute._addFileChildren(
-    Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteChildren,
-  )
-
 interface Char123LocaleChar125DashboardAdminAdminUsersRouteRouteChildren {
   Char123LocaleChar125DashboardAdminAdminUsersIdRoute: typeof Char123LocaleChar125DashboardAdminAdminUsersIdRoute
   Char123LocaleChar125DashboardAdminAdminUsersIndexRoute: typeof Char123LocaleChar125DashboardAdminAdminUsersIndexRoute
@@ -1758,7 +1680,6 @@ interface Char123LocaleChar125DashboardAdminRouteRouteChildren {
   Char123LocaleChar125DashboardAdminAdminOrganizationsRouteRoute: typeof Char123LocaleChar125DashboardAdminAdminOrganizationsRouteRouteWithChildren
   Char123LocaleChar125DashboardAdminAdminProjectsRouteRoute: typeof Char123LocaleChar125DashboardAdminAdminProjectsRouteRouteWithChildren
   Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRoute: typeof Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteWithChildren
-  Char123LocaleChar125DashboardAdminAdminReviewersRouteRoute: typeof Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteWithChildren
   Char123LocaleChar125DashboardAdminAdminUsersRouteRoute: typeof Char123LocaleChar125DashboardAdminAdminUsersRouteRouteWithChildren
   Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute: typeof Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute
   Char123LocaleChar125DashboardAdminAdminDiscussionsRoute: typeof Char123LocaleChar125DashboardAdminAdminDiscussionsRoute
@@ -1775,8 +1696,6 @@ const Char123LocaleChar125DashboardAdminRouteRouteChildren: Char123LocaleChar125
       Char123LocaleChar125DashboardAdminAdminProjectsRouteRouteWithChildren,
     Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRoute:
       Char123LocaleChar125DashboardAdminAdminPromoCodeRouteRouteWithChildren,
-    Char123LocaleChar125DashboardAdminAdminReviewersRouteRoute:
-      Char123LocaleChar125DashboardAdminAdminReviewersRouteRouteWithChildren,
     Char123LocaleChar125DashboardAdminAdminUsersRouteRoute:
       Char123LocaleChar125DashboardAdminAdminUsersRouteRouteWithChildren,
     Char123LocaleChar125DashboardAdminAdminBlogCommentsRoute:

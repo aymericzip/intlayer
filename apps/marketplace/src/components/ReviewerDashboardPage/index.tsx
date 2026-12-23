@@ -1,9 +1,3 @@
-import {
-  useDeleteReviewerProfile,
-  useGetMyMissions,
-  useGetMyReviewerProfile,
-  useUpdateReviewerProfile,
-} from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
@@ -13,6 +7,12 @@ import { Eye, EyeOff, Trash2, TriangleAlert } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
+import {
+  useDeleteReviewerProfile,
+  useGetMyMissions,
+  useGetMyReviewerProfile,
+  useUpdateReviewerProfile,
+} from '#hooks/useReviewerAPI';
 import { ReviewerMissionList } from './ReviewerMissionList';
 import { ReviewerOnboarding } from './ReviewerOnboarding';
 import { ReviewerProfileCard } from './ReviewerProfileCard';

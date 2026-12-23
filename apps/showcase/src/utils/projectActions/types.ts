@@ -1,21 +1,10 @@
+import type { MergedData } from '#/components/Scanner/Analyzer/Results/types';
+/** Result of the i18n scanner (intlayer.org/scanner) on the project's site. */
 export interface ScanDetails {
+  /** i18n score, 0 to 100 */
   score: number;
-  langTag: string;
-  htmlDir: string;
-  hreflangs: string[];
-  hasXDefault: boolean;
-  hasCanonical: boolean;
-  hasLocalizedLinks: boolean;
-  allAnchorsLocalized: boolean;
-  robotsTxt: {
-    accessible: boolean;
-    disallowWithoutLocaleAlternates: boolean;
-  };
-  sitemapXml: {
-    urlsDiscoveredCount: number;
-    alternatesPresent: boolean;
-    xDefaultPresent: boolean;
-  };
+  /** Status and data of each check, as the scanner's result screens read them */
+  results: MergedData;
 }
 
 export type ProjectStatus = 'pending_scan' | 'active' | 'scan_failed';

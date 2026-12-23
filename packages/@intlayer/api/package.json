@@ -104,9 +104,6 @@
       "search": [
         "./dist/types/getIntlayerAPI/search.d.ts"
       ],
-      "showcaseProject": [
-        "./dist/types/getIntlayerAPI/showcaseProject.d.ts"
-      ],
       "status": [
         "./dist/types/getIntlayerAPI/status.d.ts"
       ],
@@ -124,9 +121,6 @@
       ],
       "translate": [
         "./dist/types/getIntlayerAPI/translate.d.ts"
-      ],
-      "reviewer": [
-        "./dist/types/getIntlayerAPI/reviewer.d.ts"
       ],
       "user": [
         "./dist/types/getIntlayerAPI/user.d.ts"
@@ -247,11 +241,6 @@
       "require": "./dist/cjs/getIntlayerAPI/search.cjs",
       "import": "./dist/esm/getIntlayerAPI/search.mjs"
     },
-    "./showcaseProject": {
-      "types": "./dist/types/getIntlayerAPI/showcaseProject.d.ts",
-      "require": "./dist/cjs/getIntlayerAPI/showcaseProject.cjs",
-      "import": "./dist/esm/getIntlayerAPI/showcaseProject.mjs"
-    },
     "./status": {
       "types": "./dist/types/getIntlayerAPI/status.d.ts",
       "require": "./dist/cjs/getIntlayerAPI/status.cjs",
@@ -281,11 +270,6 @@
       "types": "./dist/types/getIntlayerAPI/translate.d.ts",
       "require": "./dist/cjs/getIntlayerAPI/translate.cjs",
       "import": "./dist/esm/getIntlayerAPI/translate.mjs"
-    },
-    "./reviewer": {
-      "types": "./dist/types/getIntlayerAPI/reviewer.d.ts",
-      "require": "./dist/cjs/getIntlayerAPI/reviewer.cjs",
-      "import": "./dist/esm/getIntlayerAPI/reviewer.mjs"
     },
     "./user": {
       "types": "./dist/types/getIntlayerAPI/user.d.ts",

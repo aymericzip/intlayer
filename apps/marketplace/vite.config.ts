@@ -290,8 +290,9 @@ export default defineConfig(({ mode }) => {
     plugins: [
       nitro({
         preset: 'bun',
-        // The /api/og renderer loads resvg's wasm binary and harfbuzz from disk at runtime.
-        traceDeps: ['harfbuzzjs*', '@resvg/resvg-wasm*'],
+        // The /api/og renderer loads resvg's wasm binary and harfbuzz from disk at runtime;
+        // sharp (reviewer pictures) loads its native binary from `@img/sharp-<platform>`.
+        traceDeps: ['harfbuzzjs*', '@resvg/resvg-wasm*', 'sharp', '@img/*'],
         routeRules: {
           '/**': { headers },
           '/assets/**': { headers: immutableAssetHeaders },

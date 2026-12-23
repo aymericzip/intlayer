@@ -1,10 +1,4 @@
-import {
-  useAuth,
-  useGetMissionById,
-  useGetMyReviewerProfile,
-  useSubmitReview,
-  useUpdateMissionStatus,
-} from '@intlayer/design-system/api';
+import { useAuth } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
@@ -13,6 +7,12 @@ import { Globe, Star } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
+import {
+  useGetMissionById,
+  useGetMyReviewerProfile,
+  useSubmitReview,
+  useUpdateMissionStatus,
+} from '#hooks/useReviewerAPI';
 import { ReviewerChat } from './ReviewerChat';
 
 type ReviewerMissionPageProps = {

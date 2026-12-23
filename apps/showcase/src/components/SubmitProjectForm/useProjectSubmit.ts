@@ -25,8 +25,8 @@ export type AllStep =
 import type { ShowcaseProject } from '#/utils/projectActions/types';
 import type { SubmitProjectFormData } from './useSubmitProjectFormSchema';
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? '';
-const SHOWCASE_API = `${BACKEND_URL}/api/showcase-project`;
+/** Same-origin API of the showcase app (`src/routes/api/projects`). */
+const SHOWCASE_API = '/api/projects';
 
 export const useProjectSubmit = () => {
   const [submitStep, setSubmitStep] = useState<AllStep | null>(null);

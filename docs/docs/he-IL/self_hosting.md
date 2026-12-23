@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "אירוח עצמי של Intlayer באמצעות Docker"
 description: "הריצו את Intlayer על התשתית שלכם כאפליקציית שולחן עבודה (desktop), כקונטיינר Docker הכל-באחד או כ-Docker Compose stack, ללא צורך בחשבון ענן."
@@ -435,7 +435,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | שם ה-Bucket                                                               |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | מפתח גישה של MinIO                                                        |
 
-שירות `app` ב-Compose מקבל בנוסף את `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: הדפדפן פונה ל-API ב-`localhost:3100`, אך רינדור צד השרת פועל בתוך רשת ה-Compose וחייב להשתמש בשם השירות.
+שירות `app` ב-Compose חולק את הרשת של שירות `backend` (`network_mode: service:backend`): רינדור צד השרת פונה ל-API ב-`localhost:3100`, בדיוק כמו הדפדפן. לכן הפורט של לוח הבקרה מתפרסם על ידי `backend`, ויש ליצור מחדש את `app` בכל פעם ש-`backend` נוצר מחדש (`docker compose up -d --force-recreate app`).
 
 ### דומיין מותאם אישית (Custom domain)
 

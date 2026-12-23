@@ -1,4 +1,3 @@
-import { useGetShowcaseProjects } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { useSearch } from '@intlayer/design-system/hooks';
 import {
@@ -20,6 +19,7 @@ import { ProjectCard } from '#/components/ProjectCard';
 import { ProjectCardSkeleton } from '#/components/ProjectCardSkeleton';
 import { ShowcaseHeader } from '#/components/ShowcaseHeader';
 import { useSearchParamState } from '#/hooks/useSearchParamState';
+import { useGetShowcaseProjects } from '#/hooks/useShowcaseProjects';
 import { getOgImageUrl } from '#/lib/site';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
 import { getAbsoluteUrl, getHreflangLinks } from '#/utils/seo';

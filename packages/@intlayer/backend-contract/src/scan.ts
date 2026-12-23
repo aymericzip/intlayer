@@ -156,6 +156,11 @@ export const scanContract = defineRouteGroup({
           url: z.string().check(z.minLength(1)),
           /** `true` to bypass the one-hour audit cache. */
           refresh: z.optional(z.string()),
+          /**
+           * `true` to also stream a JPEG screenshot of the page (signed in
+           * only; bypasses the cache).
+           */
+          screenshot: z.optional(z.string()),
         }),
       },
     }),
@@ -385,4 +390,6 @@ export type AuditEvent = {
   domainData?: Partial<DomainData>;
   /** ISO date, sent first when the result is replayed from the cache. */
   cachedAt?: string;
+  /** Base64 JPEG screenshot of the page, sent when asked for. */
+  screenshot?: string;
 };

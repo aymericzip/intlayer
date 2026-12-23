@@ -43,19 +43,12 @@ import type {
   ProjectMemberGranularAccessAPI as ContractProjectMemberGranularAccessAPI,
 } from '@intlayer/backend-contract/project';
 import type {
-  ReviewerMessageAPI as ContractReviewerMessageAPI,
-  ReviewerProfileAPI as ContractReviewerProfileAPI,
-  ReviewerReviewAPI as ContractReviewerReviewAPI,
-  TranslationMissionAPI as ContractTranslationMissionAPI,
-} from '@intlayer/backend-contract/reviewer';
-import type {
   HostScan as ContractHostScan,
   RoutingStrategy as ContractRoutingStrategy,
   ScannedHostDetail as ContractScannedHostDetail,
   TechnologyCategory as ContractTechnologyCategory,
   TechnologyUsage as ContractTechnologyUsage,
 } from '@intlayer/backend-contract/scan';
-import type { ShowcaseProjectAPI as ContractShowcaseProjectAPI } from '@intlayer/backend-contract/showcaseProject';
 import type {
   AffiliateAPI as ContractAffiliateAPI,
   AffiliateInvitationAPI as ContractAffiliateInvitationAPI,
@@ -110,13 +103,6 @@ import type {
 } from '@/types/project.types';
 import type { ProjectInsights } from '@/types/projectInsights.types';
 import type { PromoCodeAPI } from '@/types/promoCode.types';
-import type {
-  ReviewerMessageAPI,
-  ReviewerProfileAPI,
-  ReviewerReviewAPI,
-  TranslationMissionAPI,
-} from '@/types/reviewer.types';
-import type { ShowcaseProjectAPI } from '@/types/showcaseProject.types';
 import type { TagAPI } from '@/types/tag.types';
 import type { UserAPI } from '@/types/user.types';
 import type { AssertWire, Serialized } from './wireTypes';
@@ -154,7 +140,6 @@ export type WireCompatibility = [
   AssertWire<ContractExperimentPreflight, Serialized<ExperimentPreflightData>>,
   AssertWire<ContractTagAPI, Serialized<TagAPI>>,
   AssertWire<ContractUserAPI, Serialized<UserAPI>>,
-  AssertWire<ContractShowcaseProjectAPI, Serialized<ShowcaseProjectAPI>>,
   AssertWire<ContractBlogCommentAPI, Serialized<BlogCommentAPI>>,
   AssertWire<ContractOrganizationAPI, Serialized<OrganizationAPI>>,
   AssertWire<ContractPlanAPI, Serialized<PlanAPI>>,
@@ -175,13 +160,6 @@ export type WireCompatibility = [
   AssertWire<ContractGitHubRepository, Serialized<GitHubRepository>>,
   AssertWire<ContractGitLabProject, Serialized<GitLabProject>>,
   AssertWire<ContractBitbucketRepository, Serialized<BitbucketRepository>>,
-  AssertWire<
-    ContractReviewerProfileAPI,
-    Serialized<Omit<ReviewerProfileAPI, 'stripeAccountId'>>
-  >,
-  AssertWire<ContractTranslationMissionAPI, Serialized<TranslationMissionAPI>>,
-  AssertWire<ContractReviewerReviewAPI, Serialized<ReviewerReviewAPI>>,
-  AssertWire<ContractReviewerMessageAPI, Serialized<ReviewerMessageAPI>>,
   AssertWire<ContractAffiliateAPI, Serialized<AffiliateAPI>>,
   AssertWire<ContractAffiliateStats, Serialized<AffiliateStats>>,
   AssertWire<

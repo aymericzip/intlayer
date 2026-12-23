@@ -26,9 +26,7 @@ import { getNewsletterAPI } from '@intlayer/api/newsletter';
 import { getOAuthAPI } from '@intlayer/api/oAuth';
 import { getOrganizationAPI } from '@intlayer/api/organization';
 import { getProjectAPI } from '@intlayer/api/project';
-import { getReviewerAPI } from '@intlayer/api/reviewer';
 import { getSearchAPI } from '@intlayer/api/search';
-import { getShowcaseProjectAPI } from '@intlayer/api/showcaseProject';
 import { getStripeAPI } from '@intlayer/api/stripe';
 import { getTagAPI } from '@intlayer/api/tag';
 import { getTranslateAPI } from '@intlayer/api/translate';
@@ -247,25 +245,11 @@ export const useGiteeAPI = (
   return getGiteeAPI(options, resolvedConfig);
 };
 
-export const useShowcaseProjectAPI = (
-  props?: UseIntlayerAuthProps
-): ReturnType<typeof getShowcaseProjectAPI> => {
-  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
-  return getShowcaseProjectAPI(options, resolvedConfig);
-};
-
 export const useTranslateAPI = (
   props?: UseIntlayerAuthProps
 ): ReturnType<typeof getTranslateAPI> => {
   const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
   return getTranslateAPI(options, resolvedConfig);
-};
-
-export const useReviewerAPI = (
-  props?: UseIntlayerAuthProps
-): ReturnType<typeof getReviewerAPI> => {
-  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
-  return getReviewerAPI(options, resolvedConfig);
 };
 
 export const useEnvironmentAPI = (

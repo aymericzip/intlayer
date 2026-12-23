@@ -1,4 +1,3 @@
-import { useUpdateShowcaseProject } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Form, FormButton, useForm } from '@intlayer/design-system/form';
 import { H2 } from '@intlayer/design-system/headers';
@@ -9,6 +8,7 @@ import { useIntlayer } from 'react-intlayer';
 import { ProjectFormFields } from '#/components/SubmitProjectForm/ProjectFormFields';
 import type { SubmitProjectFormData } from '#/components/SubmitProjectForm/useSubmitProjectFormSchema';
 import { useSubmitProjectFormSchema } from '#/components/SubmitProjectForm/useSubmitProjectFormSchema';
+import { useUpdateShowcaseProject } from '#/hooks/useShowcaseProjects';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
 
 interface EditProjectModalProps {
@@ -45,21 +45,16 @@ export const EditProjectModal = ({
 
     try {
       const result = await updateShowcaseProject({
-        projectId: project._id ?? (project as any).id,
+        projectId: project.id,
         name: data.name,
         url: data.url,
-        githubUrl: data.githubUrl,
+        githubUrl: data.githubUrl ?? '',
         tagline: data.tagline,
-        description: data.description,
         useCases: data.useCases,
       });
 
-      if (result.data) {
-        setSuccess(true);
-        onUpdated(result.data as unknown as ShowcaseProject);
-      } else {
-        setError(content.failedToUpdateProject.value);
-      }
+      setSuccess(true);
+      onUpdated(result.data);
     } catch (e) {
       setError(
         e instanceof Error ? e.message : content.failedToUpdateProject.value

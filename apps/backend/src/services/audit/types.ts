@@ -89,4 +89,9 @@ export type AuditEvent = {
    * (audits are cached one hour; `refresh=true` forces a new one).
    */
   cachedAt?: string;
+  /**
+   * Base64 JPEG screenshot of the page, sent only when asked for
+   * (`screenshot=true`). Never cached.
+   */
+  screenshot?: string;
 };

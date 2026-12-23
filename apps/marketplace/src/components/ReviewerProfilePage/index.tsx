@@ -1,4 +1,3 @@
-import { useGetReviewerById } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
@@ -6,6 +5,7 @@ import type { FC } from 'react';
 import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ReviewerProfileCard } from '#components/ReviewerDashboardPage/ReviewerProfileCard';
+import { useGetReviewerById } from '#hooks/useReviewerAPI';
 import { BookingModal } from './BookingModal';
 import { ContactChat } from './ContactChat';
 

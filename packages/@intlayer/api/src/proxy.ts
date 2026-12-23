@@ -26,9 +26,7 @@ import { getNewsletterAPI } from './getIntlayerAPI/newsletter';
 import { getOAuthAPI } from './getIntlayerAPI/oAuth';
 import { getOrganizationAPI } from './getIntlayerAPI/organization';
 import { getProjectAPI } from './getIntlayerAPI/project';
-import { getReviewerAPI } from './getIntlayerAPI/reviewer';
 import { getSearchAPI } from './getIntlayerAPI/search';
-import { getShowcaseProjectAPI } from './getIntlayerAPI/showcaseProject';
 import { getStatusAPI } from './getIntlayerAPI/status';
 import { getStripeAPI } from './getIntlayerAPI/stripe';
 import { getTagAPI } from './getIntlayerAPI/tag';
@@ -75,9 +73,7 @@ const sectionFactories: SectionFactories = {
   bitbucket: getBitbucketAPI,
   codeberg: getCodebergAPI,
   gitee: getGiteeAPI,
-  showcaseProject: getShowcaseProjectAPI,
   translate: getTranslateAPI,
-  reviewer: getReviewerAPI,
   status: getStatusAPI,
 };
 

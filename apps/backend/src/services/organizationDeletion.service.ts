@@ -105,9 +105,6 @@ const deleteProjectDictionaries = async (
  * OAuth2 tokens. Cancels its Stripe subscription and clears the sessions and
  * users pointing at it.
  *
- * Translation missions are kept: they are payment records shared with
- * reviewers.
- *
  * @param organization - The organization to delete.
  * @returns The archive folder in the archive bucket.
  * @throws GenericError `ORGANIZATION_ARCHIVE_FAILED` before deleting anything

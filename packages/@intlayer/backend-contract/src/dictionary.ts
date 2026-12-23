@@ -105,6 +105,13 @@ export const deleteDictionariesResultSchema = z.object({
 });
 
 /** REST contract of the `/api/dictionary` routes. */
+/** Word count of the dictionaries the user can access. */
+const dictionaryWordCountSchema = z.object({
+  /** The requested ids that belong to the user's projects */
+  dictionaryIds: z.array(z.string()),
+  wordCount: z.number(),
+});
+
 export const dictionaryContract = defineRouteGroup({
   prefix: '/api/dictionary',
   tag: 'Dictionary',
@@ -248,11 +255,33 @@ export const dictionaryContract = defineRouteGroup({
         response: { 200: responseDataSchema(deleteDictionariesResultSchema) },
       },
     }),
+    countDictionaryWords: defineRoute({
+      method: 'POST',
+      path: '/word-count',
+      summary:
+        "Count the words of dictionaries in one locale; ids outside the user's projects are skipped",
+      schemas: {
+        body: z.object({
+          dictionaryIds: z
+            .array(objectIdSchema)
+            .check(z.maxLength(MAX_DELETED_DICTIONARIES)),
+          /** Locale whose content is counted; all locales when omitted. */
+          locale: z.optional(z.string()),
+        }),
+        response: { 200: responseDataSchema(dictionaryWordCountSchema) },
+      },
+    }),
   },
 });
 
 /** Route definitions of the `/api/dictionary` group, by name. */
 export type DictionaryRoutes = (typeof dictionaryContract)['routes'];
+
+export type DictionaryWordCount = z.output<typeof dictionaryWordCountSchema>;
+export type CountDictionaryWordsBody = RouteBodyInput<
+  DictionaryRoutes['countDictionaryWords']
+>;
+export type CountDictionaryWordsResult = ResponseData<DictionaryWordCount>;
 
 export type PushDictionariesResultData = z.output<
   typeof pushDictionariesResultSchema

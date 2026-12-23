@@ -1,15 +1,4 @@
-import type {
-  ReviewerCategory,
-  ReviewerProfileAPI,
-} from '@intlayer/backend-contract/reviewer';
-import {
-  useRegisterAsReviewer,
-  useSession,
-  useUpdateReviewerProfile,
-  useUploadReviewerCoverPicture,
-  useUploadReviewerMainPicture,
-  useUploadUserAvatar,
-} from '@intlayer/design-system/api';
+import { useSession, useUploadUserAvatar } from '@intlayer/design-system/api';
 import { Avatar } from '@intlayer/design-system/avatar';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
@@ -19,7 +8,14 @@ import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
 import { ImageIcon, Plus, Trash2 } from 'lucide-react';
 import { type ChangeEvent, type FC, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import type { ReviewerCategory, ReviewerProfileAPI } from '#/types/reviewer';
 import { LocalePicker } from '#components/LocalePicker';
+import {
+  useRegisterAsReviewer,
+  useUpdateReviewerProfile,
+  useUploadReviewerCoverPicture,
+  useUploadReviewerMainPicture,
+} from '#hooks/useReviewerAPI';
 
 const REVIEWER_CATEGORIES: ReviewerCategory[] = [
   'copywriter',

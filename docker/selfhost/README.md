@@ -115,10 +115,11 @@ compose file and takes precedence over `.env`; `.env` carries the secrets, the
 mailer and the optional integrations. The same `.env.template` serves the
 all-in-one container (`docker run --env-file`).
 
-`app` gets `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: the browser reaches
-the API on `localhost:3100` (compiled into the bundle) but server-side rendering
-runs inside the Compose network, where `localhost` is the app container itself.
-`@intlayer/api`'s fetcher rewrites server-side requests to that origin.
+`app` shares the network of `backend` (`network_mode: service:backend`): the
+browser reaches the API on `localhost:3100` (compiled into the bundle), and so
+does server-side rendering, since `localhost` is the same network namespace.
+The dashboard port is therefore published by `backend`, and `app` must be
+recreated whenever `backend` is (`docker compose up -d --force-recreate app`).
 
 To build the images from a checkout instead of pulling them:
 

@@ -1,11 +1,7 @@
-import { useAuth } from '@intlayer/design-system/api';
 import { useRef, useState } from 'react';
 import type { ScanStep, ShowcaseProject } from '#/utils/projectActions/types';
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? '';
-
 export const useScanProject = () => {
-  const { oAuth2AccessToken } = useAuth();
   const [scanStep, setScanStep] = useState<ScanStep | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [scannedProject, setScannedProject] = useState<ShowcaseProject | null>(
@@ -20,23 +16,11 @@ export const useScanProject = () => {
     abortControllerRef.current = new AbortController();
 
     try {
-      const headers: Record<string, string> = {
-        Accept: 'text/event-stream',
-      };
-      const token =
-        (oAuth2AccessToken as any)?.accessToken ?? oAuth2AccessToken;
-      if (token && typeof token === 'string') {
-        headers.Authorization = `Bearer ${token}`;
-      }
-
-      const response = await fetch(
-        `${BACKEND_URL}/api/showcase-project/${projectId}/scan`,
-        {
-          headers,
-          signal: abortControllerRef.current.signal,
-          credentials: 'include',
-        }
-      );
+      const response = await fetch(`/api/projects/${projectId}/scan`, {
+        headers: { Accept: 'text/event-stream' },
+        signal: abortControllerRef.current.signal,
+        credentials: 'include',
+      });
 
       if (!response.ok || !response.body) {
         const result = await response.json().catch(() => ({}));

@@ -1,4 +1,3 @@
-import { getIntlayerAPI } from '@intlayer/api';
 import {
   getMarketplaceReviewerRoute,
   Marketplace_Origin,
@@ -13,43 +12,7 @@ import { generateSitemap, type SitemapUrlEntry } from 'intlayer';
  */
 const siteUrl = Marketplace_Origin;
 
-/** Reviewer profiles requested per marketplace page. */
-const REVIEWER_PAGE_SIZE = 100;
-
-/** A page of a paginated backend listing, as the sitemap reads it. */
-type PaginatedItems<Item> = {
-  data: Item[] | null;
-  total_pages: number | null;
-};
-
-/**
- * Collects every item of a paginated backend listing.
- *
- * A failing page stops the walk and keeps what was already collected: a
- * partial sitemap beats a 500 that drops every URL.
- *
- * @param fetchPage - Fetches one 1-indexed page.
- * @returns The items of every page fetched.
- */
-const fetchAllPages = async <Item>(
-  fetchPage: (page: number) => Promise<PaginatedItems<Item>>
-): Promise<Item[]> => {
-  const items: Item[] = [];
-
-  for (let page = 1; ; page++) {
-    try {
-      const result = await fetchPage(page);
-
-      items.push(...(result.data ?? []));
-
-      if (page >= (result.total_pages ?? 1)) return items;
-    } catch {
-      return items;
-    }
-  }
-};
-
-/** Converts a backend date to the `YYYY-MM-DD` form of `<lastmod>`. */
+/** Converts a date to the `YYYY-MM-DD` form of `<lastmod>`. */
 const toLastmod = (date: Date | string | undefined): string | undefined =>
   date ? new Date(date).toISOString().split('T')[0] : undefined;
 
@@ -61,17 +24,16 @@ const toLastmod = (date: Date | string | undefined): string | undefined =>
  * blocks.
  */
 const getReviewerEntries = async (): Promise<SitemapUrlEntry[]> => {
-  const { reviewer } = getIntlayerAPI();
+  // A database outage must not drop the other URLs: list no profile then
+  const reviewers = await import('#/server/reviewers')
+    .then(({ findReviewerDates }) => findReviewerDates())
+    .catch(() => []);
 
-  const reviewers = await fetchAllPages((page) =>
-    reviewer.getMarketplace({ page, pageSize: REVIEWER_PAGE_SIZE })
-  );
-
-  return reviewers.map((reviewerProfile) => ({
-    path: getMarketplaceReviewerRoute(reviewerProfile.id),
+  return reviewers.map((reviewer) => ({
+    path: getMarketplaceReviewerRoute(reviewer.id),
     changefreq: 'weekly',
     priority: 0.8,
-    lastmod: toLastmod(reviewerProfile.updatedAt),
+    lastmod: toLastmod(reviewer.updatedAt),
   }));
 };
 

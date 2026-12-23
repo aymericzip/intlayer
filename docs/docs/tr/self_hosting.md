@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer'ı Docker ile kendiniz barındırın"
 description: "Intlayer'ı kendi altyapınızda çalıştırın: masaüstü uygulaması, hepsi bir arada Docker konteyneri veya Docker Compose, bulut hesabı gerekmez."
@@ -435,7 +435,7 @@ Bunlar imaj (hepsi-bir-arada) veya compose dosyası tarafından ayarlanır ve ya
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-Compose `app` hizmeti ek olarak `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100` alır: tarayıcı API'ye `localhost:3100` üzerinden erişirken, sunucu tarafı işleme Compose ağı içinde çalışır ve bu nedenle hizmet adını kullanmalıdır.
+Compose `app` hizmeti, `backend` hizmetinin ağını paylaşır (`network_mode: service:backend`): sunucu tarafı işleme, tarayıcı gibi API'ye `localhost:3100` üzerinden erişir. Bu nedenle dashboard portunu `backend` yayınlar ve `backend` her yeniden oluşturulduğunda `app` de yeniden oluşturulmalıdır (`docker compose up -d --force-recreate app`).
 
 ### Özel alan adı
 

@@ -5,7 +5,6 @@ import type {
 } from '@intlayer/backend-contract/defineRoute';
 import { environmentContract } from '@intlayer/backend-contract/environment';
 import { projectContract } from '@intlayer/backend-contract/project';
-import { showcaseProjectContract } from '@intlayer/backend-contract/showcaseProject';
 import { tagContract } from '@intlayer/backend-contract/tag';
 import {
   type ContractHandlers,
@@ -65,7 +64,6 @@ describe('registerContractRoutes', () => {
     await registerEchoGroup(app, projectContract);
     await registerEchoGroup(app, environmentContract);
     await registerEchoGroup(app, tagContract);
-    await registerEchoGroup(app, showcaseProjectContract);
     // A legacy route still described with plain JSON Schema
     app.get(
       '/legacy/:id',
@@ -219,29 +217,6 @@ describe('registerContractRoutes', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json().data.route).toBe('resetToProductionEnvironment');
-  });
-
-  it('validates showcase submissions in the contract', async () => {
-    const response = await app.inject({
-      method: 'POST',
-      url: '/api/showcase-project/submit',
-      payload: { name: 'Site', url: 'https://github.com/owner/repo' },
-    });
-
-    expect(response.statusCode).toBe(400);
-    expect(response.json().error.code).toBe('INVALID_REQUEST_BODY');
-  });
-
-  it('normalizes the showcase GitHub URL', async () => {
-    const response = await app.inject({
-      method: 'PATCH',
-      url: `/api/showcase-project/${validProjectId}`,
-      payload: { githubUrl: 'github.com/owner/repo' },
-    });
-
-    expect(response.json().data.body.githubUrl).toBe(
-      'https://github.com/owner/repo'
-    );
   });
 
   it('leaves routes with a null entry unregistered', async () => {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Docker से Intlayer सेल्फ-होस्ट करें"
 description: "Intlayer को अपने इंफ्रास्ट्रक्चर पर चलाएँ: डेस्कटॉप ऐप, ऑल-इन-वन Docker कंटेनर या Docker Compose स्टैक, बिना क्लाउड अकाउंट के।"
@@ -434,7 +434,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
-Compose `app` सेवा अतिरिक्त रूप से `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100` प्राप्त करती है: ब्राउज़र `localhost:3100` पर API तक पहुँचता है, लेकिन सर्वर-साइड रेंडरिंग Compose नेटवर्क के अंदर चलती है और इसलिए इसे सेवा नाम का उपयोग करना चाहिए।
+Compose `app` सेवा `backend` सेवा का नेटवर्क साझा करती है (`network_mode: service:backend`): सर्वर-साइड रेंडरिंग ब्राउज़र की तरह `localhost:3100` पर API तक पहुँचती है। इसलिए डैशबोर्ड का पोर्ट `backend` प्रकाशित करता है, और जब भी `backend` दोबारा बनाया जाए, `app` को भी दोबारा बनाना होगा (`docker compose up -d --force-recreate app`)।
 
 ### कस्टम डोमेन
 

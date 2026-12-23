@@ -100,6 +100,21 @@ const isSkippedRequest = (request: HTTPRequest): boolean =>
   SKIPPED_RESOURCE_TYPES.has(request.resourceType()) ||
   !/^https?:/.test(request.url());
 
+/** Non-http(s) schemes: a screenshot needs the images and fonts. */
+const isNonHttpRequest = (request: HTTPRequest): boolean =>
+  !/^https?:/.test(request.url());
+
+/** Size of the screenshot, a 16:9 crop of the top of the page. */
+const SCREENSHOT_CLIP = { x: 0, y: 0, width: 1280, height: 720 } as const;
+
+export type SingleAuditOptions = {
+  /**
+   * Called with a JPEG screenshot of the page, taken on the same page load.
+   * Loads the page's images and fonts, which the audit skips otherwise.
+   */
+  onScreenshot?: (screenshot: Buffer) => void;
+};
+
 /**
  * Audit a single page: render it with puppeteer, then run the shared
  * `@intlayer/engine/scan` checks (the same ones as `intlayer scan`), streaming
@@ -107,7 +122,8 @@ const isSkippedRequest = (request: HTTPRequest): boolean =>
  */
 export const runSingleAudit = async (
   targetUrl: string,
-  onEvent: (event: AuditEvent) => void
+  onEvent: (event: AuditEvent) => void,
+  { onScreenshot }: SingleAuditOptions = {}
 ): Promise<{ events: AuditEvent[] }> => {
   let browser: Browser | undefined;
   const events: AuditEvent[] = [];
@@ -143,7 +159,10 @@ export const runSingleAudit = async (
     await page.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' });
     await page.setViewport({ width: 1280, height: 800 });
 
-    await guardPageRequests(page, isSkippedRequest);
+    await guardPageRequests(
+      page,
+      onScreenshot ? isNonHttpRequest : isSkippedRequest
+    );
 
     const jsResponseMap = new Map<string, string>();
     const requestUrls: string[] = [];
@@ -203,6 +222,16 @@ export const runSingleAudit = async (
       .evaluate(readRuntimeGlobals, globalNames, versionGlobals)
       .catch(() => ({ globals: [], globalVersions: {} }));
     const cookies = await page.cookies().catch(() => []);
+
+    if (onScreenshot) {
+      const screenshot = await page
+        .screenshot({ type: 'jpeg', quality: 70, clip: SCREENSHOT_CLIP })
+        .catch((error: unknown) => {
+          logger.warn(`[runSingleAudit] Screenshot failed: ${error}`);
+          return undefined;
+        });
+      if (screenshot) onScreenshot(Buffer.from(screenshot));
+    }
 
     // The page is fully captured: free the browser before the network checks.
     await browser.close();

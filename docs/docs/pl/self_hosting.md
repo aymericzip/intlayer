@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Własny hosting Intlayer w Dockerze"
 description: "Uruchamiaj Intlayer na własnej infrastrukturze: aplikacja desktopowa, kontener Docker all-in-one lub stos Docker Compose, bez konta w chmurze."
@@ -434,7 +434,7 @@ Są one ustawiane przez obraz (all-in-one) lub przez plik compose i wymagają na
 | `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Nazwa zasobnika (bucket)                                                           |
 | `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | Klucz dostępu MinIO                                                                |
 
-Usługa Compose `app` otrzymuje dodatkowo `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: przeglądarka łączy się z API pod adresem `localhost:3100`, ale renderowanie po stronie serwera działa wewnątrz sieci Compose i musi używać nazwy usługi.
+Usługa Compose `app` współdzieli sieć usługi `backend` (`network_mode: service:backend`): renderowanie po stronie serwera łączy się z API pod adresem `localhost:3100`, tak jak przeglądarka. Port dashboardu publikuje więc `backend`, a `app` trzeba odtworzyć za każdym razem, gdy odtwarzany jest `backend` (`docker compose up -d --force-recreate app`).
 
 ### Domena niestandardowa
 

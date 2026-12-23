@@ -1,11 +1,11 @@
-import type { ReviewerProfileAPI } from '@intlayer/backend-contract/reviewer';
-import { useContactReviewer } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
 import { Send } from 'lucide-react';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import type { ReviewerProfileAPI } from '#/types/reviewer';
+import { useContactReviewer } from '#hooks/useReviewerAPI';
 
 type Message = { id: number; text: string; sent: boolean };
 

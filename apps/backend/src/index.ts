@@ -64,13 +64,8 @@ import {
 } from '@routes/organization.routes';
 import { projectRoute, projectRouter } from '@routes/project.routes';
 import { publicRoute, publicRouter } from '@routes/public.routes';
-import { reviewerRoute, reviewerRouter } from '@routes/reviewer.routes';
 import { s3Route, s3Router } from '@routes/s3.routes';
 import { searchRoute, searchRouter } from '@routes/search.routes';
-import {
-  showcaseProjectRoute,
-  showcaseProjectRouter,
-} from '@routes/showcaseProject.routes';
 import { stripeRoute, stripeRouter } from '@routes/stripe.routes';
 import { tagRoute, tagRouter } from '@routes/tags.routes';
 import { translateRoute, translationRouter } from '@routes/translate.routes';
@@ -404,8 +399,6 @@ const startServer = async () => {
   if (!isSelfHosted()) {
     await app.register(searchRouter, { prefix: searchRoute });
     await app.register(stripeRouter, { prefix: stripeRoute });
-    await app.register(reviewerRouter, { prefix: reviewerRoute });
-    await app.register(showcaseProjectRouter, { prefix: showcaseProjectRoute });
     await app.register(demoRouter, { prefix: demoRoute });
 
     // Undo whatever visitors changed through the shared demo account.

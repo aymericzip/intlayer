@@ -1,4 +1,3 @@
-import { useGetReviewerMarketplace } from '@intlayer/design-system/api';
 import { Loader } from '@intlayer/design-system/loader';
 import {
   Marketplace_Dashboard_Path,
@@ -10,6 +9,7 @@ import { useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
 import { ReviewerProfileCard } from '#components/ReviewerDashboardPage/ReviewerProfileCard';
+import { useGetReviewerMarketplace } from '#hooks/useReviewerAPI';
 import type { ReviewerFiltersValue } from './ReviewerFilters';
 import { ReviewerFilters } from './ReviewerFilters';
 

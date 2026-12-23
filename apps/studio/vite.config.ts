@@ -9,7 +9,6 @@ import {
   App_Admin_Path,
   App_Admin_Projects_Path,
   App_Admin_PromoCodes_Path,
-  App_Admin_Reviewers_Path,
   App_Admin_Users_Path,
   App_Affiliation_Path,
   App_Auth_AskResetPassword_Path,
@@ -79,7 +78,6 @@ export const pathList = [
   App_Admin_Discussions_Path,
   App_Admin_Affiliate_Path,
   App_Admin_PromoCodes_Path,
-  App_Admin_Reviewers_Path,
   App_Onboarding_Path,
 ];
 
@@ -117,7 +115,6 @@ const sessionGatedPathList = [
   App_Admin_Discussions_Path,
   App_Admin_Affiliate_Path,
   App_Admin_PromoCodes_Path,
-  App_Admin_Reviewers_Path,
 ];
 
 /**

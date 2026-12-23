@@ -1,8 +1,8 @@
 import { logger } from '@logger';
 import {
-  deleteShowcaseScreenshot,
-  uploadShowcaseScreenshot,
-} from '@services/showcase/showcaseUploadScreenshot.service';
+  deleteScreenshot,
+  uploadScreenshot,
+} from '@services/project/screenshotStorage.service';
 import { launchBrowser } from '@utils/puppeteer/launchBrowser';
 
 const PRIVATE_HOSTNAMES =
@@ -52,11 +52,7 @@ export const takeAndUploadProjectScreenshot = async (
 
     await page.close();
 
-    return await uploadShowcaseScreenshot(
-      screenshotBuffer,
-      applicationUrl,
-      projectId
-    );
+    return await uploadScreenshot(screenshotBuffer, applicationUrl, projectId);
   } catch (err) {
     logger.error(
       `[projectScreenshot] Failed to screenshot ${applicationUrl}: ${err}`
@@ -97,7 +93,7 @@ export const refreshProjectScreenshotIfChanged = async ({
     previousApplicationUrl &&
     newApplicationUrl !== previousApplicationUrl
   ) {
-    deleteShowcaseScreenshot(existingImageUrl).catch(() => {});
+    deleteScreenshot(existingImageUrl).catch(() => {});
   }
 
   return imageUrl ?? existingImageUrl;

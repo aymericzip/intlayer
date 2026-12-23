@@ -1,4 +1,3 @@
-import { useGetOtherShowcaseProjects } from '@intlayer/design-system/api';
 import { Carousel } from '@intlayer/design-system/carousel';
 import { Container } from '@intlayer/design-system/container';
 import { H2 } from '@intlayer/design-system/headers';
@@ -6,6 +5,7 @@ import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectCard } from '#/components/ProjectCard';
 import { ProjectCardSkeleton } from '#/components/ProjectCardSkeleton';
+import { useGetOtherShowcaseProjects } from '#/hooks/useShowcaseProjects';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
 
 interface MoreProjectsProps {

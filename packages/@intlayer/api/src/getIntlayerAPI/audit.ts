@@ -13,7 +13,7 @@ import type {
   StartRecursiveAuditResult,
   scanContract,
 } from '@intlayer/backend-contract/scan';
-import type { IntlayerConfig } from '@intlayer/types/config';
+import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
 import { getBackendURL } from '../getBackendURL';
@@ -37,6 +37,11 @@ export type ScanUrlBody = {
    * replayed from cache (its first event carries `cachedAt`).
    */
   refresh?: boolean;
+  /**
+   * Also stream a JPEG screenshot of the page (`event.screenshot`, base64).
+   * Signed-in users only; always runs a new audit.
+   */
+  screenshot?: boolean;
   onMessage?: (event: AuditEvent) => void;
   onDone?: () => void;
 };
@@ -87,7 +92,7 @@ const scanEndpoints = {
 
 export const getAuditAPI = (
   authAPIOptions: FetcherOptions = {},
-  intlayerConfig?: IntlayerConfig
+  intlayerConfig?: Pick<CustomIntlayerConfig, 'studio'>
 ) => {
   const backendURL = getBackendURL(intlayerConfig);
 
@@ -123,10 +128,11 @@ export const getAuditAPI = (
   ) => {
     if (!body?.url) return;
 
-    const { url, refresh, onMessage, onDone } = body;
+    const { url, refresh, screenshot, onMessage, onDone } = body;
 
     const params = new URLSearchParams({ url });
     if (refresh) params.set('refresh', 'true');
+    if (screenshot) params.set('screenshot', 'true');
     const endpoint = `${buildRouteURL(backendURL, scanGroup, scanEndpoints.scan)}?${params.toString()}`;
 
     const response = await fetch(endpoint, {

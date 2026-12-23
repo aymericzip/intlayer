@@ -35,7 +35,10 @@ vi.mock('@intlayer/config/built', () => {
 });
 
 /** One locale chunk of the `greeting` dictionary, as emitted by the build. */
-const createChunk = (title: string, metadata?: object): Dictionary => ({
+const createChunk = (
+  title: string,
+  metadata?: Dictionary['metadata']
+): Dictionary => ({
   key: 'greeting',
   content: { title },
   ...(metadata ? { metadata } : {}),

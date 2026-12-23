@@ -1,5 +1,6 @@
 import {
   App_NotFound_Path,
+  Marketplace_Admin_Path,
   Marketplace_Dashboard_Path,
   Marketplace_Origin,
 } from '@intlayer/design-system/routes';
@@ -7,7 +8,11 @@ import { buildRobotsTxt } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
 import { getMultilingualUrls } from 'intlayer';
 
-const PRIVATE_PATHS = [App_NotFound_Path, Marketplace_Dashboard_Path];
+const PRIVATE_PATHS = [
+  App_NotFound_Path,
+  Marketplace_Dashboard_Path,
+  Marketplace_Admin_Path,
+];
 
 /**
  * Canonical marketplace origin. Not read from `VITE_SITE_URL`: production
