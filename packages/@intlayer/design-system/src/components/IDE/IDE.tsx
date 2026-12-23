@@ -100,15 +100,18 @@ export const IDE: FC<IDEProps> = ({
       <div className="relative flex size-full flex-1 flex-row justify-start">
         <div className="absolute inset-s-0 top-0 size-full">
           <div className="flex size-full">
-            <WithResizer initialWidth={150}>
-              <ScrollFade className="max-h-full flex-1">
-                <FileTree
-                  filesPaths={filePaths}
-                  activeFile={path}
-                  onClickFile={handleClickFile}
-                />
-              </ScrollFade>
-            </WithResizer>
+            {/* Phones keep the room for the code: the tabs open the files */}
+            <div className="contents max-sm:hidden">
+              <WithResizer initialWidth={150}>
+                <ScrollFade className="max-h-full flex-1">
+                  <FileTree
+                    filesPaths={filePaths}
+                    activeFile={path}
+                    onClickFile={handleClickFile}
+                  />
+                </ScrollFade>
+              </WithResizer>
+            </div>
 
             <div className="size-full flex-1 overflow-auto bg-background text-xs">
               {content && (

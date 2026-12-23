@@ -1,3 +1,4 @@
+import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { useReducedMotion } from 'framer-motion';
 import { ArrowDown, ArrowUp, ArrowUpRight, PencilLine } from 'lucide-react';
@@ -15,7 +16,6 @@ import {
 } from './blogPosts';
 import { CellEditor } from './CellEditor';
 import type { PostSort } from './postQuery';
-import { SegmentedChoice } from './SegmentedChoice';
 
 type GridColumn = {
   field: PostField;
@@ -33,7 +33,7 @@ const COLUMNS: readonly GridColumn[] = [
 
 const LOCALE_CHOICES = SAMPLE_LOCALES.map((locale) => ({
   value: locale,
-  content: <span className="font-mono">{locale}</span>,
+  label: <span className="font-mono text-sm">{locale}</span>,
 }));
 
 /** Delay between two rows of a column being drawn, in milliseconds. */
@@ -152,11 +152,12 @@ export const RecordGrid: FC<RecordGridProps> = ({
             </span>
           )}
         </span>
-        <SegmentedChoice
+        <ChoiceTabs
           label={grid.language.value}
           choices={LOCALE_CHOICES}
-          value={locale}
-          onChange={onLocaleChange}
+          selected={locale}
+          onSelect={onLocaleChange}
+          className="shrink-0"
         />
       </div>
 

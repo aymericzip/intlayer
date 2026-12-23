@@ -40,6 +40,7 @@ Look in `packages/@intlayer/design-system/src/components` before writing any UI.
 - Follow the native scroll: no scroll hijacking, and a visitor can always scroll past an animation.
 - Respect `prefers-reduced-motion`: show the final state. Content must also be readable before hydration.
 - Links to a `#section` scroll with an animation (`ProductLanding/scrollToSection.ts`). Sections loaded on the way move the target, so measure it during the scroll.
+- Below `lg`, pin nothing over the text: each text is followed by its own visual, which plays once on screen (`ProductStory/InlineStage.tsx`).
 - Give lazy sections a placeholder close to their real height.
 
 ## Product demos

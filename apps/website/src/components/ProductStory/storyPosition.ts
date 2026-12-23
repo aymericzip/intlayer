@@ -7,6 +7,13 @@ export const smoothStep = (value: number): number =>
 export const clamp = (value: number): number => Math.min(1, Math.max(0, value));
 
 /**
+ * Position where the scene of a step starts, halfway from the previous step:
+ * the point where the story already rounds to this step.
+ */
+export const getStepStart = (stepIndex: number): number =>
+  Math.max(0, stepIndex - 0.5);
+
+/**
  * Converts a scroll position into a story position.
  *
  * @param centers - Vertical center of each step, in page pixels, ascending.

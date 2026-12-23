@@ -55,8 +55,12 @@ export const FeatureFlagsStory: FC = () => {
       <PageFrame>
         <ProductStrip />
         <ProductStory
-          renderStage={(position) => (
-            <IDEStage files={FEATURE_FLAGS_FILES} position={position}>
+          renderStage={(position, isPinned) => (
+            <IDEStage
+              files={FEATURE_FLAGS_FILES}
+              position={position}
+              isPinned={isPinned}
+            >
               <FlagsStudio position={position} />
             </IDEStage>
           )}

@@ -58,8 +58,12 @@ export const ABTestingStory: FC = () => {
       <PageFrame>
         <ProductStrip />
         <ProductStory
-          renderStage={(position) => (
-            <IDEStage files={AB_TESTING_FILES} position={position}>
+          renderStage={(position, isPinned) => (
+            <IDEStage
+              files={AB_TESTING_FILES}
+              position={position}
+              isPinned={isPinned}
+            >
               <ABTestingStudio position={position} />
             </IDEStage>
           )}

@@ -1,4 +1,9 @@
-import { type MotionValue, useMotionValue } from 'framer-motion';
+import {
+  cancelFrame,
+  frame,
+  type MotionValue,
+  useMotionValue,
+} from 'framer-motion';
 import { type RefObject, useEffect } from 'react';
 import { getStoryPosition } from './storyPosition';
 
@@ -23,21 +28,16 @@ export const useStoryPosition = (
     if (!story) return;
 
     let centers: number[] = [];
-    let readingLine = 0.5;
+    // Distance from the top of the viewport to the text being read
+    let readingOffset = 0;
 
     const update = () => {
-      const next = getStoryPosition(
-        centers,
-        window.scrollY + window.innerHeight * readingLine
-      );
+      const next = getStoryPosition(centers, window.scrollY + readingOffset);
       position.set(isMotionReduced ? Math.round(next) : next);
     };
 
     const measure = () => {
-      // Phones read below the pinned screen
-      readingLine = window.matchMedia('(min-width: 1024px)').matches
-        ? 0.5
-        : 0.7;
+      readingOffset = window.innerHeight * 0.5;
       centers = Array.from(
         story.querySelectorAll<HTMLElement>(STEP_SELECTOR),
         (step) => {
@@ -48,13 +48,22 @@ export const useStoryPosition = (
       update();
     };
 
-    const resizeObserver = new ResizeObserver(measure);
+    // Read with the other measures of the frame, before anything is written:
+    // reading in the scroll event forces a layout of its own
+    const scheduleUpdate = () => frame.read(update);
+    const scheduleMeasure = () => frame.read(measure);
+
+    const resizeObserver = new ResizeObserver(scheduleMeasure);
     resizeObserver.observe(document.body);
-    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleMeasure);
 
     return () => {
       resizeObserver.disconnect();
-      window.removeEventListener('scroll', update);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleMeasure);
+      cancelFrame(update);
+      cancelFrame(measure);
     };
   }, [storyRef, isMotionReduced, position]);
 

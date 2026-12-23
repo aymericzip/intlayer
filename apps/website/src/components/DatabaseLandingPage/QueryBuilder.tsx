@@ -1,6 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { Input } from '@intlayer/design-system/input';
+import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { type FC, type ReactNode, useId, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
@@ -114,13 +115,13 @@ export const QueryBuilder: FC = () => {
             />
           </QueryControl>
           <QueryControl label={content.language} isHalf>
-            <SegmentedChoice
+            <ChoiceTabs
               label={content.language.value}
-              value={filters.locale}
-              onChange={(locale) => changeFilters({ locale })}
+              selected={filters.locale}
+              onSelect={(locale) => changeFilters({ locale })}
               choices={SAMPLE_LOCALES.map((locale) => ({
                 value: locale,
-                content: <span className="font-mono">{locale}</span>,
+                label: <span className="font-mono text-sm">{locale}</span>,
               }))}
             />
           </QueryControl>

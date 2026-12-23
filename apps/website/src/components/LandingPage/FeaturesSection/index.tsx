@@ -43,7 +43,9 @@ export const FeaturesSection: FC = () => {
   return (
     <div className="border-b border-neutral">
       <ProductStory
-        renderStage={(position) => <FeaturesStage position={position} />}
+        renderStage={(position, isPinned) => (
+          <FeaturesStage position={position} isPinned={isPinned} />
+        )}
         steps={steps.map(({ key, name, title, description }) => ({
           key: key.value,
           name,

@@ -24,6 +24,8 @@ type IDEStageProps = PropsWithChildren<{
   /** Files opened one after the other, one per step. */
   files: readonly StoryFileEntry[];
   position: MotionValue<number>;
+  /** Shows Studio behind the IDE. Otherwise, only the one of the step. */
+  isPinned: boolean;
 }>;
 
 type FrameworkIDEProps = Pick<IDEStageProps, 'files' | 'position'>;
@@ -54,7 +56,11 @@ const FrameworkIDE: FC<FrameworkIDEProps> = ({ files, position }) => {
 };
 
 /** IDE in front of Studio: once every file is read, Studio takes its place. */
-export const IDEStage: FC<IDEStageProps> = ({ files, position, children }) => {
+const LayeredStage: FC<Omit<IDEStageProps, 'isPinned'>> = ({
+  files,
+  position,
+  children,
+}) => {
   const revealStep = files.length;
   const [isRevealed, setIsRevealed] = useState(false);
 
@@ -93,5 +99,30 @@ export const IDEStage: FC<IDEStageProps> = ({ files, position, children }) => {
         </FrameworkProvider>
       </m.div>
     </div>
+  );
+};
+
+/** Window of the current step: the IDE while there are files, then Studio. */
+export const IDEStage: FC<IDEStageProps> = ({
+  files,
+  position,
+  isPinned,
+  children,
+}) => {
+  if (isPinned) {
+    return (
+      <LayeredStage files={files} position={position}>
+        {children}
+      </LayeredStage>
+    );
+  }
+
+  // A visual that is not pinned stays on its step
+  return Math.round(position.get()) < files.length ? (
+    <FrameworkProvider>
+      <FrameworkIDE files={files} position={position} />
+    </FrameworkProvider>
+  ) : (
+    children
   );
 };

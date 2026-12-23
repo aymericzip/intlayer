@@ -32,7 +32,7 @@ export const MissingSheet: FC = () => {
 
   return (
     <Sheet title={content.title} description={content.description}>
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+      <div className="grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-6">
         <div className="min-w-0 lg:col-span-8">
           <table className="w-full table-fixed text-start text-sm md:text-lg">
             <thead>
@@ -94,17 +94,14 @@ export const MissingSheet: FC = () => {
               ))}
             </tbody>
           </table>
-          <p className="mt-6 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            {content.note}
-          </p>
         </div>
 
-        <div className="flex min-w-0 flex-col items-start lg:col-span-4">
-          <p aria-live="polite" className="flex items-end gap-4">
-            <span className="text-8xl leading-none font-medium text-foreground tabular-nums md:text-9xl">
+        <div className="flex min-w-0 flex-col items-start gap-5 max-lg:border-t max-lg:border-text/15 max-lg:pt-6 lg:col-span-4 lg:row-span-2">
+          <p aria-live="polite" className="flex items-end gap-3 lg:gap-4">
+            <span className="text-6xl leading-none font-medium text-foreground tabular-nums lg:text-9xl">
               {sentCount}
             </span>
-            <span className="max-w-28 pb-2 text-sm leading-snug text-muted-foreground">
+            <span className="text-sm leading-snug text-muted-foreground max-lg:pb-1 lg:max-w-28 lg:pb-2">
               {sentCount === 0 ? content.nothing : content.sentCount}
             </span>
           </p>
@@ -113,7 +110,7 @@ export const MissingSheet: FC = () => {
             size="sm"
             value={mode}
             onChange={setMode}
-            className="mt-6 font-mono"
+            className="font-mono"
             choices={[
               {
                 content: <bdi dir="ltr">--mode complete</bdi>,
@@ -132,13 +129,13 @@ export const MissingSheet: FC = () => {
               setMissingCells([]);
               setMode('complete');
             }}
-            className="mt-4"
+            className="max-sm:w-full"
           >
             {content.run}
           </Button>
           <div
             dir="ltr"
-            className="mt-5 min-h-52 w-full text-left font-mono text-xs leading-6 text-muted-foreground lg:min-h-60"
+            className="min-h-28 w-full text-left font-mono text-xs leading-6 text-muted-foreground lg:min-h-60"
           >
             {requests.map(({ locale, texts }) => (
               <div key={locale} className="mb-2">
@@ -152,6 +149,10 @@ export const MissingSheet: FC = () => {
             ))}
           </div>
         </div>
+
+        <p className="max-w-xl text-sm leading-relaxed text-muted-foreground lg:col-span-8">
+          {content.note}
+        </p>
       </div>
     </Sheet>
   );

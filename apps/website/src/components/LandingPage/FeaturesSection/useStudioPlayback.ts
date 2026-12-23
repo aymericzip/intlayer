@@ -27,8 +27,12 @@ type StudioPlayback = {
  * the speed of the scroll. The visitor can stop it to take control.
  *
  * @param section - Section being read.
+ * @param isInView - Waits for Studio to be on screen before playing.
  */
-export const useStudioPlayback = (section: FeatureSection): StudioPlayback => {
+export const useStudioPlayback = (
+  section: FeatureSection,
+  isInView: boolean
+): StudioPlayback => {
   const isMotionReduced = useReducedMotion() ?? false;
   const studioPosition = useMotionValue(0);
   const controlsRef = useRef<AnimationPlaybackControls>(undefined);
@@ -36,6 +40,8 @@ export const useStudioPlayback = (section: FeatureSection): StudioPlayback => {
   const scene = getStudioScene(section);
 
   useEffect(() => {
+    if (!isInView) return;
+
     const { start, isPlayed } = getPlayback(studioPosition.get(), scene);
 
     if (isPlayed) studioPosition.set(start);
@@ -52,7 +58,7 @@ export const useStudioPlayback = (section: FeatureSection): StudioPlayback => {
       controls.stop();
       setIsWaiting(false);
     };
-  }, [scene, isMotionReduced, studioPosition]);
+  }, [scene, isInView, isMotionReduced, studioPosition]);
 
   const takeControl = () => {
     controlsRef.current?.stop();

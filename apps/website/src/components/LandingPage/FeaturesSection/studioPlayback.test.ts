@@ -22,7 +22,13 @@ describe('getStudioScene', () => {
 
 describe('getPlayback', () => {
   it('opens on the visual editor', () => {
-    expect(getPlayback(0, 2)).toEqual({ start: 0.6, isPlayed: true });
+    expect(getPlayback(0, 2).start).toBeCloseTo(0.6);
+    expect(getPlayback(0, 2).isPlayed).toBe(true);
+  });
+
+  it('skips the scenes long before the one to play', () => {
+    expect(getPlayback(0, 3).start).toBeCloseTo(1.6);
+    expect(getPlayback(0, 0).start).toBe(0);
   });
 
   it('goes on from where the visitor stopped it', () => {

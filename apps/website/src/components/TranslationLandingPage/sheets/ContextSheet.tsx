@@ -1,3 +1,4 @@
+import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { m } from 'framer-motion';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -10,7 +11,6 @@ import {
   TARGET_LOCALES,
   type TargetLocale,
 } from '../bookingSample';
-import { ChoiceTabs } from '../ChoiceTabs';
 import { getExtractSample } from '../extractSamples';
 import { Sheet } from './Sheet';
 

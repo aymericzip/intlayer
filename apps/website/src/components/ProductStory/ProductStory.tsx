@@ -1,7 +1,9 @@
+import { useDevice } from '@intlayer/design-system/hooks';
 import { type MotionValue, useReducedMotion, useScroll } from 'framer-motion';
 import { type FC, type ReactNode, useRef } from 'react';
 import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 import { ScrollProgress } from '~/components/ProductLanding/ScrollProgress';
+import { InlineStage } from './InlineStage';
 import { useStoryPosition } from './useStoryPosition';
 
 export type ProductStoryStep = {
@@ -14,19 +16,29 @@ export type ProductStoryStep = {
   action?: ReactNode;
 };
 
+/** Widest screen that shows each visual under its text, in pixels. */
+const STACKED_MAX_WIDTH = 1023;
+
 type ProductStoryProps = {
   steps: readonly ProductStoryStep[];
-  /** Visual pinned beside the steps, driven by the position of the story. */
-  renderStage: (position: MotionValue<number>) => ReactNode;
+  /**
+   * Visual driven by the position of the story.
+   *
+   * @param isPinned - Whether one visual, pinned beside the texts, goes through
+   * every step. Otherwise each step has its own.
+   */
+  renderStage: (position: MotionValue<number>, isPinned: boolean) => ReactNode;
 };
 
 /**
  * Text scrolling normally beside a pinned visual. The scroll is only
- * read: no step holds the page back.
+ * read: no step holds the page back. Small screens have no room for a pinned
+ * visual: each text is followed by its own.
  */
 export const ProductStory: FC<ProductStoryProps> = ({ steps, renderStage }) => {
   const storyRef = useRef<HTMLDivElement>(null);
   const isMotionReduced = useReducedMotion() ?? false;
+  const { isMobileScreen: isStacked } = useDevice(STACKED_MAX_WIDTH);
   const position = useStoryPosition(storyRef, isMotionReduced);
 
   const { scrollYProgress } = useScroll({
@@ -39,15 +51,10 @@ export const ProductStory: FC<ProductStoryProps> = ({ steps, renderStage }) => {
       ref={storyRef}
       className="w-full px-4 sm:px-6 md:px-12 lg:grid lg:grid-cols-12 lg:gap-12"
     >
-      {/* Phones: pinned above the text. Wide screens: beside it. */}
-      <div className="sticky top-14 z-20 -mx-4 bg-background px-4 pt-4 pb-5 sm:-mx-6 sm:px-6 lg:static lg:order-last lg:col-span-7 lg:mx-0 lg:bg-transparent lg:p-0">
-        <div className="lg:sticky lg:top-14 lg:flex lg:h-[calc(100svh-3.5rem)] lg:items-center">
-          {renderStage(position)}
+      <div className="hidden lg:order-last lg:col-span-7 lg:block">
+        <div className="sticky top-14 flex h-[calc(100svh-3.5rem)] items-center">
+          {!isStacked && renderStage(position, true)}
         </div>
-        <ScrollProgress
-          progress={scrollYProgress}
-          className="absolute inset-x-0 bottom-0 lg:hidden"
-        />
       </div>
 
       <div className="relative lg:col-span-5 lg:ps-10">
@@ -58,11 +65,11 @@ export const ProductStory: FC<ProductStoryProps> = ({ steps, renderStage }) => {
             className="sticky top-[24vh] h-[18vh]"
           />
         </div>
-        {steps.map(({ key, name, title, description, action }) => (
+        {steps.map(({ key, name, title, description, action }, stepIndex) => (
           <section
             key={key}
             data-story-step
-            className="flex min-h-[60svh] flex-col justify-center gap-4 py-10 lg:min-h-[90svh]"
+            className="flex flex-col justify-center gap-4 py-12 md:py-16 lg:min-h-[90svh] lg:py-10"
           >
             {name && <p className="text-base text-muted-foreground">{name}</p>}
             <h2 className="text-3xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground lg:text-4xl lg:leading-[1.1]">
@@ -71,7 +78,18 @@ export const ProductStory: FC<ProductStoryProps> = ({ steps, renderStage }) => {
             <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
               <InlineCommands>{description}</InlineCommands>
             </p>
-            {action}
+            {/* Kept empty until the width is known: the space is reserved */}
+            <div className="mt-4 aspect-5/4 w-full md:aspect-1440/860 lg:hidden">
+              {isStacked && (
+                <InlineStage
+                  stepIndex={stepIndex}
+                  renderStage={(stepPosition) =>
+                    renderStage(stepPosition, false)
+                  }
+                />
+              )}
+            </div>
+            {action && <div className="max-lg:mt-2">{action}</div>}
           </section>
         ))}
       </div>

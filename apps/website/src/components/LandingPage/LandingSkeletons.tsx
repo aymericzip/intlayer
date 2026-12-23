@@ -181,10 +181,11 @@ export const ProductsSkeleton: FC = () => (
 
 export const DemoSkeleton: FC = () => (
   <div className="border-b border-neutral p-16">
-    <SkeletonGroup className="mx-auto my-6 flex w-full max-w-250 flex-col gap-5 px-10 md:px-20">
-      <div className="flex items-center justify-between gap-4">
-        <Skeleton className="h-9 w-60" />
-        <Skeleton className="h-7 w-72 rounded-full" />
+    <SkeletonGroup className="mx-auto my-6 flex w-full max-w-250 flex-col gap-5">
+      <Skeleton className="h-9 w-60" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Skeleton className="h-9 w-120 max-w-full rounded-xl" />
+        <Skeleton className="h-9 w-44 rounded-xl" />
       </div>
       <Skeleton className="aspect-16/9 w-full rounded-3xl" />
     </SkeletonGroup>

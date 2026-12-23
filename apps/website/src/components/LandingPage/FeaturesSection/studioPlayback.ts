@@ -30,8 +30,8 @@ const STUDIO_SCENES: Record<FeatureSection, number> = {
 export const getStudioScene = (section: FeatureSection): number =>
   STUDIO_SCENES[section];
 
-/** Where the editor opens, skipping the list of contents. */
-const EDITOR_OPENING = 0.6;
+/** Longest part played before a scene: the editor opens without the list. */
+const LONGEST_LEAD = 1.4;
 
 export const SECONDS_PER_SCENE = 2;
 
@@ -46,6 +46,6 @@ export const getPlayback = (
   current: number,
   target: number
 ): { start: number; isPlayed: boolean } => ({
-  start: Math.max(current, target === 0 ? 0 : EDITOR_OPENING),
+  start: current > 0 ? current : Math.max(0, target - LONGEST_LEAD),
   isPlayed: target > current,
 });

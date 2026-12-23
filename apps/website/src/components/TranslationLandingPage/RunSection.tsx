@@ -1,4 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
+import { ChoiceTabs } from '@intlayer/design-system/tab-selector';
 import { RotateCcw } from 'lucide-react';
 import { type FC, type ReactNode, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -9,7 +10,6 @@ import {
   TARGET_LOCALES,
   type TargetLocale,
 } from './bookingSample';
-import { ChoiceTabs } from './ChoiceTabs';
 import { CommandLine } from './CommandLine';
 import { FileLines } from './FileLines';
 import { getOutputLocale, getRunTimeline } from './runTimeline';
