@@ -18,6 +18,7 @@
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type * as EntryServer from '../src/entry-server';
 
 const projectDirectory = join(import.meta.dirname, '..');
@@ -34,7 +35,9 @@ const {
   notFoundRoutes,
   prerenderedRoutes,
   renderPrerenderedPage,
-}: typeof EntryServer = await import(join(serverDirectory, 'entry-server.js'));
+}: typeof EntryServer = await import(
+  pathToFileURL(join(serverDirectory, 'entry-server.js')).href
+);
 const template = await readFile(join(clientDirectory, 'index.html'), 'utf8');
 
 if (!template.includes(ROOT_ELEMENT)) {
