@@ -183,6 +183,31 @@ t('common:save');`,
     }
   });
 
+  it('follows the i18next instance exported by a local module', async () => {
+    const directoryPath = mkdtempSync(join(tmpdir(), 'intlayer-registry-'));
+    onTestFinished(() =>
+      rmSync(directoryPath, { recursive: true, force: true })
+    );
+    writeFileSync(
+      join(directoryPath, 'translator.ts'),
+      "import i18next from 'i18next';\nexport default i18next;\n"
+    );
+    writeFileSync(join(directoryPath, 'client.ts'), 'export default {};\n');
+
+    const resolvePageKeys = (importSource: string) =>
+      resolveKeysOf(
+        join(directoryPath, 'page.ts'),
+        `import instance from '${importSource}'; instance.t('common:save');`,
+        I18NEXT_CALLERS
+      );
+
+    expect(await resolvePageKeys('./translator')).toEqual(['common']);
+    expect(await resolvePageKeys('@/i18n')).toEqual(['common']);
+    // Unrelated objects with a `t` method
+    expect(await resolvePageKeys('./client')).toEqual([]);
+    expect(await resolvePageKeys('some-i18n-package')).toEqual([]);
+  });
+
   it('retains the registry for an unknown i18next prefix', async () => {
     const keys = await resolveKeysOf(
       '/app/src/page.ts',

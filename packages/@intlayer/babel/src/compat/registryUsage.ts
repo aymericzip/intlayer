@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
 import type { NodePath } from '@babel/core';
 import { parse } from '@babel/parser';
 import type * as BabelTypes from '@babel/types';
@@ -14,6 +12,7 @@ import {
   readStaticString,
   readObjectProperty,
 } from '../staticAstReaders';
+import { readRelativeModule } from './localModules';
 import {
   DEFAULT_COMPAT_NAMESPACE,
   findTranslationFunctionBinding,
@@ -32,19 +31,6 @@ import {
  * marks the file as dynamic, and the whole registry is kept.
  */
 
-/** Extensions tried when following a relative import to its source file. */
-const RELATIVE_IMPORT_SUFFIXES = [
-  '',
-  '.ts',
-  '.tsx',
-  '.mts',
-  '.js',
-  '.jsx',
-  '.mjs',
-  '/index.ts',
-  '/index.js',
-];
-
 const escapeRegExp = (value: string): string =>
   value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -61,38 +47,31 @@ const readExportedStringConstants = (
   importSource: string
 ): Map<string, string> => {
   const constants = new Map<string, string>();
-  const basePath = resolve(dirname(importerFilePath), importSource);
+  const sourceCode = readRelativeModule(importerFilePath, importSource);
 
-  for (const suffix of RELATIVE_IMPORT_SUFFIXES) {
-    let sourceCode: string;
-    try {
-      sourceCode = readFileSync(`${basePath}${suffix}`, 'utf-8');
-    } catch {
-      continue;
-    }
-    // A comment or the literal prefix of a concatenation is not a binding.
-    try {
-      const { program } = parse(sourceCode, {
-        sourceType: 'module',
-        plugins: ['typescript', 'jsx'],
-      });
-      for (const statement of program.body) {
-        if (!babelTypes.isExportNamedDeclaration(statement)) continue;
-        const declaration = statement.declaration;
-        if (!babelTypes.isVariableDeclaration(declaration, { kind: 'const' }))
-          continue;
-        for (const variable of declaration.declarations) {
-          const value = readStaticString(babelTypes, variable.init);
+  if (sourceCode === undefined) return constants;
 
-          if (babelTypes.isIdentifier(variable.id) && value !== undefined) {
-            constants.set(variable.id.name, value);
-          }
+  // A comment or the literal prefix of a concatenation is not a binding.
+  try {
+    const { program } = parse(sourceCode, {
+      sourceType: 'module',
+      plugins: ['typescript', 'jsx'],
+    });
+    for (const statement of program.body) {
+      if (!babelTypes.isExportNamedDeclaration(statement)) continue;
+      const declaration = statement.declaration;
+      if (!babelTypes.isVariableDeclaration(declaration, { kind: 'const' }))
+        continue;
+      for (const variable of declaration.declarations) {
+        const value = readStaticString(babelTypes, variable.init);
+
+        if (babelTypes.isIdentifier(variable.id) && value !== undefined) {
+          constants.set(variable.id.name, value);
         }
       }
-    } catch {
-      // Unparsable module: its constants stay unknown
     }
-    return constants;
+  } catch {
+    // Unparsable module: its constants stay unknown
   }
 
   return constants;

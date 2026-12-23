@@ -10,8 +10,8 @@ import {
   readObjectProperty,
   readStaticFirstSegment,
   readStaticString,
-  unwrapAwait,
 } from '../staticAstReaders';
+import { isLibraryInstanceModule } from './localModules';
 import {
   DEFAULT_COMPAT_NAMESPACE,
   findTranslationFunctionBinding,
@@ -408,6 +408,8 @@ export const createCompatUsageAnalyzer = (
 
   /** Local alias → the descriptor it was imported as. */
   const callersByLocalName = new Map<string, CallerDescriptor>();
+  /** Local name → specifier of each import, to find library instances. */
+  const importSourcesByLocalName = new Map<string, string>();
   /** Module specifiers imported by the file, gating `requiresImport` callers. */
   const fileImportSources = new Set<string>();
 
@@ -460,9 +462,49 @@ export const createCompatUsageAnalyzer = (
     return methodCallers;
   };
 
+  /** Callers of the library instance a local module exports, by specifier. */
+  const instanceCallersByImportSource = new Map<string, CallerDescriptor[]>();
+  const getInstanceCallers = (importSource: string): CallerDescriptor[] => {
+    let instanceCallers = instanceCallersByImportSource.get(importSource);
+
+    if (!instanceCallers) {
+      instanceCallers = compatCallers.filter(
+        (descriptor) =>
+          descriptor.matchAsMethod &&
+          descriptor.requiresImport &&
+          isLibraryInstanceModule(
+            sourceFilePath,
+            importSource,
+            descriptor.importSources
+          )
+      );
+      instanceCallersByImportSource.set(importSource, instanceCallers);
+    }
+
+    return instanceCallers;
+  };
+
+  /** Callers for `receiver.method()`, `receiver` being an imported instance. */
+  const getReceiverCallers = (
+    callExpressionPath: NodePath<BabelTypes.CallExpression>
+  ): CallerDescriptor[] => {
+    const { callee } = callExpressionPath.node;
+    if (
+      !babelTypes.isMemberExpression(callee) ||
+      !babelTypes.isIdentifier(callee.object)
+    ) {
+      return [];
+    }
+
+    const importSource = importSourcesByLocalName.get(callee.object.name);
+
+    return importSource ? getInstanceCallers(importSource) : [];
+  };
+
   return {
     noteImport: (importSource, importedName, localName) => {
       fileImportSources.add(importSource);
+      importSourcesByLocalName.set(localName, importSource);
 
       const descriptor = compatCallers.find(
         (caller) =>
@@ -476,7 +518,11 @@ export const createCompatUsageAnalyzer = (
       registryReadRecorder.scanSfcSource(sfcSource, callersByLocalName),
 
     hasMatchableCallers: () =>
-      callersByLocalName.size > 0 || getMethodCallers().length > 0,
+      callersByLocalName.size > 0 ||
+      getMethodCallers().length > 0 ||
+      [...fileImportSources].some(
+        (importSource) => getInstanceCallers(importSource).length > 0
+      ),
 
     analyzeCall: (callExpressionPath, localCallerName, isMethodCall) => {
       const importedDescriptor = callersByLocalName.get(localCallerName);
@@ -501,9 +547,10 @@ export const createCompatUsageAnalyzer = (
           );
       if (!methodName) return false;
 
-      const methodDescriptor = getMethodCallers().find(
-        (descriptor) => descriptor.callerName === methodName
-      );
+      const methodDescriptor = [
+        ...getMethodCallers(),
+        ...getReceiverCallers(callExpressionPath),
+      ].find((descriptor) => descriptor.callerName === methodName);
       if (!methodDescriptor) return false;
 
       analyze(
