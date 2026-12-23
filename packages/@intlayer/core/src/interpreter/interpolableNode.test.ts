@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'bun:test';
-import type { NodeProps } from './getContent/plugins';
+import type { LocalesValues } from '@intlayer/types/module_augmentation';
+import { deepTransformNode } from './getContent/deepTransform';
+import {
+  filePlugin,
+  insertionPlugin,
+  type NodeProps,
+  translationPlugin,
+} from './getContent/plugins';
 import {
   getInterpolableContent,
   isInterpolableWrapperNode,
@@ -114,6 +121,31 @@ describe('transformInterpolableNode', () => {
     expect(receivedProps[0]?.plugins).toBe(parentPlugins);
     expect(receivedProps[0]?.children).toEqual({
       $md: '**7** days',
+    });
+  });
+
+  it('interpolates the string of a wrapped file or translation node', () => {
+    const resolve = (node: unknown) =>
+      (
+        deepTransformNode(
+          { $insert: node },
+          {
+            dictionaryKey: 'test',
+            keyPath: [],
+            plugins: [
+              translationPlugin('fr' as LocalesValues),
+              filePlugin,
+              insertionPlugin,
+            ],
+          }
+        ) as (values: object) => unknown
+      )({ name: 'Ada' });
+
+    expect(
+      resolve({ $md: { $file: './hi.md', $content: 'Hi {{name}}' } })
+    ).toEqual({ $md: 'Hi Ada' });
+    expect(resolve({ $html: { $t: { fr: '<b>{{name}}</b>' } } })).toEqual({
+      $html: '<b>Ada</b>',
     });
   });
 });

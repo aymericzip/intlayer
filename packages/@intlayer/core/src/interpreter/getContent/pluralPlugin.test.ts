@@ -127,4 +127,21 @@ describe('resolveInsertedSelector', () => {
 
     expect(resolve({ count: 1 })(5)).toBe('5 items');
   });
+
+  it('should select an inserted plural by its own variable', () => {
+    const resolve = transform(
+      insert(
+        plural(
+          {
+            one: '{{total}} item, {{name}}',
+            other: '{{total}} items, {{name}}',
+          },
+          { variable: 'total' }
+        )
+      )
+    ) as (values: object) => (selector: number) => unknown;
+
+    expect(resolve({ name: 'Ada' })(1)).toBe('1 item, Ada');
+    expect(resolve({ name: 'Ada' })(3)).toBe('3 items, Ada');
+  });
 });

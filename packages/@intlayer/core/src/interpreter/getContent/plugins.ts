@@ -100,6 +100,36 @@ const isAwaitingValues = (
   return value === undefined || typeof value === 'function';
 };
 
+/**
+ * Transforms each case of a node picked at runtime (`$enu`, `$plural`…).
+ *
+ * @param node - The node holding the cases.
+ * @param nodeType - Its type, recorded in the key path of each case.
+ */
+const transformCases = (
+  node: object,
+  nodeType: NodeTypes.ContentNodeType,
+  props: NodeProps,
+  transformNode: Parameters<Plugins['transform']>[2]
+): Record<string, any> => {
+  const cases = getNodeContent(node, nodeType) as Record<string, unknown>;
+  const result: Record<string, any> = {};
+
+  for (const key in cases) {
+    result[key] = transformNode(cases[key], {
+      ...props,
+      children: cases[key],
+      keyPath: [...props.keyPath, { type: nodeType, key } as KeyPath],
+    });
+  }
+
+  return result;
+};
+
+/** Name of the value a plural node selects on. */
+const getPluralVariable = (node: object): string =>
+  getNodeAttribute<string>(node, 'variable') ?? DEFAULT_PLURAL_VARIABLE;
+
 /** ---------------------------------------------
  * TRANSLATION PLUGIN
  * --------------------------------------------- */
@@ -202,21 +232,12 @@ export const enumerationPlugin: Plugins =
         id: 'enumeration-plugin',
         canHandle: (node) => isNodeOfType(node, NodeTypes.ENUMERATION),
         transform: (node: EnumerationContent, props, deepTransformNode) => {
-          const original = getNodeContent(node, NodeTypes.ENUMERATION);
-          const result: Record<string, any> = {};
-
-          for (const key in original) {
-            const child = original[key as unknown as keyof typeof original];
-            const childProps = {
-              ...props,
-              children: child,
-              keyPath: [
-                ...props.keyPath,
-                { type: NodeTypes.ENUMERATION, key } as KeyPath,
-              ],
-            };
-            result[key] = deepTransformNode(child, childProps);
-          }
+          const result = transformCases(
+            node,
+            NodeTypes.ENUMERATION,
+            props,
+            deepTransformNode
+          );
 
           return (arg: number | { count: number }) => {
             const quantity = typeof arg === 'number' ? arg : arg.count;
@@ -281,11 +302,7 @@ export const pluralPlugin = (locale?: LocalesValues): Plugins =>
         id: 'plural-plugin',
         canHandle: (node) => isNodeOfType(node, NodeTypes.PLURAL),
         transform: (node: PluralContent, props, deepTransformNode) => {
-          const original = getNodeContent(node, NodeTypes.PLURAL);
-          const result: Record<string, any> = {};
-          const variable =
-            getNodeAttribute<string>(node, 'variable') ??
-            DEFAULT_PLURAL_VARIABLE;
+          const variable = getPluralVariable(node);
           // The plural interpolates its own branches. A string plugin from an
           // enclosing `insert()` or `plural()` would turn them into functions.
           const branchPlugins = (props.plugins ?? []).filter(
@@ -350,19 +367,12 @@ export const pluralPlugin = (locale?: LocalesValues): Plugins =>
             },
           };
 
-          for (const key in original) {
-            const child = original[key as keyof typeof original];
-            const childProps = {
-              ...props,
-              children: child,
-              keyPath: [
-                ...props.keyPath,
-                { type: NodeTypes.PLURAL, key } as KeyPath,
-              ],
-              plugins: [pluralStringPlugin, ...branchPlugins],
-            };
-            result[key] = deepTransformNode(child, childProps);
-          }
+          const result = transformCases(
+            node,
+            NodeTypes.PLURAL,
+            { ...props, plugins: [pluralStringPlugin, ...branchPlugins] },
+            deepTransformNode
+          );
 
           const effectiveLocale = String(locale ?? props.locale ?? 'en');
 
@@ -407,21 +417,12 @@ export const conditionPlugin: Plugins =
         id: 'condition-plugin',
         canHandle: (node) => isNodeOfType(node, NodeTypes.CONDITION),
         transform: (node: ConditionContent, props, deepTransformNode) => {
-          const original = getNodeContent(node, NodeTypes.CONDITION);
-          const result: Record<string, any> = {};
-
-          for (const key in original) {
-            const child = original[key as keyof typeof original];
-            const childProps = {
-              ...props,
-              children: child,
-              keyPath: [
-                ...props.keyPath,
-                { type: NodeTypes.CONDITION, key } as KeyPath,
-              ],
-            };
-            result[key] = deepTransformNode(child, childProps);
-          }
+          const result = transformCases(
+            node,
+            NodeTypes.CONDITION,
+            props,
+            deepTransformNode
+          );
 
           return (arg: boolean | { value: boolean }) => {
             const value = typeof arg === 'boolean' ? arg : arg.value;
@@ -569,9 +570,11 @@ export const bindInsertedValues = (
     return result;
   }
 
-  const isCountSelector =
-    isNodeOfType(children, NodeTypes.PLURAL) ||
-    isNodeOfType(children, NodeTypes.ENUMERATION);
+  const countVariable = isNodeOfType(children, NodeTypes.PLURAL)
+    ? getPluralVariable(children)
+    : isNodeOfType(children, NodeTypes.ENUMERATION)
+      ? DEFAULT_PLURAL_VARIABLE
+      : undefined;
 
   return (selector: unknown) => {
     // Object selectors (`{ count }`, `{ value }`) carry the values along.
@@ -581,8 +584,8 @@ export const bindInsertedValues = (
 
     // The count both selects the branch and fills `{{count}}`: the selector
     // wins over a `count` passed with the values.
-    if (isCountSelector) {
-      return result({ ...values, count: selector });
+    if (countVariable !== undefined) {
+      return result({ ...values, [countVariable]: selector });
     }
 
     const selected = result(selector);
@@ -626,21 +629,12 @@ export const genderPlugin: Plugins =
         id: 'gender-plugin',
         canHandle: (node) => isNodeOfType(node, NodeTypes.GENDER),
         transform: (node: GenderContent, props, deepTransformNode) => {
-          const original = getNodeContent(node, NodeTypes.GENDER);
-          const result: Record<string, any> = {};
-
-          for (const key in original) {
-            const child = original[key as keyof typeof original];
-            const childProps = {
-              ...props,
-              children: child,
-              keyPath: [
-                ...props.keyPath,
-                { type: NodeTypes.GENDER, key } as KeyPath,
-              ],
-            };
-            result[key] = deepTransformNode(child, childProps);
-          }
+          const result = transformCases(
+            node,
+            NodeTypes.GENDER,
+            props,
+            deepTransformNode
+          );
 
           // A compat adapter passes the values of the message
           return (value: Gender | { gender?: Gender }) => {
@@ -692,21 +686,12 @@ export const selectPlugin: Plugins =
         id: 'select-plugin',
         canHandle: (node) => isNodeOfType(node, NodeTypes.SELECT),
         transform: (node: SelectContent, props, deepTransformNode) => {
-          const original = getNodeContent(node, NodeTypes.SELECT);
-          const result: Record<string, any> = {};
-
-          for (const key in original) {
-            const child = original[key as keyof typeof original];
-            const childProps = {
-              ...props,
-              children: child,
-              keyPath: [
-                ...props.keyPath,
-                { type: NodeTypes.SELECT, key } as KeyPath,
-              ],
-            };
-            result[key] = deepTransformNode(child, childProps);
-          }
+          const result = transformCases(
+            node,
+            NodeTypes.SELECT,
+            props,
+            deepTransformNode
+          );
 
           // A select read from a message selects on its variable
           const variable = getNodeAttribute<string>(node, 'variable');

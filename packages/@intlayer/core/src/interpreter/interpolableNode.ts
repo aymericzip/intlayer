@@ -98,6 +98,9 @@ export const rebuildInterpolableContent = <T>(
   return node;
 };
 
+/** Plugins resolving a node to the raw string it holds. */
+const RAW_CONTENT_PLUGIN_IDS = ['translation-plugin', 'file-plugin'];
+
 /**
  * Interpolates `{{ … }}` values into an `html()`/`markdown()` wrapper node,
  * then re-runs the transform with the parent plugin list so the html/markdown
@@ -114,7 +117,19 @@ export const transformInterpolableNode = (
   parentPlugins: Plugins[] | undefined,
   deepTransformNode: (node: unknown, props: NodeProps) => unknown
 ): unknown => {
-  const interpolated = getInsertion(getInterpolableContent(node)!, values);
+  const content: unknown = getInterpolableContent(node);
+  // `md(file('./doc.md'))`, `md(t({…}))`: read the raw string first
+  const template =
+    typeof content === 'string'
+      ? content
+      : deepTransformNode(content, {
+          ...subProps,
+          children: content,
+          plugins: parentPlugins?.filter(({ id }) =>
+            RAW_CONTENT_PLUGIN_IDS.includes(id)
+          ),
+        });
+  const interpolated = getInsertion(String(template ?? ''), values);
   const children = rebuildInterpolableContent(node, interpolated);
 
   return deepTransformNode(children, {
