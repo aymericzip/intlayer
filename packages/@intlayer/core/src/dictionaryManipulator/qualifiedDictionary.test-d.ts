@@ -53,6 +53,18 @@ type ProductGroup = {
 };
 
 describe('ResolveQualifiedDictionaryContent', () => {
+  it('should leave an untyped dictionary untyped', () => {
+    // oxlint-disable-next-line typescript/no-explicit-any -- the case under test
+    type UntypedDictionary = any;
+
+    expectTypeOf<
+      ResolveQualifiedDictionaryContent<UntypedDictionary>
+    >().toBeAny();
+    expectTypeOf<
+      ResolveQualifiedDictionaryContent<UntypedDictionary, { item: 1 }>
+    >().toBeAny();
+  });
+
   it('should resolve a plain dictionary to its content, ignoring the selector', () => {
     expectTypeOf<
       ResolveQualifiedDictionaryContent<{ key: 'home'; content: { a: 'b' } }>

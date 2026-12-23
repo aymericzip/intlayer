@@ -293,6 +293,9 @@ export type MaybeGetter<Value> = Value | (() => Value | undefined);
  */
 export type DictionaryMetadata = Record<string, unknown>;
 
+/** Whether `T` is `any`. */
+export type IsAny<T> = 0 extends 1 & T ? true : false;
+
 declare const uninterpretedContent: unique symbol;
 
 /**
@@ -520,13 +523,16 @@ type IsItemAxisOpen<
  * - plain dictionary → its `content` (selector ignored)
  * - `{ metadataOnly: true }` → the same resolution, applied to `metadata`
  *   and returned as declared
+ * - untyped (`any`) dictionary → `any`
  */
 export type ResolveQualifiedDictionaryContent<T, Selector = undefined> =
-  IsMetadataOnlySelector<Selector> extends true
-    ? UninterpretedContent<
-        ResolveSelectedContent<MetadataAsContent<T>, Selector>
-      >
-    : ResolveSelectedContent<T, Selector>;
+  IsAny<T> extends true
+    ? T
+    : IsMetadataOnlySelector<Selector> extends true
+      ? UninterpretedContent<
+          ResolveSelectedContent<MetadataAsContent<T>, Selector>
+        >
+      : ResolveSelectedContent<T, Selector>;
 
 /** Content resolution of {@link ResolveQualifiedDictionaryContent}. */
 type ResolveSelectedContent<T, Selector> = T extends {

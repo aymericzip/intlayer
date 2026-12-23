@@ -1,5 +1,5 @@
 import type { Locale } from '@intlayer/types/allLocales';
-import type { UninterpretedContent } from '@intlayer/types/dictionary';
+import type { IsAny, UninterpretedContent } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -915,7 +915,7 @@ type Traverse<T, S, L extends LocalesValues = DeclaredLocales> =
       ? { [K in keyof T]: DeepTransformContent<T[K], S, L> }
       : T;
 
-export type IsAny<T> = 0 extends 1 & T ? true : false;
+export type { IsAny };
 
 /**
  * Traverse recursively through an object or array, applying each plugin as needed.
