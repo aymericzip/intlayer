@@ -50,18 +50,18 @@ export const Spinner: FC<SVGProps<SVGSVGElement>> = ({
       <path
         key={`${x}-${y}`}
         d={`M${x} ${y}h.01`}
-        strokeWidth={3}
-        strokeOpacity={0.2}
+        strokeWidth={2.5}
+        strokeOpacity={0.15}
       >
         <animate
           attributeName="stroke-width"
-          values="3; 8.5; 3; 3"
+          values="2.5; 6.5; 2.5; 2.5"
           begin={`${begin}s`}
           {...WAVE_TIMING}
         />
         <animate
           attributeName="stroke-opacity"
-          values="0.2; 1; 0.2; 0.2"
+          values="0.15; 0.8; 0.15; 0.15"
           begin={`${begin}s`}
           {...WAVE_TIMING}
         />
