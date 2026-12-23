@@ -11,6 +11,8 @@ import {
   useState,
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import type { BenchmarkComparison } from '~/components/I18nBenchmark/benchmarkComparison';
+import { BenchmarkComparisonTables } from '~/components/I18nBenchmark/BenchmarkComparisonTables';
 import { CommonQuestionsSection } from '~/components/LandingPage/CommonQuestionsSection/CommonQuestions';
 import { HeroSection } from './HeroSection';
 
@@ -126,7 +128,12 @@ const InViewSection: FC<InViewSectionProps> = ({
   );
 };
 
-export const LandingPage: FC = () => {
+type LandingPageProps = {
+  /** Figures of the benchmark section, which only mounts once scrolled to. */
+  benchmarkComparison: BenchmarkComparison | null;
+};
+
+export const LandingPage: FC<LandingPageProps> = ({ benchmarkComparison }) => {
   const content = useIntlayer('landing-page');
   const { isMobile } = useDevice();
 
@@ -153,6 +160,7 @@ export const LandingPage: FC = () => {
           <InViewSection minHeight="600px">
             <I18nBenchmarkSection />
           </InViewSection>
+          <BenchmarkComparisonTables comparison={benchmarkComparison} />
         </section>
 
         <section aria-label={content.supportedLanguagesSection.value}>

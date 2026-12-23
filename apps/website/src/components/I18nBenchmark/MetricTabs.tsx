@@ -1,3 +1,4 @@
+import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import type { MetricDefinition, MetricId } from './benchmarkMetrics';
@@ -14,7 +15,7 @@ type MetricTabsProps = {
   selectedMetricId: MetricId;
   onSelect: (metricId: MetricId) => void;
   formatNumber: (value: number) => string;
-  /** Accessible name of the group. */
+  /** Accessible name of the tab list. */
   label: string;
   isLarge?: boolean;
 };
@@ -29,21 +30,22 @@ export const MetricTabs: FC<MetricTabsProps> = ({
   isLarge = false,
 }) => (
   <div className="overflow-x-auto">
-    <fieldset
+    <TabSelector
       aria-label={label}
+      selectedChoice={selectedMetricId}
+      indicator="underline"
+      hoverable
       className={cn(
-        'grid grid-cols-8 border-b',
+        'grid grid-cols-8 items-stretch gap-0 border-b',
         isLarge ? 'min-w-220' : 'min-w-172'
       )}
-    >
-      {tabs.map(({ metric, label: metricLabel, score }) => (
+      tabs={tabs.map(({ metric, label: metricLabel, score }) => (
         <button
           key={metric.id}
           type="button"
-          aria-pressed={metric.id === selectedMetricId}
           onClick={() => onSelect(metric.id)}
           className={cn(
-            'flex cursor-pointer flex-col justify-end gap-1 pe-2 pt-1 pb-3 text-start text-muted-foreground transition-colors hover:text-text focus-visible:bg-neutral/10 focus-visible:outline-none aria-pressed:text-text aria-pressed:shadow-[inset_0_-2px_0_currentColor]',
+            'flex cursor-pointer flex-col justify-end gap-1 pe-2 pt-1 pb-3 text-start text-muted-foreground transition-colors duration-300 outline-none hover:text-text focus-visible:bg-neutral/10 aria-selected:text-text motion-reduce:transition-none',
             isLarge ? 'text-sm' : 'text-xs'
           )}
         >
@@ -64,6 +66,6 @@ export const MetricTabs: FC<MetricTabsProps> = ({
           </span>
         </button>
       ))}
-    </fieldset>
+    />
   </div>
 );

@@ -57,7 +57,13 @@ export const Route = createFileRoute('/{-$locale}/_docs/blog/$')({
       throw notFound();
     }
 
-    const { blogParsed, codeStyleSheet, prevBlogData, nextBlogData } = content!;
+    const {
+      blogParsed,
+      codeStyleSheet,
+      benchmarkComparison,
+      prevBlogData,
+      nextBlogData,
+    } = content!;
 
     const nextBlog: DocPageNavigationProps['nextDoc'] = nextBlogData?.blogs
       ? {
@@ -80,6 +86,7 @@ export const Route = createFileRoute('/{-$locale}/_docs/blog/$')({
       blogData: exactMatch,
       blogParsed,
       codeStyleSheet,
+      benchmarkComparison,
       nextBlog,
       prevBlog,
       navData,
@@ -196,6 +203,7 @@ function BlogPage() {
     blogData,
     blogParsed,
     codeStyleSheet,
+    benchmarkComparison,
     nextBlog,
     prevBlog,
     navData,
@@ -208,7 +216,11 @@ function BlogPage() {
       locale={locale ?? defaultLocale}
       currentBlogDocKey={blogData.docKey}
     >
-      <DocumentationRender header={blogData} codeStyleSheet={codeStyleSheet}>
+      <DocumentationRender
+        header={blogData}
+        codeStyleSheet={codeStyleSheet}
+        benchmarkComparison={benchmarkComparison}
+      >
         {blogParsed}
       </DocumentationRender>
       <DocPageNavigation nextDoc={nextBlog} prevDoc={prevBlog} />

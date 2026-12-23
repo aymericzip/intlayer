@@ -7,6 +7,7 @@ import {
   toNavSection,
 } from '~/components/DocPage/docData';
 import type { Section } from '~/components/DocPage/types';
+import { getArticleBenchmarkComparison } from '~/utils/getBenchmarkComparison';
 import { urlRenamer } from '~/utils/markdown';
 
 export const loadDocPage = createServerFn()
@@ -40,6 +41,11 @@ export const loadDocPage = createServerFn()
     // and grammars off the critical path of every documentation page.
     const codeStyleSheet = await highlightMarkdownCodeBlocks(docParsed);
 
+    const benchmarkComparison = await getArticleBenchmarkComparison(
+      docContent,
+      locale
+    );
+
     const { prevDocData, nextDocData } = getPreviousNextDocMetadata(
       exactMatch.docKey as any,
       locale
@@ -57,6 +63,7 @@ export const loadDocPage = createServerFn()
         defaultDocData,
         docParsed,
         codeStyleSheet,
+        benchmarkComparison,
         prevDocData,
         nextDocData,
       },

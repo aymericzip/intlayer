@@ -58,6 +58,7 @@ export const Route = createFileRoute('/{-$locale}/_docs/doc/$')({
       defaultDocData,
       docParsed,
       codeStyleSheet,
+      benchmarkComparison,
       prevDocData,
       nextDocData,
     } = content!;
@@ -84,6 +85,7 @@ export const Route = createFileRoute('/{-$locale}/_docs/doc/$')({
       defaultDocData,
       docParsed,
       codeStyleSheet,
+      benchmarkComparison,
       nextDoc,
       prevDoc,
       navData,
@@ -200,6 +202,7 @@ function DocumentationPage() {
     defaultDocData,
     docParsed,
     codeStyleSheet,
+    benchmarkComparison,
     nextDoc,
     prevDoc,
     navData,
@@ -213,6 +216,7 @@ function DocumentationPage() {
         header={{ ...docData, baseUpdatedAt: defaultDocData.updatedAt }}
         key={Array.isArray(slugs) ? slugs.join('/') : (slugs ?? docData.url)}
         codeStyleSheet={codeStyleSheet}
+        benchmarkComparison={benchmarkComparison}
       >
         {docParsed}
       </DocumentationRender>

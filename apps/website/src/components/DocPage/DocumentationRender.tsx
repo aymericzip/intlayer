@@ -22,6 +22,11 @@ import {
 } from 'react';
 import { useLocale } from 'react-intlayer';
 import type { FrameworkKey } from '~/components/I18nBenchmark';
+import {
+  type BenchmarkComparison,
+  filterComparison,
+} from '~/components/I18nBenchmark/benchmarkComparison';
+import { BenchmarkComparisonTables } from '~/components/I18nBenchmark/BenchmarkComparisonTables';
 import { Link } from '~/components/Link/Link';
 import { TableOfContents } from '~/components/TableOfContents';
 import { getNodeText } from '~/utils/getNodeText';
@@ -66,6 +71,11 @@ const AUTHORED_WEBSITE_ORIGIN_PATTERN =
 const toDeploymentOrigin = (src: string | undefined): string | undefined =>
   src?.replace(AUTHORED_WEBSITE_ORIGIN_PATTERN, Website_Origin);
 
+/** Figures behind the `<I18nBenchmark>` tags of the article. */
+const BenchmarkComparisonContext = createContext<BenchmarkComparison | null>(
+  null
+);
+
 type DocumentationRenderProps = {
   /** Article metadata shown above the first top-level Markdown title. */
   header?: DocHeaderProps;
@@ -77,6 +87,8 @@ type DocumentationRenderProps = {
    * as returned by the highlighting pass that produced the parsed markdown.
    */
   codeStyleSheet?: string;
+  /** Written in the page next to each `<I18nBenchmark>`, for crawlers. */
+  benchmarkComparison?: BenchmarkComparison | null;
   tocLevels?: number[];
   tocMaxDepth?: number;
 };
@@ -303,18 +315,30 @@ const TocRenderer = (props: ComponentProps<typeof TableOfContents>) => {
   );
 };
 
-const I18nBenchmarkRenderer = (props: {
+const I18nBenchmarkRenderer = ({
+  framework,
+  packages,
+}: {
   framework?: FrameworkKey;
   /** Comma separated library ids, e.g. `next-intl,next-intlayer`. */
   packages?: string;
-}) => (
-  <I18nBenchmark
-    initialFramework={props.framework}
-    packages={props.packages
-      ?.split(',')
-      .map((packageName) => packageName.trim())}
-  />
-);
+}) => {
+  const comparison = useContext(BenchmarkComparisonContext);
+  const packageNames = packages
+    ?.split(',')
+    .map((packageName) => packageName.trim());
+
+  return (
+    <>
+      <I18nBenchmark initialFramework={framework} packages={packageNames} />
+      <BenchmarkComparisonTables
+        comparison={
+          comparison && filterComparison(comparison, framework, packageNames)
+        }
+      />
+    </>
+  );
+};
 
 const GithubCommitsRenderer = (props: {
   /** Comma separated `owner/name`, e.g. `amannn/next-intl`. */
@@ -514,6 +538,7 @@ export const DocumentationRender: FC<DocumentationRenderProps> = ({
   header,
   children,
   codeStyleSheet,
+  benchmarkComparison = null,
   tocLevels = DEFAULT_TOC_LEVELS,
   tocMaxDepth = 3,
   tagfilter,
@@ -532,14 +557,16 @@ export const DocumentationRender: FC<DocumentationRenderProps> = ({
       )}
       <ArticleHeaderContext.Provider value={header}>
         <TocDefaultsContext.Provider value={tocDefaults}>
-          <MarkdownRenderer
-            locale={locale}
-            components={documentationComponents}
-            wrapper={DocumentationWrapper}
-            tagfilter={tagfilter}
-          >
-            {children}
-          </MarkdownRenderer>
+          <BenchmarkComparisonContext.Provider value={benchmarkComparison}>
+            <MarkdownRenderer
+              locale={locale}
+              components={documentationComponents}
+              wrapper={DocumentationWrapper}
+              tagfilter={tagfilter}
+            >
+              {children}
+            </MarkdownRenderer>
+          </BenchmarkComparisonContext.Provider>
         </TocDefaultsContext.Provider>
       </ArticleHeaderContext.Provider>
     </div>

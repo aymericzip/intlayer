@@ -1,3 +1,4 @@
+import { BASE_LIBRARY_ID } from './benchmarkComparison';
 import type { MetricDefinition } from './benchmarkMetrics';
 import {
   type BenchmarkCategory,
@@ -11,9 +12,6 @@ import {
   type LibraryBenchmark,
   type LibraryTimeline,
 } from './constants';
-
-/** Library id of the baseline app: the same app without any i18n library. */
-export const BASE_LIBRARY_ID = 'base';
 
 const APP_SUFFIX_PATTERN =
   /-app-(nextjs|tanstack|vite-vue|vite-solid|vite-svelte)$/;

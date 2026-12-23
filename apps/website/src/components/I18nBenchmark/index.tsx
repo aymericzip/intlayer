@@ -13,6 +13,7 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { JsonLd } from '~/components/JsonLd';
 import { Link } from '~/components/Link/Link';
 import { useTheme } from '~/providers/ThemeProvider';
+import { BASE_LIBRARY_ID } from './benchmarkComparison';
 import {
   BENCHMARK_CATEGORIES,
   fetchBenchmarkData,
@@ -26,7 +27,6 @@ import {
 } from './benchmarkMetrics';
 import { BenchmarkTable } from './BenchmarkTable';
 import {
-  BASE_LIBRARY_ID,
   buildLibraries,
   buildLibraryRows,
   getMetricValue,
@@ -377,7 +377,9 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
         </div>
       )}
 
-      {renderContent()}
+      <div role="tabpanel" aria-label={selectedMetricContent.label.value}>
+        {renderContent()}
+      </div>
 
       {isHistoryError && (
         <p className="text-sm text-error">{errorLoadingData}</p>

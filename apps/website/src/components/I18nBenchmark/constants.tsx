@@ -192,8 +192,8 @@ export const getLibColor = (libId: string, isDarkMode: boolean): string => {
 };
 
 /**
- * Square icon per library id (96px, own background). Intlayer packages are
- * drawn by `LibLogo` instead.
+ * Square icon per library id (96px, transparent background). Intlayer packages
+ * are drawn by `LibLogo` instead.
  */
 const LIB_LOGOS: Record<string, string> = {
   'next-intl': NextIntlLogo,
@@ -222,3 +222,14 @@ const LIB_LOGOS: Record<string, string> = {
 
 export const getLibLogoUrl = (libId: string): string | undefined =>
   LIB_LOGOS[libId];
+
+/** Single-color logos, drawn in the text color to stay visible in both themes. */
+const MONOCHROME_LOGOS: ReadonlySet<string> = new Set([
+  FormatJSLogo,
+  GTLogo,
+  LingoDevLogo,
+  NextInternationalLogo,
+]);
+
+export const isMonochromeLogo = (logoUrl: string): boolean =>
+  MONOCHROME_LOGOS.has(logoUrl);

@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { defaultLocale, getIntlayer } from 'intlayer';
 import { LandingPage as LandingPageContent } from '~/components/LandingPage';
 import { PageLayout } from '~/layouts/PageLayout';
+import { loadBenchmarkComparison } from '~/serverFunctions/benchmark';
 import {
   getAbsoluteUrl,
   getHreflangLinks,
@@ -27,12 +28,14 @@ export const Route = createFileRoute('/{-$locale}/')({
       siteStructuredData,
       softwareStructuredData,
       productContent,
+      benchmarkComparison,
     ] = await Promise.all([
       getPricing(),
       getIntlayer('landing-metadata', locale),
       getSiteStructuredData({ data: locale }),
       getSoftwareStructuredData({ data: locale }),
       getIntlayer('product-header-structured-data', locale),
+      loadBenchmarkComparison({ data: { locale } }),
     ]);
 
     return {
@@ -41,6 +44,7 @@ export const Route = createFileRoute('/{-$locale}/')({
       siteStructuredData,
       softwareStructuredData,
       productContent,
+      benchmarkComparison,
       locale,
     };
   },
@@ -117,9 +121,11 @@ export const Route = createFileRoute('/{-$locale}/')({
 });
 
 function LandingPage() {
+  const { benchmarkComparison } = Route.useLoaderData();
+
   return (
     <PageLayout mainClassName="max-w-325 mx-auto border-neutral xl:border-x relative">
-      <LandingPageContent />
+      <LandingPageContent benchmarkComparison={benchmarkComparison} />
     </PageLayout>
   );
 }

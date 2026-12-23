@@ -8,6 +8,7 @@ import type {
   CategorizedBlogData,
   Section,
 } from '~/components/BlogPage/types';
+import { getArticleBenchmarkComparison } from '~/utils/getBenchmarkComparison';
 import { urlRenamer } from '~/utils/markdown';
 
 export const loadBlogPage = createServerFn()
@@ -40,6 +41,11 @@ export const loadBlogPage = createServerFn()
     // and grammars off the critical path of every article.
     const codeStyleSheet = await highlightMarkdownCodeBlocks(blogParsed);
 
+    const benchmarkComparison = await getArticleBenchmarkComparison(
+      blogContent,
+      locale
+    );
+
     const { prevBlogData, nextBlogData } = getPreviousNextBlogData(
       exactMatch.docKey as any,
       locale
@@ -53,7 +59,13 @@ export const loadBlogPage = createServerFn()
     return {
       exactMatch: exactMatchWithAuthor,
       blogsData,
-      content: { blogParsed, codeStyleSheet, prevBlogData, nextBlogData },
+      content: {
+        blogParsed,
+        codeStyleSheet,
+        benchmarkComparison,
+        prevBlogData,
+        nextBlogData,
+      },
     };
   });
 
