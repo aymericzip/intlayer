@@ -78,8 +78,7 @@ USER appuser
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
-  CMD bun -e "const r = await fetch('http://localhost:3000/'); process.exit(r.ok ? 0 : 1)" && \
-      bun -e "const r = await fetch('http://localhost:3000/doc/environment/nextjs'); process.exit(r.ok ? 0 : 1)"
+  CMD bun -e "const r = await fetch('http://localhost:3000/healthz'); process.exit(r.ok ? 0 : 1)"
 
 # Start the showcase server
 CMD ["bun", "run", ".output/server/index.mjs"]
