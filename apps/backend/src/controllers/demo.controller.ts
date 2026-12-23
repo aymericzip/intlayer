@@ -20,6 +20,9 @@ type DemoResources = {
   demoProjectId: string;
 };
 
+/** Project a demo visitor lands on: the Vite and React example application. */
+const DEFAULT_DEMO_PROJECT_NAME = 'Vite React App';
+
 /**
  * Deduplicates concurrent bootstraps. Deliberately *not* a persistent memo:
  * caching the result across requests means a demo user deleted from the
@@ -103,8 +106,19 @@ const bootstrapDemoResources = async (): Promise<DemoResources> => {
     demoOrg = (await OrganizationModel.findById(demoOrg._id))!;
   }
 
-  // Demo project
-  let demoProject = await ProjectModel.findOne({ organizationId: demoOrg._id });
+  // Every project of the demo organization is open to visitors, read-only
+  await ProjectModel.updateMany(
+    { organizationId: demoOrg._id, viewersIds: { $ne: demoUserId } },
+    { $addToSet: { viewersIds: demoUserId } },
+    { timestamps: false }
+  );
+
+  // Default project, or any other one while the examples are not set up
+  let demoProject =
+    (await ProjectModel.findOne({
+      organizationId: demoOrg._id,
+      name: DEFAULT_DEMO_PROJECT_NAME,
+    })) ?? (await ProjectModel.findOne({ organizationId: demoOrg._id }));
   if (!demoProject) {
     logger.info('[demo] creating demo project');
     demoProject = await ProjectModel.create({
@@ -129,14 +143,6 @@ const bootstrapDemoResources = async (): Promise<DemoResources> => {
       [String(demoProject._id)],
       String(demoAdminId)
     );
-  } else if (
-    !demoProject.viewersIds?.map(String).includes(String(demoUserId))
-  ) {
-    await ProjectModel.updateOne(
-      { _id: demoProject._id },
-      { $addToSet: { viewersIds: demoUserId } }
-    );
-    demoProject = (await ProjectModel.findById(demoProject._id))!;
   }
 
   // Keep demo user's last-active context up to date ────────────────────
@@ -171,104 +177,89 @@ const ensureDemoResources = async (): Promise<DemoResources> => {
 };
 
 /**
- * Wipes everything visitors did with the shared demo account: every
- * organization created by the demo admin or the demo user (with its projects,
- * dictionaries, tags, discussions and assets), the demo user's membership in
- * any other organization or project, and its active session context.
+ * Wipes everything visitors did with the shared demo account: the
+ * organizations it created (with their projects, dictionaries, tags,
+ * discussions and assets), its own discussions, its membership in any other
+ * organization or project, and its sessions.
+ *
+ * The demo organization belongs to the demo admin, which nobody signs in as:
+ * it is kept with its example projects, their content and their access keys.
  */
 const wipeDemoResources = async (): Promise<void> => {
-  const demoAccountEmails = [
-    process.env.DEMO_ADMIN_EMAIL,
-    process.env.DEMO_USER_EMAIL,
-  ].filter((email): email is string => Boolean(email));
-
-  const demoAccounts = await UserModel.find(
-    { email: { $in: demoAccountEmails } },
-    { _id: 1, email: 1 }
-  );
-
-  if (demoAccounts.length === 0) return;
-
-  const demoAccountIds = demoAccounts.map(
-    (demoAccount) => new Types.ObjectId(String(demoAccount._id))
-  );
-
-  const demoOrganizations = await OrganizationModel.find(
-    { creatorId: { $in: demoAccountIds } },
+  const demoUser = await UserModel.findOne(
+    { email: process.env.DEMO_USER_EMAIL },
     { _id: 1 }
   );
-  const demoOrganizationIds = demoOrganizations.map(
+
+  if (!demoUser) return;
+
+  const demoUserId = new Types.ObjectId(String(demoUser._id));
+
+  const visitorOrganizations = await OrganizationModel.find(
+    { creatorId: demoUserId },
+    { _id: 1 }
+  );
+  const visitorOrganizationIds = visitorOrganizations.map(
     (organization) => new Types.ObjectId(String(organization._id))
   );
 
-  const demoProjects = await ProjectModel.find(
+  const visitorProjects = await ProjectModel.find(
     {
       $or: [
-        { organizationId: { $in: demoOrganizationIds } },
-        { creatorId: { $in: demoAccountIds } },
+        { organizationId: { $in: visitorOrganizationIds } },
+        { creatorId: demoUserId },
       ],
     },
     { _id: 1 }
   );
-  const demoProjectIds = demoProjects.map(
+  const visitorProjectIds = visitorProjects.map(
     (project) => new Types.ObjectId(String(project._id))
   );
 
+  const visitorResourcesFilter = [
+    { organizationId: { $in: visitorOrganizationIds } },
+    { projectId: { $in: visitorProjectIds } },
+  ];
+
   await Promise.all([
-    DictionaryModel.deleteMany({ projectIds: { $in: demoProjectIds } }),
-    TagModel.deleteMany({
-      $or: [
-        { organizationId: { $in: demoOrganizationIds } },
-        { projectId: { $in: demoProjectIds } },
-      ],
-    }),
+    DictionaryModel.deleteMany({ projectIds: { $in: visitorProjectIds } }),
+    TagModel.deleteMany({ $or: visitorResourcesFilter }),
     DiscussionModel.deleteMany({
-      $or: [
-        { organizationId: { $in: demoOrganizationIds } },
-        { projectId: { $in: demoProjectIds } },
-      ],
+      $or: [...visitorResourcesFilter, { userId: demoUserId }],
     }),
-    AssetModel.deleteMany({ projectId: { $in: demoProjectIds } }),
+    AssetModel.deleteMany({ projectId: { $in: visitorProjectIds } }),
   ]);
 
-  await ProjectModel.deleteMany({ _id: { $in: demoProjectIds } });
-  await OrganizationModel.deleteMany({ _id: { $in: demoOrganizationIds } });
+  await ProjectModel.deleteMany({ _id: { $in: visitorProjectIds } });
+  await OrganizationModel.deleteMany({ _id: { $in: visitorOrganizationIds } });
 
-  // Organizations/projects owned by real users only lose the demo accounts.
-  const membershipRemoval = {
-    $pull: {
-      membersIds: { $in: demoAccountIds },
-      adminsIds: { $in: demoAccountIds },
-    },
-  };
+  // Organizations and projects of other users only lose the demo user. The
+  // bootstrap gives it back its access to the demo organization.
   await OrganizationModel.updateMany(
-    { membersIds: { $in: demoAccountIds } },
-    membershipRemoval
+    { membersIds: demoUserId },
+    { $pull: { membersIds: demoUserId, adminsIds: demoUserId } }
   );
   await ProjectModel.updateMany(
-    {
-      $or: [
-        { membersIds: { $in: demoAccountIds } },
-        { viewersIds: { $in: demoAccountIds } },
-      ],
-    },
+    { $or: [{ membersIds: demoUserId }, { viewersIds: demoUserId }] },
     {
       $pull: {
-        ...membershipRemoval.$pull,
-        viewersIds: { $in: demoAccountIds },
+        membersIds: demoUserId,
+        adminsIds: demoUserId,
+        viewersIds: demoUserId,
       },
-    }
+    },
+    { timestamps: false }
   );
 
   // `userId` is written by better-auth and absent from the mongoose schema, so
   // go through the raw collection: strictQuery would otherwise drop the filter
   // and match every session. Signed-out demo visitors simply re-enter the demo.
   await SessionModel.collection.deleteMany({
-    userId: { $in: [...demoAccountIds, ...demoAccountIds.map(String)] },
+    userId: { $in: [demoUserId, String(demoUserId)] },
   });
 
   logger.info(
-    `[demo] reset: removed ${demoOrganizationIds.length} organization(s) and ${demoProjectIds.length} project(s)`
+    `[demo] reset: removed ${visitorOrganizationIds.length} organization(s) and ${visitorProjectIds.length} project(s)`
   );
 };
 

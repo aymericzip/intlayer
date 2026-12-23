@@ -449,6 +449,8 @@ export const ROLE_POLICY = {
     'databaseRecord:write': (
       context: SessionContext & DatabaseTranslationOnlyTarget
     ) =>
+      // The demo account is shared by every visitor: strictly read-only
+      !context.isDemo &&
       isSessionProjectViewer(context) &&
       context.targetTranslationsOnly === true,
   },

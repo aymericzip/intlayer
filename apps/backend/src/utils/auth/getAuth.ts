@@ -47,6 +47,7 @@ import type {
 import type { UserAPI } from '@/types/user.types';
 import { getForgeOAuthProviders } from './forgeOAuthProviders';
 import { assertMailerConfiguredForAuthPath } from './mailerGuard';
+import { normalizeSessionId } from './normalizeSessionId';
 import { assertOAuthProviderConfiguredForAuthPath } from './oAuthProviderGuard';
 
 export type Auth = ReturnType<typeof betterAuth>;
@@ -257,29 +258,16 @@ export const getAuth = (dbClient: MongoClient): Auth => {
       customSession(async ({ session }) => {
         const typedSession = session as unknown as SessionDataApi;
 
-        const normalizeId = (rawId: unknown): string | null => {
-          if (typeof rawId === 'string') return rawId;
-          if (
-            rawId &&
-            typeof rawId === 'object' &&
-            'buffer' in rawId &&
-            (rawId as any).buffer instanceof Uint8Array
-          ) {
-            return Buffer.from((rawId as any).buffer).toString('hex');
-          }
-          return null;
-        };
-
-        const storedOrganizationId = typedSession.activeOrganizationId
-          ? normalizeId(typedSession.activeOrganizationId)
-          : null;
-        const storedProjectId = typedSession.activeProjectId
-          ? normalizeId(typedSession.activeProjectId)
-          : null;
+        const storedOrganizationId = normalizeSessionId(
+          typedSession.activeOrganizationId
+        );
+        const storedProjectId = normalizeSessionId(
+          typedSession.activeProjectId
+        );
         // null = production (default env); ObjectId string = non-default env
-        const storedEnvironmentId = typedSession.activeEnvironmentId
-          ? normalizeId(typedSession.activeEnvironmentId)
-          : null;
+        const storedEnvironmentId = normalizeSessionId(
+          typedSession.activeEnvironmentId
+        );
 
         const userData = typedSession.userId
           ? await getUserById(typedSession.userId)
@@ -325,9 +313,7 @@ export const getAuth = (dbClient: MongoClient): Auth => {
         });
         let environmentAPI = resolvedEnvironmentAPI;
 
-        if (resolvedEnvironmentId !== storedEnvironmentId) {
-          typedSession.activeEnvironmentId = resolvedEnvironmentId as any;
-        }
+        typedSession.activeEnvironmentId = resolvedEnvironmentId ?? undefined;
 
         // Clear stale session references whose documents no longer exist
         const zombieCleanup = await clearZombieSessionContext({

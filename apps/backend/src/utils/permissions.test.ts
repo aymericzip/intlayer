@@ -175,6 +175,19 @@ describe('database permissions (spec §10.2.3)', () => {
     ]);
   });
 
+  it('keeps the shared demo account read-only', () => {
+    const demoSession = {
+      ...createSession({ membersIds: [], viewersIds: [userId] }),
+      isDemo: true,
+    };
+
+    expect(
+      getGrantedDatabasePermissions(demoSession, {
+        targetTranslationsOnly: true,
+      })
+    ).toEqual(['databaseSchema:read', 'databaseRecord:read']);
+  });
+
   it('lets an organization admin free storage without reading records', () => {
     const session = {
       ...createSession({ membersIds: [] }),

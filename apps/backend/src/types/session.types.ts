@@ -41,6 +41,8 @@ export type SessionContext = {
   allowedLocales?: Locale[] | null;
   /** Public id (`clientId`) of the access key of an OAuth2 session. */
   accessKeyId?: string;
+  /** True for the shared read-only demo account. */
+  isDemo?: boolean;
 };
 
 export type Session = {
