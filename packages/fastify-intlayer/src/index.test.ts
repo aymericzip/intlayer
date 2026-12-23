@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'bun:test';
 import Fastify from 'fastify';
-import { intlayer, t } from './index';
+import { intlayer, t, toLogFunctions } from './index';
 
 vi.mock('@intlayer/config/built', async (importOriginal) => {
   const builtConfiguration =
@@ -123,5 +123,18 @@ describe('fastify-intlayer', () => {
 
   it('falls back to the default locale outside of a request', () => {
     expect(t({ en: 'English', fr: 'Français' } as never)).toBe('English');
+  });
+});
+
+describe('toLogFunctions', () => {
+  it('writes the whole message, without terminal colors', async () => {
+    const lines: string[] = [];
+    const server = Fastify({
+      logger: { stream: { write: (line: string) => lines.push(line) } },
+    });
+
+    toLogFunctions(server.log).warn('\u001b[34m[intlayer]\u001b[0m', 'Built');
+
+    expect(JSON.parse(lines[0]!).msg).toBe('[intlayer] Built');
   });
 });

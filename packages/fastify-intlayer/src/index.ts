@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { format, stripVTControlCharacters } from 'node:util';
 import { internationalization } from '@intlayer/config/built';
 import { getConfiguration } from '@intlayer/config/node';
 import {
@@ -11,8 +12,13 @@ import { localeDetector } from '@intlayer/core/localization';
 import { getCookie, getLocaleFromStorageServer } from '@intlayer/core/utils';
 import { prepareIntlayerServer } from '@intlayer/engine/build';
 import type { Locale } from '@intlayer/types/allLocales';
+import type { LogFunctions } from '@intlayer/types/config';
 import type { StrictModeLocaleMap } from '@intlayer/types/module_augmentation';
-import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
+import type {
+  FastifyBaseLogger,
+  FastifyPluginAsync,
+  FastifyRequest,
+} from 'fastify';
 import fp from 'fastify-plugin';
 
 /**
@@ -131,6 +137,27 @@ const createRequestContext = (
 };
 
 /**
+ * Adapts the Fastify logger to the one of Intlayer, called like `console`:
+ * pino only keeps the first argument, which is the `[intlayer]` prefix. The
+ * terminal colors are removed, as they would be escaped in the JSON logs.
+ */
+export const toLogFunctions = (
+  fastifyLogger: FastifyBaseLogger
+): Required<LogFunctions> => {
+  const toLogFunction =
+    (level: 'error' | 'warn' | 'info') =>
+    (...content: unknown[]): void =>
+      fastifyLogger[level](stripVTControlCharacters(format(...content)));
+
+  return {
+    error: toLogFunction('error'),
+    warn: toLogFunction('warn'),
+    info: toLogFunction('info'),
+    log: toLogFunction('info'),
+  };
+};
+
+/**
  * Fastify Plugin that integrates Intlayer into your Fastify application.
  *
  * It handles:
@@ -157,7 +184,7 @@ const fastifyIntlayer: FastifyPluginAsync = async (fastify) => {
   }
 
   const waitForDictionaries = prepareIntlayerServer(
-    getConfiguration({ logFunctions: fastify.log }),
+    getConfiguration({ logFunctions: toLogFunctions(fastify.log) }),
     { label: 'fastify-intlayer' }
   );
 
