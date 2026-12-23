@@ -58,6 +58,7 @@ export const publicContract = defineRouteGroup({
       method: 'GET',
       path: '/dictionaries',
       summary: 'Published dictionaries (browser token)',
+      contentFields: { response: [['data', '*', 'content']] },
       schemas: {
         querystring: z.object({
           /** Comma-separated dictionary keys to fetch. */

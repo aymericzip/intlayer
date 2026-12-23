@@ -1,6 +1,10 @@
 import type { Locale } from '@intlayer/types/allLocales';
 import type { ContentNode } from '@intlayer/types/dictionary';
-import { TRANSLATION } from '@intlayer/types/nodeType';
+import {
+  getNodeContent,
+  isNodeOfType,
+  TRANSLATION,
+} from '@intlayer/types/nodeType';
 import type { ProjectAPI } from '@/types/project.types';
 import type {
   LocaleInsight,
@@ -74,11 +78,9 @@ export const countContentNodeStats = (
 
     const record = current as Record<string, unknown>;
 
-    if (record.nodeType === TRANSLATION) {
-      const translations = (record[TRANSLATION] ?? {}) as Record<
-        string,
-        unknown
-      >;
+    if (isNodeOfType(record, TRANSLATION)) {
+      const translations = (getNodeContent(record, TRANSLATION) ??
+        {}) as Record<string, unknown>;
 
       stats.keyCount += 1;
       for (const locale of locales) {

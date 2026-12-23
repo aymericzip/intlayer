@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { ContentNode } from '@intlayer/types/dictionary';
-import { TRANSLATION } from '@intlayer/types/nodeType';
+import { formatNodeType, TRANSLATION } from '@intlayer/types/nodeType';
 import type { ProjectAPI } from '@/types/project.types';
 import {
   computeProjectInsights,
@@ -15,10 +15,7 @@ const ES = 'es' as Locale;
 
 /** Builds a translation node for the given per-locale values. */
 const translation = (values: Partial<Record<Locale, unknown>>): ContentNode =>
-  ({
-    nodeType: TRANSLATION,
-    [TRANSLATION]: values,
-  }) as unknown as ContentNode;
+  formatNodeType(TRANSLATION, values) as unknown as ContentNode;
 
 /** Minimal project stub with the i18n + metadata fields the util reads. */
 const makeProject = (

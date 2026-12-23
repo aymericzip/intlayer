@@ -11,6 +11,7 @@ import {
   defineRoute,
   defineRouteGroup,
   type RouteBodyInput,
+  type RouteContentFields,
   type RouteParams,
   type RouteQuerystring,
 } from './defineRoute';
@@ -70,8 +71,22 @@ export const dictionarySchema =
 export const localDictionarySchema =
   typedValueSchema<Dictionary>(isDictionaryLike);
 
-/** Content node of a dictionary (`@intlayer/types`). */
+/**
+ * Content node of a dictionary (`@intlayer/types`), in the `$` syntax
+ * (`{ "$t": { "en": "Hi" } }`). Routes listing it in `contentFields` serve
+ * and accept the v9 shape for older clients.
+ */
 export const contentNodeSchema = typedValueSchema<ContentNode>();
+
+/** Content of every dictionary of a list response. */
+const listedContentFields = {
+  response: [['data', '*', 'content']],
+} as const satisfies RouteContentFields;
+
+/** Content of the dictionary of a single response. */
+const returnedContentFields = {
+  response: [['data', 'content']],
+} as const satisfies RouteContentFields;
 
 /** Result of a push, per dictionary. */
 const pushedDictionarySchema = z.object({
@@ -120,6 +135,7 @@ export const dictionaryContract = defineRouteGroup({
       method: 'GET',
       path: '/',
       summary: 'List the dictionaries of the selected project',
+      contentFields: listedContentFields,
       schemas: {
         querystring: z.looseObject({
           ...paginationQueryShape,
@@ -171,6 +187,7 @@ export const dictionaryContract = defineRouteGroup({
       method: 'GET',
       path: '/by-keys',
       summary: 'Get several dictionaries by key',
+      contentFields: listedContentFields,
       schemas: {
         querystring: z.object({
           /** Comma-separated string or repeated parameter. */
@@ -184,6 +201,7 @@ export const dictionaryContract = defineRouteGroup({
       method: 'GET',
       path: '/:dictionaryKey',
       summary: 'Get a dictionary by key',
+      contentFields: returnedContentFields,
       schemas: {
         params: z.object({
           dictionaryKey: z.string().check(z.minLength(1), z.maxLength(255)),
@@ -196,6 +214,10 @@ export const dictionaryContract = defineRouteGroup({
       method: 'POST',
       path: '/',
       summary: 'Create a dictionary in the selected project',
+      contentFields: {
+        ...returnedContentFields,
+        body: [['dictionary', 'content']],
+      },
       schemas: {
         body: z.object({
           dictionary: z.looseObject({
@@ -217,6 +239,7 @@ export const dictionaryContract = defineRouteGroup({
       method: 'PATCH',
       path: '/',
       summary: 'Push local dictionaries (CLI): create or version them',
+      contentFields: { body: [['dictionaries', '*', 'content']] },
       schemas: {
         body: z.object({ dictionaries: z.array(localDictionarySchema) }),
         response: { 200: responseDataSchema(pushDictionariesResultSchema) },
@@ -226,6 +249,7 @@ export const dictionaryContract = defineRouteGroup({
       method: 'PUT',
       path: '/:dictionaryId',
       summary: 'Update a dictionary of the selected project',
+      contentFields: { ...returnedContentFields, body: [['content']] },
       schemas: {
         params: dictionaryIdParamsSchema,
         body: typedValueSchema<Partial<DictionaryAPI>>(isJSONObject),
@@ -236,6 +260,7 @@ export const dictionaryContract = defineRouteGroup({
       method: 'DELETE',
       path: '/:dictionaryId',
       summary: 'Delete a dictionary of the selected project',
+      contentFields: returnedContentFields,
       schemas: {
         params: dictionaryIdParamsSchema,
         response: { 200: responseDataSchema(dictionarySchema) },

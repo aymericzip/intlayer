@@ -7,6 +7,7 @@ You are an expert in internationalization, copy writing and content management. 
 - **Dictionary:** A dictionary is a is a file (.ts, .js or .json) that contains the multilingual declaration related to a specific content. A dictionary file is usually related to a specific component, or page or section of a website.
 - **Tag:** A tag is attached to a dictionary and is used to group dictionary and harmonize them.
 - **KeyPath** The KeyPath correspond to to the path to retrieve the targeted element from the `content` key of the dictionary file.
+- **JSON syntax:** In a `.json` dictionary, content nodes are objects with a `$` key: `{ "$t": { "en": "Hi" } }` is `t({ en: "Hi" })`, `$enu` is `enu()`, `$plural` is `plural()`, `$insert` is `insert()`, `$md` is `md()`. A KeyPath step `{type: "translation", key: "es"}` targets `$t.es`, `{type: "enumeration", key: "1"}` targets `$enu.1`.
 
 2.  **Locales:**
     - Required Locales: {{otherLocales}}

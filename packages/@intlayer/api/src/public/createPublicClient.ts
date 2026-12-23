@@ -7,6 +7,7 @@ import type {
 import { auth } from '@intlayer/config/built';
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import { getBackendURL } from '../getBackendURL';
+import { intlayerVersionHeaders } from '../intlayerVersion';
 
 /**
  * Browser-safe Intlayer client, authenticated without any confidential
@@ -135,7 +136,10 @@ export const createPublicClient = ({
     const { method, path } = publicEndpoints.createPublicBrowserToken;
     const response = await fetch(`${backendURL}${publicPrefix}${path}`, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...intlayerVersionHeaders,
+      },
       body: JSON.stringify({ clientId }),
       // Authorised by `Origin`, never by cookies.
       credentials: 'omit',
@@ -188,7 +192,10 @@ export const createPublicClient = ({
     if (!token) return fallback;
 
     const response = await fetch(`${backendURL}${publicPrefix}${path}`, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...intlayerVersionHeaders,
+      },
       credentials: 'omit',
       mode: 'cors',
     });

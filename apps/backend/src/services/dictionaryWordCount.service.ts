@@ -1,12 +1,18 @@
+import { isNodeAttributeKey } from '@intlayer/types/nodeType';
 import { DictionaryModel } from '@schemas/dictionary.schema';
 import { ProjectModel } from '@schemas/project.schema';
 
-/** Every string of a content tree, at any depth. */
-const extractStrings = (content: unknown): string[] => {
+/**
+ * Every string of a content tree, at any depth. Node attributes (`$variable`,
+ * `$fields`, `$tags`…) are syntax, not text, so they are left out.
+ */
+export const extractStrings = (content: unknown): string[] => {
   if (typeof content === 'string') return [content];
   if (Array.isArray(content)) return content.flatMap(extractStrings);
   if (content && typeof content === 'object') {
-    return Object.values(content).flatMap(extractStrings);
+    return Object.entries(content).flatMap(([key, value]) =>
+      isNodeAttributeKey(key) ? [] : extractStrings(value)
+    );
   }
 
   return [];

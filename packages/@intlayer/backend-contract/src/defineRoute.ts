@@ -12,6 +12,24 @@ export type RouteSchemas = {
   response?: Partial<Record<number, $ZodType>>;
 };
 
+/**
+ * Header in which a client announces its Intlayer version (`10.1.0`). The
+ * backend serves the v9 content syntax to a client announcing 9.x, or none.
+ */
+export const INTLAYER_VERSION_HEADER = 'x-intlayer-version';
+
+/**
+ * Property path to a dictionary content in a payload. `*` stands for every
+ * item of an array (ex: `['data', '*', 'content']`).
+ */
+export type ContentFieldPath = readonly string[];
+
+/** Where a route carries dictionary content, in its body and its response. */
+export type RouteContentFields = {
+  body?: readonly ContentFieldPath[];
+  response?: readonly ContentFieldPath[];
+};
+
 /** One REST route: method, path relative to its group prefix, and schemas. */
 export type RouteDefinition<
   Method extends HttpMethod = HttpMethod,
@@ -25,6 +43,11 @@ export type RouteDefinition<
   summary: string;
   description?: string;
   schemas: Schemas;
+  /**
+   * Dictionary contents the route reads or returns. The backend converts them
+   * between the content syntaxes (`$t` ↔ v9 `nodeType`) for older clients.
+   */
+  contentFields?: RouteContentFields;
 };
 
 /** A set of routes sharing a URL prefix and an OpenAPI tag. */

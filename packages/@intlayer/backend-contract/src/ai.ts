@@ -259,6 +259,10 @@ export const aiContract = defineRouteGroup({
       method: 'POST',
       path: '/translate/json',
       summary: 'Translate a JSON document into a locale',
+      contentFields: {
+        body: [['entryFileContent'], ['presetOutputContent']],
+        response: [['data', 'fileContent']],
+      },
       schemas: {
         body: z.object({
           ...aiOptionsShape,

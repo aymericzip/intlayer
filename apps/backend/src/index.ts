@@ -73,6 +73,7 @@ import { userRoute, userRouter } from '@routes/user.routes';
 import { registerWellKnownRoutes } from '@routes/wellKnown.routes';
 import { processAuditJobs } from '@services/audit/recursiveAudit.service';
 import { startDatabaseWorker } from '@services/database/databaseWorker';
+import { migrateDictionaryContentSyntax } from '@services/dictionaryContentSyntaxMigration.service';
 import { startSourceSyncWorker } from '@services/sourceSync/sourceSyncQueue';
 import { startTranslationWorker } from '@services/translationWorker.service';
 // Utils
@@ -180,6 +181,14 @@ const startServer = async () => {
 
   // Connect to MongoDB
   const dbClient = await connectDB();
+
+  // Self-hosted: convert the dictionaries a v9 backend stored to the `$`
+  // content syntax before serving them (the hosted database starts empty).
+  if (isSelfHosted()) {
+    await migrateDictionaryContentSyntax().catch((error) => {
+      logger.error('[content syntax] dictionary migration failed:', error);
+    });
+  }
 
   // Connect to Redis (optional: live translations are disabled without it)
   const redisClient = await connectRedis();

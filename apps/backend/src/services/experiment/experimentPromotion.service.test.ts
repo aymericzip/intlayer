@@ -234,19 +234,13 @@ describe('mergeVariantContent', () => {
     expect(
       mergeVariantContent(
         {
-          title: {
-            nodeType: 'translation',
-            translation: { en: 'Hi', fr: 'Salut' },
-          },
+          title: { $t: { en: 'Hi', fr: 'Salut' } },
           label: 'Start',
         },
-        { title: { translation: { en: 'Hurry' } } }
+        { title: { $t: { en: 'Hurry' } } }
       )
     ).toEqual({
-      title: {
-        nodeType: 'translation',
-        translation: { en: 'Hurry', fr: 'Salut' },
-      },
+      title: { $t: { en: 'Hurry', fr: 'Salut' } },
       label: 'Start',
     });
   });

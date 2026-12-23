@@ -1,4 +1,9 @@
+import { v10ToV9Content } from '@intlayer/core/messageFormat';
 import { logger } from '@logger';
+import {
+  type ContentSyntax,
+  getClientContentSyntax,
+} from '@utils/contentSyntax/clientContentSyntax';
 import { ErrorHandler } from '@utils/errors';
 import { HttpStatusCodes } from '@utils/httpStatusCodes';
 import { hasPermission, isProductionEnvironment } from '@utils/permissions';
@@ -24,6 +29,8 @@ type EventListenerClient = {
   canReadDictionaries: boolean;
   /** Whether the session may receive flag values (`flag:read`). */
   canReadFlags: boolean;
+  /** Content syntax the client reads (v9 clients get `nodeType` nodes). */
+  contentSyntax: ContentSyntax;
   stream: FastifyReply['raw'];
 };
 
@@ -53,13 +60,34 @@ export type SendDictionaryUpdateArg = {
   status: 'ADDED' | 'UPDATED' | 'DELETED' | 'CREATED';
 };
 
+/** The dictionary as a v9 client reads it (`nodeType` content). */
+const toV9Dictionary = (dictionary: DictionaryAPI): DictionaryAPI =>
+  dictionary.content
+    ? { ...dictionary, content: v10ToV9Content(dictionary.content) }
+    : dictionary;
+
 /**
  * Pushes dictionary changes to the listeners of the same project **and**
  * environment, as `getDictionaries` filters them. Each listener only receives
- * the dictionaries of its own project.
+ * the dictionaries of its own project, in its content syntax.
  */
 export const sendDictionaryUpdate = (args: SendDictionaryUpdateArg[]) => {
   process.nextTick(() => {
+    // Each dictionary is converted once for every v9 listener
+    const v9Dictionaries = new Map<DictionaryAPI, DictionaryAPI>();
+    const getClientDictionary = (
+      dictionary: DictionaryAPI,
+      contentSyntax: ContentSyntax
+    ): DictionaryAPI => {
+      if (contentSyntax !== 'v9') return dictionary;
+
+      const converted =
+        v9Dictionaries.get(dictionary) ?? toV9Dictionary(dictionary);
+      v9Dictionaries.set(dictionary, converted);
+
+      return converted;
+    };
+
     for (const client of clients) {
       if (!client.canReadDictionaries) continue;
 
@@ -75,7 +103,7 @@ export const sendDictionaryUpdate = (args: SendDictionaryUpdateArg[]) => {
         .map(({ dictionary, status }): MessageEventData => ({
           object: 'DICTIONARY',
           status,
-          data: dictionary,
+          data: getClientDictionary(dictionary, client.contentSyntax),
         }));
 
       sendMessage(client, data);
@@ -179,6 +207,7 @@ export const listenChangeSSE = async (
         : String(activeEnvironmentId),
     canReadDictionaries,
     canReadFlags,
+    contentSyntax: getClientContentSyntax(request.headers),
     stream: reply.raw,
   };
   clients.add(client);

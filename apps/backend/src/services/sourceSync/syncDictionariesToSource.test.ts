@@ -72,7 +72,7 @@ const createDictionary = (title: { en: string; fr: string }) => ({
       'v1',
       {
         content: {
-          title: { nodeType: 'translation', translation: title },
+          title: { $t: title },
         },
       },
     ],

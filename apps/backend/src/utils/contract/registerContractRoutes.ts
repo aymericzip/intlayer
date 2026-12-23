@@ -3,6 +3,7 @@ import type {
   RouteGroup,
 } from '@intlayer/backend-contract/defineRoute';
 import { logger } from '@logger';
+import { getContentSyntaxHooks } from '@utils/contentSyntax/contentSyntaxHooks';
 import { ErrorHandler } from '@utils/errors';
 import type {
   FastifyError,
@@ -123,7 +124,8 @@ const contractErrorHandler = (
 
 /**
  * Registers every route of a contract group on the (prefixed) Fastify scope,
- * with zod request validation and OpenAPI metadata.
+ * with zod request validation and OpenAPI metadata. Routes declaring
+ * `contentFields` serve and accept the v9 content syntax for v9 clients.
  */
 export const registerContractRoutes = <
   Routes extends Record<string, RouteDefinition>,
@@ -144,6 +146,7 @@ export const registerContractRoutes = <
 
     fastify.route({
       ...options,
+      ...getContentSyntaxHooks(route.contentFields),
       method: route.method,
       url: route.path,
       schema: {

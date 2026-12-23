@@ -1,4 +1,5 @@
 import type { FastifyCorsOptions } from '@fastify/cors';
+import { INTLAYER_VERSION_HEADER } from '@intlayer/backend-contract/defineRoute';
 import { logger } from '@logger';
 import { isTrustedOrigin } from '@utils/trustedOrigins';
 import type { FastifyRequest } from 'fastify';
@@ -48,6 +49,8 @@ export const corsOptions: FastifyCorsOptions = {
         'x-alt-text',
         'x-caption',
         'x-intlayer-locale',
+        // Version of `@intlayer/api`: picks the content syntax served (v9 / v10)
+        INTLAYER_VERSION_HEADER,
         // Intlayer Database SDK: end-user token and schema version (§5.5.2, §9.7)
         'x-intlayer-user-token',
         'x-intlayer-schema-hash',

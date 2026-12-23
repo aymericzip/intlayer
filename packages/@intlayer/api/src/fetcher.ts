@@ -1,3 +1,5 @@
+import { intlayerVersionHeaders } from './intlayerVersion';
+
 /**
  * Error thrown when the backend answers with a non-ok response.
  *
@@ -51,12 +53,13 @@ export type FetcherOptions = Omit<RequestInit, 'body'> & {
 /**
  * Default options for the fetcher function.
  * Sets the default method to 'GET', the 'Content-Type' header to 'application/json',
- * and includes credentials in the request.
+ * announces the Intlayer version and includes credentials in the request.
  */
 export const fetcherOptions: FetcherOptions = {
   method: 'GET', // Default HTTP method
   headers: {
     'Content-Type': 'application/json', // Default content type
+    ...intlayerVersionHeaders,
   },
   credentials: 'include',
 };

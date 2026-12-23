@@ -42,6 +42,7 @@ bun run typecheck    # bun check -p tsconfig.types.json
 - Every route is declared in `@intlayer/backend-contract` (zod/mini schemas, one file per domain) and registered with `registerContractRoutes(fastify, contract, handlers)` (`src/utils/contract/`): per-route zod validation, a handler required for every route. An entry can be `{ handler, options }` (rate limit `config`, `bodyLimit`, hooks) or `null` (left unregistered: conditional/cloud-only routes, or registration split around a scoped plugin).
 - Only the `.well-known` OAuth discovery documents and the Stripe webhook (raw body) stay plain Fastify routes.
 - Validation failures answer the backend envelope (`INVALID_REQUEST_BODY`, 400), not Fastify's default payload. Responses are never altered: outside production they are checked against the contract and drift is logged.
+- Content syntax: a route lists its dictionary contents in `contentFields` (`['data', '*', 'content']`). For a v9 client (`x-intlayer-version` 9.x or absent) its body is converted to the `$` syntax before validation and its response back to `nodeType` (`src/utils/contentSyntax/`). Content is stored in the `$` syntax only; self-hosted boot converts v9 documents (`migrateDictionaryContentSyntax`).
 - Swagger UI at `/docs`, spec at `/docs/json`. `registerOpenAPI(app)` must be called directly on `app` (not `app.register`) before the routers.
 
 ### Mongoose vs zod (wire types)

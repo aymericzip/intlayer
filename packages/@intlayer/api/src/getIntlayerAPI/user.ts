@@ -21,6 +21,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
 import { getBackendURL } from '../getBackendURL';
+import { intlayerVersionHeaders } from '../intlayerVersion';
 
 export type GetUserByAccountParams = {
   providerAccountId: string;
@@ -202,7 +203,7 @@ export const getUserAPI = (
       {
         method: userEndpoints.uploadAvatar.method,
         credentials: 'include',
-        headers: { ...authHeaders, ...baseHeaders },
+        headers: { ...intlayerVersionHeaders, ...authHeaders, ...baseHeaders },
         body: buffer,
         signal: otherOptions.signal as AbortSignal | undefined,
       }

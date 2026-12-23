@@ -9,6 +9,7 @@ import type {
   Dictionary as LocalDictionary,
   LocalDictionaryId,
 } from '@intlayer/types/dictionary';
+import { getNodeAttributeKey } from '@intlayer/types/nodeType';
 import { logger } from '@logger';
 import * as dictionaryService from '@services/dictionary.service';
 import * as projectService from '@services/project.service';
@@ -55,6 +56,13 @@ export type GetDictionariesParams =
   FiltersAndPagination<DictionaryFiltersParams>;
 export type GetDictionariesResult = PaginatedResponse<DictionaryAPI>;
 
+/** `$metadata` attribute of the markdown nodes, computed by `md()`. */
+const MARKDOWN_METADATA_KEY = getNodeAttributeKey('metadata');
+
+/**
+ * Drops the `$metadata` attributes of a content: the build computes them from
+ * the markdown, so they are never stored.
+ */
 const removeMetadata = <T extends Record<string, any>>(obj: T): T => {
   if (Array.isArray(obj)) {
     return obj.map(removeMetadata) as unknown as T;
@@ -63,7 +71,7 @@ const removeMetadata = <T extends Record<string, any>>(obj: T): T => {
   if (obj && typeof obj === 'object') {
     const clone: T = {} as T;
     for (const key in obj) {
-      if (key !== 'metadata') {
+      if (key !== MARKDOWN_METADATA_KEY) {
         clone[key] = removeMetadata(obj[key]);
       }
     }

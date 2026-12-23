@@ -144,7 +144,7 @@ const makeFakeDict = (id: string, key: string) => ({
       'v1',
       {
         content: {
-          label: { nodeType: 'translation', translation: { en: 'Source' } },
+          label: { $t: { en: 'Source' } },
         },
       },
     ],
@@ -253,7 +253,7 @@ describe('processTranslationJob', () => {
       .mockReturnValueOnce({ key: 'common', content: { label: 'New source' } });
 
     const editedContent = {
-      label: { nodeType: 'translation', translation: { en: 'New source' } },
+      label: { $t: { en: 'New source' } },
     };
 
     const job = makeJob('job-1', {

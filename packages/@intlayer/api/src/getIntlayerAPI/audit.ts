@@ -17,6 +17,7 @@ import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
 import { getBackendURL } from '../getBackendURL';
+import { intlayerVersionHeaders } from '../intlayerVersion';
 
 export type {
   AuditEvent,
@@ -139,6 +140,7 @@ export const getAuditAPI = (
       method: scanEndpoints.scan.method,
       headers: {
         Accept: 'text/event-stream',
+        ...intlayerVersionHeaders,
         ...authAPIOptions.headers,
         ...otherOptions.headers,
       },

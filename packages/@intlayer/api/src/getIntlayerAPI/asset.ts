@@ -13,6 +13,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
 import { getBackendURL } from '../getBackendURL';
+import { intlayerVersionHeaders } from '../intlayerVersion';
 
 /** Prefix of the routes, checked against the backend contract. */
 const assetGroup = {
@@ -110,7 +111,7 @@ export const getAssetAPI = (
       {
         method: assetEndpoints.uploadAsset.method,
         credentials: 'include',
-        headers: { ...authHeaders, ...headers },
+        headers: { ...intlayerVersionHeaders, ...authHeaders, ...headers },
         body: buffer,
         signal: otherOptions.signal as AbortSignal | undefined,
       }

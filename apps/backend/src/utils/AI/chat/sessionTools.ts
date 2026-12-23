@@ -4,7 +4,6 @@ import type {
   ChangeApproval,
 } from '@intlayer/backend-contract/ai';
 import { objectIdSchema } from '@intlayer/backend-contract/common';
-import type { ContentNode } from '@intlayer/types/dictionary';
 import * as dictionaryService from '@services/dictionary.service';
 import * as organizationService from '@services/organization.service';
 import * as projectService from '@services/project.service';
@@ -24,6 +23,10 @@ import {
 } from './changeApproval';
 import { canReadProject, getChatProjectContext } from './chatAccess';
 import { createDatabaseTools } from './databaseTools';
+import {
+  DICTIONARY_CONTENT_SYNTAX_GUIDE,
+  prepareChatContent,
+} from './dictionaryContent';
 import { createExperimentTools } from './experimentTools';
 import { createFlagTools } from './flagTools';
 import { formatDiff } from './formatDiff';
@@ -333,9 +336,13 @@ export const createSessionTools = ({
     create_dictionary: changeTool(
       'dictionary:write',
       'create_dictionary',
-      'Create a dictionary or a named variant with the same key. Include every locale in content.',
+      `Create a dictionary or a named variant with the same key. Include every locale in content. ${DICTIONARY_CONTENT_SYNTAX_GUIDE}`,
       dictionaryFields,
-      async ({ key, variant, title, description, content = {} }) => {
+      async ({ key, variant, title, description, content: writtenContent }) => {
+        const preparedContent = prepareChatContent(writtenContent ?? {});
+        if (preparedContent.error !== undefined)
+          return { error: preparedContent.error };
+        const { content } = preparedContent;
         const { dictionary, scope } = await findDictionaryEntry(
           key,
           variant,
@@ -366,9 +373,7 @@ export const createSessionTools = ({
                 ...(variant && variant !== 'default' && { variant }),
                 projectIds: [String(scope.projectIds)],
                 environmentId: scope.environmentId,
-                content: new Map([
-                  ['v1', { content: content as unknown as ContentNode }],
-                ]),
+                content: new Map([['v1', { content }]]),
                 creatorId: user.id,
               })
             ),
@@ -379,9 +384,16 @@ export const createSessionTools = ({
     update_dictionary: changeTool(
       'dictionary:write',
       'update_dictionary',
-      'Update a dictionary or named variant. New content replaces the whole content in a new version.',
+      `Update a dictionary or named variant. New content replaces the whole content in a new version. ${DICTIONARY_CONTENT_SYNTAX_GUIDE}`,
       { ...dictionaryFields, tags: z.optional(z.array(z.string())) },
-      async ({ key, variant, content, ...metadata }) => {
+      async ({ key, variant, content: writtenContent, ...metadata }) => {
+        const preparedContent =
+          writtenContent === undefined
+            ? undefined
+            : prepareChatContent(writtenContent);
+        if (preparedContent?.error !== undefined)
+          return { error: preparedContent.error };
+        const content = preparedContent?.content;
         const { dictionary } = await findDictionaryEntry(
           key,
           variant,
@@ -413,7 +425,7 @@ export const createSessionTools = ({
                 ...(content !== undefined && {
                   content: new Map(dictionary.content).set(
                     dictionaryService.incrementVersion(dictionary),
-                    { content: content as unknown as ContentNode }
+                    { content }
                   ),
                 }),
               })

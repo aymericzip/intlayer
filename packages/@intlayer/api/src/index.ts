@@ -28,5 +28,6 @@ export * from './getIntlayerAPI/flag';
 export * from './getIntlayerAPI/tag';
 export * from './getIntlayerAPI/translate';
 export * from './getIntlayerAPI/user';
+export * from './intlayerVersion';
 export * from './proxy';
 export * from './types';

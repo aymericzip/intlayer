@@ -38,7 +38,8 @@ const createSession = ({
 
 /** Opens a stream, and records what it receives. */
 const connect = async (
-  session: ReturnType<typeof createSession> | null = createSession()
+  session: ReturnType<typeof createSession> | null = createSession(),
+  headers: Record<string, string> = { 'x-intlayer-version': '10.0.0' }
 ) => {
   const write = vi.fn();
   const hijack = vi.fn();
@@ -54,6 +55,7 @@ const connect = async (
   };
   const request = {
     session,
+    headers,
     raw: {
       on: (_event: string, listener: () => void) => {
         close = () => {
@@ -89,13 +91,15 @@ const connect = async (
 const createChange = (
   key: string,
   projectId?: string,
-  environmentId?: string
+  environmentId?: string,
+  content?: unknown
 ): SendDictionaryUpdateArg =>
   ({
     dictionary: {
       key,
       ...(projectId && { projectIds: [projectId] }),
       environmentId,
+      ...(content !== undefined && { content }),
     },
     status: 'UPDATED',
   }) as unknown as SendDictionaryUpdateArg;
@@ -185,5 +189,35 @@ describe('sendDictionaryUpdate', () => {
     expect(await flagReader.getMessages()).toMatchObject([
       { object: 'FLAG', data: { key: 'beta' } },
     ]);
+  });
+
+  it('sends v9 listeners the v9 content syntax', async () => {
+    const v10Listener = await connect();
+    const v9Listener = await connect(createSession(), {
+      'x-intlayer-version': '9.2.0',
+    });
+    const headerlessListener = await connect(createSession(), {});
+
+    sendDictionaryUpdate([
+      createChange('home', 'project-a', undefined, {
+        title: { $t: { en: 'Hi' } },
+      }),
+    ]);
+
+    expect(await v10Listener.getMessages()).toMatchObject([
+      { data: { content: { title: { $t: { en: 'Hi' } } } } },
+    ]);
+
+    for (const listener of [v9Listener, headerlessListener]) {
+      expect(await listener.getMessages()).toMatchObject([
+        {
+          data: {
+            content: {
+              title: { nodeType: 'translation', translation: { en: 'Hi' } },
+            },
+          },
+        },
+      ]);
+    }
   });
 });

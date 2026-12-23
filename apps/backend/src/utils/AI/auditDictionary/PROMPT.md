@@ -7,7 +7,7 @@ You are an expert in internationalization, copy writing and content management. 
 
 2. **Locales:**
    - Default locale: {{defaultLocale}}
-   - Required Locales: {{otherLocales}} (add the missing locales in `t({ ... })` function)
+   - Required Locales: {{otherLocales}} (add the missing locales in `t({ ... })` function, or in the `{ "$t": { ... } }` node of a `.json` file)
 
 3. **Audit Requirements:**
    - **Consistency:** Ensure that all keys have translations for all specified locales.

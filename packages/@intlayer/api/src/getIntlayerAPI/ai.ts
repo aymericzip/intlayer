@@ -33,6 +33,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
 import { getBackendURL } from '../getBackendURL';
+import { intlayerVersionHeaders } from '../intlayerVersion';
 import { readServerSentEvents } from './readServerSentEvents';
 
 export type AutocompleteBody = {
@@ -279,6 +280,7 @@ export const getAiAPI = (
           method: aiEndpoints.ask.method,
           headers: {
             'Content-Type': 'application/json',
+            ...intlayerVersionHeaders,
             ...authAPIOptions.headers,
             ...otherOptions.headers,
           },
@@ -347,6 +349,7 @@ export const getAiAPI = (
           method: aiEndpoints.chat.method,
           headers: {
             'Content-Type': 'application/json',
+            ...intlayerVersionHeaders,
             ...authAPIOptions.headers,
             ...otherOptions.headers,
           },
