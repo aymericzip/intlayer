@@ -5,6 +5,11 @@ import { I18nClass } from './I18nClass';
  * Builds the `useLingui()` result around an `I18nClass` bound to interpreted
  * dictionary content. Shared by the static and dynamic optimized variants.
  *
+ * @param request - The context of the provider or of the server request, whose
+ *   instance the result acts on (`activate()`, variables, runtime catalogs).
+ *   An `IntlayerProvider` below it may render another locale: the result is then
+ *   bound to that one.
+ *
  * @internal
  */
 export const createBoundLinguiContext = (
@@ -15,7 +20,7 @@ export const createBoundLinguiContext = (
   const parent = request?.i18n;
   const implementation: unknown = parent;
   const instance =
-    implementation instanceof I18nClass
+    implementation instanceof I18nClass && implementation.locale === locale
       ? implementation.withDictionaries(dictionaries)
       : new I18nClass({
           locale,

@@ -3,9 +3,10 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import type { I18nContext } from '@lingui/react';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import { getDictionary, useLocale } from 'react-intlayer';
 import { createBoundLinguiContext } from './createBoundLinguiContext';
+import { LinguiContext } from './LinguiContext';
 
 /**
  * Dictionary-accepting variant of `useLingui`.
@@ -24,6 +25,7 @@ import { createBoundLinguiContext } from './createBoundLinguiContext';
  */
 export const useDictionary = (...dictionaries: Dictionary[]): I18nContext => {
   const { locale } = useLocale();
+  const provider = useContext(LinguiContext);
 
   // The dictionaries are module-level JSON imports, so their keys identify the
   // call site's binding without depending on a variable-length array.
@@ -40,8 +42,9 @@ export const useDictionary = (...dictionaries: Dictionary[]): I18nContext => {
             dictionary.key,
             getDictionary(dictionary, locale as LocalesValues),
           ])
-        )
+        ),
+        provider ?? undefined
       ),
-    [locale, dictionaryKeysIdentity]
+    [locale, dictionaryKeysIdentity, provider]
   );
 };

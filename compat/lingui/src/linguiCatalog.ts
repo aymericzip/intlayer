@@ -1,3 +1,5 @@
+import { navigatePath } from '@intlayer/core/messageFormat';
+
 /**
  * Helpers for reading lingui message catalogs.
  *
@@ -6,42 +8,6 @@
  * compiled (`.mjs`) values are token arrays rather than plain strings. These
  * helpers bridge that format onto intlayer's ICU-based `resolveMessage`.
  */
-
-/**
- * Reads a value from a catalog by id.
- *
- * lingui ids are flat keys that themselves contain dots
- * (`'results-table.bundleSize'`), so the flat key is tried first. When that
- * misses, the id is treated as a nested path (`'home.title'` →
- * `catalog.home.title`) to also support genuinely nested intlayer
- * dictionaries.
- *
- * @example
- * navigateCatalog({ 'a.b': 'X' }, 'a.b'); // 'X' (flat key)
- * navigateCatalog({ a: { b: 'X' } }, 'a.b'); // 'X' (nested path)
- */
-export const navigateCatalog = (catalog: unknown, id: string): unknown => {
-  if (!id) return catalog;
-  if (catalog === null || typeof catalog !== 'object') return undefined;
-
-  const flatValue = (catalog as Record<string, unknown>)[id];
-  if (flatValue !== undefined) return flatValue;
-
-  if (!id.includes('.')) return undefined;
-
-  let current: unknown = catalog;
-  for (const part of id.split('.')) {
-    if (
-      current === null ||
-      current === undefined ||
-      typeof current !== 'object'
-    ) {
-      return undefined;
-    }
-    current = (current as Record<string, unknown>)[part];
-  }
-  return current;
-};
 
 /**
  * Returns the flat id→message map of a catalog, transparently unwrapping the
@@ -66,7 +32,7 @@ export const unwrapLinguiCatalog = (
 
 /**
  * Reads a value from a catalog by id, accepting both the flat/nested shapes
- * handled by {@link navigateCatalog} and the lingui `{ messages: {…} }` wrapper.
+ * handled by {@link navigatePath} and the lingui `{ messages: {…} }` wrapper.
  *
  * The direct lookup is tried first so a centralized dictionary that genuinely
  * stores content at the top level keeps working; only on a miss does it look
@@ -76,13 +42,13 @@ export const navigateLinguiCatalog = (
   catalog: unknown,
   id: string
 ): unknown => {
-  const direct = navigateCatalog(catalog, id);
+  const direct = navigatePath(catalog, id);
   if (direct !== undefined) return direct;
 
   if (catalog && typeof catalog === 'object') {
     const wrapped = (catalog as Record<string, unknown>).messages;
     if (wrapped && typeof wrapped === 'object') {
-      return navigateCatalog(wrapped, id);
+      return navigatePath(wrapped, id);
     }
   }
 

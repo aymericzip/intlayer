@@ -8,7 +8,7 @@ import type {
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
 import type { I18nContext } from '@lingui/react';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 // `useLoadDynamic` is a suspender cache, not a React hook — aliased to a
 // non-hook name so it can be invoked once per bound dictionary.
 import {
@@ -17,6 +17,7 @@ import {
   useLocale,
 } from 'react-intlayer';
 import { createBoundLinguiContext } from './createBoundLinguiContext';
+import { LinguiContext } from './LinguiContext';
 
 /** One dictionary to load lazily: its per-locale loader map and its key. */
 export type DynamicDictionaryEntry = [
@@ -58,6 +59,7 @@ export const useDictionaryDynamic = (
   ...entries: DynamicDictionaryEntry[]
 ): I18nContext => {
   const { locale } = useLocale();
+  const provider = useContext(LinguiContext);
   const localeTarget = (locale ??
     internationalization.defaultLocale) as LocalesValues;
 
@@ -74,8 +76,9 @@ export const useDictionaryDynamic = (
             entry[1],
             readDynamicDictionary(entry, localeTarget),
           ])
-        )
+        ),
+        provider ?? undefined
       ),
-    [localeTarget, dictionaryKeysIdentity]
+    [localeTarget, dictionaryKeysIdentity, provider]
   );
 };

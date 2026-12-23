@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'bun:test';
-import { linguiMessageToIcu, navigateCatalog } from './linguiCatalog';
+import { linguiMessageToIcu, navigateLinguiCatalog } from './linguiCatalog';
 
-describe('navigateCatalog', () => {
+describe('navigateLinguiCatalog', () => {
   it('resolves a flat dotted key (lingui catalog format)', () => {
     expect(
-      navigateCatalog(
+      navigateLinguiCatalog(
         { 'results-table.bundleSize': 'Bundle Size' },
         'results-table.bundleSize'
       )
@@ -13,28 +13,30 @@ describe('navigateCatalog', () => {
   });
 
   it('resolves a top-level key without dots', () => {
-    expect(navigateCatalog({ mockBanner: 'Mock' }, 'mockBanner')).toBe('Mock');
+    expect(navigateLinguiCatalog({ mockBanner: 'Mock' }, 'mockBanner')).toBe(
+      'Mock'
+    );
   });
 
   it('resolves a nested path when no flat key matches', () => {
-    expect(navigateCatalog({ home: { title: 'Welcome' } }, 'home.title')).toBe(
-      'Welcome'
-    );
+    expect(
+      navigateLinguiCatalog({ home: { title: 'Welcome' } }, 'home.title')
+    ).toBe('Welcome');
   });
 
   it('prefers the flat key over nested navigation', () => {
-    expect(navigateCatalog({ 'a.b': 'flat', a: { b: 'nested' } }, 'a.b')).toBe(
-      'flat'
-    );
+    expect(
+      navigateLinguiCatalog({ 'a.b': 'flat', a: { b: 'nested' } }, 'a.b')
+    ).toBe('flat');
   });
 
   it('returns undefined for a missing key', () => {
-    expect(navigateCatalog({ a: 'x' }, 'missing.key')).toBeUndefined();
+    expect(navigateLinguiCatalog({ a: 'x' }, 'missing.key')).toBeUndefined();
   });
 
   it('returns undefined for non-object catalogs', () => {
-    expect(navigateCatalog(null, 'a')).toBeUndefined();
-    expect(navigateCatalog('string', 'a')).toBeUndefined();
+    expect(navigateLinguiCatalog(null, 'a')).toBeUndefined();
+    expect(navigateLinguiCatalog('string', 'a')).toBeUndefined();
   });
 });
 

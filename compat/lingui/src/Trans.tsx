@@ -10,7 +10,9 @@ import type { I18n, MessageId } from '@lingui/core';
 import type { I18nContext, TransProps, TransRenderProps } from '@lingui/react';
 import {
   type ComponentType,
+  cloneElement,
   Fragment,
+  isValidElement,
   type ReactElement,
   type ReactNode,
   useContext,
@@ -36,10 +38,9 @@ const renderTaggedTokens = (
   tokens.map((token, tokenIndex) => {
     if (typeof token === 'string') return token;
     const children = renderTaggedTokens(token.children, components);
-    const component = components[token.tag];
-    if (component === undefined) {
-      return <Fragment key={tokenIndex}>{children}</Fragment>;
-    }
+    const component = Object.hasOwn(components, token.tag)
+      ? components[token.tag]
+      : undefined;
     if (typeof component === 'function') {
       return (
         <Fragment key={tokenIndex}>
@@ -47,23 +48,43 @@ const renderTaggedTokens = (
         </Fragment>
       );
     }
-    if (
-      typeof component === 'object' &&
-      component !== null &&
-      'type' in component
-    ) {
-      const { type: TagComponent, props: tagProps } = component as ReactElement;
-      return (
-        <TagComponent
-          key={tokenIndex}
-          {...(tagProps as Record<string, unknown>)}
-        >
-          {children}
-        </TagComponent>
+    if (isValidElement<{ children?: ReactNode }>(component)) {
+      // A tag without content keeps the element's own children, and gives none
+      // to a void element such as `<br />`, which React refuses.
+      return cloneElement(
+        component,
+        { key: tokenIndex },
+        ...(children.length > 0 ? children : [])
       );
     }
     return <Fragment key={tokenIndex}>{children}</Fragment>;
   });
+
+/**
+ * Turns the React nodes among the values into components, read by a tag written
+ * in their place: `{ name: <b>Ada</b> }` fills `{name}` with the element.
+ */
+const extractNodeValues = (
+  values: Record<string, unknown>,
+  components: Record<string, unknown>
+): {
+  textValues: Record<string, unknown>;
+  allComponents: Record<string, unknown>;
+} => {
+  // Shielded: tags come from the message only, values render as text
+  const textValues = shieldTagMarkup(values);
+  const allComponents = { ...components };
+
+  for (const [index, [name, value]] of Object.entries(values).entries()) {
+    if (isValidElement(value) || Array.isArray(value)) {
+      const tag = `value-${index}`;
+      allComponents[tag] = <>{value}</>;
+      textValues[name] = `<${tag}/>`;
+    }
+  }
+
+  return { textValues, allComponents };
+};
 
 /**
  * Renders a `<Trans>` element with the given `i18n` instance — shared by the
@@ -81,24 +102,21 @@ const renderTrans = (
   i18n: I18n,
   DefaultComponent: I18nContext['defaultComponent']
 ): ReactElement | null => {
-  const hasComponents = components && Object.keys(components).length > 0;
-  // Shielded when parsed for tags: tags come from the message only, values
-  // render as text
+  const { textValues, allComponents } = extractNodeValues(
+    values ?? {},
+    components ?? {}
+  );
+  const hasComponents = Object.keys(allComponents).length > 0;
   const translation = i18n._(
     id as MessageId,
-    hasComponents ? shieldTagMarkup(values ?? {}) : (values ?? {}),
+    hasComponents ? textValues : (values ?? {}),
     { message }
   );
-
-  let content: ReactNode;
-
-  if (hasComponents) {
-    const tokens = parseTaggedMessage(translation);
-    const nodes = renderTaggedTokens(tokens, components);
-    content = <>{nodes}</>;
-  } else {
-    content = translation;
-  }
+  const content: ReactNode = hasComponents ? (
+    <>{renderTaggedTokens(parseTaggedMessage(translation), allComponents)}</>
+  ) : (
+    translation
+  );
 
   const renderProps: TransRenderProps = {
     id: id as MessageId,

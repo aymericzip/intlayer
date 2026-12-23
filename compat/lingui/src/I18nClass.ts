@@ -16,7 +16,12 @@ import type {
   Messages,
 } from '@lingui/core';
 import { EventEmitter } from './eventEmitter';
-import type { DateTimeFormatValue, NumberFormatValue } from './formats';
+import {
+  type DateTimeFormatValue,
+  date as formatDate,
+  number as formatNumber,
+  type NumberFormatValue,
+} from './formats';
 import {
   linguiMessageToIcu,
   navigateLinguiCatalog,
@@ -160,6 +165,16 @@ export type I18nProps = {
   registry?: RegistryResolver;
 };
 
+/** The mutable part of an instance. */
+type I18nState = {
+  locale: Locale;
+  locales?: Locales;
+  variables: Variables;
+  formatters: Formatters;
+  /** Lets subscribers detect changes even when the locale stays the same. */
+  changeCount: number;
+};
+
 /**
  * Intlayer-backed implementation of `@lingui/core`'s `I18n` class.
  *
@@ -170,8 +185,12 @@ export type I18nProps = {
  * - `activate(locale)` emits `'change'` so that React consumers re-render.
  */
 export class I18nClass extends EventEmitter<LinguiEvents> {
-  private _locale: string;
-  private _locales?: Locales;
+  /**
+   * What the setters replace. Held by one object so that the instances of
+   * {@link withDictionaries} read and update the state of their origin.
+   */
+  private readonly _state: I18nState;
+  private _missing?: I18nProps['missing'];
   /**
    * Per-locale catalogs supplied at runtime via the constructor, `load()` or
    * `loadAndActivate()`. Used as a fallback when a key is absent from the
@@ -194,51 +213,53 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
    * build-optimized variants — see {@link I18nProps.registry}.
    */
   private _registry?: RegistryResolver;
-  private _variables: Variables = {};
-  private _formatters: Formatters = {};
-  private _changeCount = 0;
 
   constructor({
     locale,
     locales,
     messages,
+    missing,
     variables,
     formatters,
     registry,
   }: I18nProps = {}) {
     super();
-    this._locale =
-      typeof locale === 'string' ? locale : internationalization.defaultLocale;
-    this._locales = locales;
+    this._state = {
+      locale:
+        typeof locale === 'string'
+          ? locale
+          : internationalization.defaultLocale,
+      locales,
+      variables: { ...variables },
+      formatters: { ...formatters },
+      changeCount: 0,
+    };
+    this._missing = missing;
     this._registry = registry;
     if (messages) {
       this.mergeAllCatalogs(messages);
       this.emit('change');
     }
     if (typeof locale === 'string' || locales) this.emit('change');
-    if (variables) this._variables = { ...variables };
-    if (formatters) {
-      assertNoReservedFormatters(formatters);
-      this._formatters = { ...formatters };
-    }
+    if (formatters) assertNoReservedFormatters(formatters);
   }
 
   /** Lets subscribers detect changes even when the locale stays the same. */
   get changeCount(): number {
-    return this._changeCount;
+    return this._state.changeCount;
   }
 
   override emit<Event extends keyof LinguiEvents>(
     event: Event,
     ...args: Parameters<LinguiEvents[Event]>
   ): void {
-    if (event === 'change') this._changeCount++;
+    if (event === 'change') this._state.changeCount++;
     super.emit(event, ...args);
   }
 
   /** Values every message can reference without passing them. */
   get variables(): Variables {
-    return this._variables;
+    return this._state.variables;
   }
 
   /** Sets one variable; `undefined` removes it. Emits `'change'`. */
@@ -247,9 +268,9 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
     value?: VariableValue | (() => VariableValue)
   ): this {
     if (value === undefined) {
-      delete this._variables[name];
+      delete this._state.variables[name];
     } else {
-      this._variables[name] = value;
+      this._state.variables[name] = value;
     }
     this.emit('change');
     return this;
@@ -257,9 +278,9 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
 
   /** Replaces every variable, or derives them from the previous ones. */
   setVariables(variables: Variables | ((previous: Variables) => Variables)) {
-    this._variables = {
+    this._state.variables = {
       ...(typeof variables === 'function'
-        ? variables(this._variables)
+        ? variables(this._state.variables)
         : variables),
     };
     this.emit('change');
@@ -268,16 +289,16 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
 
   /** Formatters for custom ICU argument types (`{price, currency, EUR}`). */
   get formatters(): Formatters {
-    return this._formatters;
+    return this._state.formatters;
   }
 
   /** Sets one formatter; `undefined` removes it. Emits `'change'`. */
   setFormatter(name: string, formatter?: Formatter): this {
     if (formatter === undefined) {
-      delete this._formatters[name];
+      delete this._state.formatters[name];
     } else {
       assertNoReservedFormatters({ [name]: formatter });
-      this._formatters[name] = formatter;
+      this._state.formatters[name] = formatter;
     }
     this.emit('change');
     return this;
@@ -289,17 +310,17 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
   ): this {
     const nextFormatters =
       typeof formatters === 'function'
-        ? formatters(this._formatters)
+        ? formatters(this._state.formatters)
         : formatters;
     assertNoReservedFormatters(nextFormatters);
-    this._formatters = { ...nextFormatters };
+    this._state.formatters = { ...nextFormatters };
     this.emit('change');
     return this;
   }
 
   /** Adapts the lingui formatters to the core resolver's formatter shape. */
   private getArgumentFormatters(): MessageArgumentFormatters | undefined {
-    const entries = Object.entries(this._formatters);
+    const entries = Object.entries(this._state.formatters);
     if (entries.length === 0) return undefined;
 
     return Object.fromEntries(
@@ -307,8 +328,8 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
         name,
         (value: unknown, { style }: { style?: string }) =>
           formatter(value, {
-            locale: this._locale,
-            locales: this._locales,
+            locale: this._state.locale,
+            locales: this._state.locales,
             param: style,
           }),
       ])
@@ -316,24 +337,24 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
   }
 
   get locale(): string {
-    return this._locale;
+    return this._state.locale;
   }
 
   get locales(): Locales | undefined {
-    return this._locales;
+    return this._state.locales;
   }
 
   get messages(): Messages {
     // Merge every intlayer dictionary (namespace) for the active locale into a
     // single flat catalog, unwrapping the lingui `{ messages: {…} }` wrapper.
     const dictionary: Messages = {
-      ...this._registry?.all(this._locale as LocalesValues),
+      ...this._registry?.all(this.locale as LocalesValues),
     };
     for (const content of Object.values(this._boundDictionaries)) {
       Object.assign(dictionary, unwrapLinguiCatalog(content));
     }
     // The compiled dictionaries win over the runtime fallback catalog.
-    return { ...(this._catalogs[this._locale] ?? {}), ...dictionary };
+    return { ...(this._catalogs[this._state.locale] ?? {}), ...dictionary };
   }
 
   /** Merges a single-locale catalog into the in-memory fallback store. */
@@ -427,16 +448,18 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
     return this;
   }
 
-  /** Binds one optimized call without changing a sibling component's dictionaries. */
+  /**
+   * Binds the dictionaries of one optimized call, without giving them to the
+   * sibling components.
+   *
+   * The result inherits from this instance: `activate()`, `setVariable()`,
+   * `on()`, … act on it, and so on every component that reads it.
+   */
   withDictionaries(dictionaries: Record<string, unknown>): I18nClass {
-    const instance = new I18nClass({
-      locale: this.locale,
-      locales: this.locales,
-      variables: this.variables,
-      formatters: this.formatters,
-      registry: this._registry,
-    });
-    instance._catalogs = this._catalogs;
+    const instance = Object.create(this) as I18nClass;
+    instance.t = (descriptorOrId, values, options) =>
+      instance._(descriptorOrId as MessageId, values, options);
+
     return instance.bindDictionaries({
       ...this._boundDictionaries,
       ...dictionaries,
@@ -447,8 +470,8 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
    * Sets the active locale and emits `'change'` to notify React consumers.
    */
   activate(locale: Locale, locales?: Locales): void {
-    this._locale = locale;
-    this._locales = locales;
+    this._state.locale = locale;
+    this._state.locales = locales;
     this.emit('change');
   }
 
@@ -484,11 +507,11 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
 
     const registryNode = this._registry?.lookup(
       id,
-      this._locale as LocalesValues
+      this.locale as LocalesValues
     );
     if (registryNode !== undefined) return { kind: 'node', node: registryNode };
 
-    const catalog = this._catalogs[this._locale];
+    const catalog = this._catalogs[this._state.locale];
     if (catalog) {
       const raw = navigateLinguiCatalog(catalog, id);
       if (raw !== undefined) {
@@ -505,8 +528,9 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
    * Resolution order:
    * 1. `messages` intlayer dictionary (flat dotted key or nested path)
    * 2. runtime fallback catalog loaded via `load()` / `loadAndActivate()`
-   * 3. `descriptor.message` or `options.message` (original source string)
-   * 4. The raw `id` as fallback
+   * 3. the `missing` option, or else a `'missing'` event and:
+   * 4. `descriptor.message` or `options.message` (original source string)
+   * 5. The raw `id` as fallback
    */
   _(descriptor: MessageDescriptor): string;
   _(id: MessageId, values?: Values, options?: MessageOptions): string;
@@ -530,10 +554,21 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
         }
       : (values ?? {});
 
-    const messageValues = withVariables(resolvedValues, this._variables);
-    const locale = this._locale as LocalesValues;
+    const messageValues = withVariables(resolvedValues, this._state.variables);
+    const locale = this.locale as LocalesValues;
     const formatters = this.getArgumentFormatters();
-    const template = this.resolveTemplate(id) ?? {
+    const foundTemplate = this.resolveTemplate(id);
+
+    if (!foundTemplate) {
+      if (this._missing) {
+        return typeof this._missing === 'function'
+          ? this._missing(this.locale, id)
+          : this._missing;
+      }
+      this.emit('missing', { id, locale: this.locale });
+    }
+
+    const template = foundTemplate ?? {
       kind: 'icu',
       message: defaultMessage ?? id,
     };
@@ -572,18 +607,21 @@ export class I18nClass extends EventEmitter<LinguiEvents> {
     format?: Intl.DateTimeFormatOptions
   ): string {
     if (value === undefined || value === null) return '';
-    return new Intl.DateTimeFormat(
-      this._locales ?? this._locale,
+    return formatDate(
+      (this.locales ?? this.locale) as string | string[],
+      value,
       format
-    ).format(typeof value === 'string' ? new Date(value) : value);
+    );
   }
 
   /**
    * @deprecated Use `Intl.NumberFormat` directly.
    */
   number(value: NumberFormatValue, format?: Intl.NumberFormatOptions): string {
-    return new Intl.NumberFormat(this._locales ?? this._locale, format).format(
-      value
+    return formatNumber(
+      (this.locales ?? this.locale) as string | string[],
+      value,
+      format
     );
   }
 }
