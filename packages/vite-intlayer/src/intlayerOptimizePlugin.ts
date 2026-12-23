@@ -6,6 +6,7 @@ import {
   type CallerDescriptor,
   getCollectionDictionaryKeys,
   getDictionaryFieldNames,
+  keepUnparsableSourceDictionaries,
   logUntrackedBindings,
   optimizeSourceFile,
   type PruneContext,
@@ -287,13 +288,13 @@ export const intlayerOptimize = async (
               compatCallers
             );
           } catch (parseError) {
-            pruneContext.hasUnparsableSourceFiles = true;
+            keepUnparsableSourceDictionaries(pruneContext, sourceCode);
             logger(
               [
                 `Could not parse`,
                 formatPath(sourceFilePath),
                 `for field-usage analysis.`,
-                'Dictionaries whose usage cannot be confirmed will not be pruned.',
+                'The dictionaries it names will not be pruned.',
                 parseError instanceof Error
                   ? `(${parseError.message})`
                   : String(parseError),
