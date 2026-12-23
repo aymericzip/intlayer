@@ -44,4 +44,27 @@ describe('getMultilingualDictionary', () => {
     expect(result).toBe(input);
     expect(result).toEqual({ key: 'noop', content: { value: 'unchanged' } });
   });
+
+  it('should keep the attributes of a node wrapped in another one', () => {
+    const file = { $file: './doc.md', $content: '# Doc' };
+
+    const result = getMultilingualDictionary({
+      key: 'wrapped',
+      locale: 'en',
+      content: {
+        count: { $insert: { $plural: { other: 'items' }, $variable: 'total' } },
+        doc: { $md: file },
+      },
+    });
+
+    expect(result.content).toEqual({
+      count: {
+        $insert: {
+          $plural: { other: t({ en: 'items' }) },
+          $variable: 'total',
+        },
+      },
+      doc: { $md: file },
+    });
+  });
 });

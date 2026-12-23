@@ -66,7 +66,12 @@ export const getMultilingualDictionary = (
         NodeTypes.getNodeContent(node, nodeType) as any
       );
 
-      if (typeof inner !== 'object' || inner === null) {
+      // A wrapped node is transformed as such, or its attributes would be too
+      if (
+        typeof inner !== 'object' ||
+        inner === null ||
+        NodeTypes.isContentNode(inner)
+      ) {
         const transformed = transformFn(inner, {
           ...props,
           children: inner,

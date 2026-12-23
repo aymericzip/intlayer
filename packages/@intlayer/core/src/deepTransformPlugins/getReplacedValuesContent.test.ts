@@ -435,4 +435,18 @@ describe('getReplacedValuesContent', () => {
 
     expect(result).toEqual(expectedResult);
   });
+
+  it('should keep the attributes of a node wrapped in another one', () => {
+    const result = getReplacedValuesContent(
+      {
+        $insert: { $plural: { other: 'items' }, $variable: 'total' },
+      } as unknown as ContentNode,
+      '',
+      nodeProps
+    );
+
+    expect(result).toEqual({
+      $insert: { $plural: { other: '' }, $variable: 'total' },
+    });
+  });
 });

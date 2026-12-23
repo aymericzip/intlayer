@@ -25,9 +25,13 @@ const skipTypedNodePlugin: Plugins = {
       NodeTypes.getNodeContent(node, nodeType) as any
     );
 
-    // If the result is a primitive value (string, number, boolean),
-    // we need to transform it directly instead of iterating over its properties
-    if (typeof result !== 'object' || result === null) {
+    // A primitive value or a wrapped node is transformed directly instead of
+    // iterating over its properties, which would reach the node attributes
+    if (
+      typeof result !== 'object' ||
+      result === null ||
+      NodeTypes.isContentNode(result)
+    ) {
       const transformedResult = deepTransformNode(result, {
         ...props,
         children: result,
