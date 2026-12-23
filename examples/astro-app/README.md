@@ -9,6 +9,8 @@ locales), with `astro-intlayer` for the `.astro` files and React islands on
 ## Stack
 
 - Astro 7.5 (static output), `@astrojs/react` 7.1, React 19.3, Node >= 22.23.4
+- Islands card: Preact 11, Vue 3.5, Svelte 5, Solid 1.9 (`@astrojs/solid-js` does
+  not support Solid 2) and Lit 3, each with its Intlayer package
 - Vite (through Astro), Tailwind CSS 4, Shiki 4
 - Intlayer: `astro-intlayer`, `react-intlayer`, `@intlayer/db` and
   `@intlayer/analytics`
@@ -52,6 +54,11 @@ Pitfalls:
   `.astro` file: a node turned into a string is the escaped editor wrapper.
 - Islands hydrate with `client:visible`; analytics, Live Content and editor
   cards with `client:idle`.
+- React, Preact and Solid share `.tsx`: `astro.config.ts` tells them apart by
+  folder. Keep `**/solid-intlayer/**` in the Solid `include`, the package ships
+  its JSX uncompiled.
+- Wrap a Preact island in `Suspense`: after a client-side navigation, the
+  dictionary of the new locale is still loading.
 - Keep the default `build.format`: `'file'` makes `Astro.url` end in `.html`.
 - Astro drops the line break between `{expression}` and the next tag: put
   the space inside the expression.

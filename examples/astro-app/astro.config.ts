@@ -1,7 +1,16 @@
+import preact from '@astrojs/preact';
 import react from '@astrojs/react';
+import solid from '@astrojs/solid-js';
+import svelte from '@astrojs/svelte';
+import vue from '@astrojs/vue';
 import tailwindcss from '@tailwindcss/vite';
 import { intlayer } from 'astro-intlayer';
 import { defineConfig } from 'astro/config';
+
+// The three frameworks that share the `.tsx` extension are told apart by folder
+const PREACT_FILES = '**/islands/preact/**';
+// `solid-intlayer` ships its JSX uncompiled, for the Solid compiler of the app
+const SOLID_FILES = ['**/islands/solid/**', '**/solid-intlayer/**'];
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,7 +21,12 @@ export default defineConfig({
   output: 'static',
   integrations: [
     // Interactive demos are React islands, hydrated with `react-intlayer`
-    react(),
+    react({ exclude: [PREACT_FILES, ...SOLID_FILES] }),
+    // The other frameworks of the islands card, each with its Intlayer package
+    preact({ include: [PREACT_FILES] }),
+    solid({ include: SOLID_FILES }),
+    vue(),
+    svelte(),
     // Builds the dictionaries, registers the locale middleware
     // (`Astro.locals.intlayer`) and the hooks of `astro-intlayer`
     intlayer(),

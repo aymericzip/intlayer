@@ -1,0 +1,51 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import CodeBlock from '../../components/ui/CodeBlock.astro';
+import Panel from '../../components/ui/Panel.astro';
+
+type Props = {
+  /** Name of the framework. */
+  framework: string;
+  /** Package its components read the content with. */
+  packageName: string;
+  /** How the page mounts the component. */
+  code: string;
+  /** When its JavaScript runs. */
+  description: string;
+  /** Shows whether the island is hydrated. */
+  hasStatus?: boolean;
+};
+
+const { framework, packageName, code, description, hasStatus } = Astro.props;
+const { status } = useIntlayer('islands-demo');
+---
+
+{/*
+  Frame of an island, rendered by Astro. `<astro-island>` keeps its `ssr`
+  attribute until it hydrates, so the status is plain CSS.
+*/}
+<Panel class="group/island flex min-w-0 flex-col gap-3">
+  <div class="flex items-baseline justify-between gap-3">
+    <h3 class="text-sm font-medium">{framework}</h3>
+    <code dir="ltr" class="font-mono text-xs text-neutral">{packageName}</code>
+  </div>
+  <CodeBlock code={code} class="wrap-break-word whitespace-pre-wrap" />
+  <p class="flex-1 text-sm leading-6 text-neutral">{description}</p>
+  <div class="border-t border-border pt-3"><slot /></div>
+  {
+    hasStatus && (
+      <p class="flex items-center gap-2 text-xs text-neutral">
+        <span
+          aria-hidden="true"
+          class="size-2 shrink-0 rounded-full bg-success group-has-[astro-island[ssr]]/island:bg-neutral/50"
+        />
+        <span class="hidden group-has-[astro-island[ssr]]/island:inline">
+          {status.static}
+        </span>
+        <span class="group-has-[astro-island[ssr]]/island:hidden">
+          {status.hydrated}
+        </span>
+      </p>
+    )
+  }
+</Panel>

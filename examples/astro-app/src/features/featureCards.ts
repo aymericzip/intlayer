@@ -25,6 +25,15 @@ import htmlCardSource from './html/htmlCard.content.ts?raw';
 import htmlDemoSource from './html/HtmlDemo.tsx?raw';
 import importModeDynamicSource from './importModes/importModeDynamic.content.ts?raw';
 import importModesDemoSource from './importModes/ImportModesDemo.tsx?raw';
+import islandsDemoSource from './islands/IslandsDemo.astro?raw';
+import islandsDemoContentSource from './islands/islandsDemo.content.ts?raw';
+import litIslandSource from './islands/LitIsland.ts?raw';
+import preactIslandSource from './islands/preact/PreactIsland.tsx?raw';
+import reactIslandSource from './islands/react/ReactIsland.tsx?raw';
+import solidIslandSource from './islands/solid/SolidIsland.tsx?raw';
+import svelteIslandSource from './islands/SvelteIsland.svelte?raw';
+import vanillaIslandSource from './islands/vanillaIsland.ts?raw';
+import vueIslandSource from './islands/VueIsland.vue?raw';
 import liveCardSource from './live/LiveCard.astro?raw';
 import liveDemoContentSource from './live/liveDemo.content.ts?raw';
 import liveDemoSource from './live/LiveDemo.tsx?raw';
@@ -72,6 +81,22 @@ export const featureCards: readonly FeatureCardDefinition[] = [
       { name: 'LocaleDemo.tsx', code: localeDemoSource },
       { name: '[...locale]/index.astro', code: pageSource },
       { name: 'LocaleSwitcher.astro', code: localeSwitcherSource },
+    ],
+  },
+  {
+    id: 'islands',
+    docsPath: 'doc/environment/astro',
+    sources: [
+      { name: 'IslandsDemo.astro', code: islandsDemoSource },
+      { name: 'islandsDemo.content.ts', code: islandsDemoContentSource },
+      { name: 'ReactIsland.tsx', code: reactIslandSource },
+      { name: 'PreactIsland.tsx', code: preactIslandSource },
+      { name: 'VueIsland.vue', code: vueIslandSource },
+      { name: 'SvelteIsland.svelte', code: svelteIslandSource },
+      { name: 'SolidIsland.tsx', code: solidIslandSource },
+      { name: 'LitIsland.ts', code: litIslandSource },
+      { name: 'vanillaIsland.ts', code: vanillaIslandSource },
+      { name: 'astro.config.ts', code: astroConfigSource },
     ],
   },
   {

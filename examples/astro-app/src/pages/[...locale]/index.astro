@@ -22,6 +22,7 @@ import { FlagsDemo } from '../../features/flags/FlagsDemo';
 import { FormattingDemo } from '../../features/formatting/FormattingDemo';
 import { HtmlDemo } from '../../features/html/HtmlDemo';
 import { ImportModesDemo } from '../../features/importModes/ImportModesDemo';
+import IslandsDemo from '../../features/islands/IslandsDemo.astro';
 import LiveCard from '../../features/live/LiveCard.astro';
 import { LocaleDemo } from '../../features/locale/LocaleDemo';
 import { MarkdownDemo } from '../../features/markdown/MarkdownDemo';
@@ -79,6 +80,10 @@ const pathname = getLocalizedUrl(
         <main class="min-w-0">
           <FeatureCard id="locale">
             <LocaleDemo client:visible transition:persist locale={locale} />
+          </FeatureCard>
+          <FeatureCard id="islands">
+            {/* One island per framework, each with its own directive */}
+            <IslandsDemo />
           </FeatureCard>
           <FeatureCard id="nodes">
             <ContentNodesDemo client:visible transition:persist locale={locale} />

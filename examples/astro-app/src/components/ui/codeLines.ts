@@ -6,6 +6,8 @@ export const getLanguageFromFileName = (fileName: string): CodeLanguage => {
   if (fileName.endsWith('.tsx') || fileName.endsWith('.jsx')) return 'tsx';
   if (fileName.endsWith('.md')) return 'markdown';
   if (fileName.endsWith('.astro')) return 'astro';
+  if (fileName.endsWith('.svelte')) return 'svelte';
+  if (fileName.endsWith('.vue')) return 'vue';
   if (fileName.endsWith('.html')) return 'html';
   if (fileName.endsWith('.sh')) return 'shellscript';
 

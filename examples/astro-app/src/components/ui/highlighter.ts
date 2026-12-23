@@ -13,7 +13,9 @@ export type CodeLanguage =
   | 'typescript'
   | 'markdown'
   | 'html'
-  | 'shellscript';
+  | 'shellscript'
+  | 'svelte'
+  | 'vue';
 
 /** Each grammar is its own chunk, fetched the first time a block needs it. */
 const LANGUAGE_LOADERS: Record<CodeLanguage, () => LanguageInput> = {
@@ -23,6 +25,8 @@ const LANGUAGE_LOADERS: Record<CodeLanguage, () => LanguageInput> = {
   markdown: () => import('shiki/langs/markdown.mjs'),
   html: () => import('shiki/langs/html.mjs'),
   shellscript: () => import('shiki/langs/shellscript.mjs'),
+  svelte: () => import('shiki/langs/svelte.mjs'),
+  vue: () => import('shiki/langs/vue.mjs'),
 };
 
 /** Set once the highlighter is ready, for synchronous reads. */

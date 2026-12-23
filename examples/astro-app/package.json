@@ -15,7 +15,11 @@
     "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
+    "@astrojs/preact": "6.1.7",
     "@astrojs/react": "7.1.10",
+    "@astrojs/solid-js": "7.1.6",
+    "@astrojs/svelte": "9.1.7",
+    "@astrojs/vue": "7.1.7",
     "@intlayer/analytics": "workspace:*",
     "@intlayer/db": "workspace:*",
     "@intlayer/i18next": "workspace:*",
@@ -23,10 +27,20 @@
     "astro-intlayer": "workspace:*",
     "i18next": "27.2.15",
     "intlayer": "workspace:*",
+    "lit": "3.3.3",
+    "lit-intlayer": "workspace:*",
+    "preact": "11.3.0",
+    "preact-intlayer": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-intlayer": "workspace:*",
     "shiki": "4.6.1",
+    "solid-intlayer": "workspace:*",
+    "solid-js": "1.9.21",
+    "svelte": "5.62.0",
+    "svelte-intlayer": "workspace:*",
+    "vue": "3.5.48",
+    "vue-intlayer": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {

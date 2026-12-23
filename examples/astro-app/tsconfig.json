@@ -5,7 +5,12 @@
     "jsxImportSource": "react",
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "solid-js": ["./node_modules/solid-js/types/index.d.ts"],
+      "solid-js/web": ["./node_modules/solid-js/web/types/index.d.ts"],
+      "solid-js/store": ["./node_modules/solid-js/store/types/index.d.ts"]
+    }
   },
   "include": [
     ".astro/types.d.ts",
