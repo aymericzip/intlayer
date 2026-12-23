@@ -396,7 +396,8 @@ export const getAuth = (dbClient: MongoClient): Auth => {
       twoFactor(),
       magicLink({
         sendMagicLink: async ({ email, url }) => {
-          logger.info('sending magic link', { email, url });
+          // Never the URL: it signs the user in
+          logger.info('sending magic link', { email });
           await sendEmail({
             type: 'magicLink',
             to: email,
