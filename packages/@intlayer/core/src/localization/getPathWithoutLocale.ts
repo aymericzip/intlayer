@@ -107,8 +107,9 @@ export const getPathWithoutLocale = <
       // Remove the locale segment from the pathname
       pathSegments.splice(1, 1); // Remove the first segment
 
-      // Reconstruct the pathname
-      const newPathname = pathSegments.join('/') || '/';
+      // Reconstruct the pathname. A single leading slash: `/fr//evil.com` must
+      // not become `//evil.com`, which targets another origin
+      const newPathname = pathSegments.join('/').replace(/^\/*/, '/');
 
       url.pathname =
         process.env.INTLAYER_ROUTING_BASE_PATH !== 'false'

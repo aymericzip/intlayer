@@ -46,4 +46,10 @@ describe('getPathWithoutLocale', () => {
     expect(getPathWithoutLocale('/en', locales)).toBe('/');
     expect(getPathWithoutLocale('/en/', locales)).toBe('/');
   });
+
+  it('should never return a protocol-relative URL', () => {
+    expect<string>(getPathWithoutLocale('/fr//evil.com', locales)).toBe(
+      '/evil.com'
+    );
+  });
 });
