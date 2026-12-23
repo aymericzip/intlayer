@@ -93,11 +93,16 @@ export const reinsertTranslatedContent = (
         }
       }
 
+      const lastKey = path[path.length - 1];
+
+      // Root content: it is the translated text itself
+      if (lastKey === undefined) return translatedValue;
+
       let current = result;
-      for (let i = 0; i < path.length - 1; i++) {
-        current = current[path[i]];
+      for (const key of path.slice(0, -1)) {
+        current = current[key];
       }
-      current[path[path.length - 1]] = translatedValue;
+      current[lastKey] = translatedValue;
     }
   }
 

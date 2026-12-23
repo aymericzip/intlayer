@@ -109,4 +109,14 @@ describe('reinsertTranslatedContent', () => {
       onlyVarsAndSpaces: '{{a}}   {b}',
     });
   });
+
+  it('should translate content made of a single string', () => {
+    const { extractedContent } = extractTranslatableContent('Hello {name}!');
+
+    expect(
+      reinsertTranslatedContent('Hello {name}!', extractedContent, {
+        1: 'Bonjour <1>!',
+      })
+    ).toBe('Bonjour {name}!');
+  });
 });
