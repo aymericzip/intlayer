@@ -1,8 +1,9 @@
 import { getNodeType } from '@intlayer/core/dictionaryManipulator';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { ContentNode, Dictionary } from '@intlayer/types/dictionary';
-import type { NodeType } from '@intlayer/types/nodeType';
+import type { ContentNodeType, NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
+import { getNodeAttribute, getNodeContent } from '@intlayer/types/nodeType';
 import * as recast from 'recast';
 import { babelTsParser, loadBabelParser } from '../utils/babelParser';
 import { restoreHTMLEntities } from './restoreHTMLEntities';
@@ -29,6 +30,9 @@ type HelperName =
   | 'file'
   | 'nest';
 
+/** Arguments of a helper call. */
+type CallArguments = Parameters<typeof b.callExpression>[1];
+
 /**
  * How a {@link NodeType} is materialized back into source code.
  *
@@ -38,8 +42,8 @@ type HelperName =
  * - `helperValue` — printed as `helper(value)`. The node data is a single
  *   content, itself possibly another node (e.g. `md(t({ … }))`).
  * - `nesting` — printed as `nest(dictionaryKey, path?)`.
- * - `unwrap` — not a source-level helper: the wrapped value replaces the node,
- *   so `{ nodeType: 'text', text: 'Hello' }` is printed as `"Hello"`.
+ * - `unwrap` — plain values (`text`, `number`…): not a node, never met on an
+ *   object.
  * - `preserve` — framework elements have no data representation, so the
  *   existing source expression is kept untouched and nothing is written when
  *   there is none.
@@ -53,16 +57,54 @@ type NodeTypeStrategy =
       /**
        * Extra arguments appended after the record argument, rebuilt from the
        * node attributes (e.g. the variable name carried by a `select` node).
+       * `existingArguments` are those the source declares after the record.
        */
       getExtraArguments?: (
-        node: Record<string, unknown>
-      ) => recast.types.namedTypes.Literal[];
+        node: Record<string, unknown>,
+        existingArguments: CallArguments
+      ) => CallArguments;
     }
   | { kind: 'helperValue'; helper: HelperName }
   | { kind: 'nesting'; helper: HelperName }
   | { kind: 'unwrap' }
   | { kind: 'preserve' }
   | { kind: 'structural' };
+
+/**
+ * Options argument of `plural(cases, { variable })`. The source one is kept
+ * when it names the same variable, so its formatting does not change.
+ */
+const getPluralOptionsArguments = (
+  variable: string | undefined,
+  existingArguments: CallArguments
+): CallArguments => {
+  if (typeof variable !== 'string' || variable.length === 0) return [];
+
+  const [existingOptions] = existingArguments;
+
+  if (n.ObjectExpression.check(existingOptions)) {
+    const variableProperty = getMatchingProperty(existingOptions, 'variable');
+
+    if (
+      variableProperty &&
+      (n.Literal.check(variableProperty.value) ||
+        n.StringLiteral.check(variableProperty.value)) &&
+      variableProperty.value.value === variable
+    ) {
+      return [existingOptions];
+    }
+  }
+
+  return [
+    b.objectExpression([
+      b.property('init', b.identifier('variable'), b.literal(variable)),
+    ]),
+  ];
+};
+
+/** Whether a node type is serialized as a content node (`$t`, `$md`…). */
+const isContentNodeType = (nodeType: NodeType): nodeType is ContentNodeType =>
+  Object.hasOwn(NodeTypes.NODE_KEYS, nodeType);
 
 /**
  * Every {@link NodeType} and how it is written back to a JS/TS declaration file.
@@ -74,16 +116,27 @@ type NodeTypeStrategy =
 const nodeTypeStrategies: Record<NodeType, NodeTypeStrategy> = {
   [NodeTypes.TRANSLATION]: { kind: 'helperRecord', helper: 't' },
   [NodeTypes.ENUMERATION]: { kind: 'helperRecord', helper: 'enu' },
-  [NodeTypes.PLURAL]: { kind: 'helperRecord', helper: 'plural' },
+  [NodeTypes.PLURAL]: {
+    kind: 'helperRecord',
+    helper: 'plural',
+    getExtraArguments: (node, existingArguments) =>
+      getPluralOptionsArguments(
+        getNodeAttribute<string>(node, 'variable'),
+        existingArguments
+      ),
+  },
   [NodeTypes.CONDITION]: { kind: 'helperRecord', helper: 'cond' },
   [NodeTypes.GENDER]: { kind: 'helperRecord', helper: 'gender' },
   [NodeTypes.SELECT]: {
     kind: 'helperRecord',
     helper: 'select',
-    getExtraArguments: (node) =>
-      typeof node.variable === 'string' && node.variable.length > 0
-        ? [b.literal(node.variable)]
-        : [],
+    getExtraArguments: (node) => {
+      const variable = getNodeAttribute<string>(node, 'variable');
+
+      return typeof variable === 'string' && variable.length > 0
+        ? [b.literal(variable)]
+        : [];
+    },
   },
   [NodeTypes.INSERTION]: { kind: 'helperValue', helper: 'insert' },
   [NodeTypes.MARKDOWN]: { kind: 'helperValue', helper: 'md' },
@@ -262,10 +315,12 @@ const isMultilingualNode = (val: any): boolean => {
     return true;
   }
 
-  const strategy = nodeTypeStrategies[nodeType];
-  const nodeData = (val as any)[nodeType];
+  if (!isContentNodeType(nodeType)) return false;
 
-  if (strategy.kind === 'helperValue' || strategy.kind === 'unwrap') {
+  const strategy = nodeTypeStrategies[nodeType];
+  const nodeData = getNodeContent(val, nodeType);
+
+  if (strategy.kind === 'helperValue') {
     return isMultilingualNode(nodeData);
   }
 
@@ -530,8 +585,10 @@ const buildNodeForValue = (
       return existingNode ?? SKIP_WRITE;
     }
 
-    const hasNodeData = Object.hasOwn(val as object, nodeType);
-    const nodeData = (val as any)[nodeType];
+    const hasNodeData =
+      isContentNodeType(nodeType) &&
+      Object.hasOwn(val as object, NodeTypes.NODE_KEYS[nodeType]);
+    const nodeData = hasNodeData ? getNodeContent(val, nodeType) : undefined;
 
     // A typed node missing its payload is malformed — fall back to the generic
     // object branch rather than printing a broken helper call.
@@ -572,8 +629,10 @@ const buildNodeForValue = (
 
         const callArguments = [
           recordArgument,
-          ...(strategy.getExtraArguments?.(val as Record<string, unknown>) ??
-            []),
+          ...(strategy.getExtraArguments?.(
+            val as Record<string, unknown>,
+            isMatchingCall ? existingNode.arguments.slice(1) : []
+          ) ?? []),
         ];
 
         if (isMatchingCall) {
@@ -613,10 +672,13 @@ const buildNodeForValue = (
         return b.callExpression(b.identifier(helper), [contentArgument]);
       }
 
-      // strategy.kind === 'nesting'
-      const callArguments = [b.literal(nodeData?.dictionaryKey ?? '')];
+      // strategy.kind === 'nesting': `nest(dictionaryKey, path?)`
+      const nestedPath = getNodeAttribute<string>(val, 'path');
+      const callArguments = [
+        b.literal(typeof nodeData === 'string' ? nodeData : ''),
+      ];
 
-      if (nodeData?.path) callArguments.push(b.literal(nodeData.path));
+      if (nestedPath) callArguments.push(b.literal(nestedPath));
 
       if (isMatchingCall) {
         syncCallArguments(existingNode, callArguments);

@@ -21,8 +21,7 @@ const studioHome: Dictionary = {
   id: 'remote-1',
   content: {
     title: {
-      nodeType: 'translation',
-      translation: { en: 'Studio title', fr: 'Titre Studio' },
+      $t: { en: 'Studio title', fr: 'Titre Studio' },
     },
   },
 };

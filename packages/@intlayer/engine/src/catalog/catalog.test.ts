@@ -74,8 +74,7 @@ const save = (
   });
 
 const translation = (values: Record<string, unknown>) => ({
-  nodeType: 'translation',
-  translation: values,
+  $t: values,
 });
 
 beforeEach(async () => {
@@ -114,7 +113,7 @@ describe('loadCatalogDictionaries', () => {
       localId: 'hero::local::messages/en.json',
       location: 'hybrid',
       format: 'intlayer',
-      content: { title: { nodeType: 'insertion' } },
+      content: { title: {} },
     });
     expect(dictionaries[0]).not.toHaveProperty('filled');
     expect(dictionaries[2]).toHaveProperty('filled', true);
@@ -151,7 +150,7 @@ describe('loadCatalogDictionaries', () => {
       createConfiguration([{ format: 'lingui' }])
     );
 
-    expect(dictionary?.content).toMatchObject({ n: { nodeType: 'plural' } });
+    expect(dictionary?.content).toMatchObject({ n: {} });
   });
 
   it('skips a malformed file, and keeps the others', async () => {
@@ -212,8 +211,7 @@ describe('writeContentDeclaration on message files', () => {
             // Read from the file: not reported
             count: '{count, number}',
             status: {
-              nodeType: 'condition',
-              condition: { true: 'On', false: 'Off' },
+              $cond: { true: 'On', false: 'Off' },
             },
           },
         },

@@ -9,18 +9,15 @@ describe('getAvailableLocalesInDictionary', () => {
       content: {
         navigation: {
           home: {
-            nodeType: 'translation',
-            translation: { en: 'Home', fr: 'Accueil' },
+            $t: { en: 'Home', fr: 'Accueil' },
           },
           about: {
-            nodeType: 'translation',
-            translation: { en: 'About', fr: 'À propos' },
+            $t: { en: 'About', fr: 'À propos' },
           },
         },
         buttons: {
           submit: {
-            nodeType: 'translation',
-            translation: { en: 'Submit', fr: 'Envoyer', es: 'Enviar' },
+            $t: { en: 'Submit', fr: 'Envoyer', es: 'Enviar' },
           },
         },
       },
@@ -55,8 +52,7 @@ describe('getAvailableLocalesInDictionary', () => {
           level2: {
             level3: {
               message: {
-                nodeType: 'translation',
-                translation: { en: 'Hello', de: 'Hallo' },
+                $t: { en: 'Hello', de: 'Hallo' },
               },
             },
           },
@@ -76,8 +72,7 @@ describe('getAvailableLocalesInDictionary', () => {
       key: 'test',
       content: {
         greeting: {
-          nodeType: 'translation',
-          translation: { fr: 'Bonjour' },
+          $t: { fr: 'Bonjour' },
         },
       },
     };

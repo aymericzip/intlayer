@@ -10,8 +10,8 @@ describe('autoDecorateContent', () => {
     };
     const output = autoDecorateContent(input);
 
-    expect(output.myMarkdown.nodeType).toBe('markdown');
-    expect(output.myMarkdown.markdown).toBe('## Hello World');
+    expect(output.myMarkdown).toHaveProperty('$md');
+    expect(output.myMarkdown.$md).toBe('## Hello World');
   });
 
   describe('HTML Detection', () => {
@@ -28,7 +28,7 @@ describe('autoDecorateContent', () => {
       expect(output.nested).toEqual(html('<div><span>World</span></div>'));
       expect(output.selfClosing).toEqual(html('Line<br />Break'));
       expect(output.attributes).toEqual(html('<a href="/link">Click</a>'));
-      expect(output.simple.nodeType).toBe('html');
+      expect(output.simple).toHaveProperty('$html');
     });
 
     it('should decorate custom/invalid HTML tags (Components)', () => {
@@ -58,8 +58,8 @@ describe('autoDecorateContent', () => {
       // Should remain as string (or potentially be text if wrapped, but here just plain string)
       expect(output.math).toBe('10 < 20');
       expect(output.mathComplex).toBe('if (a < b && c > d)');
-      // Should not have nodeType if not decorated
-      expect((output.math as any).nodeType).toBeUndefined();
+      // Not decorated
+      expect(typeof output.math).toBe('string');
     });
 
     it('should prioritize HTML over Markdown when both are present (MDX conflict)', () => {
@@ -70,9 +70,9 @@ describe('autoDecorateContent', () => {
       const output = autoDecorateContent(input);
 
       // Requirement: process HTML before Markdown to avoid conflicts
-      expect(output.mdx.nodeType).toBe('markdown');
-      expect(output.mdx.markdown).toBe('# Title <Badge>New</Badge>');
-      expect(output.mdx.metadata).toEqual({});
+      expect(output.mdx).toHaveProperty('$md');
+      expect(output.mdx.$md).toBe('# Title <Badge>New</Badge>');
+      expect(output.mdx.$metadata).toEqual({});
     });
   });
 
@@ -94,9 +94,9 @@ describe('autoDecorateContent', () => {
     const output = autoDecorateContent(input);
 
     expect(output.count).toEqual(insert('You have {{number}} items'));
-    expect(output.count.fields).toEqual(['number']);
-    expect(output.spaced.fields).toEqual(['number']);
-    expect(output.multiple.fields).toEqual(['count', 'number']);
+    expect(output.count.$fields).toEqual(['number']);
+    expect(output.spaced.$fields).toEqual(['number']);
+    expect(output.multiple.$fields).toEqual(['count', 'number']);
   });
 
   it('should wrap html containing placeholders in insert()', () => {
@@ -105,9 +105,9 @@ describe('autoDecorateContent', () => {
     };
     const output = autoDecorateContent(input);
 
-    expect(output.count.nodeType).toBe('insertion');
-    expect(output.count.fields).toEqual(['number']);
-    expect(output.count.insertion).toEqual(html('<b>{{number}}</b> items'));
+    expect(output.count).toHaveProperty('$insert');
+    expect(output.count.$fields).toEqual(['number']);
+    expect(output.count.$insert).toEqual(html('<b>{{number}}</b> items'));
   });
 
   it('should wrap markdown containing placeholders in insert()', () => {
@@ -116,11 +116,11 @@ describe('autoDecorateContent', () => {
     };
     const output = autoDecorateContent(input);
 
-    expect(output.count.nodeType).toBe('insertion');
-    expect(output.count.fields).toEqual(['number']);
-    expect(output.count.insertion.nodeType).toBe('markdown');
-    expect(output.count.insertion.markdown).toBe('**{{number}}** items');
-    expect(output.count.insertion.metadata).toEqual({});
+    expect(output.count).toHaveProperty('$insert');
+    expect(output.count.$fields).toEqual(['number']);
+    expect(output.count.$insert).toHaveProperty('$md');
+    expect(output.count.$insert.$md).toBe('**{{number}}** items');
+    expect(output.count.$insert.$metadata).toEqual({});
   });
 
   it('should not wrap html/markdown in insert() when insertion is disabled', () => {
@@ -142,11 +142,11 @@ describe('autoDecorateContent', () => {
     };
     const output = autoDecorateContent(input);
 
-    expect(output.list[0].nodeType).toBe('markdown');
-    expect(output.list[0].markdown).toBe('## Item 1');
+    expect(output.list[0]).toHaveProperty('$md');
+    expect(output.list[0].$md).toBe('## Item 1');
     expect(output.list[1]).toBe('Item 2');
-    expect(output.nested.title.nodeType).toBe('markdown');
-    expect(output.nested.title.markdown).toBe('# Title');
+    expect(output.nested.title).toHaveProperty('$md');
+    expect(output.nested.title.$md).toBe('# Title');
     expect(output.nested.text).toEqual(insert('Hello {{name}}'));
   });
 
@@ -159,10 +159,10 @@ describe('autoDecorateContent', () => {
     };
     const output = autoDecorateContent(input);
 
-    expect(output.myTranslation.translation.en.nodeType).toBe('markdown');
-    expect(output.myTranslation.translation.en.markdown).toBe('## Hello');
-    expect(output.myTranslation.translation.fr.nodeType).toBe('markdown');
-    expect(output.myTranslation.translation.fr.markdown).toBe('## Bonjour');
+    expect(output.myTranslation.$t.en).toHaveProperty('$md');
+    expect(output.myTranslation.$t.en.$md).toBe('## Hello');
+    expect(output.myTranslation.$t.fr).toHaveProperty('$md');
+    expect(output.myTranslation.$t.fr.$md).toBe('## Bonjour');
   });
 
   it('should not re-decorate already decorated leaf nodes', () => {
@@ -171,8 +171,8 @@ describe('autoDecorateContent', () => {
     };
     const output = autoDecorateContent(input);
 
-    expect(output.myMarkdown.markdown).toBe('## Already decorated');
-    expect(output.myMarkdown.markdown.nodeType).toBeUndefined();
+    expect(output.myMarkdown.$md).toBe('## Already decorated');
+    expect(typeof output.myMarkdown.$md).toBe('string');
   });
 
   it('should decorate markdown strings with metadata', async () => {
@@ -185,11 +185,11 @@ title: My Title
     };
     const output = autoDecorateContent(input);
 
-    expect(output.myMarkdown.nodeType).toBe('markdown');
-    expect(output.myMarkdown.markdown).toBe(markdownWithMetadata);
-    expect(typeof output.myMarkdown.metadata).toBe('object');
+    expect(output.myMarkdown).toHaveProperty('$md');
+    expect(output.myMarkdown.$md).toBe(markdownWithMetadata);
+    expect(typeof output.myMarkdown.$metadata).toBe('object');
 
-    expect(output.myMarkdown.metadata).toEqual({ title: 'My Title' });
+    expect(output.myMarkdown.$metadata).toEqual({ title: 'My Title' });
   });
 
   it('should work with resolveObjectPromises', async () => {
@@ -199,8 +199,8 @@ title: My Title
     const decorated = autoDecorateContent(input);
     const resolved: any = await resolveObjectPromises(decorated);
 
-    expect(resolved.myMarkdown.nodeType).toBe('markdown');
-    expect(resolved.myMarkdown.markdown).toBe('## Hello World');
-    expect(resolved.myMarkdown.metadata).toEqual({});
+    expect(resolved.myMarkdown).toHaveProperty('$md');
+    expect(resolved.myMarkdown.$md).toBe('## Hello World');
+    expect(resolved.myMarkdown.$metadata).toEqual({});
   });
 });

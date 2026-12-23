@@ -29,7 +29,7 @@ describe('transformJSONFile', () => {
     const initial = `{
   "key": "test",
   "content": {
-    "size": { "nodeType": "html", "html": "240 &times; 240&nbsp;px" },
+    "size": { "$html": "240 &times; 240&nbsp;px" },
     "title": "Title"
   }
 }`;
@@ -37,13 +37,17 @@ describe('transformJSONFile', () => {
     const result = transformJSONFile(initial, {
       key: 'test',
       content: {
-        size: { nodeType: 'html', html: '240 × 240\u00a0px' },
+        size: {
+          $html: '240 × 240\u00a0px',
+        },
         title: 'New title',
       },
     } as unknown as Dictionary);
 
     expect(JSON.parse(result).content).toEqual({
-      size: { nodeType: 'html', html: '240 &times; 240&nbsp;px' },
+      size: {
+        $html: '240 &times; 240&nbsp;px',
+      },
       title: 'New title',
     });
   });
@@ -178,8 +182,7 @@ describe('transformJSONFile', () => {
   key: "data",
   content: {
     title: {
-      nodeType: "translation",
-      translation: {
+      $t: {
         en: "Data Content", // English translation
         fr: "Contenu des données", // French translation
         es: "Contenido de las datos", // Spanish translation
@@ -192,8 +195,7 @@ describe('transformJSONFile', () => {
       key: 'data',
       content: {
         title: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Data Content',
             fr: 'Contenu des données',
             es: 'Changed content',
@@ -209,8 +211,7 @@ describe('transformJSONFile', () => {
   key: "data",
   content: {
     title: {
-      nodeType: "translation",
-      translation: {
+      $t: {
         en: "Data Content", // English translation
         fr: "Contenu des données", // French translation
         es: "Changed content", // Spanish translation
@@ -224,24 +225,19 @@ describe('transformJSONFile', () => {
     const initial = `
 {
   "welcomeMessage": {
-    "nodeType": "translation",
-    "translation": {
+    "$t": {
       "en": "Welcome",
       "fr": "Bienvenue"
     }
   },
   "numberOfCar": {
-    "nodeType": "enumeration",
-    "enumeration": {
+    "$enu": {
       "0": "No cars",
       "1": "One car"
     }
   },
   "nestedContent": {
-    "nodeType": "nested",
-    "nested": {
-      "dictionaryKey": "oldCode"
-    }
+    "$nest": "oldCode"
   },
   "arrayContent": [
     "item1",
@@ -257,22 +253,20 @@ describe('transformJSONFile', () => {
 
     const dictionary = {
       welcomeMessage: {
-        translation: {
+        $t: {
           fr: 'Bienvenue updated', // Update existing
           es: 'Bienvenido', // Add new
         },
       },
       numberOfCar: {
-        enumeration: {
+        $enu: {
           '1': 'One car updated',
           '>5': 'Many cars', // Add new
         },
       },
       nestedContent: {
-        nested: {
-          dictionaryKey: 'newCode', // Update
-          path: 'newPath', // Add
-        },
+        $nest: 'newCode', // Update
+        $path: 'newPath', // Add
       },
       arrayContent: ['item1', 'item3'], // Replace array
       objectOfArray: {
@@ -297,8 +291,8 @@ describe('transformJSONFile', () => {
     expect(result).toContain('">5": "Many cars"'); // Added
 
     // nestedContent checks
-    expect(result).toContain('"dictionaryKey": "newCode"');
-    expect(result).toContain('"path": "newPath"');
+    expect(result).toContain('"$nest": "newCode"');
+    expect(result).toContain('"$path": "newPath"');
 
     // arrayContent checks
     expect(result).toContain('"item3"');
@@ -315,28 +309,24 @@ describe('transformJSONFile', () => {
     const initial = `
 {
   "contentMultilingual": {
-    "nodeType": "translation",
-    "translation": {
+    "$t": {
       "en": {
-        "nodeType": "markdown",
-        "markdown": "## Title"
+        "$md": "## Title"
       },
       "fr": {
-        "nodeType": "markdown",
-        "markdown": "## Titre"
+        "$md": "## Titre"
       }
     }
   }
 }`;
     const dictionary = {
       contentMultilingual: {
-        translation: {
+        $t: {
           en: {
-            markdown: '## Title Updated',
+            $md: '## Title Updated',
           },
           es: {
-            nodeType: 'markdown',
-            markdown: '## Título',
+            $md: '## Título',
           },
         },
       },
@@ -344,8 +334,79 @@ describe('transformJSONFile', () => {
 
     const result = transformJSONFile(initial, dictionary);
 
-    expect(result).toContain('"markdown": "## Title Updated"');
-    expect(result).toContain('"markdown": "## Titre"');
-    expect(result).toContain('"markdown": "## Título"');
+    expect(result).toContain('"$md": "## Title Updated"');
+    expect(result).toContain('"$md": "## Titre"');
+    expect(result).toContain('"$md": "## Título"');
+  });
+  it('replaces a node whose node key changed instead of merging it', () => {
+    const initial = `{
+  "key": "test",
+  "content": {
+    "count": { "$t": { "en": "Items" } }
+  }
+}`;
+
+    const result = transformJSONFile(initial, {
+      key: 'test',
+      content: {
+        count: { $plural: { one: 'Item', other: 'Items' }, $variable: 'n' },
+      },
+    } as unknown as Dictionary);
+
+    expect(JSON.parse(result).content).toEqual({
+      count: { $plural: { one: 'Item', other: 'Items' }, $variable: 'n' },
+    });
+  });
+
+  it('drops the attributes a node no longer holds', () => {
+    const initial = `{
+  "key": "test",
+  "content": {
+    "footer": { "$nest": "footer", "$path": "links" }
+  }
+}`;
+
+    const result = transformJSONFile(initial, {
+      key: 'test',
+      content: { footer: { $nest: 'footer' } },
+    } as unknown as Dictionary);
+
+    expect(JSON.parse(result).content).toEqual({
+      footer: { $nest: 'footer' },
+    });
+  });
+
+  it('rewrites a v9 node read through the compatibility layer in the $ syntax', () => {
+    const initial = `{
+  "key": "test",
+  "content": {
+    "title": { "nodeType": "translation", "translation": { "en": "Hi" } }
+  }
+}`;
+
+    const result = transformJSONFile(initial, {
+      key: 'test',
+      content: { title: { $t: { en: 'Hello' } } },
+    } as unknown as Dictionary);
+
+    expect(JSON.parse(result).content).toEqual({
+      title: { $t: { en: 'Hello' } },
+    });
+  });
+
+  it('replaces a plain object turned into a node', () => {
+    const initial = `{
+  "key": "test",
+  "content": { "title": { "en": "Hi" } }
+}`;
+
+    const result = transformJSONFile(initial, {
+      key: 'test',
+      content: { title: { $t: { en: 'Hi', fr: 'Salut' } } },
+    } as unknown as Dictionary);
+
+    expect(JSON.parse(result).content).toEqual({
+      title: { $t: { en: 'Hi', fr: 'Salut' } },
+    });
   });
 });

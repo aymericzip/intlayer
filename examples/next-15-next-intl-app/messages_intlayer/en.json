@@ -4,8 +4,7 @@
     "switchLocale": [
       "Switch to ",
       {
-        "nodeType": "enumeration",
-        "enumeration": {
+        "$enu": {
           "de": "German",
           "en": "English",
           "other": "Unknown"
@@ -17,24 +16,21 @@
   "ICUExamples": {
     "plural": {
       "items": {
-        "nodeType": "enumeration",
-        "enumeration": {
+        "$enu": {
           "0": "No items",
           "1": "One item",
           "fallback": "{{count}} items"
         }
       },
       "messages": {
-        "nodeType": "enumeration",
-        "enumeration": {
+        "$enu": {
           "0": "You have no messages",
           "1": "You have one message",
           "fallback": "You have {{messageCount}} messages"
         }
       },
       "unread": {
-        "nodeType": "enumeration",
-        "enumeration": {
+        "$enu": {
           "0": "No unread messages",
           "1": "{{unreadCount}} unread message",
           "fallback": "{{unreadCount}} unread messages"
@@ -43,24 +39,21 @@
     },
     "gender": {
       "welcome": {
-        "nodeType": "gender",
-        "gender": {
+        "$gender": {
           "fallback": "Welcome!",
           "male": "Welcome, sir!",
           "female": "Welcome, madam!"
         }
       },
       "invitation": {
-        "nodeType": "gender",
-        "gender": {
+        "$gender": {
           "fallback": "They are invited",
           "male": "He is invited",
           "female": "She is invited"
         }
       },
       "possession": {
-        "nodeType": "gender",
-        "gender": {
+        "$gender": {
           "fallback": "Their account",
           "male": "His account",
           "female": "Her account"
@@ -69,35 +62,28 @@
     },
     "insert": {
       "greeting": {
-        "nodeType": "insertion",
-        "insertion": "Hello, {{name}}!"
+        "$insert": "Hello, {{name}}!"
       },
       "formattedNumber": {
-        "nodeType": "insertion",
-        "insertion": "Price: {price, number, currency}"
+        "$insert": "Price: {price, number, currency}"
       },
       "formattedDate": {
-        "nodeType": "insertion",
-        "insertion": "Today is {date, date, long}"
+        "$insert": "Today is {date, date, long}"
       },
       "formattedTime": {
-        "nodeType": "insertion",
-        "insertion": "Current time: {time, time, short}"
+        "$insert": "Current time: {time, time, short}"
       },
       "percentage": {
-        "nodeType": "insertion",
-        "insertion": "Progress: {progress, number, percent}"
+        "$insert": "Progress: {progress, number, percent}"
       },
       "complex": [
         "User ",
         {
-          "nodeType": "insertion",
-          "insertion": "{{name}}"
+          "$insert": "{{name}}"
         },
         " has ",
         {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": "no",
             "1": "one",
             "fallback": "{{count}}"
@@ -105,16 +91,14 @@
         },
         " ",
         {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "message": "message",
             "notification": "notification",
             "other": "item"
           }
         },
         {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": "",
             "1": "",
             "fallback": "s"
@@ -125,8 +109,7 @@
     "combined": {
       "userMessages": [
         {
-          "nodeType": "gender",
-          "gender": {
+          "$gender": {
             "fallback": "They have",
             "male": "He has",
             "female": "She has"
@@ -134,8 +117,7 @@
         },
         " ",
         {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": "no messages",
             "1": "one message",
             "fallback": "{{count}} messages"
@@ -145,8 +127,7 @@
       "itemCount": [
         "You have ",
         {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": "no items",
             "1": "one item",
             "fallback": "{{count}} items"
@@ -154,8 +135,7 @@
         },
         " in your ",
         {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "cart": "cart",
             "wishlist": "wishlist",
             "other": "list"
@@ -164,13 +144,11 @@
       ],
       "notification": [
         {
-          "nodeType": "insertion",
-          "insertion": "{{userName}}"
+          "$insert": "{{userName}}"
         },
         " ",
         {
-          "nodeType": "gender",
-          "gender": {
+          "$gender": {
             "fallback": "shared",
             "male": "shared",
             "female": "shared"
@@ -178,8 +156,7 @@
         },
         " ",
         {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": "nothing",
             "1": "an item",
             "fallback": "{{itemCount}} items"
@@ -187,15 +164,13 @@
         },
         " with you on ",
         {
-          "nodeType": "insertion",
-          "insertion": "{date, date, medium}"
+          "$insert": "{date, date, medium}"
         }
       ]
     },
     "select": {
       "status": {
-        "nodeType": "enumeration",
-        "enumeration": {
+        "$enu": {
           "active": "Active",
           "inactive": "Inactive",
           "pending": "Pending",
@@ -203,8 +178,7 @@
         }
       },
       "role": {
-        "nodeType": "enumeration",
-        "enumeration": {
+        "$enu": {
           "admin": "Administrator",
           "user": "User",
           "guest": "Guest",
@@ -212,8 +186,7 @@
         }
       },
       "priority": {
-        "nodeType": "enumeration",
-        "enumeration": {
+        "$enu": {
           "high": "High priority",
           "medium": "Medium priority",
           "low": "Low priority",
@@ -223,54 +196,42 @@
     },
     "numberFormatting": {
       "currency": {
-        "nodeType": "insertion",
-        "insertion": "Total: {amount, number, currency}"
+        "$insert": "Total: {amount, number, currency}"
       },
       "decimal": {
-        "nodeType": "insertion",
-        "insertion": "Value: {value, number}"
+        "$insert": "Value: {value, number}"
       },
       "percent": {
-        "nodeType": "insertion",
-        "insertion": "Completion: {percentage, number, percent}"
+        "$insert": "Completion: {percentage, number, percent}"
       },
       "compact": {
-        "nodeType": "insertion",
-        "insertion": "Views: {views, number, compactShort}"
+        "$insert": "Views: {views, number, compactShort}"
       }
     },
     "dateTimeFormatting": {
       "dateShort": {
-        "nodeType": "insertion",
-        "insertion": "{date, date, short}"
+        "$insert": "{date, date, short}"
       },
       "dateMedium": {
-        "nodeType": "insertion",
-        "insertion": "{date, date, medium}"
+        "$insert": "{date, date, medium}"
       },
       "dateLong": {
-        "nodeType": "insertion",
-        "insertion": "{date, date, long}"
+        "$insert": "{date, date, long}"
       },
       "dateFull": {
-        "nodeType": "insertion",
-        "insertion": "{date, date, full}"
+        "$insert": "{date, date, full}"
       },
       "timeShort": {
-        "nodeType": "insertion",
-        "insertion": "{time, time, short}"
+        "$insert": "{time, time, short}"
       },
       "timeMedium": {
-        "nodeType": "insertion",
-        "insertion": "{time, time, medium}"
+        "$insert": "{time, time, medium}"
       },
       "timeLong": {
-        "nodeType": "insertion",
-        "insertion": "{time, time, long}"
+        "$insert": "{time, time, long}"
       },
       "dateTime": {
-        "nodeType": "insertion",
-        "insertion": "{datetime, date, medium} at {datetime, time, short}"
+        "$insert": "{datetime, date, medium} at {datetime, time, short}"
       }
     }
   }

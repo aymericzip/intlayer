@@ -1,6 +1,7 @@
 import { logger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { readV9Content } from '../contentSyntaxMigration/v9ContentReadLayer';
 import { autoDecorateContent } from '../utils/autoDecorateContent';
 import { resolveObjectPromises } from '../utils/resolveObjectPromises';
 
@@ -12,9 +13,14 @@ export const processContentDeclaration = async (
   configuration: IntlayerConfig
 ): Promise<Dictionary | undefined> => {
   try {
-    const resolvedContent = (await resolveObjectPromises(
-      contentDeclaration.content
-    )) as Dictionary['content'];
+    const { filePath } = contentDeclaration;
+    const resolvedContent = readV9Content(
+      (await resolveObjectPromises(
+        contentDeclaration.content
+      )) as Dictionary['content'],
+      filePath,
+      configuration
+    );
 
     const isAutoDecorateContentEnabled =
       contentDeclaration.contentAutoTransformation ??

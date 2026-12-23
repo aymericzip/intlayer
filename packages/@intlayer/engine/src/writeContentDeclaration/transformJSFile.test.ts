@@ -38,10 +38,9 @@ vi.mock('@intlayer/config/built', () => ({
 
 vi.mock('@intlayer/core/file', () => ({
   fileContent: vi.fn((path: string) => ({
-    nodeType: 'file',
-    file: path,
-    content: '-',
-    fixedPath: path,
+    $file: path,
+    $content: '-',
+    $fixedPath: path,
   })),
 }));
 
@@ -678,14 +677,14 @@ describe('transformJSFile', () => {
   });
 
   it('update translation entries locale in an markdown with fallback locale', async () => {
-    const dictionary: Dictionary = defu(
-      {
-        content: {
-          markdownMultilingual: md('Hello 3'),
-        },
+    // Replaced, not merged: a merge would hold `$md` and `$t` in one object
+    const dictionary: Dictionary = {
+      ...initialFileContent,
+      content: {
+        ...(initialFileContent.content as Record<string, unknown>),
+        markdownMultilingual: md('Hello 3'),
       },
-      initialFileContent
-    );
+    } as Dictionary;
 
     const result = await transformJSFile(
       initialFileContentString,
@@ -779,14 +778,12 @@ export default helloWorld2Content;
       key: 'hello-world2',
       content: {
         thisIsASentenceIf: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'This is a sentence if a state (should be extracted)',
           },
         },
         helloWorldShouldBeExtracted: {
-          nodeType: 'translation',
-          translation: { en: 'Hello World (should be extracted)' },
+          $t: { en: 'Hello World (should be extracted)' },
         },
       },
     } as any;
@@ -817,8 +814,7 @@ export default helloWorld2Content;
       key: 'hello-world2',
       content: {
         testKey: {
-          nodeType: 'translation',
-          translation: { en: 'Test extracted' },
+          $t: { en: 'Test extracted' },
         },
       },
     } as any;
@@ -851,12 +847,8 @@ export default appContent;
       key: 'app',
       content: {
         edit: {
-          nodeType: 'translation',
-          translation: {
-            en: {
-              nodeType: 'text',
-              text: 'test updated',
-            },
+          $t: {
+            en: 'test updated',
           },
         },
       },
@@ -985,39 +977,36 @@ describe('transformJSFile — node type coverage', () => {
       expected: 'entry: nest("other-key")',
     },
     [NodeTypes.TEXT]: {
-      node: { nodeType: NodeTypes.TEXT, [NodeTypes.TEXT]: 'plain text' },
+      node: 'plain text',
       expected: 'entry: "plain text"',
     },
     [NodeTypes.NUMBER]: {
-      node: { nodeType: NodeTypes.NUMBER, [NodeTypes.NUMBER]: 42 },
+      node: 42,
       expected: 'entry: 42',
     },
     [NodeTypes.BOOLEAN]: {
-      node: { nodeType: NodeTypes.BOOLEAN, [NodeTypes.BOOLEAN]: true },
+      node: true,
       expected: 'entry: true',
     },
     [NodeTypes.NULL]: {
-      node: { nodeType: NodeTypes.NULL, [NodeTypes.NULL]: null },
+      node: null,
       expected: 'entry: null',
     },
     [NodeTypes.REACT_NODE]: {
       node: {
-        nodeType: NodeTypes.REACT_NODE,
-        [NodeTypes.REACT_NODE]: { type: 'div', props: {}, key: null },
+        $react: { type: 'div', props: {}, key: null },
       },
       expected: null,
     },
     [NodeTypes.PREACT_NODE]: {
       node: {
-        nodeType: NodeTypes.PREACT_NODE,
-        [NodeTypes.PREACT_NODE]: { type: 'div', props: {}, key: null },
+        $preact: { type: 'div', props: {}, key: null },
       },
       expected: null,
     },
     [NodeTypes.SOLID_NODE]: {
       node: {
-        nodeType: NodeTypes.SOLID_NODE,
-        [NodeTypes.SOLID_NODE]: { type: 'div', props: {}, key: null },
+        $solid: { type: 'div', props: {}, key: null },
       },
       expected: null,
     },
@@ -1044,7 +1033,7 @@ describe('transformJSFile — node type coverage', () => {
         // Framework elements have no source representation: nothing is written,
         // and in particular no raw node object is leaked into the file.
         expect(result).not.toContain('entry:');
-        expect(result).not.toContain('nodeType');
+        expect(result).not.toContain('$');
       } else {
         expect(result).toContain(expected);
       }
@@ -1065,7 +1054,8 @@ describe('transformJSFile — node type coverage', () => {
 
     const result = await transformEmpty(helperBackedNodes);
 
-    expect(result).not.toContain('nodeType');
+    // No `$t`, `$md`… key written: every node is printed as its function
+    expect(result).not.toContain('$');
   });
 
   it('writes the select variable as a second argument', async () => {
@@ -1098,20 +1088,20 @@ export default {
     expect(result).toMatch(/}, "publishType"\)/);
   });
 
-  it('unwraps text nodes nested inside a translation', async () => {
+  it('prints a translation node as t()', async () => {
     const result = await transformEmpty({
       edit: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
-          en: { nodeType: NodeTypes.TEXT, [NodeTypes.TEXT]: 'Hello' },
-          fr: { nodeType: NodeTypes.TEXT, [NodeTypes.TEXT]: 'Bonjour' },
+        $t: {
+          en: 'Hello',
+          fr: 'Bonjour',
         },
       },
     });
 
+    expect(result).toContain('edit: t({');
     expect(result).toContain('en: "Hello"');
     expect(result).toContain('fr: "Bonjour"');
-    expect(result).not.toContain('nodeType');
+    expect(result).not.toContain('$t');
   });
 
   it('preserves the existing JSX expression of a react node', async () => {
@@ -1128,15 +1118,14 @@ export default {
       content: {
         edit: t({
           en: {
-            nodeType: NodeTypes.REACT_NODE,
-            [NodeTypes.REACT_NODE]: { type: 'b', props: {}, key: null },
+            $react: { type: 'b', props: {}, key: null },
           },
         }),
       },
     } as unknown as Dictionary);
 
     expect(result).toContain('en: <b>hello</b>');
-    expect(result).not.toContain('nodeType');
+    expect(result).not.toMatch(/\$(?:t|react|md|html|insert)\b/);
   });
 
   it('writes the edited metadata, dropping the removed fields', async () => {
@@ -1270,7 +1259,7 @@ export default {
     expect(result).toContain("en: '{{count}} items'");
     expect(result).toContain('zero: t({');
     expect(result).toContain('en: "No items"');
-    expect(result).not.toContain('nodeType');
+    expect(result).not.toMatch(/\$(?:t|react|md|html|insert)\b/);
   });
 
   it('updates a plural category of a per-locale declaration', async () => {
@@ -1297,7 +1286,7 @@ export default {
     expect(result).toContain('items: plural({');
     expect(result).toContain('one: "{{count}} entry"');
     expect(result).toContain("other: '{{count}} items'");
-    expect(result).not.toContain('nodeType');
+    expect(result).not.toMatch(/\$(?:t|react|md|html|insert)\b/);
   });
 
   it('updates the locale of a plural wrapping translations in per-locale mode', async () => {
@@ -1330,6 +1319,6 @@ export default {
     expect(result).toContain("en: '{{count}} item'");
     expect(result).toContain('fr: "{{count}} entrée"');
     expect(result).toContain("en: '{{count}} items'");
-    expect(result).not.toContain('nodeType');
+    expect(result).not.toMatch(/\$(?:t|react|md|html|insert)\b/);
   });
 });

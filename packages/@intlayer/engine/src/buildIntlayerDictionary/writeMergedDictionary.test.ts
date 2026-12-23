@@ -30,9 +30,7 @@ const buildDictionary = (
   }) as unknown as Dictionary;
 
 const translation = (translations: Record<string, unknown> | string) => ({
-  nodeType: 'translation',
-  translation:
-    typeof translations === 'string' ? { en: translations } : translations,
+  $t: typeof translations === 'string' ? { en: translations } : translations,
 });
 
 describe('writeMergedDictionaries', () => {
@@ -70,7 +68,7 @@ describe('writeMergedDictionaries', () => {
     ]);
 
     expect(merged.content).toMatchObject({
-      translation: { en: { title: 'A', subtitle: 'B' } },
+      $t: { en: { title: 'A', subtitle: 'B' } },
     });
     expect(loggedMessages).toEqual([]);
   });
@@ -85,10 +83,10 @@ describe('writeMergedDictionaries', () => {
 
     // The file order alone picks the value that is kept
     expect((await merge([fileA, fileB])).content).toMatchObject({
-      translation: { en: { title: 'Title from A' } },
+      $t: { en: { title: 'Title from A' } },
     });
     expect((await merge([fileB, fileA])).content).toMatchObject({
-      translation: { en: { title: 'Title from B' } },
+      $t: { en: { title: 'Title from B' } },
     });
 
     expect(loggedMessages).toHaveLength(2);
@@ -137,7 +135,7 @@ describe('writeMergedDictionaries', () => {
     ]);
 
     expect(merged.content).toMatchObject({
-      translation: { en: { title: 'B' } },
+      $t: { en: { title: 'B' } },
     });
     expect(loggedMessages).toEqual([]);
   });

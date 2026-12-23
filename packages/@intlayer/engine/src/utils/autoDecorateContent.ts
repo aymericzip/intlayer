@@ -7,6 +7,13 @@ import {
   md,
 } from '@intlayer/core/transpiler';
 import * as NodeTypes from '@intlayer/types/nodeType';
+import {
+  type ContentNodeType,
+  getContentNodeType,
+  getNodeAttributeKey,
+  getNodeContent,
+  setNodeContent,
+} from '@intlayer/types/nodeType';
 
 /**
  * Check if a string is a markdown string
@@ -58,18 +65,17 @@ const isHTML = (str: string): boolean => {
   return openTagRegex.test(str) || closeTagRegex.test(str);
 };
 
-const leafNodeTypes: string[] = [
+/** Nodes whose value is never decorated. */
+const leafNodeTypes: ReadonlySet<ContentNodeType> = new Set([
   NodeTypes.HTML,
   NodeTypes.MARKDOWN,
   NodeTypes.INSERTION,
   NodeTypes.FILE,
+  NodeTypes.NESTED,
   NodeTypes.REACT_NODE,
-  NodeTypes.TEXT,
-  NodeTypes.NUMBER,
-  NodeTypes.BOOLEAN,
-  NodeTypes.NULL,
-  NodeTypes.UNKNOWN,
-];
+  NodeTypes.PREACT_NODE,
+  NodeTypes.SOLID_NODE,
+]);
 
 type AutoTransformationOptions = {
   markdown?: boolean;
@@ -105,7 +111,7 @@ export const autoDecorateContent = (
 
       return withInsertion({
         ...markdownNode,
-        metadata: getMarkdownMetadata(content),
+        [getNodeAttributeKey('metadata')]: getMarkdownMetadata(content),
       });
     }
 
@@ -121,24 +127,21 @@ export const autoDecorateContent = (
   }
 
   if (content && typeof content === 'object') {
-    // If it's already a decorated node (has nodeType)
-    if ('nodeType' in content) {
-      const nodeType = content.nodeType;
+    const nodeType = getContentNodeType(content);
 
-      // If it's a leaf node type, don't re-decorate its content
-      if (leafNodeTypes.includes(nodeType)) {
+    // Already a node
+    if (nodeType !== undefined) {
+      // A leaf node: its value is not re-decorated
+      if (leafNodeTypes.has(nodeType)) {
         return content;
       }
 
-      // If it's a container node type (like translation, enumeration, etc.), recurse into its content field
-      if (nodeType in content) {
-        return {
-          ...content,
-          [nodeType]: autoDecorateContent(content[nodeType], options),
-        };
-      }
-
-      return content;
+      // A container node (translation, enumeration…): decorate its cases
+      return setNodeContent(
+        content,
+        nodeType,
+        autoDecorateContent(getNodeContent(content, nodeType), options)
+      );
     }
 
     // Plain object, recurse into all keys

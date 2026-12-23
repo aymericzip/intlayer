@@ -43,8 +43,7 @@ const baseConfig = {
 const mergedTestDict = {
   key: 'test',
   content: {
-    nodeType: 'translation',
-    translation: {
+    $t: {
       fr: {},
       en: { test: 'test in english' },
       es: {},
@@ -56,8 +55,7 @@ const mergedTestDict = {
 const fullyTranslatedDict = {
   key: 'full',
   content: {
-    nodeType: 'translation',
-    translation: {
+    $t: {
       fr: 'bonjour',
       en: 'hello',
       es: 'hola',
@@ -69,8 +67,7 @@ const fullyTranslatedDict = {
 const partialUnmergedDict = {
   key: 'partial',
   content: {
-    nodeType: 'translation',
-    translation: {
+    $t: {
       en: 'hello',
     },
   },

@@ -127,8 +127,7 @@ describe('buildDictionary', () => {
       );
 
       expect(await readMergedContent()).toEqual({
-        nodeType: 'translation',
-        translation: { en: { title: 'New title' }, fr: { title: 'Titre' } },
+        $t: { en: { title: 'New title' }, fr: { title: 'Titre' } },
       });
     });
   });

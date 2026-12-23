@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import {
   isRenderableContentDeclarationPath,
   renderContentDeclaration,
@@ -9,8 +8,7 @@ import {
 } from './renderContentDeclaration';
 
 const translation = (translations: Record<string, string>) => ({
-  nodeType: NodeTypes.TRANSLATION,
-  [NodeTypes.TRANSLATION]: translations,
+  $t: translations,
 });
 
 describe('isRenderableContentDeclarationPath', () => {
@@ -104,10 +102,9 @@ export default content;
         key: 'home',
         content: {
           body: {
-            nodeType: NodeTypes.FILE,
-            [NodeTypes.FILE]: './body.md',
-            content: '# Body',
-            fixedPath: 'src/body.md',
+            $file: './body.md',
+            $content: '# Body',
+            $fixedPath: 'src/body.md',
           },
         },
       } as unknown as Dictionary,
@@ -135,9 +132,9 @@ describe('renderMarkdownContentDeclaration', () => {
     ({
       key: 'about',
       ...fields,
+
       content: {
-        nodeType: NodeTypes.MARKDOWN,
-        [NodeTypes.MARKDOWN]: markdown,
+        $md: markdown,
       },
     }) as Dictionary;
 

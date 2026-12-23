@@ -18,7 +18,7 @@ export type MessageFileRule = {
 /** Dictionary with the translations of each field hoisted to its root. */
 export type MessageFileDictionary = {
   key: string;
-  content: { nodeType: 'translation'; translation: Record<string, unknown> };
+  content: { $t: Record<string, unknown> };
 };
 
 /**
@@ -90,9 +90,8 @@ export const buildMessageFileDictionaries = async ({
       dictionaries[key] = {
         key,
         content: {
-          nodeType: 'translation',
-          translation: {
-            ...dictionaries[key]?.content.translation,
+          $t: {
+            ...dictionaries[key]?.content.$t,
             [locale as string]: content,
           },
         },

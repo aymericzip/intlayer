@@ -1,5 +1,6 @@
 import { insert } from '@intlayer/core/transpiler';
 import type { Dictionary, DictionaryFormat } from '@intlayer/types/dictionary';
+import { isContentNode } from '@intlayer/types/nodeType';
 import type { ResolvedContentRule } from '../contentRules/resolveContentRules';
 import { formatDictionary, formatDictionaryOutput } from '../formatDictionary';
 
@@ -17,7 +18,7 @@ const mapMessages = (
   content: unknown,
   convert: (message: unknown) => unknown
 ): unknown =>
-  isRecord(content) && !('nodeType' in content)
+  isRecord(content) && !isContentNode(content)
     ? Object.fromEntries(
         Object.entries(content).map(([key, value]) => [
           key,

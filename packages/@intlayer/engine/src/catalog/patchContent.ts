@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { isContentNode } from '@intlayer/types/nodeType';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -66,7 +67,7 @@ export const pickOwnFields = (content: unknown, own: unknown): unknown => {
   if (content === undefined) return own;
 
   if (!isRecord(content) || !isRecord(own)) return content;
-  if ('nodeType' in content || 'nodeType' in own) return content;
+  if (isContentNode(content) || isContentNode(own)) return content;
 
   return Object.fromEntries(
     Object.entries(own).map(([key, value]) => [

@@ -248,9 +248,7 @@ describe('serializePO', () => {
   });
 
   it('creates a file with a header when there is none', () => {
-    expect(
-      serializePO({ a: 'A', skipped: { nodeType: 'insertion' } }, 'fr')
-    ).toBe(
+    expect(serializePO({ a: 'A', skipped: {} }, 'fr')).toBe(
       po(
         'msgid ""',
         'msgstr ""',

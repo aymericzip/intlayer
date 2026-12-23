@@ -1,5 +1,10 @@
 import type { Locale } from '@intlayer/types/allLocales';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import {
+  getNodeContent,
+  isNodeOfType,
+  TRANSLATION,
+} from '@intlayer/types/nodeType';
 
 /**
  * Recursively traverses dictionary content to find all locales that have actual translations.
@@ -14,9 +19,13 @@ const extractLocalesFromContent = (
   }
 
   // Check if this is a translation node
-  if (content.nodeType === 'translation' && content.translation) {
+  const translations = isNodeOfType(content, TRANSLATION)
+    ? getNodeContent(content, TRANSLATION)
+    : undefined;
+
+  if (translations && typeof translations === 'object') {
     // Add all locale keys from the translation map
-    Object.keys(content.translation).forEach((locale) => {
+    Object.keys(translations).forEach((locale) => {
       locales.add(locale as Locale);
     });
   }

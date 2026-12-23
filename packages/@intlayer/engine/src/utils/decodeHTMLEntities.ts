@@ -1,4 +1,4 @@
-import { HTML } from '@intlayer/types/nodeType';
+import { getNodeKey, HTML, isNodeOfType } from '@intlayer/types/nodeType';
 
 /**
  * The HTML 4 named entities, plus `apos`. A number sets the code point of the
@@ -98,7 +98,7 @@ export const transformHTMLTexts = <Content>(
 
   if (typeof content !== 'object' || content === null) return content;
 
-  const isHTMLNode = 'nodeType' in content && content.nodeType === HTML;
+  const isHTMLNode = isNodeOfType(content, HTML);
   let transformedContent = content;
 
   for (const key of Object.keys(content) as (keyof Content)[]) {
@@ -106,7 +106,7 @@ export const transformHTMLTexts = <Content>(
     const transformedValue = transformHTMLTexts(
       value,
       transformText,
-      isHTMLContent || (isHTMLNode && key === HTML)
+      isHTMLContent || (isHTMLNode && key === getNodeKey(HTML))
     );
 
     if (transformedValue === value) continue;

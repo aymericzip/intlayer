@@ -98,8 +98,7 @@ describe('createLiveServerState', () => {
 
     // Normalized as `intlayer build` writes it: one translation per locale
     expect(homeDictionary.content).toEqual({
-      nodeType: 'translation',
-      translation: {
+      $t: {
         en: { title: 'Title from the CMS', subtitle: 'Local subtitle' },
       },
     });
@@ -123,8 +122,7 @@ describe('createLiveServerState', () => {
     expect(
       (liveServerState.getDictionary('home') as Dictionary).content
     ).toEqual({
-      nodeType: 'translation',
-      translation: { en: { title: 'Local title', subtitle: 'Local subtitle' } },
+      $t: { en: { title: 'Local title', subtitle: 'Local subtitle' } },
     });
   });
 
@@ -137,12 +135,12 @@ describe('createLiveServerState', () => {
 
     liveServerState.replaceRemoteDictionaries([remoteHome]);
     expect(liveServerState.getDictionary('home')).toMatchObject({
-      content: { translation: { en: { title: 'Title from Studio' } } },
+      content: { $t: { en: { title: 'Title from Studio' } } },
     });
 
     liveServerState.replaceRemoteDictionaries([]);
     expect(liveServerState.getDictionary('home')).toMatchObject({
-      content: { translation: { en: { title: 'Local title' } } },
+      content: { $t: { en: { title: 'Local title' } } },
     });
   });
 

@@ -76,17 +76,14 @@ const readBuiltLocales = async (
 ): Promise<Record<string, Record<string, unknown>>> => {
   const { content } = await readBuilt(configuration, key);
 
-  return content?.nodeType === 'translation'
-    ? content.translation
-    : { all: content };
+  return content && '$t' in content ? content.$t : { all: content };
 };
 
 const build = (configuration: IntlayerConfig) =>
   prepareIntlayer(configuration, { forceRun: true, format: ['esm'] });
 
 const translation = (values: Record<string, unknown>) => ({
-  nodeType: 'translation',
-  translation: values,
+  $t: values,
 });
 
 beforeEach(async () => {
@@ -130,8 +127,16 @@ describe('next-intl message files next to .content files', () => {
     await build(configuration);
 
     expect(await readBuiltLocales(configuration, 'hero')).toMatchObject({
-      en: { title: { nodeType: 'insertion', insertion: 'Hello {{name}}' } },
-      fr: { title: { nodeType: 'insertion', insertion: 'Bonjour {{name}}' } },
+      en: {
+        title: {
+          $insert: 'Hello {{name}}',
+        },
+      },
+      fr: {
+        title: {
+          $insert: 'Bonjour {{name}}',
+        },
+      },
     });
     expect(await readBuiltLocales(configuration, 'nav')).toEqual({
       en: { home: 'Home' },
@@ -170,7 +175,7 @@ describe('next-intl message files next to .content files', () => {
 
     expect(
       (await readBuiltLocales(configuration, 'hero')).fr?.title
-    ).toMatchObject({ insertion: 'Salut {{name}}' });
+    ).toMatchObject({ $insert: 'Salut {{name}}' });
   });
 
   it('adds a namespace added to a message file', async () => {
@@ -228,8 +233,12 @@ describe('i18next namespaces', () => {
     expect(common.fr?.save).toBe('Enregistrer');
     // Kept as the suffixed keys i18next resolves a count against
     expect(common.fr).toMatchObject({
-      item_one: { nodeType: 'insertion', insertion: '{{count}} élément' },
-      item_other: { nodeType: 'insertion', insertion: '{{count}} éléments' },
+      item_one: {
+        $insert: '{{count}} élément',
+      },
+      item_other: {
+        $insert: '{{count}} éléments',
+      },
     });
   });
 });
@@ -308,7 +317,9 @@ describe('sync between sources', () => {
       priority: 10,
       content: {
         title: translation({
-          en: { nodeType: 'insertion', insertion: 'Welcome {{name}}' },
+          en: {
+            $insert: 'Welcome {{name}}',
+          },
         }),
       },
     });
@@ -329,7 +340,7 @@ describe('sync between sources', () => {
     expect(await read('messages/en.json')).toBe(synced);
     expect(
       (await readBuiltLocales(configuration, 'hero')).en?.title
-    ).toMatchObject({ insertion: 'Welcome {{name}}' });
+    ).toMatchObject({ $insert: 'Welcome {{name}}' });
   });
 
   it('never writes to a read-only message file', async () => {

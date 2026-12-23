@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { getMarkdownMetadata } from '@intlayer/core/markdown';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { MARKDOWN } from '@intlayer/types/nodeType';
+import { formatNodeType, MARKDOWN } from '@intlayer/types/nodeType';
 import { parseContentDeclarationFileName } from '../utils/parseContentDeclarationFileName';
 
 type MarkdownFrontmatter = {
@@ -127,11 +127,9 @@ export const loadMarkdownContentDeclaration = async (
       ...(item !== undefined && { item }),
       ...(variant !== undefined && { variant }),
       ...(metadata !== undefined && { metadata }),
-      content: {
-        nodeType: MARKDOWN,
-        [MARKDOWN]: fileContent,
+      content: formatNodeType(MARKDOWN, fileContent, {
         metadata: frontmatter,
-      },
+      }),
     } as Dictionary;
   } catch (error) {
     console.error(

@@ -1,4 +1,10 @@
+import { V9_NODE_TYPE_KEY } from '@intlayer/core/messageFormat';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import {
+  getContentNodeType,
+  getNodeKey,
+  isNodeKey,
+} from '@intlayer/types/nodeType';
 import * as recast from 'recast';
 import { restoreHTMLEntities } from './restoreHTMLEntities';
 
@@ -49,6 +55,47 @@ const getMatchingProperty = (node: any, key: string) => {
     }
     return false;
   });
+};
+
+/** Name of a property of an object literal, quoted or not. */
+const getPropertyName = (prop: any): string | undefined => {
+  if (!n.Property.check(prop) && !n.ObjectProperty.check(prop)) {
+    return undefined;
+  }
+
+  if (n.Identifier.check(prop.key)) return prop.key.name;
+
+  const { value } = prop.key as { value?: unknown };
+
+  return typeof value === 'string' ? value : undefined;
+};
+
+/**
+ * Key identifying the node an object literal declares: its node key (`$t`),
+ * `nodeType` for a v9 node, `undefined` for a plain object.
+ */
+const getDeclaredNodeKey = (node: any): string | undefined => {
+  for (const prop of node.properties) {
+    const propName = getPropertyName(prop);
+
+    if (
+      propName !== undefined &&
+      (isNodeKey(propName) || propName === V9_NODE_TYPE_KEY)
+    ) {
+      return propName;
+    }
+  }
+
+  return undefined;
+};
+
+/** Node key of a value (`$t`), `undefined` for a plain object. */
+const getValueNodeKey = (
+  value: Record<string, unknown>
+): string | undefined => {
+  const nodeType = getContentNodeType(value);
+
+  return nodeType === undefined ? undefined : getNodeKey(nodeType);
 };
 
 /**
@@ -129,7 +176,20 @@ const updateObjectLiteral = (node: any, data: Record<string, any>) => {
 
     if (isPlainObject(val)) {
       if (existingProp && n.ObjectExpression.check(existingProp.value)) {
-        updateObjectLiteral(existingProp.value, val);
+        const valueNodeKey = getValueNodeKey(val);
+
+        if (getDeclaredNodeKey(existingProp.value) !== valueNodeKey) {
+          // Another node (or a node replacing a plain object): merging would
+          // leave the keys of the former one behind
+          existingProp.value = buildASTNode(val);
+        } else {
+          updateObjectLiteral(existingProp.value, val);
+
+          // The attributes a node no longer holds leave it
+          if (valueNodeKey !== undefined) {
+            removeMissingProperties(existingProp.value, val);
+          }
+        }
       } else {
         if (existingProp) {
           // Prevent AST invalidation if the primitive value is identical

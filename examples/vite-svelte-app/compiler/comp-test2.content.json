@@ -6,16 +6,14 @@
   "tags": ["component", "test", "localization"],
   "content": {
     "helloWorld2ShouldBe": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World 2 (should be extracted)",
         "es": "Hola Mundo 2 (debería extraerse)",
         "fr": "Bonjour le monde 2 (doit être extrait)"
       }
     },
     "thisIsATest2": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is a test 2 (should be extracted)",
         "es": "Esto es una prueba 2 (debería extraerse)",
         "fr": "Ceci est un test 2 (doit être extrait)"

@@ -6,6 +6,7 @@ import {
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
+import { getNodeKey } from '@intlayer/types/nodeType';
 
 /**
  * Identifies dictionaries that `orderDictionaries` can only order by their
@@ -97,9 +98,9 @@ const getConflictingFields = (
   const localesByField = new Map<string, string[]>();
 
   findConflictingPaths(firstContent, secondContent, [], (path) => {
-    // Normalized contents are a translation node: `translation.<locale>.<field>`
+    // Normalized contents are a translation node: `$t.<locale>.<field>`
     const isTranslatedPath =
-      path[0] === NodeTypes.TRANSLATION && path.length > 1;
+      path[0] === getNodeKey(NodeTypes.TRANSLATION) && path.length > 1;
     const field = isTranslatedPath
       ? path.slice(2).join('.') || 'content'
       : path.join('.') || 'content';

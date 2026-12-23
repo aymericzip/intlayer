@@ -1,4 +1,5 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { isContentNode } from '@intlayer/types/nodeType';
 
 export const applyMask = (full: Dictionary, mask: any): Dictionary => {
   // the mask "true" → we don't filter
@@ -11,13 +12,8 @@ export const applyMask = (full: Dictionary, mask: any): Dictionary => {
     return mask.map((m, i) => applyMask(full[i], m)) as any;
   }
 
-  // handle node with nodeType property
-  if (full && typeof full === 'object' && 'nodeType' in full) {
-    if (mask && typeof mask === 'object') {
-      return full; // Keep the full object with nodeType intact
-    }
-    return full;
-  }
+  // A content node is kept whole
+  if (isContentNode(full)) return full;
 
   // generic object
   if (mask && typeof mask === 'object' && full && typeof full === 'object') {
@@ -34,10 +30,8 @@ export const applyMask = (full: Dictionary, mask: any): Dictionary => {
       // - Preserve when all children at this level are arrays in the mask
       // - Also preserve when the array is an array of translation nodes
       if (Array.isArray(m) && Array.isArray(fullValue)) {
-        const isTranslationNode = (val: unknown): boolean =>
-          !!val && typeof val === 'object' && 'nodeType' in (val as any);
-        const isArrayOfTranslationNodes = fullValue.every((item: any) =>
-          isTranslationNode(item)
+        const isArrayOfTranslationNodes = fullValue.every((item: unknown) =>
+          isContentNode(item)
         );
 
         if (!allChildrenAreArrays && !isArrayOfTranslationNodes) {

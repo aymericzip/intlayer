@@ -86,12 +86,10 @@ beforeEach(() => {
     key: 'hero',
     content: {
       title: {
-        nodeType: 'translation',
-        translation: {
+        $t: {
           en: {
-            nodeType: 'insertion',
-            insertion: 'Hello {{name}}',
-            fields: ['name'],
+            $insert: 'Hello {{name}}',
+            $fields: ['name'],
           },
           fr: 'Bonjour',
           de: 'Hallo',

@@ -1,3 +1,4 @@
+export * from './contentSyntaxMigration/migrateContentDeclarations';
 export * from './detectFormatCommand';
 export * from './getContentDeclarationFileTemplate';
 export * from './init/aiSetup';

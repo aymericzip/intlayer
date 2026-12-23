@@ -44,8 +44,7 @@ const readJSON = (filePath: string) =>
 /** Dictionary as translated by the AI: German was left out. */
 const TRANSLATED_CONTENT = {
   title: {
-    nodeType: 'translation',
-    translation: { en: 'Hi', fr: 'Salut' },
+    $t: { en: 'Hi', fr: 'Salut' },
   },
 } as unknown as Dictionary['content'];
 

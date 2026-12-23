@@ -46,13 +46,12 @@ describe('applyMask', () => {
     });
   });
 
-  it('should preserve nodeType objects when applying mask', () => {
+  it('should preserve content nodes when applying mask', () => {
     const fullDictionary = {
       key: 'onboard-page',
       content: {
         title: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Onboarding',
             'en-GB': 'Onboarding',
             fr: 'Configurer votre compte',
@@ -95,7 +94,7 @@ describe('applyMask', () => {
     const result = applyMask(fullDictionary, mask);
 
     expect(result).toEqual(fullDictionary);
-    expect(result.content.title).toHaveProperty('nodeType', 'translation');
+    expect(result.content.title).toHaveProperty('$t');
   });
 
   it('should handle array structures correctly', () => {
@@ -124,8 +123,7 @@ describe('applyMask', () => {
       key: 'onboard-page',
       content: {
         title: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Onboarding',
             'en-GB': 'Onboarding',
             fr: 'Configurer votre compte',
@@ -144,8 +142,7 @@ describe('applyMask', () => {
         test: {
           test2: {
             test3: {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Test 3 en',
                 fr: 'Test 3 fr',
                 hi: 'टेस्ट 3 हिंदी',
@@ -163,8 +160,7 @@ describe('applyMask', () => {
             },
           },
           test4: {
-            nodeType: 'translation',
-            translation: {
+            $t: {
               en: 'Test 4 en',
               fr: 'Test 4 fr',
               hi: 'टेस्ट 4 हिंदी',
@@ -182,15 +178,13 @@ describe('applyMask', () => {
           },
           test6: [
             {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Test 6 en',
                 fr: 'Test 6 fr',
               },
             },
             {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Test 7 en',
                 fr: 'Test 7 fr',
               },
@@ -198,8 +192,7 @@ describe('applyMask', () => {
           ],
         },
         test5: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Test 5 en',
             fr: 'Test 5 fr',
             hi: 'टेस्ट 5 हिंदी',
@@ -216,8 +209,7 @@ describe('applyMask', () => {
           },
         },
         description: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Set up your Intlayer account by following the instructions.',
             'en-GB':
               'Set up your Intlayer account by following the instructions.',
@@ -242,8 +234,7 @@ describe('applyMask', () => {
       key: 'onboard-page',
       content: {
         title: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Onboarding',
             'en-GB': 'Onboarding',
             fr: 'Configurer votre compte',
@@ -262,8 +253,7 @@ describe('applyMask', () => {
         test: {
           test2: {
             test3: {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Test 3 en',
                 fr: 'Test 3 fr',
                 hi: 'टेस्ट 3 हिंदी',
@@ -281,8 +271,7 @@ describe('applyMask', () => {
             },
           },
           test4: {
-            nodeType: 'translation',
-            translation: {
+            $t: {
               en: 'Test 4 en',
               fr: 'Test 4 fr',
               hi: 'टेस्ट 4 हिंदी',
@@ -300,15 +289,13 @@ describe('applyMask', () => {
           },
           test6: [
             {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Test 6 en',
                 fr: 'Test 6 fr',
               },
             },
             {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Test 7 en',
                 fr: 'Test 7 fr',
               },
@@ -316,8 +303,7 @@ describe('applyMask', () => {
           ],
         },
         test5: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Test 5 en',
             fr: 'Test 5 fr',
             hi: 'टेस्ट 5 हिंदी',
@@ -334,8 +320,7 @@ describe('applyMask', () => {
           },
         },
         description: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Set up your Intlayer account by following the instructions.',
             'en-GB':
               'Set up your Intlayer account by following the instructions.',
@@ -454,22 +439,17 @@ describe('applyMask', () => {
     const result = applyMask(fullOnboardingDictionary, mask);
 
     expect(result).toEqual(expectedReducedResult);
-    expect(result.content.title).toHaveProperty('nodeType', 'translation');
-    expect(result.content.test5).toHaveProperty('nodeType', 'translation');
-    expect(result.content.description).toHaveProperty(
-      'nodeType',
-      'translation'
-    );
+    expect(result.content.title).toHaveProperty('$t');
+    expect(result.content.test5).toHaveProperty('$t');
+    expect(result.content.description).toHaveProperty('$t');
     // Verify that test6 is included and preserved
     expect(result.content.test).toHaveProperty('test6');
     expect(result.content.test.test6).toEqual([
       {
-        nodeType: 'translation',
-        translation: { en: 'Test 6 en', fr: 'Test 6 fr' },
+        $t: { en: 'Test 6 en', fr: 'Test 6 fr' },
       },
       {
-        nodeType: 'translation',
-        translation: { en: 'Test 7 en', fr: 'Test 7 fr' },
+        $t: { en: 'Test 7 en', fr: 'Test 7 fr' },
       },
     ]);
   });
@@ -480,15 +460,13 @@ describe('applyMask', () => {
       content: {
         arrayItems: [
           {
-            nodeType: 'translation',
-            translation: {
+            $t: {
               en: 'Item 1 en',
               fr: 'Item 1 fr',
             },
           },
           {
-            nodeType: 'translation',
-            translation: {
+            $t: {
               en: 'Item 2 en',
               fr: 'Item 2 fr',
             },
@@ -516,14 +494,8 @@ describe('applyMask', () => {
     const result = applyMask(fullDictionary, mask);
 
     expect(result).toEqual(fullDictionary);
-    expect(result.content.arrayItems[0]).toHaveProperty(
-      'nodeType',
-      'translation'
-    );
-    expect(result.content.arrayItems[1]).toHaveProperty(
-      'nodeType',
-      'translation'
-    );
+    expect(result.content.arrayItems[0]).toHaveProperty('$t');
+    expect(result.content.arrayItems[1]).toHaveProperty('$t');
   });
 
   it('should handle nested complex structures', () => {
@@ -533,8 +505,7 @@ describe('applyMask', () => {
         level1: {
           level2: {
             level3: {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Deep nested value',
                 fr: 'Valeur profondément imbriquée',
               },
@@ -568,8 +539,7 @@ describe('applyMask', () => {
         level1: {
           level2: {
             level3: {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Deep nested value',
                 fr: 'Valeur profondément imbriquée',
               },
@@ -578,10 +548,7 @@ describe('applyMask', () => {
         },
       },
     });
-    expect(result.content.level1.level2.level3).toHaveProperty(
-      'nodeType',
-      'translation'
-    );
+    expect(result.content.level1.level2.level3).toHaveProperty('$t');
   });
 
   it('should return original value for unexpected cases', () => {
@@ -598,8 +565,7 @@ describe('applyMask', () => {
       key: 'integration-test',
       content: {
         title: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Title',
             fr: 'Titre',
           },

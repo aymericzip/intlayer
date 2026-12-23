@@ -1,5 +1,5 @@
 import type { DictionaryAPI, FlagAPI, MessageEventData } from '@intlayer/api';
-import { getIntlayerAPIProxy } from '@intlayer/api';
+import { getIntlayerAPIProxy, intlayerVersionHeaders } from '@intlayer/api';
 import { auth, studio, log } from '@intlayer/config/built';
 import { getAppLogger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
@@ -141,6 +141,8 @@ export class IntlayerEventListener {
             ...init,
             headers: {
               ...(init?.headers ?? {}),
+              // A client sending no version (or 9.x) receives v9-shaped content
+              ...intlayerVersionHeaders,
               Authorization: `Bearer ${accessToken.data?.accessToken}`,
             },
           }),

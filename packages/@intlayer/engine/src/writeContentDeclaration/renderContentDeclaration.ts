@@ -7,7 +7,11 @@ import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { MARKDOWN } from '@intlayer/types/nodeType';
+import {
+  getNodeContent,
+  isNodeOfType,
+  MARKDOWN,
+} from '@intlayer/types/nodeType';
 import {
   type Extension,
   getFormatFromExtension,
@@ -264,10 +268,9 @@ export const renderMarkdownContentDeclaration = (
   existingFileContent?: string
 ): string => {
   const content = dictionary.content as Record<string, unknown> | undefined;
-  const markdownRaw =
-    typeof content === 'object' && content?.nodeType === MARKDOWN
-      ? String(content[MARKDOWN] ?? '')
-      : '';
+  const markdownRaw = isNodeOfType(content, MARKDOWN)
+    ? String(getNodeContent(content, MARKDOWN) ?? '')
+    : '';
   // content.markdown stores the full file (frontmatter + body)
   const { body } = splitMarkdown(markdownRaw);
 

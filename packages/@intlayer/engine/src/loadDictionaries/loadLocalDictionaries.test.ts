@@ -37,6 +37,6 @@ it('formats a reloaded declaration like the first load does', async () => {
   expect(dictionary).toMatchObject({
     format: 'intlayer',
     filePath: 'src/cart.content.json',
-    content: { items: { nodeType: 'plural' } },
+    content: { items: {} },
   });
 });

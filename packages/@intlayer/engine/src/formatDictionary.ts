@@ -1,3 +1,4 @@
+import { colorizeKey, logger, x } from '@intlayer/config/logger';
 import {
   i18nextToIntlayerFormatter,
   icuToIntlayerFormatter,
@@ -6,10 +7,13 @@ import {
   intlayerToPortableObjectFormatter,
   intlayerToVueI18nFormatter,
   portableObjectToIntlayerFormatter,
+  validateContentSyntax,
   vueI18nToIntlayerFormatter,
+  withComputedAttributes,
 } from '@intlayer/core/messageFormat';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { decodeHTMLNodes } from './utils/decodeHTMLEntities';
+import { formatPath } from './utils/formatter';
 
 /**
  * Converts the content of a dictionary to the intlayer format.
@@ -51,21 +55,73 @@ const convertToIntlayerFormat = (dictionary: Dictionary): Dictionary => {
 };
 
 /**
- * Prepares a loaded dictionary for the rest of the pipeline: content in the
- * intlayer format, with the entities of its `html()` nodes decoded.
+ * Checks the content of a dictionary against the v10 syntax (`$t`, `$md`…),
+ * and logs each error with its content path and file.
+ *
+ * @returns Whether the content is valid.
  */
-export const formatDictionary = (dictionary: Dictionary): Dictionary => {
+export const checkContentSyntax = (dictionary: Dictionary): boolean => {
+  const errors = validateContentSyntax(dictionary.content, {
+    onError: (error) => {
+      logger(
+        `${x} ${colorizeKey(dictionary.key)}${dictionary.filePath ? ` (${formatPath(dictionary.filePath)})` : ''}: ${error.message}`,
+        { level: 'error' }
+      );
+    },
+  });
+
+  return errors.length === 0;
+};
+
+/** Declarations whose nodes are built by `insert()`, `html()`… */
+const SCRIPT_DECLARATION_EXPRESSION = /\.[cm]?[jt]sx?$/i;
+
+/**
+ * Content in the intlayer format, with the entities of its `html()` nodes
+ * decoded. Nodes written as data (JSON and YAML files, the CMS, the editor)
+ * receive the attributes `insert()` and `html()` compute (`$fields`, `$tags`).
+ */
+const toIntlayerDictionary = (dictionary: Dictionary): Dictionary => {
   const intlayerDictionary = convertToIntlayerFormat(dictionary);
+  const isScriptDeclaration =
+    typeof intlayerDictionary.filePath === 'string' &&
+    SCRIPT_DECLARATION_EXPRESSION.test(intlayerDictionary.filePath);
+  const content = isScriptDeclaration
+    ? intlayerDictionary.content
+    : withComputedAttributes(intlayerDictionary.content);
 
   return {
     ...intlayerDictionary,
-    content: decodeHTMLNodes(intlayerDictionary.content),
+    content: decodeHTMLNodes(content),
   };
 };
 
+/**
+ * Prepares a loaded dictionary for the rest of the pipeline: content in the
+ * intlayer format, with the entities of its `html()` nodes decoded. Its syntax
+ * errors (v9 `nodeType`, unknown `$` key…) are logged.
+ */
+export const formatDictionary = (dictionary: Dictionary): Dictionary => {
+  const intlayerDictionary = toIntlayerDictionary(dictionary);
+
+  checkContentSyntax(intlayerDictionary);
+
+  return intlayerDictionary;
+};
+
+/**
+ * Prepares loaded dictionaries, as {@link formatDictionary} does. A dictionary
+ * whose content breaks the syntax is logged and left out: the others are
+ * still built.
+ */
 export const formatDictionaries = async (
   dictionaries: Dictionary[]
-): Promise<Dictionary[]> => Promise.all(dictionaries.map(formatDictionary));
+): Promise<Dictionary[]> =>
+  dictionaries.flatMap((dictionary) => {
+    const intlayerDictionary = toIntlayerDictionary(dictionary);
+
+    return checkContentSyntax(intlayerDictionary) ? [intlayerDictionary] : [];
+  });
 
 type FormatDictionaryOutputOptions = {
   /**

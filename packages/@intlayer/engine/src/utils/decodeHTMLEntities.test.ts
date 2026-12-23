@@ -48,12 +48,11 @@ describe('decodeHTMLNodes', () => {
 
     expect(decodeHTMLNodes(content)).toEqual({
       text: '&times;',
-      list: [{ ...listedNode, html: '×' }, 'A &times; B'],
+      list: [{ ...listedNode, $html: '×' }, 'A &times; B'],
       nested: {
         ...source.nested,
-        html: {
-          nodeType: 'translation',
-          translation: { en: '<b>1 × 2</b>', fr: '2 × 1' },
+        $html: {
+          $t: { en: '<b>1 × 2</b>', fr: '2 × 1' },
         },
       },
     });
@@ -67,7 +66,7 @@ describe('decodeHTMLNodes', () => {
   });
 
   it('gives the author text back once rendered', () => {
-    const { html: built } = decodeHTMLNodes(
+    const { $html: built } = decodeHTMLNodes(
       html('240 &times; 240 &lt;br/&gt; &amp;times; &#x3C;')
     );
 

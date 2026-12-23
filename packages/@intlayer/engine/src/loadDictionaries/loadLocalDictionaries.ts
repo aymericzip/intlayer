@@ -6,6 +6,7 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import { getCatalogFile } from '../catalog/listCatalogFiles';
 import { loadCatalogDictionaries } from '../catalog/loadCatalogDictionaries';
 import { resolveContentRules } from '../contentRules/resolveContentRules';
+import { warnV9ContentFiles } from '../contentSyntaxMigration/v9ContentReadLayer';
 import { formatDictionaries } from '../formatDictionary';
 import { loadContentDeclarations } from './loadContentDeclaration';
 
@@ -64,6 +65,8 @@ export const loadLocalDictionaries = async (
 
     result.push(dictionaryWithPath);
   }
+
+  warnV9ContentFiles(configuration);
 
   return formatDictionaries(result);
 };

@@ -79,7 +79,9 @@ describe('pickOwnFields', () => {
   });
 
   it('goes down nested objects, nodes kept whole', () => {
-    const node = { nodeType: 'translation', translation: { en: 'Hi' } };
+    const node = {
+      $t: { en: 'Hi' },
+    };
 
     expect(
       pickOwnFields(

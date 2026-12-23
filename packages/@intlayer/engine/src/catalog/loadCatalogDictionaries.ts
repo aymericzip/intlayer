@@ -7,6 +7,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import type { SyncContent } from '@intlayer/types/contentRule';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { CATALOG_EXTENSION_EXPRESSION } from '../contentRules/resolveContentRules';
+import { readV9Content } from '../contentSyntaxMigration/v9ContentReadLayer';
 import { getCatalogCodec } from './catalogCodec';
 import { getCatalogNamespaces } from './catalogNamespaces';
 import { type CatalogFile, listCatalogFiles } from './listCatalogFiles';
@@ -101,7 +102,7 @@ const getFileDictionaries = (
       filePath: relativePath,
       format: 'intlayer',
       content: toIntlayerContent(
-        content,
+        readV9Content(content, relativePath, configuration),
         contentPath.syntax,
         contentPath.hasTextVariables
       ),

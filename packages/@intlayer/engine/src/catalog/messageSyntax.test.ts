@@ -6,7 +6,10 @@ import {
   toMessages,
 } from './messageSyntax';
 
-const getRule = (format?: string) => ({ rule: { format } }) as never;
+const getRule = (format?: string) =>
+  ({
+    rule: { format },
+  }) as never;
 
 describe('toIntlayerContent', () => {
   it('reads the variables of a PO message, tags left as text', () => {
@@ -16,7 +19,9 @@ describe('toIntlayerContent', () => {
         'po'
       )
     ).toMatchObject({
-      greeting: { nodeType: 'insertion', insertion: 'Hi {{name}}' },
+      greeting: {
+        $insert: 'Hi {{name}}',
+      },
       link: 'Read <b>this</b>',
     });
   });
@@ -27,7 +32,9 @@ describe('toIntlayerContent', () => {
     ['vue-i18n', 'Hi {name}'],
   ])('reads the variables of %s', (syntax, message) => {
     expect(toIntlayerContent({ greeting: message }, syntax)).toMatchObject({
-      greeting: { nodeType: 'insertion', insertion: 'Hi {{name}}' },
+      greeting: {
+        $insert: 'Hi {{name}}',
+      },
     });
   });
 });
@@ -35,7 +42,9 @@ describe('toIntlayerContent', () => {
 describe('toMessages', () => {
   const content = {
     title: 'Hello',
-    greeting: { nodeType: 'insertion', insertion: 'Hi {{name}}' },
+    greeting: {
+      $insert: 'Hi {{name}}',
+    },
     nested: { label: 'Label' },
   };
 

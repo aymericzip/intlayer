@@ -6,168 +6,147 @@
   "tags": ["component", "test", "ui", "i18n"],
   "content": {
     "clickMeShouldBeExtracted": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click me (should be extracted)",
         "es": "Haz clic en mí (debe extraerse)",
         "fr": "Cliquez ici (doit être extrait)"
       }
     },
     "helloWorld2ShouldBe": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World 2 (should be extracted)",
         "es": "Hola Mundo 2 (debe extraerse)",
         "fr": "Bonjour le monde 2 (doit être extrait)"
       }
     },
     "helloWorldShouldBeExtracted": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World (should be extracted)",
         "es": "Hola Mundo (debe extraerse)",
         "fr": "Bonjour le monde (doit être extrait)"
       }
     },
     "imAListOfItems": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "I'm a list of items (should be extracted as returned by the function)",
         "es": "Soy una lista de elementos (debe extraerse tal como es devuelta por la función)",
         "fr": "Je suis une liste d'éléments (doit être extraite telle que renvoyée par la fonction)"
       }
     },
     "imAListOfItems1": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "I'm a list of items (should be extracted as returned by the function)",
         "es": "Soy una lista de elementos (debe extraerse tal como es devuelta por la función)",
         "fr": "Je suis une liste d'éléments (doit être extraite telle que renvoyée par la fonction)"
       }
     },
     "imASecondListOf": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "I'm a second list of items",
         "es": "Soy una segunda lista de elementos",
         "fr": "Je suis une seconde liste d'éléments"
       }
     },
     "imASecondListOf1": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "I'm a second list of items",
         "es": "Soy una segunda lista de elementos",
         "fr": "Je suis une seconde liste d'éléments"
       }
     },
     "imASecondListOf2": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "I'm a second list of items",
         "es": "Soy una segunda lista de elementos",
         "fr": "Je suis une seconde liste d'éléments"
       }
     },
     "thisIsAParagraphOn": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is a paragraph on several lines. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         "es": "Este es un párrafo en varias líneas. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         "fr": "Ceci est un paragraphe sur plusieurs lignes. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
       }
     },
     "thisIsARandomFunction": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is a random function return should be extracted because it's returned by the function",
         "es": "Esta es una devolución de una función aleatoria que debe extraerse porque es devuelta por la función",
         "fr": "Ceci est le retour d'une fonction aléatoire (doit être extrait car il est renvoyé par la fonction)"
       }
     },
     "thisIsASentenceIf": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is a sentence if a state (should be extracted)",
         "es": "Esta es una frase si hay un estado (debe extraerse)",
         "fr": "Ceci est une phrase si un état (doit être extrait)"
       }
     },
     "thisIsASentenceIf1": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is a sentence if a state changed. Because state is returned as reactNode, this sentence should be extracted",
         "es": "Esta es una frase si el estado cambió. Dado que el estado se devuelve como reactNode, esta frase debe extraerse",
         "fr": "Ceci est une phrase si un état a changé. Parce que l'état est renvoyé en tant que ReactNode, cette phrase doit être extraite"
       }
     },
     "thisIsAStringIncluding": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is a string including '\"!@#$%^&*()_+-=[]{`{}`} special characters:",
         "es": "Esta es una cadena que incluye '\"!@#$%^&*()_+-=[]{`{}`} caracteres especiales:",
         "fr": "Ceci est une chaîne contenant '\"!@#$%^&*()_+-=[]{`{}`} caractères spéciaux :"
       }
     },
     "thisIsATestShould": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is a test (should be extracted)",
         "es": "Esto es una prueba (debe extraerse)",
         "fr": "Ceci est un test (doit être extrait)"
       }
     },
     "thisIsTheAriaLabel": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is the aria-label (should be extracted)",
         "es": "Este es el aria-label (debe extraerse)",
         "fr": "Ceci est l'aria-label (doit être extrait)"
       }
     },
     "thisIsTheAriaLabel1": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is the aria-label (should be extracted)",
         "es": "Este es el aria-label (debe extraerse)",
         "fr": "Ceci est l'aria-label (doit être extrait)"
       }
     },
     "thisIsThePlaceholderShould": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is the placeholder (should be extracted)",
         "es": "Este es el marcador de posición (debe extraerse)",
         "fr": "Ceci est le placeholder (doit être extrait)"
       }
     },
     "thisIsTheTextOf": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is the text of the option 1 (should be extracted)",
         "es": "Este es el texto de la opción 1 (debe extraerse)",
         "fr": "Ceci est le texte de l'option 1 (doit être extrait)"
       }
     },
     "thisIsTheTextOf1": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is the text of the option 2 (should be extracted)",
         "es": "Este es el texto de la opción 2 (debe extraerse)",
         "fr": "Ceci est le texte de l'option 2 (doit être extrait)"
       }
     },
     "thisIsTheTextOf2": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This is the text of the option 3 (should be extracted)",
         "es": "Este es el texto de la opción 3 (debe extraerse)",
         "fr": "Ceci est le texte de l'option 3 (doit être extrait)"
       }
     },
     "thisTextShouldBeExtracted": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "This text should be extracted",
         "es": "Este texto debe extraerse",
         "fr": "Ce texte doit être extrait"
