@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Aninhamento: reutilizar conteúdo entre dicionários"
 description: "Referencie um dicionário a partir de outro com o nó nest() do Intlayer para reutilizar conteúdo compartilhado sem duplicar traduções."
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - nesting
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Os exemplos JSON usam a chave `$nest`, que substitui `nodeType`"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "Histórico inicial"
 author: aymericzip
 ---
 
@@ -94,21 +101,17 @@ export default myNestingContent;
   "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary"
-      }
+      "$nest": "key-of-my-first-dictionary"
     },
     "partialNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary",
-        "path": "subContent.contentNumber"
-      }
+      "$nest": "key-of-my-first-dictionary",
+      "$path": "subContent.contentNumber"
     }
   }
 }
 ```
+
+> Nos arquivos `.content.json` e `.content.yaml`, `$nest` contém a chave do dicionário referenciado e o atributo opcional `$path` o caminho do valor. Veja [Nós de conteúdo em JSON e YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md#nos-de-conteudo-em-json-e-yaml).
 
 Como segundo parâmetro, você pode especificar um caminho para um valor aninhado dentro desse conteúdo. Quando nenhum caminho é fornecido, todo o conteúdo do dicionário referenciado é retornado.
 

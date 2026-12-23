@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Énumération : messages selon une quantité"
 description: "Utilisez les énumérations Intlayer pour afficher un contenu différent selon un nombre ou un intervalle, avec le nœud enu() et des conditions comme '<-1' ou '>5'."
@@ -18,6 +18,9 @@ slugs:
   - content
   - enumeration
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Les exemples JSON utilisent la clé `$enu`, qui remplace `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Historique initial"
@@ -64,8 +67,7 @@ export default carEnumeration;
   "key": "car-count",
   "content": {
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "Moins d'une voiture en dessous de moins un",
         "-1": "Moins une voiture",
         "0": "Aucune voiture",
@@ -78,6 +80,8 @@ export default carEnumeration;
   }
 }
 ```
+
+> Dans les fichiers `.content.json` et `.content.yaml`, la clé `$enu` déclare une énumération, comme le fait `enu()` en TypeScript. Voir [Nœuds de contenu en JSON et YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md#nœuds-de-contenu-en-json-et-yaml).
 
 Dans cet exemple, `enu` associe différentes conditions à un contenu spécifique. Lorsqu'il est utilisé dans un composant React, Intlayer peut automatiquement choisir le contenu approprié en fonction de la variable donnée.
 

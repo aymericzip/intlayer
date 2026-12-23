@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "कंटेंट डिक्लेरेशन फ़ाइलें (.content.ts)"
 description: "कंपोनेंट के पास .content फ़ाइलों में बहुभाषी कंटेंट घोषित करें: समर्थित फ़ॉर्मैट, फ़ाइल एक्सटेंशन और Intlayer उन्हें कैसे खोजता है।"
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON और YAML फ़ाइलों में कंटेंट नोड्स के `$` syntax का दस्तावेज़ीकरण"
   - version: 9.9.0
     date: 2026-11-25
     changes: "Schema वैलिडेशन गाइड का लिंक जोड़ा गया"
@@ -27,13 +30,7 @@ history:
     changes: "Add `plural` content node type"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "`html` कंटेंट नोड प्रकार जोड़ें"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "शब्दकोश विकल्प `location` और `schema` जोड़ें"
+    changes: "`html` कंटेंट नोड प्रकार जोड़ें। Rename `live` import mode to `fetch` to better describe the underlying mechanism. शब्दकोश विकल्प `location` और `schema` जोड़ें"
   - version: 7.5.0
     date: 2025-12-13
     changes: "ICU और i18next प्रारूप समर्थन जोड़ा"
@@ -189,8 +186,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "English content",
         "en-GB": "English content (UK)",
         "fr": "French content",
@@ -198,8 +194,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "कोई कार नहीं",
         "1": "एक कार",
         "<-1": "माइनस एक से कम कार",
@@ -207,57 +202,38 @@ export default {
         ">5": "कुछ कारें",
         ">19": "कई कारें",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "सत्यापन सक्षम है",
         "false": "सत्यापन अक्षम है",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "यह पोस्ट एक ड्राफ्ट है",
         "published": "यह पोस्ट लाइव है",
         "fallback": "अज्ञात स्थिति",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "वह एक डेवलपर है",
         "female": "वह एक डेवलपर है",
         "fallback": "वे एक डेवलपर हैं",
       },
     },
-    "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "नमस्ते {{name}}!",
-    },
-    "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
-    },
-    "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# मार्कडाउन उदाहरण",
-    },
-    "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
-    },
-    "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
-    },
+    "insertionContent": { "$insert": "नमस्ते {{name}}!" },
+    "nestedContent": { "$nest": "app" },
+    "markdownContent": { "$md": "# मार्कडाउन उदाहरण" },
+    "htmlContent": { "$html": "<p>Hello <strong>World</strong></p>" },
+    "fileContent": { "$file": "./path/to/file.txt" },
     "jsxContent": {
       "type": "h1",
       "key": null,
@@ -898,15 +874,13 @@ export default {
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "हमारे प्लेटफ़ॉर्म में आपका स्वागत है",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "आसानी से अद्भुत एप्लिकेशन बनाएं",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -915,6 +889,46 @@ export default {
   }
 }
 ```
+
+### JSON और YAML में कंटेंट नोड्स
+
+`.content.json` और `.content.yaml` फ़ाइलों में, कंटेंट नोड एक object होता है जिसमें एक `$` key होती है, जिसका नाम उस function पर रखा गया है जिसे आप TypeScript में call करते हैं:
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **हर object में एक node key.** किसी node के options उसके बगल में `$` attributes होते हैं: `$plural` और `$select` पर `$variable`, और `$nest` पर `$path`।
+- **नोड्स nest होते हैं.** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` एक अनुवादित insertion है।
+- **`content` के अंदर हर `$` key syntax है.** कोई अज्ञात `$` key, किसी सामान्य field के बगल में node key, एक object में दो node keys, या गलत node पर attribute एक error है जो फ़ाइल और content path (`content.title.$t.en`) बताता है।
+- **`$` से शुरू होने वाले fields को escape करें.** field `$price` declare करने के लिए `"$$price"` लिखें। फ़ाइल के root पर `$schema` पर यह लागू नहीं होता।
+- **Insertion explicit रहता है.** `{{name}}` वाली string तब तक string ही रहती है जब तक आप उसे `$insert` में wrap नहीं करते या `contentAutoTransformation` enable नहीं करते।
+
+> v9 रूप `{ "nodeType": "translation", "translation": { … } }` में लिखी गई फ़ाइलों को `npx intlayer upgrade` convert करता है। [v10 migration notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v10.md#content-nodes-dollar-syntax-का-उपयोग-करते-हैं) देखें।
 
 ### Markdown सामग्री फ़ाइल
 
@@ -1109,46 +1123,37 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            en: "Hi",
-            fr: "Salut",
-            es: "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          en: "Hi",
+          fr: "Salut",
+          es: "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         true: {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "कोई आइटम नहीं मिला",
                 "fr": "Aucun article trouvé",
                 "es": "No se encontraron artículos",
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "एक आइटम मिला",
                 "fr": "Un article trouvé",
                 "es": "Se encontró un artículo",
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "कई आइटम मिले",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1157,8 +1162,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "कोई मान्य डेटा उपलब्ध नहीं है",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

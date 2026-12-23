@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "삽입: 번역 콘텐츠의 변수"
 description: "Intlayer의 insert() 노드와 {{플레이스홀더}}로 번역된 문자열에 동적 값을 삽입합니다. 콘텐츠 선언에서 타입이 지정됩니다."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 예제에서 `nodeType`을 대체하는 `$insert` 키 사용"
   - version: 8.0.0
     date: 2026-01-18
     changes: "삽입 콘텐츠의 자동 장식"
@@ -64,8 +67,7 @@ Intlayer 프로젝트에서 삽입 콘텐츠를 설정하려면, 삽입 정의�
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "안녕하세요, 제 이름은 {{name}}이고 저는 {{age}}살입니다!",
+          "$insert": "안녕하세요, 제 이름은 {{name}}이고 저는 {{age}}살입니다!",
         },
       },
     }
@@ -100,6 +102,8 @@ Intlayer 프로젝트에서 삽입 콘텐츠를 설정하려면, 삽입 정의�
 
   </Tab>
 </Tabs>
+
+> `.content.json` 및 `.content.yaml` 파일에서는 TypeScript의 `insert()`처럼 `$insert` 키로 삽입을 선언합니다. 값은 문자열이거나, `{ "$insert": { "$t": { … } } }`처럼 문자열을 만드는 노드입니다. [JSON 및 YAML의 콘텐츠 노드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#json-및-yaml의-콘텐츠-노드)를 참조하세요.
 
 ## React Intlayer에서 삽입 콘텐츠 사용하기
 

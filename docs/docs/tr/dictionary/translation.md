@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Çeviri içeriği: t() fonksiyonu"
 description: "Intlayer'ın t() fonksiyonuyla locale başına çevirileri tanımlayın; tip denetimi derleme sırasında eksik locale'leri bildirir."
@@ -18,6 +18,9 @@ slugs:
   - content
   - translation
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON örnekleri, `nodeType` yerine geçen `$t` anahtarını kullanıyor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Geçmiş başlatıldı"
@@ -57,8 +60,7 @@ export default {
   "key": "multi-lang",
   "content": {
     "welcomeMessage": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Welcome to our application",
         "fr": "Bienvenue dans notre application",
         "es": "Bienvenido a nuestra aplicación"
@@ -67,6 +69,8 @@ export default {
   }
 }
 ```
+
+> `.content.json` ve `.content.yaml` dosyalarında `$t` anahtarı, TypeScript'teki `t()` fonksiyonu gibi bir çeviri bildirir. [JSON ve YAML dosyalarında içerik düğümleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#json-ve-yaml-dosyalarında-icerik-dugumleri) bölümüne bakın.
 
 ## Yerel Ayarlar için Yapılandırma
 

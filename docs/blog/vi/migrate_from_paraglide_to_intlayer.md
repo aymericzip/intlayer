@@ -303,8 +303,7 @@ Chạy máy chủ phát triển hoặc build dự án. Trình biên dịch nhậ
   "key": "hero",
   "content": {
     "shipYourAppInEveryLanguage": {
-      "nodeType": "translation",
-      "translation": { "en": "Ship your app in every language" }
+      "$t": { "en": "Ship your app in every language" }
     }
   }
 }

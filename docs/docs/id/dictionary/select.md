@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Konten berbasis pilihan di Intlayer"
 description: "Pilih konten dari nilai string apa pun dengan node select Intlayer, alternatif mirip switch untuk status, peran, atau varian."
@@ -21,6 +21,9 @@ slugs:
   - content
   - select
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Contoh JSON menggunakan kunci `$select`, yang menggantikan `nodeType`"
   - version: 9.1.0
     date: 2026-07-30
     changes: "Memperkenalkan konten berbasis pilihan"
@@ -70,8 +73,7 @@ export default myPostContent;
   "key": "my-key",
   "content": {
     "publishStatus": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "scheduled": "This post is scheduled",
@@ -81,6 +83,8 @@ export default myPostContent;
   },
 }
 ```
+
+> Di file `.content.json` dan `.content.yaml`, kunci `$select` mendeklarasikan node select, seperti `select()` di TypeScript. Lihat [Node konten di JSON dan YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#node-konten-di-json-dan-yaml).
 
 > Jika tidak ada `fallback` yang dideklarasikan, kunci yang dideklarasikan terakhir akan dianggap sebagai fallback ketika nilai yang diberikan tidak cocok dengan kasus mana pun yang dideklarasikan: persis seperti kontrak `cond()` dan `gender()`.
 
@@ -362,14 +366,28 @@ Pesan yang menggunakan argumen `select` dari ICU diimpor sebagai node `select`:
 Akan menjadi:
 
 ```typescript
-select({
-  draft: "draft",
-  published: "published",
-  fallback: "Unknown",
-});
+select(
+  {
+    draft: "draft",
+    published: "published",
+    fallback: "Unknown",
+  },
+  "publishType"
+);
 ```
 
-Kasus `other` pada ICU dinamai ulang menjadi `fallback`, nama kanonikal di Intlayer untuk semua kasus tangkapan-semua (catch-all). Argumen kedua mencatat nama variabel ICU sehingga saat diekspor, pesan tersebut berubah kembali menjadi string ICU yang sama persis.
+Kasus `other` pada ICU dinamai ulang menjadi `fallback`, nama kanonikal di Intlayer untuk semua kasus tangkapan-semua (catch-all). Argumen kedua `select()`, atau atribut `$variable` di file `.content.json`, mencatat nama variabel ICU sehingga saat diekspor, pesan tersebut berubah kembali menjadi string ICU yang sama persis:
+
+```json
+{
+  "$select": {
+    "draft": "draft",
+    "published": "published",
+    "fallback": "Unknown"
+  },
+  "$variable": "publishType"
+}
+```
 
 > Sebagai catatan, pernyataan ICU `select` di mana kasusnya adalah nilai gender (`male` / `female` / `other`) akan diimpor sebagai node [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md).
 

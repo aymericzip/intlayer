@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Intlayer शुरू करें: हर फ़्रेमवर्क के लिए i18n"
 description: जानें कि Intlayer कैसे काम करता है। देखें कि Intlayer आपके एप्लिकेशन में किन चरणों का उपयोग करता है। खोजें कि विभिन्न पैकेजों का क्या कार्य है।
@@ -66,8 +66,7 @@ export default componentContent;
   "key": "component-key",
   "content": {
     "myTranslatedContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World",
         "fr": "Bonjour le monde",
         "es": "Hola Mundo",

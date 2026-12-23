@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Konten terjemahan: fungsi t()"
 description: "Deklarasikan terjemahan per locale dengan fungsi t() Intlayer, dengan pemeriksaan tipe yang menandai locale yang hilang saat build."
@@ -18,6 +18,9 @@ slugs:
   - content
   - translation
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Contoh JSON menggunakan kunci `$t`, yang menggantikan `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inisialisasi riwayat"
@@ -57,8 +60,7 @@ export default {
   "key": "multi-lang",
   "content": {
     "welcomeMessage": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Welcome to our application",
         "fr": "Bienvenue dans notre application",
         "es": "Bienvenido a nuestra aplicación"
@@ -67,6 +69,8 @@ export default {
   }
 }
 ```
+
+> Di file `.content.json` dan `.content.yaml`, kunci `$t` mendeklarasikan terjemahan, seperti `t()` di TypeScript. Lihat [Node konten di JSON dan YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#node-konten-di-json-dan-yaml).
 
 ## Konfigurasi untuk Lokal
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "로케일별 콘텐츠 선언 파일"
 description: Intlayer에서 지역별로 콘텐츠를 선언하는 방법을 알아보세요. 다양한 형식과 사용 사례를 이해하기 위해 문서를 따라가세요.
@@ -95,8 +95,7 @@ module.exports = helloWorldContent;
   "key": "hello-world",
   "content": {
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Title of my component",
         "es": "Título de mi componente"
       }
@@ -221,8 +220,7 @@ export default helloWorldContent;
   "key": "hello-world",
   "content": {
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Titre de mon composant",
         "es": "Título de mi componente"
       }

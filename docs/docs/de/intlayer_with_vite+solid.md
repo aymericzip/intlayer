@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in einer Vite- und Solid-App einrichten: reaktive übersetzte Inhalte, Sprachumschalter, lokalisierte Routen und typisierte Wörterbücher."

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "콘텐츠 선언 파일 (.content.ts)"
 description: "컴포넌트 옆의 .content 파일에 다국어 콘텐츠를 선언하세요: 지원 형식, 파일 확장자, Intlayer가 파일을 찾는 방식."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 및 YAML 파일의 콘텐츠 노드 `$` 구문 문서화"
   - version: 9.9.0
     date: 2026-11-25
     changes: "스키마 검증 가이드 링크 추가"
@@ -27,13 +30,7 @@ history:
     changes: "`plural` 콘텐츠 노드 유형 추가"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "`html` 콘텐츠 노드 타입 추가"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "사전 옵션 `location` 및 `schema` 추가"
+    changes: "`html` 콘텐츠 노드 타입 추가. Rename `live` import mode to `fetch` to better describe the underlying mechanism. 사전 옵션 `location` 및 `schema` 추가"
   - version: 7.5.0
     date: 2025-12-13
     changes: "ICU 및 i18next 형식 지원 추가"
@@ -188,8 +185,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "English content",
         "en-GB": "English content (UK)",
         "fr": "French content",
@@ -197,8 +193,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "차 없음",
         "1": "차 한 대",
         "<-1": "마이너스 1대 미만",
@@ -206,56 +201,47 @@ export default {
         ">5": "몇 대의 차",
         ">19": "많은 차",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "검증이 활성화됨",
         "false": "검증이 비활성화됨",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "이 게시물은 초안입니다",
         "published": "이 게시물은 게시되었습니다",
         "fallback": "알 수 없는 상태",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "그는 개발자입니다",
         "female": "그녀는 개발자입니다",
         "fallback": "그들은 개발자입니다",
       },
     },
     "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "안녕하세요 {{name}}!",
+      "$insert": "안녕하세요 {{name}}!",
     },
     "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
+      "$nest": "app",
     },
     "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# 마크다운 예제",
+      "$md": "# 마크다운 예제",
     },
     "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
+      "$html": "<p>Hello <strong>World</strong></p>",
     },
     "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
     "jsxContent": {
       "type": "h1",
@@ -898,15 +884,13 @@ You can also create content files in JSON format:
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "우리 플랫폼에 오신 것을 환영합니다",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "쉽게 놀라운 애플리케이션을 만드세요",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -915,6 +899,46 @@ You can also create content files in JSON format:
   }
 }
 ```
+
+### JSON 및 YAML의 콘텐츠 노드
+
+`.content.json` 및 `.content.yaml` 파일에서 콘텐츠 노드는 `$` 키 하나를 가진 객체이며, 그 키는 TypeScript에서 호출하는 함수의 이름을 따릅니다:
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **객체당 노드 키는 하나입니다.** 노드의 옵션은 그 옆에 두는 `$` 속성입니다: `$plural`과 `$select`에는 `$variable`, `$nest`에는 `$path`.
+- **노드는 중첩할 수 있습니다.** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }`는 번역된 삽입입니다.
+- **`content` 안의 모든 `$` 키는 구문입니다.** 알 수 없는 `$` 키, 일반 필드 옆의 노드 키, 한 객체 안의 두 노드 키, 잘못된 노드에 붙은 속성은 오류가 되며, 파일과 콘텐츠 경로(`content.title.$t.en`)를 알려줍니다.
+- **`$`로 시작하는 필드는 이스케이프합니다.** 필드 `$price`를 선언하려면 `"$$price"`라고 씁니다. 파일 루트의 `$schema`는 해당되지 않습니다.
+- **삽입은 명시적으로 유지됩니다.** `{{name}}`을 포함한 문자열은 `$insert`로 감싸거나 `contentAutoTransformation`을 활성화하지 않는 한 문자열로 남습니다.
+
+> v9 형식 `{ "nodeType": "translation", "translation": { … } }`으로 작성된 파일은 `npx intlayer upgrade`가 변환합니다. [v10 마이그레이션 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v10.md#콘텐츠-노드는-달러-문법-사용)를 참조하세요.
 
 ### Markdown Content File
 
@@ -1109,30 +1133,23 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            en: "Hi", // 인사말
-            fr: "Salut",
-            es: "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          en: "Hi", // 인사말
+          fr: "Salut",
+          es: "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "No items found",
                 "fr": "Aucun article trouvé",
                 "es": "No se encontraron artículos",
@@ -1140,8 +1157,7 @@ export default {
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "One item found",
                 "fr": "Un article trouvé",
                 "es": "Se encontró un artículo",
@@ -1149,8 +1165,7 @@ export default {
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Multiple items found",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1160,8 +1175,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "No valid data available",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: Can node types be composed? (e.g. multiple plurals in one sentence)
 description: "How to compose node types and express multiple independent plural variables in one sentence using insert() or nested plural() in Intlayer."
@@ -92,31 +92,25 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en-GB": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en-GB": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -124,18 +118,15 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en-GB": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

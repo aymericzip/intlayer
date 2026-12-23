@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "İç içe yerleştirme: sözlükler arası içerik paylaşımı"
 description: "Intlayer'ın nest() düğümüyle bir sözlükten diğerine başvurun; çevirileri çoğaltmadan ortak içeriği yeniden kullanın."
@@ -18,6 +18,9 @@ slugs:
   - content
   - nesting
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON örnekleri, `nodeType` yerine geçen `$nest` anahtarını kullanıyor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Geçmiş başlatıldı"
@@ -98,21 +101,17 @@ export default myNestingContent;
   "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary"
-      }
+      "$nest": "key-of-my-first-dictionary"
     },
     "partialNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary",
-        "path": "subContent.contentNumber"
-      }
+      "$nest": "key-of-my-first-dictionary",
+      "$path": "subContent.contentNumber"
     }
   }
 }
 ```
+
+> `.content.json` ve `.content.yaml` dosyalarında `$nest` referans verilen sözlüğün anahtarını, isteğe bağlı `$path` niteliği ise değerin yolunu tutar. [JSON ve YAML dosyalarında içerik düğümleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#json-ve-yaml-dosyalarında-icerik-dugumleri) bölümüne bakın.
 
 İkinci parametre olarak, bu içerik içinde iç içe bir değere giden yolu belirtebilirsiniz. Yol sağlanmadığında, referans verilen sözlüğün tüm içeriği döndürülür.
 

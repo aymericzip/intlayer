@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "محتوى الملفات: تضمين ملفات خارجية"
 description: "ضمّن ملفات خارجية مثل markdown أو النصوص في قواميس Intlayer باستخدام الدالة file()، متزامنة مع الملف المصدر."
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "تستخدم أمثلة JSON المفتاح `$file` الذي يحل محل `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "بداية التاريخ"
@@ -55,12 +58,13 @@ export default myFileContent;
   "key": "my-key",
   "content": {
     "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
   },
 }
 ```
+
+> في ملفات `.content.json` و`.content.yaml`، يحمل المفتاح `$file` مسار الملف، كما تفعل `file()` في TypeScript. راجع [عقد المحتوى في JSON وYAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#عقد-المحتوى-في-json-وyaml).
 
 ## استخدام محتوى الملف في React Intlayer
 

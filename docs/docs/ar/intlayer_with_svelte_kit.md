@@ -20,10 +20,7 @@ applicationShowcase: https://sveltekit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "تشغيل وكيل اللغة في `hooks.server.ts` باستخدام `createIntlayerWebProxyHandler` وتحديث الدليل إلى SvelteKit 3"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
+    changes: "تشغيل وكيل اللغة في `hooks.server.ts` باستخدام `createIntlayerWebProxyHandler` وتحديث الدليل إلى SvelteKit 3. استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "استخدام `localize` للروابط والتنقل حسب اللغة"

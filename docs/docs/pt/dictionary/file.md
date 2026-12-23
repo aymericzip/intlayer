@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Conteúdo de arquivo: incorporar arquivos externos"
 description: "Incorpore arquivos externos como markdown ou texto nos dicionários do Intlayer com a função file(), sincronizados com o arquivo de origem."
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Os exemplos JSON usam a chave `$file`, que substitui `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Histórico inicial"
@@ -55,12 +58,13 @@ export default myFileContent;
   "key": "my-key",
   "content": {
     "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
   },
 }
 ```
+
+> Nos arquivos `.content.json` e `.content.yaml`, a chave `$file` contém o caminho do arquivo, como `file()` faz em TypeScript. Veja [Nós de conteúdo em JSON e YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md#nos-de-conteudo-em-json-e-yaml).
 
 ## Usando Conteúdo de Arquivo no React Intlayer
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerPrune Vite प्लगइन दस्तावेज़ | vite-intlayer
 description: देखें कि vite-intlayer पैकेज के लिए intlayerPrune प्लगइन का उपयोग कैसे करें
@@ -98,7 +98,7 @@ const { title, description } = useIntlayer("myDict");
 
 दो content shapes समर्थित हैं:
 
-- **Static dictionaries**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Fields को `translation` के अंदर per-locale pruned किया जाता है।
+- **Static dictionaries**: `{ "$t": { en: {...}, fr: {...} } }`. Fields को `$t` के अंदर per-locale pruned किया जाता है।
 - **Dynamic (per-locale) dictionaries**: flat `{ fieldA: ..., fieldB: ... }`. Fields को top level पर pruned किया जाता है।
 
 ### 3. Edge cases

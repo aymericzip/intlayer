@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer의 선택 기반 콘텐츠"
 description: "Intlayer의 select 노드로 임의의 문자열 값에 따라 콘텐츠를 선택합니다. 상태, 역할, 변형을 위한 switch 같은 방식입니다."
@@ -21,6 +21,9 @@ slugs:
   - content
   - select
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 예제에서 `nodeType`을 대체하는 `$select` 키 사용"
   - version: 9.1.0
     date: 2026-07-30
     changes: "선택 기반 콘텐츠 도입"
@@ -70,8 +73,7 @@ export default myPostContent;
   "key": "my-key",
   "content": {
     "publishStatus": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "scheduled": "This post is scheduled",
@@ -81,6 +83,8 @@ export default myPostContent;
   },
 }
 ```
+
+> `.content.json` 및 `.content.yaml` 파일에서는 TypeScript의 `select()`처럼 `$select` 키로 select 노드를 선언합니다. [JSON 및 YAML의 콘텐츠 노드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#json-및-yaml의-콘텐츠-노드)를 참조하세요.
 
 > `fallback`이 선언되지 않은 경우, 제공된 값이 선언된 케이스와 일치하지 않으면 마지막으로 선언된 키가 대체(fallback)로 간주됩니다. 이는 `cond()` 및 `gender()`와 동일한 규칙입니다.
 
@@ -362,14 +366,28 @@ ICU `select` 인수를 사용하는 메시지는 `select` 노드로 가져옵니
 위의 형식은 다음과 같이 변경됩니다:
 
 ```typescript
-select({
-  draft: "draft",
-  published: "published",
-  fallback: "Unknown",
-});
+select(
+  {
+    draft: "draft",
+    published: "published",
+    fallback: "Unknown",
+  },
+  "publishType"
+);
 ```
 
-ICU `other` 케이스는 모든 불일치 케이스에 대한 Intlayer의 정규 이름인 `fallback`으로 이름이 바뀝니다. 두 번째 인수는 ICU 변수의 이름을 기록하므로 메시지를 내보낼 때 정확히 동일한 ICU 문자열로 되돌릴 수 있습니다.
+ICU `other` 케이스는 모든 불일치 케이스에 대한 Intlayer의 정규 이름인 `fallback`으로 이름이 바뀝니다. `select()`의 두 번째 인수 또는 `.content.json` 파일의 `$variable` 속성은 ICU 변수의 이름을 기록하므로, 메시지를 내보낼 때 정확히 동일한 ICU 문자열로 되돌릴 수 있습니다:
+
+```json
+{
+  "$select": {
+    "draft": "draft",
+    "published": "published",
+    "fallback": "Unknown"
+  },
+  "$variable": "publishType"
+}
+```
 
 > 참고로, 케이스가 성별 값(`male` / `female` / `other`)인 ICU `select`는 대신 [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/gender.md) 노드로 가져옵니다.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Treść zależna od płci w Intlayer"
 description: "Dopasuj komunikaty do płci czytelnika za pomocą węzła gender() w Intlayer: wariant męski, żeński i domyślny w jednym miejscu."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Przykłady JSON używają klucza `$gender`, który zastępuje `nodeType`"
   - version: 5.7.2
     date: 2025-07-27
     changes: "Wprowadzenie treści opartych na płci"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "moja treść dla użytkowników płci męskiej",
         "female": "moja treść dla użytkowniczek płci żeńskiej",
         "fallback": "moja treść, gdy płeć nie jest określona", // Opcjonalne
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> W plikach `.content.json` i `.content.yaml` klucz `$gender` deklaruje węzeł płci, tak jak `gender()` w TypeScript. Zobacz [Węzły treści w JSON i YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#wezły-tresci-w-json-i-yaml).
 
 > Jeśli nie zostanie zadeklarowany fallback, ostatni zadeklarowany klucz zostanie użyty jako fallback, jeśli płeć nie zostanie określona lub nie pasuje do żadnej zdefiniowanej wartości.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "插值：翻译内容中的变量"
 description: "使用 Intlayer 的 insert() 节点和 {{占位符}} 向翻译文本中插入动态值，类型来自内容声明。"
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 示例使用取代 `nodeType` 的 `$insert` 键"
   - version: 8.0.0
     date: 2026-01-18
     changes: "自动装饰插入内容"
@@ -64,8 +67,7 @@ author: aymericzip
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "你好，我的名字是 {{name}}，我今年 {{age}} 岁！",
+          "$insert": "你好，我的名字是 {{name}}，我今年 {{age}} 岁！",
         },
       },
     }
@@ -100,6 +102,8 @@ author: aymericzip
 
   </Tab>
 </Tabs>
+
+> 在 `.content.json` 和 `.content.yaml` 文件中，`$insert` 键声明插入，与 TypeScript 中的 `insert()` 相同。其值为字符串，或生成字符串的节点，例如 `{ "$insert": { "$t": { … } } }`。参见[JSON 和 YAML 中的内容节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#json-和-yaml-中的内容节点)。
 
 ## 在 React Intlayer 中使用插入内容
 

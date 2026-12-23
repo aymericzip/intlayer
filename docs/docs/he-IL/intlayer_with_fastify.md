@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "בינאום Fastify (i18n), מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Fastify: זיהוי השפה לפי בקשה באמצעות הפלאגין, תרגום תגובות API והודעות שגיאה, עם טיפוסיות מקצה לקצה."
@@ -26,9 +26,6 @@ history:
   - version: 7.6.0
     date: 2025-12-31
     changes: "הוספת פקודת init"
-  - version: 7.6.0
-    date: 2025-12-31
-    changes: "היסטוריה ראשונית"
 author: aymericzip
 ---
 
@@ -168,8 +165,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "es-ES": "Ejemplo de contenido devuelto en español (España)",

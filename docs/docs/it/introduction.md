@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Inizia con Intlayer: i18n per qualsiasi framework"
 description: Scopri come funziona Intlayer. Guarda i passaggi che Intlayer utilizza nella tua applicazione. Scopri cosa fanno i diversi pacchetti.
@@ -66,8 +66,7 @@ export default componentContent;
   "key": "component-key",
   "content": {
     "myTranslatedContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World",
         "fr": "Bonjour le monde",
         "es": "Hola Mundo",

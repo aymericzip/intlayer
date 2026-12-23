@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Enumerasi: pesan berdasarkan jumlah"
 description: "Gunakan enumerasi Intlayer untuk menampilkan konten berbeda berdasarkan angka atau rentang, dengan node enu() dan kondisi seperti '<-1' atau '>5'."
@@ -18,6 +18,9 @@ slugs:
   - content
   - enumeration
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Contoh JSON menggunakan kunci `$enu`, yang menggantikan `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inisialisasi riwayat"
@@ -64,8 +67,7 @@ export default carEnumeration;
   "key": "car-count",
   "content": {
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "Kurang dari minus satu mobil",
         "-1": "Minus satu mobil",
         "0": "Tidak ada mobil",
@@ -78,6 +80,8 @@ export default carEnumeration;
   }
 }
 ```
+
+> Di file `.content.json` dan `.content.yaml`, kunci `$enu` mendeklarasikan enumerasi, seperti `enu()` di TypeScript. Lihat [Node konten di JSON dan YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#node-konten-di-json-dan-yaml).
 
 Dalam contoh ini, `enu` memetakan berbagai kondisi ke konten spesifik. Ketika digunakan dalam komponen React, Intlayer dapat secara otomatis memilih konten yang sesuai berdasarkan variabel yang diberikan.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: i18nバンドルサイズとパフォーマンスの最適化
 description: 国際化（i18n）コンテンツを最適化し、アプリケーションのバンドルサイズを削減します。Intlayerを使用して辞書のツリーシェイキングと遅延読み込みを活用する方法を学びます。
@@ -28,10 +28,7 @@ history:
     changes: "`purge` と `minify` が `@intlayer/swc` を通じて Next.js で動作するようになりました。`babel.config.js` は不要です"
   - version: 8.12.0
     date: 2026-06-24
-    changes: "リファレンス表で Babel プラグインを必要なパイプライン順（extract → purge → minify → optimize）で列挙"
-  - version: 8.12.0
-    date: 2026-06-07
-    changes: "Babel/Webpack用の `intlayerPurgeBabelPlugin` と `intlayerMinifyBabelPlugin` を追加、プラグインのパイプラインを明確化"
+    changes: "リファレンス表で Babel プラグインを必要なパイプライン順（extract → purge → minify → optimize）で列挙。Babel/Webpack用の `intlayerPurgeBabelPlugin` と `intlayerMinifyBabelPlugin` を追加、プラグインのパイプラインを明確化"
   - version: 8.7.0
     date: 2026-04-08
     changes: "ビルド設定に `minify` と `purge` オプションを追加"
@@ -468,8 +465,7 @@ const content = useIntlayer("my-key");
 const content = useDictionary({
   key: "my-key",
   content: {
-    nodeType: "translation",
-    translation: {
+    $t: {
       en: "My title",
       ja: "私のタイトル",
     },

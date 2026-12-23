@@ -10,7 +10,7 @@ translations in a fixed order every time Prettier formats a file.
 | `enu()`    | ascending threshold, `fallback` last (only if behavior-safe)    |
 | `select()` | alphabetical, `fallback` last (implicit last-key fallback kept) |
 
-The serialized `.content.json` nodes (`{ "nodeType": "translation", … }`) are
+The serialized `.content.json` nodes (`{ "$t": { … } }`) are
 sorted the same way.
 
 ## Installation

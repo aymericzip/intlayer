@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "הטמעה (Insertion): משתנים בתוכן מתורגם"
 description: "הכנס ערכים דינמיים למחרוזות מתורגמות באמצעות צומת insert() של Intlayer ו-{{placeholders}}, עם בדיקת טיפוסים מהצהרת התוכן שלך."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "דוגמאות ה-JSON משתמשות במפתח `$insert`, שמחליף את `nodeType`"
   - version: 8.0.0
     date: 2026-01-18
     changes: "עיטור אוטומטי של תוכן הטמעה"
@@ -64,8 +67,7 @@ author: aymericzip
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "Hello, my name is {{name}} and I am {{age}} years old!",
+          "$insert": "Hello, my name is {{name}} and I am {{age}} years old!",
         },
       },
     }
@@ -100,6 +102,8 @@ author: aymericzip
 
   </Tab>
 </Tabs>
+
+> בקבצי `.content.json` ו-`.content.yaml`, המפתח `$insert` מצהיר על הטמעה, כפי ש-`insert()` עושה ב-TypeScript. הערך שלו הוא מחרוזת או צומת שמפיק מחרוזת, כמו `{ "$insert": { "$t": { … } } }`. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
 ## שימוש בתוכן הטמעה עם React Intlayer
 

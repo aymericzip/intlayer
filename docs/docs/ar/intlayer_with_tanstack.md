@@ -23,16 +23,10 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "الاستجابة برمز حالة 404 حقيقي للبادئات والمسارات غير المعروفة"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
+    changes: "الاستجابة برمز حالة 404 حقيقي للبادئات والمسارات غير المعروفة. استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "قراءة البيانات الوصفية باستخدام `await getIntlayer` الذي يحل محل `getIntlayerAsync` المُهمَل"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "استخدام `localize` للروابط والتنقل حسب اللغة"
+    changes: "قراءة البيانات الوصفية باستخدام `await getIntlayer` الذي يحل محل `getIntlayerAsync` المُهمَل. استخدام `localize` للروابط والتنقل حسب اللغة"
   - version: 9.8.2
     date: 2026-11-17
     changes: "الحفاظ على الوجهات النسبية ودوال reducer الخاصة بـ params في LocalizedLink، وتجاهل النقرات مع مفاتيح التعديل في مبدّل اللغة"

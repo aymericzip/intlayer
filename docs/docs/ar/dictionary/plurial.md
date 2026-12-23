@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "محتوى الجمع: قواعد الجمع في CLDR"
 description: "عرّف صيغ الجمع حسب اللغة في Intlayer باستخدام فئات CLDR (zero وone وtwo وfew وmany وother) التي تُحسم من رقم."
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "تستخدم أمثلة JSON المفتاح `$plural` الذي يحل محل `nodeType`"
   - version: 8.8.0
     date: 2026-05-04
     changes: "بداية السجل"
@@ -84,18 +87,15 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "ar": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "zero": "لا توجد وظائف شاغرة",
             "one": "وظيفة شاغرة واحدة",
             "two": "وظيفتان شاغرتان",
@@ -109,6 +109,8 @@ export default openingsContent;
   }
 }
 ```
+
+> في ملفات `.content.json` و`.content.yaml`، يعرّف المفتاح `$plural` عقدة جمع، كما تفعل `plural()` في TypeScript. راجع [عقد المحتوى في JSON وYAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#عقد-المحتوى-في-json-وyaml).
 
 > الفئات المدعومة هي `zero` و `one` و `two` و `few` و `many` و `other`. تحتاج فقط إلى التصريح عن الفئات التي تستخدمها لغتك المستهدفة, يعود Intlayer إلى `other` عندما لا تتطابق أي فئة محددة.
 >

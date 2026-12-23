@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "फ़ाइल कंटेंट: बाहरी फ़ाइलें जोड़ें"
 description: "file() फ़ंक्शन से markdown या टेक्स्ट जैसी बाहरी फ़ाइलें Intlayer डिक्शनरी में जोड़ें, जो स्रोत फ़ाइल के साथ सिंक रहें।"
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON उदाहरण `$file` key का उपयोग करते हैं, जो `nodeType` की जगह लेती है"
   - version: 5.5.10
     date: 2025-06-29
     changes: "प्रारंभिक इतिहास"
@@ -55,12 +58,13 @@ export default myFileContent;
   "key": "my-key",
   "content": {
     "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
   },
 }
 ```
+
+> `.content.json` और `.content.yaml` फ़ाइलों में, `$file` key फ़ाइल का path रखती है, जैसे TypeScript में `file()` करता है। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
 ## React Intlayer में फ़ाइल सामग्री का उपयोग करना
 

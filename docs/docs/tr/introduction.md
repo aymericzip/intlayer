@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Intlayer'a başlayın: her framework için i18n"
 description: Intlayer'ın nasıl çalıştığını keşfedin. Uygulamanızda Intlayer tarafından kullanılan adımları görün. Farklı paketlerin ne yaptığını öğrenin.
@@ -66,8 +66,7 @@ export default componentContent;
   "key": "component-key",
   "content": {
     "myTranslatedContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World",
         "fr": "Bonjour le monde",
         "es": "Hola Mundo",

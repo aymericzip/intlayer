@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: تحسين حجم وأداء حزمة i18n
 description: قم بتقليل حجم حزمة تطبيقك عن طريق تحسين محتوى التدويل (i18n). تعلم كيفية الاستفادة من "tree shaking" والتحميل الكسول (lazy loading) للقواميس مع Intlayer.
@@ -28,10 +28,7 @@ history:
     changes: "`purge` و`minify` تعمل الآن على Next.js عبر `@intlayer/swc`، لا حاجة إلى `babel.config.js`"
   - version: 8.12.0
     date: 2026-06-24
-    changes: "سرد إضافات Babel بالترتيب المطلوب لخط المعالجة (extract → purge → minify → optimize) في الجداول المرجعية"
-  - version: 8.12.0
-    date: 2026-06-07
-    changes: "تمت إضافة `intlayerPurgeBabelPlugin` و `intlayerMinifyBabelPlugin` لـ Babel/Webpack؛ توضيح مسار الإضافات (plugin pipeline)"
+    changes: "سرد إضافات Babel بالترتيب المطلوب لخط المعالجة (extract → purge → minify → optimize) في الجداول المرجعية. تمت إضافة `intlayerPurgeBabelPlugin` و `intlayerMinifyBabelPlugin` لـ Babel/Webpack؛ توضيح مسار الإضافات (plugin pipeline)"
   - version: 8.7.0
     date: 2026-04-08
     changes: "إضافة خياري `minify` و `purge` لإعدادات البناء"
@@ -468,8 +465,7 @@ const content = useIntlayer("my-key");
 const content = useDictionary({
   key: "my-key",
   content: {
-    nodeType: "translation",
-    translation: {
+    $t: {
       en: "My title",
       ar: "عنواني",
     },

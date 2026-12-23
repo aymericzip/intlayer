@@ -298,8 +298,7 @@ export const Hero = ({ name }: { name: string }) => (
   "key": "hero",
   "content": {
     "shipYourAppInEveryLanguage": {
-      "nodeType": "translation",
-      "translation": { "en": "Ship your app in every language" }
+      "$t": { "en": "Ship your app in every language" }
     }
   }
 }

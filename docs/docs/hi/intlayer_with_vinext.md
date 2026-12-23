@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 title: "vinext i18n - Vite पर अपने Next.js ऐप का अनुवाद करने की संपूर्ण गाइड"
 description: "vinext के साथ Intlayer सेट करें, जो Vite पर Next.js API है: proxy.ts के साथ लोकेल रूटिंग, Server और Client Components, स्थानीयकृत मेटाडेटा, sitemap और Cloudflare Workers पर डिप्लॉयमेंट।"
 keywords:
@@ -427,8 +427,7 @@ export default pageContent;
   "content": {
     "getStarted": {
       "main": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "hi": "संपादित करके शुरू करें",
           "en": "Get started by editing",
           "fr": "Commencez par éditer",

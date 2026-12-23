@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 8
 title: "Paraglide куплен GT: стоит ли мигрировать в 2027 году?"
 description: "Paraglide JS теперь часть General Translation. Если вы выбрали его ради маленьких бандлов, вот как перейти на Intlayer: верните сообщения прямо в компоненты, доверьте их извлечение компилятору и отдавайте только текущую локаль."
@@ -303,8 +303,7 @@ export const Hero = ({ name }: { name: string }) => (
   "key": "hero",
   "content": {
     "shipYourAppInEveryLanguage": {
-      "nodeType": "translation",
-      "translation": { "en": "Ship your app in every language" }
+      "$t": { "en": "Ship your app in every language" }
     }
   }
 }

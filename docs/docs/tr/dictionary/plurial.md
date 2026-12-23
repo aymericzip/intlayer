@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Çoğul içerik: CLDR çoğul kuralları"
 description: "Intlayer'da CLDR kategorileriyle (zero, one, two, few, many, other) locale'e uygun çoğul biçimleri tanımlayın, bir sayıdan çözümlensin."
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON örnekleri, `nodeType` yerine geçen `$plural` anahtarını kullanıyor"
   - version: 8.8.0
     date: 2026-05-04
     changes: "Init history"
@@ -80,18 +83,15 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "tr": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} açık pozisyon",
             "other": "{{count}} açık pozisyon"
           }
@@ -101,6 +101,8 @@ export default openingsContent;
   }
 }
 ```
+
+> `.content.json` ve `.content.yaml` dosyalarında `$plural` anahtarı, TypeScript'teki `plural()` fonksiyonu gibi bir çoğul düğümü bildirir. [JSON ve YAML dosyalarında içerik düğümleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#json-ve-yaml-dosyalarında-icerik-dugumleri) bölümüne bakın.
 
 > Desteklenen kategoriler `zero`, `one`, `two`, `few`, `many`, `other`'dır. Sadece hedef dilinizin kullandığı kategorileri beyan etmeniz yeterlidir, Intlayer, belirli bir kategori eşleşmediğinde `other` kategorisine geri döner.
 >

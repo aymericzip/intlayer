@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "ابدأ مع Intlayer: i18n لأي إطار عمل"
 description: اكتشف كيف يعمل Intlayer. تعرف على الخطوات التي يستخدمها Intlayer في تطبيقك. اكتشف ما تفعله الحزم المختلفة.
@@ -66,8 +66,7 @@ export default componentContent;
   "key": "component-key",
   "content": {
     "myTranslatedContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World",
         "fr": "Bonjour le monde",
         "es": "Hola Mundo",

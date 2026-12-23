@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Zagnieżdżanie: ponowne użycie treści między słownikami"
 description: "Odwołuj się z jednego słownika do innego za pomocą węzła nest() w Intlayer, aby używać wspólnych treści bez duplikowania tłumaczeń."
@@ -18,6 +18,9 @@ slugs:
   - content
   - nesting
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Przykłady JSON używają klucza `$nest`, który zastępuje `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inicjalizacja historii"
@@ -62,8 +65,7 @@ export default myFirstDictionary;
   "key": "key-of-my-first-dictionary",
   "content": {
     "mySubContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "pl": "Cześć",
         "en": "Hello",
         "fr": "Bonjour",
@@ -101,21 +103,17 @@ export default mySecondDictionary;
   "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary",
-      },
+      "$nest": "key-of-my-first-dictionary",
     },
     "partialNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary",
-        "path": "mySubContent",
-      },
+      "$nest": "key-of-my-first-dictionary",
+      "$path": "mySubContent",
     },
   },
 }
 ```
+
+> W plikach `.content.json` i `.content.yaml` `$nest` zawiera klucz wskazanego słownika, a opcjonalny atrybut `$path` ścieżkę do wartości. Zobacz [Węzły treści w JSON i YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#wezły-tresci-w-json-i-yaml).
 
 Jako drugi parametr możesz określić ścieżkę do wartości zagnieżdżonej w ramach tej zawartości. Jeśli nie zostanie podana żadna ścieżka, zwracana jest cała zawartość wskazanego słownika.
 

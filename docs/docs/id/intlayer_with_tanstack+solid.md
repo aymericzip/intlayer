@@ -24,25 +24,16 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Menjawab awalan dan jalur yang tidak dikenal dengan status 404 yang sebenarnya"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
+    changes: "Menjawab awalan dan jalur yang tidak dikenal dengan status 404 yang sebenarnya. Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Membaca metadata dengan `await getIntlayer`, pengganti `getIntlayerAsync` yang sudah deprecated"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Gunakan `localize` untuk link dan navigasi yang dilokalkan"
+    changes: "Membaca metadata dengan `await getIntlayer`, pengganti `getIntlayerAsync` yang sudah deprecated. Gunakan `localize` untuk link dan navigasi yang dilokalkan"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Menambahkan tab Solid 2 / Solid 1 pada contoh kode"
   - version: 9.8.2
     date: 2026-11-18
-    changes: "Dokumentasikan dukungan Solid 1 dan Solid 2"
-  - version: 9.8.2
-    date: 2026-11-17
-    changes: "Pertahankan tujuan relatif dan reducer params di LocalizedLink, abaikan klik dengan tombol pengubah di pengalih bahasa"
+    changes: "Dokumentasikan dukungan Solid 1 dan Solid 2. Pertahankan tujuan relatif dan reducer params di LocalizedLink, abaikan klik dengan tombol pengubah di pengalih bahasa"
   - version: 9.4.0
     date: 2026-08-25
     changes: "Membandingkan resolusi statis, dinamis, dan dinamis dengan cache untuk kamus metadata pada fungsi head rute"

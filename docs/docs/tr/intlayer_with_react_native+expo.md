@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Expo + React Native i18n: eksiksiz çeviri rehberi"
 description: "Expo ve React Native'de Intlayer kurulumu: bileşen başına tipli içerik, cihaz dilini algılama, dil seçici ve Metro ile bundling."
@@ -340,8 +340,7 @@ export default homeScreenContent;
   "key": "home-screen",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Welcome!",
         "fr": "Bienvenue!",
         "es": "¡Bienvenido!"

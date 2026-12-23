@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerPrune Vite Eklentisi Dokümantasyonu | vite-intlayer
 description: vite-intlayer paketi için intlayerPrune eklentisinin nasıl kullanılacağını görün
@@ -98,7 +98,7 @@ Vite derlenmiş bir sözlük JSON dosyasını işlediğinde, `intlayerPrune` bun
 
 İki içerik şekli desteklenir:
 
-- **Statik sözlükler**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Alanlar `translation` içinde yerel başına budanır.
+- **Statik sözlükler**: `{ "$t": { en: {...}, fr: {...} } }`. Alanlar `$t` içinde yerel başına budanır.
 - **Dinamik (yerel başına) sözlükler**: düz `{ fieldA: ..., fieldB: ... }`. Alanlar en üst düzeyde budanır.
 
 ### 3. Edge cases

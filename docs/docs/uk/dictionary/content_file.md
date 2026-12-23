@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Файли оголошення контенту (.content.ts)"
 description: "Оголошуйте багатомовний контент у файлах .content поруч із компонентами: підтримувані формати, розширення файлів і як Intlayer їх знаходить."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Описано синтаксис `$` для вузлів контенту у файлах JSON і YAML"
   - version: 9.9.0
     date: 2026-11-25
     changes: "Посилання на посібник із валідації схемами"
@@ -27,13 +30,7 @@ history:
     changes: "Add `plural` content node type"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "Додано тип вузла контенту `html`"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Додано опції словника `location` та `schema`"
+    changes: "Додано тип вузла контенту `html`. Rename `live` import mode to `fetch` to better describe the underlying mechanism. Додано опції словника `location` та `schema`"
   - version: 7.5.13
     date: 2026-01-10
     changes: "Додано підтримку форматів файлів JSON5 та JSONC"
@@ -195,8 +192,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Український контент",
         "en": "English content",
         "en-GB": "English content (UK)",
@@ -205,8 +201,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "Немає автомобілів",
         "1": "Один автомобіль",
         "<-1": "Менше ніж мінус один автомобіль",
@@ -214,56 +209,47 @@ export default {
         ">5": "Декілька автомобілів",
         ">19": "Багато автомобілів",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "Валідація увімкнена",
         "false": "Валідація вимкнена",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "Цей допис є чернеткою",
         "published": "Цей допис опубліковано",
         "fallback": "Невідомий статус",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "Він розробник",
         "female": "Вона розробниця",
         "fallback": "Вони розробники",
       },
     },
     "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "Привіт {{name}}!",
+      "$insert": "Привіт {{name}}!",
     },
     "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
+      "$nest": "app",
     },
     "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# Приклад Markdown",
+      "$md": "# Приклад Markdown",
     },
     "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
+      "$html": "<p>Hello <strong>World</strong></p>",
     },
     "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
     "jsxContent": {
       "type": "h1",
@@ -913,16 +899,14 @@ export default {
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "uk": "Ласкаво просимо на нашу платформу",
           "en": "Welcome to Our Platform",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "uk": "Створюйте дивовижні застосунки з легкістю",
           "en": "Build amazing applications with ease",
           "fr": "Construisez des applications incroyables avec facilité"
@@ -932,6 +916,46 @@ export default {
   }
 }
 ```
+
+### Вузли контенту в JSON і YAML
+
+У файлах `.content.json` і `.content.yaml` вузол контенту є об'єктом з одним ключем `$`, назва якого відповідає функції, яку ви викликаєте в TypeScript:
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **Один ключ вузла на об'єкт.** Опції вузла задаються атрибутами `$` поруч із ним: `$variable` для `$plural` і `$select`, `$path` для `$nest`.
+- **Вузли можна вкладати.** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` є перекладеною вставкою.
+- **Кожен ключ `$` усередині `content` належить до синтаксису.** Невідомий ключ `$`, ключ вузла поруч зі звичайним полем, два ключі вузлів в одному об'єкті або атрибут на неправильному вузлі спричиняють помилку, яка вказує файл і шлях у контенті (`content.title.$t.en`).
+- **Екрануйте поля, що починаються з `$`.** Пишіть `"$$price"`, щоб оголосити поле `$price`. `$schema` у корені файлу це не стосується.
+- **Вставка залишається явною.** Рядок, що містить `{{name}}`, залишається рядком, якщо ви не обгорнете його в `$insert` або не ввімкнете `contentAutoTransformation`.
+
+> Файли у форматі v9, `{ "nodeType": "translation", "translation": { … } }`, перетворює команда `npx intlayer upgrade`. Див. [нотатки з міграції на v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/releases/v10.md#вузли-контенту-використовують-доларовии-синтаксис).
 
 ### Файл вмісту в форматі Markdown
 
@@ -1135,31 +1159,24 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            "uk": "Привіт",
-            "en": "Hi",
-            "fr": "Salut",
-            "es": "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          "uk": "Привіт",
+          "en": "Hi",
+          "fr": "Salut",
+          "es": "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "uk": "Жодних елементів не знайдено",
                 "en": "No items found",
                 "fr": "Aucun article trouvé",
@@ -1167,8 +1184,7 @@ export default {
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "uk": "Знайдено один елемент",
                 "en": "One item found",
                 "fr": "Un article trouvé",
@@ -1176,8 +1192,7 @@ export default {
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "uk": "Знайдено кілька елементів",
                 "en": "Multiple items found",
                 "fr": "Plusieurs articles trouvés",
@@ -1187,8 +1202,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "uk": "Немає дійсних даних",
             "en": "No valid data available",
             "fr": "Aucune donnée valide disponible",

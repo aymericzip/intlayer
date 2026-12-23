@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Insertion : variables dans le contenu traduit"
 description: "Insérez des valeurs dynamiques dans vos textes traduits avec le nœud insert() d'Intlayer et des {{placeholders}}, typés depuis votre déclaration."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Les exemples JSON utilisent la clé `$insert`, qui remplace `nodeType`"
   - version: 8.0.0
     date: 2026-01-18
     changes: "Décoration automatique du contenu d'insertion"
@@ -62,8 +65,7 @@ Pour configurer le contenu d'insertion dans votre projet Intlayer, créez un mod
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "Bonjour, je m'appelle {{name}} et j'ai {{age}} ans !",
+          "$insert": "Bonjour, je m'appelle {{name}} et j'ai {{age}} ans !",
         },
       },
     }
@@ -98,6 +100,8 @@ Pour configurer le contenu d'insertion dans votre projet Intlayer, créez un mod
 
   </Tab>
 </Tabs>
+
+> Dans les fichiers `.content.json` et `.content.yaml`, la clé `$insert` déclare une insertion, comme le fait `insert()` en TypeScript. Sa valeur est une string ou un nœud qui en produit une, comme `{ "$insert": { "$t": { … } } }`. Voir [Nœuds de contenu en JSON et YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md#nœuds-de-contenu-en-json-et-yaml).
 
 ## Utilisation du contenu d'insertion avec React Intlayer
 

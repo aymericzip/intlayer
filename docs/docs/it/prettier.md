@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Plugin Prettier x Oxfmt | Ordinare le traduzioni Intlayer e correggere .value
 description: "Ordina i locale di t(), plural(), enu() e select() nelle tue dichiarazioni di contenuto e aggiungi .value dove il contenuto è usato come stringa, per mantenere i tipi con l'editor visuale. Funziona con Prettier e oxfmt."
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "Aggiunta la riscrittura .value per il contenuto usato come stringa"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "Cronologia iniziale"
   - version: 9.7.1
     date: 2026-11-03
     changes: "Aggiunto l'uso con oxfmt"
@@ -267,7 +264,7 @@ Senza una chiave `fallback` o `other`, l'ultimo caso funge da fallback. Tale cas
 
 ### File `.content.json`
 
-La forma serializzata viene ordinata allo stesso modo: `{ "nodeType": "translation", "translation": { … } }`, così come i nodi `plural`, `enumeration` e `select`.
+La forma JSON viene ordinata allo stesso modo: `{ "$t": { … } }`, così come i nodi `$plural`, `$enu` e `$select`.
 
 ### Traduzioni identiche
 

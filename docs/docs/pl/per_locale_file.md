@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Pliki deklaracji treści dla każdego locale"
 description: Dowiedz się, jak deklarować zawartość per locale w Intlayer. Postępuj zgodnie z dokumentacją, aby zrozumieć różne formaty i przypadki użycia.
@@ -94,8 +94,7 @@ module.exports = helloWorldContent;
   "key": "hello-world",
   "content": {
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Title of my component",
         "es": "Título de mi componente"
       }
@@ -220,8 +219,7 @@ export default helloWorldContent;
   "key": "hello-world",
   "content": {
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Titre de mon composant",
         "es": "Título de mi componente"
       }

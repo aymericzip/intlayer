@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "Можно ли комбинировать типы узлов? (напр. несколько множественных чисел в одном предложении)"
 description: "Как комбинировать типы узлов и выражать несколько независимых переменных множественного числа в одном предложении с помощью insert() или вложенного plural() в Intlayer."
@@ -94,32 +94,26 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ru": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} в {{folders}}"
+          "$insert": "{{files}} в {{folders}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ru": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} файл",
             "few": "{{count}} файла",
             "many": "{{count}} файлов"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -127,19 +121,16 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ru": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} папка",
             "few": "{{count}} папки",
             "many": "{{count}} папок"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

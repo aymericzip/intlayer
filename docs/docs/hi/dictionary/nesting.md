@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "नेस्टिंग: डिक्शनरी के बीच कंटेंट दोबारा उपयोग करें"
 description: "Intlayer के nest() नोड से एक डिक्शनरी से दूसरी को संदर्भित करें, ताकि अनुवाद दोहराए बिना साझा कंटेंट दोबारा इस्तेमाल हो।"
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - nesting
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON उदाहरण `$nest` key का उपयोग करते हैं, जो `nodeType` की जगह लेती है"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "प्रारंभिक इतिहास"
 author: aymericzip
 ---
 
@@ -94,21 +101,17 @@ export default myNestingContent;
   "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary"
-      }
+      "$nest": "key-of-my-first-dictionary"
     },
     "partialNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary",
-        "path": "subContent.contentNumber"
-      }
+      "$nest": "key-of-my-first-dictionary",
+      "$path": "subContent.contentNumber"
     }
   }
 }
 ```
+
+> `.content.json` और `.content.yaml` फ़ाइलों में, `$nest` संदर्भित dictionary की key रखता है, और वैकल्पिक `$path` attribute value का path रखता है। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
 दूसरे पैरामीटर के रूप में, आप उस content के भीतर किसी nested value का पथ निर्दिष्ट कर सकते हैं। जब कोई पथ प्रदान नहीं किया जाता है, तो संदर्भित dictionary की संपूर्ण content वापस की जाती है।
 

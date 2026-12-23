@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 5
 title: CLI, שדרוג חבילות Intlayer
-description: למד כיצד להשתמש בפקודת upgrade של Intlayer CLI כדי להציג את כל חבילות Intlayer בפרויקט או במונוריפו שלך ולשדרג אותן לגרסה העדכנית ביותר.
+description: למד כיצד להשתמש בפקודת upgrade של Intlayer CLI כדי לשדרג את כל חבילות Intlayer בפרויקט או במונוריפו שלך, ולהעביר את התצורה ואת קבצי התוכן שלו.
 keywords:
   - CLI
   - Upgrade
@@ -22,8 +22,8 @@ slugs:
   - upgrade
 history:
   - version: 10.0.0
-    date: 2026-12-19
-    changes: "העברת קבצי תצורה ל-v10"
+    date: 2026-12-23
+    changes: "הסרת חבילות Intlayer שהוצאו משימוש. המרת קבצי הצהרת התוכן לתחביר `$`. העברת קבצי תצורה ל-v10"
   - version: 9.8.1
     date: 2026-11-13
     changes: "התקנה ורישום של תוספי lint / Prettier, רענון רשומות שרת ה-MCP"
@@ -51,14 +51,14 @@ pnpm intlayer upgrade
 bun x intlayer upgrade
 ```
 
-הפקודה `upgrade` מציגה את חבילות Intlayer המוצהרות בכל `package.json` בפרויקט שלכם, כולל workspaces של monorepo, ומשדרגת אותן לגרסה האחרונה שפורסמה: אינטגרציות framework, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` וכל שאר חבילות `@intlayer/*`. לאחר מכן היא מעבירה את קבצי התצורה ומעדכנת את הכלים שסביבם.
+הפקודה `upgrade` מציגה את חבילות Intlayer המוצהרות בכל `package.json` בפרויקט שלכם, כולל workspaces של monorepo, ומשדרגת אותן לגרסה האחרונה שפורסמה: אינטגרציות framework, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` וכל שאר חבילות `@intlayer/*`. לאחר מכן היא מעבירה את קבצי התצורה ואת קבצי הצהרת התוכן, ומעדכנת את הכלים שסביבם.
 
-> **משדרגים מ-v9 ל-v10?** הריצו `npx intlayer@latest upgrade`. ללא `@latest` רץ ה-CLI של v9 המותקן, והוא לא מעביר את התצורה. ראו את [הערות המיגרציה ל-v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md#מיגרציה-בפקודה-אחת).
+> **משדרגים מ-v9 ל-v10?** הריצו `npx intlayer@latest upgrade`. ללא `@latest` רץ ה-CLI של v9 המותקן, והוא לא מעביר את התצורה ולא את קבצי התוכן. ראו את [הערות המיגרציה ל-v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md#מיגרציה-בפקודה-אחת).
 
 ## ארגומנטים:
 
 - `--project-root [projectRoot]` - אופציונלי. ספריית השורש של הפרויקט. כברירת מחדל, הפקודה מתחילה מה-`package.json` הקרוב ביותר מעל ספריית העבודה הנוכחית.
-- `--dry-run` - אופציונלי. מציג את החבילות עם גרסת היעד שלהן, ואת מפתחות התצורה להעברה, בלי לשנות אף קובץ.
+- `--dry-run` - אופציונלי. מציג את החבילות עם גרסת היעד שלהן, את מפתחות התצורה ואת קבצי התוכן להעברה, בלי לשנות אף קובץ.
 - `--tag <tag>` - אופציונלי. תגית ה-dist-tag של npm לשדרוג אליה (למשל `canary`). ברירת המחדל היא `latest`.
 - `--no-eslint` - אופציונלי. לא מתקין ולא רושם את כללי ה-lint של Intlayer.
 - `--no-prettier` - אופציונלי. לא מתקין ולא רושם את תוסף ה-Prettier של Intlayer.
@@ -67,7 +67,7 @@ bun x intlayer upgrade
 
 1. **מציגה את חבילות Intlayer** - סורקת כל `package.json` בפרויקט (מדלגת על `node_modules` ותוצרי בנייה) עבור תלויות ותלויות פיתוח מסוג `intlayer`, `@intlayer/*`, `*-intlayer` ו-`intlayer-*`.
 2. **מאחזרת את גרסת היעד** - קוראת ממאגר npm את הגרסה של תגית ה-dist-tag שנבחרה (`latest` כברירת מחדל) עבור כל חבילה.
-3. **משכתבת את טווחי הגרסאות** - מעדכנת כל טווח גרסאות מיושן ישירות בקובץ, תוך שמירה על האופרטור שלו (`^`, `~` או ללא) ועל ההזחה (indentation) של הקובץ.
+3. **משכתבת את טווחי הגרסאות** - מעדכנת כל טווח גרסאות מיושן ישירות בקובץ, תוך שמירה על האופרטור שלו (`^`, `~` או ללא) ועל ההזחה (indentation) של הקובץ. חבילות שכבר אינן חלק מ-Intlayer, כמו `@intlayer/dictionaries-entry`, `@intlayer/chokidar` או `intlayer-cli`, מוסרות מ-`package.json`: `intlayer` כבר כולל את מה שהן סיפקו.
 4. **מתקינה בפעם אחת** - מריצה התקנה יחידה משורש סביבת העבודה (הספרייה הקרובה ביותר עם קובץ נעילה lockfile), באמצעות מנהל החבילות שמחזיק בקובץ הנעילה:
 
 | קובץ נעילה                       | פקודה          |
@@ -82,8 +82,9 @@ bun x intlayer upgrade
 טווחים שאינם מצביעים על ה-registry, כגון `workspace:*`, `file:`, `link:`, `catalog:` או כתובות URL של git, לעולם אינם משתנים.
 
 5. **קבצי תצורה** - מעבירה את קובץ ה-`intlayer.config.*` או ה-`.intlayerrc` של הפרויקט ושל כל workspace למפתחות הנוכחיים, כמו [`intlayer config migrate`](<https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/configuration.md#העברת-תצורה-(migrate-configuration)>).
-6. **תוספי lint ו-Prettier** - כשהפרויקט משתמש ב-ESLint / oxlint ל-lint או ב-Prettier לעיצוב, מתקינה את `eslint-plugin-intlayer` / `prettier-plugin-intlayer` אם חסרים ורושמת אותם: `...intlayer.configs.recommended` ב-flat config של ESLint, הכללים ב-`.oxlintrc.json` והתוסף בתצורת Prettier (JSON, YAML, JavaScript או TypeScript). עבור תצורה שאת מבנה שלה אי אפשר לערוך בבטחה, מוצג snippet להדבקה.
-7. **שרת MCP** - מפנה את רשומות Intlayer MCP מסוג stdio בפרויקט (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) אל `@intlayer/mcp@<tag>`, כדי ש-`npx` יפעיל את השרת המשודרג ולא עותק שמור במטמון.
+6. **הצהרות תוכן** - ממירה את צומתי התוכן של כל קובץ `.content.json`, `.jsonc`, `.json5`, `.yaml` ו-`.yml` שכללי התוכן שלכם קוראים, מצורת ה-`nodeType` של v9 ל[תחביר `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md#צמתי-התוכן-משתמשים-בתחביר-הדולר): `{ "nodeType": "translation", "translation": { … } }` הופך ל-`{ "$t": { … } }`. ההערות וסדר המפתחות נשמרים. אובייקטים שנכתבו ידנית עם `nodeType` בקובץ `.content.ts` או `.content.js` מוצגים ברשימה עם הקובץ והשורה שלהם, ולא נכתבים מחדש: החליפו אותם בפונקציה המתאימה (`t()`, `enu()`…). קבצים שכבר כתובים בתחביר `$` נשארים ללא שינוי.
+7. **תוספי lint ו-Prettier** - כשהפרויקט משתמש ב-ESLint / oxlint ל-lint או ב-Prettier לעיצוב, מתקינה את `eslint-plugin-intlayer` / `prettier-plugin-intlayer` אם חסרים ורושמת אותם: `...intlayer.configs.recommended` ב-flat config של ESLint, הכללים ב-`.oxlintrc.json` והתוסף בתצורת Prettier (JSON, YAML, JavaScript או TypeScript). עבור תצורה שאת מבנה שלה אי אפשר לערוך בבטחה, מוצג snippet להדבקה.
+8. **שרת MCP** - מפנה את רשומות Intlayer MCP מסוג stdio בפרויקט (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) אל `@intlayer/mcp@<tag>`, כדי ש-`npx` יפעיל את השרת המשודרג ולא עותק שמור במטמון.
 
 ## דוגמאות:
 
@@ -140,5 +141,6 @@ Running bun install...
 ## הערות:
 
 - הרץ את הפקודה משורש המאגר שלך כדי לשדרג כל סביבת עבודה. הרץ אותה מתוך סביבת עבודה כדי לשדרג את אותה סביבה בלבד.
+- אם הקוד שלך מייבא ישירות חבילה שהוצאה משימוש, עדכן את ה-import הזה: החבילה מוסרת בלי לבדוק את קבצי המקור שלך.
 - חבילות שלא ניתן לאחזר את גרסתן (מצב לא מקוון, חבילה פרטית או שטרם פורסמה) יירשמו ויישארו ללא שינוי.
 - אם ההתקנה נכשלת, טווחי הגרסאות המשודרגים נשמרים ב-`package.json`. הרץ את פקודת ההתקנה של מנהל החבילות שלך באופן ידני.

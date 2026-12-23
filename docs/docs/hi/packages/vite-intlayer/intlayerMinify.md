@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerMinify Vite प्लगइन दस्तावेज़ | vite-intlayer
 description: Vite प्लगइन जो संकलित Intlayer शब्दकोश JSON फ़ाइलों को छोटा (minify) करता है और बंडल आकार को कम करने के लिए वैकल्पिक रूप से सामग्री फ़ील्ड नामों को विकृत (mangle) करता है।
@@ -83,7 +83,7 @@ export default defineConfig({
 
 संगत स्रोत-फ़ाइल प्रॉपर्टी एक्सेस को `intlayerOptimize` के अंदर Babel पास द्वारा बदल दिया जाता है, इसलिए रनटाइम व्यवहार अपरिवर्तित रहता है।
 
-आंतरिक Intlayer फ़ील्ड (`nodeType`, `translation`, आदि) का नाम कभी नहीं बदला जाता है।
+Node keys और attributes (`$t`, `$plural`, `$variable`, आदि) का नाम कभी नहीं बदला जाता है।
 
 ## सीमांत-मामला शब्दकोश
 

@@ -22,10 +22,7 @@ applicationShowcase: https://vite-vanilla.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`。使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "使用 `localize` 实现本地化链接和导航"
@@ -341,8 +338,7 @@ export default appContent;
   "content": {
     "title": "Vite + Vanilla",
     "viteLogoLabel": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "Vite 标志",
         "en": "Vite Logo",
         "fr": "Logo Vite",
@@ -350,10 +346,8 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "insertion",
-      "insertion": {
-        "nodeType": "translation",
-        "translation": {
+      "$insert": {
+        "$t": {
           "zh": "计数是 {{count}}",
           "en": "count is {{count}}",
           "fr": "le compte est {{count}}",
@@ -362,8 +356,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "点击 Vite 标志以了解更多信息",
         "en": "Click on the Vite logo to learn more",
         "fr": "Cliquez sur le logo Vite pour en savoir plus",

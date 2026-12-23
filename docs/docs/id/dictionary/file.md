@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Konten file: sematkan file eksternal"
 description: "Sematkan file eksternal seperti markdown atau teks ke kamus Intlayer dengan fungsi file(), tetap sinkron dengan file sumber."
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Contoh JSON menggunakan kunci `$file`, yang menggantikan `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inisialisasi riwayat"
@@ -55,12 +58,13 @@ export default myFileContent;
   "key": "my-key",
   "content": {
     "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
   },
 }
 ```
+
+> Di file `.content.json` dan `.content.yaml`, kunci `$file` berisi path file, seperti `file()` di TypeScript. Lihat [Node konten di JSON dan YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#node-konten-di-json-dan-yaml).
 
 ## Menggunakan Konten File di React Intlayer
 

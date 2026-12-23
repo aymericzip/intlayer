@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "i18n no Expo + React Native: guia completo de tradução"
 description: "Configure o Intlayer no Expo e React Native: conteúdo tipado por componente, detecção do idioma do dispositivo, seletor de idioma e bundling com Metro."
@@ -340,8 +340,7 @@ export default homeScreenContent;
   "key": "home-screen",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Welcome!",
         "fr": "Bienvenue!",
         "es": "¡Bienvenido!"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-31
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vanilla JS i18n - 翻译你的应用的完整指南"
 description: "在不使用框架的原生 JavaScript 中配置 Intlayer：翻译静态 HTML 页面、切换语言并保持内容类型安全。"
@@ -313,8 +313,7 @@ export default appContent;
   "content": {
     "title": "Vite + Vanilla",
     "viteLogoLabel": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "Vite Logo",
         "en": "Vite Logo",
         "fr": "Logo Vite",
@@ -322,10 +321,8 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "insertion",
-      "insertion": {
-        "nodeType": "translation",
-        "translation": {
+      "$insert": {
+        "$t": {
           "zh": "计数为 {{count}}",
           "en": "count is {{count}}",
           "fr": "le compte est {{count}}",
@@ -334,8 +331,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "单击 Vite 徽标以了解更多信息",
         "en": "Click on the Vite logo to learn more",
         "fr": "Cliquez sur le logo Vite pour en savoir plus",

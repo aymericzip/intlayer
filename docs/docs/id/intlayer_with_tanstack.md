@@ -23,16 +23,10 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Menjawab awalan dan jalur yang tidak dikenal dengan status 404 yang sebenarnya"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
+    changes: "Menjawab awalan dan jalur yang tidak dikenal dengan status 404 yang sebenarnya. Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Membaca metadata dengan `await getIntlayer`, pengganti `getIntlayerAsync` yang sudah deprecated"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Gunakan `localize` untuk link dan navigasi yang dilokalkan"
+    changes: "Membaca metadata dengan `await getIntlayer`, pengganti `getIntlayerAsync` yang sudah deprecated. Gunakan `localize` untuk link dan navigasi yang dilokalkan"
   - version: 9.8.2
     date: 2026-11-17
     changes: "Pertahankan tujuan relatif dan reducer params di LocalizedLink, abaikan klik dengan tombol pengubah di pengalih bahasa"

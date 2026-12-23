@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "열거형: 수량에 따른 메시지"
 description: "Intlayer 열거형으로 숫자나 범위에 따라 다른 콘텐츠를 표시합니다. enu() 노드와 '<-1', '>5' 같은 조건을 사용합니다."
@@ -18,6 +18,9 @@ slugs:
   - content
   - enumeration
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 예제에서 `nodeType`을 대체하는 `$enu` 키 사용"
   - version: 5.5.10
     date: 2025-06-29
     changes: "초기 이력"
@@ -64,8 +67,7 @@ export default carEnumeration;
   "key": "car-count",
   "content": {
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "마이너스 1대 미만의 자동차",
         "-1": "마이너스 한 대",
         "0": "자동차 없음",
@@ -78,6 +80,8 @@ export default carEnumeration;
   }
 }
 ```
+
+> `.content.json` 및 `.content.yaml` 파일에서는 TypeScript의 `enu()`처럼 `$enu` 키로 열거형을 선언합니다. [JSON 및 YAML의 콘텐츠 노드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#json-및-yaml의-콘텐츠-노드)를 참조하세요.
 
 이 예제에서 `enu`는 다양한 조건을 특정 콘텐츠에 매핑합니다. React 컴포넌트에서 사용할 때, Intlayer는 주어진 변수에 따라 적절한 콘텐츠를 자동으로 선택할 수 있습니다.
 

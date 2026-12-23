@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "React에서 컴포넌트별 i18n과 중앙 집중식 i18n"
 description: React에서의 국제화 전략을 심층적으로 탐구하며 중앙집중식, 키별, 컴포넌트별 접근법을 비교하고 Intlayer를 소개합니다.
@@ -214,8 +214,7 @@ export const MyComponent = () => {
   const content = useDictionary({
     key: "my-key",
     content: {
-      nodeType: "translation",
-      translation: {
+      $t: {
         en: { title: "내 제목" },
         fr: { title: "내 제목" },
       },

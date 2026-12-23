@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: automatyczne tłumaczenie brakujących treści"
 description: "Użyj auto fill w Intlayer, aby wygenerować brakujące tłumaczenia z locale źródłowego i zapisać je w odpowiednich plikach treści."
@@ -25,10 +25,7 @@ history:
     changes: "Zmiana nazwy `autoFill` na `fill` oraz aktualizacja zachowania"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "Dodanie konfiguracji globalnej"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "Dodanie zmiennej `{{fileName}}`"
+    changes: "Dodanie konfiguracji globalnej. Dodanie zmiennej `{{fileName}}`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inicjalizacja historii"
@@ -148,8 +145,7 @@ Intlayer automatycznie wygeneruje pochodny plik deklaracji w `src/components/exa
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Chèn: biến trong nội dung đã dịch"
 description: "Chèn giá trị động vào chuỗi đã dịch với node insert() của Intlayer và {{placeholder}}, được định kiểu từ khai báo nội dung."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Các ví dụ JSON dùng key `$insert`, thay thế cho `nodeType`"
   - version: 8.0.0
     date: 2026-01-18
     changes: "Tự động trang trí nội dung chèn"
@@ -62,8 +65,7 @@ Khi tích hợp với React Intlayer hoặc Next Intlayer, bạn chỉ cần cun
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "Xin chào, tôi tên là {{name}} và tôi {{age}} tuổi!",
+          "$insert": "Xin chào, tôi tên là {{name}} và tôi {{age}} tuổi!",
         },
       },
     }
@@ -98,6 +100,8 @@ Khi tích hợp với React Intlayer hoặc Next Intlayer, bạn chỉ cần cun
 
   </Tab>
 </Tabs>
+
+> Trong các file `.content.json` và `.content.yaml`, key `$insert` khai báo một nội dung chèn, giống như `insert()` trong TypeScript. Giá trị của nó là một chuỗi hoặc một nút tạo ra chuỗi, chẳng hạn `{ "$insert": { "$t": { … } } }`. Xem [Các nút nội dung trong JSON và YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md#cac-nut-noi-dung-trong-json-va-yaml).
 
 ## Sử dụng Nội dung Chèn với React Intlayer
 

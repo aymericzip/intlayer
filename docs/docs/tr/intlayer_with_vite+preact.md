@@ -20,10 +20,7 @@ applicationShowcase: https://vite-preact.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "`importMode: 'dynamic'` için gereken kök `<Suspense>` belgelendi"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
+    changes: "`importMode: 'dynamic'` için gereken kök `<Suspense>` belgelendi. `contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Yerelleştirilmiş linkler ve navigasyon için `localize` kullanımı"
@@ -341,48 +338,42 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite logo",
         "fr": "Logo Vite",
         "es": "Logo Vite"
       }
     },
     "preactLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Preact logo",
         "fr": "Logo Preact",
         "es": "Logo Preact"
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite + Preact",
         "fr": "Vite + Preact",
         "es": "Vite + Preact"
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "count is ",
         "fr": "le compte est ",
         "es": "el recuento es "
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Edit src/app.tsx and save to test HMR",
         "fr": "Éditez src/app.tsx et enregistrez pour tester HMR",
         "es": "Edita src/app.tsx y guarda para probar HMR"
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite and Preact logos to learn more",
         "fr": "Cliquez sur les logos Vite et Preact pour en savoir plus",
         "es": "Haga clic en los logotipos de Vite y Preact para obtener más información"

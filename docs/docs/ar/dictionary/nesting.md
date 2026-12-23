@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "التداخل: إعادة استخدام المحتوى بين القواميس"
 description: "أشر من قاموس إلى آخر باستخدام العقدة nest() في Intlayer لإعادة استخدام المحتوى المشترك دون تكرار الترجمات."
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - nesting
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "تستخدم أمثلة JSON المفتاح `$nest` الذي يحل محل `nodeType`"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "بداية السجل"
 author: aymericzip
 ---
 
@@ -94,21 +101,17 @@ export default myNestingContent;
   "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary"
-      }
+      "$nest": "key-of-my-first-dictionary"
     },
     "partialNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary",
-        "path": "subContent.contentNumber"
-      }
+      "$nest": "key-of-my-first-dictionary",
+      "$path": "subContent.contentNumber"
     }
   }
 }
 ```
+
+> في ملفات `.content.json` و`.content.yaml`، يحمل `$nest` مفتاح القاموس المُشار إليه، وتحمل السمة الاختيارية `$path` مسار القيمة. راجع [عقد المحتوى في JSON وYAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#عقد-المحتوى-في-json-وyaml).
 
 كمعامل ثانٍ، يمكنك تحديد المسار إلى قيمة متداخلة داخل هذا المحتوى. عندما لا يتم توفير مسار، يتم إرجاع محتوى القاموس المرجعي بالكامل.
 

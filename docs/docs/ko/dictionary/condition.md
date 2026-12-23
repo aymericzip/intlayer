@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer의 조건부 콘텐츠"
 description: "Intlayer의 cond() 노드로 불리언 조건에 따라 다른 콘텐츠를 표시합니다. 한 번 선언하고 렌더링 시 해석됩니다."
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - condition
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 예제에서 `nodeType`을 대체하는 `$cond` 키 사용"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "초기 이력"
 author: aymericzip
 ---
 
@@ -53,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "조건이 참일 때의 콘텐츠",
         "false": "조건이 거짓일 때의 콘텐츠",
         "fallback": "조건이 실패했을 때의 콘텐츠", // 선택 사항
@@ -63,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> `.content.json` 및 `.content.yaml` 파일에서는 TypeScript의 `cond()`처럼 `$cond` 키로 조건을 선언합니다. [JSON 및 YAML의 콘텐츠 노드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#json-및-yaml의-콘텐츠-노드)를 참조하세요.
 
 > fallback이 선언되지 않은 경우, 조건이 유효하지 않을 때 마지막으로 선언된 키가 fallback으로 사용됩니다.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "节点类型可以组合吗？（例如一句话中包含多个复数）"
 description: "如何在 Intlayer 中通过组合节点类型，使用 insert() 或嵌套 plural() 在一句话中表达多个独立的复数变量。"
@@ -90,30 +90,24 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": {
-          "nodeType": "insertion",
-          "insertion": "{{folders}} 中的 {{files}}"
+          "$insert": "{{folders}} 中的 {{files}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} 个文件"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -121,17 +115,14 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} 个文件夹"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 title: "vinext i18n - Panduan lengkap menerjemahkan aplikasi Next.js Anda di Vite"
 description: "Siapkan Intlayer dengan vinext, API Next.js di atas Vite: routing berdasarkan bahasa dengan proxy.ts, Server dan Client Components, metadata terlokalisasi, sitemap, dan deployment ke Cloudflare Workers."
 keywords:
@@ -427,8 +427,7 @@ export default pageContent;
   "content": {
     "getStarted": {
       "main": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "id": "Mulai dengan mengedit",
           "en": "Get started by editing",
           "fr": "Commencez par éditer",

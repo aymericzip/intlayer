@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "複数形コンテンツ：CLDR の複数形ルール"
 description: "Intlayer でロケールに応じた複数形を CLDR カテゴリー（zero、one、two、few、many、other）で宣言し、数値から解決します。"
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON の例で `nodeType` に代わる `$plural` キーを使用"
   - version: 8.8.0
     date: 2026-05-04
     changes: "Init history"
@@ -79,18 +82,15 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "ja": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} 件の求人"
           }
         }
@@ -99,6 +99,8 @@ export default openingsContent;
   }
 }
 ```
+
+> `.content.json` および `.content.yaml` ファイルでは、TypeScript の `plural()` と同じように、`$plural` キーで複数形ノードを宣言します。[JSON と YAML のコンテンツノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#json-と-yaml-のコンテンツノード)を参照してください。
 
 > サポートされているカテゴリは `zero`、`one`、`two`、`few`、`many`、`other` です。ターゲット言語が使用するカテゴリのみを宣言すればよく、特定のカテゴリが一致しない場合、Intlayerは `other` にフォールバックします。
 >

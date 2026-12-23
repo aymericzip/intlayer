@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: תוסף Prettier x Oxfmt | מיון תרגומי Intlayer ותיקון .value
 description: "מיינו את ה-locales של t(), plural(), enu() ו-select() בהצהרות התוכן, והוסיפו .value היכן שתוכן משמש כמחרוזת כדי שהטיפוסים יישארו תקינים עם העורך הוויזואלי. עובד עם Prettier ו-oxfmt."
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "נוספה הוספת .value לתוכן שמשמש כמחרוזת"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "היסטוריה ראשונית"
   - version: 9.7.1
     date: 2026-11-03
     changes: "הוספת שימוש עם oxfmt"
@@ -267,7 +264,7 @@ select({
 
 ### קובצי `.content.json`
 
-המבנה הסדרתי (serialized) ממוין באותו אופן: `{ "nodeType": "translation", "translation": { … } }`, כמו גם צומתי `plural`, `enumeration` ו-`select`.
+מבנה ה-JSON ממוין באותו אופן: `{ "$t": { … } }`, כמו גם צומתי `$plural`, `$enu` ו-`$select`.
 
 ### תרגומים זהים
 

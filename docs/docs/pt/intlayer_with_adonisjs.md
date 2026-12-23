@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "AdonisJS i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no AdonisJS: detecte o locale por requisição com middleware, traduza respostas de API e views, e mantenha o conteúdo tipado."
@@ -181,8 +181,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "pt": "Exemplo de conteúdo retornado em português",

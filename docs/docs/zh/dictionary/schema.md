@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "使用 Schema 校验字典 (Zod)"
 description: "在 intlayer.config.ts 中声明 Zod schema 并将其关联到字典，在构建时校验每个 locale，并在编辑器中为内容提供类型。"
@@ -136,16 +136,14 @@ export default aboutMetadataContent;
   "schema": "seo-metadata",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "About us | Our story",
         "fr": "À propos | Notre histoire",
         "es": "Sobre nosotros | Nuestra historia",
       },
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Discover the team, the mission and the values behind our product.",
         "fr": "Découvrez l'équipe, la mission et les valeurs derrière notre produit.",
         "es": "Descubre el equipo, la misión y los valores detrás de nuestro producto.",

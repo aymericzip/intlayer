@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "אופטימיזציית גודל ה-Bundle וביצועי i18n"
 description: "הפחיתו את גודל ה-bundle של האפליקציה על ידי אופטימיזציה של תוכן בינאום (i18n). למדו כיצד למנף tree shaking וטעינה עצלה (lazy loading) עבור מילונים עם Intlayer."
@@ -28,10 +28,7 @@ history:
     changes: "`purge` ו-`minify` פועלים כעת ב-Next.js דרך `@intlayer/swc`, ללא צורך ב-`babel.config.js`"
   - version: 8.12.0
     date: 2026-06-24
-    changes: "פירוט תוספי Babel לפי סדר צינור העבודה הנדרש (extract ← purge ← minify ← optimize) בטבלאות העיון"
-  - version: 8.12.0
-    date: 2026-06-07
-    changes: "הוספת `intlayerPurgeBabelPlugin` ו-`intlayerMinifyBabelPlugin` עבור Babel/Webpack; הבהרת צינור התוספים"
+    changes: "פירוט תוספי Babel לפי סדר צינור העבודה הנדרש (extract ← purge ← minify ← optimize) בטבלאות העיון. הוספת `intlayerPurgeBabelPlugin` ו-`intlayerMinifyBabelPlugin` עבור Babel/Webpack; הבהרת צינור התוספים"
   - version: 8.7.0
     date: 2026-04-08
     changes: "הוספת אפשרויות `minify` ו-`purge` להגדרות הבנייה"
@@ -468,8 +465,7 @@ const content = useIntlayer("my-key");
 const content = useDictionary({
   key: "my-key",
   content: {
-    nodeType: "translation",
-    translation: {
+    $t: {
       en: "My title",
       fr: "Mon titre",
     },

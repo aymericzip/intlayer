@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Elysia i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדירו את Intlayer ב-Elysia: זהו את השפה (locale) לכל בקשה באמצעות התוסף, תרגמו תגובות API ושמרו על טיפוסיות מלאה ב-Bun."
@@ -22,10 +22,7 @@ history:
     changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.4.0
     date: 2026-08-24
-    changes: "התאמת המדריך לתבנית Elysia (הגדרת טיפוסיות להקשר, הגדרת Bun, סקריפטים)"
-  - version: 9.4.0
-    date: 2026-08-23
-    changes: "אתחול תוסף Elysia"
+    changes: "התאמת המדריך לתבנית Elysia (הגדרת טיפוסיות להקשר, הגדרת Bun, סקריפטים). אתחול תוסף Elysia"
 author: aymericzip
 ---
 
@@ -162,8 +159,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "es": "Ejemplo de contenido devuelto en español"

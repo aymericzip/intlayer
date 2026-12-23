@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Nội dung file: nhúng file bên ngoài"
 description: "Nhúng file bên ngoài như markdown hoặc văn bản vào từ điển Intlayer bằng hàm file(), luôn đồng bộ với file nguồn."
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Các ví dụ JSON dùng key `$file`, thay thế cho `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Khởi tạo lịch sử"
@@ -55,12 +58,13 @@ export default myFileContent;
   "key": "my-key",
   "content": {
     "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
   },
 }
 ```
+
+> Trong các file `.content.json` và `.content.yaml`, key `$file` chứa đường dẫn của file, giống như `file()` trong TypeScript. Xem [Các nút nội dung trong JSON và YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md#cac-nut-noi-dung-trong-json-va-yaml).
 
 ## Sử dụng Nội dung Tệp trong React Intlayer
 

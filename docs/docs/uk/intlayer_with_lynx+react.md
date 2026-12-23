@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 3
 title: "Lynx + React i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у мобільному застосунку Lynx і React: типізований контент за компонентами, визначення мови пристрою та перемикач мови."
@@ -307,8 +307,7 @@ export default appContent;
   "content": {
     "title": "React",
     "subtitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "на Lynx",
         "en": "on Lynx",
         "uk": "на Lynx",
@@ -317,8 +316,7 @@ export default appContent;
       }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Торкніться логотипа та розважайтеся!",
         "en": "Tap the logo and have fun!",
         "fr": "Appuyez sur le logo et amusez-vous!",
@@ -327,8 +325,7 @@ export default appContent;
     },
     "hint": [
       {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "uk": "Редагувати",
           "en": "Edit",
           "fr": "Modifier",
@@ -337,8 +334,7 @@ export default appContent;
       },
       " src/App.tsx ",
       {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "uk": "щоб побачити оновлення!",
           "en": "to see updates!",
           "fr": "pour voir les mises à jour!",

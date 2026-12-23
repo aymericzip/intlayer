@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "AdonisJS i18n - 翻译你的应用的完整指南"
 description: "在 AdonisJS 中配置 Intlayer：通过中间件按请求检测语言，翻译 API 响应和视图，并保持内容类型安全。"
@@ -181,8 +181,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "zh": "中文返回内容示例",

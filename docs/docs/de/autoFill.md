@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: fehlende Inhalte automatisch übersetzen"
 description: "Nutzen Sie Intlayer Auto Fill, um fehlende Übersetzungen aus Ihrer Ausgangssprache zu erzeugen und in die richtigen Inhaltsdateien zu schreiben."
@@ -22,10 +22,7 @@ history:
     changes: "`dictionary.fill` durch das `fill` der Inhaltsregeln ersetzt. Nachrichtendateien (next-intl, i18next…) werden ebenfalls gefüllt"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "Globale Konfiguration hinzugefügt"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "Variable `{{fileName}}` hinzugefügt"
+    changes: "Globale Konfiguration hinzugefügt. Variable `{{fileName}}` hinzugefügt"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Historie initialisiert"
@@ -147,8 +144,7 @@ Intlayer generiert automatisch die abgeleitete Deklarationsdatei unter `src/comp
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

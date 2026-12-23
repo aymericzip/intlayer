@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer の性別に応じたコンテンツ"
 description: "Intlayer の gender() ノードで読み手の性別にメッセージを合わせます。男性、女性、デフォルトのバリエーションを一か所で宣言。"
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON の例で `nodeType` に代わる `$gender` キーを使用"
   - version: 5.7.2
     date: 2025-07-27
     changes: "性別に基づくコンテンツの導入"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "男性ユーザー向けのコンテンツ",
         "female": "女性ユーザー向けのコンテンツ",
         "fallback": "性別が指定されていない場合のコンテンツ", // オプション
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> `.content.json` および `.content.yaml` ファイルでは、TypeScript の `gender()` と同じように、`$gender` キーで性別ノードを宣言します。[JSON と YAML のコンテンツノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#json-と-yaml-のコンテンツノード)を参照してください。
 
 > フォールバックが宣言されていない場合、性別が指定されていないか、定義された性別に一致しない場合は、最後に宣言されたキーがフォールバックとして使用されます。
 

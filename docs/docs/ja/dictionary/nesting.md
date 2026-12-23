@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "ネスト：辞書間でコンテンツを再利用"
 description: "Intlayer の nest() ノードで辞書から別の辞書を参照し、翻訳を重複させずに共通コンテンツを再利用します。"
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - nesting
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON の例で `nodeType` に代わる `$nest` キーを使用"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "履歴の初期化"
 author: aymericzip
 ---
 
@@ -94,21 +101,17 @@ export default myNestingContent;
   "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary"
-      }
+      "$nest": "key-of-my-first-dictionary"
     },
     "partialNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary",
-        "path": "subContent.contentNumber"
-      }
+      "$nest": "key-of-my-first-dictionary",
+      "$path": "subContent.contentNumber"
     }
   }
 }
 ```
+
+> `.content.json` および `.content.yaml` ファイルでは、`$nest` に参照する辞書のキーを、省略可能な `$path` 属性に値のパスを指定します。[JSON と YAML のコンテンツノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#json-と-yaml-のコンテンツノード)を参照してください。
 
 2番目のパラメーターとして、そのコンテンツ内のネストされた値へのパスを指定できます。パスが指定されない場合、参照された辞書のコンテンツ全体が返されます。
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "תוכן מותנה ב-Intlayer"
 description: "הצג תוכן שונה על בסיס תנאי בוליאני באמצעות צומת cond() של Intlayer, המוגדר פעם אחת ומפוענח בזמן רינדור."
@@ -18,6 +18,9 @@ slugs:
   - content
   - condition
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "דוגמאות ה-JSON משתמשות במפתח `$cond`, שמחליף את `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "היסטוריה ראשונית"
@@ -57,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "my content when it's true",
         "false": "my content when it's false",
         "fallback": "my content when the condition fails", // אופציונלי
@@ -67,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> בקבצי `.content.json` ו-`.content.yaml`, המפתח `$cond` מצהיר על תנאי, כפי ש-`cond()` עושה ב-TypeScript. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
 > אם לא מוגדר fallback, המפתח האחרון שהוצהר ייבחר כ-fallback אם התנאי אינו מתקיים.
 

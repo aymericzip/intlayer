@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "File deklarasi konten (.content.ts)"
 description: "Deklarasikan konten multibahasa dalam file .content di samping komponen: format yang didukung, ekstensi file, dan cara Intlayer menemukannya."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Dokumentasikan sintaks `$` untuk node konten di file JSON dan YAML"
   - version: 9.9.0
     date: 2026-11-25
     changes: "Tautan ke panduan validasi skema"
@@ -27,13 +30,7 @@ history:
     changes: "Add `plural` content node type"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "Tambahkan tipe node konten `html`"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Tambahkan opsi kamus `location` dan `schema`"
+    changes: "Tambahkan tipe node konten `html`. Rename `live` import mode to `fetch` to better describe the underlying mechanism. Tambahkan opsi kamus `location` dan `schema`"
   - version: 7.5.0
     date: 2025-12-13
     changes: "Menambahkan dukungan format ICU dan i18next"
@@ -190,8 +187,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Konten bahasa Inggris",
         "en-GB": "Konten bahasa Inggris (UK)",
         "fr": "Konten bahasa Perancis",
@@ -199,8 +195,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "Tidak ada mobil",
         "1": "Satu mobil",
         "<-1": "Kurang dari minus satu mobil",
@@ -208,57 +203,38 @@ export default {
         ">5": "Beberapa mobil",
         ">19": "Banyak mobil",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "Validasi diaktifkan",
         "false": "Validasi dinonaktifkan",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "Postingan ini adalah draf",
         "published": "Postingan ini sudah tayang",
         "fallback": "Status tidak diketahui",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "Dia adalah seorang pengembang",
         "female": "Dia adalah seorang pengembang",
         "fallback": "Mereka adalah seorang pengembang",
       },
     },
-    "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "Halo {{name}}!",
-    },
-    "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
-    },
-    "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# Contoh Markdown",
-    },
-    "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
-    },
-    "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
-    },
+    "insertionContent": { "$insert": "Halo {{name}}!" },
+    "nestedContent": { "$nest": "app" },
+    "markdownContent": { "$md": "# Contoh Markdown" },
+    "htmlContent": { "$html": "<p>Hello <strong>World</strong></p>" },
+    "fileContent": { "$file": "./path/to/file.txt" },
     "jsxContent": {
       "type": "h1",
       "key": null,
@@ -900,15 +876,13 @@ Anda juga dapat membuat file konten dalam format JSON:
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Welcome to Our Platform",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Build amazing applications with ease",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -917,6 +891,46 @@ Anda juga dapat membuat file konten dalam format JSON:
   }
 }
 ```
+
+### Node konten di JSON dan YAML
+
+Di file `.content.json` dan `.content.yaml`, node konten adalah objek yang berisi satu kunci `$`, dinamai sesuai fungsi yang Anda panggil di TypeScript:
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **Satu kunci node per objek.** Opsi sebuah node adalah atribut `$` di sebelahnya: `$variable` pada `$plural` dan `$select`, `$path` pada `$nest`.
+- **Node dapat bersarang.** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` adalah insertion yang diterjemahkan.
+- **Setiap kunci `$` di dalam `content` adalah sintaks.** Kunci `$` yang tidak dikenal, kunci node di sebelah field biasa, dua kunci node dalam satu objek, atau atribut pada node yang salah adalah error yang menyebutkan file dan path konten (`content.title.$t.en`).
+- **Escape field yang diawali `$`.** Tulis `"$$price"` untuk mendeklarasikan field `$price`. `$schema` di root file tidak terpengaruh.
+- **Insertion tetap eksplisit.** String yang berisi `{{name}}` tetap berupa string kecuali Anda membungkusnya dengan `$insert` atau mengaktifkan `contentAutoTransformation`.
+
+> File yang ditulis dalam bentuk v9, `{ "nodeType": "translation", "translation": { … } }`, dikonversi oleh `npx intlayer upgrade`. Lihat [catatan migrasi v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md#content-node-memakai-sintaks-dolar).
 
 ### File Konten Markdown
 
@@ -1113,46 +1127,37 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            "en": "Hi",
-            "fr": "Salut",
-            "es": "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          "en": "Hi",
+          "fr": "Salut",
+          "es": "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 en: "Tidak ada item yang ditemukan",
                 fr: "Aucun article trouvé",
                 es: "No se encontraron artículos",
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 en: "Satu item ditemukan",
                 fr: "Un article trouvé",
                 es: "Se encontró un artículo",
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Multiple items found",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1161,8 +1166,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "No valid data available",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer'da seçime dayalı içerik"
 description: "Intlayer'ın select düğümüyle rastgele bir metin değerine göre içerik seçin; durumlar, roller veya varyantlar için switch benzeri bir yapı."
@@ -21,6 +21,9 @@ slugs:
   - content
   - select
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON örnekleri, `nodeType` yerine geçen `$select` anahtarını kullanıyor"
   - version: 9.1.0
     date: 2026-07-30
     changes: "Seçime dayalı (select) içerik eklendi"
@@ -70,8 +73,7 @@ export default myPostContent;
   "key": "my-key",
   "content": {
     "publishStatus": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "scheduled": "This post is scheduled",
@@ -81,6 +83,8 @@ export default myPostContent;
   },
 }
 ```
+
+> `.content.json` ve `.content.yaml` dosyalarında `$select` anahtarı, TypeScript'teki `select()` fonksiyonu gibi bir select düğümü bildirir. [JSON ve YAML dosyalarında içerik düğümleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#json-ve-yaml-dosyalarında-icerik-dugumleri) bölümüne bakın.
 
 > Eğer hiçbir `fallback` bildirilmezse, sağlanan değer bildirilen durumların hiçbiriyle eşleşmediğinde, son bildirilen anahtar yedek (fallback) olarak kabul edilir: tıpkı `cond()` ve `gender()` sözleşmelerinde olduğu gibi.
 
@@ -362,14 +366,28 @@ ICU `select` argümanını kullanan mesajlar `select` düğümü olarak içe akt
 Şuna dönüşür:
 
 ```typescript
-select({
-  draft: "draft",
-  published: "published",
-  fallback: "Unknown",
-});
+select(
+  {
+    draft: "draft",
+    published: "published",
+    fallback: "Unknown",
+  },
+  "publishType"
+);
 ```
 
-ICU `other` durumu, Intlayer'da her şeyi yakalayan durumların (catch-all cases) standart adı olan `fallback` olarak yeniden adlandırılır. İkinci argüman ICU değişken adını tutar, böylece mesaj dışa aktarıldığında (export) tekrar aynı ICU dizesine dönüştürülür.
+ICU `other` durumu, Intlayer'da her şeyi yakalayan durumların (catch-all cases) standart adı olan `fallback` olarak yeniden adlandırılır. `select()` fonksiyonunun ikinci argümanı ya da bir `.content.json` dosyasındaki `$variable` niteliği ICU değişken adını tutar, böylece mesaj dışa aktarıldığında (export) tekrar aynı ICU dizesine dönüştürülür:
+
+```json
+{
+  "$select": {
+    "draft": "draft",
+    "published": "published",
+    "fallback": "Unknown"
+  },
+  "$variable": "publishType"
+}
+```
 
 > Lütfen dikkat edin; durumların cinsiyet değerleri (`male` / `female` / `other`) olduğu ICU `select` mesajları bunun yerine bir [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md) düğümü olarak içe aktarılır.
 

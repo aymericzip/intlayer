@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Vite + React i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite और React ऐप में Intlayer सेट करें: प्रति कंपोनेंट टाइप्ड कंटेंट, भाषा स्विचर, स्थानीयकृत रूट और प्रति लोकेल बंडल।"
@@ -347,8 +347,7 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite logo",
         "fr": "Logo Vite",
         "es": "Logo Vite",
@@ -356,8 +355,7 @@ export default appContent;
       }
     },
     "reactLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "React logo",
         "fr": "Logo React",
         "es": "Logo React",
@@ -365,8 +363,7 @@ export default appContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite + React",
         "fr": "Vite + React",
         "es": "Vite + React",
@@ -374,8 +371,7 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "count is ",
         "fr": "le compte est ",
         "es": "el recuento es ",
@@ -383,8 +379,7 @@ export default appContent;
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Edit src/App.tsx and save to test HMR",
         "fr": "Éditez src/App.tsx et enregistrez pour tester HMR",
         "es": "Edita src/App.tsx y guarda para probar HMR",
@@ -392,8 +387,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite and React logos to learn more",
         "fr": "Cliquez sur les logos Vite et React pour en savoir plus",
         "es": "Haga clic en los logotipos de Vite y React para obtener más información",

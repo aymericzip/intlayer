@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Dosya içeriği: harici dosyaları gömün"
 description: "Markdown veya metin gibi harici dosyaları file() fonksiyonuyla Intlayer sözlüklerine gömün; kaynak dosyayla senkron kalır."
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON örnekleri, `nodeType` yerine geçen `$file` anahtarını kullanıyor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Geçmiş başlatıldı"
@@ -55,12 +58,13 @@ export default myFileContent;
   "key": "my-key",
   "content": {
     "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
   },
 }
 ```
+
+> `.content.json` ve `.content.yaml` dosyalarında `$file` anahtarı, TypeScript'teki `file()` fonksiyonu gibi dosyanın yolunu tutar. [JSON ve YAML dosyalarında içerik düğümleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#json-ve-yaml-dosyalarında-icerik-dugumleri) bölümüne bakın.
 
 ## React Intlayer ile Dosya İçeriğini Kullanma
 

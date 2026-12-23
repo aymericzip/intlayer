@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Множина: правила CLDR"
 description: "Оголошуйте форми множини для кожної локалі в Intlayer з категоріями CLDR (zero, one, two, few, many, other), що обчислюються за числом."
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "У JSON-прикладах використовується ключ `$plural`, який замінює `nodeType`"
   - version: 8.8.0
     date: 2026-05-04
     changes: "Init history"
@@ -82,18 +85,15 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "uk": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} вакансія",
             "few": "{{count}} вакансії",
             "many": "{{count}} вакансій",
@@ -105,6 +105,8 @@ export default openingsContent;
   }
 }
 ```
+
+> У файлах `.content.json` і `.content.yaml` ключ `$plural` оголошує вузол множини, як це робить `plural()` у TypeScript. Див. [Вузли контенту в JSON і YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md#вузли-контенту-в-json-і-yaml).
 
 > Підтримувані категорії: `zero`, `one`, `two`, `few`, `many`, `other`. Вам потрібно оголосити лише ті категорії, які використовує ваша цільова мова, Intlayer повертається до `other`, коли жодна конкретна категорія не підходить.
 >

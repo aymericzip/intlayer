@@ -146,16 +146,14 @@ export default clientComponentContent;
   "key": "client-component",
   "content": {
     "myTranslatedContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World",
         "fr": "Bonjour le monde",
         "es": "Hola Mundo"
       }
     },
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "माइनस एक कार से कम",
         "-1": "माइनस एक कार",
         "0": "कोई कार नहीं",

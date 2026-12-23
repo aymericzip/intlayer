@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "i18n theo component và i18n tập trung trong React"
 description: Phân tích sâu các chiến lược quốc tế hóa trong React, so sánh các phương pháp tập trung, theo khóa và theo thành phần, và giới thiệu Intlayer.
@@ -214,8 +214,7 @@ export const MyComponent = () => {
   const content = useDictionary({
     key: "my-key",
     content: {
-      nodeType: "translation",
-      translation: {
+      $t: {
         en: { title: "My title" },
         fr: { title: "Mon titre" },
       },

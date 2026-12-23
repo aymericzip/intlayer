@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerPrune Vite 插件文档 | vite-intlayer
 description: 查看如何在 vite-intlayer 包中使用 intlayerPrune 插件
@@ -98,7 +98,7 @@ const { title, description } = useIntlayer("myDict");
 
 支持两种内容形状：
 
-- **静态字典**：`{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`。字段在 `translation` 内按语言环境修剪。
+- **静态字典**：`{ "$t": { en: {...}, fr: {...} } }`。字段在 `$t` 内按语言环境修剪。
 - **动态（按语言环境）字典**：扁平化 `{ fieldA: ..., fieldB: ... }`。字段在顶级进行修剪。
 
 ### 3. Edge cases

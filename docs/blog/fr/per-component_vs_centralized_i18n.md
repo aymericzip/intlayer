@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "i18n par composant ou centralisée dans React"
 description: Une plongée approfondie dans les stratégies d'internationalisation en React, comparant les approches centralisée, par clé et par composant, et présentant Intlayer.
@@ -213,8 +213,7 @@ export const MyComponent = () => {
   const content = useDictionary({
     key: "my-key",
     content: {
-      nodeType: "translation",
-      translation: {
+      $t: {
         en: { title: "My title" },
         fr: { title: "Mon titre" },
       },

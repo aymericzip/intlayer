@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Ekleme: çevrilmiş içerikte değişkenler"
 description: "Intlayer'ın insert() düğümü ve {{placeholder}}'larla çevrilmiş metinlere dinamik değerler ekleyin; tipler içerik bildiriminden gelir."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON örnekleri, `nodeType` yerine geçen `$insert` anahtarını kullanıyor"
   - version: 8.0.0
     date: 2026-01-18
     changes: "Ekleme içeriğinin otomatik süslemesi"
@@ -62,8 +65,7 @@ Intlayer projenizde ekleme içeriğini ayarlamak için, ekleme tanımlarınızı
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "Merhaba, adım {{name}} ve {{age}} yaşındayım!",
+          "$insert": "Merhaba, adım {{name}} ve {{age}} yaşındayım!",
         },
       },
     }
@@ -98,6 +100,8 @@ Intlayer projenizde ekleme içeriğini ayarlamak için, ekleme tanımlarınızı
 
   </Tab>
 </Tabs>
+
+> `.content.json` ve `.content.yaml` dosyalarında `$insert` anahtarı, TypeScript'teki `insert()` fonksiyonu gibi bir ekleme bildirir. Değeri bir string ya da string üreten bir düğümdür, örneğin `{ "$insert": { "$t": { … } } }`. [JSON ve YAML dosyalarında içerik düğümleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#json-ve-yaml-dosyalarında-icerik-dugumleri) bölümüne bakın.
 
 ## React Intlayer ile Ekleme İçeriğini Kullanma
 

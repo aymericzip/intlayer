@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 3
 title: "Lynx + React i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng di động Lynx và React: nội dung có kiểu theo component, nhận diện ngôn ngữ thiết bị và bộ chuyển ngôn ngữ."
@@ -304,16 +304,14 @@ export default appContent;
   "content": {
     "title": "React",
     "subtitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "trên Lynx",
         "fr": "sur Lynx",
         "es": "en Lynx"
       }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Chạm vào logo và vui chơi!",
         "fr": "Appuyez sur le logo et amusez-vous!",
         "es": "¡Toca el logo y diviértete!"
@@ -321,8 +319,7 @@ export default appContent;
     },
     "hint": [
       {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Chỉnh sửa",
           "fr": "Modifier",
           "es": "Editar"
@@ -330,8 +327,7 @@ export default appContent;
       },
       " src/App.tsx ",
       {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "để xem các cập nhật!",
           "fr": "pour voir les mises à jour!",
           "es": "para ver actualizaciones!"

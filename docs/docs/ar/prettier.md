@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: إضافة Prettier x Oxfmt | ترتيب ترجمات Intlayer وإصلاح .value
 description: "رتّب لغات t() وplural() وenu() وselect() في تعريفات المحتوى، وأضف .value حيث يُستخدم المحتوى كنص لتبقى الأنواع صالحة مع المحرر المرئي. تعمل مع Prettier وoxfmt."
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "إضافة إعادة كتابة .value للمحتوى المستخدم كنص"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "السجل الأولي"
   - version: 9.7.1
     date: 2026-11-03
     changes: "إضافة الاستخدام مع oxfmt"
@@ -267,7 +264,7 @@ select({
 
 ### ملفات `.content.json`
 
-يتم ترتيب الشكل التسلسلي بنفس الطريقة: `{ "nodeType": "translation", "translation": { … } }`، بالإضافة إلى عقد `plural` و `enumeration` و `select`.
+يتم ترتيب صيغة JSON بنفس الطريقة: `{ "$t": { … } }`، بالإضافة إلى عقد `$plural` و`$enu` و`$select`.
 
 ### الترجمات المتطابقة
 

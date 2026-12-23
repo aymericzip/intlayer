@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 5
 title: CLI - Actualizar paquetes de Intlayer
-description: Aprenda a usar el comando upgrade de Intlayer CLI para listar cada paquete de Intlayer de su proyecto o monorepo y actualizarlos a la última versión.
+description: Aprende a usar el comando upgrade de Intlayer CLI para actualizar cada paquete de Intlayer de tu proyecto o monorepo, y migrar sus archivos de configuración y de contenido.
 keywords:
   - CLI
   - Upgrade
@@ -18,8 +18,8 @@ slugs:
   - upgrade
 history:
   - version: 10.0.0
-    date: 2026-12-19
-    changes: "Migrar los archivos de configuración a la v10"
+    date: 2026-12-23
+    changes: "Eliminar los paquetes de Intlayer obsoletos. Convertir los archivos de declaración de contenido a la sintaxis `$`. Migrar los archivos de configuración a la v10"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Instala y registra los plugins de lint / Prettier, actualiza las entradas del servidor MCP"
@@ -47,14 +47,14 @@ pnpm intlayer upgrade
 bun x intlayer upgrade
 ```
 
-El comando `upgrade` lista los paquetes de Intlayer declarados en cada `package.json` de tu proyecto, incluidos los workspaces de un monorepo, y los actualiza a la última versión publicada: integraciones de frameworks, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` y todos los demás paquetes `@intlayer/*`. Después migra tus archivos de configuración y pone al día las herramientas que los rodean.
+El comando `upgrade` lista los paquetes de Intlayer declarados en cada `package.json` de tu proyecto, incluidos los workspaces de un monorepo, y los actualiza a la última versión publicada: integraciones de frameworks, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` y todos los demás paquetes `@intlayer/*`. Después migra tus archivos de configuración y de declaración de contenido, y pone al día las herramientas que los rodean.
 
-> **¿Actualizas de la v9 a la v10?** Ejecuta `npx intlayer@latest upgrade`. Sin `@latest` se ejecuta tu CLI v9 instalada, que no migra la configuración. Consulta las [notas de migración a la v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v10.md#migrar-con-un-solo-comando).
+> **¿Actualizas de la v9 a la v10?** Ejecuta `npx intlayer@latest upgrade`. Sin `@latest` se ejecuta tu CLI v9 instalada, que no migra ni la configuración ni los archivos de contenido. Consulta las [notas de migración a la v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v10.md#migrar-con-un-comando).
 
 ## Argumentos:
 
 - `--project-root [projectRoot]` - Opcional. El directorio raíz del proyecto. Por defecto, el comando comienza desde el `package.json` más cercano encima del directorio de trabajo actual.
-- `--dry-run` - Opcional. Lista los paquetes con su versión de destino y las claves de configuración que hay que migrar, sin modificar ningún archivo.
+- `--dry-run` - Opcional. Lista los paquetes con su versión de destino, las claves de configuración y los archivos de contenido que hay que migrar, sin modificar ningún archivo.
 - `--tag <tag>` - Opcional. El dist-tag de npm al que actualizar (por ejemplo `canary`). Por defecto es `latest`.
 - `--no-eslint` - Opcional. No instala ni registra las reglas de lint de Intlayer.
 - `--no-prettier` - Opcional. No instala ni registra el plugin de Prettier de Intlayer.
@@ -63,7 +63,7 @@ El comando `upgrade` lista los paquetes de Intlayer declarados en cada `package.
 
 1. **Lista los paquetes de Intlayer** - Escanea cada `package.json` del proyecto (omitiendo `node_modules` y salidas de build) en busca de dependencias y devDependencies `intlayer`, `@intlayer/*`, `*-intlayer` e `intlayer-*`.
 2. **Obtiene la versión de destino** - Lee la versión del dist-tag seleccionado (`latest` por defecto) de cada paquete desde el registro de npm.
-3. **Reescribe los rangos** - Actualiza cada rango desactualizado directamente en el archivo, conservando su operador (`^`, `~` o ninguno) y la indentación del archivo.
+3. **Reescribe los rangos** - Actualiza cada rango desactualizado directamente en el archivo, conservando su operador (`^`, `~` o ninguno) y la indentación del archivo. Los paquetes que ya no forman parte de Intlayer, como `@intlayer/dictionaries-entry`, `@intlayer/chokidar` o `intlayer-cli`, se eliminan de `package.json`: `intlayer` ya incluye lo que aportaban.
 4. **Instala una sola vez** - Ejecuta una sola instalación desde la raíz del workspace (el directorio más cercano con un lock file), usando el gestor de paquetes propietario del lock file:
 
 | Lock file                      | Comando        |
@@ -78,8 +78,9 @@ Si no hay ningún lock file, se utiliza el campo `packageManager` de `package.js
 Los rangos que no apuntan al registro, como `workspace:*`, `file:`, `link:`, `catalog:` o URLs de git, nunca se modifican.
 
 5. **Archivos de configuración** - Migra el archivo `intlayer.config.*` o `.intlayerrc` del proyecto y de cada workspace a las claves actuales, como hace [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/configuration.md#migrar-la-configuracion).
-6. **Plugins de lint y Prettier** - Cuando el proyecto usa ESLint / oxlint para el lint o Prettier para el formato, instala `eslint-plugin-intlayer` / `prettier-plugin-intlayer` si faltan y los registra: `...intlayer.configs.recommended` en la flat config de ESLint, las reglas en `.oxlintrc.json` y el plugin en la config de Prettier (JSON, YAML, JavaScript o TypeScript). Si la forma de una config no se puede editar con seguridad, el comando muestra el snippet que debes pegar.
-7. **Servidor MCP** - Apunta las entradas MCP stdio de Intlayer del proyecto (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) a `@intlayer/mcp@<tag>`, para que `npx` inicie el servidor actualizado en lugar de una copia en caché.
+6. **Declaraciones de contenido** - Convierte los nodos de contenido de cada archivo `.content.json`, `.jsonc`, `.json5`, `.yaml` y `.yml` que leen tus reglas de contenido, de la forma `nodeType` de la v9 a la [sintaxis `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v10.md#los-nodos-de-contenido-usan-la-sintaxis-dolar): `{ "nodeType": "translation", "translation": { … } }` pasa a ser `{ "$t": { … } }`. Se conservan los comentarios y el orden de las claves. Los objetos escritos a mano con `nodeType` en un archivo `.content.ts` o `.content.js` se listan con su archivo y su línea, sin reescribirse: reemplázalos por la función correspondiente (`t()`, `enu()`…). Los archivos que ya usan la sintaxis `$` no se modifican.
+7. **Plugins de lint y Prettier** - Cuando el proyecto usa ESLint / oxlint para el lint o Prettier para el formato, instala `eslint-plugin-intlayer` / `prettier-plugin-intlayer` si faltan y los registra: `...intlayer.configs.recommended` en la flat config de ESLint, las reglas en `.oxlintrc.json` y el plugin en la config de Prettier (JSON, YAML, JavaScript o TypeScript). Si la forma de una config no se puede editar con seguridad, el comando muestra el snippet que debes pegar.
+8. **Servidor MCP** - Apunta las entradas MCP stdio de Intlayer del proyecto (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) a `@intlayer/mcp@<tag>`, para que `npx` inicie el servidor actualizado en lugar de una copia en caché.
 
 ## Ejemplos:
 
@@ -135,6 +136,7 @@ Running bun install...
 
 ## Notas:
 
-- Ejecute el comando desde la raíz de su repositorio para actualizar todos los workspaces. Ejecútelo desde un workspace para actualizar únicamente ese workspace.
+- Ejecuta el comando desde la raíz de tu repositorio para actualizar todos los workspaces. Ejecútalo desde un workspace para actualizar únicamente ese workspace.
+- Si tu propio código importa directamente un paquete obsoleto, actualiza ese import: el paquete se elimina sin revisar tus archivos fuente.
 - Los paquetes cuya versión no se puede obtener (sin conexión, paquete privado o no publicado) se listan y se dejan sin cambios.
-- Si la instalación falla, los rangos actualizados se conservan en `package.json`. Ejecute manualmente el comando de instalación de su gestor de paquetes.
+- Si la instalación falla, los rangos actualizados se conservan en `package.json`. Ejecuta manualmente el comando de instalación de tu gestor de paquetes.

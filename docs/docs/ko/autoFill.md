@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: 누락된 콘텐츠를 자동 번역"
 description: "Intlayer의 auto fill로 소스 로케일에서 누락된 번역을 생성하고 올바른 콘텐츠 파일에 기록합니다."
@@ -22,10 +22,7 @@ history:
     changes: "`dictionary.fill`을 콘텐츠 규칙의 `fill`로 대체. 메시지 파일(next-intl, i18next…)도 채워집니다"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "전역 구성 추가"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "`{{fileName}}` 변수 추가"
+    changes: "전역 구성 추가. `{{fileName}}` 변수 추가"
   - version: 5.5.10
     date: 2025-06-29
     changes: "이력 초기화"
@@ -147,8 +144,7 @@ Intlayer는 `src/components/example/example.content.json`에서 파생 선언 �
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

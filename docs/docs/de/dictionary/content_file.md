@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Inhaltsdeklarationsdateien (.content.ts)"
 description: "Deklarieren Sie mehrsprachige Inhalte in .content-Dateien neben Ihren Komponenten: unterstützte Formate, Dateiendungen und wie Intlayer sie findet."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Die `$`-Syntax der Inhaltsknoten in JSON- und YAML-Dateien dokumentieren"
   - version: 9.9.0
     date: 2026-11-25
     changes: "Link zum Leitfaden für die Schema-Validierung"
@@ -27,13 +30,7 @@ history:
     changes: "Inhaltstyp `plural` hinzufügen"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "Inhaltstyp-Knoten `html` hinzugefügt"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Wörterbuchoptionen `location` und `schema` hinzugefügt"
+    changes: "Inhaltstyp-Knoten `html` hinzugefügt. Rename `live` import mode to `fetch` to better describe the underlying mechanism. Wörterbuchoptionen `location` und `schema` hinzugefügt"
   - version: 7.5.13
     date: 2026-01-10
     changes: "Unterstützung für JSON5- und JSONC-Dateiformate hinzugefügt"
@@ -191,8 +188,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "English content",
         "en-GB": "English content (UK)",
         "fr": "French content",
@@ -200,8 +196,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "Keine Autos",
         "1": "Ein Auto",
         "<-1": "Weniger als minus ein Auto",
@@ -209,57 +204,38 @@ export default {
         ">5": "Einige Autos",
         ">19": "Viele Autos",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "Validierung ist aktiviert",
         "false": "Validierung ist deaktiviert",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "Dieser Beitrag ist ein Entwurf",
         "published": "Dieser Beitrag ist online",
         "fallback": "Unbekannter Status",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "Er ist Entwickler",
         "female": "Sie ist Entwicklerin",
         "fallback": "Sie sind Entwickler",
       },
     },
-    "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "Hallo {{name}}!",
-    },
-    "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
-    },
-    "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# Markdown-Beispiel",
-    },
-    "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
-    },
-    "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
-    },
+    "insertionContent": { "$insert": "Hallo {{name}}!" },
+    "nestedContent": { "$nest": "app" },
+    "markdownContent": { "$md": "# Markdown-Beispiel" },
+    "htmlContent": { "$html": "<p>Hello <strong>World</strong></p>" },
+    "fileContent": { "$file": "./path/to/file.txt" },
     "jsxContent": {
       "type": "h1",
       "key": null,
@@ -900,15 +876,13 @@ Sie können Inhaltsdateien auch im JSON-Format erstellen:
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Willkommen auf unserer Plattform",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Erstellen Sie mühelos erstaunliche Anwendungen",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -917,6 +891,46 @@ Sie können Inhaltsdateien auch im JSON-Format erstellen:
   }
 }
 ```
+
+### Inhaltsknoten in JSON und YAML
+
+In `.content.json`- und `.content.yaml`-Dateien ist ein Inhaltsknoten ein Objekt mit einem einzigen `$`-Schlüssel, benannt nach der Funktion, die Sie in TypeScript aufrufen:
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **Ein Knoten-Schlüssel pro Objekt.** Die Optionen eines Knotens sind `$`-Attribute daneben: `$variable` bei `$plural` und `$select`, `$path` bei `$nest`.
+- **Knoten lassen sich verschachteln.** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` ist eine übersetzte Insertion.
+- **Jeder `$`-Schlüssel innerhalb von `content` ist Syntax.** Ein unbekannter `$`-Schlüssel, ein Knoten-Schlüssel neben einem normalen Feld, zwei Knoten-Schlüssel in einem Objekt oder ein Attribut am falschen Knoten ist ein Fehler, der die Datei und den Inhaltspfad nennt (`content.title.$t.en`).
+- **Felder, die mit `$` beginnen, escapen.** Schreiben Sie `"$$price"`, um das Feld `$price` zu deklarieren. `$schema` auf der Wurzelebene der Datei ist nicht betroffen.
+- **Insertion bleibt explizit.** Ein String mit `{{name}}` bleibt ein String, außer Sie umschließen ihn mit `$insert` oder aktivieren `contentAutoTransformation`.
+
+> Dateien in der v9-Form, `{ "nodeType": "translation", "translation": { … } }`, werden von `npx intlayer upgrade` umgewandelt. Siehe die [Migrationshinweise zu v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v10.md#inhaltsknoten-verwenden-die-dollar-syntax).
 
 ### Markdown-Inhaltsdatei
 
@@ -1111,30 +1125,23 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            en: "Hi", // Begrüßung auf Englisch
-            fr: "Salut",
-            es: "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          en: "Hi", // Begrüßung auf Englisch
+          fr: "Salut",
+          es: "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         true: {
-          nodeType: "enumeration",
-          enumeration: {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "No items found",
                 "fr": "Aucun article trouvé",
                 "es": "No se encontraron artículos",
@@ -1142,8 +1149,7 @@ export default {
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "One item found",
                 "fr": "Un article trouvé",
                 "es": "Se encontró un artículo",
@@ -1151,8 +1157,7 @@ export default {
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Multiple items found",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1162,8 +1167,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "No valid data available",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

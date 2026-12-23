@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 8
 title: "Paraglide 被 GT 收购：2027 年应该迁移吗？"
 description: "Paraglide JS 已加入 General Translation。了解如何迁移到 Intlayer，将文本写回组件，由编译器提取，并且只加载当前语言。"
@@ -302,8 +302,7 @@ JSX 表达式（{param}）或模板字面量。移除不再使用的 import。
   "key": "hero",
   "content": {
     "shipYourAppInEveryLanguage": {
-      "nodeType": "translation",
-      "translation": { "en": "Ship your app in every language" }
+      "$t": { "en": "Ship your app in every language" }
     }
   }
 }

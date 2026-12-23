@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Plugin Prettier x Oxfmt | Trier les traductions Intlayer et corriger .value
 description: "Triez les locales de t(), plural(), enu() et select() dans vos déclarations de contenu, et ajoutez .value là où le contenu est utilisé comme chaîne pour garder un typage valide avec l'éditeur visuel. Compatible avec Prettier et oxfmt."
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "Ajout de la réécriture .value pour le contenu utilisé comme chaîne"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "Historique initial"
   - version: 9.7.1
     date: 2026-11-03
     changes: "Ajout de l'utilisation avec oxfmt"
@@ -267,7 +264,7 @@ Sans clé `fallback` ni clé `other`, le dernier cas sert de solution de repli. 
 
 ### Fichiers `.content.json`
 
-La forme sérialisée est triée de la même façon : `{ "nodeType": "translation", "translation": { … } }`, ainsi que les nœuds `plural`, `enumeration` et `select`.
+La forme JSON est triée de la même façon : `{ "$t": { … } }`, ainsi que les nœuds `$plural`, `$enu` et `$select`.
 
 ### Traductions identiques
 

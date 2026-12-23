@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "번역 콘텐츠: t() 함수"
 description: "Intlayer의 t() 함수로 로케일별 번역을 선언합니다. 타입 검사가 빌드 시 누락된 로케일을 알려 줍니다."
@@ -18,6 +18,9 @@ slugs:
   - content
   - translation
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 예제에서 `nodeType`을 대체하는 `$t` 키 사용"
   - version: 5.5.10
     date: 2025-06-29
     changes: "초기 이력"
@@ -57,8 +60,7 @@ export default {
   "key": "multi-lang",
   "content": {
     "welcomeMessage": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Welcome to our application",
         "fr": "Bienvenue dans notre application",
         "es": "Bienvenido a nuestra aplicación"
@@ -67,6 +69,8 @@ export default {
   }
 }
 ```
+
+> `.content.json` 및 `.content.yaml` 파일에서는 TypeScript의 `t()`처럼 `$t` 키로 번역을 선언합니다. [JSON 및 YAML의 콘텐츠 노드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#json-및-yaml의-콘텐츠-노드)를 참조하세요.
 
 ## 로케일 구성
 

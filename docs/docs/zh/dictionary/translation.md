@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "翻译内容：t() 函数"
 description: "使用 Intlayer 的 t() 函数按语言环境声明翻译，类型检查会在构建时提示缺失的语言。"
@@ -18,6 +18,9 @@ slugs:
   - content
   - translation
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 示例使用取代 `nodeType` 的 `$t` 键"
   - version: 5.5.10
     date: 2025-06-29
     changes: "初始化历史"
@@ -57,8 +60,7 @@ export default {
   "key": "multi-lang",
   "content": {
     "welcomeMessage": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Welcome to our application",
         "fr": "Bienvenue dans notre application",
         "es": "Bienvenido a nuestra aplicación"
@@ -67,6 +69,8 @@ export default {
   }
 }
 ```
+
+> 在 `.content.json` 和 `.content.yaml` 文件中，`$t` 键声明翻译，与 TypeScript 中的 `t()` 相同。参见[JSON 和 YAML 中的内容节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#json-和-yaml-中的内容节点)。
 
 ## 本地化配置
 

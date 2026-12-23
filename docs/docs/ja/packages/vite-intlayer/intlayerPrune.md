@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerPrune Vite プラグイン ドキュメント | vite-intlayer
 description: vite-intlayer パッケージの intlayerPrune プラグインの使い方
@@ -98,7 +98,7 @@ Viteがコンパイル済みの辞書JSONファイルを処理する場合、`in
 
 2つのコンテンツ形状がサポートされています：
 
-- **Static dictionaries**：`{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`。フィールドは`translation`内のロケールごとに削除されます。
+- **Static dictionaries**：`{ "$t": { en: {...}, fr: {...} } }`。フィールドは`$t`内のロケールごとに削除されます。
 - **Dynamic (per-locale) dictionaries**：`{ fieldA: ..., fieldB: ... }`のようなflat構造。フィールドはトップレベルで削除されます。
 
 ### 3. エッジケース

@@ -20,10 +20,7 @@ applicationShowcase: https://sveltekit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Dil proxy'sini `hooks.server.ts` içinde `createIntlayerWebProxyHandler` ile çalıştırma ve rehberi SvelteKit 3'e güncelleme"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
+    changes: "Dil proxy'sini `hooks.server.ts` içinde `createIntlayerWebProxyHandler` ile çalıştırma ve rehberi SvelteKit 3'e güncelleme. `contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Yerelleştirilmiş linkler ve navigasyon için `localize` kullanımı"

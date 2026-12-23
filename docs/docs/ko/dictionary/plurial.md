@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "복수형 콘텐츠: CLDR 복수 규칙"
 description: "Intlayer에서 CLDR 범주(zero, one, two, few, many, other)로 로케일별 복수형을 선언하고 숫자로 해석합니다."
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 예제에서 `nodeType`을 대체하는 `$plural` 키 사용"
   - version: 8.8.0
     date: 2026-05-04
     changes: "Init history"
@@ -79,18 +82,15 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "ko": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}}개의 채용 공고"
           }
         }
@@ -99,6 +99,8 @@ export default openingsContent;
   }
 }
 ```
+
+> `.content.json` 및 `.content.yaml` 파일에서는 TypeScript의 `plural()`처럼 `$plural` 키로 복수형 노드를 선언합니다. [JSON 및 YAML의 콘텐츠 노드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#json-및-yaml의-콘텐츠-노드)를 참조하세요.
 
 > 지원되는 범주는 `zero`, `one`, `two`, `few`, `many`, `other`입니다. 타겟 언어가 사용하는 범주만 선언하면 되며, 특정 범주가 일치하지 않으면 Intlayer는 `other`로 폴백합니다.
 >

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerMinify Vite Eklenti Dokümantasyonu | vite-intlayer
 description: Derlenmiş Intlayer sözlük JSON dosyalarını sıkıştıran (minify) ve paket boyutunu küçültmek için isteğe bağlı olarak içerik alanı adlarını karartan Vite eklentisi.
@@ -83,7 +83,7 @@ Eklenti, iki sözlük konumunu hedefler (`intlayer.system` üzerinden çözümle
 
 Karşılık gelen kaynak dosya özellik erişimleri `intlayerOptimize` içindeki Babel geçişiyle yeniden adlandırılır, böylece çalışma zamanı davranışı değişmez.
 
-Dahili Intlayer alanları (`nodeType`, `translation` vb.) asla yeniden adlandırılmaz.
+Düğüm anahtarları ve nitelikleri (`$t`, `$plural`, `$variable` vb.) asla yeniden adlandırılmaz.
 
 ## İstisnai Sözlükler (Edge-cases)
 

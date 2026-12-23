@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Express i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no Express: detecte o locale por requisição com middleware, traduza respostas de API e erros, tipado de ponta a ponta."
@@ -172,8 +172,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "pt": "Exemplo de conteúdo retornado em português",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

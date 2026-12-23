@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Файли оголошення контенту за локалями"
 description: Дізнайтеся, як оголошувати вміст за локалями в Intlayer. Ознайомтеся з документацією, щоб зрозуміти різні формати та сценарії використання.
@@ -167,8 +167,7 @@ module.exports = helloWorldContent;
   "key": "hello-world",
   "content": {
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Заголовок мого компонента",
         "en": "Title of my component",
         "es": "Título de mi componente"
@@ -226,8 +225,7 @@ export default helloWorldContent;
   "key": "hello-world",
   "content": {
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Заголовок мого компонента",
         "fr": "Titre de mon composant",
         "es": "Título de mi componente"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "AdonisJS i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di AdonisJS: deteksi locale per request dengan middleware, terjemahkan respons API dan view, serta jaga konten tetap bertipe."
@@ -181,8 +181,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "id": "Contoh konten yang dikembalikan dalam bahasa Indonesia",

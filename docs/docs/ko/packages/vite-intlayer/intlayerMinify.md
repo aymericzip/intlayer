@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerMinify Vite 플러그인 문서 | vite-intlayer
 description: 컴파일된 Intlayer 사전 JSON 파일을 압축(Minify)하고, 필요에 따라 콘텐츠 필드 이름을 난독화하여 번들 크기를 줄이는 Vite 플러그인입니다.
@@ -83,7 +83,7 @@ export default defineConfig({
 
 이에 해당하는 소스 파일 속성 액세스는 `intlayerOptimize` 내부의 Babel 과정을 통해 이름이 변경되므로 런타임 동작은 그대로 유지됩니다.
 
-Intlayer 내부 필드(`nodeType`, `translation` 등)는 이름이 바뀌지 않습니다.
+노드 키와 속성(`$t`, `$plural`, `$variable` 등)은 이름이 바뀌지 않습니다.
 
 ## 예외적 사전 (Edge-cases)
 

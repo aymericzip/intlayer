@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-31
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vanilla JS i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer en JavaScript pur, sans framework : traduisez une page HTML statique, changez de locale et gardez un contenu typé."
@@ -310,18 +310,15 @@ export default appContent;
   "content": {
     "title": "Vite + Vanilla",
     "viteLogoLabel": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite Logo",
         "fr": "Logo Vite",
         "es": "Logo Vite"
       }
     },
     "count": {
-      "nodeType": "insertion",
-      "insertion": {
-        "nodeType": "translation",
-        "translation": {
+      "$insert": {
+        "$t": {
           "en": "count is {{count}}",
           "fr": "le compte est {{count}}",
           "es": "el recuento es {{count}}"
@@ -329,8 +326,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite logo to learn more",
         "fr": "Cliquez sur le logo Vite pour en savoir plus",
         "es": "Haga clic en el logotipo de Vite para obtener más información"

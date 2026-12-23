@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Conteúdo condicional no Intlayer"
 description: "Exiba conteúdo diferente conforme uma condição booleana com o nó cond() do Intlayer, declarado uma vez e resolvido na renderização."
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - condition
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Os exemplos JSON usam a chave `$cond`, que substitui `nodeType`"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "Histórico inicial"
 author: aymericzip
 ---
 
@@ -53,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "meu conteúdo quando é verdadeiro",
         "false": "meu conteúdo quando é falso",
         "fallback": "meu conteúdo quando a condição falha", // Opcional
@@ -63,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> Nos arquivos `.content.json` e `.content.yaml`, a chave `$cond` declara uma condição, como `cond()` faz em TypeScript. Veja [Nós de conteúdo em JSON e YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md#nos-de-conteudo-em-json-e-yaml).
 
 > Se nenhum fallback for declarado, a última chave declarada será tomada como fallback se a condição não for validada.
 

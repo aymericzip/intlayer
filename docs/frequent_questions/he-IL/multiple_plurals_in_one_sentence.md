@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: האם ניתן להרכיב טיפוסי צמתים (node types)? (למשל, מספר צורות רבים במשפט אחד)
 description: "כיצד להרכיב טיפוסי צמתים ולבטא מספר משתני רבים (plural) בלתי תלויים במשפט אחד באמצעות insert() או plural() מקונן ב-Intlayer."
@@ -97,42 +97,34 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he-IL": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} ב-{{folders}}"
+          "$insert": "{{files}} ב-{{folders}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         },
         "fr": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} dans {{folders}}"
+          "$insert": "{{files}} dans {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he-IL": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "קובץ {{count}}",
             "other": "{{count}} קבצים"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
         },
         "fr": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} fichier",
             "other": "{{count}} fichiers"
           }
@@ -140,25 +132,21 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he-IL": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "תיקייה {{count}}",
             "other": "{{count}} תיקיות"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }
         },
         "fr": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} dossier",
             "other": "{{count}} dossiers"
           }

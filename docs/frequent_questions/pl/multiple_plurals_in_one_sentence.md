@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "Czy można łączyć typy węzłów? (np. wiele form liczby mnogiej w jednym zdaniu)"
 description: "Jak łączyć typy węzłów i obsługiwać wiele niezależnych zmiennych liczby mnogiej w jednym zdaniu przy użyciu insert() lub zagnieżdżonego plural() w Intlayer."
@@ -94,32 +94,26 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "pl": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} w {{folders}}"
+          "$insert": "{{files}} w {{folders}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "pl": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} plik",
             "few": "{{count}} pliki",
             "many": "{{count}} plików"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -127,19 +121,16 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "pl": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "few": "{{count}} foldery",
             "many": "{{count}} folderów"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

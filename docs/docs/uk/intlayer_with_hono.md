@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Hono i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у Hono: визначення локалі для кожного запиту через middleware, переклад відповідей API на Node, Bun або edge-рантаймах."
@@ -190,8 +190,7 @@ module.exports = indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Приклад повернутого вмісту українською мовою",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

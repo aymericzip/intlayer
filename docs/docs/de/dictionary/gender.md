@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Geschlechtsabhängige Inhalte in Intlayer"
 description: "Passen Sie Nachrichten mit dem gender()-Knoten von Intlayer an das Geschlecht der Leser an: männliche, weibliche und Standardvariante an einem Ort."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON-Beispiele verwenden den Schlüssel `$gender`, der `nodeType` ersetzt"
   - version: 5.7.2
     date: 2025-07-27
     changes: "Einführung geschlechtsspezifischer Inhalte"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "mein Inhalt für männliche Nutzer",
         "female": "mein Inhalt für weibliche Nutzer",
         "fallback": "mein Inhalt, wenn das Geschlecht nicht angegeben ist", // Optional
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> In `.content.json`- und `.content.yaml`-Dateien deklariert der Schlüssel `$gender` einen Gender-Knoten, so wie `gender()` in TypeScript. Siehe [Inhaltsknoten in JSON und YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md#inhaltsknoten-in-json-und-yaml).
 
 > Wenn kein Fallback angegeben ist, wird der zuletzt deklarierte Schlüssel als Fallback verwendet, falls das Geschlecht nicht angegeben ist oder keinem definierten Geschlecht entspricht.
 

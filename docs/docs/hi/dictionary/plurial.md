@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "बहुवचन कंटेंट: CLDR बहुवचन नियम"
 description: "Intlayer में CLDR श्रेणियों (zero, one, two, few, many, other) से लोकेल के अनुसार बहुवचन घोषित करें, जो किसी संख्या से तय होते हैं।"
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON उदाहरण `$plural` key का उपयोग करते हैं, जो `nodeType` की जगह लेती है"
   - version: 8.8.0
     date: 2026-05-04
     changes: "Init history"
@@ -80,18 +83,15 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "hi": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} अवसर",
             "other": "{{count}} अवसर"
           }
@@ -101,6 +101,8 @@ export default openingsContent;
   }
 }
 ```
+
+> `.content.json` और `.content.yaml` फ़ाइलों में, `$plural` key एक plural node declare करती है, जैसे TypeScript में `plural()` करता है। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
 > समर्थित श्रेणियां `zero`, `one`, `two`, `few`, `many`, `other` हैं। आपको केवल उन श्रेणियों को घोषित करने की आवश्यकता है जो आपकी लक्षित भाषा उपयोग करती है, Intlayer `other` पर वापस आ जाता है जब कोई विशिष्ट श्रेणी मेल नहीं खाती है।
 >

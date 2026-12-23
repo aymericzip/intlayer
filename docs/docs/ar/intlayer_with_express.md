@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "تدويل Express - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Express: اكتشاف اللغة لكل طلب عبر وسيط، وترجمة استجابات API ورسائل الأخطاء، مع أنواع من البداية إلى النهاية."
@@ -172,8 +172,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "ar": "مثال على المحتوى المُعاد باللغة العربية",
         "fr": "Exemple de contenu renvoyé en français",

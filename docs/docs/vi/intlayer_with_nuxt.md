@@ -668,24 +668,21 @@ export default aboutPageContent;
   "key": "about-page",
   "content": {
     "metaTitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Về Chúng Tôi - Công Ty Tôi",
         "fr": "À Propos - Ma Société",
         "es": "Acerca de Nosotros - Mi Empresa"
       }
     },
     "metaDescription": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Tìm hiểu thêm về công ty và sứ mệnh của chúng tôi",
         "fr": "En savoir plus sur notre société et notre mission",
         "es": "Conozca más sobre nuestra empresa y nuestra misión"
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Về Chúng Tôi",
         "fr": "À Propos",
         "es": "Acerca de Nosotros"

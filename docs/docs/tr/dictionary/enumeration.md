@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Numaralandırma: miktara göre mesajlar"
 description: "Intlayer numaralandırmalarıyla bir sayıya veya aralığa göre farklı içerik gösterin; enu() düğümü ve '<-1' ya da '>5' gibi koşullarla."
@@ -18,6 +18,9 @@ slugs:
   - content
   - enumeration
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON örnekleri, `nodeType` yerine geçen `$enu` anahtarını kullanıyor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Geçmiş başlatıldı"
@@ -64,8 +67,7 @@ export default carEnumeration;
   "key": "car-count",
   "content": {
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "Eksi bir arabadan az",
         "-1": "Eksi bir araba",
         "0": "Araba yok",
@@ -78,6 +80,8 @@ export default carEnumeration;
   }
 }
 ```
+
+> `.content.json` ve `.content.yaml` dosyalarında `$enu` anahtarı, TypeScript'teki `enu()` fonksiyonu gibi bir numaralandırma bildirir. [JSON ve YAML dosyalarında içerik düğümleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#json-ve-yaml-dosyalarında-icerik-dugumleri) bölümüne bakın.
 
 Bu örnekte, `enu` çeşitli koşulları belirli içeriklere eşler. Bir React bileşeninde kullanıldığında, Intlayer verilen değişkene göre uygun içeriği otomatik olarak seçebilir.
 

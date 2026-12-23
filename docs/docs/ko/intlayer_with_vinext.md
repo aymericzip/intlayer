@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 title: "vinext i18n - Vite 위에서 Next.js 앱을 번역하는 완벽 가이드"
 description: "Vite 위의 Next.js API인 vinext에 Intlayer를 설정하세요. proxy.ts 로케일 라우팅, Server 및 Client Components, 현지화된 메타데이터, 사이트맵, Cloudflare Workers 배포까지 다룹니다."
 keywords:
@@ -427,8 +427,7 @@ export default pageContent;
   "content": {
     "getStarted": {
       "main": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "ko": "편집을 시작하세요",
           "en": "Get started by editing",
           "fr": "Commencez par éditer",

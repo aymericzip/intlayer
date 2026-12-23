@@ -20,10 +20,7 @@ applicationShowcase: https://vite-preact.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "`importMode: 'dynamic'`에 필요한 루트 `<Suspense>` 설명 추가"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
+    changes: "`importMode: 'dynamic'`에 필요한 루트 `<Suspense>` 설명 추가. `contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.12.0
     date: 2026-12-11
     changes: "현지화된 링크와 내비게이션에 `localize` 사용"
@@ -341,48 +338,42 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite logo",
         "fr": "Logo Vite",
         "es": "Logo Vite"
       }
     },
     "preactLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Preact logo",
         "fr": "Logo Preact",
         "es": "Logo Preact"
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite + Preact",
         "fr": "Vite + Preact",
         "es": "Vite + Preact"
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "count is ",
         "fr": "le compte est ",
         "es": "el recuento es "
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Edit src/app.tsx and save to test HMR",
         "fr": "Éditez src/app.tsx et enregistrez pour tester HMR",
         "es": "Edita src/app.tsx y guarda para probar HMR"
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite and Preact logos to learn more",
         "fr": "Cliquez sur les logos Vite et Preact pour en savoir plus",
         "es": "Haga clic en los logotipos de Vite y Preact para obtener más información"

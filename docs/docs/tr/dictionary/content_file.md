@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "İçerik bildirim dosyaları (.content.ts)"
 description: "Çok dilli içeriği bileşenlerinizin yanındaki .content dosyalarında tanımlayın: desteklenen formatlar, dosya uzantıları ve Intlayer'ın bunları nasıl bulduğu."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON ve YAML dosyalarındaki içerik düğümlerinin `$` sözdizimi belgelendi"
   - version: 9.9.0
     date: 2026-11-25
     changes: "Şema doğrulama rehberine bağlantı eklendi"
@@ -27,13 +30,7 @@ history:
     changes: "Add `plural` content node type"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "`html` içerik düğümü tipi eklendi"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Sözlük seçenekleri `location` ve `schema` eklendi"
+    changes: "`html` içerik düğümü tipi eklendi. Rename `live` import mode to `fetch` to better describe the underlying mechanism. Sözlük seçenekleri `location` ve `schema` eklendi"
   - version: 7.5.0
     date: 2025-12-13
     changes: "ICU ve i18next format desteği eklendi"
@@ -187,8 +184,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "English content",
         "en-GB": "English content (UK)",
         "fr": "French content",
@@ -196,8 +192,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "Araba yok",
         "1": "Bir araba",
         "<-1": "Eksi bir arabadan az",
@@ -205,56 +200,47 @@ export default {
         ">5": "Birkaç araba",
         ">19": "Birçok araba",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "Doğrulama etkin",
         "false": "Doğrulama devre dışı",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "Bu gönderi bir taslak",
         "published": "Bu gönderi yayında",
         "fallback": "Bilinmeyen durum",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "O bir geliştiricidir",
         "female": "O bir geliştiricidir",
         "fallback": "Onlar bir geliştiricidir",
       },
     },
     "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "Merhaba {{name}}!",
+      "$insert": "Merhaba {{name}}!",
     },
     "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
+      "$nest": "app",
     },
     "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# Markdown Örneği",
+      "$md": "# Markdown Örneği",
     },
     "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
+      "$html": "<p>Hello <strong>World</strong></p>",
     },
     "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
     "jsxContent": {
       "type": "h1",
@@ -896,15 +882,13 @@ export default {
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Platformumuza Hoş Geldiniz",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Harika uygulamaları kolayca oluşturun",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -913,6 +897,46 @@ export default {
   }
 }
 ```
+
+### JSON ve YAML dosyalarında içerik düğümleri
+
+`.content.json` ve `.content.yaml` dosyalarında bir içerik düğümü, TypeScript'te çağırdığınız fonksiyonun adını taşıyan tek bir `$` anahtarı içeren bir nesnedir:
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **Nesne başına tek düğüm anahtarı.** Bir düğümün seçenekleri, yanındaki `$` nitelikleridir: `$plural` ve `$select` için `$variable`, `$nest` için `$path`.
+- **Düğümler iç içe geçebilir.** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` çevrilmiş bir eklemedir.
+- **`content` içindeki her `$` anahtarı sözdizimine aittir.** Bilinmeyen bir `$` anahtarı, düz bir alanın yanındaki bir düğüm anahtarı, aynı nesnedeki iki düğüm anahtarı ya da yanlış düğüme verilmiş bir nitelik, dosyayı ve içerik yolunu (`content.title.$t.en`) belirten bir hataya yol açar.
+- **`$` ile başlayan alanları escape edin.** `$price` alanını bildirmek için `"$$price"` yazın. Dosyanın kökündeki `$schema` bundan etkilenmez.
+- **Ekleme açık kalır.** `{{name}}` içeren bir string, onu `$insert` ile sarmadığınız ya da `contentAutoTransformation` seçeneğini etkinleştirmediğiniz sürece string olarak kalır.
+
+> v9 biçiminde yazılmış dosyalar, `{ "nodeType": "translation", "translation": { … } }`, `npx intlayer upgrade` ile dönüştürülür. [v10 geçiş notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v10.md#dolar-sozdizimli-icerik-dugumleri) bakın.
 
 ### Markdown İçerik Dosyası
 
@@ -1107,46 +1131,37 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            en: "Merhaba",
-            fr: "Salut",
-            es: "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          en: "Merhaba",
+          fr: "Salut",
+          es: "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Öğe bulunamadı",
                 "fr": "Aucun article trouvé",
                 "es": "No se encontraron artículos",
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Bir öğe bulundu",
                 "fr": "Un article trouvé",
                 "es": "Se encontró un artículo",
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Birden fazla öğe bulundu",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1155,8 +1170,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "Geçerli veri yok",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

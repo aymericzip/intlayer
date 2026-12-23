@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Liczba mnoga: reguły CLDR"
 description: "Deklaruj formy liczby mnogiej zależne od locale w Intlayer z kategoriami CLDR (zero, one, two, few, many, other), rozwiązywane na podstawie liczby."
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Przykłady JSON używają klucza `$plural`, który zastępuje `nodeType`"
   - version: 8.8.0
     date: 2026-05-04
     changes: "Init history"
@@ -82,18 +85,15 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "pl": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} wolne miejsce",
             "few": "{{count}} wolne miejsca",
             "many": "{{count}} wolnych miejsc",
@@ -105,6 +105,8 @@ export default openingsContent;
   }
 }
 ```
+
+> W plikach `.content.json` i `.content.yaml` klucz `$plural` deklaruje węzeł liczby mnogiej, tak jak `plural()` w TypeScript. Zobacz [Węzły treści w JSON i YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#wezły-tresci-w-json-i-yaml).
 
 > Obsługiwane kategorie to `zero`, `one`, `two`, `few`, `many`, `other`. Musisz zadeklarować tylko te kategorie, których używa Twój język docelowy, Intlayer powraca do `other`, gdy żadna konkretna kategoria nie pasuje.
 >

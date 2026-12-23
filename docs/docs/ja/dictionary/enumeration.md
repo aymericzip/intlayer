@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "列挙：数量に応じたメッセージ"
 description: "Intlayer の列挙で数値や範囲に応じて異なるコンテンツを表示。enu() ノードと '<-1' や '>5' のような条件を使います。"
@@ -18,6 +18,9 @@ slugs:
   - content
   - enumeration
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON の例で `nodeType` に代わる `$enu` キーを使用"
   - version: 5.5.10
     date: 2025-06-29
     changes: "履歴の初期化"
@@ -64,8 +67,7 @@ export default carEnumeration;
   "key": "car-count",
   "content": {
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "マイナス1台未満の車",
         "-1": "マイナス1台の車",
         "0": "車はありません",
@@ -78,6 +80,8 @@ export default carEnumeration;
   }
 }
 ```
+
+> `.content.json` および `.content.yaml` ファイルでは、TypeScript の `enu()` と同じように、`$enu` キーで列挙を宣言します。[JSON と YAML のコンテンツノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#json-と-yaml-のコンテンツノード)を参照してください。
 
 この例では、`enu` はさまざまな条件を特定のコンテンツにマッピングしています。Reactコンポーネントで使用すると、Intlayerは与えられた変数に基づいて適切なコンテンツを自動的に選択できます。
 

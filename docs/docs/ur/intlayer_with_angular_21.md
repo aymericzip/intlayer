@@ -28,10 +28,7 @@ history:
     changes: "پراپرٹی تک براہ راست رسائی کے لیے Solid useIntlayer API کا استعمال اپ ڈیٹ کر دیا گیا"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "مستحکم ورژن جاری کر دیا گیا"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "init کمانڈ شامل کر دی گئی"
+    changes: "مستحکم ورژن جاری کر دیا گیا۔ init کمانڈ شامل کر دی گئی"
   - version: 5.5.10
     date: 2025-06-29
     changes: "ابتدائی تاریخ"

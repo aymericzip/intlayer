@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-Solid: תוכן מתורגם ריאקטיבי, בורר שפות, נתיבים מותאמים לשפה ומילונים מוקלדים."
@@ -370,8 +370,7 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "סמל Vite",
         "en": "Vite logo",
         "fr": "Logo Vite",
@@ -379,8 +378,7 @@ export default appContent;
       }
     },
     "solidLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "סמל Solid",
         "en": "Solid logo",
         "fr": "Logo Solid",
@@ -388,8 +386,7 @@ export default appContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "Vite + Solid",
         "en": "Vite + Solid",
         "fr": "Vite + Solid",
@@ -397,8 +394,7 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "הספירה היא {{count}}",
         "en": "count is {{count}}",
         "fr": "le compte est {{count}}",
@@ -406,8 +402,7 @@ export default appContent;
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "ערוך את src/App.tsx ושמור כדי לבדוק HMR",
         "en": "Edit src/App.tsx and save to test HMR",
         "fr": "Éditez src/App.tsx et enregistrez pour tester HMR",
@@ -415,8 +410,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "לחץ על הסמלים של Vite ו-Solid כדי ללמוד עוד",
         "en": "Click on the Vite and Solid logos to learn more",
         "fr": "Cliquez sur les logos Vite and Solid pour en savoir plus",

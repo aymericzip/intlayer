@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Nuxt i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Nuxt に Intlayer を導入：コンポーネント単位の型付きコンテンツ、ロケールのルーティングと検出、ローカライズされた SEO メタタグ、多言語サイトマップ。"
@@ -670,16 +670,14 @@ export default aboutPageContent;
   "key": "about-page",
   "content": {
     "metaTitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "About Us - My Company",
         "fr": "À Propos - Ma Société",
         "es": "Acerca de Nosotros - Mi Empresa"
       }
     },
     "metaDescription": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Learn more about our company and our mission",
         "fr": "En savoir plus sur notre société et notre mission",
         "es": "Conozca más sobre nuestra empresa y nuestra misión",
@@ -687,8 +685,7 @@ export default aboutPageContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "About Us",
         "fr": "À Propos",
         "es": "Acerca de Nosotros",

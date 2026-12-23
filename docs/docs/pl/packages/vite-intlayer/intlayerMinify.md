@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: Dokumentacja wtyczki Vite intlayerMinify | vite-intlayer
 description: Wtyczka Vite, która minifikuje skompilowane pliki JSON słownika Intlayer i opcjonalnie maskuje nazwy pól zawartości w celu zmniejszenia rozmiaru pakietu.
@@ -83,7 +83,7 @@ Gdy wtyczka `intlayerPrune` przeanalizuje bazę kodu i uzupełni `pruneContext.d
 
 Odpowiednie odwołania do właściwości w plikach źródłowych są zmieniane przez przebieg Babel wewnątrz `intlayerOptimize`, więc zachowanie w czasie rzeczywistym pozostaje niezmienione.
 
-Wewnętrzne pola Intlayer (`nodeType`, `translation` itp.) nigdy nie zmieniają nazw.
+Klucze i atrybuty węzłów (`$t`, `$plural`, `$variable` itp.) nigdy nie zmieniają nazw.
 
 ## Słowniki z przypadkami brzegowymi
 

@@ -24,25 +24,16 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Trả về mã trạng thái 404 thực sự cho các tiền tố và đường dẫn không xác định"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Dùng content rules thay vì `contentDir` và `compiler.output`"
+    changes: "Trả về mã trạng thái 404 thực sự cho các tiền tố và đường dẫn không xác định. Dùng content rules thay vì `contentDir` và `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Đọc metadata bằng `await getIntlayer`, thay cho `getIntlayerAsync` đã deprecated"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Dùng `localize` cho link và điều hướng đã bản địa hóa"
+    changes: "Đọc metadata bằng `await getIntlayer`, thay cho `getIntlayerAsync` đã deprecated. Dùng `localize` cho link và điều hướng đã bản địa hóa"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Thêm tab Solid 2 / Solid 1 vào các ví dụ code"
   - version: 9.8.2
     date: 2026-11-18
-    changes: "Bổ sung tài liệu hỗ trợ Solid 1 và Solid 2"
-  - version: 9.8.2
-    date: 2026-11-17
-    changes: "Giữ nguyên đích tương đối và reducer của params trong LocalizedLink, bỏ qua các cú nhấp có phím bổ trợ trong bộ chuyển ngôn ngữ"
+    changes: "Bổ sung tài liệu hỗ trợ Solid 1 và Solid 2. Giữ nguyên đích tương đối và reducer của params trong LocalizedLink, bỏ qua các cú nhấp có phím bổ trợ trong bộ chuyển ngôn ngữ"
   - version: 9.4.0
     date: 2026-08-25
     changes: "So sánh phân giải tĩnh, động và động có cache cho từ điển metadata trong hàm head của route"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Treść warunkowa w Intlayer"
 description: "Wyświetlaj różne treści w zależności od warunku logicznego za pomocą węzła cond() w Intlayer, deklarowanego raz i rozwiązywanego przy renderowaniu."
@@ -19,6 +19,9 @@ slugs:
   - content
   - condition
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Przykłady JSON używają klucza `$cond`, który zastępuje `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inicjalizacja historii"
@@ -58,8 +61,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "moja treść, gdy prawda",
         "false": "moja treść, gdy fałsz",
         "fallback": "treść domyślna (fallback)", // Opcjonalne
@@ -68,6 +70,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> W plikach `.content.json` i `.content.yaml` klucz `$cond` deklaruje warunek, tak jak `cond()` w TypeScript. Zobacz [Węzły treści w JSON i YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#wezły-tresci-w-json-i-yaml).
 
 > Jeśli nie zostanie zadeklarowana wartość domyślna (fallback), ostatni zadeklarowany klucz zostanie użyty jako fallback, gdy żaden warunek nie pasuje.
 

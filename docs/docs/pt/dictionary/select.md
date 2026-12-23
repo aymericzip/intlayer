@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Conteúdo por seleção no Intlayer"
 description: "Escolha conteúdo a partir de um valor de texto com o nó select do Intlayer, uma alternativa tipo switch para status, papéis ou variantes."
@@ -21,6 +21,9 @@ slugs:
   - content
   - select
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Os exemplos JSON usam a chave `$select`, que substitui `nodeType`"
   - version: 9.1.0
     date: 2026-07-30
     changes: "Introduzido o conteúdo baseado em seleção"
@@ -70,8 +73,7 @@ export default myPostContent;
   "key": "my-key",
   "content": {
     "publishStatus": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "scheduled": "This post is scheduled",
@@ -81,6 +83,8 @@ export default myPostContent;
   },
 }
 ```
+
+> Nos arquivos `.content.json` e `.content.yaml`, a chave `$select` declara um nó select, como `select()` faz em TypeScript. Veja [Nós de conteúdo em JSON e YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md#nos-de-conteudo-em-json-e-yaml).
 
 > Se um `fallback` não for declarado, a última chave declarada será considerada o fallback quando o valor fornecido não corresponder a nenhum caso declarado: o mesmo contrato de `cond()` e `gender()`.
 
@@ -362,14 +366,28 @@ Mensagens que usam o argumento ICU `select` são importadas como nós `select`:
 torna-se
 
 ```typescript
-select({
-  draft: "draft",
-  published: "published",
-  fallback: "Unknown",
-});
+select(
+  {
+    draft: "draft",
+    published: "published",
+    fallback: "Unknown",
+  },
+  "publishType"
+);
 ```
 
-O caso ICU `other` é renomeado para `fallback`, que é o nome canônico do Intlayer para o caso "pega-tudo" (catch-all). O segundo argumento registra o nome da variável ICU para que a mensagem seja revertida exatamente à mesma string do ICU no momento da exportação.
+O caso ICU `other` é renomeado para `fallback`, que é o nome canônico do Intlayer para o caso "pega-tudo" (catch-all). O segundo argumento de `select()`, ou o atributo `$variable` em um arquivo `.content.json`, registra o nome da variável ICU para que a mensagem seja revertida exatamente à mesma string do ICU no momento da exportação:
+
+```json
+{
+  "$select": {
+    "draft": "draft",
+    "published": "published",
+    "fallback": "Unknown"
+  },
+  "$variable": "publishType"
+}
+```
 
 > Um `select` do ICU em que os casos são valores de gênero (`male` / `female` / `other`) é, ao invés disso, importado como um nó [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/gender.md).
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "المحتوى الشرطي في Intlayer"
 description: "اعرض محتوى مختلفًا حسب شرط منطقي باستخدام العقدة cond() في Intlayer، يُعرَّف مرة واحدة ويُحسم عند العرض."
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - condition
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "تستخدم أمثلة JSON المفتاح `$cond` الذي يحل محل `nodeType`"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "بداية السجل"
 author: aymericzip
 ---
 
@@ -53,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "المحتوى الخاص بي عندما يكون الشرط صحيحًا",
         "false": "المحتوى الخاص بي عندما يكون الشرط خاطئًا",
         "fallback": "المحتوى الخاص بي عندما يفشل الشرط", // اختياري
@@ -63,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> في ملفات `.content.json` و`.content.yaml`، يعرّف المفتاح `$cond` شرطًا، كما تفعل `cond()` في TypeScript. راجع [عقد المحتوى في JSON وYAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#عقد-المحتوى-في-json-وyaml).
 
 > إذا لم يتم إعلان fallback، سيتم أخذ المفتاح الأخير المعلن كـ fallback إذا لم يتم التحقق من الشرط.
 

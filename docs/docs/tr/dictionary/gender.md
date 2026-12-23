@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer'da cinsiyete göre içerik"
 description: "Intlayer'ın gender() düğümüyle mesajları okuyucunun cinsiyetine uyarlayın: erkek, kadın ve varsayılan varyantlar tek yerde."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON örnekleri, `nodeType` yerine geçen `$gender` anahtarını kullanıyor"
   - version: 5.7.2
     date: 2025-07-27
     changes: "Cinsiyete dayalı içerik tanıtıldı"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "erkek kullanıcılar için içeriğim",
         "female": "kadın kullanıcılar için içeriğim",
         "fallback": "cinsiyet belirtilmediğinde içeriğim", // İsteğe bağlı
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> `.content.json` ve `.content.yaml` dosyalarında `$gender` anahtarı, TypeScript'teki `gender()` fonksiyonu gibi bir cinsiyet düğümü bildirir. [JSON ve YAML dosyalarında içerik düğümleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#json-ve-yaml-dosyalarında-icerik-dugumleri) bölümüne bakın.
 
 > Eğer hiçbir fallback bildirilmezse, cinsiyet belirtilmezse veya tanımlanan herhangi bir cinsiyetle eşleşmezse bildirilen son anahtar fallback olarak alınacaktır.
 

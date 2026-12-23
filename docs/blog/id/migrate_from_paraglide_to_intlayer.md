@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 8
 title: "Paraglide diakuisisi GT: perlukah migrasi pada 2027?"
 description: "Paraglide JS kini menjadi bagian dari General Translation. Pelajari cara pindah ke Intlayer, mengekstrak pesan dari komponen, dan hanya mengirim locale saat ini."
@@ -303,8 +303,7 @@ Jalankan server pengembangan atau build. Compiler mendeteksi teks untuk pengguna
   "key": "hero",
   "content": {
     "shipYourAppInEveryLanguage": {
-      "nodeType": "translation",
-      "translation": { "en": "Ship your app in every language" }
+      "$t": { "en": "Ship your app in every language" }
     }
   }
 }

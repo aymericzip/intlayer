@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Konten berbasis gender di Intlayer"
 description: "Sesuaikan pesan dengan gender pembaca menggunakan node gender() Intlayer: varian laki-laki, perempuan, dan default di satu tempat."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Contoh JSON menggunakan kunci `$gender`, yang menggantikan `nodeType`"
   - version: 5.7.2
     date: 2025-07-27
     changes: "Memperkenalkan konten berdasarkan gender"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "konten saya untuk pengguna laki-laki",
         "female": "konten saya untuk pengguna perempuan",
         "fallback": "konten saya ketika gender tidak ditentukan", // Opsional
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> Di file `.content.json` dan `.content.yaml`, kunci `$gender` mendeklarasikan node gender, seperti `gender()` di TypeScript. Lihat [Node konten di JSON dan YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#node-konten-di-json-dan-yaml).
 
 > Jika tidak ada fallback yang dideklarasikan, kunci terakhir yang dideklarasikan akan digunakan sebagai fallback jika gender tidak ditentukan atau tidak cocok dengan gender yang didefinisikan.
 

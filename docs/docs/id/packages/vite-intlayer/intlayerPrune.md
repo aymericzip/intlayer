@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerPrune Dokumentasi Plugin Vite | vite-intlayer
 description: Lihat cara menggunakan plugin intlayerPrune untuk paket vite-intlayer
@@ -98,7 +98,7 @@ Ketika Vite memproses file JSON kamus yang telah dikompilasi, `intlayerPrune` me
 
 Dua bentuk konten didukung:
 
-- **Static dictionaries**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Field dipangkas per-locale di dalam `translation`.
+- **Static dictionaries**: `{ "$t": { en: {...}, fr: {...} } }`. Field dipangkas per-locale di dalam `$t`.
 - **Dynamic (per-locale) dictionaries**: flat `{ fieldA: ..., fieldB: ... }`. Field dipangkas di tingkat atas.
 
 ### 3. Kasus Edge Cases

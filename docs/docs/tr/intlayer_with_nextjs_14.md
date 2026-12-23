@@ -522,8 +522,7 @@ export default function RootLayout({
   "key": "page",
   "content": {
     "getStarted": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "tr": "Düzenleyerek başlayın",
         "en": "Get started by editing",
         "fr": "Commencez par éditer",
@@ -531,8 +530,7 @@ export default function RootLayout({
       }
     },
     "pageLink": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "tr": "src/app/page.tsx",
         "en": "src/app/page.tsx",
         "fr": "src/app/page.tsx",

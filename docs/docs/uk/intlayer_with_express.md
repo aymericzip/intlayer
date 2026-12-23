@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Express i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer в Express: визначення локалі для кожного запиту через middleware, переклад відповідей API й помилок, наскрізна типізація."
@@ -171,8 +171,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Приклад поверненого вмісту українською",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

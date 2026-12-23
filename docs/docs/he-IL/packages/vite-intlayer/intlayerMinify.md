@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 5
 title: תיעוד תוסף Vite intlayerMinify | vite-intlayer
 description: תוסף Vite הדוחס קובצי JSON של מילוני Intlayer מהודרים ובאופן אופציונלי מקצר שמות שדות תוכן כדי להקטין את גודל ה-bundle.
@@ -84,7 +84,7 @@ export default defineConfig({
 
 גישות המאפיינים התואמות בקובצי המקור משוכתבות על ידי מעבר Babel בתוך `intlayerOptimize`, כך שההתנהגות בזמן ריצה נותרת ללא שינוי.
 
-שדות פנימיים של Intlayer (`nodeType`, `translation` וכו') לעולם אינם משנים את שמם.
+מפתחות ומאפיינים של צמתים (`$t`, `$plural`, `$variable` וכו') לעולם אינם משנים את שמם.
 
 ## מילוני מקרי קצה (Edge-case dictionaries)
 

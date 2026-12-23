@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Fastify i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Fastify: определение локали для каждого запроса через плагин, перевод ответов API и ошибок, сквозная типизация."
@@ -26,9 +26,6 @@ history:
   - version: 7.6.0
     date: 2025-12-31
     changes: "Добавлена команда init"
-  - version: 7.6.0
-    date: 2025-12-31
-    changes: "Инициализирована история"
 author: aymericzip
 ---
 
@@ -168,8 +165,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "es-ES": "Ejemplo de contenido devuelto en español (España)",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Inserimento: variabili nei contenuti tradotti"
 description: "Inserisci valori dinamici nei testi tradotti con il nodo insert() di Intlayer e i {{placeholder}}, tipizzati dalla dichiarazione dei contenuti."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Gli esempi JSON usano la chiave `$insert`, che sostituisce `nodeType`"
   - version: 8.0.0
     date: 2026-01-18
     changes: "Decorazione automatica del contenuto di inserimento"
@@ -62,8 +65,7 @@ Per configurare il contenuto di inserimento nel tuo progetto Intlayer, crea un m
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "Ciao, mi chiamo {{name}} e ho {{age}} anni!",
+          "$insert": "Ciao, mi chiamo {{name}} e ho {{age}} anni!",
         },
       },
     }
@@ -98,6 +100,8 @@ Per configurare il contenuto di inserimento nel tuo progetto Intlayer, crea un m
 
   </Tab>
 </Tabs>
+
+> Nei file `.content.json` e `.content.yaml`, la chiave `$insert` dichiara un inserimento, come fa `insert()` in TypeScript. Il suo valore è una stringa o un nodo che ne produce una, come `{ "$insert": { "$t": { … } } }`. Vedi [Nodi di contenuto in JSON e YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/content_file.md#nodi-di-contenuto-in-json-e-yaml).
 
 ## Utilizzo del contenuto di inserimento con React Intlayer
 

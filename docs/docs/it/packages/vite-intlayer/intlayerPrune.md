@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Documentazione del plugin Vite intlayerPrune | vite-intlayer
 description: Scopri come utilizzare il plugin intlayerPrune per il pacchetto vite-intlayer
@@ -92,14 +92,14 @@ const { title, description } = useIntlayer("myDict");
 
 Questo costruisce `pruneContext.fieldUsageMap` prima che vengano eseguite le chiamate `transform`.
 
-### 2. JSON pruning (transform, enforce: 'pre')
+### 2. Pruning del JSON (transform, enforce: 'pre')
 
-When Vite processes a compiled dictionary JSON file, `intlayerPrune` intercepts it before Vite's built-in JSON → ESM conversion. It reads the field-usage map from `pruneContext` and removes any content field that is not in the recorded usage set.
+Quando Vite elabora un file JSON di dizionario compilato, `intlayerPrune` lo intercetta prima della conversione JSON → ESM integrata di Vite. Legge la mappa di utilizzo dei campi da `pruneContext` e rimuove ogni campo di contenuto che non si trova nell'insieme di utilizzi registrato.
 
-Two content shapes are supported:
+Sono supportate due forme di contenuto:
 
-- **Static dictionaries**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Fields are pruned per-locale inside `translation`.
-- **Dynamic (per-locale) dictionaries**: flat `{ fieldA: ..., fieldB: ... }`. Fields are pruned at the top level.
+- **Dizionari statici**: `{ "$t": { en: {...}, fr: {...} } }`. I campi vengono rimossi per locale all'interno di `$t`.
+- **Dizionari dinamici (per locale)**: `{ fieldA: ..., fieldB: ... }` piatto. I campi vengono rimossi al livello superiore.
 
 ### 3. Edge cases
 

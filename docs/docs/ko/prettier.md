@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Prettier x Oxfmt 플러그인 | Intlayer 번역 정렬 및 .value 보정
 description: "콘텐츠 선언에서 t(), plural(), enu(), select()의 로케일을 정렬하고, 콘텐츠가 문자열로 사용되는 곳에 .value를 추가해 비주얼 에디터에서도 타입을 유지합니다. Prettier와 oxfmt에서 동작합니다."
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "문자열로 사용된 콘텐츠에 .value 추가 기능 도입"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "초기 이력"
   - version: 9.7.1
     date: 2026-11-03
     changes: "oxfmt 사용법 추가"
@@ -267,7 +264,7 @@ select({
 
 ### `.content.json` 파일
 
-직렬화된 형태도 동일한 방식으로 정렬됩니다: `{ "nodeType": "translation", "translation": { … } }`, 그리고 `plural`, `enumeration`, `select` 노드도 마찬가지입니다.
+JSON 형태도 동일한 방식으로 정렬됩니다: `{ "$t": { … } }`, 그리고 `$plural`, `$enu`, `$select` 노드도 마찬가지입니다.
 
 ### 동일한 번역
 

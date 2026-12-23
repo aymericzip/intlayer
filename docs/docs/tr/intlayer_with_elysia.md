@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Elysia i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Elysia'da Intlayer kurulumu: eklentiyle her istekte locale algılama, API yanıtlarını çevirme ve Bun üzerinde tipli içerik."
@@ -22,10 +22,7 @@ history:
     changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 9.4.0
     date: 2026-08-24
-    changes: "Kılavuzu Elysia şablonuyla hizalar (context tipleme, Bun kurulumu, scriptler)"
-  - version: 9.4.0
-    date: 2026-08-23
-    changes: "init Elysia plugin"
+    changes: "Kılavuzu Elysia şablonuyla hizalar (context tipleme, Bun kurulumu, scriptler). init Elysia plugin"
 author: aymericzip
 ---
 
@@ -163,8 +160,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "tr": "İngilizce'de döndürülen içerik örneği",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

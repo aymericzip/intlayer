@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerMinify Viteプラグインドキュメント | vite-intlayer
 description: コンパイルされたIntlayer辞書JSONファイルを圧縮（ミニファイ）し、必要に応じてコンテンツフィールド名を難読化してバンドルサイズを削減するViteプラグイン。
@@ -83,7 +83,7 @@ export default defineConfig({
 
 対応するソースファイルのプロパティアクセスは、`intlayerOptimize`内のBabelパスによって変更されるため、実行時の動作は変わりません。
 
-Intlayerの内部フィールド（`nodeType`、`translation`など）の名前が変更されることはありません。
+ノードのキーと属性（`$t`、`$plural`、`$variable`など）の名前が変更されることはありません。
 
 ## エッジケースの辞書
 

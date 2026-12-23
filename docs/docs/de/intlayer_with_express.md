@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Express i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in Express einrichten: Locale pro Request per Middleware erkennen, API-Antworten und Fehlermeldungen übersetzen, durchgehend typisiert."
@@ -171,8 +171,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "de": "Beispiel für zurückgegebenen Inhalt auf Deutsch",
         "fr": "Exemple de contenu renvoyé en français",

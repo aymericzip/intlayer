@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "AdonisJS i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "AdonisJS'te Intlayer kurulumu: middleware ile her istekte locale algılama, API yanıtlarını ve görünümleri çevirme, tipli içerik."
@@ -181,8 +181,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "tr": "Türkçe olarak döndürülen içerik örneği",

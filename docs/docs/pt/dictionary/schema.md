@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Validar dicionários com schemas (Zod)"
 description: "Declare schemas Zod no intlayer.config.ts e associe-os aos seus dicionários para validar cada locale no build e tipar o conteúdo no seu editor."
@@ -136,16 +136,14 @@ export default aboutMetadataContent;
   "schema": "seo-metadata",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "About us | Our story",
         "fr": "À propos | Notre histoire",
         "es": "Sobre nosotros | Nuestra historia",
       },
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Discover the team, the mission and the values behind our product.",
         "fr": "Découvrez l'équipe, la mission et les valeurs derrière notre produit.",
         "es": "Descubre el equipo, la misión y los valores detrás de nuestro producto.",

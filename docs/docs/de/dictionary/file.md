@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Dateiinhalte: externe Dateien einbetten"
 description: "Betten Sie externe Dateien wie Markdown oder Text mit der file()-Funktion in Ihre Intlayer-Wörterbücher ein, synchron mit der Quelldatei."
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON-Beispiele verwenden den Schlüssel `$file`, der `nodeType` ersetzt"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Initiale Historie"
@@ -55,12 +58,13 @@ export default myFileContent;
   "key": "my-key",
   "content": {
     "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
   },
 }
 ```
+
+> In `.content.json`- und `.content.yaml`-Dateien enthält der Schlüssel `$file` den Pfad der Datei, so wie `file()` in TypeScript. Siehe [Inhaltsknoten in JSON und YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md#inhaltsknoten-in-json-und-yaml).
 
 ## Verwendung von Dateiinhalt in React Intlayer
 

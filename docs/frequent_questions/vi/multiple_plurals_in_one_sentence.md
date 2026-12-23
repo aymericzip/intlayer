@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "Có thể kết hợp các loại node không? (vd: nhiều số nhiều trong một câu)"
 description: "Cách kết hợp các loại node và biểu diễn nhiều biến số nhiều độc lập trong một câu bằng insert() hoặc plural() lồng nhau trong Intlayer."
@@ -90,30 +90,24 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "vi": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} trong {{folders}}"
+          "$insert": "{{files}} trong {{folders}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "vi": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} tệp"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -121,17 +115,14 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "vi": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} thư mục"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

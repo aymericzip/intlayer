@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-10
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 8
 title: "i18n לפי-רכיב מול גישה מרוכזת ב-React"
 description: צלילה מעמיקה לאסטרטגיות בינאום ב-React, השוואה בין גישות מרוכזות, לפי-מפתח ולפי-רכיב, והצגת Intlayer.
@@ -220,8 +220,7 @@ export const MyComponent = () => {
   const content = useDictionary({
     key: "my-key",
     content: {
-      nodeType: "translation",
-      translation: {
+      $t: {
         "he-IL": { title: "הכותרת שלי" },
         en: { title: "My title" },
         fr: { title: "Mon titre" },

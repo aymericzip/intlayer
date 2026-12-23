@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Documentation du plugin intlayerPrune pour Vite | vite-intlayer
 description: Découvrez comment utiliser le plugin intlayerPrune pour le package vite-intlayer
@@ -98,7 +98,7 @@ Lorsque Vite traite un fichier JSON de dictionnaire compilé, `intlayerPrune` l'
 
 Deux formes de contenu sont supportées :
 
-- **Dictionnaires statiques**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Les champs sont élagués par locale à l'intérieur de `translation`.
+- **Dictionnaires statiques**: `{ "$t": { en: {...}, fr: {...} } }`. Les champs sont élagués par locale à l'intérieur de `$t`.
 - **Dictionnaires dynamiques (par locale)**: flat `{ fieldA: ..., fieldB: ... }`. Les champs sont élagués au niveau supérieur.
 
 ### 3. Cas limites

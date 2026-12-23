@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Fastify i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Fastify में Intlayer सेट करें: प्लगइन से हर रिक्वेस्ट पर लोकेल पहचानें, API रिस्पॉन्स और त्रुटि संदेशों का अनुवाद करें, पूरी तरह टाइप्ड।"
@@ -26,9 +26,6 @@ history:
   - version: 7.6.0
     date: 2025-12-31
     changes: "init कमांड जोड़ा गया"
-  - version: 7.6.0
-    date: 2025-12-31
-    changes: "इतिहास शुरू किया गया"
 author: aymericzip
 ---
 
@@ -168,8 +165,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "es-ES": "Ejemplo de contenido devuelto en español (España)",

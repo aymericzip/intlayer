@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "AdonisJS i18n - 앱을 번역하는 완전 가이드"
 description: "AdonisJS에 Intlayer 설정: 미들웨어로 요청마다 로케일을 감지하고, API 응답과 뷰를 번역하며, 콘텐츠를 타입 안전하게 유지합니다."
@@ -181,8 +181,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "ko": "한국어로 반환된 콘텐츠 예시",

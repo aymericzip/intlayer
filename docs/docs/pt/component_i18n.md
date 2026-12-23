@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Tornar multilíngue um componente React ou Next.js"
 description: Aprenda como declarar e recuperar conteúdo localizado para construir um componente multilíngue em React ou Next.js com Intlayer.
@@ -63,12 +63,10 @@ JSON também é suportado se você preferir arquivos de configuração.
   "key": "component-example",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": { "en": "Hello", "fr": "Bonjour", "es": "Hola" }
+      "$t": { "en": "Hello", "fr": "Bonjour", "es": "Hola" }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "A multilingual React component",
         "fr": "Un composant React multilingue",
         "es": "Un componente React multilingüe"

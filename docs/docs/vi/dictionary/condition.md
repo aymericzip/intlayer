@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Nội dung có điều kiện trong Intlayer"
 description: "Hiển thị nội dung khác nhau theo điều kiện boolean với node cond() của Intlayer, khai báo một lần và giải quyết khi render."
@@ -18,6 +18,9 @@ slugs:
   - content
   - condition
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Các ví dụ JSON dùng key `$cond`, thay thế cho `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Khởi tạo lịch sử"
@@ -57,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "nội dung của tôi khi điều kiện đúng",
         "false": "nội dung của tôi khi điều kiện sai",
         "fallback": "nội dung của tôi khi điều kiện không thỏa mãn", // Tùy chọn
@@ -67,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> Trong các file `.content.json` và `.content.yaml`, key `$cond` khai báo một điều kiện, giống như `cond()` trong TypeScript. Xem [Các nút nội dung trong JSON và YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md#cac-nut-noi-dung-trong-json-va-yaml).
 
 > Nếu không khai báo fallback, khóa cuối cùng được khai báo sẽ được sử dụng làm fallback nếu điều kiện không được thỏa mãn.
 

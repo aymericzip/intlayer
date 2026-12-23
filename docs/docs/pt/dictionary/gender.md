@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Conteúdo por gênero no Intlayer"
 description: "Adapte as mensagens ao gênero do leitor com o nó gender() do Intlayer: variantes masculina, feminina e padrão declaradas em um só lugar."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Os exemplos JSON usam a chave `$gender`, que substitui `nodeType`"
   - version: 5.7.2
     date: 2025-07-27
     changes: "Introdução de conteúdo baseado em gênero"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "meu conteúdo para usuários do sexo masculino",
         "female": "meu conteúdo para usuários do sexo feminino",
         "fallback": "meu conteúdo quando o gênero não é especificado", // Opcional
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> Nos arquivos `.content.json` e `.content.yaml`, a chave `$gender` declara um nó de gênero, como `gender()` faz em TypeScript. Veja [Nós de conteúdo em JSON e YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md#nos-de-conteudo-em-json-e-yaml).
 
 > Se nenhum fallback for declarado, a última chave declarada será usada como fallback caso o gênero não seja especificado ou não corresponda a nenhum gênero definido.
 

@@ -23,16 +23,10 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Prawdziwy status 404 dla nieznanych prefiksów i ścieżek"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Reguły treści zamiast `contentDir` i `compiler.output`"
+    changes: "Prawdziwy status 404 dla nieznanych prefiksów i ścieżek. Reguły treści zamiast `contentDir` i `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Odczyt metadanych przez `await getIntlayer`, który zastępuje przestarzałe `getIntlayerAsync`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Użycie `localize` do zlokalizowanych linków i nawigacji"
+    changes: "Odczyt metadanych przez `await getIntlayer`, który zastępuje przestarzałe `getIntlayerAsync`. Użycie `localize` do zlokalizowanych linków i nawigacji"
   - version: 9.8.2
     date: 2026-11-17
     changes: "Zachowanie względnych celów i reducerów params w LocalizedLink, ignorowanie kliknięć z klawiszami modyfikującymi w przełączniku języka"

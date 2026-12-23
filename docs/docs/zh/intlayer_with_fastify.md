@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Fastify i18n - 翻译你的应用的完整指南"
 description: "在 Fastify 中配置 Intlayer：通过插件按请求检测语言，翻译 API 响应和错误信息，端到端类型安全。"
@@ -26,9 +26,6 @@ history:
   - version: 7.6.0
     date: 2025-12-31
     changes: "添加 init 命令"
-  - version: 7.6.0
-    date: 2025-12-31
-    changes: "初始化历史记录"
 author: aymericzip
 ---
 
@@ -168,8 +165,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "es-ES": "Ejemplo de contenido devuelto en español (España)",

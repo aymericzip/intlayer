@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Treść z pliku: osadzanie plików zewnętrznych"
 description: "Osadzaj zewnętrzne pliki, jak markdown czy tekst, w słownikach Intlayer za pomocą funkcji file(), zsynchronizowane z plikiem źródłowym."
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Przykłady JSON używają klucza `$file`, który zastępuje `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inicjalizacja historii"
@@ -55,12 +58,13 @@ export default myFileContent;
   "key": "my-key",
   "content": {
     "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
   },
 }
 ```
+
+> W plikach `.content.json` i `.content.yaml` klucz `$file` zawiera ścieżkę do pliku, tak jak `file()` w TypeScript. Zobacz [Węzły treści w JSON i YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#wezły-tresci-w-json-i-yaml).
 
 ## Używanie zawartości pliku w komponentach
 
@@ -232,6 +236,47 @@ document.getElementById("file-content")!.textContent = content.myFile;
 
   </Tab>
 </Tabs>
+
+## Przykład wielojęzycznego Markdown
+
+Aby obsługiwać wielojęzyczne, edytowalne pliki Markdown, możesz użyć `file` w połączeniu z `t()` i `md()`, aby zdefiniować różne wersje językowe pliku z treścią Markdown.
+
+```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+import { file, t, md, type Dictionary } from "intlayer";
+
+const myMultilingualContent = {
+  key: "my-multilingual-key",
+  content: {
+    myContent: md(
+      t({
+        en: file("src/components/test.en.md"),
+        fr: file("src/components/test.fr.md"),
+        es: file("src/components/test.es.md"),
+      })
+    ),
+  },
+} satisfies Dictionary;
+
+export default myMultilingualContent;
+```
+
+Taka konfiguracja pozwala dynamicznie pobierać treść zgodnie z preferencjami językowymi użytkownika. W Intlayer Visual Editor lub Studio system rozpozna, że treść pochodzi ze wskazanych plików Markdown, i zadba o to, aby pozostały one edytowalne.
+
+## Różne typy ścieżek
+
+Używając funkcji `file`, możesz wskazać plik do osadzenia za pomocą różnych typów ścieżek.
+
+- `file("./path/to/file.txt")` - ścieżka względna wobec bieżącego pliku
+- `file("path/to/file.txt")` - ścieżka względna wobec katalogu głównego projektu
+- `file("/users/username/path/to/file.txt")` - ścieżka bezwzględna
+
+## Jak Intlayer obsługuje zawartość plików
+
+Funkcja `file` opiera się na module `fs` z Node.js, aby odczytać zawartość wskazanego pliku i wstawić ją do słownika. W połączeniu z Intlayer Visual Editor lub Studio Intlayer może śledzić powiązanie między słownikiem a plikiem. Dzięki temu Intlayer może:
+
+- Rozpoznać, że treść pochodzi z konkretnego pliku.
+- Automatycznie aktualizować zawartość słownika po edycji powiązanego pliku.
+- Zapewnić synchronizację między plikiem a słownikiem, zachowując spójność treści.
 
 ## Dodatkowe zasoby
 

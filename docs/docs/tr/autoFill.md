@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: eksik içeriği otomatik çevirin"
 description: "Intlayer auto fill ile kaynak locale'den eksik çevirileri oluşturun ve doğru içerik dosyalarına yazın."
@@ -22,10 +22,7 @@ history:
     changes: "`dictionary.fill`, içerik kurallarının `fill` alanıyla değiştirildi. Mesaj dosyaları (next-intl, i18next…) da doldurulur"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "Küresel yapılandırma eklendi"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "`{{fileName}}` değişkeni eklendi"
+    changes: "Küresel yapılandırma eklendi. `{{fileName}}` değişkeni eklendi"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Geçmiş başlatıldı"
@@ -147,8 +144,7 @@ Intlayer, `src/components/example/example.content.json` adresinde türetilmiş b
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

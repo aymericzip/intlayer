@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Biến component React hoặc Next.js thành đa ngôn ngữ"
 description: Tìm hiểu cách khai báo và lấy nội dung bản địa hóa để xây dựng một component React hoặc Next.js đa ngôn ngữ với Intlayer.
@@ -63,12 +63,10 @@ JSON cũng được hỗ trợ nếu bạn thích dùng các file cấu hình.
   "key": "component-example",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": { "en": "Hello", "fr": "Bonjour", "es": "Hola" }
+      "$t": { "en": "Hello", "fr": "Bonjour", "es": "Hola" }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "A multilingual React component",
         "fr": "Un composant React multilingue",
         "es": "Un componente React multilingüe"

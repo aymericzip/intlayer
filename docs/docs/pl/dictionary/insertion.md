@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Wstawianie: zmienne w przetłumaczonej treści"
 description: "Wstawiaj dynamiczne wartości do przetłumaczonych tekstów za pomocą węzła insert() w Intlayer i {{placeholderów}}, typowanych z deklaracji treści."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Przykłady JSON używają klucza `$insert`, który zastępuje `nodeType`"
   - version: 8.0.0
     date: 2026-01-18
     changes: "Automatyczna dekoracja treści wstawiania"
@@ -62,8 +65,7 @@ Aby skonfigurować treść wstawiania w swoim projekcie Intlayer, utwórz moduł
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "Cześć, mam na imię {{name}} i mam {{age}} lat!",
+          "$insert": "Cześć, mam na imię {{name}} i mam {{age}} lat!",
         },
       },
     }
@@ -98,6 +100,8 @@ Aby skonfigurować treść wstawiania w swoim projekcie Intlayer, utwórz moduł
 
   </Tab>
 </Tabs>
+
+> W plikach `.content.json` i `.content.yaml` klucz `$insert` deklaruje insercję, tak jak `insert()` w TypeScript. Jego wartością jest string lub węzeł, który go zwraca, na przykład `{ "$insert": { "$t": { … } } }`. Zobacz [Węzły treści w JSON i YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#wezły-tresci-w-json-i-yaml).
 
 ## Używanie treści wstawianej z React Intlayer
 

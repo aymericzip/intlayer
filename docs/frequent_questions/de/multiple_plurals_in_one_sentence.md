@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "Können Knotentypen zusammengesetzt werden? (z. B. mehrere Plurale in einem Satz)"
 description: "Wie Knotentypen zusammengesetzt und mehrere unabhängige Pluralvariablen in einem Satz mit insert() oder verschachteltem plural() in Intlayer dargestellt werden."
@@ -92,31 +92,25 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "de": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "de": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} Datei",
             "other": "{{count}} Dateien"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -124,18 +118,15 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "de": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} Ordner",
             "other": "{{count}} Ordner"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Fastify i18n - 앱을 번역하는 완전 가이드"
 description: "Fastify에 Intlayer 설정: 플러그인으로 요청마다 로케일을 감지하고, API 응답과 오류 메시지를 번역하며, 엔드투엔드 타입을 보장합니다."
@@ -26,9 +26,6 @@ history:
   - version: 7.6.0
     date: 2025-12-31
     changes: "init 명령어 추가"
-  - version: 7.6.0
-    date: 2025-12-31
-    changes: "히스토리 초기화"
 author: aymericzip
 ---
 
@@ -168,8 +165,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "es-ES": "Ejemplo de contenido devuelto en español (España)",

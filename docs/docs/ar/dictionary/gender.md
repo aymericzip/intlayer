@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "المحتوى حسب الجنس في Intlayer"
 description: "كيّف الرسائل حسب جنس القارئ باستخدام العقدة gender() في Intlayer: صيغ المذكر والمؤنث والافتراضي في مكان واحد."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "تستخدم أمثلة JSON المفتاح `$gender` الذي يحل محل `nodeType`"
   - version: 5.7.2
     date: 2025-07-27
     changes: "تقديم المحتوى المعتمد على الجنس"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "محتواي للمستخدمين الذكور",
         "female": "محتواي للمستخدمين الإناث",
         "fallback": "محتواي عندما لا يتم تحديد النوع", // اختياري
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> في ملفات `.content.json` و`.content.yaml`، يعرّف المفتاح `$gender` عقدة نوع (gender)، كما تفعل `gender()` في TypeScript. راجع [عقد المحتوى في JSON وYAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#عقد-المحتوى-في-json-وyaml).
 
 > إذا لم يتم إعلان قيمة بديلة، فسيتم أخذ آخر مفتاح معلن كقيمة بديلة إذا لم يتم تحديد النوع أو لم يتطابق مع أي نوع معرف.
 

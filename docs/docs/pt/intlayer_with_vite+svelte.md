@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Svelte i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer em um app Vite e Svelte: conteúdo traduzido via stores, seletor de idioma, rotas localizadas e dicionários tipados."
@@ -300,8 +300,7 @@ export default appContent;
   "key": "app",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World",
         "fr": "Bonjour le monde",
         "es": "Hola mundo"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "노드 타입을 결합할 수 있나요? (예: 한 문장에 복수형이 여러 개 있는 경우)"
 description: "Intlayer에서 insert() 또는 중첩된 plural()을 사용하여 노드 타입을 결합하고 한 문장에서 여러 독립적인 복수형 변수를 표현하는 방법."
@@ -90,30 +90,24 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": {
-          "nodeType": "insertion",
-          "insertion": "{{folders}} 안의 {{files}}"
+          "$insert": "{{folders}} 안의 {{files}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}}개의 파일"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -121,17 +115,14 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}}개의 폴더"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

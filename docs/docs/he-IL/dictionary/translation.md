@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "תוכן תרגום: הפונקציה t()"
 description: "הצהר על תרגומים לכל שפה באמצעות הפונקציה t() של Intlayer, עם בדיקת טיפוסים המתריעה על שפות חסרות בזמן בנייה."
@@ -18,6 +18,9 @@ slugs:
   - content
   - translation
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "דוגמאות ה-JSON משתמשות במפתח `$t`, שמחליף את `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "היסטוריה ראשונית"
@@ -58,8 +61,7 @@ export default {
   "key": "multi-lang",
   "content": {
     "welcomeMessage": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "ברוכים הבאים לאפליקציה שלנו",
         "en": "Welcome to our application",
         "fr": "Bienvenue dans notre application",
@@ -69,6 +71,8 @@ export default {
   }
 }
 ```
+
+> בקבצי `.content.json` ו-`.content.yaml`, המפתח `$t` מצהיר על תרגום, כפי ש-`t()` עושה ב-TypeScript. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
 ## קונפיגורציה עבור שפות (Locales)
 

@@ -23,16 +23,10 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Bilinmeyen öneklere ve yollara gerçek bir 404 durum koduyla yanıt verin"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
+    changes: "Bilinmeyen öneklere ve yollara gerçek bir 404 durum koduyla yanıt verin. `contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Meta verileri, kullanımdan kaldırılan `getIntlayerAsync` yerine `await getIntlayer` ile oku"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Yerelleştirilmiş linkler ve navigasyon için `localize` kullanımı"
+    changes: "Meta verileri, kullanımdan kaldırılan `getIntlayerAsync` yerine `await getIntlayer` ile oku. Yerelleştirilmiş linkler ve navigasyon için `localize` kullanımı"
   - version: 9.8.2
     date: 2026-11-17
     changes: "LocalizedLink içinde göreli hedefleri ve params reducer'larını koru, dil değiştiricide değiştirici tuşlu tıklamaları yok say"

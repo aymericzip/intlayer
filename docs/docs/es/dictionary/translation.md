@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Contenido traducido: la función t()"
 description: "Declara traducciones por locale con la función t() de Intlayer, con tipado que señala las locales que faltan en el build."
@@ -18,6 +18,9 @@ slugs:
   - content
   - translation
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Los ejemplos JSON usan la clave `$t`, que reemplaza a `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Historial inicial"
@@ -57,8 +60,7 @@ export default {
   "key": "multi-lang",
   "content": {
     "welcomeMessage": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Welcome to our application",
         "fr": "Bienvenue dans notre application",
         "es": "Bienvenido a nuestra aplicación"
@@ -67,6 +69,8 @@ export default {
   }
 }
 ```
+
+> En los archivos `.content.json` y `.content.yaml`, la clave `$t` declara una traducción, como hace `t()` en TypeScript. Consulta [Nodos de contenido en JSON y YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md#nodos-de-contenido-en-json-y-yaml).
 
 ## Configuración de Locales
 

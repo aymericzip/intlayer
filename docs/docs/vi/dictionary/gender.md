@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Nội dung theo giới tính trong Intlayer"
 description: "Điều chỉnh thông điệp theo giới tính người đọc với node gender() của Intlayer: biến thể nam, nữ và mặc định khai báo cùng một chỗ."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Các ví dụ JSON dùng key `$gender`, thay thế cho `nodeType`"
   - version: 5.7.2
     date: 2025-07-27
     changes: "Giới thiệu nội dung dựa trên giới tính"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "nội dung của tôi dành cho người dùng nam",
         "female": "nội dung của tôi dành cho người dùng nữ",
         "fallback": "nội dung của tôi khi giới tính không được chỉ định", // Tùy chọn
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> Trong các file `.content.json` và `.content.yaml`, key `$gender` khai báo một nút giới tính, giống như `gender()` trong TypeScript. Xem [Các nút nội dung trong JSON và YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md#cac-nut-noi-dung-trong-json-va-yaml).
 
 > Nếu không khai báo fallback, khóa cuối cùng được khai báo sẽ được sử dụng làm fallback nếu giới tính không được chỉ định hoặc không khớp với bất kỳ giới tính nào đã định nghĩa.
 

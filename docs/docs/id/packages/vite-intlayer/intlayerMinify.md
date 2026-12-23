@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: Dokumentasi Plugin Vite intlayerMinify | vite-intlayer
 description: Plugin Vite yang meminifikasi file JSON kamus Intlayer yang dikompilasi dan secara opsional mengaburkan nama bidang konten untuk mengurangi ukuran bundel.
@@ -83,7 +83,7 @@ Ketika `intlayerPrune` telah menganalisis codebase dan mengisi `pruneContext.dic
 
 Akses properti file sumber yang sesuai diganti namanya oleh proses Babel di dalam `intlayerOptimize`, sehingga perilaku runtime tidak berubah.
 
-Bidang internal Intlayer (`nodeType`, `translation`, dll.) tidak pernah diganti namanya.
+Kunci dan atribut node (`$t`, `$plural`, `$variable`, dll.) tidak pernah diganti namanya.
 
 ## Kamus kasus khusus (Edge-cases)
 

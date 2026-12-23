@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Плагін Prettier x Oxfmt | Сортування перекладів Intlayer і виправлення .value
 description: "Сортуйте локалі в t(), plural(), enu() і select() в оголошеннях контенту та додавайте .value там, де контент використовується як рядок, щоб типи лишалися коректними з візуальним редактором. Працює з Prettier і oxfmt."
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "Додано підстановку .value для контенту, використаного як рядок"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "Початкова історія"
   - version: 9.7.1
     date: 2026-11-03
     changes: "Додано використання з oxfmt"
@@ -267,7 +264,7 @@ select({
 
 ### Файли `.content.json`
 
-Серіалізована форма сортується так само: `{ "nodeType": "translation", "translation": { … } }`, як і вузли `plural`, `enumeration` та `select`.
+JSON-форма сортується так само: `{ "$t": { … } }`, як і вузли `$plural`, `$enu` та `$select`.
 
 ### Однакові переклади
 

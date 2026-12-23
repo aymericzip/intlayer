@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: Documentation du plugin Vite intlayerMinify | vite-intlayer
 description: Plugin Vite qui minifie les fichiers JSON de dictionnaire Intlayer compilés et réduit éventuellement la taille du bundle en masquant les noms des champs de contenu.
@@ -83,7 +83,7 @@ Lorsque `intlayerPrune` a analysé la codebase et rempli `pruneContext.dictionar
 
 Les accès aux propriétés correspondants dans les fichiers sources sont renommés par la passe Babel dans `intlayerOptimize`, le comportement au runtime reste donc inchangé.
 
-Les champs internes d'Intlayer (`nodeType`, `translation`, etc.) ne sont jamais renommés.
+Les clés et attributs de nœud (`$t`, `$plural`, `$variable`, etc.) ne sont jamais renommés.
 
 ## Dictionnaires de cas limites (Edge-cases)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Schema से डिक्शनरी वैलिडेट करें (Zod)"
 description: "intlayer.config.ts में Zod schema घोषित करें और उन्हें अपनी डिक्शनरी से जोड़ें, ताकि build के समय हर locale वैलिडेट हो और एडिटर में कंटेंट को टाइप मिले।"
@@ -136,16 +136,14 @@ export default aboutMetadataContent;
   "schema": "seo-metadata",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "About us | Our story",
         "fr": "À propos | Notre histoire",
         "es": "Sobre nosotros | Nuestra historia",
       },
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Discover the team, the mission and the values behind our product.",
         "fr": "Découvrez l'équipe, la mission et les valeurs derrière notre produit.",
         "es": "Descubre el equipo, la misión y los valores detrás de nuestro producto.",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: छूटा हुआ कंटेंट अपने आप अनुवाद करें"
 description: "Intlayer auto fill से अपने स्रोत लोकेल से छूटे अनुवाद बनाएँ और उन्हें सही कंटेंट फ़ाइलों में लिखें।"
@@ -22,10 +22,7 @@ history:
     changes: "`dictionary.fill` को content rules के `fill` से बदला गया। Message फ़ाइलें (next-intl, i18next…) भी भरी जाती हैं"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "वैश्विक कॉन्फ़िगरेशन जोड़ें"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "`{{fileName}}` वेरिएबल जोड़ें"
+    changes: "वैश्विक कॉन्फ़िगरेशन जोड़ें। `{{fileName}}` वेरिएबल जोड़ें"
   - version: 5.5.10
     date: 2025-06-29
     changes: "इतिहास आरंभ करें"
@@ -147,8 +144,7 @@ Intlayer स्वचालित रूप से `src/components/example/examp
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

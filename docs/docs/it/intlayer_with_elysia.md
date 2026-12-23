@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Elysia i18n - Guida completa per tradurre la tua app"
 description: "Configura Intlayer in Elysia: rileva la locale per richiesta con il plugin, traduci le risposte API e mantieni i contenuti tipizzati su Bun."
@@ -22,10 +22,7 @@ history:
     changes: "Usare le regole di contenuto al posto di `contentDir` e `compiler.output`"
   - version: 9.4.0
     date: 2026-08-24
-    changes: "Allinea la guida al template Elysia (tipizzazione del contesto, setup Bun, script)"
-  - version: 9.4.0
-    date: 2026-08-23
-    changes: "init Elysia plugin"
+    changes: "Allinea la guida al template Elysia (tipizzazione del contesto, setup Bun, script). init Elysia plugin"
 author: aymericzip
 ---
 
@@ -163,8 +160,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "it": "Esempio di contenuto restituito in italiano",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

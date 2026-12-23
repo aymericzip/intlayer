@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Bedingte Inhalte in Intlayer"
 description: "Zeigen Sie mit dem cond()-Knoten von Intlayer je nach boolescher Bedingung unterschiedliche Inhalte, einmal deklariert und beim Rendern aufgelöst."
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - condition
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON-Beispiele verwenden den Schlüssel `$cond`, der `nodeType` ersetzt"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "Initiale Historie"
 author: aymericzip
 ---
 
@@ -53,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "mein Inhalt, wenn es wahr ist",
         "false": "mein Inhalt, wenn es falsch ist",
         "fallback": "mein Inhalt, wenn die Bedingung fehlschlägt", // Optional
@@ -63,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> In `.content.json`- und `.content.yaml`-Dateien deklariert der Schlüssel `$cond` eine Bedingung, so wie `cond()` in TypeScript. Siehe [Inhaltsknoten in JSON und YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md#inhaltsknoten-in-json-und-yaml).
 
 > Wenn kein Fallback deklariert ist, wird der zuletzt deklarierte Schlüssel als Fallback verwendet, falls die Bedingung nicht erfüllt ist.
 

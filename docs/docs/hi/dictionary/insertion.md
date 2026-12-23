@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "इंसर्शन: अनुवादित कंटेंट में वेरिएबल"
 description: "Intlayer के insert() नोड और {{placeholder}} से अनुवादित टेक्स्ट में डायनेमिक मान डालें, जिनके टाइप कंटेंट डिक्लेरेशन से आते हैं।"
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON उदाहरण `$insert` key का उपयोग करते हैं, जो `nodeType` की जगह लेती है"
   - version: 8.0.0
     date: 2026-01-18
     changes: "सम्मिलन सामग्री का स्वचालित सजावट"
@@ -64,8 +67,7 @@ Intlayer में, सम्मिलन कंटेंट `insertion` फ़�
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "नमस्ते, मेरा नाम {{name}} है और मेरी उम्र {{age}} वर्ष है!",
+          "$insert": "नमस्ते, मेरा नाम {{name}} है और मेरी उम्र {{age}} वर्ष है!",
         },
       },
     }
@@ -100,6 +102,8 @@ Intlayer में, सम्मिलन कंटेंट `insertion` फ़�
 
   </Tab>
 </Tabs>
+
+> `.content.json` और `.content.yaml` फ़ाइलों में, `$insert` key एक insertion declare करती है, जैसे TypeScript में `insert()` करता है। इसकी value एक string या ऐसा node होता है जो string बनाता है, जैसे `{ "$insert": { "$t": { … } } }`। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
 ## React Intlayer के साथ Insertion Content का उपयोग करना
 

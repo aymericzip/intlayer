@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite と Solid のアプリに Intlayer を導入：リアクティブな翻訳コンテンツ、言語切り替え、ローカライズされたルート、型付き辞書。"

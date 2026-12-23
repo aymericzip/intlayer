@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "嵌套：在字典之间复用内容"
 description: "使用 Intlayer 的 nest() 节点从一个字典引用另一个字典，复用共享内容而无需重复翻译。"
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - nesting
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 示例使用取代 `nodeType` 的 `$nest` 键"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "初始化历史"
 author: aymericzip
 ---
 
@@ -94,21 +101,17 @@ export default myNestingContent;
   "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary"
-      }
+      "$nest": "key-of-my-first-dictionary"
     },
     "partialNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary",
-        "path": "subContent.contentNumber"
-      }
+      "$nest": "key-of-my-first-dictionary",
+      "$path": "subContent.contentNumber"
     }
   }
 }
 ```
+
+> 在 `.content.json` 和 `.content.yaml` 文件中，`$nest` 保存被引用字典的键，可选的 `$path` 属性保存值的路径。参见[JSON 和 YAML 中的内容节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#json-和-yaml-中的内容节点)。
 
 作为第二个参数，您可以指定该内容中嵌套值的路径。如果未提供路径，则返回引用字典的全部内容。
 

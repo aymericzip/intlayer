@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "文件内容：嵌入外部文件"
 description: "使用 file() 函数将 Markdown 或文本等外部文件嵌入 Intlayer 字典，并与源文件保持同步。"
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 示例使用取代 `nodeType` 的 `$file` 键"
   - version: 5.5.10
     date: 2025-06-29
     changes: "初始化历史记录"
@@ -55,12 +58,13 @@ export default myFileContent;
   "key": "my-key",
   "content": {
     "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
   },
 }
 ```
+
+> 在 `.content.json` 和 `.content.yaml` 文件中，`$file` 键保存文件的路径，与 TypeScript 中的 `file()` 相同。参见[JSON 和 YAML 中的内容节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#json-和-yaml-中的内容节点)。
 
 ## 在各框架中使用文件内容
 
@@ -258,6 +262,14 @@ export default myMultilingualContent;
 ```
 
 此设置允许根据用户的语言偏好动态检索内容。当在 Intlayer 可视化编辑器或 Studio 中使用时，系统将识别内容来自指定的 Markdown 文件，并确保它们保持可编辑状态。
+
+## 不同类型的路径
+
+使用 `file` 函数时，您可以使用不同类型的路径来指定要嵌入的文件。
+
+- `file("./path/to/file.txt")` - 相对于当前文件的路径
+- `file("path/to/file.txt")` - 相对于项目根目录的路径
+- `file("/users/username/path/to/file.txt")` - 绝对路径
 
 ## Intlayer 如何处理文件内容
 

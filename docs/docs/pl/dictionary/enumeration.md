@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Zawartość wyliczeniowa: komunikaty zależne od ilości i liczb"
 description: "Używaj enumeracji w Intlayer, aby wyświetlać różne treści w zależności od liczby lub zakresu, z węzłem enu() i warunkami takimi jak '<-1' czy '>5'."
@@ -19,6 +19,9 @@ slugs:
   - content
   - enumeration
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Przykłady JSON używają klucza `$enu`, który zastępuje `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inicjalizacja historii"
@@ -65,8 +68,7 @@ export default carEnumeration;
   "key": "car-count",
   "content": {
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "Mniej niż minus jeden samochód",
         "-1": "Minus jeden samochód",
         "0": "Brak samochodów",
@@ -79,6 +81,8 @@ export default carEnumeration;
   }
 }
 ```
+
+> W plikach `.content.json` i `.content.yaml` klucz `$enu` deklaruje enumerację, tak jak `enu()` w TypeScript. Zobacz [Węzły treści w JSON i YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md#wezły-tresci-w-json-i-yaml).
 
 W tym przykładzie `enu` mapuje różne warunki na określoną treść. Gdy jest używany w komponencie React, Intlayer może automatycznie wybrać odpowiednią treść na podstawie podanej zmiennej.
 
@@ -320,23 +324,18 @@ export default rankingContent;
   "key": "ranking-component",
   "content": {
     "ordinal": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "1": {
-          "nodeType": "insertion",
-          "insertion": "{{count}}st place"
+          "$insert": "{{count}}st place"
         },
         "2": {
-          "nodeType": "insertion",
-          "insertion": "{{count}}nd place"
+          "$insert": "{{count}}nd place"
         },
         "3": {
-          "nodeType": "insertion",
-          "insertion": "{{count}}rd place"
+          "$insert": "{{count}}rd place"
         },
         "fallback": {
-          "nodeType": "insertion",
-          "insertion": "{{count}}th place"
+          "$insert": "{{count}}th place"
         }
       }
     }

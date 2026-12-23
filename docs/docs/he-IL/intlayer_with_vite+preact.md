@@ -20,10 +20,7 @@ applicationShowcase: https://vite-preact.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "תיעוד ה-`<Suspense>` בשורש ש-`importMode: 'dynamic'` דורש"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
+    changes: "תיעוד ה-`<Suspense>` בשורש ש-`importMode: 'dynamic'` דורש. שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
@@ -355,8 +352,7 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite logo",
         "fr": "Logo Vite",
         "es": "Logo Vite",
@@ -364,8 +360,7 @@ export default appContent;
       }
     },
     "preactLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Preact logo",
         "fr": "Logo Preact",
         "es": "Logo Preact",
@@ -373,8 +368,7 @@ export default appContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite + Preact",
         "fr": "Vite + Preact",
         "es": "Vite + Preact",
@@ -382,8 +376,7 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "count is ",
         "fr": "le compte est ",
         "es": "el recuento es ",
@@ -391,8 +384,7 @@ export default appContent;
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Edit src/app.tsx and save to test HMR",
         "fr": "Éditez src/app.tsx et enregistrez pour tester HMR",
         "es": "Edita src/app.tsx y guarda para probar HMR",
@@ -400,8 +392,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite and Preact logos to learn more",
         "fr": "Cliquez sur les logos Vite et Preact pour en savoir plus",
         "es": "Haga clic en los logotipos de Vite et Preact para obtener más información",
@@ -717,6 +708,13 @@ export default LocaleSwitcher;
 > - [המאפיין `dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)
 > - [המאפיין `aria-current`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
 > - [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)
+
+- [ה-hook‏ `useLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useLocale.md)
+- [הפונקציה `getLocaleName`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocaleName.md)
+- [הפונקציה `getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedUrl.md)
+- [הפונקציה `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getHTMLTextDir.md)
+
+להלן **שלב 10** המעודכן, עם הסברים נוספים ודוגמאות קוד משופרות:
 
 </Step>
 <Step number={10} title="החלפת מאפייני השפה והכיווניות ב-HTML" isOptional={true}>

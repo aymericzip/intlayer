@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer 中的条件内容"
 description: "使用 Intlayer 的 cond() 节点，根据布尔条件显示不同内容，只需声明一次，渲染时解析。"
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - condition
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 示例使用取代 `nodeType` 的 `$cond` 键"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "初始化历史"
 author: aymericzip
 ---
 
@@ -53,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "当条件为真时的内容",
         "false": "当条件为假时的内容",
         "fallback": "当条件不满足时的内容", // 可选
@@ -63,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> 在 `.content.json` 和 `.content.yaml` 文件中，`$cond` 键声明条件，与 TypeScript 中的 `cond()` 相同。参见[JSON 和 YAML 中的内容节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#json-和-yaml-中的内容节点)。
 
 > 如果未声明 fallback，当条件不满足时将使用最后声明的键作为 fallback。
 

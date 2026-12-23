@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Контент по выбору в Intlayer"
 description: "Выбирайте контент по произвольному строковому значению с узлом select в Intlayer, аналог switch для статусов, ролей или вариантов."
@@ -21,6 +21,9 @@ slugs:
   - content
   - select
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Примеры JSON используют ключ `$select`, который заменяет `nodeType`"
   - version: 9.1.0
     date: 2026-07-30
     changes: "Представлен контент на основе выбора (Select)"
@@ -70,8 +73,7 @@ export default myPostContent;
   "key": "my-key",
   "content": {
     "publishStatus": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "scheduled": "This post is scheduled",
@@ -81,6 +83,8 @@ export default myPostContent;
   },
 }
 ```
+
+> В файлах `.content.json` и `.content.yaml` ключ `$select` объявляет узел select, как `select()` в TypeScript. См. [Узлы контента в JSON и YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md#узлы-контента-в-json-и-yaml).
 
 > Если `fallback` не объявлен, последний объявленный ключ рассматривается как резервный (fallback), когда предоставленное значение не совпадает ни с одним из объявленных случаев: точно так же, как в контрактах `cond()` и `gender()`.
 
@@ -362,14 +366,28 @@ publishStatus("draft")({ name: "Alice" }); // Вывод: Alice сохранил
 Станет:
 
 ```typescript
-select({
-  draft: "draft",
-  published: "published",
-  fallback: "Unknown",
-});
+select(
+  {
+    draft: "draft",
+    published: "published",
+    fallback: "Unknown",
+  },
+  "publishType"
+);
 ```
 
-Случай `other` из ICU переименовывается в `fallback`, что является каноническим названием в Intlayer для всех универсальных (catch-all) случаев. Второй аргумент записывает имя переменной ICU, поэтому при экспорте сообщение трансформируется обратно в точно такую же строку ICU.
+Случай `other` из ICU переименовывается в `fallback`, что является каноническим названием в Intlayer для всех универсальных (catch-all) случаев. Второй аргумент `select()`, или атрибут `$variable` в файле `.content.json`, записывает имя переменной ICU, поэтому при экспорте сообщение трансформируется обратно в точно такую же строку ICU:
+
+```json
+{
+  "$select": {
+    "draft": "draft",
+    "published": "published",
+    "fallback": "Unknown"
+  },
+  "$variable": "publishType"
+}
+```
 
 > Обратите внимание: сообщения ICU `select`, в которых случаями являются значения пола (`male` / `female` / `other`), вместо этого импортируются как узел [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/gender.md).
 

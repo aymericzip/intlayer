@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: ترجمة المحتوى الناقص تلقائيًا"
 description: "استخدم auto fill في Intlayer لتوليد الترجمات الناقصة من لغة المصدر وكتابتها في ملفات المحتوى الصحيحة."
@@ -22,10 +22,7 @@ history:
     changes: "استبدال `dictionary.fill` بـ `fill` في قواعد المحتوى. ملفات الرسائل (next-intl، i18next…) تُملأ أيضًا"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "إضافة التهيئة العامة"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "إضافة متغير `{{fileName}}`"
+    changes: "إضافة التهيئة العامة. إضافة متغير `{{fileName}}`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "بداية السجل"
@@ -147,8 +144,7 @@ bun x intlayer fill --file 'src/components/example/example.content.ts'
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

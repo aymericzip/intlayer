@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Nội dung số nhiều: quy tắc số nhiều CLDR"
 description: "Khai báo dạng số nhiều theo locale trong Intlayer với các nhóm CLDR (zero, one, two, few, many, other), được giải quyết từ một con số."
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Các ví dụ JSON dùng key `$plural`, thay thế cho `nodeType`"
   - version: 8.8.0
     date: 2026-05-04
     changes: "Init history"
@@ -79,18 +82,15 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "vi": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} vị trí đang tuyển"
           }
         }
@@ -99,6 +99,8 @@ export default openingsContent;
   }
 }
 ```
+
+> Trong các file `.content.json` và `.content.yaml`, key `$plural` khai báo một nút số nhiều, giống như `plural()` trong TypeScript. Xem [Các nút nội dung trong JSON và YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md#cac-nut-noi-dung-trong-json-va-yaml).
 
 > Các danh mục được hỗ trợ là `zero`, `one`, `two`, `few`, `many`, `other`. Bạn chỉ cần khai báo các danh mục mà ngôn ngữ mục tiêu của bạn sử dụng, Intlayer sẽ quay lại `other` khi không có danh mục cụ thể nào khớp.
 >

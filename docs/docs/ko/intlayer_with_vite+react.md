@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Vite + React i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 React 앱에 Intlayer 설정: 컴포넌트별 타입 콘텐츠, 언어 전환기, 현지화된 라우트, 로케일별 번들."
@@ -347,8 +347,7 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": "Vite 로고",
         "en": "Vite logo",
         "fr": "Logo Vite",
@@ -356,8 +355,7 @@ export default appContent;
       }
     },
     "reactLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": "React 로고",
         "en": "React logo",
         "fr": "Logo React",
@@ -365,8 +363,7 @@ export default appContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": "Vite + React",
         "en": "Vite + React",
         "fr": "Vite + React",
@@ -374,8 +371,7 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": "카운트는 ",
         "en": "count is ",
         "fr": "le compte est ",
@@ -383,8 +379,7 @@ export default appContent;
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": "src/App.tsx를 수정하고 저장하여 HMR을 테스트하세요",
         "en": "Edit src/App.tsx and save to test HMR",
         "fr": "Éditez src/App.tsx et enregistrez pour tester HMR",
@@ -392,8 +387,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": "Vite 및 React 로고를 클릭하여 자세히 알아보세요",
         "en": "Click on the Vite and React logos to learn more",
         "fr": "Cliquez sur les logos Vite et React pour en savoir plus",

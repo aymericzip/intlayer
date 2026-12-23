@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Contenido según el género en Intlayer"
 description: "Adapta los mensajes al género del lector con el nodo gender() de Intlayer: variantes masculina, femenina y por defecto en un solo lugar."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Los ejemplos JSON usan la clave `$gender`, que reemplaza a `nodeType`"
   - version: 5.7.2
     date: 2025-07-27
     changes: "Introducción de contenido basado en género"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "mi contenido para usuarios masculinos",
         "female": "mi contenido para usuarias femeninas",
         "fallback": "mi contenido cuando el género no está especificado", // Opcional
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> En los archivos `.content.json` y `.content.yaml`, la clave `$gender` declara un nodo de género, como hace `gender()` en TypeScript. Consulta [Nodos de contenido en JSON y YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md#nodos-de-contenido-en-json-y-yaml).
 
 > Si no se declara un valor de reserva (fallback), se tomará la última clave declarada como reserva si el género no está especificado o no coincide con ningún género definido.
 

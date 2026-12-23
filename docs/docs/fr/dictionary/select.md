@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Contenu par sélection dans Intlayer"
 description: "Choisissez un contenu à partir d'une valeur texte avec le nœud select d'Intlayer, une alternative de type switch pour statuts, rôles ou variantes."
@@ -20,6 +20,9 @@ slugs:
   - content
   - select
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Les exemples JSON utilisent la clé `$select`, qui remplace `nodeType`"
   - version: 9.1.0
     date: 2026-07-30
     changes: "Introduire le contenu basé sur la sélection"
@@ -69,8 +72,7 @@ export default myPostContent;
   "key": "my-key",
   "content": {
     "publishStatus": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "scheduled": "This post is scheduled",
@@ -80,6 +82,8 @@ export default myPostContent;
   },
 }
 ```
+
+> Dans les fichiers `.content.json` et `.content.yaml`, la clé `$select` déclare un nœud de sélection, comme le fait `select()` en TypeScript. Voir [Nœuds de contenu en JSON et YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md#nœuds-de-contenu-en-json-et-yaml).
 
 > Si aucun `fallback` n'est déclaré, la dernière clé déclarée sera prise comme valeur par défaut lorsque la valeur fournie ne correspond à aucun cas déclaré, le même contrat que pour `cond()` et `gender()`.
 
@@ -358,14 +362,28 @@ Les messages utilisant l'argument `select` d'ICU sont importés en tant que nœu
 devient
 
 ```typescript
-select({
-  draft: "draft",
-  published: "published",
-  fallback: "Unknown",
-});
+select(
+  {
+    draft: "draft",
+    published: "published",
+    fallback: "Unknown",
+  },
+  "publishType"
+);
 ```
 
-Le cas `other` d'ICU est renommé en `fallback`, qui est le nom canonique d'Intlayer pour la valeur par défaut de rattrapage. Le deuxième argument enregistre le nom de la variable ICU afin que le message puisse être reconverti exactement dans la même chaîne ICU lors de son exportation.
+Le cas `other` d'ICU est renommé en `fallback`, qui est le nom canonique d'Intlayer pour la valeur par défaut de rattrapage. Le deuxième argument de `select()`, ou l'attribut `$variable` dans un fichier `.content.json`, enregistre le nom de la variable ICU, afin que le message puisse être reconverti exactement dans la même string ICU lors de son exportation :
+
+```json
+{
+  "$select": {
+    "draft": "draft",
+    "published": "published",
+    "fallback": "Unknown"
+  },
+  "$variable": "publishType"
+}
+```
 
 > Un `select` ICU dont les cas sont des valeurs de genre (`male` / `female` / `other`) est importé en tant que nœud [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/gender.md) à la place.
 

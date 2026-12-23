@@ -116,16 +116,14 @@ export default component1Content;
   "key": "component-1",
   "content": {
     "myTranslatedContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello World",
         "fr": "Bonjour le monde",
         "es": "Hola Mundo"
       }
     },
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "Moins d'une voiture en moins",
         "-1": "Moins une voiture",
         "0": "Aucune voiture",

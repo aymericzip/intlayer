@@ -20,10 +20,7 @@ applicationShowcase: https://vite-preact.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "说明 `importMode: 'dynamic'` 所需的根级 `<Suspense>`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
+    changes: "说明 `importMode: 'dynamic'` 所需的根级 `<Suspense>`。使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "使用 `localize` 实现本地化链接和导航"
@@ -352,8 +349,7 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "Vite 徽标",
         "en": "Vite logo",
         "fr": "Logo Vite",
@@ -361,8 +357,7 @@ export default appContent;
       }
     },
     "preactLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "Preact 徽标",
         "en": "Preact logo",
         "fr": "Logo Preact",
@@ -370,8 +365,7 @@ export default appContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "Vite + Preact",
         "en": "Vite + Preact",
         "fr": "Vite + Preact",
@@ -379,8 +373,7 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "计数是 ",
         "en": "count is ",
         "fr": "le compte est ",
@@ -388,8 +381,7 @@ export default appContent;
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "编辑 src/app.tsx 并保存以测试 HMR",
         "en": "Edit src/app.tsx and save to test HMR",
         "fr": "Éditez src/app.tsx et enregistrez pour tester HMR",
@@ -397,8 +389,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "点击 Vite 和 Preact 徽标了解更多",
         "en": "Click on the Vite and Preact logos to learn more",
         "fr": "Cliquez sur les logos Vite et Preact pour en savoir plus",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: 优化 i18n 打包体积与性能
 description: 通过优化国际化（i18n）内容来减小应用程序包的大小。了解如何利用 Intlayer 实现字典的 tree shaking 和延迟加载（lazy loading）。
@@ -28,10 +28,7 @@ history:
     changes: "`purge` 和 `minify` 现在可通过 `@intlayer/swc` 在 Next.js 上工作，无需 `babel.config.js`"
   - version: 8.12.0
     date: 2026-06-24
-    changes: "在参考表中按所需的流水线顺序列出 Babel 插件（extract → purge → minify → optimize）"
-  - version: 8.12.0
-    date: 2026-06-07
-    changes: "为 Babel/Webpack 引入了 `intlayerPurgeBabelPlugin` 和 `intlayerMinifyBabelPlugin`，明确了插件管线"
+    changes: "在参考表中按所需的流水线顺序列出 Babel 插件（extract → purge → minify → optimize）。为 Babel/Webpack 引入了 `intlayerPurgeBabelPlugin` 和 `intlayerMinifyBabelPlugin`，明确了插件管线"
   - version: 8.7.0
     date: 2026-04-08
     changes: "向构建配置中添加了 `minify` 和 `purge` 选项"
@@ -468,8 +465,7 @@ const content = useIntlayer("my-key");
 const content = useDictionary({
   key: "my-key",
   content: {
-    nodeType: "translation",
-    translation: {
+    $t: {
       en: "My title",
       zh: "我的标题",
     },

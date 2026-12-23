@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Условный контент в Intlayer"
 description: "Показывайте разный контент в зависимости от булева условия с узлом cond() в Intlayer: объявляется один раз и вычисляется при рендеринге."
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - condition
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Примеры JSON используют ключ `$cond`, который заменяет `nodeType`"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "Инициализация истории"
 author: aymericzip
 ---
 
@@ -28,47 +35,46 @@ author: aymericzip
 
 ## Настройка Условного Контента
 
-В Intlayer условный контент достигается с помощью функции `cond`, которая сопоставляет определенные условия (обычно булевы значения) с соответствующим контентом. Этот подход позволяет динамически выбирать контент на основе заданного условия. При интеграции с React Intlayer или Next Intlayer соответствующий контент автоматически выбирается в зависимости от условия, переданного во время выполнения.
+Чтобы настроить условный контент в проекте Intlayer, создайте модуль контента с вашими условиями. Ниже приведены примеры в разных форматах.
 
-```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
-import type { FC } from "preact";
-import { useIntlayer } from "preact-intlayer";
+```typescript fileName="**/*.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+import { cond, type Dictionary } from "intlayer";
 
-const ConditionalComponent: FC = () => {
-  const { myCondition } = useIntlayer("my-key");
+const myConditionalContent = {
+  key: "my-key",
+  content: {
+    myCondition: cond({
+      true: "мой контент, когда условие истинно",
+      false: "мой контент, когда условие ложно",
+      fallback: "мой контент, когда условие не выполнено", // Необязательно
+    }),
+  },
+} satisfies Dictionary;
 
-  return (
-    <div>
-      <p>{myCondition(true)}</p>
-      <p>{myCondition(false)}</p>
-    </div>
-  );
-};
-
-export default ConditionalComponent;
+export default myConditionalContent;
 ```
 
-```tsx fileName="**/*.tsx" codeFormat={["typescript", "esm"]}
-import type { Component } from "solid-js";
-import { useIntlayer } from "solid-intlayer";
-
-const ConditionalComponent: Component = () => {
-  const { myCondition } = useIntlayer("my-key");
-
-  return (
-    <div>
-      <p>{myCondition(true)}</p>
-      <p>{myCondition(false)}</p>
-    </div>
-  );
-};
-
-export default ConditionalComponent;
+```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
+{
+  "$schema": "https://intlayer.org/schema.json",
+  "key": "my-key",
+  "content": {
+    "myCondition": {
+      "$cond": {
+        "true": "мой контент, когда условие истинно",
+        "false": "мой контент, когда условие ложно",
+        "fallback": "мой контент, когда условие не выполнено", // Необязательно
+      },
+    },
+  },
+}
 ```
 
-Чтобы использовать условный контент с `vanilla-intlayer`, извлеките его через `useIntlayer`. Вот пример:
+> В файлах `.content.json` и `.content.yaml` ключ `$cond` объявляет условие, как `cond()` в TypeScript. См. [Узлы контента в JSON и YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md#узлы-контента-в-json-и-yaml).
 
-## Использование Условного Контента с React Intlayer
+> Если fallback не объявлен, в качестве fallback будет взят последний объявленный ключ, если условие не выполнено.
+
+## Использование Условного Контента
 
 <Tabs group="framework">
   <Tab label="React" value="react">
@@ -250,7 +256,7 @@ export class ConditionalComponent {
   </Tab>
   <Tab label="Vanilla JS" value="vanilla">
 
-To utilize conditional content with `vanilla-intlayer`, retrieve it via the `useIntlayer` hook. Here's an example:
+Чтобы использовать условный контент с `vanilla-intlayer`, извлеките его через хук `useIntlayer`. Вот пример:
 
 ```typescript fileName="**/*.ts" codeFormat={["typescript", "esm"]}
 import { installIntlayer, useIntlayer } from "vanilla-intlayer";

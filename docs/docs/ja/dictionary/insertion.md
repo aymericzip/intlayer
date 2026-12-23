@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "挿入：翻訳コンテンツ内の変数"
 description: "Intlayer の insert() ノードと {{プレースホルダー}} で翻訳済みの文字列に動的な値を挿入。コンテンツ宣言から型付けされます。"
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON の例で `nodeType` に代わる `$insert` キーを使用"
   - version: 8.0.0
     date: 2026-01-18
     changes: "挿入コンテンツの自動装飾"
@@ -64,8 +67,7 @@ Intlayerプロジェクトで挿入コンテンツを設定するには、挿入
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "こんにちは、私の名前は{{name}}で、年齢は{{age}}歳です！",
+          "$insert": "こんにちは、私の名前は{{name}}で、年齢は{{age}}歳です！",
         },
       },
     }
@@ -100,6 +102,8 @@ Intlayerプロジェクトで挿入コンテンツを設定するには、挿入
 
   </Tab>
 </Tabs>
+
+> `.content.json` および `.content.yaml` ファイルでは、TypeScript の `insert()` と同じように、`$insert` キーで挿入を宣言します。その値は文字列、または `{ "$insert": { "$t": { … } } }` のように文字列を生成するノードです。[JSON と YAML のコンテンツノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#json-と-yaml-のコンテンツノード)を参照してください。
 
 ## React Intlayerでの挿入コンテンツの使用
 

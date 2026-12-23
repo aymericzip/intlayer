@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "ملفات تعريف المحتوى لكل لغة"
 description: اكتشف كيفية إعلان المحتوى لكل لغة في Intlayer. اتبع الوثائق لفهم التنسيقات المختلفة وحالات الاستخدام.
@@ -95,8 +95,7 @@ module.exports = helloWorldContent;
   "key": "hello-world",
   "content": {
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Title of my component",
         "es": "Título de mi componente"
       }
@@ -221,8 +220,7 @@ export default helloWorldContent;
   "key": "hello-world",
   "content": {
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Titre de mon composant",
         "es": "Título de mi componente"
       }

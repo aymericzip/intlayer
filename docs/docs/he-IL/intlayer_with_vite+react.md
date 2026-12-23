@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "בינאום (i18n) ב-Vite + React - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-React: תוכן מוגדר טיפוסית לכל רכיב, בורר שפות, נתיבים מותאמים לשפה וחבילות מותאמות לכל שפה."
@@ -347,8 +347,7 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "לוגו של Vite",
         "en": "Vite logo",
         "fr": "Logo Vite",
@@ -356,8 +355,7 @@ export default appContent;
       }
     },
     "reactLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "לוגו של React",
         "en": "React logo",
         "fr": "Logo React",
@@ -365,8 +363,7 @@ export default appContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "Vite + React",
         "en": "Vite + React",
         "fr": "Vite + React",
@@ -374,8 +371,7 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "הספירה היא ",
         "en": "count is ",
         "fr": "le compte est ",
@@ -383,8 +379,7 @@ export default appContent;
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "ערכו את src/App.tsx ושמרו כדי לבדוק HMR",
         "en": "Edit src/App.tsx and save to test HMR",
         "fr": "Éditez src/App.tsx et enregistrez pour tester HMR",
@@ -392,8 +387,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "לחצו על הלוגו של Vite ו-React כדי ללמוד עוד",
         "en": "Click on the Vite and React logos to learn more",
         "fr": "Cliquez sur les logos Vite et React pour en savoir plus",
@@ -680,6 +674,8 @@ const LocaleSwitcher: FC = () => {
 - [הפונקציה `getLocaleName`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocaleName.md)
 - [הפונקציה `getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedUrl.md)
 - [הפונקציה `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getHTMLTextDir.md)
+
+להלן **שלב 10** המעודכן, עם הסברים נוספים ודוגמאות קוד משופרות:
 
 </Step>
 <Step number={10} title="עדכון מאפייני שפה וכיוון ב-HTML" isOptional={true}>

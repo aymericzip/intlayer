@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "内容声明文件（.content.ts）"
 description: "在组件旁的 .content 文件中声明多语言内容：支持的格式、文件扩展名，以及 Intlayer 如何发现它们。"
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "记录 JSON 和 YAML 文件中内容节点的 `$` 语法"
   - version: 9.9.0
     date: 2026-11-25
     changes: "添加 schema 校验指南链接"
@@ -27,13 +30,7 @@ history:
     changes: "添加 `plural` 内容节点类型"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "添加 `html` 内容节点类型"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "添加字典选项 `location` 和 `schema`"
+    changes: "添加 `html` 内容节点类型。Rename `live` import mode to `fetch` to better describe the underlying mechanism.添加字典选项 `location` 和 `schema`"
   - version: 7.5.13
     date: 2026-01-10
     changes: "添加对 JSON5 和 JSONC 文件格式的支持"
@@ -192,8 +189,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "English content",
         "en-GB": "English content (UK)",
         "fr": "French content",
@@ -201,8 +197,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "没有汽车",
         "1": "一辆汽车",
         "<-1": "少于负一辆汽车",
@@ -210,52 +205,44 @@ export default {
         ">5": "一些汽车",
         ">19": "许多汽车",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "验证已启用",
         "false": "验证已禁用",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "这篇文章是草稿",
         "published": "这篇文章已发布",
         "fallback": "未知状态",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "他是一名开发者",
         "female": "她是一名开发者",
         "fallback": "他们是一名开发者",
       },
     },
     "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "你好 {{name}}！",
+      "$insert": "你好 {{name}}！",
     },
     "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
+      "$nest": "app",
     },
     "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# Markdown 示例",
+      "$md": "# Markdown 示例",
     },
     "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
     "jsxContent": {
       "type": "h1",
@@ -902,15 +889,13 @@ export default {
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "欢迎来到我们的平台",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "轻松构建惊人的应用程序",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -919,6 +904,46 @@ export default {
   }
 }
 ```
+
+### JSON 和 YAML 中的内容节点
+
+在 `.content.json` 和 `.content.yaml` 文件中，内容节点是一个只包含一个 `$` 键的对象，键名对应您在 TypeScript 中调用的函数：
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **每个对象只有一个节点键。** 节点的选项是放在它旁边的 `$` 属性：`$plural` 和 `$select` 上的 `$variable`，`$nest` 上的 `$path`。
+- **节点可以嵌套。** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` 是一个经过翻译的插入。
+- **`content` 中的每个 `$` 键都属于语法。** 未知的 `$` 键、与普通字段并列的节点键、同一对象中的两个节点键，或放在错误节点上的属性，都会报错，并给出文件和内容路径（`content.title.$t.en`）。
+- **转义以 `$` 开头的字段。** 写 `"$$price"` 来声明字段 `$price`。文件根部的 `$schema` 不受影响。
+- **插入保持显式。** 包含 `{{name}}` 的字符串仍然是字符串，除非您用 `$insert` 包裹它或启用 `contentAutoTransformation`。
+
+> 以 v9 形式 `{ "nodeType": "translation", "translation": { … } }` 编写的文件会由 `npx intlayer upgrade` 转换。参见 [v10 迁移说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v10.md#内容节点改用美元符号语法)。
 
 ### Markdown 内容文件
 
@@ -1113,30 +1138,23 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            en: "Hi", // 英文问候语
-            fr: "Salut",
-            es: "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          en: "Hi", // 英文问候语
+          fr: "Salut",
+          es: "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "No items found",
                 "fr": "Aucun article trouvé",
                 "es": "No se encontraron artículos",
@@ -1144,8 +1162,7 @@ export default {
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "One item found",
                 "fr": "Un article trouvé",
                 "es": "Se encontró un artículo",
@@ -1153,8 +1170,7 @@ export default {
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Multiple items found",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1164,8 +1180,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "无有效数据可用",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

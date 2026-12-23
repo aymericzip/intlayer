@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerPrune Vite Plugin Dokumentation | vite-intlayer
 description: Anleitung zur Verwendung des intlayerPrune-Plugins des vite-intlayer-Pakets
@@ -98,7 +98,7 @@ Wenn Vite eine kompilierte Dictionary-JSON-Datei verarbeitet, fängt `intlayerPr
 
 Zwei Content-Formen werden unterstützt:
 
-- **Static dictionaries**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Felder werden pro Locale innerhalb von `translation` entfernt.
+- **Static dictionaries**: `{ "$t": { en: {...}, fr: {...} } }`. Felder werden pro Locale innerhalb von `$t` entfernt.
 - **Dynamic (per-locale) dictionaries**: flach `{ fieldA: ..., fieldB: ... }`. Felder werden auf oberster Ebene entfernt.
 
 ### 3. Edge cases

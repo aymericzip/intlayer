@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 title: "vinext i18n - دليل كامل لترجمة تطبيق Next.js الخاص بك على Vite"
 description: "قم بإعداد Intlayer مع vinext، وهو واجهة Next.js البرمجية على Vite: توجيه اللغات عبر proxy.ts، ومكونات الخادم والعميل، وبيانات وصفية مترجمة، وخريطة الموقع، والنشر على Cloudflare Workers."
 keywords:
@@ -427,8 +427,7 @@ export default pageContent;
   "content": {
     "getStarted": {
       "main": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "ar": "ابدأ بالتعديل",
           "en": "Get started by editing",
           "fr": "Commencez par éditer",

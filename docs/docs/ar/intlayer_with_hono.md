@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "تدويل Hono - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Hono: اكتشاف اللغة لكل طلب عبر وسيط، وترجمة استجابات API على Node أو Bun أو بيئات edge."
@@ -190,8 +190,7 @@ module.exports = indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ar": "مثال على المحتوى المرجع باللغة العربية",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

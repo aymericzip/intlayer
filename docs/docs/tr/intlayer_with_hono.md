@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Hono i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Hono'da Intlayer kurulumu: middleware ile her istekte locale algılama, API yanıtlarını çevirme; Node, Bun veya edge runtime'larda çalışır."
@@ -190,8 +190,7 @@ module.exports = indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "tr": "İngilizce'de döndürülen içerik örneği",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

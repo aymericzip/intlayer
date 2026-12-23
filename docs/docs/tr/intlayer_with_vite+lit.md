@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Lit i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite ve Lit uygulamasında Intlayer kurulumu: reaktif controller ile çevrilmiş web bileşenleri, dil seçici ve tipli içerik."
@@ -21,10 +21,7 @@ applicationShowcase: https://vite-lit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "İçeriği `useIntlayer(key).observe(this)` ile okuma"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
+    changes: "İçeriği `useIntlayer(key).observe(this)` ile okuma. `contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Yerelleştirilmiş linkler ve navigasyon için `localize` kullanımı"
@@ -342,32 +339,28 @@ export default appContent;
   "content": {
     "title": "Vite + Lit",
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite logo",
         "fr": "Logo Vite",
         "es": "Logo Vite"
       }
     },
     "litLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Lit logo",
         "fr": "Logo Lit",
         "es": "Logo Lit"
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "count is {{count}}",
         "fr": "le compte est {{count}}",
         "es": "el recuento es {{count}}"
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite and Lit logos to learn more",
         "fr": "Cliquez sur les logos Vite et Lit pour en savoir plus",
         "es": "Haga clic en los logotipos de Vite y Lit para obtener más información"

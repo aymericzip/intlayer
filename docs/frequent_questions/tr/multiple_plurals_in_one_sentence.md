@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "Düğüm tipleri birleştirilebilir mi? (ör. tek bir cümlede birden çok çoğul)"
 description: "Intlayer'da insert() veya iç içe plural() kullanarak düğüm tiplerini birleştirme ve tek bir cümlede bağımsız birden çok çoğul değişkeni ifade etme yöntemi."
@@ -90,30 +90,24 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "tr": {
-          "nodeType": "insertion",
-          "insertion": "{{folders}} içinde {{files}}"
+          "$insert": "{{folders}} içinde {{files}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "tr": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} dosya"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -121,17 +115,14 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "tr": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} klasör"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

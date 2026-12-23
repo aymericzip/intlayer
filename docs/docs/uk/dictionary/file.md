@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Контент із файлів: вбудовування зовнішніх файлів"
 description: "Вбудовуйте зовнішні файли, як-от markdown чи текст, у словники Intlayer за допомогою функції file(), синхронно з вихідним файлом."
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "У JSON-прикладах використовується ключ `$file`, який замінює `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Init history"
@@ -55,12 +58,13 @@ export default myFileContent;
   "key": "my-key",
   "content": {
     "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
   },
 }
 ```
+
+> У файлах `.content.json` і `.content.yaml` ключ `$file` містить шлях до файлу, як це робить `file()` у TypeScript. Див. [Вузли контенту в JSON і YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md#вузли-контенту-в-json-і-yaml).
 
 ## Використання вмісту файлу в React Intlayer
 

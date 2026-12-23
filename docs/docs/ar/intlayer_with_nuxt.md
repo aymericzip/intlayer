@@ -671,24 +671,21 @@ export default aboutPageContent;
   "key": "about-page",
   "content": {
     "metaTitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "معلومات عنا - شركتي",
         "fr": "À Propos - Ma Société",
         "es": "Acerca de Nosotros - Mi Empresa"
       }
     },
     "metaDescription": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "تعرف أكثر على شركتنا ورسالتنا",
         "fr": "En savoir plus sur notre société et notre mission",
         "es": "Conozca más sobre nuestra empresa y nuestra misión"
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "معلومات عنا",
         "fr": "À Propos",
         "es": "Acerca de Nosotros"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Умовний контент в Intlayer"
 description: "Показуйте різний контент залежно від булевої умови за допомогою вузла cond() в Intlayer: оголошується один раз і обчислюється під час рендерингу."
@@ -18,6 +18,9 @@ slugs:
   - content
   - condition
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "У JSON-прикладах використовується ключ `$cond`, який замінює `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Ініціалізація історії"
@@ -57,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "мій контент, коли це true",
         "false": "мій контент, коли це false",
         "fallback": "мій контент, коли умова не виконується", // Необов'язково
@@ -67,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> У файлах `.content.json` і `.content.yaml` ключ `$cond` оголошує умову, як це робить `cond()` у TypeScript. Див. [Вузли контенту в JSON і YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md#вузли-контенту-в-json-і-yaml).
 
 > Якщо не вказано fallback, останній заданий ключ буде використано як fallback, якщо умова не проходить.
 

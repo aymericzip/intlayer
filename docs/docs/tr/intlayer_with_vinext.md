@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 title: "vinext i18n - Next.js uygulamanızı Vite üzerinde çevirmek için eksiksiz rehber"
 description: "Intlayer'ı vinext ile kurun, yani Vite üzerindeki Next.js API'si: proxy.ts ile dil yönlendirme, Server ve Client Components, yerelleştirilmiş meta veriler, sitemap ve Cloudflare Workers dağıtımı."
 keywords:
@@ -427,8 +427,7 @@ export default pageContent;
   "content": {
     "getStarted": {
       "main": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "tr": "Düzenleyerek başlayın",
           "en": "Get started by editing",
           "fr": "Commencez par éditer",

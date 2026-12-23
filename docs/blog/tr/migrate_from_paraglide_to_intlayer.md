@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 8
 title: "Paraglide GT tarafından satın alındı: 2027'de geçiş yapmalı mısınız?"
 description: "Paraglide JS artık General Translation'ın parçası. Intlayer'a geçerek mesajları bileşenlerinize taşımayı, compiler ile çıkarmayı ve yalnızca mevcut yerel ayarı yüklemeyi öğrenin."
@@ -303,8 +303,7 @@ Geliştirme sunucusunu veya build'i çalıştırın. Compiler bileşenlerdeki ku
   "key": "hero",
   "content": {
     "shipYourAppInEveryLanguage": {
-      "nodeType": "translation",
-      "translation": { "en": "Ship your app in every language" }
+      "$t": { "en": "Ship your app in every language" }
     }
   }
 }

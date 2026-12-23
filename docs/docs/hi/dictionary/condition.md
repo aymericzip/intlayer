@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer में कंडीशनल कंटेंट"
 description: "Intlayer के cond() नोड से बूलियन शर्त के आधार पर अलग कंटेंट दिखाएँ, एक बार घोषित और रेंडर पर तय।"
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - condition
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON उदाहरण `$cond` key का उपयोग करते हैं, जो `nodeType` की जगह लेती है"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "प्रारंभिक इतिहास"
 author: aymericzip
 ---
 
@@ -53,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "मेरी सामग्री जब यह सत्य है",
         "false": "मेरी सामग्री जब यह असत्य है",
         "fallback": "मेरी सामग्री जब शर्त विफल होती है", // वैकल्पिक
@@ -63,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> `.content.json` और `.content.yaml` फ़ाइलों में, `$cond` key एक condition declare करती है, जैसे TypeScript में `cond()` करता है। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
 > यदि कोई फॉलबैक घोषित नहीं किया गया है, तो यदि शर्त मान्य नहीं है, तो अंतिम घोषित कुंजी को फॉलबैक के रूप में लिया जाएगा।
 

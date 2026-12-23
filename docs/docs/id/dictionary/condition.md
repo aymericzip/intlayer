@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Konten kondisional di Intlayer"
 description: "Tampilkan konten berbeda berdasarkan kondisi boolean dengan node cond() Intlayer, dideklarasikan sekali dan di-resolve saat render."
@@ -18,6 +18,9 @@ slugs:
   - content
   - condition
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Contoh JSON menggunakan kunci `$cond`, yang menggantikan `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inisialisasi riwayat"
@@ -57,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "konten saya ketika kondisinya benar",
         "false": "konten saya ketika kondisinya salah",
         "fallback": "konten saya ketika kondisi gagal", // Opsional
@@ -67,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> Di file `.content.json` dan `.content.yaml`, kunci `$cond` mendeklarasikan kondisi, seperti `cond()` di TypeScript. Lihat [Node konten di JSON dan YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#node-konten-di-json-dan-yaml).
 
 > Jika tidak ada fallback yang dideklarasikan, kunci terakhir yang dideklarasikan akan diambil sebagai fallback jika kondisi tidak terpenuhi.
 

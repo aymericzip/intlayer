@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer'da koşullu içerik"
 description: "Intlayer'ın cond() düğümüyle bir boolean koşula göre farklı içerik gösterin; bir kez tanımlanır, render sırasında çözümlenir."
@@ -18,6 +18,9 @@ slugs:
   - content
   - condition
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON örnekleri, `nodeType` yerine geçen `$cond` anahtarını kullanıyor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Geçmiş başlatıldı"
@@ -57,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "doğru olduğunda içeriğim",
         "false": "yanlış olduğunda içeriğim",
         "fallback": "koşul başarısız olduğunda içeriğim", // İsteğe bağlı
@@ -67,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> `.content.json` ve `.content.yaml` dosyalarında `$cond` anahtarı, TypeScript'teki `cond()` fonksiyonu gibi bir koşul bildirir. [JSON ve YAML dosyalarında içerik düğümleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md#json-ve-yaml-dosyalarında-icerik-dugumleri) bölümüne bakın.
 
 > Eğer hiçbir fallback bildirilmezse, koşul doğrulanmazsa bildirilen son anahtar fallback olarak alınacaktır.
 

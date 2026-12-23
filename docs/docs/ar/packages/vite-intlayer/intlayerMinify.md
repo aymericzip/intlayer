@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: توثيق إضافة intlayerMinify Vite | vite-intlayer
 description: إضافة لـ Vite تقوم بتصغير ملفات قاموس Intlayer JSON المترجمة وتغيير أسماء حقول المحتوى اختياريًا لتقليل حجم الحزمة.
@@ -83,7 +83,7 @@ export default defineConfig({
 
 تتم إعادة تسمية عمليات الوصول إلى الخصائص في الملف المصدر المقابل بواسطة مرحلة Babel داخل `intlayerOptimize` ، لذا يظل سلوك وقت التشغيل دون تغيير.
 
-لا يتم إعادة تسمية حقول Intlayer الداخلية (`nodeType` و `translation` وما إلى ذلك) أبدًا.
+لا يتم إعادة تسمية مفاتيح العقد وسماتها (`$t` و`$plural` و`$variable` وما إلى ذلك) أبدًا.
 
 ## قواميس الحالات الخاصة (Edge-cases)
 

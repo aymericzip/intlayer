@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "תוכן רבים: כללי ריבוי של CLDR"
 description: "הצהר על צורות רבים מותאמות שפה ב-Intlayer עם קטגוריות CLDR (zero, one, two, few, many, other) המפוענחות מספירה בזמן ריצה."
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "דוגמאות ה-JSON משתמשות במפתח `$plural`, שמחליף את `nodeType`"
   - version: 8.8.0
     date: 2026-05-04
     changes: "היסטוריה ראשונית"
@@ -87,26 +90,22 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "משרה {{count}}",
             "two": "שתי משרות",
             "other": "{{count}} משרות"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "ru": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} вакансия",
             "few": "{{count}} вакансии",
             "many": "{{count}} вакансий",
@@ -118,6 +117,8 @@ export default openingsContent;
   }
 }
 ```
+
+> בקבצי `.content.json` ו-`.content.yaml`, המפתח `$plural` מצהיר על צומת plural, כפי ש-`plural()` עושה ב-TypeScript. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
 > הקטגוריות הנתמכות הן `zero`, `one`, `two`, `few`, `many`, `other`. עליך להצהיר רק על הקטגוריות ששפת היעד שלך משתמשת בהן; Intlayer יחזור ל-`other` כאשר אף קטגוריה ספציפית אינה תואמת.
 >

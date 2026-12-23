@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Contenu pluriel : règles de pluriel CLDR"
 description: "Déclarez des pluriels adaptés à chaque locale dans Intlayer avec les catégories CLDR (zero, one, two, few, many, other), résolues à partir d'un nombre."
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Les exemples JSON utilisent la clé `$plural`, qui remplace `nodeType`"
   - version: 8.8.0
     date: 2026-05-04
     changes: "Init history"
@@ -80,18 +83,15 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "fr": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} poste ouvert",
             "other": "{{count}} postes ouverts"
           }
@@ -101,6 +101,8 @@ export default openingsContent;
   }
 }
 ```
+
+> Dans les fichiers `.content.json` et `.content.yaml`, la clé `$plural` déclare un nœud de pluriel, comme le fait `plural()` en TypeScript. Voir [Nœuds de contenu en JSON et YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md#nœuds-de-contenu-en-json-et-yaml).
 
 > Les catégories prises en charge sont `zero`, `one`, `two`, `few`, `many`, `other`. Vous n'avez qu'à déclarer les catégories utilisées par votre langue cible, Intlayer revient à `other` lorsqu'aucune catégorie spécifique ne correspond.
 >

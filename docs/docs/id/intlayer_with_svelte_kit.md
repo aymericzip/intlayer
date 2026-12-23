@@ -20,10 +20,7 @@ applicationShowcase: https://sveltekit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Menjalankan proxy locale di `hooks.server.ts` dengan `createIntlayerWebProxyHandler` dan memperbarui panduan ke SvelteKit 3"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
+    changes: "Menjalankan proxy locale di `hooks.server.ts` dengan `createIntlayerWebProxyHandler` dan memperbarui panduan ke SvelteKit 3. Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Gunakan `localize` untuk link dan navigasi yang dilokalkan"

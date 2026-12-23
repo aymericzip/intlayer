@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Nuxt i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Nuxt: תוכן מוקלד לפי רכיב, ניתוב וזיהוי שפות, מטא SEO מותאם אישית ומפת אתר רב-לשונית."
@@ -680,8 +680,7 @@ export default aboutPageContent;
   "key": "about-page",
   "content": {
     "metaTitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "אודותינו - החברה שלי",
         "en": "About Us - My Company",
         "fr": "À Propos - Ma Société",
@@ -689,8 +688,7 @@ export default aboutPageContent;
       }
     },
     "metaDescription": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "למדו עוד על החברה שלנו והחזון שלנו",
         "en": "Learn more about our company and our mission",
         "fr": "En savoir plus sur notre société et notre mission",
@@ -698,8 +696,7 @@ export default aboutPageContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "אודותינו",
         "en": "About Us",
         "fr": "À Propos",

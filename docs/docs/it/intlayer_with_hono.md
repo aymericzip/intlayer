@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Hono i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in Hono: rileva la locale per richiesta con un middleware, traduci le risposte API, su Node, Bun o runtime edge."
@@ -190,8 +190,7 @@ module.exports = indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "it": "Esempio di contenuto restituito in italiano",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

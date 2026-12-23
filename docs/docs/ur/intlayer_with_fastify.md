@@ -22,10 +22,7 @@ history:
     changes: "سولڈ useIntlayer API کے استعمال کو براہ راست پراپرٹی تک رسائی میں اپ ڈیٹ کریں"
   - version: 7.6.0
     date: 2025-12-31
-    changes: "init کمانڈ کا اضافہ"
-  - version: 7.6.0
-    date: 2025-12-31
-    changes: "تاریخچہ شروع کیا گیا"
+    changes: "init کمانڈ کا اضافہ۔ تاریخچہ شروع کیا گیا"
 author: aymericzip
 ---
 
@@ -165,8 +162,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "es-ES": "Ejemplo de contenido devuelto en español (España)",

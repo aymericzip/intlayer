@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "בינאום Vite + Lit (i18n) - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer באפליקציית Vite ו-Lit: רכיבי אינטרנט (Web Components) מתורגמים עם בקר ריאקטיבי (reactive controller), בורר שפות ותוכן מוקלד."
@@ -21,10 +21,7 @@ applicationShowcase: https://vite-lit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "קריאת התוכן באמצעות `useIntlayer(key).observe(this)`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
+    changes: "קריאת התוכן באמצעות `useIntlayer(key).observe(this)`. שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
@@ -346,8 +343,7 @@ export default appContent;
   "content": {
     "title": "Vite + Lit",
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite logo",
         "fr": "Logo Vite",
         "es": "Logo Vite",
@@ -355,8 +351,7 @@ export default appContent;
       }
     },
     "litLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Lit logo",
         "fr": "Logo Lit",
         "es": "Logo Lit",
@@ -364,8 +359,7 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "count is {{count}}",
         "fr": "le compte est {{count}}",
         "es": "el recuento es {{count}}",
@@ -373,8 +367,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite and Lit logos to learn more",
         "fr": "Cliquez sur les logos Vite et Lit pour en savoir plus",
         "es": "Haga clic en los logotipos de Vite y Lit para obtener más información",

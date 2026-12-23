@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "תוכן מבוסס Select ב-Intlayer"
 description: "בחר תוכן מתוך ערך מחרוזת שרירותי באמצעות צומת select של Intlayer, חלופה דמוית switch עבור סטטוסים, תפקידים או וריאציות."
@@ -20,6 +20,9 @@ slugs:
   - content
   - select
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "דוגמאות ה-JSON משתמשות במפתח `$select`, שמחליף את `nodeType`"
   - version: 9.1.0
     date: 2026-07-30
     changes: "הצגת תוכן מבוסס select"
@@ -69,8 +72,7 @@ export default myPostContent;
   "key": "my-key",
   "content": {
     "publishStatus": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "scheduled": "This post is scheduled",
@@ -80,6 +82,8 @@ export default myPostContent;
   },
 }
 ```
+
+> בקבצי `.content.json` ו-`.content.yaml`, המפתח `$select` מצהיר על צומת select, כפי ש-`select()` עושה ב-TypeScript. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
 > אם לא הוצהר על `fallback`, המפתח האחרון שהוצהר ייבחר כ-fallback כאשר הערך שסופק אינו תואם לאף מקרה שהוגדר, בדיוק כמו החוזה של `cond()` ו-`gender()`.
 
@@ -361,14 +365,28 @@ publishStatus("draft")({ name: "Alice" }); // פלט: Alice שמר/ה טיוטה
 הופך ל:
 
 ```typescript
-select({
-  draft: "draft",
-  published: "published",
-  fallback: "Unknown",
-});
+select(
+  {
+    draft: "draft",
+    published: "published",
+    fallback: "Unknown",
+  },
+  "publishType"
+);
 ```
 
-מקרה ה-`other` של ICU מקבל את השם `fallback`, שהוא השם המקובל ב-Intlayer עבור תפיסת ברירת מחדל (catch-all). הארגומנט השני שומר את שם משתנה ה-ICU כך שההודעה ניתנת לייצוא חוזר בדיוק לאותה מחרוזת ICU.
+מקרה ה-`other` של ICU מקבל את השם `fallback`, שהוא השם המקובל ב-Intlayer עבור תפיסת ברירת מחדל (catch-all). הארגומנט השני של `select()`, או המאפיין `$variable` בקובץ `.content.json`, שומר את שם משתנה ה-ICU כך שההודעה ניתנת לייצוא חוזר בדיוק לאותה מחרוזת ICU:
+
+```json
+{
+  "$select": {
+    "draft": "draft",
+    "published": "published",
+    "fallback": "Unknown"
+  },
+  "$variable": "publishType"
+}
+```
 
 > הודעת `select` של ICU שמקריה הם ערכי מגדר (`male` / `female` / `other`) מיובאת במקום זאת כצומת [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/gender.md).
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "È possibile comporre i tipi di nodo? (es. più plurali in una sola frase)"
 description: "Come comporre i tipi di nodo ed esprimere più variabili di plurale indipendenti in una sola frase usando insert() o plural() annidato in Intlayer."
@@ -92,31 +92,21 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
-        "it": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
-        },
-        "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
-        }
+      "$t": {
+        "it": { "$insert": "{{files}} in {{folders}}" },
+        "en": { "$insert": "{{files}} in {{folders}}" }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "it": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} file"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -124,18 +114,15 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "it": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} cartella",
             "other": "{{count}} cartelle"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

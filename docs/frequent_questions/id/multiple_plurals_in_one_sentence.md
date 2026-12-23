@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "Bisakah tipe node digabungkan? (cth. beberapa bentuk jamak dalam satu kalimat)"
 description: "Cara menggabungkan tipe node dan mengekspresikan beberapa variabel jamak independen dalam satu kalimat menggunakan insert() atau plural() bersarang di Intlayer."
@@ -90,30 +90,24 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "id": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} dalam {{folders}}"
+          "$insert": "{{files}} dalam {{folders}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "id": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} berkas"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -121,17 +115,14 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "id": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} folder"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-31
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vanilla JS i18n - 앱을 번역하는 완전 가이드"
 description: "프레임워크 없는 순수 JavaScript에 Intlayer 설정: 정적 HTML 페이지를 번역하고, 로케일을 전환하며, 콘텐츠를 타입 안전하게 유지합니다."
@@ -310,18 +310,15 @@ export default appContent;
   "content": {
     "title": "Vite + Vanilla",
     "viteLogoLabel": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite Logo",
         "fr": "Logo Vite",
         "es": "Logo Vite"
       }
     },
     "count": {
-      "nodeType": "insertion",
-      "insertion": {
-        "nodeType": "translation",
-        "translation": {
+      "$insert": {
+        "$t": {
           "en": "count is {{count}}",
           "fr": "le compte est {{count}}",
           "es": "el recuento es {{count}}"
@@ -329,8 +326,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite logo to learn more",
         "fr": "Cliquez sur le logo Vite pour en savoir plus",
         "es": "Haga clic en el logotipo de Vite para obtener más información"

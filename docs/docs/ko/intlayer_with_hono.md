@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Hono i18n - 앱을 번역하는 완전 가이드"
 description: "Hono에 Intlayer 설정: 미들웨어로 요청마다 로케일을 감지하고 API 응답을 번역합니다. Node, Bun, 엣지 런타임에서 동작합니다."
@@ -190,8 +190,7 @@ module.exports = indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": "영어로 반환된 콘텐츠의 예",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

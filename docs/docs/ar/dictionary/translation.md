@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "محتوى الترجمة: الدالة t()"
 description: "عرّف الترجمات لكل لغة باستخدام الدالة t() في Intlayer، مع فحص أنواع ينبّه إلى اللغات الناقصة أثناء البناء."
@@ -18,6 +18,9 @@ slugs:
   - content
   - translation
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "تستخدم أمثلة JSON المفتاح `$t` الذي يحل محل `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "بداية السجل"
@@ -57,8 +60,7 @@ export default {
   "key": "multi-lang",
   "content": {
     "welcomeMessage": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Welcome to our application",
         "fr": "Bienvenue dans notre application",
         "es": "Bienvenido a nuestra aplicación"
@@ -66,8 +68,7 @@ export default {
     }
   }
 }
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Welcome to our application",
         "fr": "Bienvenue dans notre application",
         "es": "Bienvenido a nuestra aplicación"
@@ -76,6 +77,8 @@ export default {
   }
 }
 ```
+
+> في ملفات `.content.json` و`.content.yaml`، يعرّف المفتاح `$t` ترجمة، كما تفعل `t()` في TypeScript. راجع [عقد المحتوى في JSON وYAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#عقد-المحتوى-في-json-وyaml).
 
 ## التهيئة للغات
 

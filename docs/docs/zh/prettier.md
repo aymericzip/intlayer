@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Prettier x Oxfmt 插件 | 排序 Intlayer 翻译并补充 .value
 description: "对内容声明中 t()、plural()、enu() 和 select() 的语言环境进行排序，并在内容被当作字符串使用的地方补充 .value，使类型在可视化编辑器下保持有效。支持 Prettier 和 oxfmt。"
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "新增为作为字符串使用的内容补充 .value"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "初始历史"
   - version: 9.7.1
     date: 2026-11-03
     changes: "新增 oxfmt 用法"
@@ -267,7 +264,7 @@ select({
 
 ### `.content.json` 文件
 
-序列化后的形式以相同方式排序：`{ "nodeType": "translation", "translation": { … } }`，以及 `plural`、`enumeration` 和 `select` 节点。
+JSON 形式以相同方式排序：`{ "$t": { … } }`，以及 `$plural`、`$enu` 和 `$select` 节点。
 
 ### 相同的翻译
 

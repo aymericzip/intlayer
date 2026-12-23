@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: автоматический перевод недостающего контента"
 description: "Используйте auto fill в Intlayer, чтобы сгенерировать недостающие переводы из исходной локали и записать их в нужные файлы контента."
@@ -22,10 +22,7 @@ history:
     changes: "`dictionary.fill` заменён на `fill` правил контента. Файлы сообщений (next-intl, i18next…) тоже заполняются"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "Добавлена глобальная конфигурация"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "Добавлена переменная `{{fileName}}`"
+    changes: "Добавлена глобальная конфигурация. Добавлена переменная `{{fileName}}`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Инициализация истории"
@@ -147,8 +144,7 @@ Intlayer автоматически создаст производный фай
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

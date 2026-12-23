@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Prettier x Oxfmt Eklentisi | Intlayer çevirilerini sıralayın ve .value ekleyin
 description: "İçerik bildirimlerinizde t(), plural(), enu() ve select() locale'lerini sıralayın ve içeriğin string olarak kullanıldığı yerlere .value ekleyerek görsel editörle tiplerin geçerli kalmasını sağlayın. Prettier ve oxfmt ile çalışır."
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "String olarak kullanılan içerik için .value yeniden yazımı eklendi"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "Başlangıç geçmişi"
   - version: 9.7.1
     date: 2026-11-03
     changes: "oxfmt kullanımı eklendi"
@@ -267,7 +264,7 @@ select({
 
 ### `.content.json` dosyaları
 
-Serileştirilmiş form da aynı şekilde sıralanır: `{ "nodeType": "translation", "translation": { … } }`, ayrıca `plural`, `enumeration` ve `select` düğümleri.
+JSON formu da aynı şekilde sıralanır: `{ "$t": { … } }`, ayrıca `$plural`, `$enu` ve `$select` düğümleri.
 
 ### Aynı çeviriler
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-04
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Konten jamak: aturan jamak CLDR"
 description: "Deklarasikan bentuk jamak sesuai locale di Intlayer dengan kategori CLDR (zero, one, two, few, many, other), di-resolve dari sebuah angka."
@@ -20,6 +20,9 @@ slugs:
   - content
   - plural
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Contoh JSON menggunakan kunci `$plural`, yang menggantikan `nodeType`"
   - version: 8.8.0
     date: 2026-05-04
     changes: "Init history"
@@ -79,18 +82,15 @@ export default openingsContent;
   "key": "total-openings",
   "content": {
     "totalOpenings": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} opening",
             "other": "{{count}} openings"
           }
         },
         "id": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "other": "{{count}} lowongan"
           }
         }
@@ -99,6 +99,8 @@ export default openingsContent;
   }
 }
 ```
+
+> Di file `.content.json` dan `.content.yaml`, kunci `$plural` mendeklarasikan node plural, seperti `plural()` di TypeScript. Lihat [Node konten di JSON dan YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#node-konten-di-json-dan-yaml).
 
 > Kategori yang didukung adalah `zero`, `one`, `two`, `few`, `many`, `other`. Anda hanya perlu mendeklarasikan kategori yang digunakan bahasa target Anda, Intlayer kembali ke `other` ketika tidak ada kategori spesifik yang cocok.
 >

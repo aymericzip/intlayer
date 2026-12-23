@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 5
 title: תיעוד תוסף Vite intlayerPrune | vite-intlayer
 description: תוסף Vite המסיר שדות מילון שאינם בשימוש (Tree-shaking) מחבילת הייצור כדי להקטין את גודל ה-bundle.
@@ -101,7 +101,7 @@ const { title, description } = useIntlayer("myDict");
 
 שני מבני תוכן נתמכים:
 
-- **מילונים סטטיים**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. שדות מנופים לפי שפה בתוך `translation`.
+- **מילונים סטטיים**: `{ "$t": { en: {...}, fr: {...} } }`. שדות מנופים לפי שפה בתוך `$t`.
 - **מילונים דינמיים (לפי שפה)**: שטוחים `{ fieldA: ..., fieldB: ... }`. שדות מנופים ברמה העליונה.
 
 ### 3. מקרי קצה

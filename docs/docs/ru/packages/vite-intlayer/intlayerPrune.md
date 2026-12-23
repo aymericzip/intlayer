@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Документация плагина intlayerPrune для Vite | vite-intlayer
 description: Узнайте, как использовать плагин intlayerPrune для пакета vite-intlayer
@@ -98,7 +98,7 @@ const { title, description } = useIntlayer("myDict");
 
 Поддерживаются две формы содержимого:
 
-- **Static dictionaries**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Поля обрезаются по локали внутри `translation`.
+- **Static dictionaries**: `{ "$t": { en: {...}, fr: {...} } }`. Поля обрезаются по локали внутри `$t`.
 - **Dynamic (per-locale) dictionaries**: плоская структура `{ fieldA: ..., fieldB: ... }`. Поля обрезаются на верхнем уровне.
 
 ### 3. Граничные случаи

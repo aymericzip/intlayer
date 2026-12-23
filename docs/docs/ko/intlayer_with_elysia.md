@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Elysia i18n - 앱을 번역하기 위한 완벽한 가이드"
 description: "Elysia에 Intlayer 설정: 플러그인으로 요청마다 로케일을 감지하고, API 응답을 번역하며, Bun에서 콘텐츠를 타입 안전하게 유지합니다."
@@ -22,10 +22,7 @@ history:
     changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.4.0
     date: 2026-08-24
-    changes: "가이드를 Elysia 템플릿에 맞춰 정렬 (컨텍스트 타이핑, Bun 설정, 스크립트)"
-  - version: 9.4.0
-    date: 2026-08-23
-    changes: "init Elysia plugin"
+    changes: "가이드를 Elysia 템플릿에 맞춰 정렬 (컨텍스트 타이핑, Bun 설정, 스크립트). init Elysia plugin"
 author: aymericzip
 ---
 
@@ -163,8 +160,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ko": "영어로 반환된 콘텐츠의 예",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

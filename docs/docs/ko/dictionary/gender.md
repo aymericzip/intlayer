@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer의 성별 기반 콘텐츠"
 description: "Intlayer의 gender() 노드로 독자의 성별에 맞게 메시지를 조정합니다. 남성, 여성, 기본 변형을 한곳에서 선언합니다."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 예제에서 `nodeType`을 대체하는 `$gender` 키 사용"
   - version: 5.7.2
     date: 2025-07-27
     changes: "성별 기반 콘텐츠 도입"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "남성 사용자용 콘텐츠",
         "female": "여성 사용자용 콘텐츠",
         "fallback": "성별이 지정되지 않았을 때의 콘텐츠", // 선택 사항
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> `.content.json` 및 `.content.yaml` 파일에서는 TypeScript의 `gender()`처럼 `$gender` 키로 성별 노드를 선언합니다. [JSON 및 YAML의 콘텐츠 노드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md#json-및-yaml의-콘텐츠-노드)를 참조하세요.
 
 > 만약 fallback이 선언되지 않았다면, 성별이 지정되지 않았거나 정의된 성별과 일치하지 않을 경우 마지막으로 선언된 키가 fallback으로 사용됩니다.
 

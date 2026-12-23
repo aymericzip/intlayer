@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer 中基于选择的内容"
 description: "使用 Intlayer 的 select 节点根据任意字符串值选择内容，类似 switch，适用于状态、角色或变体。"
@@ -22,6 +22,9 @@ slugs:
   - content
   - select
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 示例使用取代 `nodeType` 的 `$select` 键"
   - version: 9.1.0
     date: 2026-07-30
     changes: "引入基于选择的内容"
@@ -71,8 +74,7 @@ export default myPostContent;
   "key": "my-key",
   "content": {
     "publishStatus": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "scheduled": "This post is scheduled",
@@ -82,6 +84,8 @@ export default myPostContent;
   },
 }
 ```
+
+> 在 `.content.json` 和 `.content.yaml` 文件中，`$select` 键声明select 节点，与 TypeScript 中的 `select()` 相同。参见[JSON 和 YAML 中的内容节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#json-和-yaml-中的内容节点)。
 
 > 如果未声明 `fallback`，当提供的值与任何声明的情况不匹配时，最后声明的键将被作为后备项。这与 `cond()` 和 `gender()` 的约定相同。
 
@@ -363,14 +367,28 @@ publishStatus("draft")({ name: "Alice" }); // 输出: Alice 保存了一份草�
 变为
 
 ```typescript
-select({
-  draft: "draft",
-  published: "published",
-  fallback: "Unknown",
-});
+select(
+  {
+    draft: "draft",
+    published: "published",
+    fallback: "Unknown",
+  },
+  "publishType"
+);
 ```
 
-ICU 中的 `other` 情况被重命名为 `fallback`，这是 Intlayer 用于所有未匹配情况的规范名称。第二个参数记录了 ICU 变量的名称，以便在导出时可以将消息完全恢复为原来的 ICU 字符串。
+ICU 中的 `other` 情况被重命名为 `fallback`，这是 Intlayer 用于所有未匹配情况的规范名称。`select()` 的第二个参数，或 `.content.json` 文件中的 `$variable` 属性，记录了 ICU 变量的名称，以便在导出时可以将消息完全恢复为原来的 ICU 字符串：
+
+```json
+{
+  "$select": {
+    "draft": "draft",
+    "published": "published",
+    "fallback": "Unknown"
+  },
+  "$variable": "publishType"
+}
+```
 
 > 如果 ICU `select` 的情况是性别值（`male` / `female` / `other`），它将作为 [`gender`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/gender.md) 节点导入。
 

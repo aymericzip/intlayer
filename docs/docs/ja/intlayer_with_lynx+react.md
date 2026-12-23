@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 3
 title: "Lynx + React i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Lynx と React のモバイルアプリに Intlayer を導入：コンポーネント単位の型付きコンテンツ、端末ロケールの検出、言語切り替え。"
@@ -306,8 +306,7 @@ export default appContent;
   "content": {
     "title": "React",
     "subtitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ja": "Lynx上で",
         "en": "on Lynx",
         "fr": "sur Lynx",
@@ -315,8 +314,7 @@ export default appContent;
       }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ja": "ロゴをタップして楽しんでください！",
         "en": "Tap the logo and have fun!",
         "fr": "Appuyez sur le logo et amusez-vous!",
@@ -325,8 +323,7 @@ export default appContent;
     },
     "hint": [
       {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "ja": "編集",
           "en": "Edit",
           "fr": "Modifier",
@@ -335,8 +332,7 @@ export default appContent;
       },
       " src/App.tsx ",
       {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "ja": "更新を見るには！",
           "en": "to see updates!",
           "fr": "pour voir les mises à jour!",

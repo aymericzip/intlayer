@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "File khai báo nội dung (.content.ts)"
 description: "Khai báo nội dung đa ngôn ngữ trong file .content cạnh component: định dạng hỗ trợ, phần mở rộng file và cách Intlayer tìm chúng."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Mô tả cú pháp `$` của các nút nội dung trong file JSON và YAML"
   - version: 9.9.0
     date: 2026-11-25
     changes: "Thêm liên kết đến hướng dẫn xác thực bằng schema"
@@ -27,13 +30,7 @@ history:
     changes: "Thêm loại nút nội dung `plural`"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "Thêm kiểu nút nội dung `html`"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Thêm tùy chọn từ điển `location` và `schema`"
+    changes: "Thêm kiểu nút nội dung `html`. Rename `live` import mode to `fetch` to better describe the underlying mechanism. Thêm tùy chọn từ điển `location` và `schema`"
   - version: 7.5.13
     date: 2026-01-10
     changes: "Thêm hỗ trợ cho các định dạng tệp JSON5 và JSONC"
@@ -193,8 +190,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Nội dung tiếng Anh",
         "en-GB": "Nội dung tiếng Anh (UK)",
         "fr": "Nội dung tiếng Pháp",
@@ -202,8 +198,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "Không có xe",
         "1": "Một chiếc xe",
         "<-1": "Ít hơn âm một chiếc xe",
@@ -211,56 +206,47 @@ export default {
         ">5": "Một vài chiếc xe",
         ">19": "Nhiều chiếc xe",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "Xác thực được bật",
         "false": "Xác thực bị tắt",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "Bài viết này là bản nháp",
         "published": "Bài viết này đã được đăng",
         "fallback": "Trạng thái không xác định",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "Anh ấy là một nhà phát triển",
         "female": "Cô ấy là một nhà phát triển",
         "fallback": "Họ là một nhà phát triển",
       },
     },
     "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "Xin chào {{name}}!",
+      "$insert": "Xin chào {{name}}!",
     },
     "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
+      "$nest": "app",
     },
     "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# Ví dụ Markdown",
+      "$md": "# Ví dụ Markdown",
     },
     "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
+      "$html": "<p>Hello <strong>World</strong></p>",
     },
     "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
     "jsxContent": {
       "type": "h1",
@@ -903,15 +889,13 @@ Bạn cũng có thể tạo các tệp nội dung ở định dạng JSON:
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Welcome to Our Platform",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Build amazing applications with ease",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -920,6 +904,46 @@ Bạn cũng có thể tạo các tệp nội dung ở định dạng JSON:
   }
 }
 ```
+
+### Các nút nội dung trong JSON và YAML
+
+Trong các file `.content.json` và `.content.yaml`, một nút nội dung là một object chứa một key `$` duy nhất, đặt theo tên hàm bạn gọi trong TypeScript:
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **Mỗi object một key nút.** Các tùy chọn của một nút là các thuộc tính `$` đặt bên cạnh nó: `$variable` trên `$plural` và `$select`, `$path` trên `$nest`.
+- **Các nút có thể lồng nhau.** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` là một nội dung chèn được dịch.
+- **Mọi key `$` bên trong `content` đều là cú pháp.** Một key `$` không xác định, một key nút đặt cạnh một trường thường, hai key nút trong cùng một object, hoặc một thuộc tính đặt sai nút đều là lỗi, kèm theo file và đường dẫn nội dung (`content.title.$t.en`).
+- **Escape các trường bắt đầu bằng `$`.** Viết `"$$price"` để khai báo trường `$price`. `$schema` ở gốc file không bị ảnh hưởng.
+- **Nội dung chèn vẫn phải khai báo rõ ràng.** Một chuỗi chứa `{{name}}` vẫn là chuỗi, trừ khi bạn bọc nó trong `$insert` hoặc bật `contentAutoTransformation`.
+
+> Các file viết theo dạng v9, `{ "nodeType": "translation", "translation": { … } }`, được chuyển đổi bởi `npx intlayer upgrade`. Xem [ghi chú migration v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v10.md#content-node-dung-cu-phap-dollar).
 
 ### File Nội dung Markdown
 
@@ -1116,46 +1140,37 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            en: "Hi",
-            fr: "Salut",
-            es: "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          en: "Hi",
+          fr: "Salut",
+          es: "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 en: "No items found",
                 fr: "Aucun article trouvé",
                 es: "No se encontraron artículos",
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 en: "One item found",
                 fr: "Un article trouvé",
                 es: "Se encontró un artículo",
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 en: "Multiple items found",
                 fr: "Plusieurs articles trouvés",
                 es: "Se encontraron múltiples artículos",
@@ -1164,8 +1179,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             en: "No valid data available",
             fr: "Aucune donnée valide disponible",
             es: "No hay datos válidos disponibles",
@@ -1182,14 +1196,11 @@ export default {
       ],
     },
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "No items found",
                 "fr": "Aucun article trouvé",
                 "es": "No se encontraron artículos",
@@ -1197,8 +1208,7 @@ export default {
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "One item found",
                 "fr": "Un article trouvé",
                 "es": "Se encontró un artículo",
@@ -1206,8 +1216,7 @@ export default {
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Multiple items found",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1216,8 +1225,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "No valid data available",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

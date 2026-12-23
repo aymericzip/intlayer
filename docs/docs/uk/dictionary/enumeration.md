@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Перелічення: повідомлення залежно від кількості"
 description: "Використовуйте перелічення Intlayer, щоб показувати різний контент залежно від числа чи діапазону, з вузлом enu() та умовами на кшталт '<-1' чи '>5'."
@@ -18,6 +18,9 @@ slugs:
   - content
   - enumeration
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "У JSON-прикладах використовується ключ `$enu`, який замінює `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Ініціалізація історії"
@@ -64,8 +67,7 @@ export default carEnumeration;
   "key": "car-count",
   "content": {
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "Менше ніж мінус одна машина",
         "-1": "Minus one car",
         "0": "No cars",
@@ -78,6 +80,8 @@ export default carEnumeration;
   }
 }
 ```
+
+> У файлах `.content.json` і `.content.yaml` ключ `$enu` оголошує перерахування, як це робить `enu()` у TypeScript. Див. [Вузли контенту в JSON і YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md#вузли-контенту-в-json-і-yaml).
 
 У цьому прикладі `enu` відображає різні умови на конкретний вміст. При використанні в React-компоненті Intlayer може автоматично вибирати відповідний вміст на основі заданої змінної.
 

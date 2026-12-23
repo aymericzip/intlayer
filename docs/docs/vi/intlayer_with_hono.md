@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Hono i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Hono: nhận diện locale theo từng request bằng middleware, dịch phản hồi API, chạy trên Node, Bun hoặc edge runtime."
@@ -190,8 +190,7 @@ module.exports = indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "vi": "Ví dụ về nội dung được trả về bằng tiếng Việt",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer में लिंग आधारित कंटेंट"
 description: "Intlayer के gender() नोड से पाठक के लिंग के अनुसार संदेश बदलें: पुरुष, महिला और डिफ़ॉल्ट वेरिएंट एक ही जगह।"
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON उदाहरण `$gender` key का उपयोग करते हैं, जो `nodeType` की जगह लेती है"
   - version: 5.7.2
     date: 2025-07-27
     changes: "लिंग आधारित सामग्री पेश की गई"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "पुरुष उपयोगकर्ताओं के लिए मेरी सामग्री",
         "female": "महिला उपयोगकर्ताओं के लिए मेरी सामग्री",
         "fallback": "जब लिंग निर्दिष्ट नहीं होता है तो मेरी सामग्री", // वैकल्पिक
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> `.content.json` और `.content.yaml` फ़ाइलों में, `$gender` key एक gender node declare करती है, जैसे TypeScript में `gender()` करता है। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
 > यदि कोई फॉलबैक घोषित नहीं किया गया है, तो अंतिम घोषित कुंजी को फॉलबैक के रूप में लिया जाएगा यदि लिंग निर्दिष्ट नहीं है या किसी परिभाषित लिंग से मेल नहीं खाता है।
 

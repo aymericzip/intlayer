@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Lit i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Lit 应用中配置 Intlayer：通过响应式控制器翻译 Web Components，语言切换器和类型化内容。"
@@ -21,10 +21,7 @@ applicationShowcase: https://vite-lit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "使用 `useIntlayer(key).observe(this)` 读取内容"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
+    changes: "使用 `useIntlayer(key).observe(this)` 读取内容。使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "使用 `localize` 实现本地化链接和导航"
@@ -346,8 +343,7 @@ export default appContent;
   "content": {
     "title": "Vite + Lit",
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "Vite 标志",
         "en": "Vite logo",
         "fr": "Logo Vite",
@@ -355,8 +351,7 @@ export default appContent;
       }
     },
     "litLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "Lit 标志",
         "en": "Lit logo",
         "fr": "Logo Lit",
@@ -364,8 +359,7 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "计数为 {{count}}",
         "en": "count is {{count}}",
         "fr": "le compte est {{count}}",
@@ -373,8 +367,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "点击 Vite 和 Lit 标志了解更多",
         "en": "Click on the Vite and Lit logos to learn more",
         "fr": "Cliquez sur les logos Vite et Lit pour en savoir plus",

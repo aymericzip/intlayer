@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 3
 title: "Lynx + React i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans une app mobile Lynx et React : contenu typé par composant, détection de la locale de l'appareil et sélecteur de langue."
@@ -304,16 +304,14 @@ export default appContent;
   "content": {
     "title": "React",
     "subtitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "on Lynx",
         "fr": "sur Lynx",
         "es": "en Lynx"
       }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Appuyez sur le logo et amusez-vous!",
         "en": "Tap the logo and have fun!",
         "es": "¡Toca el logo y diviértete!"
@@ -321,8 +319,7 @@ export default appContent;
     },
     "hint": [
       {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "fr": "Modifier",
           "en": "Edit",
           "es": "Editar"
@@ -330,8 +327,7 @@ export default appContent;
       },
       " src/App.tsx ",
       {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "fr": "pour voir les mises à jour!",
           "en": "to see updates!",
           "es": "para ver actualizaciones!"

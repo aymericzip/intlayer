@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill : traduire automatiquement le contenu manquant"
 description: "Utilisez l'auto fill d'Intlayer pour générer les traductions manquantes depuis votre locale source et les écrire dans les bons fichiers de contenu."
@@ -22,10 +22,7 @@ history:
     changes: "Remplacer `dictionary.fill` par le `fill` des règles de contenu. Les fichiers de messages (next-intl, i18next…) sont aussi remplis"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "Ajout de la configuration globale"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "Ajout de la variable `{{fileName}}`"
+    changes: "Ajout de la configuration globale. Ajout de la variable `{{fileName}}`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Historique initial"
@@ -147,8 +144,7 @@ Intlayer générera automatiquement le fichier de déclaration dérivé à `src/
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

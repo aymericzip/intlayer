@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Nesting: gunakan ulang konten antar kamus"
 description: "Rujuk satu kamus dari kamus lain dengan node nest() Intlayer untuk menggunakan ulang konten bersama tanpa menduplikasi terjemahan."
@@ -18,6 +18,9 @@ slugs:
   - content
   - nesting
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Contoh JSON menggunakan kunci `$nest`, yang menggantikan `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inisialisasi riwayat"
@@ -98,21 +101,17 @@ export default myNestingContent;
   "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary"
-      }
+      "$nest": "key-of-my-first-dictionary"
     },
     "partialNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary",
-        "path": "subContent.contentNumber"
-      }
+      "$nest": "key-of-my-first-dictionary",
+      "$path": "subContent.contentNumber"
     }
   }
 }
 ```
+
+> Di file `.content.json` dan `.content.yaml`, `$nest` berisi kunci kamus yang direferensikan dan atribut opsional `$path` berisi path nilainya. Lihat [Node konten di JSON dan YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#node-konten-di-json-dan-yaml).
 
 Sebagai parameter kedua, Anda dapat menentukan path ke nilai nested dalam konten tersebut. Ketika tidak ada path yang disediakan, seluruh konten dari kamus yang direferensikan akan dikembalikan.
 

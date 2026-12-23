@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "É possível compor tipos de nós? (ex.: múltiplos plurais em uma mesma frase)"
 description: "Como compor tipos de nós e expressar múltiplas variáveis de plural independentes em uma única frase usando insert() ou plural() aninhado no Intlayer."
@@ -92,31 +92,25 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "pt": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} em {{folders}}"
+          "$insert": "{{files}} em {{folders}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "pt": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} arquivo",
             "other": "{{count}} arquivos"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -124,18 +118,15 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "pt": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} pasta",
             "other": "{{count}} pastas"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

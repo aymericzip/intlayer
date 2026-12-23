@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Fastify i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in Fastify: rileva la locale per richiesta con il plugin, traduci risposte API ed errori, tipizzato end-to-end."
@@ -26,9 +26,6 @@ history:
   - version: 7.6.0
     date: 2025-12-31
     changes: "Aggiunto comando init"
-  - version: 7.6.0
-    date: 2025-12-31
-    changes: "Inizializzata cronologia"
 author: aymericzip
 ---
 
@@ -168,8 +165,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "es-ES": "Ejemplo de contenuto devuelto en español (España)",

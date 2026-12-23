@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "コンテンツ宣言ファイル（.content.ts）"
 description: "コンポーネントの隣の .content ファイルで多言語コンテンツを宣言：対応フォーマット、拡張子、Intlayer による検出方法。"
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON および YAML ファイルにおけるコンテンツノードの `$` 構文をドキュメント化"
   - version: 9.9.0
     date: 2026-11-25
     changes: "スキーマ検証ガイドへのリンクを追加"
@@ -27,13 +30,7 @@ history:
     changes: "コンテンツノードタイプ `plural` を追加"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "`html` コンテンツノードタイプを追加"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "辞書オプション `location` と `schema` を追加"
+    changes: "`html` コンテンツノードタイプを追加。Rename `live` import mode to `fetch` to better describe the underlying mechanism.辞書オプション `location` と `schema` を追加"
   - version: 7.5.0
     date: 2025-12-13
     changes: "ICUおよびi18next形式のサポートを追加"
@@ -188,8 +185,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "English content",
         "en-GB": "English content (UK)",
         "fr": "French content",
@@ -197,8 +193,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "車はありません",
         "1": "車が1台",
         "<-1": "マイナス1台未満の車",
@@ -206,56 +201,47 @@ export default {
         ">5": "いくつかの車",
         ">19": "多くの車",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "検証が有効です",
         "false": "検証が無効です",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "この投稿は下書きです",
         "published": "この投稿は公開中です",
         "fallback": "不明なステータス",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "彼は開発者です",
         "female": "彼女は開発者です",
         "fallback": "彼らは開発者です",
       },
     },
     "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "こんにちは {{name}}！",
+      "$insert": "こんにちは {{name}}！",
     },
     "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
+      "$nest": "app",
     },
     "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# マークダウンの例",
+      "$md": "# マークダウンの例",
     },
     "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
+      "$html": "<p>Hello <strong>World</strong></p>",
     },
     "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
     "jsxContent": {
       "type": "h1",
@@ -899,15 +885,13 @@ JSON形式でコンテンツファイルを作成することもできます：
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Welcome to Our Platform",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Build amazing applications with ease",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -916,6 +900,46 @@ JSON形式でコンテンツファイルを作成することもできます：
   }
 }
 ```
+
+### JSON と YAML のコンテンツノード
+
+`.content.json` および `.content.yaml` ファイルでは、コンテンツノードは `$` キーを 1 つ持つオブジェクトで、そのキーは TypeScript で呼び出す関数の名前に対応します：
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **オブジェクトごとにノードキーは 1 つ。** ノードのオプションは、その隣に置く `$` 属性です：`$plural` と `$select` には `$variable`、`$nest` には `$path`。
+- **ノードは入れ子にできます。** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` は翻訳された挿入です。
+- **`content` 内のすべての `$` キーは構文です。** 不明な `$` キー、通常のフィールドの隣にあるノードキー、1 つのオブジェクト内の 2 つのノードキー、誤ったノードに付けた属性はエラーになり、ファイルとコンテンツのパス（`content.title.$t.en`）が示されます。
+- **`$` で始まるフィールドはエスケープします。** フィールド `$price` を宣言するには `"$$price"` と書きます。ファイルのルートにある `$schema` は対象外です。
+- **挿入は明示的なままです。** `{{name}}` を含む文字列は、`$insert` で囲むか `contentAutoTransformation` を有効にしない限り、文字列のままです。
+
+> v9 の形式 `{ "nodeType": "translation", "translation": { … } }` で書かれたファイルは、`npx intlayer upgrade` で変換されます。[v10 の移行ノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md#コンテンツノードはドル構文を使う)を参照してください。
 
 ### Markdown コンテンツファイル
 
@@ -1110,30 +1134,23 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            en: "Hi", // 挨拶の翻訳
-            fr: "Salut",
-            es: "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          en: "Hi", // 挨拶の翻訳
+          fr: "Salut",
+          es: "Hola",
         },
-        " ",
-        "John Doe", // 名前
-      ],
-    },
+      },
+      " ",
+      "John Doe", // 名前
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         true: {
-          nodeType: "enumeration",
-          enumeration: {
+          $enu: {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "No items found",
                 "fr": "Aucun article trouvé",
                 "es": "No se encontraron artículos",
@@ -1141,8 +1158,7 @@ export default {
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "One item found",
                 "fr": "Un article trouvé",
                 "es": "Se encontró un artículo",
@@ -1150,8 +1166,7 @@ export default {
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Multiple items found",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1161,8 +1176,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "No valid data available",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

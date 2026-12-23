@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: автоматичний переклад відсутнього контенту"
 description: "Використовуйте auto fill в Intlayer, щоб згенерувати відсутні переклади з вихідної локалі та записати їх у потрібні файли контенту."
@@ -25,10 +25,7 @@ history:
     changes: "Перейменовано `autoFill` на `fill` та оновлено поведінку"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "Додано глобальну конфігурацію"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "Додано змінну `{{fileName}}`"
+    changes: "Додано глобальну конфігурацію. Додано змінну `{{fileName}}`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Ініціалізовано історію"
@@ -150,8 +147,7 @@ Intlayer автоматично згенерує похідний файл де�
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Це приклад вмісту",
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Prettier x Oxfmt Plugin | Intlayer-Übersetzungen sortieren und .value ergänzen
 description: "Sortiert die Locales von t(), plural(), enu() und select() in Ihren Content-Deklarationen und ergänzt .value, wo Inhalt als String verwendet wird, damit die Typen mit dem visuellen Editor gültig bleiben. Funktioniert mit Prettier und oxfmt."
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: ".value-Umschreibung für als String verwendete Inhalte hinzugefügt"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "Initiale Historie"
   - version: 9.7.1
     date: 2026-11-03
     changes: "oxfmt-Nutzung hinzugefügt"
@@ -267,7 +264,7 @@ Ohne einen Schlüssel `fallback` oder `other` dient der letzte Fall als Fallback
 
 ### `.content.json`-Dateien
 
-Die serialisierte Form wird genauso sortiert: `{ "nodeType": "translation", "translation": { … } }` sowie Knoten für `plural`, `enumeration` und `select`.
+Die JSON-Form wird genauso sortiert: `{ "$t": { … } }` sowie die Knoten `$plural`, `$enu` und `$select`.
 
 ### Identische Übersetzungen
 

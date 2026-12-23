@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Solid Start i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-SolidStart: ניתוב שפות ברינדור שרת, תוכן מתורגם ריאקטיבי, hreflang ומפת אתר רב-לשונית."
@@ -314,8 +314,7 @@ export default homeContent;
   "key": "home-page",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "שלום עולם!",
         "en": "Hello world!",
         "fr": "Bonjour le monde !",
@@ -324,8 +323,7 @@ export default homeContent;
     },
     "metaTitle": "SolidStart + Intlayer",
     "metaDescription": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "אפליקציית SolidStart מבוססת בינאום עם Intlayer.",
         "en": "A SolidStart application internationalized with Intlayer.",
         "fr": "Une application SolidStart internationalisée avec Intlayer.",
@@ -333,8 +331,7 @@ export default homeContent;
       }
     },
     "documentation": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "בקרו ב-start.solidjs.com כדי ללמוד כיצד לבנות אפליקציות SolidStart.",
         "en": "Visit start.solidjs.com to learn how to build SolidStart apps.",
         "fr": "Visitez start.solidjs.com pour apprendre à créer des applications SolidStart.",

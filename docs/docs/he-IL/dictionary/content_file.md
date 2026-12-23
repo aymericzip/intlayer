@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "קובצי הגדרת תוכן (.content.ts)"
 description: "הגדר את התוכן הרב-לשוני שלך בקובצי .content לצד הרכיבים שלך: פורמטים נתמכים, סיומות קבצים וכיצד Intlayer מגלה אותם."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "תיעוד תחביר ה-`$` של צומתי תוכן בקבצי JSON ו-YAML"
   - version: 9.9.0
     date: 2026-11-25
     changes: "הוספת קישור למדריך אימות הסכמות"
@@ -27,13 +30,7 @@ history:
     changes: "הוספת סוג צומת תוכן `plural`"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "הוספת סוג צומת תוכן `html`"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "שינוי שם מצב ייבוא `live` ל-`fetch` כדי לתאר טוב יותר את המנגנון הפנימי."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "הוספת אפשרויות מילון `location`, `schema` ו-`importMode`"
+    changes: "הוספת סוג צומת תוכן `html`. שינוי שם מצב ייבוא `live` ל-`fetch` כדי לתאר טוב יותר את המנגנון הפנימי. הוספת אפשרויות מילון `location`, `schema` ו-`importMode`"
   - version: 7.5.13
     date: 2026-01-10
     changes: "הוספת תמיכה בפורמטי קבצים JSON5 ו-JSONC"
@@ -194,8 +191,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "תוכן בעברית",
         "en": "English content",
         "en-GB": "English content (UK)",
@@ -204,8 +200,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "No cars",
         "1": "One car",
         "<-1": "Less than minus one car",
@@ -215,54 +210,45 @@ export default {
       },
     },
     "pluralContent": {
-      "nodeType": "plural",
-      "plural": {
+      "$plural": {
         "one": "One car",
         "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "Validation is enabled",
         "false": "Validation is disabled",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "This post is a draft",
         "published": "This post is live",
         "fallback": "Unknown status",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "He is a developer",
         "female": "She is a developer",
         "fallback": "They are a developer",
       },
     },
     "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "Hello {{name}}!",
+      "$insert": "Hello {{name}}!",
     },
     "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
+      "$nest": "app",
     },
     "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# Markdown Example",
+      "$md": "# Markdown Example",
     },
     "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
+      "$html": "<p>Hello <strong>World</strong></p>",
     },
     "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
+      "$file": "./path/to/file.txt",
     },
     "jsxContent": {
       "type": "h1",
@@ -917,15 +903,13 @@ export default {
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Welcome to Our Platform",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Build amazing applications with ease",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -934,6 +918,46 @@ export default {
   }
 }
 ```
+
+### צומתי תוכן ב-JSON וב-YAML
+
+בקבצי `.content.json` ו-`.content.yaml`, צומת תוכן הוא אובייקט שמכיל מפתח `$` אחד, הקרוי על שם הפונקציה שאתה קורא לה ב-TypeScript:
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **מפתח צומת אחד לכל אובייקט.** האפשרויות של צומת הן מאפייני `$` שלצידו: `$variable` על `$plural` ו-`$select`, `$path` על `$nest`.
+- **צמתים ניתנים לקינון.** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` הוא הטמעה מתורגמת.
+- **כל מפתח `$` בתוך `content` הוא חלק מהתחביר.** מפתח `$` לא מוכר, מפתח צומת לצד שדה רגיל, שני מפתחות צומת באותו אובייקט, או מאפיין על הצומת הלא נכון, גורמים לשגיאה שמציינת את הקובץ ואת נתיב התוכן (`content.title.$t.en`).
+- **בצע escape לשדות שמתחילים ב-`$`.** כתוב `"$$price"` כדי להצהיר על השדה `$price`. `$schema` בשורש הקובץ אינו מושפע מכך.
+- **הטמעה נשארת מפורשת.** מחרוזת שמכילה `{{name}}` נשארת מחרוזת, אלא אם תעטוף אותה ב-`$insert` או תפעיל את `contentAutoTransformation`.
+
+> קבצים שנכתבו בפורמט של v9, `{ "nodeType": "translation", "translation": { … } }`, מומרים על ידי `npx intlayer upgrade`. ראה את [הערות המיגרציה ל-v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md#צמתי-התוכן-משתמשים-בתחביר-הדולר).
 
 ### קובץ תוכן Markdown
 
@@ -1128,46 +1152,37 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            "en": "Hi",
-            "fr": "Salut",
-            "es": "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          "en": "Hi",
+          "fr": "Salut",
+          "es": "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "No items found",
                 "fr": "Aucun article trouvé",
                 "es": "No se encontraron artículos",
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "One item found",
                 "fr": "Un article trouvé",
                 "es": "Se encontró un artículo",
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Multiple items found",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1176,8 +1191,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "No valid data available",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

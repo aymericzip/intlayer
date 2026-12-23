@@ -680,8 +680,7 @@ export default aboutPageContent;
   "key": "about-page",
   "content": {
     "metaTitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Про нас - Моя компанія",
         "en": "About Us - My Company",
         "fr": "À Propos - Ma Société",
@@ -692,8 +691,7 @@ export default aboutPageContent;
       }
     },
     "metaDescription": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Дізнайтеся більше про нашу компанію та нашу місію",
         "en": "Learn more about our company and our mission",
         "fr": "En savoir plus sur notre société et notre mission",
@@ -701,8 +699,7 @@ export default aboutPageContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Про нас",
         "en": "About Us",
         "fr": "À Propos",

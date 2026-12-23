@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "תוכן Enumeration: הודעות מבוססות כמות"
 description: "השתמש ב-enumerations של Intlayer כדי להציג תוכן שונה בהתאם למספר או טווח, באמצעות הצומת enu() ותנאים כגון '<-1' או '>5'."
@@ -18,6 +18,9 @@ slugs:
   - content
   - enumeration
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "דוגמאות ה-JSON משתמשות במפתח `$enu`, שמחליף את `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "היסטוריה ראשונית"
@@ -64,8 +67,7 @@ export default carEnumeration;
   "key": "car-count",
   "content": {
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "Less than minus one car",
         "-1": "Minus one car",
         "0": "No cars",
@@ -78,6 +80,8 @@ export default carEnumeration;
   }
 }
 ```
+
+> בקבצי `.content.json` ו-`.content.yaml`, המפתח `$enu` מצהיר על enumeration, כפי ש-`enu()` עושה ב-TypeScript. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
 בדוגמה זו, `enu` ממפה תנאים שונים לתוכן ספציפי. כאשר משתמשים בו ברכיב React, ‏Intlayer יכול לבחור אוטומטית את התוכן המתאים בהתבסס על המשתנה הנתון.
 
@@ -301,23 +305,18 @@ export default rankingContent;
   "key": "ranking-component",
   "content": {
     "ordinal": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "1": {
-          "nodeType": "insertion",
-          "insertion": "{{count}}st place"
+          "$insert": "{{count}}st place"
         },
         "2": {
-          "nodeType": "insertion",
-          "insertion": "{{count}}nd place"
+          "$insert": "{{count}}nd place"
         },
         "3": {
-          "nodeType": "insertion",
-          "insertion": "{{count}}rd place"
+          "$insert": "{{count}}rd place"
         },
         "fallback": {
-          "nodeType": "insertion",
-          "insertion": "{{count}}th place"
+          "$insert": "{{count}}th place"
         }
       }
     }

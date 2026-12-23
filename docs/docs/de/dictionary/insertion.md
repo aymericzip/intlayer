@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Insertion: Variablen in übersetzten Inhalten"
 description: "Fügen Sie mit dem insert()-Knoten von Intlayer und {{Platzhaltern}} dynamische Werte in übersetzte Texte ein, typisiert aus Ihrer Deklaration."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON-Beispiele verwenden den Schlüssel `$insert`, der `nodeType` ersetzt"
   - version: 8.0.0
     date: 2026-01-18
     changes: "Automatische Dekoration von Insertion-Inhalten"
@@ -64,8 +67,7 @@ Um Einfügeinhalt in Ihrem Intlayer-Projekt einzurichten, erstellen Sie ein Inha
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "Hallo, mein Name ist {{name}} und ich bin {{age}} Jahre alt!",
+          "$insert": "Hallo, mein Name ist {{name}} und ich bin {{age}} Jahre alt!",
         },
       },
     }
@@ -100,6 +102,8 @@ Um Einfügeinhalt in Ihrem Intlayer-Projekt einzurichten, erstellen Sie ein Inha
 
   </Tab>
 </Tabs>
+
+> In `.content.json`- und `.content.yaml`-Dateien deklariert der Schlüssel `$insert` eine Insertion, so wie `insert()` in TypeScript. Sein Wert ist ein String oder ein Knoten, der einen String erzeugt, etwa `{ "$insert": { "$t": { … } } }`. Siehe [Inhaltsknoten in JSON und YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md#inhaltsknoten-in-json-und-yaml).
 
 ## Verwendung von Einfügeinhalten mit React Intlayer
 

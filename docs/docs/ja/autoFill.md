@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill：不足しているコンテンツを自動翻訳"
 description: "Intlayer の auto fill で、ソースロケールから不足している翻訳を生成し、適切なコンテンツファイルに書き込みます。"
@@ -22,10 +22,7 @@ history:
     changes: "`dictionary.fill` をコンテンツルールの `fill` に置き換え。メッセージファイル（next-intl、i18next…）も fill されます"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "グローバル設定の追加"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "`{{fileName}}` 変数の追加"
+    changes: "グローバル設定の追加。`{{fileName}}` 変数の追加"
   - version: 5.5.10
     date: 2025-06-29
     changes: "履歴の初期化"
@@ -147,8 +144,7 @@ Intlayerは `src/components/example/example.content.json` に派生宣言ファ�
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

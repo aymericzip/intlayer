@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "अनुवाद कंटेंट: t() फ़ंक्शन"
 description: "Intlayer के t() फ़ंक्शन से प्रति लोकेल अनुवाद घोषित करें, टाइप जाँच बिल्ड के समय छूटे लोकेल बताती है।"
@@ -18,6 +18,9 @@ slugs:
   - content
   - translation
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON उदाहरण `$t` key का उपयोग करते हैं, जो `nodeType` की जगह लेती है"
   - version: 5.5.10
     date: 2025-06-29
     changes: "प्रारंभिक इतिहास"
@@ -57,8 +60,7 @@ export default {
   "key": "multi-lang",
   "content": {
     "welcomeMessage": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Welcome to our application",
         "fr": "Bienvenue dans notre application",
         "es": "Bienvenido a nuestra aplicación"
@@ -67,6 +69,8 @@ export default {
   }
 }
 ```
+
+> `.content.json` और `.content.yaml` फ़ाइलों में, `$t` key एक अनुवाद declare करती है, जैसे TypeScript में `t()` करता है। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
 ## स्थानीय सेटिंग्स के लिए कॉन्फ़िगरेशन
 

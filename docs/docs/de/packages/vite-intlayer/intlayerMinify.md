@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerMinify Vite-Plugin-Dokumentation | vite-intlayer
 description: Vite-Plugin, das kompilierte Intlayer-Wörterbuch-JSON-Dateien minifiziert und optional Inhaltsfeldnamen maskiert, um die Bundle-Größe zu reduzieren.
@@ -83,7 +83,7 @@ Wenn `intlayerPrune` die Codebasis analysiert und `pruneContext.dictionaryKeyToF
 
 Die entsprechenden Eigenschaftszugriffe in den Quelldateien werden durch den Babel-Durchlauf in `intlayerOptimize` umbenannt, sodass das Laufzeitverhalten unverändert bleibt.
 
-Interne Intlayer-Felder (`nodeType`, `translation` usw.) werden niemals umbenannt.
+Knoten-Schlüssel und Attribute (`$t`, `$plural`, `$variable` usw.) werden niemals umbenannt.
 
 ## Edge-Case-Wörterbücher
 

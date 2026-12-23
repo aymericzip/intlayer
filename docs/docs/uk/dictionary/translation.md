@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Переклади: функція t()"
 description: "Оголошуйте переклади за локалями функцією t() в Intlayer: перевірка типів повідомить про відсутні локалі під час збирання."
@@ -18,6 +18,9 @@ slugs:
   - content
   - translation
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "У JSON-прикладах використовується ключ `$t`, який замінює `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Ініціалізація історії"
@@ -58,8 +61,7 @@ export default {
   "key": "multi-lang",
   "content": {
     "welcomeMessage": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Ласкаво просимо до нашого застосунку",
         "en": "Welcome to our application",
         "fr": "Bienvenue dans notre application",
@@ -69,6 +71,8 @@ export default {
   }
 }
 ```
+
+> У файлах `.content.json` і `.content.yaml` ключ `$t` оголошує переклад, як це робить `t()` у TypeScript. Див. [Вузли контенту в JSON і YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md#вузли-контенту-в-json-і-yaml).
 
 ## Налаштування локалей
 

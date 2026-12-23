@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill：自动翻译缺失的内容"
 description: "使用 Intlayer 的 auto fill 从源语言生成缺失的翻译，并写入正确的内容文件。"
@@ -22,10 +22,7 @@ history:
     changes: "用内容规则的 `fill` 替代 `dictionary.fill`。消息文件（next-intl、i18next…）也会被填充"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "添加全局配置"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "添加 `{{fileName}}` 变量"
+    changes: "添加全局配置。添加 `{{fileName}}` 变量"
   - version: 5.5.10
     date: 2025-06-29
     changes: "初始化历史"
@@ -147,8 +144,7 @@ Intlayer 将自动在 `src/components/example/example.content.json` 生成派生
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

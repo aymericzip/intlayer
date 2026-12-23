@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Pliki deklaracji treści (.content.ts)"
 description: "Deklaruj wielojęzyczne treści w plikach .content obok komponentów: obsługiwane formaty, rozszerzenia plików i sposób, w jaki Intlayer je wykrywa."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Dokumentacja składni `$` węzłów treści w plikach JSON i YAML"
   - version: 9.9.0
     date: 2026-11-25
     changes: "Link do przewodnika po walidacji schematem"
@@ -27,13 +30,7 @@ history:
     changes: "Add `plural` content node type"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "Dodano typ węzła zawartości `html`"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Dodano opcje słownika `location` i `schema`"
+    changes: "Dodano typ węzła zawartości `html`. Rename `live` import mode to `fetch` to better describe the underlying mechanism. Dodano opcje słownika `location` i `schema`"
   - version: 7.5.0
     date: 2025-12-13
     changes: "Dodano obsługę formatów ICU i i18next"
@@ -190,8 +187,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "English content",
         "en-GB": "English content (UK)",
         "fr": "French content",
@@ -199,8 +195,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "Brak samochodów",
         "1": "Jeden samochód",
         "<-1": "Mniej niż minus jeden samochód",
@@ -208,57 +203,38 @@ export default {
         ">5": "Kilka samochodów",
         ">19": "Wiele samochodów",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "Walidacja jest włączona",
         "false": "Walidacja jest wyłączona",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "Ten wpis jest szkicem",
         "published": "Ten wpis jest opublikowany",
         "fallback": "Nieznany status",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "On jest programistą",
         "female": "Ona jest programistką",
         "fallback": "Oni są programistami",
       },
     },
-    "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "Witaj {{name}}!",
-    },
-    "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
-    },
-    "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# Przykład Markdown",
-    },
-    "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
-    },
-    "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
-    },
+    "insertionContent": { "$insert": "Witaj {{name}}!" },
+    "nestedContent": { "$nest": "app" },
+    "markdownContent": { "$md": "# Przykład Markdown" },
+    "htmlContent": { "$html": "<p>Hello <strong>World</strong></p>" },
+    "fileContent": { "$file": "./path/to/file.txt" },
     "jsxContent": {
       "type": "h1",
       "key": null,
@@ -900,15 +876,13 @@ Możesz również tworzyć pliki zawartości w formacie JSON:
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Welcome to Our Platform",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "Build amazing applications with ease",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -917,6 +891,46 @@ Możesz również tworzyć pliki zawartości w formacie JSON:
   }
 }
 ```
+
+### Węzły treści w JSON i YAML
+
+W plikach `.content.json` i `.content.yaml` węzeł treści to obiekt z jednym kluczem `$`, nazwanym od funkcji, którą wywołujesz w TypeScript:
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **Jeden klucz węzła na obiekt.** Opcje węzła to atrybuty `$` obok niego: `$variable` przy `$plural` i `$select`, `$path` przy `$nest`.
+- **Węzły można zagnieżdżać.** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` to przetłumaczona insercja.
+- **Każdy klucz `$` wewnątrz `content` jest składnią.** Nieznany klucz `$`, klucz węzła obok zwykłego pola, dwa klucze węzłów w jednym obiekcie lub atrybut przy niewłaściwym węźle to błąd, który podaje plik i ścieżkę w treści (`content.title.$t.en`).
+- **Escapuj pola zaczynające się od `$`.** Napisz `"$$price"`, aby zadeklarować pole `$price`. Nie dotyczy to `$schema` w korzeniu pliku.
+- **Insercja pozostaje jawna.** String zawierający `{{name}}` pozostaje stringiem, chyba że opakujesz go w `$insert` lub włączysz `contentAutoTransformation`.
+
+> Pliki zapisane w formie v9, `{ "nodeType": "translation", "translation": { … } }`, są konwertowane przez `npx intlayer upgrade`. Zobacz [notatki migracyjne v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v10.md#wezły-tresci-uzywaja-składni-z-dolarem).
 
 ### Plik zawartości Markdown
 
@@ -1113,38 +1127,30 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            en: "Cześć",
-            fr: "Salut",
-            es: "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          en: "Cześć",
+          fr: "Salut",
+          es: "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         true: {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 en: "Nie znaleziono elementów",
                 fr: "Aucun article trouvé",
                 es: "No se encontraron artículos",
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 en: "Znaleziono jeden element",
                 fr: "Un article trouvé",
                 es: "Se encontró un artículo",
@@ -1158,30 +1164,25 @@ export default {
       ],
     },
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": {
-          "nodeType": "enumeration",
-          "enumeration": {
+          "$enu": {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 en: "No items found", // Brak znalezionych elementów
                 fr: "Aucun article trouvé",
                 es: "No se encontraron artículos",
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 en: "One item found", // Znaleziono jeden element
                 fr: "Un article trouvé",
                 es: "Se encontró un artículo",
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Multiple items found",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1190,8 +1191,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "No valid data available",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

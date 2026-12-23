@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerMinify Vite 插件文档 | vite-intlayer
 description: Vite 插件，用于压缩编译后的 Intlayer 字典 JSON 文件，并可选地混淆内容字段名称以减小包大小。
@@ -83,7 +83,7 @@ export default defineConfig({
 
 对应的源文件属性访问已由 `intlayerOptimize` 内的 Babel 处理重命名，因此运行时行为保持不变。
 
-内部 Intlayer 字段（`nodeType`, `translation` 等）绝不会被重命名。
+节点键和属性（`$t`、`$plural`、`$variable` 等）绝不会被重命名。
 
 ## 边缘情况字典
 

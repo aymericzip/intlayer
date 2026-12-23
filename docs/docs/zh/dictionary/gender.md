@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer 中按性别区分的内容"
 description: "使用 Intlayer 的 gender() 节点根据读者性别调整消息：男性、女性和默认变体集中声明。"
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON 示例使用取代 `nodeType` 的 `$gender` 键"
   - version: 5.7.2
     date: 2025-07-27
     changes: "引入基于性别的内容显示功能"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "针对男性用户的内容",
         "female": "针对女性用户的内容",
         "fallback": "未指定性别时的内容", // 可选
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> 在 `.content.json` 和 `.content.yaml` 文件中，`$gender` 键声明性别节点，与 TypeScript 中的 `gender()` 相同。参见[JSON 和 YAML 中的内容节点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md#json-和-yaml-中的内容节点)。
 
 > 如果未声明回退内容，当性别未指定或不匹配任何定义的性别时，将使用最后声明的键作为回退内容。
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Hono i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Hono में Intlayer सेट करें: मिडलवेयर से हर रिक्वेस्ट पर लोकेल पहचानें, API रिस्पॉन्स का अनुवाद करें, Node, Bun या edge रनटाइम पर।"
@@ -190,8 +190,7 @@ module.exports = indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": "अंग्रेजी में लौटाई गई सामग्री का उदाहरण",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

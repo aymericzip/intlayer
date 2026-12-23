@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Prettier x Oxfmt प्लगइन | Intlayer अनुवाद सॉर्ट करें और .value ठीक करें
 description: "अपने कंटेंट डिक्लेरेशन में t(), plural(), enu() और select() के locales सॉर्ट करें, और जहाँ कंटेंट स्ट्रिंग की तरह इस्तेमाल होता है वहाँ .value जोड़ें ताकि विज़ुअल एडिटर के साथ टाइप्स सही रहें। Prettier और oxfmt के साथ काम करता है।"
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "स्ट्रिंग के रूप में इस्तेमाल हुए कंटेंट के लिए .value जोड़ना शामिल किया गया"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "प्रारंभिक इतिहास"
   - version: 9.7.1
     date: 2026-11-03
     changes: "oxfmt के साथ उपयोग जोड़ा गया"
@@ -267,7 +264,7 @@ select({
 
 ### `.content.json` फ़ाइलें
 
-क्रमबद्ध रूप को उसी तरह से व्यवस्थित किया जाता है: `{ "nodeType": "translation", "translation": { … } }`, साथ ही `plural`, `enumeration` और `select` नोड्स।
+JSON रूप को उसी तरह से व्यवस्थित किया जाता है: `{ "$t": { … } }`, साथ ही `$plural`, `$enu` और `$select` नोड्स।
 
 ### एक जैसे अनुवाद
 

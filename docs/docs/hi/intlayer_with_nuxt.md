@@ -670,8 +670,7 @@ export default aboutPageContent;
   "key": "about-page",
   "content": {
     "metaTitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": "हमारे बारे में - मेरी कंपनी",
         "en": "About Us - My Company",
         "fr": "À Propos - Ma Société",
@@ -679,16 +678,14 @@ export default aboutPageContent;
       }
     },
     "metaDescription": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": "हमारी कंपनी और हमारे मिशन के बारे में अधिक जानें",
         "fr": "En savoir plus sur notre société et notre mission",
         "es": "Conozca más sobre nuestra empresa y nuestra misión"
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": "हमारे बारे में",
         "fr": "À Propos",
         "es": "Acerca de Nosotros"

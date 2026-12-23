@@ -21,10 +21,7 @@ youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Описано кореневий `<Suspense>`, потрібний для `importMode: 'dynamic'`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Правила контенту замість `contentDir` і `compiler.output`"
+    changes: "Описано кореневий `<Suspense>`, потрібний для `importMode: 'dynamic'`. Правила контенту замість `contentDir` і `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Використання `localize` для локалізованих посилань і навігації"
@@ -341,8 +338,7 @@ export default helloWorldContent;
   "key": "helloworld",
   "content": {
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "кількість ",
         "en": "count is ",
         "fr": "le compte est ",
@@ -350,8 +346,7 @@ export default helloWorldContent;
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Редагуйте <code>components/HelloWorld.vue</code> і збережіть, щоб протестувати HMR",
         "en": "Edit <code>components/HelloWorld.vue</code> and save to test HMR",
         "fr": "Éditez <code>components/HelloWorld.vue</code> et enregistrez pour tester HMR",
@@ -359,8 +354,7 @@ export default helloWorldContent;
       }
     },
     "checkOut": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Перегляньте ",
         "en": "Check out ",
         "fr": "Vérifiez ",
@@ -368,8 +362,7 @@ export default helloWorldContent;
       }
     },
     "officialStarter": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "офіційний starter Vue + Vite",
         "en": "the official Vue + Vite starter",
         "fr": "le starter officiel Vue + Vite",
@@ -377,8 +370,7 @@ export default helloWorldContent;
       }
     },
     "learnMore": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Дізнайтеся більше про підтримку IDE для Vue у ",
         "en": "Learn more about IDE Support for Vue in the ",
         "fr": "En savoir plus sur le support IDE pour Vue dans le ",
@@ -386,8 +378,7 @@ export default helloWorldContent;
       }
     },
     "vueDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Посібник зі масштабування документації Vue",
         "en": "Vue Docs Scaling up Guide",
         "fr": "Vue Docs Scaling up Guide",
@@ -395,8 +386,7 @@ export default helloWorldContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Натисніть на логотипи Vite та Vue, щоб дізнатися більше",
         "en": "Click on the Vite and Vue logos to learn more",
         "fr": "Cliquez sur les logos Vite et Vue pour en savoir plus",

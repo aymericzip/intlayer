@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "الإدراج: متغيرات داخل المحتوى المترجم"
 description: "أدرج قيمًا ديناميكية في النصوص المترجمة باستخدام العقدة insert() في Intlayer و{{العناصر النائبة}}، مع أنواع مستمدة من تعريف المحتوى."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "تستخدم أمثلة JSON المفتاح `$insert` الذي يحل محل `nodeType`"
   - version: 8.0.0
     date: 2026-01-18
     changes: "التزيين التلقائي لمحتوى الإدراج"
@@ -62,8 +65,7 @@ author: aymericzip
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "مرحبًا، اسمي {{name}} وعمري {{age}} سنة!",
+          "$insert": "مرحبًا، اسمي {{name}} وعمري {{age}} سنة!",
         },
       },
     }
@@ -98,6 +100,8 @@ author: aymericzip
 
   </Tab>
 </Tabs>
+
+> في ملفات `.content.json` و`.content.yaml`، يعرّف المفتاح `$insert` إدراجًا، كما تفعل `insert()` في TypeScript. قيمته string أو عقدة تُنتج string، مثل `{ "$insert": { "$t": { … } } }`. راجع [عقد المحتوى في JSON وYAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md#عقد-المحتوى-في-json-وyaml).
 
 ## استخدام محتوى الإدراج مع React Intlayer
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Validate Dictionaries with Schemas (Zod)"
 description: "Declare Zod schemas in intlayer.config.ts and attach them to your dictionaries to validate every locale at build time and type the content in your editor."
@@ -34,6 +34,24 @@ Intlayer then:
 - **Types** the dictionary content in your editor, so a missing or mistyped field is caught before the build.
 
 Schemas are useful when several dictionaries must share the same structure (SEO metadata, product cards, Studio-like entries), or when content must respect constraints that TypeScript cannot express, such as a maximum length on every translation.
+
+<AccordionGroup>
+<Accordion header="Markdown front matter">
+
+Validate frontmatter fields such as `title`, `description`, `date`, and `tags` before rendering Markdown. Required fields and expected types are checked during dictionary building, so malformed metadata is reported with its locale and field path.
+
+</Accordion>
+<Accordion header="Page SEO metadata">
+
+Validate metadata used to render page titles, descriptions, canonical URLs, social images, and indexing directives. A schema can require a title between 1 and 60 characters, limit descriptions to 160 characters, and check that URLs are valid. Invalid locale content is rejected before it can cause a page rendering error.
+
+</Accordion>
+<Accordion header="Shared structured content">
+
+Attach one schema to dictionaries that share a content contract, such as product entries, navigation items, or email templates. A missing field or a value with the wrong type invalidates that dictionary during the build, helping keep inconsistent content out of the application.
+
+</Accordion>
+</AccordionGroup>
 
 <Steps>
 <Step number={1} title="Declare schemas in the configuration">
@@ -118,16 +136,14 @@ export default aboutMetadataContent;
   "schema": "seo-metadata",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "About us | Our story",
         "fr": "À propos | Notre histoire",
         "es": "Sobre nosotros | Nuestra historia",
       },
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Discover the team, the mission and the values behind our product.",
         "fr": "Découvrez l'équipe, la mission et les valeurs derrière notre produit.",
         "es": "Descubre el equipo, la misión y los valores detrás de nuestro producto.",
@@ -153,24 +169,6 @@ A one-off `intlayer build` fails when a schema is unknown or validation fails. I
 
 </Step>
 </Steps>
-
-<AccordionGroup>
-<Accordion header="Markdown front matter">
-
-Validate frontmatter fields such as `title`, `description`, `date`, and `tags` before rendering Markdown. Required fields and expected types are checked during dictionary building, so malformed metadata is reported with its locale and field path.
-
-</Accordion>
-<Accordion header="Page SEO metadata">
-
-Validate metadata used to render page titles, descriptions, canonical URLs, social images, and indexing directives. A schema can require a title between 1 and 60 characters, limit descriptions to 160 characters, and check that URLs are valid. Invalid locale content is rejected before it can cause a page rendering error.
-
-</Accordion>
-<Accordion header="Shared structured content">
-
-Attach one schema to dictionaries that share a content contract, such as product entries, navigation items, or email templates. A missing field or a value with the wrong type invalidates that dictionary during the build, helping keep inconsistent content out of the application.
-
-</Accordion>
-</AccordionGroup>
 
 ## Type the content from the schema
 

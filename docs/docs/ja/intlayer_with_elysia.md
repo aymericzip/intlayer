@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Elysia i18n - アプリを翻訳するための完全ガイド"
 description: "Elysia に Intlayer を導入：プラグインでリクエストごとにロケールを検出し、API レスポンスを翻訳、Bun 上でコンテンツを型付きで管理。"
@@ -22,10 +22,7 @@ history:
     changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
   - version: 9.4.0
     date: 2026-08-24
-    changes: "ガイドを Elysia テンプレートに合わせて更新（コンテキストの型付け、Bun のセットアップ、スクリプト）"
-  - version: 9.4.0
-    date: 2026-08-23
-    changes: "Elysia プラグインの初期化"
+    changes: "ガイドを Elysia テンプレートに合わせて更新（コンテキストの型付け、Bun のセットアップ、スクリプト）。Elysia プラグインの初期化"
 author: aymericzip
 ---
 
@@ -163,8 +160,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ja": "英語で返されたコンテンツの例",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

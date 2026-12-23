@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Elysia i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Elysia: nhận diện locale theo từng request bằng plugin, dịch phản hồi API và giữ nội dung có kiểu trên Bun."
@@ -22,10 +22,7 @@ history:
     changes: "Dùng content rules thay vì `contentDir` và `compiler.output`"
   - version: 9.4.0
     date: 2026-08-24
-    changes: "Đồng bộ hướng dẫn với template Elysia (typing cho context, thiết lập Bun, scripts)"
-  - version: 9.4.0
-    date: 2026-08-23
-    changes: "init Elysia plugin"
+    changes: "Đồng bộ hướng dẫn với template Elysia (typing cho context, thiết lập Bun, scripts). init Elysia plugin"
 author: aymericzip
 ---
 
@@ -163,8 +160,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "vi": "Ví dụ về nội dung được trả về bằng tiếng Việt",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

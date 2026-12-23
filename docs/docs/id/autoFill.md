@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: terjemahkan konten yang hilang otomatis"
 description: "Gunakan auto fill Intlayer untuk membuat terjemahan yang hilang dari locale sumber dan menuliskannya ke file konten yang tepat."
@@ -25,10 +25,7 @@ history:
     changes: "Mengganti nama `autoFill` menjadi `fill` dan memperbarui perilaku"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "Menambahkan konfigurasi global"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "Menambahkan variabel `{{fileName}}`"
+    changes: "Menambahkan konfigurasi global. Menambahkan variabel `{{fileName}}`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inisialisasi riwayat"
@@ -148,8 +145,7 @@ Intlayer akan secara otomatis menghasilkan file deklarasi turunan di `src/compon
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

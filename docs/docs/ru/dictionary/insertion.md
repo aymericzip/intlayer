@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Вставка: переменные в переведённом контенте"
 description: "Вставляйте динамические значения в переведённые строки с узлом insert() в Intlayer и {{плейсхолдерами}}, типизированными из объявления контента."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Примеры JSON используют ключ `$insert`, который заменяет `nodeType`"
   - version: 8.0.0
     date: 2026-01-18
     changes: "Автоматическое оформление содержимого вставки"
@@ -62,8 +65,7 @@ author: aymericzip
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "Привет, меня зовут {{name}} и мне {{age}} лет!",
+          "$insert": "Привет, меня зовут {{name}} и мне {{age}} лет!",
         },
       },
     }
@@ -98,6 +100,8 @@ author: aymericzip
 
   </Tab>
 </Tabs>
+
+> В файлах `.content.json` и `.content.yaml` ключ `$insert` объявляет вставку, как `insert()` в TypeScript. Его значение: строка или узел, который её возвращает, например `{ "$insert": { "$t": { … } } }`. См. [Узлы контента в JSON и YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md#узлы-контента-в-json-и-yaml).
 
 ## Использование вставочного контента с React Intlayer
 

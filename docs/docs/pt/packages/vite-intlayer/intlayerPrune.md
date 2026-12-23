@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Documentação do plugin intlayerPrune para Vite | vite-intlayer
 description: Veja como usar o plugin intlayerPrune do pacote vite-intlayer
@@ -98,7 +98,7 @@ When Vite processes a compiled dictionary JSON file, `intlayerPrune` intercepts 
 
 Two content shapes are supported:
 
-- **Static dictionaries**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Fields are pruned per-locale inside `translation`.
+- **Static dictionaries**: `{ "$t": { en: {...}, fr: {...} } }`. Fields are pruned per-locale inside `$t`.
 - **Dynamic (per-locale) dictionaries**: flat `{ fieldA: ..., fieldB: ... }`. Fields are pruned at the top level.
 
 ### 3. Casos extremos

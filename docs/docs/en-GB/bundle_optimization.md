@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: i18n Bundle Size & Performance Optimisation
 description: Reduce your application bundle size by optimising internationalisation (i18n) content. Learn how to leverage tree shaking and lazy loading for dictionaries with Intlayer.
@@ -28,10 +28,7 @@ history:
     changes: "`purge` and `minify` now work on Next.js through `@intlayer/swc`, no `babel.config.js` required"
   - version: 8.12.0
     date: 2026-06-24
-    changes: "List Babel plugins in required pipeline order (extract → purge → minify → optimize) in the reference tables"
-  - version: 8.12.0
-    date: 2026-06-07
-    changes: "Added `intlayerPurgeBabelPlugin` and `intlayerMinifyBabelPlugin` for Babel/Webpack; clarified the plugin pipeline"
+    changes: "List Babel plugins in required pipeline order (extract → purge → minify → optimize) in the reference tables. Added `intlayerPurgeBabelPlugin` and `intlayerMinifyBabelPlugin` for Babel/Webpack; clarified the plugin pipeline"
   - version: 8.7.0
     date: 2026-04-08
     changes: "Added `minify` and `purge` options to build configuration"
@@ -468,8 +465,7 @@ const content = useIntlayer("my-key");
 const content = useDictionary({
   key: "my-key",
   content: {
-    nodeType: "translation",
-    translation: {
+    $t: {
       en: "My title",
       fr: "Mon titre",
     },

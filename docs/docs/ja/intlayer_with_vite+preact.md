@@ -20,10 +20,7 @@ applicationShowcase: https://vite-preact.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "`importMode: 'dynamic'` に必要なルートの `<Suspense>` を記載"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
+    changes: "`importMode: 'dynamic'` に必要なルートの `<Suspense>` を記載。`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
   - version: 9.12.0
     date: 2026-12-11
     changes: "ローカライズされたリンクとナビゲーションに `localize` を使用"
@@ -352,8 +349,7 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ja": "Vite ロゴ",
         "en": "Vite logo",
         "fr": "Logo Vite",
@@ -361,8 +357,7 @@ export default appContent;
       }
     },
     "preactLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ja": "Preact ロゴ",
         "en": "Preact logo",
         "fr": "Logo Preact",
@@ -370,8 +365,7 @@ export default appContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ja": "Vite + Preact",
         "en": "Vite + Preact",
         "fr": "Vite + Preact",
@@ -379,8 +373,7 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ja": "カウント: ",
         "en": "count is ",
         "fr": "le compte est ",
@@ -388,8 +381,7 @@ export default appContent;
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ja": "src/app.tsx を編集して保存し、HMR をテストしてください",
         "en": "Edit src/app.tsx and save to test HMR",
         "fr": "Éditez src/app.tsx et enregistrez pour tester HMR",
@@ -397,8 +389,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ja": "詳細については、Vite と Preact のロゴをクリックしてください",
         "en": "Click on the Vite and Preact logos to learn more",
         "fr": "Cliquez sur les logos Vite et Preact pour en savoir plus",

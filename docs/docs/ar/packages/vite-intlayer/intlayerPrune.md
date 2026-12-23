@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: "توثيق مكوّن intlayerPrune لـ Vite | vite-intlayer"
 description: "اطّلع على كيفية استخدام المكوّن الإضافي intlayerPrune لحزمة vite-intlayer"
@@ -98,7 +98,7 @@ const { title, description } = useIntlayer("myDict");
 
 تُدعم شكلان من المحتوى:
 
-- **القواميیس الثابتة**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. يتم تقليص الحقول لكل لغة داخل `translation`.
+- **القواميس الثابتة**: `{ "$t": { en: {...}, fr: {...} } }`. يتم تقليص الحقول لكل لغة داخل `$t`.
 - **القواموس الديناميكية (لكل لغة)**: `{ fieldA: ..., fieldB: ... }` مسطحة. يتم تقليص الحقول على المستوى الأعلى.
 
 ### 3. حالات خاصة

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 3
 title: "Lynx + React i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Lynx और React मोबाइल ऐप में Intlayer सेट करें: प्रति कंपोनेंट टाइप्ड कंटेंट, डिवाइस भाषा पहचान और भाषा स्विचर।"
@@ -307,8 +307,7 @@ export default appContent;
   "key": "app",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": "React",
         "en": "React",
         "fr": "React",
@@ -316,8 +315,7 @@ export default appContent;
       }
     },
     "subtitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": "लिनक्स पर",
         "en": "on Lynx",
         "fr": "sur Lynx",
@@ -325,8 +323,7 @@ export default appContent;
       }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": "लोगो पर टैप करें और मज़े करें!",
         "en": "Tap the logo and have fun!",
         "fr": "Appuyez sur le logo et amusez-vous!",
@@ -335,8 +332,7 @@ export default appContent;
     },
     "hint": [
       {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "hi": "संपादित करें",
           "en": "Edit",
           "fr": "Modifier",
@@ -345,8 +341,7 @@ export default appContent;
       },
       " src/App.tsx ",
       {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "hi": "अपडेट देखने के लिए!",
           "en": "to see updates!",
           "fr": "pour voir les mises à jour!",

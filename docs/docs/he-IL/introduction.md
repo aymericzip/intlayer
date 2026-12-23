@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "מדריך התחלה עם Intlayer: בינאום (i18n) עבור כל Framework"
 description: גלו כיצד Intlayer פועל. ראו את השלבים ש-Intlayer מבצע באפליקציה שלכם ומה תפקידן של החבילות השונות.
@@ -66,8 +66,7 @@ export default componentContent;
   "key": "component-key",
   "content": {
     "myTranslatedContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "שלום עולם",
         "en": "Hello World",
         "fr": "Bonjour le monde",

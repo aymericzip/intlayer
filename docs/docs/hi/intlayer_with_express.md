@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Express i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Express में Intlayer सेट करें: मिडलवेयर से हर रिक्वेस्ट पर लोकेल पहचानें, API रिस्पॉन्स और त्रुटि संदेशों का अनुवाद करें, पूरी तरह टाइप्ड।"
@@ -172,8 +172,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": "हिंदी में लौटाई गई सामग्री का उदाहरण",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

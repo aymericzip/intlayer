@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Контент залежно від статі в Intlayer"
 description: "Адаптуйте повідомлення до статі читача за допомогою вузла gender() в Intlayer: чоловічий, жіночий і типовий варіанти в одному місці."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "У JSON-прикладах використовується ключ `$gender`, який замінює `nodeType`"
   - version: 5.7.2
     date: 2025-07-27
     changes: "Додано підтримку гендерно-залежного контенту"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "мій контент для чоловіків",
         "female": "мій контент для жінок",
         "fallback": "мій контент, коли стать не вказана", // Необов'язково
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> У файлах `.content.json` і `.content.yaml` ключ `$gender` оголошує гендерний вузол, як це робить `gender()` у TypeScript. Див. [Вузли контенту в JSON і YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md#вузли-контенту-в-json-і-yaml).
 
 > Якщо не вказано fallback, останній оголошений ключ буде використано як fallback, якщо стать не вказана або не відповідає жодній визначеній статі.
 

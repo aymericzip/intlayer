@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "Чи можна комбінувати типи вузлів? (напр. кілька множин в одному реченні)"
 description: "Як комбінувати типи вузлів та виражати кілька незалежних змінних множини в одному реченні за допомогою insert() або вкладеного plural() в Intlayer."
@@ -94,32 +94,26 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} у {{folders}}"
+          "$insert": "{{files}} у {{folders}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} файл",
             "few": "{{count}} файли",
             "many": "{{count}} файлів"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -127,19 +121,16 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} папка",
             "few": "{{count}} папки",
             "many": "{{count}} папок"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

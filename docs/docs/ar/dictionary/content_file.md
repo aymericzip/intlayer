@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "ملفات تعريف المحتوى (.content.ts)"
 description: "عرّف محتواك متعدد اللغات في ملفات .content بجانب مكوّناتك: الصيغ المدعومة، وامتدادات الملفات، وكيف يعثر عليها Intlayer."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "توثيق صيغة `$` لعقد المحتوى في ملفات JSON وYAML"
   - version: 9.9.0
     date: 2026-11-25
     changes: "إضافة رابط إلى دليل التحقق بالمخططات"
@@ -27,13 +30,7 @@ history:
     changes: "إضافة نوع عقدة المحتوى `plural`"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "إضافة نوع عقدة المحتوى `html`"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "إضافة خيارات القاموس `location` و `schema`"
+    changes: "إضافة نوع عقدة المحتوى `html`. Rename `live` import mode to `fetch` to better describe the underlying mechanism. إضافة خيارات القاموس `location` و `schema`"
   - version: 7.5.13
     date: 2026-01-10
     changes: "إضافة دعم لتنسيقات ملفات JSON5 و JSONC"
@@ -191,8 +188,7 @@ export default {
       "imbricatedArray": [1, 2, 3],
     },
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "English content",
         "en-GB": "English content (UK)",
         "fr": "French content",
@@ -200,8 +196,7 @@ export default {
       },
     },
     "quantityContent": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "0": "لا سيارات",
         "1": "سيارة واحدة",
         "<-1": "أقل من ناقص سيارة واحدة",
@@ -209,57 +204,38 @@ export default {
         ">5": "بعض السيارات",
         ">19": "العديد من السيارات",
       },
-      "pluralContent": {
-        "nodeType": "plural",
-        "plural": {
-          "one": "One car",
-          "other": "{{count}} cars",
-        },
+    },
+    "pluralContent": {
+      "$plural": {
+        "one": "One car",
+        "other": "{{count}} cars",
       },
     },
     "conditionalContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "التحقق مفعّل",
         "false": "التحقق معطّل",
       },
     },
     "selectContent": {
-      "nodeType": "select",
-      "select": {
+      "$select": {
         "draft": "هذا المنشور مسودة",
         "published": "هذا المنشور منشور",
         "fallback": "حالة غير معروفة",
       },
     },
     "genderContent": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "هو مطور",
         "female": "هي مطورة",
         "fallback": "هم مطورون",
       },
     },
-    "insertionContent": {
-      "nodeType": "insertion",
-      "insertion": "مرحبًا {{name}}!",
-    },
-    "nestedContent": {
-      "nodeType": "nested",
-      "nested": { "dictionaryKey": "app" },
-    },
-    "markdownContent": {
-      "nodeType": "markdown",
-      "markdown": "# مثال على ماركداون",
-    },
-    "htmlContent": {
-      "nodeType": "html",
-      "html": "<p>Hello <strong>World</strong></p>",
-    },
-    "fileContent": {
-      "nodeType": "file",
-      "file": "./path/to/file.txt",
-    },
+    "insertionContent": { "$insert": "مرحبًا {{name}}!" },
+    "nestedContent": { "$nest": "app" },
+    "markdownContent": { "$md": "# مثال على ماركداون" },
+    "htmlContent": { "$html": "<p>Hello <strong>World</strong></p>" },
+    "fileContent": { "$file": "./path/to/file.txt" },
     "jsxContent": {
       "type": "h1",
       "key": null,
@@ -899,15 +875,13 @@ export default {
   "content": {
     "hero": {
       "title": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "مرحبًا بكم في منصتنا",
           "fr": "Bienvenue sur Notre Plateforme"
         }
       },
       "subtitle": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "en": "قم ببناء تطبيقات مذهلة بسهولة",
           "fr": "Construisez des applications incroyables avec facilité"
         }
@@ -916,6 +890,46 @@ export default {
   }
 }
 ```
+
+### عقد المحتوى في JSON وYAML
+
+في ملفات `.content.json` و`.content.yaml`، عقدة المحتوى هي كائن يحتوي على مفتاح `$` واحد، يحمل اسم الدالة التي تستدعيها في TypeScript:
+
+| TypeScript             | JSON / YAML                            |
+| ---------------------- | -------------------------------------- |
+| `t({ en, fr })`        | `{ "$t": { "en": "…", "fr": "…" } }`   |
+| `enu({ … })`           | `{ "$enu": { … } }`                    |
+| `cond({ … })`          | `{ "$cond": { … } }`                   |
+| `plural({ … })`        | `{ "$plural": { … } }`                 |
+| `select({ … })`        | `{ "$select": { … } }`                 |
+| `gender({ … })`        | `{ "$gender": { … } }`                 |
+| `insert("…")`          | `{ "$insert": "…" }`                   |
+| `md("…")`              | `{ "$md": "…" }`                       |
+| `html("…")`            | `{ "$html": "…" }`                     |
+| `file("./file.txt")`   | `{ "$file": "./file.txt" }`            |
+| `nest("app", "title")` | `{ "$nest": "app", "$path": "title" }` |
+
+```yaml fileName="src/welcome.content.yaml"
+key: welcome-page
+content:
+  title:
+    $t:
+      en: Welcome to our platform
+      fr: Bienvenue sur notre plateforme
+  items:
+    $plural:
+      one: "{{count}} item"
+      other: "{{count}} items"
+    $variable: count
+```
+
+- **مفتاح عقدة واحد لكل كائن.** خيارات العقدة هي سمات `$` بجانبها: `$variable` على `$plural` و`$select`، و`$path` على `$nest`.
+- **العقد تتداخل.** `{ "$t": { "en": { "$insert": "Hi {{name}}" } } }` هي عقدة إدراج مترجمة.
+- **كل مفتاح `$` داخل `content` هو جزء من الصيغة.** مفتاح `$` غير معروف، أو مفتاح عقدة بجانب حقل عادي، أو مفتاحا عقدة في كائن واحد، أو سمة على العقدة الخطأ، كلها أخطاء تذكر الملف ومسار المحتوى (`content.title.$t.en`).
+- **قم بتهريب الحقول التي تبدأ بـ `$`.** اكتب `"$$price"` لتعريف الحقل `$price`. لا يعني ذلك `$schema` في جذر الملف.
+- **يبقى الإدراج صريحًا.** يبقى الـ string الذي يحتوي على `{{name}}` مجرد string ما لم تغلّفه بـ `$insert` أو تفعّل `contentAutoTransformation`.
+
+> الملفات المكتوبة بصيغة v9، `{ "nodeType": "translation", "translation": { … } }`، يحوّلها الأمر `npx intlayer upgrade`. راجع [ملاحظات الترحيل إلى v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v10.md#عقد-المحتوى-تستخدم-صيغة-الدولار).
 
 ### ملف محتوى Markdown
 
@@ -1110,30 +1124,23 @@ export default {
   "$schema": "https://intlayer.org/schema.json",
   "key": "page",
   "content": {
-    "hiMessage": {
-      "nodeType": "composite",
-      "composite": [
-        {
-          "nodeType": "translation",
-          "translation": {
-            en: "Hi", // مرحباً
-            fr: "Salut",
-            es: "Hola",
-          },
+    "hiMessage": [
+      {
+        "$t": {
+          en: "Hi", // مرحباً
+          fr: "Salut",
+          es: "Hola",
         },
-        " ",
-        "John Doe",
-      ],
-    },
+      },
+      " ",
+      "John Doe",
+    ],
     "advancedContent": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         true: {
-          nodeType: "enumeration",
-          enumeration: {
+          $enu: {
             "0": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "No items found",
                 "fr": "Aucun article trouvé",
                 "es": "No se encontraron artículos",
@@ -1141,8 +1148,7 @@ export default {
               },
             },
             "1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "One item found",
                 "fr": "Un article trouvé",
                 "es": "Se encontró un artículo",
@@ -1150,8 +1156,7 @@ export default {
               },
             },
             ">1": {
-              "nodeType": "translation",
-              "translation": {
+              "$t": {
                 "en": "Multiple items found",
                 "fr": "Plusieurs articles trouvés",
                 "es": "Se encontraron múltiples artículos",
@@ -1161,8 +1166,7 @@ export default {
           },
         },
         "false": {
-          "nodeType": "translation",
-          "translation": {
+          "$t": {
             "en": "No valid data available",
             "fr": "Aucune donnée valide disponible",
             "es": "No hay datos válidos disponibles",

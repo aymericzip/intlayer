@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Plugin Prettier x Oxfmt | Sắp xếp bản dịch Intlayer và sửa .value
 description: "Sắp xếp các locale của t(), plural(), enu() và select() trong khai báo nội dung, và thêm .value ở nơi nội dung được dùng như chuỗi để kiểu luôn hợp lệ với trình chỉnh sửa trực quan. Hoạt động với Prettier và oxfmt."
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "Thêm việc viết lại .value cho nội dung được dùng như chuỗi"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "Khởi tạo lịch sử"
   - version: 9.7.1
     date: 2026-11-03
     changes: "Thêm cách sử dụng với oxfmt"
@@ -267,7 +264,7 @@ Nếu không có khóa `fallback` hoặc `other`, trường hợp cuối cùng s
 
 ### Tệp `.content.json`
 
-Dạng tuần tự hóa cũng được sắp xếp theo cách tương tự: `{ "nodeType": "translation", "translation": { … } }`, cũng như các nút `plural`, `enumeration` và `select`.
+Dạng JSON cũng được sắp xếp theo cách tương tự: `{ "$t": { … } }`, cũng như các nút `$plural`, `$enu` và `$select`.
 
 ### Bản dịch giống nhau
 

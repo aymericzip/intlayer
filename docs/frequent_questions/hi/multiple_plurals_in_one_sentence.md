@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "क्या नोड प्रकारों को संयोजित किया जा सकता है? (उदा. एक वाक्य में कई बहुवचन)"
 description: "Intlayer में insert() या नेस्टेड plural() का उपयोग करके नोड प्रकारों को कैसे संयोजित करें और एक वाक्य में कई स्वतंत्र बहुवचन चरों को कैसे व्यक्त करें।"
@@ -92,31 +92,25 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": {
-          "nodeType": "insertion",
-          "insertion": "{{folders}} में {{files}}"
+          "$insert": "{{folders}} में {{files}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} फ़ाइल",
             "other": "{{count}} फ़ाइलें"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -124,18 +118,15 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "hi": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} फ़ोल्डर",
             "other": "{{count}} फ़ोल्डर्स"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

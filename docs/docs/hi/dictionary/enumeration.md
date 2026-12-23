@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "एन्यूमरेशन: संख्या के आधार पर संदेश"
 description: "Intlayer एन्यूमरेशन से किसी संख्या या रेंज के आधार पर अलग कंटेंट दिखाएँ, enu() नोड और '<-1' या '>5' जैसी शर्तों के साथ।"
@@ -18,6 +18,9 @@ slugs:
   - content
   - enumeration
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON उदाहरण `$enu` key का उपयोग करते हैं, जो `nodeType` की जगह लेती है"
   - version: 5.5.10
     date: 2025-06-29
     changes: "प्रारंभिक इतिहास"
@@ -64,8 +67,7 @@ export default carEnumeration;
   "key": "car-count",
   "content": {
     "numberOfCar": {
-      "nodeType": "enumeration",
-      "enumeration": {
+      "$enu": {
         "<-1": "माइनस एक कार से कम",
         "-1": "माइनस एक कार",
         "0": "कोई कार नहीं",
@@ -78,6 +80,8 @@ export default carEnumeration;
   }
 }
 ```
+
+> `.content.json` और `.content.yaml` फ़ाइलों में, `$enu` key एक enumeration declare करती है, जैसे TypeScript में `enu()` करता है। [JSON और YAML में कंटेंट नोड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md#json-और-yaml-में-कंटेंट-नोड्स) देखें।
 
 इस उदाहरण में, `enu` विभिन्न स्थितियों को विशिष्ट सामग्री से मैप करता है। जब इसे एक React घटक में उपयोग किया जाता है, तो Intlayer दिए गए चर के आधार पर स्वचालित रूप से उपयुक्त सामग्री चुन सकता है।
 

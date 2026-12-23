@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Nuxt i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Nuxt: typed per-component content, locale routing and detection, localised SEO meta and a multilingual sitemap."
@@ -668,8 +668,7 @@ export default aboutPageContent;
   "key": "about-page",
   "content": {
     "metaTitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en-GB": "About Us - My Company",
         "en": "About Us - My Company",
         "fr": "À Propos - Ma Société",
@@ -677,8 +676,7 @@ export default aboutPageContent;
       }
     },
     "metaDescription": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en-GB": "Learn more about our company and our mission",
         "en": "Learn more about our company and our mission",
         "fr": "En savoir plus sur notre société et notre mission",
@@ -686,8 +684,7 @@ export default aboutPageContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en-GB": "About Us",
         "en": "About Us",
         "fr": "À Propos",

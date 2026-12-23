@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Dokumentacja wtyczki intlayerPrune dla Vite | vite-intlayer
 description: Zobacz, jak używać wtyczki intlayerPrune w pakiecie vite-intlayer
@@ -98,7 +98,7 @@ Gdy Vite przetwarza skompilowany plik JSON słownika, `intlayerPrune` przechwytu
 
 Obsługiwane są dwa formaty treści:
 
-- **Słowniki statyczne**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Pola są oczyszczane dla każdego locale wewnątrz `translation`.
+- **Słowniki statyczne**: `{ "$t": { en: {...}, fr: {...} } }`. Pola są oczyszczane dla każdego locale wewnątrz `$t`.
 - **Słowniki dynamiczne (per-locale)**: płaskie `{ fieldA: ..., fieldB: ... }`. Pola są oczyszczane na najwyższym poziomie.
 
 ### 3. Przypadki szczególne

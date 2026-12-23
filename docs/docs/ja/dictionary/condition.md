@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer の条件付きコンテンツ"
 description: "Intlayer の cond() ノードで真偽値に応じて異なるコンテンツを表示。一度宣言し、レンダリング時に解決されます。"
@@ -17,6 +17,13 @@ slugs:
   - concept
   - content
   - condition
+history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON の例で `nodeType` に代わる `$cond` キーを使用"
+  - version: 5.5.10
+    date: 2025-06-29
+    changes: "履歴の初期化"
 author: aymericzip
 ---
 
@@ -53,8 +60,7 @@ export default myConditionalContent;
   "key": "my-key",
   "content": {
     "myCondition": {
-      "nodeType": "condition",
-      "condition": {
+      "$cond": {
         "true": "条件がtrueの場合のコンテンツ",
         "false": "条件がfalseの場合のコンテンツ",
         "fallback": "条件が失敗した場合のコンテンツ", // オプション
@@ -63,6 +69,8 @@ export default myConditionalContent;
   },
 }
 ```
+
+> `.content.json` および `.content.yaml` ファイルでは、TypeScript の `cond()` と同じように、`$cond` キーで条件を宣言します。[JSON と YAML のコンテンツノード](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md#json-と-yaml-のコンテンツノード)を参照してください。
 
 > フォールバックが宣言されていない場合、条件が検証されない場合は最後に宣言されたキーがフォールバックとして使用されます。
 

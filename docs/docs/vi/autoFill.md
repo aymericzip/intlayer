@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: tự động dịch nội dung còn thiếu"
 description: "Dùng auto fill của Intlayer để tạo bản dịch còn thiếu từ locale nguồn và ghi vào đúng file nội dung."
@@ -25,10 +25,7 @@ history:
     changes: "Đổi tên `autoFill` thành `fill` và cập nhật hành vi"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "Thêm cấu hình toàn cục"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "Thêm biến `{{fileName}}`"
+    changes: "Thêm cấu hình toàn cục. Thêm biến `{{fileName}}`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Khởi tạo lịch sử"
@@ -148,8 +145,7 @@ Intlayer sẽ tự động tạo tệp khai báo dẫn xuất tại `src/compone
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

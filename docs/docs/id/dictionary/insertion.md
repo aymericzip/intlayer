@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Penyisipan: variabel dalam konten terjemahan"
 description: "Sisipkan nilai dinamis ke teks terjemahan dengan node insert() Intlayer dan {{placeholder}}, bertipe dari deklarasi konten Anda."
@@ -18,6 +18,9 @@ slugs:
   - content
   - insertion
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Contoh JSON menggunakan kunci `$insert`, yang menggantikan `nodeType`"
   - version: 8.0.0
     date: 2026-01-18
     changes: "Dekorasi otomatis konten penyisipan"
@@ -64,8 +67,7 @@ Untuk menyiapkan konten penyisipan dalam proyek Intlayer Anda, buat modul konten
       "key": "my-key",
       "content": {
         "myInsertion": {
-          "nodeType": "insertion",
-          "insertion": "Halo, nama saya {{name}} dan saya berumur {{age}} tahun!",
+          "$insert": "Halo, nama saya {{name}} dan saya berumur {{age}} tahun!",
         },
       },
     }
@@ -100,6 +102,8 @@ Untuk menyiapkan konten penyisipan dalam proyek Intlayer Anda, buat modul konten
 
   </Tab>
 </Tabs>
+
+> Di file `.content.json` dan `.content.yaml`, kunci `$insert` mendeklarasikan insertion, seperti `insert()` di TypeScript. Nilainya berupa string atau node yang menghasilkan string, seperti `{ "$insert": { "$t": { … } } }`. Lihat [Node konten di JSON dan YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md#node-konten-di-json-dan-yaml).
 
 ## Menggunakan Konten Insertion dengan React Intlayer
 

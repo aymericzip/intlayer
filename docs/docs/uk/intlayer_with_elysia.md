@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Elysia i18n - Повний посібник щодо перекладу вашого додатка"
 description: "Налаштування Intlayer в Elysia: визначення локалі для кожного запиту через плагін, переклад відповідей API та типізований контент на Bun."
@@ -22,10 +22,7 @@ history:
     changes: "Правила контенту замість `contentDir` і `compiler.output`"
   - version: 9.4.0
     date: 2026-08-24
-    changes: "Узгодження посібника з шаблоном Elysia (типізація контексту, налаштування Bun, скрипти)"
-  - version: 9.4.0
-    date: 2026-08-23
-    changes: "init Elysia plugin"
+    changes: "Узгодження посібника з шаблоном Elysia (типізація контексту, налаштування Bun, скрипти). init Elysia plugin"
 author: aymericzip
 ---
 
@@ -163,8 +160,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Приклад контенту, повернутого українською мовою",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

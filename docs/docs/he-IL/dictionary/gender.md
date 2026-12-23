@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "תוכן מבוסס מגדר ב-Intlayer"
 description: "התאם הודעות למגדר הקורא באמצעות צומת gender() של Intlayer: וריאציות עבור זכר, נקבה וברירת מחדל המוגדרות במקום אחד."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "דוגמאות ה-JSON משתמשות במפתח `$gender`, שמחליף את `nodeType`"
   - version: 5.7.2
     date: 2025-07-27
     changes: "הצגת תוכן מבוסס מגדר"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "my content for male users",
         "female": "my content for female users",
         "fallback": "my content when gender is not specified", // אופציונלי
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> בקבצי `.content.json` ו-`.content.yaml`, המפתח `$gender` מצהיר על צומת מגדר, כפי ש-`gender()` עושה ב-TypeScript. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
 > אם לא מוגדר fallback, המפתח האחרון שהוצהר ייבחר כ-fallback אם המגדר אינו מצוין או אינו תואם לאף מגדר שהוגדר.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "Peut-on composer les types de nœuds ? (ex. plusieurs pluriels dans une même phrase)"
 description: "Comment composer les types de nœuds et gérer plusieurs variables de pluriel indépendantes dans une même phrase avec insert() ou plural() imbriqué dans Intlayer."
@@ -83,31 +83,21 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
-        "fr": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} dans {{folders}}"
-        },
-        "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
-        }
+      "$t": {
+        "fr": { "$insert": "{{files}} dans {{folders}}" },
+        "en": { "$insert": "{{files}} in {{folders}}" }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} fichier",
             "other": "{{count}} fichiers"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -115,18 +105,15 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} dossier",
             "other": "{{count}} dossiers"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

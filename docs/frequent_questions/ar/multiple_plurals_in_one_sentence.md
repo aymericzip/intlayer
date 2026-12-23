@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-10-01
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 4
 title: "هل يمكن دمج أنواع العقد؟ (مثلاً: عدة صيغ جمع في جملة واحدة)"
 description: "كيفية دمج أنواع العقد والتعبير عن عدة متغيرات جمع مستقلة في جملة واحدة باستخدام insert() أو plural() متداخل في Intlayer."
@@ -92,31 +92,25 @@ export default fileSummaryContent;
   "key": "file-summary",
   "content": {
     "summary": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ar": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} في {{folders}}"
+          "$insert": "{{files}} في {{folders}}"
         },
         "en": {
-          "nodeType": "insertion",
-          "insertion": "{{files}} in {{folders}}"
+          "$insert": "{{files}} in {{folders}}"
         }
       }
     },
     "files": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ar": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} ملف",
             "other": "{{count}} ملفات"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} file",
             "other": "{{count}} files"
           }
@@ -124,18 +118,15 @@ export default fileSummaryContent;
       }
     },
     "folders": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ar": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} مجلد",
             "other": "{{count}} مجلدات"
           }
         },
         "en": {
-          "nodeType": "plural",
-          "plural": {
+          "$plural": {
             "one": "{{count}} folder",
             "other": "{{count}} folders"
           }

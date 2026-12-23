@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: Tài liệu Plugin Vite intlayerMinify | vite-intlayer
 description: Plugin Vite giúp nén (minify) các tệp JSON từ điển Intlayer đã biên dịch và tùy chọn mã hóa các tên trường nội dung để giảm kích thước gói bundle.
@@ -83,7 +83,7 @@ Khi `intlayerPrune` đã phân tích mã nguồn và cập nhật dữ liệu ch
 
 Các thuộc tính truy cập trong tệp nguồn tương ứng được đổi tên bằng bước xử lý Babel bên trong `intlayerOptimize`, do đó hành vi runtime không bị thay đổi.
 
-Các trường nội bộ của Intlayer (`nodeType`, `translation`, v.v.) không bao giờ bị đổi tên.
+Các key và thuộc tính của nút (`$t`, `$plural`, `$variable`, v.v.) không bao giờ bị đổi tên.
 
 ## Các từ điển trường hợp đặc biệt (Edge-cases)
 

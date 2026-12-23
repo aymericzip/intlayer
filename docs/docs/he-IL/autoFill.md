@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "מילוי אוטומטי (Auto Fill): תרגום תוכן חסר באופן אוטומטי"
 description: "השתמשו במילוי אוטומטי של Intlayer כדי לייצר תרגומים חסרים מתוך שפת המקור שלכם ולכתוב אותם לקובצי התוכן המתאימים."
@@ -26,10 +26,7 @@ history:
     changes: "שינוי שם `autoFill` ל-`fill` ועדכון ההתנהגות"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "הוספת הגדרות גלובליות"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "הוספת משתנה `{{fileName}}`"
+    changes: "הוספת הגדרות גלובליות. הוספת משתנה `{{fileName}}`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "היסטוריית גרסאות ראשונית"
@@ -151,8 +148,7 @@ bun x intlayer fill --file 'src/components/example/example.content.ts'
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

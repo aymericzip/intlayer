@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Express i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Express に Intlayer を導入：ミドルウェアでリクエストごとにロケールを検出し、API レスポンスとエラーメッセージを翻訳、エンドツーエンドで型付け。"
@@ -172,8 +172,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ja": "英語で返されるコンテンツの例",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

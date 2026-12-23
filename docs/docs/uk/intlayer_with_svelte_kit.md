@@ -20,10 +20,7 @@ applicationShowcase: https://sveltekit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Запуск проксі локалі в `hooks.server.ts` через `createIntlayerWebProxyHandler` і оновлення гайду до SvelteKit 3"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Правила контенту замість `contentDir` і `compiler.output`"
+    changes: "Запуск проксі локалі в `hooks.server.ts` через `createIntlayerWebProxyHandler` і оновлення гайду до SvelteKit 3. Правила контенту замість `contentDir` і `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Використання `localize` для локалізованих посилань і навігації"

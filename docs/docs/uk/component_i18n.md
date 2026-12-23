@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Як зробити компонент React або Next.js багатомовним"
 description: Дізнайтеся, як оголошувати та отримувати локалізований вміст для створення багатомовного компонента React або Next.js за допомогою Intlayer.
@@ -65,8 +65,7 @@ JSON також підтримується, якщо ви віддаєте пе�
   "key": "component-example",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Привіт",
         "en": "Hello",
         "fr": "Bonjour",
@@ -74,8 +73,7 @@ JSON також підтримується, якщо ви віддаєте пе�
       }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Багатомовний React-компонент",
         "en": "A multilingual React component",
         "fr": "Un composant React multilingue",

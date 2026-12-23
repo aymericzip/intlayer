@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 8
 title: "הפיכת רכיב React או Next.js לרב-לשוני"
 description: למדו כיצד להצהיר ולשלוף תוכן מתורגם כדי לבנות רכיב React או Next.js רב-לשוני באמצעות Intlayer.
@@ -65,8 +65,7 @@ export default componentContent;
   "key": "component-example",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "שלום",
         "en": "Hello",
         "fr": "Bonjour",
@@ -74,8 +73,7 @@ export default componentContent;
       }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "he": "רכיב React רב-לשוני",
         "en": "A multilingual React component",
         "fr": "Un composant React multilingue",

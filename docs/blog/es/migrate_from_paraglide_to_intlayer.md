@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 8
 title: "Paraglide adquirida por GT: ¿deberías migrar en 2027?"
 description: "Paraglide JS forma parte de General Translation. Descubre cómo migrar a Intlayer, extraer el contenido de tus componentes y cargar solo la locale actual."
@@ -303,8 +303,7 @@ Ejecuta el servidor de desarrollo o un build. El compiler detecta el texto visib
   "key": "hero",
   "content": {
     "shipYourAppInEveryLanguage": {
-      "nodeType": "translation",
-      "translation": { "en": "Ship your app in every language" }
+      "$t": { "en": "Ship your app in every language" }
     }
   }
 }

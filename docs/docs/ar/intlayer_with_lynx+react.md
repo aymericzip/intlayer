@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 3
 title: "تدويل Lynx + React - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في تطبيق جوّال بـ Lynx وReact: محتوى مُنمَّط لكل مكوّن، واكتشاف لغة الجهاز، ومبدّل لغة."
@@ -306,8 +306,7 @@ export default appContent;
   "content": {
     "title": "React",
     "subtitle": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ar": "على Lynx",
         "en": "on Lynx",
         "fr": "sur Lynx",
@@ -316,8 +315,7 @@ export default appContent;
     }
   },
   "description": {
-    "nodeType": "translation",
-    "translation": {
+    "$t": {
       "ar": "اضغط على الشعار واستمتع!",
       "en": "Tap the logo and have fun!",
       "fr": "Appuyez sur le logo et amusez-vous!",
@@ -326,8 +324,7 @@ export default appContent;
   },
   "hint": [
     {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ar": "تعديل",
         "en": "Edit",
         "fr": "Modifier",
@@ -336,8 +333,7 @@ export default appContent;
     },
     " src/App.tsx ",
     {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "ar": "لرؤية التحديثات!",
         "en": "to see updates!",
         "fr": "pour voir les mises à jour!",

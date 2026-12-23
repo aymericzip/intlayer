@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Plugin Prettier x Oxfmt | Urutkan terjemahan Intlayer dan perbaiki .value
 description: "Urutkan locale pada t(), plural(), enu(), dan select() di deklarasi konten Anda, dan tambahkan .value di tempat konten dipakai sebagai string agar tipe tetap valid dengan editor visual. Berfungsi dengan Prettier dan oxfmt."
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "Menambahkan penulisan ulang .value untuk konten yang dipakai sebagai string"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "Riwayat awal"
   - version: 9.7.1
     date: 2026-11-03
     changes: "Menambahkan penggunaan dengan oxfmt"
@@ -267,7 +264,7 @@ Tanpa kunci `fallback` atau `other`, case terakhir digunakan sebagai fallback. C
 
 ### File `.content.json`
 
-Bentuk serial diurutkan dengan cara yang sama: `{ "nodeType": "translation", "translation": { … } }`, serta node `plural`, `enumeration`, dan `select`.
+Bentuk JSON diurutkan dengan cara yang sama: `{ "$t": { … } }`, serta node `$plural`, `$enu`, dan `$select`.
 
 ### Terjemahan identik
 

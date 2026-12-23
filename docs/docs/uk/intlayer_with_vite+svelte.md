@@ -301,8 +301,7 @@ export default appContent;
   "key": "app",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "uk": "Привіт, світ",
         "en": "Hello World",
         "fr": "Bonjour le monde",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 8
 title: "GT ने Paraglide को अधिग्रहित किया: क्या आपको 2027 में माइग्रेट करना चाहिए?"
 description: "Paraglide JS अब General Translation का हिस्सा है। यदि आपने इसे छोटे बंडल के लिए चुना था, तो Intlayer पर जाने का तरीका यह है: अपने मैसेज वापस कंपोनेंट्स में लिखें, कंपाइलर को उन्हें एक्सट्रैक्ट करने दें, और केवल वर्तमान लोकेल भेजें।"
@@ -303,8 +303,7 @@ dev server या build चलाएँ। कंपाइलर आपके �
   "key": "hero",
   "content": {
     "shipYourAppInEveryLanguage": {
-      "nodeType": "translation",
-      "translation": { "en": "Ship your app in every language" }
+      "$t": { "en": "Ship your app in every language" }
     }
   }
 }

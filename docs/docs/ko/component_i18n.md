@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "React 또는 Next.js 컴포넌트를 다국어로 만들기"
 description: Intlayer를 사용하여 다국어 React 또는 Next.js 컴포넌트를 만들기 위해 현지화된 콘텐츠를 선언하고 가져오는 방법을 배우세요.
@@ -63,12 +63,10 @@ export default componentContent;
   "key": "component-example",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": { "en": "Hello", "fr": "Bonjour", "es": "Hola" }
+      "$t": { "en": "Hello", "fr": "Bonjour", "es": "Hola" }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "다국어 React 컴포넌트",
         "fr": "Un composant React multilingue",
         "es": "Un componente React multilingüe"

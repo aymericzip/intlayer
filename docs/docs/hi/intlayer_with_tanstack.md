@@ -23,16 +23,10 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "अज्ञात उपसर्गों और पथों के लिए वास्तविक 404 स्टेटस लौटाएं"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir` और `compiler.output` के बजाय content rules का उपयोग करें"
+    changes: "अज्ञात उपसर्गों और पथों के लिए वास्तविक 404 स्टेटस लौटाएं। `contentDir` और `compiler.output` के बजाय content rules का उपयोग करें"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "मेटाडेटा `await getIntlayer` से पढ़ें, जो deprecated `getIntlayerAsync` की जगह लेता है"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "स्थानीयकृत लिंक और नेविगेशन के लिए `localize` का उपयोग"
+    changes: "मेटाडेटा `await getIntlayer` से पढ़ें, जो deprecated `getIntlayerAsync` की जगह लेता है। स्थानीयकृत लिंक और नेविगेशन के लिए `localize` का उपयोग"
   - version: 9.8.2
     date: 2026-11-17
     changes: "LocalizedLink में सापेक्ष गंतव्य और params reducer बनाए रखें, भाषा स्विचर में मॉडिफ़ायर कुंजी वाले क्लिक को अनदेखा करें"

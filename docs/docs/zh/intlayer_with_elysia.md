@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Elysia i18n - 完整指南翻译你的应用"
 description: "在 Elysia 中配置 Intlayer：通过插件按请求检测语言，翻译 API 响应，并在 Bun 上保持内容类型安全。"
@@ -22,10 +22,7 @@ history:
     changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.4.0
     date: 2026-08-24
-    changes: "使指南与 Elysia 模板保持一致（上下文类型、Bun 配置、脚本）"
-  - version: 9.4.0
-    date: 2026-08-23
-    changes: "init Elysia plugin"
+    changes: "使指南与 Elysia 模板保持一致（上下文类型、Bun 配置、脚本）。init Elysia plugin"
 author: aymericzip
 ---
 
@@ -163,8 +160,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "在中文中返回的内容示例",
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",

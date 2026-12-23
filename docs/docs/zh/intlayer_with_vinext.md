@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 title: "vinext i18n - 在 Vite 上翻译 Next.js 应用的完整指南"
 description: "在 vinext（基于 Vite 的 Next.js API）中配置 Intlayer：通过 proxy.ts 进行语言路由、Server 与 Client Components、本地化元数据、站点地图以及部署到 Cloudflare Workers。"
 keywords:
@@ -427,8 +427,7 @@ export default pageContent;
   "content": {
     "getStarted": {
       "main": {
-        "nodeType": "translation",
-        "translation": {
+        "$t": {
           "zh": "开始编辑",
           "en": "Get started by editing",
           "fr": "Commencez par éditer",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "קינון (Nesting): שימוש חוזר בתוכן בין מילונים"
 description: "הפנה ממילון אחד לאחר באמצעות צומת nest() של Intlayer כדי לעשות שימוש חוזר בתוכן משותף ללא שכפול תרגומים."
@@ -18,6 +18,9 @@ slugs:
   - content
   - nesting
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "דוגמאות ה-JSON משתמשות במפתח `$nest`, שמחליף את `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "היסטוריה ראשונית"
@@ -98,21 +101,17 @@ export default myNestingContent;
   "key": "key-of-my-second-dictionary",
   "content": {
     "fullNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary"
-      }
+      "$nest": "key-of-my-first-dictionary"
     },
     "partialNestedContent": {
-      "nodeType": "nested",
-      "nested": {
-        "dictionaryKey": "key-of-my-first-dictionary",
-        "path": "subContent.contentNumber"
-      }
+      "$nest": "key-of-my-first-dictionary",
+      "$path": "subContent.contentNumber"
     }
   }
 }
 ```
+
+> בקבצי `.content.json` ו-`.content.yaml`, `$nest` מכיל את המפתח של המילון המופנה, והמאפיין האופציונלי `$path` מכיל את הנתיב של הערך. ראה [צומתי תוכן ב-JSON וב-YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md#צומתי-תוכן-ב-json-וב-yaml).
 
 כפרמטר שני, תוכל לציין נתיב לערך מקונן בתוך אותו תוכן. כאשר לא מסופק נתיב, מוחזר התוכן המלא של המילון המופנה.
 

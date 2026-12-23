@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Solid 应用中配置 Intlayer：响应式翻译内容、语言切换器、本地化路由和类型化字典。"
@@ -369,8 +369,7 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "Vite logo",
         "en": "Vite logo",
         "fr": "Logo Vite",
@@ -378,8 +377,7 @@ export default appContent;
       }
     },
     "solidLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "Solid logo",
         "en": "Solid logo",
         "fr": "Logo Solid",
@@ -387,8 +385,7 @@ export default appContent;
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "Vite + Solid",
         "en": "Vite + Solid",
         "fr": "Vite + Solid",
@@ -396,8 +393,7 @@ export default appContent;
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "计数为 {{count}}",
         "en": "count is {{count}}",
         "fr": "le compte est {{count}}",
@@ -405,8 +401,7 @@ export default appContent;
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "编辑 src/App.tsx 并保存以测试 HMR",
         "en": "Edit src/App.tsx and save to test HMR",
         "fr": "Éditez src/App.tsx et enregistrez pour tester HMR",
@@ -414,8 +409,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "zh": "点击 Vite 和 Solid logo 以了解更多",
         "en": "Click on the Vite and Solid logos to learn more",
         "fr": "Cliquez sur les logos Vite et Solid pour en savoir plus",

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 8
 title: "让 React 或 Next.js 组件支持多语言"
 description: 学习如何声明和获取本地化内容，以使用 Intlayer 构建多语言 React 或 Next.js 组件。
@@ -63,12 +63,10 @@ export default componentContent;
   "key": "component-example",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": { "en": "Hello", "fr": "Bonjour", "es": "Hola" }
+      "$t": { "en": "Hello", "fr": "Bonjour", "es": "Hola" }
     },
     "description": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "一个多语言的 React 组件",
         "fr": "Un composant React multilingue",
         "es": "Un componente React multilingüe"

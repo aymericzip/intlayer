@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayerPrune Vite 플러그인 문서 | vite-intlayer
 description: vite-intlayer 패키지에서 intlayerPrune 플러그인을 사용하는 방법을 확인하세요
@@ -98,8 +98,8 @@ Vite가 컴파일된 dictionary JSON 파일을 처리할 때, `intlayerPrune`은
 
 두 가지 content shape이 지원됩니다:
 
-- **Static dictionaries**: `{ nodeType: "translation", translation: { en: {...}, fr: {...} } }`. Fields는 `translation` 내에서 per-locale별로 pruned됩니다.
-- **Dynamic (per-locale) dictionaries**: flat `{ fieldA: ..., fieldB: ... }`. Fields는 top level에서 pruned됩니다.
+- **Static dictionaries**: `{ "$t": { en: {...}, fr: {...} } }`. 필드는 `$t` 안에서 로케일별로 제거됩니다.
+- **Dynamic (per-locale) dictionaries**: flat `{ fieldA: ..., fieldB: ... }`. 필드는 최상위 레벨에서 제거됩니다.
 
 ### 3. Edge cases
 

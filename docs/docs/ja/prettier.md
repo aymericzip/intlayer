@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-12-19
+updatedAt: 2026-12-22
 priority: 6
 title: Prettier x Oxfmt プラグイン | Intlayer の翻訳を並べ替え、.value を補完
 description: "コンテンツ宣言内の t()、plural()、enu()、select() のロケールを並べ替え、コンテンツが文字列として使われる箇所に .value を追加して、ビジュアルエディターでも型を維持します。Prettier と oxfmt に対応。"
@@ -26,9 +26,6 @@ history:
   - version: 9.8.5
     date: 2026-11-22
     changes: "文字列として使われるコンテンツへの .value 付与を追加"
-  - version: 9.7.1
-    date: 2026-11-03
-    changes: "初期履歴"
   - version: 9.7.1
     date: 2026-11-03
     changes: "oxfmt での使い方を追加"
@@ -267,7 +264,7 @@ select({
 
 ### `.content.json` ファイル
 
-シリアライズされた形式も同様にソートされます: `{ "nodeType": "translation", "translation": { … } }`、ならびに `plural`、`enumeration`、`select` ノード。
+JSON 形式も同様にソートされます: `{ "$t": { … } }`、ならびに `$plural`、`$enu`、`$select` ノード。
 
 ### 同一の翻訳
 
