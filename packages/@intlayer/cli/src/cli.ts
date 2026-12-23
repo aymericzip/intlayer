@@ -478,7 +478,9 @@ export const createProgram = (): Command => {
     .action(async (options) => {
       const { initSteps, parseCIProvider } = await import('./init');
       return initSteps(options.projectRoot, ['githubActions'], {
-        ciProvider: options.provider && parseCIProvider(options.provider),
+        ciProvider: options.provider
+          ? parseCIProvider(options.provider)
+          : undefined,
       });
     });
 
