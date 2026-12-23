@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
-import { isDatabaseError, type PlainObject } from '@intlayer/db/core';
+import {
+  assertPublicReadReferences,
+  isDatabaseError,
+  type PlainObject,
+  type PublicReadScope,
+} from '@intlayer/db/core';
 import type { Locale } from '@intlayer/types/allLocales';
 import { Types } from 'mongoose';
 import type {
@@ -29,6 +34,7 @@ import type {
   UniqueKeyEntry,
   UniqueKeyValue,
 } from './recordStore';
+import { createTableContext } from './tableContext';
 
 vi.mock('./databaseStorage.service', () => ({
   reserveStorage: vi.fn(async () => undefined),
@@ -648,6 +654,55 @@ describe('onDelete', () => {
 
     expect(otherPost?.data.tagIds).toEqual([]);
   });
+
+  it('removes an unlinked reference that refuses null', async () => {
+    operationContext.getTable = async (name) => {
+      const context = getTestTableContext(name);
+
+      return name === 'post'
+        ? createTableContext(
+            {
+              ...context.document,
+              jsonSchema: {
+                ...context.document.jsonSchema,
+                properties: {
+                  ...context.document.jsonSchema.properties,
+                  authorId: {
+                    type: 'string',
+                    intlayer: { ref: 'author', onDelete: 'unlink' },
+                  },
+                },
+              },
+            },
+            context.locales
+          )
+        : context;
+    };
+
+    const authorId = await insertOne('author', { name: 'Ada' });
+    const postId = await insertOne('post', { title: 'A', slug: 'a', authorId });
+
+    // Invalid for the current schema: an unlink does not check the record
+    const post = memory.records.find((record) => record.table === 'post');
+    if (post) Object.assign(post, { schemaValid: false });
+
+    await deleteRecords(operationContext, 'author', [authorId]);
+
+    const unlinkedPost = memory.records[0];
+
+    expect(unlinkedPost?.data).not.toHaveProperty('authorId');
+    expect(unlinkedPost?.schemaValid).toBe(false);
+
+    const updated = await updateRecord(
+      operationContext,
+      'post',
+      postId,
+      { slug: 'b' },
+      {}
+    );
+
+    expect(updated.data.slug).toBe('b');
+  });
 });
 
 describe('batch and variants', () => {
@@ -705,6 +760,29 @@ describe('batch and variants', () => {
     expect(variant.data).toEqual({ title: { en: 'Short' } });
     expect(variant.variantOf?.toHexString()).toBe(postId);
   });
+
+  it('serves the variant of an id written in upper case', async () => {
+    const postId = await insertOne('post', { title: 'A', slug: 'a' });
+
+    await upsertRecordVariant(
+      operationContext,
+      'post',
+      postId,
+      'short',
+      'short',
+      { title: 'Short' },
+      {}
+    );
+
+    const record = await getRecord(
+      operationContext,
+      'post',
+      postId.toUpperCase(),
+      { locale: 'en' as Locale, variant: 'short' }
+    );
+
+    expect(record.data.title).toBe('Short');
+  });
 });
 
 describe('listRecords', () => {
@@ -731,6 +809,14 @@ describe('listRecords', () => {
       })
     );
     expect(result.records[0]?.data.title).toEqual(title);
+  });
+
+  it('refuses a limit that is not an integer', async () => {
+    const error = await catchDatabaseError(() =>
+      listRecords(operationContext, 'post', { limit: 1.5 })
+    );
+
+    expect(error.code).toBe('INVALID_ARGUMENTS');
   });
 });
 
@@ -864,6 +950,49 @@ describe('include', () => {
       })
     ).rejects.toThrow('PERMISSION_DENIED');
     expect(resolveTableAccess).toHaveBeenCalledWith('author');
+  });
+
+  it('refuses a relation naming a field hidden from the public token', async () => {
+    const postId = await insertOne('post', { title: 'Hello', slug: 'hello' });
+
+    await insertOne('comment', { body: 'secret', postId });
+
+    /** Reads the post as a visitor who reads no field of the other tables. */
+    const getAsVisitor = (include: PlainObject) => () =>
+      getRecord(operationContext, 'post', postId, {
+        include,
+        resolveTableAccess: () => {
+          const readScope: PublicReadScope = {
+            filter: null,
+            queryableFields: new Set(['_id']),
+            isOwnRecord: () => false,
+            publicFields: [],
+          };
+
+          return {
+            accessFilter: null,
+            shapeRecord: (record) => record,
+            assertReadable: (references) =>
+              assertPublicReadReferences(readScope, references),
+          };
+        },
+      });
+    const hiddenReads: PlainObject[] = [
+      { comments: { where: { body: 'secret' }, count: true } },
+      { comments: { orderBy: { body: 'asc' } } },
+      { comments: { select: ['body'] } },
+      { author: { select: ['name'] } },
+    ];
+
+    for (const include of hiddenReads) {
+      expect((await catchDatabaseError(getAsVisitor(include))).code).toBe(
+        'INVALID_ARGUMENTS'
+      );
+    }
+
+    expect(
+      (await getAsVisitor({ comments: { count: true } })()).included?.comments
+    ).toEqual({ kind: 'count', count: 1 });
   });
 });
 

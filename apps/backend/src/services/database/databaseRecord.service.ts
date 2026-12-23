@@ -11,6 +11,7 @@ import {
   getVariantKey,
   getVariantKeyChain,
   isPlainObject,
+  omitKey,
   type FilterNode,
   parseFilter,
   parseOrderBy,
@@ -585,7 +586,7 @@ const unlinkReferences = async (
 
   if (!record) return;
 
-  const data: PlainObject = { ...record.data };
+  let data: PlainObject = { ...record.data };
 
   for (const field of context.analysis.references) {
     const value = data[field.path];
@@ -595,15 +596,24 @@ const unlinkReferences = async (
         (entry) => typeof entry !== 'string' || !removedIds.has(entry)
       );
     } else if (typeof value === 'string' && removedIds.has(value)) {
-      data[field.path] = null;
+      // An optional field refuses `null`: every later update would fail
+      data = field.nullable
+        ? { ...data, [field.path]: null }
+        : omitKey(data, field.path);
     }
   }
 
-  await updateStoredRecord(operationContext, context, record, {
-    data,
-    translations: record.translations,
-    sourceLocale: record.sourceLocale,
-  });
+  await updateStoredRecord(
+    operationContext,
+    context,
+    record,
+    {
+      data,
+      translations: record.translations,
+      sourceLocale: record.sourceLocale,
+    },
+    { keepsSchemaState: true }
+  );
 };
 
 const createCascadeLimitError = (table: string): DatabaseError =>
@@ -876,7 +886,7 @@ export const getRecord = async (
   const apiRecord = toRecordAPI(
     context,
     record,
-    servedVariants.get(recordId) ?? null,
+    servedVariants.get(record._id.toHexString()) ?? null,
     { ...options, withVariant: options.variant !== undefined }
   );
 
@@ -905,6 +915,15 @@ export const listRecords = async (
 ): Promise<{ records: DatabaseRecordAPI[]; cursor: string | null }> => {
   const context = await operationContext.getTable(table);
   const { store } = operationContext;
+
+  // The public token sends its query as free JSON
+  if (query.limit !== undefined && !Number.isInteger(query.limit)) {
+    throw new DatabaseError(
+      'INVALID_ARGUMENTS',
+      { table, field: 'limit' },
+      'limit must be an integer.'
+    );
+  }
 
   const defaultQueryLocale = query.locale ?? context.locales.defaultLocale;
   const filterNode = parseFilter(query.where, context.analysis, {
