@@ -56,6 +56,6 @@ describe('squarePattern utils', () => {
     const clearings = Array.from({ length: 200 }, (_, column) =>
       getSquareClearing(column, 0)
     );
-    expect(new Set(clearings)).toEqual(new Set([0.5, 1]));
+    expect(new Set(clearings)).toEqual(new Set([0.7, 1]));
   });
 });

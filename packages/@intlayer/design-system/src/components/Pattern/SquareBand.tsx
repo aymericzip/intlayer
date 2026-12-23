@@ -43,7 +43,7 @@ type BandSquare = SquareSeed & {
 
 const BAND_OPTIONS: SquareCanvasOptions<BandSquare> = {
   cellSize: CELL_SIZE,
-  radius: 90,
+  radius: 150,
   isReachableFromOutside: false,
   // A square changes by about one shade of gray in that time.
   restingFrameInterval: 160,

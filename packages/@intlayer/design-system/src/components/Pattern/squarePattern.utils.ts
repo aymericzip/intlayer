@@ -98,8 +98,11 @@ export const getBandOpacity = (
 };
 
 /** Share of the band squares that disappear under the pointer. */
-const REMOVED_SQUARE_SHARE = 0.45;
+const REMOVED_SQUARE_SHARE = 0.75;
+
+/** Share of their opacity that the other squares lose under the pointer. */
+const DIMMED_SQUARE_CLEARING = 0.7;
 
 /** Share of its opacity that a square loses under the pointer: 1 removes it. */
 export const getSquareClearing = (column: number, row: number): number =>
-  hash2d(column, row, 389) < REMOVED_SQUARE_SHARE ? 1 : 0.5;
+  hash2d(column, row, 389) < REMOVED_SQUARE_SHARE ? 1 : DIMMED_SQUARE_CLEARING;
