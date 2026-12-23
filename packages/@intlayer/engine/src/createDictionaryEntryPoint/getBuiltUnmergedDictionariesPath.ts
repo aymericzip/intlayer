@@ -1,29 +1,14 @@
-import { existsSync } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
-import { basename } from 'node:path';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import fg from 'fast-glob';
+import { listBuiltDictionaryFiles } from './listBuiltDictionaryFiles';
 
-/**
- * This function generates a list of dictionaries in the main directory
- */
-export const getBuiltUnmergedDictionariesPath = async (
+/** Lists the declarations of each dictionary. */
+export const getBuiltUnmergedDictionariesPath = (
   configuration: IntlayerConfig,
   excludeKeys: string[] = []
-) => {
-  const { unmergedDictionariesDir, mainDir } = configuration.system;
-
-  // Create main directory if it doesn't exist
-  if (!existsSync(mainDir)) {
-    await mkdir(mainDir, { recursive: true });
-  }
-
-  const dictionariesPath: string[] = await fg(
-    `${fg.convertPathToPattern(unmergedDictionariesDir)}/**/*.json`
+): Promise<string[]> =>
+  listBuiltDictionaryFiles(
+    configuration.system.unmergedDictionariesDir,
+    '.json',
+    configuration,
+    excludeKeys
   );
-
-  return dictionariesPath.filter((path) => {
-    const key = basename(path, '.json');
-    return !excludeKeys.includes(key);
-  });
-};

@@ -1,4 +1,5 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import {
   dirname,
@@ -26,6 +27,7 @@ import {
   resolveContentRules,
 } from '../contentRules/resolveContentRules';
 import { filterInvalidDictionaries } from '../filterInvalidDictionaries';
+import { writeFileIfChanged } from '../writeFileIfChanged';
 import { getIntlayerBundle } from './getIntlayerBundle';
 import type { DictionariesStatus } from './loadDictionaries';
 import { loadMarkdownContentDeclaration } from './loadMarkdownContentDeclaration';
@@ -82,13 +84,15 @@ export const ensureIntlayerBundle = async (
   });
 
   const filePath = join(system.cacheDir, 'intlayer-bundle.cjs');
-  const hasIntlayerBundle = await isValid();
+  // A clean build may have emptied the directory since the cache was filled
+  const hasIntlayerBundle = existsSync(filePath) && (await isValid());
 
   if (!hasIntlayerBundle) {
     const intlayerBundle = await getIntlayerBundle(configuration);
     // Absent from a project that was never built
     await mkdir(system.cacheDir, { recursive: true });
-    await writeFile(filePath, intlayerBundle);
+    // Atomic: another process may be loading declarations with it
+    await writeFileIfChanged(filePath, intlayerBundle);
     await set('ok');
   }
 
@@ -97,6 +101,11 @@ export const ensureIntlayerBundle = async (
 
 export type LoadContentDeclarationOptions = {
   logError?: boolean;
+  /**
+   * Called with the absolute path of each file that exports no declaration,
+   * for instance because of a syntax error.
+   */
+  onUnreadable?: (filePath: string) => void;
   /**
    * Module `intlayer` resolves to in the declarations. Default: a bundle
    * written to the cache directory.
@@ -270,6 +279,8 @@ export const loadContentDeclarations = async (
           options
         );
 
+        if (!dictionary) options?.onUnreadable?.(path);
+
         return { relativePath, dictionary };
       }
     );
@@ -326,6 +337,9 @@ export const loadContentDeclarations = async (
         );
 
         if (!processedContentDeclaration) {
+          options?.onUnreadable?.(
+            resolve(system.baseDir, contentDeclaration.filePath!)
+          );
           return undefined;
         }
 

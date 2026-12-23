@@ -1,4 +1,4 @@
-import { existsSync, watch as fsWatch } from 'node:fs';
+import { existsSync, watch as fsWatch, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, extname, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -19,10 +19,7 @@ import {
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { getContentFileMatcher } from './contentFiles';
 import { writeFlags } from './createDictionaryEntryPoint/writeFlags';
-import { handleAdditionalContentDeclarationFile } from './handleAdditionalContentDeclarationFile';
 import { handleContentDeclarationFilesChange } from './handleContentDeclarationFileChange';
-import { handleContentDeclarationFileMoved } from './handleContentDeclarationFileMoved';
-import { handleUnlinkedContentDeclarationFile } from './handleUnlinkedContentDeclarationFile';
 import { prepareIntlayer } from './prepareIntlayer';
 import {
   formatPath,
@@ -31,14 +28,12 @@ import {
 } from './utils';
 import { createBatchDebounce } from './utils/createBatchDebounce';
 import { createFlagValuesFileHandler } from './utils/createFlagValuesFileHandler';
+import {
+  expandChangedDirectories,
+  isDirectory,
+} from './utils/expandChangedDirectories';
 import { getWatchConfigurationOptions } from './utils/getWatchConfigurationOptions';
 import { removeCoveredDirectories } from './utils/removeCoveredDirectories';
-
-// Map to track files that were recently unlinked: oldPath -> { timer, timestamp }
-const pendingUnlinks = new Map<
-  string,
-  { timer: NodeJS.Timeout; oldPath: string }
->();
 
 // Array-based sequential task queue — no Promise chain accumulation, no race conditions
 const taskQueue: (() => Promise<void>)[] = [];
@@ -70,22 +65,44 @@ type WatchOptions = {
   persistent?: boolean;
 };
 
-// awaitWriteFinish equivalent: debounce per path until the file is stable
+/**
+ * Quiet time after the last event of a batch, so files are read once written.
+ * Also groups the deletion and the creation a file move is made of.
+ */
 const STABILITY_THRESHOLD = 1000;
 
-const createStabilityDebounce = () => {
-  const pending = new Map<string, NodeJS.Timeout>();
-  return (path: string, handler: () => void) => {
-    const existing = pending.get(path);
-    if (existing) clearTimeout(existing);
-    pending.set(
-      path,
-      setTimeout(() => {
-        pending.delete(path);
-        handler();
-      }, STABILITY_THRESHOLD)
-    );
-  };
+/**
+ * Writes the template of an empty `.content` file just created, whose name
+ * gives the key and the locale.
+ */
+const writeEmptyDeclaration = async (
+  filePath: string,
+  configuration: IntlayerConfig
+): Promise<void> => {
+  const { key, locale } = parseContentDeclarationFileName(
+    filePath,
+    configuration
+  );
+
+  // A markdown declaration carries a single locale body, so it must always
+  // state which locale it holds.
+  const isMarkdown = getFormatFromExtension(extname(filePath)) === 'md';
+  const declaredLocale =
+    locale ??
+    (isMarkdown ? configuration.internationalization.defaultLocale : undefined);
+
+  // Lazy: pulls recast/ast-types, only needed for new empty files
+  const { writeContentDeclaration } = await import('./writeContentDeclaration');
+
+  await writeContentDeclaration(
+    {
+      key,
+      ...(declaredLocale && { locale: declaredLocale }),
+      content: {},
+      filePath,
+    },
+    configuration
+  );
 };
 
 // Initialize @parcel/watcher (non-persistent until subscribed)
@@ -141,20 +158,79 @@ export const watch = async (options?: WatchOptions) => {
 
   const subscriptions: { unsubscribe: () => Promise<void> }[] = [];
 
-  const scheduleStable = createStabilityDebounce();
+  /** Set once unsubscribed: the batches still pending are dropped. */
+  let isClosed = false;
+  subscriptions.push({
+    unsubscribe: async () => {
+      isClosed = true;
+    },
+  });
 
-  const scheduleContentChange = createBatchDebounce<string>(
-    (filePaths) =>
-      processEvent(async () => {
-        for (const filePath of filePaths) {
-          // Clear module cache for the changed file to avoid stale require() results
-          clearModuleCache(filePath);
+  /** Files created since the last batch, which get a template when empty. */
+  const createdPaths = new Set<string>();
+  /** Directories created or removed since the last batch. */
+  const changedDirectories = new Set<string>();
+
+  const scheduleContentChange = createBatchDebounce<string>((changedPaths) => {
+    if (isClosed) return;
+
+    const newPaths = [...createdPaths];
+    const directoryPaths = new Set(changedDirectories);
+    createdPaths.clear();
+    changedDirectories.clear();
+
+    processEvent(async () => {
+      const filePaths = await expandChangedDirectories(
+        changedPaths,
+        directoryPaths,
+        configuration
+      );
+
+      if (filePaths.length === 0) return;
+
+      for (const filePath of newPaths) {
+        // An empty message file has no message yet
+        const isEmptyDeclaration =
+          statSync(filePath, { throwIfNoEntry: false })?.size === 0 &&
+          contentFileMatcher.getFileType(normalizePath(filePath)) ===
+            'declaration';
+
+        if (isEmptyDeclaration) {
+          await writeEmptyDeclaration(filePath, configuration);
         }
-        // Evict in-memory caches so loadContentDeclaration picks up fresh content
+      }
+
+      for (const filePath of filePaths) {
+        // Clear module cache for the changed file to avoid stale require() results
+        if (existsSync(filePath)) clearModuleCache(filePath);
+      }
+      // Evict in-memory caches so loadContentDeclaration picks up fresh content
+      clearAllCache();
+      clearDiskCacheMemory();
+      await handleContentDeclarationFilesChange(filePaths, configuration);
+    });
+  }, STABILITY_THRESHOLD);
+
+  const scheduleConfigurationChange = createBatchDebounce<string>(
+    (filePaths) => {
+      if (isClosed) return;
+
+      processEvent(async () => {
+        appLogger('Configuration file changed, repreparing Intlayer');
+
+        for (const filePath of filePaths) clearModuleCache(filePath);
         clearAllCache();
-        clearDiskCacheMemory();
-        await handleContentDeclarationFilesChange(filePaths, configuration);
-      }),
+
+        // The edited file wins over the configuration given at start
+        configuration =
+          getConfigurationAndFilePath(configurationOptions).configuration;
+
+        await prepareIntlayer(configuration, { clean: false });
+
+        contentFileMatcher = await getContentFileMatcher(configuration);
+        await watchContentDirectories();
+      });
+    },
     STABILITY_THRESHOLD
   );
 
@@ -287,135 +363,30 @@ export const watch = async (options?: WatchOptions) => {
       const filePath = event.path;
       const path = normalizePath(filePath);
 
-      const isConfigFile = normalizedConfigPaths.has(path);
-
-      if (!isConfigFile) {
-        const isOwnFile = path.startsWith(`${normalizedIntlayerDir}/`);
-
-        if (isOwnFile || !contentFileMatcher.getFileType(path)) continue;
+      if (normalizedConfigPaths.has(path)) {
+        // An editor saving atomically reports the file as created. A deletion
+        // is one step of such a save, or leaves nothing to load.
+        if (event.type !== 'delete') scheduleConfigurationChange(filePath);
+        continue;
       }
 
-      if (event.type === 'create') {
-        const fileName = basename(filePath);
+      const isOwnFile = path.startsWith(`${normalizedIntlayerDir}/`);
 
-        // Move detection must happen synchronously before any debounce
-        let isMove = false;
-        let matchedOldPath: string | undefined;
+      if (isOwnFile || path === normalizedIntlayerDir) continue;
 
-        for (const [oldPath] of pendingUnlinks) {
-          if (basename(oldPath) === fileName) {
-            matchedOldPath = oldPath;
-            break;
-          }
-        }
-
-        if (!matchedOldPath && pendingUnlinks.size === 1) {
-          matchedOldPath = pendingUnlinks.keys().next().value;
-        }
-
-        if (matchedOldPath) {
-          const pending = pendingUnlinks.get(matchedOldPath);
-          if (pending) {
-            clearTimeout(pending.timer);
-            pendingUnlinks.delete(matchedOldPath);
-          }
-          isMove = true;
-          appLogger(`File moved from ${matchedOldPath} to ${filePath}`);
-        }
-
-        if (isMove && matchedOldPath) {
-          processEvent(async () => {
-            await handleContentDeclarationFileMoved(
-              matchedOldPath!,
-              filePath,
-              configuration
-            );
-          });
-        } else {
-          // Debounce: wait for write to finish before reading the file
-          scheduleStable(path, () => {
-            processEvent(async () => {
-              const fileContent = await readFile(filePath, 'utf-8');
-              // An empty message file has no message yet
-              const isEmpty =
-                fileContent === '' &&
-                contentFileMatcher.getFileType(path) === 'declaration';
-
-              if (isEmpty) {
-                const { key, locale } = parseContentDeclarationFileName(
-                  filePath,
-                  configuration
-                );
-
-                // A markdown declaration carries a single locale body, so it
-                // must always state which locale it holds.
-                const isMarkdown =
-                  getFormatFromExtension(extname(filePath)) === 'md';
-                const declaredLocale =
-                  locale ??
-                  (isMarkdown
-                    ? configuration.internationalization.defaultLocale
-                    : undefined);
-
-                // Lazy: pulls recast/ast-types, only needed for new empty files
-                const { writeContentDeclaration } =
-                  await import('./writeContentDeclaration');
-
-                await writeContentDeclaration(
-                  {
-                    key,
-                    ...(declaredLocale && { locale: declaredLocale }),
-                    content: {},
-                    filePath,
-                  },
-                  configuration
-                );
-              }
-
-              await handleAdditionalContentDeclarationFile(
-                filePath,
-                configuration
-              );
-            });
-          });
-        }
-      } else if (event.type === 'update') {
-        if (!isConfigFile) {
-          scheduleContentChange(filePath);
-          continue;
-        }
-
-        scheduleStable(path, () => {
-          processEvent(async () => {
-            appLogger('Configuration file changed, repreparing Intlayer');
-
-            clearModuleCache(filePath);
-            clearAllCache();
-
-            // The edited file wins over the configuration given at start
-            configuration =
-              getConfigurationAndFilePath(configurationOptions).configuration;
-
-            await prepareIntlayer(configuration, { clean: false });
-
-            contentFileMatcher = await getContentFileMatcher(configuration);
-            await watchContentDirectories();
-          });
-        });
-      } else if (event.type === 'delete') {
-        clearTimeout(pendingUnlinks.get(filePath)?.timer);
-
-        // Delay unlink processing to see if an 'add' event occurs (indicating a move)
-        const timer = setTimeout(async () => {
-          // If timer fires, the file was genuinely removed
-          pendingUnlinks.delete(filePath);
-          processEvent(async () =>
-            handleUnlinkedContentDeclarationFile(filePath, configuration)
-          );
-        }, 200); // 200ms window to catch the 'create' event
-
-        pendingUnlinks.set(filePath, { timer, oldPath: filePath });
+      if (contentFileMatcher.getFileType(path)) {
+        if (event.type === 'create') createdPaths.add(filePath);
+      } else if (
+        // Nothing tells what a removed path was: a name without extension is
+        // taken for a directory
+        event.type === 'delete' ? !extname(path) : isDirectory(filePath)
+      ) {
+        changedDirectories.add(filePath);
+      } else {
+        continue;
       }
+
+      scheduleContentChange(filePath);
     }
   };
 

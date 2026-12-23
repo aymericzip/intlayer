@@ -6,6 +6,10 @@ import {
 } from '@intlayer/core/dictionaryManipulator';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import {
+  cancelArtifactsRemoval,
+  getKeysPendingRemoval,
+} from '../utils/dictionaryArtifacts';
 import { readDictionariesFromDisk } from '../utils/readDictionariesFromDisk';
 import {
   type LocalizedDictionaryOutput,
@@ -46,11 +50,17 @@ export const addStoredSiblingDictionaries = (
   const storedUnmergedDictionaries: Record<string, Dictionary[]> =
     readDictionariesFromDisk(configuration.system.unmergedDictionariesDir);
 
-  const siblingDictionaries = localDictionaries.flatMap((localDictionary) =>
-    (storedUnmergedDictionaries[localDictionary.key] ?? []).filter(
-      (storedDictionary) => storedDictionary.localId !== localDictionary.localId
-    )
-  );
+  const rebuiltIds = new Set(localDictionaries.map(({ localId }) => localId));
+  const keysPendingRemoval = new Set(getKeysPendingRemoval(configuration));
+  const siblingDictionaries = [
+    ...new Set(localDictionaries.map(({ key }) => key)),
+  ]
+    .filter((key) => !keysPendingRemoval.has(key))
+    .flatMap((key) =>
+      (storedUnmergedDictionaries[key] ?? []).filter(
+        ({ localId }) => !rebuiltIds.has(localId)
+      )
+    );
 
   return [...localDictionaries, ...siblingDictionaries];
 };
@@ -74,6 +84,12 @@ export const buildDictionary = async (
   const unmergedDictionariesToUpdate: Dictionary[] = importOtherDictionaries
     ? addStoredSiblingDictionaries(localDictionariesEntries, configuration)
     : [...localDictionariesEntries];
+
+  // A key declared again keeps the files a previous removal is about to delete
+  cancelArtifactsRemoval(
+    unmergedDictionariesToUpdate.map(({ key }) => key),
+    configuration
+  );
 
   const unmergedDictionaries = await writeUnmergedDictionaries(
     unmergedDictionariesToUpdate,

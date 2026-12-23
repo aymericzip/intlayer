@@ -120,7 +120,11 @@ const getFileDictionaries = (
  */
 export const loadCatalogDictionaries = async (
   configuration: IntlayerConfig,
-  files?: CatalogFile[]
+  files?: CatalogFile[],
+  options?: {
+    /** Called with the absolute path of each malformed file. */
+    onUnreadable?: (filePath: string) => void;
+  }
 ): Promise<Dictionary[]> => {
   const catalogFiles = files ?? (await listCatalogFiles(configuration));
 
@@ -139,6 +143,7 @@ export const loadCatalogDictionaries = async (
         ],
         { level: 'error' }
       );
+      options?.onUnreadable?.(file.filePath);
 
       return [];
     }
