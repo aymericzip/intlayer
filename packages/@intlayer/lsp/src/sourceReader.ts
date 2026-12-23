@@ -24,9 +24,10 @@ export type SourceReader = {
 const toPathKey = (filePath: string): string =>
   normalizePath(filePath).replace(/^[A-Z]:/, (drive) => drive.toLowerCase());
 
+/** Text of a file as editors hold it: without its byte order mark. */
 const readFromDisk = async (filePath: string): Promise<string | null> => {
   try {
-    return await readFile(filePath, 'utf-8');
+    return (await readFile(filePath, 'utf-8')).replace(/^\uFEFF/, '');
   } catch {
     return null;
   }

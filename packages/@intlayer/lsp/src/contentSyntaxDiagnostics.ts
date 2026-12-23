@@ -4,8 +4,9 @@ import {
   type Diagnostic,
   DiagnosticSeverity,
 } from 'vscode-languageserver/node';
+import type { OffsetSpan } from './findFieldDeclaration';
 import { offsetToRange } from './findFieldInFile';
-import { findJsonKeySpan, parseJsonContentFile } from './findKeyInContentFile';
+import { type JsonDocument, parseJsonDocument } from './jsonDocument';
 
 const SOURCE = 'intlayer';
 
@@ -15,11 +16,25 @@ const JSON_EXTENSIONS: ReadonlySet<string> = new Set([
   '.json5',
 ]);
 
+/** Span of the last key of `keyPath`, array items being placed on their list. */
+const findClosestKeySpan = (
+  { getKeySpan }: JsonDocument,
+  keyPath: string[]
+): OffsetSpan | undefined => {
+  for (let length = keyPath.length; length > 0; length--) {
+    const span = getKeySpan(keyPath.slice(0, length));
+
+    if (span) return span;
+  }
+
+  return undefined;
+};
+
 /**
  * An error per content node of a JSON content file that breaks the `$`
  * syntax: v9 `nodeType` nodes, unknown `$` keys, misplaced attributes…
- * Each one is put on the key holding the node, or on `content` for an error
- * at its root.
+ * Each one is put on the key holding the node: `content` for an error at its
+ * root, the list for a node in an array.
  *
  * @example
  * computeContentSyntaxDiagnostics(
@@ -34,19 +49,20 @@ export const computeContentSyntaxDiagnostics = (
 ): Diagnostic[] => {
   if (!JSON_EXTENSIONS.has(extname(absolutePath).toLowerCase())) return [];
 
-  const declaration = parseJsonContentFile(text);
+  const declaration = parseJsonDocument(text);
 
-  if (!declaration || !('content' in declaration)) return [];
+  if (!declaration || !('content' in declaration.value)) return [];
 
-  const errors = validateContentSyntax(declaration.content, {
+  const errors = validateContentSyntax(declaration.value['content'], {
     // Collects every error instead of throwing at the first one
     onError: () => {},
   });
 
   return errors.flatMap((error) => {
-    const span =
-      findJsonKeySpan(text, ['content', ...error.segments.map(String)]) ??
-      findJsonKeySpan(text, ['content']);
+    const span = findClosestKeySpan(declaration, [
+      'content',
+      ...error.segments.map(String),
+    ]);
 
     if (!span) return [];
 

@@ -136,3 +136,26 @@ describe('findFieldDeclaration — JSON content declarations', () => {
     expect(locate(text, 'home.content.json', 'home', [])).toBe('"key"');
   });
 });
+
+describe('findFieldDeclaration — escaped fields', () => {
+  it.each([
+    ['home.content.json', '{ "key": "home", "content": { "$$price": "1" } }'],
+    [
+      'home.content.ts',
+      `export default { key: 'home', content: { $$price: 1 } }`,
+    ],
+    ['home.content.yaml', 'key: home\ncontent:\n  $$price: 1\n'],
+  ])('locates the field read as `$price` in %s', (filePath, text) => {
+    const span = findFieldDeclaration(text, filePath, 'home', ['$price']);
+
+    expect(text.slice(span?.start, span?.end)).toContain('$$price');
+  });
+
+  it('reads the names of a catalog as they are written', () => {
+    const text = '{ "$price": "1" }';
+
+    expect(
+      findFieldDeclaration(text, 'en.json', 'home', ['$price'])
+    ).not.toBeNull();
+  });
+});

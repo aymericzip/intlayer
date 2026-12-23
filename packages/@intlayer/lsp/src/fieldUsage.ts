@@ -1,3 +1,4 @@
+import { unescapeFieldKey } from '@intlayer/types/nodeType';
 import { extractScriptContent } from './extractScript';
 import { collectJsonContentFields } from './findKeyInContentFile';
 import {
@@ -246,7 +247,13 @@ const collectObjectFields = (
 ): ContentFieldSpan[] =>
   getObjectProperties(objectNode).flatMap((property) => {
     const keyNode = property['key'] as OxcNode;
-    const name = getPropertyKeyName(keyNode) ?? '';
+    const propertyName = getPropertyKeyName(keyNode);
+
+    // Computed and numeric keys: the name read by the sources is unknown
+    if (!propertyName || property['computed']) return [];
+
+    // Fields are named as read: `$$price` is the field `$price`
+    const name = unescapeFieldKey(propertyName);
     const dottedKey = parentKey ? `${parentKey}.${name}` : name;
     const value = property['value'] as OxcNode | undefined;
     const field = {

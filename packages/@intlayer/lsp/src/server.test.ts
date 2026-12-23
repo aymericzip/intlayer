@@ -241,4 +241,28 @@ describe('language server', () => {
 
     expect(getDiagnostics('Page.tsx')).toHaveLength(published.length);
   });
+
+  it('survives a built dictionary read while it is being written', async () => {
+    const dictionaryPath = join(
+      projectDirectory,
+      '.intlayer/unmerged_dictionary/partial.json'
+    );
+
+    await writeFile(dictionaryPath, '[{ "key": "partial", "cont');
+    await client.sendNotification('workspace/didChangeWatchedFiles', {
+      changes: [{ uri: pathToFileURL(dictionaryPath).href, type: 1 }],
+    });
+    await changeDocument('Page.tsx', 6, PAGE_TEXT);
+    await wait(DIAGNOSTICS_SETTLE_MS);
+
+    const hover = await requestAt<Hover>(
+      'hover',
+      'Page.tsx',
+      PAGE_TEXT,
+      'title'
+    );
+
+    expect(server.exitCode).toBeNull();
+    expect(JSON.stringify(hover?.contents)).toContain('Welcome');
+  });
 });

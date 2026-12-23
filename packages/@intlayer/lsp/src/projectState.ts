@@ -6,10 +6,10 @@ import {
 } from '@intlayer/config/node';
 import { clearAllCache, normalizePath } from '@intlayer/config/utils';
 import { buildComponentFilesList } from '@intlayer/engine/utils';
-import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { type FileEvent, FileChangeType } from 'vscode-languageserver/node';
+import { createDictionaryReader } from './dictionaryFiles';
 import type { FileFieldUsage } from './fieldUsage';
 
 /**
@@ -74,10 +74,19 @@ const createTimedCache = <TValue>(timeToLiveMs: number): TimedCache<TValue> => {
   };
 };
 
+/** The deepest of `folders` holding `directory`. */
+export const findEnclosingFolder = (
+  folders: string[],
+  directory: string
+): string | undefined =>
+  folders
+    .filter((folder) => `${directory}/`.startsWith(`${folder}/`))
+    .sort((first, second) => second.length - first.length)[0];
+
 type ProjectStateOptions = {
   log: (message: string) => void;
-  /** Root used for files outside of any configured project. */
-  getWorkspaceRoot: () => string | null | undefined;
+  /** Workspace folder holding a file outside of any configured project. */
+  getWorkspaceRoot: (fileDirectory: string) => string | null | undefined;
 };
 
 /** Everything the server knows about the projects of the workspace. */
@@ -123,6 +132,7 @@ export const createProjectState = ({
   /** Directory of a file → directory of the closest intlayer config. */
   const projectRoots = new Map<string, string>();
   const configs = new Map<string, IntlayerConfig>();
+  const readDictionaries = createDictionaryReader();
   const dictionaries = createTimedCache<Record<string, Dictionary[]>>(
     DICTIONARY_CACHE_TTL_MS
   );
@@ -145,7 +155,7 @@ export const createProjectState = ({
     const { configurationFilePath } = searchConfigurationFile(fileDirectory);
     const projectRoot = configurationFilePath
       ? dirname(configurationFilePath)
-      : (getWorkspaceRoot() ?? fileDirectory);
+      : (getWorkspaceRoot(fileDirectory) ?? fileDirectory);
 
     projectRoots.set(fileDirectory, projectRoot);
 
@@ -154,7 +164,7 @@ export const createProjectState = ({
 
   const getDictionaries: ProjectState['getDictionaries'] = (config) =>
     dictionaries.get(config.system.baseDir, () =>
-      getUnmergedDictionaries(config)
+      readDictionaries(config.system.unmergedDictionariesDir)
     );
 
   const invalidateDictionaries = (): void => {

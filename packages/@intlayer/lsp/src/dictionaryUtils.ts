@@ -11,11 +11,9 @@ import {
 
 type ContentObj = Record<string, unknown>;
 
-const LOCALE_PATTERN = /^[a-z]{2}(-[A-Z]{2})?$/;
-
-/** Whether a content key belongs to the `$` syntax (node key, attribute). */
-const isSyntaxKey = (key: string): boolean =>
-  key.startsWith(NODE_KEY_PREFIX) && !isEscapedFieldKey(key);
+/** Whether a content key is a field, not a `$` syntax key (node, attribute). */
+const isNavigableField = (key: string): boolean =>
+  !key.startsWith(NODE_KEY_PREFIX) || isEscapedFieldKey(key);
 
 const getTypedNodeSummary = (
   node: ContentObj,
@@ -24,13 +22,7 @@ const getTypedNodeSummary = (
   const inner = getNodeContent(node, nodeType);
 
   if (inner && typeof inner === 'object') {
-    const map = inner as Record<string, unknown>;
-    const localeEntries = Object.entries(map).filter(([key]) =>
-      LOCALE_PATTERN.test(key)
-    );
-
-    const entries =
-      localeEntries.length > 0 ? localeEntries : Object.entries(map);
+    const entries = Object.entries(inner);
 
     if (entries.length > 0) {
       return entries
@@ -73,13 +65,16 @@ export const getFieldByPath = (content: unknown, path: string[]): unknown => {
   let current = content;
   for (const key of path) {
     if (current === null || typeof current !== 'object') return undefined;
-    current = (current as ContentObj)[escapeFieldKey(key)];
+
+    const contentKey = escapeFieldKey(key);
+
+    // `content.list.map` reads no field named `map`
+    if (!Object.hasOwn(current, contentKey)) return undefined;
+
+    current = (current as ContentObj)[contentKey];
   }
   return current;
 };
-
-const isNavigableField = (key: string): boolean =>
-  !isSyntaxKey(key) && !LOCALE_PATTERN.test(key);
 
 /** Field names of a content, as read (`$$price` → `$price`). */
 export const getTopLevelFields = (content: unknown): string[] => {

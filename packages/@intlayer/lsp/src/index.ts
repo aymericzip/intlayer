@@ -61,7 +61,11 @@ import {
   findContentFieldAtOffset,
   findKeyInContentFile,
 } from './findKeyInContentFile';
-import { createProjectState, INVALIDATING_FILE_GLOBS } from './projectState';
+import {
+  createProjectState,
+  findEnclosingFolder,
+  INVALIDATING_FILE_GLOBS,
+} from './projectState';
 import {
   findFieldUsageLocations,
   findKeyUsageLocations,
@@ -112,7 +116,8 @@ const documents: TextDocuments<TextDocument> = new TextDocuments(TextDocument);
 const log = (message: string): void =>
   connection.console.log(`[Intlayer LSP] ${message}`);
 
-let workspaceRoot: string | null | undefined;
+/** Folders open in the editor. */
+let workspaceFolders: string[] = [];
 
 /**
  * Features the client implements itself (the VS Code extension declares them
@@ -154,7 +159,8 @@ const buildRequestedProjects = new Set<string>();
 
 const project = createProjectState({
   log,
-  getWorkspaceRoot: () => workspaceRoot,
+  getWorkspaceRoot: (fileDirectory) =>
+    findEnclosingFolder(workspaceFolders, fileDirectory) ?? workspaceFolders[0],
 });
 
 const isContentFile = (uri: string, config: IntlayerConfig | null): boolean =>
@@ -422,7 +428,7 @@ const computeDocumentDiagnostics = async (
     : computeSourceDiagnostics(analyzableText, config);
 };
 
-const sendDocumentDiagnostics = async (
+const publishDocumentDiagnostics = async (
   document: TextDocument
 ): Promise<void> => {
   const { uri, version } = document;
@@ -438,6 +444,20 @@ const sendDocumentDiagnostics = async (
   if (documents.get(uri)?.version !== version) return;
 
   connection.sendDiagnostics({ uri, version, diagnostics });
+};
+
+/**
+ * Publish the diagnostics of a document. Never rejects: no request awaits it,
+ * and an unhandled rejection ends the server.
+ */
+const sendDocumentDiagnostics = async (
+  document: TextDocument
+): Promise<void> => {
+  try {
+    await publishDocumentDiagnostics(document);
+  } catch (error) {
+    log(`diagnostics of ${document.uri} failed: ${error}`);
+  }
 };
 
 const scheduleDiagnostics = (document: TextDocument): void => {
@@ -467,20 +487,16 @@ connection.onInitialize((parameters: InitializeParams): InitializeResult => {
   canRefreshInlayHints = Boolean(
     parameters.capabilities.workspace?.inlayHint?.refreshSupport
   );
-  workspaceRoot =
-    parameters.rootPath ||
-    (parameters.workspaceFolders?.[0]?.uri
-      ? uriToPath(parameters.workspaceFolders[0].uri)
-      : undefined);
+  const folderUris =
+    parameters.workspaceFolders?.map(({ uri }) => uri) ??
+    (parameters.rootUri ? [parameters.rootUri] : []);
+
+  workspaceFolders = folderUris.map((uri) => uriToPath(uri));
   project.invalidate();
 
-  log(`initialized — workspaceRoot: ${workspaceRoot ?? '(none)'}`);
-
-  if (parameters.workspaceFolders?.length) {
-    log(
-      `workspaceFolders: ${parameters.workspaceFolders.map((folder) => folder.name).join(', ')}`
-    );
-  }
+  log(
+    `initialized — workspaceFolders: ${workspaceFolders.join(', ') || '(none)'}`
+  );
 
   return {
     capabilities: {
@@ -525,7 +541,7 @@ const getContentFileUsageLocations = async (
   config: IntlayerConfig
 ): Promise<Location[] | null> => {
   // Cursor on `key: "…"` → all useIntlayer(key) call sites
-  const key = findKeyInContentFile(text, offset);
+  const key = findKeyInContentFile(text, offset, uriToPath(uri));
 
   if (key) {
     const locations = await findKeyUsageLocations(
@@ -699,7 +715,7 @@ connection.onHover(async (parameters: HoverParams): Promise<Hover | null> => {
 
   if (isContentFile(uri, config)) {
     // Cursor on `key: "..."` declaration
-    const key = findKeyInContentFile(text, offset);
+    const key = findKeyInContentFile(text, offset, uriToPath(uri));
 
     if (key) {
       const dicts = project.getDictionariesForKey(config, key);

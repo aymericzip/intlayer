@@ -31,6 +31,13 @@ describe('createSourceReader', () => {
     expect(await reader.readText(join(directory, 'missing.ts'))).toBeNull();
   });
 
+  it('leaves out the byte order mark, which editors do not count', async () => {
+    const markedFilePath = join(directory, 'marked.ts');
+    await writeFile(markedFilePath, '\uFEFFsaved;');
+
+    expect(await createReader().readText(markedFilePath)).toBe('saved;');
+  });
+
   it('prefers the unsaved buffer', async () => {
     expect(await createReader('edited;').readSource(filePath)).toBe('edited;');
   });

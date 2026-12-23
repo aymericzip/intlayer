@@ -66,6 +66,25 @@ describe('computeContentSyntaxDiagnostics', () => {
     ).toHaveLength(1);
   });
 
+  it('puts the error of an array item on the list', () => {
+    const text = toJSON({ intro: 'Hi', steps: ['a', { $unknown: 'x' }] });
+    const [diagnostic] = computeContentSyntaxDiagnostics(
+      text,
+      '/app.content.json'
+    );
+
+    expect(getLine(text, diagnostic!.range.start.line)).toContain('"steps"');
+  });
+
+  it('checks content holding // in its strings', () => {
+    expect(
+      computeContentSyntaxDiagnostics(
+        '{ "content": { "a": "x // y", "b": { "$unknown": 1 } } }',
+        '/app.content.json'
+      )
+    ).toHaveLength(1);
+  });
+
   it('ignores scripts, unparsable text and files without content', () => {
     expect(
       computeContentSyntaxDiagnostics(

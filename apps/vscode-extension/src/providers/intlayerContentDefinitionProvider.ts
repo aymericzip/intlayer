@@ -98,7 +98,7 @@ const getTargetFromDocument = async (
   const offset = document.offsetAt(position);
   const ext = extname(document.uri.fsPath);
 
-  const clickedKey = findKeyInContentFile(text, offset);
+  const clickedKey = findKeyInContentFile(text, offset, document.uri.fsPath);
   if (clickedKey) {
     return {
       dictionaryKey: clickedKey,

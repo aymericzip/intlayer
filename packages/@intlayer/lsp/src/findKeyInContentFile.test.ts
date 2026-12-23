@@ -643,4 +643,74 @@ describe('collectJsonContentFields', () => {
   it('returns nothing for invalid JSON', () => {
     expect(collectJsonContentFields('{ "key": ')).toEqual([]);
   });
+
+  it('reads JSON5 syntax and comment markers inside strings', () => {
+    const text = `{ key: 'home', content: { path: 'a // b', other: "/* c */", } }`;
+
+    expect(
+      collectJsonContentFields(text).map((field) => [
+        field.dottedKey,
+        text.slice(field.start, field.end),
+      ])
+    ).toEqual([
+      ['path', 'path'],
+      ['other', 'other'],
+    ]);
+  });
+});
+
+describe('content fields named like dictionary properties', () => {
+  const fieldNames = ['title', 'description', 'key', 'id'];
+
+  it('finds them in JSON', () => {
+    const text = JSON.stringify({
+      key: 'home',
+      title: 'Home page',
+      content: Object.fromEntries(fieldNames.map((name) => [name, 'text'])),
+    });
+
+    for (const fieldName of fieldNames) {
+      const offset = text.lastIndexOf(`"${fieldName}"`) + 1;
+
+      expect(
+        findKeyInContentFile(text, offset, '/home.content.json')
+      ).toBeNull();
+      expect(
+        findContentFieldAtOffset(text, offset, '.json')?.fieldPath
+      ).toEqual([fieldName]);
+    }
+  });
+
+  it('finds them in YAML', () => {
+    const text = 'key: home\ntitle: Home page\ncontent:\n  title: text\n';
+
+    expect(
+      findContentFieldAtOffset(text, text.lastIndexOf('title'), '.yaml')
+        ?.fieldPath
+    ).toEqual(['title']);
+    expect(
+      findContentFieldAtOffset(text, text.indexOf('title'), '.yaml')
+    ).toBeNull();
+  });
+
+  it('tells the dictionary key from a field named `key`', () => {
+    const text = `export default { key: 'home', content: { key: 'API key' } };`;
+    const filePath = '/home.content.ts';
+
+    expect(findKeyInContentFile(text, text.indexOf('home'), filePath)).toBe(
+      'home'
+    );
+    expect(
+      findKeyInContentFile(text, text.indexOf('API key'), filePath)
+    ).toBeNull();
+  });
+
+  it('names an escaped field of a script as it is read', () => {
+    const text = `export default { key: 'home', content: { $$price: '10' } };`;
+
+    expect(
+      findContentFieldAtOffset(text, text.indexOf('$$price') + 1, '.ts')
+        ?.fieldPath
+    ).toEqual(['$price']);
+  });
 });

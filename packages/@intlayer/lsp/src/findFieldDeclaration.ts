@@ -1,4 +1,5 @@
 import { extname } from 'node:path';
+import { escapeFieldKey } from '@intlayer/types/nodeType';
 import { escapeRegularExpression } from './escapeRegularExpression';
 import {
   getPropertyKeyName,
@@ -207,12 +208,12 @@ const findLeafPropertyByText = (
   text: string,
   fieldPath: string[]
 ): OffsetSpan | null => {
-  const leafName = fieldPath[fieldPath.length - 1];
+  const leafName = fieldPath.at(-1);
 
   if (!leafName) return null;
 
   const match = new RegExp(
-    `(?<![.\\w])(['"\`]?)${escapeRegularExpression(leafName)}\\1\\s*:`,
+    `(?<![.\\w])(['"\`]?)${escapeRegularExpression(escapeFieldKey(leafName))}\\1\\s*:`,
     'm'
   ).exec(text);
 
@@ -220,7 +221,7 @@ const findLeafPropertyByText = (
 
   const start = match.index + match[1]!.length;
 
-  return { start, end: start + leafName.length };
+  return { start, end: start + escapeFieldKey(leafName).length };
 };
 
 const toSpan = (match: PropertyMatch, offsetShift: number): OffsetSpan => ({
@@ -252,6 +253,11 @@ export const findFieldDeclaration = (
 ): OffsetSpan | null => {
   const extension = extname(filePath).toLowerCase();
   const segments = fieldPath.flatMap((propertyName) => propertyName.split('.'));
+  // Content declarations escape the field `$price` as `$$price`, catalogs don't
+  const contentPath =
+    segments.length > 0
+      ? ['content', ...segments.map(escapeFieldKey)]
+      : ['key'];
 
   if (JSON_EXTENSIONS.has(extension)) {
     const json = getJsonRootObject(text);
@@ -261,8 +267,6 @@ export const findFieldDeclaration = (
     // JSON content declaration (`{ "key": …, "content": { … } }`), as the
     // compiler writes them
     if (findPropertyByName(json.rootObject, 'key')) {
-      const contentPath =
-        segments.length > 0 ? ['content', ...segments] : ['key'];
       const underContent = findDeepestProperty(json.rootObject, contentPath);
 
       if (underContent?.matchedSegmentCount === contentPath.length) {
@@ -301,10 +305,7 @@ export const findFieldDeclaration = (
     const rootObject = getContentFileRootObject(parseText(text));
 
     if (rootObject) {
-      const match = findDeepestProperty(
-        rootObject,
-        segments.length > 0 ? ['content', ...segments] : ['key']
-      );
+      const match = findDeepestProperty(rootObject, contentPath);
 
       if (match) return toSpan(match, 0);
     }

@@ -152,6 +152,14 @@ describe('collectContentFieldSpans', () => {
       collectContentFieldSpans(text, '.ts').map(({ dottedKey }) => dottedKey)
     ).toEqual(['hero', 'hero.title', 'footer']);
   });
+
+  it('names escaped fields as they are read, and skips computed ones', () => {
+    const text = `export default { key: 'home', content: { $$price: 1, [KEY]: 2, 3: 4 } };`;
+
+    expect(
+      collectContentFieldSpans(text, '.ts').map(({ dottedKey }) => dottedKey)
+    ).toEqual(['$price']);
+  });
 });
 
 describe('findUnreadContentFields', () => {
