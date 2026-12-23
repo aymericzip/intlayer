@@ -7,7 +7,7 @@ import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import {
   type DatabaseRequestContext,
   getDatabaseRequestContext,
-  handleDatabaseRequest,
+  sendDatabaseError,
 } from '@utils/database/databaseRequest';
 import { beginServerSentEventStream } from '@utils/serverSentEvents';
 import type { FastifyReply } from 'fastify';
@@ -23,18 +23,17 @@ export const streamDatabaseEvents = async (
   request: ContractRequest<DatabaseRoutes['streamEvents']>,
   reply: FastifyReply
 ): Promise<void> => {
-  let context: DatabaseRequestContext | undefined;
+  let context: DatabaseRequestContext;
 
   // Errors before the stream opens answer with the usual envelope
-  await handleDatabaseRequest(reply, async () => {
-    const requestContext = getDatabaseRequestContext(request);
-
-    requestContext.assertPermission('databaseRecord:read');
-    // Set once allowed only: a refused request must not open the stream
-    context = requestContext;
-  });
-
-  if (!context) return;
+  try {
+    context = getDatabaseRequestContext(request);
+    context.assertPermission('databaseRecord:read');
+  } catch (error) {
+    sendDatabaseError(reply, error);
+    await reply;
+    return;
+  }
 
   beginServerSentEventStream(reply);
 

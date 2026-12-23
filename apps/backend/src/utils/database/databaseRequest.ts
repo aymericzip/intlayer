@@ -168,11 +168,39 @@ const isErrorCode = (code: string): code is ErrorCodes =>
   Object.hasOwn(errorData, code);
 
 /**
- * Runs a database handler and answers its errors with the backend envelope:
- * a `DatabaseError` of `@intlayer/db` keeps its code, so the SDK maps it back.
+ * Answers an error with the backend envelope: a `DatabaseError` of
+ * `@intlayer/db` keeps its code, so the SDK maps it back.
  *
  * @param reply - Fastify reply.
- * @param work - Handler body.
+ * @param error - Error thrown by a handler.
+ */
+export const sendDatabaseError = (
+  reply: FastifyReply,
+  error: unknown
+): void => {
+  if (!isDatabaseError(error)) {
+    ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+    return;
+  }
+
+  const { status: _status, ...details } = error.details;
+
+  if (!isErrorCode(error.code)) logger.error('Unmapped database error', error);
+
+  ErrorHandler.handleGenericErrorResponse(
+    reply,
+    isErrorCode(error.code) ? error.code : 'INVALID_ARGUMENTS',
+    { ...details, reason: error.message }
+  );
+};
+
+/**
+ * Runs a database handler, answers its errors, and waits for the response to
+ * leave. Fastify sends an empty body when an async handler ends before the
+ * headers are written, which compression delays for all but short responses.
+ *
+ * @param reply - Fastify reply.
+ * @param work - Handler body. It must send the reply, or throw.
  */
 export const handleDatabaseRequest = async (
   reply: FastifyReply,
@@ -181,29 +209,10 @@ export const handleDatabaseRequest = async (
   try {
     await work();
   } catch (error) {
-    if (isDatabaseError(error)) {
-      const { status: _status, ...details } = error.details;
-
-      if (isErrorCode(error.code)) {
-        return ErrorHandler.handleGenericErrorResponse(reply, error.code, {
-          ...details,
-          reason: error.message,
-        });
-      }
-
-      logger.error('Unmapped database error', error);
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'INVALID_ARGUMENTS',
-        {
-          ...details,
-          reason: error.message,
-        }
-      );
-    }
-
-    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+    sendDatabaseError(reply, error);
   }
+
+  await reply;
 };
 
 /** Parses a JSON value of the query string, or answers `INVALID_ARGUMENTS`. */
