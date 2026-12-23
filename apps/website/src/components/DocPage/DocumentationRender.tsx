@@ -70,6 +70,8 @@ type DocumentationRenderProps = {
   /** Article metadata shown above the first top-level Markdown title. */
   header?: DocHeaderProps;
   children: string | ParsedMarkdown;
+  /** Drops `<script>`, `<style>`, `<iframe>`…, for a third-party document. */
+  tagfilter?: boolean;
   /**
    * Stylesheet resolving the classes of code blocks highlighted ahead of time,
    * as returned by the highlighting pass that produced the parsed markdown.
@@ -515,6 +517,7 @@ export const DocumentationRender: FC<DocumentationRenderProps> = ({
   codeStyleSheet,
   tocLevels = DEFAULT_TOC_LEVELS,
   tocMaxDepth = 3,
+  tagfilter,
 }) => {
   const { locale } = useLocale();
   const tocDefaults = useMemo<TocDefaults>(
@@ -534,6 +537,7 @@ export const DocumentationRender: FC<DocumentationRenderProps> = ({
             locale={locale}
             components={documentationComponents}
             wrapper={DocumentationWrapper}
+            tagfilter={tagfilter}
           >
             {children}
           </MarkdownRenderer>

@@ -44,7 +44,11 @@ const MarkdownWrapper = ({ className, children, ...props }: any) => (
 
 // Isolate and memoize the heavy Markdown component
 const MemoizedMarkdown = memo(({ content }: { content: string }) => (
-  <MarkdownRenderer components={markdownComponents} wrapper={MarkdownWrapper}>
+  <MarkdownRenderer
+    components={markdownComponents}
+    wrapper={MarkdownWrapper}
+    tagfilter
+  >
     {content}
   </MarkdownRenderer>
 ));

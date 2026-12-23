@@ -39,7 +39,8 @@ export const MarkdownPreview: FC<MarkdownPreviewProps> = ({ result }) => {
 
   return (
     <div className="mx-auto max-w-2xl px-10">
-      <DocumentationRender codeStyleSheet={result.codeStyleSheet}>
+      {/* Anyone can link to a document of their own: scripts must not run */}
+      <DocumentationRender codeStyleSheet={result.codeStyleSheet} tagfilter>
         {result.markdownParsed}
       </DocumentationRender>
     </div>

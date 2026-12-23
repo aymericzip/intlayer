@@ -28,6 +28,8 @@ export const MarkdownRenderer: FC<MarkdownRendererProps> = ({
       code: (props) => (
         <Code
           {...props}
+          // Never read from the text, whose author could inject markup
+          highlightedHtml={undefined}
           language={props.className?.replace('lang-', '') as CodeLanguage}
           showHeader={false}
           className={cn('text-xs leading-5', codeClassName)}

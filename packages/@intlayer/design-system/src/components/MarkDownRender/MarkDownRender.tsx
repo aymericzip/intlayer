@@ -86,16 +86,27 @@ const MemoizedCodeBlock = memo(
     prevProps.highlightedHtml === nextProps.highlightedHtml
 );
 
+type CodeRendererProps = ComponentProps<'code'> & { highlightedHtml?: string };
+
 /**
- * Renders a fenced code block.
+ * Renders a code block of a document parsed ahead of time.
  *
  * `highlightedHtml` reaches this renderer through the code node's attributes:
  * a pipeline that highlights the markdown ahead of time writes it there, and
  * the block then paints without loading the highlighter in the browser.
  */
-const CodeRenderer = (props: ComponentProps<'code'>) => (
+const CodeRenderer = (props: CodeRendererProps) => (
   <MemoizedCodeBlock {...props} />
 );
+
+/**
+ * Renders a code block of a raw markdown string. There, `highlightedHtml` can
+ * only come from the author of the text, who must not inject markup.
+ */
+const RawCodeRenderer = ({
+  highlightedHtml: _highlightedHtml,
+  ...props
+}: CodeRendererProps) => <MemoizedCodeBlock {...props} />;
 
 /**
  * Renders a blockquote.
@@ -231,17 +242,25 @@ export const baseMarkdownComponents = {
 };
 
 // Factory function to create components with dynamic props
-const createMarkdownComponents = (locale?: LocalesValues) => ({
+const createMarkdownComponents = (
+  isRawMarkdown: boolean,
+  locale?: LocalesValues
+) => ({
   ...baseMarkdownComponents,
-  code: CodeRenderer,
+  code: isRawMarkdown ? RawCodeRenderer : CodeRenderer,
   a: createLinkRenderer(locale),
 });
 
 type MarkdownRendererProps = {
+  /**
+   * Markdown text, or a document parsed ahead of time. Only the latter may
+   * carry pre-highlighted code (`highlightedHtml`), rendered as is.
+   */
   children: string | ParsedMarkdown;
   locale?: LocalesValues;
   forceBlock?: boolean;
   preserveFrontmatter?: boolean;
+  /** Drops `<script>`, `<style>`, `<iframe>`…: set it for untrusted text. */
   tagfilter?: boolean;
   components?: ComponentProps<typeof MarkdownRendererIntlayer>['components'];
   wrapper?: ComponentProps<typeof MarkdownRendererIntlayer>['wrapper'];
@@ -260,14 +279,19 @@ export const MarkdownRenderer: FC<MarkdownRendererProps> = ({
   components: componentsProp,
   wrapper,
 }) => {
+  const isRawMarkdown = typeof children === 'string';
+
   /**
    * Overrides are element types: rebuilding them each render (the link
    * renderer closes over `locale`) remounts every link, and the design-system
    * dist is not run through the React Compiler, so memoize by hand.
    */
   const components = useMemo(
-    () => ({ ...createMarkdownComponents(locale), ...componentsProp }),
-    [locale, componentsProp]
+    () => ({
+      ...createMarkdownComponents(isRawMarkdown, locale),
+      ...componentsProp,
+    }),
+    [isRawMarkdown, locale, componentsProp]
   );
 
   const markdownContent = renderMarkdown(children, {

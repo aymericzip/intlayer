@@ -258,7 +258,7 @@ export const ReviewerProfileCard: FC<ReviewerProfileCardProps> = ({
           <div
             className={`line-clamp-4 text-neutral ${sc.bioTextSize} leading-relaxed`}
           >
-            <MarkdownRenderer>{profile.bio}</MarkdownRenderer>
+            <MarkdownRenderer tagfilter>{profile.bio}</MarkdownRenderer>
           </div>
         )}
 
@@ -356,7 +356,7 @@ export const ReviewerProfileCard: FC<ReviewerProfileCardProps> = ({
             >
               {content.recentReviews}
             </p>
-            {reviews.map((review: any) => (
+            {reviews.map((review) => (
               <ReviewItem key={review.id} review={review} />
             ))}
           </div>
