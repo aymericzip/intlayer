@@ -1,5 +1,5 @@
 import { extname } from 'node:path';
-import { escapeRegularExpression } from './findFieldInFile';
+import { escapeRegularExpression } from './escapeRegularExpression';
 import {
   getPropertyKeyName,
   nodeEnd,

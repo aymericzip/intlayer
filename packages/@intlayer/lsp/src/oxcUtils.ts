@@ -1,22 +1,40 @@
 import { parseSync } from 'oxc-parser';
+import { memoizeByText } from './memoizeByText';
 
 export type OxcNode = Record<string, unknown>;
 
 /**
- * Parse `text` into an Oxc program AST.
- * Returns null when the parse completely fails (e.g. unsupported syntax).
- * Oxc is generally resilient to partial/in-progress edits and still returns a
- * usable AST alongside error diagnostics, so this is rare.
+ * File names selecting the parser dialect. TSX covers nearly every source;
+ * `<T>(value: T) => value` and `<Type>value` are only valid in plain TS.
  */
-export const parseText = (text: string): OxcNode | null => {
-  try {
-    const { program } = parseSync('file.tsx', text);
+const PARSER_FILE_NAMES = ['file.tsx', 'file.ts'];
 
-    return program as unknown as OxcNode;
-  } catch {
+/** ASTs kept in memory: enough for the passes of a single request. */
+const PARSED_TEXT_CACHE_SIZE = 4;
+
+/**
+ * Parse `text` into an Oxc program AST, shared between callers: do not mutate
+ * it. Returns null when no usable AST comes out: Oxc drops the whole program on
+ * most syntax errors, which is common while the user is typing.
+ */
+export const parseText: (text: string) => OxcNode | null = memoizeByText(
+  (text) => {
+    for (const fileName of PARSER_FILE_NAMES) {
+      try {
+        const { program, errors } = parseSync(fileName, text);
+
+        if (errors.length === 0 || program.body.length > 0) {
+          return program as unknown as OxcNode;
+        }
+      } catch {
+        // Try the next dialect
+      }
+    }
+
     return null;
-  }
-};
+  },
+  PARSED_TEXT_CACHE_SIZE
+);
 
 /** Whether `expression` parses, without errors, as a standalone expression. */
 export const isParsableExpression = (expression: string): boolean => {
@@ -55,44 +73,60 @@ export const walkAst = (
   }
 };
 
+/** Every node of an AST in depth-first order, and the parent of each. */
+export type AstIndex = {
+  nodes: OxcNode[];
+  parentMap: Map<OxcNode, OxcNode>;
+};
+
 /**
- * Build a child → parent reference map for upward traversal.
+ * Index an AST in a single walk, for analyses that go over it several times.
  * Only AST-node-valued properties are followed; primitives are ignored.
  */
-export const buildParentMap = (root: OxcNode): Map<OxcNode, OxcNode> => {
+export const indexAst = (root: OxcNode): AstIndex => {
+  const nodes: OxcNode[] = [];
   const parentMap = new Map<OxcNode, OxcNode>();
 
-  const walk = (node: unknown, parent: OxcNode | null): void => {
-    if (!node || typeof node !== 'object') return;
+  const visit = (value: unknown, parent: OxcNode | null): void => {
+    if (!value || typeof value !== 'object') return;
 
-    if (Array.isArray(node)) {
-      for (const child of node) walk(child, parent);
+    if (Array.isArray(value)) {
+      for (const child of value) visit(child, parent);
 
       return;
     }
-    const oxcNode = node as OxcNode;
 
-    if (typeof oxcNode['type'] !== 'string') return;
+    const node = value as OxcNode;
 
-    if (parent) parentMap.set(oxcNode, parent);
+    if (typeof node['type'] !== 'string') return;
 
-    for (const key of Object.keys(oxcNode)) {
-      if (key === 'start' || key === 'end' || key === 'type') continue;
-      walk(oxcNode[key], oxcNode);
+    nodes.push(node);
+
+    if (parent) parentMap.set(node, parent);
+
+    for (const key in node) {
+      const child = node[key];
+
+      if (child !== null && typeof child === 'object') visit(child, node);
     }
   };
 
-  walk(root, null);
-  return parentMap;
+  visit(root, null);
+
+  return { nodes, parentMap };
 };
 
-/** Byte offset of the node's start. */
+/** Build a child → parent reference map for upward traversal. */
+export const buildParentMap = (root: OxcNode): Map<OxcNode, OxcNode> =>
+  indexAst(root).parentMap;
+
+/** Offset (UTF-16 code units, like JS strings) of the node's start. */
 export const nodeStart = (node: OxcNode): number =>
   (node['start'] as number | undefined) ??
   (node['range'] as number[] | undefined)?.[0] ??
   0;
 
-/** Byte offset of the node's end. */
+/** Offset (UTF-16 code units, like JS strings) of the node's end. */
 export const nodeEnd = (node: OxcNode): number =>
   (node['end'] as number | undefined) ??
   (node['range'] as number[] | undefined)?.[1] ??

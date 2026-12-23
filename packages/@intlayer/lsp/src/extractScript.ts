@@ -42,10 +42,17 @@ export const extractScriptContent = (
 };
 
 /**
+ * A `<script>` block: group 1 its attributes, whose quoted values may hold a
+ * `>` (`generic="Item extends Record<string, string>"`), group 2 its body.
+ */
+const SCRIPT_BLOCK_PATTERN =
+  /<script\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/script>/gi;
+
+/**
  * Keep only the content of <script>...</script> blocks, replacing everything
  * else (template, style, directives) with spaces.
  *
- * Byte offsets are preserved because replacements are always 1-for-1 spaces.
+ * Offsets are preserved because replacements are always 1-for-1 spaces.
  * The opening/closing <script> tags also become spaces; only the body remains.
  *
  * Offset formula: body starts at  match.index + 7 (for "<script") + attrs.length + 1 (for ">")
@@ -53,9 +60,7 @@ export const extractScriptContent = (
 const extractScriptBlocks = (text: string): string => {
   let result = blankKeepingLines(text);
 
-  for (const match of text.matchAll(
-    /<script\b([^>]*)>([\s\S]*?)<\/script>/gi
-  )) {
+  for (const match of text.matchAll(SCRIPT_BLOCK_PATTERN)) {
     const attrs = match[1]!;
     const body = match[2]!;
     // "<script" = 7 chars, attrs captured, ">" = 1 char → body starts here

@@ -1,4 +1,4 @@
-import { getLibraryRootDictionaryKey } from './usageAnalyzer';
+import { getLibraryRootDictionaryKey } from './callerMatching';
 
 /** A dictionary and the path of a field inside its content. */
 export type DictionaryTarget = {

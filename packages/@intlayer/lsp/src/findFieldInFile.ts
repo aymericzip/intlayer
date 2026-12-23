@@ -1,26 +1,94 @@
 import { Position, Range } from 'vscode-languageserver/node';
-import { collectMessageUsages } from './usageAnalyzer';
+import type { OffsetSpan } from './findFieldDeclaration';
+import { memoizeByText } from './memoizeByText';
+import { collectMessageUsages, type MessageUsage } from './usageAnalyzer';
 
-export const escapeRegularExpression = (content: string): string =>
-  content.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export { escapeRegularExpression } from './escapeRegularExpression';
+
+/** Texts whose line starts are kept: ranges come in batches over one text. */
+const LINE_STARTS_CACHE_SIZE = 4;
+
+/** Offset of the first character of each line. */
+const getLineStarts = memoizeByText((text) => {
+  const lineStarts = [0];
+
+  for (
+    let lineFeed = text.indexOf('\n');
+    lineFeed !== -1;
+    lineFeed = text.indexOf('\n', lineFeed + 1)
+  ) {
+    lineStarts.push(lineFeed + 1);
+  }
+
+  return lineStarts;
+}, LINE_STARTS_CACHE_SIZE);
+
+/** Line / character of an offset, by binary search over the line starts. */
+const toPosition = (lineStarts: number[], offset: number): Position => {
+  let low = 0;
+  let high = lineStarts.length - 1;
+
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+
+    if (lineStarts[middle]! <= offset) low = middle;
+    else high = middle - 1;
+  }
+
+  return Position.create(low, offset - lineStarts[low]!);
+};
 
 export const offsetToRange = (
   text: string,
   start: number,
   end: number
 ): Range => {
-  const beforeStart = text.slice(0, start);
-  const startLine = (beforeStart.match(/\n/g) ?? []).length;
-  const startCharacter = start - (beforeStart.lastIndexOf('\n') + 1);
-  const beforeEnd = text.slice(0, end);
-  const endLine = (beforeEnd.match(/\n/g) ?? []).length;
-  const endCharacter = end - (beforeEnd.lastIndexOf('\n') + 1);
+  const lineStarts = getLineStarts(text);
 
   return Range.create(
-    Position.create(startLine, startCharacter),
-    Position.create(endLine, endCharacter)
+    toPosition(lineStarts, start),
+    toPosition(lineStarts, end)
   );
 };
+
+/** Whether two paths name the same field, flat dotted names included. */
+const isSameFieldPath = (first: string[], second: string[]): boolean =>
+  first.join('.') === second.join('.');
+
+/** Whether `usage` reads below a parent of `path` with a runtime key. */
+const mayReadDynamically = (usage: MessageUsage, path: string[]): boolean =>
+  usage.fieldPath.length < path.length &&
+  usage.fieldPath.every((segment, index) => segment === path[index]);
+
+/**
+ * Where a source text reads the field `path` of `dictionaryKey`, through any
+ * registered caller. Member chains span the leaf property; other usages the
+ * whole expression (call, JSX element, tagged template, destructure key).
+ */
+export const findFieldUsageSpans = (
+  text: string,
+  dictionaryKey: string,
+  path: string[]
+): OffsetSpan[] =>
+  collectMessageUsages(text).flatMap((usage) => {
+    if (usage.dictionaryKey !== dictionaryKey) return [];
+
+    // Runtime key below the field's parent (`errors[error.code]`): the field
+    // may be read there.
+    if (usage.dynamicAccess && mayReadDynamically(usage, path)) {
+      return [usage.dynamicAccess];
+    }
+
+    // Bare variable references don't spell the field name — one hit per
+    // declaration site, not per flow of the variable.
+    if (usage.isBareReference || !isSameFieldPath(usage.fieldPath, path)) {
+      return [];
+    }
+
+    const leafSpan = usage.fieldSpans?.at(-1);
+
+    return [usage.kind === 'member' && leafSpan ? leafSpan : usage];
+  });
 
 /**
  * Within a single file's text, find all positions where `fieldPath` (or legacy
@@ -55,44 +123,7 @@ export const findFieldRangesInFile = (
   // Effective path: use the provided fieldPath when available, else single-element
   const path = fieldPath && fieldPath.length > 0 ? fieldPath : [unescapedLeaf];
 
-  const ranges: Range[] = [];
-
-  for (const usage of collectMessageUsages(text)) {
-    if (usage.dictionaryKey !== dictionaryKey) continue;
-
-    // Runtime key below the field's parent (`errors[error.code]`): the field
-    // may be read there.
-    if (
-      usage.dynamicAccess &&
-      usage.fieldPath.length < path.length &&
-      usage.fieldPath.every((segment, index) => segment === path[index])
-    ) {
-      ranges.push(
-        offsetToRange(text, usage.dynamicAccess.start, usage.dynamicAccess.end)
-      );
-      continue;
-    }
-
-    // Bare variable references don't spell the field name — one hit per
-    // declaration site, not per flow of the variable.
-    if (usage.isBareReference) continue;
-
-    if (usage.fieldPath.length !== path.length) continue;
-
-    if (!usage.fieldPath.every((segment, index) => segment === path[index])) {
-      continue;
-    }
-
-    // Member chains highlight the leaf property; other usages highlight the
-    // whole expression (call, JSX element, tagged template, destructure key).
-    const lastFieldSpan = usage.fieldSpans?.[usage.fieldSpans.length - 1];
-
-    if (usage.kind === 'member' && lastFieldSpan) {
-      ranges.push(offsetToRange(text, lastFieldSpan.start, lastFieldSpan.end));
-    } else {
-      ranges.push(offsetToRange(text, usage.start, usage.end));
-    }
-  }
-
-  return ranges;
+  return findFieldUsageSpans(text, dictionaryKey, path).map(({ start, end }) =>
+    offsetToRange(text, start, end)
+  );
 };

@@ -1,4 +1,4 @@
-import { escapeRegularExpression } from '../findFieldInFile';
+import { escapeRegularExpression } from '../escapeRegularExpression';
 import { getPositionalKeyCallerNames } from './index';
 
 /**

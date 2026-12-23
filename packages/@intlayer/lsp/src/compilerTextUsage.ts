@@ -1,6 +1,6 @@
 import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { escapeRegularExpression } from './escapeRegularExpression';
 import type { OffsetSpan } from './findFieldDeclaration';
-import { escapeRegularExpression } from './findFieldInFile';
 
 /**
  * Compiler-generated dictionaries: with `compiler.saveComponents: false` the
