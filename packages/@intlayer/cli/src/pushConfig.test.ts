@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
-import type { IntlayerConfig } from '@intlayer/types/config';
+import type {
+  DatabaseVariantsConfig,
+  IntlayerConfig,
+} from '@intlayer/types/config';
 import { pushConfig } from './pushConfig';
 
 let configuration: Partial<
@@ -57,23 +60,24 @@ describe('config push sidebar defaults', () => {
     );
   });
 
-  it.each([false, true, { names: ['control', 'test'] }])(
-    'detects table variants set to %j',
-    async (variants) => {
-      configuration.database = { tables: { user: {}, post: { variants } } };
-      await pushConfig();
-      expect(pushProjectConfiguration).toHaveBeenCalledWith(
-        expect.objectContaining({
-          ...configuration,
-          sidebarSections: {
-            database: true,
-            variants: Boolean(variants),
-            flags: false,
-          },
-        })
-      );
-    }
-  );
+  it.each<DatabaseVariantsConfig>([
+    false,
+    true,
+    { names: ['control', 'test'] },
+  ])('detects table variants set to %j', async (variants) => {
+    configuration.database = { tables: { user: {}, post: { variants } } };
+    await pushConfig();
+    expect(pushProjectConfiguration).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ...configuration,
+        sidebarSections: {
+          database: true,
+          variants: Boolean(variants),
+          flags: false,
+        },
+      })
+    );
+  });
 
   it('sends the project settings under the stored keys, without the access key', async () => {
     configuration = {

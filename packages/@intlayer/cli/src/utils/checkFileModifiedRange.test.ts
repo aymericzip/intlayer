@@ -1,12 +1,4 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  type Mock,
-  vi,
-} from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 
 // We are testing the public helper. The helper itself internally relies on
 // `checkLastUpdateTime`, which hits the file-system. To keep the test
@@ -134,7 +126,7 @@ describe('checkFileModifiedRange', () => {
       const filePath = 'test/file.txt';
 
       // Simulate the file's last modification time for this test case
-      (checkLastUpdateTime as unknown as Mock).mockReturnValue(
+      vi.mocked(checkLastUpdateTime).mockReturnValue(
         // If a specific mocked modification time is provided, use it. Otherwise, fall back to "now".
         test.fileModifiedTime ?? new Date()
       );

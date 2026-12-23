@@ -123,7 +123,7 @@ describe('parseLocaleRoutingChoice', () => {
 describe('chromeExtension in init flow', () => {
   it('includes chromeExtension in DevTools step group', () => {
     const devTools = INIT_STEP_GROUPS.DevTools;
-    const chromeExtensionOption = devTools.find(
+    const chromeExtensionOption = devTools?.find(
       (opt) => opt.value === 'chromeExtension'
     );
 

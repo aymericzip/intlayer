@@ -5,7 +5,7 @@ describe('deepMergeContent', () => {
   it('should merge two simple objects', () => {
     const target = { a: 1, b: 2 };
     const source = { b: 3, c: 4 };
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(result).toEqual({ a: 1, b: 3, c: 4 });
   });
@@ -19,7 +19,7 @@ describe('deepMergeContent', () => {
       navigation: { about: 'À propos', contact: 'Contact' },
       messages: { success: 'Succès' },
     };
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(result).toEqual({
       navigation: { home: 'Home', about: 'À propos', contact: 'Contact' },
@@ -41,7 +41,7 @@ describe('deepMergeContent', () => {
         legal: { terms: 'Terms' },
       },
     };
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(result).toEqual({
       footer: {
@@ -82,7 +82,7 @@ describe('deepMergeContent', () => {
   it('should overwrite arrays instead of merging', () => {
     const target = { items: ['a', 'b', 'c'] };
     const source = { items: ['x', 'y'] };
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(result).toEqual({ items: ['x', 'y'] });
   });
@@ -90,7 +90,7 @@ describe('deepMergeContent', () => {
   it('should overwrite primitives', () => {
     const target = { value: 'old', count: 1 };
     const source = { value: 'new', count: 2 };
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(result).toEqual({ value: 'new', count: 2 });
   });
@@ -98,7 +98,7 @@ describe('deepMergeContent', () => {
   it('should handle empty objects', () => {
     const target = {};
     const source = { a: 1, b: 2 };
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(result).toEqual({ a: 1, b: 2 });
   });
@@ -106,7 +106,7 @@ describe('deepMergeContent', () => {
   it('should handle empty source', () => {
     const target = { a: 1, b: 2 };
     const source = {};
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(result).toEqual({ a: 1, b: 2 });
   });
@@ -121,7 +121,7 @@ describe('deepMergeContent', () => {
       buttons: { cancel: 'Annuler' }, // Update cancel, keep submit
       messages: { success: 'Succès' }, // Add new section
     };
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(result).toEqual({
       navigation: { home: 'Home', about: 'About', contact: 'Contact' },
@@ -133,7 +133,7 @@ describe('deepMergeContent', () => {
   it('should not mutate original objects', () => {
     const target = { a: { b: 1 } };
     const source = { a: { c: 2 } };
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(target).toEqual({ a: { b: 1 } });
     expect(source).toEqual({ a: { c: 2 } });
@@ -143,7 +143,7 @@ describe('deepMergeContent', () => {
   it('should handle string values correctly', () => {
     const target = { message: 'Hello' };
     const source = { message: 'Bonjour' };
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(result).toEqual({ message: 'Bonjour' });
   });
@@ -151,7 +151,7 @@ describe('deepMergeContent', () => {
   it('should handle empty string values', () => {
     const target = { optional: '', required: 'Value' };
     const source = { optional: 'Now has value', required: '' };
-    const result = deepMergeContent(target, source);
+    const result = deepMergeContent<Record<string, unknown>>(target, source);
 
     expect(result).toEqual({ optional: 'Now has value', required: '' });
   });

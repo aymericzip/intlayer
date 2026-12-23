@@ -108,7 +108,7 @@ describe('intlayer init subcommands', () => {
       // `intlayer init <subcommand> [flags]`
       const [, , subcommand] = stepCommand.split(' ');
 
-      expect(subcommandNames).toContain(subcommand);
+      expect<(string | undefined)[]>(subcommandNames).toContain(subcommand);
     }
   });
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import {
   lstatSync,
   readlinkSync,
@@ -28,17 +28,16 @@ vi.mock('@intlayer/config/logger', () => ({
   x: 'x',
 }));
 
-const spawnSyncMock = vi.mocked(spawnSync);
+const spawnSyncMock = vi.mocked(
+  spawnSync as (command: string) => Partial<SpawnSyncReturns<string>>
+);
 
 /** Mocks `manpath` (and `man`) to succeed, `manpath` printing `manPath`. */
 const mockSpawn = (manPath: string[]): void => {
-  spawnSyncMock.mockImplementation(
-    (command) =>
-      ({
-        status: 0,
-        stdout: command === 'manpath' ? `${manPath.join(':')}\n` : '',
-      }) as unknown as ReturnType<typeof spawnSync>
-  );
+  spawnSyncMock.mockImplementation((command) => ({
+    status: 0,
+    stdout: command === 'manpath' ? `${manPath.join(':')}\n` : '',
+  }));
 };
 
 const createManDirectory = (): string => {
@@ -96,7 +95,7 @@ describe('openManPage', () => {
   it('fails when man is not installed', () => {
     spawnSyncMock.mockReturnValue({
       error: new Error('spawn man ENOENT'),
-    } as unknown as ReturnType<typeof spawnSync>);
+    });
 
     openManPage({ command: 'fill', manDirectory: createManDirectory() });
 

@@ -35,22 +35,21 @@ describe('parseInfraMode', () => {
   });
 });
 
+/** Answers every request with `response`, until the mocks are restored. */
+const mockFetch = (response: Response) =>
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+
 describe('initInfra', () => {
-  const originalFetch = globalThis.fetch;
   const originalExitCode = process.exitCode ?? 0;
 
   afterEach(() => {
-    globalThis.fetch = originalFetch;
     process.exitCode = originalExitCode;
     vi.restoreAllMocks();
     spawnMock.mockClear();
   });
 
   it('fails without running anything when the installer cannot be downloaded', async () => {
-    globalThis.fetch = vi.fn(
-      async () =>
-        new Response('nope', { status: 503, statusText: 'Unavailable' })
-    ) as typeof fetch;
+    mockFetch(new Response('nope', { status: 503, statusText: 'Unavailable' }));
     await initInfra({ mode: 'docker', scriptUrl: 'https://example.test/x.sh' });
 
     expect(process.exitCode).toBe(1);
@@ -58,8 +57,7 @@ describe('initInfra', () => {
   });
 
   it('downloads nothing when the mode picker is skipped', async () => {
-    const fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as typeof fetch;
+    const fetchMock = mockFetch(new Response());
     selectMock.mockResolvedValueOnce(SKIP_VALUE);
 
     await initInfra();
@@ -69,9 +67,7 @@ describe('initInfra', () => {
   });
 
   it('passes the picked mode to the installer', async () => {
-    globalThis.fetch = vi.fn(
-      async () => new Response('echo ok', { status: 200 })
-    ) as typeof fetch;
+    mockFetch(new Response('echo ok', { status: 200 }));
     selectMock.mockResolvedValueOnce('compose');
     spawnMock.mockImplementationOnce(() => ({
       on: (event: string, listener: (code: number) => void) => {
@@ -87,8 +83,7 @@ describe('initInfra', () => {
   });
 
   it('requires a mode when there is no terminal to show the menu', async () => {
-    const fetchMock = vi.fn();
-    globalThis.fetch = fetchMock as typeof fetch;
+    const fetchMock = mockFetch(new Response());
     isInteractiveTerminalMock.mockReturnValueOnce(false);
 
     await initInfra();

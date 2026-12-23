@@ -223,7 +223,10 @@ describe.skip('Intlayer CLI', () => {
 
       expect(pushMock).toHaveBeenCalledTimes(1);
 
-      const pushOptions = pushMock.mock.calls[0][0] as Record<string, unknown>;
+      const pushOptions = pushMock.mock.calls[0]?.[0] as Record<
+        string,
+        unknown
+      >;
       expect(pushOptions.dictionaries).toEqual(['id1', 'id2']);
       expect(pushOptions.deleteLocaleDictionary).toBe(true);
     });
@@ -242,7 +245,10 @@ describe.skip('Intlayer CLI', () => {
 
       expect(pushMock).toHaveBeenCalledTimes(1);
 
-      const pushOptions = pushMock.mock.calls[0][0] as Record<string, unknown>;
+      const pushOptions = pushMock.mock.calls[0]?.[0] as Record<
+        string,
+        unknown
+      >;
       expect(pushOptions.keepLocaleDictionary).toBe(true);
       expect(pushOptions.gitOptions).toEqual(
         expect.objectContaining({

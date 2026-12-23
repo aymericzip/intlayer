@@ -59,7 +59,7 @@ describe('push local declarations', () => {
     const home = { key: 'home', content: { title: 'Home' } };
     await writeFile(join(baseDir, filePath), JSON.stringify(home));
     const [local] = formatLocalDictionaries({ [filePath]: home }, config);
-    const cached = formatDistantDictionaries([{ ...local, id: 'cms-id' }]);
+    const cached = formatDistantDictionaries([{ ...local!, id: 'cms-id' }]);
     await writeFile(
       join(unmergedDictionariesDir, 'home.json'),
       JSON.stringify([...cached, local])
@@ -98,7 +98,7 @@ describe('push local declarations', () => {
 
     expect(pushDictionaries).toHaveBeenCalledTimes(2);
     expect(confirm).toHaveBeenCalledOnce();
-    const [{ message }] = confirm.mock.calls[0];
+    const message = confirm.mock.calls[0]?.[0].message;
     expect(message).toContain('about');
     expect(message).not.toContain('home');
     expect(existsSync(join(baseDir, 'about.content.json'))).toBe(false);
