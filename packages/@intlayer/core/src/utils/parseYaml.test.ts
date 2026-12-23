@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { parseYaml } from './parseYaml';
+import { stringifyYaml } from './stringifyYaml';
 
 describe('parseYaml', () => {
   describe('Basic Types', () => {
@@ -766,6 +767,70 @@ history:
       expect(result).toEqual({
         description: 'Erfahren Sie, wie.',
       });
+    });
+  });
+  describe('Content declarations (deep block mappings)', () => {
+    it('reads mappings nested on more than two levels', () => {
+      expect(
+        parseYaml(
+          [
+            'key: other',
+            'content:',
+            '  a:',
+            '    b:',
+            '      $md: "# Hello"',
+            '  c: 2',
+          ].join('\n')
+        )
+      ).toEqual({
+        key: 'other',
+        content: { a: { b: { $md: '# Hello' } }, c: 2 },
+      });
+    });
+
+    it('unquotes values and drops comments, a quoted # kept', () => {
+      const source = [
+        '# home page',
+        'key: app',
+        'content:',
+        '  # the title',
+        '  title:',
+        '    $t:',
+        '      en: "Hi # not a comment" # a comment',
+        "      fr: 'Salut'",
+        '',
+        '  url: http://example.com/path # link',
+      ].join('\n');
+
+      expect(parseYaml(source)).toEqual({
+        key: 'app',
+        content: {
+          title: { $t: { en: 'Hi # not a comment', fr: 'Salut' } },
+          url: 'http://example.com/path',
+        },
+      });
+    });
+
+    it('reads CRLF line breaks', () => {
+      expect(parseYaml('key: app\r\ncontent:\r\n  a:\r\n    b: 1\r\n')).toEqual(
+        {
+          key: 'app',
+          content: { a: { b: 1 } },
+        }
+      );
+    });
+
+    it('reads back what stringifyYaml writes', () => {
+      const dictionary = {
+        key: 'app',
+        content: {
+          a: { b: { c: { $t: { en: 'Hi: there', fr: '# x' } } } },
+          list: [{ name: 'one', nested: { value: 'w' } }],
+          plain: 'text',
+        },
+      };
+
+      expect(parseYaml(stringifyYaml(dictionary))).toEqual(dictionary);
     });
   });
 });

@@ -24,7 +24,7 @@ export type YamlValue = string | number | YamlValue[] | YamlRecord;
  * not coerced to their native JS equivalents.
  */
 export const parseYaml = <T = YamlValue>(input: string): T | null => {
-  const text = input.trim();
+  const text = input.replace(/\r\n?/g, '\n').trim();
 
   if (!text) return null;
 
@@ -36,6 +36,37 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
 
   const skipWhitespace = () => {
     while (!eof() && ' \n\t\r'.includes(peek())) index++;
+  };
+
+  /** Skips the spaces and tabs of the current line, not its line break. */
+  const skipInlineWhitespace = () => {
+    while (!eof() && ' \t'.includes(peek())) index++;
+  };
+
+  /** Moves to the line break ending the current line (or to the end). */
+  const skipToLineEnd = () => {
+    while (!eof() && peek() !== '\n') index++;
+  };
+
+  /** Skips blank lines and `# comment` lines, from the start of a line. */
+  const skipBlankAndCommentLines = () => {
+    while (!eof()) {
+      const lineStart = index;
+
+      skipInlineWhitespace();
+
+      if (peek() === '#') {
+        skipToLineEnd();
+      }
+
+      if (peek() === '\n' || peek() === '\r') {
+        while (!eof() && '\r\n'.includes(peek())) index++;
+        continue;
+      }
+
+      index = lineStart;
+      return;
+    }
   };
 
   const parseQuotedString = (quote: '"' | "'"): string => {
@@ -150,10 +181,37 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
     return indent;
   };
 
+  /**
+   * Value written after `key:` on the same line of a block mapping: quoted
+   * string, flow array / object, or plain scalar (a ` # comment` dropped).
+   */
+  const parseInlineMappingValue = (): YamlValue => {
+    const ch = peek();
+
+    if (ch === '"' || ch === "'") {
+      const value = parseQuotedString(ch as '"' | "'");
+
+      skipToLineEnd();
+      return value;
+    }
+
+    if (ch === '[') return parseArray();
+
+    if (ch === '{') return parseObject();
+
+    return toTypedValue(
+      parseUnquotedToken('\n')
+        .replace(/[ \t]+#.*$/, '')
+        .trim()
+    );
+  };
+
   const parseIndentedObject = (baseIndent = getCurrentIndent()): YamlRecord => {
     const obj: YamlRecord = {};
 
     while (!eof()) {
+      skipBlankAndCommentLines();
+
       const lineStart = index;
       const startedNewLine = lineStart === 0 || text[lineStart - 1] === '\n';
       skipWhitespace();
@@ -177,12 +235,22 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
           : parseUnquotedToken(':');
 
       if (eof() || next() !== ':') break;
-      skipWhitespace();
+      skipInlineWhitespace();
 
-      if (peek() === '\n') {
+      // `key: # comment` holds its value on the next lines
+      if (peek() === '#') skipToLineEnd();
+
+      if (eof()) {
+        obj[key] = '';
+        break;
+      }
+
+      if (peek() === '\n' || peek() === '\r') {
+        while (!eof() && peek() === '\r') next();
         next();
         const afterNewlinePos = index;
-        skipWhitespace();
+        skipBlankAndCommentLines();
+        skipInlineWhitespace();
 
         const childIndent = getCurrentIndent();
 
@@ -206,7 +274,9 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
         continue;
       }
 
-      obj[key] = toTypedValue(parseUnquotedToken('\n'));
+      obj[key] = parseInlineMappingValue();
+
+      skipInlineWhitespace();
 
       if (peek() === '\n') next();
     }
@@ -218,9 +288,16 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
     const baseIndent = getCurrentIndent();
 
     while (!eof()) {
+      // Restored when the list ends, so that the caller reads the next line
+      // from its start (and sees its indentation)
+      const itemEnd = index;
+
       while (!eof() && ' \n\t\r'.includes(peek()) && peek() !== '-') next();
 
-      if (eof() || getCurrentIndent() < baseIndent || peek() !== '-') break;
+      if (eof() || getCurrentIndent() < baseIndent || peek() !== '-') {
+        index = itemEnd;
+        break;
+      }
       arr.push(parseYamlListItem());
     }
     return arr;
@@ -231,6 +308,13 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
     skipWhitespace();
 
     while (!eof() && !stops.includes(peek())) {
+      // `# comment` lines of a block document
+      if (stops === '' && peek() === '#') {
+        skipToLineEnd();
+        skipWhitespace();
+        continue;
+      }
+
       const char = peek();
       const key =
         char === '"' || char === "'"
@@ -250,10 +334,14 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
         return obj;
       }
 
+      // `key: # comment` holds its value on the next lines
+      if (stops === '' && peek() === '#') skipToLineEnd();
+
       if (peek() === '\n') {
         next();
         const afterNewlinePos = index;
-        skipWhitespace();
+        skipBlankAndCommentLines();
+        skipInlineWhitespace();
 
         const childIndent = getCurrentIndent();
 
