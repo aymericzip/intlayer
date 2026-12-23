@@ -243,4 +243,30 @@ describe('awaitDynamicEntry', () => {
     expect(loaders.fr).toHaveBeenCalledTimes(1);
     expect(loaders.en).not.toHaveBeenCalled();
   });
+
+  it('does not wait for the fetch entry point falling back on it', async () => {
+    const key = 'entry-fetch-fallback';
+    const dynamicLoaders = createLoaders(key);
+    // Live server down: the fetch entry point imports the dynamic one, which
+    // evaluates — awaiting `awaitDynamicEntry` — before handing its loaders
+    const fetchLoaders: LocaleLoaders = {
+      en: dynamicLoaders.en,
+      fr: async () => {
+        await Promise.reject(new Error('Not Found')).catch(() => undefined);
+        await awaitDynamicEntry(dynamicLoaders as never, key);
+
+        return dynamicLoaders.fr();
+      },
+    };
+
+    setDynamicEntryLocale('fr');
+
+    const outcome = await Promise.race([
+      preloadDynamic(`${key}.fr`, fetchLoaders.fr).then(() => 'loaded'),
+      new Promise((resolve) => setTimeout(() => resolve('stuck'), 200)),
+    ]);
+
+    expect(outcome).toBe('loaded');
+    expect(dynamicLoaders.fr).toHaveBeenCalledTimes(1);
+  });
 });

@@ -6,6 +6,7 @@ import {
 import { readTransferredDictionary } from './dynamicDictionaryTransfer';
 import { getDynamicEntryLocale } from './dynamicEntryLocale';
 import {
+  hasDynamicEntry,
   peekDynamic,
   preloadDynamic,
   setDynamicChunkSource,
@@ -23,6 +24,11 @@ setDynamicChunkSource(readTransferredDictionary);
  *
  * Before the provider first renders, the locale is unknown and nothing is
  * awaited: on a first load, the server streamed the chunks the page reads.
+ *
+ * Nor is a load already started for the same chunk: an entry point evaluates
+ * once, so another one started it — the `fetch` entry point, which imports this
+ * one when the live server does not answer. Awaiting that load would make both
+ * wait for each other forever.
  *
  * A qualified map (collection, variant) resolves nothing, since its chunk
  * depends on the call-site selector. Its entry point still calls this, so the
@@ -48,7 +54,13 @@ export const awaitDynamicEntry = (
 
   const [chunk] = getDynamicChunks(loaderMap, key, locale, undefined);
 
-  if (!chunk || peekDynamic(chunk.cacheKey) !== undefined) return undefined;
+  if (
+    !chunk ||
+    hasDynamicEntry(chunk.cacheKey) ||
+    peekDynamic(chunk.cacheKey) !== undefined
+  ) {
+    return undefined;
+  }
 
   return preloadDynamic(chunk.cacheKey, chunk.loader);
 };
