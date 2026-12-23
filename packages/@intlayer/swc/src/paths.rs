@@ -21,6 +21,12 @@ pub fn relative_import_path(dict_file_abs: &Path, from_dir_abs: &Path) -> String
     }
 }
 
+/// Whether two normalised paths name the same file, one of them possibly
+/// relative to a parent directory of the other.
+pub fn is_same_file(path: &str, other_path: &str) -> bool {
+    path.ends_with(other_path) || other_path.ends_with(path)
+}
+
 /// Whether `path` is already normalised: forward slashes throughout and, if it
 /// carries a drive letter, a lower-case one.
 fn is_normalized(path: &str) -> bool {

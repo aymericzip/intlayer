@@ -71,12 +71,17 @@ pub fn split_namespace(namespace: &str) -> (&str, &str) {
 }
 
 /// Reads a fully-static string from an expression: a string literal, or a
-/// template literal with a single quasi and no interpolations.
+/// template literal with a single quasi and no interpolations. TypeScript casts
+/// (`'about' as const`) are looked through.
 pub fn read_static_string(expr: &Expr) -> Option<String> {
-    match expr {
+    match unwrap_expr(expr) {
         Expr::Lit(Lit::Str(Str { value, .. })) => Some(value.to_string_lossy().into_owned()),
         Expr::Tpl(Tpl { exprs, quasis, .. }) if exprs.is_empty() && quasis.len() == 1 => {
-            Some(quasis[0].raw.to_string())
+            let quasi = &quasis[0];
+            Some(match &quasi.cooked {
+                Some(cooked) => cooked.to_string_lossy().into_owned(),
+                None => quasi.raw.to_string(),
+            })
         }
         _ => None,
     }
@@ -84,19 +89,19 @@ pub fn read_static_string(expr: &Expr) -> Option<String> {
 
 /// Returns `true` when the object property name matches `property`.
 pub fn prop_name_matches(key: &PropName, property: &str) -> bool {
-    match key {
-        PropName::Ident(ident) => ident.sym.as_str() == property,
-        PropName::Str(string_key) => string_key.value.to_string_lossy() == property,
-        _ => false,
-    }
+    read_prop_name(key).as_deref() == Some(property)
 }
 
-/// Reads the statically-known name of an object property key, or `None` for
-/// computed / dynamic keys.
+/// Reads the statically-known name of an object property or destructuring key
+/// (`name`, `"name"`, `["name"]`), or `None` for any other key.
 pub fn read_prop_name(key: &PropName) -> Option<String> {
     match key {
         PropName::Ident(ident) => Some(ident.sym.to_string()),
         PropName::Str(string_key) => Some(string_key.value.to_string_lossy().into_owned()),
+        PropName::Computed(computed) => match &*computed.expr {
+            Expr::Lit(Lit::Str(Str { value, .. })) => Some(value.to_string_lossy().into_owned()),
+            _ => None,
+        },
         _ => None,
     }
 }
@@ -143,6 +148,8 @@ pub fn unwrap_expr(expr: &Expr) -> &Expr {
         Expr::TsAs(ts_as) => unwrap_expr(&ts_as.expr),
         Expr::TsNonNull(ts_non_null) => unwrap_expr(&ts_non_null.expr),
         Expr::TsSatisfies(ts_satisfies) => unwrap_expr(&ts_satisfies.expr),
+        Expr::TsConstAssertion(ts_const_assertion) => unwrap_expr(&ts_const_assertion.expr),
+        Expr::TsTypeAssertion(ts_type_assertion) => unwrap_expr(&ts_type_assertion.expr),
         other => other,
     }
 }
@@ -154,6 +161,8 @@ pub fn unwrap_expr_mut(expr: &mut Expr) -> &mut Expr {
         Expr::TsAs(ts_as) => unwrap_expr_mut(&mut ts_as.expr),
         Expr::TsNonNull(ts_non_null) => unwrap_expr_mut(&mut ts_non_null.expr),
         Expr::TsSatisfies(ts_satisfies) => unwrap_expr_mut(&mut ts_satisfies.expr),
+        Expr::TsConstAssertion(ts_const_assertion) => unwrap_expr_mut(&mut ts_const_assertion.expr),
+        Expr::TsTypeAssertion(ts_type_assertion) => unwrap_expr_mut(&mut ts_type_assertion.expr),
         other => other,
     }
 }

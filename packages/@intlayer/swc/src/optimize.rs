@@ -92,11 +92,7 @@ impl<'a> TransformVisitor<'a> {
 
     /// Per-dictionary import mode override, when one is configured.
     fn dictionary_override(&self, dictionary_key: &str) -> Option<ImportKind> {
-        ImportKind::from_option(
-            self.dictionary_mode_map
-                .get(dictionary_key)
-                .map(String::as_str),
-        )
+        ImportKind::override_for(self.dictionary_mode_map, dictionary_key)
     }
 
     /// Rewrites a native `useIntlayer` / `getIntlayer` call site.
@@ -215,6 +211,13 @@ impl<'a> TransformVisitor<'a> {
         self.is_in_async_body = was_in_async_body;
     }
 
+    /// Visits the children of `node`, where no `await` can be inserted.
+    fn visit_children_outside_async_body<Node: VisitMutWith<Self>>(&mut self, node: &mut Node) {
+        let was_in_async_body = std::mem::replace(&mut self.is_in_async_body, false);
+        node.visit_mut_children_with(self);
+        self.is_in_async_body = was_in_async_body;
+    }
+
     /// Rewrites a native `getIntlayer` call consumed as a promise into a call to
     /// its package's `getDictionaryAsync`, reading the dictionary's per-locale
     /// loader (or the bundled dictionary in static mode).
@@ -266,7 +269,7 @@ impl<'a> TransformVisitor<'a> {
     /// Finds the calls `expr` consumes as a promise and rewrites them:
     ///
     /// - `await getIntlayer('key')`
-    /// - `getIntlayer('key').then(…)`
+    /// - `getIntlayer('key').then(…)`, `getIntlayer('key')?.then(…)`
     /// - `Promise.all([getIntlayer('a'), …])`, and `allSettled` / `any` /
     ///   `race`
     ///
@@ -276,6 +279,11 @@ impl<'a> TransformVisitor<'a> {
             Expr::Await(await_expr) => {
                 if let Expr::Call(call) = unwrap_expr_mut(&mut await_expr.arg) {
                     self.rewrite_promise_consumed_call(call);
+                }
+            }
+            Expr::OptChain(opt_chain) => {
+                if let OptChainBase::Call(call) = &mut *opt_chain.base {
+                    self.rewrite_then_target(&mut call.callee);
                 }
             }
             Expr::Call(call) => {
@@ -301,20 +309,30 @@ impl<'a> TransformVisitor<'a> {
                     return;
                 }
 
-                let Callee::Expr(callee) = &mut call.callee else {
-                    return;
-                };
-                let Expr::Member(member) = &mut **callee else {
-                    return;
-                };
-                if read_member_prop_name(&member.prop).as_deref() != Some("then") {
-                    return;
-                }
-                if let Expr::Call(then_target) = unwrap_expr_mut(&mut member.obj) {
-                    self.rewrite_promise_consumed_call(then_target);
+                if let Callee::Expr(callee) = &mut call.callee {
+                    self.rewrite_then_target(callee);
                 }
             }
             _ => {}
+        }
+    }
+
+    /// Rewrites the call whose `.then` (or `?.then`) is the invoked `callee`.
+    fn rewrite_then_target(&mut self, callee: &mut Expr) {
+        let member = match callee {
+            Expr::Member(member) => member,
+            Expr::OptChain(opt_chain) => match &mut *opt_chain.base {
+                OptChainBase::Member(member) => member,
+                _ => return,
+            },
+            _ => return,
+        };
+
+        if read_member_prop_name(&member.prop).as_deref() != Some("then") {
+            return;
+        }
+        if let Expr::Call(then_target) = unwrap_expr_mut(&mut member.obj) {
+            self.rewrite_promise_consumed_call(then_target);
         }
     }
 
@@ -414,10 +432,18 @@ impl VisitMut for TransformVisitor<'_> {
         self.visit_in_body(&mut arrow.body, arrow.is_async);
     }
 
+    // The older `swc_core` schemas hold the body of an accessor directly instead
+    // of in a `Function`.
+    fn visit_mut_getter_prop(&mut self, getter: &mut GetterProp) {
+        self.visit_children_outside_async_body(getter);
+    }
+
+    fn visit_mut_setter_prop(&mut self, setter: &mut SetterProp) {
+        self.visit_children_outside_async_body(setter);
+    }
+
     fn visit_mut_class(&mut self, class: &mut Class) {
-        let was_in_async_body = std::mem::replace(&mut self.is_in_async_body, false);
-        class.visit_mut_children_with(self);
-        self.is_in_async_body = was_in_async_body;
+        self.visit_children_outside_async_body(class);
     }
 
     fn visit_mut_import_decl(&mut self, import: &mut ImportDecl) {
@@ -448,7 +474,7 @@ impl VisitMut for TransformVisitor<'_> {
             }
 
             if let Some(extra) = self.extra.as_ref() {
-                extra.rewrite_import_specifier(named, &package_specifier, self.caller_map);
+                extra.rewrite_import_specifier(named, self.caller_map);
             }
         }
     }

@@ -47,6 +47,11 @@ pub const PACKAGE_LIST_DYNAMIC: &[&str] = &[
 /// Native intlayer callers whose first argument is a dictionary key.
 pub const NATIVE_CALLER_NAMES: &[&str] = &["useIntlayer", "getIntlayer"];
 
+/// Methods the runtime attaches to a content root, handing the content to their
+/// callback and returning it: `content.onChange(cb)`. Mirrors
+/// `CHAINABLE_RUNTIME_METHOD_NAMES` in `@intlayer/babel`.
+pub const CHAINABLE_RUNTIME_METHOD_NAMES: &[&str] = &["onChange", "observe"];
+
 /// Caller whose result is read synchronously or awaited: an awaited call
 /// (`await getIntlayer(…)`) reads a single locale chunk.
 pub const GET_INTLAYER: &str = "getIntlayer";

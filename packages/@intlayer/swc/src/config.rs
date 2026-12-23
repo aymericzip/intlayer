@@ -81,6 +81,15 @@ pub struct ExtraCallerConfig {
     pub dynamic_replacement: String,
 }
 
+impl ExtraCallerConfig {
+    /// Whether `package_specifier` exports this caller.
+    pub fn is_exported_by(&self, package_specifier: &str) -> bool {
+        self.import_sources
+            .iter()
+            .any(|source| source == package_specifier)
+    }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  FIELD RENAME (MINIFY)
 // ─────────────────────────────────────────────────────────────────────────────

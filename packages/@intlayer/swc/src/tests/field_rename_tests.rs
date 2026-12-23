@@ -433,3 +433,93 @@ fn renames_through_an_angle_bracket_type_assertion() {
         "#,
     );
 }
+
+#[test]
+fn renames_through_an_accessor_function() {
+    // The compiler turns module-scope dictionaries into these accessors.
+    test_rename(
+        r#"
+        import { getIntlayer } from "intlayer";
+        const content = () => getIntlayer("about");
+        const load = async () => (await content()).title;
+        export const labels = () => [content().title, content().section?.subtitle];
+        "#,
+        r#"
+        import { getIntlayer } from "intlayer";
+        const content = () => getIntlayer("about");
+        const load = async () => (await content()).d;
+        export const labels = () => [content().d, content().b?.a];
+        "#,
+    );
+}
+
+#[test]
+fn leaves_a_function_with_parameters_or_a_block_body_untouched() {
+    // The usage analyser does not follow these, so their fields keep their names.
+    test_rename(
+        r#"
+        import { getIntlayer } from "intlayer";
+        const byLocale = (locale) => getIntlayer("about", locale);
+        const block = () => { return getIntlayer("about"); };
+        export const labels = [byLocale("en").title, block().title];
+        "#,
+        r#"
+        import { getIntlayer } from "intlayer";
+        const byLocale = (locale) => getIntlayer("about", locale);
+        const block = () => { return getIntlayer("about"); };
+        export const labels = [byLocale("en").title, block().title];
+        "#,
+    );
+}
+
+#[test]
+fn reads_the_dictionary_key_of_a_template_literal() {
+    test_rename(
+        r#"
+        import { useIntlayer } from "react-intlayer";
+        const { subtitle } = useIntlayer(`about`);
+        const { list } = useIntlayer(`\x61bout`);
+        "#,
+        r#"
+        import { useIntlayer } from "react-intlayer";
+        const { c: subtitle } = useIntlayer(`about`);
+        const { a: list } = useIntlayer(`\x61bout`);
+        "#,
+    );
+}
+
+#[test]
+fn renames_computed_string_keys_and_leaves_dynamic_ones() {
+    test_rename(
+        r#"
+        import { useIntlayer } from "react-intlayer";
+        const { ["title"]: heading, [name]: other } = useIntlayer("about");
+        "#,
+        r#"
+        import { useIntlayer } from "react-intlayer";
+        const { ["d"]: heading, [name]: other } = useIntlayer("about");
+        "#,
+    );
+}
+
+#[test]
+fn renames_the_content_handed_to_a_runtime_method_callback() {
+    test_rename(
+        r#"
+        import { useIntlayer } from "vanilla-intlayer";
+        const about = useIntlayer("about").onChange((next) => render(next.title));
+        about?.onChange?.(function ({ section: { title } }) { render(title); });
+        about.observe(host).onChange(({ subtitle }) => render(subtitle));
+        other.onChange((event) => render(event.title));
+        render(about.title);
+        "#,
+        r#"
+        import { useIntlayer } from "vanilla-intlayer";
+        const about = useIntlayer("about").onChange((next) => render(next.d));
+        about?.onChange?.(function ({ b: { b: title } }) { render(title); });
+        about.observe(host).onChange(({ c: subtitle }) => render(subtitle));
+        other.onChange((event) => render(event.title));
+        render(about.d);
+        "#,
+    );
+}

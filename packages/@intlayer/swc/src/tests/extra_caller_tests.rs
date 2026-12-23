@@ -189,3 +189,22 @@ fn namespace_less_call_keeps_its_scoped_sibling_unrewritten() {
         "#,
     );
 }
+
+#[test]
+fn extra_caller_option_namespace_with_a_computed_key_is_removed() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config_with_extra_callers("static", vec![use_i18n_caller()]),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useI18n } from "vue-i18n";
+        const t = useI18n({ ["namespace"]: "about", useScope: "global" });
+        "#,
+        r#"
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
+        import { useDictionary as useI18n } from "vue-i18n";
+        const t = useI18n(_5sczV2UpZbQ, { useScope: "global" });
+        "#,
+    );
+}

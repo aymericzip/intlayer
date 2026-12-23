@@ -34,6 +34,14 @@ impl ImportKind {
         }
     }
 
+    /// Import mode `dictionary_mode_map` sets for `dictionary_key`, if any.
+    pub fn override_for(
+        dictionary_mode_map: &BTreeMap<String, String>,
+        dictionary_key: &str,
+    ) -> Option<Self> {
+        Self::from_option(dictionary_mode_map.get(dictionary_key).map(String::as_str))
+    }
+
     /// Suffix appended to the generated import identifier, which also tells the
     /// import-injection step which directory the loader lives in.
     fn ident_suffix(self) -> &'static str {

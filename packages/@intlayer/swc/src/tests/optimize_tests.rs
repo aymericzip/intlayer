@@ -1,7 +1,13 @@
 //! Call-site and import rewriting for the native `useIntlayer` / `getIntlayer`
 //! callers.
 
-use crate::tests::support::{assert_transform, get_config, TestFolder};
+use crate::{
+    tests::support::{
+        assert_transform, field_rename_map_for, get_config, leaf, TestFolder, CAST_DICTIONARY_KEYS,
+    },
+    PluginConfig,
+};
+use std::collections::BTreeMap;
 
 #[test]
 fn static_import() {
@@ -651,6 +657,135 @@ fn use_intlayer_outside_an_async_server_component_body_is_not_awaited() {
             class Reader { content = useIntlayer(_5sczV2UpZbQ); }
             useVueIntlayer(_5sczV2UpZbQ);
         };
+        "#,
+    );
+}
+
+#[test]
+fn use_intlayer_in_an_object_accessor_of_an_async_component_is_not_awaited() {
+    // A getter is not async: an `await` there would be a syntax error.
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("static"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useIntlayer } from "next-intlayer";
+        const Page = async () => ({
+            get content() { return useIntlayer("about"); },
+            set content(value) { useIntlayer("about"); },
+            title: useIntlayer("about"),
+        });
+        "#,
+        r#"
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
+        import { awaitDictionary as _awaitDictionary } from "next-intlayer";
+        import { useDictionary as useIntlayer } from "next-intlayer";
+        const Page = async () => ({
+            get content() { return useIntlayer(_5sczV2UpZbQ); },
+            set content(value) { useIntlayer(_5sczV2UpZbQ); },
+            title: await _awaitDictionary(_5sczV2UpZbQ, "about"),
+        });
+        "#,
+    );
+}
+
+#[test]
+fn get_intlayer_consumed_by_an_optional_then_is_an_async_read() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("dynamic"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { getIntlayer } from "intlayer";
+        getIntlayer("about")?.then(render);
+        getIntlayer("about").then?.(render);
+        await (<any>getIntlayer("about"));
+        "#,
+        r#"
+        import _5sczV2UpZbQ_dyn from "../.intlayer/dynamic_dictionaries/about.mjs";
+        import { getDictionaryAsync as _getDictionaryAsync } from "intlayer";
+        import { getDictionary as getIntlayer } from "intlayer";
+        _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about")?.then(render);
+        _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about").then?.(render);
+        await <any>_getDictionaryAsync(_5sczV2UpZbQ_dyn, "about");
+        "#,
+    );
+}
+
+/// Mirrors `readStaticString` of `@intlayer/babel`: the usage analyser counts
+/// these reads, so the dictionary JSON is renamed for them.
+#[test]
+fn every_cast_of_the_dictionary_key_is_resolved() {
+    for key in CAST_DICTIONARY_KEYS {
+        assert_transform(
+            |_| TestFolder {
+                cfg: PluginConfig {
+                    field_rename_map: field_rename_map_for("about", vec![("title", leaf("a"))]),
+                    ..get_config("static")
+                },
+                filename: "/app/src/page.tsx".to_string(),
+            },
+            &format!(
+                r#"
+                import {{ getIntlayer }} from "intlayer";
+                export const title = getIntlayer({key}).title;
+                "#
+            ),
+            r#"
+            import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
+            import { getDictionary as getIntlayer } from "intlayer";
+            export const title = getIntlayer(_5sczV2UpZbQ).a;
+            "#,
+        );
+    }
+}
+
+#[test]
+fn namespace_and_foreign_imports_are_left_untouched() {
+    let input = r#"
+        import * as intlayer from "react-intlayer";
+        import { useIntlayer } from "./content";
+        import { useLocale } from "react-intlayer";
+        const a = intlayer.useIntlayer("about");
+        const b = useIntlayer("about");
+        "#;
+
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("static"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        input,
+        input,
+    );
+}
+
+#[test]
+fn dictionaries_of_dynamic_and_fetch_modes_share_the_dynamic_helper() {
+    let mut cfg = get_config("static");
+    cfg.dictionary_mode_map = Some(BTreeMap::from([
+        ("about".to_string(), "dynamic".to_string()),
+        ("home".to_string(), "fetch".to_string()),
+    ]));
+
+    assert_transform(
+        |_| TestFolder {
+            cfg,
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useIntlayer } from "react-intlayer";
+        const a = useIntlayer("about");
+        const b = useIntlayer("home");
+        "#,
+        r#"
+        import _9Wz1N8dLIVz_fetch from "../.intlayer/fetch_dictionaries/home.mjs";
+        import _5sczV2UpZbQ_dyn from "../.intlayer/dynamic_dictionaries/about.mjs";
+        import { useDictionaryDynamic as useIntlayer } from "react-intlayer";
+        const a = useIntlayer(_5sczV2UpZbQ_dyn, "about");
+        const b = useIntlayer(_9Wz1N8dLIVz_fetch, "home");
         "#,
     );
 }

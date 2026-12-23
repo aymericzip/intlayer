@@ -3,8 +3,8 @@
 
 use crate::{
     ast::{
-        imported_specifier_name, make_ident, make_ident_arg, make_str, make_string_arg,
-        prop_name_matches, read_static_string, split_namespace,
+        make_ident, make_ident_arg, make_str, make_string_arg, prop_name_matches,
+        read_static_string, split_namespace,
     },
     config::ExtraCallerConfig,
     dictionary_imports::{ImportKind, InjectedImports},
@@ -157,16 +157,12 @@ impl<'a> ExtraCallerContext<'a> {
             return ImportKind::Static;
         }
 
-        ImportKind::from_option(
-            self.dictionary_mode_map
-                .get(dictionary_key)
-                .map(String::as_str),
-        )
-        .filter(|kind| kind.is_dynamic_helper())
-        .unwrap_or(match self.import_mode {
-            ImportKind::Fetch => ImportKind::Fetch,
-            _ => ImportKind::Dynamic,
-        })
+        ImportKind::override_for(self.dictionary_mode_map, dictionary_key)
+            .filter(|kind| kind.is_dynamic_helper())
+            .unwrap_or(match self.import_mode {
+                ImportKind::Fetch => ImportKind::Fetch,
+                _ => ImportKind::Dynamic,
+            })
     }
 
     /// Rewrites an extra-caller call site: the namespace is replaced by (or
@@ -239,12 +235,9 @@ impl<'a> ExtraCallerContext<'a> {
     /// optimize transform knows the import is worth inspecting even though it
     /// is not a native intlayer package.
     pub fn owns_import_source(&self, package_specifier: &str) -> bool {
-        self.extra_callers.iter().any(|extra_caller| {
-            extra_caller
-                .import_sources
-                .iter()
-                .any(|source| source == package_specifier)
-        })
+        self.extra_callers
+            .iter()
+            .any(|extra_caller| extra_caller.is_exported_by(package_specifier))
     }
 
     /// Re-points one import specifier at the dictionary-accepting replacement
@@ -255,26 +248,13 @@ impl<'a> ExtraCallerContext<'a> {
     pub fn rewrite_import_specifier(
         &self,
         named: &mut ImportNamedSpecifier,
-        package_specifier: &str,
         caller_map: &CallerMap,
     ) {
-        let imported_name = imported_specifier_name(named);
-        let local_name = named.local.sym.to_string();
-
-        let is_registered_extra = caller_map
-            .get(&local_name)
-            .is_some_and(|meta| meta.extra_index.is_some());
-        if !is_registered_extra {
-            return;
-        }
-
-        let Some(extra_caller) = self.extra_callers.iter().find(|extra_caller| {
-            extra_caller
-                .import_sources
-                .iter()
-                .any(|source| source == package_specifier)
-                && extra_caller.caller_name == imported_name
-        }) else {
+        let Some(extra_caller) = caller_map
+            .get(named.local.sym.as_ref() as &str)
+            .and_then(|meta| meta.extra_index)
+            .map(|extra_index| &self.extra_callers[extra_index])
+        else {
             return;
         };
 

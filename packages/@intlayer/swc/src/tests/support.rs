@@ -11,13 +11,29 @@ use swc_core::common::DUMMY_SP;
 #[cfg(not(swc_ast_without_ctxt))]
 use swc_core::ecma::ast::{Module, Pass};
 use swc_core::ecma::transforms::testing::{test_transform, Tester};
-use swc_core::ecma::{ast::Program, parser::Syntax, visit::Fold};
+use swc_core::{
+    common::{sync::Lrc, FileName, SourceMap},
+    ecma::{
+        ast::{EsVersion, Program},
+        parser::{parse_file_as_program, Syntax},
+        visit::Fold,
+    },
+};
 
 /// Parser syntax of the fixtures. TypeScript, because the expected output holds
 /// import attributes, which the oldest supported parser rejects by default in
 /// plain ECMAScript.
 pub fn test_syntax() -> Syntax {
     Syntax::Typescript(Default::default())
+}
+
+/// Parses `source` into a module.
+pub fn parse_program(source: &str) -> Program {
+    let source_map: Lrc<SourceMap> = Default::default();
+    let file = source_map.new_source_file(FileName::Anon.into(), source.to_string());
+
+    parse_file_as_program(&file, test_syntax(), EsVersion::latest(), None, &mut vec![])
+        .expect("the fixture should parse")
 }
 
 /// Asserts that `transform` turns `input` into `expected`.
@@ -40,6 +56,18 @@ pub fn assert_transform<P: Fold>(
 ) {
     test_transform(test_syntax(), transform, input, expected, false);
 }
+
+/// The key `"about"` under each cast that keeps its runtime value.
+pub const CAST_DICTIONARY_KEYS: &[&str] = &[
+    r#""about" as any"#,
+    r#""about" as const"#,
+    r#""about" satisfies string"#,
+    r#""about"!"#,
+    r#"<string>"about""#,
+    r#"<const>"about""#,
+    r#"("about")"#,
+    r#"(("about" as any)! satisfies string)"#,
+];
 
 /// Baseline config pointing at a `/app` project, for the given global import mode.
 pub fn get_config(mode: &str) -> PluginConfig {

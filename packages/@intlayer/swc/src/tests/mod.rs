@@ -5,4 +5,5 @@ mod field_rename_tests;
 mod logger_tests;
 mod optimize_tests;
 mod paths_tests;
+mod plugin_input_tests;
 mod support;

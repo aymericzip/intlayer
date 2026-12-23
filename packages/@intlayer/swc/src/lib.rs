@@ -31,7 +31,8 @@
 //!
 //! ## Pipeline
 //!
-//! Each file goes through, in order:
+//! [`plugin_input`] first reads the options, and skips the files importing no
+//! caller. Each other file goes through, in order:
 //!
 //! 1. [`field_rename`] – rewrite content field accesses to their short alias.
 //!    Runs first because it keys off the dictionary key that step 3 erases.
@@ -122,6 +123,7 @@ pub mod logger;
 pub mod optimize;
 pub mod packages;
 pub mod paths;
+pub mod plugin_input;
 pub mod pre_pass;
 
 #[cfg(test)]
@@ -140,11 +142,14 @@ use crate::{
     imports::{inject_dictionary_imports, DictionaryDirs},
     logger::{Logger, TransformSummary},
     optimize::TransformVisitor,
+    paths::is_same_file,
     pre_pass::run_pre_pass,
 };
 use std::collections::HashSet;
 use swc_core::ecma::{ast::Program, visit::VisitMutWith};
 
+#[cfg(feature = "plugin")]
+use crate::plugin_input::read_plugin_config;
 #[cfg(feature = "plugin")]
 use swc_core::plugin::{
     metadata::{TransformPluginMetadataContextKind, TransformPluginProgramMetadata},
@@ -179,10 +184,7 @@ fn resolve_working_filename(
     let Some(matched) = files_list.iter().find_map(|target| {
         let normalized_target = normalize_path(target);
 
-        let is_match = normalized_filename.ends_with(normalized_target.as_ref())
-            || normalized_target.ends_with(normalized_filename.as_ref());
-
-        is_match.then_some(normalized_target)
+        is_same_file(&normalized_filename, &normalized_target).then_some(normalized_target)
     }) else {
         logger.debug(format!("skipping {} (not in filesList)", filename_raw));
         return None;
@@ -266,6 +268,12 @@ pub fn process_transform(
     // Step 2 — discover callers and the file-level dynamic decision.
     let pre_pass = run_pre_pass(&program, &dictionary_mode_map, &cfg.extra_callers);
 
+    // Nothing to rewrite: spare the mutating walk over the whole file.
+    if pre_pass.caller_map.is_empty() {
+        logger.report_file(&filename_raw, &summary, &program);
+        return program;
+    }
+
     // Compat adapters plug in here and nowhere else: with no `extraCallers`
     // configured the context stays `None` and the optimize transform runs the
     // base intlayer rewrite untouched.
@@ -326,17 +334,16 @@ pub fn process_transform(
 #[cfg(feature = "plugin")]
 #[plugin_transform]
 pub fn transform(program: Program, metadata: TransformPluginProgramMetadata) -> Program {
-    let cfg: PluginConfig = match metadata
-        .get_transform_plugin_config()
-        .and_then(|raw| serde_json::from_str::<PluginConfig>(&raw).ok())
-    {
-        Some(config) => config,
-        None => return program,
+    let Some(filename_raw) = metadata.get_context(&TransformPluginMetadataContextKind::Filename)
+    else {
+        return program;
     };
 
-    let filename_raw = match metadata.get_context(&TransformPluginMetadataContextKind::Filename) {
-        Some(filename) => filename,
-        None => return program,
+    let Some(cfg) = metadata
+        .get_transform_plugin_config()
+        .and_then(|raw_config| read_plugin_config(&raw_config, &program, &filename_raw))
+    else {
+        return program;
     };
 
     process_transform(program, cfg, filename_raw)

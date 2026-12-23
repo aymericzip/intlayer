@@ -75,11 +75,7 @@ struct PrePassVisitor<'a> {
 impl PrePassVisitor<'_> {
     /// Per-dictionary import mode override, when one is configured.
     fn dictionary_override(&self, dictionary_key: &str) -> Option<ImportKind> {
-        ImportKind::from_option(
-            self.dictionary_mode_map
-                .get(dictionary_key)
-                .map(String::as_str),
-        )
+        ImportKind::override_for(self.dictionary_mode_map, dictionary_key)
     }
 
     /// Returns `true` when the dictionary is overridden to a per-locale loader.
@@ -162,12 +158,7 @@ fn collect_caller_map(program: &Program, extra_callers: &[ExtraCallerConfig]) ->
         let extra_callers_for_package: Vec<(usize, &str)> = extra_callers
             .iter()
             .enumerate()
-            .filter(|(_, extra_caller)| {
-                extra_caller
-                    .import_sources
-                    .iter()
-                    .any(|source| source == package_specifier)
-            })
+            .filter(|(_, extra_caller)| extra_caller.is_exported_by(package_specifier))
             .map(|(extra_index, extra_caller)| (extra_index, extra_caller.caller_name.as_str()))
             .collect();
 
@@ -250,7 +241,10 @@ pub fn run_pre_pass(
         unresolvable_extra_locals: HashSet::new(),
         caller_map: collect_caller_map(program, extra_callers),
     };
-    program.visit_with(&mut visitor);
+    // Most files of a project import no caller at all.
+    if !visitor.caller_map.is_empty() {
+        program.visit_with(&mut visitor);
+    }
 
     let unresolvable_extra_locals = visitor.unresolvable_extra_locals;
 

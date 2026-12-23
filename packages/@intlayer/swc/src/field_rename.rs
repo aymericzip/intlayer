@@ -31,10 +31,11 @@ use crate::ast::LossyText as _;
 use crate::{
     ast::{
         imported_specifier_name, is_numeric_index_prop, make_ident, make_str,
-        read_member_prop_name, read_static_string, write_member_prop_name,
+        read_member_prop_name, read_prop_name, read_static_string, unwrap_expr, unwrap_expr_mut,
+        write_member_prop_name,
     },
     config::FieldRenameMap,
-    packages::NATIVE_CALLER_NAMES,
+    packages::{CHAINABLE_RUNTIME_METHOD_NAMES, NATIVE_CALLER_NAMES},
 };
 use std::collections::{BTreeMap, HashMap, HashSet};
 use swc_core::ecma::{
@@ -102,14 +103,7 @@ impl<'a> FieldRenameContext<'a> {
     /// Rename table of the value `expr` evaluates to, resolved through caller
     /// calls, known bindings and member chains — without mutating anything.
     fn resolve_value_map(&self, expr: &Expr) -> Option<&'a FieldRenameMap> {
-        match expr {
-            Expr::Paren(paren) => self.resolve_value_map(&paren.expr),
-            Expr::TsAs(ts_as) => self.resolve_value_map(&ts_as.expr),
-            Expr::TsNonNull(ts_non_null) => self.resolve_value_map(&ts_non_null.expr),
-            Expr::TsSatisfies(ts_satisfies) => self.resolve_value_map(&ts_satisfies.expr),
-            Expr::TsTypeAssertion(ts_type_assertion) => {
-                self.resolve_value_map(&ts_type_assertion.expr)
-            }
+        match unwrap_expr(expr) {
             // `await getIntlayer('key')` resolves to the content the call
             // returns, so the await is transparent to the rename walk.
             Expr::Await(await_expr) => self.resolve_value_map(&await_expr.arg),
@@ -118,10 +112,38 @@ impl<'a> FieldRenameContext<'a> {
             Expr::Member(member) => self.resolve_member_map(member),
             Expr::OptChain(opt_chain) => match &*opt_chain.base {
                 OptChainBase::Member(member) => self.resolve_member_map(member),
-                OptChainBase::Call(opt_call) => self.resolve_accessor_call_map(&opt_call.callee),
+                OptChainBase::Call(opt_call) => self.resolve_callee_map(&opt_call.callee),
                 #[cfg(swc_ast_unknown)]
                 _ => unsupported_ast_node("OptChainBase"),
             },
+            _ => None,
+        }
+    }
+
+    /// Rename table of the content an accessor returns: the arrow function of
+    /// `const content = () => getIntlayer('key')`, which the compiler injects at
+    /// module scope and components read as `content().field`.
+    fn resolve_accessor_function_map(&self, expr: &Expr) -> Option<&'a FieldRenameMap> {
+        let Expr::Arrow(arrow) = unwrap_expr(expr) else {
+            return None;
+        };
+        if !arrow.params.is_empty() {
+            return None;
+        }
+
+        // The older builds predate the `ArrowFunctionBody` name.
+        #[allow(deprecated)]
+        let BlockStmtOrExpr::Expr(returned) = &*arrow.body
+        else {
+            return None;
+        };
+        let returned = match unwrap_expr(returned) {
+            Expr::Await(await_expr) => unwrap_expr(&await_expr.arg),
+            other => other,
+        };
+
+        match returned {
+            Expr::Call(call) => self.root_map_for_caller_call(call),
             _ => None,
         }
     }
@@ -133,17 +155,37 @@ impl<'a> FieldRenameContext<'a> {
             return Some(root_map);
         }
         match &call.callee {
-            Callee::Expr(callee) => self.resolve_accessor_call_map(callee),
+            Callee::Expr(callee) => self.resolve_callee_map(callee),
             _ => None,
         }
     }
 
-    /// Rename table of `binding()` when `binding` itself holds a renamed value.
-    fn resolve_accessor_call_map(&self, callee: &Expr) -> Option<&'a FieldRenameMap> {
+    /// Rename table of `binding()` when `binding` itself holds a renamed value,
+    /// or of `content.onChange(cb)`, which returns `content`.
+    fn resolve_callee_map(&self, callee: &Expr) -> Option<&'a FieldRenameMap> {
         match callee {
             Expr::Ident(ident) => self.bindings.get(&ident.to_id()).copied(),
-            _ => None,
+            _ => self.resolve_runtime_method_map(callee),
         }
+    }
+
+    /// Rename table of the content a runtime method (see
+    /// [`CHAINABLE_RUNTIME_METHOD_NAMES`]) is called on.
+    fn resolve_runtime_method_map(&self, callee: &Expr) -> Option<&'a FieldRenameMap> {
+        let member = match callee {
+            Expr::Member(member) => member,
+            Expr::OptChain(opt_chain) => match &*opt_chain.base {
+                OptChainBase::Member(member) => member,
+                _ => return None,
+            },
+            _ => return None,
+        };
+        let method_name = read_member_prop_name(&member.prop)?;
+
+        CHAINABLE_RUNTIME_METHOD_NAMES
+            .contains(&method_name.as_str())
+            .then(|| self.resolve_value_map(&member.obj))
+            .flatten()
     }
 
     /// Rename table of a member access, using the **original** field names.
@@ -232,7 +274,7 @@ impl<'a> BindingCollector<'a, '_> {
                 }
                 // `{ field: local }` / `{ field: { nested } }` / `{ field: local = fallback }`
                 ObjectPatProp::KeyValue(key_value_prop) => {
-                    let Some(field_name) = read_pattern_key_name(&key_value_prop.key) else {
+                    let Some(field_name) = read_prop_name(&key_value_prop.key) else {
                         continue;
                     };
                     let Some(entry) = rename_map.get(&field_name) else {
@@ -262,9 +304,40 @@ impl<'a> BindingCollector<'a, '_> {
             _ => {}
         }
     }
+
+    /// Registers the parameter through which the inline callbacks of a runtime
+    /// method (`content.onChange((next) => …)`) receive the content.
+    fn collect_runtime_callbacks(&mut self, callee: &Expr, args: &[ExprOrSpread]) {
+        let Some(rename_map) = self.context.resolve_runtime_method_map(callee) else {
+            return;
+        };
+
+        for argument in args {
+            let parameter = match &*argument.expr {
+                Expr::Arrow(arrow) => arrow.params.first(),
+                Expr::Fn(function) => function.function.params.first().map(|param| &param.pat),
+                _ => None,
+            };
+            if let Some(parameter) = parameter {
+                self.collect_pattern_target(parameter, rename_map);
+            }
+        }
+    }
 }
 
 impl Visit for BindingCollector<'_, '_> {
+    fn visit_call_expr(&mut self, call: &CallExpr) {
+        if let Callee::Expr(callee) = &call.callee {
+            self.collect_runtime_callbacks(callee, &call.args);
+        }
+        call.visit_children_with(self);
+    }
+
+    fn visit_opt_call(&mut self, call: &OptCall) {
+        self.collect_runtime_callbacks(&call.callee, &call.args);
+        call.visit_children_with(self);
+    }
+
     fn visit_var_declarator(&mut self, declarator: &VarDeclarator) {
         declarator.visit_children_with(self);
 
@@ -282,15 +355,24 @@ impl Visit for BindingCollector<'_, '_> {
             return;
         }
 
-        let Some(rename_map) = self.context.resolve_value_map(init) else {
-            return;
-        };
-
         match &declarator.name {
             // `const about = useIntlayer('about')` / `const section = about.section`
-            Pat::Ident(binding) => self.register(binding.id.to_id(), rename_map),
+            // / `const about = () => getIntlayer('about')`
+            Pat::Ident(binding) => {
+                if let Some(rename_map) = self
+                    .context
+                    .resolve_value_map(init)
+                    .or_else(|| self.context.resolve_accessor_function_map(init))
+                {
+                    self.register(binding.id.to_id(), rename_map);
+                }
+            }
             // `const { title } = useIntlayer('about')`
-            Pat::Object(pattern) => self.collect_object_pattern(pattern, rename_map),
+            Pat::Object(pattern) => {
+                if let Some(rename_map) = self.context.resolve_value_map(init) {
+                    self.collect_object_pattern(pattern, rename_map);
+                }
+            }
             _ => {}
         }
     }
@@ -311,20 +393,11 @@ impl<'a> FieldRenameVisitor<'a> {
     /// Renames every level of the member chain rooted at `expr` and returns the
     /// rename table of the value the chain evaluates to.
     fn rename_chain(&mut self, expr: &mut Expr) -> Option<&'a FieldRenameMap> {
-        match expr {
-            Expr::Paren(paren) => self.rename_chain(&mut paren.expr),
-            Expr::TsAs(ts_as) => self.rename_chain(&mut ts_as.expr),
-            Expr::TsNonNull(ts_non_null) => self.rename_chain(&mut ts_non_null.expr),
-            Expr::TsSatisfies(ts_satisfies) => self.rename_chain(&mut ts_satisfies.expr),
-            Expr::TsTypeAssertion(ts_type_assertion) => {
-                self.rename_chain(&mut ts_type_assertion.expr)
-            }
+        match unwrap_expr_mut(expr) {
             Expr::Member(member) => self.rename_member(member),
             Expr::OptChain(opt_chain) => match &mut *opt_chain.base {
                 OptChainBase::Member(member) => self.rename_member(member),
-                OptChainBase::Call(opt_call) => {
-                    self.context.resolve_accessor_call_map(&opt_call.callee)
-                }
+                OptChainBase::Call(opt_call) => self.context.resolve_callee_map(&opt_call.callee),
                 #[cfg(swc_ast_unknown)]
                 _ => unsupported_ast_node("OptChainBase"),
             },
@@ -352,14 +425,7 @@ impl<'a> FieldRenameVisitor<'a> {
     /// Visits the sub-expressions a member chain contains without re-entering
     /// the chain itself, which [`Self::rename_chain`] has already handled.
     fn visit_chain_children(&mut self, expr: &mut Expr) {
-        match expr {
-            Expr::Paren(paren) => self.visit_chain_children(&mut paren.expr),
-            Expr::TsAs(ts_as) => self.visit_chain_children(&mut ts_as.expr),
-            Expr::TsNonNull(ts_non_null) => self.visit_chain_children(&mut ts_non_null.expr),
-            Expr::TsSatisfies(ts_satisfies) => self.visit_chain_children(&mut ts_satisfies.expr),
-            Expr::TsTypeAssertion(ts_type_assertion) => {
-                self.visit_chain_children(&mut ts_type_assertion.expr)
-            }
+        match unwrap_expr_mut(expr) {
             Expr::Member(member) => {
                 if let MemberProp::Computed(computed) = &mut member.prop {
                     computed.expr.visit_mut_with(self);
@@ -411,7 +477,7 @@ impl<'a> FieldRenameVisitor<'a> {
                 }
                 // `{ field: local }` → `{ a: local }`
                 ObjectPatProp::KeyValue(key_value_prop) => {
-                    let Some(field_name) = read_pattern_key_name(&key_value_prop.key) else {
+                    let Some(field_name) = read_prop_name(&key_value_prop.key) else {
                         continue;
                     };
                     let Some(entry) = rename_map.get(&field_name) else {
@@ -439,9 +505,44 @@ impl<'a> FieldRenameVisitor<'a> {
             }
         }
     }
+
+    /// Renames the content destructured in the parameter list of a runtime
+    /// method callback (`content.onChange(({ title }) => …)`).
+    fn rename_runtime_callbacks(&mut self, callee: &Expr, args: &mut [ExprOrSpread]) {
+        let Some(rename_map) = self.context.resolve_runtime_method_map(callee) else {
+            return;
+        };
+
+        for argument in args {
+            let parameter = match &mut *argument.expr {
+                Expr::Arrow(arrow) => arrow.params.first_mut(),
+                Expr::Fn(function) => function
+                    .function
+                    .params
+                    .first_mut()
+                    .map(|param| &mut param.pat),
+                _ => None,
+            };
+            if let Some(Pat::Object(pattern)) = parameter {
+                self.rename_object_pattern(pattern, rename_map);
+            }
+        }
+    }
 }
 
 impl VisitMut for FieldRenameVisitor<'_> {
+    fn visit_mut_call_expr(&mut self, call: &mut CallExpr) {
+        if let Callee::Expr(callee) = &call.callee {
+            self.rename_runtime_callbacks(callee, &mut call.args);
+        }
+        call.visit_mut_children_with(self);
+    }
+
+    fn visit_mut_opt_call(&mut self, call: &mut OptCall) {
+        self.rename_runtime_callbacks(&call.callee, &mut call.args);
+        call.visit_mut_children_with(self);
+    }
+
     fn visit_mut_expr(&mut self, expr: &mut Expr) {
         if is_member_chain(expr) {
             self.rename_chain(expr);
@@ -497,13 +598,8 @@ impl VisitMut for FieldRenameVisitor<'_> {
 /// `Promise.allSettled` is excluded on purpose: it wraps each value in
 /// `{ status, value }`.
 fn promise_all_elements(expr: &Expr) -> Option<&Vec<Option<ExprOrSpread>>> {
-    match expr {
-        Expr::Paren(paren) => promise_all_elements(&paren.expr),
+    match unwrap_expr(expr) {
         Expr::Await(await_expr) => promise_all_elements(&await_expr.arg),
-        Expr::TsAs(ts_as) => promise_all_elements(&ts_as.expr),
-        Expr::TsNonNull(ts_non_null) => promise_all_elements(&ts_non_null.expr),
-        Expr::TsSatisfies(ts_satisfies) => promise_all_elements(&ts_satisfies.expr),
-        Expr::TsTypeAssertion(ts_type_assertion) => promise_all_elements(&ts_type_assertion.expr),
         Expr::Call(call) => {
             let Callee::Expr(callee) = &call.callee else {
                 return None;
@@ -532,30 +628,10 @@ fn promise_all_elements(expr: &Expr) -> Option<&Vec<Option<ExprOrSpread>>> {
 /// Whether the expression is a (possibly optional) member access chain that
 /// [`FieldRenameVisitor::rename_chain`] handles as a whole.
 fn is_member_chain(expr: &Expr) -> bool {
-    match expr {
+    match unwrap_expr(expr) {
         Expr::Member(_) => true,
         Expr::OptChain(opt_chain) => matches!(&*opt_chain.base, OptChainBase::Member(_)),
-        Expr::Paren(paren) => is_member_chain(&paren.expr),
-        Expr::TsAs(ts_as) => is_member_chain(&ts_as.expr),
-        Expr::TsNonNull(ts_non_null) => is_member_chain(&ts_non_null.expr),
-        Expr::TsSatisfies(ts_satisfies) => is_member_chain(&ts_satisfies.expr),
-        Expr::TsTypeAssertion(ts_type_assertion) => is_member_chain(&ts_type_assertion.expr),
         _ => false,
-    }
-}
-
-/// Reads the statically-known key of a destructuring property, including the
-/// `{ ['field']: local }` computed-string form. Dynamic computed keys return
-/// `None` and are left untouched.
-fn read_pattern_key_name(key: &PropName) -> Option<String> {
-    match key {
-        PropName::Ident(ident) => Some(ident.sym.to_string()),
-        PropName::Str(string_key) => Some(string_key.value.to_string_lossy().into_owned()),
-        PropName::Computed(computed) => match &*computed.expr {
-            Expr::Lit(Lit::Str(Str { value, .. })) => Some(value.to_string_lossy().into_owned()),
-            _ => None,
-        },
-        _ => None,
     }
 }
 
