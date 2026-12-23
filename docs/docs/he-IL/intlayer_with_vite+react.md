@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "בינאום (i18n) ב-Vite + React - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-React: תוכן מוגדר טיפוסית לכל רכיב, בורר שפות, נתיבים מותאמים לשפה וחבילות מותאמות לכל שפה."
@@ -669,13 +669,6 @@ const LocaleSwitcher: FC = () => {
 > - [המאפיין `lang`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)
 > - [המאפיין `dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)
 > - [המאפיין `aria-current`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
-
-- [ה-Hook `useLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useLocale.md)
-- [הפונקציה `getLocaleName`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocaleName.md)
-- [הפונקציה `getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedUrl.md)
-- [הפונקציה `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getHTMLTextDir.md)
-
-להלן **שלב 10** המעודכן, עם הסברים נוספים ודוגמאות קוד משופרות:
 
 </Step>
 <Step number={10} title="עדכון מאפייני שפה וכיוון ב-HTML" isOptional={true}>

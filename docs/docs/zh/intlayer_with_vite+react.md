@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Vite + React i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 React 应用中配置 Intlayer：按组件的类型化内容、语言切换器、本地化路由和按语言拆分的包。"
@@ -669,13 +669,6 @@ const LocaleSwitcher: FC = () => {
 > - [`lang` 属性](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)
 > - [`dir` 属性](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)
 > - [`aria-current` 属性](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
-
-- [`useLocale` Hook](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useLocale.md)
-- [`getLocaleName` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getLocaleName.md)
-- [`getLocalizedUrl` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getLocalizedUrl.md)
-- [`getHTMLTextDir` 函数](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getHTMLTextDir.md)
-
-以下是更新的 **步骤 10**，包含添加的解释和精炼的代码示例：
 
 </Step>
 <Step number={10} title="切换 HTML 语言和方向属性" isOptional={true}>

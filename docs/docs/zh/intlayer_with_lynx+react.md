@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 3
 title: "Lynx + React i18n - 翻译你的应用的完整指南"
 description: "在 Lynx 和 React 移动应用中配置 Intlayer：按组件的类型化内容、设备语言检测和语言切换器。"
@@ -508,5 +508,3 @@ Intlayer 在一个隐藏文件夹中生成类型定义（默认是 `.intlayer`�
 - [Intlayer 可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
-
----

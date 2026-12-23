@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "בינאום Vite + Preact (i18n) - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer באפליקציית Vite ו-Preact: תוכן מוקלד לפי רכיב, בורר שפות, נתיבים מותאמים לשפה וחבילות קטנות."
@@ -708,13 +708,6 @@ export default LocaleSwitcher;
 > - [המאפיין `dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)
 > - [המאפיין `aria-current`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
 > - [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)
-
-- [ה-hook‏ `useLocale`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useLocale.md)
-- [הפונקציה `getLocaleName`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocaleName.md)
-- [הפונקציה `getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getLocalizedUrl.md)
-- [הפונקציה `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getHTMLTextDir.md)
-
-להלן **שלב 10** המעודכן, עם הסברים נוספים ודוגמאות קוד משופרות:
 
 </Step>
 <Step number={10} title="החלפת מאפייני השפה והכיווניות ב-HTML" isOptional={true}>

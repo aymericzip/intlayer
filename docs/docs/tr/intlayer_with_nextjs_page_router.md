@@ -496,7 +496,6 @@ export const ComponentExample: FC = () => {
 ```
 
 > Çevirileri `string` niteliklerinde kullanmak istediğinizde (örneğin `alt`, `title`, `href`, `aria-label`), fonksiyonun
-
 > değerini şu şekilde çağırın:
 
 > ```tsx

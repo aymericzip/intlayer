@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 3
 title: "Lynx + React i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Lynx और React मोबाइल ऐप में Intlayer सेट करें: प्रति कंपोनेंट टाइप्ड कंटेंट, डिवाइस भाषा पहचान और भाषा स्विचर।"
@@ -515,5 +515,3 @@ Intlayer के साथ अपने विकास अनुभव को �
 - [Intlayer विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)
-
----

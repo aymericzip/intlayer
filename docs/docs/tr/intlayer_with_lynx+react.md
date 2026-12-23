@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 3
 title: "Lynx + React i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Lynx ve React mobil uygulamasında Intlayer kurulumu: bileşen başına tipli içerik, cihaz dilini algılama ve dil seçici."
@@ -500,5 +500,3 @@ Uzantının nasıl kullanılacağı hakkında daha fazla detay için [Intlayer V
 - [Intlayer Görsel Düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
-
----

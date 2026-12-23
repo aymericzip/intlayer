@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Vite + React i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite और React ऐप में Intlayer सेट करें: प्रति कंपोनेंट टाइप्ड कंटेंट, भाषा स्विचर, स्थानीयकृत रूट और प्रति लोकेल बंडल।"
@@ -667,13 +667,6 @@ const LocaleSwitcher: FC = () => {
 > - [`lang` एट्रिब्यूट](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang)
 > - [`dir` एट्रिब्यूट](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir)
 > - [`aria-current` एट्रिब्यूट](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-current)
-
-- [`useLocale` हुक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/react-intlayer/useLocale.md)
-- [`getLocaleName` हुक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getLocaleName.md)
-- [`getLocalizedUrl` हुक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getLocalizedUrl.md)
-- [`getHTMLTextDir` हुक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getHTMLTextDir.md)
-
-नीचे अपडेट किया गया **चरण 10** है जिसमें अतिरिक्त व्याख्याएँ और परिष्कृत कोड उदाहरण शामिल हैं:
 
 </Step>
 <Step number={10} title="HTML भाषा और दिशा एट्रिब्यूट्स को स्विच करें" isOptional={true}>

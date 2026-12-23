@@ -498,7 +498,6 @@ export const ComponentExample: FC = () => {
 ```
 
 > Khi sử dụng bản dịch trong các thuộc tính `string` (ví dụ: `alt`, `title`, `href`, `aria-label`), hãy gọi
-
 > giá trị của hàm như sau:
 
 > ```tsx

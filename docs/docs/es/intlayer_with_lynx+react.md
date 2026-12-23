@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-09
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 3
 title: "Lynx + React i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en una app móvil Lynx y React: contenido tipado por componente, detección de la locale del dispositivo y selector de idioma."
@@ -499,5 +499,3 @@ Para más detalles sobre cómo usar la extensión, consulta la [documentación d
 - [Intlayer Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 - [CLI de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md)
-
----

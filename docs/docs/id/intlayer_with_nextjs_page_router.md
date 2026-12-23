@@ -498,7 +498,6 @@ export const ComponentExample: FC = () => {
 ```
 
 > Saat menggunakan terjemahan dalam atribut `string` (misalnya, `alt`, `title`, `href`, `aria-label`), panggil
-
 > nilai fungsi sebagai berikut:
 
 > ```tsx

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "Vite + React i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в приложении Vite и React: типизированный контент по компонентам, переключатель языка, локализованные маршруты и бандлы по локалям."
@@ -657,13 +657,6 @@ const LocaleSwitcher: FC = () => {
 > - [`lang` атрибут](https://developer.mozilla.org/ru/docs/Web/HTML/Global_attributes/lang)
 > - [`dir` атрибут](https://developer.mozilla.org/ru/docs/Web/HTML/Global_attributes/dir)
 > - [`aria-current` атрибут](https://developer.mozilla.org/ru/docs/Web/Accessibility/ARIA/Attributes/aria-current)
-
-- [`useLocale` хук](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/react-intlayer/useLocale.md)
-- [`getLocaleName` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocaleName.md)
-- [`getLocalizedUrl` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getLocalizedUrl.md)
-- [`getHTMLTextDir` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getHTMLTextDir.md)
-
-Ниже приведён обновлённый **Шаг 10** с дополнительными объяснениями и уточнёнными примерами кода:
 
 </Step>
 <Step number={10} title="Переключение атрибутов языка и направления в теге HTML" isOptional={true}>

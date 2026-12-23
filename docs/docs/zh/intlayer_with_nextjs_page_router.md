@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Next.js Pages Router i18n：完整翻译指南"
 description: "在 Next.js Pages Router 中配置 Intlayer：使用 getStaticPaths 的本地化路由、翻译后的页面和组件、hreflang 与站点地图。"
@@ -492,7 +492,6 @@ export const ComponentExample: FC = () => {
 ```
 
 > 当在 `string` 属性中使用翻译（例如 `alt`、`title`、`href`、`aria-label`）时，调用
-
 > 函数的值如下：
 
 > ```tsx

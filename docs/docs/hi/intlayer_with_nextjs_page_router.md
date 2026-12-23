@@ -494,7 +494,6 @@ export const ComponentExample: FC = () => {
 ```
 
 > जब आप `string` विशेषताओं (जैसे, `alt`, `title`, `href`, `aria-label`) में अनुवाद का उपयोग करते हैं, तो
-
 > फ़ंक्शन के मान को इस प्रकार कॉल करें:
 
 > ```tsx

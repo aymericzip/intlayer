@@ -497,7 +497,6 @@ export const ComponentExample: FC = () => {
 ```
 
 > عند استخدام الترجمات في خصائص `string` (مثل `alt`، `title`، `href`، `aria-label`)، استدعِ
-
 > قيمة الدالة كما يلي:
 
 > ```tsx

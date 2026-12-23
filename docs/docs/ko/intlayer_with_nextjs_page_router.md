@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Next.js Pages Router i18n: 완벽한 번역 가이드"
 description: "Next.js Pages Router에 Intlayer 설정: getStaticPaths로 현지화된 라우트, 번역된 페이지와 컴포넌트, hreflang과 사이트맵."
@@ -495,8 +495,6 @@ export const ComponentExample: FC = () => {
 ```
 
 > `string` 속성(예: `alt`, `title`, `href`, `aria-label`)에서 번역을 사용할 때는 다음과 같이 함수 값을 호출하세요:
-
-> 함수의 값은 다음과 같습니다:
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />

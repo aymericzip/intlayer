@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "i18n in Next.js Pages Router: guida completa alla traduzione"
 description: "Configura Intlayer nel Pages Router di Next.js: route localizzate con getStaticPaths, pagine e componenti tradotti, hreflang e sitemap."
@@ -494,7 +494,6 @@ export const ComponentExample: FC = () => {
 ```
 
 > Quando usi traduzioni in attributi di tipo `string` (ad esempio, `alt`, `title`, `href`, `aria-label`), chiama
-
 > il valore della funzione come segue:
 
 > ```tsx
