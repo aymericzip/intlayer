@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import http from 'node:http';
 import { URL } from 'node:url';
 import { getIntlayerAPIProxy } from '@intlayer/api';
@@ -235,6 +236,9 @@ export const login = async (options: LoginOptions = {}) => {
 
   const studioUrl = options.studioUrl ?? configuration.studio.url;
 
+  // Sent back by the login page: proves the callback answers this login
+  const state = randomBytes(16).toString('hex');
+
   return new Promise<void>((resolve) => {
     /**
      * Sends the success page, then shuts the callback server down. Open
@@ -275,6 +279,14 @@ export const login = async (options: LoginOptions = {}) => {
       }
 
       if (url.pathname === '/callback') {
+        // Any web page can call this port: without the check, it could bind
+        // the project to the access key of someone else
+        if (url.searchParams.get('state') !== state) {
+          res.writeHead(400, { 'Content-Type': 'text/plain' });
+          res.end('Invalid state');
+          return;
+        }
+
         const sessionToken = url.searchParams.get('sessionToken');
         const sessionExpiresAt = url.searchParams.get('expiresAt');
         const clientId = url.searchParams.get('clientId');
@@ -448,7 +460,6 @@ export const login = async (options: LoginOptions = {}) => {
     server.listen(0, () => {
       const address = server.address();
       const port = typeof address === 'object' && address ? address.port : 0;
-      const state = Math.random().toString(36).substring(7);
 
       const websiteUrl =
         studioUrl ?? process.env.INTLAYER_SITE_URL ?? 'http://localhost:3000';
