@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const mockConfig = vi.hoisted(() => ({
@@ -39,8 +38,7 @@ const getMarkdownNode = (key: string): any =>
         key,
         content: {
           body: {
-            nodeType: NodeTypes.MARKDOWN,
-            [NodeTypes.MARKDOWN]: '---\ntitle: Hello\n---\n# Body',
+            $md: '---\ntitle: Hello\n---\n# Body',
           },
         },
       } as any,

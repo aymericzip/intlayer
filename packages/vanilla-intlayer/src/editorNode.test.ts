@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: true },
@@ -22,10 +21,9 @@ const getContent = (): any =>
       key: 'editor-node',
       content: {
         title: 'Fish & <Chips>',
-        body: { nodeType: NodeTypes.MARKDOWN, [NodeTypes.MARKDOWN]: '# Hi' },
+        body: { $md: '# Hi' },
         notice: {
-          nodeType: NodeTypes.HTML,
-          [NodeTypes.HTML]: '<p>Hi <strong>there</strong></p>',
+          $html: '<p>Hi <strong>there</strong></p>',
         },
       },
     } as any,

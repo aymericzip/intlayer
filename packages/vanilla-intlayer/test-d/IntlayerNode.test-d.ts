@@ -13,8 +13,7 @@ it('types the locales of a field as one editable node', () => {
     key: 'leaf',
     content: {
       title: {
-        nodeType: 'translation',
-        translation: { en: 'Create', fr: 'Créer' },
+        $t: { en: 'Create', fr: 'Créer' },
       },
     },
   } as const);
@@ -28,8 +27,7 @@ it('merges locale records sharing the same text fields', () => {
   const { createAccessKey } = getDictionary({
     key: 'record',
     content: {
-      nodeType: 'translation',
-      translation: {
+      $t: {
         en: { createAccessKey: { label: 'Click to create', text: 'Create' } },
         fr: { createAccessKey: { label: 'Cliquer pour créer', text: 'Créer' } },
       },
@@ -46,8 +44,7 @@ it('keeps locale records with different fields apart', () => {
   const { action } = getDictionary({
     key: 'mixed',
     content: {
-      nodeType: 'translation',
-      translation: {
+      $t: {
         en: { action: { label: 'Create' } },
         fr: { action: { text: 'Créer' } },
       },
@@ -64,8 +61,8 @@ it('types the value and the use() result of markdown and HTML nodes', () => {
   const { body, notice } = getDictionary({
     key: 'rich',
     content: {
-      body: { nodeType: 'markdown', markdown: '# Hi' },
-      notice: { nodeType: 'html', html: '<p>Hi</p>' },
+      body: { $md: '# Hi' },
+      notice: { $html: '<p>Hi</p>' },
     },
   } as const);
 
@@ -92,14 +89,12 @@ it('types the metadata of a markdown node apart from its tags', () => {
     key: 'markdown-metadata',
     content: {
       withMetadata: {
-        nodeType: 'markdown',
-        markdown: '---\ntitle: Hi\n---\n# Body',
-        metadata: { title: 'Hi' },
+        $md: '---\ntitle: Hi\n---\n# Body',
+        $metadata: { title: 'Hi' },
       },
       withTags: {
-        nodeType: 'markdown',
-        markdown: '<Badge>new</Badge>',
-        tags: ['Badge'],
+        $md: '<Badge>new</Badge>',
+        $tags: ['Badge'],
       },
     },
   } as const);

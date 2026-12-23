@@ -19,7 +19,7 @@ import type {
   LocalesValues,
   ResolvedEditor,
 } from '@intlayer/types/module_augmentation';
-import type { NodeType } from '@intlayer/types/nodeType';
+import type { NodeAttributeKeys, NodeKey } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { type ComponentChildren, Fragment, h, type VNode } from 'preact';
 import { reportExposure } from './analytics/exposureSink';
@@ -51,7 +51,7 @@ export type IntlayerNodeCond<T> = ResolvedEditor<
     : IntlayerNode<Extract<T, number | string>>
 >;
 
-/** Translation plugin. Replaces node with a locale string if nodeType = Translation. */
+/** Intlayer node plugin. Wraps every text leaf in an `IntlayerNode`. */
 export const intlayerNodePlugins: Plugins = {
   id: 'intlayer-node-plugin',
   canHandle: (node) =>
@@ -106,7 +106,7 @@ export type PreactNodeCond<T> = T extends {
   ? VNode
   : never;
 
-/** Translation plugin. Replaces node with a locale string if nodeType = Translation. */
+/** Preact node plugin. Renders the Preact elements held by the content. */
 export const preactNodePlugins: Plugins =
   process.env.INTLAYER_NODE_TYPE_PREACT_NODE === 'false'
     ? fallbackPlugin
@@ -153,11 +153,11 @@ export const preactNodePlugins: Plugins =
  * INSERTION PLUGIN
  * --------------------------------------------- */
 
-export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.INSERTION]: infer I; // Accept strings OR nested nodes like enumerations
-  fields: readonly (infer F)[]; // Infer the exact string literals in the array
-}
+export type InsertionCond<T, _S, L extends LocalesValues> = T extends Record<
+  NodeKey<typeof NodeTypes.INSERTION>,
+  infer I
+> &
+  Record<NodeAttributeKeys['fields'], readonly (infer F)[]>
   ? <V extends { [K in Extract<F, string>]: string | number | VNode }>(
       values: V
     ) => I extends string
@@ -299,11 +299,11 @@ export const markdownStringPlugin: Plugins =
         },
       };
 
-export type MarkdownCond<T> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.MARKDOWN]: infer M;
-  tags?: infer U;
-  metadata?: infer V;
+export type MarkdownCond<T> = T extends Record<
+  NodeKey<typeof NodeTypes.MARKDOWN>,
+  infer M
+> & { [Key in NodeAttributeKeys['tags']]?: infer U } & {
+  [Key in NodeAttributeKeys['metadata']]?: infer V;
 }
   ? IntlayerNode<
       M,
@@ -319,8 +319,7 @@ export const markdownPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'markdown-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.MARKDOWN,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.MARKDOWN),
         transform: (node: MarkdownContent, props, deepTransformNode) => {
           const newKeyPath: KeyPath[] = [
             ...props.keyPath,
@@ -329,7 +328,7 @@ export const markdownPlugin: Plugins =
             },
           ];
 
-          const children = node[NodeTypes.MARKDOWN];
+          const children = NodeTypes.getNodeContent(node, NodeTypes.MARKDOWN);
 
           return deepTransformNode(children, {
             ...props,
@@ -344,11 +343,10 @@ export const markdownPlugin: Plugins =
  * HTML PLUGIN
  * --------------------------------------------- */
 
-export type HTMLPluginCond<T> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.HTML]: infer I;
-  tags?: infer U;
-}
+export type HTMLPluginCond<T> = T extends Record<
+  NodeKey<typeof NodeTypes.HTML>,
+  infer I
+> & { [Key in NodeAttributeKeys['tags']]?: infer U }
   ? IntlayerNode<
       I,
       {
@@ -363,11 +361,9 @@ export const htmlPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'html-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.HTML,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.HTML),
         transform: (node: HTMLContent<string>, props) => {
-          const html = node[NodeTypes.HTML];
-          const _tags = node.tags ?? [];
+          const html = NodeTypes.getNodeContent(node, NodeTypes.HTML);
           // `children` is dropped deliberately: `HTMLRenderer` resolves its
           // content as `children || html`, so forwarding the raw node here would
           // shadow the HTML string and render nothing.

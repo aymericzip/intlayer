@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },
@@ -45,7 +44,7 @@ const getMarkdownNode = (key: string): any =>
       {
         key,
         content: {
-          body: { nodeType: NodeTypes.MARKDOWN, [NodeTypes.MARKDOWN]: source },
+          body: { $md: source },
         },
       } as any,
       'en'

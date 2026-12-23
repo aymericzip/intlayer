@@ -1,7 +1,6 @@
 // @vitest-environment node
 
 import { describe, expect, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import type { APIContext } from 'astro';
 import {
   getIntlayerLocals,
@@ -16,8 +15,7 @@ const greetingDictionary = {
   key: 'greeting',
   content: {
     title: {
-      nodeType: NodeTypes.TRANSLATION,
-      [NodeTypes.TRANSLATION]: { en: 'Hello', fr: 'Bonjour' },
+      $t: { en: 'Hello', fr: 'Bonjour' },
     },
   },
 } as const;

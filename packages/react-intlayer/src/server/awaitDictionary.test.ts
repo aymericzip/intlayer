@@ -22,8 +22,7 @@ const bundledDictionary: Dictionary = {
   key: 'app',
   content: {
     title: {
-      nodeType: 'translation',
-      translation: { en: 'title en', fr: 'title fr' },
+      $t: { en: 'title en', fr: 'title fr' },
     },
   },
 };

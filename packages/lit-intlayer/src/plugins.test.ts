@@ -24,7 +24,7 @@ const nodeProps = { dictionaryKey: 'card', keyPath: [], plugins: [] };
 
 const transformHTML = (source: string): RenderedNode =>
   (htmlPlugin as Plugins).transform(
-    { nodeType: 'html', html: source },
+    { $html: source },
     nodeProps,
     (value: unknown) => value
   ) as RenderedNode;

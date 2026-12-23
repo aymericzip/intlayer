@@ -22,7 +22,7 @@ import type {
   LocalesValues,
   ResolvedEditor,
 } from '@intlayer/types/module_augmentation';
-import type { NodeType } from '@intlayer/types/nodeType';
+import type { NodeAttributeKeys, NodeKey } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { reportExposure } from './analytics/exposureSink';
 import { ContentSelectorWrapperComponent } from './editor/ContentSelector.component';
@@ -134,7 +134,7 @@ export type IntlayerNodeCond<T> = ResolvedEditor<
 
 export type { IntlayerNode };
 
-/** Translation plugin. Replaces node with a locale string if nodeType = Translation. */
+/** Intlayer node plugin. Wraps every text leaf in an `IntlayerNode`. */
 export const intlayerNodePlugins: Plugins = {
   id: 'intlayer-node-plugin',
   canHandle: (node) =>
@@ -275,11 +275,11 @@ export type TagAttributeOverrides<Tags> = {
   [Tag in keyof Tags]?: Record<string, unknown>;
 } & { [tag: string]: Record<string, unknown> | undefined };
 
-export type MarkdownCond<T, _S, _L extends LocalesValues> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.MARKDOWN]: infer M;
-  tags?: infer U;
-  metadata?: infer V;
+export type MarkdownCond<T, _S, _L extends LocalesValues> = T extends Record<
+  NodeKey<typeof NodeTypes.MARKDOWN>,
+  infer M
+> & { [Key in NodeAttributeKeys['tags']]?: infer U } & {
+  [Key in NodeAttributeKeys['metadata']]?: infer V;
 }
   ? IntlayerNode<
       M,
@@ -295,8 +295,7 @@ export const markdownPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'markdown-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.MARKDOWN,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.MARKDOWN),
         transform: (node: MarkdownContent, props, deepTransformNode) => {
           const newKeyPath: KeyPath[] = [
             ...props.keyPath,
@@ -305,7 +304,7 @@ export const markdownPlugin: Plugins =
             },
           ];
 
-          const children = node[NodeTypes.MARKDOWN];
+          const children = NodeTypes.getNodeContent(node, NodeTypes.MARKDOWN);
 
           return deepTransformNode(children, {
             ...props,
@@ -326,11 +325,10 @@ export const markdownPlugin: Plugins =
  * This ensures type safety:
  * - `html('<div>Hello <CustomComponent /></div>').use({ CustomComponent: ... })` - optional but typed
  */
-export type HTMLPluginCond<T, _S, _L> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.HTML]: infer I;
-  tags?: infer U;
-}
+export type HTMLPluginCond<T, _S, _L> = T extends Record<
+  NodeKey<typeof NodeTypes.HTML>,
+  infer I
+> & { [Key in NodeAttributeKeys['tags']]?: infer U }
   ? IntlayerNode<
       I,
       {
@@ -345,11 +343,10 @@ export const htmlPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'html-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.HTML,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.HTML),
 
         transform: (node: HTMLContent<string>, props) => {
-          const html = node[NodeTypes.HTML];
+          const html = NodeTypes.getNodeContent(node, NodeTypes.HTML);
           const { plugins, ...rest } = props;
 
           // Type-safe render function that accepts properly typed components
@@ -402,27 +399,24 @@ export const htmlPlugin: Plugins =
 /**
  * Insertion conditional type.
  */
-export type InsertionPluginCond<T, S, L extends LocalesValues> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.INSERTION]: infer Content;
-}
-  ? (
-      args: Record<string, string | number>
-    ) => Content extends string
-      ? string
-      : DeepTransformContentCore<Content, S, L>
-  : never;
+export type InsertionPluginCond<T, S, L extends LocalesValues> =
+  T extends Record<NodeKey<typeof NodeTypes.INSERTION>, infer Content>
+    ? (
+        args: Record<string, string | number>
+      ) => Content extends string
+        ? string
+        : DeepTransformContentCore<Content, S, L>
+    : never;
 
 export const insertionPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_INSERTION === 'false'
     ? fallbackPlugin
     : {
         id: 'insertion-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.INSERTION,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.INSERTION),
         transform: (node: InsertionContent, props, deepTransformNode) => {
           const { plugins, ...rest } = props;
-          const content = node[NodeTypes.INSERTION];
+          const content = NodeTypes.getNodeContent(node, NodeTypes.INSERTION);
 
           const newKeyPath: KeyPath[] = [
             ...props.keyPath,

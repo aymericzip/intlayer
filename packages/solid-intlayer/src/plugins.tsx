@@ -24,7 +24,7 @@ import type {
   LocalesValues,
   ResolvedEditor,
 } from '@intlayer/types/module_augmentation';
-import type { NodeType } from '@intlayer/types/nodeType';
+import type { NodeAttributeKeys, NodeKey } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { reportExposure } from './analytics/exposureSink';
 import type { HTMLComponents } from './html/types';
@@ -63,7 +63,7 @@ export type IntlayerNodeCond<T> = ResolvedEditor<
     : IntlayerNode<Extract<T, number | string>>
 >;
 
-/** Translation plugin. Replaces node with a locale string if nodeType = Translation. */
+/** Intlayer node plugin. Wraps every text leaf in an `IntlayerNode`. */
 export const intlayerNodePlugins: Plugins = {
   id: 'intlayer-node-plugin',
   canHandle: (node) =>
@@ -118,7 +118,7 @@ export type SolidNodeCond<T> = T extends {
   ? SolidElement
   : never;
 
-/** Translation plugin. Replaces node with a locale string if nodeType = Translation. */
+/** Solid node plugin. Renders the Solid elements held by the content. */
 export const solidNodePlugins: Plugins =
   process.env.INTLAYER_NODE_TYPE_SOLID_NODE === 'false'
     ? fallbackPlugin
@@ -176,11 +176,11 @@ export const solidNodePlugins: Plugins =
  *  INSERTION PLUGIN
  *  --------------------------------------------- */
 
-export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.INSERTION]: infer I;
-  fields: readonly (infer F)[];
-}
+export type InsertionCond<T, _S, L extends LocalesValues> = T extends Record<
+  NodeKey<typeof NodeTypes.INSERTION>,
+  infer I
+> &
+  Record<NodeAttributeKeys['fields'], readonly (infer F)[]>
   ? <V extends { [K in Extract<F, string>]: string | number | SolidElement }>(
       values: V
     ) => I extends string
@@ -215,8 +215,7 @@ export const insertionPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'insertion-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.INSERTION,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.INSERTION),
         transform: (node: InsertionContent, props, deepTransformNode) => {
           const newKeyPath: KeyPath[] = [
             ...props.keyPath,
@@ -225,7 +224,7 @@ export const insertionPlugin: Plugins =
             },
           ];
 
-          const children = node[NodeTypes.INSERTION];
+          const children = NodeTypes.getNodeContent(node, NodeTypes.INSERTION);
 
           // Return the (values) => wrapper at the Insertion level
           return (values: Record<string, string | number | SolidElement>) => {
@@ -392,11 +391,11 @@ export const markdownStringPlugin: Plugins =
         },
       };
 
-export type MarkdownCond<T> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.MARKDOWN]: infer M;
-  metadata?: infer U;
-  tags?: infer U;
+export type MarkdownCond<T> = T extends Record<
+  NodeKey<typeof NodeTypes.MARKDOWN>,
+  infer M
+> & { [Key in NodeAttributeKeys['metadata']]?: infer U } & {
+  [Key in NodeAttributeKeys['tags']]?: infer U;
 }
   ? IntlayerNode<
       M,
@@ -412,8 +411,7 @@ export const markdownPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'markdown-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.MARKDOWN,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.MARKDOWN),
         transform: (node: MarkdownContent, props, deepTransformNode) => {
           const newKeyPath: KeyPath[] = [
             ...props.keyPath,
@@ -422,7 +420,7 @@ export const markdownPlugin: Plugins =
             },
           ];
 
-          const children = node[NodeTypes.MARKDOWN];
+          const children = NodeTypes.getNodeContent(node, NodeTypes.MARKDOWN);
 
           return deepTransformNode(children, {
             ...props,
@@ -437,11 +435,10 @@ export const markdownPlugin: Plugins =
  *  HTML PLUGIN
  *  --------------------------------------------- */
 
-export type HTMLPluginCond<T> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.HTML]: infer I;
-  tags?: infer U;
-}
+export type HTMLPluginCond<T> = T extends Record<
+  NodeKey<typeof NodeTypes.HTML>,
+  infer I
+> & { [Key in NodeAttributeKeys['tags']]?: infer U }
   ? IntlayerNode<
       I,
       {
@@ -456,10 +453,9 @@ export const htmlPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'html-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.HTML,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.HTML),
         transform: (node: HTMLContent<string>, props) => {
-          const html = node[NodeTypes.HTML];
+          const html = NodeTypes.getNodeContent(node, NodeTypes.HTML);
           // `children` is dropped deliberately: `HTMLRenderer` resolves its
           // content as `children || html`, so forwarding the raw node here would
           // shadow the HTML string and render nothing.

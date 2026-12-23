@@ -46,6 +46,13 @@ export const getChoiceKeys = (
   return [...indexKeys, 'fallback'];
 };
 
+/** Forms of an enumeration node, keyed by their quantity. */
+const getEnumerationOptions = (node: object): Record<string, unknown> =>
+  (NodeTypes.getNodeContent(node, NodeTypes.ENUMERATION) ?? {}) as Record<
+    string,
+    unknown
+  >;
+
 /**
  * Keeps the forms of a pipe message in order, so `pluralRules` and the
  * default choice rule pick a form by position, as vue-i18n does. Called with
@@ -54,11 +61,10 @@ export const getChoiceKeys = (
 const vueChoicePlugin: Plugins = {
   id: 'vue-i18n-choice-plugin',
   canHandle: (node) =>
-    typeof node === 'object' &&
-    node?.nodeType === NodeTypes.ENUMERATION &&
-    getChoiceKeys(node[NodeTypes.ENUMERATION] ?? {}) !== undefined,
+    NodeTypes.isNodeOfType(node, NodeTypes.ENUMERATION) &&
+    getChoiceKeys(getEnumerationOptions(node)) !== undefined,
   transform: (node, props, deepTransformNode) => {
-    const options = node[NodeTypes.ENUMERATION] as Record<string, unknown>;
+    const options = getEnumerationOptions(node);
     const parts = (getChoiceKeys(options) ?? []).map((key) =>
       deepTransformNode(options[key], {
         ...props,

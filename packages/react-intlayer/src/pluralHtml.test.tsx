@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 
 // HTML/Markdown rendering must stay enabled for this suite (unlike
 // getDictionary.test.ts which disables them).
@@ -24,14 +23,12 @@ vi.mock('./editor/useEditedContentRenderer', () => ({
 import { getDictionary } from './getDictionary';
 
 const html = (content: string) => ({
-  tags: {},
-  nodeType: NodeTypes.HTML,
-  [NodeTypes.HTML]: content,
+  $tags: {},
+  $html: content,
 });
 
 const md = (content: string) => ({
-  nodeType: NodeTypes.MARKDOWN,
-  [NodeTypes.MARKDOWN]: content,
+  $md: content,
 });
 
 /**
@@ -44,8 +41,7 @@ describe('plural() wrapping html() – count interpolation', () => {
     key: 'plural-html' as const,
     content: {
       myKey: {
-        nodeType: NodeTypes.PLURAL,
-        [NodeTypes.PLURAL]: {
+        $plural: {
           one: html('<b>{{count}}</b> day'),
           other: html('<b>{{count}}</b> days'),
         },
@@ -76,9 +72,8 @@ describe('insert() wrapping html() – value interpolation', () => {
     key: 'insert-html' as const,
     content: {
       myKey: {
-        nodeType: NodeTypes.INSERTION,
-        [NodeTypes.INSERTION]: html('Hello <b>{{name}}</b>'),
-        fields: ['name'],
+        $insert: html('Hello <b>{{name}}</b>'),
+        $fields: ['name'],
       },
     },
   };
@@ -97,8 +92,7 @@ describe('plural() wrapping md() – count interpolation', () => {
     key: 'plural-md' as const,
     content: {
       myKey: {
-        nodeType: NodeTypes.PLURAL,
-        [NodeTypes.PLURAL]: {
+        $plural: {
           one: md('**{{count}}** day'),
           other: md('**{{count}}** days'),
         },
@@ -129,9 +123,8 @@ describe('insert() wrapping md() – value interpolation', () => {
     key: 'insert-md' as const,
     content: {
       myKey: {
-        nodeType: NodeTypes.INSERTION,
-        [NodeTypes.INSERTION]: md('Hello **{{name}}**'),
-        fields: ['name'],
+        $insert: md('Hello **{{name}}**'),
+        $fields: ['name'],
       },
     },
   };
@@ -153,17 +146,15 @@ describe('insert() wrapping md() – value interpolation', () => {
  */
 describe('plural() wrapping insertion nodes – auto-transformed {{count}}', () => {
   const insertion = (content: string) => ({
-    fields: ['count'],
-    nodeType: NodeTypes.INSERTION,
-    [NodeTypes.INSERTION]: content,
+    $fields: ['count'],
+    $insert: content,
   });
 
   const dict = {
     key: 'plural-insertion' as const,
     content: {
       total: {
-        nodeType: NodeTypes.PLURAL,
-        [NodeTypes.PLURAL]: {
+        $plural: {
           one: insertion('{{count}} item'),
           other: insertion('{{count}} items'),
         },

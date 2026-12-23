@@ -37,11 +37,13 @@ export const getEditability = (
 
   if (typeof node === 'string') return 'plain-string';
 
+  if (!NodeTypes.isNodeOfType(node, NodeTypes.TRANSLATION)) return null;
+
+  const translations = NodeTypes.getNodeContent(node, NodeTypes.TRANSLATION);
+
   if (
-    isRecord(node) &&
-    node.nodeType === NodeTypes.TRANSLATION &&
-    isRecord(node[NodeTypes.TRANSLATION]) &&
-    Object.values(node[NodeTypes.TRANSLATION]).every(
+    isRecord(translations) &&
+    Object.values(translations).every(
       (localeValue) => typeof localeValue === 'string'
     )
   ) {

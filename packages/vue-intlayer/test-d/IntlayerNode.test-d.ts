@@ -14,8 +14,7 @@ it('types the locales of a field as one editable node', () => {
     key: 'leaf',
     content: {
       title: {
-        nodeType: 'translation',
-        translation: { en: 'Create', fr: 'Créer' },
+        $t: { en: 'Create', fr: 'Créer' },
       },
     },
   } as const);
@@ -31,8 +30,7 @@ it('merges locale records sharing the same text fields', () => {
   const { createAccessKey } = getDictionary({
     key: 'record',
     content: {
-      nodeType: 'translation',
-      translation: {
+      $t: {
         en: { createAccessKey: { label: 'Click to create', text: 'Create' } },
         fr: { createAccessKey: { label: 'Cliquer pour créer', text: 'Créer' } },
       },
@@ -49,8 +47,7 @@ it('keeps locale records with different fields apart', () => {
   const { action } = getDictionary({
     key: 'mixed',
     content: {
-      nodeType: 'translation',
-      translation: {
+      $t: {
         en: { action: { label: 'Create' } },
         fr: { action: { text: 'Créer' } },
       },
@@ -67,8 +64,8 @@ it('types the source of markdown and html nodes as `.value`', () => {
   const { article, notice } = getDictionary({
     key: 'sources',
     content: {
-      article: { nodeType: 'markdown', markdown: '## Title' },
-      notice: { nodeType: 'html', html: '<p>Notice</p>' },
+      article: { $md: '## Title' },
+      notice: { $html: '<p>Notice</p>' },
     },
   } as const);
 

@@ -16,9 +16,8 @@ const dictionaryContents = vi.hoisted(
           values.count === 1 ? '1 item' : `${values.count} items`,
         // `format: 'icu'` builds tags into an html node
         rich: {
-          nodeType: 'html',
-          html: 'Read <b>{name}</b>, <i>then <b>{name}</b></i>.',
-          tags: { b: true, i: true },
+          $html: 'Read <b>{name}</b>, <i>then <b>{name}</b></i>.',
+          $tags: { b: true, i: true },
         },
       },
     },

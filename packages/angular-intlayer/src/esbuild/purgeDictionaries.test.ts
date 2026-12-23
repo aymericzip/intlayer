@@ -14,8 +14,7 @@ import {
 const createStaticDictionary = (key: string, fieldNames: string[]) => ({
   key,
   content: {
-    nodeType: 'translation',
-    translation: {
+    $t: {
       en: Object.fromEntries(fieldNames.map((name) => [name, name])),
     },
   },
@@ -78,7 +77,7 @@ describe('createDictionaryPurge', () => {
   const readFields = (json: string | undefined): string[] =>
     Object.keys(
       (JSON.parse(json ?? '{}') as ReturnType<typeof createStaticDictionary>)
-        .content.translation.en
+        .content.$t.en
     );
 
   it('drops the fields no component reads', async () => {

@@ -24,8 +24,7 @@ it('groups translated literals inside a single editable node per field', () => {
   const dictionary = {
     key: 'access-key-form',
     content: {
-      nodeType: 'translation',
-      translation: {
+      $t: {
         en: { createAccessKey: { label: 'Click to create', text: 'Create' } },
         fr: { createAccessKey: { label: 'Cliquer pour créer', text: 'Créer' } },
       },
@@ -48,8 +47,7 @@ it('preserves branches with different fields or kinds of content', () => {
   const { action, status } = getDictionary({
     key: 'actions',
     content: {
-      nodeType: 'translation',
-      translation: {
+      $t: {
         en: { action: { label: 'Create' }, status: { message: 'Ready' } },
         fr: { action: { text: 'Créer' }, status: { message: false } },
       },
@@ -66,7 +64,7 @@ it('preserves branches with different fields or kinds of content', () => {
 it('leaves an all-string Markdown node to the Markdown plugin', () => {
   const { body } = getDictionary({
     key: 'article',
-    content: { body: { nodeType: 'markdown', markdown: '# Hello' } },
+    content: { body: { $md: '# Hello' } },
   });
 
   expectTypeOf(body.value).toEqualTypeOf<'# Hello'>();

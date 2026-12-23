@@ -19,8 +19,7 @@ const dictionary = {
   key: 'on-change',
   content: {
     title: {
-      nodeType: 'translation',
-      translation: { en: 'Hello', fr: 'Bonjour' },
+      $t: { en: 'Hello', fr: 'Bonjour' },
     },
   },
 } as const;

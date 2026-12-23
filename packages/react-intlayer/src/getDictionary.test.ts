@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import { createElement, Fragment } from 'react';
 
 vi.hoisted(() => {
@@ -46,9 +45,8 @@ const dictWithInsertion = {
   key: 'test-insert' as const,
   content: {
     greeting: {
-      nodeType: NodeTypes.INSERTION,
-      [NodeTypes.INSERTION]: 'Hello {{name}}',
-      fields: ['name'],
+      $insert: 'Hello {{name}}',
+      $fields: ['name'],
     },
   },
 } as const;
@@ -57,9 +55,8 @@ const dictWithMultipleInsertions = {
   key: 'test-multi-insert' as const,
   content: {
     message: {
-      nodeType: NodeTypes.INSERTION,
-      [NodeTypes.INSERTION]: 'My {{stuf}} ooo',
-      fields: ['stuf'],
+      $insert: 'My {{stuf}} ooo',
+      $fields: ['stuf'],
     },
   },
 } as const;
@@ -170,9 +167,8 @@ describe('getDictionary – insertion with React nodes', () => {
       key: 'test-complex' as const,
       content: {
         template: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: '{{prefix}} - {{middle}} - {{suffix}}',
-          fields: ['prefix', 'middle', 'suffix'],
+          $insert: '{{prefix}} - {{middle}} - {{suffix}}',
+          $fields: ['prefix', 'middle', 'suffix'],
         },
       },
     } as const;
@@ -231,9 +227,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-empty' as const,
       content: {
         empty: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: '',
-          fields: [],
+          $insert: '',
+          $fields: [],
         },
       },
     } as const;
@@ -248,9 +243,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-no-placeholders' as const,
       content: {
         static: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: 'Just static text',
-          fields: [],
+          $insert: 'Just static text',
+          $fields: [],
         },
       },
     } as const;
@@ -265,9 +259,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-single-string' as const,
       content: {
         greeting: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: 'Hello {{name}}',
-          fields: ['name'],
+          $insert: 'Hello {{name}}',
+          $fields: ['name'],
         },
       },
     } as const;
@@ -282,9 +275,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-single-number' as const,
       content: {
         count: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: 'Count: {{num}}',
-          fields: ['num'],
+          $insert: 'Count: {{num}}',
+          $fields: ['num'],
         },
       },
     } as const;
@@ -299,9 +291,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-single-element' as const,
       content: {
         element: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: 'Content: {{item}}',
-          fields: ['item'],
+          $insert: 'Content: {{item}}',
+          $fields: ['item'],
         },
       },
     } as const;
@@ -318,9 +309,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-mixed-types' as const,
       content: {
         mixed: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: '{{str}} - {{num}} - {{elem}}',
-          fields: ['str', 'num', 'elem'],
+          $insert: '{{str}} - {{num}} - {{elem}}',
+          $fields: ['str', 'num', 'elem'],
         },
       },
     } as const;
@@ -340,9 +330,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-consecutive' as const,
       content: {
         consecutive: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: '{{a}}{{b}}{{c}}',
-          fields: ['a', 'b', 'c'],
+          $insert: '{{a}}{{b}}{{c}}',
+          $fields: ['a', 'b', 'c'],
         },
       },
     } as const;
@@ -361,9 +350,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-special-chars' as const,
       content: {
         special: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: 'Price: ${{price}} ({{currency}})',
-          fields: ['price', 'currency'],
+          $insert: 'Price: ${{price}} ({{currency}})',
+          $fields: ['price', 'currency'],
         },
       },
     } as const;
@@ -381,9 +369,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-whitespace' as const,
       content: {
         whitespace: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: 'Value: {{  key  }}',
-          fields: ['key'],
+          $insert: 'Value: {{  key  }}',
+          $fields: ['key'],
         },
       },
     } as const;
@@ -398,9 +385,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-fragment-text' as const,
       content: {
         frag: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: 'Start {{content}} End',
-          fields: ['content'],
+          $insert: 'Start {{content}} End',
+          $fields: ['content'],
         },
       },
     } as const;
@@ -416,9 +402,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'test-fragment-elements' as const,
       content: {
         frag: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: 'Start {{content}} End',
-          fields: ['content'],
+          $insert: 'Start {{content}} End',
+          $fields: ['content'],
         },
       },
     } as const;
@@ -440,9 +425,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'simple' as const,
       content: {
         msg: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: 'Hello {{name}}',
-          fields: ['name'],
+          $insert: 'Hello {{name}}',
+          $fields: ['name'],
         },
       },
     } as const;
@@ -451,9 +435,8 @@ describe('getDictionary – insertion comprehensive tests', () => {
       key: 'complex' as const,
       content: {
         msg: {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: 'Hello {{name}}',
-          fields: ['name'],
+          $insert: 'Hello {{name}}',
+          $fields: ['name'],
         },
       },
     } as const;

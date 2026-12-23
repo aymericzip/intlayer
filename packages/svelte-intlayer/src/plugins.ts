@@ -22,7 +22,7 @@ import type {
   LocalesValues,
   ResolvedEditor,
 } from '@intlayer/types/module_augmentation';
-import type { NodeType } from '@intlayer/types/nodeType';
+import type { NodeAttributeKeys, NodeKey } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { reportExposure } from './analytics/exposureSink';
 import { default as ContentSelector } from './editor/ContentSelector.svelte';
@@ -150,12 +150,12 @@ export const svelteNodePlugins: Plugins = intlayerNodePlugins;
  * INSERTION PLUGIN
  * --------------------------------------------- */
 
-export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.INSERTION]: infer I;
-  fields: readonly string[];
-}
-  ? <V extends { [K in T['fields'][number]]: any }>(
+export type InsertionCond<T, _S, L extends LocalesValues> = T extends Record<
+  NodeKey<typeof NodeTypes.INSERTION>,
+  infer I
+> &
+  Record<NodeAttributeKeys['fields'], infer Fields extends readonly string[]>
+  ? <V extends { [K in Fields[number]]: any }>(
       values: V
     ) => I extends string
       ? V[keyof V] extends string | number
@@ -256,11 +256,11 @@ export const markdownStringPlugin: Plugins =
         },
       };
 
-export type MarkdownCond<T, _S, L extends LocalesValues> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.MARKDOWN]: infer _M;
-  metadata?: infer U;
-  tags?: infer U;
+export type MarkdownCond<T, _S, L extends LocalesValues> = T extends Record<
+  NodeKey<typeof NodeTypes.MARKDOWN>,
+  infer _M
+> & { [Key in NodeAttributeKeys['metadata']]?: infer U } & {
+  [Key in NodeAttributeKeys['tags']]?: infer U;
 }
   ? {
       use: (components?: HTMLComponents<'permissive', U>) => any;
@@ -273,8 +273,7 @@ export const markdownPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'markdown-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.MARKDOWN,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.MARKDOWN),
         transform: (node: MarkdownContent, props, deepTransformNode) => {
           const newKeyPath: KeyPath[] = [
             ...props.keyPath,
@@ -283,7 +282,7 @@ export const markdownPlugin: Plugins =
             },
           ];
 
-          const children = node[NodeTypes.MARKDOWN];
+          const children = NodeTypes.getNodeContent(node, NodeTypes.MARKDOWN);
 
           return deepTransformNode(children, {
             ...props,
@@ -298,11 +297,10 @@ export const markdownPlugin: Plugins =
  * HTML PLUGIN
  * --------------------------------------------- */
 
-export type HTMLPluginCond<T> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.HTML]: infer I;
-  tags?: infer U;
-}
+export type HTMLPluginCond<T> = T extends Record<
+  NodeKey<typeof NodeTypes.HTML>,
+  infer I
+> & { [Key in NodeAttributeKeys['tags']]?: infer U }
   ? {
       use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<I>;
     }
@@ -314,11 +312,9 @@ export const htmlPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'html-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.HTML,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.HTML),
         transform: (node: HTMLContent<string>, props) => {
-          const htmlString = node[NodeTypes.HTML];
-          const _tags = node.tags ?? [];
+          const htmlString = NodeTypes.getNodeContent(node, NodeTypes.HTML);
 
           // Type-safe render function that accepts properly typed components
           const render = (userComponents: HTMLComponents = {}): any =>

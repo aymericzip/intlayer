@@ -162,7 +162,7 @@ describe('getDictionary – editor enabled', () => {
     const { notice } = getDictionary(
       {
         key: 'html-test',
-        content: { notice: { nodeType: 'html', html: '<p>Notice</p>' } },
+        content: { notice: { $html: '<p>Notice</p>' } },
       } as never,
       'en'
     ) as unknown as {

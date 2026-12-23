@@ -94,8 +94,7 @@ const fakeDictionary = {
   description: 'Content of the app',
   content: {
     title: {
-      nodeType: 'translation',
-      translation: { en: 'Hello', fr: 'Bonjour' },
+      $t: { en: 'Hello', fr: 'Bonjour' },
     },
   },
 } as unknown as Dictionary;
@@ -108,11 +107,10 @@ const fakeDeclaration = {
   filePath: 'src/app.content.ts',
   content: {
     title: {
-      nodeType: 'translation',
-      translation: { en: 'Hello', fr: 'Bonjour' },
+      $t: { en: 'Hello', fr: 'Bonjour' },
     },
     note: 'Plain note',
-    intro: { nodeType: 'markdown', markdown: 'Hello **World**!' },
+    intro: { $md: 'Hello **World**!' },
   },
 } as unknown as Dictionary;
 
@@ -635,7 +633,7 @@ describe('enableIntlayerDevtools with the editor server online', () => {
       'app-content::local::src/app.content.ts'
     );
     expect(writtenDictionary.filePath).toBe('src/app.content.ts');
-    expect(writtenContent.title.translation).toEqual({
+    expect(writtenContent.title.$t).toEqual({
       en: 'Hello',
       fr: 'Salut',
     });
@@ -717,7 +715,7 @@ describe('enableIntlayerDevtools with the editor server online', () => {
     const lastWrittenContent = writeDictionaryMock.mock.calls[1]?.[0].dictionary
       .content as Record<string, any>;
 
-    expect(lastWrittenContent.title.translation).toEqual({
+    expect(lastWrittenContent.title.$t).toEqual({
       en: 'Hi',
       fr: 'Salut',
     });

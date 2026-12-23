@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },
@@ -37,7 +36,7 @@ const getHTMLNode = (key: string, content = source): any =>
       {
         key,
         content: {
-          body: { nodeType: NodeTypes.HTML, [NodeTypes.HTML]: content },
+          body: { $html: content },
         },
       } as any,
       'en'

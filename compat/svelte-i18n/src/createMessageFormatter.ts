@@ -7,6 +7,7 @@ import {
   type TaggedMessageToken,
 } from '@intlayer/core/messageFormat';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
+import { isContentNode } from '@intlayer/types/nodeType';
 import { configDefaultLocale, runtimeOptions } from './configuration';
 import type {
   FormatXMLElementFn,
@@ -27,7 +28,7 @@ const isRenderableMessage = (message: unknown): boolean =>
   typeof message === 'string' ||
   typeof message === 'function' ||
   Array.isArray(message) ||
-  (typeof message === 'object' && message !== null && 'nodeType' in message);
+  isContentNode(message);
 
 /**
  * Renders a tag tree through the tag functions of `values`, as

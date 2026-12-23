@@ -27,18 +27,17 @@ export type InspectorEntry = {
  */
 export const ROOT_PATH = '(root)';
 
-type TranslationNode = {
-  nodeType: 'translation';
-  translation: Record<string, string>;
-};
+type TranslationNode = NodeTypes.TypedNodeModel<
+  typeof NodeTypes.TRANSLATION,
+  Record<string, string>
+>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const isTranslationNode = (value: unknown): value is TranslationNode =>
-  isRecord(value) &&
-  value.nodeType === NodeTypes.TRANSLATION &&
-  isRecord(value.translation);
+  NodeTypes.isNodeOfType(value, NodeTypes.TRANSLATION) &&
+  isRecord(NodeTypes.getNodeContent(value, NodeTypes.TRANSLATION));
 
 /**
  * Best-effort string rendering of non-translation content nodes.
@@ -76,17 +75,25 @@ const collectEntries = (
   const label = formatLabel(keyPath);
 
   if (isTranslationNode(node)) {
-    entries.push({ label, keyPath, value: node.translation });
+    entries.push({
+      label,
+      keyPath,
+      value: NodeTypes.getNodeContent(node, NodeTypes.TRANSLATION),
+    });
     return;
   }
 
-  if (isRecord(node) && typeof node.nodeType === 'string') {
+  const nodeType = NodeTypes.getContentNodeType(node);
+
+  if (nodeType !== undefined) {
     // Non-translation typed node (markdown, html, insertion, plural…):
     // render its own content as a fallback string instead of recursing.
     entries.push({
       label,
       keyPath,
-      value: stringifyFallback(node[node.nodeType]),
+      value: stringifyFallback(
+        NodeTypes.getNodeContent(node as object, nodeType)
+      ),
     });
     return;
   }

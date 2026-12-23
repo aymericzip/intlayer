@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import { createElement } from 'remix/component';
 import { renderToString } from 'remix/component/server';
 import { createRouter } from 'remix/router';
@@ -19,8 +18,7 @@ const greetingDictionary = {
   key: 'greeting',
   content: {
     title: {
-      nodeType: NodeTypes.TRANSLATION,
-      [NodeTypes.TRANSLATION]: { en: 'Hello', fr: 'Bonjour' },
+      $t: { en: 'Hello', fr: 'Bonjour' },
     },
   },
 } as const;

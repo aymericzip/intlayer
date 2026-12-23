@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import { type FC, type ReactNode, Suspense } from 'react';
 import { renderToReadableStream } from 'react-dom/server';
 
@@ -25,13 +24,11 @@ const dictionary = {
   key: 'renderers-cold-start',
   content: {
     article: {
-      nodeType: NodeTypes.MARKDOWN,
-      [NodeTypes.MARKDOWN]: '# Title\n\nSome **bold** text',
+      $md: '# Title\n\nSome **bold** text',
     },
     notice: {
-      nodeType: NodeTypes.HTML,
-      [NodeTypes.HTML]: 'Read <em>this</em>',
-      tags: {},
+      $html: 'Read <em>this</em>',
+      $tags: {},
     },
   },
 };

@@ -48,8 +48,8 @@ import { renderTrustedNode } from './html/trustedRender';
 const dictionary = {
   key: 'test' as const,
   content: {
-    markdownContent: { nodeType: 'markdown', markdown: '# Title' },
-    htmlContent: { nodeType: 'html', html: '<p>Hello <b>world</b></p>' },
+    markdownContent: { $md: '# Title' },
+    htmlContent: { $html: '<p>Hello <b>world</b></p>' },
   },
 } as const;
 

@@ -18,8 +18,7 @@ const homeDictionary = {
   key: 'home',
   content: {
     title: {
-      nodeType: 'translation',
-      translation: { en: 'Hello', fr: 'Bonjour' },
+      $t: { en: 'Hello', fr: 'Bonjour' },
     },
   },
 };

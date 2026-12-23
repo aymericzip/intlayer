@@ -15,20 +15,17 @@ const fakeDictionary = {
   filePath: 'src/app.content.ts',
   content: {
     title: {
-      nodeType: 'translation',
-      translation: { en: 'Hello', fr: 'Bonjour' },
+      $t: { en: 'Hello', fr: 'Bonjour' },
     },
     mixed: {
-      nodeType: 'translation',
-      translation: {
+      $t: {
         en: 'Edit me',
-        fr: { nodeType: 'html', html: 'Édite <b>moi</b>' },
+        fr: { $html: 'Édite <b>moi</b>' },
       },
     },
     nested: {
       cta: {
-        nodeType: 'translation',
-        translation: { en: 'Get started', fr: 'Commencer' },
+        $t: { en: 'Get started', fr: 'Commencer' },
       },
     },
     plainNote: 'Read-only note',
@@ -36,7 +33,7 @@ const fakeDictionary = {
     dotted: { key: 'Nested' },
     list: ['first', 'second'],
     count: 5,
-    intro: { nodeType: 'markdown', markdown: 'Hello **World**!' },
+    intro: { $md: 'Hello **World**!' },
   },
 } as unknown as Dictionary;
 
@@ -152,7 +149,7 @@ describe('applyDictionaryEdit', () => {
 
     const content = updated?.content as Record<string, any>;
 
-    expect(content.title.translation).toEqual({ en: 'Hello', fr: 'Salut' });
+    expect(content.title.$t).toEqual({ en: 'Hello', fr: 'Salut' });
   });
 
   it('updates a nested translation node', () => {
@@ -164,7 +161,7 @@ describe('applyDictionaryEdit', () => {
 
     const content = updated?.content as Record<string, any>;
 
-    expect(content.nested.cta.translation.en).toBe('Start now');
+    expect(content.nested.cta.$t.en).toBe('Start now');
   });
 
   it('updates a plain string leaf', () => {

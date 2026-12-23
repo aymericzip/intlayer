@@ -9,8 +9,7 @@ describe('formatDictionaryForInspector', () => {
   it('flattens translation nodes into locale maps', () => {
     const dictionary = buildDictionary({
       title: {
-        nodeType: 'translation',
-        translation: { en: 'Hello', fr: 'Bonjour' },
+        $t: { en: 'Hello', fr: 'Bonjour' },
       },
     });
 
@@ -23,8 +22,7 @@ describe('formatDictionaryForInspector', () => {
     const dictionary = buildDictionary({
       nested: {
         deep: {
-          nodeType: 'translation',
-          translation: { en: 'Deep' },
+          $t: { en: 'Deep' },
         },
       },
     });
@@ -38,12 +36,10 @@ describe('formatDictionaryForInspector', () => {
     const dictionary = buildDictionary({
       items: [
         {
-          nodeType: 'translation',
-          translation: { en: 'First' },
+          $t: { en: 'First' },
         },
         {
-          nodeType: 'translation',
-          translation: { en: 'Second' },
+          $t: { en: 'Second' },
         },
       ],
     });
@@ -57,12 +53,10 @@ describe('formatDictionaryForInspector', () => {
   it('falls back to a string for non-translation typed nodes', () => {
     const dictionary = buildDictionary({
       content: {
-        nodeType: 'markdown',
-        markdown: '# Title',
+        $md: '# Title',
       },
       plural: {
-        nodeType: 'plural',
-        plural: { one: 'item', other: 'items' },
+        $plural: { one: 'item', other: 'items' },
       },
     });
 

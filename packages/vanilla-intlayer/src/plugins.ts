@@ -18,7 +18,7 @@ import type {
   LocalesValues,
   ResolvedEditor,
 } from '@intlayer/types/module_augmentation';
-import type { NodeType } from '@intlayer/types/nodeType';
+import type { NodeAttributeKeys, NodeKey } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { reportExposure } from './analytics/exposureSink';
 import { wrapInContentSelector } from './editor/contentSelectorHTML';
@@ -102,11 +102,11 @@ export const intlayerNodePlugins: Plugins = {
  * INSERTION PLUGIN
  * --------------------------------------------- */
 
-export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.INSERTION]: infer I;
-  fields: readonly (infer F)[];
-}
+export type InsertionCond<T, _S, L extends LocalesValues> = T extends Record<
+  NodeKey<typeof NodeTypes.INSERTION>,
+  infer I
+> &
+  Record<NodeAttributeKeys['fields'], readonly (infer F)[]>
   ? <V extends { [K in Extract<F, string>]: string | number }>(
       values: V
     ) => I extends string ? IntlayerNode<string> : DeepTransformContent<I, L>
@@ -230,11 +230,11 @@ export type MarkdownMetadataFields = Record<
  * rendered HTML, `.use()` renders it with components, `.metadata` holds the
  * front matter.
  */
-export type MarkdownCond<T> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.MARKDOWN]: unknown;
-  tags?: infer Tags;
-  metadata?: infer Metadata;
+export type MarkdownCond<T> = T extends Record<
+  NodeKey<typeof NodeTypes.MARKDOWN>,
+  unknown
+> & { [Key in NodeAttributeKeys['tags']]?: infer Tags } & {
+  [Key in NodeAttributeKeys['metadata']]?: infer Metadata;
 }
   ? IntlayerNode<
       string,
@@ -257,14 +257,13 @@ export const markdownPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'markdown-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.MARKDOWN,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.MARKDOWN),
         transform: (node: MarkdownContent, props, deepTransformNode) => {
           const newKeyPath: KeyPath[] = [
             ...props.keyPath,
             { type: NodeTypes.MARKDOWN },
           ];
-          const children = node[NodeTypes.MARKDOWN];
+          const children = NodeTypes.getNodeContent(node, NodeTypes.MARKDOWN);
 
           return deepTransformNode(children, {
             ...props,
@@ -283,11 +282,10 @@ export const markdownPlugin: Plugins =
  * An HTML node: displays as its source, `.value` and `toHTML()` hold the
  * rendered HTML, `.use()` renders it with components.
  */
-export type HTMLPluginCond<T> = T extends {
-  nodeType: NodeType | string;
-  [NodeTypes.HTML]: unknown;
-  tags?: infer U;
-}
+export type HTMLPluginCond<T> = T extends Record<
+  NodeKey<typeof NodeTypes.HTML>,
+  unknown
+> & { [Key in NodeAttributeKeys['tags']]?: infer U }
   ? IntlayerNode<
       string,
       {
@@ -306,10 +304,9 @@ export const htmlPlugin: Plugins =
     ? fallbackPlugin
     : {
         id: 'html-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.HTML,
+        canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.HTML),
         transform: (node: HTMLContent<string>, props) => {
-          const htmlSource = node[NodeTypes.HTML];
+          const htmlSource = NodeTypes.getNodeContent(node, NodeTypes.HTML);
           const wrapHTML = getEditorWrapHTML(props);
 
           // The provider's components, as the HTML renderer of

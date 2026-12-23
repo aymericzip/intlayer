@@ -46,8 +46,7 @@ const createDictionary = (key: string): Dictionary =>
     key,
     content: {
       title: {
-        nodeType: 'translation',
-        translation: { en: 'Hello', fr: 'Bonjour' },
+        $t: { en: 'Hello', fr: 'Bonjour' },
       },
     },
   }) as unknown as Dictionary;

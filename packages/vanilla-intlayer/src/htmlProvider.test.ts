@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },
@@ -61,8 +60,7 @@ describe('installIntlayerHTML components', () => {
         key: 'html-provider',
         content: {
           notice: {
-            nodeType: NodeTypes.HTML,
-            [NodeTypes.HTML]: '<p>Hi <Badge>new</Badge></p>',
+            $html: '<p>Hi <Badge>new</Badge></p>',
           },
         },
       } as any,

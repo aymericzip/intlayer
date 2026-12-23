@@ -1,5 +1,4 @@
 import { describe, expect, expectTypeOf, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import { html } from 'remix/html-template';
 import { useDictionary, useIntlayer } from './index';
 
@@ -12,18 +11,15 @@ const pageDictionary = {
   content: {
     title: 'Hello',
     body: {
-      nodeType: NodeTypes.MARKDOWN,
-      [NodeTypes.MARKDOWN]: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+      $md: {
+        $t: {
           en: '# Hi **there**',
           fr: '# Salut **toi**',
         },
       },
     },
     note: {
-      nodeType: NodeTypes.HTML,
-      [NodeTypes.HTML]: '<b>bold</b>',
+      $html: '<b>bold</b>',
     },
   },
 } as const;
@@ -106,9 +102,8 @@ describe('remix-intlayer node types', () => {
       key: 'article',
       content: {
         article: {
-          nodeType: NodeTypes.MARKDOWN,
-          [NodeTypes.MARKDOWN]: '---\ntitle: Hi\n---\n# Hi',
-          metadata: { title: 'Hi' },
+          $md: '---\ntitle: Hi\n---\n# Hi',
+          $metadata: { title: 'Hi' },
         },
       },
     } as const);

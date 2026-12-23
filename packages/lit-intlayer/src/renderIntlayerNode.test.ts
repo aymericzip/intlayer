@@ -29,7 +29,7 @@ const transformHTML = async (html: string) => {
   const { htmlPlugin } = await import('./plugins');
 
   return htmlPlugin.transform(
-    { nodeType: 'html', html },
+    { $html: html, $tags: [] },
     { dictionaryKey: 'test', keyPath: [], plugins: [] },
     (value: unknown) => value
   );
@@ -60,7 +60,7 @@ describe('html node', () => {
   it('renders through Lit and behaves like its raw source', async () => {
     const { htmlPlugin } = await import('./plugins');
     const node = htmlPlugin.transform(
-      { nodeType: 'html', html: '<b>Hi</b>' },
+      { $html: '<b>Hi</b>' },
       { dictionaryKey: 'test', keyPath: [], plugins: [] },
       (value: unknown) => value
     );

@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },
@@ -22,9 +21,8 @@ vi.mock('./editor/useEditedContentRenderer', () => ({
 import { getDictionary } from './getDictionary';
 
 const pluralNode = (variable: string, one: unknown, other: unknown) => ({
-  nodeType: NodeTypes.PLURAL,
-  [NodeTypes.PLURAL]: { one, other },
-  variable,
+  $plural: { one, other },
+  $variable: variable,
 });
 
 describe('nested plural() over several variables', () => {

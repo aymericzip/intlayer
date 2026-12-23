@@ -34,8 +34,7 @@ const dictionary = {
   key: 'about',
   content: {
     title: {
-      nodeType: 'translation',
-      translation: { en: 'About', fr: 'À propos' },
+      $t: { en: 'About', fr: 'À propos' },
     },
   },
 } as unknown as Dictionary;
