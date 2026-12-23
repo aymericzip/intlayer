@@ -27,139 +27,17 @@
       "formattedDate": "Aujourd'hui : {date, date, long}",
       "formattedTime": "Heure actuelle : {time, time, short}",
       "percentage": "Progression : {progress, number, percent}",
-      "complex": [
-        "Utilisateur ",
-        "{name}",
-        " a ",
-        {
-          "nodeType": "énumération",
-          "enumeration": {
-            "0": "aucun",
-            "1": "un",
-            "fallback": "{count}",
-            "__intlayer_icu_var": "nombre"
-          }
-        },
-        " ",
-        {
-          "nodeType": "énumération",
-          "enumeration": {
-            "message": "message",
-            "notification": "notification",
-            "other": "élément",
-            "__intlayer_icu_var": "type d'élément"
-          }
-        },
-        {
-          "nodeType": "énumération",
-          "enumeration": {
-            "0": "",
-            "1": "",
-            "fallback": "s",
-            "__intlayer_icu_var": "nombre"
-          }
-        }
-      ]
+      "complex": "Utilisateur {name} a {count, plural, =0 {aucun} =1 {un} other {#}} {itemType, select, message {message} notification {notification} other {élément}}{count, plural, =0 {} =1 {} other {s}}"
     },
     "combined": {
-      "userMessages": [
-        {
-          "nodeType": "genre",
-          "gender": {
-            "fallback": "Ils ont",
-            "male": "Il a",
-            "female": "Elle a"
-          }
-        },
-        " ",
-        {
-          "nodeType": "énumération",
-          "enumeration": {
-            "0": "aucun message",
-            "1": "un message",
-            "fallback": "{count} messages",
-            "__intlayer_icu_var": "nombre"
-          }
-        }
-      ],
-      "itemCount": [
-        "Vous avez ",
-        {
-          "nodeType": "énumération",
-          "enumeration": {
-            "0": "aucun article",
-            "1": "un article",
-            "fallback": "{count} articles",
-            "__intlayer_icu_var": "nombre"
-          }
-        },
-        " dans votre ",
-        {
-          "nodeType": "énumération",
-          "enumeration": {
-            "cart": "panier",
-            "wishlist": "liste de souhaits",
-            "other": "liste",
-            "__intlayer_icu_var": "catégorie"
-          }
-        }
-      ],
-      "notification": [
-        "{userName}",
-        " ",
-        {
-          "nodeType": "genre",
-          "gender": {
-            "fallback": "partagé",
-            "male": "partagé",
-            "female": "partagé"
-          }
-        },
-        " ",
-        {
-          "nodeType": "énumération",
-          "enumeration": {
-            "0": "rien",
-            "1": "un article",
-            "fallback": "{itemCount} articles",
-            "__intlayer_icu_var": "nombre d'articles"
-          }
-        },
-        " avec vous sur ",
-        "{date, date, medium}"
-      ]
+      "userMessages": "{gender, select, male {Il a} female {Elle a} other {Ils ont}} {count, plural, =0 {aucun message} =1 {un message} other {# messages}}",
+      "itemCount": "Vous avez {count, plural, =0 {aucun article} =1 {un article} other {# articles}} dans votre {category, select, cart {panier} wishlist {liste de souhaits} other {liste}}",
+      "notification": "{userName} {gender, select, male {a partagé} female {a partagé} other {a partagé}} {itemCount, plural, =0 {rien} =1 {un article} other {# articles}} avec vous le {date, date, medium}"
     },
     "select": {
-      "status": {
-        "nodeType": "énumération",
-        "enumeration": {
-          "active": "Actif",
-          "inactive": "Inactif",
-          "pending": "En attente",
-          "other": "Inconnu",
-          "__intlayer_icu_var": "statut"
-        }
-      },
-      "role": {
-        "nodeType": "énumération",
-        "enumeration": {
-          "admin": "Administrateur",
-          "user": "Utilisateur",
-          "guest": "Invité",
-          "other": "Rôle inconnu",
-          "__intlayer_icu_var": "rôle"
-        }
-      },
-      "priority": {
-        "nodeType": "énumération",
-        "enumeration": {
-          "high": "Priorité élevée",
-          "medium": "Priorité moyenne",
-          "low": "Priorité faible",
-          "other": "Priorité normale",
-          "__intlayer_icu_var": "priorité"
-        }
-      }
+      "status": "{status, select, active {Actif} inactive {Inactif} pending {En attente} other {Inconnu}}",
+      "role": "{role, select, admin {Administrateur} user {Utilisateur} guest {Invité} other {Rôle inconnu}}",
+      "priority": "{priority, select, high {Priorité élevée} medium {Priorité moyenne} low {Priorité faible} other {Priorité normale}}"
     },
     "numberFormatting": {
       "currency": "Total : {amount, number, currency}",
