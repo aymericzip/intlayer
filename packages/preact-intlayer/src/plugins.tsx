@@ -106,9 +106,16 @@ export type PreactNodeCond<T> = T extends {
   ? VNode
   : never;
 
-/** Preact node plugin. Renders the Preact elements held by the content. */
+/**
+ * Preact node plugin. Renders the Preact elements held by the content.
+ *
+ * With the editor, it also wraps the result of an `insert()` given a Preact
+ * element, so it is kept even when no dictionary holds an element itself.
+ */
 export const preactNodePlugins: Plugins =
-  process.env.INTLAYER_NODE_TYPE_PREACT_NODE === 'false'
+  process.env.INTLAYER_NODE_TYPE_PREACT_NODE === 'false' &&
+  (process.env.INTLAYER_EDITOR_ENABLED === 'false' ||
+    process.env.INTLAYER_NODE_TYPE_INSERTION === 'false')
     ? fallbackPlugin
     : {
         id: 'preact-node-plugin',

@@ -46,10 +46,8 @@ export const renderReactElement = (element: ReactElement<any>): any => {
       };
     }
 
-    return {
-      ...element,
-      props: { ...element.props, children: [] },
-    };
+    // No `children` prop at all: void elements (`<br />`) refuse an empty one
+    return element;
   };
 
   const fixedElement = convertChildrenAsArray(
@@ -62,6 +60,6 @@ export const renderReactElement = (element: ReactElement<any>): any => {
   return createElement(
     type ?? 'span',
     props,
-    ...(props.children as ReactNode[])
+    ...((props.children ?? []) as ReactNode[])
   );
 };

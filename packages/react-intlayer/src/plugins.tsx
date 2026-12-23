@@ -98,9 +98,16 @@ export type ReactNodeCond<T> = T extends {
   ? ReactNode
   : never;
 
-/** React node plugin. Renders the React elements held by the content. */
+/**
+ * React node plugin. Renders the React elements held by the content.
+ *
+ * With the editor, it also wraps the result of an `insert()` given a React
+ * element, so it is kept even when no dictionary holds an element itself.
+ */
 export const reactNodePlugins: Plugins =
-  process.env.INTLAYER_NODE_TYPE_REACT_NODE === 'false'
+  process.env.INTLAYER_NODE_TYPE_REACT_NODE === 'false' &&
+  (process.env.INTLAYER_EDITOR_ENABLED === 'false' ||
+    process.env.INTLAYER_NODE_TYPE_INSERTION === 'false')
     ? fallbackPlugin
     : {
         id: 'react-node-plugin',

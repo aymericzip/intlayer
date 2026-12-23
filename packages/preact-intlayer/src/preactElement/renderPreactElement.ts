@@ -28,10 +28,8 @@ export const renderPreactElement = (element: VNode<any>): any => {
       };
     }
 
-    return {
-      ...element,
-      props: { ...element.props, children: [] },
-    };
+    // No `children` prop at all: void elements (`<br />`) refuse an empty one
+    return element;
   };
 
   const fixedElement = convertChildrenAsArray(
@@ -44,6 +42,6 @@ export const renderPreactElement = (element: VNode<any>): any => {
   return createElement(
     (type as any) ?? 'span',
     props as any,
-    ...(props.children as ComponentChild[])
+    ...((props.children ?? []) as ComponentChild[])
   );
 };
