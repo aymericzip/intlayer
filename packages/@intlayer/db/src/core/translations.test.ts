@@ -93,6 +93,16 @@ describe('localizeRecordData', () => {
     });
     expect(result.fallbacks).toEqual({ title: 'fr' });
   });
+
+  it('keeps a value stored before its field was translatable', () => {
+    const result = localizeRecordData({ title: 'Bonjour' }, {}, ['title'], [
+      'en',
+      'fr',
+    ] as Locale[]);
+
+    expect(result.data).toEqual({ title: 'Bonjour' });
+    expect(result.statuses).toEqual({ title: 'missing' });
+  });
 });
 
 describe('applyTranslatableWrite', () => {
@@ -203,6 +213,40 @@ describe('applyTranslatableWrite', () => {
     expect(statuses(result.translations)).toEqual({
       fr: 'source',
       en: 'stale',
+    });
+  });
+
+  it('marks the locales Auto-fill does not cover stale', () => {
+    const result = applyTranslatableWrite({
+      previousValue: {
+        fr: 'Bonjour',
+        en: 'Hello',
+        es: 'Hola',
+        de: 'Hallo',
+      } as LocalizedValue,
+      previousTranslations: {
+        fr: { status: 'source', sourceHash: 'hash:Bonjour', updatedAt: NOW },
+        en: { status: 'auto', updatedAt: NOW },
+        es: { status: 'auto', updatedAt: NOW },
+        de: { status: 'manual', updatedAt: NOW },
+      } as FieldTranslations,
+      input: 'Salut',
+      locale: 'fr' as Locale,
+      sourceLocale: 'fr' as Locale,
+      autoFill: {
+        enabled: true,
+        locales: ['en'] as Locale[],
+        overwriteManual: true,
+      },
+      hashValue,
+      now: NOW,
+    });
+
+    expect(statuses(result.translations)).toEqual({
+      fr: 'source',
+      en: 'pending',
+      es: 'stale',
+      de: 'stale',
     });
   });
 

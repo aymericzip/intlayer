@@ -127,14 +127,18 @@ export const localizeRecordData = (
 
     if (storedValue === undefined || storedValue === null) continue;
 
+    if (!isPlainObject(storedValue)) {
+      // Stored before the field became translatable: one value, no locale
+      statuses[path] = 'missing';
+      continue;
+    }
+
     const fieldTranslations = translations[path];
-    const resolved = isPlainObject(storedValue)
-      ? resolveLocalizedValue(
-          storedValue as LocalizedValue<unknown>,
-          fieldTranslations,
-          chain
-        )
-      : undefined;
+    const resolved = resolveLocalizedValue(
+      storedValue as LocalizedValue<unknown>,
+      fieldTranslations,
+      chain
+    );
 
     localizedData = setAtPath(localizedData, path, resolved?.value);
 
@@ -195,21 +199,18 @@ export type TranslatableWriteResult = {
 /** Status of an existing translation once the source changed (spec §7.3). */
 const getStatusAfterSourceChange = (
   status: TranslationStatus | undefined,
-  autoFill: AutoFillTarget
+  isAutoFilled: boolean,
+  overwriteManual: boolean
 ): TranslationStatus | undefined => {
   switch (status) {
     case 'auto':
     case 'pending':
     case 'failed':
     case undefined:
-      return autoFill.enabled
-        ? 'pending'
-        : status === 'auto'
-          ? 'stale'
-          : status;
+      return isAutoFilled ? 'pending' : status === 'auto' ? 'stale' : status;
     case 'manual':
     case 'stale':
-      return autoFill.enabled && autoFill.overwriteManual ? 'pending' : 'stale';
+      return isAutoFilled && overwriteManual ? 'pending' : 'stale';
     case 'source':
       return 'source';
   }
@@ -252,12 +253,19 @@ export const applyTranslatableWrite = (
         updatedAt: now,
       };
 
-      for (const targetLocale of autoFill.locales) {
+      // Existing translations are outdated in every locale, Auto-fill or not
+      const targetLocales = new Set([
+        ...autoFill.locales,
+        ...(Object.keys(translations) as Locale[]),
+      ]);
+
+      for (const targetLocale of targetLocales) {
         if (targetLocale === sourceLocale) continue;
 
         const status = getStatusAfterSourceChange(
           translations[targetLocale]?.status,
-          autoFill
+          autoFill.enabled && autoFill.locales.includes(targetLocale),
+          autoFill.overwriteManual
         );
 
         if (status === undefined) continue;
