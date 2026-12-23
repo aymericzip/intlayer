@@ -3,9 +3,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { getIntlayer } from 'intlayer';
 import { getDatabaseHead } from '#components/Database/databaseHead';
 import { DatabaseLayout } from '#components/Database/DatabaseLayout';
+import { RecordsPageSkeleton } from '#components/Database/DatabaseSkeletons';
 import { RecordsPage } from '#components/Database/RecordGrid/RecordsPage';
 import { useTableDefinition } from '#components/Database/useTableDefinition';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/database/$table/')(
   {
@@ -39,7 +40,7 @@ function DatabaseRecordsRoute() {
   const { query, definition } = useTableDefinition(tableName);
 
   const renderContent = () => {
-    if (query.isPending) return <PageLoading />;
+    if (query.isPending) return <RecordsPageSkeleton />;
     if (!definition) {
       return <PageError onRetry={() => query.refetch()} />;
     }

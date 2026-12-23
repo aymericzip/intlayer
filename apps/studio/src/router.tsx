@@ -1,8 +1,8 @@
-import { Loader } from '@intlayer/design-system/loader';
 import { getQueryClient } from '@intlayer/design-system/providers';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
 import { NotFoundComponent } from '#components/NotFoundComponent';
+import { RoutePending } from '#components/RoutePending';
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
@@ -27,7 +27,7 @@ export function getRouter() {
      */
     defaultStaleTime: Infinity,
     defaultNotFoundComponent: NotFoundComponent,
-    defaultPendingComponent: Loader,
+    defaultPendingComponent: RoutePending,
   });
 
   /**

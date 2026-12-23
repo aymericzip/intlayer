@@ -252,7 +252,6 @@ const ExperimentRows: FC<ExperimentRowsProps> = ({
       isPending={false}
       noDataFound={list.noneFound.value}
       onRowClick={(row) => openExperiment(row.original.key)}
-      skeleton={null}
       viewMode={viewMode}
       renderCard={(row) => (
         <DataTableCard

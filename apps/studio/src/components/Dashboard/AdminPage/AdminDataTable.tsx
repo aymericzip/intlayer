@@ -24,7 +24,6 @@ type AdminDataTableProps<TData extends RowData> = {
   errorTitle?: ReactNode;
   Icon: ComponentProps<typeof EmptyState>['Icon'];
   emptyTitle: ReactNode;
-  skeleton: ReactNode;
   /** Clears the search and the filters. Left out when none is applied. */
   onReset?: () => void;
   onRowClick: (row: DataTableRow<TData>) => void;
@@ -39,7 +38,6 @@ export const AdminDataTable = <TData extends RowData>({
   errorTitle,
   Icon,
   emptyTitle,
-  skeleton,
   onReset,
   onRowClick,
 }: AdminDataTableProps<TData>) => {
@@ -49,7 +47,6 @@ export const AdminDataTable = <TData extends RowData>({
     <DictionaryTable
       table={table}
       isPending={isPending}
-      skeleton={skeleton}
       onRowClick={onRowClick}
       className="px-0"
       emptyState={

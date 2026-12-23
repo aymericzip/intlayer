@@ -21,7 +21,10 @@ import { OrganizationBanner } from './OrganizationBanner';
 import { OrganizationCreationForm } from './OrganizationCreationForm';
 import { OrganizationEditionForm } from './OrganizationEditionForm';
 import { OrganizationList } from './OrganizationList';
-import { OrganizationSkeleton } from './OrganizationSkeleton';
+import {
+  OrganizationListSkeleton,
+  OrganizationSkeleton,
+} from './OrganizationSkeleton';
 import { PlanDetails } from './Plan/PlanDetails';
 import { SSOSettings } from './SSO';
 
@@ -140,11 +143,20 @@ const OrganizationFormContent: FC = () => {
     );
   }
 
-  return <OrganizationSkeleton />;
+  return <OrganizationListSkeleton />;
 };
 
-export const OrganizationForm: FC = () => (
-  <Suspense fallback={<OrganizationSkeleton />}>
-    <OrganizationFormContent />
-  </Suspense>
-);
+export const OrganizationForm: FC = () => {
+  const { session } = useSession();
+  const isListShown = Boolean(session && !session.organization);
+
+  return (
+    <Suspense
+      fallback={
+        isListShown ? <OrganizationListSkeleton /> : <OrganizationSkeleton />
+      }
+    >
+      <OrganizationFormContent />
+    </Suspense>
+  );
+};

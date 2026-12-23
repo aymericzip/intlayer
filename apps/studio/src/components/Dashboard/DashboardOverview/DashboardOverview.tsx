@@ -4,7 +4,6 @@ import {
   useSession,
 } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
-import { Loader } from '@intlayer/design-system/loader';
 import {
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Organization_Path,
@@ -30,6 +29,7 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { DashboardAudience } from './DashboardAudience';
+import { DashboardOverviewSkeleton } from './DashboardOverviewSkeleton';
 
 /** Formats a `[0, 1]` ratio as an integer percentage (e.g. `0.5` → `50%`). */
 const formatPercent = (ratio: number): string => `${Math.round(ratio * 100)}%`;
@@ -164,11 +164,7 @@ export const DashboardOverview: FC = () => {
   }
 
   if (isLoading || !insights) {
-    return (
-      <div className="flex flex-1 items-center justify-center p-10">
-        <Loader />
-      </div>
-    );
+    return <DashboardOverviewSkeleton />;
   }
 
   const formatNumber = (value: number): string => value.toLocaleString(locale);

@@ -17,12 +17,12 @@ import {
   useWatch,
 } from '@intlayer/design-system/form';
 import { H3 } from '@intlayer/design-system/headers';
-import { Loader } from '@intlayer/design-system/loader';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { Shield } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import { Skeleton } from '#components/Skeleton';
 import { CurrentProviderInfo } from './CurrentProviderInfo';
 import { OIDCConfigForm } from './OIDCConfigForm';
 import { SAMLConfigForm } from './SAMLConfigForm';
@@ -302,82 +302,86 @@ export const SSOSettings: FC = () => {
 
       <Form onSubmitSuccess={onSubmitSuccess} className="size-full" form={form}>
         {/* Enable SSO Checkbox */}
-        <Loader isLoading={isLoadingProviders}>
-          <Container
-            border
-            borderColor="text"
-            className="p-4"
-            roundedSize="2xl"
-          >
-            <FormCheckbox
-              name="enabled"
-              color="text"
-              inputLabel={enabledLabel}
-              disabled={!isOrganizationAdmin}
-              onChange={() => {
-                setIsSsoEnabled((prev) => !prev);
-              }}
-            />
-          </Container>
-          <MaxHeightSmoother isHidden={!isSsoEnabled}>
-            {/* Show existing provider info */}
-            {existingProvider && (
-              <CurrentProviderInfo
-                existingProvider={existingProvider}
-                existingProviderType={providerType}
-                isOrganizationAdmin={isOrganizationAdmin}
-                handleDeleteProvider={handleDeleteProvider}
-                isPendingDelete={isPendingDelete}
+        {isLoadingProviders ? (
+          <Skeleton className="h-13 w-full rounded-2xl" />
+        ) : (
+          <>
+            <Container
+              border
+              borderColor="text"
+              className="p-4"
+              roundedSize="2xl"
+            >
+              <FormCheckbox
+                name="enabled"
+                color="text"
+                inputLabel={enabledLabel}
+                disabled={!isOrganizationAdmin}
+                onChange={() => {
+                  setIsSsoEnabled((prev) => !prev);
+                }}
               />
-            )}
+            </Container>
+            <MaxHeightSmoother isHidden={!isSsoEnabled}>
+              {/* Show existing provider info */}
+              {existingProvider && (
+                <CurrentProviderInfo
+                  existingProvider={existingProvider}
+                  existingProviderType={providerType}
+                  isOrganizationAdmin={isOrganizationAdmin}
+                  handleDeleteProvider={handleDeleteProvider}
+                  isPendingDelete={isPendingDelete}
+                />
+              )}
 
-            {/* Show registration form only if no existing provider */}
-            {!existingProvider && (
-              <>
-                {/* Provider Type */}
-                <div className="mt-4">
-                  <span className="text-sm font-medium">
-                    {providerTypeLabel}
-                  </span>
-                  <FormSwitchSelector
-                    name="providerType"
-                    className="mt-2"
-                    size="sm"
-                    color="text"
-                    disabled={!isOrganizationAdmin}
-                    choices={[
-                      { value: 'oidc', content: providerTypeOptions.oidc },
-                      { value: 'saml', content: providerTypeOptions.saml },
-                    ]}
-                  />
-                </div>
+              {/* Show registration form only if no existing provider */}
+              {!existingProvider && (
+                <>
+                  {/* Provider Type */}
+                  <div className="mt-4">
+                    <span className="text-sm font-medium">
+                      {providerTypeLabel}
+                    </span>
+                    <FormSwitchSelector
+                      name="providerType"
+                      className="mt-2"
+                      size="sm"
+                      color="text"
+                      disabled={!isOrganizationAdmin}
+                      choices={[
+                        { value: 'oidc', content: providerTypeOptions.oidc },
+                        { value: 'saml', content: providerTypeOptions.saml },
+                      ]}
+                    />
+                  </div>
 
-                {/* Domain */}
-                <div className="mt-4">
-                  <FormInput
-                    name="domain"
-                    label={domainsLabel}
-                    placeholder={domainsPlaceholder.value}
-                    disabled={!isOrganizationAdmin}
-                  />
-                  <p className="dark:text-neutral-dark mt-1 text-xs text-neutral">
-                    {domainsDescription}
-                  </p>
-                </div>
+                  {/* Domain */}
+                  <div className="mt-4">
+                    <FormInput
+                      name="domain"
+                      label={domainsLabel}
+                      placeholder={domainsPlaceholder.value}
+                      disabled={!isOrganizationAdmin}
+                    />
+                    <p className="dark:text-neutral-dark mt-1 text-xs text-neutral">
+                      {domainsDescription}
+                    </p>
+                  </div>
 
-                {/* SAML Configuration */}
-                {providerType === 'saml' && (
-                  <SAMLConfigForm isOrganizationAdmin={isOrganizationAdmin} />
-                )}
+                  {/* SAML Configuration */}
+                  {providerType === 'saml' && (
+                    <SAMLConfigForm isOrganizationAdmin={isOrganizationAdmin} />
+                  )}
 
-                {/* OIDC Configuration */}
-                {providerType === 'oidc' && (
-                  <OIDCConfigForm isOrganizationAdmin={isOrganizationAdmin} />
-                )}
-              </>
-            )}
-          </MaxHeightSmoother>
-        </Loader>
+                  {/* OIDC Configuration */}
+                  {providerType === 'oidc' && (
+                    <OIDCConfigForm isOrganizationAdmin={isOrganizationAdmin} />
+                  )}
+                </>
+              )}
+            </MaxHeightSmoother>
+          </>
+        )}
 
         <FormButton
           className="mt-6 w-full"

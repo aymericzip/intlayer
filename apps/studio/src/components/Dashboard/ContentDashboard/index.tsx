@@ -1,13 +1,12 @@
-import '@intlayer/design-system/markdown-editor.css';
 import {
   useGetDictionaries,
   useGetDictionary,
 } from '@intlayer/design-system/api';
+import '@intlayer/design-system/markdown-editor.css';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DictionaryFieldEditor } from '@intlayer/design-system/dictionary-field-editor';
 import { useDictionariesRecord } from '@intlayer/design-system/editor';
-import { Loader } from '@intlayer/design-system/loader';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
   App_Dashboard_Collections_Path,
@@ -25,6 +24,7 @@ import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
 import { getDictionaryVariantName } from '#components/Experiments/utils/experimentUtils';
 import { useDictionarySidebar } from '#hooks/useDictionarySidebar';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
+import { ContentDashboardSkeleton } from './ContentDashboardSkeleton';
 
 type ContentDashboardKind = 'dictionary' | 'collection' | 'variant';
 
@@ -120,8 +120,10 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
   const pinned = isPinned(dictionaryKey);
 
   return (
-    <Suspense fallback={<Loader />}>
-      <Loader isLoading={!dictionary && isPending && !isError}>
+    <Suspense fallback={<ContentDashboardSkeleton />}>
+      {!dictionary && isPending && !isError ? (
+        <ContentDashboardSkeleton />
+      ) : (
         <div className="flex h-full min-h-0 w-full flex-1 flex-col">
           {!dictionary && (isError || !isPending) && (
             <EmptyState
@@ -212,7 +214,7 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
             />
           )}
         </div>
-      </Loader>
+      )}
     </Suspense>
   );
 };

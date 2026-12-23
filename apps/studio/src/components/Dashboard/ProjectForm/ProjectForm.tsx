@@ -20,7 +20,7 @@ import { MembersForm } from './Members/MembersKeyForm';
 import { OpenRouterSettings } from './OpenRouter';
 import { ProjectDetailsSkeleton } from './ProjectDetailsSkeleton';
 import { ProjectEditionForm } from './ProjectEditionForm';
-import { ProjectList } from './ProjectList';
+import { ProjectList, ProjectListSkeleton } from './ProjectList';
 import { ProjectScreenshot } from './ProjectScreenshot';
 import { RepositoryLink } from './RepositoryLink';
 
@@ -194,8 +194,17 @@ export const ProjectFormContent: FC = () => {
   return <ProjectList />;
 };
 
-export const ProjectForm: FC = () => (
-  <Suspense fallback={<ProjectDetailsSkeleton />}>
-    <ProjectFormContent />
-  </Suspense>
-);
+export const ProjectForm: FC = () => {
+  const { session } = useSession();
+  const isListShown = Boolean(session && !session.project);
+
+  return (
+    <Suspense
+      fallback={
+        isListShown ? <ProjectListSkeleton /> : <ProjectDetailsSkeleton />
+      }
+    >
+      <ProjectFormContent />
+    </Suspense>
+  );
+};

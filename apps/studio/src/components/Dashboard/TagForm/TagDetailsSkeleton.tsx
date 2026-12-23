@@ -5,7 +5,7 @@ import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Skeleton } from '#components/Skeleton';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
-import { DictionaryListSkeleton } from '../DictionaryListDashboard/DictionaryListSkeleton';
+import { DictionaryListSkeleton } from '../DictionaryListDashboard/DataTableSkeleton';
 
 export const TagDetailsSkeleton: FC = () => {
   const navigate = useLocalizedNavigate();
@@ -63,7 +63,7 @@ export const TagDetailsSkeleton: FC = () => {
       </div>
 
       {/* Dictionaries Table Skeleton */}
-      <DictionaryListSkeleton showToolBar={true} />
+      <DictionaryListSkeleton />
     </div>
   );
 };

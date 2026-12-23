@@ -318,7 +318,6 @@ const FlagRows: FC<FlagRowsProps> = ({
       table={table}
       isPending={false}
       noDataFound={list.noFlagsFound.value}
-      skeleton={null}
       viewMode={viewMode}
       renderCard={(row) => (
         <DataTableCard

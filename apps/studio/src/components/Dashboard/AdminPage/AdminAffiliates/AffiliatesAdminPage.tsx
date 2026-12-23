@@ -23,7 +23,6 @@ import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { DataTableContainer } from '../../DictionaryListDashboard/DataTableElements';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
-import { AffiliatesAdminSkeleton } from './AffiliatesAdminSkeleton';
 
 const STATUS_COLOR: Record<AffiliateAPI['status'], BadgeColor> = {
   pending: 'neutral',
@@ -246,7 +245,6 @@ export const AffiliatesAdminPage: FC = () => {
           onRetry={() => refetch()}
           Icon={Handshake}
           emptyTitle={content.noAffiliatesYet}
-          skeleton={<AffiliatesAdminSkeleton />}
           onReset={
             params.search ? () => setParams({ search: '', page: 1 }) : undefined
           }

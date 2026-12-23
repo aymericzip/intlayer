@@ -13,8 +13,9 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 import { CopyableId } from '../CopyableId';
+import { SchemaHistorySkeleton } from '../DatabaseSkeletons';
 import { PermissionButton } from '../PermissionButton';
 import { ProgressBar } from '../ProgressBar';
 import { useDatabaseSession } from '../useDatabaseSession';
@@ -201,7 +202,7 @@ export const TableMigrations: FC<TableMigrationsProps> = ({ table }) => {
     <section className="flex flex-col gap-3" aria-label={content.title.value}>
       <h2 className="text-lg font-semibold">{content.title}</h2>
       {migrationsQuery.isPending ? (
-        <PageLoading />
+        <SchemaHistorySkeleton />
       ) : migrationsQuery.isError ? (
         <PageError onRetry={() => migrationsQuery.refetch()} />
       ) : migrations.length === 0 ? (

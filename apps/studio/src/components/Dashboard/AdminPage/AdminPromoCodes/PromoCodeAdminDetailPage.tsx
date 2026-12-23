@@ -8,7 +8,6 @@ import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
-import { Loader } from '@intlayer/design-system/loader';
 import {
   App_Admin_PromoCodes_Path,
   getAppAdminAffiliateRoute,
@@ -21,6 +20,7 @@ import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
+import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
 
 const Field: FC<{ label: string; children: ReactNode }> = ({
   label,
@@ -49,11 +49,7 @@ export const PromoCodeAdminDetailPage: FC<{ promoCodeId: string }> = ({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   if (isLoading) {
-    return (
-      <div className="flex flex-1 items-center justify-center">
-        <Loader />
-      </div>
-    );
+    return <AdminDetailSkeleton />;
   }
 
   if (!promoCode) {

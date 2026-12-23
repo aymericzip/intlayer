@@ -8,7 +8,7 @@ import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { Link } from '#components/Link/Link';
-import { PageLoading } from '#components/PageStates/PageStates';
+import { SkeletonText } from '#components/Skeleton';
 
 /** Effect of the deletion on the referencing records (spec §4.6). */
 export type DeletionImpact = {
@@ -87,7 +87,7 @@ export const DeleteRecordModal: FC<DeleteRecordModalProps> = ({
       isConfirmDisabled={isBlocked || referencesQuery.isPending}
     >
       {referencesQuery.isPending ? (
-        <PageLoading />
+        <SkeletonText lines={3} />
       ) : (
         <div className="flex flex-col gap-3 text-sm">
           <section aria-label={content.referencedBy.value}>

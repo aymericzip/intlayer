@@ -20,7 +20,9 @@ import { EmptyState } from '#components/EmptyState/EmptyState';
 import { FilterPills } from '#components/Filters/FilterPills';
 import { ListPagination } from '#components/ListPagination/ListPagination';
 import { PageError } from '#components/PageStates/PageStates';
+import { Skeleton } from '#components/Skeleton';
 import { useSearchParamState } from '#hooks/useSearchParamState';
+import { DataTableSkeletonRows } from '../../DictionaryListDashboard/DataTableSkeleton';
 import { ScannedHostDetail } from './ScannedHostDetail';
 import { TechnologyTags } from './TechnologyTags';
 
@@ -35,6 +37,17 @@ const CATEGORY_FILTERS = [
   'cms',
   'all',
 ] as const satisfies readonly (TechnologyCategory | 'all')[];
+
+/** Columns shown while the hosts load. */
+const HOST_COLUMN_IDS = [
+  'host',
+  'technologies',
+  'routing',
+  'locales',
+  'score',
+  'scanCount',
+  'scannedAt',
+];
 
 type CategoryFilter = (typeof CATEGORY_FILTERS)[number];
 
@@ -127,6 +140,12 @@ export const ScansAdminPageContent: FC = () => {
           <EmptyState size="sm" Icon={ChartBar} title={noData} />
         ) : (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
+            {technologyUsageQuery.isPending &&
+              [1, 2, 3, 4, 5, 6].map((technologyIndex) => (
+                <li key={technologyIndex}>
+                  <Skeleton className="h-16 w-full rounded-2xl" />
+                </li>
+              ))}
             {technologyUsage.map((technology) => (
               <li key={technology.id} className="min-w-0">
                 <Button
@@ -226,6 +245,9 @@ export const ScansAdminPageContent: FC = () => {
                 </tr>
               </thead>
               <tbody>
+                {scannedHostsQuery.isPending && (
+                  <DataTableSkeletonRows columnIds={HOST_COLUMN_IDS} />
+                )}
                 {scannedHosts.map((scannedHost) => (
                   <tr
                     key={scannedHost.id}

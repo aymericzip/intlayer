@@ -3,9 +3,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { getIntlayer } from 'intlayer';
 import { getDatabaseHead } from '#components/Database/databaseHead';
 import { DatabaseLayout } from '#components/Database/DatabaseLayout';
+import { TableSettingsSkeleton } from '#components/Database/DatabaseSkeletons';
 import { SettingsPage } from '#components/Database/TableSettings/SettingsPage';
 import { useTableDefinition } from '#components/Database/useTableDefinition';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 
 export const Route = createFileRoute(
   '/{-$locale}/_dashboard/database/$table/settings'
@@ -39,7 +40,7 @@ function DatabaseSettingsRoute() {
   const { query, definition } = useTableDefinition(tableName);
 
   const renderContent = () => {
-    if (query.isPending) return <PageLoading />;
+    if (query.isPending) return <TableSettingsSkeleton />;
     if (!definition) return <PageError onRetry={() => query.refetch()} />;
 
     return <SettingsPage key={tableName} definition={definition} />;

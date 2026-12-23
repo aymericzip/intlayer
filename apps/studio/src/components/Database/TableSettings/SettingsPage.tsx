@@ -21,7 +21,7 @@ import {
 import { SettingsCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
-import { PageLoading } from '#components/PageStates/PageStates';
+import { SkeletonText } from '#components/Skeleton';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { DatabaseTable } from '../DatabaseTable';
 import { JobProgress } from '../JobProgress';
@@ -66,7 +66,7 @@ const TableVariantsSection: FC<SectionProps> = ({ definition }) => {
         <JobProgress key={job.id} job={job} />
       ))}
       {variantsQuery.isPending ? (
-        <PageLoading />
+        <SkeletonText lines={3} />
       ) : summaries.length === 0 ? (
         <EmptyState size="sm" Icon={Layers} title={content.empty} />
       ) : (

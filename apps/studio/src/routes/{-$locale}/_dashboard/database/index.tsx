@@ -9,9 +9,10 @@ import {
 } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
 import { DatabaseLayout } from '#components/Database/DatabaseLayout';
+import { TableListSkeleton } from '#components/Database/DatabaseSkeletons';
 import { EmptyTables } from '#components/Database/TableList/EmptyTables';
 import { TableList } from '#components/Database/TableList/TableList';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/database/')({
   component: DatabaseTablesPage,
@@ -65,7 +66,7 @@ function DatabaseTablesPage() {
   const tables = tablesQuery.data?.data?.tables ?? [];
 
   const renderTables = () => {
-    if (tablesQuery.isPending) return <PageLoading />;
+    if (tablesQuery.isPending) return <TableListSkeleton />;
     if (tablesQuery.isError) {
       return (
         <div className="px-10">

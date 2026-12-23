@@ -1,5 +1,4 @@
 import { Button } from '@intlayer/design-system/button';
-import { Loader } from '@intlayer/design-system/loader';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { PenTool } from 'lucide-react';
 import { type FC, memo, Suspense } from 'react';
@@ -7,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { useIntlayer } from 'react-intlayer';
 import { Editor } from '#components/Dashboard/Editor';
 import { DictionaryLoaderVisualEditor } from '#components/Dashboard/Editor/DictionaryLoaderVisualEditor';
+import { Skeleton } from '#components/Skeleton';
 import {
   DashboardRightPanelId,
   useDashboardRightPanel,
@@ -50,7 +50,7 @@ export const VisualEditorDrawer: FC = memo(() => {
           <div className="flex size-full flex-col overflow-hidden p-1.5">
             {/* Own boundary: dynamic dictionaries suspend on first use, which
                 would otherwise hide the navbar drawer and leave the panel empty */}
-            <Suspense fallback={<Loader />}>
+            <Suspense fallback={<Skeleton className="size-full rounded-xl" />}>
               <Editor
                 DictionariesLoader={DictionaryLoaderVisualEditor}
                 suppressEditionDrawer

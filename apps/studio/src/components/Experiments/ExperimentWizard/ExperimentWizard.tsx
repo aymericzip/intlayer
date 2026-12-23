@@ -12,8 +12,9 @@ import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type FC, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
+import { ExperimentWizardSkeleton } from '../ExperimentSkeletons';
 import {
   EMPTY_EXPERIMENT_DRAFT,
   EXPERIMENT_WIZARD_STEPS,
@@ -260,7 +261,7 @@ const ExperimentWizardForm: FC<ExperimentWizardFormProps> = ({
 export const ExperimentWizard: FC<ExperimentWizardProps> = (props) => {
   const flagsQuery = useGetFlags();
 
-  if (flagsQuery.isPending) return <PageLoading />;
+  if (flagsQuery.isPending) return <ExperimentWizardSkeleton />;
 
   if (flagsQuery.isError) {
     return <PageError onRetry={() => flagsQuery.refetch()} />;

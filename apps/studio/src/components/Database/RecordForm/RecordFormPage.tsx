@@ -26,10 +26,11 @@ import { type FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { Link } from '#components/Link/Link';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 import { CopyableId } from '../CopyableId';
+import { RecordFormSkeleton } from '../DatabaseSkeletons';
 import { DatabaseTabs, databaseTabClassName } from '../DatabaseTabs';
 import { JobProgress } from '../JobProgress';
 import { PermissionButton } from '../PermissionButton';
@@ -315,7 +316,7 @@ export const RecordFormPage: FC<RecordFormPageProps> = ({
     void save();
   };
 
-  if (!isNew && recordQuery.isPending) return <PageLoading />;
+  if (!isNew && recordQuery.isPending) return <RecordFormSkeleton />;
   if (!isNew && !savedRecord) {
     return <PageError onRetry={() => recordQuery.refetch()} />;
   }

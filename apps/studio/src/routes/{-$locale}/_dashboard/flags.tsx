@@ -13,9 +13,10 @@ import {
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
+import { DataListSkeleton } from '#components/Dashboard/DictionaryListDashboard/DataTableSkeleton';
 import { EmptyFlags } from '#components/Flags/EmptyFlags';
 import { FlagList } from '#components/Flags/FlagList';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/flags')({
   component: FlagsPage,
@@ -56,6 +57,18 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/flags')({
   },
 });
 
+/** Columns shown while the flags load. */
+const FLAG_COLUMN_IDS = [
+  'key',
+  'type',
+  'value',
+  'default',
+  'rules',
+  'drivenContent',
+  'lastUpdate',
+  'actions',
+];
+
 function FlagsPage() {
   const { title } = useIntlayer('flags-dashboard-page');
   const { locale } = useLocale();
@@ -63,7 +76,8 @@ function FlagsPage() {
   const flags = flagsQuery.data?.data ?? [];
 
   const renderFlags = () => {
-    if (flagsQuery.isPending) return <PageLoading />;
+    if (flagsQuery.isPending)
+      return <DataListSkeleton columnIds={FLAG_COLUMN_IDS} />;
 
     if (flagsQuery.isError) {
       return (

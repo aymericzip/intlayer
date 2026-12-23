@@ -9,7 +9,6 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { Input } from '@intlayer/design-system/input';
-import { Loader } from '@intlayer/design-system/loader';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import {
   App_Dashboard,
@@ -31,12 +30,16 @@ import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLa
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { ListPagination } from '#components/ListPagination/ListPagination';
 import { PageError } from '#components/PageStates/PageStates';
+import { Skeleton, SkeletonGroup } from '#components/Skeleton';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 
 const searchParams = {
   page: { type: 'number', fallbackValue: 1 },
   pageSize: { type: 'number', fallbackValue: 20 },
 } as const;
+
+const ASSET_GRID_CLASS_NAME =
+  'mt-10 grid grid-cols-2 gap-4 px-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/assets')({
   component: AssetsPage,
@@ -196,9 +199,23 @@ function AssetsPage() {
 
           {/* Asset grid */}
           {isLoading ? (
-            <div className="flex flex-1 items-center justify-center">
-              <Loader />
-            </div>
+            <SkeletonGroup className={ASSET_GRID_CLASS_NAME}>
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((assetIndex) => (
+                <Container
+                  key={assetIndex}
+                  border
+                  borderColor="neutral"
+                  roundedSize="2xl"
+                  className="w-full overflow-hidden p-0.5"
+                >
+                  <Skeleton className="h-36 rounded-xl" />
+                  <div className="flex flex-col gap-2 p-2">
+                    <Skeleton className="h-3 w-3/4" />
+                    <Skeleton className="h-3 w-1/3" />
+                  </div>
+                </Container>
+              ))}
+            </SkeletonGroup>
           ) : isError ? (
             <PageError onRetry={() => refetch()} />
           ) : assets.length === 0 ? (
@@ -210,7 +227,7 @@ function AssetsPage() {
             />
           ) : (
             <>
-              <div className="mt-10 grid grid-cols-2 gap-4 px-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              <div className={ASSET_GRID_CLASS_NAME}>
                 {assets.map((asset) => {
                   const assetId = String(asset.id);
                   return (

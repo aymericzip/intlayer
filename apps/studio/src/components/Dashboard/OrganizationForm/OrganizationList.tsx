@@ -19,6 +19,7 @@ import { ListPagination } from '#components/ListPagination/ListPagination';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { NoOrganizationView } from './NoOrganizationView';
 import { OrganizationCreationForm } from './OrganizationCreationForm';
+import { OrganizationRowsSkeleton } from './OrganizationSkeleton';
 
 type OrganizationListProps = {
   selectedOrganizationId?: OrganizationAPI['id'] | string;
@@ -104,68 +105,67 @@ export const OrganizationList: FC<OrganizationListProps> = ({
         </Button>
       </div>
 
-      <Loader isLoading={isLoadingOrganizations}>
-        {organizations.length > 0 ? (
-          <Container
-            padding="none"
-            roundedSize="2xl"
-            border
-            borderColor="neutral"
-            className="overflow-hidden"
-          >
-            <ul className="flex flex-col divide-y divide-neutral/15">
-              {organizations.map(({ id, name, membersIds }) => {
-                const isSelected =
-                  String(selectedOrganizationId) === String(id);
+      {isLoadingOrganizations ? (
+        <OrganizationRowsSkeleton />
+      ) : organizations.length > 0 ? (
+        <Container
+          padding="none"
+          roundedSize="2xl"
+          border
+          borderColor="neutral"
+          className="overflow-hidden"
+        >
+          <ul className="flex flex-col divide-y divide-neutral/15">
+            {organizations.map(({ id, name, membersIds }) => {
+              const isSelected = String(selectedOrganizationId) === String(id);
 
-                return (
-                  <li key={String(id)}>
-                    <button
-                      type="button"
-                      aria-label={name}
-                      aria-current={isSelected || undefined}
-                      aria-busy={(isOpening && openedId === id) || undefined}
-                      disabled={isOpening}
-                      onClick={() => handleSelectOrganization(id)}
-                      className="group/row flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-text/5 focus-visible:bg-text/10 focus-visible:outline-none disabled:cursor-default"
+              return (
+                <li key={String(id)}>
+                  <button
+                    type="button"
+                    aria-label={name}
+                    aria-current={isSelected || undefined}
+                    aria-busy={(isOpening && openedId === id) || undefined}
+                    disabled={isOpening}
+                    onClick={() => handleSelectOrganization(id)}
+                    className="group/row flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-text/5 focus-visible:bg-text/10 focus-visible:outline-none disabled:cursor-default"
+                  >
+                    <EntityLogo name={name} size="lg" />
+                    <span
+                      className="min-w-0 flex-1 truncate font-semibold"
+                      title={name}
                     >
-                      <EntityLogo name={name} size="lg" />
-                      <span
-                        className="min-w-0 flex-1 truncate font-semibold"
-                        title={name}
-                      >
-                        {name}
-                      </span>
-                      <span className="flex shrink-0 items-center gap-1.5 text-sm text-neutral tabular-nums">
-                        <Users className="size-4" aria-hidden />
-                        {membersIds.length}
-                      </span>
-                      <span className="flex size-5 shrink-0 rtl-mirror-icons items-center justify-center">
-                        {isOpening && openedId === id ? (
-                          <Loader className="size-5 flex-none" />
-                        ) : isSelected ? (
-                          <Check className="size-5" aria-hidden />
-                        ) : (
-                          <ChevronRight
-                            className="size-5 text-neutral transition-colors group-hover/row:text-text"
-                            aria-hidden
-                          />
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </Container>
-        ) : search ? (
-          <NoResults title={noOrganizationFound} />
-        ) : (
-          <NoOrganizationView
-            onClickCreateOrganization={() => setIsCreationModalOpen(true)}
-          />
-        )}
-      </Loader>
+                      {name}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1.5 text-sm text-neutral tabular-nums">
+                      <Users className="size-4" aria-hidden />
+                      {membersIds.length}
+                    </span>
+                    <span className="flex size-5 shrink-0 rtl-mirror-icons items-center justify-center">
+                      {isOpening && openedId === id ? (
+                        <Loader className="size-5 flex-none" />
+                      ) : isSelected ? (
+                        <Check className="size-5" aria-hidden />
+                      ) : (
+                        <ChevronRight
+                          className="size-5 text-neutral transition-colors group-hover/row:text-text"
+                          aria-hidden
+                        />
+                      )}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Container>
+      ) : search ? (
+        <NoResults title={noOrganizationFound} />
+      ) : (
+        <NoOrganizationView
+          onClickCreateOrganization={() => setIsCreationModalOpen(true)}
+        />
+      )}
 
       <ListPagination
         page={currentPage}

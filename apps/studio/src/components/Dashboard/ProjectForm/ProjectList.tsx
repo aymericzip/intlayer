@@ -7,6 +7,7 @@ import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
+import { Skeleton } from '#components/Skeleton';
 import { ProjectCard } from './ProjectCard';
 import { ProjectCardSkeleton } from './ProjectCardSkeleton';
 import { ProjectCreation } from './ProjectCreation';
@@ -16,6 +17,29 @@ const PROJECTS_PER_PAGE = 12;
 
 const GRID_CLASS_NAME =
   'grid w-full grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-4';
+
+/** Cards of the projects still loading. */
+const PROJECT_SKELETON_ITEMS = ['first', 'second', 'third'].map(
+  (skeletonKey) => (
+    <li key={skeletonKey}>
+      <ProjectCardSkeleton />
+    </li>
+  )
+);
+
+/** Project list still loading: its search, its button and its cards. */
+export const ProjectListSkeleton: FC = () => (
+  <div
+    aria-hidden
+    className="mx-auto flex size-full max-w-7xl flex-1 flex-col gap-6"
+  >
+    <div className="flex w-full flex-wrap items-center justify-between gap-3">
+      <Skeleton className="h-9 w-full max-w-md rounded-xl" />
+      <Skeleton className="h-8 w-36 rounded-xl" />
+    </div>
+    <ul className={GRID_CLASS_NAME}>{PROJECT_SKELETON_ITEMS}</ul>
+  </div>
+);
 
 export const ProjectList: FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -79,11 +103,7 @@ export const ProjectList: FC = () => {
       ) : (
         <ul className={GRID_CLASS_NAME} aria-busy={isPending || undefined}>
           {isPending
-            ? ['first', 'second', 'third'].map((skeletonKey) => (
-                <li key={skeletonKey}>
-                  <ProjectCardSkeleton />
-                </li>
-              ))
+            ? PROJECT_SKELETON_ITEMS
             : projects.map((project) => (
                 <li key={String(project.id)}>
                   <ProjectCard

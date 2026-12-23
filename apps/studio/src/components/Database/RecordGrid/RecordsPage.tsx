@@ -29,9 +29,10 @@ import { type FC, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { FilterMenu } from '#components/Filters/FilterMenu';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useSearchParamState } from '#hooks/useSearchParamState';
+import { RecordGridSkeleton } from '../DatabaseSkeletons';
 import { DatabaseEmpty } from '../DatabaseStates';
 import { isActiveJob, JobProgress } from '../JobProgress';
 import { PermissionButton } from '../PermissionButton';
@@ -326,7 +327,7 @@ const RecordsView: FC<
   const renderGrid = () => {
     // An organization admin sees the tables, not their content (UI-83)
     if (!canReadRecords) return <DatabaseEmpty title={grid.noRecordAccess} />;
-    if (recordsQuery.isPending) return <PageLoading />;
+    if (recordsQuery.isPending) return <RecordGridSkeleton />;
     if (recordsQuery.isError) {
       return <PageError onRetry={() => recordsQuery.refetch()} />;
     }

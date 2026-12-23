@@ -3,13 +3,13 @@ import { usePushCIConfig } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { useCopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { CodeBlock } from '@intlayer/design-system/ide';
-import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Copy, CopyCheck, GitCommit, XCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
+import { SkeletonCode } from '#components/Skeleton';
 
 type CIWorkflowModalProps = {
   isOpen: boolean;
@@ -75,9 +75,7 @@ export const CIWorkflowModal: FC<CIWorkflowModalProps> = ({
         <div className="overflow-hidden rounded-md bg-neutral/5">
           <ScrollFade className="relative max-h-96 p-4">
             {isLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader />
-              </div>
+              <SkeletonCode className="py-1" />
             ) : hasContent ? (
               <CodeBlock lang="yaml">{displayContent}</CodeBlock>
             ) : (

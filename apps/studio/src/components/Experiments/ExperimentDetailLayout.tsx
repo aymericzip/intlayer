@@ -21,9 +21,14 @@ import {
   databaseTabClassName,
 } from '#components/Database/DatabaseTabs';
 import { Link } from '#components/Link/Link';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { ExperimentLayout } from './ExperimentLayout';
+import {
+  ExperimentHeaderSkeleton,
+  ExperimentResultsSkeleton,
+  ExperimentTableSkeleton,
+} from './ExperimentSkeletons';
 import { ExperimentStatusActions } from './ExperimentStatusActions';
 import { ExperimentStatusTag } from './ExperimentStatusTag';
 
@@ -67,7 +72,18 @@ export const ExperimentDetailLayout: FC<ExperimentDetailLayoutProps> = ({
   const experiment = experimentQuery.data?.data;
 
   const renderBody = () => {
-    if (experimentQuery.isPending) return <PageLoading />;
+    if (experimentQuery.isPending) {
+      return (
+        <>
+          <ExperimentHeaderSkeleton />
+          {tab === 'results' ? (
+            <ExperimentResultsSkeleton />
+          ) : (
+            <ExperimentTableSkeleton columnCount={3} />
+          )}
+        </>
+      );
+    }
 
     if (experimentQuery.isError || !experiment) {
       return (

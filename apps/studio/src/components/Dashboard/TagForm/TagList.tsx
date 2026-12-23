@@ -24,11 +24,11 @@ import { useViewMode } from '#hooks/useViewMode';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { DataTableCard } from '../DictionaryListDashboard/DataTableCard';
+import { DataListSkeleton } from '../DictionaryListDashboard/DataTableSkeleton';
 import { DictionaryTable } from '../DictionaryListDashboard/DictionaryTable';
 import { SortHeader } from '../DictionaryListDashboard/SortHeader';
 import { DeleteTagsModal } from './DeleteTagsModal';
 import { TagCreationForm } from './TagCreationForm';
-import { TagListSkeleton } from './TagListSkeleton';
 
 export const TagList: FC = () => {
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
@@ -251,7 +251,6 @@ export const TagList: FC = () => {
               params: { tagKey: row.original.key },
             })
           }
-          skeleton={<TagListSkeleton showToolBar={false} />}
           viewMode={viewMode}
           renderCard={(row) => (
             <DataTableCard
@@ -298,8 +297,24 @@ export const TagList: FC = () => {
   );
 };
 
+/** Columns shown while the list loads. */
+const TAG_COLUMN_IDS = [
+  'selection',
+  'key',
+  'name',
+  'description',
+  'createdAt',
+  'actions',
+];
+
 export const TagListDashboard: FC = () => (
-  <Suspense fallback={<TagListSkeleton />}>
+  <Suspense
+    fallback={
+      <div className="flex w-full flex-1 py-4">
+        <DataListSkeleton columnIds={TAG_COLUMN_IDS} />
+      </div>
+    }
+  >
     <TagList />
   </Suspense>
 );

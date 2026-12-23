@@ -3,9 +3,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { getIntlayer } from 'intlayer';
 import { getDatabaseHead } from '#components/Database/databaseHead';
 import { DatabaseLayout } from '#components/Database/DatabaseLayout';
+import { SchemaPageSkeleton } from '#components/Database/DatabaseSkeletons';
 import { SchemaPage } from '#components/Database/TableSchema/SchemaPage';
 import { useTableDefinition } from '#components/Database/useTableDefinition';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 
 export const Route = createFileRoute(
   '/{-$locale}/_dashboard/database/$table/schema'
@@ -39,7 +40,7 @@ function DatabaseSchemaRoute() {
   const { query, definition } = useTableDefinition(tableName);
 
   const renderContent = () => {
-    if (query.isPending) return <PageLoading />;
+    if (query.isPending) return <SchemaPageSkeleton />;
     if (!definition) return <PageError onRetry={() => query.refetch()} />;
 
     return <SchemaPage key={tableName} definition={definition} />;

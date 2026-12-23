@@ -12,7 +12,6 @@ import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Checkbox, Radio } from '@intlayer/design-system/input';
 import { Label } from '@intlayer/design-system/label';
-import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import type { Locale } from '@intlayer/types/allLocales';
 import { Settings, UserX } from 'lucide-react';
@@ -20,8 +19,10 @@ import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { LocaleCheckboxList } from '#components/LocalePicker/LocaleCheckboxList';
+import { SkeletonRows } from '#components/Skeleton';
 import { UserDeleteAction } from '../../UserForm/UserDeleteAction';
 import { UserEditForm } from '../../UserForm/UserEditForm';
+import { UserEditSkeleton } from '../../UserForm/UserEditSkeleton';
 
 type ProjectAccessModalProps = {
   projectName: string;
@@ -236,7 +237,12 @@ const ProjectAccessSection: FC<{ userId: string }> = ({ userId }) => {
     return (
       <div className="flex w-full flex-col gap-4">
         <span className="text-lg font-bold">{content.projectAccess}</span>
-        <span className="text-sm text-neutral">{content.loadingProjects}</span>
+        <span className="sr-only">{content.loadingProjects}</span>
+        <SkeletonRows
+          rowCount={3}
+          className="gap-4"
+          rowClassName="rounded-lg border border-text/10"
+        />
       </div>
     );
   }
@@ -334,8 +340,8 @@ export const UserAdminDetailPage: FC<{ userId: string }> = ({ userId }) => {
 
   if (isLoading) {
     return (
-      <div className="flex flex-1 items-center justify-center p-8">
-        <Loader />
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
+        <UserEditSkeleton />
       </div>
     );
   }

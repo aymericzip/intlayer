@@ -13,7 +13,6 @@ import { Badge, type BadgeColor } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
-import { Loader } from '@intlayer/design-system/loader';
 import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
 import { Handshake, Unlink } from 'lucide-react';
@@ -22,6 +21,7 @@ import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
+import { AdminDetailSkeleton } from '../AdminDetailSkeleton';
 
 const STATUS_COLOR: Record<AffiliateAPI['status'], BadgeColor> = {
   pending: 'neutral',
@@ -98,11 +98,7 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
   } = useIntlayer('affiliate-admin-detail-page');
 
   if (isLoading) {
-    return (
-      <div className="flex flex-1 items-center justify-center">
-        <Loader />
-      </div>
-    );
+    return <AdminDetailSkeleton />;
   }
 
   if (!affiliate) {

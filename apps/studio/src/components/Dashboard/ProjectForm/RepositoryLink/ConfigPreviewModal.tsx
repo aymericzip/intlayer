@@ -1,10 +1,10 @@
 import { Button } from '@intlayer/design-system/button';
-import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Check, RefreshCcw, XCircle } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { SkeletonCode } from '#components/Skeleton';
 import { ConfigCodePreview } from '../Config/ConfigCodePreview';
 import { useProjectConfigActions } from './hooks/useProjectConfigActions';
 import type {
@@ -135,46 +135,43 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
     >
       <div className="flex size-full flex-col gap-4">
         <ScrollFade className="flex min-h-0 flex-1 flex-col gap-4">
-          <Loader
-            isLoading={isFetchingConfig}
-            className="flex h-64 items-center justify-center"
-          >
-            {hasContent ? (
-              <div className="flex flex-col gap-4">
-                {showBoth ? (
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-2">
-                      <p className="text-sm font-semibold">
-                        {content.modal?.currentConfig}
-                      </p>
-                      <ConfigCodePreview>
-                        {currentConfigContent ?? ''}
-                      </ConfigCodePreview>
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <p className="text-sm font-semibold">
-                        {content.modal?.newConfig}
-                      </p>
-                      <ConfigCodePreview>
-                        {configPreview?.content ?? ''}
-                      </ConfigCodePreview>
-                    </div>
-                  </div>
-                ) : (
+          {isFetchingConfig ? (
+            <SkeletonCode className="h-64" />
+          ) : hasContent ? (
+            <div className="flex flex-col gap-4">
+              {showBoth ? (
+                <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
+                    <p className="text-sm font-semibold">
+                      {content.modal?.currentConfig}
+                    </p>
                     <ConfigCodePreview>
-                      {configPreview?.content ?? viewOnlyConfigContent ?? ''}
+                      {currentConfigContent ?? ''}
                     </ConfigCodePreview>
                   </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex h-64 items-center justify-center text-error">
-                <XCircle className="me-2 size-6" />
-                <p>{content.modal?.failedToLoad}</p>
-              </div>
-            )}
-          </Loader>
+                  <div className="flex flex-col gap-2">
+                    <p className="text-sm font-semibold">
+                      {content.modal?.newConfig}
+                    </p>
+                    <ConfigCodePreview>
+                      {configPreview?.content ?? ''}
+                    </ConfigCodePreview>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  <ConfigCodePreview>
+                    {configPreview?.content ?? viewOnlyConfigContent ?? ''}
+                  </ConfigCodePreview>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex h-64 items-center justify-center text-error">
+              <XCircle className="me-2 size-6" />
+              <p>{content.modal?.failedToLoad}</p>
+            </div>
+          )}
         </ScrollFade>
 
         {isImportMode && (

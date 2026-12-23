@@ -8,10 +8,15 @@ import { ResponsiveCardGrid } from '#components/ViewMode/ResponsiveCardGrid';
 import type { ViewMode } from '#hooks/useViewMode';
 import type { DataTableInstance, DataTableRow } from '#utils/reactTable';
 import { useDashboardScroll } from '../DashboardScrollContext';
+import {
+  DataTableSkeletonCards,
+  DataTableSkeletonRows,
+} from './DataTableSkeleton';
 import { DATA_TABLE_CLASS_NAMES } from './dataTableStyles';
 
 type DataTableProps<TData extends RowData> = {
   table: DataTableInstance<TData>;
+  /** Shows placeholder rows under the real header. */
   isPending: boolean;
   noDataFound?: string;
   /** Replaces the `noDataFound` text when the list is empty. */
@@ -21,7 +26,6 @@ type DataTableProps<TData extends RowData> = {
    * own controls (switches, selects) keep the keyboard.
    */
   onRowClick?: (row: DataTableRow<TData>) => void;
-  skeleton: ReactNode;
   /** `grid` renders `renderCard` for each row instead of the table. */
   viewMode?: ViewMode;
   /** Card of a row, shown in grid mode. Click and keyboard open the row. */
@@ -36,7 +40,6 @@ const DataTableComponent = <TData extends RowData>({
   noDataFound,
   emptyState,
   onRowClick,
-  skeleton,
   viewMode = 'list',
   renderCard,
   className,
@@ -47,14 +50,15 @@ const DataTableComponent = <TData extends RowData>({
     notifyScroll(0);
   }, [notifyScroll]);
 
-  if (isPending) return <>{skeleton}</>;
-
   return (
     <ScrollFade
       className="flex w-full max-w-screen flex-1 flex-col"
       onScroll={(e) => notifyScroll(e.currentTarget.scrollTop)}
+      aria-busy={isPending || undefined}
     >
-      {table.getRowModel().rows.length === 0 ? (
+      {isPending && viewMode === 'grid' && renderCard ? (
+        <DataTableSkeletonCards />
+      ) : !isPending && table.getRowModel().rows.length === 0 ? (
         (emptyState ?? <NoResults title={noDataFound} />)
       ) : viewMode === 'grid' && renderCard ? (
         <ResponsiveCardGrid className="px-10 pb-2">
@@ -120,7 +124,14 @@ const DataTableComponent = <TData extends RowData>({
                 ))}
               </thead>
               <tbody>
-                {table.getRowModel().rows.map((row) => {
+                {isPending && (
+                  <DataTableSkeletonRows
+                    columnIds={table
+                      .getVisibleLeafColumns()
+                      .map((column) => column.id)}
+                  />
+                )}
+                {(isPending ? [] : table.getRowModel().rows).map((row) => {
                   const visibleCells = row.getVisibleCells();
                   return (
                     <tr

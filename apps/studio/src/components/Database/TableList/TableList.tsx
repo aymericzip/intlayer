@@ -340,7 +340,6 @@ const TableRows: FC<TableRowsProps> = ({
           params: { table: row.original.name },
         })
       }
-      skeleton={null}
     />
   );
 };

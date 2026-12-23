@@ -5,7 +5,6 @@ import type {
 } from '@intlayer/backend-contract/analytics';
 import { getCachedIntl } from '@intlayer/core/utils';
 import { useGetLiveVisitorFlow } from '@intlayer/design-system/api';
-import { Loader } from '@intlayer/design-system/loader';
 import { WorldMap, type WorldMapRow } from '@intlayer/design-system/world-map';
 import {
   countryToFlag,
@@ -20,6 +19,7 @@ import { ArrowLeft, FileText, Users, X } from 'lucide-react';
 import { type FC, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { SkeletonGroup, SkeletonText } from '#components/Skeleton';
 import {
   EMPTY_LIVE_VISITOR_SELECTION,
   getVisitorsActiveAt,
@@ -216,9 +216,11 @@ const VisitorJourney: FC<VisitorJourneyProps> = ({
 
   if (isLoading && !flow) {
     return (
-      <div className="flex justify-center p-6">
-        <Loader />
-      </div>
+      <SkeletonGroup className="flex flex-col gap-4">
+        <SkeletonText lines={2} />
+        <SkeletonText lines={2} />
+        <SkeletonText lines={2} />
+      </SkeletonGroup>
     );
   }
 

@@ -22,7 +22,6 @@ import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
 import { DiscussionAdminDetail } from './DiscussionAdminDetail';
-import { DiscussionsAdminSkeleton } from './DiscussionsAdminSkeleton';
 
 /** Latest discussions first. */
 const DISCUSSION_LIST_PARAMS = {
@@ -323,7 +322,6 @@ export const DiscussionsAdminPageContent: FC = () => {
           errorTitle={errorMessages.loadingError}
           Icon={MessagesSquare}
           emptyTitle={noDiscussions}
-          skeleton={<DiscussionsAdminSkeleton showToolBar={false} />}
           onReset={
             params.search ? () => setParams({ search: '', page: 1 }) : undefined
           }

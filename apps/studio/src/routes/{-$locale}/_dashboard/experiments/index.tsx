@@ -10,8 +10,9 @@ import {
   ExperimentLayout,
 } from '#components/Experiments/ExperimentLayout';
 import { ExperimentList } from '#components/Experiments/ExperimentList';
+import { ExperimentListSkeleton } from '#components/Experiments/ExperimentSkeletons';
 import { ExperimentCreationModal } from '#components/Experiments/ExperimentWizard/ExperimentCreationModal';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 
 type ExperimentsSearch = {
@@ -66,7 +67,7 @@ function ExperimentsPage() {
   };
 
   const renderExperiments = () => {
-    if (experimentsQuery.isPending) return <PageLoading />;
+    if (experimentsQuery.isPending) return <ExperimentListSkeleton />;
 
     if (experimentsQuery.isError) {
       return (

@@ -4,7 +4,6 @@ import type {
 } from '@intlayer/backend-contract/ai';
 import { useGetAICreditUsage } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
-import { Loader } from '@intlayer/design-system/loader';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { Sparkles } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
@@ -12,6 +11,7 @@ import { useIntlayer } from 'react-intlayer';
 import { useDate, useNumber } from 'react-intlayer/format';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { AICredits } from './AICredits';
+import { AICreditUsageSkeleton } from './AICreditSkeletons';
 
 /** Selectable lengths (in days) of the usage series. */
 const USAGE_RANGES = [7, 30, 90] as const;
@@ -267,7 +267,7 @@ export const AICreditUsage: FC = () => {
 
         <div className="flex flex-col gap-6">
           {isPending ? (
-            <Loader className="mx-auto size-6" />
+            <AICreditUsageSkeleton />
           ) : hasUsage ? (
             <>
               <UsageSummary days={days} />

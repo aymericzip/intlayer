@@ -23,9 +23,10 @@ import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDash
 import { DatabaseRow } from '#components/Database/DatabaseTable';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 import { ArmLabel } from './ArmLabel';
 import { ExperimentCard } from './ExperimentCard';
+import { ExperimentTableSkeleton } from './ExperimentSkeletons';
 import { WizardField } from './ExperimentWizard/WizardField';
 import { getArmColors } from './utils/armColors';
 import {
@@ -56,7 +57,7 @@ export const ExperimentContentView: FC<{ experiment: ExperimentAPI }> = ({
 
   // Without the dictionaries, every arm would read as inherited
   if (flagsQuery.isPending || dictionariesQuery.isLoading) {
-    return <PageLoading />;
+    return <ExperimentTableSkeleton columnCount={experiment.arms.length + 2} />;
   }
 
   if (flagsQuery.isError || dictionariesQuery.isError) {

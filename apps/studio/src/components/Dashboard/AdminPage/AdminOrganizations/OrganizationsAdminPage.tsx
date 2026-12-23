@@ -22,7 +22,6 @@ import { useSearchParamState } from '#hooks/useSearchParamState';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
-import { OrganizationsAdminSkeleton } from './OrganizationsAdminSkeleton';
 
 export const OrganizationsAdminPageContent: FC = () => {
   const formatDate = useDate();
@@ -176,7 +175,6 @@ export const OrganizationsAdminPageContent: FC = () => {
           errorTitle={errorMessages.loadingError}
           Icon={Building2}
           emptyTitle={noOrganizations}
-          skeleton={<OrganizationsAdminSkeleton showToolBar={false} />}
           onReset={
             params.search ? () => setParams({ search: '', page: 1 }) : undefined
           }

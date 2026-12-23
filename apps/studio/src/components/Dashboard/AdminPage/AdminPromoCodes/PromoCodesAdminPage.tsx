@@ -19,7 +19,6 @@ import { useSearchParamState } from '#hooks/useSearchParamState';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { ADMIN_LIST_PARAMS, AdminDataTable } from '../AdminDataTable';
 import { CreatePromoCodeModal } from './CreatePromoCodeModal';
-import { PromoCodesAdminSkeleton } from './PromoCodesAdminSkeleton';
 
 export const PromoCodesAdminPage: FC = () => {
   const formatDate = useDate();
@@ -187,7 +186,6 @@ export const PromoCodesAdminPage: FC = () => {
           onRetry={() => refetch()}
           Icon={TicketPercent}
           emptyTitle={content.noPromoCodesYet}
-          skeleton={<PromoCodesAdminSkeleton />}
           onReset={
             params.search ? () => setParams({ search: '', page: 1 }) : undefined
           }

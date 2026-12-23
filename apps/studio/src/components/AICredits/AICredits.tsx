@@ -5,7 +5,6 @@ import type {
 import { useGetAICredits } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { H3 } from '@intlayer/design-system/headers';
-import { Loader } from '@intlayer/design-system/loader';
 import { App_Dashboard_AI_Usage_Path } from '@intlayer/design-system/routes';
 import { BarChart3 } from 'lucide-react';
 import type { FC } from 'react';
@@ -13,6 +12,7 @@ import { useIntlayer } from 'react-intlayer';
 import { useNumber } from 'react-intlayer/format';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { AICreditGauge } from './AICreditGauge';
+import { AICreditsSkeleton } from './AICreditSkeletons';
 import { AIModelUsageList } from './AIModelUsageList';
 import {
   AIUsageSection,
@@ -102,7 +102,7 @@ export const AICredits: FC<AICreditsProps> = ({
     <div className="flex w-full flex-col gap-6">
       <H3 className="mb-0">{title}</H3>
 
-      {isPending && <Loader className="mx-auto size-5" />}
+      {isPending && <AICreditsSkeleton />}
 
       {balance?.hasCreditAllowance && (
         <AIUsageSection title={planTitle}>

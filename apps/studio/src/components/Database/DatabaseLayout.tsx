@@ -13,8 +13,8 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { Link } from '#components/Link/Link';
-import { PageLoading } from '#components/PageStates/PageStates';
 import { useDatabaseSidebar } from '#hooks/useDatabaseSidebar';
+import { DATABASE_SECTION_SKELETONS, TabsSkeleton } from './DatabaseSkeletons';
 import { DatabaseAccessDenied } from './DatabaseStates';
 import { DatabaseTabs, databaseTabClassName } from './DatabaseTabs';
 import { useDatabaseSession } from './useDatabaseSession';
@@ -158,24 +158,33 @@ export const DatabaseLayout: FC<DatabaseLayoutProps> = ({
    * content keeps its height (and bottom padding), at least the visible one.
    */
   const renderContent = () => {
-    if (isSessionLoading) return <PageLoading />;
-    if (!can('databaseSchema:read')) return <DatabaseAccessDenied />;
+    if (!isSessionLoading && !can('databaseSchema:read')) {
+      return <DatabaseAccessDenied />;
+    }
+
+    const SectionSkeleton = DATABASE_SECTION_SKELETONS[section];
+    const navigation = isSessionLoading ? (
+      <div className="border-b border-neutral/20 pb-4">
+        <TabsSkeleton />
+      </div>
+    ) : (
+      <DatabaseNavigation table={table} section={section} />
+    );
+    const content = isSessionLoading ? <SectionSkeleton /> : children;
 
     if (layout === 'list') {
       return (
         <div className="flex w-full min-w-0 flex-1 shrink-0 flex-col gap-6 py-4">
-          <div className="px-10">
-            <DatabaseNavigation table={table} section={section} />
-          </div>
-          {children}
+          <div className="px-10">{navigation}</div>
+          {content}
         </div>
       );
     }
 
     return (
       <div className="flex w-full min-w-0 flex-1 shrink-0 flex-col gap-5 px-4 py-5 md:px-10">
-        <DatabaseNavigation table={table} section={section} />
-        {children}
+        {navigation}
+        {content}
       </div>
     );
   };

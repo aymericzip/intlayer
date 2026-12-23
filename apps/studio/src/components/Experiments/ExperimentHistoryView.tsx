@@ -14,7 +14,8 @@ import {
 } from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
 import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
 import { EmptyState } from '#components/EmptyState/EmptyState';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
+import { ExperimentTableSkeleton } from './ExperimentSkeletons';
 import { ExperimentStatusTag } from './ExperimentStatusTag';
 import { formatRate, isExperimentStatus } from './utils/experimentUtils';
 
@@ -85,7 +86,8 @@ export const ExperimentHistoryView: FC<{ experiment: ExperimentAPI }> = ({
     timeStyle: 'short',
   });
 
-  if (historyQuery.isPending) return <PageLoading />;
+  if (historyQuery.isPending)
+    return <ExperimentTableSkeleton columnCount={3} />;
 
   if (historyQuery.isError) {
     return (

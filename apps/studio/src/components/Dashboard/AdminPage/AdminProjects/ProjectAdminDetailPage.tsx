@@ -3,11 +3,11 @@ import {
   useSelectProject,
   useSession,
 } from '@intlayer/design-system/api';
-import { Loader } from '@intlayer/design-system/loader';
 import { FolderOpen } from 'lucide-react';
 import { useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectForm } from '#components/Dashboard/ProjectForm';
+import { ProjectDetailsSkeleton } from '#components/Dashboard/ProjectForm/ProjectDetailsSkeleton';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 
 export const ProjectAdminDetailPage = ({
@@ -37,14 +37,12 @@ export const ProjectAdminDetailPage = ({
     }
   }, [targetProjectId, selectedProjectId, selectProject]);
 
-  return (
-    <Loader isLoading={isLoading || isPending}>
-      {project ? (
-        <ProjectForm />
-      ) : (
-        <EmptyState Icon={FolderOpen} title={noProjectFound} />
-      )}
-    </Loader>
+  if (isLoading || isPending) return <ProjectDetailsSkeleton />;
+
+  return project ? (
+    <ProjectForm />
+  ) : (
+    <EmptyState Icon={FolderOpen} title={noProjectFound} />
   );
 };
 

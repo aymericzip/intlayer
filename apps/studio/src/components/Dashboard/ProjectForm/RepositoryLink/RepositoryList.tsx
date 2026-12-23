@@ -6,6 +6,7 @@ import { GitBranch } from 'lucide-react';
 import { type FC, useMemo, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { SkeletonRows } from '#components/Skeleton';
 import { useRepositoryList } from './hooks/useRepositoryList';
 import { RepositoryItem } from './RepositoryItem';
 import type { RepoData, RepositoryProvider } from './types';
@@ -83,9 +84,10 @@ export const RepositoryList: FC<RepositoryListProps> = ({
         className="flex flex-1 flex-col overflow-y-auto py-6"
       >
         {isLoadingRepos ? (
-          <div className="py-8 text-center">
-            <p className="text-sm text-neutral">{repositoryList.loading}</p>
-          </div>
+          <>
+            <p className="sr-only">{repositoryList.loading}</p>
+            <SkeletonRows rowCount={6} rowClassName="h-18" />
+          </>
         ) : filteredRepos.length === 0 ? (
           <EmptyState size="sm" Icon={GitBranch} title={repositoryList.empty} />
         ) : (

@@ -3,12 +3,12 @@ import { Avatar } from '@intlayer/design-system/avatar';
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { Loader } from '@intlayer/design-system/loader';
 import { Select } from '@intlayer/design-system/select';
 import { Trash2, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { SkeletonRows } from '#components/Skeleton';
 
 /** A role a member can be given, with its translated name and description. */
 export type RoleOption<Role extends string> = {
@@ -127,87 +127,92 @@ export const MembersTable = <Role extends string>({
         <span className="me-12">{roleColumn}</span>
       </div>
 
-      <Loader isLoading={isLoading}>
-        {members.length === 0 && (
-          <EmptyState size="sm" Icon={Users} title={noMembers} />
-        )}
+      {isLoading ? (
+        <SkeletonRows className="divide-y divide-neutral/20" />
+      ) : (
+        <>
+          {members.length === 0 && (
+            <EmptyState size="sm" Icon={Users} title={noMembers} />
+          )}
 
-        <ul className="flex flex-col divide-y divide-neutral/20">
-          {members.map((member) => {
-            const roleLockReason = getRoleLockReason?.(member);
-            const roleName =
-              roleOptions.find((roleOption) => roleOption.value === member.role)
-                ?.name ?? member.role;
-            const isCurrentUser = member.id === currentUserId;
+          <ul className="flex flex-col divide-y divide-neutral/20">
+            {members.map((member) => {
+              const roleLockReason = getRoleLockReason?.(member);
+              const roleName =
+                roleOptions.find(
+                  (roleOption) => roleOption.value === member.role
+                )?.name ?? member.role;
+              const isCurrentUser = member.id === currentUserId;
 
-            return (
-              <li
-                key={member.id}
-                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <Avatar
-                    src={member.user?.image ?? undefined}
-                    fullname={member.user?.name ?? member.user?.email}
-                    size="md"
-                    isLoading={!member.user}
-                  />
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium">
-                        {member.user?.name ?? member.user?.email ?? '…'}
-                      </span>
-                      {isCurrentUser && (
-                        <Badge variant="outline" color="neutral" size="sm">
-                          {you}
-                        </Badge>
-                      )}
-                    </div>
-                    {member.user?.name && member.user.email && (
-                      <span className="truncate text-xs text-neutral">
-                        {member.user.email}
-                      </span>
-                    )}
-                    {renderDetails?.(member)}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  {canManage ? (
-                    <div title={roleLockReason}>
-                      <RoleSelect
-                        value={member.role}
-                        roleOptions={roleOptions}
-                        disabled={Boolean(roleLockReason)}
-                        label={roleColumn.value}
-                        onChange={(role) => onRoleChange(member, role)}
-                      />
-                    </div>
-                  ) : (
-                    <Badge variant="outline" color="text" size="md">
-                      {roleName}
-                    </Badge>
-                  )}
-
-                  {renderActions?.(member)}
-
-                  {canManage && (
-                    <Button
-                      variant="hoverable"
-                      color="error"
-                      size="icon-md"
-                      label={removeMember.value}
-                      Icon={Trash2}
-                      disabled={Boolean(roleLockReason)}
-                      onClick={() => onRemove(member)}
+              return (
+                <li
+                  key={member.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                >
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <Avatar
+                      src={member.user?.image ?? undefined}
+                      fullname={member.user?.name ?? member.user?.email}
+                      size="md"
+                      isLoading={!member.user}
                     />
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </Loader>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-sm font-medium">
+                          {member.user?.name ?? member.user?.email ?? '…'}
+                        </span>
+                        {isCurrentUser && (
+                          <Badge variant="outline" color="neutral" size="sm">
+                            {you}
+                          </Badge>
+                        )}
+                      </div>
+                      {member.user?.name && member.user.email && (
+                        <span className="truncate text-xs text-neutral">
+                          {member.user.email}
+                        </span>
+                      )}
+                      {renderDetails?.(member)}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    {canManage ? (
+                      <div title={roleLockReason}>
+                        <RoleSelect
+                          value={member.role}
+                          roleOptions={roleOptions}
+                          disabled={Boolean(roleLockReason)}
+                          label={roleColumn.value}
+                          onChange={(role) => onRoleChange(member, role)}
+                        />
+                      </div>
+                    ) : (
+                      <Badge variant="outline" color="text" size="md">
+                        {roleName}
+                      </Badge>
+                    )}
+
+                    {renderActions?.(member)}
+
+                    {canManage && (
+                      <Button
+                        variant="hoverable"
+                        color="error"
+                        size="icon-md"
+                        label={removeMember.value}
+                        Icon={Trash2}
+                        disabled={Boolean(roleLockReason)}
+                        onClick={() => onRemove(member)}
+                      />
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
     </Container>
   );
 };

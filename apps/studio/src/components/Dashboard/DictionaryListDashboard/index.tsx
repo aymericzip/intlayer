@@ -22,11 +22,11 @@ import { useViewMode } from '#hooks/useViewMode';
 import { getNextSort } from '#utils/getNextSort';
 import { type DataTableColumnDef, useDataTable } from '#utils/reactTable';
 import { DataTableCard } from './DataTableCard';
+import { DictionaryListSkeleton } from './DataTableSkeleton';
 import {
   DICTIONARY_KIND_DETAIL_PATH,
   type DictionaryListKind,
 } from './dictionaryFilterType';
-import { DictionaryListSkeleton } from './DictionaryListSkeleton';
 import { DictionaryModals } from './DictionaryModals';
 import { DictionaryTable } from './DictionaryTable';
 import { DictionaryToolbar } from './DictionaryToolbar';
@@ -451,7 +451,6 @@ export const DictionaryListDashboardContent: FC<
             params: { dictionaryKey: row.original.key },
           });
         }}
-        skeleton={<DictionaryListSkeleton showToolBar={false} />}
         viewMode={viewMode}
         renderCard={(row) => (
           <DataTableCard

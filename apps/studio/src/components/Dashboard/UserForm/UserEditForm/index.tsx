@@ -8,13 +8,13 @@ import {
 import { Container } from '@intlayer/design-system/container';
 import { Form, FormButton, useForm } from '@intlayer/design-system/form';
 import { H3 } from '@intlayer/design-system/headers';
-import { Loader } from '@intlayer/design-system/loader';
 import { toast } from '@intlayer/design-system/toaster';
 import { UserX } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useUserEditSchema } from '../../AdminPage/AdminUsers/useUserEditSchema';
+import { UserEditSkeleton } from '../UserEditSkeleton';
 import { UserDates } from './UserDates';
 import { UserFormFields } from './UserFormFields';
 import { UserHeader } from './UserHeader';
@@ -178,62 +178,50 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
     );
   }
 
-  return (
-    <Loader isLoading={isLoading}>
-      {user ? (
-        <div className="relative grid w-full min-w-0 justify-evenly gap-x-5 gap-y-4 max-md:grid-cols-1 md:grid-cols-[8fr_7fr] lg:gap-x-16">
-          <div className="top-20 mb-auto flex min-w-0 flex-col gap-4 md:sticky">
-            <UserHeader user={user} />
+  if (isLoading) return <UserEditSkeleton />;
 
-            <Container
-              roundedSize="3xl"
-              padding="md"
-              border
-              borderColor="neutral"
+  return user ? (
+    <div className="relative grid w-full min-w-0 justify-evenly gap-x-5 gap-y-4 max-md:grid-cols-1 md:grid-cols-[8fr_7fr] lg:gap-x-16">
+      <div className="top-20 mb-auto flex min-w-0 flex-col gap-4 md:sticky">
+        <UserHeader user={user} />
+
+        <Container roundedSize="3xl" padding="md" border borderColor="neutral">
+          <H3 className="mb-8">{formLabels.title}</H3>
+
+          <Form
+            onSubmitSuccess={onSubmitSuccess}
+            className="w-full"
+            form={form}
+          >
+            <UserFormFields
+              organizations={organizations}
+              isLastMemberInOrg={isLastMemberInOrg}
+              getOrganizationName={getOrganizationName}
+            />
+
+            <FormButton
+              type="submit"
+              className="mt-4 w-full"
+              label={formLabels.updateButton.value}
+              isLoading={
+                updateUserMutation.isPending ||
+                updateOrganizationMembersByIdMutation.isPending
+              }
+              color="text"
             >
-              <H3 className="mb-8">{formLabels.title}</H3>
+              {formLabels.updateButton}
+            </FormButton>
+          </Form>
+        </Container>
+      </div>
 
-              <Form
-                onSubmitSuccess={onSubmitSuccess}
-                className="w-full"
-                form={form}
-              >
-                <UserFormFields
-                  organizations={organizations}
-                  isLastMemberInOrg={isLastMemberInOrg}
-                  getOrganizationName={getOrganizationName}
-                />
-
-                <FormButton
-                  type="submit"
-                  className="mt-4 w-full"
-                  label={formLabels.updateButton.value}
-                  isLoading={
-                    updateUserMutation.isPending ||
-                    updateOrganizationMembersByIdMutation.isPending
-                  }
-                  color="text"
-                >
-                  {formLabels.updateButton}
-                </FormButton>
-              </Form>
-            </Container>
-          </div>
-
-          <div className="top-20 mb-auto flex min-w-0 flex-col gap-4 md:sticky">
-            <Container
-              roundedSize="3xl"
-              padding="md"
-              border
-              borderColor="neutral"
-            >
-              <UserDates user={user} />
-            </Container>
-          </div>
-        </div>
-      ) : (
-        <EmptyState Icon={UserX} title={userNotFound} />
-      )}
-    </Loader>
+      <div className="top-20 mb-auto flex min-w-0 flex-col gap-4 md:sticky">
+        <Container roundedSize="3xl" padding="md" border borderColor="neutral">
+          <UserDates user={user} />
+        </Container>
+      </div>
+    </div>
+  ) : (
+    <EmptyState Icon={UserX} title={userNotFound} />
   );
 };

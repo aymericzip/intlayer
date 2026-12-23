@@ -5,7 +5,8 @@ import { TriangleAlert } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { ProgressBar } from '#components/Database/ProgressBar';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
+import { ExperimentResultsSkeleton } from '../ExperimentSkeletons';
 import {
   formatArmValue,
   formatCount,
@@ -55,7 +56,7 @@ export const ExperimentResultsView: FC<{ experiment: ExperimentAPI }> = ({
     );
   }
 
-  if (resultsQuery.isPending) return <PageLoading />;
+  if (resultsQuery.isPending) return <ExperimentResultsSkeleton />;
 
   const results = resultsQuery.data?.data;
 

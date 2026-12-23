@@ -16,8 +16,9 @@ import { type FC, useMemo, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { Link } from '#components/Link/Link';
-import { PageError, PageLoading } from '#components/PageStates/PageStates';
+import { PageError } from '#components/PageStates/PageStates';
 import { CopyableId } from '../CopyableId';
+import { SchemaHistorySkeleton } from '../DatabaseSkeletons';
 import { DatabaseTable } from '../DatabaseTable';
 import { DatabaseTabs, databaseTabClassName } from '../DatabaseTabs';
 import { PermissionButton } from '../PermissionButton';
@@ -440,7 +441,7 @@ export const SchemaPage: FC<SchemaPageProps> = ({ definition }) => {
       <TableMigrations table={table.name} />
 
       {versionsQuery.isPending ? (
-        <PageLoading />
+        <SchemaHistorySkeleton />
       ) : versionsQuery.isError ? (
         <PageError onRetry={() => versionsQuery.refetch()} />
       ) : (

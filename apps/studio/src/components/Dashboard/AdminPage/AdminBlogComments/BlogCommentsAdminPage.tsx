@@ -36,6 +36,7 @@ import { FilterPills } from '#components/Filters/FilterPills';
 import { Link } from '#components/Link/Link';
 import { ListPagination } from '#components/ListPagination/ListPagination';
 import { PageError } from '#components/PageStates/PageStates';
+import { Skeleton, SkeletonPanel, SkeletonText } from '#components/Skeleton';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 
 /** Status tabs, in display order (`all` lists every comment). */
@@ -386,6 +387,15 @@ export const BlogCommentsAdminPageContent: FC = () => {
         <EmptyState Icon={MessageSquare} title={noComments} />
       ) : (
         <ul className="flex flex-col gap-3">
+          {commentsQuery.isPending &&
+            [1, 2, 3, 4].map((commentIndex) => (
+              <li key={commentIndex}>
+                <SkeletonPanel>
+                  <Skeleton className="h-5 w-48" />
+                  <SkeletonText lines={2} />
+                </SkeletonPanel>
+              </li>
+            ))}
           {comments.map((comment) => (
             <li key={comment.id}>
               <BlogCommentCard

@@ -26,12 +26,14 @@ export const TranslateSkeleton: FC<TranslateSkeletonProps> = ({
     )}
 
     {/* Column Headers Skeleton */}
-    <div className="flex w-full shrink-0 items-center overflow-x-hidden bg-background px-10 py-2">
-      <div className="flex w-full flex-1 gap-2">
-        <Skeleton className="h-5 w-[calc(50%-0.5rem)]" />
-        <Skeleton className="h-5 w-[calc(50%-0.5rem)]" />
+    {showToolBar && (
+      <div className="flex w-full shrink-0 items-center overflow-x-hidden bg-background px-10 py-2">
+        <div className="flex w-full flex-1 gap-2">
+          <Skeleton className="h-5 w-[calc(50%-0.5rem)]" />
+          <Skeleton className="h-5 w-[calc(50%-0.5rem)]" />
+        </div>
       </div>
-    </div>
+    )}
 
     {/* Content Rows Skeleton */}
     <div className="flex flex-1 flex-col overflow-hidden px-10">
