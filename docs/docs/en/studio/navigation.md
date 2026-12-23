@@ -143,11 +143,12 @@ The sidebar groups pages into **Content**, **Development**, **Insights** and **S
 
 Some pages are not in the sidebar by default:
 
-| Section                                        | How to show it                                                                                                                                                   |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Database, Variants, Feature flags, Experiments | Click the settings icon at the top of the sidebar (**Visible sections**). **Feature flags** also shows Experiments.                                              |
-| Collections, Tags                              | Shown once a dictionary uses them. To show them earlier, open [/dictionary](https://studio.intlayer.org/dictionary), then **Columns** > **Dictionary sections**. |
-| IDE                                            | Connect a GitHub repository in [/projects#repository](https://studio.intlayer.org/projects#repository).                                                          |
+| Section                                        | How to show it                                                                                                                                                        |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database, Variants, Feature flags, Experiments | Click the settings icon at the top of the sidebar (**Visible sections**). **Feature flags** also shows Experiments.                                                   |
+| Collections, Tags                              | Shown once a dictionary uses them. To show them earlier, open [/dictionary](https://studio.intlayer.org/dictionary), then **Columns** > **Dictionary sections**.      |
+| Editor                                         | Shown once the project has an application URL. To show it earlier, use **Visible sections**.                                                                          |
+| IDE                                            | Shown once a GitHub repository is connected in [/projects#repository](https://studio.intlayer.org/projects#repository). To show it earlier, use **Visible sections**. |
 
 `npx intlayer config push` also shows Database and Feature flags when your `intlayer.config.ts` declares tables or flags.
 

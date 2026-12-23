@@ -30,6 +30,12 @@ A project holds the content, access keys and configuration of one application.
 
 <TOC/>
 
+## Find a project
+
+Search the list by name, then click a project to open it. To switch from another page, open the project menu in the top bar.
+
+The logo next to a name is the framework of the project. It appears after [`npx intlayer config push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md), which detects it from your `package.json`. Until then, Studio shows the first letter of the name.
+
 ## Create a project
 
 Click **Create project** in the list, or open the project menu in the top bar and click **Create new project**. Then either:
