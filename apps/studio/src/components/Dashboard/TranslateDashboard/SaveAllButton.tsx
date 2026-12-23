@@ -42,7 +42,7 @@ const ModifiedDictionaryRow: FC<ModifiedDictionaryRowProps> = memo(
           </span>
           <div className="flex shrink-0 items-center gap-1">
             <Button
-              label={restoreDictionaryButton?.label?.value}
+              label={restoreDictionaryButton?.label?.value?.value}
               variant="outline"
               color="text"
               size="icon-md"
@@ -54,7 +54,7 @@ const ModifiedDictionaryRow: FC<ModifiedDictionaryRowProps> = memo(
               }}
             />
             <Button
-              label={saveDictionaryButton?.label?.value}
+              label={saveDictionaryButton?.label?.value?.value}
               isLoading={isSaving}
               variant="outline"
               color="text"
@@ -157,7 +157,7 @@ export const SaveAllButton: FC<SaveAllButtonProps> = ({ dictionaries }) => {
       <DropDown identifier="save-all-dictionaries">
         <DropDown.Trigger
           identifier="save-all-dictionaries"
-          label={saveAllButton?.label?.value}
+          label={saveAllButton?.label?.value?.value}
           color="text"
           variant="default"
           Icon={Save}
@@ -188,7 +188,7 @@ export const SaveAllButton: FC<SaveAllButtonProps> = ({ dictionaries }) => {
                 {modifiedCount(modifiedDictionaries.length)}
               </span>
               <Button
-                label={restoreAllButton?.label?.value}
+                label={restoreAllButton?.label?.value?.value}
                 variant="outline"
                 color="text"
                 size="icon-md"

@@ -49,9 +49,9 @@ describe('getAvailableAudienceRanges', () => {
       '30d',
       '90d',
     ]);
-    expect(getAvailableAudienceRanges(ALL_RANGES, '2025-06-01', NOW)).toEqual(
-      ALL_RANGES
-    );
+    expect(getAvailableAudienceRanges(ALL_RANGES, '2025-06-01', NOW)).toEqual([
+      ...ALL_RANGES,
+    ]);
   });
 
   it('keeps the short ranges without any data', () => {

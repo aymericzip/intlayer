@@ -22,7 +22,7 @@ export const PageFlow = ({ range, pageOptions, locale }: PageFlowProps) => {
 
   return (
     <PageFlowChart
-      flow={data?.data}
+      flow={data?.data ?? undefined}
       isLoading={isLoading}
       isPlaceholderData={isPlaceholderData}
       startUrl={startUrl}

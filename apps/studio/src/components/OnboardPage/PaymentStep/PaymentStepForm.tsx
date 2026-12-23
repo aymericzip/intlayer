@@ -249,7 +249,7 @@ export const PaymentStepContent: FC<PaymentDetailsProps> = ({
             )}
             {invoice?.hosted_invoice_url && nextUrl && (
               <Link
-                label={morePaymentOptions}
+                label={morePaymentOptions.value}
                 href={`${invoice.hosted_invoice_url}?return_url=${encodeURIComponent(`${window.location.origin}${nextUrl}`)}`}
                 target="_blank"
                 rel="noreferrer"

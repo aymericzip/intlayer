@@ -185,7 +185,7 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
                 color="text"
                 onClick={onRefresh}
                 Icon={RefreshCcw}
-                label={content.actions?.refreshConfig}
+                label={content.actions?.refreshConfig?.value}
               >
                 {content.actions?.refreshConfig}
               </Button>
@@ -200,7 +200,7 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
                   onBackToList();
                 }
               }}
-              label={content.actions?.cancel}
+              label={content.actions?.cancel?.value}
             >
               {content.actions?.cancel}
             </Button>
@@ -211,8 +211,8 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
               isLoading={isPushingConfig}
               label={
                 showBoth
-                  ? content.actions?.replaceWithThisFile
-                  : content.actions?.useThisFile
+                  ? content.actions?.replaceWithThisFile?.value
+                  : content.actions?.useThisFile?.value
               }
             >
               {showBoth
@@ -229,7 +229,7 @@ export const ConfigPreviewModal: FC<ConfigPreviewModalProps> = ({
               color="text"
               onClick={onRefresh}
               Icon={Check}
-              label={content.actions?.refreshConfig}
+              label={content.actions?.refreshConfig?.value}
             >
               {content.actions?.refreshConfig}
             </Button>

@@ -209,7 +209,7 @@ export const useRepositoryList = ({
 
       if (!configPaths || configPaths.length === 0) {
         toast({
-          title: content.status?.configNotFound,
+          title: content.status?.configNotFound?.value,
           description: content.status?.configNotFound,
           variant: 'error',
         });
@@ -220,7 +220,7 @@ export const useRepositoryList = ({
       onConfigDetected(repo, configPaths);
     } catch (error) {
       toast({
-        title: content.modal?.failedToLoad,
+        title: content.modal?.failedToLoad?.value,
         description: (error as Error).message,
         variant: 'error',
       });

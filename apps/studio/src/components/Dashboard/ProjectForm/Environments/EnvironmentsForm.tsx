@@ -145,7 +145,7 @@ export const EnvironmentsForm: FC = () => {
 
     if (nameAlreadyExists) {
       setValidationError(
-        content.anEnvironmentNamedTrimmedAlready({ trimmed: trimmed })
+        content.anEnvironmentNamedTrimmedAlready({ trimmed: trimmed }).value
       );
       return;
     }
@@ -218,7 +218,9 @@ export const EnvironmentsForm: FC = () => {
                     size="sm"
                     checked={isActive}
                     readOnly
-                    aria-label={content.switchButton({ name: entry.name })}
+                    aria-label={
+                      content.switchButton({ name: entry.name }).value
+                    }
                   />
                   <span className="text-sm font-medium">{entry.name}</span>
                   {entry.isDefault && (
@@ -241,7 +243,7 @@ export const EnvironmentsForm: FC = () => {
                   className="hover:text-error"
                   size="icon-sm"
                   Icon={Trash2}
-                  label={content.deleteName({ name: entry.name })}
+                  label={content.deleteName({ name: entry.name }).value}
                   onClick={() => setEnvironmentToDelete(entry)}
                   disabled={!isProjectAdmin || isDeleting}
                 />

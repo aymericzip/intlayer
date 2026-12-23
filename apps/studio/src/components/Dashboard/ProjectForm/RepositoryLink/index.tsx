@@ -144,7 +144,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
               color="error"
               size="sm"
               Icon={Trash2}
-              label={content.actions?.disconnect}
+              label={content.actions?.disconnect?.value}
               onClick={() => setIsDisconnectModalOpen(true)}
               disabled={!hasProjectWritePermission}
             >
@@ -157,7 +157,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
                 size="sm"
                 Icon={Code}
                 onClick={() => navigate({ to: App_Dashboard_IDE_Path })}
-                label={content.actions?.openIDE}
+                label={content.actions?.openIDE?.value}
               >
                 {content.actions?.openIDE}
               </Button>
@@ -173,7 +173,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
                   setConfigPreview(null);
                 });
               }}
-              label={content.actions?.loadConfig}
+              label={content.actions?.loadConfig?.value}
             >
               {content.actions?.loadConfig}
             </Button>
@@ -241,9 +241,11 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
               </div>
               <Button
                 onClick={handleConnectClick}
-                label={content.actions?.connectWithProvider({
-                  provider: PROVIDER_NAMES[selectedProvider],
-                })}
+                label={
+                  content.actions?.connectWithProvider({
+                    provider: PROVIDER_NAMES[selectedProvider],
+                  }).value
+                }
                 isLoading={isLinking}
                 disabled={isLinking || !hasProjectWritePermission}
                 Icon={Link}
@@ -281,7 +283,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
                   onClick={handleConnectClick}
                   isLoading={isLinking}
                   disabled={isLinking || !hasProjectWritePermission}
-                  label={content.actions?.renewAuth}
+                  label={content.actions?.renewAuth?.value}
                   variant="outline"
                   color="text"
                   Icon={RotateCcw}
@@ -291,7 +293,7 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
                 <Button
                   onClick={() => setIsRepoListOpen(true)}
                   disabled={isLinking || !hasProjectWritePermission}
-                  label={content.actions?.browseRepos}
+                  label={content.actions?.browseRepos?.value}
                   color="text"
                   Icon={Search}
                 >

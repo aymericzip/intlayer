@@ -27,7 +27,7 @@ export const useOAuthCallbackError = (): void => {
     );
 
     toast({
-      title: content.title,
+      title: content.title.value,
       description:
         callbackError.code === ACCOUNT_NOT_LINKED_CODE
           ? content.accountNotLinked

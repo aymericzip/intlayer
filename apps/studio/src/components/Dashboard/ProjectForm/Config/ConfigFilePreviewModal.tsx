@@ -47,7 +47,7 @@ export const ConfigFilePreviewModal: FC<ConfigFilePreviewModalProps> = ({
             variant="outline"
             color="text"
             onClick={onClose}
-            label={content.actions?.cancel}
+            label={content.actions?.cancel?.value}
           >
             {content.actions?.cancel}
           </Button>
@@ -56,7 +56,7 @@ export const ConfigFilePreviewModal: FC<ConfigFilePreviewModalProps> = ({
             color="text"
             Icon={Check}
             isLoading={isLoading}
-            label={content.actions?.useThisFile}
+            label={content.actions?.useThisFile?.value}
           >
             {content.actions?.useThisFile}
           </Button>
