@@ -95,8 +95,13 @@ export const ensureIntlayerBundle = async (
   return filePath;
 };
 
-type LoadContentDeclarationOptions = {
+export type LoadContentDeclarationOptions = {
   logError?: boolean;
+  /**
+   * Module `intlayer` resolves to in the declarations. Default: a bundle
+   * written to the cache directory.
+   */
+  bundleFilePath?: string;
 };
 
 /** `intlayer` is aliased to its prebuilt bundle, `esbuild` to the host's. */
@@ -249,7 +254,8 @@ export const loadContentDeclarations = async (
     );
   }
 
-  const bundleFilePath = await ensureIntlayerBundle(configuration);
+  const bundleFilePath =
+    options?.bundleFilePath ?? (await ensureIntlayerBundle(configuration));
 
   try {
     const dictionariesPromises = contentDeclarationFilePath.map(

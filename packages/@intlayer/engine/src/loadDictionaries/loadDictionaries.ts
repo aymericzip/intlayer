@@ -18,7 +18,10 @@ import {
   formatDictionaryStatusRows,
 } from '../utils/formatDictionaryStatusRows';
 import { isRemoteDictionariesEnabled } from './isRemoteDictionariesEnabled';
-import { loadContentDeclarations } from './loadContentDeclaration';
+import {
+  type LoadContentDeclarationOptions,
+  loadContentDeclarations,
+} from './loadContentDeclaration';
 import { loadRemoteDictionaries } from './loadRemoteDictionaries';
 import { DictionariesLogger, getDictionaryStatusId } from './log';
 
@@ -195,7 +198,8 @@ const printSummary = (
 
 export const loadDictionaries = async (
   contentDeclarationsPaths: string[] | string,
-  configuration: IntlayerConfig
+  configuration: IntlayerConfig,
+  options?: LoadContentDeclarationOptions
 ): Promise<{
   /** Content declarations (`.content.ts`). */
   localDictionaries: Dictionary[];
@@ -275,7 +279,8 @@ export const loadDictionaries = async (
       (statuses) => {
         setLoadDictionariesStatus(statuses);
         logger.updateSource(`declaration:${sourceName}`, statuses);
-      }
+      },
+      options
     ).then((declarations) => validateDictionaries(declarations, configuration));
 
     // No status is sent for a source without any valid declaration

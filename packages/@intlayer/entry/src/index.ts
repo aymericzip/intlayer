@@ -4,13 +4,14 @@
  * `@intlayer/entry` is meant to be aliased by the
  * bundler configuration (webpack, Vite, Turbopack, esbuild, Metro, …) to the
  * generated `.intlayer/main/dictionaries` entry, so the app hot reloads on any
- * dictionary change. Outside a bundler (Node) this stub reads the entry itself.
+ * dictionary change. Outside a bundler (Node) this stub reads the entry itself,
+ * or the dictionaries a server on a read-only file system keeps in memory.
  */
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { build, system } from '@intlayer/config/built';
-import { configESMxCJSRequire } from '@intlayer/config/utils';
+import { configESMxCJSRequire, getMemoryOutput } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { DictionaryRegistry } from '@intlayer/types/module_augmentation';
 
@@ -22,6 +23,10 @@ export const getDictionaries: GetDictionaries = (
   configuration: Pick<IntlayerConfig, 'system' | 'build'> = { system, build }
 ) => {
   const { system, build } = configuration;
+
+  const memoryOutput = getMemoryOutput(system.mainDir);
+
+  if (memoryOutput) return memoryOutput.dictionaries;
 
   // Always use cjs for dictionaries entry as it uses require
   const dictionariesPath = join(system.mainDir, `dictionaries.cjs`);

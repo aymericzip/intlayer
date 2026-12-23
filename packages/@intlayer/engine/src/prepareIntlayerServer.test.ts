@@ -12,9 +12,13 @@ import {
 
 const {
   getProcessChainCommandsMock,
+  listContentFilesMock,
   prepareIntlayerMock,
+  prepareMemoryOutputMock,
   startContentWatcherMock,
 } = vi.hoisted(() => ({
+  listContentFilesMock: vi.fn(async (): Promise<string[]> => []),
+  prepareMemoryOutputMock: vi.fn(async (): Promise<number> => 1),
   prepareIntlayerMock: vi.fn(async (): Promise<void> => {}),
   getProcessChainCommandsMock: vi.fn(async (): Promise<string[]> => []),
   startContentWatcherMock: vi.fn(),
@@ -26,6 +30,14 @@ vi.mock('./utils/getProcessChainCommands', () => ({
 
 vi.mock('./prepareIntlayer', () => ({
   prepareIntlayer: prepareIntlayerMock,
+}));
+
+vi.mock('./prepareMemoryOutput', () => ({
+  prepareMemoryOutput: prepareMemoryOutputMock,
+}));
+
+vi.mock('./listDictionariesPath', () => ({
+  listContentFiles: listContentFilesMock,
 }));
 
 vi.mock('./utils/startContentWatcher', () => ({
@@ -245,6 +257,8 @@ describe('prepareIntlayerServer', () => {
 
     afterEach(() => {
       rmSync(rootDir, { recursive: true, force: true });
+      prepareIntlayerMock.mockClear();
+      prepareMemoryOutputMock.mockClear();
     });
 
     it('holds the requests until the first build ends', async () => {
@@ -276,12 +290,48 @@ describe('prepareIntlayerServer', () => {
 
     it('waits when another version built them, as they get cleaned', () => {
       writeOutput('0.0.1');
+      listContentFilesMock.mockResolvedValueOnce(['home.content.ts']);
 
       const waitForDictionaries = prepareIntlayerServer(configuration, {
         label: 'hono-intlayer',
       });
 
       expect(waitForDictionaries()).toBeInstanceOf(Promise);
+    });
+
+    it('keeps shipped dictionaries that no source can build again', async () => {
+      writeOutput('0.0.1');
+
+      await prepareIntlayerServer(configuration, { label: 'hono-intlayer' })();
+
+      expect(prepareIntlayerMock).not.toHaveBeenCalled();
+    });
+
+    it.each(['EROFS', 'EACCES', 'EPERM'])(
+      'builds in memory when the disk refuses writes (%s)',
+      async (code: string) => {
+        prepareIntlayerMock.mockRejectedValueOnce(
+          Object.assign(new Error(code), { code })
+        );
+
+        await prepareIntlayerServer(configuration, {
+          label: 'hono-intlayer',
+        })();
+
+        expect(prepareMemoryOutputMock).toHaveBeenCalledTimes(1);
+      }
+    );
+
+    it('serves the disk rather than memory when it can', async () => {
+      writeOutput(packageJson.version);
+      prepareIntlayerMock.mockRejectedValueOnce(
+        Object.assign(new Error('EROFS'), { code: 'EROFS' })
+      );
+
+      prepareIntlayerServer(configuration, { label: 'hono-intlayer' });
+      await Bun.sleep(5);
+
+      expect(prepareMemoryOutputMock).not.toHaveBeenCalled();
     });
 
     it('releases the requests when the build fails', async () => {

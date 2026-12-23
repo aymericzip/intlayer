@@ -31,6 +31,12 @@ export const readOutputVersion = async ({
   }
 };
 
+/** Whether the entry point the servers read is on disk, whatever built it. */
+export const hasDictionariesEntry = ({
+  system,
+}: Pick<IntlayerConfig, 'system'>): boolean =>
+  existsSync(join(system.mainDir, 'dictionaries.cjs'));
+
 /**
  * Whether the dictionaries on disk can be served as they are: the entry point
  * exists, and the installed version built it. An output of another version is
@@ -41,7 +47,7 @@ export const readOutputVersion = async ({
 export const isOutputServable = ({
   system,
 }: Pick<IntlayerConfig, 'system'>): boolean => {
-  if (!existsSync(join(system.mainDir, 'dictionaries.cjs'))) return false;
+  if (!hasDictionariesEntry({ system })) return false;
 
   try {
     const version = readFileSync(

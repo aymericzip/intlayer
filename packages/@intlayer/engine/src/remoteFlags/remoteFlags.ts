@@ -128,15 +128,15 @@ const getRemoteFlagsCachePath = (
 ): string => join(configuration.system.cacheDir, 'remote_flags.json');
 
 /**
- * Fetches the flags of the CMS environment and caches them, when the build
- * has CMS credentials. A failed fetch keeps the previous cache.
+ * Fetches the flags of the CMS environment. `undefined` without CMS
+ * credentials, or when the fetch fails (a warning is logged).
  *
  * @param configuration - The resolved Intlayer configuration.
  */
-export const loadRemoteFlags = async (
+export const fetchRemoteFlags = async (
   configuration: IntlayerConfig
-): Promise<void> => {
-  if (!isRemoteDictionariesEnabled(configuration)) return;
+): Promise<FlagAPI[] | undefined> => {
+  if (!isRemoteDictionariesEnabled(configuration)) return undefined;
 
   try {
     // Lazy: the CMS client is only needed when remote credentials are set
@@ -146,15 +146,38 @@ export const loadRemoteFlags = async (
       configuration
     ).flag.getFlags();
 
-    if (!result.data) return;
-
-    const cachePath = getRemoteFlagsCachePath(configuration);
-
-    await mkdir(dirname(cachePath), { recursive: true });
-    await writeFile(cachePath, JSON.stringify(result.data));
+    return result.data ?? undefined;
   } catch (error) {
     getAppLogger(configuration)(
       `Failed to fetch the feature flags of Intlayer Studio: ${String(error)}`,
+      { level: 'warn' }
+    );
+
+    return undefined;
+  }
+};
+
+/**
+ * Fetches the flags of the CMS environment and caches them, when the build
+ * has CMS credentials. A failed fetch keeps the previous cache.
+ *
+ * @param configuration - The resolved Intlayer configuration.
+ */
+export const loadRemoteFlags = async (
+  configuration: IntlayerConfig
+): Promise<void> => {
+  const flags = await fetchRemoteFlags(configuration);
+
+  if (!flags) return;
+
+  const cachePath = getRemoteFlagsCachePath(configuration);
+
+  try {
+    await mkdir(dirname(cachePath), { recursive: true });
+    await writeFile(cachePath, JSON.stringify(flags));
+  } catch (error) {
+    getAppLogger(configuration)(
+      `Failed to cache the feature flags of Intlayer Studio: ${String(error)}`,
       { level: 'warn' }
     );
   }

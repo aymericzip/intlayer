@@ -1,8 +1,12 @@
 import { getAppLogger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import { getEnginePlugins } from './catalog/getEnginePlugins';
+import { listContentFiles } from './listDictionariesPath';
+import { isRemoteDictionariesEnabled } from './loadDictionaries/isRemoteDictionariesEnabled';
 import { prepareIntlayer } from './prepareIntlayer';
+import { prepareMemoryOutput } from './prepareMemoryOutput';
 import { getProcessChainCommands } from './utils/getProcessChainCommands';
-import { isOutputServable } from './utils/outputVersion';
+import { hasDictionariesEntry, isOutputServable } from './utils/outputVersion';
 import { startContentWatcher } from './utils/startContentWatcher';
 
 /**
@@ -134,6 +138,81 @@ export type PrepareIntlayerServerOptions = {
   watch?: boolean;
 };
 
+/** Codes of a write refused by the file system or its permissions. */
+const READ_ONLY_ERROR_CODES = ['EROFS', 'EACCES', 'EPERM'];
+
+const isReadOnlyError = (error: unknown): boolean =>
+  error instanceof Error &&
+  READ_ONLY_ERROR_CODES.includes((error as NodeJS.ErrnoException).code ?? '');
+
+/** Whether anything can produce dictionaries: files, the CMS or a plugin. */
+const hasContentSources = async (
+  configuration: IntlayerConfig
+): Promise<boolean> =>
+  isRemoteDictionariesEnabled(configuration) ||
+  (await listContentFiles(configuration)).length > 0 ||
+  (await getEnginePlugins(configuration)).some((plugin) =>
+    Boolean(plugin.loadDictionaries)
+  );
+
+/**
+ * Prepares the dictionaries on disk, or in memory when the disk is read-only
+ * (a hardened container) and holds nothing that can be served.
+ *
+ * @param configuration - The resolved Intlayer configuration.
+ * @param isServable - Whether the disk holds dictionaries of this version.
+ * @returns Whether the dictionaries were written, so can be kept in sync.
+ */
+const prepareServerOutput = async (
+  configuration: IntlayerConfig,
+  isServable: boolean
+): Promise<boolean> => {
+  const appLogger = getAppLogger(configuration);
+
+  // An image shipped without its sources: preparing would clean the
+  // dictionaries it holds, with nothing to build them again
+  if (
+    !isServable &&
+    hasDictionariesEntry(configuration) &&
+    !(await hasContentSources(configuration))
+  ) {
+    appLogger('No content declaration found: serving the built dictionaries', {
+      isVerbose: true,
+    });
+    return false;
+  }
+
+  try {
+    await prepareIntlayer(configuration);
+    return true;
+  } catch (error) {
+    if (!isReadOnlyError(error)) throw error;
+  }
+
+  if (isServable) {
+    appLogger('Read-only file system: serving the built dictionaries', {
+      isVerbose: true,
+    });
+    return false;
+  }
+
+  const dictionaryCount = await prepareMemoryOutput(configuration);
+
+  if (dictionaryCount > 0) {
+    appLogger(
+      'Read-only file system: dictionaries built in memory. Run `intlayer build` before deploying to skip this step at each start',
+      { level: 'warn' }
+    );
+  } else if (!hasDictionariesEntry(configuration)) {
+    appLogger(
+      'No dictionary to serve: the file system is read-only, and neither built dictionaries nor content declarations were found. Ship the content declarations, or the `.intlayer` directory made by `intlayer build`',
+      { level: 'error' }
+    );
+  }
+
+  return false;
+};
+
 /**
  * Returns a promise to await before handling a request while the dictionaries
  * cannot be read yet, `undefined` otherwise. The promise never rejects.
@@ -153,6 +232,9 @@ export type WaitForDictionaries = () => Promise<void> | undefined;
  * wait when there is nothing to serve meanwhile — no prior `intlayer build`,
  * or one made by another version — through the returned function. Otherwise
  * they are served from the dictionaries on disk.
+ *
+ * On a read-only file system, the dictionaries on disk are served, and built in
+ * memory when there are none.
  *
  * @param configuration - The resolved Intlayer configuration.
  * @param options - How the integration identifies itself, and whether to watch.
@@ -182,12 +264,12 @@ export const prepareIntlayerServer = (
 
   // Read before the preparation starts writing
   const isServable = isOutputServable(configuration);
-  const preparation = prepareIntlayer(configuration);
+  const preparation = prepareServerOutput(configuration, isServable);
 
   // Not part of what requests wait for: the dictionaries are already built
   preparation
-    .then(async () => {
-      if (!configuration.build.watch) return;
+    .then(async (isWritten) => {
+      if (!isWritten || !configuration.build.watch) return;
 
       const shouldWatch = watch ?? (await getIsServerDevelopmentOnce());
 

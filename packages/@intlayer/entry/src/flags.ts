@@ -21,6 +21,7 @@ import {
 } from '@intlayer/config/defaultValues';
 import {
   FLAGS_ENTRY_FILE_NAME,
+  getMemoryOutput,
   parseFlagsEntryDefinitions,
   parseFlagsEntryValues,
 } from '@intlayer/config/utils';
@@ -128,10 +129,15 @@ const readFlagsEntry = (
 
 export const getFlags = (
   configuration: Pick<IntlayerConfig, 'system'> = { system }
-): FlagValues => readFlagsEntry(configuration)?.values ?? NO_FLAG_VALUES;
+): FlagValues =>
+  getMemoryOutput(configuration.system.mainDir)?.flagValues ??
+  readFlagsEntry(configuration)?.values ??
+  NO_FLAG_VALUES;
 
 /** Rules and content of the flags that have any, by key. */
 export const getFlagDefinitions = (
   configuration: Pick<IntlayerConfig, 'system'> = { system }
 ): FlagDefinitions =>
-  readFlagsEntry(configuration)?.definitions ?? NO_FLAG_DEFINITIONS;
+  getMemoryOutput(configuration.system.mainDir)?.flagDefinitions ??
+  readFlagsEntry(configuration)?.definitions ??
+  NO_FLAG_DEFINITIONS;

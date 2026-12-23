@@ -40,6 +40,30 @@ export type PlainMergedDictionaryOutput = Record<
 >;
 
 /**
+ * Merges the declarations of a key into the dictionary the application reads.
+ * The authoring metadata stays in the unmerged dictionaries.
+ *
+ * @param dictionaries - Declarations sharing the key.
+ * @param configuration - The resolved Intlayer configuration.
+ */
+export const mergeDeclarations = (
+  dictionaries: Dictionary[],
+  configuration: IntlayerConfig
+): Dictionary | QualifiedDictionaryGroup => {
+  const normalizedDictionaries = normalizeDictionaries(
+    dictionaries,
+    configuration
+  );
+
+  warnConflictingDictionaries(normalizedDictionaries, configuration);
+
+  return withDictionaryRevision(
+    toBuiltDictionary(mergeQualifiedDictionaries(normalizedDictionaries)),
+    configuration.liveContent?.enabled
+  );
+};
+
+/**
  * Write the merged dictionaries to the dictionariesDir
  * @param groupedDictionaries - The grouped dictionaries
  * @param configuration - The configuration
@@ -74,22 +98,9 @@ export const writeMergedDictionaries = async (
         ];
       }
 
-      const normalizedDictionaries = normalizeDictionaries(
+      const builtDictionary = mergeDeclarations(
         dictionariesEntry.dictionaries,
         configuration
-      );
-
-      warnConflictingDictionaries(normalizedDictionaries, configuration);
-
-      const mergedDictionary = mergeQualifiedDictionaries(
-        normalizedDictionaries
-      );
-
-      // Imported by the application: the authoring metadata stays in the
-      // unmerged dictionaries
-      const builtDictionary = withDictionaryRevision(
-        toBuiltDictionary(mergedDictionary),
-        configuration.liveContent?.enabled
       );
 
       const outputFileName = `${key}.json`;
