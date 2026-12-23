@@ -3,8 +3,6 @@ import {
   useSelectOrganization,
   useSession,
 } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { useIsMounted } from '@intlayer/design-system/hooks';
 import { Modal } from '@intlayer/design-system/modal';
@@ -12,8 +10,10 @@ import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
 import { ChevronsUpDown } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EntityLogo } from '#components/EntityLogo/EntityLogo';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { OrganizationCreationForm } from '../OrganizationForm/OrganizationCreationForm';
+import { SelectorMenu } from './SelectorMenu';
 
 export const OrganizationDropdown: FC = () => {
   const { session } = useSession();
@@ -29,16 +29,21 @@ export const OrganizationDropdown: FC = () => {
   const {
     organizationTrigger,
     selectOrganizationInstruction,
-    noOtherOrganizations,
     createNewOrganization,
   } = useIntlayer('dashboard-navbar');
+  const { searchPlaceholder, noOrganizationFound } =
+    useIntlayer('organization-list');
 
   const { organization } = session ?? {};
 
-  const otherOrganizations = isMounted
-    ? (organizations?.data ?? [])
-        .filter(({ id }) => id !== organization?.id)
-        .slice(0, 10)
+  // The current organization stays first, and is the only one until hydration
+  const listedOrganizations = organization
+    ? [
+        organization,
+        ...(isMounted ? (organizations?.data ?? []) : []).filter(
+          ({ id }) => id !== organization.id
+        ),
+      ]
     : [];
 
   return organization ? (
@@ -75,46 +80,30 @@ export const OrganizationDropdown: FC = () => {
         </DropDown.Trigger>
 
         <DropDown.Panel identifier="organization-dropdown" isFocusable>
-          <Container
-            padding="lg"
-            transparency="none"
-            roundedSize="2xl"
-            className="gap-2 border border-text/10"
-          >
-            <div className="flex flex-col gap-3">
-              <span className="font-bold">{selectOrganizationInstruction}</span>
-              {otherOrganizations.length ? (
-                otherOrganizations.map(({ id, name }) => (
-                  <Button
-                    key={id}
-                    variant="outline"
-                    color="text"
-                    label={name}
-                    onClick={() => selectOrganization(id)}
-                    disabled={isSelectingOrganization}
-                    isLoading={
-                      isSelectingOrganization && selectedOrganizationId === id
-                    }
-                  >
-                    {name}
-                  </Button>
-                ))
-              ) : (
-                <span className="text-center text-xs text-neutral">
-                  {noOtherOrganizations}
-                </span>
-              )}
-            </div>
-            <Button
-              variant="outline"
-              color="text"
-              className="mt-6"
-              label={createNewOrganization.label.value}
-              onClick={() => setIsCreationModalOpen(true)}
-            >
-              {createNewOrganization.text}
-            </Button>
-          </Container>
+          <SelectorMenu
+            title={selectOrganizationInstruction}
+            items={listedOrganizations.map(({ id, name }) => ({
+              id: String(id),
+              name,
+              icon: <EntityLogo name={name} />,
+            }))}
+            selectedId={String(organization.id)}
+            pendingId={
+              isSelectingOrganization
+                ? String(selectedOrganizationId)
+                : undefined
+            }
+            onSelect={selectOrganization}
+            search={{
+              placeholder: searchPlaceholder.value,
+              emptyMessage: noOrganizationFound,
+            }}
+            createAction={{
+              label: createNewOrganization.label.value,
+              text: createNewOrganization.text,
+              onClick: () => setIsCreationModalOpen(true),
+            }}
+          />
         </DropDown.Panel>
       </DropDown>
     </>

@@ -1,87 +1,117 @@
 import type { ProjectAPI } from '@intlayer/backend-contract/project';
-import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { Loader } from '@intlayer/design-system/loader';
 import { GitBranch } from 'lucide-react';
-import type { FC } from 'react';
+import { type FC, useState } from 'react';
 import { MemberAvatars } from '../Members/MemberAvatars';
-import { ScreenshotLink } from './ProjectScreenshot';
+import { ProjectLogo } from './ProjectLogo';
 
-export interface ProjectCardProps {
+type ProjectCardProps = {
   project: ProjectAPI;
   onSelect: (projectId: string) => void;
-  selectButtonLabel: string;
-  selectButtonText: React.ReactNode;
-}
+  /** The project is being opened. */
+  isPending: boolean;
+};
 
+/** Host and path of a URL, without the protocol. */
+const getDisplayedUrl = (url: string): string =>
+  url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+/**
+ * Project of the list. The whole card opens the project; the links to the
+ * site and the repository stay above that click area.
+ */
 export const ProjectCard: FC<ProjectCardProps> = ({
   project,
   onSelect,
-  selectButtonLabel,
-  selectButtonText,
+  isPending,
 }) => {
+  const [failedImageUrl, setFailedImageUrl] = useState<string>();
+
+  const { name, imageUrl, repository, membersIds } = project;
+  const applicationURL = project.configuration?.editor?.applicationURL;
+  const hasImage = Boolean(imageUrl) && failedImageUrl !== imageUrl;
+
   return (
     <Container
       roundedSize="2xl"
       border
       borderColor="neutral"
-      padding="md"
-      className="gap-4"
+      padding="none"
+      className="group/card relative h-full overflow-hidden transition-colors focus-within:border-text/40 hover:border-text/40"
     >
-      {project.imageUrl && (
-        <Container
-          className="aspect-video overflow-hidden"
-          roundedSize="xl"
-          background="none"
-        >
-          <ScreenshotLink href={project.configuration?.editor?.applicationURL}>
-            <img
-              src={project.imageUrl}
-              alt={`${project.name} screenshot`}
-              width={1280}
-              height={720}
-              crossOrigin="anonymous"
-              className="aspect-video w-full object-cover"
-            />
-          </ScreenshotLink>
-        </Container>
-      )}
-      <h3 className="text-xl font-bold">{project.name}</h3>
+      <button
+        type="button"
+        aria-label={name}
+        aria-busy={isPending || undefined}
+        onClick={() => onSelect(String(project.id))}
+        className="absolute inset-0 z-10 cursor-pointer rounded-[inherit] focus-visible:ring-2 focus-visible:ring-text/40 focus-visible:outline-none focus-visible:ring-inset"
+      />
 
-      {project.repository && (
-        <div className="flex items-center gap-4">
-          <div className="flex aspect-square size-12 items-center justify-center rounded-full">
-            <GitBranch className="size-5" />
+      <div className="flex aspect-16/9 w-full items-center justify-center overflow-hidden border-b border-neutral/15 bg-text/5">
+        {hasImage ? (
+          <img
+            src={imageUrl}
+            alt=""
+            width={1280}
+            height={720}
+            loading="lazy"
+            crossOrigin="anonymous"
+            className="size-full object-cover object-top"
+            onError={() => setFailedImageUrl(imageUrl)}
+          />
+        ) : (
+          <ProjectLogo
+            project={project}
+            size="lg"
+            className="size-16 bg-transparent text-3xl text-neutral inset-ring-0"
+          />
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="flex items-center gap-3">
+          <ProjectLogo project={project} size="lg" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h3 className="truncate font-semibold" title={name}>
+              {name}
+            </h3>
+            {applicationURL && (
+              <a
+                href={applicationURL}
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                className="relative z-20 max-w-full self-start truncate text-sm text-neutral hover:text-text hover:underline"
+              >
+                {getDisplayedUrl(applicationURL)}
+              </a>
+            )}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          {isPending && <Loader className="size-5 flex-none" />}
+        </div>
+
+        <div className="mt-auto flex min-h-7 items-center justify-between gap-3">
+          {repository ? (
             <a
-              href={project.repository.url || undefined}
+              href={repository.url || undefined}
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full text-xs font-medium underline"
+              dir="ltr"
+              title={`${repository.owner}/${repository.repository} (${repository.branch})`}
+              className="relative z-20 flex min-w-0 items-center gap-1.5 text-xs text-neutral hover:text-text hover:underline"
             >
-              {project.repository.owner}/{project.repository.repository}
+              <GitBranch className="size-3.5 shrink-0" aria-hidden />
+              <span className="truncate">
+                {repository.owner}/{repository.repository}
+              </span>
             </a>
-            <span className="flex items-center gap-1 text-xs text-neutral">
-              <GitBranch className="size-3" />
-              {project.repository.branch}
-            </span>
-            <span className="rounded bg-text/10 px-2 py-0.5 text-xs">
-              {project.repository.configFilePath}
-            </span>
-          </div>
+          ) : (
+            <span />
+          )}
+          <MemberAvatars membersIds={membersIds} />
         </div>
-      )}
-
-      <MemberAvatars membersIds={project.membersIds} />
-
-      <Button
-        onClick={() => onSelect(String(project.id))}
-        label={selectButtonLabel}
-        color="text"
-        className="mt-auto"
-      >
-        {selectButtonText}
-      </Button>
+      </div>
     </Container>
   );
 };

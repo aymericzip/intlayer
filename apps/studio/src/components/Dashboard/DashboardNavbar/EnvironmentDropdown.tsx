@@ -1,11 +1,10 @@
 import { useSelectEnvironment, useSession } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { cn } from '@intlayer/design-system/utils';
 import { ChevronsUpDown } from 'lucide-react';
 import type { ComponentProps, FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { SelectorMenu } from './SelectorMenu';
 
 type EnvironmentDropdownProps = Partial<
   ComponentProps<typeof DropDown.Panel>
@@ -74,38 +73,24 @@ export const EnvironmentDropdown: FC<EnvironmentDropdownProps> = (props) => {
       </DropDown.Trigger>
 
       <DropDown.Panel isFocusable {...props} identifier="environment-dropdown">
-        <Container
-          padding="lg"
-          transparency="none"
-          roundedSize="2xl"
-          className="gap-2 border border-text/10"
-        >
-          <div className="flex flex-col gap-3">
-            <span className="text-sm font-bold">{switchEnvironment}</span>
-            {otherEnvironments.map(({ id, name, isDefault }) => (
-              <Button
-                key={id}
-                variant="outline"
-                color="text"
-                label={name}
-                onClick={() => selectEnvironment(id)}
-                disabled={isSelectingEnvironment}
-                isLoading={
-                  isSelectingEnvironment && selectedEnvironmentId === id
-                }
-              >
-                <span className="flex items-center gap-2">
-                  {name}
-                  {isDefault && (
-                    <span className="rounded bg-text/10 px-1 py-0.5 text-xs">
-                      {defaultEnv}
-                    </span>
-                  )}
-                </span>
-              </Button>
-            ))}
-          </div>
-        </Container>
+        <SelectorMenu
+          title={switchEnvironment}
+          items={environments.map(({ id, name, isDefault }) => ({
+            id: String(id),
+            name,
+            icon: <span className="size-2 shrink-0 rounded-full bg-success" />,
+            badge: isDefault && (
+              <span className="rounded bg-text/10 px-1 py-0.5 text-xs">
+                {defaultEnv}
+              </span>
+            ),
+          }))}
+          selectedId={environment ? String(environment.id) : undefined}
+          pendingId={
+            isSelectingEnvironment ? String(selectedEnvironmentId) : undefined
+          }
+          onSelect={selectEnvironment}
+        />
       </DropDown.Panel>
     </DropDown>
   );

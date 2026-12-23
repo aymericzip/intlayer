@@ -1,45 +1,48 @@
-import type { ProjectAPI } from '@intlayer/backend-contract/project';
 import { useGetProjects, useSelectProject } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import { useSearch } from '@intlayer/design-system/hooks';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Plus } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { NoResults } from '#components/EmptyState/NoResults';
 import { ListPagination } from '#components/ListPagination/ListPagination';
 import { ProjectCard } from './ProjectCard';
 import { ProjectCardSkeleton } from './ProjectCardSkeleton';
 import { ProjectCreation } from './ProjectCreation';
 
-export const ProjectList: FC = () => {
-  const { search, setSearch } = useSearch({});
+/** Fills complete rows of 2, 3 and 4 cards. */
+const PROJECTS_PER_PAGE = 12;
 
+const GRID_CLASS_NAME =
+  'grid w-full grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-4';
+
+export const ProjectList: FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
-  const itemsPerPage = 10;
+  // A search starts over from its first page
+  const { search, setSearch } = useSearch({
+    onSearch: () => setCurrentPage(1),
+    onClear: () => setCurrentPage(1),
+  });
 
   const { data: projectsResponse, isPending } = useGetProjects({
     search,
     page: currentPage.toString(),
-    pageSize: itemsPerPage.toString(),
+    pageSize: PROJECTS_PER_PAGE.toString(),
   });
-  const { mutate: selectProject } = useSelectProject();
+  const {
+    mutate: selectProject,
+    isPending: isSelectingProject,
+    variables: selectedProjectId,
+  } = useSelectProject();
 
   const totalPages = projectsResponse?.total_pages ?? 1;
   const totalItems = projectsResponse?.total_items ?? 0;
   const projects = projectsResponse?.data ?? [];
 
-  const {
-    selectButton,
-    searchPlaceholder,
-    createProjectButton,
-    noProjectFound,
-  } = useIntlayer('project-list');
-
-  const handleSelectProject = (projectId: string) => {
-    selectProject(projectId);
-  };
+  const { searchPlaceholder, createProjectButton, noProjectFound } =
+    useIntlayer('project-list');
 
   if (!isPending && projectsResponse && projects.length === 0 && !search) {
     return (
@@ -50,70 +53,57 @@ export const ProjectList: FC = () => {
   }
 
   return (
-    <div className="flex size-full flex-1 flex-col gap-10">
-      <SearchInput
-        placeholder={searchPlaceholder.value}
-        onChange={(e) => setSearch(e.target.value)}
-        className="max-w-md"
-      />
+    <div className="mx-auto flex size-full max-w-7xl flex-1 flex-col gap-6">
+      <div className="flex w-full flex-wrap items-center justify-between gap-3">
+        <div className="w-full max-w-md">
+          <SearchInput
+            aria-label={searchPlaceholder.value}
+            placeholder={searchPlaceholder.value}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <Button
+          type="button"
+          color="text"
+          label={createProjectButton.ariaLabel.value}
+          onClick={() => setIsCreationModalOpen(true)}
+          Icon={Plus}
+        >
+          {createProjectButton.text}
+        </Button>
+      </div>
 
-      {isPending ? (
-        <div className="flex w-full flex-1 flex-col p-10">
-          <ul className="flex w-full flex-wrap gap-3">
-            {[1, 2, 3].map((i) => (
-              <li
-                className="flex w-full max-w-sm flex-col gap-3 rounded-lg"
-                key={i}
-              >
-                <ProjectCardSkeleton />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : projects.length > 0 ? (
-        <div className="flex w-full flex-1 flex-col p-10">
-          <ul className="flex w-full flex-wrap gap-3">
-            {projects.map((project: ProjectAPI) => (
-              <li
-                className="flex w-full max-w-sm flex-col gap-3 rounded-lg"
-                key={String(project.id)}
-              >
-                <ProjectCard
-                  project={project}
-                  onSelect={handleSelectProject}
-                  selectButtonLabel={selectButton.label.value}
-                  selectButtonText={selectButton.text}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
+      {!isPending && projects.length === 0 ? (
+        <NoResults title={noProjectFound} />
       ) : (
-        <Container roundedSize="3xl" className="m-auto flex justify-center p-6">
-          <span className="text-center text-sm text-neutral">
-            {noProjectFound}
-          </span>
-        </Container>
+        <ul className={GRID_CLASS_NAME} aria-busy={isPending || undefined}>
+          {isPending
+            ? ['first', 'second', 'third'].map((skeletonKey) => (
+                <li key={skeletonKey}>
+                  <ProjectCardSkeleton />
+                </li>
+              ))
+            : projects.map((project) => (
+                <li key={String(project.id)}>
+                  <ProjectCard
+                    project={project}
+                    onSelect={selectProject}
+                    isPending={
+                      isSelectingProject && selectedProjectId === project.id
+                    }
+                  />
+                </li>
+              ))}
+        </ul>
       )}
-      <Button
-        type="button"
-        color="text"
-        label={createProjectButton.ariaLabel.value}
-        className="ms-auto mt-12"
-        variant="outline"
-        onClick={() => setIsCreationModalOpen(true)}
-        Icon={Plus}
-      >
-        {createProjectButton.text}
-      </Button>
 
       <ListPagination
         page={currentPage}
-        pageSize={itemsPerPage}
+        pageSize={PROJECTS_PER_PAGE}
         totalItems={totalItems}
         totalPages={totalPages}
         onPageChange={setCurrentPage}
-        className="pt-8"
+        className="mt-auto"
       />
 
       {!isPending && (

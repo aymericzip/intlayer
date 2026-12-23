@@ -3,14 +3,14 @@ import {
   useSelectProject,
   useSession,
 } from '@intlayer/design-system/api';
-import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { useIsMounted } from '@intlayer/design-system/hooks';
 import { ChevronsUpDown } from 'lucide-react';
 import { type ComponentProps, type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectCreation } from '../ProjectForm/ProjectCreation';
+import { ProjectLogo } from '../ProjectForm/ProjectLogo';
+import { SelectorMenu } from './SelectorMenu';
 
 type ProjectDropdownProps = Partial<ComponentProps<typeof DropDown.Panel>> & {
   align?: 'start' | 'end';
@@ -28,15 +28,18 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
   } = useSelectProject();
   const { project } = session ?? {};
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
-  const {
-    projectTrigger,
-    selectProjectInstruction,
-    noOtherProjects,
-    createNewProject,
-  } = useIntlayer('dashboard-navbar');
+  const { projectTrigger, selectProjectInstruction, createNewProject } =
+    useIntlayer('dashboard-navbar');
+  const { searchPlaceholder, noProjectFound } = useIntlayer('project-list');
 
-  const otherProjects = isMounted
-    ? (projects?.data ?? []).filter(({ id }) => id !== project?.id).slice(0, 10)
+  // The current project stays first, and is the only one until hydration
+  const listedProjects = project
+    ? [
+        project,
+        ...(isMounted ? (projects?.data ?? []) : []).filter(
+          ({ id }) => id !== project.id
+        ),
+      ]
     : [];
 
   return project ? (
@@ -57,48 +60,35 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
           iconClassName="ms-1 size-3.5 opacity-70"
           className="min-h-8 max-w-56 gap-1.5 rounded-lg! px-2! py-1! text-sm font-medium"
         >
-          <span className="truncate">{project.name}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <ProjectLogo project={project} size="sm" />
+            <span className="truncate">{project.name}</span>
+          </span>
         </DropDown.Trigger>
 
         <DropDown.Panel isFocusable {...props} identifier="project-dropdown">
-          <Container
-            padding="lg"
-            transparency="none"
-            roundedSize="2xl"
-            className="gap-2 border border-text/10"
-          >
-            <div className="flex flex-col gap-3">
-              <span className="font-bold">{selectProjectInstruction}</span>
-              {otherProjects.length ? (
-                otherProjects.map(({ id, name }) => (
-                  <Button
-                    key={id}
-                    variant="outline"
-                    color="text"
-                    label={name}
-                    onClick={() => selectProject(id)}
-                    disabled={isSelectingProject}
-                    isLoading={isSelectingProject && selectedProjectId === id}
-                  >
-                    {name}
-                  </Button>
-                ))
-              ) : (
-                <span className="text-center text-xs text-neutral">
-                  {noOtherProjects}
-                </span>
-              )}
-            </div>
-            <Button
-              variant="outline"
-              color="text"
-              label={createNewProject.label.value}
-              onClick={() => setIsCreationModalOpen(true)}
-              className="mt-6"
-            >
-              {createNewProject.text}
-            </Button>
-          </Container>
+          <SelectorMenu
+            title={selectProjectInstruction}
+            items={listedProjects.map((listedProject) => ({
+              id: String(listedProject.id),
+              name: listedProject.name,
+              icon: <ProjectLogo project={listedProject} />,
+            }))}
+            selectedId={String(project.id)}
+            pendingId={
+              isSelectingProject ? String(selectedProjectId) : undefined
+            }
+            onSelect={selectProject}
+            search={{
+              placeholder: searchPlaceholder.value,
+              emptyMessage: noProjectFound,
+            }}
+            createAction={{
+              label: createNewProject.label.value,
+              text: createNewProject.text,
+              onClick: () => setIsCreationModalOpen(true),
+            }}
+          />
         </DropDown.Panel>
       </DropDown>
     </>

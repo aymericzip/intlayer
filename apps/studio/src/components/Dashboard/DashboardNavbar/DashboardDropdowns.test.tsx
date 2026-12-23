@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expect, it, onTestFinished, vi } from 'bun:test';
+import { beforeEach, expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, screen } from '@testing-library/dom';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -16,9 +16,17 @@ const options = [
   { id: 'first', name: 'First' },
   { id: 'second', name: 'Second' },
 ];
+let projects = options;
+let pendingProject: { isPending: boolean; variables?: string };
+const selectProject = vi.fn();
 const pendingSelection = { isPending: true, variables: 'second' };
 
-vi.mock('lucide-react', () => ({ ChevronsUpDown: () => null }));
+vi.mock('lucide-react', () => ({
+  Check: () => null,
+  ChevronsUpDown: () => null,
+  Plus: () => null,
+  Search: () => null,
+}));
 
 vi.mock('@intlayer/design-system/hooks', () => ({ useIsMounted: () => true }));
 
@@ -37,6 +45,9 @@ vi.mock('react-intlayer', () => ({
     organizationTrigger: { label: { value: 'Organizations' } },
 
     createNewOrganization: { label: { value: 'Create' }, text: 'Create' },
+    searchPlaceholder: { value: 'Search' },
+    noProjectFound: 'No project found',
+    noOrganizationFound: 'No organization found',
   }),
 }));
 
@@ -50,12 +61,12 @@ vi.mock('@intlayer/design-system/api', () => ({
     },
   }),
   useGetOrganizations: () => ({ data: { data: options } }),
-  useGetProjects: () => ({ data: { data: options } }),
+  useGetProjects: () => ({ data: { data: projects } }),
   useSelectOrganization: () => ({
     mutate: selectOrganization,
     ...pendingSelection,
   }),
-  useSelectProject: () => ({ mutate: vi.fn(), ...pendingSelection }),
+  useSelectProject: () => ({ mutate: selectProject, ...pendingProject }),
   useSelectEnvironment: () => ({ mutate: vi.fn(), ...pendingSelection }),
   useUnselectOrganization: () => ({ mutate: vi.fn() }),
   useUnselectProject: () => ({ mutate: unselectProject }),
@@ -110,6 +121,11 @@ vi.mock('../ProjectForm/Config/ConfigImportFlow', () => ({
   ),
 }));
 
+beforeEach(() => {
+  projects = options;
+  pendingProject = pendingSelection;
+});
+
 const renderComponent = (component: ReactNode) => {
   const container = document.body.appendChild(document.createElement('div'));
   const root = createRoot(container);
@@ -130,6 +146,36 @@ it.each([
   expect(screen.getByRole('button', { busy: true })).toBe(
     screen.getByRole('button', { name: 'Second' })
   );
+});
+
+it('marks the current project and searches the others by name', () => {
+  projects = Array.from({ length: 12 }, (_, index) => ({
+    id: `project-${index}`,
+    name: `App ${index}`,
+  }));
+  pendingProject = { isPending: false };
+  renderComponent(<ProjectDropdown />);
+
+  const currentProject = screen.getByRole('button', { name: 'Project' });
+  expect(currentProject.getAttribute('aria-current')).toBe('true');
+  fireEvent.click(currentProject);
+  expect(selectProject).not.toHaveBeenCalled();
+
+  flushSync(() =>
+    fireEvent.change(screen.getByLabelText('Search'), {
+      target: { value: 'app 11' },
+    })
+  );
+  expect(screen.queryByRole('button', { name: 'App 1' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'App 11' }));
+  expect(selectProject).toHaveBeenCalledExactlyOnceWith('project-11');
+
+  flushSync(() =>
+    fireEvent.change(screen.getByLabelText('Search'), {
+      target: { value: 'unknown' },
+    })
+  );
+  screen.getByText('No project found');
 });
 
 it('offers Git import before manual creation without a dialog for the first project', async () => {
