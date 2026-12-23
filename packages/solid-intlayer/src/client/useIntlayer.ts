@@ -2,10 +2,6 @@ import {
   readMaybeGetter,
   resolveDictionaryArgument,
 } from '@intlayer/core/dictionaryManipulator';
-import {
-  collectTransformCacheWrites,
-  deleteTransformCacheWrites,
-} from '@intlayer/core/interpreter';
 import { readForRender } from '@intlayer/core/live';
 import type { MaybeGetter } from '@intlayer/types/dictionary';
 import type {
@@ -16,11 +12,14 @@ import type {
   ExtractSelectorLocale,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import { createMemo, onCleanup, useContext } from 'solid-js';
+import { createMemo, useContext } from 'solid-js';
 import type { DeepTransformContent } from '../plugins';
 import { readIntlayer } from '../readIntlayer';
 import { createContentProxy } from './contentProxy';
-import { createInstancePlugins } from './instancePlugins';
+import {
+  createInstancePlugins,
+  interpretInstanceContent,
+} from './instancePlugins';
 import { IntlayerClientContext, type IntlayerValue } from './IntlayerProvider';
 import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
 import { useLiveVersion } from './useLiveVersion';
@@ -106,15 +105,10 @@ export const useIntlayer = <
 
   const accessor = createMemo(() => {
     const currentLiveVersion = liveVersion();
-    const { result, writes } = collectTransformCacheWrites(() =>
+
+    return interpretInstanceContent(() =>
       readForRender(interpret, currentLiveVersion)
     );
-
-    // The elements this run built belong to this memo and die with it: forget
-    // their cache entries then, so they never outlive their owner
-    if (writes.length > 0) onCleanup(() => deleteTransformCacheWrites(writes));
-
-    return result;
   });
 
   return createContentProxy(accessor) as DeepTransformContent<
