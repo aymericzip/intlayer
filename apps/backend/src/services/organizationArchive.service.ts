@@ -7,6 +7,7 @@ import { OrganizationModel } from '@schemas/organization.schema';
 import { ProjectModel } from '@schemas/project.schema';
 import { TagModel } from '@schemas/tag.schema';
 import { GenericError } from '@utils/errors';
+import { removeObjectKeys } from '@utils/removeObjectKeys';
 import { getS3Client } from '@utils/s3/s3Client';
 import { mongo, type Types } from 'mongoose';
 
@@ -29,19 +30,60 @@ export const getOrganizationArchivePrefix = (
     .toISOString()
     .replace(/[:.]/g, '-')}`;
 
+type ArchivedConfiguration = Record<string, unknown> & {
+  ai?: Record<string, unknown>;
+};
+
 type ProjectDocument = Record<string, unknown> & {
   oAuth2Access?: Record<string, unknown>[];
   repository?: Record<string, unknown>;
+  configuration?: ArchivedConfiguration;
+  environments?: (Record<string, unknown> & {
+    configuration?: ArchivedConfiguration;
+  })[];
+  webhooks?: Record<string, unknown> & {
+    webhooks?: Record<string, unknown>[];
+  };
 };
+
+/** Drops the AI provider key of the configuration of a document. */
+const removeAIKey = <
+  ConfiguredDocument extends { configuration?: ArchivedConfiguration },
+>(
+  document: ConfiguredDocument
+): ConfiguredDocument =>
+  document.configuration?.ai
+    ? {
+        ...document,
+        configuration: {
+          ...document.configuration,
+          ai: removeObjectKeys(document.configuration.ai, ['apiKey']),
+        },
+      }
+    : document;
 
 /**
  * Drops live credentials from an archived project: access key secrets and
- * bearer tokens, and the repository token. Restored keys must be recreated.
+ * bearer tokens, the repository token, the AI provider keys and the webhook
+ * secrets. Restored keys must be recreated.
  */
 export const removeProjectSecrets = <Project extends ProjectDocument>(
   project: Project
 ): Project => ({
-  ...project,
+  ...removeAIKey(project),
+  ...(project.environments
+    ? { environments: project.environments.map(removeAIKey) }
+    : {}),
+  ...(project.webhooks?.webhooks
+    ? {
+        webhooks: {
+          ...project.webhooks,
+          webhooks: project.webhooks.webhooks.map((webhook) =>
+            removeObjectKeys(webhook, ['secret'])
+          ),
+        },
+      }
+    : {}),
   oAuth2Access: (project.oAuth2Access ?? []).map(
     ({
       clientSecret: _clientSecret,
@@ -50,11 +92,7 @@ export const removeProjectSecrets = <Project extends ProjectDocument>(
     }) => accessKey
   ),
   ...(project.repository
-    ? {
-        repository: Object.fromEntries(
-          Object.entries(project.repository).filter(([key]) => key !== 'token')
-        ),
-      }
+    ? { repository: removeObjectKeys(project.repository, ['token']) }
     : {}),
 });
 
@@ -64,8 +102,8 @@ export const removeProjectSecrets = <Project extends ProjectDocument>(
  * discussions, asset records) and a copy of every asset file under `assets/`.
  *
  * Secrets are left out (mailer credentials, access key secrets and tokens,
- * repository token). Analytics, AI credit logs and session tokens are not
- * archived.
+ * repository token, AI provider keys, webhook secrets). Analytics, AI credit
+ * logs and session tokens are not archived.
  *
  * @param organizationId - The organization to archive.
  * @param archivedAt - Archive date, part of the archive path.

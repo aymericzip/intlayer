@@ -49,6 +49,29 @@ describe('removeProjectSecrets', () => {
   });
 });
 
+describe('removeProjectSecrets of the configurations', () => {
+  it('drops the AI provider keys and the webhook secrets', () => {
+    const project = removeProjectSecrets({
+      configuration: { ai: { provider: 'openai', apiKey: 'sk-project' } },
+      environments: [
+        { name: 'production' },
+        { name: 'staging', configuration: { ai: { apiKey: 'sk-staging' } } },
+      ],
+      webhooks: { webhooks: [{ name: 'Vercel', secret: 'hook-secret' }] },
+    });
+
+    expect(project).toEqual({
+      configuration: { ai: { provider: 'openai' } },
+      environments: [
+        { name: 'production' },
+        { name: 'staging', configuration: { ai: {} } },
+      ],
+      webhooks: { webhooks: [{ name: 'Vercel' }] },
+      oAuth2Access: [],
+    });
+  });
+});
+
 describe('getOrganizationArchivePrefix', () => {
   it('builds a key-safe folder per organization and date', () => {
     expect(
