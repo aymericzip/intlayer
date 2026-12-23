@@ -1,3 +1,4 @@
+import { decodeEntities } from './decodeEntities';
 import { fetchText, type ScanFetchOptions } from './fetchText';
 import { parseRobots } from './robots';
 import { findElements, findOpeningTags } from './scanTags';
@@ -28,27 +29,18 @@ export type CollectedSitemaps = {
 const MAX_CHILD_SITEMAPS = 5;
 const MAX_ENTRIES = 5_000;
 
-/** Decode the XML entities that can appear in sitemap URLs. */
-const decodeXmlEntities = (text: string): string =>
-  text
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'");
-
 /** Read an attribute of an XML tag, accepting both quote styles. */
 const readXmlAttribute = (tag: string, name: string): string | undefined => {
   const match = tag.match(
     new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i')
   );
-  return match ? decodeXmlEntities(match[2] ?? match[3] ?? '') : undefined;
+  return match ? decodeEntities(match[2] ?? match[3] ?? '') : undefined;
 };
 
 /** Extract every `<loc>` value of an XML fragment. */
 const extractLocs = (xml: string): string[] =>
   findElements(xml, 'loc').map(({ content }) =>
-    decodeXmlEntities(content.trim().replace(/^<!\[CDATA\[|\]\]>$/g, ''))
+    decodeEntities(content.trim().replace(/^<!\[CDATA\[|\]\]>$/g, ''))
   );
 
 /**

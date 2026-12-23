@@ -1,45 +1,51 @@
-import { Terminal } from '@intlayer/design-system/terminal';
-import { type FC, useState } from 'react';
-import { type IntlayerNode, useIntlayer } from 'react-intlayer';
-import { useTheme } from '~/providers/ThemeProvider';
+import { SwitchSelector } from '@intlayer/design-system/switch-selector';
+import type { MotionValue } from 'framer-motion';
+import { type FC, useMemo, useState } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { useStoryCount } from '~/components/ProductStory/studio/useStoryCount';
+import { TerminalWindow } from '../TerminalWindow';
+import {
+  CHECK_COMMANDS,
+  type CheckCommand,
+  FILL_OUTPUT,
+  getTestOutput,
+} from './checkRun';
 
-type TestSectionProps = {
-  scrollProgress: number;
-};
+type TestSectionProps = { position: MotionValue<number> };
 
-export const TestSection: FC<TestSectionProps> = ({ scrollProgress }) => {
-  const content = useIntlayer('test-section');
-  const { resolvedTheme } = useTheme();
-  const isDarkMode = resolvedTheme === 'dark';
-  const nbItems = content.length - 2;
-  const itemsToShow = Math.floor(nbItems * scrollProgress + 1);
-  const [additionalContent, setAdditionalContent] = useState('');
+/** Terminal printing `intlayer test` along the scroll, or the command picked. */
+export const TestSection: FC<TestSectionProps> = ({ position }) => {
+  const { commandLabel } = useIntlayer('features-story');
+  const [command, setCommand] = useState<CheckCommand>('test');
+  const [isFilled, setIsFilled] = useState(false);
 
-  const handleSubmit = (value: string) => {
-    setAdditionalContent((prev) => (prev ? `${prev}\n${value}` : value));
+  const lines = useMemo(
+    () => (command === 'fill' ? FILL_OUTPUT : getTestOutput(isFilled)),
+    [command, isFilled]
+  );
+  const printedCount = useStoryCount(position, [3.55, 3.95], lines.length);
+  const isPicked = command === 'fill' || isFilled;
+
+  const runCommand = (nextCommand: CheckCommand) => {
+    setCommand(nextCommand);
+    if (nextCommand === 'fill') setIsFilled(true);
   };
 
-  const displayContent = content
-    .map((item: IntlayerNode, index: number) => {
-      if (index < itemsToShow) {
-        return item.value; // Keep the value to return IntlayerNode as a string
-      }
-      return '';
-    })
-    .join('\n');
-
-  const fullContent = additionalContent
-    ? `${displayContent}\n${additionalContent}`
-    : displayContent;
-
   return (
-    <Terminal
-      isDarkMode={isDarkMode}
-      title="intlayer test"
-      className="w-full flex-1 scale-90 overflow-auto text-xs"
-      onSubmit={handleSubmit}
-    >
-      {fullContent}
-    </Terminal>
+    <TerminalWindow
+      command={`npx intlayer ${command}`}
+      lines={lines}
+      shownCount={isPicked ? lines.length : printedCount}
+      selector={
+        <SwitchSelector
+          aria-label={commandLabel.value}
+          size="sm"
+          color="text"
+          value={command}
+          onChange={runCommand}
+          choices={CHECK_COMMANDS.map((value) => ({ value, content: value }))}
+        />
+      }
+    />
   );
 };

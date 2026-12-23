@@ -476,6 +476,11 @@
       "import": "./dist/esm/components/WorldMap/index.mjs",
       "default": "./dist/esm/components/WorldMap/index.mjs"
     },
+    "./scan-report": {
+      "types": "./dist/types/components/ScanReport/index.d.ts",
+      "import": "./dist/esm/components/ScanReport/index.mjs",
+      "default": "./dist/esm/components/ScanReport/index.mjs"
+    },
     "./page-flow": {
       "types": "./dist/types/components/PageFlow/index.d.ts",
       "import": "./dist/esm/components/PageFlow/index.mjs",

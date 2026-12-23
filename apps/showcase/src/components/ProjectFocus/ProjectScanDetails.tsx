@@ -1,47 +1,39 @@
 import { Container } from '@intlayer/design-system/container';
-import { H2 } from '@intlayer/design-system/headers';
-import type { FC } from 'react';
+import { CheckGroups, toScanChecks } from '@intlayer/design-system/scan-report';
+import { type FC, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import type { ShowcaseProject } from '#/utils/projectActions/types';
-import { AnalyzerPageResults } from '../Scanner/Analyzer/Results/AnalyzerPageResults';
-import { RobotsSection } from '../Scanner/Analyzer/Results/RobotsSection';
-import { SitemapSection } from '../Scanner/Analyzer/Results/SitemapSection';
 
-interface ProjectScanDetailsProps {
+type ProjectScanDetailsProps = {
   project: ShowcaseProject;
-}
+};
 
+/** Checks of the i18n scanner on the website of a project. */
 export const ProjectScanDetails: FC<ProjectScanDetailsProps> = ({
-  project,
+  project: { scanDetails },
 }) => {
-  const content = useIntlayer('project-scan-details');
-  const url = project.websiteUrl;
-  const mergedData = project.scanDetails?.results ?? {};
+  const { seoHeader, seoDescription } = useIntlayer('project-scan-details');
+  const checks = useMemo(
+    () => toScanChecks(scanDetails?.results ?? {}),
+    [scanDetails]
+  );
+
+  if (Object.keys(checks).length === 0) return null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-1">
-        <H2 className="text-xl font-bold text-text">{content.seoHeader}</H2>
-        <p className="text-xs text-neutral">{content.seoDescription}</p>
+    <Container
+      border
+      borderColor="neutral"
+      roundedSize="3xl"
+      className="@container overflow-hidden"
+    >
+      <div className="bg-background">
+        <header className="flex flex-col gap-1 p-6 @3xl:px-10 @3xl:py-8">
+          <h2 className="text-xl font-medium text-text">{seoHeader}</h2>
+          <p className="text-sm text-muted-foreground">{seoDescription}</p>
+        </header>
+        <CheckGroups checks={checks} />
       </div>
-      <Container
-        border
-        borderColor="neutral"
-        roundedSize="3xl"
-        padding="lg"
-        transparency="lg"
-      >
-        <AnalyzerPageResults data={mergedData} url={url} />
-
-        <div className="mt-8 grid grid-cols-1 gap-8 border-t border-dotted border-neutral/20 pt-8 md:grid-cols-2">
-          <div>
-            <RobotsSection data={mergedData} />
-          </div>
-          <div>
-            <SitemapSection data={mergedData} />
-          </div>
-        </div>
-      </Container>
-    </div>
+    </Container>
   );
 };

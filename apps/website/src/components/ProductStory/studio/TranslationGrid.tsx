@@ -82,10 +82,8 @@ export const TranslationGrid: FC<TranslationGridProps> = ({
           color="text"
           size="sm"
           onClick={onFill}
-          className={cn(
-            'ms-auto transition-opacity duration-300',
-            missingCount === 0 && 'opacity-40'
-          )}
+          disabled={missingCount === 0}
+          className="ms-auto transition-opacity duration-300"
         >
           {fillLabel}
         </Button>
@@ -154,7 +152,7 @@ export const TranslationGrid: FC<TranslationGridProps> = ({
                         dir="auto"
                         className={cn(
                           'truncate',
-                          status === 'missing' && 'text-neutral italic'
+                          status === 'missing' && 'text-muted-foreground italic'
                         )}
                       >
                         {status === 'missing' ? emptyLabel : text}

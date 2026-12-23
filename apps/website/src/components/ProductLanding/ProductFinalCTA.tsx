@@ -20,7 +20,7 @@ export const ProductFinalCTA: FC<ProductFinalCTAProps> = ({
   aside,
 }) => (
   <ProductSection id={id}>
-    <Reveal className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+    <Reveal className="mx-auto grid w-full max-w-301 grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
       <div className="flex flex-col items-start gap-4 lg:col-span-6">
         <h2 className="text-3xl leading-tight font-medium text-foreground md:text-4xl">
           {title}

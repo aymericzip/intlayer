@@ -58,6 +58,8 @@ export const scoreRecord = {
   url_hasLangSelector: 6,
   url_currentLocale: 5,
   url_ogLocale: 3,
+  url_isIndexable: 10,
+  url_translatedMetadata: 6,
   url_unusedBundleContent: 8,
 } as const;
 

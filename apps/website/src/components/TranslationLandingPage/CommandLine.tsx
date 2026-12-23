@@ -40,7 +40,11 @@ export const CommandLine: FC<CommandLineProps> = ({
   className,
   children,
 }) => {
-  const [line] = useHighlightedLines(command, 'bash') ?? [];
+  const { elementRef, highlightedLines } = useHighlightedLines<HTMLElement>(
+    command,
+    'bash'
+  );
+  const [line] = highlightedLines ?? [];
   const words = getCommandWords(command, line ?? [{ content: command }]);
 
   return (
@@ -51,7 +55,10 @@ export const CommandLine: FC<CommandLineProps> = ({
       <span aria-hidden className="py-1 text-muted-foreground select-none">
         $
       </span>
-      <code className="shiki min-w-0 flex-1 py-1 text-left wrap-break-word text-foreground">
+      <code
+        ref={elementRef}
+        className="shiki min-w-0 flex-1 py-1 text-left wrap-break-word text-foreground"
+      >
         {words.map(({ text, tokens }, index) => (
           // Breaks between the words only, never inside a flag
           // oxlint-disable-next-line react/no-array-index-key -- words may repeat

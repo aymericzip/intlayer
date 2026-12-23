@@ -8,7 +8,7 @@ const componentContent = {
   content: {
     title: t({
       en: "Title of my component",
-      fr: "Titre de mon component",
+      fr: "Titre de mon composant",
       es: "Título de mi componente",
     }),
     content:

@@ -250,6 +250,24 @@ describe('detectTechnologies', () => {
     ).toEqual(['transifex']);
   });
 
+  it('detects the Vue runtime, not libraries that read its refs', () => {
+    expect(
+      detectedIds({ scripts: ['if("__v_isReadonly"===t)return l;'] })
+    ).toEqual(['vue']);
+    expect(
+      detectedIds({ scripts: ['"__v_isRef"in e&&"value"in e'] })
+    ).not.toContain('vue');
+  });
+
+  it('detects the Tolgee SDK, not mentions of its packages', () => {
+    expect(detectedIds({ scripts: ['a="__tolgee_apiKey"'] })).toEqual([
+      'tolgee',
+    ]);
+    expect(
+      detectedIds({ scripts: ['{"@tolgee/react":"#ec407a"}'] })
+    ).not.toContain('tolgee');
+  });
+
   it('detects over-the-air TMS requests seen by live collectors', () => {
     expect(
       detectedIds({

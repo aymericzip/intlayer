@@ -1,74 +1,53 @@
 import type { AnyWebMCPTool } from '@intlayer/design-system/hooks';
+import type {
+  ScanCheckResult,
+  ScanOptions,
+  ScanResult,
+} from '@intlayer/design-system/scan-report';
 import type { ZodMiniType } from 'zod/mini';
-import type { AuditData, AuditStatus } from './Analyzer/Results/types';
-import type { AnalyzeOptions, ScanSnapshot } from './useLocalizationScan';
 
 type ScanWebsiteInput = { url: string; refresh?: boolean };
 
 type UseScannerWebMCPToolsOptions = {
   /** Validates and normalizes a URL the way the form does. */
   urlSchema: ZodMiniType<{ url: string }>;
-  /** Runs a scan and resolves with its outcome. */
-  scan: (url: string, options?: AnalyzeOptions) => Promise<ScanSnapshot>;
-  /** Outcome of the last scan, from a previous visit too. */
-  snapshot: ScanSnapshot;
+  /** Runs a scan and resolves with its result, or `null` if it failed. */
+  scan: (url: string, options?: ScanOptions) => Promise<ScanResult | null>;
+  /** Result on screen, from a previous visit too. */
+  result: ScanResult | null;
   isScanning: boolean;
 };
 
-type ScanCheck = {
-  check: string;
-  url?: string;
-  status?: AuditStatus;
-  details?: AuditData;
-};
-
-/**
- * Check keys carry the audited URL after a backslash
- * (`url_htmlLang\https://example.com`); domain-wide checks have none.
- */
-const toScanCheck = (
-  key: string,
-  value: { status?: AuditStatus; data?: AuditData } | undefined
-): ScanCheck => {
-  const separatorIndex = key.indexOf('\\');
-  const check = separatorIndex >= 0 ? key.slice(0, separatorIndex) : key;
-  const url = separatorIndex >= 0 ? key.slice(separatorIndex + 1) : undefined;
-
-  return { check, url, status: value?.status, details: value?.data };
-};
-
-/** A scan outcome in the shape an agent can reason about. */
-const describeSnapshot = ({
-  score,
-  domainData,
-  mergedData,
-  cachedAt,
-}: ScanSnapshot) => {
-  const checks = Object.entries(mergedData).map(([key, value]) =>
-    toScanCheck(key, value)
-  );
-  const countByStatus = (status: AuditStatus) =>
-    checks.filter((check) => check.status === status).length;
+/** A scan result in the shape an agent can reason about. */
+const describeResult = ({ url, score, site, checks, cachedAt }: ScanResult) => {
+  const results = Object.entries(checks);
+  const countByStatus = (status: ScanCheckResult['status']) =>
+    results.filter(([, check]) => check?.status === status).length;
 
   return {
+    url,
     score,
-    cachedAt: cachedAt ?? undefined,
-    site: domainData
-      ? {
-          title: domainData.title,
-          description: domainData.description,
-          defaultLocale: domainData.defaultLocale,
-          discoveredLocales: domainData.discoveredLocales,
-          discoveredUrls: domainData.discoveredUrls,
-        }
-      : undefined,
+    cachedAt,
+    site: site && {
+      title: site.title,
+      description: site.description,
+      defaultLocale: site.defaultLocale,
+      discoveredLocales: site.discoveredLocales,
+      discoveredUrls: site.discoveredUrls,
+      routing: site.routing,
+      technologies: site.technologies,
+    },
     summary: {
-      total: checks.length,
+      total: results.length,
       success: countByStatus('success'),
       warning: countByStatus('warning'),
       error: countByStatus('error'),
     },
-    checks,
+    checks: results.map(([check, checkResult]) => ({
+      check,
+      status: checkResult?.status,
+      details: checkResult?.data,
+    })),
   };
 };
 
@@ -79,7 +58,7 @@ const describeSnapshot = ({
 export const useScannerWebMCPTools = ({
   urlSchema,
   scan,
-  snapshot,
+  result,
   isScanning,
 }: UseScannerWebMCPToolsOptions): AnyWebMCPTool[] => {
   const scanWebsite: AnyWebMCPTool = {
@@ -119,13 +98,11 @@ export const useScannerWebMCPTools = ({
         return 'A scan is already running on this page; wait for it to finish.';
       }
 
-      const result = await scan(parsed.data.url, { refresh });
+      const scanned = await scan(parsed.data.url, { refresh });
 
-      if (Object.keys(result.mergedData).length === 0) {
-        return `The scan of ${parsed.data.url} produced no result; the site may be unreachable.`;
-      }
-
-      return { url: parsed.data.url, ...describeSnapshot(result) };
+      return scanned
+        ? describeResult(scanned)
+        : `The scan of ${parsed.data.url} produced no result; the site may be unreachable.`;
     },
   };
 
@@ -140,13 +117,11 @@ export const useScannerWebMCPTools = ({
     },
     annotations: { readOnlyHint: true, untrustedContentHint: true },
     execute: () => {
-      if (Object.keys(snapshot.mergedData).length === 0) {
-        return isScanning
-          ? 'A scan is in progress; no report yet.'
-          : 'No scan has been run on this page yet. Use `createWebsiteI18nScan`.';
-      }
+      if (isScanning) return 'A scan is in progress; no report yet.';
 
-      return describeSnapshot(snapshot);
+      return result
+        ? describeResult(result)
+        : 'No scan has been run on this page yet. Use `createWebsiteI18nScan`.';
     },
   };
 

@@ -37,7 +37,7 @@ const tabSelectorVariant = cva(
 );
 
 const indicatorVariant = cva(
-  'absolute -z-1 rounded-lg duration-300 ease-in-out [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl motion-reduce:transition-none',
+  'absolute -z-1 duration-300 ease-in-out motion-reduce:transition-none',
   {
     variants: {
       color: {
@@ -51,12 +51,37 @@ const indicatorVariant = cva(
         horizontal: 'top-0 h-full w-auto transition-[left,width]',
         vertical: 'inset-s-0 h-auto w-full transition-[top,height]',
       },
+      indicator: {
+        pill: 'rounded-lg [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl',
+        underline: '',
+      },
     },
+    compoundVariants: [
+      {
+        indicator: 'underline',
+        orientation: 'horizontal',
+        className: 'top-auto bottom-0 h-0.5',
+      },
+      {
+        indicator: 'underline',
+        orientation: 'vertical',
+        className: 'w-0.5',
+      },
+      { indicator: 'underline', color: 'error', className: 'bg-error' },
+      { indicator: 'underline', color: 'neutral', className: 'bg-neutral' },
+      { indicator: 'underline', color: 'light', className: 'bg-white' },
+      { indicator: 'underline', color: 'dark', className: 'bg-neutral-800' },
+      { indicator: 'underline', color: 'text', className: 'bg-text' },
+    ],
     defaultVariants: {
       orientation: 'horizontal',
+      indicator: 'pill',
     },
   }
 );
+
+/** Shape that slides to the selected tab: a filled background or a thin line. */
+export type TabSelectorIndicator = 'pill' | 'underline';
 
 export type TabSelectorItemProps = HTMLAttributes<HTMLElement> & {
   key: string | number;
@@ -68,6 +93,8 @@ export type TabSelectorProps<T extends TabSelectorItemProps> = {
   onTabClick?: (choice: T['key']) => void;
   hoverable?: boolean;
   orientation?: ItemSelectorOrientation;
+  /** @default 'pill' */
+  indicator?: TabSelectorIndicator;
 } & HTMLAttributes<HTMLElement> &
   Omit<VariantProps<typeof tabSelectorVariant>, 'color'> & {
     color?: TabSelectorColor | `${TabSelectorColor}`;
@@ -97,6 +124,7 @@ export const TabSelector = <T extends TabSelectorItemProps>({
   color = 'text',
   hoverable = false,
   orientation = 'horizontal',
+  indicator = 'pill',
   className,
   'aria-label': ariaLabel,
 }: TabSelectorProps<T>) => {
@@ -183,6 +211,7 @@ export const TabSelector = <T extends TabSelectorItemProps>({
             indicatorVariant({
               color,
               orientation,
+              indicator,
             })
           )}
           style={choiceIndicatorPosition}

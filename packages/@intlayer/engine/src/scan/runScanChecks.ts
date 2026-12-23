@@ -5,6 +5,7 @@ import {
   checkHreflangReciprocity,
   checkHtmlDir,
   checkHtmlLang,
+  checkIndexability,
   checkInternalLinks,
   checkLocaleConsistency,
   checkOgLocale,
@@ -31,6 +32,7 @@ import {
   extractOgImage,
   extractOgLocale,
   extractOgLocaleAlternates,
+  extractRobotsDirectives,
   extractResourceUrls,
   extractTitle,
 } from './parseHtml';
@@ -117,6 +119,7 @@ export const runScanChecks = async (
     htmlLang: langTag,
     hreflangs,
   });
+  const metadata = extractPageMetadata(html, targetUrl);
   const signals: PageSignals = {
     targetUrl,
     langTag,
@@ -127,6 +130,9 @@ export const runScanChecks = async (
     hreflangs,
     anchors: extractAnchors(html),
     routing,
+    title: metadata.title,
+    description: metadata.description,
+    robotsDirectives: extractRobotsDirectives(html),
     pageLocale: routing.urlLocale ?? langTag,
   };
 
@@ -134,7 +140,7 @@ export const runScanChecks = async (
     ...new Set([...(langTag ? [langTag] : []), ...routing.locales]),
   ];
   const pageInfo: ScanPageInfo = {
-    metadata: extractPageMetadata(html, targetUrl),
+    metadata,
     routing,
     locales,
     technologies: detectTechnologies({
@@ -153,6 +159,7 @@ export const runScanChecks = async (
   checkHtmlDir(signals, emit);
   checkLocaleConsistency(signals, emit);
   checkOgLocale(signals, emit);
+  checkIndexability(signals, emit);
   checkCanonical(signals, emit);
   checkHreflang(signals, emit);
   checkXDefault(signals, emit);

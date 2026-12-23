@@ -31,7 +31,7 @@ export const SchemaCode: FC<SchemaCodeProps> = ({ activeKey, onSelect }) => {
   return (
     <div
       dir="ltr"
-      className="relative [--line-height:1.25rem] lg:[--line-height:1.75rem]"
+      className="relative [--line-height:1.5rem] lg:[--line-height:1.75rem]"
     >
       <span
         aria-hidden

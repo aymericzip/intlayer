@@ -2,6 +2,7 @@ import { Button } from '@intlayer/design-system/button';
 import type { MotionValue } from 'framer-motion';
 import { type FC, useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 import { ChatPanel } from './ChatPanel';
 import { CheckoutPreview } from './CheckoutPreview';
 import { FlagList } from './FlagList';
@@ -183,7 +184,9 @@ export const FlagsStudio: FC<FlagsStudioProps> = ({ position }) => {
       dialog={
         <StudioDialog isOpen={pendingChange !== null}>
           <span className="text-lg font-medium">{productionTitle}</span>
-          <span className="text-muted-foreground">{productionDescription}</span>
+          <span className="text-muted-foreground">
+            <InlineCommands>{productionDescription}</InlineCommands>
+          </span>
           <span className="flex justify-end gap-2">
             <Button
               label={cancelLabel.value}

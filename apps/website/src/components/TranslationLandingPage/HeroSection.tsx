@@ -8,9 +8,9 @@ import { useIntlayer, useLocale } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { EASE_OUT } from '~/components/ProductLanding/motion';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
+import { ChoiceTabs } from './ChoiceTabs';
 import { CommandLine } from './CommandLine';
 import { getHeroCommand, getHeroSentences } from './heroSentences';
-import { WordPicker } from './WordPicker';
 
 /** Time a sentence stays on screen, in milliseconds. */
 const SENTENCE_DURATION = 3000;
@@ -114,7 +114,7 @@ export const HeroSection: FC = () => {
           </h1>
         </div>
 
-        <div className="mt-8 flex items-start gap-x-3 md:mt-10">
+        <div className="mt-8 flex items-center gap-x-3 md:mt-10">
           <Button
             type="button"
             variant="hoverable"
@@ -125,19 +125,18 @@ export const HeroSection: FC = () => {
             Icon={isPlaying ? Pause : Play}
             onClick={() => setIsPlaying((wasPlaying) => !wasPlaying)}
           />
-          <WordPicker
+          <ChoiceTabs
             label={languages.value}
             choices={sentences.map(({ locale, name }) => ({
               value: locale,
               label: name,
               locale,
             }))}
-            selected={[activeSentence.locale]}
+            selected={activeSentence.locale}
             onSelect={(locale) => {
               setIsPlaying(false);
               setActiveLocale(locale);
             }}
-            className="min-w-0 pt-0.5 text-base"
           />
         </div>
 

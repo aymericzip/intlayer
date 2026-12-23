@@ -5,6 +5,7 @@ import {
 import { useMotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { PageFrame } from '~/components/ProductLanding/PageFrame';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
 import { FinalCTASection } from '~/components/StudioLandingPage/FinalCTASection';
@@ -49,23 +50,21 @@ export const CMSStory: FC = () => {
           </figure>
         }
       />
-      <div className="border-t border-neutral">
+      <PageFrame>
         <ProductStrip />
-      </div>
-      <ProductStory
-        renderStage={(position) => <CMSStudio position={position} />}
-        steps={steps.map((step) => ({
-          key: step.key.value,
-          title: step.title,
-          description: step.description,
-        }))}
-      />
+        <ProductStory
+          renderStage={(position) => <CMSStudio position={position} />}
+          steps={steps.map((step) => ({
+            key: step.key.value,
+            title: step.title,
+            description: step.description,
+          }))}
+        />
+      </PageFrame>
       <div className="border-t border-neutral">
-        <div className="mx-auto w-full max-w-325">
-          <CMSComparison />
-          <CMSQuestions />
-          <FinalCTASection />
-        </div>
+        <CMSComparison />
+        <CMSQuestions />
+        <FinalCTASection />
       </div>
     </div>
   );

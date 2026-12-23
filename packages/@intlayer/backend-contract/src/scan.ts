@@ -335,6 +335,8 @@ type UrlAuditCheck =
   | 'url_hasXDefault'
   | 'url_allAnchorsLocalized'
   | 'url_hasLangSelector'
+  | 'url_isIndexable'
+  | 'url_translatedMetadata'
   | 'url_unusedBundleContent';
 
 /** Audit check identifier (`url_*` checks are suffixed with the URL). */

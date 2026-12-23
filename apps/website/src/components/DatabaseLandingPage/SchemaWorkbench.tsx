@@ -2,6 +2,7 @@ import { useMotionValueEvent, useScroll } from 'framer-motion';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Reveal } from '~/components/ProductLanding/motion';
+import { ScrollProgress } from '~/components/ProductLanding/ScrollProgress';
 import { BLOG_POSTS, type SampleLocale } from './blogPosts';
 import { RecordGrid } from './RecordGrid';
 import { SchemaCode } from './SchemaCode';
@@ -92,6 +93,10 @@ export const SchemaWorkbench: FC = () => {
             activeField={isAutoFilled ? undefined : activeKey}
             drawnCount={Math.max(scrollIndex, activeIndex) + 1}
             className="lg:col-span-7 lg:[&_tbody_td]:h-19 max-lg:[&_tbody_tr:nth-child(n+4)]:hidden max-lg:[@media(max-height:43rem)]:[&_tbody_tr:nth-child(n+3)]:hidden"
+          />
+          <ScrollProgress
+            progress={scrollYProgress}
+            className="hidden lg:col-span-12 [@media(min-height:40rem)]:block"
           />
         </div>
       </div>

@@ -173,7 +173,9 @@ const frameworkSignatures: TechnologySignature[] = [
     name: 'Vue.js',
     category: 'framework',
     html: [/data-v-app\b/],
-    bundle: [/\b__v_isRef\b/],
+    // Proxy trap of the Vue runtime: `__v_isRef` alone is also read by
+    // libraries that only support refs, such as Intlayer.
+    bundle: [quoted('<Q>__v_isReadonly<Q>\\s*===|===\\s*<Q>__v_isReadonly<Q>')],
     globals: ['__VUE__'],
     hiddenBy: ['nuxt'],
   },
@@ -613,7 +615,8 @@ const tmsSignatures: TechnologySignature[] = [
     name: 'Tolgee',
     category: 'tms',
     resourceUrls: [/(?:^|\.|\/\/)(?:tolgee\.io|tolg\.ee)\//],
-    bundle: [/app\.tolgee\.io|@tolgee\//],
+    // Storage keys of the SDK. Its package name or URL can be plain content.
+    bundle: [/\b__tolgee_(?:apiKey|apiUrl|currentLanguage)\b/],
   },
   {
     id: 'localazy',

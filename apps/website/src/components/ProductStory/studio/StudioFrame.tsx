@@ -104,7 +104,7 @@ export const StudioFrame: FC<StudioFrameProps> = ({
         </header>
 
         <div className="relative flex min-h-0 flex-1">
-          <nav className="hidden w-14 shrink-0 flex-col items-center gap-2 border-e border-neutral/20 py-4 md:flex">
+          <div className="hidden w-14 shrink-0 flex-col items-center gap-2 border-e border-neutral/20 py-4 md:flex">
             {NAVIGATION.map(({ key, Icon }) => {
               const open = onNavigate[key as StudioPage];
               const className = cn(
@@ -132,17 +132,19 @@ export const StudioFrame: FC<StudioFrameProps> = ({
                 </span>
               );
             })}
-          </nav>
+          </div>
 
           <div className="relative isolate min-w-0 flex-1">{children}</div>
 
           <div
             className={cn(
-              'overflow-hidden bg-background transition-[width] duration-500 ease-out motion-reduce:transition-none max-md:absolute max-md:inset-y-0 max-md:inset-e-0 max-md:shadow-lg',
+              // Phones slide it over the content, without any layout
+              'w-(--panel-width) overflow-hidden bg-background transition-[width,translate,visibility] duration-500 ease-out motion-reduce:transition-none max-md:absolute max-md:inset-y-0 max-md:inset-e-0 max-md:shadow-lg',
               isPanelNarrow
                 ? '[--panel-width:11rem] md:[--panel-width:18rem]'
                 : '[--panel-width:18rem]',
-              panel ? 'w-(--panel-width)' : 'w-0'
+              !panel &&
+                'max-md:invisible max-md:translate-x-full md:w-0 max-md:rtl:-translate-x-full'
             )}
           >
             <div className="flex h-full w-(--panel-width) flex-col border-s border-neutral/20">

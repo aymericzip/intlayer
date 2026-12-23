@@ -115,7 +115,7 @@ export const GoalsChapter: FC = () => {
 
   return (
     <section className="px-4 py-24 sm:px-6 md:px-12 md:py-36">
-      <div className="mx-auto grid max-w-430 items-center gap-14 lg:grid-cols-12 lg:gap-20">
+      <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
         <div className="flex flex-col gap-10 lg:order-last lg:col-span-5">
           <ChapterText title={title} description={description} />
           <ChapterFigure label={figureLabel}>

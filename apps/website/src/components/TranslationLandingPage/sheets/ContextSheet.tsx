@@ -1,4 +1,3 @@
-import { SwitchSelector } from '@intlayer/design-system/switch-selector';
 import { m } from 'framer-motion';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -11,8 +10,8 @@ import {
   TARGET_LOCALES,
   type TargetLocale,
 } from '../bookingSample';
+import { ChoiceTabs } from '../ChoiceTabs';
 import { getExtractSample } from '../extractSamples';
-import { WordPicker } from '../WordPicker';
 import { Sheet } from './Sheet';
 
 const [, , BOOK_TEXT] = BOOKING_TEXTS;
@@ -48,24 +47,23 @@ export const ContextSheet: FC = () => {
     <Sheet title={content.title} description={content.description}>
       <div className="flex flex-1 flex-col gap-8">
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-y border-text/10 py-3">
-          <SwitchSelector
-            aria-label={content.state.value}
-            size="sm"
-            value={hasComponent}
-            onChange={setHasComponent}
+          <ChoiceTabs
+            label={content.state.value}
             choices={[
-              { content: content.alone, value: false },
-              { content: content.withComponent, value: true },
+              { value: 'alone', label: content.alone },
+              { value: 'withComponent', label: content.withComponent },
             ]}
+            selected={hasComponent ? 'withComponent' : 'alone'}
+            onSelect={(value) => setHasComponent(value === 'withComponent')}
           />
-          <WordPicker
+          <ChoiceTabs
             label={content.locales.value}
             choices={TARGET_LOCALES.map((value) => ({
               value,
               label: NATIVE_NAMES[value],
               locale: value,
             }))}
-            selected={[locale]}
+            selected={locale}
             onSelect={setLocale}
           />
         </div>
@@ -75,7 +73,7 @@ export const ContextSheet: FC = () => {
             aria-live="polite"
             className="min-w-0 text-7xl leading-[1.2] font-medium md:text-[9rem] lg:col-span-8 xl:text-[11rem]"
           >
-            <span lang="en" className="block text-muted-foreground/50">
+            <span lang="en" className="block text-muted-foreground/80">
               {BOOK_TEXT.values.en}
             </span>
             <m.span

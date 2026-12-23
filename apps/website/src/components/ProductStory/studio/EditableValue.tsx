@@ -29,7 +29,7 @@ export const EditableValue: FC<EditableValueProps> = ({
       value={value}
       placeholder={placeholder}
       onChange={({ target }) => onChange(target.value)}
-      className="w-full min-w-0 truncate bg-transparent outline-none select-text placeholder:text-neutral placeholder:italic"
+      className="w-full min-w-0 truncate bg-transparent outline-none select-text placeholder:text-muted-foreground placeholder:italic"
     />
     {isTyping && (
       <span

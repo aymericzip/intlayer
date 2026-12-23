@@ -1,5 +1,8 @@
-import type { MergedData } from '#/components/Scanner/Analyzer/Results/types';
-import type { ScanStep, ShowcaseProject } from '#/utils/projectActions/types';
+import type {
+  ScanDetails,
+  ScanStep,
+  ShowcaseProject,
+} from '#/utils/projectActions/types';
 import { auditWebsite } from './backend';
 import {
   deleteProject,
@@ -108,7 +111,7 @@ export const streamProjectScan = (
                 type.startsWith(prefix)
               )
           )
-        ) as MergedData;
+        ) as ScanDetails['results'];
 
         const update: ProjectUpdate = {
           intlayerVersion: packageDetails.intlayer ?? intlayer.version,

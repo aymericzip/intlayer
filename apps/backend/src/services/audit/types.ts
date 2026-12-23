@@ -39,6 +39,8 @@ type UrlAuditCheck =
   | 'url_hasXDefault'
   | 'url_allAnchorsLocalized'
   | 'url_hasLangSelector'
+  | 'url_isIndexable'
+  | 'url_translatedMetadata'
   | 'url_unusedBundleContent';
 
 /**

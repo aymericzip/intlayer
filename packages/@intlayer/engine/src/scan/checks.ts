@@ -19,6 +19,8 @@ import {
   type Anchor,
   extractHreflangs,
   extractHtmlLang,
+  extractMetaDescription,
+  extractTitle,
   type HreflangLink,
 } from './parseHtml';
 import { isPathAllowedByRobots, parseRobots } from './robots';
@@ -47,6 +49,11 @@ export type PageSignals = {
   hreflangs: HreflangLink[];
   anchors: Anchor[];
   routing: RoutingDetection;
+  /** Title and meta description of the page. */
+  title?: string;
+  description?: string;
+  /** Directives of the robots meta tags, see `extractRobotsDirectives`. */
+  robotsDirectives?: string[];
   /** Locale of the page: from its URL when possible, else `<html lang>`. */
   pageLocale?: string;
 };
@@ -278,6 +285,32 @@ export const checkOgLocale = (
   emitCheck(emit, type, 'success', ogLocale);
 };
 
+/**
+ * `url_isIndexable`: no robots meta tag keeps the page out of the index, which
+ * would make every other signal (hreflang, canonical…) useless.
+ */
+export const checkIndexability = (
+  { targetUrl, robotsDirectives = [] }: PageSignals,
+  emit: EmitScanEvent
+): void => {
+  const type = urlCheckType('url_isIndexable', targetUrl);
+  const blockingDirective = robotsDirectives.find(
+    (directive) => directive === 'noindex' || directive === 'none'
+  );
+
+  if (blockingDirective) {
+    emitCheck(
+      emit,
+      type,
+      'error',
+      `<meta name="robots" content="${blockingDirective}">: search engines will not index this page, and ignore its hreflang links`
+    );
+    return;
+  }
+
+  emitCheck(emit, type, 'success', robotsDirectives.join(', ') || 'index');
+};
+
 /* ------------------------------------------------------------------------ */
 /*                         Canonical & hreflang tags                         */
 /* ------------------------------------------------------------------------ */
@@ -448,7 +481,11 @@ type AlternateVerification = {
   /** `broken`: 4xx/5xx; `unverifiable`: unreachable or blocking bots. */
   outcome: 'valid' | 'invalid' | 'broken' | 'unverifiable';
   issues: string[];
+  /** Read from the alternate, when it answered with a page. */
+  metadata?: AlternateMetadata;
 };
+
+type AlternateMetadata = { title: string; description: string };
 
 /** Fetch an alternate and check it forms a valid hreflang pair with the page. */
 const verifyAlternate = async (
@@ -488,19 +525,63 @@ const verifyAlternate = async (
     ...verification,
     outcome: issues.length > 0 ? 'invalid' : 'valid',
     issues,
+    metadata: {
+      title: extractTitle(response.text),
+      description: extractMetaDescription(response.text),
+    },
   };
+};
+
+/**
+ * `url_translatedMetadata`: the title and description differ from the ones of
+ * the other languages. A title alone can be the same everywhere (a brand name),
+ * so both must match to be reported.
+ */
+const checkTranslatedMetadata = (
+  { targetUrl, title, description, pageLocale }: PageSignals,
+  verifications: AlternateVerification[],
+  emit: EmitScanEvent
+): void => {
+  if (!title || !description) return;
+
+  const comparedAlternates = verifications.filter(
+    ({ hreflang, metadata }) =>
+      metadata?.title && !isSameLanguage(hreflang, pageLocale)
+  );
+  if (comparedAlternates.length === 0) return;
+
+  const identicalAlternates = comparedAlternates.filter(
+    ({ metadata }) =>
+      metadata?.title === title && metadata.description === description
+  );
+
+  emitCheck(
+    emit,
+    urlCheckType('url_translatedMetadata', targetUrl),
+    identicalAlternates.length === 0 ? 'success' : 'warning',
+    identicalAlternates.length === 0
+      ? `Title and description are specific to this language (${comparedAlternates.length} alternates compared)`
+      : {
+          message: `${identicalAlternates.length} of ${comparedAlternates.length} compared languages have the same title and description as this page`,
+          alternates: identicalAlternates.map(
+            ({ hreflang, url }) => `${hreflang} ${url}`
+          ),
+        }
+  );
 };
 
 /**
  * `url_hreflangReciprocal`: every alternate answers with a 200, is not
  * redirected, links back to this page and declares the expected language.
- * Search engines ignore hreflang pairs without a return link.
+ * Search engines ignore hreflang pairs without a return link. The fetched
+ * alternates also feed `url_translatedMetadata`.
  */
 export const checkHreflangReciprocity = async (
-  { targetUrl, hreflangs, canonicalHref }: PageSignals,
+  signals: PageSignals,
   fetchOptions: ScanFetchOptions,
   emit: EmitScanEvent
 ): Promise<void> => {
+  const { targetUrl, hreflangs, canonicalHref } = signals;
   const type = urlCheckType('url_hreflangReciprocal', targetUrl);
   const selfUrls = new Set([normalizeUrl(targetUrl)]);
   if (canonicalHref) selfUrls.add(normalizeUrl(canonicalHref, targetUrl));
@@ -524,6 +605,8 @@ export const checkHreflangReciprocity = async (
         verifyAlternate(alternateUrl, hreflang, selfUrls, fetchOptions)
       )
   );
+
+  checkTranslatedMetadata(signals, verifications, emit);
 
   const unverifiableUrls = verifications
     .filter(({ outcome }) => outcome === 'unverifiable')

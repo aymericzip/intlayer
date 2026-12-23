@@ -26,10 +26,11 @@ export const HighlightedCode: FC<HighlightedCodeProps> = ({
   code,
   language,
 }) => {
-  const lines = useHighlightedLines(code, language);
+  const { elementRef, highlightedLines: lines } =
+    useHighlightedLines<HTMLElement>(code, language);
 
   return (
-    <code className="shiki font-mono">
+    <code ref={elementRef} className="shiki font-mono">
       {lines
         ? lines.map((line, index) => (
             // oxlint-disable-next-line react/no-array-index-key -- lines may repeat

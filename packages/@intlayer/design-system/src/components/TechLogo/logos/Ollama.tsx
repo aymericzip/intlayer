@@ -2,6 +2,7 @@ import type { FC, SVGProps } from 'react';
 
 export const OllamaLogo: FC<SVGProps<SVGSVGElement>> = (props) => (
   <svg
+    fill="currentColor"
     {...props}
     preserveAspectRatio="xMidYMid"
     viewBox="0 0 256 256"

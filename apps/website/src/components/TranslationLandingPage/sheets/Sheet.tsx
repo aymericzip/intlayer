@@ -1,5 +1,6 @@
 import { cn } from '@intlayer/design-system/utils';
 import type { FC, ReactNode } from 'react';
+import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 
 type SheetProps = {
   title: ReactNode;
@@ -29,14 +30,14 @@ export const Sheet: FC<SheetProps> = ({
       '[@media(min-width:64rem)_and_(min-height:50rem)]:rounded-t-[2rem]'
     )}
   >
-    <div className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col gap-8 px-4 py-14 sm:px-6 md:px-12 lg:gap-8 lg:py-12">
+    <div className="flex w-full flex-1 flex-col gap-8 px-4 py-14 sm:px-6 md:px-12 lg:gap-8 lg:py-12">
       <header className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
         <h2 className="text-4xl leading-[1.05] font-medium text-balance [word-break:auto-phrase] text-foreground md:text-6xl lg:col-span-7">
           {title}
         </h2>
         <div className="flex flex-col items-start gap-3 lg:col-span-5">
           <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
-            {description}
+            <InlineCommands>{description}</InlineCommands>
           </p>
           {aside}
         </div>

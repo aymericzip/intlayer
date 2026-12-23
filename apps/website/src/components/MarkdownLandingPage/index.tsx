@@ -2,6 +2,7 @@ import { Website_Doc_Markdown_Path } from '@intlayer/design-system/routes';
 import { type FC, lazy, Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { FrameworkProvider } from '~/components/LandingPage/FeaturesSection/FrameworkContext';
+import { PageFrame } from '~/components/ProductLanding/PageFrame';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
@@ -35,10 +36,8 @@ export const MarkdownLandingPage: FC = () => {
   return (
     <div className="flex w-full flex-col">
       <DocumentHero />
-      <div className="border-t border-neutral">
+      <PageFrame>
         <ProductStrip />
-      </div>
-      <div className="mx-auto w-full max-w-325">
         <Suspense>
           <LiveSheet />
         </Suspense>
@@ -53,6 +52,9 @@ export const MarkdownLandingPage: FC = () => {
         <Suspense>
           <BundleSizes />
         </Suspense>
+      </PageFrame>
+      {/* Over the closing hairline of the frame */}
+      <div className="-mt-px border-t border-neutral">
         <Suspense>
           <MarkdownComparison />
         </Suspense>

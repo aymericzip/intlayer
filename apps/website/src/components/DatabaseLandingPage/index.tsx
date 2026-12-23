@@ -4,6 +4,7 @@ import {
 } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { PageFrame } from '~/components/ProductLanding/PageFrame';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
@@ -36,18 +37,23 @@ export const DatabaseLandingPage: FC = () => {
 
   return (
     <div className="flex w-full flex-col">
-      <DatabaseHero actions={actions} />
-      <ProductStrip />
-      <SchemaWorkbench />
-      <RecordLanguages />
-      <QueryBuilder />
-      <DatabaseComparison />
-      <DatabaseQuestions />
-      <ProductFinalCTA
-        title={finalCta.title}
-        description={closingDescription}
-        actions={actions}
-      />
+      <PageFrame className="border-t-0">
+        <DatabaseHero actions={actions} />
+        <ProductStrip />
+        <SchemaWorkbench />
+        <RecordLanguages />
+        <QueryBuilder />
+      </PageFrame>
+      {/* Over the closing hairline of the frame */}
+      <div className="-mt-px border-t border-neutral">
+        <DatabaseComparison />
+        <DatabaseQuestions />
+        <ProductFinalCTA
+          title={finalCta.title}
+          description={closingDescription}
+          actions={actions}
+        />
+      </div>
     </div>
   );
 };

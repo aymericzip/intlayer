@@ -1,5 +1,6 @@
 import { cn } from '@intlayer/design-system/utils';
 import type { FC, ReactNode } from 'react';
+import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 import { Reveal } from '~/components/ProductLanding/motion';
 import { ComparisonPanel } from './ComparisonPanel';
 import {
@@ -97,7 +98,9 @@ export const StoryComparison: FC<StoryComparisonProps> = ({
                     {topic}
                   </span>
                   <span className="flex items-start justify-between gap-2">
-                    {intlayer}
+                    <span>
+                      <InlineCommands>{intlayer}</InlineCommands>
+                    </span>
                     {detail}
                   </span>
                 </td>
@@ -110,7 +113,7 @@ export const StoryComparison: FC<StoryComparisonProps> = ({
                       : 'text-muted-foreground'
                   )}
                 >
-                  {others}
+                  <InlineCommands>{others}</InlineCommands>
                 </td>
               </tr>
             )

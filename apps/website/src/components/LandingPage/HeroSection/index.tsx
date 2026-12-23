@@ -7,8 +7,7 @@ import {
   Website_Doc_Path,
   Website_ReleasesV10_Path,
 } from '@intlayer/design-system/routes';
-import { Tag } from '@intlayer/design-system/tag';
-import { ArrowRight, Check, ChevronRight, Copy, Megaphone } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Copy } from 'lucide-react';
 import type { FC } from 'react';
 import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
@@ -24,8 +23,7 @@ const SHOW_WHATS_NEW = true;
 
 export const HeroSection: FC = () => {
   const {
-    whatsNewLabel,
-    version,
+    newVersion,
     title,
     titleWords,
     subheading,
@@ -50,20 +48,23 @@ export const HeroSection: FC = () => {
         <div className="flex flex-1 flex-col items-center justify-evenly gap-4 py-3 sm:gap-3">
           {SHOW_WHATS_NEW && (
             <div className="hero-enter flex items-center justify-center gap-2">
-              <Link to={Website_ReleasesV10_Path} label={whatsNewLabel.value}>
-                <Tag
-                  size="md"
-                  border="with"
-                  className="flex items-center gap-2 rounded-full border-foreground/20! bg-card/10 text-xs font-medium text-foreground backdrop-blur-xl sm:text-sm"
-                >
-                  <Megaphone className="size-3.5 shrink-0 sm:size-4" />
-                  <span className="flex items-center gap-1 text-xs font-medium whitespace-nowrap no-underline! sm:text-sm">
-                    {version({
-                      version: latestVersion,
-                      icon: <ArrowRight className="size-3 shrink-0" />,
-                    })}
-                  </span>
-                </Tag>
+              <Link
+                to={Website_ReleasesV10_Path}
+                label={`${newVersion.value} v${latestVersion}`}
+                variant="button-outlined"
+                color="text"
+                size="sm"
+                roundedSize="full"
+                className="group gap-3 border-text/25! bg-transparent px-4 py-1.5 whitespace-nowrap hover:border-text! sm:text-sm"
+              >
+                <span
+                  aria-hidden
+                  className="size-1.5 shrink-0 rounded-full bg-green-500"
+                />
+                <span>{newVersion}</span>
+                <span aria-hidden className="h-3.5 w-px bg-text/20" />
+                <bdi className="tabular-nums opacity-60">v{latestVersion}</bdi>
+                <ArrowRight className="size-3.5 shrink-0 opacity-60 transition group-hover:translate-x-0.5 group-hover:opacity-100 motion-reduce:transition-none rtl:group-hover:-translate-x-0.5" />
               </Link>
             </div>
           )}

@@ -2,6 +2,7 @@ import { Website_Translate_Path } from '@intlayer/design-system/routes';
 import { Sparkles } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 import { ProductSectionLayout } from '../ProductSectionLayout';
 
 export const TranslateSection: FC = () => {
@@ -22,7 +23,9 @@ export const TranslateSection: FC = () => {
           <p className="text-center font-medium text-foreground">
             {heroSubtitle}
           </p>
-          <p>{heroDescription}</p>
+          <p>
+            <InlineCommands>{heroDescription}</InlineCommands>
+          </p>
         </div>
       }
       cta={{

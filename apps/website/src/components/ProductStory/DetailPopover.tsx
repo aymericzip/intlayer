@@ -3,6 +3,7 @@ import { Popover } from '@intlayer/design-system/popover';
 import { Info } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { Link } from '~/components/Link/Link';
+import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 
 type DetailPopoverProps = {
   /** Unique on the page. */
@@ -41,7 +42,9 @@ export const DetailPopover: FC<DetailPopoverProps> = ({
       className="flex w-80 flex-col gap-3 p-4 text-start text-sm leading-relaxed font-normal group-focus-within/popover:delay-0"
     >
       <strong className="text-foreground">{title}</strong>
-      <p className="text-muted-foreground">{description}</p>
+      <p className="text-muted-foreground">
+        <InlineCommands>{description}</InlineCommands>
+      </p>
       <Link to={link.to} label={link.label} color="text" className="w-fit">
         {link.label}
       </Link>

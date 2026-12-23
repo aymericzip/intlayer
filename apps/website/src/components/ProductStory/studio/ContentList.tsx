@@ -157,7 +157,10 @@ export const ContentList: FC<ContentListProps> = ({ activeKey, onOpen }) => {
                 {SAMPLE_LOCALES.map((sampleLocale, localeIndex) => (
                   <span
                     key={sampleLocale}
-                    className={cn(localeIndex >= languageCount && 'opacity-25')}
+                    className={cn(
+                      localeIndex >= languageCount &&
+                        'font-normal text-muted-foreground'
+                    )}
                   >
                     {sampleLocale}
                   </span>

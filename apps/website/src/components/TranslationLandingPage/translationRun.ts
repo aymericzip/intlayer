@@ -36,6 +36,8 @@ export type FileLine = {
   isPath?: boolean;
   /** Written by the run. */
   isWritten?: boolean;
+  /** Language of a written line. */
+  locale?: TargetLocale;
 };
 
 export type SampleFile = { path: string; lines: FileLine[] };
@@ -120,12 +122,14 @@ export const getContentFileLines = (
   { key: 'open', before: 'content: {' },
   ...texts.flatMap(({ key, values }) => [
     { key: `${key}-open`, before: `  ${key}: t({` },
-    ...(['en', ...locales] as const).map((locale) => ({
+    { key: `${key}-en`, before: '    en: "', value: values.en, after: '",' },
+    ...locales.map((locale) => ({
       key: `${key}-${locale}`,
       before: `    ${locale}: "`,
       value: values[locale],
       after: '",',
-      isWritten: locale !== 'en',
+      isWritten: true,
+      locale,
     })),
     { key: `${key}-close`, before: '  }),' },
   ]),
@@ -138,15 +142,21 @@ const getMessageFileLines = (locale: TargetLocale): FileLine[] => [
     before: `messages/${locale}.json`,
     isPath: true,
   },
-  { key: `${locale}-open`, before: '{ "BookingCard": {', isWritten: true },
+  {
+    key: `${locale}-open`,
+    before: '{ "BookingCard": {',
+    isWritten: true,
+    locale,
+  },
   ...BOOKING_TEXTS.map(({ values }, index) => ({
     key: `${locale}-${MESSAGE_KEYS[index]}`,
     before: `  "${MESSAGE_KEYS[index]}": "`,
     value: values[locale],
     after: index === BOOKING_TEXTS.length - 1 ? '"' : '",',
     isWritten: true,
+    locale,
   })),
-  { key: `${locale}-close`, before: '} }', isWritten: true },
+  { key: `${locale}-close`, before: '} }', isWritten: true, locale },
 ];
 
 const getDocumentLines = (locale: TargetLocale): FileLine[] => [
@@ -160,6 +170,7 @@ const getDocumentLines = (locale: TargetLocale): FileLine[] => [
     before: '',
     value: line,
     isWritten: true,
+    locale,
   })),
 ];
 

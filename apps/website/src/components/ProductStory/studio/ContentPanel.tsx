@@ -62,13 +62,13 @@ export const ContentPanel: FC<ContentPanelProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectField(key)}
-                className="flex w-full cursor-pointer items-center justify-between font-medium"
+                className="-my-3 flex w-full cursor-pointer items-center justify-between py-3 font-medium"
               >
                 {label}
                 <Icon className="size-3.5" />
               </button>
               {isSelected && (
-                <span className="mt-2 flex rounded-lg bg-background px-3 py-2.5 ring-2 ring-text/40 max-md:text-base">
+                <span className="mt-3 flex rounded-lg bg-background px-3 py-2.5 ring-2 ring-text/40 max-md:text-base [&_input]:-my-2 [&_input]:py-2">
                   <EditableValue
                     label={label}
                     value={getCell(key, progress.previewLocale, progress).text}
@@ -88,6 +88,7 @@ export const ContentPanel: FC<ContentPanelProps> = ({
           color="text"
           size="md"
           isFullWidth
+          className="max-md:min-h-11"
           onClick={onPublish}
         >
           {publishLabel}

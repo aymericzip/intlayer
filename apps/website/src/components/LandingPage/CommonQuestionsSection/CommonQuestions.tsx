@@ -8,6 +8,7 @@ import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { JsonLd } from '~/components/JsonLd';
 import { Link } from '~/components/Link/Link';
+import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 
 /** One question/answer pair of the `common-questions` dictionary. */
 type CommonQuestion = {
@@ -44,14 +45,14 @@ const FAQItem: FC<FAQItemProps> = ({
 }) => (
   <Accordion
     label={question.value}
-    header={question}
+    header={<InlineCommands>{question}</InlineCommands>}
     defaultIsOpen={false}
     headerClassName="[&_span]:text-start [&_span]:whitespace-normal"
     contentId={answerId}
   >
     <div className="overflow-hidden px-8 pb-4">
       <p className="pt-2 text-start text-[15px] leading-5 text-muted-foreground">
-        {answer}
+        <InlineCommands>{answer}</InlineCommands>
         {callToAction && (
           <>
             {' '}

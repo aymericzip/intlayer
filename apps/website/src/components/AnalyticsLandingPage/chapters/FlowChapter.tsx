@@ -55,7 +55,7 @@ export const FlowChapter: FC = () => {
       </div>
       <m.div
         ref={chartRef}
-        className="mx-auto mt-12 min-h-118 max-w-430 px-4 sm:px-6 md:px-12"
+        className="mt-12 min-h-118 px-4 sm:px-6 md:px-12"
         style={{ clipPath }}
       >
         <Suspense fallback={<div className="h-118" />}>

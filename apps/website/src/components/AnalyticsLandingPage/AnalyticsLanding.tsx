@@ -4,6 +4,7 @@ import {
 } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { PageFrame } from '~/components/ProductLanding/PageFrame';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
@@ -41,26 +42,24 @@ export const AnalyticsLanding: FC = () => {
   return (
     <div className="flex w-full flex-col">
       <AnalyticsHero actions={actions} />
-      <div className="border-t border-neutral">
+      <PageFrame>
         <ProductStrip />
-      </div>
-      <AudienceBoard />
-      <LanguageChapter />
-      <FlowChapter />
-      <ContentChapter />
-      <GoalsChapter />
-      <TrackerSection />
-      <PrivacyChapter />
+        <AudienceBoard />
+        <LanguageChapter />
+        <FlowChapter />
+        <ContentChapter />
+        <GoalsChapter />
+        <TrackerSection />
+        <PrivacyChapter />
+      </PageFrame>
       <div className="border-t border-neutral">
-        <div className="mx-auto w-full max-w-325">
-          <AnalyticsComparison />
-          <AnalyticsQuestions />
-          <ProductFinalCTA
-            title={closingTitle}
-            description={closingDescription}
-            actions={actions}
-          />
-        </div>
+        <AnalyticsComparison />
+        <AnalyticsQuestions />
+        <ProductFinalCTA
+          title={closingTitle}
+          description={closingDescription}
+          actions={actions}
+        />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { Website_Doc_CLI_Fill_Path } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { CodePanel } from '~/components/ProductLanding/CodePanel';
+import { PageFrame } from '~/components/ProductLanding/PageFrame';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
@@ -26,42 +27,40 @@ export const AiTranslationLandingCore: FC = () => {
   return (
     <div className="flex w-full flex-col">
       <HeroSection />
-      <div className="border-t border-neutral">
+      <PageFrame>
         <ProductStrip />
-      </div>
-      <RunSection />
-      <SheetStack />
-      <ProvidersSection />
+        <RunSection />
+        <SheetStack />
+        <ProvidersSection />
+      </PageFrame>
       <div className="border-t border-neutral">
-        <div className="mx-auto w-full max-w-325">
-          <TranslateComparison />
-          <FAQSection />
-          <ProductFinalCTA
-            title={closing.title}
-            description={closing.description}
-            actions={
-              <>
-                <ProductAction
-                  isPrimary
-                  to={Website_Doc_CLI_Fill_Path}
-                  label={hero.documentation.value}
-                >
-                  {hero.documentation}
-                </ProductAction>
-                <ProductAction to="#run" label={hero.tryIt.value}>
-                  {hero.tryIt}
-                </ProductAction>
-              </>
-            }
-            aside={
-              <CodePanel
-                label={closing.setupLabel}
-                code={QUICK_START}
-                lang="bash"
-              />
-            }
-          />
-        </div>
+        <TranslateComparison />
+        <FAQSection />
+        <ProductFinalCTA
+          title={closing.title}
+          description={closing.description}
+          actions={
+            <>
+              <ProductAction
+                isPrimary
+                to={Website_Doc_CLI_Fill_Path}
+                label={hero.documentation.value}
+              >
+                {hero.documentation}
+              </ProductAction>
+              <ProductAction to="#run" label={hero.tryIt.value}>
+                {hero.tryIt}
+              </ProductAction>
+            </>
+          }
+          aside={
+            <CodePanel
+              label={closing.setupLabel}
+              code={QUICK_START}
+              lang="bash"
+            />
+          }
+        />
       </div>
     </div>
   );

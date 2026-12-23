@@ -7,6 +7,7 @@ import { useIntlayer } from 'react-intlayer';
 import { useFramework } from '~/components/LandingPage/FeaturesSection/FrameworkContext';
 import { FrameworkSelector } from '~/components/LandingPage/FeaturesSection/FrameworkSelector';
 import { Link } from '~/components/Link/Link';
+import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 import {
   EXTRACT_FRAMEWORKS,
   getExtractedContent,
@@ -66,7 +67,7 @@ export const ExtractSheet: FC = () => {
           color="text"
           underlined
         >
-          {content.link}
+          <InlineCommands>{content.link}</InlineCommands>
         </Link>
       }
     >

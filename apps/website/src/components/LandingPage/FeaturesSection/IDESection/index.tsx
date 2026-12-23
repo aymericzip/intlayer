@@ -1,6 +1,9 @@
 import { IDE } from '@intlayer/design-system/ide';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { type FC, useState } from 'react';
+import type { MotionValue } from 'framer-motion';
+import { type FC, useMemo, useState } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { useStoryReached } from '~/components/ProductStory/studio/useStoryCount';
 import { type Framework, useFramework } from '../FrameworkContext';
 import { FrameworkSelector } from '../FrameworkSelector';
 import clientComponentI18nEn from './content/client-component-i18n-en.md';
@@ -151,47 +154,66 @@ const getCentralizedTabs = (framework: Framework) => {
   ];
 };
 
-type Mode = 'per-component' | 'centralized';
-
-const modeSwitchChoices: { content: string; value: Mode }[] = [
-  { content: 'Per-component', value: 'per-component' },
-  { content: 'Centralized', value: 'centralized' },
+/** Files declaring content, opened before the components. */
+const CONTENT_FILES: readonly string[] = [
+  serverComponent,
+  clientComponent,
+  clientComponentI18nEn,
+  clientComponentI18nEs,
+  clientComponentI18nFr,
 ];
 
-type IDESectionProps = {
-  scrollProgress: number;
-};
+type Mode = 'per-component' | 'centralized';
 
-export const IDESection: FC<IDESectionProps> = ({ scrollProgress }) => {
+type IDESectionProps = { position: MotionValue<number> };
+
+/** Content file, then the component reading it, in the framework picked. */
+export const IDESection: FC<IDESectionProps> = ({ position }) => {
+  const { modeLabel, perComponent, centralized } =
+    useIntlayer('features-story');
   const [mode, setMode] = useState<Mode>('per-component');
   const { framework } = useFramework();
+  const isComponentShown = useStoryReached(position, 0.15);
 
-  const tabs =
-    mode === 'per-component'
-      ? getPerComponentTabs(framework)
-      : getCentralizedTabs(framework);
-
-  const activeTab = Math.floor(scrollProgress * tabs.length);
+  // The IDE goes back to its active tab when its pages change
+  const tabs = useMemo(
+    () =>
+      mode === 'per-component'
+        ? getPerComponentTabs(framework)
+        : getCentralizedTabs(framework),
+    [mode, framework]
+  );
+  // The content first, then the component next to it
+  const componentIndex = tabs.findIndex(
+    ({ content }) => !CONTENT_FILES.includes(content)
+  );
 
   return (
-    <div className="flex size-full flex-1 flex-col items-center justify-center gap-3">
-      <div className="flex flex-row flex-wrap items-center justify-center gap-3">
+    <div className="flex h-full flex-col items-center gap-2 md:gap-3">
+      <div className="min-h-0 w-full flex-1">
+        <IDE
+          key={`${mode}-${framework}`}
+          pages={tabs}
+          activeTab={isComponentShown ? componentIndex : 0}
+          className="h-full shadow-lg"
+        />
+      </div>
+      <div className="flex items-center justify-center gap-3">
         <SwitchSelector
-          choices={modeSwitchChoices}
+          aria-label={modeLabel.value}
+          choices={[
+            { content: perComponent, value: 'per-component' },
+            { content: centralized, value: 'centralized' },
+          ]}
           value={mode}
           onChange={setMode}
           size="sm"
           color="text"
+          className="max-md:hidden"
           itemClassName="text-nowrap"
         />
         <FrameworkSelector />
       </div>
-      <IDE
-        pages={tabs}
-        activeTab={activeTab}
-        className="mx-auto max-h-110 flex-1 scale-90 text-xs"
-        key={`${mode}-${framework}`}
-      />
     </div>
   );
 };

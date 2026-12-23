@@ -51,6 +51,7 @@ export * from './Pattern';
 export * from './Popover';
 export * from './PressableSpan';
 export * from './RightDrawer';
+export * from './ScanReport';
 export * from './ScrollFade';
 export * from './Select';
 export * from './SocialNetworks';

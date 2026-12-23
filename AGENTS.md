@@ -2,6 +2,7 @@ Intlayer: open-source i18n monorepo. Bun + Turborepo. Ships npm packages (React,
 
 Sub-AGENTS.md per workspace:
 
+- `apps/AGENTS.md` — frontend rules shared by the React apps
 - `apps/backend/AGENTS.md` — Fastify REST API
 - `apps/studio/AGENTS.md` — Intlayer Studio (TanStack Start) - studio.intlayer.org
 - `apps/website/AGENTS.md` — TanStack Start marketing/docs site - intlayer.org

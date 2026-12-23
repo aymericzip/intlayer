@@ -57,10 +57,12 @@ export const LandingList: FC = () => {
       return (
         <div
           key={`${contentKey}-${pass}`}
+          aria-hidden={pass === 2 ? true : undefined}
           className="mx-6 py-0.5 sm:mx-12 md:mx-16"
         >
           <Link
             to={route}
+            tabIndex={pass === 2 ? -1 : undefined}
             label={label.value}
             isActive={isActive}
             isExternalLink={false}
@@ -79,7 +81,7 @@ export const LandingList: FC = () => {
   return (
     <nav
       aria-label={content.ariaLabel.value}
-      className="w-full overflow-hidden mask-[linear-gradient(to_right,transparent_0,black_170px,black_calc(100%-170px),transparent_100%)]"
+      className="w-full overflow-hidden mask-[linear-gradient(to_right,transparent_0,black_170px,black_calc(100%-170px),transparent_100%)] motion-reduce:overflow-x-auto"
     >
       {/* Slower than the shared loop: the strip lists ten products */}
       <div className="horizontal-loop-4 inline-flex items-center whitespace-nowrap [animation-duration:65s]">

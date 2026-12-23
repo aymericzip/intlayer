@@ -9,8 +9,10 @@ import {
   TARGET_LOCALES,
   type TargetLocale,
 } from './bookingSample';
+import { ChoiceTabs } from './ChoiceTabs';
 import { CommandLine } from './CommandLine';
 import { FileLines } from './FileLines';
+import { getOutputLocale, getRunTimeline } from './runTimeline';
 import { TerminalOutput } from './TerminalOutput';
 import {
   getTranslationRun,
@@ -29,12 +31,12 @@ const RUN_PROVIDERS = [
 ] as const satisfies readonly AIProviderId[];
 
 /** Delay between two lines, in milliseconds. */
-const LINE_DURATION = 190;
+const LINE_DURATION = 260;
 
 type ControlRowProps = { label: ReactNode; children: ReactNode };
 
 const ControlRow: FC<ControlRowProps> = ({ label, children }) => (
-  <div className="grid items-baseline gap-x-8 border-t border-text/10 py-3 md:grid-cols-[8rem_1fr] md:py-4">
+  <div className="grid items-center gap-x-8 border-t border-text/10 py-3 md:min-h-16 md:grid-cols-[8rem_1fr]">
     <span className="text-sm text-muted-foreground">{label}</span>
     {children}
   </div>
@@ -50,19 +52,24 @@ export const RunSection: FC = () => {
     'ar',
   ]);
   const [provider, setProvider] = useState<RunProvider>('openai');
-  const { command, output, file } = useMemo(
-    () => getTranslationRun({ subject, locales, provider }),
-    [subject, locales, provider]
-  );
+  const { command, output, file, timeline } = useMemo(() => {
+    const run = getTranslationRun({ subject, locales, provider });
+
+    return { ...run, timeline: getRunTimeline(run) };
+  }, [subject, locales, provider]);
+  const [pointedLocale, setPointedLocale] = useState<TargetLocale>();
 
   const terminalRef = useRef<HTMLDivElement>(null);
-  const writtenLineCount = file.filter(({ isWritten }) => isWritten).length;
   const { step, replay } = usePlayback({
     elementRef: terminalRef,
-    stepCount: output.length + writtenLineCount,
+    stepCount: timeline.length,
     stepDuration: LINE_DURATION,
     playbackKey: command + subject,
   });
+  const frame = timeline[step - 1];
+  const isPlaying = step < timeline.length;
+  // Once the run is over, the pointer shows what each line has written
+  const activeLocale = isPlaying ? frame?.activeLocale : pointedLocale;
 
   const toggleLocale = (locale: TargetLocale) => {
     const nextLocales = TARGET_LOCALES.filter(
@@ -75,7 +82,7 @@ export const RunSection: FC = () => {
   return (
     <section
       id="run"
-      className="mx-auto w-full max-w-[1500px] scroll-mt-14 px-4 py-20 sm:px-6 md:px-12 md:py-32"
+      className="w-full scroll-mt-14 px-4 py-20 sm:px-6 md:px-12 md:py-32"
     >
       <Reveal>
         <h2 className="max-w-5xl text-4xl leading-[1.05] font-medium text-balance [word-break:auto-phrase] text-foreground md:text-7xl">
@@ -85,15 +92,14 @@ export const RunSection: FC = () => {
 
       <div className="mt-10 border-b border-text/10 md:mt-16">
         <ControlRow label={content.subject}>
-          <WordPicker
+          <ChoiceTabs
             label={content.subject.value}
             choices={RUN_SUBJECTS.map((value) => ({
               value,
               label: content.subjects[value],
             }))}
-            selected={[subject]}
+            selected={subject}
             onSelect={setSubject}
-            className="text-base md:gap-x-6 md:text-lg"
           />
         </ControlRow>
         <ControlRow label={content.locales}>
@@ -106,11 +112,11 @@ export const RunSection: FC = () => {
             }))}
             selected={locales}
             onSelect={toggleLocale}
-            className="text-base md:gap-x-6 md:text-lg"
+            className="text-base"
           />
         </ControlRow>
         <ControlRow label={content.provider}>
-          <WordPicker<RunProvider>
+          <ChoiceTabs<RunProvider>
             label={content.provider.value}
             choices={[
               ...RUN_PROVIDERS.map((value) => ({
@@ -119,9 +125,8 @@ export const RunSection: FC = () => {
               })),
               { value: 'intlayer', label: content.server },
             ]}
-            selected={[provider]}
+            selected={provider}
             onSelect={setProvider}
-            className="text-base md:gap-x-6 md:text-lg"
           />
         </ControlRow>
       </div>
@@ -147,10 +152,24 @@ export const RunSection: FC = () => {
               onClick={replay}
             />
           </CommandLine>
-          <TerminalOutput lines={output} shownCount={step} />
+          <TerminalOutput
+            lines={output}
+            shownCount={frame?.shownCount ?? 0}
+            isLineActive={(line) =>
+              activeLocale !== undefined &&
+              getOutputLocale(line) === activeLocale
+            }
+            onPointLine={(line) =>
+              setPointedLocale(line ? getOutputLocale(line) : undefined)
+            }
+          />
         </div>
         <div className="min-w-0 border-text/10 max-lg:border-t max-lg:pt-8 lg:col-span-5 lg:border-s lg:ps-12">
-          <FileLines lines={file} writtenCount={step - output.length} />
+          <FileLines
+            lines={file}
+            writtenKeys={frame?.writtenKeys ?? []}
+            activeLocale={activeLocale}
+          />
         </div>
       </div>
     </section>

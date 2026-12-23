@@ -202,7 +202,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
                       <span
                         className={cn(
                           'flex items-center gap-1.5 transition-colors duration-300',
-                          isDrawn ? 'text-foreground' : 'text-text/30'
+                          isDrawn ? 'text-foreground' : 'text-muted-foreground'
                         )}
                       >
                         {field}

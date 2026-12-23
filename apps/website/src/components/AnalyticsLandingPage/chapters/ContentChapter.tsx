@@ -69,7 +69,7 @@ export const ContentChapter: FC = () => {
 
   return (
     <section className="border-y border-text/10 bg-card pt-24 md:pt-36">
-      <div className="mx-auto flex max-w-430 flex-col gap-14 px-4 sm:px-6 md:px-12 lg:flex-row-reverse lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-14 px-4 sm:px-6 md:px-12 lg:flex-row-reverse lg:items-end lg:justify-between">
         <div className="flex flex-col gap-6 lg:max-w-2xl">
           <ChapterText title={title} description={description} />
           <p className="text-base leading-relaxed opacity-70">

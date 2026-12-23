@@ -1,6 +1,7 @@
 import '@intlayer/design-system/markdown-editor.css';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { useHasBecomeVisible } from '@intlayer/design-system/hooks';
 import { Loader } from '@intlayer/design-system/loader';
 import {
   SwitchSelector,
@@ -29,7 +30,7 @@ import { SHEET_COMPONENTS } from './sheetComponents';
 import { SheetDivider } from './SheetDivider';
 import { SOURCE_SHARE } from './sheetSplit';
 
-/** Tiptap is heavy: it loads with the sheet, never with the page. */
+/** Tiptap is heavy: it loads as the sheet comes near, never with the page. */
 const MarkdownEditor = lazy(() =>
   import('@intlayer/design-system/markdown-editor').then((module) => ({
     default: module.MarkdownEditor,
@@ -79,6 +80,8 @@ export const LiveSheet: FC = () => {
   const fieldRef = useRef<HTMLTextAreaElement>(null);
   const caretRef = useRef<number | null>(null);
   const sourceId = useId();
+  const { elementRef: sourceRef, hasBecomeVisible: isEditorNeeded } =
+    useHasBecomeVisible<HTMLDivElement>();
 
   const page = editedPage ?? initialPage;
   // Typing stays immediate, the rendering follows
@@ -199,6 +202,7 @@ export const LiveSheet: FC = () => {
         >
           {/* The page scrolls, never the field: it is as tall as its text */}
           <div
+            ref={sourceRef}
             id={sourceId}
             className={cn(
               'grid min-w-0 bg-card/40',
@@ -230,6 +234,8 @@ export const LiveSheet: FC = () => {
                   )}
                 />
               </>
+            ) : !isEditorNeeded ? (
+              <Loader />
             ) : (
               <Suspense fallback={<Loader />}>
                 <MarkdownEditor
@@ -238,6 +244,7 @@ export const LiveSheet: FC = () => {
                   onChange={(richSource) =>
                     setEditedPage(fromRichSource(richSource))
                   }
+                  aria-label={content.sourceLabel.value}
                   enableAI={false}
                   enableAssetLibrary={false}
                   className="min-h-full px-2 py-6 md:px-4 md:py-10"

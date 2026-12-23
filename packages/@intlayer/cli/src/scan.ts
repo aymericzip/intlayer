@@ -39,6 +39,8 @@ const checkLabels: Record<string, string> = {
   url_hasLocalizedLinks: 'localized internal links',
   url_allAnchorsLocalized: 'all internal links keep the locale',
   url_hasLangSelector: 'crawlable language switcher',
+  url_isIndexable: 'page open to indexing',
+  url_translatedMetadata: 'title and description translated',
   url_unusedBundleContent: 'unused bundle locale content',
 };
 

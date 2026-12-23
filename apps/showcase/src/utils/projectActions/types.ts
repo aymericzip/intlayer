@@ -1,10 +1,11 @@
-import type { MergedData } from '#/components/Scanner/Analyzer/Results/types';
+import type { ScanCheckResult } from '@intlayer/design-system/scan-report';
+
 /** Result of the i18n scanner (intlayer.org/scanner) on the project's site. */
 export interface ScanDetails {
   /** i18n score, 0 to 100 */
   score: number;
-  /** Status and data of each check, as the scanner's result screens read them */
-  results: MergedData;
+  /** Status and data of each check, by key of the scan stream */
+  results: Record<string, ScanCheckResult>;
 }
 
 export type ProjectStatus = 'pending_scan' | 'active' | 'scan_failed';

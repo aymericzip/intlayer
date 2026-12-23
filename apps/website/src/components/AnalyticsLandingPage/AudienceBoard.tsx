@@ -159,7 +159,7 @@ export const AudienceBoard: FC = () => {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-430 gap-3 md:gap-4 lg:grid-cols-12">
+      <div className="grid gap-3 md:gap-4 lg:grid-cols-12">
         <BoardTile className="justify-center lg:col-span-8 lg:row-span-2">
           <BoardMap
             countries={board.countries}

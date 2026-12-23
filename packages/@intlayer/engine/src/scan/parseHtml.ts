@@ -9,6 +9,7 @@
  * rather than throwing.
  */
 
+import { decodeEntities } from './decodeEntities';
 import {
   findElements,
   findOpeningTags,
@@ -32,7 +33,8 @@ const readAttribute = (
     new RegExp(`${attributeName}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i')
   );
   if (!match) return undefined;
-  return match[2] ?? match[3] ?? match[4];
+  const value = match[2] ?? match[3] ?? match[4];
+  return value === undefined ? undefined : decodeEntities(value);
 };
 
 /** Every `<meta>` tag as written. */
@@ -62,7 +64,7 @@ export const extractHtmlDir = (html: string): string | undefined => {
 /** Extract the document `<title>` text. */
 export const extractTitle = (html: string): string => {
   const titleElement = findElements(html, 'title')[0];
-  return titleElement ? titleElement.content.trim() : '';
+  return titleElement ? decodeEntities(titleElement.content.trim()) : '';
 };
 
 /** Extract the `<meta name="description">` content. */
@@ -75,6 +77,21 @@ export const extractMetaDescription = (html: string): string => {
   }
   return '';
 };
+
+/**
+ * Extract the indexing directives of the `robots` and `googlebot` meta tags,
+ * in lower case (`noindex`, `nofollow`, `none`…).
+ */
+export const extractRobotsDirectives = (html: string): string[] =>
+  findMetaTags(html).flatMap((meta) =>
+    /^(?:robots|googlebot)$/i.test(readAttribute(meta, 'name')?.trim() ?? '')
+      ? (readAttribute(meta, 'content') ?? '')
+          .toLowerCase()
+          .split(',')
+          .map((directive) => directive.trim())
+          .filter(Boolean)
+      : []
+  );
 
 /** Extract the `<meta property="og:image">` content. */
 export const extractOgImage = (html: string): string | undefined => {

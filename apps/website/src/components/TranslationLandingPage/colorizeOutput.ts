@@ -22,10 +22,23 @@ const HIGHLIGHT_PATTERN = new RegExp(
   'gu'
 );
 
-/** Output line with the escape codes a terminal turns into colours. */
-export const colorizeOutput = (line: string): string =>
-  line.replace(HIGHLIGHT_PATTERN, (match, ...groups) => {
+// oxlint-disable-next-line no-control-regex -- escape codes of the terminal
+const ESCAPE_CODES = /\x1b\[[\d;]+m/g;
+
+/** Text of an output line, without its colours. */
+export const removeColors = (line: string): string =>
+  line.replaceAll(ESCAPE_CODES, '');
+
+/**
+ * Output line with the escape codes a terminal turns into colours. A line that
+ * already has some keeps its own.
+ */
+export const colorizeOutput = (line: string): string => {
+  if (line.includes('\x1b[')) return line;
+
+  return line.replace(HIGHLIGHT_PATTERN, (match, ...groups) => {
     const index = groups.slice(0, HIGHLIGHTS.length).indexOf(match);
 
     return `${HIGHLIGHTS[index].color}${match}${RESET}`;
   });
+};

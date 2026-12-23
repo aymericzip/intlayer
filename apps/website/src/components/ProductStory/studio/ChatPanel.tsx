@@ -118,7 +118,7 @@ export const ChatPanel: FC<ChatPanelProps> = ({
       <div className="m-3 flex shrink-0 flex-col gap-2 rounded-2xl bg-text/5 p-3 ring-2 ring-text/15">
         <span className="min-h-10 leading-relaxed">
           {isSent || typedLength === 0 ? (
-            <span className="text-neutral">{chatPlaceholder}</span>
+            <span className="text-muted-foreground">{chatPlaceholder}</span>
           ) : (
             <>
               {request.value.slice(0, typedLength)}

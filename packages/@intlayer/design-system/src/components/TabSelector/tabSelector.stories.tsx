@@ -80,3 +80,8 @@ const Template: StoryObj<typeof TabSelector> = {
 export default meta;
 
 export const Default = Template;
+
+export const Underline: StoryObj<typeof TabSelector> = {
+  ...Template,
+  args: { ...Template.args, indicator: 'underline' },
+};

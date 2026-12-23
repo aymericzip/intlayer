@@ -155,9 +155,7 @@ export const FrontMatterNote: FC = () => {
             onClick={() => setFieldName(name)}
             className={cn(
               '-mx-2 block w-[calc(100%+1rem)] cursor-pointer rounded-md px-2 py-1 text-start transition outline-none focus-visible:ring-2 focus-visible:ring-text/40 motion-reduce:transition-none',
-              name === fieldName
-                ? 'bg-amber-500/15'
-                : 'opacity-70 hover:opacity-100'
+              name === fieldName ? 'bg-amber-500/15' : 'hover:bg-text/5'
             )}
           >
             <HighlightedCode code={`${name}: ${yaml}`} language="yaml" />

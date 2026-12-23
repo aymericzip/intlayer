@@ -5,6 +5,7 @@ import {
 import { useMotionValue } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { PageFrame } from '~/components/ProductLanding/PageFrame';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
@@ -51,31 +52,29 @@ export const FeatureFlagsStory: FC = () => {
           </figure>
         }
       />
-      <div className="border-t border-neutral">
+      <PageFrame>
         <ProductStrip />
-      </div>
-      <ProductStory
-        renderStage={(position) => (
-          <IDEStage files={FEATURE_FLAGS_FILES} position={position}>
-            <FlagsStudio position={position} />
-          </IDEStage>
-        )}
-        steps={steps.map((step) => ({
-          key: step.key.value,
-          title: step.title,
-          description: step.description,
-        }))}
-      />
+        <ProductStory
+          renderStage={(position) => (
+            <IDEStage files={FEATURE_FLAGS_FILES} position={position}>
+              <FlagsStudio position={position} />
+            </IDEStage>
+          )}
+          steps={steps.map((step) => ({
+            key: step.key.value,
+            title: step.title,
+            description: step.description,
+          }))}
+        />
+      </PageFrame>
       <div className="border-t border-neutral">
-        <div className="mx-auto w-full max-w-325">
-          <FeatureFlagsComparison />
-          <FeatureFlagsQuestions />
-          <ProductFinalCTA
-            title={finalCta.title}
-            description={closingDescription}
-            actions={actions}
-          />
-        </div>
+        <FeatureFlagsComparison />
+        <FeatureFlagsQuestions />
+        <ProductFinalCTA
+          title={finalCta.title}
+          description={closingDescription}
+          actions={actions}
+        />
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
 import { ProductSection } from '~/components/ProductLanding/layout';
+import { PageFrame } from '~/components/ProductLanding/PageFrame';
 import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
 import { FinalCTASection } from '~/components/StudioLandingPage/FinalCTASection';
@@ -75,28 +76,26 @@ export const StudioStory: FC = () => {
           </figure>
         }
       />
-      <div className="border-t border-neutral">
+      <PageFrame>
         <ProductStrip />
-      </div>
-      <ProductStory
-        renderStage={(position) => <StudioTour position={position} />}
-        steps={steps.map((step) => ({
-          key: step.key.value,
-          title: step.title,
-          description: step.description,
-          action: (
-            <ProductAction
-              to={PRODUCT_PATHS[step.key.value]}
-              label={step.link.value}
-              className="w-fit"
-            >
-              {step.link}
-            </ProductAction>
-          ),
-        }))}
-      />
-      <div className="border-t border-neutral">
-        <div className="mx-auto w-full max-w-325">
+        <ProductStory
+          renderStage={(position) => <StudioTour position={position} />}
+          steps={steps.map((step) => ({
+            key: step.key.value,
+            title: step.title,
+            description: step.description,
+            action: (
+              <ProductAction
+                to={PRODUCT_PATHS[step.key.value]}
+                label={step.link.value}
+                className="w-fit"
+              >
+                {step.link}
+              </ProductAction>
+            ),
+          }))}
+        />
+        <div className="border-t border-neutral">
           <ProductSection>
             <h2 className="max-w-3xl text-3xl leading-tight font-medium text-balance text-foreground md:text-5xl">
               {moreTitle}
@@ -130,7 +129,7 @@ export const StudioStory: FC = () => {
           </ProductSection>
           <FinalCTASection />
         </div>
-      </div>
+      </PageFrame>
     </div>
   );
 };

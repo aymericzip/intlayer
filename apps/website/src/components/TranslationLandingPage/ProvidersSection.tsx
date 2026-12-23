@@ -2,6 +2,7 @@ import { CodeBlock } from '@intlayer/design-system/ide';
 import { TechLogo } from '@intlayer/design-system/tech-logo';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { InlineCommands } from '~/components/ProductLanding/InlineCommands';
 import { Reveal } from '~/components/ProductLanding/motion';
 import {
   AI_PROVIDERS,
@@ -22,7 +23,7 @@ export const ProvidersSection: FC = () => {
 
   return (
     <section className="relative border-t border-text/15 bg-background">
-      <div className="mx-auto w-full max-w-[1500px] px-4 py-20 sm:px-6 md:px-12 md:py-32">
+      <div className="w-full px-4 py-20 sm:px-6 md:px-12 md:py-32">
         <Reveal className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
           <h2 className="text-4xl leading-[1.05] font-medium text-balance [word-break:auto-phrase] text-foreground md:text-6xl lg:col-span-7">
             {content.title}
@@ -63,7 +64,7 @@ export const ProvidersSection: FC = () => {
               </CodeBlock>
             </div>
             <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
-              {content.server}
+              <InlineCommands>{content.server}</InlineCommands>
             </p>
           </div>
         </div>

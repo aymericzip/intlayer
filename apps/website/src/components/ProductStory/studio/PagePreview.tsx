@@ -50,7 +50,8 @@ export const PagePreview: FC<PagePreviewProps> = ({
     ({
       onClick: () => onSelectField(fieldKey),
       className: cn(
-        'cursor-pointer rounded-md text-start outline-2 outline-offset-4 outline-transparent transition-[outline-color] duration-200 hover:outline-text/25',
+        // Phones: taller to reach a 24px target once the window is scaled
+        'cursor-pointer rounded-md text-start outline-2 outline-offset-4 outline-transparent transition-[outline-color] duration-200 hover:outline-text/25 max-md:-mx-1.5 max-md:-my-2.5 max-md:px-1.5 max-md:py-2.5 max-md:-outline-offset-2',
         selectedField === fieldKey && 'outline-text/60 hover:outline-text/60'
       ),
     }) as const;
@@ -59,7 +60,7 @@ export const PagePreview: FC<PagePreviewProps> = ({
     <div className="flex min-h-0 flex-1 flex-col p-2.5 md:p-4">
       <BrowserFrame url="storefront.example/checkout">
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-3 px-5 md:gap-6">
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-5.5 md:gap-1.5">
             <button
               type="button"
               {...getFieldProps('title')}

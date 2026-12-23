@@ -53,7 +53,7 @@ export const BookingCard = () => {
 });
 
 const EXTRACT_SAMPLES: Record<ExtractFramework, ExtractSample> = {
-  next: getJSXSample('next-intlayer/server'),
+  next: getJSXSample('next-intlayer'),
   react: getJSXSample('react-intlayer'),
   preact: getJSXSample('preact-intlayer'),
   solid: getJSXSample('solid-intlayer'),

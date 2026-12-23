@@ -6,6 +6,8 @@ import {
   type HighlightLanguage,
   useHighlightedLines,
 } from '~/components/ProductLanding/highlight/useHighlightedLines';
+import { ACTIVE_LINE, ACTIVE_LINE_TRANSITION } from './activeLine';
+import type { TargetLocale } from './bookingSample';
 import { type FileLine, getFileLineText, groupFiles } from './translationRun';
 
 /** Opens the object the first line of a TypeScript sample belongs to. */
@@ -22,12 +24,18 @@ type SampleFileProps = {
   lines: readonly FileLine[];
   /** Keys of the lines the run has not written yet. */
   hiddenKeys: ReadonlySet<string>;
+  activeLocale?: TargetLocale;
 };
 
-const SampleFile: FC<SampleFileProps> = ({ path, lines, hiddenKeys }) => {
+const SampleFile: FC<SampleFileProps> = ({
+  path,
+  lines,
+  hiddenKeys,
+  activeLocale,
+}) => {
   const language = getFileLanguage(path);
   const context = language === 'ts' ? [TYPESCRIPT_CONTEXT] : [];
-  const highlightedLines = useHighlightedLines(
+  const { elementRef, highlightedLines } = useHighlightedLines<HTMLDivElement>(
     [...context, ...lines.map(getFileLineText)].join('\n'),
     language
   );
@@ -43,9 +51,12 @@ const SampleFile: FC<SampleFileProps> = ({ path, lines, hiddenKeys }) => {
     return (
       <div
         key={line.key}
+        ref={index === 0 ? elementRef : undefined}
         className={cn(
-          'transition-opacity duration-300 motion-reduce:transition-none',
-          hiddenKeys.has(line.key) && 'opacity-0'
+          ACTIVE_LINE_TRANSITION,
+          hiddenKeys.has(line.key)
+            ? 'opacity-0'
+            : line.locale && line.locale === activeLocale && ACTIVE_LINE
         )}
       >
         <HighlightedTokens tokens={sliceLine(tokens, 0, valueStart)} />
@@ -64,17 +75,22 @@ const SampleFile: FC<SampleFileProps> = ({ path, lines, hiddenKeys }) => {
 
 type FileLinesProps = {
   lines: readonly FileLine[];
-  /** Lines the run has written so far; the others keep their place. */
-  writtenCount: number;
+  /** Keys of the lines written so far; the others keep their place. */
+  writtenKeys: readonly string[];
+  /** Language whose lines are lit. */
+  activeLocale?: TargetLocale;
 };
 
 /** Files filled in line by line, coloured like in an editor. */
-export const FileLines: FC<FileLinesProps> = ({ lines, writtenCount }) => {
+export const FileLines: FC<FileLinesProps> = ({
+  lines,
+  writtenKeys,
+  activeLocale,
+}) => {
   const files = useMemo(() => groupFiles(lines), [lines]);
   const hiddenKeys = new Set(
     lines
-      .filter(({ isWritten }) => isWritten)
-      .slice(Math.max(0, writtenCount))
+      .filter(({ key, isWritten }) => isWritten && !writtenKeys.includes(key))
       .map(({ key }) => key)
   );
 
@@ -86,7 +102,11 @@ export const FileLines: FC<FileLinesProps> = ({ lines, writtenCount }) => {
       {files.map((file) => (
         <div key={file.path}>
           <div className="mb-2 text-foreground">{file.path}</div>
-          <SampleFile {...file} hiddenKeys={hiddenKeys} />
+          <SampleFile
+            {...file}
+            hiddenKeys={hiddenKeys}
+            activeLocale={activeLocale}
+          />
         </div>
       ))}
     </div>
