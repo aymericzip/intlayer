@@ -90,7 +90,9 @@ const applyConfigOptions = (command: Command) =>
 const applyAIOptions = (command: Command) => applyOptions(command, aiOptions);
 const applyGitOptions = (command: Command) => applyOptions(command, gitOptions);
 
-const extractAiOptions = (options: AIOptions): AIOptions | undefined => {
+const extractAiOptions = (
+  options: AIOptions & ConfigurationOptions
+): AIOptions | undefined => {
   const {
     apiKey,
     provider,
@@ -101,7 +103,8 @@ const extractAiOptions = (options: AIOptions): AIOptions | undefined => {
     dataSerialization,
   } = options;
 
-  const configuration = getConfiguration();
+  // Same project and environment as the command itself
+  const configuration = getConfiguration(extractConfigOptions(options));
 
   const { ai } = configuration;
 
@@ -181,7 +184,8 @@ export type ConfigurationOptions = {
   baseDir?: string;
   env?: string;
   envFile?: string;
-  noCache?: boolean;
+  /** `false` when `--no-cache` is passed: commander negates `cache`. */
+  cache?: boolean;
   checkTypes?: boolean;
 } & LogOptions;
 
@@ -204,11 +208,13 @@ const extractConfigOptions = (
 
   const isOptionEmpty = filteredOptions.length === 0;
 
-  if (isOptionEmpty) {
+  const isCacheDisabled = options.cache === false;
+
+  if (isOptionEmpty && !isCacheDisabled) {
     return undefined;
   }
 
-  const { baseDir, env, envFile, verbose, noCache, checkTypes } = options;
+  const { baseDir, env, envFile, verbose, checkTypes } = options;
 
   const log = removeUndefined({
     mode:
@@ -236,7 +242,7 @@ const extractConfigOptions = (
     env,
     envFile,
     override: Object.keys(override).length > 0 ? override : undefined,
-    cache: typeof noCache !== 'undefined' ? !noCache : undefined,
+    cache: isCacheDisabled ? false : undefined,
   });
 };
 

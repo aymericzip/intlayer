@@ -1,0 +1,43 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
+
+const build = vi.fn();
+const fill = vi.fn();
+const getConfiguration = vi.fn(
+  (options?: { baseDir?: string }): { ai: { model: string } } => ({
+    ai: { model: `model of ${options?.baseDir ?? 'the working directory'}` },
+  })
+);
+
+vi.mock('./build', () => ({ build }));
+vi.mock('./fill/fill', () => ({ fill }));
+vi.mock('@intlayer/config/node', () => ({
+  getConfiguration,
+  pauseConfigurationValidation: vi.fn(),
+}));
+
+const { createProgram } = await import('./cli');
+
+const run = (...commandArguments: string[]) =>
+  createProgram().parseAsync(['node', 'intlayer', ...commandArguments]);
+
+describe('command options', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('disables the cache with --no-cache only', async () => {
+    await run('build', '--no-cache');
+    expect(build.mock.calls[0]?.[0].configOptions).toEqual({ cache: false });
+
+    await run('build');
+    expect(build.mock.calls[1]?.[0].configOptions?.cache).toBeUndefined();
+  });
+
+  it('reads the AI options of the project given by --base-dir', async () => {
+    await run('fill', '--base-dir', '/apps/web');
+
+    expect(fill.mock.calls[0]?.[0].aiOptions).toEqual({
+      model: 'model of /apps/web',
+    });
+  });
+});
