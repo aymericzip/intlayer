@@ -2,12 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { MAX_COMPONENT_SOURCE_LENGTH } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import {
-  getComponentContext,
-  MAX_COMPONENT_SOURCE_LENGTH,
-} from './getComponentContext';
+import { getComponentContext } from './getComponentContext';
 
 const createDictionary = (componentFilePath?: string): Dictionary => ({
   key: 'app-shell',

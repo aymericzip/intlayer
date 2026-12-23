@@ -22,6 +22,7 @@ import {
   type JsonChunk,
   mergeChunks,
   reconstructFromSingleChunk,
+  replaceSecrets,
   verifyIdenticObjectFormat,
 } from '@intlayer/engine/utils';
 import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
@@ -37,7 +38,6 @@ import {
 } from './extractTranslatableContent';
 import { getComponentContext } from './getComponentContext';
 import type { TranslationTask } from './listTranslationsTasks';
-import { replaceSecrets } from './secrets';
 
 type TranslateDictionaryResult = TranslationTask & {
   dictionaryOutput: Dictionary | null;

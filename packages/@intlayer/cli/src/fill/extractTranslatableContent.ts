@@ -1,4 +1,4 @@
-import { replaceSecrets } from './secrets';
+import { replaceSecrets } from '@intlayer/engine/utils';
 
 export type ExtractedContentProps = {
   index: number;

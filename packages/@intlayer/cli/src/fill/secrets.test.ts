@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
+import { REDACTED_SECRET, replaceSecrets } from '@intlayer/engine/utils';
 import {
   extractTranslatableContent,
   reinsertTranslatedContent,
 } from './extractTranslatableContent';
-import { REDACTED_SECRET, replaceSecrets } from './secrets';
 
 const redact = (text: string) => replaceSecrets(text, () => REDACTED_SECRET);
 

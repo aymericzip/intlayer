@@ -6,18 +6,9 @@ import {
   colorizePath,
   getAppLogger,
 } from '@intlayer/config/logger';
+import { createComponentContext } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { REDACTED_SECRET, replaceSecrets } from './secrets';
-import { stripCssClasses } from './stripCssClasses';
-
-/**
- * Source characters kept per component (~8k tokens). The source is sent with
- * every translated chunk and locale, so larger files are truncated.
- */
-export const MAX_COMPONENT_SOURCE_LENGTH = 30_000;
-
-const TRUNCATION_MARKER = '\n/* … truncated */';
 
 /**
  * Reads the component a compiler-extracted dictionary comes from, so the
@@ -50,13 +41,14 @@ export const getComponentContext = async (
     return undefined;
   }
 
-  if (!rawSourceCode.trim()) return undefined;
-
-  // Stripped before truncating, so more of the useful code fits
-  const { text: sourceCode, secretCount } = replaceSecrets(
-    stripCssClasses(rawSourceCode),
-    () => REDACTED_SECRET
+  const cleanedContext = createComponentContext(
+    componentFilePath,
+    rawSourceCode
   );
+
+  if (!cleanedContext) return undefined;
+
+  const { componentContext, secretCount } = cleanedContext;
 
   if (secretCount > 0) {
     getAppLogger(configuration)(
@@ -65,11 +57,5 @@ export const getComponentContext = async (
     );
   }
 
-  return {
-    filePath: componentFilePath,
-    sourceCode:
-      sourceCode.length > MAX_COMPONENT_SOURCE_LENGTH
-        ? `${sourceCode.slice(0, MAX_COMPONENT_SOURCE_LENGTH)}${TRUNCATION_MARKER}`
-        : sourceCode,
-  };
+  return componentContext;
 };
