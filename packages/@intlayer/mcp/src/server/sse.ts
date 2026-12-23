@@ -10,14 +10,12 @@ import {
   CLIENT_SECRET_HEADER,
   getRequestContextFromHeaders,
 } from './requestContext';
-import { loadServer, type McpServer } from './server';
+import { loadServer } from './server';
 
 /** Idle MCP sessions are dropped after this delay. */
 const SESSION_IDLE_TIMEOUT_MS = 60 * 60 * 1000;
 /** Upper bound on concurrent sessions (oldest evicted first). */
 const MAX_SESSIONS = 5000;
-
-type StoredSession = { server: McpServer; lastUsedAt: number };
 
 const startServer = async () => {
   const app = Fastify();
@@ -46,14 +44,16 @@ const startServer = async () => {
     ],
   });
 
-  // Sessions only hold the tool registry; credentials are read from every
-  // request, never stored on the session.
-  const sessions = new Map<string, StoredSession>();
+  // The tool registry holds no caller state, so every session shares it:
+  // credentials are read from each request, never stored.
+  const server = loadServer({ isLocal: false });
+  /** Last use of each session, by id. */
+  const sessions = new Map<string, number>();
 
   const sweepIdleSessions = () => {
     const idleBefore = Date.now() - SESSION_IDLE_TIMEOUT_MS;
-    for (const [sessionId, session] of sessions) {
-      if (session.lastUsedAt < idleBefore) sessions.delete(sessionId);
+    for (const [sessionId, lastUsedAt] of sessions) {
+      if (lastUsedAt < idleBefore) sessions.delete(sessionId);
     }
   };
 
@@ -62,24 +62,18 @@ const startServer = async () => {
   app.post('/', async (request, reply) => {
     const sessionId = request.headers['mcp-session-id'] as string | undefined;
 
-    let server: McpServer;
-    let currentSessionId: string;
-
-    const existingSession = sessionId ? sessions.get(sessionId) : undefined;
-
-    if (sessionId && existingSession) {
-      existingSession.lastUsedAt = Date.now();
-      server = existingSession.server;
-      currentSessionId = sessionId;
+    if (sessionId && sessions.has(sessionId)) {
+      // Moved last, so the first entry is the least recently used
+      sessions.delete(sessionId);
+      sessions.set(sessionId, Date.now());
     } else if (!sessionId) {
       if (sessions.size >= MAX_SESSIONS) {
         const oldestSessionId = sessions.keys().next().value;
         if (oldestSessionId) sessions.delete(oldestSessionId);
       }
-      currentSessionId = randomUUID();
-      server = loadServer({ isLocal: false });
-      sessions.set(currentSessionId, { server, lastUsedAt: Date.now() });
-      reply.header('mcp-session-id', currentSessionId);
+      const newSessionId = randomUUID();
+      sessions.set(newSessionId, Date.now());
+      reply.header('mcp-session-id', newSessionId);
     } else {
       return reply.status(400).send({ messages: 'Bad session id.' });
     }
@@ -94,10 +88,11 @@ const startServer = async () => {
       }
       return reply.status(202).send();
     } catch (error) {
+      console.error('Error handling an MCP message:', error);
       return reply.status(500).send({
         jsonrpc: '2.0',
         id: (request.body as any)?.id ?? null,
-        error: { code: -32000, message: ['Internal server error', error] },
+        error: { code: -32000, message: 'Internal server error' },
       });
     }
   });

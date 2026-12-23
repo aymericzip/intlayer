@@ -29,6 +29,8 @@ type StoredTool = {
   description?: string;
   annotations?: Record<string, any>;
   inputSchema: Record<string, any>;
+  /** Checks the arguments of a call, which the client is free to ignore. */
+  argumentsSchema: z.ZodMiniType;
   handler: (params: any) => Promise<ToolResult>;
 };
 
@@ -66,6 +68,8 @@ export class McpServer {
       description: config.description,
       annotations: config.annotations,
       inputSchema,
+      // Loose: a tool refusing unknown arguments reports them itself
+      argumentsSchema: z.looseObject(shape),
       handler,
     });
   }
@@ -119,6 +123,25 @@ export class McpServer {
             jsonrpc: '2.0',
             id,
             error: { code: -32601, message: `Tool not found: ${name}` },
+          };
+        }
+        const { error: argumentsError } = tool.argumentsSchema.safeParse(
+          args ?? {}
+        );
+        if (argumentsError) {
+          if (isNotification) return null;
+          return {
+            jsonrpc: '2.0',
+            id,
+            result: {
+              content: [
+                {
+                  type: 'text',
+                  text: `Invalid arguments for ${name}: ${z.prettifyError(argumentsError)}`,
+                },
+              ],
+              isError: true,
+            } satisfies ToolResult,
           };
         }
         try {
