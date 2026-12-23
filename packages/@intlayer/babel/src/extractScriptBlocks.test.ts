@@ -65,6 +65,30 @@ describe('extractScriptBlocks', () => {
       expect(blocks).toHaveLength(0);
     });
 
+    it('extracts the client scripts next to the frontmatter', () => {
+      const code =
+        '---\nconst x = 1;\n---\n<h1>hi</h1>\n<script>\nconst y = 2;\n</script>';
+
+      const blocks = extractScriptBlocks('/page.astro', code);
+
+      expect(blocks.map(({ content }) => content)).toEqual([
+        'const x = 1;',
+        '\nconst y = 2;\n',
+      ]);
+      for (const { content, contentStartOffset, contentEndOffset } of blocks) {
+        expect(code.slice(contentStartOffset, contentEndOffset)).toBe(content);
+      }
+    });
+
+    it('extracts the client scripts of a page without frontmatter', () => {
+      const blocks = extractScriptBlocks(
+        '/page.astro',
+        '<h1>hi</h1><script>const y = 2;</script>'
+      );
+
+      expect(blocks.map(({ content }) => content)).toEqual(['const y = 2;']);
+    });
+
     it('does not include the --- fence characters in the extracted content', () => {
       const code = '---\nconst a = 1;\n---\n<p>hi</p>';
 

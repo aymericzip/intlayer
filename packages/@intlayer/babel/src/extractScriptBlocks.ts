@@ -13,6 +13,8 @@ export type ScriptBlock = {
   content: string;
   contentStartOffset: number;
   contentEndOffset: number;
+  /** Whether the block may hold JSX, which `<T>(value: T) => …` conflicts with. */
+  isJsx?: boolean;
 };
 
 // ── SFC script extraction ─────────────────────────────────────────────────────
@@ -28,6 +30,12 @@ export type ScriptBlock = {
  */
 const SFC_SCRIPT_RE = /<script([^>]*)>([\s\S]*?)<\/script>/g;
 
+/** TypeScript files whose `<T>` is always a generic or a type assertion. */
+const NON_JSX_FILE_RE = /\.[cm]?ts$/;
+
+/** `lang="tsx"` / `lang="jsx"` among the attributes of a `<script>`. */
+const JSX_LANG_RE = /\blang\s*=\s*["']?[jt]sx\b/;
+
 /**
  * Matches an Astro frontmatter block: the JS/TS code between the opening `---`
  * and closing `---` at the top of an `.astro` file.
@@ -36,24 +44,30 @@ const SFC_SCRIPT_RE = /<script([^>]*)>([\s\S]*?)<\/script>/g;
  */
 const ASTRO_FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---/;
 
+/** Start of an `.astro` source without frontmatter; compiled code is no tag. */
+const MARKUP_START_RE = /^\s*</;
+
 /**
- * Extracts the frontmatter script block from a raw `.astro` source file.
- * Returns an empty array when no frontmatter fence is present (static pages).
+ * Extracts the frontmatter and the client `<script>` blocks of a raw `.astro`
+ * source file. Returns an empty array for compiled code, which starts with
+ * neither a fence nor a tag.
  */
-const extractAstroFrontmatter = (code: string): ScriptBlock[] => {
+const extractAstroScriptBlocks = (code: string): ScriptBlock[] => {
   const match = ASTRO_FRONTMATTER_RE.exec(code);
-  if (!match) return [];
+  if (!match) {
+    return MARKUP_START_RE.test(code) ? extractSFCScriptBlocks(code) : [];
+  }
 
   const openingFence = match[0].slice(0, match[0].indexOf('\n') + 1); // "---\n" or "---\r\n"
   const contentStartOffset = openingFence.length;
   const content = match[1] ?? '';
+  const contentEndOffset = contentStartOffset + content.length;
 
   return [
-    {
-      content,
-      contentStartOffset,
-      contentEndOffset: contentStartOffset + content.length,
-    },
+    { content, contentStartOffset, contentEndOffset, isJsx: false },
+    ...extractSFCScriptBlocks(code).filter(
+      (block) => block.contentStartOffset > contentEndOffset
+    ),
   ];
 };
 
@@ -84,6 +98,7 @@ const extractSFCScriptBlocks = (code: string): ScriptBlock[] => {
       content,
       contentStartOffset: contentStart,
       contentEndOffset: contentStart + content.length,
+      isJsx: JSX_LANG_RE.test(attrs),
     });
   }
 
@@ -100,8 +115,8 @@ const extractSFCScriptBlocks = (code: string): ScriptBlock[] => {
  *    happens both for template-only SFCs and for already-compiled JS that
  *    Vite passes to `enforce:'post'` transform hooks.
  *  - `.astro` → extracts the frontmatter block between the opening and closing
- *    `---` fences.  Returns an empty array when called on already-compiled JS
- *    (no fences present), which is the case inside the `enforce:'post'`
+ *    `---` fences, then the client `<script>` blocks.  Returns an empty array
+ *    when called on already-compiled JS (neither fence nor tag first), which is the case inside the `enforce:'post'`
  *    transform hook where Astro has already compiled the file.
  *  - everything else → treats the whole file as a single script block and
  *    returns it wrapped in a single-element array.
@@ -117,7 +132,7 @@ export const extractScriptBlocks = (
   }
 
   if (ext === '.astro') {
-    return extractAstroFrontmatter(code);
+    return extractAstroScriptBlocks(code);
   }
 
   // Plain JS / TS / JSX / TSX / MJS / CJS – the whole file is the script.
@@ -126,6 +141,7 @@ export const extractScriptBlocks = (
       content: code,
       contentStartOffset: 0,
       contentEndOffset: code.length,
+      isJsx: !NON_JSX_FILE_RE.test(filePath),
     },
   ];
 };

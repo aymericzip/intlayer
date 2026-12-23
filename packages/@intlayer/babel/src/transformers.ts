@@ -1,4 +1,4 @@
-import { transformAsync } from '@babel/core';
+import { type InputOptions, transformAsync } from '@babel/core';
 import type { CallerDescriptor } from '@intlayer/config/callers';
 import { makeFieldRenameBabelPlugin } from './babel-plugin-intlayer-field-rename';
 import {
@@ -9,9 +9,14 @@ import {
   INTLAYER_CALLER_NAMES,
   makeUsageAnalyzerBabelPlugin,
   type PruneContext,
+  recordFieldUsage,
 } from './babel-plugin-intlayer-usage-analyzer';
 import { extractScriptBlocks, injectScriptBlocks } from './extractScriptBlocks';
-import { getInternalTransformOptions } from './internalTransform';
+import {
+  getBabelParserOptions,
+  getInternalTransformOptions,
+} from './internalTransform';
+import { firstPathSegment } from './staticAstReaders';
 
 export {
   BABEL_PARSER_OPTIONS,
@@ -98,39 +103,78 @@ const isRawSfcSource = (sourceFilePath: string, code: string): boolean => {
 
 // ── High-level transformer functions ──────────────────────────────────────────
 
+/** Script to analyse, with the options of its Babel transform. */
+type UsageAnalysis = {
+  scriptContent: string;
+  transformOptions: InputOptions;
+};
+
 /**
- * Runs the usage-analysis Babel plugin on a single JS/TS code string.
+ * Lists the usage analyses of a source file: one per script block calling an
+ * Intlayer reader, none when nothing reads a dictionary.
  *
- * This is analysis-only: the transformed code output is discarded.
- * Throws if Babel cannot parse the content.
+ * For Vue / Svelte / Astro files, script blocks are extracted so Babel does not
+ * attempt to parse the full SFC syntax (templates, styles, …). For plain JS/TS
+ * files, the whole file is analysed.
  */
-const analyzeScriptContent = async (
-  scriptContent: string,
+export const getUsageAnalyses = (
   sourceFilePath: string,
+  code: string,
   pruneContext: PruneContext,
-  compatCallers?: CallerDescriptor[],
-  sfcSource?: string
-): Promise<void> => {
-  await transformAsync(scriptContent, {
-    ...getInternalTransformOptions(sourceFilePath, [
-      makeUsageAnalyzerBabelPlugin(pruneContext, { compatCallers, sfcSource }),
-    ]),
-    ast: false,
-    code: false, // analysis only – no output needed
-  });
+  compatCallers?: CallerDescriptor[]
+): UsageAnalysis[] => {
+  const usageCheckRegex = getUsageCheckRegex(compatCallers);
+
+  return extractScriptBlocks(sourceFilePath, code)
+    .filter(({ content }) => usageCheckRegex.test(content))
+    .map(({ content, contentStartOffset, isJsx }) => ({
+      scriptContent: content,
+      transformOptions: {
+        ...getInternalTransformOptions(
+          sourceFilePath,
+          [
+            makeUsageAnalyzerBabelPlugin(pruneContext, {
+              compatCallers,
+              // Template calls (`{$_('home.title')}`) live outside the scripts
+              sfcSource: contentStartOffset > 0 ? code : undefined,
+            }),
+          ],
+          getBabelParserOptions(isJsx ? sourceFilePath : 'script.ts', content)
+        ),
+        ast: false,
+        code: false, // analysis only – no output needed
+      },
+    }));
+};
+
+/** Quoted strings, one of which may name a dictionary. */
+const QUOTED_LITERAL_REGEX = /(['"`])([^'"`\s]+)\1/g;
+
+/**
+ * Keeps every field, under its original name, of the dictionaries a source file
+ * Babel cannot parse may read: those any of its strings names, as a key
+ * (`'home'`), a namespace or the start of a message id (`'home.title'`).
+ * Without it, the fields only that file reads would be purged.
+ */
+export const keepUnparsableSourceDictionaries = (
+  pruneContext: PruneContext,
+  code: string
+): void => {
+  pruneContext.hasUnparsableSourceFiles = true;
+
+  for (const [, , literal = ''] of code.matchAll(QUOTED_LITERAL_REGEX)) {
+    recordFieldUsage(pruneContext, literal, 'all');
+    recordFieldUsage(pruneContext, firstPathSegment(literal), 'all');
+  }
 };
 
 /**
  * Runs the usage-analysis Babel plugin on a source file, accumulating
  * field-usage data into `pruneContext`.
  *
- * For Vue / Svelte SFC files, script blocks are extracted before analysis so
- * Babel does not attempt to parse the full SFC syntax (templates, styles, …).
- * For plain JS/TS files, the whole file content is analysed directly.
- *
  * This is analysis-only: the transformed code output is discarded.
- * Throws if Babel cannot parse the file (caller should handle and flag
- * `pruneContext.hasUnparsableSourceFiles`).
+ * Throws if Babel cannot parse the file (the caller should then call
+ * {@link keepUnparsableSourceDictionaries}).
  */
 export const analyzeFieldUsageInFile = async (
   sourceFilePath: string,
@@ -138,23 +182,13 @@ export const analyzeFieldUsageInFile = async (
   pruneContext: PruneContext,
   compatCallers?: CallerDescriptor[]
 ): Promise<void> => {
-  const usageCheckRegex = getUsageCheckRegex(compatCallers);
-  const scriptBlocks = extractScriptBlocks(sourceFilePath, code);
-
-  // For SFC files (Vue / Svelte): scriptBlocks[0].contentStartOffset > 0
-  // means we extracted actual <script> tags from the file.
-  // For plain JS/TS: extractScriptBlocks returns the whole file as a single
-  // block with offset 0, so we fall through to the same path.
-  for (const block of scriptBlocks) {
-    if (!usageCheckRegex.test(block.content)) continue;
-    await analyzeScriptContent(
-      block.content,
-      sourceFilePath,
-      pruneContext,
-      compatCallers,
-      // Template calls (`{$_('home.title')}`) live outside the script blocks.
-      block.contentStartOffset > 0 ? code : undefined
-    );
+  for (const { scriptContent, transformOptions } of getUsageAnalyses(
+    sourceFilePath,
+    code,
+    pruneContext,
+    compatCallers
+  )) {
+    await transformAsync(scriptContent, transformOptions);
   }
 };
 

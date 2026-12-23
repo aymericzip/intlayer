@@ -32,7 +32,6 @@ import {
 import {
   createPruneContext,
   type DictionaryFieldNames,
-  makeUsageAnalyzerBabelPlugin,
   type NestedRenameMap,
   type PruneContext,
   preserveCollectionListReads,
@@ -41,9 +40,11 @@ import {
   readTopLevelFieldNames,
   recordFieldUsage,
 } from './babel-plugin-intlayer-usage-analyzer';
-import { extractScriptBlocks } from './extractScriptBlocks';
-import { getInternalTransformOptions } from './internalTransform';
-import { getUsageCheckRegex, SOURCE_FILE_REGEX } from './transformers';
+import {
+  getUsageAnalyses,
+  keepUnparsableSourceDictionaries,
+  SOURCE_FILE_REGEX,
+} from './transformers';
 
 // ── Plugin options ────────────────────────────────────────────────────────────
 
@@ -466,35 +467,7 @@ export const renameCompiledDictionary = (
 // ── Synchronous source-file analysis ─────────────────────────────────────────
 
 /**
- * Runs the usage-analyser Babel plugin synchronously on a single code block,
- * accumulating results into `pruneContext`.
- */
-const analyzeCodeBlockSync = (
-  code: string,
-  sourceFilePath: string,
-  pruneContext: PruneContext,
-  compatCallers?: CallerDescriptor[],
-  sfcSource?: string
-): void => {
-  try {
-    transformSync(code, {
-      ...getInternalTransformOptions(sourceFilePath, [
-        makeUsageAnalyzerBabelPlugin(pruneContext, {
-          compatCallers,
-          sfcSource,
-        }),
-      ]),
-      ast: false,
-      code: false,
-    });
-  } catch {
-    pruneContext.hasUnparsableSourceFiles = true;
-  }
-};
-
-/**
  * Reads a source file from disk and runs the usage-analyser synchronously.
- * SFC files (Vue / Svelte) are handled by extracting script blocks first.
  */
 const analyzeSourceFileSync = (
   sourceFilePath: string,
@@ -508,25 +481,66 @@ const analyzeSourceFileSync = (
     return;
   }
 
-  const usageCheckRegex = getUsageCheckRegex(compatCallers);
-
-  if (!usageCheckRegex.test(code)) return;
-
-  const scriptBlocks = extractScriptBlocks(sourceFilePath, code);
-  for (const block of scriptBlocks) {
-    if (!usageCheckRegex.test(block.content)) continue;
-    analyzeCodeBlockSync(
-      block.content,
+  try {
+    for (const { scriptContent, transformOptions } of getUsageAnalyses(
       sourceFilePath,
+      code,
       pruneContext,
-      compatCallers,
-      // Template calls (`{$_('home.title')}`) live outside the script blocks.
-      block.contentStartOffset > 0 ? code : undefined
-    );
+      compatCallers
+    )) {
+      transformSync(scriptContent, transformOptions);
+    }
+  } catch {
+    keepUnparsableSourceDictionaries(pruneContext, code);
   }
 };
 
 // ── Build rename maps ─────────────────────────────────────────────────────────
+
+/**
+ * Clears, in place, the renames under every value of a dictionary passed on as
+ * a whole: the code receiving it reads the original names.
+ *
+ * @returns Whether some nested keys keep their names because of it.
+ */
+export const keepOpaqueFieldNames = (
+  renameMap: NestedRenameMap,
+  dictionaryKey: string,
+  pruneContext: PruneContext,
+  logger: PurgeLogger
+): boolean => {
+  const opaqueFields =
+    pruneContext.dictionaryKeysWithOpaqueFields.get(dictionaryKey)?.values() ??
+    [];
+  const occurrencesWithNestedKeys = [...opaqueFields].filter(
+    ({ fieldPath }) =>
+      (getNestedRenameEntryAtPath(renameMap, fieldPath)?.children.size ?? 0) > 0
+  );
+
+  if (occurrencesWithNestedKeys.length === 0) return false;
+
+  logger(
+    [
+      `Dictionary`,
+      colorizeKey(dictionaryKey),
+      `partially minified.`,
+      ...occurrencesWithNestedKeys.flatMap(({ fieldPath, locations }) => [
+        `\n    Opaque field:`,
+        colorize(`'${fieldPath.join('.')}'`, ANSIColors.BLUE),
+        `(nested keys preserved for stability).`,
+        ...locations.map((location) => `\n      at ${formatPath(location)}`),
+      ]),
+    ],
+    { level: 'warn', isVerbose: true }
+  );
+
+  for (const { fieldPath } of occurrencesWithNestedKeys) {
+    const renameEntry = getNestedRenameEntryAtPath(renameMap, fieldPath);
+    if (renameEntry) renameEntry.children = new Map();
+  }
+
+  return true;
+};
 
 /**
  * Reads compiled dictionary JSON files to build the nested field-rename maps,
@@ -591,46 +605,10 @@ const buildRenameMapsSynchronously = (
 
     if (!nestedRenameMap) continue;
 
-    // Preserve children of opaque values to avoid breaking child components.
-    const opaqueFieldMap =
-      pruneContext.dictionaryKeysWithOpaqueFields.get(dictionaryKey);
-    if (opaqueFieldMap) {
-      const dangerousOccurrences = [...opaqueFieldMap.values()].filter(
-        (occurrence) =>
-          (getNestedRenameEntryAtPath(nestedRenameMap, occurrence.fieldPath)
-            ?.children.size ?? 0) > 0
-      );
-
-      if (dangerousOccurrences.length > 0) {
-        partiallyMinifiedDictionariesCount += 1;
-
-        logger(
-          [
-            `Dictionary`,
-            colorizeKey(dictionaryKey),
-            `partially minified.`,
-            ...dangerousOccurrences.flatMap((occurrence) => [
-              `\n    Opaque field:`,
-              colorize(`'${occurrence.fieldPath.join('.')}'`, ANSIColors.BLUE),
-              `(nested keys preserved for stability).`,
-              ...occurrence.locations.map(
-                (location) => `\n      at ${formatPath(location)}`
-              ),
-            ]),
-          ],
-          { level: 'warn', isVerbose: true }
-        );
-
-        for (const occurrence of dangerousOccurrences) {
-          const renameEntry = getNestedRenameEntryAtPath(
-            nestedRenameMap,
-            occurrence.fieldPath
-          );
-          if (renameEntry) {
-            renameEntry.children = new Map();
-          }
-        }
-      }
+    if (
+      keepOpaqueFieldNames(nestedRenameMap, dictionaryKey, pruneContext, logger)
+    ) {
+      partiallyMinifiedDictionariesCount += 1;
     }
 
     if (nestedRenameMap.size > 0) {

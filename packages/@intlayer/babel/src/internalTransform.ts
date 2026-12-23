@@ -29,13 +29,16 @@ export const BABEL_PARSER_OPTIONS: ParserOptions = {
  * {@link BABEL_PARSER_OPTIONS} for one source file: `.ts` files are parsed
  * without `jsx`, which reads a generic arrow (`<T>(value: T) => value`) as
  * an unclosed element.
+ *
+ * @param code - Source of the file, to detect its Flow pragma.
  */
 export const getBabelParserOptions = (
-  sourceFilePath?: string
+  sourceFilePath?: string,
+  code?: string
 ): ParserOptions => ({
   ...BABEL_PARSER_OPTIONS,
   plugins: [
-    ...getParserPlugins(sourceFilePath),
+    ...getParserPlugins(sourceFilePath, code),
     'functionBind',
     'exportDefaultFrom',
   ],
@@ -72,14 +75,16 @@ type InternalTransformOptions = {
  * file (about two thirds of each pass's time).
  *
  * @param plugins - Plugins of the pass, declaring `Program` handlers only.
+ * @param parserOpts - Defaults to the options of the file extension.
  */
 export const getInternalTransformOptions = (
   sourceFilePath: string,
-  plugins: InternalTransformOptions['plugins']
+  plugins: InternalTransformOptions['plugins'],
+  parserOpts: ParserOptions = getBabelParserOptions(sourceFilePath)
 ): InternalTransformOptions => ({
   filename: sourceFilePath,
   plugins: [programHandlersOnlyPlugin, ...plugins],
-  parserOpts: getBabelParserOptions(sourceFilePath),
+  parserOpts,
   babelrc: false,
   configFile: false,
 });

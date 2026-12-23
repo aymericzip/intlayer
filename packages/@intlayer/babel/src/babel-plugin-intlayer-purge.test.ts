@@ -398,6 +398,27 @@ describe('runIntlayerPurgePipeline', () => {
     ).toBe(true);
   });
 
+  it('keeps the fields a source file it cannot parse may read', () => {
+    const unparsableFilePath = join(fixture.baseDir, 'Unparsable.tsx');
+    writeFileSync(
+      unparsableFilePath,
+      `import { useIntlayer } from 'react-intlayer';
+       const { unusedField } = useIntlayer('about'); const = ;`,
+      'utf-8'
+    );
+
+    runIntlayerPurgePipeline(
+      buildOptions(fixture, {
+        componentFilesList: [fixture.componentFilePath, unparsableFilePath],
+      })
+    );
+
+    expect(readDictionary(fixture.dictionariesDir).content).toEqual({
+      title: translationNode('Title'),
+      unusedField: translationNode('Unused'),
+    });
+  });
+
   it('runs at most once per base directory', () => {
     const firstContext = runIntlayerPurgePipeline(buildOptions(fixture));
 

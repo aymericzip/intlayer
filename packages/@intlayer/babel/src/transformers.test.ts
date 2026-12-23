@@ -5,12 +5,14 @@ import {
   createPruneContext,
   INTLAYER_CALLER_NAMES,
   type PruneContext,
+  recordFieldUsage,
 } from './babel-plugin-intlayer-usage-analyzer';
 import {
   analyzeFieldUsageInFile,
   buildUsageCheckRegex,
   getUsageCheckRegex,
   INTLAYER_USAGE_REGEX,
+  keepUnparsableSourceDictionaries,
   optimizeSourceFile,
   renameFieldsInSourceFile,
 } from './transformers';
@@ -105,6 +107,91 @@ describe('analyzeFieldUsageInFile', () => {
 
     expect(pruneContext.dictionaryKeyToFieldUsageMap.get('viewport')).toEqual(
       new Set(['reset'])
+    );
+  });
+});
+
+describe('source files with a syntax of their own', () => {
+  const analyzedScript = `
+    import { useIntlayer } from 'vue-intlayer';
+    const { title } = useIntlayer('home');
+  `;
+
+  /** Fields recorded for the `home` dictionary. */
+  const getHomeUsage = async (filePath: string, code: string) => {
+    const pruneContext = createPruneContext();
+    await analyzeFieldUsageInFile(filePath, code, pruneContext);
+
+    return pruneContext.dictionaryKeyToFieldUsageMap.get('home');
+  };
+
+  it.each([
+    ['/app/Card.vue', '<script setup lang="ts">', '</script>'],
+    ['/app/Card.svelte', '<script lang="ts">', '</script>'],
+    ['/app/Card.astro', '---\n', '\n---\n<p />'],
+  ])('parses a generic arrow function in %s', async (filePath, start, end) => {
+    const script = `${analyzedScript}
+      const pick = <Value>(value: Value) => value;`;
+
+    expect(await getHomeUsage(filePath, `${start}${script}${end}`)).toEqual(
+      new Set(['title'])
+    );
+  });
+
+  it('parses the JSX of a Vue component', async () => {
+    const code = `<script lang="tsx">${analyzedScript}
+      export default () => <p>{title}</p>;
+    </script>`;
+
+    expect(await getHomeUsage('/app/Card.vue', code)).toEqual(
+      new Set(['title'])
+    );
+  });
+
+  it('parses a Flow file', async () => {
+    const code = `// @flow
+      ${analyzedScript}
+      type Props = {| name: ?string |};`;
+
+    expect(await getHomeUsage('/app/Card.js', code)).toEqual(
+      new Set(['title'])
+    );
+  });
+
+  it('records the fields the client script of an Astro page reads', async () => {
+    const code = `---
+import { getIntlayer } from 'intlayer';
+const { title } = getIntlayer('home');
+---
+<h1>{title}</h1>
+<script>
+  import { getIntlayer } from 'intlayer';
+  alert(getIntlayer('home').message);
+</script>`;
+
+    expect(await getHomeUsage('/app/index.astro', code)).toEqual(
+      new Set(['title', 'message'])
+    );
+  });
+});
+
+describe('keepUnparsableSourceDictionaries', () => {
+  it('keeps every field of the dictionaries the source names', () => {
+    const pruneContext = createPruneContext();
+    recordFieldUsage(pruneContext, 'home', new Set(['title']));
+    recordFieldUsage(pruneContext, 'about', new Set(['title']));
+    recordFieldUsage(pruneContext, 'footer', new Set(['title']));
+
+    keepUnparsableSourceDictionaries(
+      pruneContext,
+      `const { body } = useIntlayer('home'); t("about.body") @@ syntax error`
+    );
+
+    expect(pruneContext.hasUnparsableSourceFiles).toBe(true);
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('home')).toBe('all');
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('about')).toBe('all');
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('footer')).toEqual(
+      new Set(['title'])
     );
   });
 });
