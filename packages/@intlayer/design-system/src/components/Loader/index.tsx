@@ -67,7 +67,7 @@ export type LoaderProps = HTMLAttributes<HTMLDivElement> & {
  * - Dual-mode operation: standalone spinner or content wrapper
  * - Responsive design with flexible sizing
  * - Accessible with proper ARIA attributes and role
- * - Smooth animated spinner using SVG
+ * - Animated grid of squares using SVG
  * - Customizable styling through className prop
  * - Supports all standard HTML div attributes
  * - Screen constraints (max-height/width) to prevent overflow
@@ -81,7 +81,7 @@ export type LoaderProps = HTMLAttributes<HTMLDivElement> & {
  * - Compatible with keyboard navigation patterns
  *
  * Performance:
- * - Lightweight SVG spinner with CSS animations
+ * - Lightweight SVG spinner with native SVG animations
  * - Conditional rendering prevents unnecessary DOM updates
  * - Optimized for frequent loading state changes
  * - No external dependencies beyond internal utilities

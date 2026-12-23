@@ -1,122 +1,71 @@
 import { cn } from '@utils/cn';
-import type { SVGProps } from 'react';
+import type { FC, SVGProps } from 'react';
+import {
+  getSpinnerSquares,
+  SPINNER_SIZE,
+  WAVE_DURATION,
+} from './spinner.utils';
+
+const SPINNER_SQUARES = getSpinnerSquares();
+
+/** The squares swell on the first part of the wave, then rest. */
+const WAVE_TIMING = {
+  dur: `${WAVE_DURATION}s`,
+  calcMode: 'spline',
+  keyTimes: '0; 0.3; 0.75; 1',
+  keySplines: '0.33 0 0.2 1; 0.4 0 0.6 1; 0 0 1 1',
+  repeatCount: 'indefinite',
+} as const;
 
 /**
- * Props for the Spinner component
+ * Animated grid of squares, crossed by a wave that makes them grow and light
+ * up. It echoes the square patterns of the page titles.
+ *
+ * The color comes from the text color, and the size from `className`.
+ *
+ * @example
+ * ```tsx
+ * <Spinner className="size-8 text-error" />
+ * ```
  */
-type SpinnerProps = SVGProps<SVGSVGElement> & {
-  /** Stroke width for the spinner animation circles. Defaults to 4 */
-  strokeWidth?: number;
-};
-
-/**
- * Spinner Component
- *
- * An animated SVG spinner that displays two expanding and fading circles
- * to indicate loading or processing states. Uses smooth CSS animations
- * with spline curves for natural motion.
- *
- * @component
- * @example
- * Basic usage:
- * ```tsx
- * <Spinner />
- * ```
- *
- * @example
- * Custom stroke width:
- * ```tsx
- * <Spinner strokeWidth={6} className="text-blue-500" />
- * ```
- *
- * @example
- * Custom size:
- * ```tsx
- * <Spinner className="size-8 text-error" strokeWidth={2} />
- * ```
- *
- * Features:
- * - Smooth expanding circle animation
- * - Customizable stroke width
- * - Inherits text color from parent (currentColor)
- * - Responsive sizing through className
- * - Infinite loop animation
- * - Two-phase animation with offset timing
- * - Optimized SVG with minimal DOM impact
- *
- * Animation Details:
- * - Duration: 1.8 seconds per cycle
- * - Two circles with 0.9s offset
- * - Radius expands from 1 to 20
- * - Opacity fades from 1 to 0
- * - Spline easing for natural motion
- *
- * @param props - SVG props with custom spinner options
- * @param props.className - CSS classes for styling and sizing
- * @param props.strokeWidth - Line thickness for the animated circles
- * @param props.color - SVG color (use className with text-color for easier styling)
- * @param props.width - SVG width (defaults to 44, use className for responsive sizing)
- * @param props.height - SVG height (defaults to 44, use className for responsive sizing)
- * @param props...rest - All other standard SVG element attributes
- *
- * @returns An animated SVG spinner element
- */
-export const Spinner = ({ className, strokeWidth = 4 }: SpinnerProps) => (
+export const Spinner: FC<SVGProps<SVGSVGElement>> = ({
+  className,
+  ...props
+}) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    width="44"
-    height="44"
-    viewBox="0 0 44 44"
+    width={SPINNER_SIZE}
+    height={SPINNER_SIZE}
+    viewBox={`0 0 ${SPINNER_SIZE} ${SPINNER_SIZE}`}
+    fill="none"
     stroke="currentColor"
+    strokeLinecap="square"
     role="img"
     aria-label="Spinner"
     className={cn('size-full', className)}
+    {...props}
   >
-    <g fill="none" fillRule="evenodd" strokeWidth={strokeWidth}>
-      <circle cx="22" cy="22" r="1">
+    {SPINNER_SQUARES.map(({ x, y, begin }) => (
+      /* A dot with square caps: its stroke width is the side of the square */
+      <path
+        key={`${x}-${y}`}
+        d={`M${x} ${y}h.01`}
+        strokeWidth={3}
+        strokeOpacity={0.2}
+      >
         <animate
-          attributeName="r"
-          begin="0s"
-          dur="1.8s"
-          values="1; 20"
-          calcMode="spline"
-          keyTimes="0; 1"
-          keySplines="0.165, 0.84, 0.44, 1"
-          repeatCount="indefinite"
+          attributeName="stroke-width"
+          values="3; 8.5; 3; 3"
+          begin={`${begin}s`}
+          {...WAVE_TIMING}
         />
         <animate
           attributeName="stroke-opacity"
-          begin="0s"
-          dur="1.8s"
-          values="1; 0"
-          calcMode="spline"
-          keyTimes="0; 1"
-          keySplines="0.3, 0.61, 0.355, 1"
-          repeatCount="indefinite"
+          values="0.2; 1; 0.2; 0.2"
+          begin={`${begin}s`}
+          {...WAVE_TIMING}
         />
-      </circle>
-      <circle cx="22" cy="22" r="1">
-        <animate
-          attributeName="r"
-          begin="-0.9s"
-          dur="1.8s"
-          values="1; 20"
-          calcMode="spline"
-          keyTimes="0; 1"
-          keySplines="0.165, 0.84, 0.44, 1"
-          repeatCount="indefinite"
-        />
-        <animate
-          attributeName="stroke-opacity"
-          begin="-0.9s"
-          dur="1.8s"
-          values="1; 0"
-          calcMode="spline"
-          keyTimes="0; 1"
-          keySplines="0.3, 0.61, 0.355, 1"
-          repeatCount="indefinite"
-        />
-      </circle>
-    </g>
+      </path>
+    ))}
   </svg>
 );
