@@ -1,0 +1,127 @@
+import { cn } from '@intlayer/design-system/utils';
+import type { FC, ReactNode } from 'react';
+import { Reveal } from '~/components/ProductLanding/motion';
+
+export type StoryComparisonRow = {
+  key: string;
+  topic: ReactNode;
+  intlayer: ReactNode;
+  others: ReactNode;
+  /** Info button beside the Intlayer value, opening the full explanation. */
+  detail: ReactNode;
+  /** Point where the others do better: their value gets the emphasis. */
+  isLimitation?: boolean;
+};
+
+type StoryComparisonProps = {
+  title: ReactNode;
+  headers: Pick<StoryComparisonRow, 'topic' | 'intlayer' | 'others'>;
+  rows: readonly StoryComparisonRow[];
+};
+
+/** Hairline above each row; the Intlayer column has its own frame. */
+const CELL = 'border-t border-text/10 py-3';
+const INTLAYER_CELL = 'border-x bg-card px-4 text-foreground md:px-6';
+
+/**
+ * Comparison where the Intlayer column stands out as a raised
+ * panel. Phones move the topic above its two values.
+ */
+export const StoryComparison: FC<StoryComparisonProps> = ({
+  title,
+  headers,
+  rows,
+}) => (
+  <section className="border-b border-neutral px-4 py-16 sm:px-6 md:px-12 md:py-24">
+    <Reveal>
+      <h2 className="mx-auto max-w-2xl text-center text-3xl leading-tight font-medium text-balance text-foreground md:text-4xl">
+        {title}
+      </h2>
+    </Reveal>
+
+    <Reveal className="mx-auto mt-8 max-w-4xl md:mt-12">
+      <table className="w-full table-fixed border-separate border-spacing-0 text-start text-sm leading-snug md:text-base">
+        <thead>
+          <tr className="text-sm">
+            <th
+              scope="col"
+              className="w-0 p-0 text-start font-normal text-muted-foreground md:w-[28%]"
+            >
+              <span className="max-md:sr-only">{headers.topic}</span>
+            </th>
+            <th
+              scope="col"
+              className={cn(
+                INTLAYER_CELL,
+                'rounded-t-2xl border-t border-text/10 py-3.5 text-start text-base font-bold'
+              )}
+            >
+              {headers.intlayer}
+            </th>
+            <th
+              scope="col"
+              className="ps-4 text-start text-base font-bold text-foreground md:ps-6"
+            >
+              {headers.others}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(
+            (
+              { key, topic, intlayer, others, detail, isLimitation },
+              rowIndex
+            ) => {
+              const isLast = rowIndex === rows.length - 1;
+
+              return (
+                <tr key={key}>
+                  <th
+                    scope="row"
+                    className={cn(
+                      CELL,
+                      'text-start align-top text-sm leading-6 font-normal text-muted-foreground max-md:border-0 max-md:p-0 md:pe-4'
+                    )}
+                  >
+                    <span className="max-md:sr-only">{topic}</span>
+                  </th>
+                  <td
+                    className={cn(
+                      CELL,
+                      INTLAYER_CELL,
+                      'align-top',
+                      isLimitation ? 'text-muted-foreground' : 'font-medium',
+                      isLast && 'rounded-b-2xl border-b'
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className="mb-1 block text-xs font-normal text-muted-foreground md:hidden"
+                    >
+                      {topic}
+                    </span>
+                    <span className="flex items-start justify-between gap-2">
+                      {intlayer}
+                      {detail}
+                    </span>
+                  </td>
+                  <td
+                    className={cn(
+                      CELL,
+                      'ps-4 align-top max-md:pt-8.5 md:ps-6',
+                      isLimitation
+                        ? 'font-medium text-foreground'
+                        : 'text-muted-foreground'
+                    )}
+                  >
+                    {others}
+                  </td>
+                </tr>
+              );
+            }
+          )}
+        </tbody>
+      </table>
+    </Reveal>
+  </section>
+);

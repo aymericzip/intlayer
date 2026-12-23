@@ -84,6 +84,7 @@
     "rss": "1.2.2",
     "satori": "0.67.1",
     "shiki": "4.8.2",
+    "three": "0.185.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -93,6 +94,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/rss": "0.0.32",
+    "@types/three": "0.185.0",
     "@utils/intlayer-config": "workspace:*",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
