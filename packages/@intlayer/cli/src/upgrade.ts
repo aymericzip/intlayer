@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorizePath, logger, v } from '@intlayer/config/logger';
+import { pauseConfigurationValidation } from '@intlayer/config/node';
 import {
   initIntlayer,
   migrateConfigFiles,
@@ -39,6 +40,9 @@ export const upgrade = async (
   await upgradeIntlayerPackages(root, options);
 
   await migrateConfigFiles(root, { dryRun: options?.dryRun });
+
+  // The issues left after the migration are reported by the next steps
+  pauseConfigurationValidation(false);
 
   // v9 content nodes (`nodeType`) → `$` syntax, in every workspace
   await migrateContentDeclarations(root, { dryRun: options?.dryRun });

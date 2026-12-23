@@ -5,7 +5,10 @@ import type {
   LogFunctions,
 } from '@intlayer/types/config';
 import * as Locales from '@intlayer/types/locales';
-import { buildConfigurationFields } from './buildConfigurationFields';
+import {
+  buildConfigurationFields,
+  pauseConfigurationValidation,
+} from './buildConfigurationFields';
 import { validateConfiguration } from './validateConfiguration';
 
 describe('Configuration Validation', () => {
@@ -101,6 +104,26 @@ describe('Configuration Validation', () => {
     await vi.waitFor(() => expect(errorSpy).toHaveBeenCalledTimes(3));
     expect(errorSpy.mock.calls[0]?.[0]).toContain('Invalid configuration:');
     expect(errorSpy.mock.calls[2]?.[0]).toBe(errorSpy.mock.calls[0]?.[0]);
+  });
+
+  it('reports no issue while the validation is paused', async () => {
+    const errorSpy = vi.fn();
+    const logFunctions = { error: errorSpy } as unknown as LogFunctions;
+    const localesIssue = {
+      internationalization: { locales: [] },
+    } as unknown as CustomIntlayerConfig;
+    const portIssue = {
+      editor: { port: 'not-a-number' },
+    } as unknown as CustomIntlayerConfig;
+
+    pauseConfigurationValidation(true);
+    buildConfigurationFields(localesIssue, undefined, logFunctions);
+    pauseConfigurationValidation(false);
+    buildConfigurationFields(portIssue, undefined, logFunctions);
+
+    await vi.waitFor(() => expect(errorSpy).toHaveBeenCalled());
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy.mock.calls[0]?.[0]).toContain('editor.port');
   });
 
   it('should not reject when a custom error logger throws', async () => {

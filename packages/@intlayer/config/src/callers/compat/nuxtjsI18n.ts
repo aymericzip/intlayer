@@ -7,7 +7,7 @@ import type { CallerDescriptor } from '../types';
  * explicitly from `#i18n` or auto-imported by the Nuxt module from the
  * adapter's runtime entry.
  *
- * Mirrors `compat-comming/nuxtjs-i18n/src/module.ts`.
+ * Mirrors `compat/nuxtjs-i18n/src/module.ts`.
  */
 export const NUXTJS_I18N_CALLERS: CallerDescriptor[] = [
   {

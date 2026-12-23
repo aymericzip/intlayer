@@ -471,6 +471,22 @@ const buildDictionaryFields = (
  */
 const LAST_LOGGED_ISSUES = Symbol.for('intlayer.lastLoggedConfigurationIssues');
 
+/** A global symbol for the same reason: every copy of the module reads it. */
+const IS_VALIDATION_PAUSED = Symbol.for(
+  'intlayer.isConfigurationValidationPaused'
+);
+
+type ValidationState = { [IS_VALIDATION_PAUSED]?: boolean };
+
+/**
+ * Pauses or resumes the report of the configuration issues. The commands that
+ * migrate a configuration file pause it: they load the previous configuration,
+ * and would report the very keys they are about to move.
+ */
+export const pauseConfigurationValidation = (isPaused: boolean): void => {
+  (globalThis as ValidationState)[IS_VALIDATION_PAUSED] = isPaused;
+};
+
 /** Error logger remembering the issues it printed last. */
 type IssueTrackingLogger = ((...messages: never[]) => unknown) & {
   [LAST_LOGGED_ISSUES]?: string;
@@ -488,6 +504,8 @@ const logConfigurationIssues = (
   customConfiguration: CustomIntlayerConfig,
   logFunctions?: LogFunctions
 ): void => {
+  if ((globalThis as ValidationState)[IS_VALIDATION_PAUSED]) return;
+
   const issueTracker: IssueTrackingLogger =
     logFunctions?.error ?? console.error;
   const logError = bindLogFunction(logFunctions, 'error') ?? console.error;

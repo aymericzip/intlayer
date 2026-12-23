@@ -19,7 +19,7 @@ import type { CallerDescriptor } from '../types';
  * No caller carries a build-time replacement: `TranslateService` is resolved
  * through Angular DI, not an import rename.
  *
- * Mirrors `compat-comming/ngx-translate/src/plugin/index.ts`.
+ * Mirrors `compat/ngx-translate/src/plugin/index.ts`.
  */
 const NGX_TRANSLATE_IMPORT_SOURCES = [
   '@ngx-translate/core',

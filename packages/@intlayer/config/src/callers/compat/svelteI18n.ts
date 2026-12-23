@@ -16,7 +16,7 @@ import type { CallerDescriptor } from '../types';
  * `_` and `t` are generic names, so matching requires an import from a
  * svelte-i18n module.
  *
- * Mirrors `compat-comming/svelte-i18n/src/plugin/index.ts`.
+ * Mirrors `compat/svelte-i18n/src/plugin/index.ts`.
  */
 const SVELTE_I18N_IMPORT_SOURCES = ['svelte-i18n', '@intlayer/svelte-i18n'];
 

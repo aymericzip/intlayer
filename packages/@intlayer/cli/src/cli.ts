@@ -5,6 +5,7 @@ import { setPrefix } from '@intlayer/config/logger';
 import {
   type GetConfigurationOptions,
   getConfiguration,
+  pauseConfigurationValidation,
 } from '@intlayer/config/node';
 import type { DiffMode, ListGitFilesOptions } from '@intlayer/engine/cli';
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
@@ -705,6 +706,8 @@ export const createProgram = (): Command => {
       'Do not install or register the Intlayer Prettier plugin'
     )
     .action(async (options) => {
+      // Importing the command already loads the configuration
+      pauseConfigurationValidation(true);
       const { upgrade } = await import('./upgrade');
       return upgrade(options.projectRoot, {
         dryRun: options.dryRun === true,
@@ -969,6 +972,8 @@ export const createProgram = (): Command => {
 
   applyConfigOptions(configMigrateCmd);
   configMigrateCmd.action(async (options) => {
+    // Importing the command already loads the configuration
+    pauseConfigurationValidation(true);
     const { migrateConfig } = await import('./migrateConfig');
     return migrateConfig({
       file: options.file,
