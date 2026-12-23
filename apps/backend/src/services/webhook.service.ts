@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { logger } from '@logger';
 import { Octokit } from '@octokit/rest';
+import { getProviderToken } from '@services/ci.service';
 import { dispatchCodebergWorkflow } from '@services/codeberg.service';
 import { fetchPublicHttpUrl } from '@utils/isPublicUrl';
 import type { Project } from '@/types/project.types';
@@ -112,13 +113,13 @@ export const triggerSingleWebhook = async (
 // Internal Helper Functions (equivalent to private static methods)
 
 const triggerGitPipeline = async (project: Project) => {
-  const { repository, oAuth2Access } = project;
+  const { repository } = project;
 
   if (!repository) throw new Error('No repository configured');
 
-  const token = oAuth2Access?.[0]?.accessToken?.[0]; // Get the first valid token
+  const token = await getProviderToken(project.id, repository);
 
-  if (!token) throw new Error('No valid OAuth token found');
+  if (!token) throw new Error('No repository token found');
 
   const { provider } = repository;
 
