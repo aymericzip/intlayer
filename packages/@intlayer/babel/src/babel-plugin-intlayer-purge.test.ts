@@ -17,8 +17,7 @@ import { getDictionaryFieldNames } from './pruneContext';
 
 /** A compiled translation node, as emitted by `intlayer build`. */
 const translationNode = (value: string) => ({
-  nodeType: 'translation',
-  translation: { en: value },
+  $t: { en: value },
 });
 
 /**
@@ -174,6 +173,45 @@ describe('runIntlayerPurgePipeline', () => {
     );
   });
 
+  it('never renames `$` keys and prunes escaped fields by their read name', () => {
+    writeFileSync(
+      join(fixture.dictionariesDir, 'about.json'),
+      JSON.stringify({
+        key: 'about',
+        content: {
+          $$price: translationNode('10'),
+          $$unusedPrice: translationNode('20'),
+          count: { $plural: { other: { label: 'Items' } }, $variable: 'n' },
+          title: translationNode('Title'),
+        },
+      }),
+      'utf-8'
+    );
+    writeFileSync(
+      fixture.componentFilePath,
+      `
+        import { useIntlayer } from 'react-intlayer';
+
+        export const Component = () => {
+          const { $price, count, title } = useIntlayer('about');
+          return [$price, count, title];
+        };
+      `,
+      'utf-8'
+    );
+
+    runIntlayerPurgePipeline(buildOptions(fixture));
+
+    expect(readDictionary(fixture.dictionariesDir)).toEqual({
+      key: 'about',
+      content: {
+        $$price: translationNode('10'),
+        a: { $plural: { other: { label: 'Items' } }, $variable: 'n' },
+        b: translationNode('Title'),
+      },
+    });
+  });
+
   it('keeps the import mode a later build reads from the dictionary', () => {
     const dictionaryPath = join(fixture.dictionariesDir, 'about.json');
     const dictionary = JSON.parse(readFileSync(dictionaryPath, 'utf-8'));
@@ -260,10 +298,9 @@ describe('runIntlayerPurgePipeline', () => {
     const dictionary = {
       key: 'about',
       content: {
-        nodeType: 'translation',
-        translation: {
-          en: { nodeType: 'markdown', markdown: '# About' },
-          fr: { nodeType: 'markdown', markdown: '# À propos' },
+        $t: {
+          en: { $md: '# About' },
+          fr: { $md: '# À propos' },
         },
       },
     };
@@ -472,14 +509,12 @@ describe('runIntlayerPurgePipeline with dynamic dictionaries', () => {
       qualifierTypes: ['variant'],
       content: {
         default: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: { cta: 'Start', headline: 'Default', unused: 'x' },
           },
         },
         promo: {
-          nodeType: 'translation',
-          translation: { en: { cta: 'Start', headline: 'Promo', unused: 'x' } },
+          $t: { en: { cta: 'Start', headline: 'Promo', unused: 'x' } },
         },
       },
     });
@@ -538,8 +573,7 @@ describe('runIntlayerPurgePipeline with dynamic dictionaries', () => {
   it('keeps every item field of a collection read as a list', () => {
     const fixture = createProjectFixture();
     const faqItem = (question: string) => ({
-      nodeType: 'translation',
-      translation: { en: { answer: 'Answer', question, unused: 'x' } },
+      $t: { en: { answer: 'Answer', question, unused: 'x' } },
     });
 
     writeJson(join(fixture.dictionariesDir, 'faq.json'), {

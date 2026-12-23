@@ -58,7 +58,7 @@ const CONTENT = { title: 'Hi {{name}}', body: 'Text' };
 
 /** Without a format, the file holds Intlayer nodes. */
 const INTLAYER_CONTENT = {
-  title: { nodeType: 'insertion', insertion: 'Hi {{name}}', fields: ['name'] },
+  title: { $insert: 'Hi {{name}}', $fields: ['name'] },
   body: 'Text',
 };
 
@@ -123,7 +123,7 @@ describe('extraction to message files', () => {
       filePath,
       localId: `hero::local::${filePath}`,
       componentFilePath: 'src/Hero.tsx',
-      content: { title: { nodeType: 'insertion' }, body: 'Text' },
+      content: { title: { $insert: 'Hi {{name}}' }, body: 'Text' },
     });
   });
 

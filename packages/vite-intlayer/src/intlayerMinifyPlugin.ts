@@ -40,8 +40,9 @@ import { createDirectoryPattern } from './moduleFilters';
  * `intlayer live` serves the original names. The whitespace compaction
  * and the top-level metadata strip are keyPath-neutral and always run.
  * The corresponding rename is also applied to source-file property accesses by
- * the babel rename pass inside `intlayerOptimize`.  Internal intlayer fields
- * such as `nodeType` are never renamed.
+ * the babel rename pass inside `intlayerOptimize`.  `$` keys (node keys such
+ * as `$t`, attributes such as `$variable`, escaped `$$` fields) are never
+ * renamed.
  *
  * @param intlayerConfig - Resolved intlayer configuration.
  * @param pruneContext   - Optional shared state from the prune plugin.  When

@@ -91,7 +91,7 @@ export default {
   content: {
     header: nest('app-header'),
     footer: nest("app-footer", 'links'),
-    raw: { nodeType: 'nested', nested: { dictionaryKey: 'raw-key' } },
+    raw: { $nest: 'raw-key' },
   },
 };
 `;
@@ -106,7 +106,7 @@ export default {
       {
         key: 'page',
         content: {
-          header: { nodeType: 'nested', nested: { dictionaryKey: 'header' } },
+          header: { $nest: 'header', $path: 'title' },
         },
       },
       null,
@@ -119,7 +119,7 @@ export default {
   });
 
   it('collects nested nodes in YAML', () => {
-    const text = `key: page\ncontent:\n  header:\n    nodeType: nested\n    nested:\n      dictionaryKey: 'header'\n`;
+    const text = `key: page\ncontent:\n  header:\n    $nest: 'header'\n    $path: title\n`;
 
     expect(
       spannedTexts(text, collectNestedDictionaryKeys(text, 'a.content.yml'))

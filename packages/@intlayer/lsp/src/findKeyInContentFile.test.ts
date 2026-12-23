@@ -294,9 +294,9 @@ describe('findContentFieldAtOffset — JSON', () => {
   "content": {
     "plainField": "Hello World",
     "multilingualContent": {
-      "nodeType": "translation",
-      "translation": { "en": "English", "fr": "French" }
+      "$t": { "en": "English", "fr": "French" }
     },
+    "$$price": "10",
     "nestedObj": {
       "childA": "value A",
       "childB": "value B"
@@ -338,14 +338,28 @@ describe('findContentFieldAtOffset — JSON', () => {
     });
   });
 
-  it('ignores nodeType', () => {
+  it('ignores node keys', () => {
     expect(
       findContentFieldAtOffset(
         jsonContent,
-        offsetOf(jsonContent, '"nodeType"') + 1,
+        offsetOf(jsonContent, '"$t"') + 1,
         '.json'
       )
     ).toBeNull();
+  });
+
+  it('names an escaped field as it is read', () => {
+    expect(
+      findContentFieldAtOffset(
+        jsonContent,
+        offsetOf(jsonContent, '"$$price"') + 1,
+        '.json'
+      )
+    ).toEqual({
+      dictionaryKey: 'page',
+      fieldName: '$price',
+      fieldPath: ['$price'],
+    });
   });
 
   it('ignores locale key inside translation', () => {
@@ -571,7 +585,7 @@ describe('collectJsonContentFields', () => {
       {
         key: 'home',
         content: {
-          title: { nodeType: 'translation', translation: { en: 'Title' } },
+          title: { $t: { en: 'Title' } },
           section: { label: 'Label' },
         },
         componentFilePath: 'src/Home.tsx',

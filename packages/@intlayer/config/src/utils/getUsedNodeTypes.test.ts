@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { REACT_NODE, TRANSLATION } from '@intlayer/types/nodeType';
+import {
+  ENUMERATION,
+  INSERTION,
+  MARKDOWN,
+  NESTED,
+  PLURAL,
+  REACT_NODE,
+  TRANSLATION,
+} from '@intlayer/types/nodeType';
 import { getUnusedNodeTypes, getUsedNodeTypes } from './getUsedNodeTypes';
 
 const createDictionary = (content: unknown): Dictionary =>
@@ -17,8 +25,7 @@ describe('getUsedNodeTypes', () => {
 
   it('detects a React element built in production, without `_store`', () => {
     const dictionary = createDictionary({
-      nodeType: TRANSLATION,
-      [TRANSLATION]: {
+      $t: {
         // A fragment: its symbol `type` is lost once serialized
         en: { title: { key: null, ref: null, props: { children: 'Hello' } } },
       },
@@ -32,5 +39,28 @@ describe('getUsedNodeTypes', () => {
     const dictionary = createDictionary({ key: 'value', title: 'Hello' });
 
     expect(getUnusedNodeTypes([dictionary])).toContain(REACT_NODE);
+  });
+
+  it('detects the type of every `$` node, nested ones included', () => {
+    const dictionary = createDictionary({
+      title: { $t: { en: { $insert: 'Hi {{name}}', $fields: ['name'] } } },
+      count: { $plural: { other: 'Items' }, $variable: 'count' },
+      body: { $md: '# Title', $tags: [] },
+      footer: { $nest: 'footer', $path: 'links' },
+    });
+
+    expect(getUsedNodeTypes([dictionary]).sort()).toEqual(
+      [INSERTION, MARKDOWN, NESTED, PLURAL, TRANSLATION].sort()
+    );
+    expect(getUnusedNodeTypes([dictionary])).toContain(ENUMERATION);
+  });
+
+  it('ignores the v9 `nodeType` shape and escaped `$$` fields', () => {
+    const dictionary = createDictionary({
+      title: { nodeType: 'translation', translation: { en: 'Hi' } },
+      $$price: { $$t: 'Not a node' },
+    });
+
+    expect(getUsedNodeTypes([dictionary])).toEqual([]);
   });
 });

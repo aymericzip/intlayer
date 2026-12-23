@@ -1,5 +1,10 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
-import * as NodeTypes from '@intlayer/types/nodeType';
+import {
+  getContentNodeType,
+  getNodeContent,
+  INSERTION,
+  TRANSLATION,
+} from '@intlayer/types/nodeType';
 import { generateKey } from './generateKey';
 
 /** Text of a content field in `locale`, through insertion and translation nodes. */
@@ -10,14 +15,14 @@ const getFieldText = (
   if (typeof field === 'string') return field;
   if (typeof field !== 'object' || field === null) return undefined;
 
-  const node = field as Record<string, unknown>;
+  const nodeType = getContentNodeType(field);
 
-  if (node.nodeType === NodeTypes.INSERTION)
-    return getFieldText(node[NodeTypes.INSERTION], locale);
+  if (nodeType === INSERTION)
+    return getFieldText(getNodeContent(field, INSERTION), locale);
 
-  if (node.nodeType !== NodeTypes.TRANSLATION || !locale) return undefined;
+  if (nodeType !== TRANSLATION || !locale) return undefined;
 
-  const translations = node[NodeTypes.TRANSLATION] as
+  const translations = getNodeContent(field, TRANSLATION) as
     | Record<string, unknown>
     | undefined;
 

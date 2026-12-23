@@ -3,6 +3,11 @@ import { createRequire } from 'node:module';
 import { dirname, extname, join, resolve } from 'node:path';
 import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import type { CallerVariableBinding, MessageUsage } from '@intlayer/lsp/utils';
+import {
+  escapeFieldKey,
+  getContentNodeType,
+  getNodeContent,
+} from '@intlayer/types/nodeType';
 
 /**
  * Project-wide dictionary usage, shared by the `no-unused-content` rule.
@@ -899,10 +904,10 @@ const contentDeclaresFieldPath = (
   if (content === null || typeof content !== 'object') return false;
 
   const record = content as Record<string, unknown>;
-  const nodeType = record['nodeType'];
+  const nodeType = getContentNodeType(record);
 
-  if (typeof nodeType === 'string') {
-    const payload = record[nodeType];
+  if (nodeType) {
+    const payload = getNodeContent(record, nodeType);
 
     return (
       payload !== null &&
@@ -917,10 +922,14 @@ const contentDeclaresFieldPath = (
 
   const [segment, ...remainingPath] = fieldPath;
 
+  if (segment === undefined) return false;
+
+  // A field starting with `$` is declared escaped (`$price` → `$$price`)
+  const segmentKey = escapeFieldKey(segment);
+
   return (
-    segment !== undefined &&
-    Object.hasOwn(record, segment) &&
-    contentDeclaresFieldPath(record[segment], remainingPath)
+    Object.hasOwn(record, segmentKey) &&
+    contentDeclaresFieldPath(record[segmentKey], remainingPath)
   );
 };
 

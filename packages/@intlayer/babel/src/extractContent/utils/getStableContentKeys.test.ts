@@ -28,14 +28,13 @@ describe('getStableContentKeys', () => {
 
   it('reads the source text through insertion and translation nodes', () => {
     const translation = {
-      nodeType: 'translation',
-      translation: { en: 'Hello {{name}}', fr: 'Bonjour {{name}}' },
+      $t: { en: 'Hello {{name}}', fr: 'Bonjour {{name}}' },
     };
 
     expect(
       getRenamedKeys({ helloName: 'Hello {{name}}' }, [
         createDictionary({
-          greeting: { nodeType: 'insertion', insertion: translation },
+          greeting: { $insert: translation },
         }),
       ])
     ).toEqual({ helloName: 'greeting' });

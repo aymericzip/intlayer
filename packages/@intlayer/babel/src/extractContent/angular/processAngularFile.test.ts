@@ -308,8 +308,7 @@ export class SecondComponent { content = useIntlayer('second'); }
             key: 'card',
             content: {
               saveChanges: {
-                nodeType: 'translation',
-                translation: { en: 'Save all the changes' },
+                $t: { en: 'Save all the changes' },
               },
             },
           },

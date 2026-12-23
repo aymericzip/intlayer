@@ -1,5 +1,6 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
 import {
+  getContentNodeType,
   PLUGIN_NODE_TYPES,
   PREACT_NODE,
   REACT_NODE,
@@ -14,9 +15,7 @@ export type PluginNodeType = (typeof PLUGIN_NODE_TYPES)[number];
  * fields are not required, a production build writes elements without them.
  */
 const isReactLikeElement = (obj: Record<string, unknown>): boolean =>
-  typeof obj.props !== 'undefined' &&
-  'key' in obj &&
-  typeof obj.nodeType === 'undefined';
+  typeof obj.props !== 'undefined' && 'key' in obj;
 
 /**
  * Detect whether a plain object looks like a serialized Solid element.
@@ -26,10 +25,9 @@ const isReactLikeElement = (obj: Record<string, unknown>): boolean =>
 const isSolidLikeElement = (obj: Record<string, unknown>): boolean =>
   typeof obj.props !== 'undefined' &&
   typeof obj._store === 'undefined' &&
-  typeof obj.nodeType === 'undefined' &&
   'type' in obj;
 
-/** Recursively collect every `nodeType` string found in a value. */
+/** Recursively collect the type of every content node found in a value. */
 const collectNodeTypes = (value: unknown, result: Set<string>): void => {
   if (!value || typeof value !== 'object') return;
 
@@ -40,8 +38,10 @@ const collectNodeTypes = (value: unknown, result: Set<string>): void => {
 
   const obj = value as Record<string, unknown>;
 
-  if (typeof obj.nodeType === 'string') {
-    result.add(obj.nodeType);
+  const nodeType = getContentNodeType(obj);
+
+  if (nodeType) {
+    result.add(nodeType);
   } else if (isReactLikeElement(obj)) {
     // Serialized React / Preact JSX element — both use { key, props }
     result.add(REACT_NODE);

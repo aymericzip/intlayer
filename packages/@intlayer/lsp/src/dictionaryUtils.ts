@@ -1,31 +1,27 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
+import {
+  type ContentNodeType,
+  escapeFieldKey,
+  getContentNodeType,
+  getNodeContent,
+  isEscapedFieldKey,
+  NODE_KEY_PREFIX,
+  unescapeFieldKey,
+} from '@intlayer/types/nodeType';
 
 type ContentObj = Record<string, unknown>;
 
 const LOCALE_PATTERN = /^[a-z]{2}(-[A-Z]{2})?$/;
-const META_KEYS: ReadonlySet<string> = new Set([
-  'nodeType',
-  'translation',
-  'enumeration',
-  'condition',
-  'plural',
-  'insertion',
-  'nested',
-  'markdown',
-  'html',
-  'file',
-  'composite',
-  'dictionaryKey',
-]);
 
-const isTypedNode = (val: unknown): val is ContentObj =>
-  typeof val === 'object' &&
-  val !== null &&
-  typeof (val as ContentObj)['nodeType'] === 'string';
+/** Whether a content key belongs to the `$` syntax (node key, attribute). */
+const isSyntaxKey = (key: string): boolean =>
+  key.startsWith(NODE_KEY_PREFIX) && !isEscapedFieldKey(key);
 
-const getTypedNodeSummary = (node: ContentObj): string => {
-  const nodeType = node['nodeType'] as string;
-  const inner = node[nodeType];
+const getTypedNodeSummary = (
+  node: ContentObj,
+  nodeType: ContentNodeType
+): string => {
+  const inner = getNodeContent(node, nodeType);
 
   if (inner && typeof inner === 'object') {
     const map = inner as Record<string, unknown>;
@@ -61,30 +57,36 @@ export const formatFieldValue = (value: unknown): string => {
   if (typeof value === 'object') {
     const obj = value as ContentObj;
 
-    if (isTypedNode(obj)) return getTypedNodeSummary(obj);
-    const fields = Object.keys(obj).filter(
-      (key) => !META_KEYS.has(key) && !LOCALE_PATTERN.test(key)
-    );
+    const nodeType = getContentNodeType(obj);
+
+    if (nodeType) return getTypedNodeSummary(obj, nodeType);
+    const fields = Object.keys(obj)
+      .filter(isNavigableField)
+      .map(unescapeFieldKey);
     return fields.length > 0 ? `{ ${fields.slice(0, 8).join(', ')} }` : '{}';
   }
   return JSON.stringify(value);
 };
 
+/** Value at a field path, the path naming fields as read (`$price`). */
 export const getFieldByPath = (content: unknown, path: string[]): unknown => {
   let current = content;
   for (const key of path) {
     if (current === null || typeof current !== 'object') return undefined;
-    current = (current as ContentObj)[key];
+    current = (current as ContentObj)[escapeFieldKey(key)];
   }
   return current;
 };
 
 const isNavigableField = (key: string): boolean =>
-  !META_KEYS.has(key) && !LOCALE_PATTERN.test(key);
+  !isSyntaxKey(key) && !LOCALE_PATTERN.test(key);
 
+/** Field names of a content, as read (`$$price` → `$price`). */
 export const getTopLevelFields = (content: unknown): string[] => {
   if (!content || typeof content !== 'object') return [];
-  return Object.keys(content as ContentObj).filter(isNavigableField);
+  return Object.keys(content as ContentObj)
+    .filter(isNavigableField)
+    .map(unescapeFieldKey);
 };
 
 export const getFieldsAtPath = (content: unknown, path: string[]): string[] => {
@@ -92,8 +94,10 @@ export const getFieldsAtPath = (content: unknown, path: string[]): string[] => {
 
   if (!value || typeof value !== 'object') return [];
 
-  if (isTypedNode(value as ContentObj)) return [];
-  return Object.keys(value as ContentObj).filter(isNavigableField);
+  if (getContentNodeType(value)) return [];
+  return Object.keys(value as ContentObj)
+    .filter(isNavigableField)
+    .map(unescapeFieldKey);
 };
 
 export const formatDictionaryHover = (

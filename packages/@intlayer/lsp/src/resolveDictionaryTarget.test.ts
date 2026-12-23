@@ -42,7 +42,7 @@ describe('findContentPath', () => {
 
   it('reads through translation nodes', () => {
     const content = {
-      title: { nodeType: 'translation', translation: { en: { short: 'x' } } },
+      title: { $t: { en: { short: 'x' } } },
     };
 
     expect(findContentPath(content, ['title', 'short'])).toEqual([

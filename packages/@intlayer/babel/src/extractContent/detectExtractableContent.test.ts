@@ -117,7 +117,7 @@ describe('mergeWithExistingMultilingualDictionary without pruning', () => {
       {
         key: 'home',
         content: {
-          kept: { nodeType: 'translation', translation: { en: 'Kept' } },
+          kept: { $t: { en: 'Kept' } },
         },
       } as never,
       'en',
@@ -228,8 +228,8 @@ describe('pruning merge with kept fields', () => {
       {
         key: 'home',
         content: {
-          read: { nodeType: 'translation', translation: { en: 'Read' } },
-          stale: { nodeType: 'translation', translation: { en: 'Stale' } },
+          read: { $t: { en: 'Read' } },
+          stale: { $t: { en: 'Stale' } },
         },
       } as never,
       'en',

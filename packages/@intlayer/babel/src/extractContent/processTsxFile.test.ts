@@ -1023,7 +1023,7 @@ describe('processTsxFile – stable field names', () => {
           content: Object.fromEntries(
             Object.entries(component).map(([key, text]) => [
               key,
-              { nodeType: 'translation', translation: { en: text } },
+              { $t: { en: text } },
             ])
           ),
         } as unknown as Dictionary,

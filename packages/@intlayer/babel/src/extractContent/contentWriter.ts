@@ -27,7 +27,14 @@ import type {
   DictionaryFormat,
   DictionaryKey,
 } from '@intlayer/types/dictionary';
-import * as NodeTypes from '@intlayer/types/nodeType';
+import {
+  formatNodeType,
+  getNodeContent,
+  INSERTION,
+  isNodeOfType,
+  TRANSLATION,
+  type TypedNodeModel,
+} from '@intlayer/types/nodeType';
 import { resolveContentFilePaths } from './utils/extractDictionaryInfo';
 import {
   getReadFieldsByDictionary,
@@ -51,13 +58,11 @@ const getInsertionFields = (template: string): string[] => {
   return [...fields];
 };
 
-/**
- * Translation node structure used in dictionaries
- */
-type TranslationNode = {
-  nodeType: 'translation';
-  translation: Record<string, string>;
-};
+/** Translation node structure used in dictionaries (`{ $t: { en, fr } }`). */
+type TranslationNode = TypedNodeModel<
+  typeof TRANSLATION,
+  Record<string, string>
+>;
 
 /** Extraction wraps messages containing variables in insertion nodes. */
 type DictionaryContentMap<Message = TranslationNode> = Record<
@@ -135,14 +140,12 @@ const unwrapExtractedInsertionNodes = (
   let unwrappedContent: Record<string, unknown> | undefined;
 
   for (const key in extractedContent) {
-    const node = content[key] as
-      | { nodeType?: string; [NodeTypes.INSERTION]?: unknown }
-      | undefined;
+    const node = content[key];
 
-    if (node?.nodeType !== NodeTypes.INSERTION) continue;
+    if (!isNodeOfType(node, INSERTION)) continue;
 
     unwrappedContent ??= { ...content };
-    unwrappedContent[key] = node[NodeTypes.INSERTION];
+    unwrappedContent[key] = getNodeContent(node, INSERTION);
   }
 
   return unwrappedContent
@@ -195,12 +198,10 @@ export const mergeWithExistingMultilingualDictionary = (
     const rawValue = extractedContent[key];
     if (typeof rawValue === 'string' && hasInsertionVars(rawValue)) {
       const node = finalContent[key];
-      if (node && node.nodeType === NodeTypes.TRANSLATION) {
-        finalContent[key] = {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: node,
+      if (isNodeOfType(node, TRANSLATION)) {
+        finalContent[key] = formatNodeType(INSERTION, node as TranslationNode, {
           fields: getInsertionFields(rawValue),
-        };
+        });
       }
     }
   }
@@ -253,11 +254,9 @@ export const mergeWithExistingPerLocaleDictionary = (
     if (typeof rawValue === 'string' && hasInsertionVars(rawValue)) {
       const currentVal = finalContent[key];
       if (typeof currentVal === 'string') {
-        finalContent[key] = {
-          nodeType: NodeTypes.INSERTION,
-          [NodeTypes.INSERTION]: currentVal,
+        finalContent[key] = formatNodeType(INSERTION, currentVal, {
           fields: getInsertionFields(rawValue),
-        };
+        });
       }
     }
   }

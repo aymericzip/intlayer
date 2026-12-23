@@ -28,8 +28,7 @@ const STATIC_DICTIONARY_PATH = `${DICTIONARIES_DIR}/about.json`;
 
 /** A compiled translation node, as emitted by `intlayer build`. */
 const translationNode = (value: string) => ({
-  nodeType: 'translation',
-  translation: { en: value },
+  $t: { en: value },
 });
 
 /** The compiled dictionary the plugins receive, before any optimization. */

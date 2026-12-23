@@ -9,8 +9,7 @@ import {
 } from './contentPreview';
 
 const translation = (values: Record<string, unknown>) => ({
-  nodeType: 'translation',
-  translation: values,
+  $t: values,
 });
 
 describe('resolveIntlayerNode', () => {
@@ -24,24 +23,18 @@ describe('resolveIntlayerNode', () => {
 
   it('keeps branch maps and unwraps wrapper nodes', () => {
     const node = {
-      nodeType: 'enumeration',
-      enumeration: { '0': translation({ en: 'none' }), fallback: 'many' },
+      $enu: { '0': translation({ en: 'none' }), fallback: 'many' },
     };
 
     expect(resolveIntlayerNode(node, 'en')).toEqual({
       '0': 'none',
       fallback: 'many',
     });
-    expect(
-      resolveIntlayerNode({ nodeType: 'markdown', markdown: '# Title' }, 'en')
-    ).toBe('# Title');
+    expect(resolveIntlayerNode({ $md: '# Title' }, 'en')).toBe('# Title');
   });
 
   it('resolves nest() through the given resolver, else shows the reference', () => {
-    const node = {
-      nodeType: 'nested',
-      nested: { dictionaryKey: 'shared', path: 'cta' },
-    };
+    const node = { $nest: 'shared', $path: 'cta' };
 
     expect(resolveIntlayerNode(node, 'en')).toBe('shared.cta');
     expect(
@@ -114,8 +107,8 @@ describe('helpers', () => {
   it('collects the dictionaries nest() nodes point at', () => {
     expect(
       collectNestedNodeDictionaryKeys({
-        a: { nodeType: 'nested', nested: { dictionaryKey: 'shared' } },
-        b: [{ nodeType: 'nested', nested: { dictionaryKey: 'footer' } }],
+        a: { $nest: 'shared' },
+        b: [{ $nest: 'footer' }],
       })
     ).toEqual(['shared', 'footer']);
   });

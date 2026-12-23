@@ -94,8 +94,7 @@ describe('prettier-plugin-intlayer', () => {
   "key": "app",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": { "fr": "Bonjour", "es": "Hola", "en": "Hello" }
+      "$t": { "fr": "Bonjour", "es": "Hola", "en": "Hello" }
     }
   }
 }
@@ -105,8 +104,7 @@ describe('prettier-plugin-intlayer', () => {
   "key": "app",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": { "en": "Hello", "es": "Hola", "fr": "Bonjour" }
+      "$t": { "en": "Hello", "es": "Hola", "fr": "Bonjour" }
     }
   }
 }
@@ -144,17 +142,26 @@ describe('prettier-plugin-intlayer', () => {
 
   it('sorts serialized plural and enumeration nodes', async () => {
     const source = `{
-  "a": { "nodeType": "plural", "plural": { "other": "x", "one": "y" } },
-  "b": { "nodeType": "enumeration", "enumeration": { "fallback": "x", "1": "y", "0": "z" } }
+  "a": { "$plural": { "other": "x", "one": "y" } },
+  "b": { "$enu": { "fallback": "x", "1": "y", "0": "z" } }
 }
 `;
 
     expect(await formatWithPlugin(source, 'json')).toBe(`{
-  "a": { "nodeType": "plural", "plural": { "one": "y", "other": "x" } },
-  "b": {
-    "nodeType": "enumeration",
-    "enumeration": { "0": "z", "1": "y", "fallback": "x" }
-  }
+  "a": { "$plural": { "one": "y", "other": "x" } },
+  "b": { "$enu": { "0": "z", "1": "y", "fallback": "x" } }
+}
+`);
+  });
+
+  it('keeps the attributes of a serialized node in place', async () => {
+    const source = `{
+  "count": { "$plural": { "other": "x", "one": "y" }, "$variable": "n" }
+}
+`;
+
+    expect(await formatWithPlugin(source, 'json')).toBe(`{
+  "count": { "$plural": { "one": "y", "other": "x" }, "$variable": "n" }
 }
 `);
   });
@@ -282,7 +289,7 @@ export default content;
       const jsonSource = `{
   "key": "app",
   "content": {
-    "b": { "nodeType": "translation", "translation": { "fr": "x", "en": "y" } },
+    "b": { "$t": { "fr": "x", "en": "y" } },
     "a": "z"
   }
 }
@@ -293,7 +300,7 @@ export default content;
   "key": "app",
   "content": {
     "a": "z",
-    "b": { "nodeType": "translation", "translation": { "en": "y", "fr": "x" } }
+    "b": { "$t": { "en": "y", "fr": "x" } }
   }
 }
 `);
@@ -368,8 +375,8 @@ export default content;
       const jsonSource = `{
   "key": "demo",
   "content": {
-    "nextjs": { "nodeType": "translation", "translation": { "en": "Next.js", "fr": "Next.js" } },
-    "title": { "nodeType": "translation", "translation": { "fr": "Bonjour", "en": "Hello" } }
+    "nextjs": { "$t": { "en": "Next.js", "fr": "Next.js" } },
+    "title": { "$t": { "fr": "Bonjour", "en": "Hello" } }
   }
 }
 `;
@@ -378,10 +385,7 @@ export default content;
   "key": "demo",
   "content": {
     "nextjs": "Next.js",
-    "title": {
-      "nodeType": "translation",
-      "translation": { "en": "Hello", "fr": "Bonjour" }
-    }
+    "title": { "$t": { "en": "Hello", "fr": "Bonjour" } }
   }
 }
 `);

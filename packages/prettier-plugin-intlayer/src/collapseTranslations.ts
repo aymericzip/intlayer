@@ -1,3 +1,4 @@
+import { getNodeKey, TRANSLATION } from '@intlayer/types/nodeType';
 import {
   type AstNode,
   getHelperCallContent,
@@ -8,7 +9,9 @@ import {
 } from './sortContentNodes';
 
 /** Fields of a serialized translation node that may be collapsed. */
-const SERIALIZED_TRANSLATION_FIELDS = new Set(['nodeType', 'translation']);
+const SERIALIZED_TRANSLATION_FIELDS = new Set<string>([
+  getNodeKey(TRANSLATION),
+]);
 
 /** Start / end offsets, from Babel (`start`/`end`) or ESTree (`range`). */
 const getNodeBounds = (node: AstNode): [number, number] | undefined => {
@@ -60,14 +63,14 @@ const replaceNodeInPlace = (target: AstNode, replacement: AstNode): void => {
 
 /**
  * The node to collapse and the literal replacing it: a `t({...})` call, or a
- * serialized `{ nodeType: 'translation', translation: {...} }` object.
+ * serialized `{ $t: {...} }` object.
  */
 const getCollapsibleTranslation = (node: AstNode): AstNode | undefined => {
   const helperContent = getHelperCallContent(node);
 
   if (helperContent) {
     const isPlainCall =
-      helperContent.nodeType === 'translation' &&
+      helperContent.nodeType === TRANSLATION &&
       (node.arguments as unknown[]).length === 1 &&
       !node.typeArguments &&
       !node.typeParameters;
@@ -79,7 +82,7 @@ const getCollapsibleTranslation = (node: AstNode): AstNode | undefined => {
 
   const serializedContent = getSerializedNodeContent(node);
 
-  if (serializedContent?.nodeType !== 'translation') return undefined;
+  if (serializedContent?.nodeType !== TRANSLATION) return undefined;
 
   const hasOnlyTranslationFields = (node.properties as unknown[]).every(
     (property) =>

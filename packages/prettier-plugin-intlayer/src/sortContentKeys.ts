@@ -1,3 +1,4 @@
+import { isNodeKey } from '@intlayer/types/nodeType';
 import { orderAlphabetically } from './keyOrderings';
 import {
   type AstNode,
@@ -81,11 +82,11 @@ const sortContentValue = (value: unknown): void => {
 
   if (!isObjectExpression(value)) return;
 
-  // An unknown serialized node (`{ nodeType: 'condition', … }`) is not a plain
-  // content object: its fields are not reordered.
+  // An unknown serialized node (`{ $cond: … }`) is not a plain content
+  // object: its fields are not reordered.
   const isSerializedNode = (value.properties as unknown[]).some(
     (property) =>
-      isPlainProperty(property) && getStaticKeyName(property) === 'nodeType'
+      isPlainProperty(property) && isNodeKey(getStaticKeyName(property) ?? '')
   );
 
   if (!isSerializedNode) sortObjectProperties(value, orderAlphabetically);

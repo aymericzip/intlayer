@@ -16,6 +16,16 @@ import type { NestedFieldReferences } from '@intlayer/core/dictionaryManipulator
 import { formatPath } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import {
+  getContentNodeType,
+  getNodeContent,
+  isNodeOfType,
+  NODE_KEY_PREFIX,
+  setNodeContent,
+  TRANSLATION,
+  type TypedNodeModel,
+  unescapeFieldKey,
+} from '@intlayer/types/nodeType';
+import {
   buildNestedRenameMapFromDictionary,
   getNestedRenameEntryAtPath,
 } from './babel-plugin-intlayer-field-rename';
@@ -186,10 +196,10 @@ export const getSharedPruneContext = (baseDir: string): PruneContext | null =>
 
 // ── Dictionary JSON types ─────────────────────────────────────────────────────
 
-type TranslationNode = {
-  nodeType: 'translation';
-  translation: Record<string, unknown>;
-};
+type TranslationNode = TypedNodeModel<
+  typeof TRANSLATION,
+  Record<string, unknown>
+>;
 
 /** Compiled dictionary JSON: static (every locale) or per-locale dynamic. */
 export type CompiledDictionaryJson = {
@@ -202,10 +212,8 @@ export type CompiledDictionaryJson = {
 // ── Type guards ───────────────────────────────────────────────────────────────
 
 const isTranslationNode = (value: unknown): value is TranslationNode =>
-  typeof value === 'object' &&
-  value !== null &&
-  (value as Record<string, unknown>).nodeType === 'translation' &&
-  typeof (value as Record<string, unknown>).translation === 'object';
+  isNodeOfType(value, TRANSLATION) &&
+  typeof getNodeContent(value, TRANSLATION) === 'object';
 
 const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -259,15 +267,19 @@ const pruneQualifiedGroupContent = (
   };
 };
 
-/** Returns a copy of `record` keeping only the keys listed in `usedFieldNames`. */
+/**
+ * Returns a copy of `record` keeping only the fields listed in
+ * `usedFieldNames`. An escaped key is matched by the name source code reads
+ * (`$$price` is kept when `$price` is used).
+ */
 const filterRecordByUsedFields = (
   record: Record<string, unknown>,
   usedFieldNames: Set<string>
 ): Record<string, unknown> => {
   const filteredRecord: Record<string, unknown> = {};
-  for (const [fieldName, fieldValue] of Object.entries(record)) {
-    if (usedFieldNames.has(fieldName)) {
-      filteredRecord[fieldName] = fieldValue;
+  for (const [fieldKey, fieldValue] of Object.entries(record)) {
+    if (usedFieldNames.has(unescapeFieldKey(fieldKey))) {
+      filteredRecord[fieldKey] = fieldValue;
     }
   }
   return filteredRecord;
@@ -284,14 +296,13 @@ const pruneStaticDictionaryContent = (
 ): PruneResult => {
   const { content } = dictionary;
 
-  // Shape A: { nodeType: "translation", translation: { en: { f1, f2 } } }
+  // Shape A: { $t: { en: { f1, f2 } } }
   if (isTranslationNode(content)) {
-    const firstLocaleValue = Object.values(content.translation)[0];
+    const translations = getNodeContent(content, TRANSLATION);
+    const firstLocaleValue = Object.values(translations)[0];
     if (isPlainRecord(firstLocaleValue)) {
       const prunedTranslation: Record<string, unknown> = {};
-      for (const [locale, localeContent] of Object.entries(
-        content.translation
-      )) {
+      for (const [locale, localeContent] of Object.entries(translations)) {
         prunedTranslation[locale] = isPlainRecord(localeContent)
           ? filterRecordByUsedFields(localeContent, usedFieldNames)
           : localeContent;
@@ -299,15 +310,15 @@ const pruneStaticDictionaryContent = (
       return {
         prunedDictionary: {
           ...dictionary,
-          content: { ...content, translation: prunedTranslation },
+          content: setNodeContent(content, TRANSLATION, prunedTranslation),
         },
         wasRecognised: true,
       };
     }
   }
 
-  // Shape B: { field1: { nodeType: "translation", … }, field2: { … } }
-  if (isPlainRecord(content) && !isTranslationNode(content)) {
+  // Shape B: { field1: { $t: … }, field2: { … } }
+  if (isPlainRecord(content) && !getContentNodeType(content)) {
     return {
       prunedDictionary: {
         ...dictionary,
@@ -345,8 +356,9 @@ const pruneDynamicDictionaryContent = (
 
 /**
  * Recursively renames user-defined content fields using `renameMap` (mirrors
- * `buildNestedRenameMapFromContent`): arrays are transparent, and the keys of
- * a translation node (`nodeType`, `translation`, locales) are never renamed.
+ * `buildNestedRenameMapFromContent`): arrays are transparent, the keys of a
+ * content node (`$t`, `$variable`…) and the locales of a translation are never
+ * renamed, and other nodes are kept whole.
  */
 const renameContentRecursively = (
   value: unknown,
@@ -360,30 +372,34 @@ const renameContentRecursively = (
   if (!value || typeof value !== 'object') return value;
 
   const record = value as Record<string, unknown>;
+  const nodeType = getContentNodeType(record);
 
   // Translation node: recurse into each locale value with the same map.
-  if (
-    typeof record.nodeType === 'string' &&
-    record.translation &&
-    typeof record.translation === 'object' &&
-    !Array.isArray(record.translation)
-  ) {
+  if (nodeType === TRANSLATION) {
+    const translations = getNodeContent(record, TRANSLATION);
+
+    if (!isPlainRecord(translations)) return record;
+
     const renamedTranslation: Record<string, unknown> = {};
-    for (const [locale, localeValue] of Object.entries(
-      record.translation as Record<string, unknown>
-    )) {
+    for (const [locale, localeValue] of Object.entries(translations)) {
       renamedTranslation[locale] = renameContentRecursively(
         localeValue,
         renameMap
       );
     }
-    return { ...record, translation: renamedTranslation };
+    return setNodeContent(record, TRANSLATION, renamedTranslation);
   }
 
-  // User-defined record: rename keys and recurse into values.
+  // Other content nodes are leaves of the rename map: keep them whole.
+  if (nodeType) return record;
+
+  // User-defined record: rename keys and recurse into values. A `$` key (an
+  // escaped field, or a node key misplaced next to fields) keeps its name.
   const result: Record<string, unknown> = {};
   for (const [key, val] of Object.entries(record)) {
-    const renameEntry = renameMap.get(key);
+    const renameEntry = key.startsWith(NODE_KEY_PREFIX)
+      ? undefined
+      : renameMap.get(key);
     if (renameEntry) {
       result[renameEntry.shortName] = renameContentRecursively(
         val,
@@ -651,7 +667,7 @@ export type DictionaryPurgeResult =
  * reads, according to the usage recorded in `pruneContext` (see
  * {@link analyzeProjectFieldUsage}). Pure: the input is not mutated.
  *
- * @param dictionaryKind - `static` for `{ translation: { [locale]: … } }`
+ * @param dictionaryKind - `static` for `{ $t: { [locale]: … } }`
  *   dictionaries, `dynamic` for a per-locale chunk.
  */
 export const purgeCompiledDictionary = (

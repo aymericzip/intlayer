@@ -91,8 +91,7 @@ describe('buildNestedRenameMapFromContent', () => {
 
   it('descends into translation nodes', () => {
     const content = {
-      nodeType: 'translation',
-      translation: {
+      $t: {
         en: { title: 'Hello', body: 'Text' },
         fr: { title: 'Bonjour', body: 'Texte' },
       },
@@ -138,7 +137,7 @@ describe('buildNestedRenameMapFromContent', () => {
   });
 
   it('returns an empty map for non-translation runtime nodes', () => {
-    const content = { nodeType: 'enumeration', data: {} };
+    const content = { $enu: { '1': { title: 'One' } } };
     expect(buildNestedRenameMapFromContent(content)).toEqual(new Map());
   });
 
@@ -149,8 +148,7 @@ describe('buildNestedRenameMapFromContent', () => {
     // Building children for enumeration values would desynchronise the two
     // sides, so enumeration nodes must yield an empty map.
     const content = {
-      nodeType: 'enumeration',
-      enumeration: {
+      $enu: {
         '1': { title: 'One item' },
         '>1': { title: 'Many items' },
       },
@@ -158,15 +156,21 @@ describe('buildNestedRenameMapFromContent', () => {
     expect(buildNestedRenameMapFromContent(content).size).toBe(0);
   });
 
-  it('treats any object with nodeType as a runtime node and returns empty map', () => {
-    // Any object with a `nodeType` string field is considered an intlayer
-    // runtime node. Unknown runtime nodes (neither translation nor other
-    // handled types) return an empty map — nothing is renamed.
-    const content = { nodeType: 'custom', title: 'Hello' };
-    const map = buildNestedRenameMapFromContent(content);
-    expect(map.has('nodeType')).toBe(false);
-    expect(map.has('title')).toBe(false);
-    expect(map.size).toBe(0);
+  it('treats any object holding a node key as a runtime node', () => {
+    // Attributes (`$variable`) are never renamed, nor the cases of the node.
+    const content = { $plural: { other: { title: 'Items' } }, $variable: 'n' };
+    expect(buildNestedRenameMapFromContent(content).size).toBe(0);
+  });
+
+  it('never renames `$` keys of a record, escaped fields included', () => {
+    const map = buildNestedRenameMapFromContent({
+      $$price: { amount: '10' },
+      title: 'Hello',
+    });
+
+    expect(map.has('$$price')).toBe(false);
+    expect(map.has('$price')).toBe(false);
+    expect(map.get('title')?.shortName).toBe('a');
   });
 });
 
@@ -174,8 +178,7 @@ describe('buildNestedRenameMapFromContent', () => {
 
 describe('buildNestedRenameMapFromDictionary', () => {
   const translation = (value: Record<string, unknown>) => ({
-    nodeType: 'translation',
-    translation: { en: value },
+    $t: { en: value },
   });
 
   it('builds the map of a plain dictionary from its content', () => {

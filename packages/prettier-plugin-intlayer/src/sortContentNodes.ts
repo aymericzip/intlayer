@@ -1,4 +1,11 @@
 import {
+  ENUMERATION,
+  getNodeTypeOfKey,
+  PLURAL,
+  SELECT,
+  TRANSLATION,
+} from '@intlayer/types/nodeType';
+import {
   createLocaleOrdering,
   type KeyOrdering,
   orderEnumerationConditions,
@@ -16,14 +23,18 @@ export type AstNode = {
 };
 
 /** Content node types whose keys get sorted. */
-type SortedNodeType = 'translation' | 'plural' | 'enumeration' | 'select';
+type SortedNodeType =
+  | typeof TRANSLATION
+  | typeof PLURAL
+  | typeof ENUMERATION
+  | typeof SELECT;
 
 /** Helper function name → content node type it declares. */
 const NODE_TYPE_BY_FUNCTION_NAME: Record<string, SortedNodeType> = {
-  t: 'translation',
-  plural: 'plural',
-  enu: 'enumeration',
-  select: 'select',
+  t: TRANSLATION,
+  plural: PLURAL,
+  enu: ENUMERATION,
+  select: SELECT,
 };
 
 const SORTED_NODE_TYPES = new Set<string>(
@@ -151,7 +162,7 @@ export const getHelperCallContent = (
 };
 
 /**
- * `{ nodeType: 'plural', plural: {...} }`, the serialized form used by
+ * `{ $plural: {...}, $variable: 'n' }`, the serialized form used by
  * `.content.json` files and the CMS.
  */
 export const getSerializedNodeContent = (
@@ -159,18 +170,22 @@ export const getSerializedNodeContent = (
 ): { nodeType: SortedNodeType; content: AstNode } | undefined => {
   if (!isObjectExpression(node)) return undefined;
 
-  const properties = (node.properties as unknown[]).filter(isPlainProperty);
-  const findPropertyValue = (name: string): unknown =>
-    properties.find((property) => getStaticKeyName(property) === name)?.value;
-  const nodeType = getStringLiteralValue(findPropertyValue('nodeType'));
+  for (const property of node.properties as unknown[]) {
+    if (!isPlainProperty(property)) continue;
 
-  if (!nodeType || !SORTED_NODE_TYPES.has(nodeType)) return undefined;
+    const keyName = getStaticKeyName(property);
+    const nodeType =
+      keyName === undefined ? undefined : getNodeTypeOfKey(keyName);
 
-  const content = findPropertyValue(nodeType);
+    if (!nodeType) continue;
+    if (!SORTED_NODE_TYPES.has(nodeType)) return undefined;
 
-  return isObjectExpression(content)
-    ? { nodeType: nodeType as SortedNodeType, content }
-    : undefined;
+    return isObjectExpression(property.value)
+      ? { nodeType: nodeType as SortedNodeType, content: property.value }
+      : undefined;
+  }
+
+  return undefined;
 };
 
 /**

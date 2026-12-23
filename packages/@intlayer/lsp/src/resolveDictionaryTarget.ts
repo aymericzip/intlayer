@@ -1,3 +1,9 @@
+import {
+  escapeFieldKey,
+  getNodeContent,
+  isNodeOfType,
+  TRANSLATION,
+} from '@intlayer/types/nodeType';
 import { getLibraryRootDictionaryKey } from './callerMatching';
 
 /** A dictionary and the path of a field inside its content. */
@@ -67,13 +73,9 @@ export type DictionaryLoader<TDictionary> = (
 
 /** Unwrap an intlayer translation node down to one locale's value. */
 const unwrapTranslationNode = (node: unknown): unknown => {
-  if (!node || typeof node !== 'object') return node;
+  if (!isNodeOfType(node, TRANSLATION)) return node;
 
-  const record = node as Record<string, unknown>;
-
-  if (record['nodeType'] !== 'translation') return node;
-
-  const translations = record['translation'];
+  const translations = getNodeContent(node, TRANSLATION);
 
   if (!translations || typeof translations !== 'object') return node;
 
@@ -85,7 +87,8 @@ const unwrapTranslationNode = (node: unknown): unknown => {
  * segments when its name is their dotted join — catalogs mix nested objects
  * and flat dotted keys (`{ settings: { 'profile.title': … } }`).
  *
- * @returns The property names actually traversed, or `null` when absent.
+ * @returns The property names actually traversed, as read (`$price` for the
+ *   key `$$price`), or `null` when absent.
  */
 export const findContentPath = (
   content: unknown,
@@ -101,10 +104,11 @@ export const findContentPath = (
 
   for (let length = 1; length <= segments.length; length++) {
     const propertyName = segments.slice(0, length).join('.');
+    const contentKey = escapeFieldKey(propertyName);
 
-    if (!Object.hasOwn(record, propertyName)) continue;
+    if (!Object.hasOwn(record, contentKey)) continue;
 
-    const rest = findContentPath(record[propertyName], segments.slice(length));
+    const rest = findContentPath(record[contentKey], segments.slice(length));
 
     if (rest) return [propertyName, ...rest];
   }

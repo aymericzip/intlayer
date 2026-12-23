@@ -154,7 +154,7 @@ describe('writeExtractedContent', () => {
     );
 
     expect(dictionaryToBuild?.content).toEqual({
-      title: { nodeType: 'translation', translation: { en: 'Hello world' } },
+      title: { $t: { en: 'Hello world' } },
     });
     expect(writeContentDeclarationMock).toHaveBeenCalledWith(
       expect.objectContaining({ key: 'home' }),
@@ -336,7 +336,7 @@ describe('writeExtractedContent in a message format', () => {
       format: 'intlayer',
       content: {
         title: 'Hello',
-        greeting: { nodeType: 'insertion', insertion: 'Hi {{name}}' },
+        greeting: { $insert: 'Hi {{name}}' },
       },
     });
   });
@@ -394,12 +394,10 @@ describe('writeContentHelper', () => {
 
 describe('re-extracting an insertion', () => {
   const insertionNode = {
-    nodeType: 'insertion' as const,
-    insertion: {
-      nodeType: 'translation' as const,
-      translation: { en: 'Has {{count}}', fr: 'A {{count}}' },
+    $insert: {
+      $t: { en: 'Has {{count}}', fr: 'A {{count}}' },
     },
-    fields: ['count'],
+    $fields: ['count'],
   };
 
   it('keeps the multilingual insertion node and its translations', () => {
@@ -421,17 +419,15 @@ describe('re-extracting an insertion', () => {
 
     expect(mergedContent).toEqual({
       count: {
-        nodeType: 'translation',
-        translation: { en: 'Has many', fr: 'A {{count}}' },
+        $t: { en: 'Has many', fr: 'A {{count}}' },
       },
     });
   });
 
   it('keeps the per-locale insertion node', () => {
     const perLocaleNode = {
-      nodeType: 'insertion' as const,
-      insertion: 'Has {{count}}',
-      fields: ['count'],
+      $insert: 'Has {{count}}',
+      $fields: ['count'],
     };
 
     const mergedContent = mergeWithExistingPerLocaleDictionary(

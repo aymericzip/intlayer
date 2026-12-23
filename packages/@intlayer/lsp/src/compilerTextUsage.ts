@@ -1,4 +1,12 @@
 import { isAbsolute, relative, resolve, sep } from 'node:path';
+import {
+  getContentNodeType,
+  getNodeContent,
+  INSERTION,
+  isContentNode,
+  TRANSLATION,
+  unescapeFieldKey,
+} from '@intlayer/types/nodeType';
 import { escapeRegularExpression } from './escapeRegularExpression';
 import type { OffsetSpan } from './findFieldDeclaration';
 
@@ -62,20 +70,23 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /**
  * Source-locale text of a leaf: a plain string (per-locale dictionary), a
- * `translation` node, or an `insertion` node wrapping either.
+ * `$t` node, or an `$insert` node wrapping either.
  */
 const getLeafText = (node: unknown, locale: string): string | null => {
   if (typeof node === 'string') return node;
 
   if (!isRecord(node)) return null;
 
-  if (node['nodeType'] === 'insertion') {
-    return getLeafText(node['insertion'], locale);
+  const nodeType = getContentNodeType(node);
+
+  if (nodeType === INSERTION) {
+    return getLeafText(getNodeContent(node, INSERTION), locale);
   }
 
-  if (node['nodeType'] === 'translation' && isRecord(node['translation'])) {
-    const translations = node['translation'];
+  const translations =
+    nodeType === TRANSLATION ? getNodeContent(node, TRANSLATION) : undefined;
 
+  if (isRecord(translations)) {
     return getLeafText(
       translations[locale] ?? Object.values(translations)[0],
       locale
@@ -113,10 +124,10 @@ export const collectCompilerTextFields = (
       return;
     }
 
-    if (!isRecord(node) || 'nodeType' in node) return;
+    if (!isRecord(node) || isContentNode(node)) return;
 
-    for (const [fieldName, child] of Object.entries(node)) {
-      walk(dictionaryKey, child, [...fieldPath, fieldName]);
+    for (const [fieldKey, child] of Object.entries(node)) {
+      walk(dictionaryKey, child, [...fieldPath, unescapeFieldKey(fieldKey)]);
     }
   };
 

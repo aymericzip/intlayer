@@ -2133,8 +2133,7 @@ describe('getDictionaryFieldNames', () => {
       {
         key: 'perLocale',
         content: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: { heading: 'a' },
             fr: { heading: 'b', subtitle: 'c' },
           },

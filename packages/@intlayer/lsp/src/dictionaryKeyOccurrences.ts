@@ -1,4 +1,6 @@
 import { extname } from 'node:path';
+import { getNodeKey, NESTED } from '@intlayer/types/nodeType';
+import { escapeRegularExpression } from './escapeRegularExpression';
 import {
   getContentFileRootObject,
   getJsonRootObject,
@@ -25,9 +27,14 @@ export type DictionaryKeyOccurrence = OffsetSpan & { dictionaryKey: string };
 const YAML_ROOT_KEY_PATTERN =
   /^key[ \t]*:[ \t]*(['"]?)([^'"\s#]+)\1[ \t]*(?:#.*)?$/m;
 
-/** `dictionaryKey: value` of a nested node written in YAML. */
-const YAML_NESTED_KEY_PATTERN =
-  /^[ \t]*dictionaryKey[ \t]*:[ \t]*(['"]?)([^'"\s#]+)\1[ \t]*(?:#.*)?$/gm;
+/** Key of a nested node: `{ $nest: 'key' }`. */
+const NESTED_NODE_KEY = getNodeKey(NESTED);
+
+/** `$nest: value` of a nested node written in YAML (key quoted or not). */
+const YAML_NESTED_KEY_PATTERN = new RegExp(
+  `^[ \\t]*(?:'|")?${escapeRegularExpression(NESTED_NODE_KEY)}(?:'|")?[ \\t]*:[ \\t]*(['"]?)([^'"\\s#]+)\\1[ \\t]*(?:#.*)?$`,
+  'gm'
+);
 
 /** Leading `---` fenced frontmatter of a Markdown document. */
 const MARKDOWN_FRONTMATTER_PATTERN = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---/;
@@ -132,8 +139,8 @@ export const findDictionaryKeyDeclaration = (
 
 /**
  * Dictionary keys a content file nests from other dictionaries:
- * `nest('key')` calls, and `nested: { dictionaryKey: 'key' }` nodes as JSON
- * and YAML declarations write them.
+ * `nest('key')` calls, and `{ $nest: 'key' }` nodes as JSON and YAML
+ * declarations write them.
  */
 export const collectNestedDictionaryKeys = (
   text: string,
@@ -168,13 +175,11 @@ export const collectNestedDictionaryKeys = (
 
     const isNestedProperty =
       (node['type'] === 'Property' || node['type'] === 'ObjectProperty') &&
-      getPropertyKeyName(node['key'] as OxcNode | undefined) === 'nested';
+      getPropertyKeyName(node['key'] as OxcNode | undefined) ===
+        NESTED_NODE_KEY;
 
     if (isNestedProperty) {
-      keyNode = getObjectPropertyNode(
-        node['value'] as OxcNode | undefined,
-        'dictionaryKey'
-      )?.['value'] as OxcNode | undefined;
+      keyNode = node['value'] as OxcNode | undefined;
     }
 
     const occurrence = toLiteralOccurrence(keyNode, offsetShift);

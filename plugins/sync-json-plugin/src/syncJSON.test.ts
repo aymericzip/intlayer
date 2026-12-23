@@ -126,7 +126,7 @@ describe('syncJSON', () => {
       {
         ...frenchHero,
         content: {
-          title: { nodeType: 'insertion', insertion: 'Bonjour {{name}}' },
+          title: { $insert: 'Bonjour {{name}}' },
         },
       } as Dictionary,
       configuration

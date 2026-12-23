@@ -1772,10 +1772,8 @@ describe('mergeWithExistingMultilingualDictionary – insertion nodes', () => {
       'en'
     );
     const node = result.helloName as any;
-    expect(node.nodeType).toBe('insertion');
-    expect(node.insertion.nodeType).toBe('translation');
-    expect(node.insertion.translation.en).toBe('Hello {{name}}!');
-    expect(node.fields).toEqual(['name']);
+    expect(node.$insert.$t.en).toBe('Hello {{name}}!');
+    expect(node.$fields).toEqual(['name']);
   });
 
   it('keeps plain strings as translation nodes (multilingual)', () => {
@@ -1785,8 +1783,7 @@ describe('mergeWithExistingMultilingualDictionary – insertion nodes', () => {
       'en'
     );
     const node = result.hello as any;
-    expect(node.nodeType).toBe('translation');
-    expect(node.translation.en).toBe('Hello World');
+    expect(node.$t.en).toBe('Hello World');
   });
 
   it('extracts multiple variable fields from insertion string', () => {
@@ -1796,8 +1793,8 @@ describe('mergeWithExistingMultilingualDictionary – insertion nodes', () => {
       'en'
     );
     const node = result.greeting as any;
-    expect(node.nodeType).toBe('insertion');
-    expect(node.fields).toEqual(['name', 'count']);
+    expect(node.$insert).toBeDefined();
+    expect(node.$fields).toEqual(['name', 'count']);
   });
 });
 
@@ -1808,9 +1805,8 @@ describe('mergeWithExistingPerLocaleDictionary – insertion nodes', () => {
       null
     );
     const node = result.helloName as any;
-    expect(node.nodeType).toBe('insertion');
-    expect(node.insertion).toBe('Hello {{name}}!');
-    expect(node.fields).toEqual(['name']);
+    expect(node.$insert).toBe('Hello {{name}}!');
+    expect(node.$fields).toEqual(['name']);
   });
 
   it('keeps plain strings as-is (per-locale)', () => {

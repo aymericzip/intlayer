@@ -9,15 +9,33 @@
  * arguments to interpolate them with.
  */
 
+import {
+  CONDITION,
+  type ContentNodeType,
+  ENUMERATION,
+  escapeFieldKey,
+  GENDER,
+  getContentNodeType,
+  getNodeAttribute,
+  getNodeContent,
+  isNodeOfType,
+  NESTED,
+  PLURAL,
+  SELECT,
+  TRANSLATION,
+  unescapeFieldKey,
+} from '@intlayer/types/nodeType';
+
 /** A content object, as the built dictionaries store it. */
 type ContentRecord = Record<string, unknown>;
 
 /** Nodes holding a map of branches selected by a runtime argument. */
-const BRANCH_NODE_TYPES = new Set([
-  'enumeration',
-  'plural',
-  'condition',
-  'gender',
+const BRANCH_NODE_TYPES: ReadonlySet<ContentNodeType> = new Set([
+  ENUMERATION,
+  PLURAL,
+  CONDITION,
+  GENDER,
+  SELECT,
 ]);
 
 /** Framework accessors that read a node's value rather than a field. */
@@ -73,8 +91,7 @@ const resolveNode = (
     );
   }
 
-  const nodeType =
-    typeof node.nodeType === 'string' ? node.nodeType : undefined;
+  const nodeType = getContentNodeType(node);
 
   if (!nodeType) {
     // React elements are handed to the caller untouched — they are rendered
@@ -83,27 +100,26 @@ const resolveNode = (
 
     return Object.fromEntries(
       Object.entries(node).map(([key, value]) => [
-        key,
+        unescapeFieldKey(key),
         resolveNode(value, locale, resolveNested, depth + 1),
       ])
     );
   }
 
+  const payload = getNodeContent(node, nodeType);
+
   // Multilingual node → the requested locale (then English, then any)
-  if (nodeType === 'translation' && isContentRecord(node.translation)) {
-    const translations = node.translation;
+  if (nodeType === TRANSLATION && isContentRecord(payload)) {
     const localizedValue =
-      translations[locale] ?? translations.en ?? Object.values(translations)[0];
+      payload[locale] ?? payload.en ?? Object.values(payload)[0];
 
     return resolveNode(localizedValue, locale, resolveNested, depth + 1);
   }
 
   // nest('otherDictionary', 'path.in.it')
-  if (nodeType === 'nested' && isContentRecord(node.nested)) {
-    const { dictionaryKey, path } = node.nested as {
-      dictionaryKey: string;
-      path?: string;
-    };
+  if (nodeType === NESTED && typeof payload === 'string') {
+    const dictionaryKey = payload;
+    const path = getNodeAttribute<string>(node, 'path');
     const nestedContent = resolveNested?.(dictionaryKey);
     const label = path ? `${dictionaryKey}.${path}` : dictionaryKey;
 
@@ -122,12 +138,10 @@ const resolveNode = (
     return resolveNode(target, locale, resolveNested, depth + 1);
   }
 
-  // enu / plural / cond / gender → the branch map, each branch resolved
-  const branches = node[nodeType];
-
-  if (BRANCH_NODE_TYPES.has(nodeType) && isContentRecord(branches)) {
+  // enu / plural / cond / gender / select → the branch map, each resolved
+  if (BRANCH_NODE_TYPES.has(nodeType) && isContentRecord(payload)) {
     return Object.fromEntries(
-      Object.entries(branches).map(([branchKey, branchValue]) => [
+      Object.entries(payload).map(([branchKey, branchValue]) => [
         branchKey,
         resolveNode(branchValue, locale, resolveNested, depth + 1),
       ])
@@ -135,10 +149,10 @@ const resolveNode = (
   }
 
   // md / html / insert / file wrappers (and any node keeping its payload
-  // under its own type name) → that payload
-  if (node[nodeType] === undefined) return node;
+  // under its own key) → that payload
+  if (payload === undefined) return node;
 
-  return resolveNode(node[nodeType], locale, resolveNested, depth + 1);
+  return resolveNode(payload, locale, resolveNested, depth + 1);
 };
 
 /** Resolve `node` to a plain value for `locale`. */
@@ -159,13 +173,11 @@ export const collectNestedNodeDictionaryKeys = (node: unknown): string[] => {
   const walk = (current: unknown, depth: number): void => {
     if (!isContentRecord(current) || depth > MAX_RESOLUTION_DEPTH) return;
 
-    if (
-      current.nodeType === 'nested' &&
-      isContentRecord(current.nested) &&
-      typeof current.nested.dictionaryKey === 'string'
-    ) {
-      keys.add(current.nested.dictionaryKey);
-    }
+    const dictionaryKey = isNodeOfType(current, NESTED)
+      ? getNodeContent(current, NESTED)
+      : undefined;
+
+    if (typeof dictionaryKey === 'string') keys.add(dictionaryKey);
 
     for (const value of Object.values(current)) walk(value, depth + 1);
   };
@@ -195,10 +207,13 @@ export const getValueFromPath = (
   for (const key of path) {
     if (ACCESSOR_NAMES.has(key)) continue;
 
+    // A field read as `$price` is declared escaped (`$$price`)
+    const contentKey = escapeFieldKey(key);
+
     // Own properties only: `content.list.map(…)` must not resolve `map` to
     // `Array.prototype.map`.
-    if (isContentRecord(current) && Object.hasOwn(current, key)) {
-      current = current[key];
+    if (isContentRecord(current) && Object.hasOwn(current, contentKey)) {
+      current = current[contentKey];
       consumedKeys++;
       continue;
     }

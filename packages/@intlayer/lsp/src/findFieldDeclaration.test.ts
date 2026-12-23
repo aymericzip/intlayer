@@ -111,7 +111,7 @@ describe('findFieldDeclaration — JSON content declarations', () => {
     {
       key: 'home',
       content: {
-        title: { nodeType: 'translation', translation: { en: 'Title' } },
+        title: { $t: { en: 'Title' } },
         section: { title: 'Nested' },
       },
       componentFilePath: 'src/Home.tsx',

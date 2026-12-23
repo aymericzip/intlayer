@@ -2804,6 +2804,7 @@
       "dependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/lsp": "workspace:*",
+        "@intlayer/types": "workspace:*",
         "fast-glob": "3.3.3",
       },
       "devDependencies": {
@@ -3114,6 +3115,7 @@
       "devDependencies": {
         "@intlayer/config": "workspace:*",
         "@intlayer/core": "workspace:*",
+        "@intlayer/types": "workspace:*",
         "@types/node": "^26",
         "@utils/ts-config": "workspace:*",
         "@utils/ts-config-types": "workspace:*",

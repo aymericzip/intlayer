@@ -219,7 +219,7 @@ describe('compilerCache', () => {
           key: 'home',
           filePath: 'src/home.content.json',
           componentFilePath: 'src/Home.tsx',
-          content: { hello: { nodeType: 'translation', metadata: {} } },
+          content: { hello: { $t: { en: 'Hello' } } },
         },
       ])
     );

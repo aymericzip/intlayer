@@ -9,8 +9,7 @@ import {
 } from './compilerTextUsage';
 
 const translation = (values: Record<string, string>) => ({
-  nodeType: 'translation',
-  translation: values,
+  $t: values,
 });
 
 const multilingualDictionary: CompilerDictionary = {
@@ -21,8 +20,7 @@ const multilingualDictionary: CompilerDictionary = {
     add: translation({ en: 'Add', fr: 'Ajouter' }),
     addItem: translation({ en: 'Add item', fr: 'Ajouter un élément' }),
     greeting: {
-      nodeType: 'insertion',
-      insertion: translation({
+      $insert: translation({
         en: 'Hello {{name}}!',
         fr: 'Bonjour {{name}} !',
       }),

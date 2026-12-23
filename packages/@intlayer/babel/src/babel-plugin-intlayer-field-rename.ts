@@ -5,6 +5,12 @@ import type {
   SerializedFieldRenameMap,
 } from '@intlayer/config/callers';
 import {
+  getContentNodeType,
+  getNodeContent,
+  NODE_KEY_PREFIX,
+  TRANSLATION,
+} from '@intlayer/types/nodeType';
+import {
   CHAINABLE_RUNTIME_METHOD_NAMES,
   NATIVE_CALLER_NAME_SET,
   type NestedRenameEntry,
@@ -23,11 +29,12 @@ import {
 // ── Field-name helpers ────────────────────────────────────────────────────────
 
 /**
- * Intlayer internal property names that must never be used as short-name
- * targets. These appear inside content-node values (e.g. `{ nodeType:
- * "translation", … }`) and are read by the intlayer runtime.
+ * Whether a content key keeps its name: `$` keys belong to the content syntax
+ * (node keys, attributes) or are escaped fields (`$$price`), which source
+ * code reads under another name (`$price`).
  */
-const RESERVED_CONTENT_FIELD_NAMES = new Set(['nodeType']);
+const isReservedContentKey = (key: string): boolean =>
+  key.startsWith(NODE_KEY_PREFIX);
 
 /** Alphabet used to derive short field aliases (`a`, `b`, …, `aa`, `ab`, …). */
 const SHORT_NAME_ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
@@ -56,8 +63,8 @@ export const generateShortFieldName = (index: number): string => {
  * value by traversing the intlayer node structure.
  *
  * Rules:
- *  - If the value has `nodeType: 'translation'`, user-defined fields live
- *    inside `translation[locale]`. Recurse into the first locale's value.
+ *  - If the value is a translation node (`$t`), user-defined fields live
+ *    inside `$t[locale]`. Recurse into the first locale's value.
  *  - All other intlayer runtime nodes (enumeration, condition, gender, …) are
  *    treated as leaves — their internal keys must never be renamed.
  *  - Arrays produce an empty children map.  Array elements are not traversed
@@ -68,8 +75,9 @@ export const generateShortFieldName = (index: number): string => {
  *    The `[0]` pass-through in `walkRenameChain` is preserved so that direct
  *    indexed access (`field[0].sub`) silently terminates at the empty children
  *    map without breaking anything.
- *  - Plain objects are user-defined records: ALL non-reserved keys are renamed
- *    with short alphabetic aliases (a, b, c, …) and each value is recursed into.
+ *  - Plain objects are user-defined records: ALL keys not starting with `$`
+ *    are renamed with short alphabetic aliases (a, b, c, …) and each value is
+ *    recursed into. `$$` escaped fields keep their names.
  *  - Primitives produce an empty map (no further renaming).
  *
  * The rename map is built from ALL user-defined fields (not just consumed ones).
@@ -91,18 +99,20 @@ export const buildNestedRenameMapFromContent = (
 
   const record = contentValue as Record<string, unknown>;
 
-  // Any object with `nodeType: string` is an intlayer runtime node.
-  if (typeof record.nodeType === 'string') {
-    // Translation node: user-defined fields live inside translation[locale].
+  const nodeType = getContentNodeType(record);
+
+  // Any object holding a node key (`$t`, `$enu`…) is an intlayer runtime node.
+  if (nodeType) {
+    // Translation node: user-defined fields live inside `$t[locale]`.
+    const translations =
+      nodeType === TRANSLATION ? getNodeContent(record, TRANSLATION) : null;
+
     if (
-      record.nodeType === 'translation' &&
-      record.translation &&
-      typeof record.translation === 'object' &&
-      !Array.isArray(record.translation)
+      translations &&
+      typeof translations === 'object' &&
+      !Array.isArray(translations)
     ) {
-      const firstLocaleValue = Object.values(
-        record.translation as Record<string, unknown>
-      )[0];
+      const firstLocaleValue = Object.values(translations)[0];
       return buildNestedRenameMapFromContent(firstLocaleValue);
     }
 
@@ -126,7 +136,7 @@ export const buildNestedRenameMapFromContent = (
   // User-defined record: rename ALL non-reserved keys with stable alphabetic
   // aliases sorted alphabetically so the mapping is deterministic.
   const sortedKeys = Object.keys(record)
-    .filter((key) => !RESERVED_CONTENT_FIELD_NAMES.has(key))
+    .filter((key) => !isReservedContentKey(key))
     .sort();
 
   const renameMap: NestedRenameMap = new Map();

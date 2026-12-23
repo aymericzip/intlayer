@@ -1,7 +1,8 @@
 /**
- * Field names the runtime gives a meaning to: `nodeType` marks content nodes,
- * `constructor`/`prototype` are skipped on merge, `then` makes the content a
- * thenable, and `toString`/`valueOf`/`value` are intercepted by loading proxies.
+ * Field names the runtime gives a meaning to: `nodeType` marks a v9 content
+ * node (refused in v10), `constructor`/`prototype` are skipped on merge, `then`
+ * makes the content a thenable, and `toString`/`valueOf`/`value` are
+ * intercepted by loading proxies.
  */
 const RESERVED_CONTENT_KEYS: ReadonlySet<string> = new Set([
   'nodeType',

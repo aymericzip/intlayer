@@ -1,3 +1,9 @@
+import {
+  isContentNode,
+  isEscapedFieldKey,
+  NODE_KEY_PREFIX,
+  unescapeFieldKey,
+} from '@intlayer/types/nodeType';
 import type { OffsetSpan } from './findFieldDeclaration';
 import { type OxcNode, parseText, walkAst } from './oxcUtils';
 
@@ -155,23 +161,17 @@ const getStringValue = (node: OxcNode): string | null => {
 // ---------------------------------------------------------------------------
 
 /**
- * Well-known meta-keys that appear inside Intlayer typed nodes in JSON files.
- * e.g. { "nodeType": "translation", "translation": { "en": "…" } }
- * None of these are navigable content fields.
+ * Whether a key belongs to the `$` content syntax (`$t`, `$variable`…): not a
+ * navigable content field. Escaped fields (`$$price`) are fields.
+ */
+const isContentSyntaxKey = (key: string): boolean =>
+  key.startsWith(NODE_KEY_PREFIX) && !isEscapedFieldKey(key);
+
+/**
+ * Dictionary meta-keys of JSON content files: not navigable content fields.
+ * Node keys (`{ "$t": { "en": "…" } }`) are told by {@link isContentSyntaxKey}.
  */
 const JSON_INTLAYER_NODE_KEYS: ReadonlySet<string> = new Set([
-  'nodeType',
-  'translation',
-  'enumeration',
-  'condition',
-  'plural',
-  'insertion',
-  'nested',
-  'markdown',
-  'html',
-  'file',
-  'composite',
-  'dictionaryKey',
   // JSON schema / system properties
   '$schema',
   'id',
@@ -354,6 +354,9 @@ export const collectJsonContentFields = (text: string): JsonContentField[] => {
     parentPath: string[]
   ): void => {
     for (const [fieldName, fieldValue] of Object.entries(objectValue)) {
+      // A `$` syntax key (`$t`, `$variable`) is not a content field
+      if (isContentSyntaxKey(fieldName)) continue;
+
       const fieldPath = [...parentPath, fieldName];
       const span = keySpans.get(
         ['content', ...fieldPath].join(JSON_PATH_SEPARATOR)
@@ -361,9 +364,16 @@ export const collectJsonContentFields = (text: string): JsonContentField[] => {
 
       if (!span) continue;
 
-      fields.push({ dottedKey: fieldPath.join('.'), fieldPath, ...span });
+      // Fields are named as read: `$$price` is the field `$price`
+      const readFieldPath = fieldPath.map(unescapeFieldKey);
 
-      if (isPlainObject(fieldValue) && !('nodeType' in fieldValue)) {
+      fields.push({
+        dottedKey: readFieldPath.join('.'),
+        fieldPath: readFieldPath,
+        ...span,
+      });
+
+      if (isPlainObject(fieldValue) && !isContentNode(fieldValue)) {
         walk(fieldValue, fieldPath);
       }
     }
@@ -386,7 +396,7 @@ const isJsonSystemKey = (fieldName: string): boolean =>
  * Returns null when:
  * - The text is not valid JSON (even after comment stripping)
  * - The cursor is not on a navigable content field key
- * - The field is a meta/system key (nodeType, translation, locale codes, …)
+ * - The field is a meta/system key (`$t`, `$variable`, locale codes, …)
  */
 const findContentFieldAtOffsetJson = (
   text: string,
@@ -425,18 +435,6 @@ const LOCALE_CODE_PATTERN = /^[a-z]{2}(-[A-Z]{2})?$/;
  * These should not be treated as navigable content fields.
  */
 const YAML_META_KEYS: ReadonlySet<string> = new Set([
-  'nodeType',
-  'translation',
-  'enumeration',
-  'condition',
-  'plural',
-  'insertion',
-  'nested',
-  'markdown',
-  'html',
-  'file',
-  'composite',
-  'dictionaryKey',
   // Frontmatter / top-level keys
   'key',
   'title',
@@ -512,17 +510,19 @@ const findContentFieldAtOffsetYaml = (
     fieldMatch = fieldPattern.exec(contentText);
     if (fieldMatch === null) break;
 
-    const fieldName = fieldMatch[2]!;
+    const fieldKey = fieldMatch[2]!;
 
     // Skip meta-keys and locale codes
-    if (YAML_META_KEYS.has(fieldName)) continue;
-    if (LOCALE_CODE_PATTERN.test(fieldName)) continue;
+    if (YAML_META_KEYS.has(fieldKey)) continue;
+    if (isContentSyntaxKey(fieldKey)) continue;
+    if (LOCALE_CODE_PATTERN.test(fieldKey)) continue;
 
     const fieldKeyStart =
       contentStart + fieldMatch.index + fieldMatch[1]!.length; // skip indentation
-    const fieldKeyEnd = fieldKeyStart + fieldName.length;
+    const fieldKeyEnd = fieldKeyStart + fieldKey.length;
 
     if (offset >= fieldKeyStart && offset <= fieldKeyEnd) {
+      const fieldName = unescapeFieldKey(fieldKey);
       bestMatch = { dictionaryKey, fieldName, fieldPath: [fieldName] };
       break;
     }

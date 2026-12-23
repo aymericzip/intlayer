@@ -79,6 +79,7 @@
   "dependencies": {
     "@intlayer/config": "workspace:*",
     "@intlayer/lsp": "workspace:*",
+    "@intlayer/types": "workspace:*",
     "fast-glob": "3.3.3"
   },
   "devDependencies": {

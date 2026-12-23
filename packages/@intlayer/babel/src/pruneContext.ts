@@ -1,4 +1,10 @@
 import type { NestedFieldReferences } from '@intlayer/core/dictionaryManipulator';
+import {
+  getContentNodeType,
+  getNodeContent,
+  TRANSLATION,
+  unescapeFieldKey,
+} from '@intlayer/types/nodeType';
 
 /**
  * Dictionary field usage result for a single dictionary key.
@@ -458,16 +464,20 @@ const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
 /**
  * Names of the top-level fields of a dictionary `content`, whatever shape it
  * uses: a root translation node (fields inside each locale object) or a plain
- * field record. Returns `null` when the shape is not recognised.
+ * field record. Escaped keys are returned as read (`$$price` → `$price`).
+ * Returns `null` when the shape is not recognised.
  */
 export const readTopLevelFieldNames = (content: unknown): string[] | null => {
   if (!isPlainRecord(content)) return null;
 
-  if (content.nodeType === 'translation') {
-    if (!isPlainRecord(content.translation)) return null;
+  const nodeType = getContentNodeType(content);
+
+  if (nodeType === TRANSLATION) {
+    const translations = getNodeContent(content, TRANSLATION);
+    if (!isPlainRecord(translations)) return null;
 
     const fieldNames = new Set<string>();
-    for (const localeContent of Object.values(content.translation)) {
+    for (const localeContent of Object.values(translations)) {
       const localeFields = readTopLevelFieldNames(localeContent);
       if (!localeFields) return null;
       for (const fieldName of localeFields) fieldNames.add(fieldName);
@@ -477,7 +487,7 @@ export const readTopLevelFieldNames = (content: unknown): string[] | null => {
 
   // Runtime nodes such as Markdown render as one value. Their internal
   // properties are not user-defined fields.
-  return typeof content.nodeType === 'string' ? [] : Object.keys(content);
+  return nodeType ? [] : Object.keys(content).map(unescapeFieldKey);
 };
 
 /**
