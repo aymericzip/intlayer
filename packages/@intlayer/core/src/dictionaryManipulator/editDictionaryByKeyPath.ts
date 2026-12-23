@@ -41,6 +41,7 @@ export const editDictionaryByKeyPath = (
         keyObj?.type === NodeTypes.TRANSLATION ||
         keyObj?.type === NodeTypes.ENUMERATION ||
         keyObj?.type === NodeTypes.PLURAL ||
+        keyObj?.type === NodeTypes.CONDITION ||
         keyObj?.type === NodeTypes.GENDER ||
         keyObj?.type === NodeTypes.SELECT
       ) {
@@ -61,27 +62,6 @@ export const editDictionaryByKeyPath = (
           currentValue[nodeKey][keyObj.key] = {};
         }
         currentValue = currentValue[nodeKey][keyObj.key];
-      }
-
-      if (
-        keyObj?.type === NodeTypes.ENUMERATION ||
-        keyObj?.type === NodeTypes.PLURAL ||
-        keyObj?.type === NodeTypes.CONDITION
-      ) {
-        // Note: Logic above already handles Enumeration/Plural, ensure no duplication in your actual file
-        // or keep the specific block if your logic differs.
-        // The important part is below in the final update block.
-
-        // Assuming this block runs for Condition/Gender/etc:
-
-        if (
-          keyObj.type !== NodeTypes.ENUMERATION &&
-          keyObj.type !== NodeTypes.PLURAL
-        ) {
-          const nodeKey = NodeTypes.NODE_KEYS[keyObj.type];
-          lastKeys = [nodeKey, keyObj.key];
-          currentValue = currentValue[nodeKey][keyObj.key];
-        }
       }
 
       if (
