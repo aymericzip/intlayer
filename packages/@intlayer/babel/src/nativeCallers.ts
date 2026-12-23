@@ -36,6 +36,9 @@ export const NATIVE_CALLER_NAME_SET: ReadonlySet<string> = new Set(
  */
 export const CHAINABLE_RUNTIME_METHOD_NAMES = new Set(['onChange', 'observe']);
 
+/** The {@link CHAINABLE_RUNTIME_METHOD_NAMES} method calling back with content. */
+export const SUBSCRIPTION_METHOD_NAME = 'onChange';
+
 /**
  * Read on a content root, `then` is the awaitable `getIntlayer(…)` result
  * handing its content to a callback (`getIntlayer('app').then(cb)`), not a

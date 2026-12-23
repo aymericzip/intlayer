@@ -1,5 +1,6 @@
 import type { NodePath } from '@babel/core';
 import type * as BabelTypes from '@babel/types';
+import { PROMISE_THEN_PROPERTY_NAME } from './nativeCallers';
 
 /**
  * Static-value readers shared by every pass that has to decide, at build time,
@@ -12,9 +13,28 @@ import type * as BabelTypes from '@babel/types';
  */
 
 /**
- * Reads a fully-static string from an AST node. Returns `undefined` for
- * dynamic values (identifiers, expressions, template literals with
- * interpolations, …).
+ * Whether `node` wraps an expression without changing its runtime value:
+ * TypeScript casts (`as`, `satisfies`, `!`, `<T>x`) and parentheses.
+ */
+const isTransparentWrapper = (
+  babelTypes: typeof BabelTypes,
+  node: BabelTypes.Node
+): node is
+  | BabelTypes.TSAsExpression
+  | BabelTypes.TSSatisfiesExpression
+  | BabelTypes.TSNonNullExpression
+  | BabelTypes.TSTypeAssertion
+  | BabelTypes.ParenthesizedExpression =>
+  babelTypes.isTSAsExpression(node) ||
+  babelTypes.isTSSatisfiesExpression(node) ||
+  babelTypes.isTSNonNullExpression(node) ||
+  babelTypes.isTSTypeAssertion(node) ||
+  babelTypes.isParenthesizedExpression(node);
+
+/**
+ * Reads a fully-static string from an AST node, looking through TypeScript
+ * casts (`'app' as const`). Returns `undefined` for dynamic values
+ * (identifiers, expressions, template literals with interpolations, …).
  */
 export const readStaticString = (
   babelTypes: typeof BabelTypes,
@@ -22,6 +42,9 @@ export const readStaticString = (
 ): string | undefined => {
   if (!node) return undefined;
   if (babelTypes.isStringLiteral(node)) return node.value;
+  if (isTransparentWrapper(babelTypes, node)) {
+    return readStaticString(babelTypes, node.expression);
+  }
   if (
     babelTypes.isTemplateLiteral(node) &&
     node.expressions.length === 0 &&
@@ -63,14 +86,68 @@ export const readStaticFirstSegment = (
   return undefined;
 };
 
-/** Whether an object-property key (identifier or string literal) reads as `name`. */
-export const propertyKeyMatches = (
+/**
+ * Name of an object-property or destructuring key: `{ title }`, `{ 'title': x }`
+ * or `{ ['title']: x }`. `undefined` for any other key (`{ [name]: x }`,
+ * `{ 0: x }`).
+ */
+export const readStaticPropertyKey = (
   babelTypes: typeof BabelTypes,
-  property: BabelTypes.ObjectProperty,
-  name: string
-): boolean =>
-  (babelTypes.isIdentifier(property.key) && property.key.name === name) ||
-  (babelTypes.isStringLiteral(property.key) && property.key.value === name);
+  property: BabelTypes.ObjectProperty
+): string | undefined => {
+  if (babelTypes.isStringLiteral(property.key)) return property.key.value;
+  return !property.computed && babelTypes.isIdentifier(property.key)
+    ? property.key.name
+    : undefined;
+};
+
+/** Member access (`object.name`) read on a value. */
+export type MemberRead = {
+  /** Path of the whole `object.name` expression. */
+  memberPath: NodePath<
+    BabelTypes.MemberExpression | BabelTypes.OptionalMemberExpression
+  >;
+  /**
+   * Name read: `x.name` or `x['name']`. `undefined` for any other computed
+   * access (`x[name]`, `x[0]`).
+   */
+  fieldName: string | undefined;
+};
+
+/**
+ * Member access whose object is the value at `path`, `undefined` when the
+ * value is consumed another way.
+ */
+export const getMemberRead = (
+  babelTypes: typeof BabelTypes,
+  path: NodePath<BabelTypes.Node>
+): MemberRead | undefined => {
+  const memberPath = path.parentPath;
+
+  if (
+    !memberPath?.isMemberExpression() &&
+    !memberPath?.isOptionalMemberExpression()
+  ) {
+    return undefined;
+  }
+
+  const { object, property, computed } = memberPath.node;
+  if (object !== path.node) return undefined;
+
+  if (computed) {
+    return {
+      memberPath,
+      fieldName: babelTypes.isStringLiteral(property)
+        ? property.value
+        : undefined,
+    };
+  }
+
+  return {
+    memberPath,
+    fieldName: babelTypes.isIdentifier(property) ? property.name : undefined,
+  };
+};
 
 /**
  * Returns the `ObjectProperty` named `propertyName`, or `undefined` when the
@@ -84,7 +161,9 @@ export const findObjectProperty = (
 ): BabelTypes.ObjectProperty | undefined => {
   for (const property of objectExpression.properties) {
     if (!babelTypes.isObjectProperty(property)) continue;
-    if (propertyKeyMatches(babelTypes, property, propertyName)) return property;
+    if (readStaticPropertyKey(babelTypes, property) === propertyName) {
+      return property;
+    }
   }
   return undefined;
 };
@@ -208,22 +287,6 @@ export const unwrapAwait = (
 };
 
 /**
- * Returns `true` when `node` wraps `innerNode` without changing its runtime
- * value: TypeScript casts (`as`, `satisfies`, `!`, `<T>x`) and parentheses.
- */
-const isTransparentWrapper = (
-  babelTypes: typeof BabelTypes,
-  node: BabelTypes.Node,
-  innerNode: BabelTypes.Node
-): boolean =>
-  (babelTypes.isTSAsExpression(node) ||
-    babelTypes.isTSSatisfiesExpression(node) ||
-    babelTypes.isTSNonNullExpression(node) ||
-    babelTypes.isTSTypeAssertion(node) ||
-    babelTypes.isParenthesizedExpression(node)) &&
-  node.expression === innerNode;
-
-/**
  * Climbs past every enclosing value-preserving wrapper (see
  * {@link isTransparentWrapper}), so `(content.field as any).sub` is walked the
  * same way as `content.field.sub`.
@@ -233,17 +296,42 @@ export const skipTransparentWrappers = (
   path: NodePath<BabelTypes.Node>
 ): NodePath<BabelTypes.Node> => {
   let currentPath = path;
+  let wrapperPath = currentPath.parentPath;
   while (
-    currentPath.parentPath &&
-    isTransparentWrapper(
-      babelTypes,
-      currentPath.parentPath.node,
-      currentPath.node
-    )
+    wrapperPath &&
+    isTransparentWrapper(babelTypes, wrapperPath.node) &&
+    wrapperPath.node.expression === currentPath.node
   ) {
-    currentPath = currentPath.parentPath;
+    currentPath = wrapperPath;
+    wrapperPath = currentPath.parentPath;
   }
   return currentPath;
+};
+
+/**
+ * Function the value at `path` is: an inline one, or the function a never
+ * reassigned identifier is bound to. `undefined` when it is unknown.
+ */
+export const resolveFunction = (
+  babelTypes: typeof BabelTypes,
+  path: NodePath<BabelTypes.Node>
+): NodePath<BabelTypes.Function> | undefined => {
+  if (path.isFunction()) return path;
+  if (!path.isIdentifier()) return undefined;
+
+  const binding = path.scope.getBinding(path.node.name);
+  if (!binding?.constant) return undefined;
+
+  if (binding.path.isFunctionDeclaration()) return binding.path;
+  if (
+    !binding.path.isVariableDeclarator() ||
+    !babelTypes.isIdentifier(binding.path.node.id)
+  ) {
+    return undefined;
+  }
+
+  const initializerPath = binding.path.get('init');
+  return initializerPath.isFunction() ? initializerPath : undefined;
 };
 
 /** Climbs past wrappers and an `await`, in any nesting order. */
@@ -269,6 +357,21 @@ const isPromiseAllCall = (
   !node.callee.computed &&
   babelTypes.isIdentifier(node.callee.object, { name: 'Promise' }) &&
   babelTypes.isIdentifier(node.callee.property, { name: 'all' });
+
+/** Call whose callee is the value at `calleePath`, `undefined` otherwise. */
+export const getInvokedCallPath = (
+  calleePath: NodePath<BabelTypes.Node>
+):
+  | NodePath<BabelTypes.CallExpression | BabelTypes.OptionalCallExpression>
+  | undefined => {
+  const callPath = calleePath.parentPath;
+
+  if (!callPath?.isCallExpression() && !callPath?.isOptionalCallExpression()) {
+    return undefined;
+  }
+
+  return callPath.node.callee === calleePath.node ? callPath : undefined;
+};
 
 /**
  * `Promise` combinators whose array argument is resolved element by element:
@@ -323,21 +426,11 @@ export const isPromiseConsumedCall = (
 
   if (babelTypes.isAwaitExpression(parentNode)) return true;
 
-  if (
-    (babelTypes.isMemberExpression(parentNode) ||
-      babelTypes.isOptionalMemberExpression(parentNode)) &&
-    parentNode.object === valuePath.node
-  ) {
-    const isThenProperty = parentNode.computed
-      ? babelTypes.isStringLiteral(parentNode.property, { value: 'then' })
-      : babelTypes.isIdentifier(parentNode.property, { name: 'then' });
-    const consumerNode = parentPath.parent;
-
+  const memberRead = getMemberRead(babelTypes, valuePath);
+  if (memberRead) {
     return (
-      isThenProperty &&
-      (babelTypes.isCallExpression(consumerNode) ||
-        babelTypes.isOptionalCallExpression(consumerNode)) &&
-      consumerNode.callee === parentNode
+      memberRead.fieldName === PROMISE_THEN_PROPERTY_NAME &&
+      getInvokedCallPath(memberRead.memberPath) !== undefined
     );
   }
 
@@ -473,10 +566,47 @@ export const resolveContentRoot = (
   return { kind: 'expression', rootPath };
 };
 
+/** Hooks taking a dependency array after their callback. */
+const DEPENDENCY_ARRAY_HOOK_NAMES: ReadonlySet<string> = new Set([
+  'useCallback',
+  'useEffect',
+  'useImperativeHandle',
+  'useInsertionEffect',
+  'useLayoutEffect',
+  'useMemo',
+]);
+
+/** Whether `node` is the dependency array of a hook: `useMemo(fn, [x])`. */
+const isHookDependencyArray = (
+  babelTypes: typeof BabelTypes,
+  node: BabelTypes.Node,
+  parentNode: BabelTypes.Node | null | undefined
+): boolean => {
+  if (
+    !babelTypes.isArrayExpression(node) ||
+    !babelTypes.isCallExpression(parentNode) ||
+    parentNode.arguments.length < 2 ||
+    parentNode.arguments.at(-1) !== node
+  ) {
+    return false;
+  }
+
+  const { callee } = parentNode;
+  const hookNode = babelTypes.isMemberExpression(callee)
+    ? callee.property
+    : callee;
+
+  return (
+    babelTypes.isIdentifier(hookNode) &&
+    DEPENDENCY_ARRAY_HOOK_NAMES.has(hookNode.name)
+  );
+};
+
 /**
  * Returns `true` when the value at `path` is only tested, never read: `!x`,
- * `typeof x`, `if (x)`, `x ? … : …`, `x && …`, `x === y`. Such uses expose no
- * key names, so they neither block pruning nor make a field opaque.
+ * `typeof x`, `if (x)`, `x ? … : …`, `x && …`, `x === y`, `useMemo(fn, [x])`.
+ * Such uses expose no key names, so they neither block pruning nor make a
+ * field opaque.
  */
 export const isTestOnlyUse = (
   babelTypes: typeof BabelTypes,
@@ -504,7 +634,7 @@ export const isTestOnlyUse = (
   if (babelTypes.isBinaryExpression(parentNode)) {
     return ['===', '!==', '==', '!='].includes(parentNode.operator);
   }
-  return false;
+  return isHookDependencyArray(babelTypes, parentNode, path.parentPath?.parent);
 };
 
 /**

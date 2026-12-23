@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import type { NodePath } from '@babel/core';
 import type * as BabelTypes from '@babel/types';
 import type { ComponentTemplateSources } from './angularTemplateFieldReads';
-import { readStaticString } from './staticAstReaders';
+import { readStaticPropertyKey, readStaticString } from './staticAstReaders';
 
 /**
  * Reads of a dictionary stored in a class field, the idiomatic Angular (and
@@ -203,17 +203,6 @@ export const getComponentDecoratorMetadata = (
   return undefined;
 };
 
-/** Name of a non-computed object property key. */
-const getPropertyKeyName = (
-  babelTypes: typeof BabelTypes,
-  property: BabelTypes.ObjectProperty
-): string | undefined => {
-  if (property.computed) return undefined;
-  if (babelTypes.isIdentifier(property.key)) return property.key.name;
-  if (babelTypes.isStringLiteral(property.key)) return property.key.value;
-  return undefined;
-};
-
 /**
  * Reads the template sources of a component: `template`, the file named by
  * `templateUrl`, and the `host` binding expressions.
@@ -238,7 +227,7 @@ export const readComponentTemplateSources = (
       continue;
     }
 
-    const keyName = getPropertyKeyName(babelTypes, property);
+    const keyName = readStaticPropertyKey(babelTypes, property);
 
     if (keyName === 'template') {
       const template = readStaticString(babelTypes, property.value);
@@ -261,7 +250,7 @@ export const readComponentTemplateSources = (
       for (const hostProperty of property.value.properties) {
         if (!babelTypes.isObjectProperty(hostProperty)) return null;
 
-        const hostKey = getPropertyKeyName(babelTypes, hostProperty);
+        const hostKey = readStaticPropertyKey(babelTypes, hostProperty);
         if (hostKey === undefined) return null;
         // `class: 'grid'`: a static attribute, not an expression.
         if (!hostKey.startsWith('[') && !hostKey.startsWith('(')) continue;

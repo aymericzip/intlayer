@@ -1,4 +1,5 @@
 import type { NodePath } from '@babel/core';
+import type { Binding } from '@babel/traverse';
 import type * as BabelTypes from '@babel/types';
 import { collectTemplateFieldReads } from './angularTemplateFieldReads';
 import {
@@ -11,6 +12,7 @@ import {
 import {
   CHAINABLE_RUNTIME_METHOD_NAMES,
   PROMISE_THEN_PROPERTY_NAME,
+  SUBSCRIPTION_METHOD_NAME,
 } from './nativeCallers';
 import {
   type OpaqueFieldOccurrence,
@@ -18,8 +20,13 @@ import {
   recordFieldUsage,
 } from './pruneContext';
 import {
+  getInvokedCallPath,
+  getMemberRead,
   isTestOnlyUse,
+  type MemberRead,
+  readStaticPropertyKey,
   resolveContentRoot,
+  resolveFunction,
   skipTransparentWrappers,
 } from './staticAstReaders';
 
@@ -105,23 +112,14 @@ export const isInsideComponentOrHook = (
  * rest parameter or regular function's `arguments` can expose the whole array.
  */
 const getInlineMapCall = (
+  babelTypes: typeof BabelTypes,
   arrayPath: NodePath<BabelTypes.Node>
 ): NodePath<BabelTypes.CallExpression> | undefined => {
-  const memberPath = arrayPath.parentPath;
-  if (
-    !memberPath?.isMemberExpression({ computed: false }) ||
-    memberPath.node.object !== arrayPath.node ||
-    !memberPath.get('property').isIdentifier({ name: 'map' })
-  ) {
-    return;
-  }
+  const memberRead = getMemberRead(babelTypes, arrayPath);
+  if (memberRead?.fieldName !== 'map') return;
 
-  const callPath = memberPath.parentPath;
-  if (
-    !callPath?.isCallExpression() ||
-    callPath.node.callee !== memberPath.node ||
-    callPath.node.arguments.length !== 1
-  ) {
+  const callPath = getInvokedCallPath(memberRead.memberPath);
+  if (!callPath?.isCallExpression() || callPath.node.arguments.length !== 1) {
     return;
   }
 
@@ -267,48 +265,24 @@ export const analyzeCallExpressionUsage = (
     // `!field`, `field && …`: only tested, no key name escapes.
     if (isTestOnlyUse(babelTypes, refPath)) return;
 
-    const parentNode = refPath.parent;
-    const parentPath = refPath.parentPath;
-
     // 1. Chained member access (e.g. field.sub or field?.sub): follow the
     //    chain with an extended path and analyse the terminal consumption.
-    if (
-      parentPath &&
-      (babelTypes.isMemberExpression(parentNode) ||
-        babelTypes.isOptionalMemberExpression(parentNode)) &&
-      (parentNode as BabelTypes.MemberExpression).object === refPath.node
-    ) {
-      const memberNode = parentNode as BabelTypes.MemberExpression;
+    const memberRead = getMemberRead(babelTypes, refPath);
+    if (memberRead) {
+      const { memberPath, fieldName } = memberRead;
 
       // Numeric index access ([0], [1], …) is transparent: the JSON renamers
       // apply the same rename map to every array element.
       if (
-        memberNode.computed &&
-        babelTypes.isNumericLiteral(memberNode.property)
+        memberPath.node.computed &&
+        babelTypes.isNumericLiteral(memberPath.node.property)
       ) {
-        analyzeOpaqueUsage(parentPath, fieldPath);
+        analyzeOpaqueUsage(memberPath, fieldPath);
         return;
       }
 
-      if (
-        !memberNode.computed &&
-        babelTypes.isIdentifier(memberNode.property)
-      ) {
-        analyzeOpaqueUsage(parentPath, [
-          ...fieldPath,
-          memberNode.property.name,
-        ]);
-        return;
-      }
-
-      if (
-        memberNode.computed &&
-        babelTypes.isStringLiteral(memberNode.property)
-      ) {
-        analyzeOpaqueUsage(parentPath, [
-          ...fieldPath,
-          memberNode.property.value,
-        ]);
+      if (fieldName !== undefined) {
+        analyzeOpaqueUsage(memberPath, [...fieldPath, fieldName]);
         return;
       }
 
@@ -317,6 +291,8 @@ export const analyzeCallExpressionUsage = (
       markOpaqueField(fieldPath, refPath.node.loc?.start.line);
       return;
     }
+
+    const parentNode = refPath.parent;
 
     // 2. Destructuring (e.g. const { sub } = field): follow each binding.
     if (
@@ -329,40 +305,76 @@ export const analyzeCallExpressionUsage = (
     }
 
     // 3. Alias (e.g. const table = content.summary.table): follow the alias.
-    //    A reassigned alias may hold anything, and an SFC template can read
-    //    the alias out of Babel's sight, so both stay opaque.
     if (
       babelTypes.isVariableDeclarator(parentNode) &&
       babelTypes.isIdentifier(parentNode.id) &&
       parentNode.init === refPath.node
     ) {
-      const aliasBinding = refPath.scope.getBinding(parentNode.id.name);
-      if (isSfcFile || !aliasBinding?.constant) {
-        markOpaqueField(fieldPath, refPath.node.loc?.start.line);
-        return;
-      }
-      for (const aliasReferencePath of aliasBinding.referencePaths) {
-        analyzeOpaqueUsage(aliasReferencePath, fieldPath);
-      }
+      analyzeFieldBinding(
+        parentNode.id.name,
+        refPath,
+        fieldPath,
+        refPath.node.loc?.start.line
+      );
       return;
     }
 
-    // 4. Ignored patterns (e.g. array literals [content])
-    if (babelTypes.isArrayExpression(parentNode)) {
-      return;
-    }
-
-    // 5. Opaque consumption (passed to prop, function, etc.)
+    // 4. Opaque consumption (passed to prop, function, array literal, etc.)
     markOpaqueField(fieldPath, refPath.node.loc?.start.line);
   };
 
   /**
+   * Follows a local variable holding the content value at `fieldPath`.
+   *
+   * A reassigned variable may hold anything, and an SFC template can read it
+   * out of Babel's sight, so both are opaque.
+   */
+  const analyzeFieldBinding = (
+    variableName: string,
+    scopePath: NodePath<BabelTypes.Node>,
+    fieldPath: string[],
+    line: number | undefined
+  ): void => {
+    const variableBinding = scopePath.scope.getBinding(variableName);
+
+    if (isSfcFile || !variableBinding?.constant) {
+      markOpaqueField(fieldPath, line);
+      return;
+    }
+
+    for (const referencePath of variableBinding.referencePaths) {
+      analyzeOpaqueUsage(referencePath, fieldPath);
+    }
+  };
+
+  /** Follows the target a destructured property binds its value to. */
+  const analyzeDestructuredTarget = (
+    property: BabelTypes.ObjectProperty,
+    scopePath: NodePath<BabelTypes.Node>,
+    fieldPath: string[]
+  ): void => {
+    // A default value ({ field = fallback }) wraps the binding target.
+    const bindingTarget = babelTypes.isAssignmentPattern(property.value)
+      ? property.value.left
+      : property.value;
+    const line = property.loc?.start.line;
+
+    if (babelTypes.isObjectPattern(bindingTarget)) {
+      analyzeOpaqueDestructuring(bindingTarget, scopePath, fieldPath);
+    } else if (babelTypes.isIdentifier(bindingTarget)) {
+      analyzeFieldBinding(bindingTarget.name, scopePath, fieldPath, line);
+    } else {
+      // Array patterns and other targets escape the rename walk.
+      markOpaqueField(fieldPath, line);
+    }
+  };
+
+  /**
    * Analyses a destructuring pattern applied to the content value at
-   * `fieldPath`, recursively following each bound local variable's references
-   * via {@link analyzeOpaqueUsage}.
+   * `fieldPath`, following each bound local variable.
    *
    * Patterns the source-code renamer cannot rewrite (rest elements, dynamic
-   * computed keys, array patterns) mark the corresponding path opaque.
+   * or numeric keys, array patterns) mark the corresponding path opaque.
    */
   const analyzeOpaqueDestructuring = (
     objectPattern: BabelTypes.ObjectPattern,
@@ -370,140 +382,91 @@ export const analyzeCallExpressionUsage = (
     fieldPath: string[]
   ): void => {
     for (const property of objectPattern.properties) {
+      const keyName = babelTypes.isObjectProperty(property)
+        ? readStaticPropertyKey(babelTypes, property)
+        : undefined;
+
       // A rest element re-exposes the remaining fields under their original
-      // names — nothing at this level may be renamed.
-      if (babelTypes.isRestElement(property)) {
-        markOpaqueField(fieldPath, property.loc?.start.line);
-        continue;
-      }
-      if (!babelTypes.isObjectProperty(property)) continue;
-
-      // Dynamic computed keys ({ [expr]: x }) cannot be renamed.
-      if (property.computed && !babelTypes.isStringLiteral(property.key)) {
+      // names, and an unknown key may be any of them.
+      if (!babelTypes.isObjectProperty(property) || keyName === undefined) {
         markOpaqueField(fieldPath, property.loc?.start.line);
         continue;
       }
 
-      const keyName = babelTypes.isIdentifier(property.key)
-        ? property.key.name
-        : babelTypes.isStringLiteral(property.key)
-          ? property.key.value
-          : null;
-      if (!keyName) continue;
-
-      const childFieldPath = [...fieldPath, keyName];
-
-      // A default value ({ field = fallback }) wraps the binding target.
-      const bindingTarget = babelTypes.isAssignmentPattern(property.value)
-        ? property.value.left
-        : property.value;
-
-      if (babelTypes.isObjectPattern(bindingTarget)) {
-        analyzeOpaqueDestructuring(bindingTarget, scopePath, childFieldPath);
-        continue;
-      }
-
-      if (babelTypes.isIdentifier(bindingTarget)) {
-        const localVarBinding = scopePath.scope.getBinding(bindingTarget.name);
-        if (!localVarBinding) continue;
-        for (const referencePath of localVarBinding.referencePaths) {
-          analyzeOpaqueUsage(referencePath, childFieldPath);
-        }
-        continue;
-      }
-
-      // Array patterns and other targets escape the rename walk.
-      markOpaqueField(childFieldPath, property.loc?.start.line);
+      analyzeDestructuredTarget(property, scopePath, [...fieldPath, keyName]);
     }
   };
 
   /**
-   * Helper to collect field names from an ObjectPattern (destructuring).
-   * Returns true if successful, false when the accessed fields cannot be
-   * determined statically (rest element or dynamic computed key → 'all').
+   * Records the fields a pattern destructures from the content root. The whole
+   * dictionary is kept when they cannot be determined statically: rest
+   * element, dynamic or numeric key, or a runtime method (`{ onChange }`)
+   * that hands the content over.
    */
-  const collectFieldsFromObjectPattern = (
-    pattern: BabelTypes.ObjectPattern,
-    initPath: NodePath<BabelTypes.Node>,
-    targetSet: Set<string>
-  ): boolean => {
-    if (pattern.properties.some((prop) => babelTypes.isRestElement(prop))) {
-      return false;
+  const recordDestructuredFields = (
+    objectPattern: BabelTypes.ObjectPattern,
+    scopePath: NodePath<BabelTypes.Node>
+  ): void => {
+    const fieldNames = new Set<string>();
+
+    for (const property of objectPattern.properties) {
+      const fieldName = babelTypes.isObjectProperty(property)
+        ? readStaticPropertyKey(babelTypes, property)
+        : undefined;
+
+      if (
+        !babelTypes.isObjectProperty(property) ||
+        fieldName === undefined ||
+        CHAINABLE_RUNTIME_METHOD_NAMES.has(fieldName)
+      ) {
+        recordFieldUsage(pruneContext, dictionaryKey, 'all');
+        return;
+      }
+
+      fieldNames.add(fieldName);
+      analyzeDestructuredTarget(property, scopePath, [fieldName]);
     }
 
-    for (const property of pattern.properties) {
-      if (!babelTypes.isObjectProperty(property)) continue;
-
-      // Dynamic computed keys ({ [expr]: x }) cannot be attributed to a
-      // specific field — the whole dictionary must be kept.
-      if (property.computed && !babelTypes.isStringLiteral(property.key)) {
-        return false;
-      }
-
-      let fieldName: string | undefined;
-
-      if (!property.computed && babelTypes.isIdentifier(property.key)) {
-        fieldName = property.key.name;
-      } else if (babelTypes.isStringLiteral(property.key)) {
-        fieldName = property.key.value;
-      }
-
-      if (!fieldName) continue;
-
-      targetSet.add(fieldName);
-
-      // A default value ({ field = fallback }) wraps the binding target.
-      const bindingTarget = babelTypes.isAssignmentPattern(property.value)
-        ? property.value.left
-        : property.value;
-
-      if (babelTypes.isIdentifier(bindingTarget)) {
-        const variableBinding = initPath.scope.getBinding(bindingTarget.name);
-        if (variableBinding) {
-          for (const refPath of variableBinding.referencePaths) {
-            analyzeOpaqueUsage(refPath, [fieldName]);
-          }
-        }
-      } else if (babelTypes.isObjectPattern(bindingTarget)) {
-        // Nested pattern: const { fieldA: { nested } } = … — follow each
-        // nested binding so deeper opaque consumption is detected.
-        analyzeOpaqueDestructuring(bindingTarget, initPath, [fieldName]);
-      } else {
-        // Array patterns and other targets escape the rename walk.
-        markOpaqueField([fieldName], property.loc?.start.line);
-      }
-    }
-    return true;
+    recordFieldUsage(pruneContext, dictionaryKey, fieldNames);
   };
 
+  /** Outcome of {@link analyzeContentMember}. */
+  type ContentMemberUsage =
+    /** Field read, by name. */
+    | { fieldName: string }
+    /** `content.onChange(cb)`: analysed on its own, no field is read. */
+    | 'runtime-method'
+    /** Dynamic key, or `.then(cb)`: any field may be read. */
+    | 'untracked';
+
   /**
-   * Returns the call path when `memberExprPath` is a chainable runtime helper
-   * being invoked (`content.onChange(cb)`), otherwise `undefined`.
-   *
-   * See {@link CHAINABLE_RUNTIME_METHOD_NAMES}: a bare `content.onChange`
-   * reference that is never called is treated as an ordinary field access, so
-   * only the invoked form is looked through.
+   * Analyses a member access on the content root: `content.field`,
+   * `content.onChange(cb)` or `content[key]`.
    */
-  const getChainedRuntimeCallPath = (
-    memberExprPath: NodePath<BabelTypes.Node> | null | undefined,
-    fieldName: string
-  ): NodePath<BabelTypes.Node> | undefined => {
-    if (!CHAINABLE_RUNTIME_METHOD_NAMES.has(fieldName)) return undefined;
-    if (!memberExprPath) return undefined;
-
-    const callPath = memberExprPath.parentPath;
-    if (!callPath) return undefined;
-    if (!callPath.isCallExpression() && !callPath.isOptionalCallExpression()) {
-      return undefined;
-    }
-    if (
-      (callPath.node as BabelTypes.CallExpression).callee !==
-      memberExprPath.node
-    ) {
-      return undefined;
+  const analyzeContentMember = ({
+    memberPath,
+    fieldName,
+  }: MemberRead): ContentMemberUsage => {
+    // content.then(cb): the content escapes into the callback.
+    if (fieldName === undefined || fieldName === PROMISE_THEN_PROPERTY_NAME) {
+      return 'untracked';
     }
 
-    return callPath;
+    // content.onChange(cb): a runtime subscription. Read the fields out of the
+    // callback instead of recording `onChange` itself. A bare
+    // `content.onChange` that is never called stays an ordinary field access.
+    const chainedCallPath = CHAINABLE_RUNTIME_METHOD_NAMES.has(fieldName)
+      ? getInvokedCallPath(memberPath)
+      : undefined;
+    if (chainedCallPath) {
+      analyzeContentCallbacks(chainedCallPath, fieldName);
+      analyzeContentRoot(chainedCallPath);
+      return 'runtime-method';
+    }
+
+    // Check usage of the field to look for opaque consumption
+    analyzeOpaqueUsage(memberPath, [fieldName]);
+    return { fieldName };
   };
 
   /**
@@ -514,60 +477,55 @@ export const analyzeCallExpressionUsage = (
    * plain binding or as a destructuring pattern.
    */
   const analyzeContentCallbacks = (
-    callPath: NodePath<BabelTypes.Node>
+    callPath: NodePath<
+      BabelTypes.CallExpression | BabelTypes.OptionalCallExpression
+    >,
+    methodName: string
   ): void => {
-    const argumentPaths = callPath.get(
-      'arguments'
-    ) as NodePath<BabelTypes.Node>[];
+    for (const argumentPath of callPath.get('arguments')) {
+      const callbackPath = resolveFunction(babelTypes, argumentPath);
 
-    for (const argumentPath of argumentPaths) {
-      if (
-        !argumentPath.isArrowFunctionExpression() &&
-        !argumentPath.isFunctionExpression()
-      ) {
-        continue; // not a callback (e.g. an options object) – nothing to read
+      if (!callbackPath) {
+        // `onChange(props.listener)`: the content reaches unknown code. An
+        // options object or the host of `observe(host)` does not read it.
+        if (
+          methodName === SUBSCRIPTION_METHOD_NAME &&
+          !argumentPath.isObjectExpression()
+        ) {
+          markUntrackedBinding();
+        }
+        continue;
       }
 
-      const [firstParameterPath] = argumentPath.get(
-        'params'
-      ) as NodePath<BabelTypes.Node>[];
+      const [firstParameterPath] = callbackPath.get('params');
       if (!firstParameterPath) continue; // callback ignores the content
+
+      // A named callback can also be handed the content of other dictionaries,
+      // whose aliases differ.
+      if (callbackPath.node !== argumentPath.node) {
+        pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+      }
 
       // (content) => … — walk the parameter's references.
       if (firstParameterPath.isIdentifier()) {
-        const parameterBinding = argumentPath.scope.getBinding(
+        const parameterBinding = callbackPath.scope.getBinding(
           firstParameterPath.node.name
         );
-        if (!parameterBinding) {
-          markUntrackedBinding();
-          continue;
-        }
+        const accessedFieldNames = parameterBinding
+          ? readContentBindingFields(parameterBinding)
+          : null;
 
-        const accessedFieldNames = new Set<string>();
-        if (
-          analyzeContentBindingReferences(parameterBinding, accessedFieldNames)
-        ) {
-          markUntrackedBinding();
-        } else {
+        if (accessedFieldNames) {
           recordFieldUsage(pruneContext, dictionaryKey, accessedFieldNames);
+        } else {
+          markUntrackedBinding();
         }
         continue;
       }
 
       // ({ title }) => … — destructured directly in the parameter list.
       if (firstParameterPath.isObjectPattern()) {
-        const accessedFieldNames = new Set<string>();
-        if (
-          collectFieldsFromObjectPattern(
-            firstParameterPath.node,
-            argumentPath,
-            accessedFieldNames
-          )
-        ) {
-          recordFieldUsage(pruneContext, dictionaryKey, accessedFieldNames);
-        } else {
-          recordFieldUsage(pruneContext, dictionaryKey, 'all');
-        }
+        recordDestructuredFields(firstParameterPath.node, callbackPath);
         continue;
       }
 
@@ -576,163 +534,77 @@ export const analyzeCallExpressionUsage = (
   };
 
   /**
-   * Walks every reference of a local binding holding the content root,
-   * collecting the top-level fields it reads into `accessedTopLevelFieldNames`.
+   * Walks every reference of a local binding holding the content root.
    *
-   * @returns `true` when a reference escaped static tracking, meaning the whole
-   *   dictionary must be kept.
+   * @returns The top-level fields it reads, or `null` when a reference escaped
+   *   static tracking, meaning the whole dictionary must be kept.
    */
-  const analyzeContentBindingReferences = (
-    variableBinding: { referencePaths: NodePath<BabelTypes.Node>[] },
-    accessedTopLevelFieldNames: Set<string>
-  ): boolean => {
-    for (const bindingReferencePath of variableBinding.referencePaths) {
-      const variableReferencePath = skipTransparentWrappers(
+  const readContentBindingFields = ({
+    referencePaths,
+    constant,
+  }: Pick<Binding, 'referencePaths' | 'constant'>): Set<string> | null => {
+    const accessedFieldNames = new Set<string>();
+
+    // A reassigned variable can hold another dictionary, whose aliases differ.
+    if (!constant) {
+      pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+    }
+
+    for (const bindingReferencePath of referencePaths) {
+      const referencePath = skipTransparentWrappers(
         babelTypes,
         bindingReferencePath
       );
 
       // `if (!content)`: only tested, no key name escapes.
-      if (isTestOnlyUse(babelTypes, variableReferencePath)) continue;
+      if (isTestOnlyUse(babelTypes, referencePath)) continue;
 
-      const referenceParentNode = variableReferencePath.parent;
-
-      if (
-        (babelTypes.isMemberExpression(referenceParentNode) ||
-          babelTypes.isOptionalMemberExpression(referenceParentNode)) &&
-        (referenceParentNode as BabelTypes.MemberExpression).object ===
-          variableReferencePath.node
-      ) {
-        const memberExpressionNode =
-          referenceParentNode as BabelTypes.MemberExpression;
-        let fieldName: string | undefined;
-
-        if (
-          !memberExpressionNode.computed &&
-          babelTypes.isIdentifier(memberExpressionNode.property)
-        ) {
-          fieldName = memberExpressionNode.property.name;
-        } else if (
-          memberExpressionNode.computed &&
-          babelTypes.isStringLiteral(memberExpressionNode.property)
-        ) {
-          fieldName = memberExpressionNode.property.value;
-        }
-
-        // content.then(cb) — the content escapes into the callback.
-        if (fieldName === PROMISE_THEN_PROPERTY_NAME) return true;
-
-        if (fieldName) {
-          const memberExprPath = variableReferencePath.parentPath;
-
-          // content.onChange(cb) — a runtime subscription, not a field read.
-          const chainedCallPath = getChainedRuntimeCallPath(
-            memberExprPath,
-            fieldName
-          );
-          if (chainedCallPath) {
-            analyzeContentCallbacks(chainedCallPath);
-            analyzeContentRoot(chainedCallPath);
-            continue;
-          }
-
-          accessedTopLevelFieldNames.add(fieldName);
-
-          // Check usage of the field to look for opaque consumption
-          if (memberExprPath) {
-            analyzeOpaqueUsage(memberExprPath, [fieldName]);
-          }
-        } else {
-          // Dynamic computed access – cannot resolve statically
-          return true;
-        }
-      } else if (babelTypes.isArrayExpression(referenceParentNode)) {
+      const arrayPath = referencePath.parentPath;
+      if (arrayPath?.isArrayExpression()) {
         // SFC templates can also read the binding outside Babel's scope.
-        if (isSfcFile) return true;
-        const mapCall = getInlineMapCall(variableReferencePath.parentPath);
-        if (!mapCall) return true;
+        const mapCall = isSfcFile
+          ? undefined
+          : getInlineMapCall(babelTypes, arrayPath);
+        if (!mapCall) return null;
 
         // The callback may receive entries from different dictionaries with
         // incompatible aliases. Prune unused fields but keep the shared names.
         pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
-        analyzeContentCallbacks(mapCall);
-      } else if (
-        // Solid / Angular: content() signal accessor → content().field
-        (babelTypes.isCallExpression(referenceParentNode) ||
-          babelTypes.isOptionalCallExpression(referenceParentNode)) &&
-        (referenceParentNode as BabelTypes.CallExpression).callee ===
-          variableReferencePath.node
-      ) {
-        const callExprPath = variableReferencePath.parentPath;
-        const callParent = callExprPath?.parent;
-
-        if (
-          callParent &&
-          (babelTypes.isMemberExpression(callParent) ||
-            babelTypes.isOptionalMemberExpression(callParent)) &&
-          (callParent as BabelTypes.MemberExpression).object ===
-            callExprPath?.node
-        ) {
-          // content().field
-          const memberExpr = callParent as BabelTypes.MemberExpression;
-          let fieldName: string | undefined;
-
-          if (
-            !memberExpr.computed &&
-            babelTypes.isIdentifier(memberExpr.property)
-          ) {
-            fieldName = memberExpr.property.name;
-          } else if (
-            memberExpr.computed &&
-            babelTypes.isStringLiteral(memberExpr.property)
-          ) {
-            fieldName = memberExpr.property.value;
-          }
-
-          if (fieldName) {
-            const memberExprPath = callExprPath?.parentPath;
-
-            // content().onChange(cb) — a runtime subscription, not a field.
-            const chainedCallPath = getChainedRuntimeCallPath(
-              memberExprPath,
-              fieldName
-            );
-            if (chainedCallPath) {
-              analyzeContentCallbacks(chainedCallPath);
-              analyzeContentRoot(chainedCallPath);
-              continue;
-            }
-
-            accessedTopLevelFieldNames.add(fieldName);
-            if (memberExprPath) analyzeOpaqueUsage(memberExprPath, [fieldName]);
-          } else {
-            // content()[dynamicKey] – cannot resolve statically
-            return true;
-          }
-        } else if (
-          callParent &&
-          babelTypes.isVariableDeclarator(callParent) &&
-          babelTypes.isObjectPattern(callParent.id) &&
-          callExprPath &&
-          collectFieldsFromObjectPattern(
-            callParent.id,
-            callExprPath,
-            accessedTopLevelFieldNames
-          )
-        ) {
-          // const { title } = content()
-          // fields already added to accessedTopLevelFieldNames by collectFieldsFromObjectPattern
-        } else {
-          // content() with no field access or passed opaquely → cannot prune
-          return true;
-        }
-      } else {
-        // Variable used in a non-member-access context (spread, function arg, etc.)
-        return true;
+        analyzeContentCallbacks(mapCall, 'map');
+        continue;
       }
+
+      // Solid / Angular: content() signal accessor → content().field
+      const accessorCallPath = getInvokedCallPath(referencePath);
+      const contentPath = accessorCallPath ?? referencePath;
+
+      const memberRead = getMemberRead(babelTypes, contentPath);
+      if (memberRead) {
+        const memberUsage = analyzeContentMember(memberRead);
+
+        if (memberUsage === 'untracked') return null;
+        if (memberUsage !== 'runtime-method') {
+          accessedFieldNames.add(memberUsage.fieldName);
+        }
+        continue;
+      }
+
+      // const { title } = content()
+      const declarator = contentPath.parent;
+      if (
+        accessorCallPath &&
+        babelTypes.isVariableDeclarator(declarator) &&
+        babelTypes.isObjectPattern(declarator.id)
+      ) {
+        recordDestructuredFields(declarator.id, contentPath);
+        continue;
+      }
+
+      // Used in a non-member-access context (spread, function arg, etc.)
+      return null;
     }
 
-    return false;
+    return accessedFieldNames;
   };
 
   /**
@@ -744,29 +616,34 @@ export const analyzeCallExpressionUsage = (
     variableName: string
   ): void => {
     const variableBinding = rootPath.scope.getBinding(variableName);
-    if (!variableBinding) {
+    const accessedFieldNames = variableBinding
+      ? readContentBindingFields(variableBinding)
+      : null;
+
+    if (!variableBinding || !accessedFieldNames) {
       markUntrackedBinding();
       return;
     }
 
-    const accessedTopLevelFieldNames = new Set<string>();
-    const hasUntrackedReferenceAccess = analyzeContentBindingReferences(
-      variableBinding,
-      accessedTopLevelFieldNames
-    );
-
-    if (hasUntrackedReferenceAccess) {
-      markUntrackedBinding();
-    } else if (isSfcFile) {
-      // Vue / Svelte SFC: defer to the framework-specific extractor because
-      // Babel scope analysis cannot see through `.value` or `$` indirection.
+    if (isSfcFile) {
+      // Vue / Svelte / Astro: defer to the framework-specific extractor because
+      // Babel scope analysis cannot see the template, nor through `.value` or
+      // `$` indirection. It may look at the template only, so the fields the
+      // script reads are recorded here.
+      if (accessedFieldNames.size > 0) {
+        recordFieldUsage(pruneContext, dictionaryKey, accessedFieldNames);
+      }
       deferFrameworkAnalysis(variableName);
-    } else if (variableBinding.referencePaths.length === 0) {
+      return;
+    }
+
+    if (variableBinding.referencePaths.length === 0) {
       // Non-SFC file with no visible references – keep all fields.
       markUntrackedBinding();
-    } else {
-      recordFieldUsage(pruneContext, dictionaryKey, accessedTopLevelFieldNames);
+      return;
     }
+
+    recordFieldUsage(pruneContext, dictionaryKey, accessedFieldNames);
   };
 
   /**
@@ -803,14 +680,13 @@ export const analyzeCallExpressionUsage = (
       return;
     }
 
-    const accessedTopLevelFieldNames = new Set<string>();
+    // An assignment to the field is one of its references: it is untracked.
+    const accessedFieldNames = readContentBindingFields({
+      referencePaths,
+      constant: true,
+    });
 
-    if (
-      analyzeContentBindingReferences(
-        { referencePaths },
-        accessedTopLevelFieldNames
-      )
-    ) {
+    if (!accessedFieldNames) {
       markUntrackedBinding();
       return;
     }
@@ -849,16 +725,16 @@ export const analyzeCallExpressionUsage = (
     }
 
     for (const templateFieldName of templateFieldReads) {
-      accessedTopLevelFieldNames.add(templateFieldName);
+      accessedFieldNames.add(templateFieldName);
     }
 
-    if (accessedTopLevelFieldNames.size === 0) {
+    if (accessedFieldNames.size === 0) {
       // Never read where the analysis looks: keep every field.
       markUntrackedBinding();
       return;
     }
 
-    recordFieldUsage(pruneContext, dictionaryKey, accessedTopLevelFieldNames);
+    recordFieldUsage(pruneContext, dictionaryKey, accessedFieldNames);
   };
 
   /**
@@ -883,18 +759,7 @@ export const analyzeCallExpressionUsage = (
 
       // ── Pattern 1: const { fieldA, fieldB } = useIntlayer('key') ──────────
       if (babelTypes.isObjectPattern(bindingTarget)) {
-        const accessedFieldNames = new Set<string>();
-        if (
-          collectFieldsFromObjectPattern(
-            bindingTarget,
-            rootPath,
-            accessedFieldNames
-          )
-        ) {
-          recordFieldUsage(pruneContext, dictionaryKey, accessedFieldNames);
-        } else {
-          recordFieldUsage(pruneContext, dictionaryKey, 'all');
-        }
+        recordDestructuredFields(bindingTarget, rootPath);
         return;
       }
 
@@ -910,63 +775,25 @@ export const analyzeCallExpressionUsage = (
       return;
     }
 
-    const parentNode = rootPath.parent;
-
     // ── Pattern 2: useIntlayer('key').fieldA / useIntlayer('key')?.fieldA ────
-    if (
-      (babelTypes.isMemberExpression(parentNode) ||
-        babelTypes.isOptionalMemberExpression(parentNode)) &&
-      (parentNode as BabelTypes.MemberExpression).object === rootPath.node
-    ) {
-      let fieldName: string | undefined;
+    const memberRead = getMemberRead(babelTypes, rootPath);
+    if (memberRead) {
+      const memberUsage = analyzeContentMember(memberRead);
 
-      if (
-        !parentNode.computed &&
-        babelTypes.isIdentifier(parentNode.property)
-      ) {
-        fieldName = parentNode.property.name;
-      } else if (
-        parentNode.computed &&
-        babelTypes.isStringLiteral(parentNode.property)
-      ) {
-        fieldName = parentNode.property.value;
-      }
-
-      // getIntlayer('key').then(cb) — the content escapes into the callback.
-      if (fieldName === PROMISE_THEN_PROPERTY_NAME) {
+      if (memberUsage === 'untracked') {
         markUntrackedBinding();
-        return;
-      }
-
-      if (fieldName) {
-        const memberExprPath = rootPath.parentPath;
-
-        // useIntlayer('key').onChange(cb) — a runtime subscription: read the
-        // fields out of the callback instead of recording `onChange` itself.
-        const chainedCallPath = getChainedRuntimeCallPath(
-          memberExprPath,
-          fieldName
+      } else if (memberUsage !== 'runtime-method') {
+        recordFieldUsage(
+          pruneContext,
+          dictionaryKey,
+          new Set([memberUsage.fieldName])
         );
-        if (chainedCallPath) {
-          analyzeContentCallbacks(chainedCallPath);
-          analyzeContentRoot(chainedCallPath);
-          return;
-        }
-
-        recordFieldUsage(pruneContext, dictionaryKey, new Set([fieldName]));
-
-        // Check for opaque usage (e.g. passed directly to a prop)
-        if (memberExprPath) {
-          analyzeOpaqueUsage(memberExprPath, [fieldName]);
-        }
-      } else {
-        markUntrackedBinding();
       }
       return;
     }
 
     // ── Pattern 4: bare call – result is discarded ──────────────────────────
-    if (babelTypes.isExpressionStatement(parentNode)) {
+    if (babelTypes.isExpressionStatement(rootPath.parent)) {
       return; // no usage to record
     }
 

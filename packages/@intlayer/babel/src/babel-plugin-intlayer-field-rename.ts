@@ -1,5 +1,9 @@
 import type { NodePath, PluginObject } from '@babel/core';
 import type * as BabelTypes from '@babel/types';
+import type {
+  SerializedFieldRenameEntry,
+  SerializedFieldRenameMap,
+} from '@intlayer/config/callers';
 import {
   CHAINABLE_RUNTIME_METHOD_NAMES,
   NATIVE_CALLER_NAME_SET,
@@ -8,6 +12,10 @@ import {
   type PruneContext,
 } from './babel-plugin-intlayer-usage-analyzer';
 import {
+  getInvokedCallPath,
+  getMemberRead,
+  readStaticPropertyKey,
+  readStaticString,
   resolveContentRoot,
   skipTransparentWrappers,
 } from './staticAstReaders';
@@ -230,24 +238,7 @@ export const getNestedRenameEntryAtPath = (
 
 // ── Serialisation for non-Babel consumers ─────────────────────────────────────
 
-/**
- * JSON-serialisable form of a {@link NestedRenameEntry}.
- *
- * Mirrors `FieldRenameNode` in the `@intlayer/swc` crate — both sides must stay
- * in sync.
- */
-export type SerializedFieldRenameEntry = {
-  /** Short alphabetic alias the field is renamed to (`'a'`, `'b'`, …). */
-  shortName: string;
-  /** Rename table of the fields nested inside this one. */
-  children: SerializedFieldRenameMap;
-};
-
-/** JSON-serialisable form of a {@link NestedRenameMap}. */
-export type SerializedFieldRenameMap = Record<
-  string,
-  SerializedFieldRenameEntry
->;
+export type { SerializedFieldRenameEntry, SerializedFieldRenameMap };
 
 /** Recursively converts a {@link NestedRenameMap} to its serialisable form. */
 const serializeNestedRenameMap = (
@@ -322,62 +313,32 @@ const walkRenameChain = (
   while (true) {
     refPath = skipTransparentWrappers(babelTypes, refPath);
 
-    const parentPath = refPath.parentPath;
-    if (!parentPath) break;
+    const memberRead = getMemberRead(babelTypes, refPath);
+    if (!memberRead) break;
 
-    const parentNode = parentPath.node;
-
-    if (
-      (!babelTypes.isMemberExpression(parentNode) &&
-        !babelTypes.isOptionalMemberExpression(parentNode)) ||
-      (parentNode as BabelTypes.MemberExpression).object !== refPath.node
-    ) {
-      break;
-    }
-
-    const memberNode = parentNode as BabelTypes.MemberExpression;
+    const { memberPath, fieldName } = memberRead;
+    const { property, computed } = memberPath.node;
 
     // Numeric index access ([0], [1], …): advance past the array accessor
     // without touching the rename map.  The next iteration will attempt to
     // rename the property that follows the index.
-    if (
-      memberNode.computed &&
-      babelTypes.isNumericLiteral(memberNode.property)
-    ) {
-      refPath = parentPath;
+    if (computed && babelTypes.isNumericLiteral(property)) {
+      refPath = memberPath;
       continue;
     }
 
-    // Nothing left to rename at this level — stop.
-    if (renameMap.size === 0) break;
+    // Dynamic computed key, or a field without alias – stop
+    const renameEntry =
+      fieldName === undefined ? undefined : renameMap.get(fieldName);
+    if (!renameEntry) break;
 
-    let fieldName: string | undefined;
-
-    if (!memberNode.computed && babelTypes.isIdentifier(memberNode.property)) {
-      fieldName = memberNode.property.name;
-    } else if (
-      memberNode.computed &&
-      babelTypes.isStringLiteral(memberNode.property)
-    ) {
-      fieldName = memberNode.property.value;
-    } else {
-      break; // dynamic computed key – stop
+    if (babelTypes.isIdentifier(property)) {
+      property.name = renameEntry.shortName;
+    } else if (babelTypes.isStringLiteral(property)) {
+      property.value = renameEntry.shortName;
     }
 
-    const renameEntry = renameMap.get(fieldName);
-    if (!renameEntry) break; // not in map – stop
-
-    // Apply the rename
-    if (!memberNode.computed && babelTypes.isIdentifier(memberNode.property)) {
-      memberNode.property.name = renameEntry.shortName;
-    } else if (
-      memberNode.computed &&
-      babelTypes.isStringLiteral(memberNode.property)
-    ) {
-      memberNode.property.value = renameEntry.shortName;
-    }
-
-    refPath = parentPath;
+    refPath = memberPath;
     renameMap = renameEntry.children;
   }
 
@@ -412,19 +373,10 @@ const renameObjectPatternProperties = (
   for (const property of objectPattern.properties) {
     if (!babelTypes.isObjectProperty(property)) continue;
 
-    // Computed keys: a static string key ({ ['title']: x }) is renamable in
-    // place; any other computed key is dynamic and must be left untouched —
-    // replacing it with an identifier would create a variable reference.
-    if (property.computed && !babelTypes.isStringLiteral(property.key)) {
-      continue;
-    }
-
-    const keyName = babelTypes.isIdentifier(property.key)
-      ? property.key.name
-      : babelTypes.isStringLiteral(property.key)
-        ? property.key.value
-        : null;
-    if (!keyName) continue;
+    // Only static keys are renamable: replacing a dynamic computed key with an
+    // identifier would create a variable reference.
+    const keyName = readStaticPropertyKey(babelTypes, property);
+    if (keyName === undefined) continue;
 
     const renameEntry = renameMap.get(keyName);
     if (!renameEntry) continue;
@@ -607,43 +559,18 @@ const renameChainedRuntimeCall = (
 ): void => {
   if (renameMap.size === 0) return;
 
-  const memberPath = refPath.parentPath;
-  if (!memberPath) return;
-
-  const memberNode = memberPath.node;
+  const memberRead = getMemberRead(babelTypes, refPath);
   if (
-    (!babelTypes.isMemberExpression(memberNode) &&
-      !babelTypes.isOptionalMemberExpression(memberNode)) ||
-    (memberNode as BabelTypes.MemberExpression).object !== refPath.node
+    memberRead?.fieldName === undefined ||
+    !CHAINABLE_RUNTIME_METHOD_NAMES.has(memberRead.fieldName)
   ) {
     return;
   }
 
-  const propertyNode = (memberNode as BabelTypes.MemberExpression).property;
-  const methodName = (memberNode as BabelTypes.MemberExpression).computed
-    ? babelTypes.isStringLiteral(propertyNode)
-      ? propertyNode.value
-      : undefined
-    : babelTypes.isIdentifier(propertyNode)
-      ? propertyNode.name
-      : undefined;
-
-  if (!methodName || !CHAINABLE_RUNTIME_METHOD_NAMES.has(methodName)) return;
-
-  const callPath = memberPath.parentPath;
+  const callPath = getInvokedCallPath(memberRead.memberPath);
   if (!callPath) return;
-  if (!callPath.isCallExpression() && !callPath.isOptionalCallExpression()) {
-    return;
-  }
-  if ((callPath.node as BabelTypes.CallExpression).callee !== memberNode) {
-    return;
-  }
 
-  const argumentPaths = callPath.get(
-    'arguments'
-  ) as NodePath<BabelTypes.Node>[];
-
-  for (const argumentPath of argumentPaths) {
+  for (const argumentPath of callPath.get('arguments')) {
     if (
       !argumentPath.isArrowFunctionExpression() &&
       !argumentPath.isFunctionExpression()
@@ -651,9 +578,7 @@ const renameChainedRuntimeCall = (
       continue;
     }
 
-    const [firstParameterPath] = argumentPath.get(
-      'params'
-    ) as NodePath<BabelTypes.Node>[];
+    const [firstParameterPath] = argumentPath.get('params');
     if (!firstParameterPath) continue;
 
     // ({ title }) => … — destructured directly in the parameter list.
@@ -792,22 +717,7 @@ export const renameIntlayerFieldAccesses = (
       const callArguments = callExpressionPath.node.arguments;
       if (callArguments.length === 0) return;
 
-      const firstArgument = callArguments[0];
-      let dictionaryKey: string | undefined;
-
-      if (babelTypes.isStringLiteral(firstArgument)) {
-        dictionaryKey = firstArgument.value;
-      } else if (
-        babelTypes.isTemplateLiteral(firstArgument) &&
-        firstArgument.expressions.length === 0 &&
-        firstArgument.quasis.length === 1 &&
-        firstArgument.quasis[0]
-      ) {
-        dictionaryKey =
-          firstArgument.quasis[0].value.cooked ??
-          firstArgument.quasis[0].value.raw;
-      }
-
+      const dictionaryKey = readStaticString(babelTypes, callArguments[0]);
       if (!dictionaryKey) return;
 
       // Dictionaries flagged as structural edge cases are left completely
@@ -858,17 +768,13 @@ export const renameIntlayerFieldAccesses = (
           // Signal accessor: result().fieldA or const { fieldA } = result()
           // walkRenameChain stops at a CallExpression parent, so we need to
           // start a new walk from the call-expression node itself.
-          const refParent = variableReferencePath.parent;
-          if (
-            (babelTypes.isCallExpression(refParent) ||
-              babelTypes.isOptionalCallExpression(refParent)) &&
-            (refParent as BabelTypes.CallExpression).callee ===
-              variableReferencePath.node
-          ) {
-            const callPath = variableReferencePath.parentPath;
-            if (callPath) {
-              renameContentConsumers(babelTypes, callPath, fieldRenameMap);
-            }
+          const accessorCallPath = getInvokedCallPath(variableReferencePath);
+          if (accessorCallPath) {
+            renameContentConsumers(
+              babelTypes,
+              accessorCallPath,
+              fieldRenameMap
+            );
           }
         }
         return;
@@ -876,13 +782,7 @@ export const renameIntlayerFieldAccesses = (
 
       // ── Case 2: useIntlayer('key').fieldA.nested ─────────────────────
       //           (also useIntlayer('key').onChange(cb))
-      const parentNode = contentRootPath.parent;
-      if (
-        (babelTypes.isMemberExpression(parentNode) ||
-          babelTypes.isOptionalMemberExpression(parentNode)) &&
-        (parentNode as BabelTypes.MemberExpression).object ===
-          contentRootPath.node
-      ) {
+      if (getMemberRead(babelTypes, contentRootPath)) {
         renameContentConsumers(babelTypes, contentRootPath, fieldRenameMap);
       }
     },
