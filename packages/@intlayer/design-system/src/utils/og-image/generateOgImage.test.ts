@@ -26,7 +26,7 @@ describe('generateOgImage', () => {
   });
 
   it('renders the title text, not only the background', async () => {
-    // The background alone is a fixed JPEG, so the same title must yield a
+    // The background alone is a fixed image, so the same title must yield a
     // stable image while a different title must change the pixels.
     const [first, second, other] = await Promise.all([
       generateOgImage({ title: 'Alpha' }),

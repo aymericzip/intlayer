@@ -5,10 +5,10 @@
 </p>
 
 <h1 align="center">
-  <strong>컴포넌트별 i18n</strong>
+  <strong>모든 프레임워크를 위한 i18n 레이어</strong>
 </h1>
 <h2 align="center">
-  <strong>AI 기반 번역. 시각적 편집기. Intlayer Studio.</strong>
+  <strong>컴포넌트별 또는 중앙 집중식 콘텐츠. i18next, next-intl, vue-i18n API와 호환.</strong>
 </h2>
 
 <br />

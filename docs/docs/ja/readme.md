@@ -5,10 +5,10 @@
 </p>
 
 <h1 align="center">
-  <strong>コンポーネントごとの i18n</strong>
+  <strong>あらゆるフレームワークに対応する i18n レイヤー</strong>
 </h1>
 <h2 align="center">
-  <strong>AI 駆動の翻訳。ビジュアルエディター。Intlayer Studio。</strong>
+  <strong>コンポーネント単位でも一元管理でも。i18next、next-intl、vue-i18n の API に対応。</strong>
 </h2>
 
 <br />

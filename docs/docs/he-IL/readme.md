@@ -5,10 +5,10 @@
 </p>
 
 <h1 align="center">
-  <strong>בינאום מבוסס רכיב (Per-component i18n)</strong>
+  <strong>שכבת ה-i18n לכל framework</strong>
 </h1>
 <h2 align="center">
-  <strong>תרגום מבוסס AI. עורך ויזואלי. Intlayer Studio.</strong>
+  <strong>תוכן לפי קומפוננטה או תוכן מרוכז. תואם ל-API של i18next, next-intl ו-vue-i18n.</strong>
 </h2>
 
 <br />

@@ -5,10 +5,10 @@
 </p>
 
 <h1 align="center">
-  <strong>प्रति घटक i18n</strong>
+  <strong>किसी भी फ्रेमवर्क के लिए i18n लेयर</strong>
 </h1>
 <h2 align="center">
-  <strong>AI-संचालित अनुवाद। विज़ुअल एडिटर। Intlayer Studio।</strong>
+  <strong>प्रति कंपोनेंट या केंद्रीकृत कंटेंट। i18next, next-intl और vue-i18n API के साथ संगत।</strong>
 </h2>
 
 <br />

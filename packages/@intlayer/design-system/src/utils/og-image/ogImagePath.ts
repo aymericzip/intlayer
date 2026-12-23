@@ -7,6 +7,12 @@
 /** Path the handlers are mounted on in every app. */
 export const OG_IMAGE_PATH = '/api/og';
 
+/**
+ * Bump when the card design changes: cards are served as immutable for a year,
+ * so only a new URL makes caches and crawlers fetch the new one.
+ */
+const OG_IMAGE_VERSION = '2';
+
 export type OgImageParams = {
   title?: string;
   description?: string;
@@ -23,12 +29,11 @@ export const getOgImagePath = ({
   description,
   locale,
 }: OgImageParams = {}): string => {
-  const searchParams = new URLSearchParams();
+  const searchParams = new URLSearchParams({ v: OG_IMAGE_VERSION });
   if (title) searchParams.set('title', title);
   if (description) searchParams.set('description', description);
   // Only meaningful alongside text: the default card is locale-independent.
   if (locale && (title || description)) searchParams.set('locale', locale);
 
-  const query = searchParams.toString();
-  return query ? `${OG_IMAGE_PATH}?${query}` : OG_IMAGE_PATH;
+  return `${OG_IMAGE_PATH}?${searchParams}`;
 };

@@ -1,5 +1,5 @@
 import { generateOgImage } from './generateOgImage';
-import { THUMBNAIL_JPEG_BASE64 } from './ogAssets';
+import { OG_BACKGROUND_PNG_BASE64 } from './ogAssets';
 import type { OgImageParams } from './ogImagePath';
 
 /**
@@ -11,7 +11,7 @@ const MAX_TITLE_LENGTH = 150;
 const MAX_DESCRIPTION_LENGTH = 200;
 const MAX_LOCALE_LENGTH = 35;
 
-/** Rendered images are ~400 KB each, so the cache is deliberately small. */
+/** Rendered images are ~100 KB each, so the cache is deliberately small. */
 const MAX_CACHE_ENTRIES = 50;
 
 const CORS_HEADERS: Record<string, string> = {
@@ -32,7 +32,7 @@ let fallbackBuffer: ArrayBuffer | null = null;
 
 const getFallbackBuffer = (): ArrayBuffer => {
   if (!fallbackBuffer) {
-    const buffer = Buffer.from(THUMBNAIL_JPEG_BASE64, 'base64');
+    const buffer = Buffer.from(OG_BACKGROUND_PNG_BASE64, 'base64');
     fallbackBuffer = buffer.buffer.slice(
       buffer.byteOffset,
       buffer.byteOffset + buffer.byteLength
@@ -90,7 +90,7 @@ const getResponseHeaders = (buffer: ArrayBuffer): Record<string, string> => ({
 });
 
 /**
- * Renders the card for `request`, or the static thumbnail (short-lived cache)
+ * Renders the card for `request`, or the untitled background (short-lived cache)
  * when rendering fails, e.g. a fallback font could not be downloaded.
  */
 const renderOgImage = async (
@@ -113,7 +113,6 @@ const renderOgImage = async (
       status: 200,
       headers: {
         ...getResponseHeaders(buffer),
-        'Content-Type': 'image/jpeg',
         'Cache-Control': 'public, max-age=3600',
       },
     });

@@ -4,8 +4,8 @@ import { ogImageHandlers } from './ogImageHandlers';
 import { getOgImagePath } from './ogImagePath';
 
 describe('getOgImagePath', () => {
-  it('returns the bare route without params', () => {
-    expect(getOgImagePath()).toBe('/api/og');
+  it('returns the versioned route without params', () => {
+    expect(getOgImagePath()).toBe('/api/og?v=2');
   });
 
   it('encodes title, description and locale', () => {
@@ -22,7 +22,7 @@ describe('getOgImagePath', () => {
   });
 
   it('drops the locale when there is no text to render', () => {
-    expect(getOgImagePath({ locale: 'zh' })).toBe('/api/og');
+    expect(getOgImagePath({ locale: 'zh' })).toBe(getOgImagePath());
   });
 });
 

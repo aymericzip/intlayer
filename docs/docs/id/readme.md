@@ -5,10 +5,10 @@
 </p>
 
 <h1 align="center">
-  <strong>i18n per komponen</strong>
+  <strong>Layer i18n untuk framework apa pun</strong>
 </h1>
 <h2 align="center">
-  <strong>Terjemahan bertenaga AI. Editor visual. Intlayer Studio.</strong>
+  <strong>Konten per komponen atau terpusat. Kompatibel dengan API i18next, next-intl, atau vue-i18n.</strong>
 </h2>
 
 <br />

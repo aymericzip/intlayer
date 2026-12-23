@@ -5,10 +5,10 @@
 </p>
 
 <h1 align="center">
-  <strong>i18n por componente</strong>
+  <strong>A camada de i18n para qualquer framework</strong>
 </h1>
 <h2 align="center">
-  <strong>Tradução assistée por IA. Editor visual. Intlayer Studio.</strong>
+  <strong>Conteúdo por componente ou centralizado. Compatível com a API do i18next, next-intl ou vue-i18n.</strong>
 </h2>
 
 <br />

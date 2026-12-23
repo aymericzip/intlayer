@@ -5,10 +5,10 @@
 </p>
 
 <h1 align="center">
-  <strong>i18n для кожного компонента</strong>
+  <strong>Шар i18n для будь-якого фреймворку</strong>
 </h1>
 <h2 align="center">
-  <strong>Переклад на основі AI. Візуальний редактор. Intlayer Studio.</strong>
+  <strong>Контент у компонентах або централізовано. Сумісність з API i18next, next-intl та vue-i18n.</strong>
 </h2>
 
 <br />

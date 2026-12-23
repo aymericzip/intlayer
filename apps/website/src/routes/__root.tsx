@@ -25,7 +25,7 @@ import { FirstConsultationProvider } from '~/providers/FirstConsultationProvider
 import { ThemeScript } from '~/providers/ThemeProvider';
 import { loadGithubStars } from '~/serverFunctions/githubStars';
 import { hasInlinedStylesheet } from '~/utils/inlinedStylesheet';
-import { toAbsoluteUrl } from '~/utils/seo';
+import { getOgImageUrl, toAbsoluteUrl } from '~/utils/seo';
 import appCss from '~/globals.css?url';
 
 const localeRoute = getRouteApi('/{-$locale}');
@@ -106,9 +106,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:site', content: '@Intlayer183096' },
       { name: 'twitter:creator', content: '@aymericzip' },
-      { name: 'twitter:image', content: toAbsoluteUrl('/api/og') },
-      { property: 'og:image', content: toAbsoluteUrl('/api/og') },
-      { property: 'og:image:secure_url', content: toAbsoluteUrl('/api/og') },
+      { name: 'twitter:image', content: getOgImageUrl() },
+      { property: 'og:image', content: getOgImageUrl() },
+      { property: 'og:image:secure_url', content: getOgImageUrl() },
       { property: 'og:image:type', content: 'image/png' },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },

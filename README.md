@@ -5,11 +5,11 @@
 </p>
 
 <h1 align="center">
-  <strong>Per-component i18n</strong>
+  <strong>The i18n layer for any framework</strong>
 </h1>
 
 <h2 align="center">
-  <strong>AI-powered translation. Visual Editor. Intlayer Studio.</strong>
+  <strong>Per-component or centralized content. Works with your i18next, next-intl or vue-i18n API.</strong>
 </h2>
 
 <br />

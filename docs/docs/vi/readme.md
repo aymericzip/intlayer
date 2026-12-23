@@ -5,10 +5,10 @@
 </p>
 
 <h1 align="center">
-  <strong>i18n theo từng component</strong>
+  <strong>Lớp i18n cho mọi framework</strong>
 </h1>
 <h2 align="center">
-  <strong>Dịch thuật hỗ trợ bởi AI. Trình chỉnh sửa trực quan. Intlayer Studio.</strong>
+  <strong>Nội dung theo từng component hoặc tập trung. Tương thích với API của i18next, next-intl hoặc vue-i18n.</strong>
 </h2>
 
 <br />

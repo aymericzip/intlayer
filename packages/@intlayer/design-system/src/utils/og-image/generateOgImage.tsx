@@ -1,17 +1,15 @@
-import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import satori, { type Font } from 'satori';
 import {
-  FONT_GEIST_BOLD_BASE64,
+  FONT_GEIST_MEDIUM_BASE64,
   FONT_GEIST_REGULAR_BASE64,
-  THUMBNAIL_JPEG_BASE64,
+  OG_BACKGROUND_PNG_BASE64,
 } from './ogAssets';
 import {
   detectOgLanguage,
   getOgLanguageFromLocale,
   loadOgFallbackFonts,
 } from './ogFallbackFonts';
+import { renderPng } from './renderPng';
 
 export const DEFAULT_OG_TITLE =
   'Advanced JS i18n - your Multi-framework Multilingual Content Management System | Intlayer';
@@ -41,8 +39,8 @@ const getFonts = (): Font[] => {
       },
       {
         name: 'Geist',
-        data: toArrayBuffer(FONT_GEIST_BOLD_BASE64),
-        weight: 800,
+        data: toArrayBuffer(FONT_GEIST_MEDIUM_BASE64),
+        weight: 500,
         style: 'normal',
       },
     ];
@@ -52,31 +50,9 @@ const getFonts = (): Font[] => {
 
 const getBackgroundSrc = () => {
   if (!cachedBackgroundSrc) {
-    cachedBackgroundSrc = `data:image/jpeg;base64,${THUMBNAIL_JPEG_BASE64}`;
+    cachedBackgroundSrc = `data:image/png;base64,${OG_BACKGROUND_PNG_BASE64}`;
   }
   return cachedBackgroundSrc;
-};
-
-let resvgReady: Promise<void> | null = null;
-
-/**
- * Loads the resvg WebAssembly binary once. The package ships it as a plain
- * file, so it is read from wherever the package resolves to at runtime — the
- * local `node_modules` in dev, the traced copy under `.output/server` in prod.
- */
-const ensureResvg = (): Promise<void> => {
-  if (!resvgReady) {
-    resvgReady = (async () => {
-      const require = createRequire(import.meta.url);
-      const wasmPath = require.resolve('@resvg/resvg-wasm/index_bg.wasm');
-      await initWasm(readFile(wasmPath));
-    })().catch((error: unknown) => {
-      // A failed load must not be memoised, or every render fails forever.
-      resvgReady = null;
-      throw error;
-    });
-  }
-  return resvgReady;
 };
 
 /** Matches glyphs rendered about twice as wide as a Latin letter. */
@@ -110,21 +86,20 @@ export const generateOgImage = async ({
   const fonts = getFonts();
   const bgSrc = getBackgroundSrc();
 
-  // Strip trailing " | Intlayer" or " - Intlayer" since Intlayer logo & brand
-  // are already part of the thumbnail.jpeg background
+  // Strip trailing " | Intlayer" or " - Intlayer": the logo is already part of
+  // the background.
   const cleanTitle = title.replace(/\s*[|–-]\s*Intlayer\s*$/i, '').trim();
 
-  // Dynamic font sizing based on clean title length. The text column is 560px
-  // wide and has ~400px of height before the Intlayer logo baked into the
-  // background, so longer titles step down to keep from colliding with it.
+  // The text column is 530px wide and 360px high, between the logo and the
+  // framework icons of the background: longer titles step down to fit in it.
   const titleLength = getVisualLength(cleanTitle);
-  let titleFontSize = 64;
+  let titleFontSize = 76;
   if (titleLength > 105) {
-    titleFontSize = 40;
+    titleFontSize = 42;
   } else if (titleLength > 65) {
-    titleFontSize = 46;
+    titleFontSize = 50;
   } else if (titleLength > 38) {
-    titleFontSize = 56;
+    titleFontSize = 60;
   }
 
   const renderedText = `${cleanTitle} ${description}`;
@@ -143,7 +118,7 @@ export const generateOgImage = async ({
       }}
       lang={language}
     >
-      {/* Fixed background, from apps/website/public/thumbnail.jpeg */}
+      {/* Fixed background, from scripts/generateSocialPreviews.tsx */}
       <img
         src={bgSrc}
         alt=""
@@ -157,25 +132,27 @@ export const generateOgImage = async ({
         }}
       />
 
-      {/* Content area: Title and optional subtitle above the Intlayer logo */}
+      {/* Title and optional subtitle, between the logo and the icons */}
       <div
         style={{
           position: 'absolute',
-          top: '80px',
-          left: '90px',
-          width: '560px',
+          top: '150px',
+          left: '72px',
+          width: '530px',
+          height: '360px',
           display: 'flex',
           flexDirection: 'column',
+          justifyContent: 'center',
           gap: '16px',
         }}
       >
         <span
           style={{
             fontSize: `${titleFontSize}px`,
-            fontWeight: 800,
-            lineHeight: 1.15,
+            fontWeight: 500,
+            lineHeight: 1.12,
             letterSpacing: '-0.035em',
-            color: '#09090b',
+            color: '#0a0a0a',
           }}
         >
           {cleanTitle}
@@ -186,7 +163,10 @@ export const generateOgImage = async ({
               fontSize: '20px',
               fontWeight: 400,
               lineHeight: 1.4,
-              color: '#71717a',
+              color: '#737373',
+              display: 'block',
+              // The embedded font has no "…" glyph.
+              lineClamp: '2 "..."',
             }}
           >
             {description}
@@ -202,22 +182,5 @@ export const generateOgImage = async ({
     }
   );
 
-  await ensureResvg();
-  const renderer = new Resvg(svg, {
-    fitTo: { mode: 'width', value: OG_WIDTH },
-  });
-  try {
-    const png = renderer.render();
-    try {
-      const bytes = png.asPng();
-      return bytes.buffer.slice(
-        bytes.byteOffset,
-        bytes.byteOffset + bytes.byteLength
-      ) as ArrayBuffer;
-    } finally {
-      png.free();
-    }
-  } finally {
-    renderer.free();
-  }
+  return renderPng(svg, OG_WIDTH);
 };

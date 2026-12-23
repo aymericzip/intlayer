@@ -5,10 +5,10 @@
 </p>
 
 <h1 align="center">
-  <strong>i18n لكل مكون</strong>
+  <strong>طبقة i18n لأي إطار عمل</strong>
 </h1>
 <h2 align="center">
-  <strong>ترجمة مدعومة بالذكاء الاصطناعي. محرر مرئي. Intlayer Studio.</strong>
+  <strong>محتوى لكل مكون أو محتوى مركزي. متوافق مع واجهات API الخاصة بـ i18next وnext-intl وvue-i18n.</strong>
 </h2>
 
 <br />

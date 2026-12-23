@@ -9,8 +9,8 @@ const GOOGLE_FONTS_HOSTS = ['fonts.googleapis.com', 'fonts.googleapis.cn'];
 
 const FETCH_TIMEOUT_MS = 4000;
 
-/** Weights rendered by the OG card: description (400) and title (800). */
-const FALLBACK_FONT_WEIGHTS: FontWeight[] = [400, 800];
+/** Weights rendered by the OG card: description (400) and title (500). */
+const FALLBACK_FONT_WEIGHTS: FontWeight[] = [400, 500];
 
 /**
  * Google Fonts families for each script the embedded Geist subset lacks, keyed
