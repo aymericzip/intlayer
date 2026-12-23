@@ -26,7 +26,7 @@ const PANEL_ID_PREFIX = 'html-mode';
 const MODE_SNIPPETS: Record<RenderingMode, string> = {
   auto: '<div innerHTML={unsafeHTML(content.notice.value)} />',
   use: '<div innerHTML={unsafeHTML(content.notice.use({ strong, Badge, PlanLink }))} />',
-  raw: "import { getIntlayer } from 'intlayer';\n\ngetIntlayer('html-card', locale).notice.html",
+  raw: "import { getIntlayer } from 'intlayer';\n\ngetIntlayer('html-card', locale).notice.$html",
   renderer:
     'installIntlayerHTML({ renderHTML: renderCustomTags });\n\nconst render = useHTMLRenderer({ components: { Badge, PlanLink } });\nrender(source)',
 };
@@ -62,10 +62,10 @@ const ModeOutput = (handle: Handle<{ mode: RenderingMode }>) => () => {
         />
       );
     case 'raw':
-      // The node as declared: `html` is its source
+      // The node as declared: `$html` is its source
       return (
         <CodeBlock
-          code={getIntlayer('html-card', locale).notice.html}
+          code={getIntlayer('html-card', locale).notice.$html}
           language="html"
           class="overflow-x-auto leading-relaxed whitespace-pre-wrap"
         />

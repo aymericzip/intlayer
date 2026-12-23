@@ -6,10 +6,13 @@ import {
 } from 'intlayer';
 import { useIntlayer, useLocale } from 'vanilla-intlayer';
 import { codeBlock } from '../ui/codeBlock';
-import { cn, html, type SafeHtml } from '../ui/html';
+import { cn, html, type SafeHtml, unsafeHtml } from '../ui/html';
 import { arrowRightIcon, arrowUpRightIcon } from '../ui/icons';
 import { getVisibleLocales } from '../ui/visibleLocales';
 import { DOCUMENTATION_URL } from './header';
+
+/** Value of `{{framework}}` in the title: the name, in the accent color. */
+const FRAMEWORK_NAME = '<span class="text-accent">TypeScript</span>';
 
 /** Lines before the first locale in the snippet. */
 const LINES_BEFORE_LOCALES = 2;
@@ -25,13 +28,13 @@ const getTitleSnippet = (
 ): string =>
   [
     'hero: {',
-    '  title: t({',
+    '  title: insert(t({',
     ...visibleLocales.map(
       (locale) =>
-        `    ${toObjectKey(locale)}: '${useIntlayer('showcase', locale).hero.title.value}',`
+        `    ${toObjectKey(locale)}: '${useIntlayer('showcase', locale).hero.title({ framework: '{{framework}}' })}',`
     ),
     ...(hiddenCount > 0 ? [`    // + ${hiddenCount} locales`] : []),
-    '  }),',
+    '  })),',
     '}',
   ].join('\n');
 
@@ -99,7 +102,7 @@ export const hero = (featureCount: number): SafeHtml => {
       <h1
         class="mt-4 max-w-2xl text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl"
       >
-        ${heroContent.title}
+        ${unsafeHtml(String(heroContent.title({ framework: FRAMEWORK_NAME })))}
       </h1>
       <p class="mt-5 max-w-xl text-lg leading-7 text-neutral">
         ${heroContent.description}

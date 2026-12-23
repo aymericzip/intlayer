@@ -27,7 +27,7 @@ const TAB_GROUP = 'html-mode';
 const MODE_SNIPPETS: Record<RenderingMode, string> = {
   auto: 'element.innerHTML = content.notice.value;',
   use: 'element.innerHTML = content.notice.use({ strong, Badge, PlanLink });',
-  raw: "import { getIntlayer } from 'intlayer';\n\ngetIntlayer('html-card', locale).notice.html",
+  raw: "import { getIntlayer } from 'intlayer';\n\ngetIntlayer('html-card', locale).notice.$html",
   renderer:
     'const render = useHTMLRenderer({ components: { Badge, PlanLink } });\nelement.innerHTML = render(source);',
 };
@@ -71,9 +71,9 @@ const renderOutput = (renderingMode: RenderingMode): HtmlValue => {
         notice.use({ strong: Strong, Badge: OutlinedBadge, PlanLink })
       );
     case 'raw':
-      // The node as declared: `html` is its source
+      // The node as declared: `$html` is its source
       return codeBlock({
-        code: getIntlayer('html-card', locale).notice.html,
+        code: getIntlayer('html-card', locale).notice.$html,
         language: 'html',
         className: 'overflow-x-auto leading-relaxed whitespace-pre-wrap',
       });

@@ -21,7 +21,7 @@ const PANEL_ID_PREFIX = 'markdown-mode';
 const MODE_SNIPPETS: Record<RenderingMode, string> = {
   auto: '<div innerHTML={unsafeHTML(content.article.value)} />',
   use: '<div innerHTML={unsafeHTML(content.article.use({ h2, blockquote, Callout }))} />',
-  raw: "import { getIntlayer } from 'intlayer';\n\ngetIntlayer('markdown-card', locale).article.markdown",
+  raw: "import { getIntlayer } from 'intlayer';\n\ngetIntlayer('markdown-card', locale).article.$md",
   renderer:
     "import { compileMarkdown } from 'remix-intlayer/markdown';\n\ncompileMarkdown(markdown, { components: { Callout } })",
   metadata: 'content.article.metadata.title',
@@ -51,10 +51,10 @@ const ModeOutput = (handle: Handle<{ mode: RenderingMode }>) => () => {
     case 'use':
       return <div innerHTML={unsafeHTML(article.use(articleComponents))} />;
     case 'raw':
-      // The node as declared: `markdown` is its source
+      // The node as declared: `$md` is its source
       return (
         <CodeBlock
-          code={getIntlayer('markdown-card', locale).article.markdown}
+          code={getIntlayer('markdown-card', locale).article.$md}
           language="markdown"
           class="overflow-x-auto leading-relaxed whitespace-pre-wrap"
         />

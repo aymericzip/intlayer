@@ -17,13 +17,13 @@ const getTitleSnippet = (
 ): string =>
   [
     'hero: {',
-    '  title: t({',
+    '  title: insert(t({',
     ...visibleLocales.map(
       (locale) =>
-        `    ${toObjectKey(locale)}: '${getIntlayer('showcase', locale).hero.title.value}',`
+        `    ${toObjectKey(locale)}: '${getIntlayer('showcase', locale).hero.title({ framework: '{{framework}}' })}',`
     ),
     ...(hiddenCount > 0 ? [`    // + ${hiddenCount} locales`] : []),
-    '  }),',
+    '  })),',
     '}',
   ].join('\n');
 
@@ -54,7 +54,7 @@ const { hero } = $derived($dictionary);
             )
           } />
         <div class="flex items-center justify-between gap-4 border-t border-border px-4 py-2.5 text-xs">
-          <CodeBlock inline code="$showcase.hero.title" />
+          <CodeBlock inline code={"$showcase.hero.title({ framework })"} />
           <span class="text-neutral">
             {hero.rendered}{' '}
             <span class="text-foreground">

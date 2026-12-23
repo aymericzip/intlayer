@@ -7,6 +7,10 @@ import CodeBlock from '../ui/CodeBlock.astro';
 import { ArrowRightIcon, ArrowUpRightIcon } from '../ui/icons';
 import { getVisibleLocales } from '../ui/visibleLocales';
 
+/** Value of `{{framework}}` in the title: the name, in the accent color. */
+const FRAMEWORK_NAME =
+  '<span class="text-accent">Astro</span>';
+
 const { hero, header } = useIntlayer('showcase');
 const { locale: currentLocale, availableLocales } = useLocale();
 
@@ -28,14 +32,14 @@ const currentLineIndex =
 /** The content file of the title, with the value of the visible locales. */
 const titleSnippet = [
   'hero: {',
-  '  title: t({',
+  '  title: insert(t({',
   ...visibleLocales.map(
     // A locale as second argument overrides the locale of the request
     (locale) =>
-      `    ${toObjectKey(locale)}: '${useIntlayer('showcase', locale).hero.title.value}',`
+      `    ${toObjectKey(locale)}: '${useIntlayer('showcase', locale).hero.title({ framework: '{{framework}}' })}',`
   ),
   ...(hiddenCount > 0 ? [`    // + ${hiddenCount} locales`] : []),
-  '  }),',
+  '  })),',
   '}',
 ].join('\n');
 ---
@@ -53,9 +57,8 @@ const titleSnippet = [
     </p>
     <h1
       class="mt-4 max-w-2xl text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl"
-    >
-      {hero.title}
-    </h1>
+      set:html={String(hero.title({ framework: FRAMEWORK_NAME }))}
+    />
     <p class="mt-5 max-w-xl text-lg leading-7 text-neutral">
       {hero.description}
     </p>
@@ -106,7 +109,7 @@ const titleSnippet = [
       <div
         class="flex items-center justify-between gap-4 border-t border-border px-4 py-2.5 text-xs"
       >
-        <CodeBlock inline code="useIntlayer('showcase').hero.title" />
+        <CodeBlock inline code="useIntlayer('showcase').hero.title({ framework })" />
         <span class="text-neutral">
           {/* Astro drops the line break between an expression and a tag */}
           {`${hero.rendered.value} `}

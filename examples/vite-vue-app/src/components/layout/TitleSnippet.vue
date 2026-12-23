@@ -57,7 +57,10 @@ const getLineClassName = (lineIndex: number): string =>
       <div
         class="flex items-center justify-between gap-4 border-t border-border px-4 py-2.5 text-xs"
       >
-        <CodeBlock inline code="useIntlayer('showcase').hero.title" />
+        <CodeBlock
+          inline
+          code="useIntlayer('showcase').hero.title({ framework })"
+        />
         <span class="text-neutral">
           <content.hero.rendered />{{ ' '
           }}<span class="text-foreground">{{

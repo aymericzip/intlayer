@@ -15,12 +15,12 @@ export const getTitleSnippet = (
 ): string =>
   [
     'hero: {',
-    '  title: t({',
+    '  title: insert(t({',
     ...visibleLocales.map(
       (locale) =>
-        `    ${toObjectKey(locale)}: '${getIntlayer('showcase', locale).hero.title.value}',`
+        `    ${toObjectKey(locale)}: '${getIntlayer('showcase', locale).hero.title({ framework: '{{framework}}' })}',`
     ),
     ...(hiddenCount > 0 ? [`    // + ${hiddenCount} locales`] : []),
-    '  }),',
+    '  })),',
     '}',
   ].join('\n');

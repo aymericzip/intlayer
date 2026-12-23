@@ -27,7 +27,7 @@ const TAB_GROUP = 'markdown-mode';
 const MODE_SNIPPETS: Record<RenderingMode, string> = {
   auto: 'element.innerHTML = content.article.value;',
   use: 'element.innerHTML = content.article.use({ h2, blockquote, Callout });',
-  raw: "import { getIntlayer } from 'intlayer';\n\ngetIntlayer('markdown-card', locale).article.markdown",
+  raw: "import { getIntlayer } from 'intlayer';\n\ngetIntlayer('markdown-card', locale).article.$md",
   renderer:
     'element.innerHTML = compileMarkdown(markdown, {\n  components: { Callout },\n});',
   metadata: 'content.article.metadata.title',
@@ -76,9 +76,9 @@ const renderOutput = (renderingMode: RenderingMode): HtmlValue => {
       // `.use()` returns the HTML string
       return unsafeHtml(article.use(articleComponents));
     case 'raw':
-      // The node as declared: `markdown` is its source
+      // The node as declared: `$md` is its source
       return codeBlock({
-        code: getIntlayer('markdown-card', locale).article.markdown,
+        code: getIntlayer('markdown-card', locale).article.$md,
         language: 'markdown',
         className: 'overflow-x-auto leading-relaxed whitespace-pre-wrap',
       });

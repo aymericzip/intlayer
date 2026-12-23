@@ -16,6 +16,9 @@ import { Icon } from '../ui/icon';
 import { getVisibleLocales } from '../ui/visibleLocales';
 import { ANALOG_DOCS_URL } from './header';
 
+/** Value of `{{framework}}` in the title: the name, in the accent color. */
+const FRAMEWORK_NAME = '<span class="text-accent">Analog</span>';
+
 /** Lines before the first locale in the snippet. */
 const LINES_BEFORE_LOCALES = 2;
 
@@ -30,13 +33,13 @@ const getTitleSnippet = (
 ): string =>
   [
     'hero: {',
-    '  title: t({',
+    '  title: insert(t({',
     ...visibleLocales.map(
       (locale) =>
-        `    ${toObjectKey(locale)}: '${getIntlayer('showcase', locale).hero.title.value}',`
+        `    ${toObjectKey(locale)}: '${getIntlayer('showcase', locale).hero.title({ framework: '{{framework}}' })}',`
     ),
     ...(hiddenCount > 0 ? [`    // + ${hiddenCount} locales`] : []),
-    '  }),',
+    '  })),',
     '}',
   ].join('\n');
 
@@ -56,9 +59,8 @@ const getTitleSnippet = (
       </p>
       <h1
         class="mt-4 max-w-2xl text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl"
-      >
-        {{ content().hero.title }}
-      </h1>
+        [innerHTML]="content().hero.title({ framework: frameworkName })"
+      ></h1>
       <p class="mt-5 max-w-xl text-lg leading-7 text-neutral">
         {{ content().hero.description }}
       </p>
@@ -100,7 +102,7 @@ const getTitleSnippet = (
         >
           <code
             appInlineCode
-            code="useIntlayer('showcase')().hero.title"
+            code="useIntlayer('showcase')().hero.title({ framework })"
           ></code>
           <span class="text-neutral">
             {{ content().hero.rendered }}
@@ -121,6 +123,7 @@ export class Hero {
   readonly featureCount = input.required<number>();
 
   protected readonly content = useIntlayer('showcase');
+  protected readonly frameworkName = FRAMEWORK_NAME;
   private readonly locale = useLocale().locale;
 
   private readonly visibleLocaleList = computed(() =>

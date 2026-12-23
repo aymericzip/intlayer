@@ -30,13 +30,13 @@ const getTitleSnippet = (
 ): string =>
   [
     'hero: {',
-    '  title: t({',
+    '  title: insert(t({',
     ...visibleLocales.map(
       (locale) =>
-        `    ${toObjectKey(locale)}: '${getIntlayer('showcase', locale).hero.title}',`
+        `    ${toObjectKey(locale)}: '${getIntlayer('showcase', locale).hero.title({ framework: '{{framework}}' })}',`
     ),
     ...(hiddenCount > 0 ? [`    // + ${hiddenCount} locales`] : []),
-    '  }),',
+    '  })),',
     '}',
   ].join('\n');
 
@@ -81,7 +81,10 @@ const TitleSnippet: Component = () => {
           }
         />
         <div class="flex items-center justify-between gap-4 border-t border-border px-4 py-2.5 text-xs">
-          <CodeBlock inline code="useIntlayer('showcase').hero.title" />
+          <CodeBlock
+            inline
+            code="useIntlayer('showcase').hero.title({ framework })"
+          />
           <span class="text-neutral">
             {content.hero.rendered}{' '}
             <span class="text-foreground">
@@ -110,7 +113,9 @@ export const Hero: Component<{ featureCount: number }> = (props) => {
           {content.hero.featureCount({ count: props.featureCount })}
         </p>
         <h1 class="mt-4 max-w-2xl text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl">
-          {content.hero.title}
+          {content.hero.title({
+            framework: <span class="text-accent">SolidStart</span>,
+          })}
         </h1>
         <p class="mt-5 max-w-xl text-lg leading-7 text-neutral">
           {content.hero.description}

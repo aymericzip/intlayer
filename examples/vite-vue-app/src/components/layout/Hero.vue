@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Title of the page, its two actions, and the content file behind it. */
 import { getLocalizedUrl } from 'intlayer';
-import { computed } from 'vue';
+import { computed, h } from 'vue';
 import { useIntlayer, useLocale } from 'vue-intlayer';
 import Icon from '../ui/Icon.vue';
 import TitleSnippet from './TitleSnippet.vue';
@@ -9,6 +9,7 @@ import TitleSnippet from './TitleSnippet.vue';
 defineProps<{ featureCount: number }>();
 
 const content = useIntlayer('showcase');
+const frameworkName = h('span', { class: 'text-accent' }, 'Vue');
 const { locale } = useLocale();
 
 const documentationUrl = computed(() =>
@@ -32,7 +33,7 @@ const documentationUrl = computed(() =>
       <h1
         class="mt-4 max-w-2xl text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl"
       >
-        <content.hero.title />
+        <component :is="content.hero.title({ framework: frameworkName })" />
       </h1>
       <p class="mt-5 max-w-xl text-lg leading-7 text-neutral">
         <content.hero.description />

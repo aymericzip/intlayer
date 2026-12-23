@@ -19,7 +19,9 @@ export const Hero: FC<{ featureCount: number }> = ({ featureCount }) => {
           {hero.framework} · {hero.featureCount({ count: featureCount })}
         </p>
         <h1 className="mt-4 max-w-2xl text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-balance sm:text-5xl">
-          {hero.title}
+          {hero.title({
+            framework: <span className="text-accent">Next.js</span>,
+          })}
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-7 text-neutral">
           {hero.description}
