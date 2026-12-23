@@ -18,6 +18,7 @@ import {
   type PaginatedResponse,
   type ResponseData,
 } from '@utils/responseData';
+import { assertPermission, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import Stripe from 'stripe';
@@ -96,6 +97,10 @@ export const getSubscription = async (
     if (!user) {
       return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_FOUND');
     }
+
+    assertPermission(request.session, 'organization:admin', {
+      targetOrganizations: [organization],
+    });
 
     const { period, type } = retrievePlanInformation(priceId);
 
@@ -331,6 +336,10 @@ export const cancelSubscription = async (
       return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_FOUND');
     }
 
+    assertPermission(_request.session, 'organization:admin', {
+      targetOrganizations: [organization],
+    });
+
     // Try to get the subscription ID from the organization's plan
     const subscriptionId = organization.plan?.subscriptionId;
 
@@ -511,7 +520,12 @@ export const createPortalSession = async (
   reply: FastifyReply
 ): Promise<void> => {
   try {
-    const customerId = getCustomerIdFromSession(request);
+    const { organization } = requireSession(request, 'organization');
+    assertPermission(request.session, 'organization:admin', {
+      targetOrganizations: [organization],
+    });
+
+    const customerId = organization.plan?.customerId;
 
     if (!customerId) {
       return ErrorHandler.handleGenericErrorResponse(
