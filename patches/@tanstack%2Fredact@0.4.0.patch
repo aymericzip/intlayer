@@ -102,7 +102,7 @@ index d7c090b..e4ffdcd 100644
          return;
        handleSuspended(fiber, thenable);
 diff --git a/dist/dom/features/suspense-hydration/full.js b/dist/dom/features/suspense-hydration/full.js
-index 8343e11..30a766d 100644
+index 8343e11..c69d9a3 100644
 --- a/dist/dom/features/suspense-hydration/full.js
 +++ b/dist/dom/features/suspense-hydration/full.js
 @@ -1,7 +1,7 @@
@@ -128,7 +128,7 @@ index 8343e11..30a766d 100644
      try {
        setHydrationCursor(fiber, new HydrationCursor(parent, startMark.nextSibling, endMark));
        reconcileRaw(fiber, props.children);
-@@ -114,9 +121,14 @@ function hydrateSuspenseBoundary(fiber, props, boundary, reveal) {
+@@ -114,9 +121,16 @@ function hydrateSuspenseBoundary(fiber, props, boundary, reveal) {
          });
          throw e;
        } else
@@ -137,6 +137,8 @@ index 8343e11..30a766d 100644
 +        // renderSuspense, like a "$!" boundary. A plain reconcile has no
 +        // suspend handler, so a child suspending there escaped hydration as a
 +        // RenderSuspenseCapture and left the boundary empty.
++        // https://github.com/TanStack/redact/pull/208 is expected to merge
++        // for the next release. Drop this change once we use that release.
 +        recoverBoundaryHydration(fiber, props.children, parent, startMark, endMark, true);
      } finally {
        clearHydrationCursor(fiber);
