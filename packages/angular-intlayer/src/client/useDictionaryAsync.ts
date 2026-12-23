@@ -1,6 +1,11 @@
 'use client';
 
-import { computed, inject } from '@angular/core';
+import {
+  computed,
+  Injector,
+  inject,
+  runInInjectionContext,
+} from '@angular/core';
 import {
   loadDynamicDictionary,
   readMaybeGetter,
@@ -24,6 +29,7 @@ export const useDictionaryAsync = async <const T extends Dictionary>(
   locale?: MaybeGetter<LocalesValues>
 ) => {
   const intlayer = inject<IntlayerProvider>(INTLAYER_TOKEN);
+  const injector = inject(Injector);
 
   const localeTarget = computed(
     () =>
@@ -37,5 +43,8 @@ export const useDictionaryAsync = async <const T extends Dictionary>(
     localeTarget()
   )) as T;
 
-  return useDictionary(dictionary, localeTarget() as any);
+  // The injection context is lost after the `await`
+  return runInInjectionContext(injector, () =>
+    useDictionary(dictionary, localeTarget())
+  );
 };
