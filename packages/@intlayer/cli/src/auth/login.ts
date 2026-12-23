@@ -12,6 +12,7 @@ import { logConfigDetails } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { detectGitRepository } from '../utils/detectGitRepository';
 import { getLocalProjectName } from '../utils/getLocalProjectName';
+import { getProjectFramework } from '../utils/getProjectFramework';
 import { openBrowser } from '../utils/openBrowser';
 import { toProjectConfiguration } from '../utils/toProjectConfiguration';
 import { writeCliSessionToken } from './sessionToken';
@@ -211,9 +212,10 @@ const pushLocalConfiguration = async (
             },
           });
 
-    const result = await intlayerAPI.project.pushProjectConfiguration(
-      toProjectConfiguration(configuration)
-    );
+    const result = await intlayerAPI.project.pushProjectConfiguration({
+      ...toProjectConfiguration(configuration),
+      framework: getProjectFramework(configuration.system.baseDir),
+    });
 
     if (!result.data) throw new Error('empty response');
 

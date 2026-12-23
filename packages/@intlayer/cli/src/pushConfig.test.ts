@@ -6,7 +6,7 @@ import type {
 import { pushConfig } from './pushConfig';
 
 let configuration: Partial<
-  Pick<IntlayerConfig, 'database' | 'flags' | 'auth' | 'studio'>
+  Pick<IntlayerConfig, 'database' | 'flags' | 'auth' | 'studio' | 'system'>
 >;
 const pushProjectConfiguration = vi.fn(async () => ({ data: {} }));
 
@@ -26,6 +26,9 @@ vi.mock('./utils/checkAccess', () => ({
     flag: { pushFlagDeclarations: async () => ({ data: [] }) },
   }),
 }));
+vi.mock('./utils/getProjectFramework', () => ({
+  getProjectFramework: () => 'nextjs',
+}));
 vi.mock('./utils/selectCmsEnvironment', () => ({
   selectCmsEnvironment: vi.fn(),
 }));
@@ -36,7 +39,9 @@ vi.mock('./utils/pushDatabaseSchemas', () => ({
 
 describe('config push sidebar defaults', () => {
   beforeEach(() => {
-    configuration = {};
+    configuration = {
+      system: { baseDir: '/project' } as IntlayerConfig['system'],
+    };
     pushProjectConfiguration.mockClear();
   });
 
@@ -81,6 +86,7 @@ describe('config push sidebar defaults', () => {
 
   it('sends the project settings under the stored keys, without the access key', async () => {
     configuration = {
+      ...configuration,
       auth: {
         clientId: 'client-id',
         clientSecret: 'client-secret',
@@ -103,6 +109,13 @@ describe('config push sidebar defaults', () => {
       cmsURL: 'https://cms.example.com',
     });
     expect(JSON.stringify(body)).not.toContain('client-secret');
+  });
+
+  it('sends the framework detected in the project', async () => {
+    await pushConfig();
+    expect(pushProjectConfiguration).toHaveBeenCalledWith(
+      expect.objectContaining({ framework: 'nextjs' })
+    );
   });
 
   it('leaves project defaults untouched on a dry run', async () => {

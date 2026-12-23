@@ -62,4 +62,8 @@ export * from './listGitFiles';
 export * from './listProjects';
 export * from './logConfigDetails';
 export * from './prepareIntlayer';
+export {
+  detectProjectFramework,
+  type ProjectFramework,
+} from './scan/detection/detectProjectFramework';
 export * from './writeContentDeclaration';

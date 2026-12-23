@@ -14,6 +14,7 @@ import {
   findFlagContentConflicts,
   getFlagContentBindings,
 } from './utils/flagContentBindings';
+import { getProjectFramework } from './utils/getProjectFramework';
 import {
   hasDatabaseTables,
   type PushDatabaseSchemasOptions,
@@ -58,6 +59,7 @@ export const pushConfig = async (options?: PushOptions) => {
           ),
           flags: config.flags !== undefined,
         },
+        framework: getProjectFramework(config.system.baseDir),
       });
 
     if (!pushConfigurationResult.data) {
@@ -77,6 +79,7 @@ export const pushConfig = async (options?: PushOptions) => {
       colorizeObject({
         configuration: pushConfigurationResult.data.configuration,
         sidebarSections: pushConfigurationResult.data.sidebarSections,
+        framework: pushConfigurationResult.data.framework,
       })
     );
     appLogger(colorize('--------------------------------', GREY_DARK));

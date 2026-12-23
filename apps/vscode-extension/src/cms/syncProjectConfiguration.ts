@@ -3,7 +3,11 @@ import type {
   IntlayerAPIProxy,
   ProjectAPI,
 } from '@intlayer/api';
-import { checkConfigConsistency, toProjectConfiguration } from '@intlayer/cli';
+import {
+  checkConfigConsistency,
+  getProjectFramework,
+  toProjectConfiguration,
+} from '@intlayer/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
 
 /** Id of the virtual production environment the API injects (not stored). */
@@ -89,9 +93,10 @@ export const syncProjectConfiguration = async ({
       { configuration: toProjectConfiguration(configuration) }
     );
   } else {
-    await intlayerAPI.project.pushProjectConfiguration(
-      toProjectConfiguration(configuration)
-    );
+    await intlayerAPI.project.pushProjectConfiguration({
+      ...toProjectConfiguration(configuration),
+      framework: getProjectFramework(configuration.system.baseDir),
+    });
   }
 
   return true;

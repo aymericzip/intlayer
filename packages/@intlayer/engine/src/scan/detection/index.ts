@@ -4,6 +4,7 @@
  */
 export * from './checkDetails';
 export * from './classifyInternalLinks';
+export * from './detectProjectFramework';
 export * from './detectRoutingStrategy';
 export * from './detectTechnologies';
 export * from './localeCode';

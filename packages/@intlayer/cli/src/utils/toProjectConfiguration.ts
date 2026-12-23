@@ -15,11 +15,12 @@ type PushProjectConfigurationBody = Parameters<
  * backend has no use for the access key it authenticates with.
  *
  * @param configuration - The resolved Intlayer configuration.
- * @returns The project configuration body, without the sidebar sections.
+ * @returns The project configuration body, without the sidebar sections
+ * and the framework.
  */
 export const toProjectConfiguration = (
   configuration: IntlayerConfig
-): Omit<PushProjectConfigurationBody, 'sidebarSections'> => {
+): Omit<PushProjectConfigurationBody, 'sidebarSections' | 'framework'> => {
   const { auth, studio, editor, ...sections } = configuration;
 
   return {
@@ -29,5 +30,5 @@ export const toProjectConfiguration = (
       applicationURL: auth?.applicationURL,
       cmsURL: studio?.url,
     },
-  } as Omit<PushProjectConfigurationBody, 'sidebarSections'>;
+  } as Omit<PushProjectConfigurationBody, 'sidebarSections' | 'framework'>;
 };

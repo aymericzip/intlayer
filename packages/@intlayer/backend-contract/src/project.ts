@@ -181,6 +181,12 @@ const sidebarSectionsSchema = z.object({
   flags: z.boolean(),
 });
 
+/**
+ * Id of the framework the CLI detected (`nextjs`, `nuxt`…). Not an enum, so a
+ * newer CLI can send a framework this version does not know.
+ */
+const frameworkSchema = z.string().check(z.maxLength(50));
+
 /** Project as returned by the API. */
 export const projectSchema = z.looseObject({
   id: z.string(),
@@ -194,6 +200,7 @@ export const projectSchema = z.looseObject({
   sidebarSections: z.optional(
     z.extend(sidebarSectionsSchema, { pushId: z.string() })
   ),
+  framework: z.optional(frameworkSchema),
   configuration: z.optional(projectConfigurationSchema),
   repository: z.optional(z.nullable(repositoryConnectionSchema)),
   webhooks: z.optional(projectCISchema),
@@ -353,6 +360,7 @@ export const projectContract = defineRouteGroup({
       schemas: {
         body: z.extend(projectConfigurationSchema, {
           sidebarSections: z.optional(sidebarSectionsSchema),
+          framework: z.optional(frameworkSchema),
         }),
         response: { 200: responseDataSchema(projectSchema) },
       },

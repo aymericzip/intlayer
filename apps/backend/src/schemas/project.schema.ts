@@ -179,6 +179,7 @@ export const projectSchema = new Schema<ProjectSchema>(
       flags: Boolean,
       pushId: String,
     },
+    framework: { type: String },
     oAuth2Access: [oAuth2AccessSchema],
     repository: repositorySchema,
     webhooks: webhooksConfigSchema,

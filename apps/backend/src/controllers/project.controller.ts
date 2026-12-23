@@ -707,7 +707,7 @@ export const pushProjectConfiguration = async (
   request: FastifyRequest<{ Body: PushProjectConfigurationBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { sidebarSections, ...projectConfiguration } = request.body;
+  const { sidebarSections, framework, ...projectConfiguration } = request.body;
 
   try {
     const { project, organization } = requireSession(
@@ -735,6 +735,7 @@ export const pushProjectConfiguration = async (
       ...(sidebarSections && {
         sidebarSections: { ...sidebarSections, pushId: randomUUID() },
       }),
+      ...(framework && { framework }),
     });
 
     if (newApplicationUrl !== previousApplicationUrl) {

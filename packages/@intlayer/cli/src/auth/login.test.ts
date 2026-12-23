@@ -15,6 +15,9 @@ vi.mock('@intlayer/config/node', () => ({
   }),
 }));
 vi.mock('@intlayer/engine/cli', () => ({ logConfigDetails: vi.fn() }));
+vi.mock('../utils/getProjectFramework', () => ({
+  getProjectFramework: () => 'nextjs',
+}));
 vi.mock('../utils/openBrowser', () => ({ openBrowser: vi.fn() }));
 vi.mock('../utils/detectGitRepository', () => ({
   detectGitRepository: () => null,

@@ -67,6 +67,15 @@ describe('pushProjectConfiguration', () => {
     );
   });
 
+  it('stores the detected framework on the project, not in its configuration', async () => {
+    updateProjectById.mockClear();
+    await push({ ...configuration, framework: 'nextjs' });
+    expect(updateProjectById).toHaveBeenCalledWith(project.id, {
+      configuration,
+      framework: 'nextjs',
+    });
+  });
+
   it('does not reset visibility when editing other project settings', async () => {
     await push(configuration);
     expect(updateProjectById).toHaveBeenCalledWith(project.id, {
