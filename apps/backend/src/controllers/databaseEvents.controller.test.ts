@@ -107,4 +107,25 @@ describe('GET /api/database/events', () => {
 
     expect(response.statusCode).toBe(403);
   });
+
+  it('never opens the stream of a refused request', async () => {
+    session = createSession([]);
+    // The answer leaves after an asynchronous hook, as with compression
+    app.addHook('onSend', async (_request, _reply, payload) => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+
+      return payload;
+    });
+
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/database/events',
+      payloadAsStream: true,
+    });
+
+    response.stream().destroy();
+
+    expect(response.statusCode).toBe(403);
+    expect(response.headers['content-type']).not.toContain('text/event-stream');
+  });
 });

@@ -27,8 +27,11 @@ export const streamDatabaseEvents = async (
 
   // Errors before the stream opens answer with the usual envelope
   await handleDatabaseRequest(reply, async () => {
-    context = getDatabaseRequestContext(request);
-    context.assertPermission('databaseRecord:read');
+    const requestContext = getDatabaseRequestContext(request);
+
+    requestContext.assertPermission('databaseRecord:read');
+    // Set once allowed only: a refused request must not open the stream
+    context = requestContext;
   });
 
   if (!context) return;
