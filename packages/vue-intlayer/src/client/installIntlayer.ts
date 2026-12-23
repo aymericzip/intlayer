@@ -169,7 +169,11 @@ export const installIntlayer = (
       .catch(() => {});
   }
 
-  if (process.env.INTLAYER_DEVTOOLS_ENABLED !== 'false') {
+  // Development only, like the Vue devtools
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    process.env.INTLAYER_DEVTOOLS_ENABLED !== 'false'
+  ) {
     import('../devtools')
       .then(({ enableIntlayerDevtools }) => {
         enableIntlayerDevtools(app);

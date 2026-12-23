@@ -42,6 +42,35 @@ const renderLocale = async (
   return await renderToString(app);
 };
 
+const enableIntlayerDevtools = vi.fn();
+
+vi.mock('../devtools', () => ({ enableIntlayerDevtools }));
+
+describe('installIntlayer devtools', () => {
+  const { NODE_ENV } = process.env;
+
+  afterEach(() => {
+    process.env.NODE_ENV = NODE_ENV;
+    delete process.env.INTLAYER_DEVTOOLS_ENABLED;
+    enableIntlayerDevtools.mockClear();
+  });
+
+  it.each([
+    ['development', undefined, 1],
+    ['development', 'false', 0],
+    ['production', undefined, 0],
+  ])('in %s with the flag %p: %p call', async (nodeEnv, flag, callCount) => {
+    process.env.NODE_ENV = nodeEnv;
+    if (flag) process.env.INTLAYER_DEVTOOLS_ENABLED = flag;
+
+    const { installIntlayer } = await importInstall();
+    installIntlayer(createSSRApp({ render: () => null }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(enableIntlayerDevtools).toHaveBeenCalledTimes(callCount);
+  });
+});
+
 describe('installIntlayer', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
