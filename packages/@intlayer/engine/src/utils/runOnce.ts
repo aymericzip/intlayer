@@ -238,6 +238,9 @@ const removeStaleUnreadableSentinel = async (
 /** Delay between two attempts to enter the sentinel critical section. */
 const MUTEX_POLL_INTERVAL_MS = 10;
 
+/** Consecutive attempts that find no directory at all before giving up. */
+const MAX_MISSING_DIRECTORY_RETRIES = 50;
+
 /**
  * A critical-section mutex older than this was left behind by a process that
  * died while holding it, and can be taken over.
@@ -261,6 +264,7 @@ const withSentinelMutex = async <TResult>(
   criticalSection: () => Promise<TResult>
 ): Promise<TResult> => {
   const mutexDirPath = `${sentinelFilePath}.mutex`;
+  let missingDirectoryCount = 0;
 
   while (true) {
     try {
@@ -271,21 +275,28 @@ const withSentinelMutex = async <TResult>(
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
 
-      // The parent directory was removed between the two `mkdir` calls (e.g. a
-      // concurrent output-directory clean): recreate it and retry.
-      if (code === 'ENOENT') continue;
-      if (code !== 'EEXIST') throw error;
+      if (code !== 'ENOENT' && code !== 'EEXIST') throw error;
 
-      try {
-        const mutexStats = await stat(mutexDirPath);
+      const mutexStats =
+        code === 'EEXIST'
+          ? await stat(mutexDirPath).catch(() => undefined)
+          : undefined;
+
+      if (mutexStats) {
+        missingDirectoryCount = 0;
 
         if (Date.now() - mutexStats.mtime.getTime() > MUTEX_STALE_MS) {
           await rmdir(mutexDirPath).catch(() => {});
           continue;
         }
-      } catch {
-        // The holder released it in the meantime: retry right away
-        continue;
+      } else {
+        // The holder released the mutex in the meantime, or the parent
+        // directory was removed between the two `mkdir` calls (e.g. a
+        // concurrent output-directory clean): retry. Some read-only file
+        // systems (Vercel, AWS Lambda) answer ENOENT every time: give up.
+        missingDirectoryCount += 1;
+
+        if (missingDirectoryCount > MAX_MISSING_DIRECTORY_RETRIES) throw error;
       }
 
       await delay(MUTEX_POLL_INTERVAL_MS);

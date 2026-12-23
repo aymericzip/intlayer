@@ -141,9 +141,16 @@ export type PrepareIntlayerServerOptions = {
 /** Codes of a write refused by the file system or its permissions. */
 const READ_ONLY_ERROR_CODES = ['EROFS', 'EACCES', 'EPERM'];
 
+/** AWS Lambda and Vercel refuse a new directory with ENOENT, not EROFS. */
+const isRefusedDirectory = ({ code, syscall }: NodeJS.ErrnoException) =>
+  code === 'ENOENT' && syscall === 'mkdir';
+
 const isReadOnlyError = (error: unknown): boolean =>
   error instanceof Error &&
-  READ_ONLY_ERROR_CODES.includes((error as NodeJS.ErrnoException).code ?? '');
+  (READ_ONLY_ERROR_CODES.includes(
+    (error as NodeJS.ErrnoException).code ?? ''
+  ) ||
+    isRefusedDirectory(error));
 
 /** Whether anything can produce dictionaries: files, the CMS or a plugin. */
 const hasContentSources = async (

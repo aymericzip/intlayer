@@ -4,6 +4,7 @@ import {
   mkdtemp,
   readFile,
   rm,
+  symlink,
   utimes,
   writeFile,
 } from 'node:fs/promises';
@@ -40,6 +41,17 @@ describe('runOnce', () => {
       status: 'done',
       version: packageJson.version,
     });
+  });
+
+  it('should give up when the parent directory can never be created', async () => {
+    // Behind a dangling link, as on Vercel and AWS Lambda, no `mkdir` works
+    // and nothing exists to wait for
+    const danglingDirPath = join(testDir, 'dangling');
+    await symlink(join(testDir, 'missing', 'target'), danglingDirPath);
+
+    await expect(
+      runOnce(join(danglingDirPath, 'intlayer-prepared.lock'), () => {})
+    ).rejects.toThrow();
   });
 
   it('should skip the callback and call onIsCached while the sentinel is fresh', async () => {

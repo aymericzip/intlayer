@@ -322,6 +322,16 @@ describe('prepareIntlayerServer', () => {
       }
     );
 
+    it('builds in memory when the disk refuses new directories (Vercel)', async () => {
+      prepareIntlayerMock.mockRejectedValueOnce(
+        Object.assign(new Error('ENOENT'), { code: 'ENOENT', syscall: 'mkdir' })
+      );
+
+      await prepareIntlayerServer(configuration, { label: 'hono-intlayer' })();
+
+      expect(prepareMemoryOutputMock).toHaveBeenCalledTimes(1);
+    });
+
     it('serves the disk rather than memory when it can', async () => {
       writeOutput(packageJson.version);
       prepareIntlayerMock.mockRejectedValueOnce(
