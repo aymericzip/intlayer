@@ -17,12 +17,13 @@ const highlightCode = async (
   code: ReactNode,
   lang: CodeLanguage
 ): Promise<string> => {
-  const { codeToHtml } = await import('./shikiBundle');
+  const { codeToHtml, transformerDiffLanguage } = await import('./shikiBundle');
 
   return codeToHtml(String(code), {
     lang: resolveCodeLanguage(lang).id,
     themes: SHIKI_THEMES,
     defaultColor: false,
+    transformers: [transformerDiffLanguage],
   });
 };
 

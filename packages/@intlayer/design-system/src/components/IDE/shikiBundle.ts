@@ -32,6 +32,8 @@ import {
 } from './shikiLanguages';
 import type { ShikiThemeId } from './shikiThemes';
 
+export { transformerDiffLanguage } from './shikiDiff';
+
 /** Theme registrations, as default-exported by the `shiki/themes/*` modules. */
 export type ThemeRegistration =
   (typeof import('shiki/themes/github-dark.mjs'))['default'];

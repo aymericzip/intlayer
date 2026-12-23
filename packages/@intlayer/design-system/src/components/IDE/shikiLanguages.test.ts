@@ -9,6 +9,7 @@ import {
 const DOCUMENTATION_LANGUAGES: CodeLanguage[] = [
   'astro',
   'bash',
+  'diff',
   'html',
   'javascript',
   'js',

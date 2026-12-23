@@ -62,13 +62,15 @@ export const CodeBlockHighlight = ({
           ).id;
         }
 
-        const { codeToHtml } = await import('./shikiBundle');
+        const { codeToHtml, transformerDiffLanguage } =
+          await import('./shikiBundle');
         if (cancelled) return;
 
         const out = await codeToHtml(String(code), {
           lang: shikiLang,
           themes: SHIKI_THEMES,
           defaultColor: false,
+          transformers: [transformerDiffLanguage],
         });
 
         if (!cancelled) {
