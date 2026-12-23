@@ -11,6 +11,12 @@ import type { FC, ReactNode, SVGProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import satori, { type Font, type FontWeight } from 'satori';
 import { LogoWithText } from '../src/components/Logo/LogoWithText';
+import {
+  getSquareGrowth,
+  getSquareSparkle,
+  hash2d,
+  MAX_SQUARE_LEVEL,
+} from '../src/components/Pattern/squarePattern.utils';
 import { AngularLogo } from '../src/components/TechLogo/logos/Angular';
 import { AstroLogo } from '../src/components/TechLogo/logos/Astro';
 import { NextJSLogo } from '../src/components/TechLogo/logos/Nextjs';
@@ -66,37 +72,6 @@ const FRAMEWORK_LOGOS: FC<SVGProps<SVGSVGElement>>[] = [
   AstroLogo,
 ];
 
-/** Deterministic 2D hash in [0, 1), as in the Studio header pattern. */
-const hash2d = (x: number, y: number, seed: number): number => {
-  let hash =
-    Math.imul(x, 374761393) +
-    Math.imul(y, 668265263) +
-    Math.imul(seed, 1442695041);
-  hash = Math.imul(hash ^ (hash >>> 13), 1274126177);
-  hash ^= hash >>> 16;
-  return (hash >>> 0) / 4294967296;
-};
-
-/** Smooth value noise in [0, 1): clusters the squares into patches. */
-const valueNoise = (x: number, y: number, seed: number): number => {
-  const column = Math.floor(x);
-  const row = Math.floor(y);
-  const xFraction = x - column;
-  const yFraction = y - row;
-  const u = xFraction * xFraction * (3 - 2 * xFraction);
-  const v = yFraction * yFraction * (3 - 2 * yFraction);
-  const topLeft = hash2d(column, row, seed);
-  const topRight = hash2d(column + 1, row, seed);
-  const bottomLeft = hash2d(column, row + 1, seed);
-  const bottomRight = hash2d(column + 1, row + 1, seed);
-  return (
-    topLeft +
-    (topRight - topLeft) * u +
-    (bottomLeft - topLeft) * v +
-    (topLeft - topRight - bottomLeft + bottomRight) * u * v
-  );
-};
-
 type IsLand = (longitude: number, latitude: number) => boolean;
 
 /** Rasterizes the world map outlines into a land lookup. */
@@ -148,10 +123,10 @@ const getGlobeLevel = (
   if (!isLand(longitude, latitude)) return 0.07 + 0.04 * hash2d(column, row, 5);
 
   const light = Math.max(0, x * 0.45 + y * 0.45 + z * 0.75);
-  const sparkle =
-    (0.35 + valueNoise(column / 4, row / 3, 1337)) *
-    (hash2d(column, row, 7331) < 0.84 ? 1 : 0.45);
-  return Math.min(0.8, 0.88 * (0.18 + 0.95 * light ** 1.4) * sparkle);
+  return Math.min(
+    MAX_SQUARE_LEVEL,
+    0.88 * (0.18 + 0.95 * light ** 1.4) * getSquareSparkle(column, row)
+  );
 };
 
 /** Draws the globe as squares that grow and darken with the intensity. */
@@ -169,8 +144,9 @@ const createGlobeSvg = (
       const step = Math.round(level * OPACITY_STEPS);
       if (step < 1) continue;
 
-      const growth = 0.22 + 0.78 * Math.min(1, level * 2.4) ** 0.6;
-      const size = Number(((CELL_SIZE - CELL_GAP) * growth).toFixed(1));
+      const size = Number(
+        ((CELL_SIZE - CELL_GAP) * getSquareGrowth(level)).toFixed(1)
+      );
       const offset = (CELL_SIZE - size) / 2;
       const x = (column * CELL_SIZE + offset).toFixed(2);
       const y = (row * CELL_SIZE + offset).toFixed(2);
