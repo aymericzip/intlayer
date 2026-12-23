@@ -5,7 +5,6 @@ import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject'
 import type { DictionaryEnvironmentFilter } from '@utils/environmentAccess';
 import { GenericError } from '@utils/errors';
 import type { DictionaryFilters } from '@utils/filtersAndPagination/getDictionaryFiltersAndPagination';
-import { removeObjectKeys } from '@utils/removeObjectKeys';
 import {
   type DictionaryFields,
   validateDictionary,
@@ -92,11 +91,6 @@ export const findDictionaries = async (
   }
 };
 
-/**
- * Finds a dictionary by its ID.
- * @param dictionaryId - The ID of the dictionary to find.
- * @returns The dictionary matching the ID.
- */
 /**
  * Finds a dictionary by its ID and includes the 'versions' field.
  * @param dictionaryId - The ID of the dictionary to find.
@@ -203,10 +197,10 @@ export const getDictionariesByTags = async (
   const dictionaries = await DictionaryModel.aggregate<DictionaryDocument>([
     // Stage 1: Match the document by tags
     {
-      $match: {
+      $match: castFilters({
         tags: { $in: tags },
         projectIds: projectId,
-      },
+      }),
     },
 
     // Stage 2: Add the 'versions' field
@@ -267,6 +261,22 @@ export const createDictionary = async (
 };
 
 /**
+ * Keeps the declared fields of a dictionary update. The body of a client may
+ * hold MongoDB operators (`$set`, `$unset`) or dotted paths
+ * (`projectIds.0`), which would write past the project and environment checks.
+ *
+ * @param dictionary - Fields to update, possibly from a client.
+ */
+const pickDictionaryFields = (
+  dictionary: Partial<Dictionary>
+): Partial<Dictionary> =>
+  Object.fromEntries(
+    Object.entries(dictionary).filter(([field]) =>
+      Object.hasOwn(DictionaryModel.schema.obj, field)
+    )
+  );
+
+/**
  * Updates an existing dictionary in the database by its ID.
  * @param dictionaryId - The ID of the dictionary to update.
  * @param dictionary - The updated dictionary data.
@@ -276,10 +286,9 @@ export const updateDictionaryById = async (
   dictionaryId: string | Types.ObjectId,
   dictionary: Partial<Dictionary>
 ): Promise<DictionaryDocument> => {
-  const dictionaryObject = ensureMongoDocumentToObject(dictionary);
-  const dictionaryToUpdate = removeObjectKeys(dictionaryObject, [
-    'id',
-  ]) as unknown as Partial<Dictionary>;
+  const dictionaryToUpdate = pickDictionaryFields(
+    ensureMongoDocumentToObject(dictionary) as unknown as Partial<Dictionary>
+  );
 
   const updatedKeys = Object.keys(dictionaryToUpdate) as DictionaryFields;
   const errors = await validateDictionary(dictionaryToUpdate, updatedKeys);
@@ -293,7 +302,7 @@ export const updateDictionaryById = async (
 
   const result = await DictionaryModel.updateOne(
     { _id: dictionaryId },
-    dictionaryToUpdate
+    { $set: dictionaryToUpdate }
   );
 
   if (result.matchedCount === 0) {
