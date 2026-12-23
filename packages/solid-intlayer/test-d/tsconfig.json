@@ -2,6 +2,7 @@
   "extends": "../tsconfig.json",
   "include": [
     "./**/*.test-d.ts",
+    "../src/solidBuiltIns.d.ts",
     "../src/**/*.test-d.ts",
     "../src/**/*.test-d.tsx"
   ]

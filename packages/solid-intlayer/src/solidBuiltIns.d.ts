@@ -1,4 +1,14 @@
-import type { Component, JSX } from 'solid-js';
+import type { Component, ValidComponent } from 'solid-js';
+import type { SolidElement } from './solidTypes';
+
+type DynamicProps = {
+  /** Component, or name of an intrinsic element (not a type in Solid 2). */
+  component: ValidComponent | string;
+  children?: SolidElement;
+  [prop: string]: unknown;
+};
+
+type BoundaryProps = { fallback?: SolidElement; children: SolidElement };
 
 /**
  * Solid JSX compiler built-ins. Used as a JSX tag and left unimported, each is
@@ -11,7 +21,7 @@ import type { Component, JSX } from 'solid-js';
  * `isSolidTwo` branch so the other never evaluates.
  */
 declare global {
-  const Dynamic: typeof import('solid-js/web').Dynamic;
-  const Suspense: typeof import('solid-js').Suspense;
-  const Loading: Component<{ fallback?: JSX.Element; children: JSX.Element }>;
+  const Dynamic: Component<DynamicProps>;
+  const Suspense: Component<BoundaryProps>;
+  const Loading: Component<BoundaryProps>;
 }

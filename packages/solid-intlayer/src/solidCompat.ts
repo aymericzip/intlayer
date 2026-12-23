@@ -8,8 +8,9 @@
  * which feature-detects the installed runtime, so one build of
  * `solid-intlayer` runs on both.
  *
- * Types are written against the Solid 1 declarations (the dev dependency);
- * Solid 2 call shapes are described by {@link SolidTwoRuntime}.
+ * Neither major declares the members of the other, so each branch casts the
+ * namespace to {@link SolidOneRuntime} or {@link SolidTwoRuntime}. This holds
+ * whichever version the `solid-js` types come from.
  *
  * Members are read directly on the namespace, never through a computed key or
  * an alias of it, so bundlers can still tree-shake `solid-js`. The only
@@ -18,10 +19,21 @@
  */
 import * as Solid from 'solid-js';
 import type { Accessor, Component, Context } from 'solid-js';
+import type * as SolidOne from 'solid-js-v1';
 import type { SolidElement } from './solidTypes';
 
 /** Cleanup returned by an effect callback. */
 type EffectCleanup = void | (() => void);
+
+/** Solid 1 members missing from Solid 2, or of another shape there. */
+type SolidOneRuntime = Pick<
+  typeof SolidOne,
+  | 'createEffect'
+  | 'createRenderEffect'
+  | 'createResource'
+  | 'sharedConfig'
+  | 'startTransition'
+>;
 
 /** Solid 2 call shapes of members that exist under the same name in Solid 1. */
 type SolidTwoRuntime = {
@@ -44,7 +56,9 @@ type SolidTwoRuntime = {
  * materialize the whole namespace and keep every `solid-js` export (+2.4 KB
  * gzip in a lean app).
  */
-export const isSolidTwo: boolean = typeof Solid.createResource !== 'function';
+export const isSolidTwo: boolean =
+  typeof (Solid as unknown as Partial<SolidOneRuntime>).createResource !==
+  'function';
 
 /** Solid 2 traces async reads while adopting server-rendered values. */
 export const isTracingHydration = (): boolean =>
@@ -74,7 +88,7 @@ export const createWatchEffect = <T>(
 
   let previous: T | undefined;
 
-  Solid.createEffect(() => {
+  (Solid as unknown as SolidOneRuntime).createEffect(() => {
     const value = compute();
     const cleanup = Solid.untrack(() => effect(value, previous));
 
@@ -170,7 +184,7 @@ export const runInTransition = (update: () => void): void => {
     return;
   }
 
-  void Solid.startTransition(update);
+  void (Solid as unknown as SolidOneRuntime).startTransition(update);
 };
 
 /** Options shared by {@link createAsyncValue} across Solid versions. */
@@ -218,10 +232,13 @@ export const createAsyncValue = <Source, T>(
     );
   }
 
-  const [resource] = Solid.createResource<T, Source>(
+  const [resource] = (Solid as unknown as SolidOneRuntime).createResource<
+    T,
+    Source
+  >(
     source,
     (resolvedSource) => fetcher(resolvedSource),
-    options as Solid.ResourceOptions<T, Source>
+    options as SolidOne.ResourceOptions<T, Source>
   );
 
   return resource;
@@ -238,7 +255,7 @@ export const createAsyncValue = <Source, T>(
 export const trackAsyncValue = (accessor: Accessor<unknown>): void => {
   if (isSolidTwo) return;
 
-  Solid.createRenderEffect(() => {
+  (Solid as unknown as SolidOneRuntime).createRenderEffect(() => {
     accessor();
   });
 
@@ -247,10 +264,10 @@ export const trackAsyncValue = (accessor: Accessor<unknown>): void => {
   // ("template is not a function"): it renders its own nodes instead. Its
   // parent restores the hydration context for the next siblings.
   if (
-    (accessor as Partial<Solid.Resource<unknown>>).loading &&
+    (accessor as Partial<SolidOne.Resource<unknown>>).loading &&
     typeof window !== 'undefined'
   ) {
-    (Solid.sharedConfig as { context?: unknown }).context = undefined;
+    (Solid as unknown as SolidOneRuntime).sharedConfig.context = undefined;
   }
 };
 
@@ -267,7 +284,7 @@ export type ContextProvider<T> = Component<{
 export const getContextProvider = <T>(
   context: Context<T>
 ): ContextProvider<T> =>
-  ((context as Partial<Context<T>>).Provider ??
+  ((context as { Provider?: ContextProvider<T> }).Provider ??
     context) as unknown as ContextProvider<T>;
 
 /** The part of a Solid 1 server render context the asset queue reads. */

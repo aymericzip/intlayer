@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'bun:test';
-import * as SolidOne from '../node_modules/solid-js-v1/dist/solid.js';
+import * as SolidOne from 'solid-js-v1/dist/solid.js';
 
 vi.mock('solid-js', () => ({ ...SolidOne }));
 

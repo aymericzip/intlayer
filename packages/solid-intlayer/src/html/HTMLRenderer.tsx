@@ -49,12 +49,12 @@ export const renderHTML = (
           // Void elements cannot have children — strip them to avoid render error
           return ({ children: _children, ...rest }: any) => (
             // oxlint-disable-next-line react/jsx-no-undef -- compiler built-in, auto-imported per Solid version
-            <Dynamic component={prop as ValidComponent} {...rest} />
+            <Dynamic component={prop} {...rest} />
           );
         }
         return (props: any) => (
           // oxlint-disable-next-line react/jsx-no-undef -- compiler built-in, auto-imported per Solid version
-          <Dynamic component={prop as ValidComponent} {...props} />
+          <Dynamic component={prop} {...props} />
         );
       }
       return undefined;

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'bun:test';
 import * as Solid from 'solid-js';
 import { createSignal } from 'solid-js';
+import type * as SolidOne from 'solid-js-v1';
 import { render } from '../../test/render';
 import { isSolidTwo } from '../solidCompat';
 
@@ -49,7 +50,9 @@ const createRenderRecorder = <T,>(
     return;
   }
 
-  Solid.createRenderEffect(() => onRender(read()));
+  (Solid as unknown as typeof SolidOne).createRenderEffect(() =>
+    onRender(read())
+  );
 };
 
 describe('IntlayerProviderContent', () => {
