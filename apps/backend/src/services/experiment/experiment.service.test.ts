@@ -41,6 +41,7 @@ vi.mock('@services/flag.service', async () => ({
 const {
   createExperiment,
   deleteExperiment,
+  getContentRevisions,
   getExperimentKeyFromName,
   transitionExperiment,
   updateExperiment,
@@ -103,6 +104,22 @@ beforeEach(() => {
   experimentModel.create.mockImplementation(async (data: object) => data);
   experimentModel.find.mockResolvedValue([]);
   dictionaryModel.find.mockResolvedValue([]);
+});
+
+describe('getContentRevisions', () => {
+  it('only reads the dictionaries of its environment', async () => {
+    const environmentId = new Types.ObjectId();
+
+    await getContentRevisions(
+      { ...scope, environmentId },
+      { content: { dictionaries: ['hero'], tables: [] } }
+    );
+
+    expect(dictionaryModel.find).toHaveBeenCalledWith(
+      expect.objectContaining({ environmentId }),
+      expect.anything()
+    );
+  });
 });
 
 describe('getExperimentKeyFromName', () => {

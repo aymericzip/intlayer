@@ -308,6 +308,7 @@ export const findTargetVariantNames = async (
   const variants = await DictionaryModel.distinct('variant', {
     key: target.name,
     projectIds: scope.projectId,
+    environmentId: scope.environmentId,
     variant: { $type: 'string' },
   });
 

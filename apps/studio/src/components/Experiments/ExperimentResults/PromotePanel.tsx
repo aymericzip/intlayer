@@ -39,6 +39,8 @@ export const PromotePanel: FC<PromotePanelProps> = ({
   const isLivePromoted = Boolean(experiment.promotion?.liveAt);
   const isContentPromoted = Boolean(experiment.promotion?.contentAt);
 
+  const promotionIssues = promoteMutation.data?.data?.promotionIssues ?? [];
+
   if (
     winnerValue === undefined ||
     experiment.status === 'draft' ||
@@ -128,6 +130,20 @@ export const PromotePanel: FC<PromotePanelProps> = ({
           </li>
         ))}
       </ol>
+
+      {promotionIssues.length > 0 && (
+        <div role="alert" className="flex flex-col gap-2 text-sm">
+          <p className="text-error">{promote.issues}</p>
+          <ul className="list-disc ps-5 text-text/80">
+            {promotionIssues.map(({ type, name, recordId, reason }) => (
+              <li key={`${type}:${name}:${recordId ?? ''}`}>
+                <code dir="ltr">{recordId ? `${name}/${recordId}` : name}</code>
+                : {reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <ConfirmModal
         isOpen={pendingStep !== null}

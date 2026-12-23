@@ -194,6 +194,20 @@ export const experimentHistoryEntrySchema = z.object({
   target: z.optional(z.string()),
 });
 
+/** Content the `content` step of a promotion could not rewrite. */
+export const experimentPromotionIssueSchema = z.object({
+  type: z.enum(['dictionary', 'table']),
+  /** Key of the dictionary, or name of the table. */
+  name: z.string(),
+  recordId: z.optional(z.string()),
+  reason: z.string(),
+});
+
+/** Experiment after a promotion, with what is left to promote. */
+const promotedExperimentSchema = z.extend(experimentSchema, {
+  promotionIssues: z.array(experimentPromotionIssueSchema),
+});
+
 const experimentKeyParamsSchema = z.object({ experimentKey: z.string() });
 
 /** REST contract of the `/api/experiment` routes (session project and environment). */
@@ -314,7 +328,7 @@ export const experimentContract = defineRouteGroup({
           winnerValue: z.optional(flagValueSchema),
           keepVariant: z.optional(z.boolean()),
         }),
-        response: { 200: responseDataSchema(experimentSchema) },
+        response: { 200: responseDataSchema(promotedExperimentSchema) },
       },
     }),
   },
@@ -324,6 +338,10 @@ export const experimentContract = defineRouteGroup({
 export type ExperimentRoutes = (typeof experimentContract)['routes'];
 
 export type ExperimentAPI = z.output<typeof experimentSchema>;
+export type PromotedExperimentAPI = z.output<typeof promotedExperimentSchema>;
+export type ExperimentPromotionIssue = z.output<
+  typeof experimentPromotionIssueSchema
+>;
 export type ExperimentStatus = z.output<typeof experimentStatusSchema>;
 export type ExperimentArm = z.output<typeof experimentArmSchema>;
 export type ExperimentGoal = z.output<typeof experimentGoalSchema>;
@@ -384,4 +402,4 @@ export type PromoteExperimentParams = RouteParams<
 export type PromoteExperimentBody = RouteBodyInput<
   ExperimentRoutes['promoteExperiment']
 >;
-export type PromoteExperimentResult = ResponseData<ExperimentAPI>;
+export type PromoteExperimentResult = ResponseData<PromotedExperimentAPI>;

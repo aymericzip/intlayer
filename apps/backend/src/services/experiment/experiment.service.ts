@@ -495,6 +495,7 @@ export const getContentRevisions = async (
     {
       key: { $in: dictionaryKeys },
       projectIds: scope.projectId,
+      environmentId: scope.environmentId,
       variant: { $in: [null, 'default'] },
     },
     { key: 1, content: 1 }

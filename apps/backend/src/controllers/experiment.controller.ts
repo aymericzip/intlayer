@@ -2,7 +2,10 @@ import {
   sendDictionaryUpdate,
   sendFlagUpdate,
 } from '@controllers/eventListener.controller';
-import type { ExperimentRoutes } from '@intlayer/backend-contract/experiment';
+import type {
+  ExperimentPromotionIssue,
+  ExperimentRoutes,
+} from '@intlayer/backend-contract/experiment';
 import * as experimentService from '@services/experiment/experiment.service';
 import {
   createLaunchGuard,
@@ -313,8 +316,13 @@ export const promoteExperiment = async (
     if (dictionaryChanges.length > 0) sendDictionaryUpdate(dictionaryChanges);
 
     reply.send(
-      formatResponse<ExperimentAPI>({
-        data: mapExperimentToAPI(result.experiment),
+      formatResponse<
+        ExperimentAPI & { promotionIssues: ExperimentPromotionIssue[] }
+      >({
+        data: {
+          ...mapExperimentToAPI(result.experiment),
+          promotionIssues: result.issues,
+        },
       })
     );
   });

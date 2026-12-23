@@ -425,6 +425,24 @@ describe('experiment rules', () => {
 });
 
 describe('createContentFlag', () => {
+  it('only reads the variants of its environment', async () => {
+    const environmentId = new Types.ObjectId();
+
+    flagModel.findOne.mockResolvedValue(null);
+    dictionaryModel.distinct.mockResolvedValue(['urgent']);
+
+    await createContentFlag(
+      { ...scope, environmentId },
+      { type: 'dictionary', name: 'hero' },
+      userId
+    );
+
+    expect(dictionaryModel.distinct).toHaveBeenCalledWith(
+      'variant',
+      expect.objectContaining({ environmentId })
+    );
+  });
+
   it('creates a string flag whose values are default and the variants', async () => {
     flagModel.findOne.mockResolvedValue(null);
     dictionaryModel.distinct.mockResolvedValue(['urgent', 'default', 'calm']);

@@ -250,6 +250,28 @@ const createMemoryStore = (scope: DatabaseScope) => {
         uniqueKeys.splice(uniqueKeys.indexOf(existing), 1);
       }
     },
+    deleteVariant: async (
+      table: string,
+      baseId: Types.ObjectId,
+      variantKey: string
+    ) => {
+      const index = records.findIndex(
+        (record) =>
+          record.table === table &&
+          record.variantOf !== null &&
+          isSameId(record.variantOf, baseId) &&
+          record.variantKey === variantKey
+      );
+
+      return index === -1 ? null : records.splice(index, 1)[0];
+    },
+    findTableVariants: async (table: string, variantKey: string) =>
+      records.filter(
+        (record) =>
+          record.table === table &&
+          record.variantOf !== null &&
+          record.variantKey === variantKey
+      ),
     deleteTableVariants: async (table: string, variantKey: string) => {
       const variants = records.filter(
         (record) =>
@@ -869,5 +891,43 @@ describe('runTableVariantAction', () => {
     expect(memory.records.flatMap((record) => record.variantKey ?? [])).toEqual(
       ['other', 'other']
     );
+  });
+
+  it('promotes a variant, and keeps it when asked', async () => {
+    const postId = await insertOne('post', { title: 'Base', slug: 'a' });
+
+    await upsertRecordVariant(
+      operationContext,
+      'post',
+      postId,
+      'promo',
+      'promo',
+      { title: 'Variant' },
+      {}
+    );
+
+    const readState = () => ({
+      title: memory.records.find((record) => record.variantOf === null)?.data
+        .title,
+      variants: memory.records.flatMap((record) => record.variantKey ?? []),
+    });
+
+    expect(
+      await runTableVariantAction(
+        operationContext,
+        'post',
+        'promo',
+        'promote',
+        { keepVariant: true }
+      )
+    ).toEqual({ processed: 1, total: 1, failures: [] });
+    expect(readState()).toEqual({
+      title: { en: 'Variant' },
+      variants: ['promo'],
+    });
+
+    await runTableVariantAction(operationContext, 'post', 'promo', 'promote');
+
+    expect(readState()).toEqual({ title: { en: 'Variant' }, variants: [] });
   });
 });

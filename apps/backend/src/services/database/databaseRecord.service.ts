@@ -1476,12 +1476,18 @@ export const deleteRecordVariant = async (
   });
 };
 
-/** Applies a variant to its base record, then deletes the variant. */
+type PromoteVariantOptions = {
+  /** Keep the variant once its base record holds its values. */
+  keepVariant?: boolean;
+};
+
+/** Applies a variant to its base record, then deletes it unless it is kept. */
 const promoteStoredVariant = async (
   operationContext: RecordOperationContext,
   context: TableContext,
   base: RecordDocument,
-  variant: RecordDocument
+  variant: RecordDocument,
+  keepVariant: boolean
 ): Promise<RecordDocument> => {
   const { store } = operationContext;
   const table = context.definition.name;
@@ -1492,6 +1498,8 @@ const promoteStoredVariant = async (
     base,
     promoted
   );
+
+  if (keepVariant) return updated;
 
   await store.deleteVariant(table, base._id, variant.variantKey ?? '');
   await reserveStorage(
@@ -1519,7 +1527,8 @@ export const promoteRecordVariant = async (
   operationContext: RecordOperationContext,
   table: string,
   recordId: string,
-  variantKey: string
+  variantKey: string,
+  { keepVariant = false }: PromoteVariantOptions = {}
 ): Promise<DatabaseRecordAPI> => {
   const context = await operationContext.getTable(table);
 
@@ -1549,7 +1558,13 @@ export const promoteRecordVariant = async (
         );
       }
 
-      return promoteStoredVariant(transactionContext, context, base, variant);
+      return promoteStoredVariant(
+        transactionContext,
+        context,
+        base,
+        variant,
+        keepVariant
+      );
     }
   );
 
@@ -1558,7 +1573,8 @@ export const promoteRecordVariant = async (
 
 /**
  * Promotes or deletes a variant on every record of a table (end of an A/B
- * test, spec §8.3).
+ * test, spec §8.3). A promoted variant is deleted unless `keepVariant` is set;
+ * a variant that fails to promote always stays.
  *
  * @returns Records processed and failures.
  */
@@ -1566,7 +1582,8 @@ export const runTableVariantAction = async (
   operationContext: RecordOperationContext,
   table: string,
   variantKey: string,
-  action: 'promote' | 'delete'
+  action: 'promote' | 'delete',
+  options: PromoteVariantOptions = {}
 ): Promise<{
   processed: number;
   total: number;
@@ -1612,7 +1629,13 @@ export const runTableVariantAction = async (
     const recordId = variant.variantOf?.toHexString() ?? '';
 
     try {
-      await promoteRecordVariant(operationContext, table, recordId, variantKey);
+      await promoteRecordVariant(
+        operationContext,
+        table,
+        recordId,
+        variantKey,
+        options
+      );
       processed += 1;
     } catch (error) {
       failures.push({
