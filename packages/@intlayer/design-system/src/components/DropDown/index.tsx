@@ -261,7 +261,8 @@ const Panel: FC<PanelProps> = ({
 }) => (
   <div
     className={cn(
-      'absolute z-100 min-w-full origin-top',
+      'absolute z-100 min-w-full',
+      yAlign === 'below' ? 'origin-top' : 'origin-bottom',
       'transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none',
       /* Horizontal positioning */
       align === 'start' && 'inset-s-0',
@@ -269,6 +270,10 @@ const Panel: FC<PanelProps> = ({
       /* Vertical positioning */
       yAlign === 'below' && 'top-[calc(100%+0.5rem)]',
       yAlign === 'above' && 'bottom-[calc(100%+0.5rem)]',
+      /* Fills the gap with the trigger, so that crossing it keeps the hover */
+      isOverable && 'before:absolute before:inset-x-0 before:h-2',
+      isOverable && yAlign === 'below' && 'before:bottom-full',
+      isOverable && yAlign === 'above' && 'before:top-full',
       /* Hidden by default */
       'pointer-events-none invisible scale-95 opacity-0',
       yAlign === 'below' ? '-translate-y-1' : 'translate-y-1',
