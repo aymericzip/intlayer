@@ -17,8 +17,8 @@ type LibraryChartProps = {
 };
 
 const ROW_HEIGHT_REM = 1.75;
-/** Lets a scoped package name wrap after its scope. */
-const ZERO_WIDTH_SPACE = '\u200B';
+/** The parts of `@scope/name`: a long name then breaks after its scope. */
+const NAME_PART_PATTERN = /[^/]+\/?/g;
 /** Keeps the smallest values visible. */
 const MINIMUM_BAR_PERCENT = 0.6;
 
@@ -192,7 +192,11 @@ const LibraryColumnEntry: FC<LibraryEntryProps> = ({
             !isVisible && 'line-through opacity-50'
           )}
         >
-          {library.name.replace('/', `/${ZERO_WIDTH_SPACE}`)}
+          {library.name.match(NAME_PART_PATTERN)?.map((namePart) => (
+            <span key={namePart} className="inline-block max-w-full">
+              {namePart}
+            </span>
+          ))}
         </bdi>
       </label>
     </li>
@@ -224,7 +228,7 @@ export const LibraryChart: FC<LibraryChartProps> = ({
       <div className="overflow-x-auto">
         <ul
           className="relative h-80"
-          style={{ minWidth: `${rows.length * 4.75}rem` }}
+          style={{ minWidth: `${rows.length * 5.25}rem` }}
         >
           {stableRows.map((row) => (
             <LibraryColumnEntry
