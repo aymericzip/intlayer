@@ -507,7 +507,7 @@ export default defineConfig({
 
 GitHubスターは、プロジェクトの人気、コミュニティの信頼、持続可能性を示す重要な指標です。コードの技術的品質を直接測るものではありませんが、どれだけ多くの開発者が有用と認め動向を追っているかを如実に表しています。
 
-[![スター履歴チャート](https://api.star-history.com/chart?repos=lingui%2Fjs-lingui%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#lingui/js-lingui&aymericzip/intlayer)
+<GithubStars repositories="lingui/js-lingui,aymericzip/intlayer" />
 
 ## コミット数
 

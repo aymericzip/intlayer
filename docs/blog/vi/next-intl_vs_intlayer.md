@@ -535,7 +535,7 @@ Tài liệu tham khảo:
 
 Số sao GitHub là một thước đo rõ ràng về mức độ phổ biến, sự tin cậy của cộng đồng và tính bền vững lâu dài của dự án.
 
-[![Biểu đồ lịch sử sao](https://api.star-history.com/chart?repos=amannn%2Fnext-intl%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 ## Hoạt động commit
 

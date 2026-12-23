@@ -33,6 +33,7 @@
     "**/*-lock.json",
     "**/bun.lock",
     "**/embeddings/**/*.json",
+    "apps/website/src/data/repositoryStats.json",
     "**/stats.html"
   ],
   "overrides": [

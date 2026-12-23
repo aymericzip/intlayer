@@ -70,7 +70,7 @@ Attività negli ultimi 12 mesi:
 - `amannn/next-intl`: **187 commit** (aggiornamenti di dipendenze e piccole correzioni).
 - `aymericzip/intlayer`: **4.343 commit** (sviluppo attivo su compilatori, estensioni IDE, server MCP e motori di traduzione).
 
-[![Star History Chart](https://api.star-history.com/chart?repos=amannn%2Fnext-intl%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 <GithubCommits repositories="amannn/next-intl,aymericzip/intlayer" />
 

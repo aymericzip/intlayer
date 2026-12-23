@@ -65,7 +65,7 @@ author: aymericzip
 - `intlify/vue-i18n`: **259 تعديلاً** (صيانة دورية لـ Vue 3 وNuxt).
 - `aymericzip/intlayer`: **4,343 تعديلاً** (تطوير مستمر لتحسينات المترجم وخادم LSP وأدوات الوكلاء الأذكياء).
 
-[![Star History Chart](https://api.star-history.com/chart?repos=intlify%2Fvue-i18n%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#intlify/vue-i18n&aymericzip/intlayer)
+<GithubStars repositories="intlify/vue-i18n,aymericzip/intlayer" />
 
 <GithubCommits repositories="intlify/vue-i18n,aymericzip/intlayer" />
 

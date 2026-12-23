@@ -535,7 +535,7 @@ export default withIntlayer(nextConfig);
 
 تعد نجوم GitHub مؤشراً قوياً على شعبية المشروع وثقة المجتمع وأهميته على المدى الطويل.
 
-[![رسم بياني لتاريخ النجوم](https://api.star-history.com/chart?repos=amannn%2Fnext-intl%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 ## نشاط الالتزامات (commits)
 

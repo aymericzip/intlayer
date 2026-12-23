@@ -65,7 +65,7 @@ Histórico do último ano:
 - `intlify/vue-i18n`: **259 commits** (manutenção para Vue 3 e Nuxt).
 - `aymericzip/intlayer`: **4.343 commits** (trabalho contínuo em otimização de compilação, integrações LSP e suporte a IA).
 
-[![Star History Chart](https://api.star-history.com/chart?repos=intlify%2Fvue-i18n%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#intlify/vue-i18n&aymericzip/intlayer)
+<GithubStars repositories="intlify/vue-i18n,aymericzip/intlayer" />
 
 <GithubCommits repositories="intlify/vue-i18n,aymericzip/intlayer" />
 

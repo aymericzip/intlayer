@@ -70,7 +70,7 @@ Crowdin का आधिकारिक पार्टनर होने क�
 - `amannn/next-intl`: **187 कमिट्स** (मुख्यतः फ्रेमवर्क अपडेट्स और छोटे सुधार)।
 - `aymericzip/intlayer`: **4,343 कमिट्स** (कंपाइलर, आईडीई एक्सटेंशन, एमसीपी सर्वर और एआई ट्रांसलेशन इंजन पर निरंतर विकास)।
 
-[![Star History Chart](https://api.star-history.com/chart?repos=amannn%2Fnext-intl%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 <GithubCommits repositories="amannn/next-intl,aymericzip/intlayer" />
 

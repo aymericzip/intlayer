@@ -8,7 +8,13 @@ const LibLogoImage: FC<{ id: string }> = ({ id }) => {
 
   const logoUrl = getLibLogoUrl(id);
 
-  if (!logoUrl) return null;
+  if (!logoUrl) {
+    return (
+      <span className="text-xs leading-none font-medium uppercase">
+        {id.match(/[a-z]/i)?.[0]}
+      </span>
+    );
+  }
 
   if (isMonochromeLogo(logoUrl)) {
     return (

@@ -507,7 +507,7 @@ Tài liệu tham khảo:
 
 Số sao GitHub là một chỉ báo rõ nét về mức độ phổ biến, sự tin cậy của cộng đồng và sự phát triển bền vững của dự án. Mặc dù không phản ánh trực tiếp chất lượng kỹ thuật, chúng cho thấy số lượng lập trình viên nhận thấy dự án hữu ích và muốn áp dụng nó.
 
-[![Biểu đồ lịch sử sao](https://api.star-history.com/chart?repos=lingui%2Fjs-lingui%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#lingui/js-lingui&aymericzip/intlayer)
+<GithubStars repositories="lingui/js-lingui,aymericzip/intlayer" />
 
 ## Hoạt động commit
 

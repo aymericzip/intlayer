@@ -70,7 +70,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1617s
 - `amannn/next-intl`: **187 коммитов** (обновления зависимостей и небольшие патчи).
 - `aymericzip/intlayer`: **4 343 коммита** (активная работа над компилятором, плагинами для IDE, MCP-серверами и алгоритмами перевода).
 
-[![Star History Chart](https://api.star-history.com/chart?repos=amannn%2Fnext-intl%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 <GithubCommits repositories="amannn/next-intl,aymericzip/intlayer" />
 

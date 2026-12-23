@@ -70,7 +70,7 @@ Historial de los últimos 12 meses:
 - `amannn/next-intl`: **187 commits** (actualizaciones de dependencias y pequeñas correcciones).
 - `aymericzip/intlayer`: **4.343 commits** (desarrollo continuado en compiladores, extensiones de IDE, servidores MCP y motores de traducción).
 
-[![Star History Chart](https://api.star-history.com/chart?repos=amannn%2Fnext-intl%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 <GithubCommits repositories="amannn/next-intl,aymericzip/intlayer" />
 

@@ -70,7 +70,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1617s
 - `amannn/next-intl`: **187 تعديلاً** (تحديثات وتعديلات طفيفة).
 - `aymericzip/intlayer`: **4,343 تعديلاً** (تطوير مستمر للمترجم، وإضافات المحررات، وخوادم MCP، ومحركات الترجمة).
 
-[![Star History Chart](https://api.star-history.com/chart?repos=amannn%2Fnext-intl%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 <GithubCommits repositories="amannn/next-intl,aymericzip/intlayer" />
 

@@ -70,7 +70,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1617s
 - `amannn/next-intl`: **187 commits** (בעיקר עדכוני patch ועדכוני תלויות).
 - `aymericzip/intlayer`: **4,343 commits** (עבודה פעילה על קומפיילרים, הרחבות ל-IDE, שרתי MCP ומנועי תרגום).
 
-[![תרשים היסטוריית כוכבים](https://api.star-history.com/chart?repos=amannn%2Fnext-intl%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 <GithubCommits repositories="amannn/next-intl,aymericzip/intlayer" />
 

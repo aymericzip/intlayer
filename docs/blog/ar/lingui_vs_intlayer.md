@@ -507,7 +507,7 @@ export default defineConfig({
 
 تعد نجوم GitHub مؤشراً قوياً على شعبية المشروع وثقة المجتمع وأهميته على المدى الطويل. على الرغم من أنها ليست مقياساً مباشراً للجودة التقنية، إلا أنها تعكس عدد المطورين الذين يجدون المشروع مفيداً ويتابعون تطوره.
 
-[![رسم بياني لتاريخ النجوم](https://api.star-history.com/chart?repos=lingui%2Fjs-lingui%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#lingui/js-lingui&aymericzip/intlayer)
+<GithubStars repositories="lingui/js-lingui,aymericzip/intlayer" />
 
 ## نشاط الالتزامات (commits)
 

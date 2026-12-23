@@ -302,7 +302,7 @@ Intlayer 把每个字典放在对应组件旁边，所以内容会随代码一�
 
 ## 流行度与活跃度
 
-[![Star History Chart](https://api.star-history.com/chart?repos=i18next/next-i18next%2Camannn/next-intl%2Caymericzip/intlayer&type=date&legend=top-left)](https://star-history.com/#i18next/next-i18next&amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="i18next/next-i18next,amannn/next-intl,aymericzip/intlayer" />
 
 <GithubCommits repositories="i18next/next-i18next,amannn/next-intl,aymericzip/intlayer" />
 

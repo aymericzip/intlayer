@@ -31,10 +31,7 @@ import { Link } from '~/components/Link/Link';
 import { TableOfContents } from '~/components/TableOfContents';
 import { getNodeText } from '~/utils/getNodeText';
 import { getDarkDocImageSource, getDocImageProps } from '~/utils/localDocAsset';
-import {
-  type NpmDownloadPeriod,
-  splitCommaList,
-} from '~/utils/repositoryStatsCounts';
+import { splitCommaList } from '~/utils/monthlySeries';
 import { Accordion, AccordionGroup } from './AccordionGroup';
 import { ClickToOpenIframe } from './ClickToOpenIframe';
 import { DocHeader, type DocHeaderProps } from './DocHeader/DocHeader';
@@ -42,6 +39,7 @@ import { FAQ, Question } from './FAQ';
 import { LinkPreviewCard } from './LinkPreviewCard';
 import {
   GithubCommitsComparison,
+  GithubStarsComparison,
   NpmDownloadsComparison,
 } from './RepositoryComparison';
 import { SectionScroller } from './SectionScroller';
@@ -347,16 +345,17 @@ const GithubCommitsRenderer = (props: {
   <GithubCommitsComparison repositories={splitCommaList(props.repositories)} />
 );
 
+const GithubStarsRenderer = (props: {
+  /** Comma separated `owner/name`, e.g. `amannn/next-intl`. */
+  repositories?: string;
+}) => (
+  <GithubStarsComparison repositories={splitCommaList(props.repositories)} />
+);
+
 const NpmDownloadsRenderer = (props: {
   /** Comma separated package names, e.g. `next-intl,next-intlayer`. */
   packages?: string;
-  period?: NpmDownloadPeriod;
-}) => (
-  <NpmDownloadsComparison
-    packageNames={splitCommaList(props.packages)}
-    initialPeriod={props.period}
-  />
-);
+}) => <NpmDownloadsComparison packageNames={splitCommaList(props.packages)} />;
 
 /** Vite emits content-hashed URLs for documentation images and video posters. */
 const docImages = import.meta.glob<string>(
@@ -478,6 +477,7 @@ const documentationComponents = {
   Toc: TocRenderer,
   I18nBenchmark: I18nBenchmarkRenderer,
   GithubCommits: GithubCommitsRenderer,
+  GithubStars: GithubStarsRenderer,
   NpmDownloads: NpmDownloadsRenderer,
   Sponsor,
   img: ImageRenderer,

@@ -535,7 +535,7 @@ export default withIntlayer(nextConfig);
 
 Зірки на GitHub є важливим показником популярності проєкту, довіри спільноти та його довгострокової актуальності.
 
-[![Графік історії зірок](https://api.star-history.com/chart?repos=amannn%2Fnext-intl%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 ## Активність комітів
 

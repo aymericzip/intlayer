@@ -65,7 +65,7 @@ Activité sur les douze derniers mois :
 - `intlify/vue-i18n` : **259 commits** (maintenance continue pour Vue 3 et Nuxt).
 - `aymericzip/intlayer` : **4 343 commits** (optimisations de compilation, intégrations LSP et outillage pour agents IA).
 
-[![Star History Chart](https://api.star-history.com/chart?repos=intlify%2Fvue-i18n%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#intlify/vue-i18n&aymericzip/intlayer)
+<GithubStars repositories="intlify/vue-i18n,aymericzip/intlayer" />
 
 <GithubCommits repositories="intlify/vue-i18n,aymericzip/intlayer" />
 

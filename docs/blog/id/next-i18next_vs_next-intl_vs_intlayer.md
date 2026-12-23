@@ -302,7 +302,7 @@ Intlayer menaruh setiap dictionary di samping komponennya, sehingga konten ikut 
 
 ## Popularitas dan aktivitas
 
-[![Grafik Star History](https://api.star-history.com/chart?repos=i18next/next-i18next%2Camannn/next-intl%2Caymericzip/intlayer&type=date&legend=top-left)](https://star-history.com/#i18next/next-i18next&amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="i18next/next-i18next,amannn/next-intl,aymericzip/intlayer" />
 
 <GithubCommits repositories="i18next/next-i18next,amannn/next-intl,aymericzip/intlayer" />
 

@@ -447,7 +447,7 @@ export default defineConfig({
 
 כוכבי GitHub הם אינדיקטור מובהק לפופולריות של פרויקט, אמון הקהילה ורלוונטיות ארוכת טווח. למרות שאינם מדד ישיר לאיכות טכנית, הם משקפים כמה מפתחים מוצאים את הפרויקט מועיל ועוקבים אחר התקדמותו.
 
-[![Star History Chart](https://api.star-history.com/chart?repos=intlify%2Fvue-i18n%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#intlify/vue-i18n&aymericzip/intlayer)
+<GithubStars repositories="intlify/vue-i18n,aymericzip/intlayer" />
 
 ## פעילות Commits
 

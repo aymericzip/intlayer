@@ -74,7 +74,7 @@ Aktywność w ostatnich dwunastu miesiącach:
 | `i18next` core  | 2 626             | **259**              | Drobne łatki                          |
 | Intlayer        | 7 156             | **4 343**            | Kompilator, narzędzia IDE i silnik AI |
 
-[![Star History Chart](https://api.star-history.com/chart?repos=i18next%2Fi18next%2Ci18next%2Freact-i18next%2Ci18next%2Fnext-i18next%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#i18next/i18next&i18next/react-i18next&i18next/next-i18next&aymericzip/intlayer)
+<GithubStars repositories="i18next/i18next,i18next/react-i18next,i18next/next-i18next,aymericzip/intlayer" />
 
 <GithubCommits repositories="i18next/i18next,i18next/react-i18next,i18next/next-i18next,aymericzip/intlayer" />
 

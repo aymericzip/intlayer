@@ -70,7 +70,7 @@ Crowdinの公式パートナーであるため、CLIに完全無料で使える�
 - `amannn/next-intl`: **187コミット**（フレームワーク追従と不具合修正）。
 - `aymericzip/intlayer`: **4,343コミット**（コンパイラ機能の拡充、IDE拡張機能、MCPサーバー、翻訳エンジンの開発）。
 
-[![Star History Chart](https://api.star-history.com/chart?repos=amannn%2Fnext-intl%2Caymericzip%2Fintlayer&type=date&legend=top-left)](https://star-history.com/#amannn/next-intl&aymericzip/intlayer)
+<GithubStars repositories="amannn/next-intl,aymericzip/intlayer" />
 
 <GithubCommits repositories="amannn/next-intl,aymericzip/intlayer" />
 
