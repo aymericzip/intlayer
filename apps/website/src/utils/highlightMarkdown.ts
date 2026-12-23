@@ -4,7 +4,10 @@ import {
   transformerDiffLanguage,
 } from '@intlayer/design-system/shiki-bundle';
 import { resolveCodeLanguage } from '@intlayer/design-system/shiki-languages';
-import { SHIKI_THEMES } from '@intlayer/design-system/shiki-themes';
+import {
+  SHIKI_COLOR_REPLACEMENTS,
+  SHIKI_THEMES,
+} from '@intlayer/design-system/shiki-themes';
 import {
   transformerNotationDiff,
   transformerNotationErrorLevel,
@@ -70,6 +73,7 @@ const highlightCode = async (
   const html = await codeToHtml(code, {
     lang: language,
     themes: SHIKI_THEMES,
+    colorReplacements: SHIKI_COLOR_REPLACEMENTS,
     // Emit both palettes as CSS variables instead of a resolved colour, so a
     // single markup serves the light and the dark theme.
     defaultColor: false,

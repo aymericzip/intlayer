@@ -1,9 +1,10 @@
 'use client';
 
+import { useHasBecomeVisible } from '@hooks/useHasBecomeVisible';
 import { type FC, type ReactNode, useEffect, useState } from 'react';
 import { CodeDefault, shikiWrapperClassName } from './CodeBlockClient';
 import { type CodeLanguage, resolveCodeLanguage } from './shikiLanguages';
-import { SHIKI_THEMES } from './shikiThemes';
+import { SHIKI_COLOR_REPLACEMENTS, SHIKI_THEMES } from './shikiThemes';
 
 /**
  * Highlight a snippet, lazily loading only the grammar and themes it needs.
@@ -22,6 +23,7 @@ const highlightCode = async (
   return codeToHtml(String(code), {
     lang: resolveCodeLanguage(lang).id,
     themes: SHIKI_THEMES,
+    colorReplacements: SHIKI_COLOR_REPLACEMENTS,
     defaultColor: false,
     transformers: [transformerDiffLanguage],
   });
@@ -34,8 +36,13 @@ export type CodeBlockShikiProps = {
 
 export const CodeBlockShiki: FC<CodeBlockShikiProps> = ({ children, lang }) => {
   const [html, setHtml] = useState<string | null>(null);
+  // Shiki is heavy: a page never loads it for the code further down
+  const { elementRef, hasBecomeVisible } =
+    useHasBecomeVisible<HTMLDivElement>();
 
   useEffect(() => {
+    if (!hasBecomeVisible) return;
+
     let isCancelled = false;
 
     highlightCode(children, lang)
@@ -50,10 +57,10 @@ export const CodeBlockShiki: FC<CodeBlockShikiProps> = ({ children, lang }) => {
     return () => {
       isCancelled = true;
     };
-  }, [children, lang]);
+  }, [children, lang, hasBecomeVisible]);
 
   return (
-    <div className={shikiWrapperClassName}>
+    <div ref={elementRef} className={shikiWrapperClassName}>
       {html ? (
         // oxlint-disable-next-line react/no-danger -- Shiki generates safe HTML for code highlighting
         <div dangerouslySetInnerHTML={{ __html: html }} />

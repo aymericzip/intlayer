@@ -22,7 +22,7 @@ import {
   guessEmbeddedLanguages,
   type ShorthandsBundle,
 } from '@shikijs/core';
-import { createOnigurumaEngine } from '@shikijs/engine-oniguruma';
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import {
   type GrammarLoader,
   grammarAliases,
@@ -85,10 +85,10 @@ export const createHighlighter = createBundledHighlighter<
 >({
   langs: bundledLanguages,
   themes: bundledThemes,
-  // Not `shiki/wasm`: its `unwasm` export condition (picked by Nitro) resolves
-  // to the raw `onig.wasm`, whose `env` import fails to resolve at build.
-  engine: () =>
-    createOnigurumaEngine(import('@shikijs/engine-oniguruma/wasm-inlined')),
+  // Runs the grammars on native regular expressions: a sixth of the download
+  // of Oniguruma, whose WebAssembly also has to be compiled on the main thread.
+  // A rule the browser cannot run is skipped rather than breaking the block.
+  engine: () => createJavaScriptRegexEngine({ forgiving: true }),
 });
 
 /** Highlighter instance produced by {@link createHighlighter}. */

@@ -13,7 +13,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { CodeFormat } from './CodeContext';
 import { type CodeLanguage, resolveCodeLanguage } from './shikiLanguages';
-import { SHIKI_THEMES } from './shikiThemes';
+import { SHIKI_COLOR_REPLACEMENTS, SHIKI_THEMES } from './shikiThemes';
 
 type Props = {
   /** Raw TypeScript source code (the canonical "source of truth"). */
@@ -69,6 +69,7 @@ export const CodeBlockHighlight = ({
         const out = await codeToHtml(String(code), {
           lang: shikiLang,
           themes: SHIKI_THEMES,
+          colorReplacements: SHIKI_COLOR_REPLACEMENTS,
           defaultColor: false,
           transformers: [transformerDiffLanguage],
         });
