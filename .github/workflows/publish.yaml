@@ -304,12 +304,34 @@ jobs:
           include-hidden-files: true
           overwrite: true
 
+  # Runs next to `build-packages`, on the same tested outputs, and holds the npm
+  # release back: an example that no longer builds or answers blocks `publish`.
+  test-examples:
+    needs: [validate, check-npm]
+    if: inputs.dry-run || needs.check-npm.outputs.needed == 'true'
+    name: 🧩 Test examples (${{ matrix.os }}, ${{ matrix.shard }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        shard: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - name: ⬇️ Checkout
+        uses: actions/checkout@v4
+
+      - name: 🧪 Build, start and request the examples
+        uses: ./.github/actions/test-examples
+        with:
+          shard: ${{ matrix.shard }}
+
   publish:
     permissions:
       contents: read
       id-token: write
-    needs: build-packages
-    if: ${{ !cancelled() && needs.build-packages.result == 'success' }}
+    needs: [build-packages, test-examples]
+    if: ${{ !cancelled() && needs.build-packages.result == 'success' && needs.test-examples.result == 'success' }}
     name: 📦 Publish to npm
     runs-on: ubuntu-latest
     environment: npm
@@ -1206,6 +1228,7 @@ jobs:
         validate,
         check-npm,
         build-packages,
+        test-examples,
         publish,
         promote,
         china,

@@ -1,8 +1,10 @@
+import { closeSync, openSync } from 'node:fs';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const LOG_TAIL_LENGTH = 6_000;
+const IS_WINDOWS = process.platform === 'win32';
 
 /**
  * Environment of the spawned commands: the one of a CI runner, without the
@@ -37,7 +39,25 @@ type SpawnOptions = {
   environment?: Record<string, string>;
 };
 
-/** Starts a command in its own process group. */
+/** Kills a process and every process it started. */
+const killProcessTree = async (processId: number): Promise<void> => {
+  if (IS_WINDOWS) {
+    // Fails when the process has already exited
+    await Bun.spawn(['taskkill', '/pid', String(processId), '/T', '/F'], {
+      stdout: 'ignore',
+      stderr: 'ignore',
+    }).exited;
+    return;
+  }
+
+  try {
+    process.kill(-processId, 'SIGKILL');
+  } catch {
+    // The whole group has already exited
+  }
+};
+
+/** Starts a command, in its own process group where the system has them. */
 export const spawnCommand = async ({
   command,
   cwd,
@@ -45,18 +65,19 @@ export const spawnCommand = async ({
 }: SpawnOptions): Promise<RunningCommand> => {
   const logDirectory = await mkdtemp(join(tmpdir(), 'intlayer-example-'));
   const logPath = join(logDirectory, 'output.log');
-  const logFile = Bun.file(logPath);
-  await Bun.write(logFile, '');
+  // Appending, so that both outputs share the file without overwriting
+  const logFile = openSync(logPath, 'a');
 
-  const subprocess = Bun.spawn(['sh', '-c', '"$@" 2>&1', 'sh', ...command], {
+  const subprocess = Bun.spawn(command, {
     cwd,
     env: getCommandEnvironment(environment),
     stdin: 'ignore',
     stdout: logFile,
-    stderr: 'ignore',
+    stderr: logFile,
     // Leads a process group, so `stop` also reaches the grandchildren
-    detached: true,
+    detached: !IS_WINDOWS,
   });
+  closeSync(logFile);
 
   return {
     exited: subprocess.exited,
@@ -64,11 +85,7 @@ export const spawnCommand = async ({
     readLogTail: async () =>
       (await readFile(logPath, 'utf8')).slice(-LOG_TAIL_LENGTH),
     stop: async () => {
-      try {
-        process.kill(-subprocess.pid, 'SIGKILL');
-      } catch {
-        // The whole group has already exited
-      }
+      await killProcessTree(subprocess.pid);
       await subprocess.exited;
     },
   };

@@ -24,7 +24,8 @@ export const preserveDirectories = async (
   return async () => {
     for (const directory of directories) {
       const target = join(rootDirectory, directory);
-      await rm(target, { recursive: true, force: true });
+      // Retried: Windows keeps the files of a process that just ended locked
+      await rm(target, { recursive: true, force: true, maxRetries: 5 });
       await cp(join(backupDirectory, directory), target, { recursive: true });
     }
     await rm(backupDirectory, { recursive: true, force: true });

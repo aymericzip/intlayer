@@ -1,0 +1,19 @@
+name: Test examples
+description: Build, start and request the apps of `examples/` on the package outputs of this workflow run
+inputs:
+  shard:
+    description: Part of the apps to test, as `<index>/<count>`
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+    # Before the install, which links the binaries found in the outputs.
+    - uses: ./.github/actions/restore-workspaces
+    - uses: ./.github/actions/install-workspaces
+    - shell: bash
+      env:
+        EXAMPLES_SHARD: ${{ inputs.shard }}
+      run: bun run test:examples

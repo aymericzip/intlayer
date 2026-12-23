@@ -4,6 +4,7 @@
  *
  * - All the apps: `bun run test:examples`
  * - One app: `bun run test:examples -t vite-react-app`
+ * - A part of them: `EXAMPLES_SHARD=1/4 bun run test:examples`
  */
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { readdir, rm } from 'node:fs/promises';
@@ -13,6 +14,7 @@ import { exampleApps } from './exampleApps.ts';
 import { preserveDirectories } from './preserveDirectories.ts';
 import { normalizeText, readPageText } from './readPageText.ts';
 import { runCommand } from './runCommand.ts';
+import { selectShard } from './selectShard.ts';
 import { startExampleServer } from './startExampleServer.ts';
 import type { StartedServer } from './startExampleServer.ts';
 import { switchLocaleInBrowser } from './switchLocaleInBrowser.ts';
@@ -102,6 +104,7 @@ const describeExampleApp = ({
         await rm(join(directory, '.intlayer'), {
           recursive: true,
           force: true,
+          maxRetries: 5,
         });
 
         for (const command of buildCommands) {
@@ -171,4 +174,6 @@ describe('examples', () => {
   });
 });
 
-exampleApps.forEach(describeExampleApp);
+selectShard(exampleApps, process.env.EXAMPLES_SHARD).forEach(
+  describeExampleApp
+);
