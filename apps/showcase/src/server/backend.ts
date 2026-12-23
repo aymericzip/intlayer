@@ -41,7 +41,9 @@ const fetchSessionUser = async (
     headers: credentialHeaders,
   });
 
-  if (!response.ok) return null;
+  if (!response.ok) {
+    throw new Error(`Session lookup failed (${response.status})`);
+  }
 
   const session = (await response.json()) as {
     user?: { id?: string; name?: string; email?: string };
@@ -99,7 +101,12 @@ export const getSessionUser = async (
 
   if (sessionCache.size >= SESSION_CACHE_MAX_ENTRIES) sessionCache.clear();
 
-  const user = fetchSessionUser(credentialHeaders).catch(() => null);
+  const user = fetchSessionUser(credentialHeaders).catch(() => {
+    // A failed lookup says nothing about the session: ask again next time
+    sessionCache.delete(cacheKey);
+
+    return null;
+  });
   sessionCache.set(cacheKey, {
     user,
     expiresAt: now + SESSION_CACHE_DURATION_MILLISECONDS,

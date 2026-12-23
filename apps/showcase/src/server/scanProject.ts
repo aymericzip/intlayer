@@ -41,13 +41,18 @@ export const streamProjectScan = (
   user: SessionUser
 ): Response => {
   const encoder = new TextEncoder();
+  /** Set when the visitor leaves: the scan goes on, with nobody to tell. */
+  let isClosed = false;
 
   const stream = new ReadableStream<Uint8Array>({
     start: async (controller) => {
-      const send = (event: ScanEvent) =>
+      const send = (event: ScanEvent) => {
+        if (isClosed) return;
+
         controller.enqueue(
           encoder.encode(`data: ${JSON.stringify(event)}\n\n`)
         );
+      };
 
       const fail = async (message: string) => {
         if (project.status === 'pending_scan') {
@@ -85,7 +90,7 @@ export const streamProjectScan = (
         const isOpenSource = Boolean(repository?.isValid);
         const packageDetails = repository?.isValid
           ? repository.packageDetails
-          : intlayer?.version
+          : intlayer.version
             ? { intlayer: intlayer.version }
             : {};
         send({ step: 'VERIFY_GITHUB_SUCCESS' });
@@ -106,7 +111,7 @@ export const streamProjectScan = (
         ) as MergedData;
 
         const update: ProjectUpdate = {
-          intlayerVersion: packageDetails.intlayer ?? intlayer?.version,
+          intlayerVersion: packageDetails.intlayer ?? intlayer.version,
           libsUsed: [
             ...new Set([
               ...audit.technologies
@@ -140,8 +145,11 @@ export const streamProjectScan = (
           error instanceof Error ? error.message : 'Scan failed unexpectedly'
         );
       } finally {
-        controller.close();
+        if (!isClosed) controller.close();
       }
+    },
+    cancel: () => {
+      isClosed = true;
     },
   });
 

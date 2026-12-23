@@ -8,7 +8,7 @@ const REPOSITORY_HOST_PATTERN =
 const withHttps = (value: string): string =>
   /^https?:\/\//.test(value) ? value : `https://${value}`;
 
-const websiteUrlSchema = z.url().check(
+const websiteUrlSchema = z.url({ protocol: /^https?$/ }).check(
   z.refine((value) => !REPOSITORY_HOST_PATTERN.test(value), {
     message: 'Repository URLs should be placed in the GitHub URL field',
   })

@@ -99,7 +99,7 @@ export const ProjectCard = ({ project, ...props }: ProjectCardProps) => {
 
       <div className="absolute inset-e-3 top-3 flex gap-2">
         <a
-          to={project.websiteUrl}
+          href={project.websiteUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="rounded-full bg-background/90 p-2 shadow-sm transition-colors hover:bg-card"
