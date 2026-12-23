@@ -37,6 +37,39 @@ const loadLibrary = <Library>(name: string, adapter: string): Library =>
 const isInstalled = existsSync(join(COMPAT_DIRECTORY, 'use-intl/node_modules'));
 
 type Values = Record<string, unknown>;
+
+/**
+ * The part of each library the contracts use. Their own types resolve from the
+ * compat adapters only, which this package does not depend on.
+ */
+type IntlOptions = {
+  locale: string;
+  messages: Record<string, string>;
+  onError: (error: Error) => void;
+};
+type UseIntlLibrary = {
+  createTranslator: (options: IntlOptions) => {
+    (key: string, values: Values): string;
+    rich: (key: string, values: Values) => unknown;
+  };
+};
+type ReactIntlLibrary = {
+  createIntl: (options: IntlOptions) => {
+    formatMessage: (descriptor: { id: string }, values: Values) => unknown;
+  };
+};
+type VueI18nLibrary = {
+  createI18n: (options: Record<string, unknown>) => {
+    global: { t: (key: string, values: Values, count: number) => string };
+  };
+};
+type I18nextLibrary = {
+  createInstance: () => {
+    init: (options: Record<string, unknown>) => Promise<unknown>;
+    t: (key: string, values: Values) => string;
+  };
+};
+
 type Render = (messages: unknown, values: Values) => Promise<unknown>;
 type LibrarySyntax = 'icu' | 'vue-i18n' | 'i18next';
 
@@ -60,19 +93,16 @@ const getRenderers = (): Record<
   Exclude<DictionaryFormat, 'intlayer' | 'po'>,
   Record<string, Render>
 > => {
-  const { createTranslator } = loadLibrary<typeof import('use-intl/core')>(
+  const { createTranslator } = loadLibrary<UseIntlLibrary>(
     'use-intl/core',
     'use-intl'
   );
-  const { createIntl } = loadLibrary<typeof import('react-intl')>(
+  const { createIntl } = loadLibrary<ReactIntlLibrary>(
     'react-intl',
     'react-intl'
   );
-  const { createI18n } = loadLibrary<typeof import('vue-i18n')>(
-    'vue-i18n',
-    'vue-i18n'
-  );
-  const i18next = loadLibrary<typeof import('i18next')>('i18next', 'i18next');
+  const { createI18n } = loadLibrary<VueI18nLibrary>('vue-i18n', 'vue-i18n');
+  const i18next = loadLibrary<I18nextLibrary>('i18next', 'i18next');
   const linguiRequire = createRequire(
     createRequire(join(COMPAT_DIRECTORY, 'lingui/package.json')).resolve(
       '@lingui/core'
@@ -97,15 +127,15 @@ const getRenderers = (): Record<
         });
 
         return /<\w/.test(JSON.stringify(messages))
-          ? translate.rich('m' as never, values as never)
-          : translate('m' as never, values as never);
+          ? translate.rich('m', values)
+          : translate('m', values);
       },
       'react-intl': async (messages, values) =>
         createIntl({
           locale: 'en',
           messages: messages as Record<string, string>,
           onError: fail,
-        }).formatMessage({ id: 'm' }, values as never),
+        }).formatMessage({ id: 'm' }, values),
       lingui: async (messages, values) => {
         const i18n = setupI18n();
         i18n.setMessagesCompiler(compileMessage);
@@ -121,7 +151,7 @@ const getRenderers = (): Record<
           locale: 'en',
           missingWarn: false,
           fallbackWarn: false,
-          messages: { en: messages as never },
+          messages: { en: messages },
         });
 
         // The caller gives the number choosing the case
@@ -135,7 +165,7 @@ const getRenderers = (): Record<
           lng: 'en',
           showSupportNotice: false,
           resources: {
-            en: { translation: messages as never, other: { title: 'Nested' } },
+            en: { translation: messages, other: { title: 'Nested' } },
           },
           interpolation: { escapeValue: false },
         });
@@ -168,7 +198,7 @@ type ContractCase = {
   values?: Values;
 };
 
-const everywhere = (expected: Expected) => ({
+const everywhere = (expected: Expected): Record<LibrarySyntax, Expected> => ({
   icu: expected,
   'vue-i18n': expected,
   i18next: expected,

@@ -97,7 +97,7 @@ describe('findLocaleRouteSegments', () => {
     });
 
     expect(findLocaleRouteSegments(projectDir, tanstackRouter)).toEqual({
-      source: tanstackRouter.sources[0],
+      source: tanstackRouter.sources[0]!,
       segments: [
         {
           segment: '$lang',
@@ -172,7 +172,7 @@ describe('findLocaleRouteSegments', () => {
     });
 
     expect(findLocaleRouteSegments(projectDir, nextRouter)).toEqual({
-      source: nextRouter.sources[2],
+      source: nextRouter.sources[2]!,
       segments: [
         {
           segment: '[locale]',
@@ -202,7 +202,7 @@ describe('getLocaleRouteIssues', () => {
     ).toEqual([
       {
         type: 'missing-segment',
-        source: tanstackRouter.sources[0],
+        source: tanstackRouter.sources[0]!,
         suggestedSegment: '{-$locale}',
       },
     ]);
@@ -274,7 +274,7 @@ describe('getLocaleRouteIssues', () => {
         scan,
         routing: { mode: 'no-prefix' },
       })
-    ).toEqual([{ type: 'unexpected-segment', found: scan.segments[0] }]);
+    ).toEqual([{ type: 'unexpected-segment', found: scan.segments[0]! }]);
     expect(
       getLocaleRouteIssues({
         router: tanstackRouter,
@@ -300,7 +300,7 @@ describe('getLocaleRouteIssues', () => {
       {
         type: 'navigation-prefix',
         prefix: '{-$locale}',
-        found: scan.segments[0],
+        found: scan.segments[0]!,
       },
     ]);
   });

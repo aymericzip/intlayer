@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   assembleJSON,
   chunkJSON,
+  type JSONObject,
   reconstructFromSingleChunk,
 } from './chunkJSON';
 
@@ -54,7 +55,7 @@ describe('chunkJSON', () => {
 
   describe('deep paths', () => {
     it('should rebuild values split under nested objects and arrays', () => {
-      const data = {
+      const data: JSONObject = {
         page: {
           sections: [
             { title: 'a'.repeat(1500) },
@@ -324,22 +325,16 @@ describe('chunkJSON', () => {
       const data = { test: 'value' };
       const chunks = chunkJSON(data, 1000);
 
-      const firstChecksum = chunks[0]?.checksum;
-      expect(firstChecksum).toBeDefined();
-      chunks.forEach((chunk) => {
-        expect(chunk.checksum).toBe(firstChecksum);
-      });
+      expect(chunks[0]?.checksum).toBeDefined();
+      expect(new Set(chunks.map(({ checksum }) => checksum)).size).toBe(1);
     });
 
     it('should have consistent root type across chunks', () => {
       const data = { test: 'value' };
       const chunks = chunkJSON(data, 1000);
 
-      const firstRootType = chunks[0]?.rootType;
-      expect(firstRootType).toBeDefined();
-      chunks.forEach((chunk) => {
-        expect(chunk.rootType).toBe(firstRootType);
-      });
+      expect(chunks[0]?.rootType).toBeDefined();
+      expect(new Set(chunks.map(({ rootType }) => rootType)).size).toBe(1);
     });
   });
 
@@ -565,7 +560,7 @@ describe('chunkJSON', () => {
       expect(firstChunk).toBeDefined();
       chunks.forEach((chunk) => {
         expect(chunk.total).toBe(chunks.length);
-        expect(chunk.checksum).toBe(firstChunk?.checksum);
+        expect<string | undefined>(chunk.checksum).toBe(firstChunk?.checksum);
         expect(chunk.rootType).toBe('array');
       });
 

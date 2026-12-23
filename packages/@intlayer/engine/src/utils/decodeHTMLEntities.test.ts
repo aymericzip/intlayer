@@ -38,16 +38,17 @@ describe('decodeHTMLEntities', () => {
 
 describe('decodeHTMLNodes', () => {
   it('decodes html nodes only, at any depth, without mutating the input', () => {
+    const listedNode = html('&times;');
     const content = {
       text: '&times;',
-      list: [html('&times;'), 'A &times; B'],
+      list: [listedNode, 'A &times; B'],
       nested: html(t({ en: '<b>1 &times; 2</b>', fr: '2 &times; 1' })),
     };
     const source = structuredClone(content);
 
     expect(decodeHTMLNodes(content)).toEqual({
       text: '&times;',
-      list: [{ ...source.list[0]!, html: '×' }, 'A &times; B'],
+      list: [{ ...listedNode, html: '×' }, 'A &times; B'],
       nested: {
         ...source.nested,
         html: {

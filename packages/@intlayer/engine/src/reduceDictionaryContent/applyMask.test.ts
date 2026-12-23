@@ -590,7 +590,7 @@ describe('applyMask', () => {
 
     const result = applyMask(unexpectedValue as any, unexpectedMask);
 
-    expect(result).toBe(unexpectedValue);
+    expect<unknown>(result).toBe(unexpectedValue);
   });
 
   it('should work with buildMask integration', () => {

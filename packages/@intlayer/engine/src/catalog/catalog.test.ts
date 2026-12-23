@@ -13,6 +13,7 @@ import { dirname, join, relative } from 'node:path';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { ContentRule } from '@intlayer/types/contentRule';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import type { FilePathPatternContext } from '@intlayer/types/filePathPattern';
 import {
   getComponentContentLocation,
   getTranslationFiles,
@@ -755,7 +756,7 @@ describe('deprecated sync plugins', () => {
     await write('messages/en.json', { hero: { title: 'Hi' }, nav: { a: 'b' } });
     await write('messages/fr/home.json', { title: 'Salut' });
 
-    const flat = ({ locale }: { locale: string }) =>
+    const flat = ({ locale }: FilePathPatternContext) =>
       `./messages/${locale}.json`;
 
     expect(await load({ name: 'sync-json', source: flat })).toEqual([

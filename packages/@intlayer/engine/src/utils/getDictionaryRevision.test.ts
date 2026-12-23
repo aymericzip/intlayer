@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import type { Dictionary } from '@intlayer/types/dictionary';
 import {
   getDictionaryRevision,
   withDictionaryRevision,
@@ -30,7 +31,7 @@ describe('withDictionaryRevision', () => {
     const dictionary = { key: 'home', content: { title: 'Hello' } };
 
     expect(withDictionaryRevision(dictionary, false)).toBe(dictionary);
-    expect(withDictionaryRevision(dictionary, true)).toEqual({
+    expect<Dictionary>(withDictionaryRevision(dictionary, true)).toEqual({
       ...dictionary,
       revision: getDictionaryRevision(dictionary),
     });

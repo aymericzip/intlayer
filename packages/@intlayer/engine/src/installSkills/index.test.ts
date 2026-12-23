@@ -12,11 +12,13 @@ import { getMarkdownMetadata } from '@intlayer/core/markdown';
 
 vi.mock('utils:asset', () => ({ readAsset: () => '' }));
 
+import type { Skill } from './index';
+
 const { detectPlatform, getInitialSkills, SKILLS } = await import('./index');
 
 const SKILLS_DIRECTORY = join(__dirname, 'skills');
 const ENGLISH_DOCS_DIRECTORY = join(__dirname, '../../../../../docs/docs/en');
-const BASE_SKILLS = [
+const BASE_SKILLS: Skill[] = [
   'Usage',
   'Content',
   'Config',
@@ -58,7 +60,7 @@ describe('getInitialSkills', () => {
     expect(getInitialSkills({})).toEqual(BASE_SKILLS);
   });
 
-  it.each([
+  it.each<[Record<string, string>, Skill[]]>([
     [{ next: '16.0.0', react: '19.0.0' }, ['NextJS', 'React']],
     [{ nuxt: '4.0.0' }, ['Vue']],
     [{ '@angular/core': '21.0.0' }, ['Angular']],

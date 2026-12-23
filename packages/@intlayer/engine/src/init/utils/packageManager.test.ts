@@ -13,6 +13,7 @@ import {
   isIntlayerPackageName,
   moveCompatPackagesToDevDependencies,
   normalizeVersion,
+  type PackageManager,
   PENDING_COMPAT_ADAPTERS,
 } from './packageManager';
 
@@ -571,7 +572,7 @@ describe('package manager detection', () => {
   });
 
   describe('detectPackageManager', () => {
-    it.each([
+    it.each<[string, PackageManager]>([
       ['bun.lock', 'bun'],
       ['bun.lockb', 'bun'],
       ['pnpm-lock.yaml', 'pnpm'],
