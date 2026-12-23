@@ -160,6 +160,12 @@ const NON_TRANSLATABLE_CALL_METHODS = new Set<string>([
   'setProperty',
 ]);
 
+/**
+ * Data-fetching options holding a cache key: every string below them, at any
+ * depth (`queryKey: ['Project list', { sort: 'By name' }]`), identifies data.
+ */
+const CACHE_KEY_PROPERTIES = new Set<string>(['queryKey', 'mutationKey']);
+
 /** Class-name builders whose string arguments are CSS classes, at any depth. */
 const CLASS_NAME_BUILDER_FUNCTIONS = new Set<string>([
   'cva',
@@ -310,6 +316,31 @@ const isInsideClassNameBuilderCall = (ancestors: ScriptAncestors): boolean => {
 };
 
 /**
+ * Whether a node sits inside the value of a cache key option, stopping at the
+ * enclosing function.
+ */
+const isInsideCacheKey = (ancestors: ScriptAncestors): boolean => {
+  for (let depth = ancestors.length - 1; depth >= 0; depth--) {
+    const ancestor = ancestors[depth]!;
+
+    if (/Function|Method/.test(ancestor.type)) return false;
+    if (ancestor.type !== 'ObjectProperty' && ancestor.type !== 'Property')
+      continue;
+
+    const key = getChild(ancestor, 'key');
+
+    if (
+      CACHE_KEY_PROPERTIES.has(
+        getIdentifierName(key) ?? getStringValue(key) ?? ''
+      )
+    )
+      return true;
+  }
+
+  return false;
+};
+
+/**
  * Whether a string or template literal is code rather than display text,
  * judging by where it sits: module specifier, type, decorator, compared value,
  * property name, technical property or call argument, class names.
@@ -331,6 +362,7 @@ export const isTechnicalString = (
     isTechnicalCallArgument(node, parent) ||
     isTechnicalPropertyValue(node, ancestors) ||
     isInsideClassNameBuilderCall(ancestors) ||
+    isInsideCacheKey(ancestors) ||
     ancestors.some(({ type }) => LITERAL_ANCESTOR_TYPES.has(type))
   );
 };

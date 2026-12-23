@@ -144,6 +144,11 @@ describe('shouldExtract', () => {
     }
   });
 
+  it('should return false for dimensions', () => {
+    expect(shouldExtract('{{width}} x {{height}}')).toBe(false);
+    expect(shouldExtract('{{width}} x {{height}} pixels')).toBe(true);
+  });
+
   it('should return false for generated code', () => {
     expect(shouldExtract('{{name}} as {{alias}}')).toBe(false);
     expect(shouldExtract("import {{defaultImport}} from '{{source}}';")).toBe(

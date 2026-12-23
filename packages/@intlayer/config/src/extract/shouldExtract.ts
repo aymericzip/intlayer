@@ -20,6 +20,9 @@ const CODE_CONNECTOR_KEYWORDS = new Set<string>([
   'keyof',
 ]);
 
+/** Separator of dimensions (`{{width}} x {{height}}`). */
+const DIMENSION_SEPARATOR = 'x';
+
 /** Generated statements and comments (`import x from 'y';`, `/** … *\/`). */
 const CODE_STATEMENT_REGEX =
   /^(?:\/\*|\/\/|(?:import|export|const|let|var)\s|module\.exports\b|require\()/;
@@ -75,6 +78,7 @@ const CSS_VALUE_TOKEN_REGEX =
  * - All-uppercase strings: acronyms, tickers, constants (`MAJ BTC MTACP`)
  * - Uncapitalized strings of 2 words or fewer (likely technical terms)
  * - Generated code (`import x from 'y';`, `{{name}} as {{alias}}`, comments)
+ * - Dimensions (`{{width}} x {{height}}`)
  * - CSS rules, shorthand values and function values (`calc(…)`, `a { b: c; }`)
  * - Security policies (`default-src 'none'; img-src * data:`)
  * - HTTP values and queries (`Bearer {{token}}`, user agents, GraphQL)
@@ -193,13 +197,17 @@ export const shouldExtract = (text: string): boolean => {
     return false;
 
   // Ignore templates whose only words are code keywords (`{{name}} as {{alias}}`)
+  // or dimension separators (`{{width}} x {{height}}`)
   const staticWords = trimmed
     .replace(/\{\{[^}]*\}\}/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
   if (
     trimmed.includes('{{') &&
-    staticWords.every((word) => CODE_CONNECTOR_KEYWORDS.has(word))
+    staticWords.every(
+      (word) =>
+        word === DIMENSION_SEPARATOR || CODE_CONNECTOR_KEYWORDS.has(word)
+    )
   )
     return false;
 

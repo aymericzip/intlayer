@@ -1264,6 +1264,11 @@ describe('processTsxFile – nothing to extract', () => {
     ['a compared value', `status === 'Some status'`],
     ['a URL', `'https://intlayer.org/doc'`],
     ['a template of placeholders', '`${width} – ${height}`'],
+    ['dimensions', '`${width} x ${height}`'],
+    [
+      'a cache key',
+      `useQuery({ queryKey: ['Project list', { sort: 'By name' }] })`,
+    ],
     ['a tagged template', 'gql`Some query text`'],
   ])('leaves %s as written', (_name, expression) => {
     expect(
