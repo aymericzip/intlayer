@@ -94,4 +94,4 @@ App also builds as desktop. `src/electron.d.ts`, `src/preload/`, `src/renderer/`
 - Positions computed in JS (framer-motion `x`, `translateX`, `left`) do not flip on their own:
   - Prefer logical CSS (`insetInlineStart`).
   - Otherwise multiply by a direction factor: `getHTMLTextDir(locale) === 'rtl' ? -1 : 1` with `useLocale()`, or read `getComputedStyle(element).direction` at runtime.
-- Infinite scroll keyframes use `--loop-direction` (`src/styles.css`). A new `horizontal-loop-*` class must be added to its `:dir(rtl)` selector.
+- A horizontal keyframe loop must flip in RTL: reuse the `--loop-direction` pattern from `apps/website/src/globals.css`.

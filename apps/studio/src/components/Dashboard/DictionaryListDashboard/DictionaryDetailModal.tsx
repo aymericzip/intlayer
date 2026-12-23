@@ -1,3 +1,4 @@
+import '@intlayer/design-system/markdown-editor.css';
 import { useGetDictionary } from '@intlayer/design-system/api';
 import { DictionaryFieldEditor } from '@intlayer/design-system/dictionary-field-editor';
 import { Modal } from '@intlayer/design-system/modal';

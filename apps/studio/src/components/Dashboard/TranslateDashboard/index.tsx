@@ -1,3 +1,4 @@
+import '@intlayer/design-system/markdown-editor.css';
 import { camelCaseToSentence } from '@intlayer/config/client';
 import { DEFAULT_LOCALE } from '@intlayer/config/defaultValues';
 import {

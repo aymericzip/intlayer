@@ -2,9 +2,8 @@
  * Styles for the MarkdownEditor (Novel / Tiptap based) component.
  *
  * Exposed via the `@intlayer/design-system/markdown-editor.css` export and
- * imported only by consumers that actually use the editor (currently the
- * `apps/studio` CMS dashboard), rather than from the shared `styles/globals.css`
- * entry — this keeps the ProseMirror specific rules (placeholder, task
+ * imported by the components that render the editor (see `apps/studio`), rather
+ * than from an app-wide stylesheet — this keeps the ProseMirror specific rules (placeholder, task
  * checkboxes, image placeholder, drag handle) out of every other consumer's
  * CSS bundle.
  */

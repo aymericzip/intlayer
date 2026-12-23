@@ -1,17 +1,4 @@
 @import '@intlayer/design-system/css';
-@import 'tailwindcss';
-
-@layer base {
-  /* 1. Standard Scale (Landing Page) */
-  :root {
-    --text-3xl: 1.875rem; /* 30px */
-    --text-3xl-leading: 2.25rem; /* 36px */
-
-    /* Add text-base for context */
-    --text-base: 1rem; /* 16px */
-    --text-base-leading: 1.5rem; /* 24px */
-  }
-}
 
 @theme {
   --font-sans: 'Geist', 'Inter', sans-serif;
@@ -184,8 +171,3 @@
 
   --navbar-height: 64px;
 }
-
-@plugin '@tailwindcss/aspect-ratio';
-
-@source "./src/**/*.{ts,tsx,svg}";
-@source "../node_modules/@intlayer/design-system/dist/**/*.{js,jsx,mjs,ts,tsx,svg}";

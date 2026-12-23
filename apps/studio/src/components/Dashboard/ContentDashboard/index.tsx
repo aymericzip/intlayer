@@ -1,3 +1,4 @@
+import '@intlayer/design-system/markdown-editor.css';
 import {
   useGetDictionaries,
   useGetDictionary,

@@ -1,3 +1,4 @@
+import '@intlayer/design-system/markdown-editor.css';
 import { Button } from '@intlayer/design-system/button';
 import { DictionaryEditor } from '@intlayer/design-system/dictionary-editor';
 import {
