@@ -46,7 +46,10 @@ import {
   assertAllowedWriteLocales,
   isTranslationOnlyPatch,
 } from '@services/database/recordData';
-import type { IncludedTableAccess } from '@services/database/recordInclude';
+import {
+  type IncludedTableAccess,
+  loadIncludedTables,
+} from '@services/database/recordInclude';
 import { toVariantAPI } from '@services/database/recordRead';
 import {
   scheduleAutoFill,
@@ -152,6 +155,11 @@ export const queryRecords = async (
       variant: request.body.variant as RecordVariantChain | undefined,
       resolveTableAccess: createIncludedTableAccess(context),
     });
+    const includedTables = await loadIncludedTables(
+      operationContext,
+      tableContext,
+      request.body.include as PlainObject | undefined
+    );
 
     reply.send(
       formatResponse<RecordPageResult['data']>({
@@ -160,7 +168,7 @@ export const queryRecords = async (
           records: page.records.map((record) =>
             toServedRecord(served, record, Boolean(request.body.locale))
           ),
-          dateFields: getDateFields(tableContext),
+          dateFields: getDateFields(tableContext, ...includedTables.values()),
         },
       })
     );
@@ -184,6 +192,7 @@ export const getRecord = async (
       tableContext,
       request.headers[SCHEMA_HASH_HEADER]
     );
+    const include = parseQueryJson<PlainObject>('include', query.include);
     const storedRecord = await getStoredRecord(
       operationContext,
       table,
@@ -194,15 +203,23 @@ export const getRecord = async (
         select: query.select?.split(',').filter(Boolean),
         withTranslationStatus: query.withTranslationStatus === 'true',
         variant: parseQueryJson<RecordVariantChain>('variant', query.variant),
-        include: parseQueryJson<PlainObject>('include', query.include),
+        include,
         resolveTableAccess: createIncludedTableAccess(context),
       }
     );
     const record = toServedRecord(served, storedRecord, Boolean(query.locale));
+    const includedTables = await loadIncludedTables(
+      operationContext,
+      tableContext,
+      include
+    );
 
     reply.send(
       formatResponse<RecordResult['data']>({
-        data: { record, dateFields: getDateFields(tableContext) },
+        data: {
+          record,
+          dateFields: getDateFields(tableContext, ...includedTables.values()),
+        },
       })
     );
   });

@@ -7,8 +7,52 @@ import { publicDatabaseRoute, publicDatabaseRouter } from './database.routes';
 
 const state = vi.hoisted(() => ({
   publicRead: false as unknown,
+  owner: null as unknown,
   listCalls: [] as Record<string, unknown>[],
 }));
+
+/** Stored record returned by the mocked writes, with its authors. */
+const writtenRecord = {
+  _id: 'record-1',
+  table: 'post',
+  data: { title: 'Hello', slug: 'subject-1' },
+  sourceLocale: 'en',
+  translations: {},
+  schemaVersion: 1,
+  schemaValid: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  createdBy: { kind: 'user', id: 'secret-user' },
+  updatedBy: { kind: 'endUser', id: 'subject-1' },
+};
+
+vi.mock('@utils/auth/endUserToken', () => ({
+  readEndUserToken: (headers: Record<string, unknown>) =>
+    headers['x-intlayer-user-token'],
+  endUserTokenVerifier: {
+    verify: async () => ({
+      status: 'verified',
+      endUser: { subject: 'subject-1' },
+    }),
+  },
+}));
+
+/** Table `post` with the access rules of the test. */
+const createPostContext = (): TableContext => {
+  const context = getTestTableContext('post');
+
+  return {
+    ...context,
+    definition: {
+      ...context.definition,
+      options: {
+        ...context.definition.options,
+        publicRead: state.publicRead as never,
+        owner: state.owner as never,
+      },
+    },
+  };
+};
 
 const projectId = new Types.ObjectId();
 const organizationId = new Types.ObjectId();
@@ -37,23 +81,29 @@ vi.mock('@services/organization.service', () => ({
 }));
 
 vi.mock('@services/database/databaseTable.service', () => ({
-  createTableResolver: () => async (): Promise<TableContext> => {
-    const context = getTestTableContext('post');
+  createTableResolver: () => async (table: string) => {
+    const context = createPostContext();
 
-    return {
-      ...context,
-      definition: {
-        ...context.definition,
-        options: {
-          ...context.definition.options,
-          publicRead: state.publicRead as never,
-        },
-      },
-    };
+    return table === 'author'
+      ? {
+          ...context,
+          definition: { ...context.definition, name: 'author' },
+          dateFields: ['bornAt'],
+        }
+      : context;
   },
 }));
 
 vi.mock('@services/database/databaseRecord.service', () => ({
+  findRecordForWrite: async () => ({
+    context: createPostContext(),
+    record: { data: writtenRecord.data, updatedAt: new Date(0) },
+  }),
+  updateRecord: async () => writtenRecord,
+  runBatch: async () => ({
+    results: [{ type: 'update', record: writtenRecord }],
+    tables: [getTestTableContext('post')],
+  }),
   listRecords: vi.fn(async (_context: unknown, _table: string, query) => {
     state.listCalls.push(query);
 
@@ -85,6 +135,7 @@ describe('public database routes', () => {
       fields: ['title', 'slug'],
       where: { views: { gte: 0 } },
     };
+    state.owner = null;
     state.listCalls = [];
     app = Fastify();
     await app.register(publicDatabaseRouter, { prefix: publicDatabaseRoute });
@@ -120,10 +171,64 @@ describe('public database routes', () => {
     expect(state.listCalls[0]?.accessFilter).toBeTruthy();
   });
 
+  it('lists the date fields of the included tables', async () => {
+    state.publicRead = {};
+
+    const response = await list({ include: { author: true } });
+
+    expect(response.json().data.dateFields).toEqual({
+      post: ['publishedAt'],
+      author: ['bornAt'],
+    });
+  });
+
   it('refuses a filter on a hidden field', async () => {
     const response = await list({ where: { views: { gt: 10 } } });
 
     expect(response.statusCode).toBe(400);
+  });
+
+  it('never sends the authors of a record an end user wrote', async () => {
+    state.owner = {
+      field: 'slug',
+      allow: ['update'],
+      writableFields: ['title'],
+    };
+
+    const headers = {
+      authorization: 'Bearer ildb_valid',
+      'x-intlayer-user-token': 'token',
+    };
+    const updated = await app.inject({
+      method: 'PATCH',
+      url: '/api/public/database/post/records/record-1',
+      headers,
+      payload: { patch: { title: 'Hello' } },
+    });
+    const batch = await app.inject({
+      method: 'POST',
+      url: '/api/public/database/batch',
+      headers,
+      payload: {
+        operations: [
+          {
+            type: 'update',
+            table: 'post',
+            recordId: 'record-1',
+            patch: { title: 'Hello' },
+          },
+        ],
+      },
+    });
+
+    for (const record of [
+      updated.json().data.record,
+      batch.json().data.results[0].record,
+    ]) {
+      expect(record.data.title).toBe('Hello');
+      expect(record).not.toHaveProperty('createdBy');
+      expect(record).not.toHaveProperty('updatedBy');
+    }
   });
 
   it('refuses a table that is not public', async () => {

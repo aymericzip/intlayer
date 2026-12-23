@@ -11,7 +11,6 @@ import {
   assertEndUserCanModify,
   assertPublicReadReferences,
   DatabaseError,
-  isPlainObject,
   type PlainObject,
   type PublicCaller,
   type PublicReadScope,
@@ -41,7 +40,11 @@ import {
   updateRecord as updateStoredRecord,
 } from '@services/database/databaseRecord.service';
 import { loadScopeContext } from '@services/database/databaseScope';
-import type { IncludedTableAccess } from '@services/database/recordInclude';
+import {
+  getIncludedFields,
+  type IncludedTableAccess,
+  loadIncludedTables,
+} from '@services/database/recordInclude';
 import {
   resolveServedSchema,
   SCHEMA_HASH_HEADER,
@@ -153,6 +156,15 @@ const toPublicRecordAPI = (
     scope
   ) as unknown as DatabaseRecordAPI;
 
+/** Shapes a record its owner just wrote: every field, without the authors. */
+const toOwnedRecordAPI = (record: DatabaseRecordAPI): DatabaseRecordAPI =>
+  toPublicRecordAPI(record, {
+    filter: null,
+    queryableFields: null,
+    isOwnRecord: () => true,
+    publicFields: null,
+  });
+
 /**
  * Access to a table reached by `include` with the public token: its own
  * `publicRead` (or `owner` rule) applies, so a relation never opens a
@@ -186,62 +198,10 @@ const createPublicTableAccess =
     return {
       accessFilter: readScope.filter,
       shapeRecord: (record) => toPublicRecordAPI(record, readScope),
+      assertReadable: (references) =>
+        assertPublicReadReferences(readScope, references),
     };
   };
-
-/**
- * Loads the contexts of the tables an `include` reaches, so that their
- * access is resolved synchronously while the relations load.
- */
-const loadIncludedTables = async (
-  operationContext: RecordOperationContext,
-  tableContext: TableContext,
-  include: PlainObject | undefined,
-  tables = new Map<string, TableContext>()
-): Promise<Map<string, TableContext>> => {
-  const relations = tableContext.definition.options.relations ?? {};
-
-  for (const [name, options] of Object.entries(include ?? {})) {
-    const relation = relations[name];
-
-    if (!relation) continue;
-
-    const targetTable =
-      relation.table ??
-      tableContext.analysis.fieldsByPath.get(relation.field)?.reference?.ref;
-
-    if (!targetTable) continue;
-
-    const targetContext = await operationContext.getTable(targetTable);
-
-    tables.set(targetTable, targetContext);
-
-    if (isPlainObject(options) && isPlainObject(options.include)) {
-      await loadIncludedTables(
-        operationContext,
-        targetContext,
-        options.include,
-        tables
-      );
-    }
-  }
-
-  return tables;
-};
-
-/** Reference fields of the direct relations an `include` follows. */
-const getIncludedFields = (
-  tableContext: TableContext,
-  include: PlainObject | undefined
-): string[] => {
-  const relations = tableContext.definition.options.relations ?? {};
-
-  return Object.keys(include ?? {}).flatMap((name) => {
-    const relation = relations[name];
-
-    return relation && !relation.table ? [relation.field] : [];
-  });
-};
 
 /** Query of a public list, sent as JSON in `?query=`. */
 type PublicListQuery = {
@@ -284,6 +244,11 @@ export const queryPublicRecords = async (
       include: getIncludedFields(tableContext, query.include),
     });
 
+    const includedTables = await loadIncludedTables(
+      operationContext,
+      tableContext,
+      query.include
+    );
     const page = await listRecords(operationContext, table, {
       where: query.where,
       orderBy: query.orderBy,
@@ -297,7 +262,7 @@ export const queryPublicRecords = async (
       accessFilter: readScope.filter,
       resolveTableAccess: createPublicTableAccess(
         caller,
-        await loadIncludedTables(operationContext, tableContext, query.include),
+        includedTables,
         query.locale
       ),
     });
@@ -319,7 +284,7 @@ export const queryPublicRecords = async (
             )
           ),
           cursor: page.cursor,
-          dateFields: getDateFields(tableContext),
+          dateFields: getDateFields(tableContext, ...includedTables.values()),
         },
       })
     );
@@ -351,6 +316,11 @@ export const getPublicRecord = async (
       include: getIncludedFields(tableContext, include),
     });
 
+    const includedTables = await loadIncludedTables(
+      operationContext,
+      tableContext,
+      include
+    );
     const record = await getStoredRecord(operationContext, table, recordId, {
       locale: query.locale,
       fallbackLocale: query.fallbackLocale,
@@ -360,7 +330,7 @@ export const getPublicRecord = async (
       accessFilter: readScope.filter,
       resolveTableAccess: createPublicTableAccess(
         caller,
-        await loadIncludedTables(operationContext, tableContext, include),
+        includedTables,
         query.locale
       ),
     });
@@ -379,7 +349,7 @@ export const getPublicRecord = async (
             ),
             readScope
           ),
-          dateFields: getDateFields(tableContext),
+          dateFields: getDateFields(tableContext, ...includedTables.values()),
         },
       })
     );
@@ -462,7 +432,9 @@ export const updateOwnedRecord = async (
     reply.send(
       formatResponse<RecordResult['data']>({
         data: {
-          record: toServedRecord(served, updated, Boolean(options.locale)),
+          record: toOwnedRecordAPI(
+            toServedRecord(served, updated, Boolean(options.locale))
+          ),
           dateFields: getDateFields(tableContext),
         },
       })
@@ -566,7 +538,14 @@ export const runOwnedBatch = async (
     reply.send(
       formatResponse<RunBatchResult['data']>({
         data: {
-          results,
+          results: results.map((result) =>
+            result.type === 'update'
+              ? {
+                  ...result,
+                  record: toOwnedRecordAPI(result.record as DatabaseRecordAPI),
+                }
+              : result
+          ),
           dateFields: getDateFields(...tables),
         },
       })

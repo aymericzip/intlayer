@@ -3,12 +3,14 @@ import type {
   DatabaseRecordAPI,
 } from '@intlayer/backend-contract/database';
 import {
+  DATABASE_LIMITS,
   DatabaseError,
   type FilterNode,
   type IncludeOptions,
   type IncludeRelationOptions,
   isPlainObject,
   type PlainObject,
+  type PublicReadReferences,
   parseFilter,
   type RecordVariantChain,
   type WhereInput,
@@ -25,16 +27,6 @@ import { filterToMongo, toRecordObjectId } from './filterToMongo';
 import { toRecordAPI } from './recordRead';
 import type { TableContext } from './tableContext';
 
-/** Relations loaded by one request, every depth included (spec §4.6). */
-const MAX_RELATIONS = 5;
-
-/** Depth of nested `include`. */
-const MAX_DEPTH = 2;
-
-/** Page size of an inverse relation. */
-const DEFAULT_INVERSE_LIMIT = 20;
-const MAX_INVERSE_LIMIT = 100;
-
 /**
  * What the caller may read in an included table: checked before loading it.
  * The CMS and access keys check `databaseRecord:read`; the public token
@@ -45,6 +37,11 @@ export type IncludedTableAccess = {
   accessFilter: FilterNode | null;
   /** Shapes a loaded record (hidden fields removed). */
   shapeRecord: (record: DatabaseRecordAPI) => DatabaseRecordAPI;
+  /**
+   * Refuses a relation that filters, sorts, selects or follows a field of the
+   * table the caller cannot read. Without it, every field is readable.
+   */
+  assertReadable?: (references: PublicReadReferences) => void;
 };
 
 /** Options of {@link loadIncludedRelations}. */
@@ -96,7 +93,7 @@ const getReferencedIds = (value: unknown): string[] => {
 
 /** Counts the relations of an `include`, nested ones included. */
 const countRelations = (include: PlainObject, depth: number): number => {
-  if (depth > MAX_DEPTH) return Number.POSITIVE_INFINITY;
+  if (depth > DATABASE_LIMITS.maxIncludeDepth) return Number.POSITIVE_INFINITY;
 
   return Object.values(include).reduce<number>((total, value) => {
     const nested = isPlainObject(value) ? value.include : undefined;
@@ -123,10 +120,10 @@ export const assertIncludeLimits = (
 
   const relationCount = countRelations(include, 1);
 
-  if (relationCount > MAX_RELATIONS) {
+  if (relationCount > DATABASE_LIMITS.maxIncludeRelations) {
     invalidInclude(
       table,
-      `include loads at most ${MAX_RELATIONS} relations on ${MAX_DEPTH} levels.`
+      `include loads at most ${DATABASE_LIMITS.maxIncludeRelations} relations on ${DATABASE_LIMITS.maxIncludeDepth} levels.`
     );
   }
 };
@@ -209,6 +206,87 @@ const findAccessibleRecords = async (
   })) as RecordDocument[];
 };
 
+/**
+ * Reference fields of a table that the direct relations of an `include` follow.
+ *
+ * @param context - Table the `include` applies to.
+ * @param include - Relations asked.
+ */
+export const getIncludedFields = (
+  context: TableContext,
+  include: IncludeOptions | PlainObject | undefined
+): string[] => {
+  const relations = context.definition.options.relations ?? {};
+
+  return Object.keys(include ?? {}).flatMap((name) => {
+    const relation = relations[name];
+
+    return relation && !relation.table ? [relation.field] : [];
+  });
+};
+
+/**
+ * Loads the contexts of the tables an `include` reaches, by name: to resolve
+ * their access, and to list their date fields in the response.
+ *
+ * @param operationContext - Tables of the scope.
+ * @param tableContext - Table the `include` applies to.
+ * @param include - Relations asked, nested ones included.
+ */
+export const loadIncludedTables = async (
+  operationContext: RecordOperationContext,
+  tableContext: TableContext,
+  include: PlainObject | undefined,
+  tables = new Map<string, TableContext>()
+): Promise<Map<string, TableContext>> => {
+  const relations = tableContext.definition.options.relations ?? {};
+
+  for (const [name, options] of Object.entries(include ?? {})) {
+    const relation = relations[name];
+
+    if (!relation) continue;
+
+    const targetTable =
+      relation.table ??
+      tableContext.analysis.fieldsByPath.get(relation.field)?.reference?.ref;
+
+    if (!targetTable) continue;
+
+    const targetContext = await operationContext.getTable(targetTable);
+
+    tables.set(targetTable, targetContext);
+
+    if (isPlainObject(options) && isPlainObject(options.include)) {
+      await loadIncludedTables(
+        operationContext,
+        targetContext,
+        options.include,
+        tables
+      );
+    }
+  }
+
+  return tables;
+};
+
+/** Checks that the caller may read every field the options of a relation name. */
+const assertRelationReadable = (
+  access: IncludedTableAccess,
+  targetContext: TableContext,
+  options: IncludeRelationOptions,
+  locale: Locale | undefined
+): void =>
+  access.assertReadable?.({
+    filter: parseFilter(
+      options.where as WhereInput | undefined,
+      targetContext.analysis,
+      { locale: locale ?? targetContext.locales.defaultLocale }
+    ),
+    orderBy: Object.keys(options.orderBy ?? {}),
+    select: options.select,
+    include: getIncludedFields(targetContext, options.include),
+  });
+
 /** Loads the relations of every record, by record id. */
 const loadRelations = async (
   input: LoadIncludedRelationsInput,
@@ -244,6 +322,9 @@ const loadRelations = async (
 
       const access = input.resolveTableAccess(targetTable);
       const targetContext = await operationContext.getTable(targetTable);
+
+      assertRelationReadable(access, targetContext, options, input.locale);
+
       const ids = [
         ...new Set(
           records.flatMap((record) =>
@@ -292,6 +373,9 @@ const loadRelations = async (
     // Inverse relation: the records of another table referencing this one
     const access = input.resolveTableAccess(relation.table);
     const targetContext = await operationContext.getTable(relation.table);
+
+    assertRelationReadable(access, targetContext, options, input.locale);
+
     const targetField = targetContext.analysis.fieldsByPath.get(relation.field);
     const isArrayField = targetField?.kind === 'array';
 
@@ -340,8 +424,11 @@ const loadRelations = async (
         where,
         orderBy: options.orderBy,
         limit: Math.min(
-          Math.max(options.limit ?? DEFAULT_INVERSE_LIMIT, 1),
-          MAX_INVERSE_LIMIT
+          Math.max(
+            options.limit ?? DATABASE_LIMITS.defaultInverseIncludeLimit,
+            1
+          ),
+          DATABASE_LIMITS.maxInverseIncludeLimit
         ),
         locale: input.locale,
         fallbackLocale: input.fallbackLocale,
@@ -349,7 +436,8 @@ const loadRelations = async (
         variant: targetContext.definition.options.variants.enabled
           ? input.variant
           : undefined,
-        include: depth < MAX_DEPTH ? options.include : undefined,
+        include:
+          depth < DATABASE_LIMITS.maxIncludeDepth ? options.include : undefined,
         accessFilter: access.accessFilter,
         resolveTableAccess: input.resolveTableAccess,
       });
