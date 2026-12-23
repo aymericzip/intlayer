@@ -30,6 +30,7 @@ vi.mock('./editor/useEditedContentRenderer', () => ({
 }));
 
 // Imported after mocks so that plugin modules pick up the mocked config.
+import { getReactElement } from '../test/getReactElement';
 import { getDictionary } from './getDictionary';
 
 // ---------------------------------------------------------------------------
@@ -84,7 +85,7 @@ describe('getDictionary – simple content', () => {
 
   it('field renders as a Fragment', () => {
     const result = getDictionary(dictWithSimpleContent, 'en');
-    expect(result.greeting.type).toBe(Fragment);
+    expect(getReactElement(result.greeting).type).toBe(Fragment);
   });
 });
 
@@ -112,7 +113,7 @@ describe('getDictionary – insertion with string values', () => {
   it('insertion renders as a Fragment when called with string value', () => {
     const result = getDictionary(dictWithInsertion, 'en');
     const rendered = result.greeting({ name: 'World' });
-    expect(rendered.type).toBe(Fragment);
+    expect(getReactElement(rendered).type).toBe(Fragment);
   });
 });
 
@@ -138,9 +139,9 @@ describe('getDictionary – insertion with React nodes', () => {
     const rendered = result.message({ stuf: jsxFragment });
 
     // Should render without converting to [object Object]
-    expect(rendered.type).toBe(Fragment);
+    expect(getReactElement(rendered).type).toBe(Fragment);
     // Children should contain the JSX fragment, not a string representation
-    expect((rendered.props as any).children).toBeDefined();
+    expect(getReactElement(rendered).props.children).toBeDefined();
   });
 
   it('insertion preserves React element in rendered output', () => {
@@ -151,7 +152,7 @@ describe('getDictionary – insertion with React nodes', () => {
     // The rendered node should be defined
     expect(rendered).toBeDefined();
     // Verify it's a Fragment (from splitAndJoinInsertion)
-    expect(rendered.type).toBe(Fragment);
+    expect(getReactElement(rendered).type).toBe(Fragment);
   });
 
   it('insertion correctly joins string and React elements', () => {
@@ -161,7 +162,7 @@ describe('getDictionary – insertion with React nodes', () => {
 
     // Should be defined and be a Fragment
     expect(rendered).toBeDefined();
-    expect(rendered.type).toBe(Fragment);
+    expect(getReactElement(rendered).type).toBe(Fragment);
   });
 
   it('insertion with multiple text parts renders correctly', () => {
@@ -190,7 +191,7 @@ describe('getDictionary – insertion with React nodes', () => {
 
     // Should render as a Fragment
     expect(rendered).toBeDefined();
-    expect(rendered.type).toBe(Fragment);
+    expect(getReactElement(rendered).type).toBe(Fragment);
   });
 });
 
@@ -309,7 +310,7 @@ describe('getDictionary – insertion comprehensive tests', () => {
     const element = createElement('span', {}, 'test');
     const rendered = result.element({ item: element });
     expect(rendered).toBeDefined();
-    expect(rendered.type).toBe(Fragment);
+    expect(getReactElement(rendered).type).toBe(Fragment);
   });
 
   it('handles insertion with multiple different value types', () => {
@@ -407,7 +408,7 @@ describe('getDictionary – insertion comprehensive tests', () => {
     const result = getDictionary(dict, 'en');
     const fragment = createElement(Fragment, null, 'fragment content');
     const rendered = result.frag({ content: fragment });
-    expect(rendered.type).toBe(Fragment);
+    expect(getReactElement(rendered).type).toBe(Fragment);
   });
 
   it('handles insertion with Fragment containing elements', () => {
@@ -431,7 +432,7 @@ describe('getDictionary – insertion comprehensive tests', () => {
       createElement('i', {}, 'italic')
     );
     const rendered = result.frag({ content: fragment });
-    expect(rendered.type).toBe(Fragment);
+    expect(getReactElement(rendered).type).toBe(Fragment);
   });
 
   it('insertion value property correctly reflects simple vs complex content', () => {

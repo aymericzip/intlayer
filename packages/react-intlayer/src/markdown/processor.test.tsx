@@ -3008,7 +3008,7 @@ describe('options.createElement', () => {
 
     // The tag name is always in the upper-case form.
     // https://developer.mozilla.org/en-US/docs/Web/API/Element/tagName
-    expect(container.children[0].tagName).toBe('CUSTOM');
+    expect(container.children[0]?.tagName).toBe('CUSTOM');
   });
 
   it('should render an empty <div> element', () => {
@@ -3020,8 +3020,8 @@ describe('options.createElement', () => {
       })
     );
 
-    expect(container.children[0].innerHTML).toBe('Hello');
-    expect(container.children[0].children.length).toBe(0);
+    expect(container.children[0]?.innerHTML).toBe('Hello');
+    expect(container.children[0]?.children.length).toBe(0);
   });
 });
 

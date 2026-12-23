@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'bun:test';
-import { isValidElement } from 'react';
+import { isValidElement, type ReactElement } from 'react';
 
 /** Shape of a React 19 production element: a plain, mutable object. */
 type ProductionElement = {
   $$typeof: symbol;
-  type: unknown;
+  type: ReactElement['type'];
   key: string | null;
   ref: null;
   props: Record<string, unknown>;
@@ -18,7 +18,7 @@ vi.mock('react/jsx-dev-runtime', async () => {
   return {
     Fragment,
     jsxDEV: (
-      type: unknown,
+      type: ReactElement['type'],
       props: Record<string, unknown>,
       key?: string
     ): ProductionElement => ({
@@ -36,6 +36,7 @@ vi.mock('@intlayer/config/built', () => ({
   internationalization: { defaultLocale: 'en', locales: ['en'] },
 }));
 
+import { getReactElement } from '../test/getReactElement';
 import { renderIntlayerNode } from './IntlayerNode';
 
 describe('renderIntlayerNode – production elements', () => {
@@ -57,7 +58,7 @@ describe('renderIntlayerNode – production elements', () => {
 
     expect(elementCopies).toHaveLength(0);
     expect(isValidElement(node)).toBe(true);
-    expect(node.props.children).toBe('Hello');
+    expect(getReactElement(node).props.children).toBe('Hello');
     expect(node.value).toBe('Hello');
   });
 
@@ -85,7 +86,7 @@ describe('renderIntlayerNode – production elements', () => {
       additionalProps: { use: render },
     });
 
-    expect(node.use).toBe(render);
+    expect(node).toHaveProperty('use', render);
   });
 
   it('copies an element it was given, leaving it untouched', () => {
@@ -100,7 +101,7 @@ describe('renderIntlayerNode – production elements', () => {
     const node = renderIntlayerNode({ children: element, value: 'Hello' });
 
     expect(node).not.toBe(element);
-    expect(node.type).toBe('span');
+    expect(getReactElement(node).type).toBe('span');
     expect(node.value).toBe('Hello');
     expect('value' in element).toBe(false);
     expect(Object.getPrototypeOf(element)).toBe(Object.prototype);

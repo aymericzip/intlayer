@@ -7,6 +7,7 @@ vi.hoisted(() => {
   process.env.INTLAYER_NODE_TYPE_HTML = 'false';
 });
 
+import { getReactElement } from '../test/getReactElement';
 import { renderIntlayerNode } from './IntlayerNode';
 
 // ---------------------------------------------------------------------------
@@ -79,13 +80,13 @@ describe('renderIntlayerNode', () => {
 
   it('wraps a plain string child in a React Fragment', () => {
     const node = renderIntlayerNode({ children: 'Hello', value: 'Hello' });
-    expect(node.type).toBe(Fragment);
+    expect(getReactElement(node).type).toBe(Fragment);
   });
 
   it('preserves a valid ReactElement child as-is', () => {
     const el = createElement('span', {}, 'test');
     const node = renderIntlayerNode({ children: el, value: 'test' });
-    expect(node.type).toBe('span');
+    expect(getReactElement(node).type).toBe('span');
   });
 
   it('exposes additionalProps through the Proxy', () => {
@@ -94,7 +95,7 @@ describe('renderIntlayerNode', () => {
       value: 'Hello',
       additionalProps: { 'data-custom': 'bar' },
     });
-    expect(node['data-custom']).toBe('bar');
+    expect(node).toHaveProperty('data-custom', 'bar');
   });
 
   it('preserves non-enumerable React 19 dev properties on ReactElement children', () => {
@@ -159,7 +160,7 @@ describe('getDictionary – editor disabled', () => {
     const result = getDictionary(createDictionary(), 'en');
     // When editor is disabled the children passed to renderIntlayerNode is the
     // raw string, so the Proxy wraps a Fragment element.
-    expect(result.greeting.type).toBe(Fragment);
+    expect(getReactElement(result.greeting).type).toBe(Fragment);
   });
 });
 
@@ -185,6 +186,6 @@ describe('getDictionary – editor enabled', () => {
   it('field renders through the (mocked) editor wrapper', () => {
     const result = getDictionary(createDictionary(), 'en');
     // The children is now the EditedContentRenderer element, not a plain Fragment.
-    expect(result.greeting.type).not.toBe(Fragment);
+    expect(getReactElement(result.greeting).type).not.toBe(Fragment);
   });
 });
