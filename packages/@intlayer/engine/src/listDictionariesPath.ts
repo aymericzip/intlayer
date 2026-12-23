@@ -21,10 +21,14 @@ export const listDictionaries = async (
 
   const excludedPath = getExcludedPaths(configuration);
 
-  return await listContentDeclarations(
+  const filePaths = await listContentDeclarations(
     getContentSources(rules, baseDir, excludedPath),
     { baseDir, rules }
   );
+
+  // The file system decides the order of a walk, and the order decides between
+  // declarations of a key with the same priority
+  return filePaths.sort();
 };
 
 /**
