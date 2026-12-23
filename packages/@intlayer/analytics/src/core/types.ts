@@ -147,8 +147,10 @@ export type AnalyticsClientConfig = {
   /**
    * Experiments the visitor takes part in, read on each page view (exposure).
    * None when omitted.
+   *
+   * @param locale - Locale of the page view: a flag rule may target it.
    */
-  getExperiments?: () => ExperimentParticipation[];
+  getExperiments?: (locale: string) => ExperimentParticipation[];
   /**
    * Flag visitor id (`INTLAYER_VISITOR`), sent with experiment activity: the
    * backend counts each visitor once and attributes its goals to its arms.

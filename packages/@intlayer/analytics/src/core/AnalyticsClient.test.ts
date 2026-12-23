@@ -155,6 +155,16 @@ describe('createAnalyticsClient', () => {
     ]);
   });
 
+  it('decides the arms for the locale of the page view', () => {
+    const getExperiments = vi.fn(() => []);
+    const client = createAnalyticsClient({ ...config, getExperiments });
+
+    client.setLocale('fr');
+    client.trackPageView({ url: '/pricing' });
+
+    expect(getExperiments).toHaveBeenCalledWith('fr');
+  });
+
   it('ignores a route change that lands on the page already recorded', () => {
     const client = createAnalyticsClient(config);
 

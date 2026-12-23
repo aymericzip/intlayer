@@ -46,7 +46,7 @@ export const initAnalyticsClient = (): AnalyticsClient => {
     getExperiments:
       process.env.INTLAYER_FLAG_RULES === 'false'
         ? undefined
-        : () => getExperimentParticipations(),
+        : (locale) => getExperimentParticipations({ locale }),
     getVisitorId:
       process.env.INTLAYER_FLAG_RULES === 'false'
         ? undefined

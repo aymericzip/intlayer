@@ -197,7 +197,9 @@ export const createAnalyticsClient = (
    * denominator of its conversion rate. Never sampled out, like goals.
    */
   const trackExperimentExposures = (url: string, locale: string): void => {
-    for (const { experimentKey, variant } of config.getExperiments?.() ?? []) {
+    const experiments = config.getExperiments?.(locale) ?? [];
+
+    for (const { experimentKey, variant } of experiments) {
       enqueue({
         type: 'content_exposure',
         t: Date.now(),
