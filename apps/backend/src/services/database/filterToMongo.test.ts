@@ -132,6 +132,26 @@ describe('sort and cursor', () => {
     expect(condition.$or?.[0]).toEqual({ 'data.title.fr': { $ne: null } });
   });
 
+  it('refuses a cursor carrying a MongoDB operator or an invalid date', () => {
+    const createCursor = (values: unknown[]): string =>
+      Buffer.from(
+        JSON.stringify({ values, id: new Types.ObjectId().toHexString() })
+      ).toString('base64url');
+    const dateSortKeys = toMongoSortKeys(
+      parseOrderBy({ _createdAt: 'asc' }, analysis, { locale: 'fr' })
+    );
+
+    expect(() =>
+      getCursorCondition(createCursor([{ $ne: null }, 4]), mongoSortKeys)
+    ).toThrow('The cursor does not match this list.');
+    expect(() =>
+      getCursorCondition(createCursor(['Bonjour', ['a']]), mongoSortKeys)
+    ).toThrow('The cursor does not match this list.');
+    expect(() =>
+      getCursorCondition(createCursor(['not a date']), dateSortKeys)
+    ).toThrow('The cursor does not match this list.');
+  });
+
   it('refuses a cursor of another list', () => {
     const otherKeys = toMongoSortKeys([]);
     const cursor = encodeCursor(createRecord({}), otherKeys);

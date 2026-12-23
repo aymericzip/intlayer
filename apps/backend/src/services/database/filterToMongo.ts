@@ -24,11 +24,11 @@ export type MongoSortKey = {
 };
 
 /** Stored path of a system field of the filter DSL. */
-const SYSTEM_FIELD_PATHS: Record<string, string> = {
-  _id: '_id',
-  _createdAt: 'createdAt',
-  _updatedAt: 'updatedAt',
-};
+const SYSTEM_FIELD_PATHS = new Map([
+  ['_id', '_id'],
+  ['_createdAt', 'createdAt'],
+  ['_updatedAt', 'updatedAt'],
+]);
 
 /**
  * Path of a filtered or sorted field in a stored record: system fields map to
@@ -38,7 +38,7 @@ const SYSTEM_FIELD_PATHS: Record<string, string> = {
  * @param locale - Locale compared, for a translatable field.
  */
 export const getStoredFieldPath = (field: string, locale?: string): string =>
-  SYSTEM_FIELD_PATHS[field] ??
+  SYSTEM_FIELD_PATHS.get(field) ??
   (locale ? `data.${field}.${locale}` : `data.${field}`);
 
 /** Whether a string is the hexadecimal form of an ObjectId. */
@@ -294,6 +294,26 @@ const invalidCursor = (): never => {
   );
 };
 
+/**
+ * Whether a cursor value is a scalar the sort key can be compared to. The
+ * cursor comes from the client: an object would reach MongoDB as an operator.
+ */
+const isCursorValue = (
+  value: unknown,
+  sortKey: MongoSortKey | undefined
+): boolean => {
+  if (value === null) return true;
+  if (sortKey?.isDate) {
+    return typeof value === 'string' && !Number.isNaN(Date.parse(value));
+  }
+
+  return (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  );
+};
+
 /** Decodes a cursor and checks that it matches the sort keys. */
 const decodeCursor = (
   cursor: string,
@@ -312,7 +332,10 @@ const decodeCursor = (
     !Array.isArray(payload.values) ||
     typeof payload.id !== 'string' ||
     !isObjectIdString(payload.id) ||
-    payload.values.length !== sortKeys.length - 1
+    payload.values.length !== sortKeys.length - 1 ||
+    !payload.values.every((value, index) =>
+      isCursorValue(value, sortKeys[index])
+    )
   ) {
     return invalidCursor();
   }
