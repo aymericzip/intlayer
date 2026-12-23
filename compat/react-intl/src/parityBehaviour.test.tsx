@@ -125,6 +125,140 @@ describe('defaultRichTextElements', () => {
   });
 });
 
+describe('formatMessage', () => {
+  type Values = Record<string, unknown>;
+
+  it.each<[label: string, message: string, values: Values]>([
+    [
+      'an element as value',
+      'Hi {name}!',
+      { name: createElement('b', null, 'Ada') },
+    ],
+    [
+      'an element inside a tag',
+      'Hi <i>{name}</i>',
+      {
+        name: createElement('b', null, 'Ada'),
+        i: (chunks: unknown[]) => createElement('i', null, ...(chunks as [])),
+      },
+    ],
+    [
+      'a tag function returning a string',
+      'Hi <i>{name}</i>!',
+      { name: 'Ada', i: (chunks: unknown[]) => `*${chunks.join('')}*` },
+    ],
+    [
+      'a value looking like a tag',
+      'Hi <i>{name}</i>',
+      { name: '<i>x</i>', i: (chunks: unknown[]) => chunks },
+    ],
+  ])('formats %s like upstream', (_label, defaultMessage, values) => {
+    const [upstreamMessage, compatMessage] = [upstream, compat].map((library) =>
+      library
+        .createIntl({ locale: 'en', onError: () => {} })
+        .formatMessage({ id: 'absent', defaultMessage }, values as never)
+    ) as [unknown, unknown];
+    const render = (message: unknown): string =>
+      renderToStaticMarkup(createElement('p', null, message as never));
+
+    expect(typeof compatMessage).toBe(typeof upstreamMessage);
+    expect(render(compatMessage)).toBe(render(upstreamMessage));
+  });
+});
+
+describe('formatters', () => {
+  const DATE = new Date(Date.UTC(2026, 0, 15, 3, 4, 5));
+  const CONFIG = {
+    locale: 'en',
+    timeZone: 'America/New_York',
+    formats: {
+      date: { year: { year: 'numeric' } },
+      time: { precise: { second: 'numeric' } },
+      number: { price: { style: 'currency', currency: 'EUR' } },
+      relative: { natural: { numeric: 'auto' } },
+    },
+  } as const;
+
+  it.each<[label: string, format: (intl: upstream.IntlShape) => unknown]>([
+    ['formatDate', (intl) => intl.formatDate(DATE)],
+    [
+      'formatDate, named format',
+      (intl) => intl.formatDate(DATE, { format: 'year' }),
+    ],
+    ['formatDate, invalid date', (intl) => intl.formatDate('invalid')],
+    ['formatTime', (intl) => intl.formatTime(DATE)],
+    [
+      'formatTime, named format',
+      (intl) => intl.formatTime(DATE, { format: 'precise' }),
+    ],
+    ['formatTime, date', (intl) => intl.formatTime(DATE, { day: 'numeric' })],
+    ['formatTimeToParts', (intl) => intl.formatTimeToParts(DATE)],
+    [
+      'formatDateTimeRange',
+      (intl) => intl.formatDateTimeRange(DATE, DATE.getTime() + 3 * 86400000),
+    ],
+    [
+      'formatNumber, named format',
+      (intl) => intl.formatNumber(12.5, { format: 'price' }),
+    ],
+    [
+      'formatNumber, unknown format',
+      (intl) => intl.formatNumber(12.5, { format: 'absent' as never }),
+    ],
+    [
+      'formatNumber, invalid options',
+      (intl) => intl.formatNumber(1, { style: 'currency' }),
+    ],
+    ['formatRelativeTime', (intl) => intl.formatRelativeTime(-1, 'day')],
+    [
+      'formatRelativeTime, named format',
+      (intl) => intl.formatRelativeTime(-1, 'day', { format: 'natural' }),
+    ],
+    ['formatList', (intl) => intl.formatList(['a', 'b', 'c'])],
+    ['formatList, numbers', (intl) => intl.formatList([1, 2] as never)],
+    [
+      'formatList, elements',
+      (intl) =>
+        renderToStaticMarkup(
+          createElement(
+            'p',
+            null,
+            intl.formatList(['a', createElement('b', { key: 'b' }, 'x')])
+          )
+        ),
+    ],
+  ])('%s: same result and errors as upstream', (_label, format) => {
+    const [upstreamResult, compatResult] = [upstream, compat].map((library) => {
+      const errorCodes: string[] = [];
+      const intl = library.createIntl({
+        ...CONFIG,
+        onError: (error: { code: string }) => errorCodes.push(error.code),
+      } as never);
+
+      return { formatted: format(intl), errorCodes };
+    });
+
+    expect(compatResult).toEqual(upstreamResult as never);
+  });
+
+  it('applies the provider settings to a dictionary-bound intl', () => {
+    const Component = () =>
+      compat
+        .useDictionary({ key: 'home', content: {} } as never)
+        .formatTime(DATE);
+
+    expect(
+      renderToStaticMarkup(
+        createElement(
+          compat.IntlProvider,
+          CONFIG as never,
+          createElement(Component)
+        )
+      )
+    ).toBe(upstream.createIntl(CONFIG as never).formatTime(DATE));
+  });
+});
+
 describe('errors', () => {
   it.each([
     ['UnsupportedFormatterError', ['no formatter', new Error('cause')]],

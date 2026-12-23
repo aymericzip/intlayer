@@ -93,7 +93,7 @@ describe('createIntlObject', () => {
     const intl = createIntlObject('en');
     const result = intl.formatMessage(
       { id: 'legal.terms' },
-      { link: (chunks: unknown) => chunks }
+      { link: (chunks) => createElement('a', null, chunks) }
     );
     expect(Array.isArray(result)).toBe(true);
   });
@@ -192,7 +192,7 @@ describe('createIntlObject', () => {
   it('formats relative time', () => {
     const intl = createIntlObject('en');
     const result = intl.formatRelativeTime(-1, 'day');
-    expect(result.toLowerCase()).toContain('yesterday');
+    expect(result.toLowerCase()).toBe('1 day ago');
   });
 
   // ── formatDisplayName ───────────────────────────────────────────────────────

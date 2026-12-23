@@ -1,3 +1,4 @@
+import { getCachedIntl } from '@intlayer/core/formatters';
 import { getIntlayer } from '@intlayer/core/interpreter';
 import {
   createMessageResolver,
@@ -12,9 +13,13 @@ import type {
   DictionaryKeys,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import { Fragment, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import type { IntlShape, MessageDescriptor } from 'react-intl';
-import { defaultErrorHandler, UnsupportedFormatterError } from './errors';
+import {
+  defaultErrorHandler,
+  IntlFormatError,
+  UnsupportedFormatterError,
+} from './errors';
 
 /**
  * ICU-bound `resolveMessage`.
@@ -25,7 +30,7 @@ import { defaultErrorHandler, UnsupportedFormatterError } from './errors';
  */
 const resolveMessage = createMessageResolver(icuToIntlayerFormatter);
 
-type RichRenderer = (chunks: ReactNode) => ReactNode;
+type RichRenderer = (chunks: ReactNode[]) => ReactNode;
 
 /** Splits a full dotted id into the dictionary key and remaining path. */
 const splitId = (id: string): { dictionaryKey: string; path: string } => {
@@ -49,40 +54,88 @@ const lookupMessage = (id: string, locale: LocalesValues): unknown => {
   }
 };
 
-/** Maps tagged tokens to React nodes using the provided renderer functions. */
+/** Appends a node to a list, merging a text into the text before it. */
+const appendNode = (nodes: ReactNode[], node: ReactNode): void => {
+  const previousNode = nodes.at(-1);
+
+  if (typeof node === 'string' && typeof previousNode === 'string') {
+    nodes[nodes.length - 1] = previousNode + node;
+  } else {
+    nodes.push(node);
+  }
+};
+
+/**
+ * Maps tagged tokens to React nodes using the provided renderer functions,
+ * which receive the list of their chunks.
+ */
 const renderRichTokens = (
   tokens: TaggedMessageToken[],
   renderers: Record<string, unknown>
-): ReactNode[] =>
-  tokens.map((token, tokenIndex) => {
-    if (typeof token === 'string') return token;
-    const children = renderRichTokens(token.children, renderers);
-    const renderer = renderers[token.tag];
-    if (typeof renderer === 'function') {
-      return (
-        <Fragment key={tokenIndex}>
-          {(renderer as RichRenderer)(<>{children}</>)}
-        </Fragment>
-      );
-    }
-    return <Fragment key={tokenIndex}>{children}</Fragment>;
-  });
+): ReactNode[] => {
+  const nodes: ReactNode[] = [];
 
-/** Partitions values into scalar interpolation params and tag renderers. */
+  for (const token of tokens) {
+    if (typeof token === 'string') {
+      appendNode(nodes, token);
+      continue;
+    }
+
+    const chunks = renderRichTokens(token.children, renderers);
+    const renderer = Object.hasOwn(renderers, token.tag)
+      ? (renderers[token.tag] as RichRenderer)
+      : undefined;
+
+    for (const node of Children.toArray(renderer ? renderer(chunks) : chunks)) {
+      appendNode(nodes, node);
+    }
+  }
+
+  return nodes.map((node, nodeIndex) =>
+    typeof node === 'string' ? (
+      node
+    ) : (
+      <Fragment key={nodeIndex}>{node}</Fragment>
+    )
+  );
+};
+
+/** Whether a value is rendered by React instead of being printed. */
+const isNodeValue = (value: unknown): value is ReactNode =>
+  isValidElement(value) || Array.isArray(value);
+
+/**
+ * Partitions values into scalar interpolation params and tag renderers. A
+ * React node becomes the renderer of a tag written in its place, so that
+ * `{ name: <b>Ada</b> }` fills `{name}` with the element.
+ *
+ * Scalars are shielded: tags come from the message only, values render as text.
+ */
 const splitRichValues = (
   values: Record<string, unknown>
 ): { scalarValues: MessageValues; renderers: Record<string, unknown> } => {
   const scalarValues: MessageValues = {};
   const renderers: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(values)) {
-    if (typeof value === 'function') renderers[key] = value;
-    else scalarValues[key] = value as MessageValues[string];
+
+  for (const [index, [key, value]] of Object.entries(values).entries()) {
+    if (typeof value === 'function') {
+      renderers[key] = value;
+    } else if (isNodeValue(value)) {
+      const tag = `intlayer-value-${index}`;
+      renderers[tag] = () => value;
+      scalarValues[key] = `<${tag}/>`;
+    } else {
+      scalarValues[key] = shieldTagMarkup(value);
+    }
   }
+
   return { scalarValues, renderers };
 };
 
 const isRichValues = (values: Record<string, unknown>): boolean =>
-  Object.values(values).some((value) => typeof value === 'function');
+  Object.values(values).some(
+    (value) => typeof value === 'function' || isNodeValue(value)
+  );
 
 /** A duration, as `Intl.DurationFormat` takes it (`{ hours: 1, minutes: 30 }`). */
 type DurationInput = Partial<
@@ -123,7 +176,32 @@ export type IntlObjectOptions = {
   defaultRichTextElements?: Record<string, unknown>;
   /** Receives formatting errors (default: logged outside production). */
   onError?: (error: Error) => void;
+  /** Time zone of the dates formatted without one. */
+  timeZone?: string;
+  /** Named formats: `{ date: { short: { … } } }`, read by `format: 'short'`. */
+  formats?: Partial<IntlShape['formats']>;
 };
+
+/** Options of a formatter, with the name of one of the provider's formats. */
+type NamedFormatOptions<Options> = Options & { format?: string };
+
+/** Kind of named formats. */
+type FormatType = 'date' | 'time' | 'dateTimeRange' | 'number' | 'relative';
+
+/** `formatTime`'s default, unless the options say which time to print. */
+const withDefaultTime = (
+  options: Intl.DateTimeFormatOptions
+): Intl.DateTimeFormatOptions =>
+  options.hour ||
+  options.minute ||
+  options.second ||
+  options.timeStyle ||
+  options.dateStyle
+    ? options
+    : { ...options, hour: 'numeric', minute: 'numeric' };
+
+/** Stands for an object of a list while `Intl.ListFormat` formats it. */
+const getListItemToken = (index: number): string => `\uE003${index}\uE003`;
 
 /**
  * Builds an intlayer-backed `IntlShape` object for the given locale.
@@ -142,6 +220,8 @@ export const createIntlObject = (
   {
     defaultRichTextElements,
     onError = defaultErrorHandler,
+    timeZone,
+    formats = {},
   }: IntlObjectOptions = {}
 ): IntlShape => {
   const localeString = locale as string;
@@ -159,7 +239,8 @@ export const createIntlObject = (
       ? lookupOverride(id)
       : lookupMessage(id, locale);
     const messageTemplate =
-      rawValue !== undefined && rawValue !== null
+      // An empty message is a missing one: upstream's `fallbackOnEmptyString`
+      rawValue !== undefined && rawValue !== null && rawValue !== ''
         ? (rawValue as string)
         : typeof defaultMessage === 'string'
           ? defaultMessage
@@ -176,96 +257,228 @@ export const createIntlObject = (
     }
 
     const { scalarValues, renderers } = splitRichValues(mergedValues);
-    // Shielded: tags come from the message only, values render as text
-    const message =
-      resolveMessage(messageTemplate, shieldTagMarkup(scalarValues), locale) ??
-      id;
-    return renderRichTokens(parseTaggedMessage(message), renderers);
+    const message = resolveMessage(messageTemplate, scalarValues, locale) ?? id;
+    const nodes = renderRichTokens(parseTaggedMessage(message), renderers);
+
+    // Only texts: they were merged into one string
+    return nodes.every((node) => typeof node === 'string')
+      ? nodes.join('')
+      : nodes;
   };
 
-  const toDate = (value: Date | number | string): Date =>
-    value instanceof Date ? value : new Date(value);
+  /** Reports a formatting error to `onError` and uses the fallback. */
+  const formatSafely = <Result, Fallback>(
+    subject: string,
+    format: () => Result,
+    fallback: Fallback
+  ): Result | Fallback => {
+    try {
+      return format();
+    } catch (error) {
+      onError(
+        new IntlFormatError(`Error formatting ${subject}.`, localeString, error)
+      );
+      return fallback;
+    }
+  };
 
-  const formatDate = (
-    value: string | number | Date | undefined,
-    options?: Intl.DateTimeFormatOptions
+  /** Puts the options of the named format, if any, under the call's ones. */
+  const resolveOptions = <Options extends object>(
+    type: FormatType,
+    { format, ...options }: NamedFormatOptions<Options> = {} as Options
+  ): Options => {
+    if (!format) return options as Options;
+
+    const namedFormat = (
+      formats as Partial<Record<FormatType, Record<string, object>>>
+    )[type]?.[format];
+
+    if (!namedFormat) {
+      onError(
+        new UnsupportedFormatterError(`No ${type} format named: ${format}`)
+      );
+    }
+
+    return { ...namedFormat, ...options } as Options;
+  };
+
+  const getDateTimeFormat = (
+    type: 'date' | 'time' | 'dateTimeRange',
+    options?: NamedFormatOptions<Intl.DateTimeFormatOptions>
+  ): Intl.DateTimeFormat => {
+    const dateTimeOptions = {
+      ...(timeZone && { timeZone }),
+      ...resolveOptions(type, options),
+    };
+
+    return getCachedIntl(
+      'DateTimeFormat',
+      localeString,
+      type === 'time' ? withDefaultTime(dateTimeOptions) : dateTimeOptions
+    );
+  };
+
+  /** Like react-intl, `undefined` stands for the current date. */
+  const toDate = (value?: Date | number | string): Date | number | undefined =>
+    typeof value === 'string' ? new Date(value || 0) : value;
+
+  /** Creates `formatDate` or `formatTime`. */
+  const createDateFormatter =
+    (type: 'date' | 'time') =>
+    (
+      value?: string | number | Date,
+      options?: NamedFormatOptions<Intl.DateTimeFormatOptions>
+    ): string => {
+      const date = toDate(value);
+
+      return formatSafely(
+        type,
+        () => getDateTimeFormat(type, options).format(date),
+        String(date)
+      );
+    };
+
+  /** Creates `formatDateToParts` or `formatTimeToParts`. */
+  const createDatePartsFormatter =
+    (type: 'date' | 'time') =>
+    (
+      value?: string | number | Date,
+      options?: NamedFormatOptions<Intl.DateTimeFormatOptions>
+    ): Intl.DateTimeFormatPart[] =>
+      formatSafely(
+        type,
+        () => getDateTimeFormat(type, options).formatToParts(toDate(value)),
+        []
+      );
+
+  const formatDateTimeRange = (
+    from: Date | number | string,
+    to: Date | number | string,
+    options?: NamedFormatOptions<Intl.DateTimeFormatOptions>
   ): string => {
-    if (value === undefined || value === null) return '';
-    return new Intl.DateTimeFormat(localeString, options).format(toDate(value));
+    const fromDate = toDate(from) as Date;
+
+    return formatSafely(
+      'date time range',
+      () =>
+        getDateTimeFormat('dateTimeRange', options).formatRange(
+          fromDate,
+          toDate(to) as Date
+        ),
+      String(fromDate)
+    );
   };
+
+  const getNumberFormat = (
+    options?: NamedFormatOptions<Intl.NumberFormatOptions>
+  ): Intl.NumberFormat =>
+    getCachedIntl(
+      'NumberFormat',
+      localeString,
+      resolveOptions('number', options)
+    );
 
   const formatNumber = (
     value: number | bigint,
-    options?: Intl.NumberFormatOptions
-  ): string => new Intl.NumberFormat(localeString, options).format(value);
+    options?: NamedFormatOptions<Intl.NumberFormatOptions>
+  ): string =>
+    formatSafely(
+      'number',
+      () => getNumberFormat(options).format(value),
+      String(value)
+    );
+
+  const formatNumberToParts = (
+    value: number | bigint,
+    options?: NamedFormatOptions<Intl.NumberFormatOptions>
+  ): Intl.NumberFormatPart[] =>
+    formatSafely(
+      'number',
+      () => getNumberFormat(options).formatToParts(value),
+      []
+    );
 
   const formatPlural = (
     value: number,
     options?: Intl.PluralRulesOptions
   ): Intl.LDMLPluralRule =>
-    new Intl.PluralRules(localeString, options).select(value);
-
-  const formatList = (
-    list: Iterable<unknown> | readonly unknown[],
-    options?: Intl.ListFormatOptions
-  ): string => {
-    const strings = Array.from(list).filter(
-      (item): item is string => typeof item === 'string'
+    formatSafely(
+      'plural',
+      () => getCachedIntl('PluralRules', localeString, options).select(value),
+      'other'
     );
-    return new Intl.ListFormat(localeString, options).format(strings);
-  };
 
   const formatListToParts = (
-    list: Iterable<unknown> | readonly unknown[],
+    list: Iterable<unknown>,
     options?: Intl.ListFormatOptions
-  ): ReturnType<Intl.ListFormat['formatToParts']> => {
-    const strings = Array.from(list).filter(
-      (item): item is string => typeof item === 'string'
+  ): { type: string; value: unknown }[] =>
+    formatSafely(
+      'list',
+      () => {
+        const items = Array.from(list);
+        const objects = new Map<string, unknown>();
+        const texts = items.map((item, itemIndex) => {
+          if (typeof item !== 'object' || item === null) return String(item);
+
+          const token = getListItemToken(itemIndex);
+          objects.set(token, item);
+          return token;
+        });
+
+        return getCachedIntl('ListFormat', localeString, options)
+          .formatToParts(texts)
+          .map(({ type, value }) => ({
+            type,
+            value: objects.get(value) ?? value,
+          }));
+      },
+      []
     );
-    return new Intl.ListFormat(localeString, options).formatToParts(strings);
+
+  /** A string, or a list of nodes when an item is one. */
+  const formatList = (
+    list: Iterable<unknown>,
+    options?: Intl.ListFormatOptions
+  ): ReactNode => {
+    const nodes: ReactNode[] = [];
+
+    for (const { value } of formatListToParts(list, options)) {
+      appendNode(nodes, value as ReactNode);
+    }
+
+    return nodes.length > 1 ? nodes : (nodes[0] ?? '');
   };
 
   const formatDisplayName = (
     value: string,
     options?: Intl.DisplayNamesOptions
   ): string | undefined =>
-    new Intl.DisplayNames([localeString], options ?? { type: 'language' }).of(
-      value
+    formatSafely(
+      'display name',
+      () =>
+        getCachedIntl(
+          'DisplayNames',
+          localeString,
+          options ?? { type: 'language' }
+        ).of(value),
+      undefined
     );
 
   const formatRelativeTime = (
     value: number,
     unit?: Intl.RelativeTimeFormatUnit,
-    options?: Intl.RelativeTimeFormatOptions
+    options?: NamedFormatOptions<Intl.RelativeTimeFormatOptions>
   ): string =>
-    new Intl.RelativeTimeFormat(localeString, {
-      numeric: 'auto',
-      ...options,
-    }).format(value, unit ?? 'second');
-
-  const formatDateTimeRange = (
-    from: Date | number,
-    to: Date | number,
-    options?: Intl.DateTimeFormatOptions
-  ): string =>
-    new Intl.DateTimeFormat(localeString, options).formatRange(
-      toDate(from),
-      toDate(to)
+    formatSafely(
+      'relative time',
+      () =>
+        getCachedIntl(
+          'RelativeTimeFormat',
+          localeString,
+          resolveOptions('relative', options)
+        ).format(value, unit ?? 'second'),
+      String(value)
     );
-
-  const formatDateToParts = (
-    value: Parameters<Intl.DateTimeFormat['format']>[0] | string,
-    options?: Intl.DateTimeFormatOptions
-  ): Intl.DateTimeFormatPart[] =>
-    new Intl.DateTimeFormat(localeString, options).formatToParts(
-      typeof value === 'string' ? new Date(value) : value
-    );
-
-  const formatNumberToParts = (
-    value: number | bigint,
-    options?: Intl.NumberFormatOptions
-  ): Intl.NumberFormatPart[] =>
-    new Intl.NumberFormat(localeString, options).formatToParts(value);
 
   /** The `Intl.DurationFormat` for `options`, or `undefined` where it is missing. */
   const getDurationFormat = (
@@ -319,9 +532,9 @@ export const createIntlObject = (
     locale: localeString,
     defaultLocale: localeString,
     messages: {},
-    formats: {},
+    formats,
     defaultFormats: {},
-    timeZone: undefined,
+    timeZone,
     textComponent: Fragment,
     wrapRichTextChunksInFragment: false,
     fallbackOnEmptyString: true,
@@ -331,19 +544,18 @@ export const createIntlObject = (
     formatters: {} as IntlShape['formatters'],
     formatMessage: formatMessage as IntlShape['formatMessage'],
     $t,
-    formatDate,
-    formatTime: formatDate,
+    formatDate: createDateFormatter('date'),
+    formatTime: createDateFormatter('time'),
     formatNumber,
     formatPlural,
-    formatList: formatList as IntlShape['formatList'],
-    formatListToParts: formatListToParts as IntlShape['formatListToParts'],
-    formatDisplayName: formatDisplayName as IntlShape['formatDisplayName'],
+    formatList,
+    formatListToParts,
+    formatDisplayName,
     formatRelativeTime,
     formatDateTimeRange,
-    formatDateToParts: formatDateToParts as IntlShape['formatDateToParts'],
-    formatTimeToParts: formatDateToParts as IntlShape['formatTimeToParts'],
-    formatNumberToParts:
-      formatNumberToParts as IntlShape['formatNumberToParts'],
+    formatDateToParts: createDatePartsFormatter('date'),
+    formatTimeToParts: createDatePartsFormatter('time'),
+    formatNumberToParts,
     formatDuration,
     formatDurationToParts,
   } as unknown as IntlShape;

@@ -6,9 +6,10 @@ import type {
   DictionaryKeys,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import { useDictionary as useDictionaryBase, useLocale } from 'react-intlayer';
-import { createIntlObject } from './createIntlObject';
+import { IntlContext } from './context';
+import { createIntlObject, type IntlObjectOptions } from './createIntlObject';
 import type { DictionaryIntlShape } from './dictionaryIntlShape';
 
 /**
@@ -48,13 +49,16 @@ export const useDictionary = <T extends Dictionary>(
 ): DictionaryIntlShape<T['key'] & DictionaryKeys> => {
   const content = useDictionaryBase(dictionary);
   const { locale } = useLocale();
+  // `timeZone`, `formats`, `onError`, … of the `IntlProvider` still apply
+  const provider = useContext(IntlContext);
 
   return useMemo(
     () =>
       createIntlObject(
         locale as LocalesValues,
-        createDictionaryLookup(dictionary.key, content)
+        createDictionaryLookup(dictionary.key, content),
+        (provider ?? undefined) as unknown as IntlObjectOptions | undefined
       ) as DictionaryIntlShape<T['key'] & DictionaryKeys>,
-    [locale, dictionary.key, content]
+    [locale, dictionary.key, content, provider]
   );
 };

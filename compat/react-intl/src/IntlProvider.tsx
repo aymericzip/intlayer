@@ -13,8 +13,8 @@ import { createIntlObject } from './createIntlObject';
 /**
  * Drop-in for react-intl's `IntlProvider`.
  *
- * `defaultRichTextElements` and `onError` apply to every message. `messages`,
- * `formats`, `timeZone`, `now` and `onWarn` are accepted for API
+ * `defaultRichTextElements`, `formats`, `timeZone` and `onError` apply to every
+ * message and formatter. `messages` and `onWarn` are accepted for API
  * compatibility only — Intlayer uses its own compiled dictionaries.
  *
  * The `locale` prop is forwarded to `IntlayerClientProvider`.
@@ -23,8 +23,8 @@ export const IntlProvider: typeof _IntlProvider = ({
   locale,
   children,
   messages: _messages,
-  formats: _formats,
-  timeZone: _timeZone,
+  formats,
+  timeZone,
   defaultRichTextElements,
   onError,
   ...rest
@@ -36,8 +36,10 @@ export const IntlProvider: typeof _IntlProvider = ({
           | Record<string, unknown>
           | undefined,
         onError: onError as ((error: Error) => void) | undefined,
+        formats,
+        timeZone,
       }),
-    [locale, defaultRichTextElements, onError]
+    [locale, defaultRichTextElements, onError, formats, timeZone]
   );
 
   if (

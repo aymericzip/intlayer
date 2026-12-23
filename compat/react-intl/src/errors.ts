@@ -66,7 +66,7 @@ export class MissingDataError extends ReactIntlError<UpstreamReactIntlErrorCode.
 }
 
 /** A value could not be formatted for `locale`. */
-class IntlFormatError extends ReactIntlError<UpstreamReactIntlErrorCode.FORMAT_ERROR> {
+export class IntlFormatError extends ReactIntlError<UpstreamReactIntlErrorCode.FORMAT_ERROR> {
   public readonly descriptor?: MessageDescriptor;
   public readonly locale: string;
 

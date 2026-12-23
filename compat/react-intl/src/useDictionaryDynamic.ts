@@ -6,12 +6,13 @@ import type {
   LocalesValues,
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import {
   useDictionaryDynamic as useDictionaryDynamicBase,
   useLocale,
 } from 'react-intlayer';
-import { createIntlObject } from './createIntlObject';
+import { IntlContext } from './context';
+import { createIntlObject, type IntlObjectOptions } from './createIntlObject';
 import type { DictionaryIntlShape } from './dictionaryIntlShape';
 import { createDictionaryLookup } from './useDictionary';
 
@@ -30,13 +31,16 @@ export const useDictionaryDynamic = <
 ): DictionaryIntlShape<K> => {
   const content = useDictionaryDynamicBase<T, K>(dictionaryPromise, key);
   const { locale } = useLocale();
+  // `timeZone`, `formats`, `onError`, … of the `IntlProvider` still apply
+  const provider = useContext(IntlContext);
 
   return useMemo(
     () =>
       createIntlObject(
         locale as LocalesValues,
-        createDictionaryLookup(key, content)
+        createDictionaryLookup(key, content),
+        (provider ?? undefined) as unknown as IntlObjectOptions | undefined
       ) as DictionaryIntlShape<K>,
-    [locale, key, content]
+    [locale, key, content, provider]
   );
 };

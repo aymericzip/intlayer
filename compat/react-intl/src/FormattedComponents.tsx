@@ -19,13 +19,6 @@ import type {
 } from 'react-intl';
 import { useIntl } from './useIntl';
 
-const toDate = (value: Date | number | string | undefined): Date =>
-  value instanceof Date
-    ? value
-    : typeof value === 'undefined'
-      ? new Date()
-      : new Date(value);
-
 /**
  * Drop-in for react-intl's `<FormattedDate>`.
  * Renders a locale-aware date string using `Intl.DateTimeFormat`.
@@ -33,7 +26,6 @@ const toDate = (value: Date | number | string | undefined): Date =>
 export const FormattedDate: typeof _FormattedDate = ({
   value,
   children,
-  format: _format,
   ...options
 }) => {
   const intl = useIntl();
@@ -51,7 +43,6 @@ export const FormattedDate: typeof _FormattedDate = ({
 export const FormattedTime: typeof _FormattedTime = ({
   value,
   children,
-  format: _format,
   ...options
 }) => {
   const intl = useIntl();
@@ -69,7 +60,6 @@ export const FormattedTime: typeof _FormattedTime = ({
 export const FormattedNumber: typeof _FormattedNumber = ({
   value,
   children,
-  format: _format,
   ...options
 }) => {
   const intl = useIntl();
@@ -86,10 +76,7 @@ export const FormattedNumber: typeof _FormattedNumber = ({
  */
 export const FormattedList: typeof _FormattedList = ({ value, ...options }) => {
   const intl = useIntl();
-  const strings = (value as unknown[]).filter(
-    (item): item is string => typeof item === 'string'
-  );
-  const formatted = intl.formatList(strings, options);
+  const formatted = intl.formatList(value, options);
   return <>{formatted}</>;
 };
 
@@ -189,7 +176,6 @@ export const FormattedDateTimeRange: typeof _FormattedDateTimeRange = ({
 export const FormattedDateParts: typeof _FormattedDateParts = ({
   value,
   children,
-  format: _format,
   ...options
 }) => {
   const intl = useIntl();
@@ -207,7 +193,6 @@ export const FormattedDateParts: typeof _FormattedDateParts = ({
 export const FormattedTimeParts: typeof _FormattedTimeParts = ({
   value,
   children,
-  format: _format,
   ...options
 }) => {
   const intl = useIntl();
@@ -225,7 +210,6 @@ export const FormattedTimeParts: typeof _FormattedTimeParts = ({
 export const FormattedNumberParts: typeof _FormattedNumberParts = ({
   value,
   children,
-  format: _format,
   ...options
 }) => {
   const intl = useIntl();
@@ -243,10 +227,7 @@ export const FormattedListParts: typeof _FormattedListParts = ({
   ...options
 }) => {
   const intl = useIntl();
-  const strings = Array.from(value).filter(
-    (item): item is string => typeof item === 'string'
-  );
-  const parts = intl.formatListToParts(strings, options);
+  const parts = intl.formatListToParts(value, options);
   return <>{children(parts)}</>;
 };
 

@@ -11,12 +11,11 @@ import { createIntlObject } from './createIntlObject';
 /**
  * Drop-in for react-intl's `createIntlCache`.
  *
- * Returns an empty cache token. In the intlayer compat adapter, formatter
- * instances are not pooled (all backed by native `Intl.*` constructors), so
- * the cache object serves only as an API-compatibility token.
+ * Returns an empty cache token, for API compatibility: Intlayer already shares
+ * one cache of `Intl.*` instances between every intl object.
  *
  * @deprecated
- * Has no practical effect with intlayer — no formatter pooling is needed.
+ * Has no practical effect with intlayer — formatters are always cached.
  */
 export const createIntlCache: typeof _createIntlCache = (): IntlCache =>
   ({
@@ -36,8 +35,8 @@ export const createIntlCache: typeof _createIntlCache = (): IntlCache =>
  * for the given `locale`. Use this in non-React contexts (e.g. server-side
  * route handlers).
  *
- * `defaultRichTextElements` and `onError` apply to every message. `messages`,
- * `formats`, `timeZone` and `cache` are accepted for API compatibility only —
+ * `defaultRichTextElements`, `formats`, `timeZone` and `onError` apply to every
+ * message and formatter. `messages` and `cache` are accepted for API compatibility only —
  * Intlayer uses its own compiled dictionaries.
  *
  * @example
@@ -47,7 +46,7 @@ export const createIntlCache: typeof _createIntlCache = (): IntlCache =>
  * ```
  */
 export const createIntl: typeof _createIntl = (
-  { locale, defaultRichTextElements, onError }: IntlConfig,
+  { locale, defaultRichTextElements, onError, formats, timeZone }: IntlConfig,
   _cache?: IntlCache
 ): IntlShape =>
   createIntlObject(locale as LocalesValues, undefined, {
@@ -55,4 +54,6 @@ export const createIntl: typeof _createIntl = (
       | Record<string, unknown>
       | undefined,
     onError: onError as ((error: Error) => void) | undefined,
+    formats,
+    timeZone,
   });
