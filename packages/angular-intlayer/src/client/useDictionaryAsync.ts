@@ -1,9 +1,12 @@
 'use client';
 
 import { computed, inject } from '@angular/core';
-import { loadDynamicDictionary } from '@intlayer/core/dictionaryManipulator';
+import {
+  loadDynamicDictionary,
+  readMaybeGetter,
+} from '@intlayer/core/dictionaryManipulator';
 import { resolveInterpreterLocale } from '@intlayer/core/interpreter';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   LocalesValues,
   StrictModeLocaleMap,
@@ -18,12 +21,15 @@ import { useDictionary } from './useDictionary';
  */
 export const useDictionaryAsync = async <const T extends Dictionary>(
   dictionaryPromise: StrictModeLocaleMap<() => Promise<T>>,
-  locale?: LocalesValues
+  locale?: MaybeGetter<LocalesValues>
 ) => {
   const intlayer = inject<IntlayerProvider>(INTLAYER_TOKEN);
 
   const localeTarget = computed(
-    () => locale ?? intlayer?.locale() ?? resolveInterpreterLocale()
+    () =>
+      readMaybeGetter(locale) ??
+      intlayer?.locale() ??
+      resolveInterpreterLocale()
   );
 
   const dictionary = (await loadDynamicDictionary(

@@ -327,18 +327,18 @@ export const decideFlag = (
 /** Most visitors whose decided values are kept (a server sees many). */
 const DECIDED_VALUES_CACHE_SIZE = 64;
 
-/**
- * Values decided per visitor, for one set of values and definitions. Several
- * visitors are kept: the hydration read (no visitor) and the visitor read
- * alternate in one render, and a snapshot store needs a stable identity.
- */
+/** Values decided per visitor, for one set of values and definitions. */
 type DecidedValuesCache = {
-  values: FlagValues;
   definitions: FlagDefinitions;
   decidedValuesByContext: Map<string, FlagValues>;
 };
 
-let decidedValuesCache: DecidedValuesCache | undefined;
+/**
+ * One cache per set of values: the hydration read (values of the server
+ * render, no visitor) and the visitor read (live values) alternate in one
+ * render, and a snapshot store needs a stable identity for both.
+ */
+const decidedValuesCaches = new WeakMap<FlagValues, DecidedValuesCache>();
 
 /**
  * Values served to the visitor of `context` for every flag. Same identity
@@ -357,15 +357,11 @@ export const decideFlagValues = (
 
   if (Object.keys(definitions).length === 0) return values;
 
-  if (
-    decidedValuesCache?.values !== values ||
-    decidedValuesCache.definitions !== definitions
-  ) {
-    decidedValuesCache = {
-      values,
-      definitions,
-      decidedValuesByContext: new Map(),
-    };
+  let decidedValuesCache = decidedValuesCaches.get(values);
+
+  if (decidedValuesCache?.definitions !== definitions) {
+    decidedValuesCache = { definitions, decidedValuesByContext: new Map() };
+    decidedValuesCaches.set(values, decidedValuesCache);
   }
 
   const { decidedValuesByContext } = decidedValuesCache;

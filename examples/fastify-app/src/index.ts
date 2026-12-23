@@ -37,10 +37,12 @@ fastify.get('/error', async (_req, reply) => {
 });
 
 // Server
+const port = Number(process.env.PORT ?? 3000);
+
 const start = async () => {
   try {
-    await fastify.listen({ port: 3000 });
-    console.log('Listening on port 3000');
+    await fastify.listen({ port });
+    console.log(`Listening on port ${port}`);
   } catch (err) {
     fastify.log.error(err);
     process.exit(1);

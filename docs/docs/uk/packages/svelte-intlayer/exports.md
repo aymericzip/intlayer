@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Документація пакета svelte-intlayer
 description: Інтеграція Intlayer для Svelte, що надає функції налаштування та stores для застосунків Svelte.
@@ -15,6 +15,9 @@ slugs:
   - svelte-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Другий аргумент кожного хука читання може бути функцією, що повертає локаль або селектор"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Додано утиліту usePathname"
@@ -78,6 +81,8 @@ import "svelte-intlayer";
 | `usePathname`          | Повертає поточний шлях (pathname) як стор `Readable<string>` із видаленим сегментом локалі. Реактивний до `popstate`.   | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Клієнтська функція для керування перезаписами URL. Автоматично оновлює URL, якщо існує локалізоване правило перезапису. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/svelte-intlayer/useRewriteURL.md) |
 | `useIntl`              | Повертає об'єкт Intl для поточної локалі.                                                                               | -                                                                                                                        |
+
+> Другий аргумент `useIntlayer` і `useDictionary` може бути функцією, що повертає локаль або селектор: Svelte викликає її у своїй реактивній області. Див. [Реактивний селектор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/variants.md).
 
 ### Markdown
 

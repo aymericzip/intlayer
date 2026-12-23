@@ -1,4 +1,3 @@
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import { toAstNode } from '../utils/ast';
 import {
   type ContentDeclaration,
@@ -9,14 +8,13 @@ import {
   type DictionaryUsage,
   getDuplicateDeclarations,
   getFallbackFieldPaths,
+  DEFAULT_CACHE_TTL_MS,
   getProjectConfiguration,
   getProjectUsageIndex,
+  isContentDeclarationFile,
   type ProjectUsageIndex,
   stripModuleExtension,
 } from '../utils/projectUsage';
-
-/** Lifetime of the cached project scan, in milliseconds. */
-const DEFAULT_CACHE_TTL_MS = 30_000;
 
 export type NoUnusedContentOptions = {
   /** Report a dictionary whose key is never referenced anywhere. Default: `true`. */
@@ -46,14 +44,6 @@ export type NoUnusedContentOptions = {
 };
 
 type MessageIds = 'unusedDictionary' | 'unusedField' | 'duplicateDictionary';
-
-/**
- * True for a content declaration file — the only files this rule inspects.
- *
- * @param filename - Absolute path of the linted file.
- */
-const isContentDeclarationFile = (filename: string): boolean =>
-  FILE_EXTENSIONS.some((extension) => filename.endsWith(extension));
 
 /**
  * True when a shorter prefix of `fieldPath` is already reported, so the nested
@@ -169,7 +159,9 @@ export const noUnusedContent = createRule<
       cacheTtl = DEFAULT_CACHE_TTL_MS,
     } = options;
 
-    if (!isContentDeclarationFile(context.filename)) return {};
+    if (!isContentDeclarationFile(context.filename, baseDir, cacheTtl)) {
+      return {};
+    }
 
     const configuration = getProjectConfiguration(baseDir, cacheTtl);
 

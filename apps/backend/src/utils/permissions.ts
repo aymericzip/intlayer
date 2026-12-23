@@ -368,7 +368,7 @@ export const ROLE_POLICY = {
       project,
       targetDictionaries,
     }: SessionContext & {
-      targetDictionaries: (Dictionary | DictionaryAPI)[];
+      targetDictionaries: Pick<Dictionary | DictionaryAPI, 'projectIds'>[];
     }) =>
       project?.membersIds?.map(String).includes(String(user?.id)) &&
       targetDictionaries.every((dictionary) =>
@@ -579,11 +579,6 @@ type PermissionResult<
       : never
     : never
   : never;
-
-export const getSessionAccessConstraints = (session: SessionContext) => ({
-  allowedEnvironmentIds: session.allowedEnvironmentIds ?? null,
-  allowedLocales: session.allowedLocales ?? null,
-});
 
 export const hasPermission = <P extends Permission>(
   roles: Roles[],

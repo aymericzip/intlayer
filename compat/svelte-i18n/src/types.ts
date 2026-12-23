@@ -97,7 +97,10 @@ export type ConfigureOptions = {
   warnOnMissingMessages?: boolean;
   /** Called whenever a message is missing; may return a fallback string. */
   handleMissingMessage?: MissingKeyHandler;
-  /** Kept for API parity: tags are always kept as literal text. */
+  /**
+   * Keeps tags as literal text (default `true`). With `false`, a tag function
+   * in `values` (`{ b: (chunks) => … }`) renders its tag.
+   */
   ignoreTag?: boolean;
 };
 

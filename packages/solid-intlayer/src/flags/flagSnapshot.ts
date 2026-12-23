@@ -1,6 +1,6 @@
 import { getFlagStore } from '@intlayer/core/flags';
 import { type Accessor, createSignal } from 'solid-js';
-import { onMounted } from '../solidCompat';
+import { onMounted, runInTransition } from '../solidCompat';
 
 /**
  * Accessor of `getSnapshot()`, re-run by Solid when the snapshot changes.
@@ -28,7 +28,10 @@ export const useFlagSnapshot = <Snapshot>(
       if (Object.is(snapshot, lastSnapshot)) return;
 
       lastSnapshot = snapshot;
-      setVersion((previousVersion) => previousVersion + 1);
+      // A flag may pick a variant still to load: keep the current one meanwhile
+      runInTransition(() =>
+        setVersion((previousVersion) => previousVersion + 1)
+      );
     };
 
     const unsubscribe = getFlagStore().subscribe(updateOnChange);

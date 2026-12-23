@@ -1,140 +1,80 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createIntlayerProxyHandler } from 'vite-intlayer';
+/**
+ * The configuration as a plain JSON object: `nuxt-intlayer` aliases
+ * `@intlayer/config/built` to the generated `.intlayer/config/configuration.mjs`
+ * in the Nitro build, so the server never bundles the configuration loader.
+ */
+import * as builtConfiguration from '@intlayer/config/built';
+import type { IntlayerConfig } from '@intlayer/types/config';
+import { createIntlayerWebProxyHandler } from 'vite-intlayer/web-proxy-handler';
 
 /**
- * Minimal duck-type for h3 v2's H3Event (same pattern as vite-intlayer's
- * intlayerNitroHandler). We avoid importing from 'h3' so this file compiles
+ * Minimal duck-type of the H3Event of h3 v2 (Nitro 3) and h3 v1 (Nitro 2,
+ * the default of Nuxt 4). We avoid importing from 'h3' so this file compiles
  * without h3 in devDependencies and works with all Nitro presets.
  */
 type H3EventLike = {
   readonly path: string;
-  url: URL;
   readonly headers: Headers;
-  readonly res: { readonly headers: Headers };
+  /** h3 v2 only: replacing it rewrites the path the router matches. */
+  url?: URL;
+  /** Web response headers in h3 v2; the Node response in h3 v1. */
+  readonly res?: { readonly headers?: Headers };
+  /** h3 v1 only. */
+  readonly node?: {
+    readonly res: { appendHeader: (name: string, value: string) => unknown };
+  };
 };
 
-const nodeMiddleware = createIntlayerProxyHandler();
+const runProxy = createIntlayerWebProxyHandler({
+  configuration: builtConfiguration as unknown as IntlayerConfig,
+});
+
+/** Absolute URL of the request: `event.url` in h3 v2, rebuilt in h3 v1. */
+const getRequestUrl = (event: H3EventLike): URL =>
+  event.url ??
+  new URL(event.path, `http://${event.headers.get('host') || 'localhost'}`);
+
+/** Appends a response header on an h3 v2 or an h3 v1 event. */
+const appendResponseHeader = (
+  event: H3EventLike,
+  name: string,
+  value: string
+): void => {
+  if (event.res?.headers) {
+    event.res.headers.append(name, value);
+    return;
+  }
+
+  event.node?.res.appendHeader(name, value);
+};
 
 /**
- * Native h3 v2 event handler for Nitro-powered Nuxt servers.
+ * Nitro middleware running the Intlayer proxy: locale detection, redirects and
+ * the locale cookie. Registered by `nuxt-intlayer` with `addServerHandler` for
+ * the production server (the dev server runs the Vite proxy plugin).
  *
- * Registered automatically by `nuxt-intlayer` via `addServerHandler` so locale
- * detection, redirects, and rewrites run in both dev and production.
+ * Rewrites only apply on h3 v2: h3 v1 resets the path before each middleware.
  *
- * Bridges the Web Fetch API event model (h3 v2) to the Node.js-style
- * `createIntlayerProxyHandler` middleware via IncomingMessage / ServerResponse shims.
- * Compatible with ALL Nitro presets — Node, Bun, Deno — where `event.node` may be
- * undefined and `fromNodeMiddleware` (h3 v1 API) would crash.
- *
- * If you need custom Intlayer config or an `ignore` predicate, bypass
- * auto-registration and add your own handler in `server/middleware/intlayerProxy.ts`:
- *
- * @example
- * ```ts
- * // server/middleware/intlayerProxy.ts
- * import type { H3Event } from 'h3';
- * import { createIntlayerProxyHandler } from 'vite-intlayer';
- *
- * const nodeMiddleware = createIntlayerProxyHandler({
- *   ignore: (req) => req.url?.startsWith('/api'),
- *   configOptions: myConfig,
- * });
- *
- * export default async (event: H3Event): Promise<Response | void> => {
- *   // ... same shim pattern as this file
- * };
- * ```
+ * If you need an `ignore` predicate, add your own handler in
+ * `server/middleware/intlayerProxy.ts` with `createIntlayerWebProxyHandler`
+ * from `vite-intlayer/web-proxy-handler`.
  */
-export default async (event: H3EventLike): Promise<Response | void> =>
-  new Promise<Response | void>((resolve) => {
-    const initialPath = event.path;
-
-    const fakeReq = {
-      url: initialPath,
-      method: 'GET',
-      headers: {
-        cookie: event.headers.get('cookie') ?? '',
-        host: event.headers.get('host') ?? '',
-        'accept-language': event.headers.get('accept-language') ?? '',
-        'x-forwarded-host': event.headers.get('x-forwarded-host') ?? '',
-        'x-forwarded-proto': event.headers.get('x-forwarded-proto') ?? '',
-        // Nitro's prerenderer tags its requests with this header; the proxy
-        // reads it to keep prerendered pages URL-driven (no stored locale, no
-        // locale persisted onto a response that becomes a static file).
-        'x-nitro-prerender': event.headers.get('x-nitro-prerender') ?? '',
-      } as Record<string, string>,
-    } as unknown as IncomingMessage;
-
-    let responseStatusCode = 200;
-    const accumulatedHeaders: Record<string, string> = {};
-
-    const fakeRes = {
-      writeHead(
-        statusCode: number,
-        headersArg?: Record<string, string | string[] | number> | string
-      ) {
-        responseStatusCode = statusCode;
-        if (headersArg && typeof headersArg === 'object') {
-          for (const [key, value] of Object.entries(headersArg)) {
-            accumulatedHeaders[key.toLowerCase()] = Array.isArray(value)
-              ? (value[0] ?? '')
-              : String(value);
-          }
-        }
-        return fakeRes;
-      },
-      setHeader(name: string, value: string | number | string[]) {
-        accumulatedHeaders[name.toLowerCase()] = Array.isArray(value)
-          ? (value[0] ?? '')
-          : String(value);
-        return fakeRes;
-      },
-      getHeader(name: string) {
-        return accumulatedHeaders[name.toLowerCase()];
-      },
-      getHeaders() {
-        return { ...accumulatedHeaders };
-      },
-      end(body?: string | Buffer | null) {
-        const webHeaders = new Headers();
-        for (const [key, value] of Object.entries(accumulatedHeaders)) {
-          webHeaders.set(key, value);
-        }
-        const isRedirect =
-          responseStatusCode >= 300 && responseStatusCode < 400;
-        resolve(
-          new Response(
-            isRedirect ? null : typeof body === 'string' ? body : null,
-            { status: responseStatusCode, headers: webHeaders }
-          )
-        );
-        return fakeRes;
-      },
-      headersSent: false,
-    } as unknown as ServerResponse<IncomingMessage>;
-
-    nodeMiddleware(fakeReq, fakeRes, () => {
-      const rewrittenPath = fakeReq.url as string;
-
-      if (rewrittenPath !== initialPath) {
-        // Rewrite: update event.url so event.path reflects the new path for the router.
-        try {
-          event.url = new URL(rewrittenPath, event.url.origin);
-        } catch {
-          console.error(
-            '[intlayer-proxy] URL rewrite failed — invalid path:',
-            rewrittenPath
-          );
-        }
-      }
-
-      // Forward Set-Cookie and any other headers to the h3 v2 response.
-      if (Object.keys(accumulatedHeaders).length > 0) {
-        for (const [key, value] of Object.entries(accumulatedHeaders)) {
-          event.res.headers.set(key, value);
-        }
-      }
-
-      resolve(undefined);
-    });
+export default (event: H3EventLike): Response | undefined => {
+  const outcome = runProxy({
+    url: getRequestUrl(event),
+    headers: event.headers,
   });
+
+  if (outcome.kind === 'response') return outcome.response;
+
+  if (outcome.rewrittenPath && event.url) {
+    event.url = new URL(outcome.rewrittenPath, event.url.origin);
+  }
+
+  // Set-Cookie persisting the resolved locale
+  for (const [name, value] of outcome.headers) {
+    appendResponseHeader(event, name, value);
+  }
+
+  return undefined;
+};

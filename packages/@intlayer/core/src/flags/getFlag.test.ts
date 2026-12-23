@@ -137,6 +137,23 @@ describe('getFlag with rules', () => {
     expect(getDecidedHydrationFlags()).toBe(hydrationValues);
   });
 
+  it('keeps one identity per set of values when reads alternate', async () => {
+    flagDefinitions.current = {
+      beta: {
+        rules: [{ kind: 'target', when: { locales: ['fr'] }, value: true }],
+      },
+    };
+    const { decideFlagValues } = await loadGetFlag();
+    const transferredValues = { beta: false };
+    const liveValues = { beta: false, promo: true };
+
+    const hydrationFlags = decideFlagValues(transferredValues, {});
+    const visitorFlags = decideFlagValues(liveValues, { locale: 'fr' });
+
+    expect(decideFlagValues(transferredValues, {})).toBe(hydrationFlags);
+    expect(decideFlagValues(liveValues, { locale: 'fr' })).toBe(visitorFlags);
+  });
+
   it('reports the experiment that decided', async () => {
     flagDefinitions.current = {
       copy: {

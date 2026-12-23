@@ -1,5 +1,6 @@
 import { posix } from 'node:path';
 import { decode, encode } from '@jridgewell/sourcemap-codec';
+import { type EstreeNode, isEstreeNode } from './estreeImports';
 
 /**
  * A dictionary facade chunk, and where its default export really lives.
@@ -24,14 +25,6 @@ export type FacadeCandidateChunk = {
   moduleIds: readonly string[];
   facadeModuleId?: string | null;
 };
-
-/** The ESTree node shape the facade reader inspects. */
-type EstreeNode = { type: string; [field: string]: unknown };
-
-const isEstreeNode = (value: unknown): value is EstreeNode =>
-  typeof value === 'object' &&
-  value !== null &&
-  typeof (value as EstreeNode).type === 'string';
 
 /** Name of an import/export specifier side (identifier or string literal). */
 const getSpecifierName = (node: unknown): string | undefined => {

@@ -16,6 +16,7 @@ import {
 } from 'vue';
 import {
   injectIntlayerProvider,
+  type MaybeRefOrGetterArgument,
   useDictionary as useClientDictionary,
 } from '../client/useDictionary';
 
@@ -85,9 +86,12 @@ export const useDictionary = <
     DeclaredLocales,
 >(
   dictionary: MaybeRefOrGetter<T>,
-  localeOrSelector?: MaybeRefOrGetter<A | null | undefined>
+  localeOrSelector?: MaybeRefOrGetterArgument<A>
 ) => {
-  announceDictionaryChunks(toValue(dictionary).key, toValue(localeOrSelector));
+  announceDictionaryChunks(
+    toValue(dictionary).key,
+    toValue<A | null | undefined>(localeOrSelector)
+  );
 
   return useClientDictionary(dictionary, localeOrSelector);
 };

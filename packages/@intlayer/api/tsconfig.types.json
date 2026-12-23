@@ -9,7 +9,11 @@
     "outDir": "dist/types",
     "paths": {
       "@intlayer/api": ["./src/index.ts"],
-      "intlayer-editor": ["../../intlayer-editor/server/dist/export"]
+      "intlayer-editor": ["../../intlayer-editor/server/dist/export"],
+      "@intlayer/engine/build": [
+        "../engine/dist/types/writeContentDeclaration/dictionaryStatus"
+      ],
+      "@intlayer/entry/unmerged": ["../entry/dist/types/unmerged"]
     }
   }
 }

@@ -1,7 +1,11 @@
 import { basename, dirname, extname, relative } from 'node:path';
 import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import { colorizePath, getAppLogger } from '@intlayer/config/logger';
-import { getProjectExclude, normalizePath } from '@intlayer/config/utils';
+import {
+  getPathDeclarationSuffix,
+  getProjectExclude,
+  normalizePath,
+} from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type {
   ContentRule,
@@ -169,6 +173,8 @@ export const isCatalogRule = ({
 
   const template =
     typeof content === 'function' ? describeRuleFunction(content) : content;
+
+  if (getPathDeclarationSuffix(content)) return false;
 
   return !/\.content\.|\{\{extension\}\}|\bextension\b/.test(template);
 };

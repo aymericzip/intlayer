@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { REACT_I18NEXT_CALLERS } from '@intlayer/config/callers';
+import {
+  REACT_I18NEXT_CALLERS,
+  SVELTE_I18N_CALLERS,
+} from '@intlayer/config/callers';
 import type { LogConfig } from '@intlayer/types/config';
 import {
   type PurgePluginOptions,
@@ -169,6 +172,24 @@ describe('runIntlayerPurgePipeline', () => {
     expect(pruneContext.dictionaryKeyToFieldUsageMap.get('about')).toEqual(
       new Set(['title'])
     );
+  });
+
+  it('keeps the import mode a later build reads from the dictionary', () => {
+    const dictionaryPath = join(fixture.dictionariesDir, 'about.json');
+    const dictionary = JSON.parse(readFileSync(dictionaryPath, 'utf-8'));
+    writeFileSync(
+      dictionaryPath,
+      JSON.stringify({ ...dictionary, importMode: 'static' }),
+      'utf-8'
+    );
+
+    runIntlayerPurgePipeline(buildOptions(fixture));
+
+    expect(readDictionary(fixture.dictionariesDir)).toEqual({
+      key: 'about',
+      importMode: 'static',
+      content: { a: translationNode('Title') },
+    });
   });
 
   it('leaves announcing the enabled steps to the bundler plugin', () => {
@@ -367,6 +388,60 @@ describe('runIntlayerPurgePipeline with a fallback namespace', () => {
       'actions',
       'cancel',
     ]);
+  });
+});
+
+describe('runIntlayerPurgePipeline with single file components', () => {
+  it('keeps the fields a template reads through a message id', () => {
+    const fixture = createProjectFixture();
+    const pagePath = join(fixture.baseDir, 'Page.svelte');
+
+    writeFileSync(
+      pagePath,
+      `<script>
+        import { _ } from 'svelte-i18n';
+      </script>
+      <p>{$_('about.unusedField')}</p>`,
+      'utf-8'
+    );
+
+    runIntlayerPurgePipeline(
+      buildOptions(fixture, {
+        componentFilesList: [fixture.componentFilePath, pagePath],
+        compatCallers: SVELTE_I18N_CALLERS,
+      })
+    );
+
+    expect(readDictionary(fixture.dictionariesDir).content).toEqual({
+      title: translationNode('Title'),
+      unusedField: translationNode('Unused'),
+    });
+  });
+
+  it('keeps the fields a Vue template reads, even when a script reads others', () => {
+    const fixture = createProjectFixture();
+    const pagePath = join(fixture.baseDir, 'Page.vue');
+
+    writeFileSync(
+      pagePath,
+      `<script setup>
+        import { useIntlayer } from 'vue-intlayer';
+        const content = useIntlayer('about');
+      </script>
+      <template><p>{{ content.unusedField }}</p></template>`,
+      'utf-8'
+    );
+
+    runIntlayerPurgePipeline(
+      buildOptions(fixture, {
+        componentFilesList: [fixture.componentFilePath, pagePath],
+      })
+    );
+
+    expect(readDictionary(fixture.dictionariesDir).content).toEqual({
+      title: translationNode('Title'),
+      unusedField: translationNode('Unused'),
+    });
   });
 });
 

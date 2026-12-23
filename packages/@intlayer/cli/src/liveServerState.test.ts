@@ -141,4 +141,21 @@ describe('createLiveServerState', () => {
     expect(listener).toHaveBeenCalledOnce();
     expect(liveServerState.getState().flags).toEqual({ beta: true });
   });
+
+  it('keeps serving while a stored dictionary is partly written', async () => {
+    const liveServerState = createLiveServerState(configuration);
+
+    await writeFile(
+      join(configuration.system.unmergedDictionariesDir, 'other.json'),
+      '[{"key": "oth'
+    );
+
+    liveServerState.applyRemoteDictionaries([
+      { ...storedRemoteHome, content: { title: 'Title from the CMS' } },
+    ]);
+
+    expect(JSON.stringify(liveServerState.getDictionary('home'))).toContain(
+      'Title from the CMS'
+    );
+  });
 });

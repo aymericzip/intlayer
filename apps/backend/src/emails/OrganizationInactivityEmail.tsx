@@ -3,9 +3,11 @@ import {
   type EmailLocale,
   fillPlaceholders,
   formatEmailDate,
+  resolveLocaleCopy,
+} from './components/emailCopy';
+import {
   getCommonEmailCopy,
   NotificationEmailLayout,
-  resolveLocaleCopy,
 } from './components/NotificationEmailLayout';
 
 export type OrganizationInactivityEmailProps = {
@@ -288,6 +290,5 @@ export const createOrganizationInactivityEmail = (locale?: Locale) => {
   return OrganizationInactivityEmail;
 };
 
-/** Default export for the react-email preview server. */
-export const OrganizationInactivityEmailEN =
-  createOrganizationInactivityEmail();
+/** Preview of the react-email server. */
+export default createOrganizationInactivityEmail();

@@ -11,6 +11,8 @@ vi.mock('@intlayer/config/built', () => ({
   },
   editor: { enabled: false },
   routing: { storage: { cookies: [], localStorage: [], sessionStorage: [] } },
+  // Read by the Node build of the flags entry: no generated entry there
+  system: { mainDir: '/intlayer-test-without-entry' },
 }));
 
 const heroDefault: Dictionary = {

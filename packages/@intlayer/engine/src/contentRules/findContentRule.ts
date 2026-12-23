@@ -1,5 +1,9 @@
 import { isAbsolute, relative } from 'node:path';
-import { normalizePath } from '@intlayer/config/utils';
+import {
+  DECLARATION_FORMATS,
+  hasDeclarationExtension,
+  normalizePath,
+} from '@intlayer/config/utils';
 import { isPathExcluded } from './excludedPath';
 import {
   compareSpecificity,
@@ -12,6 +16,7 @@ import {
   type ResolvedContentPath,
   type ResolvedContentRule,
   type ContentRuleField,
+  getRulesSuffixes,
   resolveContentRules,
 } from './resolveContentRules';
 
@@ -210,6 +215,33 @@ export const findRuleForContentFile = (
   );
 
 /**
+ * Whether a file is a content declaration: named as one, unless its rule
+ * describes message files with the same suffix (`./{{key}}.i18n.json`).
+ *
+ * @param filePath - Path of the file, absolute or from the project root.
+ * @param match - Rule the file belongs to.
+ */
+export const isDeclarationMatch = (
+  filePath: string,
+  match: Pick<ContentFileMatch, 'contentPath' | 'pattern'> | undefined,
+  rules: ResolvedContentRule[]
+): boolean => {
+  const suffix = getRulesSuffixes(rules).find((declarationSuffix) =>
+    DECLARATION_FORMATS.some((format) =>
+      filePath.endsWith(`${declarationSuffix}${format}`)
+    )
+  );
+
+  return (
+    suffix !== undefined &&
+    !(
+      match?.contentPath.kind === 'catalog' &&
+      match.pattern.source.includes(`${suffix}.`)
+    )
+  );
+};
+
+/**
  * Whether a file is a content declaration Intlayer may add metadata to (`id`
  * of the CMS…): message files hold none, and `readOnly` ones are left as is.
  */
@@ -217,7 +249,12 @@ export const isWritableDeclaration = async (
   filePath: string | undefined,
   configuration: ContentRulesConfiguration
 ): Promise<boolean> => {
-  if (!filePath || !/\.content\.[^./\\]+$/.test(filePath)) return false;
+  if (
+    !filePath ||
+    !hasDeclarationExtension(filePath, configuration.content?.rules)
+  ) {
+    return false;
+  }
 
   const rules = await resolveContentRules(configuration);
   const match = findRuleForContentFile(

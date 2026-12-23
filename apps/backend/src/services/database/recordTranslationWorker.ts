@@ -1,6 +1,8 @@
 import { type AIConfig, getAIConfig } from '@intlayer/ai';
 import {
+  DatabaseError,
   getAtPath,
+  isDatabaseError,
   isPlainObject,
   type PlainObject,
   type RecordTranslations,
@@ -35,11 +37,10 @@ import type {
 } from '@/types/database.types';
 import type { Project, ProjectAPI } from '@/types/project.types';
 import {
-  measureRecord,
   type RecordOperationContext,
+  updateStoredRecord,
 } from './databaseRecord.service';
 import { loadScopeContext } from './databaseScope';
-import { adjustTableCounters, reserveStorage } from './databaseStorage.service';
 import {
   estimateTranslation,
   getTranslationScope,
@@ -51,6 +52,7 @@ import {
   getRecordTranslationTargets,
   type RecordTranslationTarget,
 } from './recordTranslationTargets';
+import { getScopeKey } from './scopeFilter';
 import { type TableContext, toWireValue } from './tableContext';
 
 /** Inputs of {@link runRecordTranslationJob}. */
@@ -86,9 +88,12 @@ const JOB_STOPPING_ERRORS = new Set([
 const sleep = (milliseconds: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-/** Error code of an `AppError`, `undefined` otherwise. */
-const getErrorCode = (error: unknown): string | undefined =>
-  error instanceof AppError ? error.errorKey : undefined;
+/** Code of an `AppError` or a `DatabaseError`, `undefined` otherwise. */
+const getErrorCode = (error: unknown): string | undefined => {
+  if (error instanceof AppError) return error.errorKey;
+
+  return isDatabaseError(error) ? error.code : undefined;
+};
 
 /** Instructions given to the AI: table and field descriptions (spec §7.5). */
 const describeTable = (context: TableContext, paths: string[]): string => {
@@ -219,6 +224,22 @@ const getInvalidTargets = (
   );
 };
 
+/** Result of a target whose value is refused. */
+const toFailedResult = (
+  { path, locale, sourceValue, isMissing }: TargetResult,
+  failureReason: string
+): TargetResult => ({ path, locale, sourceValue, isMissing, failureReason });
+
+/** Whether a refused write is due to the value of this result. */
+const isRefusedResult = (
+  result: TargetResult,
+  { code, details }: DatabaseError
+): boolean =>
+  'value' in result &&
+  (code !== 'UNIQUE_CONSTRAINT_FAILED' ||
+    (result.locale === details.locale &&
+      String(details.field).split(',').includes(result.path)));
+
 /** Content and translation states of a record once the results are applied. */
 const applyResults = (
   context: TableContext,
@@ -291,7 +312,7 @@ const applyResults = (
   for (const result of appliedResults) {
     const key = `${result.path}.${result.locale}`;
 
-    if (!invalidTargets.has(key)) continue;
+    if (!('value' in result) || !invalidTargets.has(key)) continue;
 
     const previousValues = getAtPath(current.data, result.path);
     const writtenValues = getAtPath(data, result.path);
@@ -317,7 +338,7 @@ const applyResults = (
         reason: 'VALIDATION_FAILED',
       },
     };
-    failures.push({ ...result, failureReason: 'VALIDATION_FAILED' });
+    failures.push(toFailedResult(result, 'VALIDATION_FAILED'));
   }
 
   return {
@@ -327,6 +348,15 @@ const applyResults = (
     failures,
   };
 };
+
+/**
+ * Whether a record was migrated since the job read its table: the values of
+ * the job belong to the previous schema.
+ */
+const isMigratedAfter = (
+  record: RecordDocument,
+  context: TableContext
+): boolean => record.schemaVersion > context.document.version;
 
 /**
  * Writes the translations of a record: only when its source did not change
@@ -342,77 +372,77 @@ const writeRecordResults = async (
   actor: DatabaseActor
 ): Promise<{ written: number; failures: TargetResult[] }> => {
   const { operationContext, translationScope, overwriteManual } = input;
-  const { store, storageLimitBytes } = operationContext;
+  const { store } = operationContext;
   const { context } = translationScope;
-  const table = context.definition.name;
+  let writtenResults = results;
+  let failureReason = 'RECORD_MODIFIED';
+  let attempt = 0;
 
-  for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt += 1) {
-    const current = (await store.findRecord(
-      table,
-      recordId
-    )) as RecordDocument | null;
+  while (attempt < MAX_WRITE_ATTEMPTS) {
+    const current = await store.findRecord(context.definition.name, recordId);
 
     if (!current) return { written: 0, failures: [] };
 
-    const now = new Date();
-    const applied = applyResults(
+    if (isMigratedAfter(current, context)) {
+      failureReason = 'TABLE_MIGRATING';
+      break;
+    }
+
+    const { data, translations, written, failures } = applyResults(
       context,
       current,
-      results,
+      writtenResults,
       overwriteManual,
-      now.toISOString()
+      new Date().toISOString()
     );
 
-    if (applied.written === 0 && applied.failures.length === 0) {
+    if (written === 0 && failures.length === 0) {
       return { written: 0, failures: [] };
     }
 
-    const { sizeBytes: previousSizeBytes, ...previousWithoutSize } = current;
-    const changedFields = {
-      data: applied.data,
-      translations: applied.translations,
-      updatedAt: now,
-      updatedBy: actor,
-    };
-    const sizeBytes = measureRecord(table, {
-      ...previousWithoutSize,
-      ...changedFields,
-    });
+    try {
+      await store.withTransaction((transactionStore) =>
+        updateStoredRecord(
+          { ...operationContext, store: transactionStore, actor },
+          context,
+          current,
+          { data, translations, sourceLocale: current.sourceLocale },
+          // Only the translated values were checked, not the whole record
+          { keepsSchemaState: true }
+        )
+      );
 
-    await reserveStorage(
-      store.scope.organizationId,
-      sizeBytes - previousSizeBytes,
-      storageLimitBytes
-    );
+      return { written, failures };
+    } catch (error) {
+      if (!isDatabaseError(error)) throw error;
 
-    const isUpdated = await store.replaceRecordFields(
-      table,
-      current._id,
-      current.updatedAt,
-      { ...changedFields, sizeBytes }
-    );
+      if (error.code === 'RECORD_MODIFIED') {
+        attempt += 1;
+        continue;
+      }
 
-    if (isUpdated) {
-      await adjustTableCounters(store.scope, table, {
-        storageBytes: sizeBytes - previousSizeBytes,
-      });
+      // Values refused (unique value held, record too large) are marked failed
+      const refusedResults = writtenResults.filter((result) =>
+        isRefusedResult(result, error)
+      );
 
-      return { written: applied.written, failures: applied.failures };
+      // The record itself is refused: nothing can be written on it
+      if (refusedResults.length === 0) {
+        failureReason = error.code;
+        break;
+      }
+
+      writtenResults = writtenResults.map((result) =>
+        refusedResults.includes(result)
+          ? toFailedResult(result, error.code)
+          : result
+      );
     }
-
-    await reserveStorage(
-      store.scope.organizationId,
-      previousSizeBytes - sizeBytes,
-      null
-    );
   }
 
   return {
     written: 0,
-    failures: results.map((result) => ({
-      ...result,
-      failureReason: 'RECORD_MODIFIED',
-    })),
+    failures: results.map((result) => toFailedResult(result, failureReason)),
   };
 };
 
@@ -526,11 +556,6 @@ export const runRecordTranslationJob = async (
       table,
       filter
     )) {
-      if (!(await waitWhileRunnable())) {
-        finalStatus = 'cancelled';
-        break;
-      }
-
       const targets = getRecordTranslationTargets({
         record,
         paths: fields,
@@ -540,9 +565,23 @@ export const runRecordTranslationJob = async (
 
       if (targets.length === 0) continue;
 
+      // Every other record follows: no AI credit is spent on them
+      if (isMigratedAfter(record, input.translationScope.context)) {
+        throw new DatabaseError(
+          'TABLE_MIGRATING',
+          { table },
+          `Table "${table}" was migrated during the translation: start it again.`
+        );
+      }
+
+      if (!(await waitWhileRunnable())) {
+        finalStatus = 'cancelled';
+        break;
+      }
+
       const results = await translateRecordTargets(
         input,
-        record as RecordDocument,
+        record,
         targets,
         waitWhileRunnable
       );
@@ -718,8 +757,13 @@ export const processRecordTranslationJob = async (
     job.createdBy ?? { kind: 'autoFill', id: job.input.requestedById }
   );
   let ai: Awaited<ReturnType<typeof prepareTranslationAI>>;
+  let translationScope: TranslationScope;
 
   try {
+    translationScope = await getTranslationScope(operationContext, {
+      table: job.table,
+      ...job.input,
+    });
     ai = await prepareTranslationAI({
       project: scopeContext.project,
       user: await getUserById(job.input.requestedById),
@@ -729,11 +773,6 @@ export const processRecordTranslationJob = async (
     await failJob(job._id, getErrorCode(error) ?? 'AI_ACCESS_DENIED');
     return;
   }
-
-  const translationScope = await getTranslationScope(operationContext, {
-    table: job.table,
-    ...job.input,
-  });
 
   await runRecordTranslationJob({
     jobId: job._id,
@@ -820,12 +859,7 @@ export const scheduleAutoFill = async ({
   await enqueueDatabaseWork(
     { kind: 'autoFill', projectId, environmentId, table, requestedById },
     {
-      dedupeKey: [
-        'autoFill',
-        projectId,
-        environmentId ?? 'production',
-        table,
-      ].join(':'),
+      dedupeKey: `autoFill:${getScopeKey(scope, table)}`,
       delay: AUTO_FILL_DELAY_MS,
     }
   );

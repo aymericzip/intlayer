@@ -179,4 +179,27 @@ describe('createLiveProxy', () => {
     expect(status).toBe(503);
     expect(headers['retry-after']).toBe('1');
   });
+
+  it('ends the response when the application dies before its end', async () => {
+    const applicationPort = await listen(
+      createServer((_applicationRequest, applicationResponse) => {
+        applicationResponse.write('partial');
+        setTimeout(() => applicationResponse.destroy(), 20);
+      })
+    );
+    const liveProxy = createLiveProxy(applicationPort);
+    const proxyPort = await listen(createServer(liveProxy.handleRequest));
+
+    const isComplete = await new Promise<boolean>((resolve, reject) => {
+      request({ host: '127.0.0.1', port: proxyPort }, (response) => {
+        response.resume();
+        response.on('error', () => undefined);
+        response.on('close', () => resolve(response.complete));
+      })
+        .on('error', reject)
+        .end();
+    });
+
+    expect(isComplete).toBe(false);
+  });
 });

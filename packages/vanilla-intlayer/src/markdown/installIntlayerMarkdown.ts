@@ -58,6 +58,37 @@ export const createIntlayerMarkdownClient = (
 };
 
 /**
+ * Compiler options of a render: the call's options, components and wrapper
+ * over the provider's, as the `MarkdownProvider` of `react-intlayer` merges them.
+ */
+export const toCompilerOptions = (
+  baseOptions: RenderMarkdownOptions,
+  options: MarkdownProviderOptions = {},
+  components: HTMLComponents<'permissive', {}> = {},
+  wrapper?: string
+): MarkdownCompilerOptions => {
+  const resolvedWrapper = wrapper ?? baseOptions.wrapper;
+
+  return {
+    forceBlock: options.forceBlock ?? baseOptions.forceBlock,
+    forceInline: options.forceInline ?? baseOptions.forceInline,
+    preserveFrontmatter:
+      options.preserveFrontmatter ?? baseOptions.preserveFrontmatter,
+    tagfilter: options.tagfilter ?? baseOptions.tagfilter,
+    components: {
+      ...baseOptions.components,
+      ...components,
+    } as MarkdownCompilerOptions['components'],
+    ...(resolvedWrapper
+      ? {
+          wrapper: resolvedWrapper as MarkdownCompilerOptions['wrapper'],
+          forceWrapper: true,
+        }
+      : {}),
+  };
+};
+
+/**
  * Install the Intlayer Markdown provider for your vanilla JS application.
  *
  * @example
@@ -88,31 +119,25 @@ export const installIntlayerMarkdown = (
 
     providerComponents = components;
 
-    if (customRender) {
-      renderMarkdown = customRender;
-    } else {
-      const internalOptions: MarkdownCompilerOptions = {
-        forceBlock,
-        forceInline,
-        preserveFrontmatter,
-        tagfilter,
-      };
-
-      renderMarkdown = (
-        markdown,
-        options,
-        _componentsOverride,
-        _wrapperOverride
-      ) =>
-        compileMarkdown(markdown, {
-          ...internalOptions,
-          forceBlock: options?.forceBlock ?? internalOptions.forceBlock,
-          forceInline: options?.forceInline ?? internalOptions.forceInline,
-          preserveFrontmatter:
-            options?.preserveFrontmatter ?? internalOptions.preserveFrontmatter,
-          tagfilter: options?.tagfilter ?? internalOptions.tagfilter,
-        });
-    }
+    renderMarkdown =
+      customRender ??
+      ((markdown, options, componentsOverride, wrapperOverride) =>
+        compileMarkdown(
+          markdown,
+          toCompilerOptions(
+            {
+              components,
+              wrapper,
+              forceBlock,
+              forceInline,
+              preserveFrontmatter,
+              tagfilter,
+            },
+            options,
+            componentsOverride,
+            wrapperOverride
+          )
+        ));
   }
 
   return createIntlayerMarkdownClient(renderMarkdown, providerComponents);
@@ -120,15 +145,18 @@ export const installIntlayerMarkdown = (
 
 /**
  * Access the installed IntlayerMarkdownProvider.
- * Returns a fallback renderer that compiles with default options if no
- * provider has been installed.
+ * Returns a fallback renderer that compiles with default options (and the
+ * given components) if no provider has been installed.
  */
 export const useMarkdown = (): IntlayerMarkdownProvider => {
   if (instance) return instance;
 
   return {
-    renderMarkdown: (markdown) =>
-      compileMarkdown(markdown as string | ParsedMarkdown),
+    renderMarkdown: (markdown, options, components, wrapper) =>
+      compileMarkdown(
+        markdown,
+        toCompilerOptions({}, options, components, wrapper)
+      ),
   };
 };
 

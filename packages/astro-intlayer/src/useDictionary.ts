@@ -1,8 +1,12 @@
-import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import {
+  readMaybeGetter,
+  resolveDictionaryArgument,
+} from '@intlayer/core/dictionaryManipulator';
 import { getVisitorDictionaryFlagVariant } from '@intlayer/core/flags';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
+  MaybeGetter,
   QualifiedDictionaryGroup,
   ResolveQualifiedDictionaryContent,
 } from '@intlayer/types/dictionary';
@@ -47,7 +51,7 @@ export const useDictionary = <
     DeclaredLocales,
 >(
   dictionary: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): WithOnChange<
   DeepTransformContent<
     ResolveQualifiedDictionaryContent<T, A>,
@@ -61,7 +65,7 @@ export const useDictionary = <
       // only be a locale, so the merge is dropped by the bundler.
       (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
         ? resolveDictionaryArgument({
-            localeOrSelector,
+            localeOrSelector: readMaybeGetter(localeOrSelector),
             contextLocale: getRequestLocale(),
             // Variant chosen by the feature flag driving it, if any
             flagVariant:
@@ -72,6 +76,6 @@ export const useDictionary = <
                   }),
             dictionaryKey: dictionary.key,
           })
-        : (localeOrSelector ?? getRequestLocale())) as A
+        : (readMaybeGetter(localeOrSelector) ?? getRequestLocale())) as A
     )
   );

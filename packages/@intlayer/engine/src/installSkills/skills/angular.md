@@ -108,3 +108,4 @@ The [Intlayer Compiler](https://intlayer.org/doc/compiler.md) can extract all yo
 - [Angular Intlayer Exports](https://intlayer.org/doc/packages/angular-intlayer/exports.md)
 - [Intlayer Exports](https://intlayer.org/doc/packages/intlayer/exports.md)
 - [angular-intlayer usePathname](https://intlayer.org/doc/packages/angular-intlayer/usePathname.md)
+- [angular-intlayer useTrustedHTML](https://intlayer.org/doc/packages/angular-intlayer/useTrustedHTML.md)

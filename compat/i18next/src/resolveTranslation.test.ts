@@ -193,6 +193,48 @@ describe('resolveTranslation with build-converted i18next JSON', () => {
   });
 });
 
+describe('resolveTranslation plural suffixes', () => {
+  registry.cart = i18nextToIntlayerFormatter({
+    items_zero: 'Your cart is empty',
+    items_one: '{{count}} item',
+    items_other: '{{count}} items',
+    gift_male_zero: 'No gift for him',
+    gift_male_other: '{{count}} gifts for him',
+    place_ordinal_one: '{{count}}st',
+    place_ordinal_other: '{{count}}th',
+  });
+
+  const translate = (
+    key: string,
+    options: Record<string, unknown>,
+    locale = 'en'
+  ) => resolveTranslation({ locale, namespace: 'cart', key, options });
+
+  it('reads `key_zero` for a count of 0, as i18next does in every language', () => {
+    expect(translate('items', { count: 0 })).toBe('Your cart is empty');
+    // French puts 0 in the `one` category: `_zero` still wins
+    expect(translate('items', { count: 0 }, 'fr')).toBe('Your cart is empty');
+  });
+
+  it('keeps the CLDR category for other counts', () => {
+    expect(translate('items', { count: 1 })).toBe('1 item');
+    expect(translate('items', { count: 2 })).toBe('2 items');
+  });
+
+  it('reads `key_context_zero` for a count of 0 with a context', () => {
+    expect(translate('gift', { count: 0, context: 'male' })).toBe(
+      'No gift for him'
+    );
+    expect(translate('gift', { count: 4, context: 'male' })).toBe(
+      '4 gifts for him'
+    );
+  });
+
+  it('never reads `key_zero` for an ordinal', () => {
+    expect(translate('place', { count: 0, ordinal: true })).toBe('0th');
+  });
+});
+
 describe('getInterpolationValues', () => {
   it('leaves values unescaped by default', () => {
     expect(getInterpolationValues({ name: '<b>x</b>' })).toEqual({

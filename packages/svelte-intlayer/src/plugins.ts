@@ -1,27 +1,19 @@
-import { editor, internationalization } from '@intlayer/config/built';
+import { editor } from '@intlayer/config/built';
 import {
-  conditionPlugin,
+  createInsertionPlugin,
+  createPluginsGetter,
   type DeepTransformContent as DeepTransformContentCore,
-  enumerationPlugin,
   fallbackPlugin,
-  filePlugin,
-  genderPlugin,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
-  isInterpolableWrapperNode,
+  type InsertValues,
   type MergedTextFields,
-  nestedPlugin,
   type Plugins,
-  pluralPlugin,
-  resolveInsertedSelector,
-  resolveInterpreterLocale,
-  selectPlugin,
-  transformInterpolableNode,
-  translationPlugin,
+  splitInsertionTemplate,
 } from '@intlayer/core/interpreter';
-import type {
-  HTMLContent,
-  InsertionContent,
-  MarkdownContent,
+import {
+  getMarkdownMetadata,
+  type HTMLContent,
+  type MarkdownContent,
 } from '@intlayer/core/transpiler';
 import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
@@ -34,108 +26,39 @@ import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { reportExposure } from './analytics/exposureSink';
 import { default as ContentSelector } from './editor/ContentSelector.svelte';
+// Static imports: a lazily loaded renderer would be rendered on the server but
+// not yet on the client, so hydration would fail
+import HTMLWithSelector from './html/HTMLWithSelector.svelte';
 import { HTMLRenderer } from './html/index';
 import type { HTMLComponents } from './html/types';
+import { compileMarkdown } from './markdown/compiler';
+import MarkdownMetadataRenderer from './markdown/MarkdownMetadataRenderer.svelte';
+import MarkdownMetadataWithSelector from './markdown/MarkdownMetadataWithSelector.svelte';
+import MarkdownRenderer from './markdown/MarkdownRenderer.svelte';
+import MarkdownWithSelector from './markdown/MarkdownWithSelector.svelte';
 import { type IntlayerNode, renderIntlayerNode } from './renderIntlayerNode';
 
-// Lazy pre-load heavy modules — creates separate code-split chunks.
-// Guarded by tree-shake constants so bundlers can eliminate the dynamic import()
-// entirely when the feature is disabled at build time.
-let _getMarkdownMetadata: ((s: string) => any) | null = null;
-let _compile: ((s: string, opts: any, ctx?: any) => any) | null = null;
-let _svelteHtmlRuntime: any = null;
-let _HTMLWithSelector: any = null;
-
-/** Renderer components resolved from the code-split markdown chunk. */
-type MarkdownRendererModules = {
-  MarkdownMetadataRenderer: any;
-  MarkdownMetadataWithSelector: any;
-  MarkdownRenderer: any;
-  MarkdownWithSelector: any;
-};
-
 /**
- * Kept as a promise rather than being unwrapped into module-level variables:
- * a dictionary interpreted during the first synchronous render would otherwise
- * snapshot a still-`null` renderer, and `IntlayerNodeWrapper` would silently
- * fall back to printing the raw markdown source (`**bold**`) forever.
- */
-let markdownRendererModulesPromise: Promise<MarkdownRendererModules> | null =
-  null;
-
-if (process.env.INTLAYER_NODE_TYPE_MARKDOWN !== 'false') {
-  void import('@intlayer/core/markdown')
-    .then((m) => {
-      _getMarkdownMetadata = m.getMarkdownMetadata;
-      _compile = m.compile;
-    })
-    .catch(() => {});
-
-  markdownRendererModulesPromise = Promise.all([
-    import('./markdown/MarkdownMetadataRenderer.svelte'),
-    import('./markdown/MarkdownMetadataWithSelector.svelte'),
-    import('./markdown/MarkdownRenderer.svelte'),
-    import('./markdown/MarkdownWithSelector.svelte'),
-    import('./markdown/runtime'),
-  ]).then(
-    ([
-      metadataRendererModule,
-      metadataWithSelectorModule,
-      rendererModule,
-      withSelectorModule,
-      runtimeModule,
-    ]) => {
-      _svelteHtmlRuntime = runtimeModule.svelteHtmlRuntime;
-
-      return {
-        MarkdownMetadataRenderer: metadataRendererModule.default,
-        MarkdownMetadataWithSelector: metadataWithSelectorModule.default,
-        MarkdownRenderer: rendererModule.default,
-        MarkdownWithSelector: withSelectorModule.default,
-      };
-    }
-  );
-
-  // Read later by `resolveMarkdownRenderer`, so the rejection must stay on the
-  // promise: a `.catch()` chained into it would resolve with `undefined` and be
-  // mistaken for loaded renderers. Handle it on the side instead, so an aborted
-  // chunk load never escapes as an unhandled rejection.
-  markdownRendererModulesPromise.catch(() => {});
-}
-
-if (process.env.INTLAYER_NODE_TYPE_HTML !== 'false') {
-  void import('./html/HTMLWithSelector.svelte')
-    .then((m) => (_HTMLWithSelector = m.default))
-    .catch(() => {});
-}
-
-/**
- * Resolves the Svelte component that renders a markdown node, awaiting the
- * code-split chunk so the renderer is never lost to a load race.
+ * Picks the Svelte component that renders a markdown node. The renderers are
+ * static imports, like the HTML ones: a lazily loaded renderer is not there
+ * yet on the server render nor on the hydrating client, so the pre-rendered
+ * page would lose the content. When markdown nodes are disabled at build time,
+ * the plugin is replaced and the imports are tree-shaken.
  *
  * @param pickMetadataRenderer - Selects the metadata renderer instead of the
  * content renderer.
- * @returns A promise for the renderer, or `undefined` when markdown nodes are
- * tree-shaken out of the bundle.
  */
-const resolveMarkdownRenderer = (
-  pickMetadataRenderer: boolean = false
-): Promise<any> | undefined => {
+const resolveMarkdownRenderer = (pickMetadataRenderer: boolean = false) => {
   const useEditorSelector =
     process.env.INTLAYER_EDITOR_ENABLED !== 'false' && editor.enabled;
 
-  return markdownRendererModulesPromise?.then((modules) => {
-    if (pickMetadataRenderer) {
-      return useEditorSelector
-        ? (modules.MarkdownMetadataWithSelector ??
-            modules.MarkdownMetadataRenderer)
-        : modules.MarkdownMetadataRenderer;
-    }
-
+  if (pickMetadataRenderer) {
     return useEditorSelector
-      ? (modules.MarkdownWithSelector ?? modules.MarkdownRenderer)
-      : modules.MarkdownRenderer;
-  });
+      ? MarkdownMetadataWithSelector
+      : MarkdownMetadataRenderer;
+  }
+
+  return useEditorSelector ? MarkdownWithSelector : MarkdownRenderer;
 };
 
 /**
@@ -242,143 +165,16 @@ export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
   : never;
 
 /**
- * Check if a value is a Svelte component or object (not a primitive)
+ * Joins the values to the template, as an array when one is a component
  */
-const isSvelteComponent = (value: any): boolean => {
-  return (
-    value !== null &&
-    value !== undefined &&
-    typeof value !== 'string' &&
-    typeof value !== 'number' &&
-    typeof value !== 'boolean'
-  );
-};
+const joinInsertion: InsertValues = (template, values) =>
+  splitInsertionTemplate(template, values).parts;
 
-/**
- * Split insertion string and join with Svelte components
- */
-const splitAndJoinInsertion = (
-  template: string,
-  values: Record<string, string | number | any>
-): any => {
-  // Check if any value is a Svelte component
-  const hasComponent = Object.values(values).some(isSvelteComponent);
-
-  if (!hasComponent) {
-    // Simple string replacement
-    return template.replace(/\{\{\s*(.*?)\s*\}\}/g, (_, key) => {
-      const trimmedKey = key.trim();
-      return (values[trimmedKey] ?? '').toString();
-    });
-  }
-
-  // Split the template by placeholders while keeping the structure
-  const parts: any[] = [];
-  let lastIndex = 0;
-  const regex = /\{\{\s*(.*?)\s*\}\}/g;
-  let match: RegExpExecArray | null = regex.exec(template);
-
-  while (match !== null) {
-    // Add text before the placeholder
-    if (match.index > lastIndex) {
-      parts.push(template.substring(lastIndex, match.index));
-    }
-
-    // Add the replaced value
-    const key = match[1]?.trim();
-    const value = values[key as keyof typeof values];
-    if (value !== undefined && value !== null) {
-      parts.push(value);
-    }
-
-    lastIndex = match.index + match[0].length;
-    match = regex.exec(template);
-  }
-
-  // Add remaining text
-  if (lastIndex < template.length) {
-    parts.push(template.substring(lastIndex));
-  }
-
-  // Return array of parts
-  return parts;
-};
-
-/** Insertion plugin for Svelte. Handles component insertion. */
+/** Insertion plugin for Svelte. Handles component/node insertion. */
 export const insertionPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_INSERTION === 'false'
     ? fallbackPlugin
-    : {
-        id: 'insertion-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.INSERTION,
-        transform: (node: InsertionContent, props, deepTransformNode) => {
-          const newKeyPath: KeyPath[] = [
-            ...props.keyPath,
-            {
-              type: NodeTypes.INSERTION,
-            },
-          ];
-
-          const children = node[NodeTypes.INSERTION];
-
-          /** Insertion string plugin. Replaces string node with a component that render the insertion. */
-          const insertionStringPlugin: Plugins = {
-            id: 'insertion-string-plugin',
-            canHandle: (node) =>
-              typeof node === 'string' || isInterpolableWrapperNode(node),
-            transform: (node, subProps, deepTransformNode) => {
-              // `html()`/`markdown()` nodes carry their `{{ … }}` placeholders
-              // inside a raw string. Interpolate into that string, then re-run
-              // the transform so the html/markdown renderer applies afterwards.
-              if (isInterpolableWrapperNode(node)) {
-                return (values: {
-                  [K in InsertionContent['fields'][number]]: string | number;
-                }) =>
-                  transformInterpolableNode(
-                    node,
-                    values,
-                    subProps,
-                    props.plugins,
-                    deepTransformNode
-                  );
-              }
-
-              const transformedResult = deepTransformNode(node, {
-                ...subProps,
-                children: node,
-                plugins: (props.plugins ?? ([] as Plugins[])).filter(
-                  (plugin) => plugin.id !== 'intlayer-node-plugin'
-                ),
-              });
-
-              return (values: {
-                [K in InsertionContent['fields'][number]]:
-                  | string
-                  | number
-                  | any;
-              }) => {
-                const result = splitAndJoinInsertion(transformedResult, values);
-
-                return deepTransformNode(result, {
-                  ...subProps,
-                  plugins: props.plugins,
-                  children: result,
-                });
-              };
-            },
-          };
-
-          const result = deepTransformNode(children, {
-            ...props,
-            children,
-            keyPath: newKeyPath,
-            plugins: [insertionStringPlugin, ...(props.plugins ?? [])],
-          });
-
-          return resolveInsertedSelector(children, result);
-        },
-      };
+    : /* @__PURE__ */ createInsertionPlugin(joinInsertion);
 
 /**
  * MARKDOWN PLUGIN
@@ -424,11 +220,13 @@ export const markdownStringPlugin: Plugins =
           };
 
           // The front matter is parsed on the first read of `.metadata`:
-          // most markdown is only rendered
+          // most markdown is only rendered. The parser is a static import: a
+          // lazy one read before it loads would memoize empty metadata, and
+          // differ between the server and the hydrating client
           let metadataNodes: unknown;
           const getMetadataNodes = () =>
             (metadataNodes ??=
-              deepTransformNode(_getMarkdownMetadata?.(node) ?? {}, {
+              deepTransformNode(getMarkdownMetadata(node) ?? {}, {
                 plugins: [metadataPlugins],
                 dictionaryKey: rest.dictionaryKey,
                 keyPath: [],
@@ -439,19 +237,15 @@ export const markdownStringPlugin: Plugins =
               renderIntlayerNode({
                 value: node,
                 component: resolveMarkdownRenderer(),
+                // Passed as the renderer's `components` prop, as in React
                 props: {
                   ...rest,
                   value: node,
-                  ...components,
+                  components,
                 },
                 additionalProps: {
                   use: render,
-                  toString: () =>
-                    _compile?.(
-                      node,
-                      { runtime: _svelteHtmlRuntime, components: components },
-                      {}
-                    ) ?? node,
+                  toString: () => compileMarkdown(node, { components }),
                 },
               }),
               'metadata',
@@ -534,7 +328,7 @@ export const htmlPlugin: Plugins =
               component:
                 process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
                 editor.enabled
-                  ? (_HTMLWithSelector ?? HTMLRenderer)
+                  ? HTMLWithSelector
                   : HTMLRenderer,
               props: {
                 ...props,
@@ -557,47 +351,11 @@ export interface IInterpreterPluginSvelte<T, S, L extends LocalesValues> {
   svelteHtml: HTMLPluginCond<T>;
 }
 
-const pluginsCache = new Map<string, Plugins[]>();
-
 /**
  * Get the plugins array for Svelte content transformation.
  * This function is used by both getIntlayer and getDictionary to ensure consistent plugin configuration.
  */
-export const getPlugins = (
-  locale?: LocalesValues,
-  fallback: boolean = true
-): Plugins[] => {
-  const currentLocale = resolveInterpreterLocale(locale);
-  const cacheKey = `${currentLocale}_${fallback}`;
-
-  if (pluginsCache.has(cacheKey)) {
-    return pluginsCache.get(cacheKey)!;
-  }
-
-  const plugins = [
-    // First: most nodes are plain strings, which every other plugin rejects
-    intlayerNodePlugins,
-    translationPlugin(
-      currentLocale,
-      fallback ? internationalization.defaultLocale : undefined
-    ),
-    enumerationPlugin,
-    pluralPlugin(currentLocale),
-    conditionPlugin,
-    nestedPlugin(currentLocale),
-    filePlugin,
-    genderPlugin,
-    selectPlugin,
-    svelteNodePlugins,
-    insertionPlugin,
-    markdownPlugin,
-    htmlPlugin,
-  ] as Plugins[];
-
-  // Plugins disabled at build time never match: skip them on every node
-  const enabledPlugins = plugins.filter((plugin) => plugin !== fallbackPlugin);
-
-  pluginsCache.set(cacheKey, enabledPlugins);
-
-  return enabledPlugins;
-};
+export const getPlugins = /* @__PURE__ */ createPluginsGetter(
+  intlayerNodePlugins,
+  [insertionPlugin, markdownPlugin, htmlPlugin]
+);

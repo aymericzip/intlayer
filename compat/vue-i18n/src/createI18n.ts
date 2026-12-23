@@ -19,6 +19,7 @@ import {
   type ComposerOptions,
   createComposer,
   getAvailableLocales,
+  provideLocalComposer,
 } from './composer';
 import type { LooseComposer, TypedComposer } from './typedComposer';
 import { vTDirective } from './vTDirective';
@@ -190,7 +191,7 @@ export const useI18n = ((
     },
   });
 
-  return createComposer({
+  const composer = createComposer({
     locale: localeRef,
     availableLocales: availableLocales as string[],
     namespace: options?.namespace,
@@ -200,4 +201,9 @@ export const useI18n = ((
       ...(options as ComposerOptions | undefined),
     },
   });
+
+  // Without local options, upstream's components format with the global one
+  if (isLocal) provideLocalComposer(composer);
+
+  return composer;
 }) as UseI18n;

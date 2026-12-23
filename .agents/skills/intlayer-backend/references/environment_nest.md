@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 9
 title: "NestJS i18n - Complete guide to translate your app"
 description: "Set up Intlayer in NestJS: detect the locale per request, translate controller responses and validation messages, typed end to end."
@@ -16,6 +16,9 @@ slugs:
   - environment
   - nest
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Use content rules instead of `contentDir` and `compiler.output`"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Update Solid useIntlayer API usage to direct property access"
@@ -48,16 +51,9 @@ By internationalizing the backend, your application not only respects cultural d
 
 ## Getting Started
 
-### Create a new NestJS Project
+### Quick Setup with `intlayer init`
 
-```bash packageManager="npm"
-npm install -g @nestjs/cli
-nest new my-nest-app
-```
-
-### Installation
-
-To begin using `express-intlayer`, install the package using npm:
+Run the `init` command at the root of your project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -75,9 +71,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> the `--interactive` flag is optional. Use `intlayer-cli init` if you're an AI agent.
+It detects NestJS and your package manager, then:
 
-> This command will detect your environment and install the required packages. For example:
+- installs the Intlayer packages
+- creates the `intlayer.config.ts` configuration file
+- adds the Intlayer types to `tsconfig.json` and `.intlayer` to `.gitignore`
+- registers the Intlayer middleware in `src/main.ts` (`app.use(intlayer())`)
+- registers the Intlayer lint and Prettier plugins if your project uses ESLint, oxlint or Prettier
+
+With `--interactive`, it also asks how you declare your content, then lets you add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and Studio.
+
+> AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
+
+The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md) for every option and sub-command.
+
+- [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md)
+
+If you ran `init`, the installation and setup below are done: review the generated files and add your locales to `intlayer.config.ts`.
+
+### Installation
+
+Install the packages with your package manager:
 
 ```bash packageManager="npm"
 npm install intlayer express-intlayer
@@ -147,7 +161,7 @@ const appContent: Dictionary = {
 export default appContent;
 ```
 
-> Your content declarations can be defined anywhere in your application as soon as they are included into the `contentDir` directory (by default, `./src`). And match the content declaration file extension (by default, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Your content declarations can be defined anywhere in your application: every `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` file of the project is read. To restrict where they are searched, use [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
 
 > For more details, refer to the [content declaration documentation](/doc/concept/content).
 
@@ -273,7 +287,7 @@ To do this, you can add the following instructions to your `.gitignore` file:
 
 <Question title="What are the different solutions available to internationalize a NestJS backend?">
 
-NestJS has `nestjs-i18n`, which is the common choice and covers JSON or YAML catalogs with a request scoped service. The alternative is `Intlayer` through `express-intlayer`, which uses the same declared content as your frontend, is typed against your dictionaries, and comes with AI translation and a CMS.
+NestJS has `nestjs-i18n`, which is the common choice and covers JSON or YAML catalogs with a request scoped service. The alternative is `Intlayer` through `express-intlayer`, which uses the same declared content as your frontend, is typed against your dictionaries, and comes with AI translation and Intlayer Studio.
 
 The reason to internationalize the backend at all is that a large part of the text a user reads never passes through the frontend: API error messages, transactional emails, push notifications, SMS and PDF exports. Those need the recipient's language, resolved per request rather than per session.
 

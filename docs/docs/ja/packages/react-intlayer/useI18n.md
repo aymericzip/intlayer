@@ -172,7 +172,7 @@ const ServerComponentExample = () => {
 
 ```html
 <!-- アクセシビリティ属性（例：aria-label）には、純粋な文字列が必要なため .value を使用します -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## 追加リソース

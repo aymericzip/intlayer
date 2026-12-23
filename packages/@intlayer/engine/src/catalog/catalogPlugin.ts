@@ -8,18 +8,15 @@ import { getSiblingFilePath } from '../contentRules/contentLocation';
 import { resolveContentRules } from '../contentRules/resolveContentRules';
 import { isEmptyContent } from '../utils/isEmptyContent';
 import { getCatalogFile } from './listCatalogFiles';
-import { loadCatalogDictionaries } from './loadCatalogDictionaries';
 import { type CatalogUpdate, updateCatalogFile } from './updateCatalogFile';
 
 /**
- * Reads the message files of the content rules, and writes back what the
- * other sources of their dictionaries changed (CMS, content declarations).
+ * Writes back to the message files of the content rules what the other sources
+ * of their dictionaries changed (CMS, content declarations). They are read as
+ * local content, see `getContentSourceLoaders`.
  */
 export const catalogPlugin: Plugin = {
   name: 'content-rules',
-
-  loadDictionaries: async ({ configuration }) =>
-    await loadCatalogDictionaries(configuration),
 
   afterBuild: async ({ dictionaries, configuration }) => {
     const rules = await resolveContentRules(configuration);

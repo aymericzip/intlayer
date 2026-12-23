@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "로딩 최적화 - 기다림 없이 동적 번역 렌더링하기"
 description: "Intlayer가 동적 사전을 미리 로드해 첫 로딩, 클라이언트 탐색, 로케일 전환 시 로딩 폴백 없이 텍스트를 표시하는 방법을 알아보세요."
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Svelte, Lit, vanilla, Solid 페이지가 하이드레이션 전에 사전을 기다리고, 컬렉션과 변형도 프리로드"
   - version: 9.10.0
     date: 2026-12-03
     changes: "TanStack Start, React Router, Nuxt, SolidStart에 서버가 알리는 청크 프리로드 추가"
@@ -179,6 +182,22 @@ const AboutPage = lazy(() =>
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte, Lit, vanilla, Solid는 첫 렌더링 전에 기다림.** React, Preact, Vue는 사전을 로드하는 동안 서버가 보낸 텍스트를 화면에 유지합니다. 다른 프레임워크에서는 텍스트가 사라지므로, 메인 파일은 HTML이 이미 요청한 첫 페이지 사전을 기다립니다.
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+이 대기에는 Vite의 기본 `build.target`이 지원하는 최상위 `await`를 사용합니다. 더 오래된 target(예: `es2020`)에서는 페이지가 바로 렌더링되고, 사전이 도착하면 텍스트가 채워집니다.
+
+**6. 컬렉션과 변형도 프리로드.** 각 항목에는 자체 청크가 있습니다. Svelte, Lit, vanilla, Solid 앱에서 Intlayer는 `useIntlayer("hero", { variant: "promo" })`처럼 코드에 지정된 항목을 프리로드합니다. `() => ({ variant })`처럼 선택자를 런타임에만 알 수 있으면 다음을 프리로드합니다.
+
+- `default` 변형이 있으면 그 변형
+- 없으면 최대 5개까지의 모든 변형
+- 컬렉션 항목은 프리로드하지 않음. 항목 하나 때문에 컬렉션 전체를 다운로드하지 않습니다
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ export const getRouter = () =>
 
 **클라이언트 탐색.** Nuxt와 SolidStart는 각 페이지를 `import()`로 로드하고 Intlayer가 이를 감싸므로, 사전이 준비된 뒤 페이지가 렌더링됩니다. React Router는 자체 런타임에서 라우트 모듈을 로드합니다. 사전은 라우트 모듈이 실행될 때 요청되므로 탐색에 라운드 트립이 한 번 추가됩니다. 그동안 React Router가 이전 페이지를 화면에 유지하므로 폴백은 표시되지 않습니다.
 
-> Astro는 클라이언트보다 서버를 먼저 빌드하므로 서버가 클라이언트 청크 이름을 알 수 없고, SvelteKit에는 아직 서버 측 알림 기능이 없습니다. 이들 페이지는 이전처럼 하이드레이션되며, 아일랜드나 페이지 코드가 실행된 뒤 사전을 다운로드합니다.
+> Astro는 클라이언트보다 서버를 먼저 빌드하므로 서버가 클라이언트 청크 이름을 알 수 없습니다. 페이지는 이전처럼 하이드레이션되며, 아일랜드 코드가 실행된 뒤 사전을 다운로드합니다. SvelteKit에는 아직 서버 측 알림 기능이 없지만, 페이지는 하이드레이션 전에 사전을 기다립니다. 왕복이 한 번 늘어나지만 텍스트는 화면에 유지됩니다.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ Next.js는 프리페치에서도 다음 페이지의 모듈을 기다린 뒤 페
 | **Next.js 14 및 15**(Turbopack)                          |   ➖   |      ❌       |         ❌          |         ❌          |
 
 - ➖: 해당 없음. Vite SPA에는 서버 렌더링이 없고, Astro 사이트는 전체 페이지 단위로 이동하며, Next.js는 자체적으로 청크를 묶습니다.
-- SvelteKit은 **Vite** 탭의 빌드 최적화를 받지만, 탐색과 하이드레이션은 아직 측정하지 않았습니다.
+- SvelteKit은 **Vite** 탭의 빌드 최적화를 받으며, 사전이 메모리에 준비되면 페이지가 하이드레이션됩니다. 걸리는 시간은 아직 측정하지 않았습니다.
 - **청크 프리로드**: 서버가 페이지의 사전 청크를 알리고, 브라우저가 페이지 JavaScript와 함께 다운로드합니다. **HTML 내 콘텐츠**: 서버가 콘텐츠 자체를 보내므로 브라우저는 요청을 전혀 보내지 않습니다.
 
 ## 측정 결과

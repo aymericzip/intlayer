@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: Documentação do pacote vite-intlayer
 description: Plugin Vite para o Intlayer, fornecendo aliases de dicionário e watchers.
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Remoção de `CompatCallerConfig`, que o vite-intlayer não exporta"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Remoção dos exports obsoletos"
@@ -65,9 +68,8 @@ import "vite-intlayer";
 
 ### Tipos
 
-| Exportação                   | Descrição                                                                                                       |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `IntlayerPluginOptions`      | Opções aceitas por `intlayer()`. Estende `GetConfigurationOptions` com `compatCallers` e `proxy`.               |
-| `IntlayerProxyPluginOptions` | Opções aceitas por `intlayerProxy()` e `createIntlayerProxyHandler()`. Inclui `ignore` e `configOptions`.       |
-| `IntlayerCompilerOptions`    | Opções aceitas por `intlayerCompiler()`. Inclui `configOptions` e `compilerConfig`.                             |
-| `CompatCallerConfig`         | Re-exportação de `@intlayer/babel`. Descreve um padrão de chamador compat-adapter para análise de uso de campo. |
+| Exportação                   | Descrição                                                                                                 |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `IntlayerPluginOptions`      | Opções aceitas por `intlayer()`. Estende `GetConfigurationOptions` com `compatCallers` e `proxy`.         |
+| `IntlayerProxyPluginOptions` | Opções aceitas por `intlayerProxy()` e `createIntlayerProxyHandler()`. Inclui `ignore` e `configOptions`. |
+| `IntlayerCompilerOptions`    | Opções aceitas por `intlayerCompiler()`. Inclui `configOptions` e `compilerConfig`.                       |

@@ -1,29 +1,16 @@
 import type { APIRoute } from 'astro';
-import { generateSitemap, type SitemapUrlEntry } from 'intlayer';
+import { generateSitemap } from 'intlayer';
+import { SITE_URL } from '../utils/siteUrl';
 
-const pathList: SitemapUrlEntry[] = [
-  { path: '/', changefreq: 'daily', priority: 1.0 },
-  { path: '/lit', changefreq: 'monthly', priority: 0.7 },
-  { path: '/preact', changefreq: 'monthly', priority: 0.7 },
-  { path: '/react', changefreq: 'monthly', priority: 0.7 },
-  { path: '/solid', changefreq: 'monthly', priority: 0.7 },
-  { path: '/svelte', changefreq: 'monthly', priority: 0.7 },
-  { path: '/vanilla', changefreq: 'monthly', priority: 0.7 },
-  { path: '/vue', changefreq: 'monthly', priority: 0.7 },
-];
-
-export const GET: APIRoute = async ({ site }) => {
-  const SITE_URL = (
-    import.meta.env.SITE ??
-    site?.href ??
-    'http://localhost:4321'
-  ).replace(/\/$/, '');
-
-  const xmlOutput = generateSitemap(pathList, { siteUrl: SITE_URL });
-
-  return new Response(xmlOutput, {
-    headers: {
-      'Content-Type': 'application/xml',
-    },
-  });
-};
+/**
+ * `sitemap.xml`, written to `dist` at build time: one entry per locale URL,
+ * each with its `hreflang` alternates and `x-default`.
+ */
+export const GET: APIRoute = () =>
+  new Response(
+    generateSitemap([{ path: '/', changefreq: 'monthly', priority: 1 }], {
+      siteUrl: SITE_URL,
+      entryPerLocale: true,
+    }),
+    { headers: { 'Content-Type': 'application/xml' } }
+  );

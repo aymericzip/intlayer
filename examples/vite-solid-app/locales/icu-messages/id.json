@@ -1,0 +1,4 @@
+{
+  "greeting": "Halo {name}, selamat datang kembali!",
+  "inbox": "{count, plural, other {Anda punya # pesan baru}}"
+}

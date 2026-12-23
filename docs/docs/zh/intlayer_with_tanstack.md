@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "TanStack Start i18n - 翻译你的应用的完整指南"
 description: "在 TanStack Start 中配置 Intlayer：路由中的语言参数、兼容 SSR 的翻译内容、本地化 head 元数据、hreflang 与站点地图。"
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-templ
 applicationShowcase: https://intlayer-tanstack-start-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "对未知前缀和路径返回真实的 404 状态码"
   - version: 10.0.0
     date: 2026-12-19
     changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
@@ -341,7 +344,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 import { type ReactNode } from "react";
 import { IntlayerProvider } from "react-intlayer";
 
@@ -368,7 +371,8 @@ export const Route = createRootRouteWithContext<{}>()({
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -390,22 +394,15 @@ function RootDocument({ children }: { children: ReactNode }) {
 创建一个处理语言前缀并执行验证的布局。
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // 验证语言前缀
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // 不是已声明的语言（`/xx`、`/concept`）：直接返回 404，不进行重定向
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -743,7 +740,8 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -976,7 +974,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 在 TanStack Router 中，处理带本地化路由的 404 页面需要采用多层方法：
 
 1. **专用 404 路由**：用于显示 404 UI 的特定路由
-2. **路由级验证**：验证 locale 前缀并将无效的前缀重定向到 404
+2. **路由级验证**：验证语言前缀，并对未知前缀返回 404
 3. **捕获所有路由**：捕获 locale 段内任何不匹配的路径
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -988,7 +986,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// 单独导出以便在 notFoundComponent 和捕获所有路由中重复使用
+// 单独导出，以便 `route.tsx` 将其用作 `notFoundComponent`
 export function NotFoundComponent() {
   return (
     <div>
@@ -999,7 +997,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -1007,18 +1005,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // beforeLoad 在路由渲染前运行（在服务器和客户端上）
   // 这是验证 locale 前缀的理想位置
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix 检查 locale 是否根据你的 intlayer 配置有效
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // 无效的 locale 前缀 - 重定向到 404 页面并使用有效的 locale 前缀
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // 不是已声明的语言（`/xx`、`/concept`）：直接返回 404，不进行重定向
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // notFoundComponent 在子路由不存在时调用
@@ -1028,16 +1018,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/react-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 
 // $ (splat/catch-all) 路由匹配任何不匹配其他路由的路径
 // 例如：/en/some/deeply/nested/invalid/path
 // 这确保 locale 内所有不匹配的路径都显示 404 页面
 // 没有这个，不匹配的深层路径可能显示空白页面或错误
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // `notFound()` 会渲染布局的 `notFoundComponent` 并发送 404 状态码
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 

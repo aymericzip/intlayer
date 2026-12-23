@@ -1,5 +1,5 @@
 import type { RenameId } from '@utils/mongoDB/types';
-import type { Document, Model, ObjectIdToString, Types } from 'mongoose';
+import type { Document, ObjectIdToString, Types } from 'mongoose';
 
 export interface Asset extends Document {
   id: Types.ObjectId;
@@ -28,5 +28,4 @@ export interface Asset extends Document {
 export type AssetAPI = ObjectIdToString<Asset>;
 
 export type AssetSchema = RenameId<Asset>;
-export type AssetModelType = Model<Asset>;
 export type AssetDocument = Document<unknown, {}, Asset> & Asset;

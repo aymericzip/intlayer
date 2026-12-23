@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: Tài liệu gói vite-intlayer
 description: Plugin Vite cho Intlayer, cung cấp bí danh từ điển và watchers.
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Bỏ `CompatCallerConfig`, vite-intlayer không export nó"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Xóa các export đã lỗi thời"
@@ -70,4 +73,3 @@ import "vite-intlayer";
 | `IntlayerPluginOptions`      | Các tùy chọn được chấp nhận bởi `intlayer()`. Extends `GetConfigurationOptions` với `compatCallers` và `proxy`.           |
 | `IntlayerProxyPluginOptions` | Các tùy chọn được chấp nhận bởi `intlayerProxy()` và `createIntlayerProxyHandler()`. Bao gồm `ignore` và `configOptions`. |
 | `IntlayerCompilerOptions`    | Các tùy chọn được chấp nhận bởi `intlayerCompiler()`. Bao gồm `configOptions` và `compilerConfig`.                        |
-| `CompatCallerConfig`         | Re-export từ `@intlayer/babel`. Mô tả một compat-adapter caller pattern cho field-usage analysis.                         |

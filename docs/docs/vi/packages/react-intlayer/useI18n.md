@@ -173,7 +173,7 @@ Khi bản địa hóa các thuộc tính, truy cập giá trị dịch một cá
 
 ```html
 <!-- Đối với các thuộc tính hỗ trợ truy cập (ví dụ: aria-label), sử dụng .value vì yêu cầu chuỗi thuần túy -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## Tài nguyên Bổ sung

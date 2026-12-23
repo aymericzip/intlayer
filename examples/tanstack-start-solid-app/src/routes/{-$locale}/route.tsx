@@ -1,26 +1,29 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/solid-router';
+import { createFileRoute, notFound, Outlet } from '@tanstack/solid-router';
 import { validatePrefix } from 'intlayer';
-import { NotFoundComponent } from './404';
+import { MarkdownProvider } from 'solid-intlayer/markdown';
+import type { Component } from 'solid-js';
+import { Callout } from '../../components/markdown/Callout';
+import { renderMarkdown } from '../../components/markdown/renderMarkdown';
+import { NotFoundComponent } from '../../components/NotFoundComponent';
 
+/** Components available to every Markdown node of the app (MDX). */
+const LocaleLayout: Component = () => (
+  <MarkdownProvider renderMarkdown={renderMarkdown} components={{ Callout }}>
+    <Outlet />
+  </MarkdownProvider>
+);
+
+/**
+ * One optional segment serves every locale: `/` for English (the default
+ * locale has no prefix), `/fr`, `/he-IL`… for the others.
+ */
 export const Route = createFileRoute('/{-$locale}')({
-  // beforeLoad runs before the route renders (on both server and client)
-  // It's the ideal place to validate the locale prefix
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix checks if the locale is valid according to your intlayer config
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // Invalid locale prefix - redirect to the 404 page with a valid locale prefix
-      throw redirect({
-        to: '/{-$locale}/404',
-        params: { locale: localePrefix },
-      });
-    }
+    // `/unknown` is not a locale prefix: answer 404 in place, without a redirect
+    if (localePrefix !== params.locale) throw notFound();
   },
-  component: Outlet,
-  // notFoundComponent is called when a child route doesn't exist
-  // e.g., /en/non-existent-page triggers this within the /en layout
+  component: LocaleLayout,
   notFoundComponent: NotFoundComponent,
 });

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -102,5 +103,44 @@ describe('writeContentDeclaration (JSON)', () => {
 
     expect(await readFile(filePath, 'utf-8')).toBe(contentBefore);
     expect(after.mtimeMs).toBe(before.mtimeMs);
+  });
+});
+
+describe('writeContentDeclaration (Markdown, YAML)', () => {
+  it('only formats the file when it is asked to', async () => {
+    const baseDir = await mkdtemp(join(tmpdir(), 'intlayer-write-format-'));
+    const configuration = {
+      system: { baseDir, unmergedDictionariesDir: join(baseDir, 'unmerged') },
+      internationalization: { locales: ['en'], defaultLocale: 'en' },
+      content: { rules: [] },
+      build: { formatCommand: 'cp "{{file}}" "{{file}}.formatted"' },
+    } as unknown as IntlayerConfig;
+
+    try {
+      for (const filePath of ['page.content.md', 'page.content.yaml']) {
+        const dictionary = {
+          key: 'page',
+          content: filePath.endsWith('.md') ? '# Title' : { title: 'Title' },
+          filePath,
+        } as unknown as Dictionary;
+        const formattedPath = join(baseDir, `${filePath}.formatted`);
+        const write = (skipFormat: boolean) =>
+          writeContentDeclaration(dictionary, configuration, {
+            skipFormat,
+            unmergedDictionaries: {},
+          });
+
+        await write(true);
+        expect(await readFile(join(baseDir, filePath), 'utf-8')).toContain(
+          'key: page'
+        );
+        expect(existsSync(formattedPath)).toBe(false);
+
+        await write(false);
+        expect(existsSync(formattedPath)).toBe(true);
+      }
+    } finally {
+      await rm(baseDir, { recursive: true, force: true });
+    }
   });
 });

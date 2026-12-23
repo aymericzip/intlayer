@@ -1,12 +1,8 @@
 import * as recast from 'recast';
-import { babelTsParser } from '../../../utils/babelParser';
 import { ensureNamedImport, firstInsertIndex } from '../../utils/astImports';
+import { parseTsx } from '../setupFiles';
 
 const { builders: b } = recast.types;
-
-/** babel-ts parser handles TypeScript *and* JSX (the `typescript` parser does not). */
-const parseTsx = (code: string): any =>
-  recast.parse(code, { parser: babelTsParser });
 
 /** Result of a source transform. `code` is unchanged for any non-`wrapped` status. */
 export type TransformResult = {

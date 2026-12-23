@@ -6,6 +6,7 @@ import type { RecordOperationContext } from './databaseRecord.service';
 import { getTestTableContext } from './databaseTestFixtures';
 import type { TranslationScope } from './databaseTranslation.service';
 import { getAutoFillTarget } from './recordData';
+import type { RecordStore } from './recordStore';
 import { getRecordTranslationTargets } from './recordTranslationTargets';
 import { runRecordTranslationJob } from './recordTranslationWorker';
 
@@ -94,11 +95,16 @@ const createPost = (
 
 /** Operation context over records kept in memory. */
 const createOperationContext = (
-  records: RecordDocument[]
-): RecordOperationContext =>
-  ({
+  records: RecordDocument[],
+  storeOverrides: Partial<RecordStore> = {}
+): RecordOperationContext => {
+  const operationContext = {
     store: {
       scope,
+      withTransaction: async (
+        work: (transactionStore: RecordStore) => Promise<unknown>
+      ) => work(operationContext.store),
+      replaceUniqueKeys: async () => undefined,
       iterateRecords: async function* () {
         yield* records;
       },
@@ -125,11 +131,15 @@ const createOperationContext = (
 
         return true;
       },
+      ...storeOverrides,
     },
     getTable: async () => getTestTableContext('post'),
     actor: { kind: 'user', id: 'user-1' },
     storageLimitBytes: null,
-  }) as unknown as RecordOperationContext;
+  } as unknown as RecordOperationContext;
+
+  return operationContext;
+};
 
 /** Translation scope of the `title` field of `post`. */
 const createTranslationScope = (locales: Locale[]): TranslationScope => ({
@@ -140,10 +150,14 @@ const createTranslationScope = (locales: Locale[]): TranslationScope => ({
 });
 
 /** Runs a job over records. */
-const runJob = (records: RecordDocument[], locales: Locale[]) =>
+const runJob = (
+  records: RecordDocument[],
+  locales: Locale[],
+  storeOverrides?: Partial<RecordStore>
+) =>
   runRecordTranslationJob({
     jobId: new Types.ObjectId(),
-    operationContext: createOperationContext(records),
+    operationContext: createOperationContext(records, storeOverrides),
     translationScope: createTranslationScope(locales),
     overwriteManual: false,
     mode: 'complete',
@@ -269,6 +283,46 @@ describe('runRecordTranslationJob', () => {
         ],
       })
     );
+  });
+
+  it('registers unique values, and fails only the locale holding a taken one', async () => {
+    const records = [createPost({ en: 'Hello' })];
+    const replaceUniqueKeys = vi.fn(async () => {
+      if (getAttempt() === 1) {
+        throw Object.assign(new Error('E11000'), { code: 11000 });
+      }
+    });
+    const getAttempt = () => replaceUniqueKeys.mock.calls.length;
+
+    await runJob(records, ['fr', 'es'] as Locale[], {
+      replaceUniqueKeys,
+      findUniqueConflict: async () => ({
+        ...scope,
+        table: 'post',
+        field: 'title',
+        locale: 'fr' as Locale,
+        value: '["fr:Hello"]',
+        recordId: new Types.ObjectId(),
+      }),
+    });
+
+    expect(replaceUniqueKeys).toHaveBeenCalledTimes(2);
+    expect(records[0]?.data.title).toEqual({ en: 'Hello', es: 'es:Hello' });
+    expect(records[0]?.translations.title?.fr).toMatchObject({
+      status: 'failed',
+      reason: 'UNIQUE_CONSTRAINT_FAILED',
+    });
+  });
+
+  it('keeps the schema state of a record', async () => {
+    const records = [
+      { ...createPost({ en: 'Hello' }), schemaValid: false, schemaVersion: 0 },
+    ];
+
+    await runJob(records, ['fr'] as Locale[]);
+
+    expect(records[0]).toMatchObject({ schemaValid: false, schemaVersion: 0 });
+    expect(records[0]?.data.title).toHaveProperty('fr');
   });
 
   it('stops when the job is cancelled', async () => {

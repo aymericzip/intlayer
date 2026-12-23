@@ -1,0 +1,50 @@
+---
+import { useLocale } from 'astro-intlayer';
+import { defaultLocale, getPathWithoutLocale } from 'intlayer';
+import { getPageUrl, toOpenGraphLocale } from '../../utils/seo';
+
+type Props = {
+  title: string;
+  description: string;
+};
+
+const { title, description } = Astro.props;
+const { locale, availableLocales } = useLocale();
+// `/fr/about` → `/about`: every alternate is built from the unlocalized path
+const pathname = getPathWithoutLocale(Astro.url.pathname);
+const pageUrl = getPageUrl(locale, pathname);
+---
+
+{/* Plain tags, one each: Astro renders the head as written, nothing dedupes them */}
+<link rel="canonical" href={pageUrl} />
+{
+  availableLocales.map((alternateLocale) => (
+    <link
+      rel="alternate"
+      hreflang={alternateLocale}
+      href={getPageUrl(alternateLocale, pathname)}
+    />
+  ))
+}
+<link
+  rel="alternate"
+  hreflang="x-default"
+  href={getPageUrl(defaultLocale, pathname)}
+/>
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Intlayer" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={pageUrl} />
+<meta property="og:locale" content={toOpenGraphLocale(locale)} />
+{
+  availableLocales
+    .filter((alternateLocale) => alternateLocale !== locale)
+    .map((alternateLocale) => (
+      <meta
+        property="og:locale:alternate"
+        content={toOpenGraphLocale(alternateLocale)}
+      />
+    ))
+}
+<meta name="twitter:card" content="summary" />

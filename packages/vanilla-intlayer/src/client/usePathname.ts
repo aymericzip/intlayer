@@ -1,7 +1,10 @@
-import { getPathWithoutLocale } from '@intlayer/core/localization';
+import {
+  getPathWithoutLocale,
+  stripBasePath,
+} from '@intlayer/core/localization';
 
 export type UsePathnameResult = {
-  /** Current pathname without the locale prefix. */
+  /** Current pathname without the base path nor the locale prefix. */
   pathname: string;
   /**
    * Subscribe to pathname changes triggered by browser navigation.
@@ -13,8 +16,8 @@ export type UsePathnameResult = {
 };
 
 /**
- * Returns the current pathname with the locale segment removed, plus a
- * `subscribe` function to react to browser navigation changes.
+ * Returns the current pathname with the `routing.basePath` and the locale
+ * segment removed, plus a `subscribe` function to react to browser navigation changes.
  *
  * Falls back to an empty string during server-side rendering.
  *
@@ -35,7 +38,7 @@ export type UsePathnameResult = {
 export const usePathname = (): UsePathnameResult => {
   const getPathname = (): string =>
     typeof window !== 'undefined'
-      ? getPathWithoutLocale(window.location.pathname)
+      ? getPathWithoutLocale(stripBasePath(window.location.pathname))
       : '';
 
   const subscribe = (callback: (pathname: string) => void): (() => void) => {

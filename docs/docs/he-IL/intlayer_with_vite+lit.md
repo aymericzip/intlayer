@@ -20,6 +20,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-lit-template
 applicationShowcase: https://intlayer-vite-lit-template.vercel.app
 history:
   - version: 10.0.0
+    date: 2026-12-22
+    changes: "קריאת התוכן באמצעות `useIntlayer(key).observe(this)`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
@@ -405,7 +408,7 @@ export class MyElement extends LitElement {
 
   // useIntlayer רושם את עצמו כ-ReactiveController.
   // הרכיב מתרנדר מחדש אוטומטית כאשר השפה משתנה.
-  private content = useIntlayer(this, "app");
+  private content = useIntlayer("app").observe(this);
 
   override render() {
     const { content } = this;
@@ -507,7 +510,7 @@ import { compileMarkdown } from "lit-intlayer/markdown";
 
 @customElement("my-element")
 export class MyElement extends LitElement {
-  private content = useIntlayer(this, "app");
+  private content = useIntlayer("app").observe(this);
 
   override render() {
     return html`

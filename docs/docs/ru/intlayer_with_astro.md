@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Astro: локализованные маршруты, переведённые страницы .astro и острова, теги hreflang и многоязычная карта сайта."
@@ -368,6 +368,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` также предоставляет доступ к `locale`, `defaultLocale` и `availableLocales` в ваших собственных middleware и эндпоинтах. Передайте локаль или селектор вторым аргументом (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`), чтобы переопределить локаль запроса для одного вызова.
+>
+> Узлы контента отображаются как текст в шаблонах `.astro`, в том числе при включённом визуальном редакторе, поэтому `{title}` работает в `<title>` и на странице. Используйте `.value` там, где prop имеет тип `string`, например `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="Локализованная маршрутизация">

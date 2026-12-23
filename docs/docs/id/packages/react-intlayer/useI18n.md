@@ -173,7 +173,7 @@ Saat melokalisasi atribut, akses nilai terjemahan dengan tepat:
 
 ```html
 <!-- Untuk atribut aksesibilitas (misalnya, aria-label), gunakan .value karena diperlukan string murni -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## Sumber Daya Tambahan

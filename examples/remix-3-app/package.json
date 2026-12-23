@@ -4,20 +4,37 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "intlayer build",
-    "dev": "intlayer watch --with 'bun run --watch src/server.ts'",
+    "build": "intlayer build && bun run build:css && bun check",
+    "build:css": "tailwindcss --input src/styles/app.css --output public/styles.css --minify",
+    "dev": "intlayer watch --with 'bun run dev:css' --with 'NODE_ENV=development bun --watch src/server.ts'",
+    "dev:css": "tailwindcss --input src/styles/app.css --output public/styles.css --watch",
+    "start": "NODE_ENV=production bun src/server.ts",
+    "start:live": "intlayer live 3207:4207 --with 'PORT=4207 bun run start'",
+    "typecheck": "bun check",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts",
     "i18n:fill": "intlayer fill",
-    "i18n:test": "intlayer test",
-    "start": "bun run src/server.ts"
+    "i18n:test": "intlayer test"
   },
   "dependencies": {
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/core": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/i18next": "workspace:*",
+    "@intlayer/types": "workspace:*",
+    "i18next": "27.2.15",
     "intlayer": "workspace:*",
-    "remix": "^3.3.0",
-    "remix-intlayer": "workspace:*"
+    "remix": "3.5.0",
+    "remix-intlayer": "workspace:*",
+    "shiki": "4.6.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@intlayer/ai": "workspace:*",
+    "@tailwindcss/cli": "4.3.5",
+    "@types/bun": "1.5.0",
     "@types/node": "^26",
-    "@utils/ts-config": "workspace:*",
+    "tailwindcss": "4.3.5",
     "typescript": "7.1.2"
   }
 }

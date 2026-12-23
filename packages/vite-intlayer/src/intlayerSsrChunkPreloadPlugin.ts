@@ -86,7 +86,7 @@ export const readsDynamicDictionary = (
  * Reads a literal of a generated entry point: strings and arrays as they are,
  * objects key by key, and a loader as the specifier it imports.
  */
-const readEntryValue = (node: unknown): unknown => {
+export const readEntryValue = (node: unknown): unknown => {
   if (!isEstreeNode(node)) return undefined;
 
   if (node.type === 'Literal') return node.value;

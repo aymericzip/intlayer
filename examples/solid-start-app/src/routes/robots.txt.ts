@@ -1,23 +1,8 @@
-import { getMultilingualUrls } from 'intlayer';
+import { SITE_URL } from '../utils/siteUrl';
 
-const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
-
-/**
- * `getMultilingualUrls` expands each sensitive path into every localized
- * spelling, so a `Disallow` rule cannot be bypassed through a locale prefix.
- */
-const disallowedPaths = ['/admin', '/private'].flatMap((path) =>
-  Object.values(getMultilingualUrls(path))
-);
-
-export const GET = () =>
+/** `/robots.txt`: lets every crawler in and gives the absolute sitemap URL. */
+export const GET = (): Response =>
   new Response(
-    [
-      'User-agent: *',
-      'Allow: /',
-      ...disallowedPaths.map((path) => `Disallow: ${path}`),
-      '',
-      `Sitemap: ${SITE_URL}/sitemap.xml`,
-    ].join('\n'),
+    `User-agent: *\nDisallow:\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
     { headers: { 'Content-Type': 'text/plain' } }
   );

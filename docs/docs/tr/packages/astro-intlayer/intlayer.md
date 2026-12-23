@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-22
 priority: 5
 title: intlayer Entegrasyon Dokümantasyonu | astro-intlayer
 description: astro.config.mjs dosyasında intlayer Astro entegrasyonunu nasıl yapılandıracağınızı ve kullanacağınızı öğrenin.
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Uyumluluk adaptörleri kurulduğunda `compatCallers` olmadan algılanır"
   - version: 9.12.0
     date: 2026-12-12
     changes: "`navigation` seçeneği eklendi"
@@ -55,9 +58,10 @@ import intlayer from "astro-intlayer";
 
 ## Seçenekler
 
-| Seçenek      | Tür                            | Varsayılan | Açıklama                                                                                                                                                                                                                                                                                                                                                         |
-| ------------ | ------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigation` | `boolean`, `NavigationAlias[]` | `false`    | `.astro` dosyalarınızın `<a>` öğelerini ve `navigate` (`astro:transitions/client`) fonksiyonunu yerelleştirir: Fransızca bir sayfada `<a href="/about">` `/fr/about` adresine gider. Başka bir dile giden link o dili `hreflang` ile belirtir. Yerelleştirilecek router'ları seçmek için `true` yerine `vite-intlayer/navigation` navigasyon alias'larını geçin. |
+| Seçenek         | Tür                            | Varsayılan | Açıklama                                                                                                                                                                                                                                                                                                                                                         |
+| --------------- | ------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation`    | `boolean`, `NavigationAlias[]` | `false`    | `.astro` dosyalarınızın `<a>` öğelerini ve `navigate` (`astro:transitions/client`) fonksiyonunu yerelleştirir: Fransızca bir sayfada `<a href="/about">` `/fr/about` adresine gider. Başka bir dile giden link o dili `hreflang` ile belirtir. Yerelleştirilecek router'ları seçmek için `true` yerine `vite-intlayer/navigation` navigasyon alias'larını geçin. |
+| `compatCallers` | `CallerDescriptor[]`           | `[]`       | Bir uyumluluk adaptörünü saran kendi wrapper'larınızın çağrı kalıpları. Kurulu adaptörlerinkiler (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) otomatik olarak algılanır.                                                                                                                                                                                   |
 
 ## Açıklama
 

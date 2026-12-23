@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun check && vite build",
+    "build": "intlayer build && bun check && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.ts",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
     "start": "bun intlayer live 3001:4173 --with 'vite preview --port 4173 --strictPort'",
@@ -14,12 +14,24 @@
     "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
+    "@intlayer/analytics": "workspace:*",
     "@intlayer/db": "workspace:*",
+    "@intlayer/lingui": "workspace:*",
+    "@intlayer/react-i18next": "workspace:*",
+    "@intlayer/react-intl": "workspace:*",
+    "@intlayer/use-intl": "workspace:*",
+    "@lingui/core": "6.13.0",
+    "@lingui/react": "6.13.0",
+    "i18next": "27.2.15",
     "intlayer": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-i18next": "18.0.4",
+    "react-intl": "13.0.0",
     "react-intlayer": "workspace:*",
     "react-router-dom": "7.18.8",
+    "shiki": "4.6.1",
+    "use-intl": "4.16.2",
     "zod": "4.6.7"
   },
   "devDependencies": {

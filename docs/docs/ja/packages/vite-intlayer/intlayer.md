@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayer Vite プラグイン ドキュメント | vite-intlayer
 description: vite-intlayer パッケージの intlayer プラグインの使い方を確認します
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "互換アダプターはインストールするだけで検出され、`compatCallers` は不要に"
   - version: 10.0.0
     date: 2026-12-21
     changes: "非推奨のエクスポートを削除"
@@ -58,7 +61,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 | オプション      | 型                              | デフォルト  | 説明                                                                                                                                                                                                                                                                                                     |
 | --------------- | ------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | compat-adapterパッケージ(例: `@intlayer/react-i18next`)用の追加呼び出しパターン。ビルド時にfield-usage analyserに渡されます。                                                                                                                                                                            |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`        | 互換アダプターを包む独自ラッパーの呼び出しパターン。インストール済みのアダプター（`@intlayer/react-i18next`, `@intlayer/vue-i18n` など）の分は自動的に検出されます。                                                                                                                                     |
 | `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | バンドルされたlocale-routingプロキシに転送されるオプション。`ignore`を使用して特定のパス(例: APIルート)をlocale routingから除外します。                                                                                                                                                                  |
 | `navigation`    | `NavigationAlias[]`             | `undefined` | import を変えずに、ルーターのリンクとナビゲーション関数をローカライズします。プリセット：`tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
@@ -90,21 +93,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### compat-adapter callers を使用する場合
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });

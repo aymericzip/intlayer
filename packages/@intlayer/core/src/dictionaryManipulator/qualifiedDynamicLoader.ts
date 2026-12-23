@@ -30,9 +30,12 @@ export { QUALIFIER_DYNAMIC_METADATA_KEY, QUALIFIER_DYNAMIC_TYPES_KEY };
 const METADATA_INDEX_CACHE_SEGMENT = '#metadata';
 
 /**
- * A lazily-imported per-locale dictionary chunk loader.
+ * A lazily-imported per-locale dictionary chunk loader. `loaded` holds its
+ * chunk once a preload settled, so a read returns it without waiting.
  */
-export type DynamicDictionaryLoader = () => Promise<Dictionary>;
+export type DynamicDictionaryLoader = (() => Promise<Dictionary>) & {
+  loaded?: Dictionary;
+};
 
 /**
  * Nested tree of per-entry values: one nesting level per declared dimension
@@ -231,6 +234,7 @@ export const collectQualifiedChunks = (
         ? `${key}.${locale}.${METADATA_INDEX_CACHE_SEGMENT}`
         : `${key}.${locale}.${segments.join(COMPOSITE_ID_SEPARATOR)}`,
       loader: leaf,
+      preloaded: leaf.loaded,
     })),
   };
 };

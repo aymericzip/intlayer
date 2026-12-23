@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vue i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-Vue: תוכן מוקלד לפי רכיב עם composables, בורר שפות וניתוב מותאם לשפות."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "תיעוד ה-`<Suspense>` בשורש ש-`importMode: 'dynamic'` דורש"
   - version: 10.0.0
     date: 2026-12-19
     changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
@@ -496,6 +499,22 @@ const countRef = ref(0);
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
+
+עם [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md), קומפוננטה ממתינה למילון שלה לפני הרינדור הראשון. הוסיפו `<Suspense>` בשורש האפליקציה, מעל כל הקומפוננטות שקוראות ל-`useIntlayer`. בלעדיו, ייתכן שהקומפוננטות האלה לא יתרנדרו:
+
+```vue fileName="src/App.vue"
+<script setup lang="ts">
+import HelloWord from "./HelloWord.vue";
+</script>
+
+<template>
+  <Suspense>
+    <HelloWord msg="Vite + Vue" />
+  </Suspense>
+</template>
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
 
 #### גישה לתוכן ב-Intlayer
 

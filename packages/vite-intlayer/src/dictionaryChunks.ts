@@ -8,6 +8,8 @@ import type {
   QualifiedLeafMap,
   QualifiedLeafTree,
 } from '@intlayer/core/dictionaryManipulator';
+import type { DictionarySelector } from '@intlayer/types/dictionary';
+import type { LocalesValues } from '@intlayer/types/module_augmentation';
 
 /** Specifier application modules import the preload runtime from. */
 export const DICTIONARY_PRELOAD_RUNTIME_ID = 'virtual:intlayer/await-preloads';
@@ -25,6 +27,19 @@ export type BundleChunk = {
   /** Module a facade chunk re-exports, for a dynamically imported module. */
   facadeModuleId?: string | null;
 };
+
+/** A collection or variant read a module preloads as it evaluates. */
+export type PreloadedRead = {
+  key: string;
+  /** Locale or selector of the call site, when it is known at build time. */
+  localeOrSelector?: LocalesValues | DictionarySelector;
+};
+
+/** Preloaded reads of each module, by module id. */
+export type PreloadedReadsByModule = ReadonlyMap<
+  string,
+  readonly PreloadedRead[]
+>;
 
 /** Chunk file names per locale. */
 export type DictionaryChunksByLocale = Record<string, string[]>;

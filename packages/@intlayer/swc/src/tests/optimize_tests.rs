@@ -181,6 +181,34 @@ fn dictionaries_entry_is_emptied() {
 }
 
 #[test]
+fn dictionaries_entry_keeps_only_registry_keys() {
+    let mut cfg = get_config("static");
+    cfg.registry_dictionary_keys = Some(vec!["home".to_string()]);
+
+    assert_transform(
+        |_| TestFolder {
+            cfg: cfg.clone(),
+            filename: "/app/.intlayer/dictionaries.mjs".to_string(),
+        },
+        r#"
+        import _home from "./dictionaries/home.json";
+        import _about from "./dictionaries/about.json";
+        const dictionaries = { "home": _home, "about": _about };
+        const getDictionaries = () => dictionaries;
+        export { getDictionaries };
+        export default dictionaries;
+        "#,
+        r#"
+        import _home from "./dictionaries/home.json";
+        const dictionaries = { "home": _home };
+        const getDictionaries = () => dictionaries;
+        export { getDictionaries };
+        export default dictionaries;
+        "#,
+    );
+}
+
+#[test]
 fn unmerged_dictionaries_entry_is_left_untouched() {
     let mut cfg = get_config("static");
     cfg.replace_dictionary_entry = Some(true);
@@ -541,6 +569,88 @@ fn awaited_use_intlayer_is_not_an_async_read() {
         import _FsHhNfuhm85 from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };
         import { useDictionary as useIntlayer } from "react-intlayer";
         const t = await useIntlayer(_FsHhNfuhm85);
+        "#,
+    );
+}
+
+#[test]
+fn use_intlayer_in_an_async_server_component_is_awaited() {
+    // React cannot resume an async component that suspends.
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("dynamic"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useIntlayer } from "next-intlayer";
+        const Page = async ({ params }) => {
+            const { locale } = await params;
+            const title = useIntlayer("about", locale).title;
+            return title;
+        };
+        const Panel = () => useIntlayer("about");
+        "#,
+        r#"
+        import _5sczV2UpZbQ_dyn from "../.intlayer/dynamic_dictionaries/about.mjs";
+        import { awaitDictionary as _awaitDictionary } from "next-intlayer";
+        import { useDictionaryDynamic as useIntlayer } from "next-intlayer";
+        const Page = async ({ params }) => {
+            const { locale } = await params;
+            const title = (await _awaitDictionary(_5sczV2UpZbQ_dyn, "about", locale)).title;
+            return title;
+        };
+        const Panel = () => useIntlayer(_5sczV2UpZbQ_dyn, "about");
+        "#,
+    );
+}
+
+#[test]
+fn use_intlayer_in_an_async_server_component_is_awaited_in_static_mode() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("static"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useIntlayer } from "next-intlayer/server";
+        const Page = async () => useIntlayer("about");
+        "#,
+        r#"
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
+        import { awaitDictionary as _awaitDictionary } from "next-intlayer/server";
+        import { useDictionary as useIntlayer } from "next-intlayer/server";
+        const Page = async () => await _awaitDictionary(_5sczV2UpZbQ, "about");
+        "#,
+    );
+}
+
+#[test]
+fn use_intlayer_outside_an_async_server_component_body_is_not_awaited() {
+    // Nested callbacks, parameter defaults and class members cannot await, and
+    // the components of the other packages are never async.
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("static"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useIntlayer } from "next-intlayer";
+        import { useIntlayer as useVueIntlayer } from "vue-intlayer";
+        const Page = async (content = useIntlayer("about")) => {
+            const Nested = () => useIntlayer("about");
+            class Reader { content = useIntlayer("about"); }
+            useVueIntlayer("about");
+        };
+        "#,
+        r#"
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
+        import { useDictionary as useIntlayer } from "next-intlayer";
+        import { useDictionary as useVueIntlayer } from "vue-intlayer";
+        const Page = async (content = useIntlayer(_5sczV2UpZbQ)) => {
+            const Nested = () => useIntlayer(_5sczV2UpZbQ);
+            class Reader { content = useIntlayer(_5sczV2UpZbQ); }
+            useVueIntlayer(_5sczV2UpZbQ);
+        };
         "#,
     );
 }

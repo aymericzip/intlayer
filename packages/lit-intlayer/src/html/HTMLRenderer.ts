@@ -1,6 +1,7 @@
 import { html, LitElement, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { type RenderHTMLOptions, useHTML } from './installIntlayerHTML';
+import { renderHTMLContentToString } from './renderHTMLContent';
 import type { HTMLComponents } from './types';
 
 export type RenderHTMLProps = {
@@ -8,13 +9,17 @@ export type RenderHTMLProps = {
 };
 
 /**
- * Renders an HTML string directly, without a global provider.
- * Returns the raw string; pass to `unsafeHTML()` in a Lit template.
+ * Renders an HTML string with the given components (returning HTML strings),
+ * without a global provider. Pass the result to `unsafeHTML()` in a Lit
+ * template.
  */
 export const renderHTML = (
   content: string,
-  _props: RenderHTMLProps = {}
-): string => content;
+  { components }: RenderHTMLProps = {}
+): string =>
+  components && Object.keys(components).length
+    ? renderHTMLContentToString(content, components)
+    : content;
 
 /**
  * Returns a render function that uses the global provider's configuration
@@ -47,10 +52,16 @@ export class HTMLRenderer extends LitElement {
     components: { attribute: false },
   };
 
+  // `declare`: a class field would shadow the reactive accessor of Lit
   /** The HTML string to render. */
-  content = '';
+  declare content: string;
   /** Optional component overrides for HTML tags. */
-  components?: HTMLComponents<'permissive', {}>;
+  declare components?: HTMLComponents<'permissive', {}>;
+
+  constructor() {
+    super();
+    this.content = '';
+  }
 
   /** Render into light DOM so host-page CSS can style the output. */
   override createRenderRoot() {

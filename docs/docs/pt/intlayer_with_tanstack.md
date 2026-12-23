@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "TanStack Start i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no TanStack Start: parâmetro de locale nas rotas, conteúdo traduzido compatível com SSR, metadados head localizados, hreflang e sitemap."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-templ
 applicationShowcase: https://intlayer-tanstack-start-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Responder com um status 404 real a prefixos e caminhos desconhecidos"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Usar regras de conteúdo em vez de `contentDir` e `compiler.output`"
@@ -341,7 +344,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 import { type ReactNode } from "react";
 import { IntlayerProvider } from "react-intlayer";
 
@@ -368,7 +371,8 @@ export const Route = createRootRouteWithContext<{}>()({
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -390,22 +394,15 @@ function RootDocument({ children }: { children: ReactNode }) {
 Crie um layout que lide com o prefixo de locale e realize a validação.
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // Validar o prefixo de locale
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // Não é um locale declarado (`/xx`, `/concept`): responder 404 no local, sem redirecionamento
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -740,7 +737,8 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -973,7 +971,7 @@ Quando um usuário visita uma página inexistente, você pode exibir uma página
 No TanStack Router, lidar com páginas 404 com rotas localizadas requer uma abordagem multicamadas:
 
 1. **Rota 404 dedicada**: Uma rota específica para exibir a interface 404
-2. **Validação no nível da rota**: Valida os prefixos de locale e redireciona os inválidos para 404
+2. **Validação no nível da rota**: Valida os prefixos de locale e responde 404 para os desconhecidos
 3. **Rota catch-all**: Captura todos os caminhos não correspondentes dentro do segmento de locale
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -985,7 +983,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// Exportado separadamente para que possa ser reutilizado em notFoundComponent e rotas catch-all
+// Exportado separadamente para que `route.tsx` possa usá-lo como `notFoundComponent`
 export function NotFoundComponent() {
   return (
     <div>
@@ -996,7 +994,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -1004,18 +1002,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // beforeLoad executa antes da rota ser renderizada (tanto no servidor quanto no cliente)
   // É o lugar ideal para validar o prefixo de locale
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix verifica se o locale é válido de acordo com sua configuração intlayer
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // Prefixo de locale inválido - redirecionar para a página 404 com um prefixo de locale válido
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // Não é um locale declarado (`/xx`, `/concept`): responder 404 no local, sem redirecionamento
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // notFoundComponent é chamado quando uma rota filha não existe
@@ -1025,16 +1015,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/react-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 
 // A rota $ (splat/catch-all) corresponde a qualquer caminho que não corresponda a outras rotas
 // por exemplo, /en/algum/caminho/profundamente/aninhado/invalido
 // Isso garante que TODOS os caminhos não correspondentes dentro de um locale mostrem a página 404
 // Sem isso, caminhos profundos não correspondentes podem mostrar uma página em branco ou erro
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // `notFound()` renderiza o `notFoundComponent` do layout e envia um status 404
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 

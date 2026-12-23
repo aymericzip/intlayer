@@ -51,27 +51,6 @@ export const getUserByEmail = async (
 };
 
 /**
- * Retrieves users list by email.
- * @param emails - Users email.
- * @returns User object or null if no user was found.
- */
-export const getUsersByEmails = async (
-  emails: string[]
-): Promise<UserDocument[] | null> => {
-  return await UserModel.find({ email: { $in: emails } });
-};
-
-/**
- * Checks if a user exists by email.
- * @param email - User's email.
- * @returns True if the user exists, false otherwise.
- */
-export const checkUserExists = async (email: string): Promise<boolean> => {
-  const user = await UserModel.exists({ email });
-  return user !== null;
-};
-
-/**
  * Retrieves a user by ID.
  * @param userId - User's ID.
  * @returns User object or null if no user was found.

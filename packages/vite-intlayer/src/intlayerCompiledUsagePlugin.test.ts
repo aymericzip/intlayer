@@ -73,6 +73,7 @@ const config = {
   },
   dictionary: { importMode: 'dynamic' },
   editor: { enabled: false },
+  liveContent: { enabled: false },
   log: { mode: 'disabled' },
   system: {
     baseDir: BASE_DIR,
@@ -279,6 +280,33 @@ describe('dictionaries extracted in memory by the compiler', () => {
     expect(renamedCode).toContain('content.c');
     expect(renamedCode).toContain('content.a.value');
     expect(renamedCode).not.toContain('welcomeToTheApp');
+  });
+
+  it('keeps the field names with live content, whose payload is not renamed', async () => {
+    const liveConfig = { ...config, liveContent: { enabled: true } };
+
+    registerCompilerDictionaryOwners(
+      pruneContext,
+      declarationsOwnedBy('src/Welcome.tsx'),
+      new Map(),
+      BASE_DIR
+    );
+
+    await runTransform(
+      intlayerCompiledUsage(liveConfig, pruneContext),
+      compiledOwnerCode,
+      OWNER_PATH
+    );
+    const minified = await runTransform(
+      firstPluginOf(intlayerMinify(liveConfig, pruneContext)),
+      JSON.stringify(localeDictionary),
+      DYNAMIC_JSON_PATH
+    );
+
+    expect(pruneContext.dictionaryKeyToFieldRenameMap.size).toBe(0);
+    expect(JSON.parse(minified?.code ?? '').content).toEqual(
+      localeDictionary.content
+    );
   });
 
   it('loads an owner the JSON was reached before', async () => {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 5
 title: توثيق hook useIntlayer | solid-intlayer
 description: "استخدم useIntlayer في Solid لقراءة المحتوى المترجم لقاموس عبر مفتاحه، كقيم تفاعلية تتحدّث عند تغيّر اللغة."
@@ -19,6 +19,9 @@ slugs:
   - solid-intlayer
   - useIntlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "يمكن أن تكون الوسيطة الثانية لكل hook قراءة دالة تُرجع الـ locale أو المحدد"
   - version: 8.9.0
     date: 2026-05-04
     changes: "تحديث استخدام واجهة برمجة تطبيقات useIntlayer في Solid للوصول المباشر إلى الخصائص"
@@ -62,7 +65,23 @@ const MyComponent = () => {
 ## المعلمات
 
 - **key**: المفتاح الفريد للقاموس (كما هو معرف في ملفات إعلان المحتوى الخاصة بك).
-- **locale** (اختياري): يتجاوز الـ locale الحالي.
+- **localeOrSelector** (اختياري): locale، أو محدد (`{ variant }`، `{ item }`، مع `locale` اختياريًا)، أو دالة تُرجع أحدهما.
+
+## محدد تفاعلي
+
+يُنفَّذ جسم مكوّن Solid مرة واحدة. لتتبّع signal، مرّر دالة: يستدعيها الـ hook داخل نطاقه التفاعلي، فيتحدّث المحتوى عند تغيّر الـ signal.
+
+```tsx
+import { createSignal } from "solid-js";
+import { useIntlayer } from "solid-intlayer";
+
+const Hero = () => {
+  const [variant, setVariant] = createSignal("default");
+  const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+  return <h1>{hero.headline}</h1>;
+};
+```
 
 ## القيمة المرجعة
 

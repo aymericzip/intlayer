@@ -5,7 +5,14 @@ import type {
   LocalesValues,
   ProviderVariant,
 } from '@intlayer/types/module_augmentation';
-import { type App, type Ref, readonly, ref } from 'vue';
+import {
+  type App,
+  hasInjectionContext,
+  inject,
+  type Ref,
+  readonly,
+  ref,
+} from 'vue';
 import { getLocaleInStorage } from './useLocaleStorage';
 
 export const INTLAYER_SYMBOL = Symbol('intlayer');
@@ -28,17 +35,13 @@ export type IntlayerProvider = {
 };
 
 /**
- * Create and return a single IntlayerProvider instance
+ * Builds a provider holding its own locale and variant.
  */
-export const createIntlayerClient = (
-  locale?: LocalesValues,
-  isCookieEnabled = true,
-  variant?: ProviderVariant
+const createIntlayerProvider = (
+  locale: LocalesValues | undefined,
+  isCookieEnabled: boolean,
+  variant: ProviderVariant | undefined
 ): IntlayerProvider => {
-  if (instance) return instance;
-
-  setIntlayerIdentifier();
-
   const { defaultLocale } = internationalization ?? {};
 
   // Returning visitors keep their language when no locale is passed
@@ -56,13 +59,42 @@ export const createIntlayerClient = (
     targetVariant.value = newVariant;
   };
 
-  instance = {
+  return {
     locale: readonly(targetLocale),
     setLocale,
     variant: readonly(targetVariant) as Ref<ProviderVariant | undefined>,
     setVariant,
     isCookieEnabled,
   };
+};
+
+/** No `window`: the app renders on the server, one app per request. */
+const isServerSide = (): boolean => typeof window === 'undefined';
+
+/**
+ * Create and return a single IntlayerProvider instance.
+ *
+ * On the server, each app installed with `installIntlayer` has its own
+ * provider, so concurrent requests never share a locale: called where `inject`
+ * works (component setup, router guard, `app.runWithContext`), this returns
+ * the provider of the current app.
+ */
+export const createIntlayerClient = (
+  locale?: LocalesValues,
+  isCookieEnabled = true,
+  variant?: ProviderVariant
+): IntlayerProvider => {
+  if (isServerSide() && hasInjectionContext()) {
+    const appProvider = inject<IntlayerProvider | null>(INTLAYER_SYMBOL, null);
+
+    if (appProvider) return appProvider;
+  }
+
+  if (instance) return instance;
+
+  setIntlayerIdentifier();
+
+  instance = createIntlayerProvider(locale, isCookieEnabled, variant);
 
   return instance;
 };
@@ -108,7 +140,11 @@ export const installIntlayer = (
 ) => {
   const { locale, isCookieEnabled, variant } = options ?? {};
 
-  const client = createIntlayerClient(locale, isCookieEnabled, variant);
+  // A server process renders many requests: a shared provider would let
+  // concurrent renders overwrite each other's locale
+  const client = isServerSide()
+    ? createIntlayerProvider(locale, isCookieEnabled ?? true, variant)
+    : createIntlayerClient(locale, isCookieEnabled, variant);
 
   app.provide(INTLAYER_SYMBOL, client);
 

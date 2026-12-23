@@ -1,77 +1,74 @@
 import { createFileRoute } from '@tanstack/solid-router';
 import { useIntlayer } from 'solid-intlayer';
+import { type Component, Loading } from 'solid-js';
+import { Header } from '../../components/layout/Header';
+import { Hero } from '../../components/layout/Hero';
+import { OpenGraphAlternateLocales } from '../../components/layout/OpenGraphAlternateLocales';
+import { TableOfContents } from '../../components/layout/TableOfContents';
+import { FeatureCard } from '../../components/ui/FeatureCard';
+import { featureCards } from '../../features/featureCards';
+import { getShowcaseHead } from '../../utils/getShowcaseHead';
 
-export const Route = createFileRoute('/{-$locale}/')({ component: App });
+const cardIds = featureCards.map((featureCard) => featureCard.id);
 
-function App() {
-  const content = useIntlayer('index-page');
+/** Holds the place of a demo while its dictionaries load. */
+const CardFallback: Component = () => (
+  <div class="h-48 rounded-xl border border-border bg-card" />
+);
 
-  const features = () =>
-    [
-      [
-        content.features.typeSafeRouting.title,
-        content.features.typeSafeRouting.desc,
-      ],
-      [
-        content.features.serverFunctions.title,
-        content.features.serverFunctions.desc,
-      ],
-      [content.features.streaming.title, content.features.streaming.desc],
-      [content.features.tailwind.title, content.features.tailwind.desc],
-    ] as const;
+/**
+ * The page is one ruled sheet, as on intlayer.org: the content sits between
+ * two vertical hairlines and every section is closed by a horizontal one.
+ */
+const ShowcasePage: Component = () => {
+  const content = useIntlayer('showcase');
 
   return (
-    <main class="page-wrap px-4 pt-14 pb-8">
-      <section class="island-shell rise-in relative overflow-hidden rounded-[2rem] px-6 py-10 sm:px-10 sm:py-14">
-        <div class="pointer-events-none absolute -inset-s-20 -top-24 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(79,184,178,0.32),transparent_66%)]" />
-        <div class="pointer-events-none absolute -inset-e-20 -bottom-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(47,106,74,0.18),transparent_66%)]" />
-        <p class="island-kicker mb-3">{content.kicker}</p>
-        <h1 class="display-title mb-5 max-w-3xl text-4xl leading-[1.02] font-bold tracking-tight text-[var(--sea-ink)] sm:text-6xl">
-          {content.heroTitle}
-        </h1>
-        <p class="mb-8 max-w-2xl text-base text-[var(--sea-ink-soft)] sm:text-lg">
-          {content.heroDesc}
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <a
-            href="/about"
-            class="rounded-full border border-[rgba(50,143,151,0.3)] bg-[rgba(79,184,178,0.14)] px-5 py-2.5 text-sm font-semibold text-[var(--lagoon-deep)] no-underline transition hover:-translate-y-0.5 hover:bg-[rgba(79,184,178,0.24)]"
-          >
-            {content.aboutLink}
-          </a>
-          <a
-            href="https://tanstack.com/router"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="rounded-full border border-[rgba(23,58,64,0.2)] bg-white/50 px-5 py-2.5 text-sm font-semibold text-[var(--sea-ink)] no-underline transition hover:-translate-y-0.5 hover:border-[rgba(23,58,64,0.35)]"
-          >
-            {content.routerGuide}
-          </a>
+    <div class="min-h-screen">
+      <OpenGraphAlternateLocales />
+      <Header />
+
+      <div class="mx-auto max-w-7xl border-border min-[80rem]:border-x">
+        <Hero featureCount={featureCards.length} />
+
+        <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <aside class="hidden border-e border-border lg:block">
+            <div class="sticky top-14 p-4">
+              <TableOfContents cardIds={cardIds} />
+            </div>
+          </aside>
+
+          <main class="min-w-0">
+            {featureCards.map(({ Demo, ...featureCard }, index) => (
+              <FeatureCard
+                index={index + 1}
+                total={featureCards.length}
+                {...featureCard}
+              >
+                <Loading fallback={<CardFallback />}>
+                  <Demo />
+                </Loading>
+              </FeatureCard>
+            ))}
+          </main>
         </div>
-      </section>
 
-      <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {features().map(([title, desc], index) => (
-          <article
-            class="island-shell feature-card rise-in rounded-2xl p-5"
-            style={{ 'animation-delay': `${index * 90 + 80}ms` }}
-          >
-            <h2 class="mb-2 text-base font-semibold text-[var(--sea-ink)]">
-              {title}
-            </h2>
-            <p class="m-0 text-sm text-[var(--sea-ink-soft)]">{desc}</p>
-          </article>
-        ))}
-      </section>
-
-      <section class="island-shell mt-8 rounded-2xl p-6">
-        <p class="island-kicker mb-2">{content.quickStart.kicker}</p>
-        <ul class="m-0 list-disc space-y-2 ps-5 text-sm text-[var(--sea-ink-soft)]">
-          <li>{content.quickStart.editIndex}</li>
-          <li>{content.quickStart.editHeader}</li>
-          <li>{content.quickStart.editRoutes}</li>
-        </ul>
-      </section>
-    </main>
+        <footer class="px-6 py-8 font-mono text-xs text-neutral sm:px-10">
+          {content.footer}
+        </footer>
+      </div>
+    </div>
   );
-}
+};
+
+type ShowcaseSearch = {
+  /** Post opened in the database card. */
+  post?: string;
+};
+
+export const Route = createFileRoute('/{-$locale}/')({
+  validateSearch: ({ post }: Record<string, unknown>): ShowcaseSearch =>
+    typeof post === 'string' ? { post } : {},
+  head: ({ params }) => getShowcaseHead(params.locale),
+  component: ShowcasePage,
+});

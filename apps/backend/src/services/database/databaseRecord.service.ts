@@ -21,12 +21,9 @@ import {
   type WhereInput,
 } from '@intlayer/db/core';
 import type { Locale } from '@intlayer/types/allLocales';
+import { logger } from '@logger';
 import { mongo, Types } from 'mongoose';
-import type {
-  DatabaseActor,
-  RecordDocument,
-  ReferenceDocument,
-} from '@/types/database.types';
+import type { DatabaseActor, RecordDocument } from '@/types/database.types';
 import { adjustTableCounters, reserveStorage } from './databaseStorage.service';
 import { clearTableRecords } from './databaseTable.service';
 import {
@@ -53,7 +50,12 @@ import {
   loadIncludedRelations,
 } from './recordInclude';
 import { type RecordReadOptions, toRecordAPI } from './recordRead';
-import { isDuplicateKeyError, type RecordStore } from './recordStore';
+import {
+  isDuplicateKeyError,
+  type OutgoingReference,
+  type RecordStore,
+  type UniqueKeyValue,
+} from './recordStore';
 import type { TableContext } from './tableContext';
 
 /** What every record operation needs: storage, tables, author and quota. */
@@ -179,12 +181,7 @@ const assertReferencesExist = async (
 };
 
 /** Stored form of the references of a record. */
-const toReferenceEntries = (
-  references: HeldReference[]
-): Omit<
-  ReferenceDocument,
-  'projectId' | 'environmentId' | 'fromTable' | 'fromId'
->[] =>
+const toReferenceEntries = (references: HeldReference[]): OutgoingReference[] =>
   references.flatMap((reference) => {
     const toId = toRecordObjectId(reference.toId);
 
@@ -200,24 +197,26 @@ const toReferenceEntries = (
       : [];
   });
 
-/** Writes the `unique` values of a record, or answers `UNIQUE_CONSTRAINT_FAILED`. */
-const writeUniqueKeys = async (
+/**
+ * Runs a write of `unique` values, and answers `UNIQUE_CONSTRAINT_FAILED`
+ * when another record holds one of them.
+ */
+const withUniqueConflict = async (
   store: RecordStore,
   context: TableContext,
-  recordId: Types.ObjectId,
-  data: PlainObject
+  recordIds: Types.ObjectId[],
+  keys: UniqueKeyValue[],
+  write: () => Promise<void>
 ): Promise<void> => {
-  const keys = getUniqueKeys(context, data);
-
   try {
-    await store.replaceUniqueKeys(context.definition.name, recordId, keys);
+    await write();
   } catch (error) {
     if (!isDuplicateKeyError(error)) throw error;
 
     const conflict = await store.findUniqueConflict(
       context.definition.name,
       keys,
-      recordId
+      recordIds
     );
 
     throw new DatabaseError(
@@ -238,90 +237,154 @@ export type RecordWriteOptions = {
   locale?: Locale;
 };
 
+/** Record to insert, with its id when the caller sets it. */
+type RecordInsertion = { input: PlainObject; recordId?: Types.ObjectId };
+
 /**
- * Inserts one record: validation, references, unique values, storage quota
- * and counters, in the transaction of `operationContext.store`.
+ * Inserts records of one table: validation, references, unique values,
+ * storage quota and counters, in the transaction of `operationContext.store`.
+ * Each collection is written once, whatever the number of records.
  */
-export const insertOneRecord = async (
+const insertManyRecords = async (
   operationContext: RecordOperationContext,
   context: TableContext,
-  input: PlainObject,
-  options: RecordWriteOptions & { recordId?: Types.ObjectId }
-): Promise<RecordDocument> => {
+  insertions: RecordInsertion[],
+  options: RecordWriteOptions
+): Promise<RecordDocument[]> => {
   const { store, actor, storageLimitBytes } = operationContext;
   const table = context.definition.name;
   const now = new Date();
 
   assertWritable(context);
 
-  const prepared = prepareRecordData({
-    context,
-    input,
-    mode: 'insert',
-    locale: options.locale,
-    now,
+  const records = insertions.map(({ input, recordId }): RecordDocument => {
+    const recordWithoutSize: Omit<RecordDocument, 'sizeBytes'> = {
+      _id: recordId ?? new Types.ObjectId(),
+      projectId: store.scope.projectId,
+      environmentId: store.scope.environmentId,
+      table,
+      variantOf: null,
+      ...prepareRecordData({
+        context,
+        input,
+        mode: 'insert',
+        locale: options.locale,
+        now,
+      }),
+      schemaVersion: context.document.version,
+      schemaValid: true,
+      createdAt: now,
+      updatedAt: now,
+      createdBy: actor,
+      updatedBy: actor,
+    };
+
+    return {
+      ...recordWithoutSize,
+      sizeBytes: measureRecord(table, recordWithoutSize),
+    };
   });
-  const references = getHeldReferences(context, prepared.data);
+  const recordIds = records.map((record) => record._id);
+  const heldReferences = records.map((record) =>
+    getHeldReferences(context, record.data)
+  );
+  // A record may reference one inserted before it in the same call
+  const earlierIds = new Set<string>();
+  const storedReferences = heldReferences.flatMap((references, index) => {
+    const checkedReferences = references.filter(
+      ({ toTable, toId }) => toTable !== table || !earlierIds.has(toId)
+    );
 
-  await assertReferencesExist(store, table, references);
+    earlierIds.add(records[index]?._id.toHexString() ?? '');
 
-  const recordWithoutSize: Omit<RecordDocument, 'sizeBytes'> = {
-    _id: options.recordId ?? new Types.ObjectId(),
-    projectId: store.scope.projectId,
-    environmentId: store.scope.environmentId,
-    table,
-    variantOf: null,
-    ...prepared,
-    schemaVersion: context.document.version,
-    schemaValid: true,
-    createdAt: now,
-    updatedAt: now,
-    createdBy: actor,
-    updatedBy: actor,
-  };
-  const record: RecordDocument = {
-    ...recordWithoutSize,
-    sizeBytes: measureRecord(table, recordWithoutSize),
-  };
-
-  await writeUniqueKeys(store, context, record._id, record.data);
-  await reserveStorage(
-    store.scope.organizationId,
-    record.sizeBytes,
-    storageLimitBytes,
-    store.session
+    return checkedReferences;
+  });
+  const uniqueKeys = records.flatMap((record) =>
+    getUniqueKeys(context, record.data).map((key) => ({
+      ...key,
+      recordId: record._id,
+    }))
+  );
+  const storageBytes = records.reduce(
+    (total, record) => total + record.sizeBytes,
+    0
   );
 
+  await assertReferencesExist(store, table, storedReferences);
+  await withUniqueConflict(store, context, recordIds, uniqueKeys, () =>
+    store.insertUniqueKeys(table, uniqueKeys)
+  );
+
+  let reservedBytes = 0;
+
   try {
-    await store.insertRecords([record]);
+    await reserveStorage(
+      store.scope.organizationId,
+      storageBytes,
+      storageLimitBytes,
+      store.session
+    );
+    reservedBytes = storageBytes;
+    await store.insertRecords(records);
   } catch (error) {
     if (!store.session) {
-      await store.deleteUniqueKeys(table, [record._id]);
-      await reserveStorage(store.scope.organizationId, -record.sizeBytes, null);
+      // An id set by the caller may be the one of an older record: only the
+      // records and values written by this call are deleted
+      const generatedIds = insertions.flatMap(({ recordId }, index) =>
+        recordId ? [] : (recordIds[index] ?? [])
+      );
+
+      if (generatedIds.length) await store.deleteRecords(table, generatedIds);
+
+      await store.deleteUniqueKeyEntries(table, uniqueKeys);
+      await reserveStorage(store.scope.organizationId, -reservedBytes, null);
     }
     if (isDuplicateKeyError(error)) {
+      const ids = recordIds.map((recordId) => recordId.toHexString());
+
       throw new DatabaseError(
         'INVALID_ARGUMENTS',
-        { table, id: record._id.toHexString() },
-        `A record with id "${record._id.toHexString()}" already exists.`
+        { table, id: ids.join(', ') },
+        `A record with id "${ids.join('", "')}" already exists.`
       );
     }
     throw error;
   }
 
-  await store.replaceOutgoingReferences(
+  await store.insertOutgoingReferences(
     table,
-    record._id,
-    toReferenceEntries(references)
+    records.flatMap((record, index) =>
+      toReferenceEntries(heldReferences[index] ?? []).map((reference) => ({
+        ...reference,
+        fromId: record._id,
+      }))
+    )
   );
   await adjustTableCounters(
     store.scope,
     table,
-    { recordCount: 1, storageBytes: record.sizeBytes },
+    { recordCount: records.length, storageBytes },
     store.session
   );
 
-  return record;
+  return records;
+};
+
+/** Inserts one record, in the transaction of `operationContext.store`. */
+export const insertOneRecord = async (
+  operationContext: RecordOperationContext,
+  context: TableContext,
+  input: PlainObject,
+  options: RecordWriteOptions & { recordId?: Types.ObjectId }
+): Promise<RecordDocument> => {
+  const [record] = await insertManyRecords(
+    operationContext,
+    context,
+    [{ input, recordId: options.recordId }],
+    options
+  );
+
+  return record as RecordDocument;
 };
 
 /** Options of an update. */
@@ -330,15 +393,47 @@ export type RecordUpdateOptions = RecordWriteOptions & {
 };
 
 /**
- * Applies a patch to a stored record: the top-level fields given replace
- * theirs (spec §9.1). Refused with `RECORD_MODIFIED` when the record changed
- * since `expectedUpdatedAt`.
+ * Undoes the `unique` values and the storage of an update that was not
+ * written, on a server without transactions. Never throws: the error of the
+ * update is the one to answer.
+ */
+const undoRecordUpdate = async (
+  store: RecordStore,
+  context: TableContext,
+  recordId: Types.ObjectId,
+  reservedBytes: number
+): Promise<void> => {
+  const table = context.definition.name;
+
+  try {
+    await reserveStorage(store.scope.organizationId, -reservedBytes, null);
+
+    const current = await store.findRecord(table, recordId);
+
+    await store.replaceUniqueKeys(
+      table,
+      recordId,
+      current ? getUniqueKeys(context, current.data) : []
+    );
+  } catch (error) {
+    logger.error('Database record update not undone', { table, error });
+  }
+};
+
+/**
+ * Writes the new content of a stored record, with its references, unique
+ * values and counters. Refused with `RECORD_MODIFIED` when the record changed
+ * since `previous` was read.
+ *
+ * @param keepsSchemaState - Leaves the schema version and validity as they
+ * are, for a write that does not check the whole record.
  */
 export const updateStoredRecord = async (
   operationContext: RecordOperationContext,
   context: TableContext,
   previous: RecordDocument,
-  prepared: PreparedRecordData
+  prepared: PreparedRecordData,
+  { keepsSchemaState = false }: { keepsSchemaState?: boolean } = {}
 ): Promise<RecordDocument> => {
   const { store, actor, storageLimitBytes } = operationContext;
   const table = context.definition.name;
@@ -346,8 +441,9 @@ export const updateStoredRecord = async (
   const changedFields = {
     data: prepared.data,
     translations: prepared.translations,
-    schemaVersion: context.document.version,
-    schemaValid: true,
+    ...(keepsSchemaState
+      ? {}
+      : { schemaVersion: context.document.version, schemaValid: true }),
     updatedAt: now,
     updatedBy: actor,
   };
@@ -363,34 +459,42 @@ export const updateStoredRecord = async (
 
   if (referencesChanged) await assertReferencesExist(store, table, references);
 
-  await writeUniqueKeys(store, context, previous._id, prepared.data);
-  await reserveStorage(
-    store.scope.organizationId,
-    sizeBytes - previousSizeBytes,
-    storageLimitBytes,
-    store.session
+  const uniqueKeys = getUniqueKeys(context, prepared.data);
+
+  await withUniqueConflict(store, context, [previous._id], uniqueKeys, () =>
+    store.replaceUniqueKeys(table, previous._id, uniqueKeys)
   );
 
-  const isUpdated = await store.replaceRecordFields(
-    table,
-    previous._id,
-    previous.updatedAt,
-    { ...changedFields, sizeBytes }
-  );
+  let reservedBytes = 0;
 
-  if (!isUpdated) {
-    if (!store.session) {
-      await reserveStorage(
-        store.scope.organizationId,
-        previousSizeBytes - sizeBytes,
-        null
+  try {
+    await reserveStorage(
+      store.scope.organizationId,
+      sizeBytes - previousSizeBytes,
+      storageLimitBytes,
+      store.session
+    );
+    reservedBytes = sizeBytes - previousSizeBytes;
+
+    const isUpdated = await store.replaceRecordFields(
+      table,
+      previous._id,
+      previous.updatedAt,
+      { ...changedFields, sizeBytes }
+    );
+
+    if (!isUpdated) {
+      throw new DatabaseError(
+        'RECORD_MODIFIED',
+        { table, id: previous._id.toHexString() },
+        'The record was modified in the meantime: reload it and retry.'
       );
     }
-    throw new DatabaseError(
-      'RECORD_MODIFIED',
-      { table, id: previous._id.toHexString() },
-      'The record was modified in the meantime: reload it and retry.'
-    );
+  } catch (error) {
+    if (!store.session) {
+      await undoRecordUpdate(store, context, previous._id, reservedBytes);
+    }
+    throw error;
   }
 
   if (referencesChanged) {
@@ -410,7 +514,32 @@ export const updateStoredRecord = async (
   return { ...previous, ...changedFields, sizeBytes };
 };
 
-/** Loads a record and applies a patch to it. */
+/** Applies a patch to a record already read: the top-level fields given replace theirs. */
+const patchStoredRecord = (
+  operationContext: RecordOperationContext,
+  context: TableContext,
+  previous: RecordDocument,
+  patch: PlainObject,
+  options: RecordWriteOptions
+): Promise<RecordDocument> =>
+  updateStoredRecord(
+    operationContext,
+    context,
+    previous,
+    prepareRecordData({
+      context,
+      input: patch,
+      mode: 'patch',
+      previous,
+      locale: options.locale,
+      now: new Date(),
+    })
+  );
+
+/**
+ * Loads a record and applies a patch to it (spec §9.1). Refused with
+ * `RECORD_MODIFIED` when the record changed since `expectedUpdatedAt`.
+ */
 export const updateOneRecord = async (
   operationContext: RecordOperationContext,
   context: TableContext,
@@ -441,16 +570,7 @@ export const updateOneRecord = async (
     );
   }
 
-  const prepared = prepareRecordData({
-    context,
-    input: patch,
-    mode: 'patch',
-    previous,
-    locale: options.locale,
-    now: new Date(),
-  });
-
-  return updateStoredRecord(operationContext, context, previous, prepared);
+  return patchStoredRecord(operationContext, context, previous, patch, options);
 };
 
 /** Removes the references to deleted records from a record that keeps living. */
@@ -486,6 +606,13 @@ const unlinkReferences = async (
   });
 };
 
+const createCascadeLimitError = (table: string): DatabaseError =>
+  new DatabaseError(
+    'QUOTA_EXCEEDED',
+    { table, limit: DATABASE_LIMITS.maxDeleteCascade },
+    `A delete touches at most ${DATABASE_LIMITS.maxDeleteCascade} records, cascades included.`
+  );
+
 /**
  * Deletes records, applying the `onDelete` rule of every record referencing
  * them (spec §4.6): `restrict` refuses, `cascade` deletes, `unlink` clears
@@ -520,7 +647,8 @@ const deleteRecordsWithReferences = async (
     Boolean(deletions.get(candidateTable)?.has(id.toHexString()));
 
   while (pending.length) {
-    const next: typeof pending = [];
+    /** Cascaded records, by table: their references are read together. */
+    const next = new Map<string, Types.ObjectId[]>();
 
     for (const batch of pending) {
       const incoming = await store.findIncomingReferences(
@@ -551,15 +679,14 @@ const deleteRecordsWithReferences = async (
 
           tableDeletions.set(reference.fromId.toHexString(), reference.fromId);
           deletions.set(reference.fromTable, tableDeletions);
-          next.push({ table: reference.fromTable, ids: [reference.fromId] });
+          next.set(reference.fromTable, [
+            ...(next.get(reference.fromTable) ?? []),
+            reference.fromId,
+          ]);
           deletionCount += 1;
 
           if (deletionCount > DATABASE_LIMITS.maxDeleteCascade) {
-            throw new DatabaseError(
-              'QUOTA_EXCEEDED',
-              { table, limit: DATABASE_LIMITS.maxDeleteCascade },
-              `A delete touches at most ${DATABASE_LIMITS.maxDeleteCascade} records, cascades included.`
-            );
+            throw createCascadeLimitError(table);
           }
           continue;
         }
@@ -571,10 +698,14 @@ const deleteRecordsWithReferences = async (
             id: reference.fromId,
           }
         );
+
+        if (deletionCount + unlinks.size > DATABASE_LIMITS.maxDeleteCascade) {
+          throw createCascadeLimitError(table);
+        }
       }
     }
 
-    pending = next;
+    pending = [...next].map(([nextTable, ids]) => ({ table: nextTable, ids }));
   }
 
   const removedIds = new Set(
@@ -873,22 +1004,18 @@ export const insertRecords = async (
     );
   }
 
-  return operationContext.store.withTransaction(async (store) => {
-    const ids: string[] = [];
+  if (records.length === 0) return [];
 
-    for (const record of records) {
-      const inserted = await insertOneRecord(
-        withStore(operationContext, store),
-        context,
-        record,
-        options
-      );
+  const inserted = await operationContext.store.withTransaction((store) =>
+    insertManyRecords(
+      withStore(operationContext, store),
+      context,
+      records.map((input) => ({ input })),
+      options
+    )
+  );
 
-      ids.push(inserted._id.toHexString());
-    }
-
-    return ids;
-  });
+  return inserted.map((record) => record._id.toHexString());
 };
 
 /**
@@ -1281,6 +1408,9 @@ export const upsertRecordVariant = async (
         );
 
         if (!isUpdated) {
+          if (!store.session) {
+            await reserveStorage(store.scope.organizationId, -deltaBytes, null);
+          }
           throw new DatabaseError(
             'RECORD_MODIFIED',
             { table, id: recordId, variantKey },
@@ -1446,6 +1576,31 @@ export const runTableVariantAction = async (
 
   assertWritable(context);
 
+  if (action === 'delete') {
+    const deletedCount = await operationContext.store.withTransaction(
+      async (store) => {
+        const deletion = await store.deleteTableVariants(table, variantKey);
+
+        await reserveStorage(
+          store.scope.organizationId,
+          -deletion.freedBytes,
+          null,
+          store.session
+        );
+        await adjustTableCounters(
+          store.scope,
+          table,
+          { storageBytes: -deletion.freedBytes },
+          store.session
+        );
+
+        return deletion.deletedCount;
+      }
+    );
+
+    return { processed: deletedCount, total: deletedCount, failures: [] };
+  }
+
   const variants = await operationContext.store.findTableVariants(
     table,
     variantKey
@@ -1457,21 +1612,7 @@ export const runTableVariantAction = async (
     const recordId = variant.variantOf?.toHexString() ?? '';
 
     try {
-      if (action === 'delete') {
-        await deleteRecordVariant(
-          operationContext,
-          table,
-          recordId,
-          variantKey
-        );
-      } else {
-        await promoteRecordVariant(
-          operationContext,
-          table,
-          recordId,
-          variantKey
-        );
-      }
+      await promoteRecordVariant(operationContext, table, recordId, variantKey);
       processed += 1;
     } catch (error) {
       failures.push({
@@ -1524,10 +1665,115 @@ export const exportRecords = async (
   return { context, records };
 };
 
+/** Entries an import writes in one transaction. */
+const IMPORT_BATCH_SIZE = 100;
+
+/** Parts a refused batch is split in, to isolate the entries refused. */
+const IMPORT_SPLIT_COUNT = 10;
+
+/** Entry of an import, ready to be written. */
+type ImportEntry = {
+  /** Id as received, for the report. */
+  recordId?: string;
+  /** Set before the first attempt, so a second one never inserts twice. */
+  objectId: Types.ObjectId;
+  data: PlainObject;
+};
+
+/**
+ * Writes entries of an import in order, all or none: consecutive insertions
+ * go together, an entry whose id is stored replaces its fields.
+ *
+ * @returns What was done of each entry.
+ */
+const writeImportEntries = async (
+  operationContext: RecordOperationContext,
+  context: TableContext,
+  entries: ImportEntry[]
+): Promise<Record<'inserted' | 'replaced', number>> => {
+  const existing = await operationContext.store.findRecords(
+    context.definition.name,
+    entries.map((entry) => entry.objectId)
+  );
+  const storedRecords = new Map(
+    existing.map((record): [string, RecordDocument] => [
+      record._id.toHexString(),
+      record,
+    ])
+  );
+  let insertions = new Map<string, RecordInsertion>();
+  let replaced = 0;
+
+  const flushInsertions = async (): Promise<void> => {
+    if (insertions.size === 0) return;
+
+    const inserted = await insertManyRecords(
+      operationContext,
+      context,
+      [...insertions.values()],
+      {}
+    );
+
+    for (const record of inserted) {
+      storedRecords.set(record._id.toHexString(), record);
+    }
+    insertions = new Map();
+  };
+
+  for (const { objectId, data } of entries) {
+    const id = objectId.toHexString();
+
+    if (!storedRecords.has(id) && !insertions.has(id)) {
+      insertions.set(id, { input: data, recordId: objectId });
+      continue;
+    }
+
+    // Writes keep their order: an update may free a unique value, or follow
+    // the insertion of the same id
+    await flushInsertions();
+    storedRecords.set(
+      id,
+      await patchStoredRecord(
+        operationContext,
+        context,
+        storedRecords.get(id) as RecordDocument,
+        data,
+        {}
+      )
+    );
+    replaced += 1;
+  }
+
+  await flushInsertions();
+
+  return { inserted: entries.length - replaced, replaced };
+};
+
+/** Splits a list in parts of `size` items. */
+const toParts = <Item>(items: Item[], size: number): Item[][] =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
+    items.slice(index * size, (index + 1) * size)
+  );
+
+/** Forgets the references to records a replaced table no longer holds. */
+const forgetMissingReferences = async (
+  store: RecordStore,
+  table: string
+): Promise<void> => {
+  const referencedIds = await store.findReferencedIds(table);
+  const existingIds = await store.findExistingIds(table, referencedIds);
+
+  await store.deleteIncomingReferences(
+    table,
+    referencedIds.filter((id) => !existingIds.has(id.toHexString()))
+  );
+};
+
 /**
  * Imports records (spec §10.1): an entry with the `_id` of an existing record
  * replaces its fields; any other entry is inserted, with its `_id` when it
- * is a valid id. `replace` empties the table first.
+ * is a valid id. `replace` empties the table first. Entries are written by
+ * batches, with the same report as one by one.
  *
  * @returns Report of the import, and failures per entry.
  */
@@ -1545,56 +1791,71 @@ export const importRecords = async (
   assertWritable(context);
 
   if (mode === 'replace') {
-    await clearTableRecords(operationContext.store, table);
+    await clearTableRecords(operationContext.store, table, {
+      keepsIncomingReferences: true,
+    });
   }
 
   const report = { inserted: 0, replaced: 0, skipped: 0, failed: 0 };
   const failures: { recordId?: string; reason: string }[] = [];
 
-  for (const entry of entries) {
-    const { _id: rawId, ...data } = entry;
-    const recordId = typeof rawId === 'string' ? rawId : undefined;
-    const objectId = recordId ? toRecordObjectId(recordId) : null;
+  const importEntries: ImportEntry[] = [];
 
+  for (const { _id: rawId, ...data } of entries) {
     if (Object.keys(data).length === 0) {
       report.skipped += 1;
       continue;
     }
 
+    const recordId = typeof rawId === 'string' ? rawId : undefined;
+
+    importEntries.push({
+      ...(recordId ? { recordId } : {}),
+      objectId:
+        (recordId ? toRecordObjectId(recordId) : null) ?? new Types.ObjectId(),
+      data,
+    });
+  }
+
+  /** Writes a batch, or its parts in order once refused, down to one entry. */
+  const importBatch = async (batch: ImportEntry[]): Promise<void> => {
     try {
-      const existing = objectId
-        ? await operationContext.store.findRecord(table, objectId)
-        : null;
+      const written = await operationContext.store.withTransaction((store) =>
+        writeImportEntries(withStore(operationContext, store), context, batch)
+      );
 
-      await operationContext.store.withTransaction(async (store) => {
-        const transactionContext = withStore(operationContext, store);
-
-        if (existing && recordId) {
-          await updateOneRecord(
-            transactionContext,
-            context,
-            recordId,
-            data,
-            {}
-          );
-          report.replaced += 1;
-        } else {
-          await insertOneRecord(
-            transactionContext,
-            context,
-            data,
-            objectId ? { recordId: objectId } : {}
-          );
-          report.inserted += 1;
-        }
-      });
+      // Counted once committed: the driver may run the transaction again
+      report.inserted += written.inserted;
+      report.replaced += written.replaced;
     } catch (error) {
+      if (batch.length > 1) {
+        const partSize = Math.ceil(batch.length / IMPORT_SPLIT_COUNT);
+
+        for (const part of toParts(batch, partSize)) await importBatch(part);
+        return;
+      }
+
+      const recordId = batch[0]?.recordId;
+
       report.failed += 1;
       failures.push({
         ...(recordId ? { recordId } : {}),
         reason: (error as Error).message ?? 'UNKNOWN_ERROR',
       });
     }
+  };
+
+  // Without a transaction, a refused batch would leave part of its writes
+  const batchSize = (await operationContext.store.supportsTransactions())
+    ? IMPORT_BATCH_SIZE
+    : 1;
+
+  for (const batch of toParts(importEntries, batchSize)) {
+    await importBatch(batch);
+  }
+
+  if (mode === 'replace') {
+    await forgetMissingReferences(operationContext.store, table);
   }
 
   return { report, failures };

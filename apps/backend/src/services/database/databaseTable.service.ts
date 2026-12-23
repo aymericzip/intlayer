@@ -31,7 +31,6 @@ import type {
   DatabasePreviousVersion,
   DatabaseScope,
   DatabaseTableDocument,
-  RecordDocument,
 } from '@/types/database.types';
 import {
   isRecordValidAfterSteps,
@@ -39,7 +38,9 @@ import {
 } from './databaseMigration.service';
 import { reserveStorage } from './databaseStorage.service';
 import { toRecordObjectId } from './filterToMongo';
-import type { RecordStore } from './recordStore';
+import { getUniqueKeys } from './recordData';
+import type { RecordStore, UniqueKeyEntry } from './recordStore';
+import { scopeFilter } from './scopeFilter';
 import {
   createTableContext,
   type ProjectLocales,
@@ -47,12 +48,6 @@ import {
   toTableDefinition,
   toWireValue,
 } from './tableContext';
-
-/** Filter of the tables of a scope. */
-const scopeFilter = (scope: DatabaseScope) => ({
-  projectId: scope.projectId,
-  environmentId: scope.environmentId,
-});
 
 /** Raises `TABLE_NOT_FOUND`. */
 const tableNotFound = (table: string): never => {
@@ -211,13 +206,74 @@ const findInvalidRecordIds = async (
 
   for await (const record of store.iterateRecords(context.definition.name)) {
     const isValid = steps.length
-      ? isRecordValidAfterSteps(context, record as RecordDocument, steps)
+      ? isRecordValidAfterSteps(context, record, steps)
       : context.validator.safeParse(toWireValue(record.data)).success;
 
     if (!isValid) invalidIds.push(record._id);
   }
 
   return invalidIds;
+};
+
+/** Reads the `unique` values of a table, page by page. */
+const iterateUniqueKeys = async function* (
+  store: RecordStore,
+  context: TableContext
+): AsyncGenerator<UniqueKeyEntry[]> {
+  for await (const record of store.iterateRecords(context.definition.name)) {
+    yield getUniqueKeys(context, record.data).map((key) => ({
+      ...key,
+      recordId: record._id,
+    }));
+  }
+};
+
+/** Records whose `unique` value is the one of an earlier record. */
+const findDuplicateRecordIds = async (
+  store: RecordStore,
+  context: TableContext
+): Promise<Types.ObjectId[]> => {
+  const heldValues = new Set<string>();
+  const duplicateIds: Types.ObjectId[] = [];
+
+  for await (const keys of iterateUniqueKeys(store, context)) {
+    const values = keys.map(
+      ({ field, locale, value }) => `${field}\0${locale ?? ''}\0${value}`
+    );
+    const [firstKey] = keys;
+
+    if (firstKey && values.some((value) => heldValues.has(value))) {
+      duplicateIds.push(firstKey.recordId);
+    }
+    for (const value of values) heldValues.add(value);
+  }
+
+  return duplicateIds;
+};
+
+/** Values of `unique` indexes written at once. */
+const UNIQUE_KEY_BATCH_SIZE = 500;
+
+/**
+ * Registers the values of the records stored before a `unique` index. The
+ * first record holding a value keeps it.
+ */
+const registerUniqueKeys = async (
+  store: RecordStore,
+  context: TableContext
+): Promise<void> => {
+  let entries: UniqueKeyEntry[] = [];
+
+  for await (const keys of iterateUniqueKeys(store, context)) {
+    entries.push(...keys);
+
+    if (entries.length >= UNIQUE_KEY_BATCH_SIZE) {
+      await store.insertMissingUniqueKeys(context.definition.name, entries);
+      entries = [];
+    }
+  }
+
+  await store.insertMissingUniqueKeys(context.definition.name, entries);
 };
 
 /**
@@ -430,21 +486,43 @@ export const pushTables = async ({
       const hasFunctionMigration = pendingMigrations.some(
         (migration) => migration.kind === 'function'
       );
-      const invalidRecordIds =
+      const context =
         existing &&
+        createTableContext(
+          { ...existing, ...table, jsonSchema: table.jsonSchema },
+          locales
+        );
+      const addsUniqueIndex = report.changes.some(
+        (change) => change.kind === 'uniqueIndexAdded'
+      );
+      const failingRecordIds =
+        context &&
         !hasFunctionMigration &&
         (report.classification === 'incompatible' || pendingSteps.length > 0)
-          ? await findInvalidRecordIds(
-              store,
-              createTableContext(
-                { ...existing, ...table, jsonSchema: table.jsonSchema },
-                locales
-              ),
-              pendingSteps
-            )
+          ? await findInvalidRecordIds(store, context, pendingSteps)
           : [];
+      // A migration checks the values itself, once transformed
+      const duplicateRecordIds =
+        context && addsUniqueIndex && pendingMigrations.length === 0
+          ? await findDuplicateRecordIds(store, context)
+          : [];
+      const invalidRecordIds = [
+        ...new Map(
+          [...failingRecordIds, ...duplicateRecordIds].map((recordId) => [
+            recordId.toHexString(),
+            recordId,
+          ])
+        ).values(),
+      ];
 
-      return { table, existing, report, invalidRecordIds, pendingMigrations };
+      return {
+        table,
+        existing,
+        report,
+        invalidRecordIds,
+        pendingMigrations,
+        uniqueIndexContext: addsUniqueIndex ? context : undefined,
+      };
     })
   );
   const archivedTables = existingTables.filter(
@@ -481,6 +559,7 @@ export const pushTables = async ({
     report,
     invalidRecordIds,
     pendingMigrations,
+    uniqueIndexContext,
   } of plans) {
     const isNewVersion = !existing || existing.schemaHash !== table.schemaHash;
     const version = existing ? existing.version + (isNewVersion ? 1 : 0) : 1;
@@ -597,6 +676,9 @@ export const pushTables = async ({
 
     // The migration checks every record itself, once transformed
     if (!runsMigrations) {
+      if (uniqueIndexContext) {
+        await registerUniqueKeys(store, uniqueIndexContext);
+      }
       await store.markSchemaValidity(
         table.name,
         invalidRecordIds,
@@ -647,13 +729,15 @@ export const pushTables = async ({
 /**
  * Deletes every record of a table and frees its storage.
  *
+ * @param options - Options of `RecordStore.clearTable`.
  * @returns The number of base records deleted.
  */
 export const clearTableRecords = async (
   store: RecordStore,
-  table: string
+  table: string,
+  options?: Parameters<RecordStore['clearTable']>[1]
 ): Promise<number> => {
-  const { recordCount, freedBytes } = await store.clearTable(table);
+  const { recordCount, freedBytes } = await store.clearTable(table, options);
 
   await reserveStorage(
     store.scope.organizationId,

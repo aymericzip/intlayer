@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - 앱을 번역하는 완전 가이드"
 description: "Astro에 Intlayer 설정: 현지화된 라우트, 번역된 .astro 페이지와 아일랜드, hreflang 태그, 다국어 사이트맵."
@@ -368,6 +368,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer`는 자체 미들웨어 및 엔드포인트에 `locale`, `defaultLocale`, `availableLocales`도 노출합니다. 단일 호출에 대해 요청 로케일을 재정의하려면 로케일이나 선택기를 두 번째 인수로 전달하세요(`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`).
+>
+> 콘텐츠 노드는 비주얼 에디터가 활성화된 경우에도 `.astro` 템플릿에서 텍스트로 렌더링되므로, `{title}`은 `<title>`과 페이지 모두에서 동작합니다. prop이 `string` 타입인 곳에서는 `.value`를 읽으세요. 예: `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="로컬라이즈된 라우팅">

@@ -160,11 +160,14 @@ const analyzeScriptContent = async (
   scriptContent: string,
   sourceFilePath: string,
   pruneContext: PruneContext,
-  compatCallers?: CallerDescriptor[]
+  compatCallers?: CallerDescriptor[],
+  sfcSource?: string
 ): Promise<void> => {
   await transformAsync(scriptContent, {
     filename: sourceFilePath,
-    plugins: [makeUsageAnalyzerBabelPlugin(pruneContext, { compatCallers })],
+    plugins: [
+      makeUsageAnalyzerBabelPlugin(pruneContext, { compatCallers, sfcSource }),
+    ],
     ...getInternalTransformOptions(sourceFilePath),
     ast: false,
     code: false, // analysis only – no output needed
@@ -202,7 +205,9 @@ export const analyzeFieldUsageInFile = async (
       block.content,
       sourceFilePath,
       pruneContext,
-      compatCallers
+      compatCallers,
+      // Template calls (`{$_('home.title')}`) live outside the script blocks.
+      block.contentStartOffset > 0 ? code : undefined
     );
   }
 };

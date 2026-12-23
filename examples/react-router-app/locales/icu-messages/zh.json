@@ -1,0 +1,4 @@
+{
+  "greeting": "你好 {name}，欢迎回来！",
+  "inbox": "{count, plural, other {你有 # 条新消息}}"
+}

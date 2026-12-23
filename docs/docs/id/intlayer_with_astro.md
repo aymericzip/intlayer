@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Astro: rute terlokalisasi, halaman .astro dan island terjemahan, tag hreflang, dan sitemap multibahasa."
@@ -369,6 +369,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` juga mengekspos `locale`, `defaultLocale`, dan `availableLocales` ke middleware dan endpoint Anda sendiri. Teruskan lokal atau pemilih sebagai argumen kedua (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) untuk mengganti lokal permintaan untuk satu panggilan.
+>
+> Node konten dirender sebagai teks di template `.astro`, juga saat editor visual diaktifkan, sehingga `{title}` berfungsi di `<title>` dan di halaman. Baca `.value` di tempat prop bertipe `string`, misalnya `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="Perutean yang Dilokalkan">

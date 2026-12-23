@@ -17,7 +17,7 @@ export default function Index() {
 export async function getStaticProps({ locale }: GetStaticPropsContext) {
   return {
     props: {
-      messages: (await import(`../../messages/${locale}.json`)).default,
+      messages: (await import(`../../messages_ICU/${locale}.json`)).default,
     },
   };
 }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 5
 title: Documentazione dell'hook useIntlayer | solid-intlayer
 description: "Usa useIntlayer in Solid per leggere il contenuto localizzato di un dizionario tramite chiave, come valori reattivi che seguono la locale."
@@ -19,6 +19,9 @@ slugs:
   - solid-intlayer
   - useIntlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Il secondo argomento di ogni hook di lettura può essere una funzione che restituisce la locale o il selettore"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Aggiornare l'uso dell'API useIntlayer di Solid all'accesso diretto alle proprietà"
@@ -61,7 +64,23 @@ L'hook esegue le seguenti operazioni:
 ## Parametri
 
 - **key**: La chiave univoca del dizionario (come definita nei tuoi file di dichiarazione dei contenuti).
-- **locale** (opzionale): Sovrascrive la locale corrente.
+- **localeOrSelector** (opzionale): Una locale, un selettore (`{ variant }`, `{ item }`, eventualmente con `locale`) o una funzione che ne restituisce uno.
+
+## Selettore reattivo
+
+Il corpo di un componente Solid viene eseguito una sola volta. Per seguire un signal, passa una funzione: l'hook la chiama nel suo scope reattivo, quindi il contenuto si aggiorna quando il signal cambia.
+
+```tsx
+import { createSignal } from "solid-js";
+import { useIntlayer } from "solid-intlayer";
+
+const Hero = () => {
+  const [variant, setVariant] = createSignal("default");
+  const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+  return <h1>{hero.headline}</h1>;
+};
+```
 
 ## Restituisce
 

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative } from 'node:path';
+import type { CallerDescriptor } from '@intlayer/config/callers';
 import {
   addDynamicEntryPreload,
   createDynamicEntryFilter,
@@ -29,6 +30,7 @@ import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { bridgeTypesToAngularWatcher } from './angularWatcherTypesBridge';
 import { isInHiddenDirectory } from './hiddenDirectory';
+import type { DictionaryPurge } from './purgeDictionaries';
 import { resolvePackageExport } from './resolvePackageExport';
 
 /**
@@ -180,7 +182,16 @@ export type IntlayerEsbuildPluginOptions = {
    *   (skips the watcher when a production build is detected)
    */
   watch?: boolean;
+  /**
+   * Callers of a compat adapter (`translate.instant('home.title')`…), so the
+   * dictionary purge (`build.purge`) keeps the fields they read. Those of the
+   * installed adapters (`@intlayer/ngx-translate`) are added automatically.
+   */
+  compatCallers?: CallerDescriptor[];
 };
+
+/** Compiled dictionary files the purge may rewrite. */
+const DICTIONARY_JSON_FILTER = /\.json$/;
 
 /**
  * The dev server's file watcher skips dot-directories, so type declarations
@@ -224,6 +235,7 @@ const handleHiddenTypesDirectory = (
  * 2. Defining `process.env.*` tree-shaking constants for production builds.
  * 3. Running `prepareIntlayer` (dictionary generation) before the first build.
  * 4. Starting the chokidar file-watcher in dev / serve mode.
+ * 5. Removing the dictionary fields no source file reads (`build.purge`).
  *
  * The `angular-intlayer` builders register it for you. Use it directly with:
  * - `@angular-builders/custom-esbuild` (`application` or `browser-esbuild` builder)
@@ -258,6 +270,8 @@ export const intlayerEsbuildPlugin = (
   let hasHandledHiddenTypesDirectory = false;
   // Watch mode of the builder running the plugin, when it tells it.
   let defaultWatch: boolean | undefined;
+  // Field-usage analysis, shared by the browser and server bundles.
+  let dictionaryPurge: DictionaryPurge | null = null;
 
   return {
     name: 'intlayer',
@@ -354,6 +368,37 @@ export const intlayerEsbuildPlugin = (
             wrapValue
           )
         );
+      }
+
+      // Unused dictionary fields are dropped as each compiled dictionary loads,
+      // as vite-intlayer does: the browser and server bundles get the same
+      // pruned content, so hydration matches.
+      const { purge, optimize } = config.build;
+      // `optimize` unset means "production builds only", as in vite-intlayer.
+      const isDictionaryPurgeEnabled =
+        Boolean(purge) &&
+        (optimize === true || (optimize === undefined && isProduction));
+
+      if (isDictionaryPurgeEnabled) {
+        // Loaded on demand: Babel is only needed by builds that purge.
+        const { createDictionaryPurge } = await import('./purgeDictionaries');
+
+        dictionaryPurge ??= createDictionaryPurge(
+          config,
+          () => Object.values(getDictionaries(config!)),
+          {
+            configOptions: options?.configOptions,
+            compatCallers: options?.compatCallers,
+          }
+        );
+        const activeDictionaryPurge = dictionaryPurge;
+
+        build.onLoad({ filter: DICTIONARY_JSON_FILTER }, async ({ path }) => {
+          const contents =
+            await activeDictionaryPurge.purgeDictionaryFile(path);
+
+          return contents === undefined ? null : { contents, loader: 'json' };
+        });
       }
 
       // Existing defines (Angular's own, or the user's angular.json `define`
@@ -493,6 +538,9 @@ export const intlayerEsbuildPlugin = (
         // 2. Then the watch mode of the builder running the plugin
         // 3. If any esbuild context detected a production build, skip
         const shouldWatch = options?.watch ?? defaultWatch ?? !isBuildMode;
+
+        // A rebuild may read other fields: analyse the sources again.
+        if (shouldWatch) dictionaryPurge?.invalidate();
 
         if (shouldWatch) {
           startContentWatcher(config!, {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 5
 title: useIntlayer フック ドキュメント | solid-intlayer
 description: "Solid の useIntlayer で辞書のローカライズされたコンテンツをキーで取得。ロケールの変更に追従するリアクティブな値を返します。"
@@ -19,6 +19,9 @@ slugs:
   - solid-intlayer
   - useIntlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "すべての読み取りフックの第 2 引数に、ロケールまたはセレクターを返す関数を渡せるようになりました"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid の useIntlayer API の使用法を直接プロパティアクセスに更新"
@@ -61,7 +64,23 @@ const MyComponent = () => {
 ## パラメータ
 
 - **key**: 辞書の一意のキー（content declaration files で定義されているもの）。
-- **locale**（省略可）: 現在のロケールをオーバーライドします。
+- **localeOrSelector**（省略可）: ロケール、セレクター（`{ variant }`、`{ item }`、必要に応じて `locale` 付き）、またはそれらを返す関数。
+
+## リアクティブなセレクター
+
+Solid のコンポーネント本体は一度だけ実行されます。シグナルに追従するには関数を渡します。フックはリアクティブスコープ内でその関数を呼び出すため、シグナルが変わるとコンテンツが更新されます。
+
+```tsx
+import { createSignal } from "solid-js";
+import { useIntlayer } from "solid-intlayer";
+
+const Hero = () => {
+  const [variant, setVariant] = createSignal("default");
+  const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+  return <h1>{hero.headline}</h1>;
+};
+```
 
 ## 戻り値
 

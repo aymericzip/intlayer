@@ -164,7 +164,7 @@ Podczas lokalizacji atrybutów, odpowiednio uzyskuj wartości tłumaczeń:
 
 ```html
 <!-- Dla atrybutów dostępności (np. aria-label) używaj .value, ponieważ wymagane są czyste łańcuchy znaków -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## Dodatkowe Zasoby

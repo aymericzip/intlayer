@@ -1,4 +1,3 @@
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import {
   ATTRIBUTES_TO_EXTRACT,
   getExtractionIgnoreDirectives,
@@ -14,6 +13,7 @@ import {
   toAstNode,
 } from '../utils/ast';
 import { createRule } from '../utils/createRule';
+import { isContentDeclarationFile } from '../utils/projectUsage';
 import {
   combineVisitors,
   createTemplateVisitor,
@@ -46,14 +46,6 @@ export type NoRawTextOptions = {
 };
 
 type MessageIds = 'rawText' | 'rawAttribute' | 'rawStringLiteral';
-
-/**
- * True for a content declaration file, where raw strings are the whole point.
- *
- * @param filename - Absolute path of the linted file.
- */
-const isContentDeclarationFile = (filename: string): boolean =>
-  FILE_EXTENSIONS.some((extension) => filename.endsWith(extension));
 
 /**
  * Walk up from a JSX child or attribute to the tag name that encloses it.
@@ -175,7 +167,7 @@ export const noRawText = createRule<[NoRawTextOptions?], MessageIds>(
       const filename = context.filename;
 
       // Content declaration files hold the translations themselves.
-      if (isContentDeclarationFile(filename)) return {};
+      if (isContentDeclarationFile(filename, context.cwd)) return {};
 
       const sourceText = context.sourceCode.text;
       const ignoreDirectives = getExtractionIgnoreDirectives(sourceText);

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - 翻译你的应用的完整指南"
 description: "在 Astro 中配置 Intlayer：本地化路由、翻译后的 .astro 页面和岛屿组件、hreflang 标签以及多语言站点地图。"
@@ -368,6 +368,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` 还向你自己的中间件和端点公开 `locale`、`defaultLocale` 和 `availableLocales`。将语言环境或选择器作为第二个参数传递（`useIntlayer("app", "fr")`、`useIntlayer("faq", { item: 2 })`）可在单次调用中覆盖请求语言环境。
+>
+> 内容节点在 `.astro` 模板中渲染为文本，启用可视化编辑器时也是如此，因此 `{title}` 在 `<title>` 和页面中都能正常工作。在 prop 类型为 `string` 的地方读取 `.value`，例如 `<Layout title={title.value} />`。
 
 </Step>
 <Step number={7} title="本地化路由">

@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+
+msgid "headline"
+msgstr "翻訳は gettext カタログに置くこともできます"
+
+msgid "tooling"
+msgstr "翻訳者が Poedit や Weblate で編集します"

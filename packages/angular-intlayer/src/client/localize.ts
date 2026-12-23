@@ -1,5 +1,9 @@
-import { createLocalize } from '@intlayer/core/localization';
-import { createIntlayerClient } from './intlayerToken';
+import { createLocalize, getGlobalLocale } from '@intlayer/core/localization';
+import {
+  createIntlayerClient,
+  injectIntlayerProvider,
+  isServerSide,
+} from './intlayerToken';
 
 /**
  * Localizes the destinations of a navigation function or router object for
@@ -27,5 +31,10 @@ import { createIntlayerClient } from './intlayerToken';
  * ```
  */
 export const localize = createLocalize({
-  getLocale: () => createIntlayerClient().locale(),
+  // On the server, the provider of the app being rendered; outside an
+  // injection context, the locale of the request (ambient) or the default one
+  getLocale: () =>
+    isServerSide()
+      ? (injectIntlayerProvider()?.locale() ?? getGlobalLocale())
+      : createIntlayerClient().locale(),
 });

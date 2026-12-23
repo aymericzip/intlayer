@@ -56,6 +56,31 @@ const NUMBER_EXPRESSION =
 
 const DEFAULT_INDENTATION = '  ';
 
+/**
+ * Position of the next character that is neither a blank nor in a comment,
+ * `undefined` when a comment is not closed.
+ */
+const skipBlanksFrom = (text: string, start: number): number | undefined => {
+  let position = start;
+
+  while (position < text.length) {
+    if (/\s/.test(text[position]!)) {
+      position++;
+    } else if (text.startsWith('//', position)) {
+      const lineEnd = text.indexOf('\n', position);
+      position = lineEnd === -1 ? text.length : lineEnd;
+    } else if (text.startsWith('/*', position)) {
+      const commentEnd = text.indexOf('*/', position + 2);
+      if (commentEnd === -1) return undefined;
+      position = commentEnd + 2;
+    } else {
+      return position;
+    }
+  }
+
+  return position;
+};
+
 /** Parses a document into nodes holding their position in the source. */
 const parseNodes = (text: string): JSONNode => {
   let position = text.startsWith('\uFEFF') ? 1 : 0;
@@ -69,20 +94,7 @@ const parseNodes = (text: string): JSONNode => {
   };
 
   const skipBlanks = (): void => {
-    while (position < text.length) {
-      if (/\s/.test(text[position]!)) {
-        position++;
-      } else if (text.startsWith('//', position)) {
-        const lineEnd = text.indexOf('\n', position);
-        position = lineEnd === -1 ? text.length : lineEnd;
-      } else if (text.startsWith('/*', position)) {
-        const commentEnd = text.indexOf('*/', position + 2);
-        if (commentEnd === -1) fail('Unterminated comment');
-        position = commentEnd + 2;
-      } else {
-        return;
-      }
-    }
+    position = skipBlanksFrom(text, position) ?? fail('Unterminated comment');
   };
 
   const readString = (): string => {
@@ -315,11 +327,11 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
 
   /** Position after the comma following a value, if it has one. */
   const getCommaEnd = (position: number): number | undefined => {
-    const comma = /^(?:\s|\/\/[^\n]*|\/\*[\s\S]*?\*\/)*,/.exec(
-      text.slice(position)
-    );
+    const nextPosition = skipBlanksFrom(text, position);
 
-    return comma ? position + comma[0].length : undefined;
+    return nextPosition !== undefined && text[nextPosition] === ','
+      ? nextPosition + 1
+      : undefined;
   };
 
   const editObject = (
@@ -351,18 +363,44 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
       editValue(property.value, nextObject[property.key]);
     }
 
+    const getPropertyEnd = ({ value }: JSONProperty): number =>
+      getCommaEnd(value.end) ?? value.end;
+
+    /** End of the removed properties following each other from an index. */
+    const getRemovedEnd = (firstIndex: number): number => {
+      let end = getPropertyEnd(node.properties[firstIndex]!);
+
+      for (const nextProperty of node.properties.slice(firstIndex + 1)) {
+        const isFollowing =
+          !existingKeys.has(nextProperty.key) &&
+          text.slice(end, nextProperty.start).trim() === '';
+
+        if (!isFollowing) break;
+
+        end = getPropertyEnd(nextProperty);
+      }
+
+      return end;
+    };
+
     for (const [index, property] of node.properties.entries()) {
       if (existingKeys.has(property.key)) continue;
 
       const previousProperty = node.properties[index - 1];
-      const blankStart = /\s*$/.exec(
-        text.slice(previousProperty?.value.end ?? node.start, property.start)
-      )![0].length;
+      const textBefore = text.slice(
+        previousProperty?.value.end ?? node.start,
+        property.start
+      );
+      const blankLength = /\s*$/.exec(textBefore)![0].length;
+      // What follows would join a comment ending with the removed line
+      const isCommentOpen =
+        /\/\/[^\n]*$/.test(textBefore.trimEnd()) &&
+        !/^[^\S\n]*\n/.test(text.slice(getRemovedEnd(index)));
 
       edits.push({
-        start: property.start - blankStart,
-        end: getCommaEnd(property.value.end) ?? property.value.end,
-        text: '',
+        start: property.start - blankLength,
+        end: getPropertyEnd(property),
+        text: isCommentOpen ? lineEnding : '',
       });
     }
 
@@ -442,15 +480,19 @@ export const editJSONDocument = (text: string, nextValue: unknown): string => {
 
   editValue(root, nextValue);
 
-  return edits
+  // At the same position, the additions pushed last come before the removals
+  const orderedEdits = edits
     .sort((first, second) => second.start - first.start)
-    .reduce(
-      (editedText, edit) =>
-        editedText.slice(0, edit.start) +
-        edit.text +
-        editedText.slice(edit.end),
-      text
-    );
+    .reverse();
+  const editedParts: string[] = [];
+  let position = 0;
+
+  for (const edit of orderedEdits) {
+    editedParts.push(text.slice(position, edit.start), edit.text);
+    position = edit.end;
+  }
+
+  return editedParts.join('') + text.slice(position);
 };
 
 /** Source of a new JSON document. */

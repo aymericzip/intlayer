@@ -10,10 +10,10 @@ import {
 import {
   getExcludedPaths,
   getExclusionGlobs,
-  isPathExcluded,
 } from './contentRules/excludedPath';
 import { getStaticDirectory } from './contentRules/pathPattern';
 import { resolveContentRules } from './contentRules/resolveContentRules';
+import { removeCoveredDirectories } from './utils/removeCoveredDirectories';
 
 /** - `declaration`: a `.content` file. - `catalog`: a message file. */
 export type ContentFileType = 'declaration' | 'catalog';
@@ -73,20 +73,11 @@ export const getContentFileMatcher = async (
     )
   );
 
+  const ignore = getExclusionGlobs(sharedExclusions);
+
   return {
-    directories: [...new Set(directories)].filter(
-      (directory, _index, allDirectories) =>
-        // A watched parent already covers it, unless it ignores it
-        !allDirectories.some(
-          (parentDirectory) =>
-            directory.startsWith(`${parentDirectory}/`) &&
-            !isPathExcluded(`${directory}/*`, {
-              baseDir: parentDirectory,
-              excludedPath: getExclusionGlobs(sharedExclusions),
-            })
-        )
-    ),
-    ignore: getExclusionGlobs(sharedExclusions),
+    directories: removeCoveredDirectories(directories, ignore),
+    ignore,
     getFileType: (filePath) => {
       if (isContentDeclarationFile(filePath, sources, { baseDir, rules })) {
         return 'declaration';

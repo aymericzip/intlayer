@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
+import { QUALIFIER_DYNAMIC_TYPES_KEY } from '@intlayer/config/defaultValues';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { StrictModeLocaleMap } from '@intlayer/types/module_augmentation';
 
@@ -14,7 +15,7 @@ const mockSolid = vi.hoisted(() => ({
 }));
 
 const mockHooks = vi.hoisted(() => ({
-  useDictionary: vi.fn(),
+  useInterpretedDictionary: vi.fn(),
   useLoadDynamic: vi.fn(),
   getDictionary: vi.fn((dictionary: Dictionary) => dictionary.content),
 }));
@@ -39,7 +40,7 @@ vi.mock('./IntlayerProvider', () => ({
 }));
 
 vi.mock('./useDictionary', () => ({
-  useDictionary: mockHooks.useDictionary,
+  useInterpretedDictionary: mockHooks.useInterpretedDictionary,
 }));
 
 vi.mock('./useLoadDynamic', () => ({
@@ -67,14 +68,16 @@ describe('useDictionaryDynamic', () => {
     vi.resetModules();
     mockSolid.currentLocale = 'en';
     mockSolid.useContext.mockClear();
-    mockHooks.useDictionary.mockReset();
+    mockHooks.useInterpretedDictionary.mockReset();
     mockHooks.useLoadDynamic.mockReset();
     mockHooks.getDictionary.mockReset();
     mockHooks.getDictionary.mockImplementation(
       (dict: Dictionary) => dict.content
     );
     mockHooks.useLoadDynamic.mockReturnValue(dictionary);
-    mockHooks.useDictionary.mockReturnValue({ message: { value: 'Loaded' } });
+    mockHooks.useInterpretedDictionary.mockReturnValue({
+      message: { value: 'Loaded' },
+    });
   });
 
   it('passes a reactive cache key and lazy dictionary loader to useLoadDynamic', async () => {
@@ -129,7 +132,11 @@ describe('useDictionaryDynamic', () => {
       )
     ).resolves.toBe(frenchDictionary);
     expect(frenchDictionaryLoader).toHaveBeenCalledTimes(1);
-    expect(mockHooks.useDictionary).toHaveBeenCalledWith(dictionary, undefined);
+    expect(mockHooks.useInterpretedDictionary).toHaveBeenCalledWith(
+      dictionary,
+      undefined,
+      expect.any(Function)
+    );
   });
 
   it('keeps an explicit locale fixed', async () => {
@@ -152,7 +159,11 @@ describe('useDictionaryDynamic', () => {
       cacheKey: 'dictionary.en',
       locale: 'en',
     });
-    expect(mockHooks.useDictionary).toHaveBeenCalledWith(dictionary, 'en');
+    expect(mockHooks.useInterpretedDictionary).toHaveBeenCalledWith(
+      dictionary,
+      'en',
+      expect.any(Function)
+    );
   });
 
   it('serves a locale without a chunk from the default locale, like static mode', async () => {
@@ -178,14 +189,42 @@ describe('useDictionaryDynamic', () => {
     useDictionaryDynamic({}, 'dictionary');
 
     const loadDictionary = mockHooks.useLoadDynamic.mock.calls[0]?.[1] as
-      | ((source: { cacheKey: string; locale: string }) => Promise<Dictionary>)
+      | ((source: { cacheKey: string; locale: string }) => Dictionary)
       | undefined;
 
-    await expect(
+    expect(() =>
       loadDictionary?.({ cacheKey: 'dictionary.fr', locale: 'fr' })
-    ).rejects.toThrow(
+    ).toThrow(
       'No dynamic dictionary chunk found for key "dictionary" and locale "fr".'
     );
+  });
+
+  it('reads synchronously a chunk already loaded by the preload', async () => {
+    const preloadedDictionary: Dictionary = {
+      key: 'dictionary',
+      content: { message: 'Preloaded' },
+    };
+    const loadVariant = vi.fn(() => Promise.resolve(dictionary));
+    const { useDictionaryDynamic } = await import('./useDictionaryDynamic');
+
+    useDictionaryDynamic(
+      {
+        [QUALIFIER_DYNAMIC_TYPES_KEY]: ['variant'],
+        en: {
+          default: Object.assign(loadVariant, { loaded: preloadedDictionary }),
+        },
+      },
+      'dictionary'
+    );
+
+    const loadDictionary = mockHooks.useLoadDynamic.mock.calls[0]?.[1] as
+      | ((source: { cacheKey: string; locale: string }) => Dictionary)
+      | undefined;
+
+    expect(loadDictionary?.({ cacheKey: 'dictionary.en', locale: 'en' })).toBe(
+      preloadedDictionary
+    );
+    expect(loadVariant).not.toHaveBeenCalled();
   });
 
   // The qualified-loader-map path (collections / variants / meta records) uses

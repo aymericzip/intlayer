@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "المتغيرات: اختبارات A/B ومحتوى بديل"
 description: "عرّف بدائل محتوى مسمّاة باستخدام متغيرات Intlayer لاختبارات A/B أو اللافتات الموسمية أو أعلام الميزات أو النصوص الخاصة بكل مستخدم."
@@ -18,6 +18,9 @@ slugs:
   - concept
   - variants
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "يمكن أن تكون الوسيطة الثانية لكل hook قراءة دالة تُرجع الـ locale أو المحدد"
   - version: 9.10.0
     date: 2026-12-07
     changes: "توثيق مشاركة الأجزاء والتحميل المعروض على الخادم للمتغيرات"
@@ -278,6 +281,112 @@ const content = useIntlayer("hero-banner", {
   locale: "fr",
 });
 ```
+
+### محدد تفاعلي
+
+يمكن أن تكون الوسيطة الثانية أيضًا دالة تُرجع الـ locale أو المحدد. تقبل كل الحزم الوسيطة نفسها: `useIntlayer(key, localeOrSelector)`، حيث `localeOrSelector` قيمة أو دالة.
+
+تعيد React وPreact وNext.js تنفيذ المكوّن في كل render، لذا يكفي كائن عادي. أما Vue وSvelte وAngular وSolid وLit فتنفّذ setup المكوّن مرة واحدة: مرّر دالة، وسيتبع المحتوى الحالة التي تقرؤها.
+
+<Tabs group="framework">
+  <Tab label="Vue" value="vue">
+    ```vue fileName="Hero.vue"
+    <script setup lang="ts">
+    import { ref } from "vue";
+    import { useIntlayer } from "vue-intlayer";
+
+    const variant = ref("default");
+    const hero = useIntlayer("hero-banner", () => ({ variant: variant.value }));
+    </script>
+
+    <template>
+      <h1>{{ hero.headline }}</h1>
+    </template>
+    ```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+    ```svelte fileName="Hero.svelte"
+    <script lang="ts">
+    import { useIntlayer } from "svelte-intlayer";
+
+    let variant = $state("default");
+    const hero = useIntlayer("hero-banner", () => ({ variant }));
+    </script>
+
+    <h1>{$hero.headline}</h1>
+    ```
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+    ```typescript fileName="hero.component.ts"
+    import { Component, signal } from "@angular/core";
+    import { useIntlayer } from "angular-intlayer";
+
+    @Component({
+      selector: "app-hero",
+      template: `<h1>{{ hero().headline }}</h1>`,
+    })
+    export class HeroComponent {
+      variant = signal("default");
+      hero = useIntlayer("hero-banner", () => ({ variant: this.variant() }));
+    }
+    ```
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+    ```tsx fileName="Hero.tsx"
+    import { createSignal } from "solid-js";
+    import { useIntlayer } from "solid-intlayer";
+
+    export const Hero = () => {
+      const [variant, setVariant] = createSignal("default");
+      const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+      return <h1>{hero.headline}</h1>;
+    };
+    ```
+
+  </Tab>
+  <Tab label="Lit" value="lit">
+    ```typescript fileName="hero-banner.ts"
+    import { html, LitElement } from "lit";
+    import { customElement, state } from "lit/decorators.js";
+    import { useIntlayer } from "lit-intlayer";
+
+    @customElement("hero-banner")
+    export class HeroBanner extends LitElement {
+      @state() private variant = "default";
+
+      private hero = useIntlayer("hero-banner", () => ({
+        variant: this.variant,
+      })).observe(this);
+
+      override render() {
+        return html`<h1>${this.hero.headline}</h1>`;
+      }
+    }
+    ```
+
+  </Tab>
+  <Tab label="React" value="react">
+    ```tsx fileName="Hero.tsx"
+    import { useState } from "react";
+    import { useIntlayer } from "react-intlayer";
+
+    export const Hero = () => {
+      const [variant, setVariant] = useState("default");
+      // Runs on each render: a plain object is enough
+      const hero = useIntlayer("hero-banner", { variant });
+
+      return <h1>{hero.headline}</h1>;
+    };
+    ```
+
+  </Tab>
+</Tabs>
+
+تستدعي Lit الدالة قبل كل تحديث للـ host، وvanilla JS عند كل قراءة. يقبل Vue أيضًا ref.
 
 ## المتغيرات الكائنية (المنظّمة)
 

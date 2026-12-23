@@ -1,7 +1,11 @@
 import { computed, inject, type Signal } from '@angular/core';
-import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import {
+  readMaybeGetter,
+  resolveDictionaryArgument,
+} from '@intlayer/core/dictionaryManipulator';
 import { readDictionaryFlagVariant } from '@intlayer/core/flags';
 import { readForRender } from '@intlayer/core/live';
+import type { MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -57,7 +61,7 @@ export const useIntlayer = <
   const A extends LocalesValues | DictionarySelectorForKey<T> = DeclaredLocales,
 >(
   key: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): Signal<
   DeepTransformContent<DictionaryRegistryResult<T, A>, ExtractSelectorLocale<A>>
 > => {
@@ -71,13 +75,15 @@ export const useIntlayer = <
   const content = computed(() =>
     readForRender(() => {
       const currentLocale = intlayer.locale();
+      // Called in the computed, so the signals a function reads are tracked
+      const callArgument = readMaybeGetter(localeOrSelector);
 
       if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
         // Layers the provider's locale and variant under the call-site argument.
         return readIntlayer(
           key,
           resolveDictionaryArgument({
-            localeOrSelector,
+            localeOrSelector: callArgument,
             contextLocale: currentLocale,
             contextVariant: intlayer.variant?.(),
             // Variant chosen by the feature flag driving it, if any
@@ -94,7 +100,7 @@ export const useIntlayer = <
         ) as any;
       }
 
-      return readIntlayer(key, (localeOrSelector ?? currentLocale) as A) as any;
+      return readIntlayer(key, (callArgument ?? currentLocale) as A) as any;
     }, liveVersion())
   );
 

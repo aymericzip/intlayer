@@ -4,7 +4,12 @@ import { useTranslation } from '@intlayer/react-i18next';
 import type { useT as UpstreamUseT } from 'next-i18next/client';
 
 export type { I18nProviderProps } from 'next-i18next/client';
-export { Trans } from '@intlayer/react-i18next';
+export {
+  Trans,
+  // Build-time replacements of `useT` (see NEXT_I18NEXT_CALLERS)
+  useDictionary,
+  useDictionaryDynamic,
+} from '@intlayer/react-i18next';
 export { I18nProvider } from './I18nProvider';
 export { useChangeLanguage } from './useChangeLanguage';
 

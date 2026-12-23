@@ -1,46 +1,60 @@
 import { MetaProvider } from '@solidjs/meta';
 import { Router, useLocation } from '@solidjs/router';
 import { FileRoutes } from '@solidjs/start/router';
-import { defaultLocale, getHTMLTextDir, getLocaleFromPath } from 'intlayer';
+import {
+  defaultLocale,
+  getHTMLTextDir,
+  getLocaleFromPath,
+  getLocaleLang,
+} from 'intlayer';
 import { IntlayerProvider } from 'solid-intlayer';
-import { createEffect, type ParentProps, Suspense } from 'solid-js';
-import { isServer } from 'solid-js/web';
-import { Nav } from '~/components/Nav';
+import { MarkdownProvider } from 'solid-intlayer/markdown';
+import {
+  type Component,
+  createEffect,
+  type ParentProps,
+  Suspense,
+} from 'solid-js';
+import { Callout } from './components/markdown/Callout';
+import { renderMarkdown } from './components/markdown/renderMarkdown';
 import './app.css';
 
 /**
- * The URL is the single source of truth for the locale: the middleware has
- * already redirected the request to its localized path, so reading the path
- * here keeps the server render and the client hydration in agreement, and
- * makes every client-side navigation update the locale for free.
+ * The URL is the source of truth for the locale: `/` is English, `/fr`
+ * French… The 404 page of `/fr/unknown` is French too.
  */
-const RootLayout = (props: ParentProps) => {
+const RootLayout: Component<ParentProps> = (props) => {
   const location = useLocation();
   const locale = () => getLocaleFromPath(location.pathname) ?? defaultLocale;
 
-  // The server renders <html> in entry-server.tsx; client-side navigations
-  // between locales have to update the attributes themselves.
+  // `entry-server.tsx` renders `<html>`: client-side locale changes update it
   createEffect(() => {
-    if (isServer) return;
-
-    document.documentElement.lang = locale();
-    document.documentElement.dir = getHTMLTextDir(locale());
+    document.documentElement.setAttribute('lang', getLocaleLang(locale()));
+    document.documentElement.setAttribute('dir', getHTMLTextDir(locale()));
   });
 
   return (
     <MetaProvider>
       <IntlayerProvider locale={locale()}>
-        <Nav />
-        <Suspense>{props.children}</Suspense>
+        <MarkdownProvider
+          renderMarkdown={renderMarkdown}
+          components={{ Callout }}
+        >
+          <Suspense>{props.children}</Suspense>
+        </MarkdownProvider>
       </IntlayerProvider>
     </MetaProvider>
   );
 };
 
-export default function App() {
-  return (
-    <Router root={RootLayout}>
-      <FileRoutes />
-    </Router>
-  );
-}
+/**
+ * `explicitLinks`: only `<A>` navigates in the router. Plain anchors keep the
+ * browser behavior: `#card` scrolls, `?intlayer_force=` reloads the page.
+ */
+const App: Component = () => (
+  <Router root={RootLayout} explicitLinks>
+    <FileRoutes />
+  </Router>
+);
+
+export default App;

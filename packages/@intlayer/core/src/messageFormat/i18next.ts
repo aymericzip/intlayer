@@ -45,6 +45,12 @@ const isContentRecord = (value: unknown): value is ContentRecord =>
 /** Plural variable i18next reads `key_<category>` suffixes on. */
 const I18NEXT_PLURAL_VARIABLE = 'count';
 
+/** Prefix of an exact count branch of a plural node: `=0`, `=1`. */
+const EXACT_COUNT_PREFIX = '=';
+
+/** The exact count i18next has a suffix for: `key_zero`. */
+const EXACT_ZERO = '=0';
+
 /**
  * i18next entries for a plural, gender or select node stored under `key`:
  * `key_one`/`key_other` for a plural on `count`; `key_male`… with `key` as the
@@ -68,9 +74,29 @@ const getSuffixedEntries = (
       return undefined;
     }
 
-    return Object.entries(node[NodeTypes.PLURAL] as ContentRecord)
-      .filter(([, content]) => content !== undefined)
-      .map(([category, content]) => [`${key}_${category}`, content]);
+    const branches = Object.entries(
+      node[NodeTypes.PLURAL] as ContentRecord
+    ).filter(([, content]) => content !== undefined);
+
+    // An exact count has no suffix, but `=0`: i18next reads `key_zero` for a
+    // count of 0 in every language, before the CLDR category
+    if (
+      branches.some(
+        ([category]) =>
+          category.startsWith(EXACT_COUNT_PREFIX) && category !== EXACT_ZERO
+      )
+    ) {
+      return undefined;
+    }
+
+    const hasExactZero = branches.some(([category]) => category === EXACT_ZERO);
+
+    return branches
+      .filter(([category]) => !(hasExactZero && category === 'zero'))
+      .map(([category, content]) => [
+        `${key}_${category === EXACT_ZERO ? 'zero' : category}`,
+        content,
+      ]);
   }
 
   if (

@@ -1,23 +1,15 @@
-import { editor, internationalization } from '@intlayer/config/built';
+import { editor } from '@intlayer/config/built';
 import {
   bindInsertedValues,
-  conditionPlugin,
+  createPluginsGetter,
   type DeepTransformContent as DeepTransformContentCore,
-  enumerationPlugin,
   fallbackPlugin,
-  filePlugin,
-  genderPlugin,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
   isInterpolableWrapperNode,
   type MergedTextFields,
-  nestedPlugin,
   type Plugins,
-  pluralPlugin,
-  resolveInterpreterLocale,
-  selectPlugin,
   splitInsertionTemplate,
   transformInterpolableNode,
-  translationPlugin,
 } from '@intlayer/core/interpreter';
 import { getMarkdownMetadata } from '@intlayer/core/markdown';
 import type {
@@ -34,44 +26,24 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import type { Component } from 'solid-js';
 import { reportExposure } from './analytics/exposureSink';
 import type { HTMLComponents } from './html/types';
 import { type IntlayerNode, renderIntlayerNode } from './IntlayerNode';
+import {
+  LazyContentSelector as LazyContentSelectorComponent,
+  LazyHTMLRenderer,
+  LazyMarkdownMetadataRenderer,
+  LazyMarkdownRenderer,
+} from './lazyComponents';
 import { LoadingBoundary } from './LoadingBoundary';
-import { lazyComponent } from './solidCompat';
 import { renderSolidElement } from './solidElement/renderSolidElement';
 import type { SolidElement } from './solidTypes';
 
-const LazyContentSelector = (
-  process.env.INTLAYER_EDITOR_ENABLED === 'false'
-    ? null
-    : lazyComponent(() =>
-        import('./editor/ContentSelector').then((m) => ({
-          default: m.ContentSelector,
-        }))
-      )
-)!;
-
-const markdownRendererModulePromise =
-  process.env.INTLAYER_NODE_TYPE_MARKDOWN !== 'false'
-    ? import('./markdown/MarkdownRenderer').then((m) => ({
-        MarkdownRenderer: m.MarkdownRenderer,
-        MarkdownMetadataRenderer: m.MarkdownMetadataRenderer,
-      }))
-    : null;
-
-const htmlRendererModulePromise =
-  process.env.INTLAYER_NODE_TYPE_HTML !== 'false'
-    ? import('./html/HTMLRenderer').then((m) => m.HTMLRenderer)
-    : null;
-
-// These preloads are read later by `useLoadDynamic`, so the rejection must stay
-// on the promise: a `.catch()` chained into it would resolve with `undefined`
-// and be mistaken for a loaded module. Handle it on the side instead, so an
-// aborted chunk load never escapes as an unhandled rejection.
-markdownRendererModulePromise?.catch(() => {});
-htmlRendererModulePromise?.catch(() => {});
+// Only rendered when their plugin is enabled, so never `null` where used
+const LazyContentSelector = LazyContentSelectorComponent!;
+const MarkdownSuspenseRenderer = LazyMarkdownRenderer!;
+const MarkdownMetadataSuspenseRenderer = LazyMarkdownMetadataRenderer!;
+const HTMLSuspenseRenderer = LazyHTMLRenderer!;
 
 /** ---------------------------------------------
  *  INTLAYER NODE PLUGIN
@@ -324,26 +296,6 @@ export type MarkdownStringCond<T> = T extends string
     >
   : never;
 
-/**
- * Code-split renderers are loaded with `lazy` rather than read through
- * `useLoadDynamic`'s value proxy. A component reached through that proxy gets
- * re-invoked on every read, inside the caller's tracking scope — which leaks the
- * component's own reactive reads upward and re-renders forever, rebuilding a
- * fresh instance each pass. `lazy` keeps a single memoised instance and hands
- * pending state to Suspense.
- */
-const MarkdownSuspenseRenderer = lazyComponent(() =>
-  markdownRendererModulePromise!.then((modules) => ({
-    default: modules.MarkdownRenderer as Component<Record<string, any>>,
-  }))
-);
-
-const MarkdownMetadataSuspenseRenderer = lazyComponent(() =>
-  markdownRendererModulePromise!.then((modules) => ({
-    default: modules.MarkdownMetadataRenderer as Component<Record<string, any>>,
-  }))
-);
-
 /** Markdown string plugin. Replaces string node with a component that render the markdown. */
 export const markdownStringPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_MARKDOWN === 'false'
@@ -368,7 +320,7 @@ export const markdownStringPlugin: Plugins =
               renderIntlayerNode({
                 ...props,
                 value: metadataNode,
-                children:
+                renderChildren: () =>
                   process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
                   editor.enabled ? (
                     <LoadingBoundary>
@@ -410,7 +362,7 @@ export const markdownStringPlugin: Plugins =
               renderIntlayerNode({
                 ...props,
                 value: node,
-                children:
+                renderChildren: () =>
                   process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
                   editor.enabled ? (
                     <LoadingBoundary>
@@ -498,12 +450,6 @@ export type HTMLPluginCond<T> = T extends {
     >
   : never;
 
-const HTMLSuspenseRenderer = lazyComponent(() =>
-  htmlRendererModulePromise!.then((HTMLRenderer) => ({
-    default: HTMLRenderer as Component<Record<string, any>>,
-  }))
-);
-
 /** HTML plugin. Replaces node with a function that takes components => SolidElement. */
 export const htmlPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_HTML === 'false'
@@ -524,7 +470,7 @@ export const htmlPlugin: Plugins =
             renderIntlayerNode({
               ...rest,
               value: html,
-              children:
+              renderChildren: () =>
                 process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
                 editor.enabled ? (
                   <LoadingBoundary>
@@ -583,47 +529,11 @@ export type DeepTransformContent<
   L extends LocalesValues = DeclaredLocales,
 > = DeepTransformContentCore<T, IInterpreterPluginState, L>;
 
-const pluginsCache = new Map<string, Plugins[]>();
-
 /**
  * Get the plugins array for Solid content transformation.
  * This function is used by both getIntlayer and getDictionary to ensure consistent plugin configuration.
  */
-export const getPlugins = (
-  locale?: LocalesValues,
-  fallback: boolean = true
-): Plugins[] => {
-  const currentLocale = resolveInterpreterLocale(locale);
-  const cacheKey = `${currentLocale}_${fallback}`;
-
-  if (pluginsCache.has(cacheKey)) {
-    return pluginsCache.get(cacheKey)!;
-  }
-
-  const plugins = [
-    // First: most nodes are plain strings, which every other plugin rejects
-    intlayerNodePlugins,
-    translationPlugin(
-      currentLocale,
-      fallback ? internationalization.defaultLocale : undefined
-    ),
-    enumerationPlugin,
-    pluralPlugin(currentLocale),
-    conditionPlugin,
-    nestedPlugin(currentLocale),
-    filePlugin,
-    genderPlugin,
-    selectPlugin,
-    solidNodePlugins,
-    insertionPlugin,
-    markdownPlugin,
-    htmlPlugin,
-  ] as Plugins[];
-
-  // Plugins disabled at build time never match: skip them on every node
-  const enabledPlugins = plugins.filter((plugin) => plugin !== fallbackPlugin);
-
-  pluginsCache.set(cacheKey, enabledPlugins);
-
-  return enabledPlugins;
-};
+export const getPlugins = /* @__PURE__ */ createPluginsGetter(
+  intlayerNodePlugins,
+  [solidNodePlugins, insertionPlugin, markdownPlugin, htmlPlugin]
+);

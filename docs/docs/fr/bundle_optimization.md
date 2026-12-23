@@ -93,7 +93,7 @@ Next.js nécessite le plugin `@intlayer/swc`, car Next.js utilise SWC pour les b
 
 > Ce plugin n'est pas installé par défaut car les plugins SWC sont encore expérimentaux pour Next.js. Cela pourrait changer à l'avenir.
 
-> **Next.js 16.1.0 est la version minimale.** C'est la première version construite sur l'ABI de plugin Wasm de SWC compatible en avant ; les versions antérieures rejettent le plugin. `withIntlayer` lit votre version de Next.js et n'enregistre tout simplement pas le plugin en dessous de 16.1.0, ces builds réussissent quand même, ils s'exécutent simplement sans l'optimisation du bundle.
+> **Next.js 14.2.x, ou 15.2.0 et supérieur, est requis.** Un plugin Wasm ne se charge que dans une version de Next.js dont le SWC parle son format : `@intlayer/swc` fournit donc un build par plage de versions et `withIntlayer` choisit le bon. Sur les autres versions (inférieures à 14.2, 15.0 et 15.1), le plugin n'est pas enregistré. Ces builds réussissent quand même, simplement sans optimisation du bundle.
 
 <Tabs>
  <Tab value="npm">
@@ -371,7 +371,7 @@ export default config;
 
 > La minification est ignorée lorsque `optimize` est `false`. Lorsque `editor.enabled` est `true`, elle s'exécute toujours, mais sans l'étape de renommage des champs, l'éditeur visuel résout les modifications via `keyPath`, donc les noms de champs originaux doivent être conservés.
 
-> Sur Next.js, la minification est également ignorée lorsque `@intlayer/swc` n'est pas installé ou ne peut pas être chargé (Next.js inférieur à 16.1.0). Le plugin est la moitié qui réécrit les accès dans le source : renommer les dictionnaires sans lui laisserait votre code lire des noms de champs qui n'existent plus.
+> Sur Next.js, la minification est également ignorée lorsque `@intlayer/swc` n'est pas installé ou ne peut pas être chargé (Next.js < 14.2, 15.0, 15.1). Le plugin est la moitié qui réécrit les accès dans le source : renommer les dictionnaires sans lui laisserait votre code lire des noms de champs qui n'existent plus.
 
 > La minification est également ignorée pour les dictionnaires chargés via `importMode: 'fetch'` car leur JSON est servi depuis une API distante en utilisant les noms de champs originaux, renommer les clés côté client briserait le contrat serveur/client.
 

@@ -1,0 +1,4 @@
+{
+  "greeting": "Hello {name}, welcome back!",
+  "inbox": "{count, plural, one {You have # new message} other {You have # new messages}}"
+}

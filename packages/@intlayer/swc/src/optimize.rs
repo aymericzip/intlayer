@@ -5,7 +5,8 @@
 //! Only the native `useIntlayer` / `getIntlayer` rewrite lives here. A
 //! `getIntlayer` call consumed as a promise (`await`, `.then`,
 //! `Promise.all([…])`) loads one locale chunk through the package's
-//! `getDictionaryAsync`. Compat adapters plug in through [`ExtraCallerContext`], held as
+//! `getDictionaryAsync`, and a `useIntlayer` call of an async Server Component
+//! awaits its package's `awaitDictionary`. Compat adapters plug in through [`ExtraCallerContext`], held as
 //! an `Option`: with no `extraCallers` configured it is `None`, every branch
 //! guarded by it is skipped, and the native rewrite runs exactly as if the
 //! adapters did not exist.
@@ -19,10 +20,14 @@ use crate::{
     },
     dictionary_imports::{ImportKind, InjectedImports},
     extra_caller::ExtraCallerContext,
-    packages::{GET_INTLAYER, PACKAGE_LIST, PACKAGE_LIST_DYNAMIC, PROMISE_COMBINATOR_NAMES},
+    packages::{
+        ASYNC_COMPONENT_PACKAGE_LIST, GET_INTLAYER, PACKAGE_LIST, PACKAGE_LIST_DYNAMIC,
+        PROMISE_COMBINATOR_NAMES,
+    },
     pre_pass::CallerMap,
 };
 use std::collections::{BTreeMap, HashSet};
+use swc_core::common::{util::take::Take, DUMMY_SP};
 use swc_core::ecma::{
     ast::*,
     visit::{VisitMut, VisitMutWith},
@@ -40,6 +45,9 @@ pub struct TransformVisitor<'a> {
     packages_with_fetch_call: &'a HashSet<String>,
     /// Compat adapters, when any were configured for this build.
     extra: Option<ExtraCallerContext<'a>>,
+    /// Whether the visited node sits directly in the body of an async function,
+    /// where an `await` can be inserted.
+    is_in_async_body: bool,
     /// Imports collected during the traversal, injected afterwards.
     pub injected_imports: InjectedImports,
 }
@@ -60,6 +68,7 @@ impl<'a> TransformVisitor<'a> {
             packages_with_dynamic_call,
             packages_with_fetch_call,
             extra,
+            is_in_async_body: false,
             injected_imports: InjectedImports::default(),
         }
     }
@@ -153,6 +162,57 @@ impl<'a> TransformVisitor<'a> {
             };
             first_arg.expr = Box::new(Expr::Ident(ident));
         }
+    }
+
+    /// Rewrites a `useIntlayer` call written directly in an async Server
+    /// Component into a call to its package's `awaitDictionary`, to be awaited:
+    /// React cannot resume an async component that suspends. Applies to static
+    /// dictionaries too, since the request locale may have to be awaited.
+    ///
+    /// Returns whether the call was rewritten.
+    fn rewrite_async_component_call(
+        &mut self,
+        call: &mut CallExpr,
+        caller_name: &str,
+        caller_package: Option<&str>,
+    ) -> bool {
+        if !self.is_in_async_body || caller_name != "useIntlayer" {
+            return false;
+        }
+
+        let Some(package) =
+            caller_package.filter(|package| ASYNC_COMPONENT_PACKAGE_LIST.contains(package))
+        else {
+            return false;
+        };
+
+        let Some(dictionary_key) = call
+            .args
+            .first()
+            .and_then(|arg| read_static_string(&arg.expr))
+        else {
+            return false;
+        };
+
+        let import_kind = self
+            .dictionary_override(&dictionary_key)
+            .unwrap_or(self.import_mode);
+        let dictionary = self
+            .injected_imports
+            .ident_for(&dictionary_key, import_kind);
+        let helper = self.injected_imports.async_component_helper_for(package);
+
+        call.callee = Callee::Expr(Box::new(Expr::Ident(helper)));
+        call.args.insert(0, make_ident_arg(dictionary));
+
+        true
+    }
+
+    /// Visits `node` with [`Self::is_in_async_body`] set to `is_async`.
+    fn visit_in_body<Node: VisitMutWith<Self>>(&mut self, node: &mut Node, is_async: bool) {
+        let was_in_async_body = std::mem::replace(&mut self.is_in_async_body, is_async);
+        node.visit_mut_with(self);
+        self.is_in_async_body = was_in_async_body;
     }
 
     /// Rewrites a native `getIntlayer` call consumed as a promise into a call to
@@ -325,8 +385,39 @@ impl VisitMut for TransformVisitor<'_> {
                     extra.rewrite_call(call, extra_index, &mut self.injected_imports);
                 }
             }
-            None => self.rewrite_native_call(call, &caller_name, caller_package.as_deref()),
+            None => {
+                if self.rewrite_async_component_call(call, &caller_name, caller_package.as_deref())
+                {
+                    let awaited_call = Expr::Await(AwaitExpr {
+                        span: DUMMY_SP,
+                        arg: Box::new(expr.take()),
+                    });
+                    *expr = Expr::Paren(ParenExpr {
+                        span: DUMMY_SP,
+                        expr: Box::new(awaited_call),
+                    });
+                } else {
+                    self.rewrite_native_call(call, &caller_name, caller_package.as_deref());
+                }
+            }
         }
+    }
+
+    fn visit_mut_function(&mut self, function: &mut Function) {
+        self.visit_in_body(&mut function.params, false);
+        self.visit_in_body(&mut function.decorators, false);
+        self.visit_in_body(&mut function.body, function.is_async);
+    }
+
+    fn visit_mut_arrow_expr(&mut self, arrow: &mut ArrowExpr) {
+        self.visit_in_body(&mut arrow.params, false);
+        self.visit_in_body(&mut arrow.body, arrow.is_async);
+    }
+
+    fn visit_mut_class(&mut self, class: &mut Class) {
+        let was_in_async_body = std::mem::replace(&mut self.is_in_async_body, false);
+        class.visit_mut_children_with(self);
+        self.is_in_async_body = was_in_async_body;
     }
 
     fn visit_mut_import_decl(&mut self, import: &mut ImportDecl) {

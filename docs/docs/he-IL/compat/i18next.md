@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 7
 title: "@intlayer/i18next: מתאם תאימות עבור i18next"
 description: "שמרו על קוד ה-i18next שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/i18next, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "נוספה הגדרת Astro"
   - version: 9.0.0
     date: 2026-06-13
     changes: "אתחול היסטוריה"
@@ -47,6 +50,22 @@ import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
   plugins: [i18nextVitePlugin()],
+});
+```
+
+### Astro
+
+`astro-intlayer` כבר מוסיף את תוסף ה-Vite של Intlayer ומזהה את `@intlayer/i18next` לאחר ההתקנה: אל תוסיפו `i18nextVitePlugin()`. הכינוי (alias) שומר על ייבואי `i18next` בקוד שלכם:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { intlayer } from "astro-intlayer";
+
+export default defineConfig({
+  integrations: [intlayer()],
+  vite: {
+    resolve: { alias: { i18next: "@intlayer/i18next" } },
+  },
 });
 ```
 

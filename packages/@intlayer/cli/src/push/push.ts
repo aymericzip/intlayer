@@ -7,7 +7,7 @@ import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
-import { parallelize } from '@intlayer/config/utils';
+import { hasDeclarationExtension, parallelize } from '@intlayer/config/utils';
 import {
   formatDictionaries,
   loadContentDeclarations,
@@ -313,7 +313,10 @@ export const push = async (options?: PushOptions): Promise<void> => {
           (status === 'pushed' || status === 'modified') &&
           dictionary.location === 'remote' &&
           // A message file holds other dictionaries: never deleted
-          dictionary.filePath?.includes('.content.')
+          hasDeclarationExtension(
+            dictionary.filePath ?? '',
+            config.content?.rules
+          )
       )
       .map(({ dictionary }) => dictionary);
     if (remoteDictionaries.length === 0) return;

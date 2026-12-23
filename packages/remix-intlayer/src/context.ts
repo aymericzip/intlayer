@@ -1,4 +1,7 @@
-import type { DeclaredLocales } from '@intlayer/types/module_augmentation';
+import type {
+  DeclaredLocales,
+  ProviderVariant,
+} from '@intlayer/types/module_augmentation';
 import { createContextKey } from 'remix/router';
 
 /**
@@ -11,6 +14,12 @@ export type IntlayerState = {
   defaultLocale: DeclaredLocales;
   /** Every locale declared in `intlayer.config.ts`. */
   availableLocales: DeclaredLocales[];
+  /**
+   * Ambient variant of the request, applied to every dictionary read without
+   * a call-site `variant`: the `variant` option of the middleware, or the
+   * value given to `setVariant`.
+   */
+  variant?: ProviderVariant;
 };
 
 /**

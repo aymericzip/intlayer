@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vue i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite ve Vue uygulamasında Intlayer kurulumu: composable'larla bileşen başına tipli içerik, dil seçici ve yerelleştirilmiş rotalar."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "`importMode: 'dynamic'` için gereken kök `<Suspense>` belgelendi"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
@@ -471,6 +474,22 @@ const countRef = ref(0);
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
+
+[`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ile bir bileşen, ilk render'dan önce sözlüğünü bekler. Uygulamanızın köküne, `useIntlayer` çağıran tüm bileşenlerin üstüne bir `<Suspense>` ekleyin. O olmadan bu bileşenler render edilmeyebilir:
+
+```vue fileName="src/App.vue"
+<script setup lang="ts">
+import HelloWord from "./HelloWord.vue";
+</script>
+
+<template>
+  <Suspense>
+    <HelloWord msg="Vite + Vue" />
+  </Suspense>
+</template>
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
 
 #### Intlayer'da İçeriğe Erişim
 

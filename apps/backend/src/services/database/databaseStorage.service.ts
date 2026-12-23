@@ -44,37 +44,44 @@ export const reserveStorage = async (
 ): Promise<void> => {
   if (deltaBytes === 0) return;
 
-  await DatabaseStorageUsageModel.updateOne(
-    { organizationId },
-    { $setOnInsert: { usedBytes: 0 } },
-    { upsert: true, session }
-  );
-
   if (deltaBytes < 0 || limitBytes === null) {
     await DatabaseStorageUsageModel.updateOne(
       { organizationId },
       { $inc: { usedBytes: deltaBytes } },
-      { session }
+      { upsert: true, session }
     );
     return;
   }
 
   // Assets count in the same limit as the records (spec §6.6)
-  const reserved = await DatabaseStorageUsageModel.findOneAndUpdate(
-    {
-      organizationId,
-      $expr: {
-        $lte: [
-          { $add: ['$usedBytes', { $ifNull: ['$assetsBytes', 0] }] },
-          limitBytes - deltaBytes,
-        ],
+  const reserve = async (): Promise<boolean> => {
+    const { matchedCount } = await DatabaseStorageUsageModel.updateOne(
+      {
+        organizationId,
+        $expr: {
+          $lte: [
+            { $add: ['$usedBytes', { $ifNull: ['$assetsBytes', 0] }] },
+            limitBytes - deltaBytes,
+          ],
+        },
       },
-    },
-    { $inc: { usedBytes: deltaBytes } },
-    { session }
+      { $inc: { usedBytes: deltaBytes } },
+      { session }
+    );
+
+    return matchedCount === 1;
+  };
+
+  if (await reserve()) return;
+
+  // First write of the organization: its counter does not exist yet
+  const { upsertedCount } = await DatabaseStorageUsageModel.updateOne(
+    { organizationId },
+    { $setOnInsert: { usedBytes: 0 } },
+    { upsert: true, session }
   );
 
-  if (!reserved) {
+  if (upsertedCount === 0 || !(await reserve())) {
     throw new GenericError('PLAN_STORAGE_LIMIT_REACHED', {
       limitBytes,
       requestedBytes: deltaBytes,

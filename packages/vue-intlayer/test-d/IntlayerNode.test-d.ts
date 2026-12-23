@@ -62,3 +62,16 @@ it('keeps locale records with different fields apart', () => {
     | { readonly text: IntlayerNode<'Créer'> }
   >();
 });
+
+it('types the source of markdown and html nodes as `.value`', () => {
+  const { article, notice } = getDictionary({
+    key: 'sources',
+    content: {
+      article: { nodeType: 'markdown', markdown: '## Title' },
+      notice: { nodeType: 'html', html: '<p>Notice</p>' },
+    },
+  } as const);
+
+  expectTypeOf(article.value).toEqualTypeOf<string>();
+  expectTypeOf(notice.value).toEqualTypeOf<string>();
+});

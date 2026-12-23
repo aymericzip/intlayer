@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Contenu Markdown dans Intlayer"
 description: "Déclarez du Markdown traduit dans Intlayer avec md() ou des fichiers .content.md, et affichez-le avec vos propres composants dans tout framework."
@@ -19,6 +19,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "Permettre la pré-analyse de l'AST Markdown pour le SSR / l'hydratation"
@@ -448,18 +451,20 @@ Le rendu Markdown prend en charge **MDX**, utilisez n'importe quel composant JSX
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular utilise la directive `[innerHTML]` pour afficher le contenu Markdown.
+    Angular rend le contenu Markdown avec `[innerHTML]` et `useTrustedHTML()`, qui garde vos balises personnalisées et les rend avec vos composants. Voir [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1121,42 +1126,42 @@ Le `MarkdownProvider` (ou son équivalent dans un framework) configure le pipeli
   </Tab>
   <Tab label="Angular" value="angular">
 
+    Déclarez les composants de vos balises Markdown, standard ou custom, avec `provideIntlayerMarkdownComponents`. Chacun renvoie du HTML. Ils rendent les nœuds passés à `useTrustedHTML()`.
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
-    > MDX est supporté, tout nom de composant utilisé dans votre Markdown (par exemple `<MyCustomJSXComponent />`) est résolu par rapport au mapping `components`.
+    > MDX est supporté, tout nom de composant utilisé dans votre Markdown (par exemple `<MyCustomComponent />`) est résolu par rapport à ces composants. Voir [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/angular-intlayer/useTrustedHTML.md).
 
-Vous pouvez également utiliser votre propre moteur de rendu Markdown :
+    Vous pouvez également utiliser votre propre moteur de rendu Markdown, une fonction qui renvoie du HTML :
 
-    ```typescript fileName="app.module.ts"
-    import { NgModule } from '@angular/core';
-    import { IntlayerMarkdownModule } from 'angular-intlayer/markdown';
+    ```typescript fileName="app.config.ts"
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
-    @NgModule({
-      imports: [
-        IntlayerMarkdownModule.forRoot({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          }
-        })
-      ]
-    })
-    export class AppModule {}
+    export const appConfig: ApplicationConfig = {
+      providers: [
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
+      ],
+    };
     ```
-
-    > L'import dynamique de votre système de rendu Markdown est un bon moyen de réduire la taille du bundle de votre application.
 
   </Tab>
   <Tab label="Remix" value="remix">

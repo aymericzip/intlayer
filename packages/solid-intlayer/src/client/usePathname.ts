@@ -1,15 +1,20 @@
-import { getPathWithoutLocale } from '@intlayer/core/localization';
-import { type Accessor, createSignal } from 'solid-js';
+import {
+  getPathWithoutLocale,
+  stripBasePath,
+} from '@intlayer/core/localization';
+import { type Accessor, createSignal, getOwner } from 'solid-js';
 import { onMounted } from '../solidCompat';
 
 /**
  * Solid hook that returns an accessor containing the current pathname with
- * the locale segment removed.
+ * the `routing.basePath` and the locale segment removed.
  *
  * Reacts to browser back/forward navigation via the `popstate` event.
- * Falls back to an empty string during server-side rendering.
+ * Falls back to an empty string during server-side rendering, and until
+ * mounted (so hydration matches the server markup), then reads the browser
+ * URL.
  *
- * @returns An accessor containing the current pathname without the locale prefix.
+ * @returns An accessor containing the current pathname without the base path nor the locale prefix.
  *
  * @example
  * ```tsx
@@ -26,8 +31,10 @@ import { onMounted } from '../solidCompat';
  * ```
  */
 export const usePathname = (): Accessor<string> => {
+  // The server cannot read the browser URL: a component hydrates with its
+  // value, then reads the URL once mounted
   const [rawPathname, setRawPathname] = createSignal<string>(
-    typeof window !== 'undefined' ? window.location.pathname : ''
+    !getOwner() && typeof window !== 'undefined' ? window.location.pathname : ''
   );
 
   onMounted(() => {
@@ -37,10 +44,11 @@ export const usePathname = (): Accessor<string> => {
       setRawPathname(window.location.pathname);
     };
 
+    handleLocationChange();
     window.addEventListener('popstate', handleLocationChange);
 
     return () => window.removeEventListener('popstate', handleLocationChange);
   });
 
-  return () => getPathWithoutLocale(rawPathname());
+  return () => getPathWithoutLocale(stripBasePath(rawPathname()));
 };

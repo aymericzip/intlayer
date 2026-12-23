@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 7
 title: "@intlayer/i18next: i18next के लिए संगतता एडैप्टर"
 description: "अपना i18next कोड बनाए रखें और उसे Intlayer से चलाएँ: @intlayer/i18next इंस्टॉल करें, imports के लिए alias सेट करें, और देखें कि एडैप्टर अंदर क्या बदलता है।"
@@ -17,6 +17,9 @@ slugs:
   - compatibility
   - i18next
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Astro सेटअप जोड़ा गया"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -47,6 +50,22 @@ import { i18nextVitePlugin } from "@intlayer/i18next/plugin";
 
 export default defineConfig({
   plugins: [i18nextVitePlugin()],
+});
+```
+
+### Astro
+
+`astro-intlayer` पहले से Intlayer का Vite प्लगइन जोड़ता है और इंस्टॉल होने पर `@intlayer/i18next` को पहचान लेता है: `i18nextVitePlugin()` न जोड़ें। एलियास आपके कोड के `i18next` इम्पोर्ट को बनाए रखता है:
+
+```ts fileName="astro.config.mjs"
+import { defineConfig } from "astro/config";
+import { intlayer } from "astro-intlayer";
+
+export default defineConfig({
+  integrations: [intlayer()],
+  vite: {
+    resolve: { alias: { i18next: "@intlayer/i18next" } },
+  },
 });
 ```
 

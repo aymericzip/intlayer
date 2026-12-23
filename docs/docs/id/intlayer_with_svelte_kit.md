@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 9
 title: "SvelteKit i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di SvelteKit: routing locale dengan hooks, konten terjemahan di fungsi load dan komponen, hreflang, dan sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Menjalankan proxy locale di `hooks.server.ts` dengan `createIntlayerWebProxyHandler` dan memperbarui panduan ke SvelteKit 3"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
@@ -136,7 +139,6 @@ Untuk memulai, buat proyek SvelteKit baru. Berikut adalah struktur akhir yang ak
 │   ├── app.html
 │   ├── hooks.server.ts
 │   ├── lib
-│   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
 │   ├── params.ts                 # SvelteKit 2: params/locale.ts
@@ -161,7 +163,6 @@ Untuk memulai, buat proyek SvelteKit baru. Berikut adalah struktur akhir yang ak
 ├── static
 │   ├── favicon.svg
 │   └── robots.txt
-├── svelte.config.js
 ├── tsconfig.json
 └── vite.config.ts
 ```
@@ -258,14 +259,20 @@ export default config;
 Perbarui `vite.config.ts` Anda untuk menyertakan plugin Intlayer. Plugin ini menangani transpile file konten Anda.
 
 ```typescript fileName="vite.config.ts"
+import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer(), sveltekit()], // urutan penting, Intlayer harus ditempatkan sebelum SvelteKit
+  plugins: [
+    intlayer(), // urutan penting, Intlayer harus ditempatkan sebelum SvelteKit
+    sveltekit({ adapter: adapter() }), // SvelteKit 3: opsi dari svelte.config.js
+  ],
 });
 ```
+
+> SvelteKit 3 membaca opsinya (`adapter`, `prerender`…) dari `sveltekit({...})` dan menolak file `svelte.config.js`, dan `tsconfig.json` meng-extend `$app/tsconfig`. Dengan SvelteKit 2, simpan opsi di `svelte.config.js`, panggil `sveltekit()` tanpa argumen, dan extend `./.svelte-kit/tsconfig.json`.
 
 </Step>
 <Step number={5} title="Deklarasikan Konten Anda">
@@ -325,8 +332,6 @@ Langkah-langkah berikut menunjukkan cara mengatur routing berbasis locale di Sve
 └─── src
     ├── app.d.ts                  # Mendefinisikan tipe locale
     ├── hooks.server.ts           # Mengelola routing locale
-    ├── lib
-    │   └── getLocale.ts          # Memeriksa locale dari header, cookies
     ├── params.ts                 # Mendefinisikan parameter locale (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # Bungkus dalam grup route untuk mengatur locale
@@ -343,95 +348,91 @@ Langkah-langkah berikut menunjukkan cara mengatur routing berbasis locale di Sve
 </Step>
 <Step number={8} title="Tangani Deteksi Locale di Server">
 
-Di SvelteKit, server perlu mengetahui locale pengguna untuk merender konten yang benar selama SSR. Kita menggunakan `hooks.server.ts` untuk mendeteksi locale dari URL atau cookie.
+Server membutuhkan locale untuk merender konten yang benar selama SSR. Prefix URL yang menentukannya: `/fr/about` tampil dalam bahasa Prancis, baik bagi pengunjung maupun crawler. Untuk URL tanpa prefix, proxy Intlayer membaca locale yang tersimpan (cookie) atau header `Accept-Language` lalu melakukan redirect, misalnya dari `/about` ke `/fr/about` untuk pengunjung berbahasa Prancis.
 
-Buat atau modifikasi `src/hooks.server.ts`:
+Plugin Vite `intlayer()` menjalankan proxy ini di server dev. Di server produksi, jalankan di `src/hooks.server.ts` dengan `createIntlayerWebProxyHandler`:
 
 ```typescript fileName="src/hooks.server.ts"
-import type { Handle } from "@sveltejs/kit";
-import { getLocalizedUrl } from "intlayer";
-import { getLocale } from "$lib/getLocale";
-
-export const handle: Handle = async ({ event, resolve }) => {
-  const detectedLocale = getLocale(event);
-
-  // Periksa apakah path saat ini sudah diawali dengan locale (misal /fr, /en)
-  const pathname = event.url.pathname;
-  const targetPathname = getLocalizedUrl(pathname, detectedLocale);
-
-  // Jika TIDAK ada locale dalam URL (misal pengguna mengunjungi "/"), arahkan ulang mereka
-  if (targetPathname !== pathname) {
-    return new Response(undefined, {
-      headers: { Location: targetPathname },
-      status: 307, // Redirect sementara
-    });
-  }
-
-  return resolve(event, {
-    transformPageChunk: ({ html }) => html.replace("%lang%", detectedLocale),
-  });
-};
-```
-
-Kemudian, buat helper untuk mendapatkan locale pengguna dari event request:
-
-```typescript fileName="src/lib/getLocale.ts"
+import { building, dev } from "$app/env";
+import * as builtConfiguration from "@intlayer/config/built";
+import type { Handle } from "@sveltejs/kit/hooks";
 import {
   defaultLocale,
-  getLocaleFromStorageServer,
-  localeDetector,
-  type Locale,
+  getHTMLTextDir,
+  getLocaleFromPath,
+  getLocaleLang,
 } from "intlayer";
-import type { RequestEvent } from "@sveltejs/kit";
+import { createIntlayerWebProxyHandler } from "vite-intlayer/web-proxy-handler";
 
-/**
- * Mendapatkan locale pengguna dari event request.
- * Fungsi ini digunakan dalam hook `handle` di `src/hooks.server.ts`.
- *
- * Pertama-tama mencoba mendapatkan locale dari penyimpanan Intlayer (cookies atau header khusus).
- * Jika locale tidak ditemukan, maka menggunakan fallback negosiasi "Accept-Language" dari browser.
- *
- * @param event - Event request dari SvelteKit
- * @returns Locale pengguna
- */
-export const getLocale = (event: RequestEvent): Locale => {
-  // Mencoba mendapatkan locale dari penyimpanan Intlayer (Cookies atau header)
-  const storedLocale = getLocaleFromStorageServer({
-    // Akses cookie SvelteKit
-    getCookie: (name: string) => event.cookies.get(name) ?? null,
-    // Akses header SvelteKit
-    getHeader: (name: string) => event.request.headers.get(name) ?? null,
-  });
+type ProxyConfiguration = Parameters<
+  typeof createIntlayerWebProxyHandler
+>[0]["configuration"];
 
-  if (storedLocale) {
-    return storedLocale;
+const runIntlayerProxy = createIntlayerWebProxyHandler({
+  // Konfigurasi hasil build proyek Anda (tanpa secret)
+  configuration: builtConfiguration as unknown as ProxyConfiguration,
+  isDevServer: dev,
+  // Endpoint server tidak mendapat prefix locale
+  ignore: (request) => request.url?.startsWith("/api/"),
+});
+
+export const handle: Handle = async ({ event, resolve }) => {
+  let proxyHeaders = new Headers();
+
+  // Halaman prerender dirender sekali untuk semua pengunjung: hanya URL-nya yang menentukan locale
+  if (!building) {
+    const outcome = runIntlayerProxy({
+      url: event.url,
+      headers: event.request.headers,
+    });
+
+    // Redirect locale, mis. "/about" → "/fr/about"
+    if (outcome.kind === "response") return outcome.response;
+    proxyHeaders = outcome.headers;
   }
 
-  // Cadangan ke negosiasi "Accept-Language" browser
-  const negotiatorHeaders: Record<string, string> = {};
+  // Prefix URL yang menang: "/fr" tampil dalam bahasa Prancis, bahkan untuk crawler tanpa cookie
+  const locale = getLocaleFromPath(event.url.pathname) ?? defaultLocale;
+  event.locals.locale = locale;
 
-  // Mengonversi objek Headers SvelteKit menjadi Record<string, string> biasa
-  event.request.headers.forEach((value, key) => {
-    negotiatorHeaders[key] = value;
+  // <html lang dir> dari src/app.html
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) =>
+      html
+        .replace("%lang%", getLocaleLang(locale))
+        .replace("%dir%", getHTMLTextDir(locale)),
   });
 
-  // Periksa locale dari header `Accept-Language`
-  const userFallbackLocale = localeDetector(negotiatorHeaders);
-
-  if (userFallbackLocale) {
-    return userFallbackLocale;
+  // Set-Cookie dari locale yang ditentukan proxy
+  for (const [name, value] of proxyHeaders) {
+    response.headers.append(name, value);
   }
 
-  // Kembalikan locale default jika tidak ada yang cocok ditemukan
-  return defaultLocale;
+  return response;
 };
 ```
 
-> `getLocaleFromStorageServer` akan memeriksa locale dari header atau cookie tergantung pada konfigurasi Anda. Lihat [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) untuk detail lebih lanjut.
+Lalu tambahkan placeholder `%lang%` dan `%dir%` ke `src/app.html`:
 
-- [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
+```html fileName="src/app.html"
+<!doctype html>
+<html lang="%lang%" dir="%dir%">
+  <head>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
+```
 
-> Fungsi `localeDetector` akan memproses header `Accept-Language` dan mengembalikan kecocokan terbaik.
+> Proxy mengikuti bagian `routing` dari konfigurasi Anda (mode prefix, penyimpanan di cookie atau header). Lihat [Konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+
+- [Konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
+
+> SvelteKit 2: impor `Handle` dari `@sveltejs/kit`, serta `building` dan `dev` dari `$app/environment`.
+
+> Dengan `adapter-node`, halaman prerender disajikan sebagai file statis sebelum `handle` berjalan: proxy hanya berlaku untuk URL lainnya.
 
 Jika locale tidak dikonfigurasi, kita ingin mengembalikan error 404. Untuk mempermudah, kita dapat membuat fungsi `match` untuk memeriksa apakah locale valid:
 
@@ -440,11 +441,10 @@ Jika locale tidak dikonfigurasi, kita ingin mengembalikan error 404. Untuk mempe
 
 ```ts fileName="src/params.ts"
 import { defineParams } from "@sveltejs/kit/params";
-import { locales, type Locale } from "intlayer";
+import { locales } from "intlayer";
 
 export const params = defineParams({
-  locale: (param) =>
-    locales.includes(param as Locale) ? (param as Locale) : undefined,
+  locale: (param) => locales.find((locale) => locale === param),
 });
 ```
 
@@ -496,29 +496,25 @@ Untuk file `+layout.svelte`, kita dapat menghapus semuanya, agar hanya menyimpan
 Kemudian, buat halaman dan layout baru di bawah grup `[[locale=locale]]`:
 
 ```ts fileName="src/routes/[[locale=locale]]/+layout.ts"
-import type { Load } from "@sveltejs/kit";
-import { defaultLocale, type Locale } from "intlayer";
+import { defaultLocale } from "intlayer";
+import type { LayoutLoad } from "./$types";
 
 export const prerender = true;
 
-// Gunakan tipe Load generik
-export const load: Load = ({ params }) => {
-  const locale: Locale = (params.locale as Locale) ?? defaultLocale;
-
-  return {
-    locale,
-  };
-};
+export const load: LayoutLoad = ({ params }) => ({
+  // "params.locale" adalah locale yang dideklarasikan, dicek oleh src/params.ts
+  locale: params.locale ?? defaultLocale,
+});
 ```
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { untrack } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
-	import type { LayoutData } from './$types';
+	import type { LayoutProps } from './$types';
 
-	let { children, data }: { children: Snippet, data: LayoutData } = $props();
+	let { children, data }: LayoutProps = $props();
 
 	// Inisialisasi Intlayer dengan locale dari route
 	const intlayer = setupIntlayer(untrack(() => data.locale));
@@ -599,6 +595,24 @@ Untuk SEO, disarankan untuk menambahkan prefix locale pada rute Anda (misalnya, 
 </a>
 ```
 
+SvelteKit 3 menghapus alias `$lib`. Untuk mengimpor komponen, deklarasikan subpath import `#lib` di `package.json` (SvelteKit 2: `$lib/components/LocalizedLink.svelte`):
+
+```json fileName="package.json"
+{
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
+```
+
+```svelte fileName="src/routes/[[locale=locale]]/Header.svelte"
+<script lang="ts">
+  import LocalizedLink from "#lib/components/LocalizedLink.svelte";
+</script>
+
+<LocalizedLink href="/about">Tentang</LocalizedLink>
+```
+
 Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
 
 <Tabs group="localized-link">
@@ -666,7 +680,8 @@ Untuk memungkinkan pengguna mengganti bahasa, perbarui URL.
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
       const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
-      goto(localizedPath);
+      // Mempertahankan posisi scroll dan fokus (SvelteKit 2: noScroll: true, keepFocus: true)
+      goto(localizedPath, { reset: false });
     },
   });
 </script>
@@ -696,7 +711,7 @@ Untuk memungkinkan pengguna mengganti bahasa, perbarui URL.
 </Step>
 <Step number={11} title="Tambahkan proxy backend" isOptional={true}>
 
-Untuk menambahkan proxy backend ke aplikasi SvelteKit Anda, Anda dapat menggunakan fungsi `intlayerProxy` yang disediakan oleh plugin `vite-intlayer`. Plugin ini akan secara otomatis mendeteksi locale terbaik untuk pengguna berdasarkan URL, cookie, dan preferensi bahasa browser.
+Plugin `intlayer()` menjalankan proxy locale di server dev dan preview Vite, dan `hooks.server.ts` menjalankannya di produksi (langkah 8). Untuk membiarkan beberapa request apa adanya, seperti route API Anda, berikan fungsi `ignore` ke keduanya:
 
 > Sejak Intlayer v9, `intlayerProxy()` digabungkan langsung ke dalam plugin `intlayer()` dan diaktifkan secara default melalui opsi `routing.enableProxy` (`true` secara default). Mendaftarkannya secara terpisah seperti yang ditunjukkan di bawah ini sekarang bersifat opsional, ini disimpan untuk kompatibilitas backward dan untuk setup yang perlu mengontrol urutan plugin. Atur `routing.enableProxy: false` untuk tidak menggunakan. Lihat [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md).
 

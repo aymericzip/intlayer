@@ -1,13 +1,17 @@
 {
-  "name": "angular-21-app",
+  "name": "angular-22-app-example",
   "version": "0.0.0",
   "private": true,
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
+    "dev": "ng serve",
+    "build": "ng build && node scripts/writeSeoFiles.ts",
+    "preview": "node scripts/serve.ts",
+    "start": "bun intlayer live 3009:4009 --with 'node scripts/serve.ts --port 4009'",
+    "start:editor": "bun intlayer-editor start -e development --with 'ng serve'",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
     "@angular/common": "22.3.4",
@@ -15,21 +19,29 @@
     "@angular/core": "22.3.4",
     "@angular/forms": "22.3.4",
     "@angular/platform-browser": "22.3.4",
+    "@angular/platform-server": "22.3.4",
     "@angular/router": "22.3.4",
+    "@angular/ssr": "22.3.2",
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/core": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/ngx-translate": "workspace:*",
     "angular-intlayer": "workspace:*",
     "intlayer": "workspace:*",
     "rxjs": "~7.8.2",
-    "tslib": "2.9.1"
+    "shiki": "4.6.1",
+    "tslib": "2.9.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@angular/build": "22.3.2",
     "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.4",
+    "@intlayer/ai": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
-    "jsdom": "31.3.0",
+    "intlayer-editor": "workspace:*",
     "postcss": "8.5.35",
     "tailwindcss": "4.3.5",
-    "typescript": "~6.0.3",
-    "vitest": "5.1.2"
+    "typescript": "~6.0.3"
   }
 }

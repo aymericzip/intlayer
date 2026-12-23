@@ -1,20 +1,16 @@
 import * as recast from 'recast';
-import { babelTsParser } from '../../../utils/babelParser';
 import {
   ensureNamedImport,
   firstInsertIndex,
   isModuleScopeBinding,
 } from '../../utils/astImports';
+import { parseTsx } from '../setupFiles';
 import { REQUEST_LOCALE_SERVER_FUNCTION } from './templates';
 
 const { builders: b, namedTypes: n } = recast.types;
 
 /** Module-scope identifier bound to the locale route's typed API. */
 const LOCALE_ROUTE_API_VARIABLE = 'localeRoute';
-
-/** babel-ts parser handles TypeScript *and* JSX. */
-const parseTsx = (code: string): any =>
-  recast.parse(code, { parser: babelTsParser });
 
 /** Result of a source transform. `code` is unchanged for any non-`wrapped` status. */
 export type TransformResult = {

@@ -79,9 +79,7 @@ export const bundleFileSync = (
     ...options,
   });
 
-  const moduleResultString = moduleResult.outputFiles?.[0].text;
-
-  return moduleResultString;
+  return moduleResult.outputFiles?.[0]?.text;
 };
 
 export const bundleFile = async (
@@ -103,7 +101,5 @@ export const bundleFile = async (
     ...options,
   });
 
-  const moduleResultString = moduleResult.outputFiles?.[0].text;
-
-  return moduleResultString;
+  return moduleResult.outputFiles?.[0]?.text;
 };

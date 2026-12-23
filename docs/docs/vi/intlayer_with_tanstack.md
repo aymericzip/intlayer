@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "TanStack Start i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong TanStack Start: tham số locale trong route, nội dung dịch an toàn với SSR, metadata head bản địa hóa, hreflang và sitemap."
@@ -21,6 +21,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-templ
 applicationShowcase: https://intlayer-tanstack-start-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Trả về mã trạng thái 404 thực sự cho các tiền tố và đường dẫn không xác định"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Dùng content rules thay vì `contentDir` và `compiler.output`"
@@ -340,7 +343,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 import { type ReactNode } from "react";
 import { IntlayerProvider } from "react-intlayer";
 
@@ -367,7 +370,8 @@ export const Route = createRootRouteWithContext<{}>()({
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -389,22 +393,15 @@ function RootDocument({ children }: { children: ReactNode }) {
 Tạo một layout xử lý tiền tố locale và thực hiện xác thực.
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // Xác thực tiền tố locale
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // Không phải locale đã khai báo (`/xx`, `/concept`): trả về 404 tại chỗ, không chuyển hướng
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -738,7 +735,8 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -971,7 +969,7 @@ Khi người dùng truy cập một trang không tồn tại, bạn có thể hi
 Trong TanStack Router, xử lý các trang 404 với các route đã được bản địa hóa yêu cầu một cách tiếp cận nhiều lớp:
 
 1. **Route 404 chuyên dụng**: Một route cụ thể để hiển thị giao diện 404
-2. **Xác thực cấp route**: Xác thực các tiền tố locale và chuyển hướng các tiền tố không hợp lệ đến 404
+2. **Xác thực cấp route**: Xác thực các tiền tố locale và trả về 404 cho các tiền tố không xác định
 3. **Route catch-all**: Bắt tất cả các đường dẫn không khớp trong phân đoạn locale
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -983,7 +981,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// Xuất riêng để có thể tái sử dụng trong notFoundComponent và các tuyến catch-all
+// Được export riêng để `route.tsx` có thể dùng làm `notFoundComponent`
 export function NotFoundComponent() {
   return (
     <div>
@@ -994,7 +992,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -1002,18 +1000,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // beforeLoad chạy trước khi route được render (trên cả server và client)
   // Đây là nơi lý tưởng để xác thực tiền tố locale
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix kiểm tra xem locale có hợp lệ theo cấu hình intlayer của bạn không
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // Tiền tố locale không hợp lệ - chuyển hướng đến trang 404 với tiền tố locale hợp lệ
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // Không phải locale đã khai báo (`/xx`, `/concept`): trả về 404 tại chỗ, không chuyển hướng
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // notFoundComponent được gọi khi một route con không tồn tại
@@ -1023,16 +1013,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/react-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 
 // Tuyến đường $ (splat/catch-all) khớp với bất kỳ đường dẫn nào không khớp với các tuyến đường khác
 // ví dụ: /en/mot/duong/dan/sau/long/khong-hop-le
 // Điều này đảm bảo TẤT CẢ các đường dẫn không khớp trong một locale hiển thị trang 404
 // Nếu không có điều này, các đường dẫn sâu không khớp có thể hiển thị trang trống hoặc lỗi
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // `notFound()` render `notFoundComponent` của layout và gửi mã trạng thái 404
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 

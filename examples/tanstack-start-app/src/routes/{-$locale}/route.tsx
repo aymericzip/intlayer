@@ -1,26 +1,28 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
+import { createFileRoute, notFound, Outlet } from '@tanstack/react-router';
 import { validatePrefix } from 'intlayer';
-import { NotFoundComponent } from './404';
+import type { FC } from 'react';
+import { MarkdownProvider } from 'react-intlayer/markdown';
+import { Callout } from '../../components/markdown/Callout';
+import { NotFoundComponent } from '../../components/NotFoundComponent';
 
+/** Components available to every Markdown node of the app (MDX). */
+const LocaleLayout: FC = () => (
+  <MarkdownProvider components={{ Callout }}>
+    <Outlet />
+  </MarkdownProvider>
+);
+
+/**
+ * One optional segment serves every locale: `/` for English (the default
+ * locale has no prefix), `/fr`, `/he-IL`… for the others.
+ */
 export const Route = createFileRoute('/{-$locale}')({
   beforeLoad: ({ params }) => {
-    // Get locale from route params (not from server headers, as beforeLoad runs on both client and server)
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // If no locale provided (optional param), it's valid (will use default)
-    // In prefix-all mode, the locale is required to be a valid locale
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (isValid) {
-      // If locale is valid, continue
-      return;
-    }
-
-    throw redirect({
-      params: { locale: localePrefix },
-      to: '/{-$locale}/404',
-    });
+    // `/unknown` is not a locale prefix: answer 404 in place, without a redirect
+    if (localePrefix !== params.locale) throw notFound();
   },
-  component: Outlet,
+  component: LocaleLayout,
   notFoundComponent: NotFoundComponent,
 });

@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { getAppLogger } from '@intlayer/config/logger';
-import { normalizePath } from '@intlayer/config/utils';
+import { hasDeclarationExtension, normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictionary';
@@ -22,12 +22,10 @@ import { readDictionariesFromDisk } from './utils/readDictionariesFromDisk';
  * Whether a dictionary of a message file is the one already built. The file
  * holds others, whose change does not concern it.
  */
-const isStoredCatalogDictionary = (
+const isStoredDictionary = (
   dictionary: Dictionary,
   storedDictionaries: Dictionary[] = []
 ): boolean => {
-  if (/\.content\.[^./]+$/.test(dictionary.filePath ?? '')) return false;
-
   const storedDictionary = storedDictionaries.find(
     ({ localId }) => localId === dictionary.localId
   );
@@ -68,12 +66,23 @@ export const handleContentDeclarationFilesChange = async (
 
   // Only the dictionaries of a message file that changed are rebuilt, so the
   // bundler only reloads their components
-  const storedDictionaries = readDictionariesFromDisk<
-    Record<string, Dictionary[]>
-  >(config.system.unmergedDictionariesDir);
+  const catalogDictionaries = localeDictionaries.filter(
+    ({ filePath }) =>
+      !hasDeclarationExtension(filePath ?? '', config.content?.rules)
+  );
+  const storedDictionaries =
+    catalogDictionaries.length > 0
+      ? readDictionariesFromDisk<Record<string, Dictionary[]>>(
+          config.system.unmergedDictionariesDir
+        )
+      : {};
+  const unchangedDictionaries = new Set(
+    catalogDictionaries.filter((dictionary) =>
+      isStoredDictionary(dictionary, storedDictionaries[dictionary.key])
+    )
+  );
   const changedDictionaries = localeDictionaries.filter(
-    (dictionary) =>
-      !isStoredCatalogDictionary(dictionary, storedDictionaries[dictionary.key])
+    (dictionary) => !unchangedDictionaries.has(dictionary)
   );
 
   const dictionariesOutput = await buildDictionary(changedDictionaries, config);

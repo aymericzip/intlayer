@@ -1,20 +1,13 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
+import { createFileRoute, notFound, Outlet } from '@tanstack/react-router';
 import { validatePrefix } from 'intlayer';
 import { NotFoundComponent } from './404';
 
 export const Route = createFileRoute('/{-$locale}')({
   beforeLoad: ({ params }) => {
-    const localeParam = (params as { locale?: string }).locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // Validate the locale prefix
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: '/{-$locale}/404',
-        params: { locale: localePrefix },
-      });
-    }
+    // Not a declared locale (`/xx`, `/concept`): answer 404 in place
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   notFoundComponent: NotFoundComponent,

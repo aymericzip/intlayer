@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vue i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di aplikasi Vite dan Vue: konten bertipe per komponen dengan composable, pengalih bahasa, dan rute terlokalisasi."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Mendokumentasikan `<Suspense>` root yang dibutuhkan `importMode: 'dynamic'`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
@@ -487,6 +490,22 @@ const countRef = ref(0);
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 - [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
+
+Dengan [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md), komponen menunggu kamusnya sebelum render pertama. Tambahkan `<Suspense>` di root aplikasi, di atas semua komponen yang memanggil `useIntlayer`. Tanpanya, komponen tersebut mungkin tidak dirender:
+
+```vue fileName="src/App.vue"
+<script setup lang="ts">
+import HelloWord from "./HelloWord.vue";
+</script>
+
+<template>
+  <Suspense>
+    <HelloWord msg="Vite + Vue" />
+  </Suspense>
+</template>
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
 
 #### Mengakses Konten di Intlayer
 

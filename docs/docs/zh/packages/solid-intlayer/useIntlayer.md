@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 5
 title: useIntlayer Hook 文档 | solid-intlayer
 description: "在 Solid 中使用 useIntlayer 按键读取字典的本地化内容，返回随语言变化而更新的响应式值。"
@@ -19,6 +19,9 @@ slugs:
   - solid-intlayer
   - useIntlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "每个读取 hook 的第二个参数都可以是返回 locale 或选择器的函数"
   - version: 8.9.0
     date: 2026-05-04
     changes: "更新 Solid useIntlayer API 用法以直接访问属性"
@@ -61,7 +64,23 @@ const MyComponent = () => {
 ## 参数
 
 - **key**：字典的唯一键（在你的内容声明文件中定义）。
-- **locale**（可选）：覆盖当前的 locale。
+- **localeOrSelector**（可选）：一个 locale、一个选择器（`{ variant }`、`{ item }`，可附带 `locale`），或返回其中之一的函数。
+
+## 响应式选择器
+
+Solid 组件的函数体只执行一次。要跟随某个 signal，请传入一个函数：hook 会在其响应式作用域中调用它，因此 signal 变化时内容会更新。
+
+```tsx
+import { createSignal } from "solid-js";
+import { useIntlayer } from "solid-intlayer";
+
+const Hero = () => {
+  const [variant, setVariant] = createSignal("default");
+  const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+  return <h1>{hero.headline}</h1>;
+};
+```
 
 ## 返回值
 

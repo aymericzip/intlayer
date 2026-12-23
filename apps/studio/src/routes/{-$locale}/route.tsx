@@ -1,5 +1,5 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router';
-import { getIntlayer, getLocalizedUrl } from 'intlayer';
+import { createFileRoute, notFound, Outlet } from '@tanstack/react-router';
+import { getIntlayer, getLocalizedUrl, validatePrefix } from 'intlayer';
 import type { FC } from 'react';
 import { useHotDataLoading } from '#hooks/useHotDataLoading.tsx';
 import { useSessionRouterListener } from '#hooks/useSessionRouterListener.ts';
@@ -13,6 +13,12 @@ const LocaleLayout: FC = () => {
 };
 
 export const Route = createFileRoute('/{-$locale}')({
+  beforeLoad: ({ params }) => {
+    const { localePrefix } = validatePrefix(params.locale);
+
+    // Not a declared locale (`/xx`, `/concept`): answer 404 in place
+    if (localePrefix !== params.locale) throw notFound();
+  },
   component: LocaleLayout,
   loader: async ({ params }) => ({
     content: await getIntlayer('locale-metadata', params.locale),

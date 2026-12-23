@@ -1,21 +1,30 @@
 {
-  "include": ["**/*.ts", "**/*.tsx", ".intlayer/**/*.ts"],
   "compilerOptions": {
     "target": "ES2022",
-    "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-    "module": "ESNext",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
+    "module": "ESNext",
     "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
     "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "skipLibCheck": true,
+
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
-  }
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "src",
+    "db",
+    "vite.config.ts",
+    "intlayer.config.ts",
+    ".intlayer/types/*.ts"
+  ]
 }

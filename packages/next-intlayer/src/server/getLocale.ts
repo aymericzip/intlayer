@@ -35,12 +35,19 @@ export const getLocale = async (): Promise<Locale> => {
   const headersList = await headers();
   const cookiesList = await cookies();
 
-  const storedLocale = getLocaleFromStorageServer({
-    getCookie: (name: string) => cookiesList.get(name)?.value ?? null,
+  // The header first: the proxy sets it from the URL of this request, while
+  // the cookie holds the locale of an earlier visit
+  const headerLocale = getLocaleFromStorageServer({
     getHeader: (name: string) => headersList.get(name) ?? null,
   });
 
-  if (storedLocale) return storedLocale as Locale;
+  if (headerLocale) return headerLocale;
+
+  const cookieLocale = getLocaleFromStorageServer({
+    getCookie: (name: string) => cookiesList.get(name)?.value ?? null,
+  });
+
+  if (cookieLocale) return cookieLocale;
 
   // Fallback to Accept-Language negotiation
   const negotiatorHeaders: Record<string, string> = {};

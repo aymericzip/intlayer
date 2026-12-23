@@ -5,6 +5,11 @@
   "exclude": ["**/*.test.*", "**/*.test-d.*"],
   "compilerOptions": {
     "rootDir": "./src",
-    "outDir": "dist/types"
+    "outDir": "dist/types",
+    "paths": {
+      "@intlayer/next-i18next/server/root-param": [
+        "./src/server/readRootParam.ts"
+      ]
+    }
   }
 }

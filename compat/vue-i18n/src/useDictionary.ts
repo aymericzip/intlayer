@@ -1,3 +1,4 @@
+import { getDictionary } from '@intlayer/core/interpreter';
 import { navigatePath } from '@intlayer/core/messageFormat';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type {
@@ -5,18 +6,14 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import { computed } from 'vue';
-import { useDictionary as useDictionaryBase, useLocale } from 'vue-intlayer';
+import { useLocale } from 'vue-intlayer';
 import {
-  type DateTimeFormatsConfig,
-  formatDateValue,
-  formatNumberValue,
-  type NumberFormatsConfig,
-} from './formats';
-import {
-  parseTranslateArguments,
-  resolveVueMessage,
-} from './resolveVueMessage';
+  type ComposerOptions,
+  createComposer,
+  provideLocalComposer,
+} from './composer';
 import type { ScopedComposer, TypedComposer } from './typedComposer';
+import { getVueI18nPlugins } from './vueChoice';
 
 /**
  * Overload set for {@link useDictionary}: without a `namespace` option the
@@ -41,23 +38,16 @@ type UseDictionary = {
  * Used internally by the Babel optimization: instead of looking up the dictionary
  * at runtime by key, the Babel plugin pre-imports the dictionary JSON at build time
  * and passes it directly here. This enables tree-shaking of unused locale content.
+ *
+ * It returns the composer `useI18n` returns, so the options of the call
+ * (`pluralRules`, formats, handlers) behave the same once rewritten.
  */
 export const useDictionary = (<const T extends Dictionary>(
   dictionary: T,
   options?: Record<string, unknown> & { namespace?: string }
 ) => {
   const { locale: currentLocale, setLocale, availableLocales } = useLocale();
-
-  const namespacePrefix = options?.namespace as string | undefined;
-
-  const datetimeFormats = options?.datetimeFormats as
-    | DateTimeFormatsConfig
-    | undefined;
-  const numberFormats = options?.numberFormats as
-    | NumberFormatsConfig
-    | undefined;
-
-  const content = useDictionaryBase(dictionary);
+  const namespacePrefix = options?.namespace;
 
   const localeRef = computed({
     get: () => currentLocale.value as string,
@@ -66,78 +56,26 @@ export const useDictionary = (<const T extends Dictionary>(
     },
   });
 
-  const resolveKey = (lookupKey: string): string =>
-    namespacePrefix ? `${namespacePrefix}.${lookupKey}` : lookupKey;
+  /** Reads a key in the dictionary passed by the build. */
+  const lookup = (locale: string, key: string): unknown =>
+    navigatePath(
+      getDictionary(
+        dictionary,
+        locale as LocalesValues,
+        getVueI18nPlugins(locale as LocalesValues)
+      ),
+      namespacePrefix ? `${namespacePrefix}.${key}` : key
+    ) ?? undefined;
 
-  const lookupRaw = (key: string): unknown => {
-    // navigatePath on the returned proxy will correctly resolve nested properties
-    const result = navigatePath(content, resolveKey(key));
-    // For leaf nodes, we can access .value to get the real underlying primitive/node
-    return (result as any)?.$raw?.value ?? (result as any)?.value ?? result;
-  };
-
-  const translateKey = (key: string, args: unknown[]): string => {
-    const { values, count, defaultMessage } = parseTranslateArguments(args);
-    const rawValue = lookupRaw(key);
-
-    if (rawValue === undefined) {
-      if (defaultMessage !== undefined) {
-        return resolveVueMessage(
-          defaultMessage,
-          values,
-          count,
-          currentLocale.value as LocalesValues
-        );
-      }
-      return key;
-    }
-
-    return resolveVueMessage(
-      rawValue,
-      values,
-      count,
-      currentLocale.value as LocalesValues
-    );
-  };
-
-  const translate = (key: string, ...args: unknown[]): string =>
-    translateKey(key, args);
-
-  return {
+  const composer = createComposer({
     locale: localeRef,
     availableLocales: availableLocales as string[],
-    t: translate,
-    tc: translate,
-    te: (key: string): boolean => lookupRaw(key) !== undefined,
-    tm: (key: string): unknown => lookupRaw(key) ?? {},
-    rt: (message: unknown, ...args: unknown[]): string => {
-      const { values, count } = parseTranslateArguments(args);
-      return resolveVueMessage(
-        message,
-        values,
-        count,
-        currentLocale.value as LocalesValues
-      );
-    },
-    d: (
-      value: Date | number | string,
-      formatOrOptions?: string | Intl.DateTimeFormatOptions
-    ): string =>
-      formatDateValue(
-        value,
-        formatOrOptions,
-        currentLocale.value,
-        datetimeFormats
-      ),
-    n: (
-      value: number,
-      formatOrOptions?: string | Intl.NumberFormatOptions
-    ): string =>
-      formatNumberValue(
-        value,
-        formatOrOptions,
-        currentLocale.value,
-        numberFormats
-      ),
-  };
+    lookup,
+    isGlobal: false,
+    options: (options ?? {}) as ComposerOptions,
+  });
+
+  provideLocalComposer(composer);
+
+  return composer;
 }) as UseDictionary;

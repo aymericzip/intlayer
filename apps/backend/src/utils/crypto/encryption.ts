@@ -41,15 +41,6 @@ const getEncryptionKey = (): Buffer => {
 };
 
 /**
- * Whether a string looks like a payload produced by {@link encryptSecret}.
- *
- * @param value - The value to test.
- * @returns `true` when the value uses the encrypted payload format.
- */
-export const isEncryptedSecret = (value: string): boolean =>
-  value.startsWith(`${PAYLOAD_VERSION}:`);
-
-/**
  * Encrypts a plaintext secret using AES-256-GCM.
  *
  * @param plainText - The secret to encrypt.

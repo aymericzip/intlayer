@@ -1,0 +1,175 @@
+---
+import { useIntlayer, useLocale } from 'astro-intlayer';
+import CodeBlock from '../../components/ui/CodeBlock.astro';
+import Panel from '../../components/ui/Panel.astro';
+import i18next, { COMPAT_NAMESPACE } from './i18n';
+import { splitTaggedText } from './richText';
+
+/** Import of the original library, on the server and in the island. */
+const IMPORT_CODE = `import i18next from 'i18next';
+
+// Server: the locale of the page
+const t = i18next.getFixedT(locale, '${COMPAT_NAMESPACE}');
+
+// Browser (counter island): the same locale
+await i18next.changeLanguage(locale);`;
+
+/** `astro.config.ts` of an app that keeps the `i18next` import. */
+const ALIAS_CODE = `integrations: [intlayer()],
+vite: {
+  resolve: { alias: { i18next: '@intlayer/i18next' } },
+},`;
+
+const STEPPER_BUTTON_CLASS_NAME =
+  'size-7 cursor-pointer rounded-md font-mono text-sm text-neutral transition-colors hover:bg-foreground/10 hover:text-foreground disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent';
+
+const ROW_CLASS_NAME =
+  'grid gap-1 border-b border-border py-3 last:border-b-0 sm:grid-cols-[minmax(0,20rem)_1fr] sm:gap-6';
+
+const PANEL_CODE_CLASS_NAME = 'wrap-break-word whitespace-pre-wrap';
+
+const CALL_CLASS_NAME = `mt-1 ${PANEL_CODE_CLASS_NAME}`;
+
+const {
+  description,
+  counter,
+  rows,
+  importTitle,
+  pluginTitle,
+  messagesDescription,
+  directImportNote,
+} = useIntlayer('compat-card');
+// Locale resolved from the URL by the `astro-intlayer` middleware. The page
+// of each locale is rendered with a `t()` fixed to it, so the build can
+// render several locales at once.
+const { locale } = useLocale();
+const t = i18next.getFixedT(locale, COMPAT_NAMESPACE);
+const initialCount = 0;
+---
+
+{/*
+  i18next code, unchanged: `getFixedT()` and `t()`, with the i18next message
+  syntax. Rendered by Astro; only the counter runs in the browser.
+*/}
+<div class="flex flex-col gap-5">
+  <compat-counter data-locale={locale} class="flex flex-col gap-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <p class="max-w-2xl text-sm leading-relaxed text-neutral">
+        {description}
+      </p>
+      <div class="flex items-center gap-2 text-sm">
+        <span class="text-neutral">{counter.label}</span>
+        <div
+          class="inline-flex items-center gap-1 rounded-lg border border-border bg-background p-1"
+        >
+          <button
+            type="button"
+            data-step="-1"
+            aria-label={counter.decrement.value}
+            disabled
+            class={STEPPER_BUTTON_CLASS_NAME}
+          >
+            −
+          </button>
+          <output
+            aria-live="polite"
+            class="w-8 text-center font-mono tabular-nums">{initialCount}</output
+          >
+          <button
+            type="button"
+            data-step="1"
+            aria-label={counter.increment.value}
+            class={STEPPER_BUTTON_CLASS_NAME}
+          >
+            +
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class={ROW_CLASS_NAME}>
+        <div class="min-w-0">
+          <code dir="ltr" class="font-mono text-xs font-medium"
+            >{rows.interpolation}</code
+          >
+          <CodeBlock
+            code="t('greeting', { name: 'Ada' })"
+            class={CALL_CLASS_NAME}
+          />
+        </div>
+        <div class="min-w-0 text-sm">{t('greeting', { name: 'Ada' })}</div>
+      </div>
+      <div class={ROW_CLASS_NAME}>
+        <div class="min-w-0">
+          <code dir="ltr" class="font-mono text-xs font-medium"
+            >{rows.plural}</code
+          >
+          <CodeBlock code="t('clicks', { count })" class={CALL_CLASS_NAME} />
+        </div>
+        <div data-plural class="min-w-0 text-sm">
+          {t('clicks', { count: initialCount })}
+        </div>
+      </div>
+      <div class={ROW_CLASS_NAME}>
+        <div class="min-w-0">
+          <code dir="ltr" class="font-mono text-xs font-medium"
+            >{rows.nesting}</code
+          >
+          <CodeBlock
+            code="t('poweredBy') // '… $t(brand)'"
+            class={CALL_CLASS_NAME}
+          />
+        </div>
+        <div class="min-w-0 text-sm">{t('poweredBy')}</div>
+      </div>
+      <div class={ROW_CLASS_NAME}>
+        <div class="min-w-0">
+          <code dir="ltr" class="font-mono text-xs font-medium"
+            >{rows.richText}</code
+          >
+          <CodeBlock
+            code="t('rich') // '… <bold>Intlayer</bold> …'"
+            class={CALL_CLASS_NAME}
+          />
+        </div>
+        <div class="min-w-0 text-sm">
+          {
+            splitTaggedText(t('rich')).map(({ text, tag }) =>
+              tag ? <strong class="font-semibold">{text}</strong> : text
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </compat-counter>
+
+  <div class="grid gap-4">
+    <Panel title={importTitle.value}>
+      <CodeBlock code={IMPORT_CODE} class={PANEL_CODE_CLASS_NAME} />
+    </Panel>
+    <Panel title={pluginTitle.value}>
+      <CodeBlock code={ALIAS_CODE} class={PANEL_CODE_CLASS_NAME} />
+    </Panel>
+  </div>
+
+  <p class="text-sm leading-relaxed text-neutral">
+    <code
+      dir="ltr"
+      class="rounded-md bg-foreground/8 px-1.5 py-0.5 font-mono text-[0.85em]"
+      >compatDemoI18next.content.ts</code
+    > · {messagesDescription}
+  </p>
+
+  <div
+    class="flex gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm leading-6"
+  >
+    <span aria-hidden="true" class="mt-2.5 size-1.5 shrink-0 rounded-full bg-neutral"
+    ></span>
+    <div class="min-w-0">{directImportNote}</div>
+  </div>
+</div>
+
+<script>
+  import './compatCounter';
+</script>

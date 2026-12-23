@@ -25,6 +25,7 @@ export type RoutingOptions = {
   mode?: RoutingConfig['mode'];
   rewrite?: RoutingConfig['rewrite'] | RewriteRules;
   domains?: RoutingConfig['domains'];
+  basePath?: RoutingConfig['basePath'];
   /**
    * The hostname of the page currently being rendered (e.g. `'intlayer.org'`).
    * When provided, `getLocalizedUrl` returns a relative URL for locales whose
@@ -60,6 +61,7 @@ export const resolveRoutingConfig = (
     LOCALES) as DeclaredLocales[],
   rewrite: options.rewrite ?? routing?.rewrite,
   domains: options.domains ?? routing?.domains,
+  basePath: options.basePath ?? routing?.basePath,
 });
 
 /**

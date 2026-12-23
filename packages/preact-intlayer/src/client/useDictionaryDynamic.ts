@@ -1,10 +1,13 @@
 import {
   type DynamicLoaderMap,
+  getDictionarySelectorCacheKey,
+  getDynamicChunks,
   type QualifiedDynamicLoaderMap,
   resolveDictionaryRead,
   resolveDynamicContent,
+  readMaybeGetter,
 } from '@intlayer/core/dictionaryManipulator';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -12,7 +15,7 @@ import type {
   LocalesValues,
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
-import { useContext } from 'preact/hooks';
+import { useContext, useEffect } from 'preact/hooks';
 import { getDictionary } from '../getDictionary';
 import { IntlayerClientContext } from './IntlayerProvider';
 import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
@@ -22,8 +25,10 @@ import { useLiveRead } from './useLiveRead';
 import {
   useLoadDynamic as loadDynamicChunk,
   peekDynamic,
+  preloadDynamic,
   startDynamic,
 } from './useLoadDynamic';
+import { registerDynamicLocaleWarmer } from './warmDynamicLocale';
 
 /**
  * Preact hook that lazily loads a dictionary and returns its content.
@@ -44,28 +49,57 @@ export const useDictionaryDynamic = <
     | StrictModeLocaleMap<() => Promise<T>>
     | QualifiedDynamicLoaderMap,
   key: K,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ) => {
+  const callArgument = readMaybeGetter(localeOrSelector);
   const { locale: currentLocale, variant: contextVariant } =
     useContext(IntlayerClientContext) ?? {};
 
   const dictionaryKey = String(key);
+  const loaderMap = dictionaryPromise as DynamicLoaderMap;
   const { readForRender } = useLiveRead(dictionaryKey);
 
   // Variant chosen by the feature flag driving this dictionary, if any
   const flagVariant = useDictionaryFlagVariant(dictionaryKey, currentLocale);
 
   const { locale, selector } = resolveDictionaryRead({
-    localeOrSelector,
+    localeOrSelector: callArgument,
     contextLocale: currentLocale,
     contextVariant,
     flagVariant,
     dictionaryKey,
   });
 
+  // A read pinned to its own locale loads nothing on a provider locale switch
+  const followsProvider = String(locale) === String(currentLocale);
+  // Selectors are often inline objects: compared by value. The build flag drops
+  // the key computation when no dictionary uses selectors.
+  const selectorCacheKey =
+    process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
+      ? getDictionarySelectorCacheKey(selector)
+      : '';
+
+  useEffect(() => {
+    if (!followsProvider) return;
+
+    return registerDynamicLocaleWarmer((warmedLocale) =>
+      getDynamicChunks(
+        loaderMap,
+        dictionaryKey,
+        warmedLocale as LocalesValues,
+        selector
+      )
+        .filter(
+          ({ cacheKey, preloaded }) =>
+            !preloaded && peekDynamic(cacheKey) === undefined
+        )
+        .map(({ cacheKey, loader }) => preloadDynamic(cacheKey, loader))
+    );
+  }, [loaderMap, dictionaryKey, selectorCacheKey, followsProvider]);
+
   return readForRender(() =>
     resolveDynamicContent({
-      loaderMap: dictionaryPromise as DynamicLoaderMap,
+      loaderMap,
       key: dictionaryKey,
       locale,
       selector,

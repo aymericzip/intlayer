@@ -1,99 +1,197 @@
-/**
- * Intlayer configuration file documentation
- * @see https://intlayer.org/doc/concept/configuration
- */
-
+import { id, translatable } from '@intlayer/db/schema';
 import { type IntlayerConfig, Locales } from 'intlayer';
+import { z } from 'zod';
 
 const config: IntlayerConfig = {
   internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    /**
-     * Default locale used as a fallback if the requested locale is not found.
-     */
+    // Same locales as intlayer.org
+    locales: [
+      Locales.ENGLISH,
+      Locales.FRENCH,
+      Locales.RUSSIAN,
+      Locales.JAPANESE,
+      Locales.KOREAN,
+      Locales.CHINESE,
+      Locales.SPANISH,
+      Locales.GERMAN,
+      Locales.ARABIC,
+      Locales.ITALIAN,
+      Locales.ENGLISH_UNITED_KINGDOM,
+      Locales.PORTUGUESE,
+      Locales.HINDI,
+      Locales.TURKISH,
+      Locales.POLISH,
+      Locales.INDONESIAN,
+      Locales.VIETNAMESE,
+      Locales.UKRAINIAN,
+      Locales.HEBREW_ISRAEL,
+    ],
     defaultLocale: Locales.ENGLISH,
   },
 
   routing: {
-    /**
-     * Locale routing strategy.
-     * - "prefix-no-default":  Prefix all except the default locale (e.g., /dashboard, /fr/dashboard).
-     * - "prefix-all":         Prefix all locales (e.g., /en/dashboard, /fr/dashboard).
-     * - "no-prefix":          No locale in the URL.
-     * - "search-params":      Use search params to define the locale (e.g., /dashboard/?locale=en, /dashboard/?locale=fr)
-     * Default: "prefix-no-default"
-     */
+    // `/` serves English, `/fr`, `/es`, `/he-IL`… the other locales
     mode: 'prefix-no-default',
+    storage: ['cookie', 'localStorage'],
   },
 
+  // Project access key: needed by the visual editor, Live Content, analytics
+  // and the database. Every card that needs it explains what to do without it.
   auth: {
-    /**
-     * URL of your application for origin validation.
-     */
-    applicationURL: 'http://localhost:3000',
+    applicationURL: 'http://localhost:4321',
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
 
   editor: {
-    /**
-     * Whether the visual editor is enabled.
-     */
-    enabled: false,
+    enabled: true,
+    url: 'http://localhost:8000',
+  },
+
+  // Local Studio and backend of the monorepo
+  studio: {
+    url: 'http://localhost:3000',
+    backendURL: 'http://localhost:3100',
+  },
+
+  // `intlayer live` streams the Studio changes (dictionaries, feature flags)
+  liveContent: {
+    enabled: true,
   },
 
   ai: {
-    /**
-     * AI provider to use.
-     * Options: 'openai', 'anthropic', 'mistral', 'deepseek', 'gemini', 'ollama', 'openrouter', 'alibaba', 'fireworks', 'groq', 'huggingface', 'bedrock', 'googlevertex', 'togetherai'
-     */
     provider: 'openai',
     model: 'gpt-5.6-terra',
     apiKey: process.env.OPENAI_API_KEY,
-    /**
-     * Additional context for the translations
-     *
-     * Can be use in addition of the dictionary `description` field
-     */
-    applicationContext: [''].join('\n'),
+    applicationContext:
+      'Showcase of every Intlayer feature, built with Astro and React islands',
   },
 
-  compiler: {
-    enabled: false,
-
-    /**
-     * Indicates if the components should be saved after being transformed.
-     *
-     * - If `true`, the compiler will rewrite the component file in the disk. So the transformation will be permanent, and the compiler will skip the transformation for the next process. That way, the compiler can transform the app, and then it can be removed.
-     *
-     * - If `false`, the compiler will inject the `useIntlayer()` function call into the code in the build output only, and keep the base codebase intact. The transformation will be done only in memory.
-     */
-    saveComponents: false,
-  },
   dictionary: {
-    /**
-     * Controls how dictionaries are imported.
-     * - "static":   Statically imported at build time.
-     * - "dynamic":  Dynamically imported using Suspense.
-     * - "fetch":    Fetched dynamically via the live sync API.
-     */
-    importMode: 'static',
+    location: 'hybrid',
+    // Default mode. The import modes card overrides it per dictionary.
+    importMode: 'dynamic',
   },
+
   build: {
-    /**
-     * (Experimental feature)
-     *
-     * Minify the dictionaries to reduce the bundle size.
-     */
     minify: true,
-    /**
-     * (Experimental feature)
-     *
-     * Purge the unused keys in a dictionaries
-     */
     purge: true,
-    /**
-     * Indicates if the build should check TypeScript types
-     */
-    checkTypes: false,
+  },
+
+  content: [
+    // ICU message files: `locales/icu-messages/en.json` → key `icu-messages`
+    {
+      format: 'icu',
+      content: ({ locale, key }) => `/locales/${key}/${locale}.json`,
+      name: 'ICU messages',
+    },
+    // gettext catalogs: `locale-po/po-messages.fr.po` → key `po-messages`
+    {
+      format: 'po',
+      content: ({ locale, key }) => `/locale-po/${key}.${locale}.po`,
+      name: 'PO catalogs',
+    },
+  ],
+
+  // Feature flags: read with `useFlag` from `react-intlayer/flags` (islands), edited in
+  // `.intlayer/flag/flags.json` or in Studio while `intlayer live` runs.
+  flags: {
+    'new-checkout': {
+      type: 'boolean',
+      default: false,
+      description: 'Shows the new checkout flow in the feature flags card',
+    },
+    'card-accent': {
+      type: 'string',
+      values: ['framework', 'emerald', 'amber'],
+      default: 'framework',
+      description: 'Accent color of the feature flags card',
+    },
+    'cta-copy': {
+      type: 'string',
+      values: ['default', 'urgent'],
+      default: 'default',
+      description: 'Copy of the call to action, tested against an urgent one',
+    },
+  },
+
+  experiments: {
+    // A/B test: half of the visitors see the `urgent` variant of the
+    // `experiment-cta` dictionary, the same one on every visit. Force an arm
+    // with `?intlayer_force=cta-copy:urgent`.
+    'cta-copy': {
+      flag: 'cta-copy',
+      dictionaries: ['experiment-cta'],
+      rules: [
+        {
+          kind: 'experiment',
+          arms: [{ value: 'default' }, { value: 'urgent' }],
+        },
+      ],
+    },
+  },
+
+  schemas: {
+    // Validates the `schema-profile` dictionary (content files card)
+    profile: z.object({
+      name: z.string().min(1),
+      role: z.string(),
+      yearsOfExperience: z.number().int().nonnegative(),
+    }),
+
+    // Intlayer Database: the schemas listed in `database.tables` become tables.
+    // Fields are monolingual by default; `translatable()` stores one value per
+    // locale and lets Auto-fill translate it. `id()` references another table.
+    author: z.object({
+      name: z.string().max(80),
+      bio: translatable(z.string().max(500)),
+    }),
+    tag: z.object({
+      label: translatable(z.string().max(40)),
+    }),
+    blogPost: z.object({
+      slug: z.string().regex(/^[a-z0-9-]+$/),
+      title: translatable(z.string().max(120)),
+      excerpt: translatable(z.string().max(280)),
+      content: translatable(z.string(), { format: 'markdown' }),
+      authorId: id('author'), // `restrict`: an author with posts can't be deleted
+      tagIds: z.array(id('tag', { onDelete: 'unlink' })).max(20),
+      publishedAt: z.date(),
+    }),
+    comment: z.object({
+      postId: id('blogPost', { onDelete: 'cascade' }), // deleted with its post
+      authorName: z.string().max(80),
+      body: z.string().max(2000),
+    }),
+  },
+
+  database: {
+    tables: {
+      author: {
+        publicRead: true,
+        autoFill: true,
+        relations: { posts: { table: 'blogPost', field: 'authorId' } },
+      },
+      tag: {
+        publicRead: true,
+        autoFill: true,
+      },
+      blogPost: {
+        publicRead: true, // read from the browser with the public token
+        autoFill: true,
+        indexes: [{ fields: ['slug'], unique: true }, ['publishedAt']],
+        variants: { names: ['short_title'] }, // A/B test on the title
+        relations: {
+          author: { field: 'authorId' },
+          tags: { field: 'tagIds' },
+          comments: { table: 'comment', field: 'postId' },
+        },
+      },
+      comment: {
+        publicRead: true,
+        indexes: [['postId']],
+      },
+    },
   },
 };
 

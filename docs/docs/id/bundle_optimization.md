@@ -93,7 +93,7 @@ Next.js memerlukan plugin `@intlayer/swc`, karena Next.js menggunakan SWC untuk 
 
 > Plugin ini tidak terpasang secara default karena plugin SWC masih berada pada tahap eksperimental untuk Next.js. Hal ini dapat berubah di masa yang akan datang.
 
-> **Next.js 16.1.0 adalah versi minimum.** Ini adalah rilis pertama yang dibangun di atas ABI plugin Wasm SWC yang kompatibel ke depan; rilis sebelumnya menolak plugin tersebut. `withIntlayer` membaca versi Next.js proyek Anda dan tidak mendaftarkan plugin sama sekali di bawah 16.1.0, build tersebut tetap berhasil, hanya saja berjalan tanpa optimasi bundle.
+> **Diperlukan Next.js 14.2.x, atau 15.2.0 dan yang lebih baru.** Plugin Wasm hanya dapat dimuat di versi Next.js yang SWC-nya memahami formatnya, sehingga `@intlayer/swc` menyertakan satu build untuk tiap rentang versi dan `withIntlayer` memilih yang tepat. Pada versi lain (di bawah 14.2, 15.0, dan 15.1), plugin tidak didaftarkan. Build tersebut tetap berhasil, hanya tanpa optimasi bundle.
 
 <Tabs>
  <Tab value="npm">
@@ -371,7 +371,7 @@ export default config;
 
 > Minifikasi akan dilewati bila `optimize` disetel menjadi `false`. Ketika `editor.enabled` bernilai `true`, proses ini tetap berjalan, tetapi tanpa langkah penggantian nama field, Visual editor menyelesaikan pengeditan melalui `keyPath`, sehingga nama field asli harus tetap dipertahankan.
 
-> Di Next.js, minifikasi juga dilewati ketika `@intlayer/swc` tidak terpasang atau tidak dapat dimuat (Next.js di bawah 16.1.0). Plugin inilah separuh yang menulis ulang akses di kode sumber, sehingga mengganti nama kamus tanpa plugin tersebut akan membuat kode Anda membaca nama bidang yang sudah tidak ada.
+> Di Next.js, minifikasi juga dilewati ketika `@intlayer/swc` tidak terpasang atau tidak dapat dimuat (Next.js < 14.2, 15.0, 15.1). Plugin inilah separuh yang menulis ulang akses di kode sumber, sehingga mengganti nama kamus tanpa plugin tersebut akan membuat kode Anda membaca nama bidang yang sudah tidak ada.
 
 > Proses minifikasi ini juga akan dihiraukan jika file kamus dipanggil lewat `importMode: 'fetch'` karena file JSON tersebut dikirim dari API terpencil menggunakan nama struktur kunci originalnya. Apabila client mencoba melakukan minifikasi maka jembatan kontrak server/client akan rusak.
 

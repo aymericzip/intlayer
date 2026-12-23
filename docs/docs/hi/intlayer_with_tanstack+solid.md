@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "TanStack Start + Solid (1 & 2) i18n: पूरी अनुवाद गाइड"
 description: "Solid वाले TanStack Start में Intlayer सेट करें: रूट में लोकेल पैरामीटर, रिएक्टिव अनुवादित कंटेंट, स्थानीयकृत head मेटाडेटा और hreflang।"
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "अज्ञात उपसर्गों और पथों के लिए वास्तविक 404 स्टेटस लौटाएं"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir` और `compiler.output` के बजाय content rules का उपयोग करें"
@@ -331,13 +334,14 @@ import {
 } from "@tanstack/solid-router";
 import { Loading, type ParentComponent } from "solid-js";
 import { IntlayerProvider } from "solid-intlayer";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -374,13 +378,14 @@ import {
 import { HydrationScript } from "solid-js/web";
 import { Suspense, type ParentComponent } from "solid-js";
 import { IntlayerProvider } from "solid-intlayer";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -414,23 +419,15 @@ export const Route = createRootRouteWithContext()({
 > यदि आपको रूट स्तर पर लोकेल उपसर्ग को मान्य करने की आवश्यकता नहीं है, तो यह चरण वैकल्पिक है।
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/solid-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // लोकेल उपसर्ग को मान्य करें
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-        replace: true,
-      });
-    }
+    // घोषित लोकेल नहीं है (`/xx`, `/concept`): बिना रीडायरेक्ट के, उसी जगह 404 लौटाएं
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -725,7 +722,8 @@ export default LocaleSwitcher;
 ```tsx fileName="src/routes/__root.tsx"
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -958,7 +956,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 TanStack Router में, स्थानीयकृत रूट के साथ 404 पेजों को संभालने के लिए एक बहु-स्तरीय दृष्टिकोण की आवश्यकता होती है:
 
 1. **समर्पित 404 रूट**: 404 UI प्रदर्शित करने के लिए एक विशिष्ट रूट
-2. **रूट-स्तरीय सत्यापन**: लोकेल उपसर्गों को मान्य करता है और अमान्य उपसर्गों को 404 पर रीडायरेक्ट करता है
+2. **रूट-स्तरीय सत्यापन**: लोकेल उपसर्गों को मान्य करता है और अज्ञात उपसर्गों के लिए 404 लौटाता है
 3. **कैच-ऑल रूट**: लोकेल खंड के भीतर किसी भी गैर-मिलान वाले पथ को कैप्चर करता है
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -970,7 +968,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// इसे अलग से निर्यात किया गया ताकि इसे notFoundComponent और कैच-ऑल रूट में पुन: उपयोग किया जा सके
+// अलग से निर्यात किया गया ताकि `route.tsx` इसे `notFoundComponent` के रूप में उपयोग कर सके
 export function NotFoundComponent() {
   return (
     <div>
@@ -981,7 +979,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/solid-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -989,18 +987,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // beforeLoad रूट के रेंडर होने से पहले चलता है (सर्वर और क्लाइंट दोनों)
   // यह लोकेल उपसर्ग को मान्य करने के लिए आदर्श स्थान है
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix जाँचता है कि लोकेल आपकी intlayer कॉन्फ़िगरेशन के अनुसार मान्य है या नहीं
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // अमान्य लोकेल उपसर्ग - मान्य लोकेल उपसर्ग के साथ 404 पेज पर रीडायरेक्ट करें
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // घोषित लोकेल नहीं है (`/xx`, `/concept`): बिना रीडायरेक्ट के, उसी जगह 404 लौटाएं
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // notFoundComponent तब कॉल किया जाता है जब कोई चाइल्ड रूट मौजूद नहीं होता है
@@ -1010,16 +1000,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/solid-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/solid-router";
 
 // $ (स्प्लैट/कैच-ऑल) रूट किसी भी पथ से मेल खाता है जो अन्य रूट से मेल नहीं खाता है
 // उदा: /en/some/deeply/nested/invalid/path
 // यह सुनिश्चित करता है कि लोकेल के भीतर सभी गैर-मिलान पथ 404 पेज दिखाएं
 // इसके बिना, गहरे गैर-मिलान पथ एक खाली पेज या त्रुटि दिखा सकते हैं
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // `notFound()` layout का `notFoundComponent` रेंडर करता है और 404 स्टेटस भेजता है
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 

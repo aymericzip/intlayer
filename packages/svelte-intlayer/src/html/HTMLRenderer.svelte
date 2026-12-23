@@ -2,15 +2,17 @@
 import { getHTMLContext } from './context';
 import type { HTMLComponents } from './types';
 
-export let value: string;
-export const components: HTMLComponents<'permissive', {}> | undefined =
-  undefined;
+type HTMLRendererProps = {
+  value: string;
+  /** Component overrides, merged over the ones of the nearest provider. */
+  components?: HTMLComponents<'permissive', {}>;
+};
+
+const { value, components }: HTMLRendererProps = $props();
 
 const context = getHTMLContext();
 
-$: htmlContent = context.renderHTML(value, {
-  components,
-});
+const htmlContent = $derived(context.renderHTML(value, { components }));
 </script>
 
 {@html htmlContent}

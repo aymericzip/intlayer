@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: توثيق مكوّن Vite الخاص بـ intlayer | vite-intlayer
 description: اطلع على كيفية استخدام مكوّن intlayer لحزمة vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "تُكتشف محوّلات التوافق بمجرد تثبيتها، من دون `compatCallers`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "إزالة التصديرات المهملة"
@@ -59,7 +62,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 | الخيار          | النوع                           | القيمة الافتراضية | الوصف                                                                                                                                                                                                                                                                                              |
 | --------------- | ------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`             | أنماط استدعاء إضافية لحزم compat-adapter (مثل `@intlayer/react-i18next`). يتم تمريرها إلى محلل استخدام الحقول في وقت البناء.                                                                                                                                                                       |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`             | أنماط استدعاء الأغلفة التي تكتبها بنفسك حول محوّل توافق. أما أنماط المحوّلات المثبّتة (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) فتُكتشف تلقائيًا.                                                                                                                                                |
 | `proxy`         | `{ ignore?: (req) => boolean }` | `undefined`      | خيارات يتم تمريرها إلى وكيل توجيه المنطقة المرفقة. استخدم `ignore` لاستبعاد المسارات المحددة (مثل مسارات API) من توجيه المنطقة.                                                                                                                                                                     |
 | `navigation`    | `NavigationAlias[]`             | `undefined`      | يكيّف روابط الموجّه ودوال التنقل مع اللغة دون تغيير عبارات import. الإعدادات المسبقة: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
@@ -91,21 +94,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### مع استدعاءات compat-adapter
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });

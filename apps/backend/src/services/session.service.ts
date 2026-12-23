@@ -1,3 +1,4 @@
+import { CliSessionTokenModel } from '@schemas/cliSessionToken.schema';
 import { SessionModel } from '@schemas/session.schema';
 import { UserModel } from '@schemas/user.schema';
 import { Types } from 'mongoose';
@@ -150,8 +151,37 @@ export const clearZombieSessionContext = async ({
 
 // ─── Active context ───────────────────────────────────────────────────────────
 
+/** Session whose active context is stored, browser or CLI. */
+type StoredSession = Pick<SessionDataApi, 'id' | 'isCliSession'>;
+
+/**
+ * Selects an environment of the active project of a session.
+ *
+ * @param session - Browser session, or session of a CLI token.
+ * @param environmentId - The environment, `null` for production (default).
+ */
+export const setActiveEnvironment = async (
+  session: StoredSession,
+  environmentId: string | null
+): Promise<void> => {
+  if (session.isCliSession) {
+    await CliSessionTokenModel.updateOne(
+      { _id: session.id },
+      { $set: { environmentId } }
+    );
+    return;
+  }
+
+  await SessionModel.updateOne(
+    { _id: session.id },
+    { $set: { activeEnvironmentId: environmentId } }
+  );
+};
+
 type SetActiveSessionContextInput = {
   sessionId: string;
+  /** Whether `sessionId` is the one of a CLI session token. */
+  isCliSession?: boolean;
   userId: string | Types.ObjectId | null | undefined;
   organizationId: string;
   /** null clears the active project (and its environment). */
@@ -162,14 +192,26 @@ type SetActiveSessionContextInput = {
 /**
  * Makes an organization (and optionally a project) the active context of a
  * session, and remembers it as the user's last-active context.
+ *
+ * A CLI session only moves itself: an agent switching project must not change
+ * the project the user finds in the dashboard.
  */
 export const setActiveSessionContext = async ({
   sessionId,
+  isCliSession,
   userId,
   organizationId,
   projectId,
   environmentId = null,
 }: SetActiveSessionContextInput): Promise<void> => {
+  if (isCliSession) {
+    await CliSessionTokenModel.updateOne(
+      { _id: sessionId },
+      { $set: { organizationId, projectId, environmentId } }
+    );
+    return;
+  }
+
   const writes: Promise<unknown>[] = [
     SessionModel.updateOne(
       { _id: sessionId },

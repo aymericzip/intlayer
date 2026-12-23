@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: vi\n"
+
+msgid "headline"
+msgstr "Bản dịch có thể nằm trong danh mục gettext"
+
+msgid "tooling"
+msgstr "Người dịch chỉnh sửa bằng Poedit hoặc Weblate"

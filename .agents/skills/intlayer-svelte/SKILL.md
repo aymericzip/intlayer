@@ -81,7 +81,7 @@ Read content fields by name (dot access or destructuring) so the build can purge
 
 The [Intlayer Compiler](references/compiler.md) can extract all your content keys from your components, using one CLI command (`npx intlayer extract`) or automatically at app build.
 
-It activates once `compiler.enabled` and `compiler.output` are set: `.svelte` files additionally require `@intlayer/svelte-compiler`.
+Enable the compiler with `compiler.enabled`. For `.svelte` files, also install `@intlayer/svelte-compiler`.
 
 ## References
 

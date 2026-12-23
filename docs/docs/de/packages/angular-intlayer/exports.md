@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: angular-intlayer Paketdokumentation
 description: Angular-spezifische Integration für Intlayer, stellt Provider und Services für Angular-Anwendungen bereit.
@@ -15,6 +15,9 @@ slugs:
   - angular-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Add useTrustedHTML, provideIntlayerHTMLComponents and provideIntlayerMarkdownComponents"
   - version: 10.0.0
     date: 2026-06-23
     changes: "usePathname-Dienstprogramm hinzugefügt"
@@ -60,6 +63,22 @@ import "angular-intlayer";
 | `usePathname`          | Gibt den aktuellen Pfad als `Signal<string>` ohne das Gebietsschema-Segment zurück. Reaktiv auf `popstate` via `DestroyRef`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/angular-intlayer/usePathname.md) |
 | `useIntl`              | Gibt das Intl-Objekt für die aktuelle Locale zurück.                                                                         | -                                                                                                                     |
 | `useLoadDynamic`       | Hook zum Laden dynamischer Dictionaries.                                                                                     | -                                                                                                                     |
+
+### HTML und Markdown
+
+```tsx
+import {
+  provideIntlayerHTMLComponents,
+  provideIntlayerMarkdownComponents,
+  useTrustedHTML,
+} from "angular-intlayer/html";
+```
+
+| Funktion                            | Beschreibung                                                                                                                            | Zugehöriges Dokument                                                                                                        |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `useTrustedHTML`                    | Gibt eine Funktion zurück, die einen `html()`- oder `md()`-Knoten für `[innerHTML]` rendert. Jeder andere Wert kommt als String zurück. | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerHTMLComponents`     | Registriert die Komponenten der eigenen Tags von `html()`-Knoten.                                                                       | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerMarkdownComponents` | Registriert die Komponenten der eigenen Tags von `md()`-Knoten.                                                                         | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/angular-intlayer/useTrustedHTML.md) |
 
 ### Komponenten
 

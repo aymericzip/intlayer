@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in Astro einrichten: lokalisierte Routen, übersetzte .astro-Seiten und Islands, hreflang-Tags und eine mehrsprachige Sitemap."
@@ -368,6 +368,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` stellt auch `locale`, `defaultLocale` und `availableLocales` für Ihre eigenen Middlewares und Endpunkte bereit. Übergeben Sie ein Gebietsschema oder einen Selektor als zweites Argument (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`), um das Anfrage-Gebietsschema für einen Aufruf zu überschreiben.
+>
+> Inhaltsknoten werden in `.astro`-Templates als Text gerendert, auch mit aktiviertem visuellen Editor, daher funktioniert `{title}` in `<title>` und auf der Seite. Lesen Sie `.value`, wo eine Prop als `string` typisiert ist, zum Beispiel `<Layout title={title.value} />`.
 
 </Step>
 <Step number={7} title="Lokalisiertes Routing">

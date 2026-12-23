@@ -2,11 +2,16 @@ import {
   createDynamicContentStore,
   type DynamicLoaderMap,
   type DynamicReader,
+  getDictionaryLocaleLoader,
+  getDictionarySelectorCacheKey,
+  isQualifiedDynamicLoaderMap,
   loadingContentPlaceholder,
   type QualifiedDynamicLoaderMap,
+  readMaybeGetter,
+  resolveDictionaryRead,
 } from '@intlayer/core/dictionaryManipulator';
 import { getLiveDictionaryVersion } from '@intlayer/core/live';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -18,10 +23,12 @@ import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { readFlagVariant } from './dictionaryFlagVariant';
 import { getIntlayerClient } from './installIntlayer';
+import { registerLocaleContentLoad } from './localeContentLoads';
 import {
   attachOnChange,
   subscribeContentChanges,
   type WithOnChange,
+  withUnsubscribe,
 } from './useDictionary';
 
 /** Content cache shared by every dynamic read of the page. */
@@ -63,11 +70,11 @@ const createLoadingContent = <Content>(
     {
       get: (target, property, receiver) =>
         property === 'onChange'
-          ? (callback: (content: unknown) => void) => {
-              subscribeContentChanges(readForLocale, callback, dictionaryKey);
-
-              return loadingContent;
-            }
+          ? (callback: (content: unknown) => void) =>
+              withUnsubscribe(
+                loadingContent,
+                subscribeContentChanges(readForLocale, callback, dictionaryKey)
+              )
           : Reflect.get(target, property, receiver),
     }
   );
@@ -97,7 +104,7 @@ export const useDictionaryDynamic = <
     | StrictModeLocaleMap<() => Promise<T>>
     | QualifiedDynamicLoaderMap,
   key: K,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): WithOnChange<DeepTransformContent<T['content']>> => {
   const client = getIntlayerClient();
   const readContent = dynamicContentStore.createReader(
@@ -108,7 +115,8 @@ export const useDictionaryDynamic = <
   // Resolved per locale, so a locale pinned at the call site stays pinned
   // while an unpinned one follows `setLocale`.
   const getContext = (contextLocale: LocalesValues) => ({
-    localeOrSelector,
+    // A function argument is called again on each read
+    localeOrSelector: readMaybeGetter(localeOrSelector),
     contextLocale,
     contextVariant: client.variant,
     flagVariant: readFlagVariant(String(key), contextLocale),
@@ -145,6 +153,36 @@ export const useDictionaryDynamic = <
 
     if (nextSettled) callback(nextSettled.content);
   };
+
+  // The build loads the plain dictionaries on a locale switch; the entries of
+  // a collection or a variant are known once read.
+  if (
+    !getDictionaryLocaleLoader() ||
+    (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false' &&
+      isQualifiedDynamicLoaderMap(dictionaryLoaders))
+  ) {
+    const getRead = (contextLocale: LocalesValues) => ({
+      loaderMap: dictionaryLoaders as DynamicLoaderMap,
+      key: String(key),
+      liveVersion: getContext(contextLocale).liveVersion,
+      ...resolveDictionaryRead({
+        ...getContext(contextLocale),
+        dictionaryKey: String(key),
+      }),
+    });
+    const { selector } = getRead(client.locale);
+
+    registerLocaleContentLoad(
+      `${String(key)}|${getDictionarySelectorCacheKey(selector)}`,
+      (locale) => {
+        const read = getRead(locale);
+
+        return dynamicContentStore.peek(read)
+          ? undefined
+          : dynamicContentStore.load(read);
+      }
+    );
+  }
 
   const settled = readContent(getContext(client.locale), queueClientNotify);
 

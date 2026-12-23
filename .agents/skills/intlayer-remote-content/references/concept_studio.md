@@ -180,7 +180,7 @@ const config: IntlayerConfig = {
      */
     enabled: true,
   },
-  cms: {
+  studio: {
     /**
      * Optional
      *
@@ -353,7 +353,7 @@ export const cmsAuthenticator = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     // Optional, for self-hosted backends:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -452,13 +452,13 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Live sync
+## Live Content
 
-Live Sync lets your app reflect Studio content changes at runtime, no rebuild or redeploy required. When enabled, updates are streamed to a Live Sync server that refreshes the dictionaries your application reads.
+Live Content lets your app reflect Studio content changes at runtime, no rebuild or redeploy required. When enabled, updates are streamed to a Live Content server that refreshes the dictionaries your application reads.
 
-For the full setup guide (configuration, starting the Live Sync server, the local development workflow, and constraints), see the [Live Sync documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
+For the full setup guide (configuration, starting the Live Content server, the local development workflow, and constraints), see the [Live Content documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
 
-- [Live Sync documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md)
+- [Live Content documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md)
 
 ## Self-Hosting
 
@@ -568,9 +568,9 @@ Yes. Studio can run on your own infrastructure, which is the usual answer when c
 </Question>
 <Question title="Do content editors need a developer to publish a change?">
 
-No. That is the point of remote dictionaries: an editor changes the text in Studio and the site reflects it, with [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md) applying the update at runtime instead of waiting for a build.
+No. That is the point of remote dictionaries: an editor changes the text in Studio and the site reflects it, with [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md) applying the update at runtime instead of waiting for a build.
 
-- [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
 
 </Question>
 <Question title="Can I automate Studio instead of using the interface?">

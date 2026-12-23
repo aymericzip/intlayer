@@ -1,120 +1,47 @@
-Welcome to your new TanStack Start app!
+# Intlayer showcase · TanStack Start + Solid
 
-# Getting Started
+Every Intlayer feature in one [TanStack Start](https://tanstack.com/start)
+page (one card per feature, 19 locales), on Solid 2 and TanStack Start
+2.0.0-rc.12, with `solid-intlayer` and `vite-intlayer`. Guide:
+[Intlayer with TanStack Start and Solid](https://intlayer.org/doc/environment/tanstack-start/solid).
 
-To run this application:
+## Stack
 
-```bash
-bun install
-bun --bun run dev
+- Solid 2 (`solid-js` and `@solidjs/web` 2.0.5, `@solidjs/vite-plugin` 3)
+- TanStack Start and Solid Router 2.0.0-rc.12, Nitro server
+- Vite 8, Tailwind CSS 4
+- Intlayer: `solid-intlayer`, `vite-intlayer`, `@intlayer/db` and
+  `@intlayer/analytics`
+- Compat adapters card: `@intlayer/i18next` (Solid has no react-i18next), with
+  `i18next` installed for its types
+
+## Commands
+
+```sh
+bun run dev           # Vite dev server on http://localhost:3000
+bun run build         # client, server and the pre-rendered pages, then typecheck
+bun run serve         # the built app with vite preview on http://localhost:4173
+bun run start         # the Nitro server (node .output/server), port 3000
+bun run start:live    # vite preview behind `intlayer live` (3001 → 4173)
+bun run start:editor  # dev server with the visual editor
+bun run db:push       # push the Intlayer Database tables
+bun run db:seed       # create the demo blog posts
 ```
 
-# Building For Production
+Set `VITE_SITE_URL` to the public origin before the build: it is the base of
+the canonical, `hreflang` and Open Graph URLs, of `sitemap.xml` and of
+`robots.txt`.
 
-To build this application for production:
+## How it is built
 
-```bash
-bun --bun run build
-```
-
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Uninstall the packages: `bun install @tailwindcss/vite tailwindcss -D`
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/solid-router`.
-
-```tsx
-import { Link } from "@tanstack/solid-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/solid/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes.
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/solid/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from "@tanstack/solid-start";
-
-const getServerTime = createServerFn({
-  method: "GET",
-}).handler(async () => {
-  return new Date().toISOString();
-});
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from "@tanstack/solid-router";
-
-export const Route = createFileRoute("/people")({
-  loader: async () => {
-    const response = await fetch("https://swapi.dev/api/people");
-    return response.json();
-  },
-  component: PeopleComponent,
-});
-
-function PeopleComponent() {
-  const data = Route.useLoaderData();
-  return (
-    <ul>
-      <For each={data().results}>{(person) => <li>{person.name}</li>}</For>
-    </ul>
-  );
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/solid/guide/data-loading#loader-parameters).
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+| Concern                 | Where                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| Locale routes           | `src/routes/{-$locale}/route.tsx`: `/` for English, `/fr`, `/he-IL`… for the others    |
+| Page                    | `src/routes/{-$locale}/index.tsx` and one folder per card in `src/features/`           |
+| Localized `<head>`      | `head()` of the page with `src/utils/getShowcaseHead.ts`                               |
+| `lang` and `dir`        | `src/routes/__root.tsx`, from the locale of the URL, with `IntlayerProvider`           |
+| 404 page                | `src/routes/{-$locale}/$.tsx` and unknown `/:locale` segments, in the URL's language   |
+| Pre-rendering           | `pages` and `prerender` in `vite.config.ts`: one page per locale, on port 4174         |
+| Sitemap with alternates | `src/routes/sitemap[.]xml.ts` and `robots[.]txt.ts`                                    |
+| Markdown components     | `MarkdownProvider` in `src/routes/{-$locale}/route.tsx`, synchronous render, `Callout` |
+| Compat adapters         | `src/features/compat/`, loaded with `lazy()`; the build detects the installed adapters |

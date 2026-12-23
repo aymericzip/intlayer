@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { normalizePath } from '@intlayer/config/utils';
 import { getUnescapableSyntax } from '@intlayer/core/messageFormat';
 import { insertContentInDictionary } from '@intlayer/core/plugins';
+import type { InsertionContent } from '@intlayer/core/transpiler';
 import {
   buildDictionary,
   ensureIntlayerBundle,
@@ -58,10 +59,11 @@ type TranslationNode = {
   translation: Record<string, string>;
 };
 
-/**
- * Dictionary content structure - map of keys to translation nodes
- */
-type DictionaryContentMap = Record<string, TranslationNode>;
+/** Extraction wraps messages containing variables in insertion nodes. */
+type DictionaryContentMap<Message = TranslationNode> = Record<
+  string,
+  Message | InsertionContent<Message>
+>;
 
 /** The fields of `content` named in `fieldNames`, in their original order. */
 const pickFields = <Content extends Record<string, unknown>>(
@@ -192,9 +194,9 @@ export const mergeWithExistingMultilingualDictionary = (
   for (const key in extractedContent) {
     const rawValue = extractedContent[key];
     if (typeof rawValue === 'string' && hasInsertionVars(rawValue)) {
-      const node = finalContent[key] as any;
+      const node = finalContent[key];
       if (node && node.nodeType === NodeTypes.TRANSLATION) {
-        (finalContent as any)[key] = {
+        finalContent[key] = {
           nodeType: NodeTypes.INSERTION,
           [NodeTypes.INSERTION]: node,
           fields: getInsertionFields(rawValue),
@@ -217,7 +219,7 @@ export const mergeWithExistingPerLocaleDictionary = (
   existingDictionary: Dictionary | null,
   prune = true,
   keptFields: ReadonlySet<string> = new Set()
-): Record<string, string> => {
+): DictionaryContentMap<string> => {
   const dictionary: Dictionary =
     unwrapExtractedInsertionNodes(existingDictionary, extractedContent) ??
     ({
@@ -231,10 +233,11 @@ export const mergeWithExistingPerLocaleDictionary = (
     extractedContent
   );
 
-  const mergedContent = mergedDictionary.content as Record<string, string>;
+  const mergedContent =
+    mergedDictionary.content as DictionaryContentMap<string>;
 
   // Pruning: remove keys neither extracted nor kept
-  const finalContent: Record<string, string> = prune
+  const finalContent: DictionaryContentMap<string> = prune
     ? pickFields(mergedContent, keptFields)
     : { ...mergedContent };
   for (const key in extractedContent) {
@@ -250,7 +253,7 @@ export const mergeWithExistingPerLocaleDictionary = (
     if (typeof rawValue === 'string' && hasInsertionVars(rawValue)) {
       const currentVal = finalContent[key];
       if (typeof currentVal === 'string') {
-        (finalContent as any)[key] = {
+        finalContent[key] = {
           nodeType: NodeTypes.INSERTION,
           [NodeTypes.INSERTION]: currentVal,
           fields: getInsertionFields(rawValue),

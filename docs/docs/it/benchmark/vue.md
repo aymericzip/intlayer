@@ -49,9 +49,9 @@ Questa pagina è un rapporto di benchmark per le soluzioni i18n su Vue.
 
 ## Riferimento dei risultati:
 
-<ClickToOpenIframe 
-  src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-vite_vue.md" 
-  width="100%" 
+<ClickToOpenIframe
+  src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-vite_vue.md"
+  width="100%"
   height="600px"
   style="border:none;">
 </ClickToOpenIframe>

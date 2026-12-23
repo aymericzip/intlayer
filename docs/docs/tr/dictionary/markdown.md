@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer'da Markdown içeriği"
 description: "Çevrilmiş Markdown'ı Intlayer'da md() veya .content.md dosyalarıyla tanımlayın ve her framework'te kendi bileşenlerinizle render edin."
@@ -20,6 +20,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "SSR / hidrasyon için Markdown AST'sinin önceden ayrıştırılmasına izin ver"
@@ -449,18 +452,20 @@ Markdown oluşturma **MDX**'i destekler, Markdown'ınızın içinde doğrudan ad
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular, Markdown içeriğini oluşturmak için `[innerHTML]` yönergesini kullanır.
+    Angular, Markdown içeriğini `[innerHTML]` ve `useTrustedHTML()` ile render eder; özel etiketleriniz korunur ve bileşenlerinizle render edilir. Bkz. [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1122,41 +1127,42 @@ Bu yardımcı programlar **yalnızca ham Markdown dizelerini** oluşturur ve `us
   </Tab>
   <Tab label="Angular" value="angular">
 
+    Standart veya özel Markdown etiketlerinizin bileşenlerini `provideIntlayerMarkdownComponents` ile kaydedin. Her biri HTML döndürür. `useTrustedHTML()`'e verdiğiniz node'ları render ederler.
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
+    > MDX desteklenir, Markdown'ınızın içinde kullanılan herhangi bir bileşen adı (örn. `<MyCustomComponent />`) bu bileşenlerle eşleştirilir. Bkz. [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/angular-intlayer/useTrustedHTML.md).
 
-    > MDX desteklenir, Markdown'ınızın içinde kullanılan herhangi bir bileşen adı (örn. `<MyCustomJSXComponent />`) `components` haritasına göre çözümlenir.
-
-    Kendi markdown oluşturucunuzu da kullanabilirsiniz:
+    Kendi markdown oluşturucunuzu da kullanabilirsiniz, HTML döndüren bir fonksiyon:
 
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          },
-        }),
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
       ],
     };
     ```
-
-    > Markdown oluşturucunuzu dinamik olarak içe aktarmak, uygulamanızın bundle boyutunu azaltmanın harika bir yoludur.
 
   </Tab>
   <Tab label="Remix" value="remix">

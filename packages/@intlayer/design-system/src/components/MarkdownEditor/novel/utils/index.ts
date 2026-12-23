@@ -33,11 +33,3 @@ export const getPrevText = (editor: EditorInstance, position: number) => {
 
   return editor.storage.markdown.serializer.serialize(doc) as string;
 };
-
-// Get all content from the editor in markdown format
-export const getAllContent = (editor: EditorInstance) => {
-  const fragment = editor.state.doc.content;
-  const doc = editor.state.doc.copy(fragment);
-
-  return editor.storage.markdown.serializer.serialize(doc) as string;
-};

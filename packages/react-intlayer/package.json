@@ -42,6 +42,10 @@
   "sideEffects": false,
   "main": "dist/cjs/index.cjs",
   "module": "dist/esm/index.mjs",
+  "browser": {
+    "./dist/esm/renderers.mjs": "./dist/esm/renderers.browser.mjs",
+    "./dist/cjs/renderers.cjs": "./dist/cjs/renderers.browser.cjs"
+  },
   "types": "dist/types/index.d.ts",
   "typesVersions": {
     "*": {

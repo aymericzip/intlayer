@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 8
 title: "תוכן HTML עם רכיבים מותאמים אישית"
 description: "הגדר תוכן HTML ב-Intlayer והחלף תגיות ברכיבים משלך בזמן רינדור, עבור טקסט מתורגם עשיר ללא dangerouslySetInnerHTML."
@@ -22,6 +22,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "הוספת אובייקט תוסף `intlayerHTML`; שימוש ב-`app.use(intlayerHTML)` במקום `app.use(installIntlayerHTML)`"
@@ -214,18 +217,20 @@ const myContent = html(
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular משתמש בהנחיית `[innerHTML]` כדי לרנדר תוכן HTML.
+    Angular מרנדר תוכן HTML עם `[innerHTML]` ו-`useTrustedHTML()`, ששומר על התגיות המותאמות שלכם ומרנדר אותן עם הרכיבים שלכם. ראו [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 

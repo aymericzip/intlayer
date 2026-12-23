@@ -1,3 +1,4 @@
+export { loadAccessKeyTools } from './accessKeys';
 export { loadAnalyticsTools } from './analytics';
 export { loadAPITools } from './api';
 export { loadCLITools } from './cli';
@@ -7,3 +8,4 @@ export { EXPERIMENT_FIELDS_GUIDE, loadExperimentTools } from './experiments';
 export { loadFlagTools } from './flags';
 export { loadInstallLSPTool } from './installLSP';
 export { loadInstallSkillsTool } from './installSkills';
+export { loadLoginTools, loadSessionTool } from './session';

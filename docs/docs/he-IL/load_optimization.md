@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-03
-updatedAt: 2026-12-03
+updatedAt: 2026-12-22
 priority: 8
 title: "אופטימיזציית טעינה - הצגת תרגומים דינמיים ללא המתנה"
 description: "למדו כיצד Intlayer טוען מילונים דינמיים מראש כדי להציג טקסט מיד בטעינה הראשונה, בניווט בצד הלקוח ובהחלפת locale, ללא fallback של טעינה."
@@ -23,6 +23,9 @@ slugs:
   - concept
   - load-optimization
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "דפי Svelte, Lit, vanilla ו-Solid ממתינים למילונים שלהם לפני ההידרציה; אוספים ווריאנטים נטענים מראש"
   - version: 9.10.0
     date: 2026-12-03
     changes: "הוספת טעינה מראש של chunks שהשרת מכריז עליהם ב-TanStack Start, React Router, Nuxt ו-SolidStart"
@@ -179,6 +182,22 @@ const AboutPage = lazy(() =>
 <script type="module" src="/assets/index-m1n2.js"></script>
 ```
 
+**5. Svelte, Lit, vanilla ו-Solid ממתינים לפני הרינדור הראשון.** React, Preact ו-Vue משאירים את הטקסט של השרת על המסך בזמן שמילון נטען. שאר ה-frameworks היו מוחקים אותו, ולכן הקובץ הראשי ממתין למילוני הדף הראשון, שה-HTML כבר ביקש:
+
+```js fileName="src/main.ts (after the Intlayer build, simplified)"
+await awaitStartupDictionaries(); // dictionaries of the first page
+
+mount(App, { target: document.getElementById("app") });
+```
+
+ההמתנה משתמשת ב-`await` ברמה העליונה, שנתמך ב-`build.target` ברירת המחדל של Vite. עם target ישן יותר (למשל `es2020`), הדף מתרנדר מיד והטקסט מופיע כשהמילונים מגיעים.
+
+**6. גם אוספים ווריאנטים נטענים מראש.** לכל רשומה יש chunk משלה. באפליקציות Svelte, Lit, vanilla ו-Solid, ‏Intlayer טוען מראש את הרשומות שהקוד מציין, כמו `useIntlayer("hero", { variant: "promo" })`. כשה-selector ידוע רק בזמן ריצה, כמו `() => ({ variant })`, נטענים מראש:
+
+- הווריאנט `default`, אם הוא קיים;
+- אחרת כל הווריאנטים, עד חמישה;
+- שום דבר עבור פריט באוסף, כדי שפריט אחד לעולם לא יוריד את כל האוסף.
+
  </Tab>
  <Tab label="TanStack Start" value="tanstack-start">
 
@@ -255,7 +274,7 @@ export const getRouter = () =>
 
 **ניווט בצד הלקוח.** Nuxt ו-SolidStart טוענים כל דף עם `import()` ש-Intlayer עוטף, ולכן הדף מרונדר רק כשהמילונים שלו כבר שם. React Router טוען מודולי נתיב מה-runtime שלו: המילונים מתבקשים רק כשמודול הנתיב רץ, מה שמוסיף round trip אחד לניווט. בינתיים React Router משאיר את הדף הקודם על המסך, ולכן לא מוצג fallback.
 
-> Astro בונה את השרת לפני הלקוח, ולכן השרת לא יכול לדעת את שמות ה-chunks של הלקוח, ול-SvelteKit עדיין אין הכרזה בצד השרת: הדפים שלהם עוברים הידרציה כמו קודם, ומורידים את המילונים רק כשקוד ה-island או הדף רץ.
+> Astro בונה את השרת לפני הלקוח, ולכן השרת לא יכול לדעת את שמות ה-chunks של הלקוח: הדפים שלו עוברים הידרציה כמו קודם, ומורידים את המילונים רק כשקוד ה-island רץ. ל-SvelteKit עדיין אין הכרזה בצד השרת, אבל הדפים שלו ממתינים למילונים לפני ההידרציה: זה עולה round trip נוסף, והטקסט נשאר על המסך.
 
  </Tab>
  <Tab label="Next.js" value="nextjs">
@@ -320,7 +339,7 @@ Next.js ממתין למודולים של הדף הבא לפני הצגתו, גם
 | **Next.js 14 ו-15** (Turbopack)                            |  ➖   |      ❌      |         ❌         |           ❌           |
 
 - ➖: לא רלוונטי. ל-SPA של Vite אין רינדור בשרת, אתרי Astro מנווטים בין דפים מלאים, ו-Next.js מקבץ chunks בעצמו.
-- SvelteKit מקבל את אופטימיזציות ה-build של לשונית **Vite**, אך הניווט וההידרציה שלו עוד לא נמדדו.
+- SvelteKit מקבל את אופטימיזציות ה-build של לשונית **Vite**, והדפים שלו עוברים הידרציה כשהמילונים שלהם בזיכרון. הזמן שזה לוקח עוד לא נמדד.
 - **preload של chunks**: השרת מכריז על ה-chunks של מילוני הדף, והדפדפן מוריד אותם עם ה-JavaScript של הדף. **תוכן ב-HTML**: השרת שולח את התוכן עצמו, ולכן הדפדפן לא שולח שום בקשה.
 
 ## תוצאות מדידה

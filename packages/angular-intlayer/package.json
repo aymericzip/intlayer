@@ -145,6 +145,7 @@
     "@babel/core": "^8.1.9",
     "@babel/plugin-syntax-import-attributes": "7.29.7",
     "@babel/preset-env": "8.1.5",
+    "@intlayer/babel": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/engine": "workspace:*",
@@ -159,6 +160,7 @@
     "@angular/build": "22.3.2",
     "@angular/common": "22.3.4",
     "@angular/core": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
     "@types/node": "^26",
     "@types/webpack": "5.28.5",
     "@utils/ts-config": "workspace:*",
@@ -173,6 +175,7 @@
     "@angular/build": ">=18",
     "@angular/common": ">=15",
     "@angular/core": ">=15",
+    "@angular/platform-browser": ">=15",
     "esbuild": ">=0.17",
     "rxjs": "6.0.0 || ^7.0.0"
   },

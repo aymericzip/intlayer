@@ -33,6 +33,8 @@ const omitSchemaKey = (content: SyncContent): SyncContent => {
  */
 const groupByKeyPrefix = (content: SyncContent): Record<string, unknown> => {
   const grouped: Record<string, unknown> = {};
+  /** Groups created here: the others belong to the catalog, never mutated. */
+  const createdGroups = new Set<unknown>();
 
   for (const [id, value] of Object.entries(content)) {
     const separatorIndex = id.indexOf(KEY_PREFIX_SEPARATOR);
@@ -44,7 +46,7 @@ const groupByKeyPrefix = (content: SyncContent): Record<string, unknown> => {
 
     const prefix = id.slice(0, separatorIndex);
     const remainder = id.slice(separatorIndex + 1);
-    const bucket = grouped[prefix];
+    const bucket = Object.hasOwn(grouped, prefix) ? grouped[prefix] : undefined;
 
     // A scalar already sits here (`'a'` seen before `'a.b'`): keep the scalar
     // and leave the dotted id whole, rather than silently dropping either.
@@ -53,10 +55,17 @@ const groupByKeyPrefix = (content: SyncContent): Record<string, unknown> => {
       continue;
     }
 
-    grouped[prefix] = {
+    if (isRecord(bucket) && createdGroups.has(bucket)) {
+      bucket[remainder] = value;
+      continue;
+    }
+
+    const createdGroup = {
       ...(bucket as Record<string, unknown> | undefined),
       [remainder]: value,
     };
+    createdGroups.add(createdGroup);
+    grouped[prefix] = createdGroup;
   }
 
   return grouped;

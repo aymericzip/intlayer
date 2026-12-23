@@ -1,4 +1,7 @@
-import type { WithOnChange } from 'vanilla-intlayer';
+import { type WithOnChange, withUnsubscribe } from 'vanilla-intlayer';
+
+/** Nothing to stop: the server never subscribes. */
+const unsubscribeNothing = (): void => {};
 
 /**
  * Gives server-rendered content the `.onChange()` of its client counterpart.
@@ -10,7 +13,10 @@ import type { WithOnChange } from 'vanilla-intlayer';
 export const withInertOnChange = <T>(content: T): WithOnChange<T> => {
   // A selector can resolve to null or a primitive; only objects carry `.onChange`.
   if (content !== null && typeof content === 'object') {
-    (content as WithOnChange<T>).onChange = () => content as WithOnChange<T>;
+    const contentWithOnChange = content as WithOnChange<T & object>;
+
+    contentWithOnChange.onChange = () =>
+      withUnsubscribe(contentWithOnChange, unsubscribeNothing);
   }
 
   return content as WithOnChange<T>;

@@ -201,9 +201,14 @@ export const ATTRIBUTES_TO_SANITIZE = [
 /**
  * Attribute extractor regex. Values may be double/single quoted, `{…}`
  * expressions, or unquoted `[…]` arrays (`codeFormat=["typescript", "esm"]`).
+ *
+ * Each character of a value can be read in only one way: an overlap between the
+ * escape and the plain-character branches backtracks exponentially when the
+ * closing delimiter is missing. The second branch of each value accepts an
+ * escaped delimiter as the closing one when there is no other.
  */
 export const ATTR_EXTRACTOR_R =
-  /([-A-Z0-9_:]+)(?:\s*=\s*(?:(?:"((?:\\.|[^"])*)")|(?:'((?:\\.|[^'])*)')|(?:\{((?:\\.|{[^}]*?}|[^}])*)\})|(?:\[[^\]]*\])))?/gi;
+  /([-A-Z0-9_:]+)(?:\s*=\s*(?:(?:"((?:\\[\s\S]|[^"\\])*(?=")|[\s\S]*\\)")|(?:'((?:\\[\s\S]|[^'\\])*(?=')|[\s\S]*\\)')|(?:\{((?:\\[\s\S]|\{[^}]*\}|[^}{\\])*(?=\})|[\s\S]*)\})|(?:\[[^\]]*\])))?/gi;
 
 /** First character of a valid attribute name (a letter, `_` or `:`). */
 export const ATTRIBUTE_NAME_START_R = /^[A-Z_:]/i;
@@ -227,10 +232,16 @@ export const BREAK_THEMATIC_R = /^(?:([-*_])( *\1){2,}) *(?:\n *)+\n/;
 // inside the loop keeps an unterminated fence that ends without a newline.
 export const CODE_BLOCK_FENCED_R =
   /^(?: {1,3})?(`{3,}|~{3,}) *(\S+)? *([^\n]*?)?\n((?:[^\n]*(?:\n|$))*?)(?:\1\n?|$)/;
-export const CODE_BLOCK_R = /^(?: {4}[^\n]+\n*)+(?:\n *)+\n?/;
+// Every repetition starts on a new line, so a line holding several runs of four
+// spaces cannot be split in more than one way.
+export const CODE_BLOCK_R = /^ {4}[^\n]+(?:\n+ {4}[^\n]+)*(?:\n *)+\n?/;
 /** A single line opening or closing a fenced code block, with its indentation. */
 export const FENCE_DELIMITER_R = /^([ \t]*)(`{3,}|~{3,})/;
-export const CODE_INLINE_R = /^(`+)((?:\\`|(?!\1)`|[^`])+)\1/;
+// A backslash preceding a backtick is only read alone when that backtick opens
+// the closing delimiter; otherwise both readings would overlap and backtrack
+// exponentially.
+export const CODE_INLINE_R =
+  /^(`+)((?:\\`|(?!\1)`|[^`\\]|\\(?:(?!`)|(?=\1)))+)\1/;
 
 /** Newline patterns */
 export const CONSECUTIVE_NEWLINE_R = /^(?:\n *)*\n/;
@@ -335,28 +346,55 @@ export const LOOKAHEAD = (double: number): string =>
 /**
  * For inline formatting, this partial attempts to ignore characters that
  * may appear in nested formatting.
+ *
+ * A nested construct is only skipped when `closing` still occurs after it. The
+ * scan can then never run past the last closing delimiter, which would make it
+ * backtrack through every combination of the constructs it skipped.
  */
-export const INLINE_SKIP_R =
-  '((?:\\[.*?\\][([].*?[)\\]]|<.*?>(?:.*?<.*?>)?|`.*?`|\\\\[^\\s]|[\\s\\S])+?)';
+const generateInlineSkip = (closing: string): string => {
+  const closingAhead = `(?=[\\s\\S]*?${closing})`;
+  const link = '(?=(\\[.*?\\][([].*?[)\\]]))\\3';
+  const tag = '<[^>\\n\\r\\u2028\\u2029]*>';
+  const nextTag = `[^<\\n\\r\\u2028\\u2029]*${tag}`;
+  const code = '`[^`\\n\\r\\u2028\\u2029]*`';
+
+  return `((?:(?:${link}|${tag}${nextTag}|${tag}|${code}|\\\\[^\\s])${closingAhead}|[\\s\\S])+?)`;
+};
+
+/** Builds the regex of an inline format from its delimiters. */
+const generateInlineFormatRegex = (
+  opening: string,
+  lookahead: string,
+  closing: string
+): RegExp =>
+  new RegExp(`^${opening}${lookahead}${generateInlineSkip(closing)}${closing}`);
 
 /** Bold text pattern */
-export const TEXT_BOLD_R = new RegExp(
-  `^([*_])\\1${LOOKAHEAD(1)}${INLINE_SKIP_R}\\1\\1(?!\\1)`
+export const TEXT_BOLD_R = generateInlineFormatRegex(
+  '([*_])\\1',
+  LOOKAHEAD(1),
+  '\\1\\1(?!\\1)'
 );
 
 /** Emphasized text pattern */
-export const TEXT_EMPHASIZED_R = new RegExp(
-  `^([*_])${LOOKAHEAD(0)}${INLINE_SKIP_R}\\1(?!\\1)`
+export const TEXT_EMPHASIZED_R = generateInlineFormatRegex(
+  '([*_])',
+  LOOKAHEAD(0),
+  '\\1(?!\\1)'
 );
 
 /** Marked text pattern */
-export const TEXT_MARKED_R = new RegExp(
-  `^(==)${LOOKAHEAD(0)}${INLINE_SKIP_R}\\1`
+export const TEXT_MARKED_R = generateInlineFormatRegex(
+  '(==)',
+  LOOKAHEAD(0),
+  '\\1'
 );
 
 /** Strikethrough text pattern */
-export const TEXT_STRIKETHROUGHED_R = new RegExp(
-  `^(~~)${LOOKAHEAD(0)}${INLINE_SKIP_R}\\1`
+export const TEXT_STRIKETHROUGHED_R = generateInlineFormatRegex(
+  '(~~)',
+  LOOKAHEAD(0),
+  '\\1'
 );
 
 // ============================================================================

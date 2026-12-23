@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Tài liệu gói svelte-intlayer
 description: Tích hợp Intlayer cho Svelte, cung cấp các hàm thiết lập và các store cho ứng dụng Svelte.
@@ -15,6 +15,9 @@ slugs:
   - svelte-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Đối số thứ hai của mọi hook đọc có thể là một hàm trả về locale hoặc selector"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Thêm tiện ích usePathname"
@@ -78,6 +81,8 @@ import "svelte-intlayer";
 | `usePathname`          | Trả về pathname hiện tại dưới dạng một `Readable<string>` store với phần locale đã bị loại bỏ. Có phản ứng với `popstate`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | Hàm phía client để quản lý việc rewrite URL. Tự động cập nhật URL nếu tồn tại một quy tắc rewrite đã được bản địa hóa.     | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/svelte-intlayer/useRewriteURL.md) |
 | `useIntl`              | Trả về đối tượng Intl cho locale hiện tại.                                                                                 | -                                                                                                                        |
+
+> Đối số thứ hai của `useIntlayer` và `useDictionary` có thể là một hàm trả về locale hoặc selector: Svelte gọi nó trong scope phản ứng của mình. Xem [Selector phản ứng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/variants.md).
 
 ### Markdown
 

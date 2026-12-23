@@ -21,6 +21,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 history:
   - version: 10.0.0
+    date: 2026-12-22
+    changes: "Ler o conteúdo com `useIntlayer(key).observe(this)`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Usar regras de conteúdo em vez de `contentDir` e `compiler.output`"
   - version: 9.12.0
@@ -423,7 +426,7 @@ class LitDemo extends LitElement {
 
   locale: LocalesValues = "en" as LocalesValues;
 
-  private _content = useIntlayer(this, "lit-demo");
+  private _content = useIntlayer("lit-demo").observe(this);
   private _localeCtrl = useLocale(this, {
     onLocaleChange: (newLocale: LocalesValues) => {
       window.location.href = getLocalizedUrl(

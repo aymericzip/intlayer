@@ -1,0 +1,17 @@
+---
+import { cn } from './cn';
+
+type Props = {
+  /** Small heading of the panel, usually the API it demonstrates. */
+  title?: string;
+  class?: string;
+};
+
+const { title, class: className } = Astro.props;
+---
+
+{/* Same markup as Panel.tsx, for the parts of a card rendered by Astro */}
+<div class={cn('rounded-xl border border-border bg-card p-4', className)}>
+  {title && <div class="mb-3 text-xs font-medium text-neutral">{title}</div>}
+  <slot />
+</div>

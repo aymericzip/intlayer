@@ -103,11 +103,16 @@ export const isRenderableContentDeclarationPath = (
 ): boolean => {
   const extension = getExtension(filePath);
 
-  if (!/\.content\.[^./\\]+$/.test(filePath)) return false;
+  // `.content`, or the suffix a content rule sets
+  if (!/\.[^./\\]+\.[^./\\]+$/.test(filePath)) return false;
+
+  // JSON messages may have any suffix but this one
+  if (JSON_EXTENSIONS.has(extension)) {
+    return /\.content\.[^./\\]+$/.test(filePath);
+  }
 
   return (
     JS_EXTENSIONS.has(extension) ||
-    JSON_EXTENSIONS.has(extension) ||
     MARKDOWN_EXTENSIONS.has(extension) ||
     YAML_EXTENSIONS.has(extension)
   );

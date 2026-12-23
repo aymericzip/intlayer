@@ -1,8 +1,12 @@
-import { getClientDictionaryChunkUrls } from '@intlayer/core/dictionaryManipulator';
+import {
+  getClientDictionaryChunkUrls,
+  readMaybeGetter,
+} from '@intlayer/core/dictionaryManipulator';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
   QualifiedDictionaryGroup,
+  MaybeGetter,
 } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -34,15 +38,16 @@ export const useDictionary = <
     DeclaredLocales,
 >(
   dictionary: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ) => {
+  const callArgument = readMaybeGetter(localeOrSelector);
   const { locale: contextLocale, variant: contextVariant } =
     useContext(IntlayerClientContext) ?? {};
 
   if (preloadModule) {
     for (const url of getClientDictionaryChunkUrls({
       dictionaryKey: dictionary.key,
-      localeOrSelector,
+      localeOrSelector: callArgument,
       contextLocale,
       contextVariant,
     })) {
@@ -50,5 +55,5 @@ export const useDictionary = <
     }
   }
 
-  return useClientDictionary(dictionary, localeOrSelector);
+  return useClientDictionary(dictionary, callArgument);
 };

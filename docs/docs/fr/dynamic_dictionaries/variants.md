@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Variantes : tests A/B et contenus alternatifs"
 description: "Déclarez des alternatives de contenu nommées avec les variantes Intlayer pour tests A/B, bannières saisonnières, feature flags ou textes par utilisateur."
@@ -18,6 +18,9 @@ slugs:
   - concept
   - variants
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Le second argument de chaque hook de lecture peut être une fonction qui retourne la locale ou le sélecteur"
   - version: 9.10.0
     date: 2026-12-07
     changes: "Documente le partage des chunks et le chargement côté serveur des variantes"
@@ -278,6 +281,112 @@ const content = useIntlayer("hero-banner", {
   locale: "fr",
 });
 ```
+
+### Sélecteur réactif
+
+Le second argument peut aussi être une fonction qui retourne la locale ou le sélecteur. Tous les packages prennent le même argument : `useIntlayer(key, localeOrSelector)`, où `localeOrSelector` est une valeur ou une fonction.
+
+React, Preact et Next.js exécutent à nouveau le composant à chaque rendu, un objet simple suffit donc. Vue, Svelte, Angular, Solid et Lit n'exécutent le setup du composant qu'une fois : passez une fonction, et le contenu suit le state qu'elle lit.
+
+<Tabs group="framework">
+  <Tab label="Vue" value="vue">
+    ```vue fileName="Hero.vue"
+    <script setup lang="ts">
+    import { ref } from "vue";
+    import { useIntlayer } from "vue-intlayer";
+
+    const variant = ref("default");
+    const hero = useIntlayer("hero-banner", () => ({ variant: variant.value }));
+    </script>
+
+    <template>
+      <h1>{{ hero.headline }}</h1>
+    </template>
+    ```
+
+  </Tab>
+  <Tab label="Svelte" value="svelte">
+    ```svelte fileName="Hero.svelte"
+    <script lang="ts">
+    import { useIntlayer } from "svelte-intlayer";
+
+    let variant = $state("default");
+    const hero = useIntlayer("hero-banner", () => ({ variant }));
+    </script>
+
+    <h1>{$hero.headline}</h1>
+    ```
+
+  </Tab>
+  <Tab label="Angular" value="angular">
+    ```typescript fileName="hero.component.ts"
+    import { Component, signal } from "@angular/core";
+    import { useIntlayer } from "angular-intlayer";
+
+    @Component({
+      selector: "app-hero",
+      template: `<h1>{{ hero().headline }}</h1>`,
+    })
+    export class HeroComponent {
+      variant = signal("default");
+      hero = useIntlayer("hero-banner", () => ({ variant: this.variant() }));
+    }
+    ```
+
+  </Tab>
+  <Tab label="Solid" value="solid">
+    ```tsx fileName="Hero.tsx"
+    import { createSignal } from "solid-js";
+    import { useIntlayer } from "solid-intlayer";
+
+    export const Hero = () => {
+      const [variant, setVariant] = createSignal("default");
+      const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+      return <h1>{hero.headline}</h1>;
+    };
+    ```
+
+  </Tab>
+  <Tab label="Lit" value="lit">
+    ```typescript fileName="hero-banner.ts"
+    import { html, LitElement } from "lit";
+    import { customElement, state } from "lit/decorators.js";
+    import { useIntlayer } from "lit-intlayer";
+
+    @customElement("hero-banner")
+    export class HeroBanner extends LitElement {
+      @state() private variant = "default";
+
+      private hero = useIntlayer("hero-banner", () => ({
+        variant: this.variant,
+      })).observe(this);
+
+      override render() {
+        return html`<h1>${this.hero.headline}</h1>`;
+      }
+    }
+    ```
+
+  </Tab>
+  <Tab label="React" value="react">
+    ```tsx fileName="Hero.tsx"
+    import { useState } from "react";
+    import { useIntlayer } from "react-intlayer";
+
+    export const Hero = () => {
+      const [variant, setVariant] = useState("default");
+      // Runs on each render: a plain object is enough
+      const hero = useIntlayer("hero-banner", { variant });
+
+      return <h1>{hero.headline}</h1>;
+    };
+    ```
+
+  </Tab>
+</Tabs>
+
+Lit appelle la fonction avant chaque mise à jour du host, le vanilla JS à chaque lecture. Vue accepte aussi une ref.
 
 ## Variantes objet (structurées)
 

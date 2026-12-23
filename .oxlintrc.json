@@ -74,7 +74,7 @@
     {
       "files": [
         "examples/astro-app/src/components/solid/**/*.tsx",
-        "examples/*solid-app/**/*.tsx",
+        "examples/*solid*/**/*.tsx",
         "packages/solid-intlayer/**/*.tsx"
       ],
       "rules": {

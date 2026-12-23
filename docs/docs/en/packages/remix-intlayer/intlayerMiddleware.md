@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-22
 priority: 5
 title: intlayer Middleware Documentation | remix-intlayer
 description: See how to use the intlayer middleware in Remix 3 applications for locale-based routing and request context management.
@@ -19,6 +19,9 @@ slugs:
   - remix-intlayer
   - intlayerMiddleware
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Add the `variant` option, write the locale cookie on every routed request, and set the flag visitor of the request"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Init doc"
@@ -61,7 +64,8 @@ The `intlayer` middleware performs the following tasks:
 4. **Context Injection**:
    - Attaches `IntlayerState` (`locale`, `defaultLocale`, `availableLocales`) to the Remix `RequestContext` under the `Intlayer` key and `context.intlayer`.
    - Runs the rest of the request inside an `AsyncLocalStorage` scope (`requestStorage`), enabling `useIntlayer`, `useDictionary`, and `useLocale` to be invoked cleanly in handlers, views, and components.
-5. **Persistence**: Attaches outgoing locale headers and cookies to the final HTTP response to persist the user's preference.
+5. **Persistence**: Attaches outgoing locale headers and cookies to the final HTTP response to persist the user's preference. The locale cookie is written whenever the locale of the URL (prefix, domain or detection) differs from the stored one.
+6. **Feature flags**: Sets the visitor of the request for `getFlag` / `useFlag` (`INTLAYER_VISITOR` cookie, locale, country, device, `?intlayer_force=`).
 
 ## Parameters
 
@@ -75,6 +79,28 @@ const options: IntlayerMiddlewareOptions = {
 };
 
 const middleware = intlayer(options);
+```
+
+## Ambient variant
+
+Pass `variant` to give every `useIntlayer` / `useDictionary` of a request the same variant, like the `variant` prop of the React `IntlayerProvider`. A function reads it from the request. In a route, `setVariant` changes it for the rest of that request. A variant passed at the call site wins.
+
+```ts
+import { intlayer, setVariant, useIntlayer } from "remix-intlayer";
+
+const router = createRouter({
+  middleware: [
+    intlayer({
+      variant: (context) => context.url.searchParams.get("tone") ?? undefined,
+    }),
+  ],
+});
+
+router.get("/report", () => {
+  setVariant("casual");
+
+  return new Response(useIntlayer("tone-message").message);
+});
 ```
 
 ## Accessing Context Directly

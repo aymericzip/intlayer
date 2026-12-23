@@ -1,32 +1,43 @@
 <script lang="ts">
+import type { ComponentType } from 'svelte';
 import type { HTMLComponents } from '../html/types';
 import type { ParsedMarkdown } from './compiler';
-import { getMarkdownContext } from './context';
+import { getMarkdownContext, type MarkdownProviderOptions } from './context';
 
-export let value: string | ParsedMarkdown;
-export const components: HTMLComponents<'permissive', {}> | undefined =
-  undefined;
-export const wrapper: any = undefined;
-export const forceBlock: boolean | undefined = undefined;
-export const forceInline: boolean | undefined = undefined;
-export const preserveFrontmatter: boolean | undefined = undefined;
-export const tagfilter: boolean | undefined = undefined;
+type MarkdownRendererProps = MarkdownProviderOptions & {
+  value: string | ParsedMarkdown;
+  /** Component overrides, merged over the ones of the nearest provider. */
+  components?: HTMLComponents<'permissive', {}>;
+  wrapper?: string | ComponentType;
+};
+
+const {
+  value,
+  components,
+  wrapper,
+  forceBlock,
+  forceInline,
+  preserveFrontmatter,
+  tagfilter,
+}: MarkdownRendererProps = $props();
 
 const context = getMarkdownContext();
 
-$: htmlContent = context.renderMarkdown(
-  value,
-  {
-    forceBlock,
-    forceInline,
-    preserveFrontmatter,
-    tagfilter,
-  },
-  {
-    ...(context.components ?? {}),
-    ...(components ?? {}),
-  },
-  wrapper
+const htmlContent = $derived(
+  context.renderMarkdown(
+    value,
+    {
+      forceBlock,
+      forceInline,
+      preserveFrontmatter,
+      tagfilter,
+    },
+    {
+      ...(context.components ?? {}),
+      ...(components ?? {}),
+    },
+    wrapper
+  )
 );
 </script>
 

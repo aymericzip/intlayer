@@ -1,0 +1,69 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { useLocale } from 'astro-intlayer';
+import { getHTMLTextDir, getLocaleLang } from 'intlayer';
+import '../styles/global.css';
+
+type Props = {
+  /** Text of `<title>`, already localized. */
+  title: string;
+  /** Content of `<meta name="description">`, already localized. */
+  description: string;
+};
+
+const { title, description } = Astro.props;
+// Locale of the page, resolved from its URL by the `astro-intlayer` middleware
+const { locale } = useLocale();
+---
+
+<!doctype html>
+<html lang={getLocaleLang(locale)} dir={getHTMLTextDir(locale)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ClientRouter fallback="swap" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <slot name="head" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/Geist-VariableFont_wght.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script is:inline>
+      // Applies the saved theme, else the system one, before the first paint
+      try {
+        const savedTheme = localStorage.getItem('theme');
+        document.documentElement.dataset.theme =
+          savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<script>
+  document.addEventListener('astro:before-swap', ({ newDocument }) => {
+    const theme = document.documentElement.dataset.theme;
+    if (theme) newDocument.documentElement.dataset.theme = theme;
+
+    // Islands below the fold still hold the old locale's static markup.
+    // Let Astro take their new HTML until they hydrate for the first time.
+    for (const island of document.querySelectorAll('astro-island[ssr]')) {
+      island.removeAttribute('data-astro-transition-persist');
+    }
+  });
+</script>

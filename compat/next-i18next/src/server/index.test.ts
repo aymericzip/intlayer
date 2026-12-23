@@ -6,6 +6,10 @@ const request = vi.hoisted(() => ({
   headers: new Map<string, string>(),
   cookies: new Map<string, string>(),
   rootParams: {} as Record<string, string | undefined>,
+  // Whether the build reads root params: `withI18next` on Next.js 16
+  hasRootParams: true,
+  // What next-intlayer's getLocale() resolves (header, cookie, default)
+  intlayerLocale: 'en',
 }));
 
 const fixedTCalls = vi.hoisted(
@@ -27,6 +31,24 @@ vi.mock('next/headers', () => ({
 vi.mock('next/root-params', () => ({
   lng: async () => request.rootParams.lng,
   locale: async () => request.rootParams.locale,
+}));
+
+// Stands for the alias `withI18next` sets: the next/root-params reader where
+// Next.js supports it, the default reader (no root params) elsewhere.
+vi.mock('@intlayer/next-i18next/server/root-param', async () => {
+  const nextReader = await import('./readNextRootParam');
+  const defaultReader = await import('./readRootParam');
+
+  return {
+    readRootParam: (paramName: string) =>
+      (request.hasRootParams ? nextReader : defaultReader).readRootParam(
+        paramName
+      ),
+  };
+});
+
+vi.mock('next-intlayer/server', () => ({
+  getLocale: async () => request.intlayerLocale,
 }));
 
 vi.mock('@intlayer/config/built', () => ({ log: { mode: 'disabled' } }));
@@ -54,6 +76,8 @@ beforeEach(() => {
   request.headers.clear();
   request.cookies.clear();
   request.rootParams = {};
+  request.hasRootParams = true;
+  request.intlayerLocale = 'en';
   fixedTCalls.length = 0;
 });
 
@@ -85,6 +109,31 @@ describe('getT', () => {
     expect((await getT()).lng).toBe('fr');
 
     expect((await getT(undefined, { lng: 'en' })).lng).toBe('en');
+  });
+
+  it('reads no root param where Next.js has none (14, 15 without the flag)', async () => {
+    const { initServerI18next, getT } = await loadServer();
+    initServerI18next(CONFIG);
+    request.hasRootParams = false;
+    request.rootParams.lng = 'fr';
+
+    expect((await getT()).lng).toBe('en');
+    expect((await getT(undefined, { lng: 'de' })).lng).toBe('de');
+  });
+
+  it('falls back to the locale next-intlayer resolves, then fallbackLng', async () => {
+    const { initServerI18next, getT } = await loadServer();
+    initServerI18next(CONFIG);
+    request.hasRootParams = false;
+
+    request.intlayerLocale = 'de';
+    expect((await getT()).lng).toBe('de');
+
+    request.intlayerLocale = 'es';
+    expect((await getT()).lng).toBe('en');
+
+    request.cookies.set('i18next', 'fr');
+    expect((await getT()).lng).toBe('fr');
   });
 
   it('ignores an unsupported cookie language', async () => {

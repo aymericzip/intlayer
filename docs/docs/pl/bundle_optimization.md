@@ -93,7 +93,7 @@ Next.js wymaga wtyczki `@intlayer/swc`, ponieważ Next.js używa SWC do budowani
 
 > Ta wtyczka nie jest instalowana domyślnie, ponieważ wtyczki SWC dla Next.js mają wciąż charakter eksperymentalny. Może się to zmienić w przyszłości.
 
-> **Next.js 16.1.0 to wersja minimalna.** To pierwsze wydanie zbudowane na zgodnym w przód ABI wtyczek Wasm SWC; wcześniejsze wydania odrzucają wtyczkę. `withIntlayer` odczytuje Twoją wersję Next.js i po prostu nie rejestruje wtyczki poniżej 16.1.0, takie buildy nadal się udają, po prostu działają bez optymalizacji bundla.
+> **Wymagany jest Next.js 14.2.x albo 15.2.0 lub nowszy.** Wtyczka Wasm ładuje się tylko w wersji Next.js, której SWC rozumie jej format, dlatego `@intlayer/swc` zawiera osobny build dla każdego zakresu wersji, a `withIntlayer` wybiera właściwy. W pozostałych wersjach (poniżej 14.2, 15.0 i 15.1) wtyczka nie jest rejestrowana. Takie buildy nadal się udają, tylko bez optymalizacji bundla.
 
 <Tabs>
  <Tab value="npm">
@@ -371,7 +371,7 @@ export default config;
 
 > Minifikacja jest pomijana, gdy `optimize` ma wartość `false`. Gdy `editor.enabled` ma wartość `true`, nadal działa, ale bez etapu zmiany nazw pól, wizualny edytor odwzorowuje edycje za pomocą `keyPath`, więc oryginalne nazwy pól muszą zostać zachowane.
 
-> W Next.js minifikacja jest również pomijana, gdy `@intlayer/swc` nie jest zainstalowany albo nie może zostać załadowany (Next.js poniżej 16.1.0). Wtyczka to ta połowa, która przepisuje odwołania w kodzie źródłowym, więc zmiana nazw w słownikach bez niej pozostawiłaby kod odczytujący nazwy pól, które już nie istnieją.
+> W Next.js minifikacja jest również pomijana, gdy `@intlayer/swc` nie jest zainstalowany albo nie może zostać załadowany (Next.js < 14.2, 15.0, 15.1). Wtyczka to ta połowa, która przepisuje odwołania w kodzie źródłowym, więc zmiana nazw w słownikach bez niej pozostawiłaby kod odczytujący nazwy pól, które już nie istnieją.
 
 > Ten sam manewr odłożenia ma miejsce w słownikach przywoływanych jako typ opcji z użyciem `importMode: 'fetch'`, gdzie zawarte odpowiedzi napływają niezwłocznie dzięki połączonemu formatowi JSON. Gdyby zastosowano sztuczne przeinaczenie ze stron zewnętrznych, serwer stałby się bezużyteczny z perspektywy klienta i połącznie zostałoby połamane.
 

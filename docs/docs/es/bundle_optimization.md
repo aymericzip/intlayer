@@ -93,7 +93,7 @@ Next.js requiere el plugin `@intlayer/swc`, porque Next.js usa SWC para las comp
 
 > Este complemento no se instala por defecto ya que los complementos SWC son experimentales en Next.js. Podría cambiar en el futuro.
 
-> **Next.js 16.1.0 es la versión mínima.** Es la primera versión construida sobre la ABI de plugins Wasm compatible hacia adelante de SWC; las versiones anteriores rechazan el plugin. `withIntlayer` lee tu versión de Next.js y simplemente no registra el plugin por debajo de 16.1.0, esas compilaciones siguen teniendo éxito, solo se ejecutan sin la optimización del bundle.
+> **Se requiere Next.js 14.2.x, o 15.2.0 y posteriores.** Un plugin Wasm solo se carga en una versión de Next.js cuyo SWC entiende su formato, así que `@intlayer/swc` incluye un build por rango de versiones y `withIntlayer` elige el correcto. En las demás versiones (anteriores a 14.2, 15.0 y 15.1), el plugin no se registra. Esos builds siguen funcionando, solo que sin optimización del bundle.
 
 <Tabs>
  <Tab value="npm">
@@ -371,7 +371,7 @@ export default config;
 
 > La minificación se omite cuando `optimize` es `false`. Cuando `editor.enabled` es `true`, sigue ejecutándose, pero sin el paso de renombrado de campos, el editor visual resuelve las ediciones mediante `keyPath`, por lo que los nombres de campo originales deben conservarse.
 
-> En Next.js, la minificación también se omite cuando `@intlayer/swc` no está instalado o no puede cargarse (Next.js por debajo de 16.1.0). El plugin es la mitad que reescribe los accesos en el código fuente, así que renombrar los diccionarios sin él dejaría tu código leyendo nombres de campos que ya no existen.
+> En Next.js, la minificación también se omite cuando `@intlayer/swc` no está instalado o no puede cargarse (Next.js < 14.2, 15.0, 15.1). El plugin es la mitad que reescribe los accesos en el código fuente, así que renombrar los diccionarios sin él dejaría tu código leyendo nombres de campos que ya no existen.
 
 > La minificación también se omite con diccionarios de `importMode: 'fetch'`, dado que esos JSON son provistos por una API de terceros bajo sus nombres de campos originales; renombrarlo en el cliente perjudicaría a esa sincronización.
 

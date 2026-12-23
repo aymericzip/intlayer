@@ -1,5 +1,6 @@
 import type { DeclaredLocales } from '@intlayer/types/module_augmentation';
 import { checkIsURLAbsolute } from '../utils/checkIsURLAbsolute';
+import { stripBasePath } from './basePath';
 import {
   isDeclaredLocale,
   type RoutingOptions,
@@ -22,7 +23,8 @@ export const getLocaleFromPath = (
   inputUrl: string = '/',
   options?: RoutingOptions
 ): DeclaredLocales | undefined => {
-  const { defaultLocale, locales, mode } = resolveRoutingConfig(options);
+  const { defaultLocale, locales, mode, basePath } =
+    resolveRoutingConfig(options);
 
   if (!defaultLocale || !locales) {
     return defaultLocale as DeclaredLocales | undefined;
@@ -53,7 +55,7 @@ export const getLocaleFromPath = (
   }
 
   // Handle prefix modes ('prefix-all' | 'prefix-no-default')
-  const firstSegment = url.pathname.split('/')[1];
+  const firstSegment = stripBasePath(url.pathname, basePath).split('/')[1];
   if (isDeclaredLocale(firstSegment, locales)) {
     return firstSegment;
   }

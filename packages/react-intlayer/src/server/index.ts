@@ -1,3 +1,4 @@
+export { type AwaitableDictionary, awaitDictionary } from './awaitDictionary';
 export { useIntl } from './format/useIntl';
 export type { IntlayerServerProviderProps } from './IntlayerServerProvider';
 export {

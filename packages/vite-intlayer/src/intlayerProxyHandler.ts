@@ -17,9 +17,12 @@ import {
   getLocaleFromDomain,
   getRewriteRules,
   isProxyStorageLocaleEnabled,
+  joinBasePath,
   localeDetector,
+  normalizeBasePath,
   resolveLocalizedPath,
   resolveProxyMode,
+  splitBasePath,
 } from '@intlayer/core/localization';
 import {
   getCookie,
@@ -198,13 +201,12 @@ export const createProxyHandler = (
   const { internationalization, routing } = intlayerConfig;
   const { locales: supportedLocales, defaultLocale } = internationalization;
 
-  const {
-    basePath = '',
-    mode = ROUTING_MODE,
-    rewrite,
-    domains,
-    enableProxy,
-  } = routing;
+  const { mode = ROUTING_MODE, rewrite, domains, enableProxy } = routing;
+
+  // The handlers below work on paths relative to the base path. Redirects get
+  // it back, being public URLs; rewrites only when the request carried it, as a
+  // server mounted behind the base path never sees it.
+  const basePath = normalizeBasePath(routing.basePath);
 
   // In auto mode a dev/preview server ignores the stored locale when resolving
   // which locale a request maps to, so a lingering cookie cannot keep pulling
@@ -507,7 +509,31 @@ export const createProxyHandler = (
   };
 
   /**
-   * "Rewrite" the request internally by adjusting req.url.
+   * Puts the base path a request carries back in front of a rewritten path. The
+   * root keeps the trailing slash of the request (`/app` or `/app/`): servers
+   * redirect one form to the other, which would loop with this proxy.
+   */
+  const withRequestBasePath = (req: IncomingMessage, path: string): string => {
+    const requestPathname = decodePathname(
+      splitRequestTarget(req.url ?? '/').pathname
+    );
+    const { basePath: requestBasePath } = splitBasePath(
+      requestPathname,
+      basePath
+    );
+
+    if (!requestBasePath) return path;
+
+    const { pathname, search } = splitRequestTarget(path);
+
+    return pathname === '/' && requestPathname === requestBasePath
+      ? `${requestBasePath}${search}`
+      : `${requestBasePath}${path}`;
+  };
+
+  /**
+   * "Rewrite" the request internally by adjusting req.url. `newUrl` is relative
+   * to the base path.
    * Also sets the locale in the response/request headers via storage to mimic
    * Next.js's behaviour of propagating the detected locale downstream.
    */
@@ -517,7 +543,7 @@ export const createProxyHandler = (
     newUrl: string,
     locale?: Locale
   ) => {
-    const encodedUrl = encodePathname(newUrl);
+    const encodedUrl = encodePathname(withRequestBasePath(req, newUrl));
 
     if (req.url !== encodedUrl) {
       req.url = encodedUrl;
@@ -549,12 +575,6 @@ export const createProxyHandler = (
       ? currentPath.slice(`/${locale}`.length)
       : currentPath;
 
-    // Ensure basePath always starts with '/' and has no trailing slash
-    const cleanBasePath = basePath.startsWith('/') ? basePath : `/${basePath}`;
-    const normalizedBasePath = cleanBasePath.endsWith('/')
-      ? cleanBasePath.slice(0, -1)
-      : cleanBasePath;
-
     // In 'search-params' and 'no-prefix' modes, do not prefix the path with the locale
     if (
       (!(
@@ -568,10 +588,7 @@ export const createProxyHandler = (
       ) &&
         mode === 'search-params')
     ) {
-      const newPath = search
-        ? `${pathWithoutPrefix || '/'}${search}`
-        : pathWithoutPrefix || '/';
-      return newPath;
+      return `${joinBasePath(basePath, pathWithoutPrefix || '/')}${search ?? ''}`;
     }
 
     // Check if path already starts with locale to avoid double-prefixing
@@ -579,11 +596,11 @@ export const createProxyHandler = (
       ? currentPath
       : `/${locale}${currentPath}`;
 
-    let newPath = `${normalizedBasePath}${pathWithLocalePrefix}`;
+    let newPath = `${basePath}${pathWithLocalePrefix}`;
 
     // Special case: if prefixDefault is false and locale is defaultLocale, remove the locale prefix
     if (!prefixDefault && locale === defaultLocale) {
-      newPath = `${normalizedBasePath}${pathWithoutPrefix || '/'}`;
+      newPath = `${basePath}${pathWithoutPrefix || '/'}`;
     }
 
     // Never emit a trailing slash (`/fr/` for the root path): the framework's
@@ -667,8 +684,8 @@ export const createProxyHandler = (
       const search = appendLocaleSearchIfNeeded(searchParams, pathLocale);
 
       const redirectPath = search
-        ? `${canonicalPath}${search}`
-        : `${canonicalPath}${searchParams ?? ''}`;
+        ? `${joinBasePath(basePath, canonicalPath)}${search}`
+        : `${joinBasePath(basePath, canonicalPath)}${searchParams ?? ''}`;
 
       // Persist the explicitly-requested locale: stripping the prefix drops
       // the only locale signal from the URL, so without this the follow-up
@@ -710,8 +727,8 @@ export const createProxyHandler = (
       // Locale param missing or doesn't match — redirect to add/update it (URL changes in browser)
       const search = appendLocaleSearchIfNeeded(searchParams, locale);
       const redirectPath = search
-        ? `${originalPath}${search}`
-        : `${originalPath}${searchParams ?? ''}`;
+        ? `${joinBasePath(basePath, originalPath)}${search}`
+        : `${joinBasePath(basePath, originalPath)}${searchParams ?? ''}`;
 
       return redirectUrl(req, res, redirectPath, { originalUrl });
     }
@@ -965,20 +982,10 @@ export const createProxyHandler = (
       );
 
       // Construct path without prefix
-      const cleanBasePath = basePath.startsWith('/')
-        ? basePath
-        : `/${basePath}`;
-      const normalizedBasePath = cleanBasePath.endsWith('/')
-        ? cleanBasePath.slice(0, -1)
-        : cleanBasePath;
-
       let finalPath = targetLocalizedPath;
       if (finalPath.startsWith('/')) finalPath = finalPath.slice(1);
 
-      const fullPath = `${normalizedBasePath}/${finalPath}`.replace(
-        /\/+/g,
-        '/'
-      );
+      const fullPath = `${basePath}/${finalPath}`.replace(/\/+/g, '/');
 
       // Persist the explicitly-requested default locale. Stripping the prefix
       // (e.g. /es → /) drops the only locale signal from the URL, so without
@@ -1010,7 +1017,10 @@ export const createProxyHandler = (
     const { pathname, search } = splitRequestTarget(req.url ?? '/');
     // Decoded so the rewrite rules — written with the locale's own characters —
     // match; `rewriteUrl` re-encodes whatever is written back to `req.url`.
-    const originalPath = decodePathname(pathname || '/');
+    const originalPath = splitBasePath(
+      decodePathname(pathname || '/'),
+      basePath
+    ).pathname;
     const searchParams = search;
 
     // Check if there's a locale prefix in the path FIRST
@@ -1046,7 +1056,9 @@ export const createProxyHandler = (
       if (pathLocale) {
         const pathWithoutLocale =
           originalPath.slice(`/${pathLocale}`.length) || '/';
-        req.url = encodePathname(`${pathWithoutLocale}${searchParams}`);
+        req.url = encodePathname(
+          withRequestBasePath(req, `${pathWithoutLocale}${searchParams}`)
+        );
       }
       return next();
     }
@@ -1081,12 +1093,17 @@ export const createProxyHandler = (
           const targetOrigin = getDomainOrigin(localeDomain);
           // Domain mapping is stable config, so a cacheable 301 is intended
           // here — unlike locale-detection redirects, which use 302.
-          redirectUrl(req, res, `${targetOrigin}${rawPath}${searchParams}`, {
-            reason: 'domain-routing',
-            originalUrl,
-            status: 301,
-            allowCrossOrigin: true,
-          });
+          redirectUrl(
+            req,
+            res,
+            `${targetOrigin}${joinBasePath(basePath, rawPath)}${searchParams}`,
+            {
+              reason: 'domain-routing',
+              originalUrl,
+              status: 301,
+              allowCrossOrigin: true,
+            }
+          );
           return;
         }
       }

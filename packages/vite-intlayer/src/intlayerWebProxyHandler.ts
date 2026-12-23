@@ -75,9 +75,12 @@ export const runProxyOnWebRequest = (
 ): WebProxyOutcome => {
   const initialPath = `${request.url.pathname}${request.url.search}`;
 
+  // Only the headers the request carries: a missing `Accept-Language` means
+  // "any language", an empty one does not, as with a Node request.
   const requestHeaders: Record<string, string> = {};
   for (const headerName of FORWARDED_REQUEST_HEADERS) {
-    requestHeaders[headerName] = request.headers.get(headerName) ?? '';
+    const headerValue = request.headers.get(headerName);
+    if (headerValue !== null) requestHeaders[headerName] = headerValue;
   }
 
   const fakeRequest = {

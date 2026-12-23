@@ -19,12 +19,7 @@ import type {
 } from '@/types/database.types';
 import { pauseInterruptedMigrations } from './databaseMigration.service';
 import { toRecordObjectId } from './filterToMongo';
-
-/** Filter of the documents of a scope. */
-const scopeFilter = (scope: DatabaseScope) => ({
-  projectId: scope.projectId,
-  environmentId: scope.environmentId,
-});
+import { scopeFilter } from './scopeFilter';
 
 /** Statuses of a job that has not ended. */
 const ACTIVE_JOB_STATUSES: DatabaseJobStatus[] = [

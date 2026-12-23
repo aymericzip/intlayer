@@ -66,7 +66,7 @@ import { useIntlayer } from "lit-intlayer";
 
 @customElement("my-element")
 export class MyElement extends LitElement {
-  private content = useIntlayer(this, "my-element");
+  private content = useIntlayer("my-element").observe(this);
 
   override render() {
     return html`

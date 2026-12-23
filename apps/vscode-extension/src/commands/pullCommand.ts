@@ -1,6 +1,6 @@
 import { checkCMSAuth, getAuthenticatedAPI, pull } from '@intlayer/cli';
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import { getConfiguration } from '@intlayer/config/node';
+import { getDeclarationExtensions } from '@intlayer/config/utils';
 import { extractErrorMessage } from '@intlayer/config/utils';
 import type { Dictionary } from '@intlayer/types';
 import { window } from 'vscode';
@@ -47,7 +47,7 @@ export const pullCommand = async (source?: CommandSource) => {
     // Preselect the dictionary named after the active content file
     const activeFilePath = window.activeTextEditor?.document.uri.fsPath ?? '';
     const isActiveContentFile = (dictionaryKey: string) =>
-      FILE_EXTENSIONS.some((extension) =>
+      getDeclarationExtensions(configuration.content?.rules).some((extension) =>
         activeFilePath.endsWith(`${dictionaryKey}${extension}`)
       );
 

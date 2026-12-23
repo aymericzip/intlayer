@@ -1,50 +1,71 @@
-import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
-import { getIntlayer } from 'intlayer';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { queryClient } from '#/router';
-import { getLocale } from '#/utils/getLocale';
+import type { FC } from 'react';
+import { useIntlayer } from 'react-intlayer';
+import { Header } from '../../components/layout/Header';
+import { Hero } from '../../components/layout/Hero';
+import { OpenGraphAlternateLocales } from '../../components/layout/OpenGraphAlternateLocales';
+import { TableOfContents } from '../../components/layout/TableOfContents';
+import { FeatureCard } from '../../components/ui/FeatureCard';
+import { preloadCompatDemo } from '../../features/compat/LazyCompatDemo';
+import { featureCards } from '../../features/featureCards';
+import { getShowcaseHead } from '../../utils/getShowcaseHead';
 
-export const Route = createFileRoute('/{-$locale}/')({
-  component: () => (
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  ),
-  head: ({ params }) => {
-    const { meta } = getIntlayer('app', params.locale);
+const cardIds = featureCards.map((featureCard) => featureCard.id);
 
-    return {
-      meta: [meta],
-    };
-  },
-});
-
-export const getData = createServerFn().handler(async () => {
-  const locale = await getLocale();
-
-  const { message } = getIntlayer('app', locale);
-
-  return { message };
-});
-
-function App() {
-  const { locale } = useLocale();
-  const { helloWorld } = useIntlayer('app');
-
-  const { data, error, isLoading } = useQuery({
-    queryFn: () => getData(),
-    queryKey: ['app-message', locale],
-  });
-
-  if (isLoading) return <div className="text-white">Loading...</div>;
-  if (error) return <div className="text-error">Error loading message</div>;
+/**
+ * The page is one ruled sheet, as on intlayer.org: the content sits between
+ * two vertical hairlines and every section is closed by a horizontal one.
+ */
+const ShowcasePage: FC = () => {
+  const { footer } = useIntlayer('showcase');
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-2 bg-linear-to-b from-slate-900 via-slate-800 to-slate-900 text-white">
-      <h1 className="text-4xl">{helloWorld}</h1>
-      <span>{data?.message}</span>
+    <div className="min-h-screen">
+      <OpenGraphAlternateLocales />
+      <Header />
+
+      <div className="mx-auto max-w-7xl border-border min-[80rem]:border-x">
+        <Hero featureCount={featureCards.length} />
+
+        <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <aside className="hidden border-e border-border lg:block">
+            <div className="sticky top-14 p-4">
+              <TableOfContents cardIds={cardIds} />
+            </div>
+          </aside>
+
+          <main className="min-w-0">
+            {featureCards.map(({ Demo, ...featureCard }, index) => (
+              <FeatureCard
+                key={featureCard.id}
+                index={index + 1}
+                total={featureCards.length}
+                {...featureCard}
+              >
+                <Demo />
+              </FeatureCard>
+            ))}
+          </main>
+        </div>
+
+        <footer className="px-6 py-8 font-mono text-xs text-neutral sm:px-10">
+          {footer}
+        </footer>
+      </div>
     </div>
   );
-}
+};
+
+type ShowcaseSearch = {
+  /** Post opened in the database card. */
+  post?: string;
+};
+
+export const Route = createFileRoute('/{-$locale}/')({
+  validateSearch: ({ post }: Record<string, unknown>): ShowcaseSearch =>
+    typeof post === 'string' ? { post } : {},
+  // The server renders the lazy compat card in place, not as a streamed chunk
+  loader: preloadCompatDemo,
+  head: ({ params }) => getShowcaseHead(params.locale),
+  component: ShowcasePage,
+});

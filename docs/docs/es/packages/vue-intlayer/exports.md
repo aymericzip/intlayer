@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Paquete vue-intlayer - Documentación
 description: Integración específica para Vue de Intlayer, que proporciona plugins y composables para aplicaciones Vue.
@@ -15,6 +15,9 @@ slugs:
   - vue-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "El segundo argumento de cada hook de lectura puede ser una función que devuelve la locale o el selector"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Agregar utilidad usePathname"
@@ -67,6 +70,8 @@ import "vue-intlayer";
 | `useRewriteURL`        | Composable del lado del cliente para gestionar reescrituras de URL. Actualiza automáticamente la URL si existe una regla de reescritura localizada. | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/vue-intlayer/useRewriteURL.md) |
 | `useIntl`              | Devuelve el objeto Intl para la locale actual.                                                                                                      | -                                                                                                                     |
 | `useLoadDynamic`       | Composable para cargar diccionarios dinámicos.                                                                                                      | -                                                                                                                     |
+
+> El segundo argumento de `useIntlayer` y `useDictionary` puede ser una función que devuelve la locale o el selector: Vue la llama en su scope reactivo. También se acepta una ref. Ver [Selector reactivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/variants.md).
 
 ### Funciones
 

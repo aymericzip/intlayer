@@ -3,9 +3,11 @@ import {
   type EmailLocale,
   fillPlaceholders,
   formatEmailDate,
+  resolveLocaleCopy,
+} from './components/emailCopy';
+import {
   getCommonEmailCopy,
   NotificationEmailLayout,
-  resolveLocaleCopy,
 } from './components/NotificationEmailLayout';
 
 /** Lifecycle event an access key notification reports. */
@@ -543,10 +545,5 @@ export const createAccessKeyNotificationEmail = (
   return AccessKeyNotificationEmail;
 };
 
-/** Default exports for the react-email preview server. */
-export const AccessKeyExpiringSoonEmailEN =
-  createAccessKeyNotificationEmail('expiringSoon');
-export const AccessKeyExpiredEmailEN =
-  createAccessKeyNotificationEmail('expired');
-export const AccessKeyDeletedEmailEN =
-  createAccessKeyNotificationEmail('deleted');
+/** Preview of the react-email server. */
+export default createAccessKeyNotificationEmail('expiringSoon');

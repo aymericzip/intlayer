@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: "@intlayer/babel パッケージドキュメント"
 description: コンテンツ抽出、インポートの最適化、未使用フィールドのクリーンアップ、ビルド中のフィールド名の難読化を処理するIntlayer用のBabelプラグイン。
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "caller の型は `CompatCallerConfig` ではなく `CallerDescriptor`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "すべてのエクスポートのドキュメントを統一"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | 単一の辞書に対するフィールド使用結果：静的分析で確定できない場合は`Set<string>`または`'all'`。                                     |
 | `NestedRenameEntry`     | 名前変更ツリー内のノード：`shortName`と子ノードのマップ。                                                                          |
 | `NestedRenameMap`       | 名前変更ツリー内の1つのレベル：`Map<string, NestedRenameEntry>`。                                                                  |
-| `CompatCallerConfig`    | 互換アダプタ（compat-adapter）パッケージ用の互換使用アナライザ設定（呼び出し元名と処理オプション）。                               |
+| `CallerDescriptor`      | 互換アダプタ（compat-adapter）パッケージ用の互換使用アナライザ設定（呼び出し元名と処理オプション）。                               |
 | `ScriptBlock`           | SFCファイル（VueまたはSvelte）から抽出されたスクリプトブロック：コンテンツ、開始オフセット、および終了オフセット。                 |
 
 ### ユーティリティ関数

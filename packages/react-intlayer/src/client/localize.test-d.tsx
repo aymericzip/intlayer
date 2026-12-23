@@ -102,6 +102,28 @@ describe('localize types (React)', () => {
     );
   });
 
+  it('takes a `locale` in the destination of a localized hook', () => {
+    type Route = '/{-$locale}' | '/{-$locale}/about';
+
+    // TanStack Router's `useNavigate`: a generic `navigate` checking `to`
+    const useObjectNavigate =
+      () =>
+      <const To extends Route>(_options: { to?: To }): Promise<void> =>
+        Promise.resolve();
+
+    const navigate = localize(useObjectNavigate)();
+
+    void navigate({ to: '/{-$locale}/about' });
+    void navigate({ to: '/{-$locale}/about', locale: 'fr' });
+    // @ts-expect-error unknown route, without `locale`
+    void navigate({ to: '/unknown' });
+
+    void localize(useObjectNavigate, { prefix: '{-$locale}' })()({
+      to: '/about',
+      locale: 'fr',
+    });
+  });
+
   it('keeps the type of hooks and class components', () => {
     const usePathname = (): string => '/about';
     const useRouter = <Router = { push: (to: string) => void },>(options?: {

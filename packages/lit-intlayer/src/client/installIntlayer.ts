@@ -9,10 +9,13 @@ import { getLocaleInStorage } from './useLocaleStorage';
 
 type LocaleListener = (locale: LocalesValues) => void;
 
+type VariantListener = (variant: ProviderVariant | undefined) => void;
+
 export class IntlayerClient {
   private _locale: LocalesValues;
   private _variant: ProviderVariant | undefined;
   private _listeners: Set<LocaleListener> = new Set();
+  private _variantListeners: Set<VariantListener> = new Set();
   isCookieEnabled: boolean;
 
   constructor(
@@ -52,17 +55,29 @@ export class IntlayerClient {
     }
   }
 
+  /** Sets the ambient variant and notifies the variant subscribers only. */
   setVariant(newVariant: ProviderVariant | undefined): void {
+    if (newVariant === this._variant) return;
+
     this._variant = newVariant;
-    for (const listener of this._listeners) {
-      listener(this._locale);
+    for (const listener of this._variantListeners) {
+      listener(newVariant);
     }
   }
 
+  /** Calls `listener` on each locale change. Returns the unsubscribe function. */
   subscribe(listener: LocaleListener): () => void {
     this._listeners.add(listener);
     return () => {
       this._listeners.delete(listener);
+    };
+  }
+
+  /** Calls `listener` on each variant change. Returns the unsubscribe function. */
+  subscribeVariant(listener: VariantListener): () => void {
+    this._variantListeners.add(listener);
+    return () => {
+      this._variantListeners.delete(listener);
     };
   }
 }
@@ -71,6 +86,9 @@ export class IntlayerClient {
  * Singleton instance
  */
 let instance: IntlayerClient | null = null;
+
+/** Whether `installIntlayer` started the analytics client. */
+let isAnalyticsStarted = false;
 
 /**
  * Create and return a single IntlayerClient instance.
@@ -150,6 +168,19 @@ export const installIntlayer = ({
   }
 
   useEditor();
+
+  // Loaded on demand: `@intlayer/analytics` is optional
+  if (
+    process.env.INTLAYER_ANALYTICS_ENABLED !== 'false' &&
+    !isAnalyticsStarted
+  ) {
+    isAnalyticsStarted = true;
+    import('../analytics/useAnalytics')
+      .then(({ useAnalytics }) => {
+        useAnalytics();
+      })
+      .catch(() => {});
+  }
 
   return client;
 };

@@ -22,7 +22,17 @@ export type IntlayerNode<
 
 type RenderIntlayerNodeProps<T> = ParentProps<{
   value: T;
-  children: SolidElement;
+  children?: SolidElement;
+  /**
+   * Builds the rendered elements on first read, in place of `children`.
+   *
+   * Content is transformed eagerly in the hook's memo. Elements built there
+   * would be created for every field, read or not: the server discards those
+   * it never inserts, while the client, hydrating, looks for them in the page
+   * and warns. Built on first read, they are created by whatever inserts them,
+   * on both sides.
+   */
+  renderChildren?: () => SolidElement;
   additionalProps?: Record<string, unknown>;
 }>;
 
@@ -33,11 +43,31 @@ type IntlayerNodeTarget<T> = SolidElement[] & {
 
 export const renderIntlayerNode = <T,>({
   children,
+  renderChildren,
   value,
   additionalProps,
 }: RenderIntlayerNodeProps<T>): IntlayerNode<T> => {
   // Solid renders arrays, so wrap children in one and hang metadata off it.
   const target = [children] as IntlayerNodeTarget<T>;
+
+  if (renderChildren) {
+    Object.defineProperty(target, 0, {
+      enumerable: true,
+      configurable: true,
+      get: () => {
+        const renderedChildren = renderChildren();
+
+        Object.defineProperty(target, 0, {
+          value: renderedChildren,
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
+
+        return renderedChildren;
+      },
+    });
+  }
 
   target.value = value;
 

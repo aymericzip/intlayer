@@ -8,10 +8,7 @@ import {
   toBuiltDictionary,
 } from '@intlayer/core/dictionaryManipulator';
 import type { LiveState } from '@intlayer/core/live';
-import {
-  formatDistantDictionaries,
-  readDictionariesFromDisk,
-} from '@intlayer/engine/build';
+import { formatDistantDictionaries } from '@intlayer/engine/build';
 import {
   getDictionaryRevision,
   getPathHash,
@@ -84,6 +81,9 @@ export const createLiveServerState = (
   const { dictionariesDir, unmergedDictionariesDir } = configuration.system;
   const dictionaryReader =
     createDictionaryFileReader<MergedDictionary>(dictionariesDir);
+  const unmergedDictionaryReader = createDictionaryFileReader<Dictionary[]>(
+    unmergedDictionariesDir
+  );
   /** CMS dictionaries received, by key then local id (`null`: deleted). */
   const remoteDictionaries = new Map<string, Map<string, Dictionary | null>>();
   /** Dictionaries merged with a CMS version, by key. */
@@ -97,10 +97,7 @@ export const createLiveServerState = (
   let diskChangeTimer: NodeJS.Timeout | undefined;
 
   /** Merges the CMS dictionaries of a key with the local ones. */
-  const mergeKey = (
-    key: string,
-    storedDictionaries: Record<string, Dictionary[]>
-  ): MergedDictionary | undefined => {
+  const mergeKey = (key: string): MergedDictionary | undefined => {
     const remoteByLocalId =
       remoteDictionaries.get(key) ?? new Map<string, Dictionary | null>();
     const dictionaries = [
@@ -108,7 +105,7 @@ export const createLiveServerState = (
         (dictionary): dictionary is Dictionary => dictionary !== null
       ),
       // The stored copy of a received or deleted CMS dictionary is replaced
-      ...(storedDictionaries[key] ?? []).filter(
+      ...(unmergedDictionaryReader.read(key) ?? []).filter(
         (storedDictionary) =>
           !storedDictionary.localId ||
           !remoteByLocalId.has(storedDictionary.localId)
@@ -125,12 +122,8 @@ export const createLiveServerState = (
   };
 
   const remergeKeys = (keys: Iterable<string>) => {
-    const storedDictionaries = readDictionariesFromDisk<
-      Record<string, Dictionary[]>
-    >(unmergedDictionariesDir);
-
     for (const key of keys) {
-      const mergedDictionary = mergeKey(key, storedDictionaries);
+      const mergedDictionary = mergeKey(key);
 
       if (mergedDictionary) mergedInMemory.set(key, mergedDictionary);
       else mergedInMemory.delete(key);

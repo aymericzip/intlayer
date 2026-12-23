@@ -1,4 +1,3 @@
-import pick from 'lodash/pick';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
@@ -42,7 +41,7 @@ export default async function HomeLayout({
   // Messages are loaded server-side. Push only what's needed to the client.
   // This minimizes the JavaScript bundle sent to the browser
   const messages = await getMessages();
-  const clientMessages = pick(messages, ['home']);
+  const clientMessages = { home: messages.home };
 
   // NextIntlClientProvider makes translations available to client components
   // Only pass the namespaces your client components actually use

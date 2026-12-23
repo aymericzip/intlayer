@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 5
 title: Tài liệu Hook useIntlayer | solid-intlayer
 description: "Dùng useIntlayer trong Solid để đọc nội dung bản địa hóa của từ điển theo key, dưới dạng giá trị phản ứng thay đổi theo locale."
@@ -19,6 +19,9 @@ slugs:
   - solid-intlayer
   - useIntlayer
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "Đối số thứ hai của mọi hook đọc có thể là một hàm trả về locale hoặc selector"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Cập nhật cách sử dụng API useIntlayer của Solid sang truy cập thuộc tính trực tiếp"
@@ -61,7 +64,23 @@ Hook thực hiện các tác vụ sau:
 ## Tham số
 
 - **key**: Khóa duy nhất của từ điển (như được định nghĩa trong các tệp khai báo nội dung của bạn).
-- **locale** (tùy chọn): Ghi đè locale hiện tại.
+- **localeOrSelector** (tùy chọn): Một locale, một selector (`{ variant }`, `{ item }`, có thể kèm `locale`), hoặc một hàm trả về một trong số đó.
+
+## Selector phản ứng
+
+Phần thân của một component Solid chỉ chạy một lần. Để theo một signal, hãy truyền một hàm: hook gọi nó trong scope phản ứng của mình, nên nội dung cập nhật khi signal thay đổi.
+
+```tsx
+import { createSignal } from "solid-js";
+import { useIntlayer } from "solid-intlayer";
+
+const Hero = () => {
+  const [variant, setVariant] = createSignal("default");
+  const hero = useIntlayer("hero-banner", () => ({ variant: variant() }));
+
+  return <h1>{hero.headline}</h1>;
+};
+```
 
 ## Trả về
 

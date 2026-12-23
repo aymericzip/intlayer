@@ -6,9 +6,10 @@ import {
   type DynamicLoaderMap,
   loadingContentPlaceholder,
   type QualifiedDynamicLoaderMap,
+  readMaybeGetter,
 } from '@intlayer/core/dictionaryManipulator';
 import { readDictionaryFlagVariant } from '@intlayer/core/flags';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -51,7 +52,7 @@ export const useDictionaryDynamic = <
     | StrictModeLocaleMap<() => Promise<T>>
     | QualifiedDynamicLoaderMap,
   key: K,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): Signal<DeepTransformContent<T['content']>> => {
   const intlayer = inject<IntlayerProvider>(INTLAYER_TOKEN);
   const readContent = dynamicContentStore.createReader(
@@ -72,7 +73,8 @@ export const useDictionaryDynamic = <
     // the computation, where writing a signal is allowed.
     const settled = readContent(
       {
-        localeOrSelector,
+        // Called in the computed, so the signals a function reads are tracked
+        localeOrSelector: readMaybeGetter(localeOrSelector),
         contextLocale: intlayer?.locale(),
         contextVariant: intlayer?.variant?.(),
         // Variant chosen by the feature flag driving it, if any

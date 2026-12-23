@@ -3,6 +3,7 @@ import {
   defineComponent,
   Fragment,
   h,
+  inject,
   type PropType,
   type SetupContext,
   type VNode,
@@ -14,7 +15,7 @@ import type {
   NumberFormat as UpstreamNumberFormat,
   Translation as UpstreamTranslation,
 } from 'vue-i18n';
-import type { CompatComposer } from './composer';
+import { type CompatComposer, LOCAL_COMPOSER_KEY } from './composer';
 import { useI18n } from './createI18n';
 
 /** Props shared by `<i18n-t>`, `<i18n-n>` and `<i18n-d>`. */
@@ -35,9 +36,25 @@ type BaseFormatProps = {
   i18n?: I18n;
 };
 
-/** The composer a component formats with: the `i18n` prop's, else `useI18n`. */
-const useComponentComposer = (i18n: I18n | undefined): CompatComposer =>
-  (i18n?.global ?? useI18n()) as unknown as CompatComposer;
+/**
+ * The composer a component formats with: the `i18n` prop's, else, with
+ * `scope: 'parent'`, the local composer of the nearest `useI18n` caller,
+ * else the global one.
+ */
+const useComponentComposer = ({
+  i18n,
+  scope,
+}: {
+  i18n?: I18n;
+  scope?: string;
+}): CompatComposer => {
+  if (i18n) return i18n.global as unknown as CompatComposer;
+
+  const parentComposer =
+    scope === 'global' ? undefined : inject(LOCAL_COMPOSER_KEY, undefined);
+
+  return parentComposer ?? (useI18n() as unknown as CompatComposer);
+};
 
 /** Wraps children in `tag`, or in a fragment without one. */
 const renderInTag = (
@@ -73,7 +90,7 @@ export const Translation = defineComponent({
     ...baseFormatProps,
   },
   setup(props, { slots, attrs }: SetupContext) {
-    const composer = useComponentComposer(props.i18n);
+    const composer = useComponentComposer(props);
 
     return () =>
       renderInTag(props, attrs, () => {
@@ -180,7 +197,7 @@ export const NumberFormat = defineComponent({
     ...baseFormatProps,
   },
   setup(props, { slots, attrs }: SetupContext) {
-    const composer = useComponentComposer(props.i18n);
+    const composer = useComponentComposer(props);
 
     return () =>
       renderInTag(props, attrs, () => {
@@ -213,7 +230,7 @@ export const DatetimeFormat = defineComponent({
     ...baseFormatProps,
   },
   setup(props, { slots, attrs }: SetupContext) {
-    const composer = useComponentComposer(props.i18n);
+    const composer = useComponentComposer(props);
 
     return () =>
       renderInTag(props, attrs, () => {

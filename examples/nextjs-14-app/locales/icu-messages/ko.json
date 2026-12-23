@@ -1,0 +1,4 @@
+{
+  "greeting": "안녕하세요 {name}님, 다시 오신 것을 환영합니다!",
+  "inbox": "{count, plural, other {새 메시지가 #개 있습니다}}"
+}

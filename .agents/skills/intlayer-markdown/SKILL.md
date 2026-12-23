@@ -63,7 +63,7 @@ Set default `components` and options once for the whole app:
 | ------------------------------------- | --------------------------------------------------------------------- |
 | React, Next.js, Preact, Solid, Svelte | `MarkdownProvider` from `<package>/markdown`                          |
 | Vue                                   | `app.use(intlayerMarkdown, options)` from `vue-intlayer/markdown`     |
-| Angular                               | `createIntlayerMarkdownProvider(options)` in `ApplicationConfig`      |
+| Angular                               | `provideIntlayerMarkdownComponents(components)` + `useTrustedHTML()`  |
 | Astro                                 | `installIntlayerMarkdown(options)` in the middleware and a `<script>` |
 | Lit, Vanilla                          | `installIntlayerMarkdown()` next to `installIntlayer()`               |
 

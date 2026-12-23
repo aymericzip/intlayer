@@ -98,6 +98,28 @@ describe('renderIntlayerNode', () => {
 // getDictionary – editor disabled (default)
 // ---------------------------------------------------------------------------
 
+describe('renderIntlayerNode with renderChildren', () => {
+  it('builds the children on first read only, once', () => {
+    let buildCount = 0;
+    const node = renderIntlayerNode({
+      value: 'Hello',
+      renderChildren: () => {
+        buildCount += 1;
+        return 'built';
+      },
+    });
+
+    expect(buildCount).toBe(0);
+    expect(node.value).toBe('Hello');
+    expect(String(node)).toBe('Hello');
+    expect(buildCount).toBe(0);
+
+    expect(node[0]).toBe('built');
+    expect(node[0]).toBe('built');
+    expect(buildCount).toBe(1);
+  });
+});
+
 describe('getDictionary – editor disabled', () => {
   beforeEach(() => {
     mockConfig.editor.enabled = false;

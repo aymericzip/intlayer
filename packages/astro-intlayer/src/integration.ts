@@ -73,7 +73,7 @@ type BuildDoneOptions = Parameters<
  */
 export const configSetup = async (
   { command, updateConfig, addMiddleware, injectScript }: ConfigSetupOptions,
-  { navigation }: IntlayerIntegrationOptions = {}
+  { navigation, compatCallers }: IntlayerIntegrationOptions = {}
 ): Promise<void> => {
   const configuration = getConfiguration();
   const navigationAliases =
@@ -112,7 +112,7 @@ export const configSetup = async (
   updateConfig({
     vite: {
       plugins: [
-        viteIntlayerPlugin({ navigation: navigationAliases }),
+        viteIntlayerPlugin({ navigation: navigationAliases, compatCallers }),
         intlayerNoExternalEnvironments(),
         ...(navigation ? [intlayerAnchorNavigation(configuration)] : []),
       ] as PluginOption[],

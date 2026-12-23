@@ -85,6 +85,19 @@ export const resolvePreloadModuleId = (requireFn: NodeRequire): string =>
   );
 
 /**
+ * Same as {@link resolvePreloadModuleId}, for the module the preload runtime
+ * resolves collection and variant reads with.
+ *
+ * @param requireFn - `require` of a package depending on `@intlayer/core`.
+ */
+export const resolveDynamicReadModuleId = (requireFn: NodeRequire): string =>
+  resolvePackageEsmEntry(
+    requireFn,
+    PRELOAD_PACKAGE_NAME,
+    './dictionaryManipulator'
+  );
+
+/**
  * Resolves a package subpath to the absolute path of its ESM build, reading
  * the manifest's `import` entry rather than letting `require.resolve` pick the
  * CommonJS one (see {@link resolvePreloadModuleId}).
@@ -190,12 +203,15 @@ export type PreloadTransformResult =
  * @param preloadModuleId - Specifier the preamble imports the locale resolver
  *   from, already resolved against the plugin package.
  * @param runtimeId - Production runtime that tracks the owning chunk, when available.
+ * @param isRemote - Whether the loaders request a live server (`fetch` mode):
+ *   the page's first render never waits for those (`awaitStartupDictionaries`).
  * @returns The transformed source, or the reason it was left alone.
  */
 export const addDynamicEntryPreload = (
   code: string,
   preloadModuleId: string,
-  runtimeId?: string
+  runtimeId?: string,
+  isRemote = false
 ): PreloadTransformResult => {
   // Qualified entry points (collections, variants) expose a nested tree of
   // loaders per locale rather than one loader, so preloading them would have to
@@ -217,7 +233,7 @@ export const addDynamicEntryPreload = (
       code: [
         `import { registerDictionaryPreload as __intlayerRegister } from ${JSON.stringify(runtimeId)};`,
         code,
-        `__intlayerRegister(import.meta.url, ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER});`,
+        `__intlayerRegister(import.meta.url, ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}${isRemote ? ', true' : ''});`,
         '',
       ].join('\n'),
     };
@@ -295,15 +311,57 @@ export type DictionaryChunkDependencies = [
  * Generates the client runtime shared by production Vite entry points and
  * their consumers. Imports wait for the dictionaries registered by their
  * static dependencies, even when an earlier hover already started the loads.
+ *
+ * `awaitStartupDictionaries` does the same for the page's entry module: it
+ * settles once the entry points evaluated so far hold the browsing locale.
+ * Entry points of the `fetch` mode are left out, since a slow or unreachable
+ * server would hold up the whole page. It also hands a binding the same loads
+ * for a locale switch (`setDictionaryLocaleLoader`). It does nothing until
+ * `enableStartupLoads` runs: only the bindings that need the wait call it, so
+ * the others leave its code out of their bundle.
+ *
+ * `registerDictionaryReadPreload` preloads what one call site reads of a
+ * collection or a variant, when the build knows its selector. Each loader
+ * keeps its chunk (`loader.loaded`), which the read then returns at once.
+ *
+ * @param preloadModuleId - Id of the locale resolver (`PRELOAD_MODULE_SPECIFIER`).
+ * @param dynamicReadModuleId - Id of `@intlayer/core/dictionaryManipulator`,
+ *   dropped from the bundle when no read is registered.
  */
 export const buildDictionaryPreloadRuntime = (
-  preloadModuleId: string
+  preloadModuleId: string,
+  dynamicReadModuleId: string
 ): string => `import { getPreloadLocale } from ${JSON.stringify(preloadModuleId)};
+import { getDynamicChunks, resolveDictionaryRead, setDictionaryLocaleLoader } from ${JSON.stringify(dynamicReadModuleId)};
 
 const entriesByChunkUrl = new Map();
 const requestedChunkUrls = new Set();
+const bundledEntries = [];
 
-export const registerDictionaryPreload = (chunkUrl, loaderMap) => {
+const loadBundledEntries = (locale) => {
+  const pending = bundledEntries.map((preload) => preload(locale)).filter(Boolean);
+  if (pending.length) return Promise.all(pending);
+};
+
+let loadStartupDictionaries;
+
+export const awaitStartupDictionaries = () => loadStartupDictionaries?.();
+
+export const enableStartupLoads = () => {
+  loadStartupDictionaries = () => {
+    setDictionaryLocaleLoader(loadBundledEntries);
+    return loadBundledEntries(getPreloadLocale());
+  };
+};
+
+const registerPreload = (chunkUrl, preload) => {
+  const entries = entriesByChunkUrl.get(chunkUrl);
+  if (entries) entries.push(preload);
+  else entriesByChunkUrl.set(chunkUrl, [preload]);
+  preload(getPreloadLocale());
+};
+
+export const registerDictionaryPreload = (chunkUrl, loaderMap, isRemote) => {
   if (typeof window === 'undefined') return;
   const pendingByLocale = new Map();
   let requestedLocale;
@@ -333,10 +391,24 @@ export const registerDictionaryPreload = (chunkUrl, loaderMap) => {
     return promise;
   };
 
-  const entries = entriesByChunkUrl.get(chunkUrl);
-  if (entries) entries.push(preload);
-  else entriesByChunkUrl.set(chunkUrl, [preload]);
-  preload(getPreloadLocale());
+  registerPreload(chunkUrl, preload);
+  if (!isRemote) bundledEntries.push(preload);
+};
+
+export const registerDictionaryReadPreload = (chunkUrl, loaderMap, dictionaryKey, localeOrSelector) => {
+  if (typeof window === 'undefined') return;
+
+  const preload = (contextLocale) => {
+    const { locale, selector } = resolveDictionaryRead({ localeOrSelector, contextLocale, dictionaryKey });
+    const pending = getDynamicChunks(loaderMap, dictionaryKey, locale, selector)
+      .filter((chunk) => !chunk.preloaded)
+      .map(({ loader }) => loader().then((dictionary) => { loader.loaded = dictionary; }, () => undefined));
+
+    if (pending.length) return Promise.all(pending);
+  };
+
+  registerPreload(chunkUrl, preload);
+  bundledEntries.push(preload);
 };
 
 export const awaitDictionaryPreloads = (modulePromise, dependencies) => {

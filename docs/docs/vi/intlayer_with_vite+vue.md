@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vue i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng Vite và Vue: nội dung có kiểu theo component qua composable, bộ chuyển ngôn ngữ và route bản địa hóa."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Bổ sung tài liệu về `<Suspense>` ở gốc mà `importMode: 'dynamic'` cần"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Dùng content rules thay vì `contentDir` và `compiler.output`"
@@ -482,6 +485,22 @@ const countRef = ref(0);
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
+
+Với [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md), component chờ từ điển của nó trước lần render đầu tiên. Hãy thêm `<Suspense>` ở gốc ứng dụng, phía trên mọi component gọi `useIntlayer`. Nếu thiếu, các component này có thể không render:
+
+```vue fileName="src/App.vue"
+<script setup lang="ts">
+import HelloWord from "./HelloWord.vue";
+</script>
+
+<template>
+  <Suspense>
+    <HelloWord msg="Vite + Vue" />
+  </Suspense>
+</template>
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
 
 #### Truy cập Nội dung trong Intlayer
 

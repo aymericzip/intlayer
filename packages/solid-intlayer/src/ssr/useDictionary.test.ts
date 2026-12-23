@@ -56,6 +56,8 @@ vi.mock('@intlayer/config/built', () => ({
   default: mockConfig,
   editor: mockConfig.editor,
   internationalization: mockConfig.internationalization,
+  // Read by the Node build of the flags entry: no generated entry there
+  system: { mainDir: '/intlayer-test-without-entry' },
 }));
 
 const dictionary = {

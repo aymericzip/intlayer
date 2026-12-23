@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: intlayer Vite 插件文档 | vite-intlayer
 description: 查看如何在 vite-intlayer 包中使用 intlayer 插件
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "兼容适配器安装后即可自动检测，无需 `compatCallers`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "移除已弃用的导出"
@@ -58,7 +61,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 | 选项            | 类型                            | 默认值      | 描述                                                                                                                                                                                                                                                                     |
 | --------------- | ------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | compat-adapter 包的额外调用者模式（例如 `@intlayer/react-i18next`）。在构建时传递给字段使用分析器。                                                                                                                                                                      |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`        | 你自己封装兼容适配器时使用的调用模式。已安装适配器（`@intlayer/react-i18next`, `@intlayer/vue-i18n` 等）的模式会自动检测。                                                                                                                                               |
 | `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | 转发到打包的区域设置路由代理的选项。使用 `ignore` 排除特定路径（例如 API 路由）不进行区域设置路由。                                                                                                                                                                      |
 | `navigation`    | `NavigationAlias[]`             | `undefined` | 无需修改 import，即可本地化路由器的链接和导航函数。预设：`tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
@@ -90,21 +93,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### 带有 compat-adapter 调用者
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });

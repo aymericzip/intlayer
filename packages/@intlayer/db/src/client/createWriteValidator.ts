@@ -14,7 +14,7 @@ type SafeParseResult = {
 };
 
 /** Surface of a zod schema used to validate writes. */
-export type ValidationSchema = {
+type ValidationSchema = {
   safeParse: (data: unknown) => SafeParseResult;
 };
 

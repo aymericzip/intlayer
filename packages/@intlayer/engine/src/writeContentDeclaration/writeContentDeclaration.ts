@@ -1,10 +1,11 @@
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { mkdir, readFile, rm } from 'node:fs/promises';
+import { dirname, extname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import {
   assertPathInProject,
   assertPathWithin,
+  getDeclarationSuffixes,
   normalizePath,
 } from '@intlayer/config/utils';
 import { getPerLocaleDictionary } from '@intlayer/core/plugins';
@@ -23,6 +24,7 @@ import { resolveContentRules } from '../contentRules/resolveContentRules';
 import { runFormatCommand } from '../detectFormatCommand';
 import { isEmptyContent } from '../utils/isEmptyContent';
 import { readDictionariesFromDisk } from '../utils/readDictionariesFromDisk';
+import { writeFileIfChanged } from '../writeFileIfChanged';
 import type { DictionaryStatus } from './dictionaryStatus';
 import { formatContentDeclaration } from './renderContentDeclaration';
 import { transformJSONFile } from './transformJSONFile';
@@ -130,7 +132,12 @@ const getNewFilePath = async (
     configuration.system.baseDir,
     newDictionariesPath ?? DEFAULT_NEW_DICTIONARIES_PATH
   );
-  const filePath = rulePath ?? join(directory, `${key}.content.json`);
+  const filePath =
+    rulePath ??
+    join(
+      directory,
+      `${key}${getDeclarationSuffixes(configuration.content?.rules)[0]}.json`
+    );
 
   if (!rulePath) assertPathWithin(filePath, directory);
 
@@ -238,12 +245,22 @@ const writeFileWithDirectories = async (
   const extension = extname(absoluteFilePath);
 
   if (extension === '.md' || extension === '.mdx') {
-    await writeMarkdownFile(absoluteFilePath, dictionary, configuration);
+    await writeMarkdownFile(
+      absoluteFilePath,
+      dictionary,
+      configuration,
+      skipFormat
+    );
     return;
   }
 
   if (extension === '.yaml' || extension === '.yml') {
-    await writeYamlFile(absoluteFilePath, dictionary, configuration);
+    await writeYamlFile(
+      absoluteFilePath,
+      dictionary,
+      configuration,
+      skipFormat
+    );
     return;
   }
 
@@ -273,27 +290,9 @@ const writeFileWithDirectories = async (
     // Unchanged declaration: leave the file (and its mtime) untouched
     if (!isNewFile && transformedContent === fileContent) return;
 
-    // We use standard writeFile because transformedContent is already a string
-    const tempDir = configuration.system?.tempDir;
-    if (tempDir) {
-      await mkdir(tempDir, { recursive: true });
-    }
-
-    const tempFileName = `${basename(absoluteFilePath)}.${Date.now()}-${Math.random().toString(36).slice(2)}.tmp`;
-    const tempPath = tempDir
-      ? join(tempDir, tempFileName)
-      : `${absoluteFilePath}.${tempFileName}`;
-    try {
-      await writeFile(tempPath, transformedContent, 'utf-8');
-      await rename(tempPath, absoluteFilePath);
-    } catch (error) {
-      try {
-        await rm(tempPath, { force: true });
-      } catch {
-        // Ignore
-      }
-      throw error;
-    }
+    await writeFileIfChanged(absoluteFilePath, transformedContent, {
+      tempDir: configuration.system?.tempDir,
+    });
 
     if (!skipFormat) runFormatCommand(absoluteFilePath, configuration);
 

@@ -43,8 +43,42 @@ describe('localize types (global)', () => {
   });
 
   it('keeps the type of hooks, functions and destinations', () => {
-    expectTypeOf(localize(useNavigate)).toEqualTypeOf<typeof useNavigate>();
-    expectTypeOf(localize(navigate)).toEqualTypeOf<typeof navigate>();
+    expectTypeOf(localize(useNavigate)).toMatchTypeOf<typeof useNavigate>();
+    expectTypeOf(localize(navigate)).toMatchTypeOf<typeof navigate>();
     expectTypeOf(localize('/about')).toEqualTypeOf<string>();
+  });
+
+  it('takes a `locale` in the destination of hooks and functions', () => {
+    const localizedNavigate = localize(useNavigate)();
+
+    void localizedNavigate({ to: '/{-$locale}/about' });
+    void localizedNavigate({ to: '/{-$locale}/about', locale: 'fr' });
+    void localize(navigate)({ to: '/sitemap.xml', locale: 'es' });
+    // @ts-expect-error unknown route, without `locale`
+    void localizedNavigate({ to: '/unknown' });
+
+    const router = { navigate, back: () => {} };
+    const localizedRouter = localize(() => router)();
+
+    void localizedRouter.navigate({ to: '..', locale: 'fr' });
+    localizedRouter.back();
+  });
+
+  it('takes routes without the `prefix` in the destination of hooks', () => {
+    const prefixedNavigate = localize(useNavigate, {
+      prefix: '{-$locale}',
+    })();
+
+    void prefixedNavigate({ to: '/about', locale: 'fr', replace: true });
+    void prefixedNavigate({ to: '/{-$locale}/about' });
+    // @ts-expect-error unknown route
+    void prefixedNavigate({ to: '/unknown' });
+  });
+
+  it('keeps functions taking a path', () => {
+    const navigatePath = (_path: string, _options?: { replace?: boolean }) =>
+      undefined;
+
+    expectTypeOf(localize(navigatePath)).toEqualTypeOf<typeof navigatePath>();
   });
 });

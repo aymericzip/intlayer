@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 8
 title: "使用自定义组件的 HTML 内容"
 description: "在 Intlayer 中声明 HTML 内容，并在渲染时将标签替换为你的组件，无需 dangerouslySetInnerHTML 即可显示翻译后的富文本。"
@@ -22,6 +22,9 @@ slugs:
   - content
   - html
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
     changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
@@ -213,18 +216,20 @@ const myContent = html(
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular 使用 `[innerHTML]` 指令来渲染 HTML 内容。
+    Angular 通过 `[innerHTML]` 和 `useTrustedHTML()` 渲染 HTML 内容：自定义标签会被保留，并用你的组件渲染。参见 [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/angular-intlayer/useTrustedHTML.md)。
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/html";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myHtmlContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myHtmlContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 

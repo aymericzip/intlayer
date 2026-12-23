@@ -1,30 +1,17 @@
-import { editor, internationalization } from '@intlayer/config/built';
+import { editor } from '@intlayer/config/built';
 import {
-  conditionPlugin,
+  createInsertionPlugin,
+  createPluginsGetter,
   type DeepTransformContent as DeepTransformContentCore,
-  enumerationPlugin,
   fallbackPlugin,
-  filePlugin,
-  genderPlugin,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
-  isInterpolableWrapperNode,
+  type InsertValues,
   type MergedTextFields,
-  nestedPlugin,
   type Plugins,
-  pluralPlugin,
-  resolveInsertedSelector,
-  resolveInterpreterLocale,
-  selectPlugin,
   splitInsertionTemplate,
-  transformInterpolableNode,
-  translationPlugin,
 } from '@intlayer/core/interpreter';
 import { getMarkdownMetadata } from '@intlayer/core/markdown';
-import type {
-  HTMLContent,
-  InsertionContent,
-  MarkdownContent,
-} from '@intlayer/core/transpiler';
+import type { HTMLContent, MarkdownContent } from '@intlayer/core/transpiler';
 import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
@@ -36,30 +23,11 @@ import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { createElement, type FC, Fragment, type ReactNode } from 'react';
 import { reportExposure } from './analytics/exposureSink';
-import { useLoadDynamic } from './client/useLoadDynamic';
 import { ContentSelector } from './editor/ContentSelector';
 import type { HTMLComponents } from './html/HTMLComponentTypes';
 import { type IntlayerNode, renderIntlayerNode } from './IntlayerNode';
 import { renderReactElement } from './reactElement/renderReactElement';
-
-const markdownRendererModulePromise =
-  process.env.INTLAYER_NODE_TYPE_MARKDOWN !== 'false'
-    ? import('./markdown/MarkdownRendererPlugin').then(
-        (m) => m.MarkdownRendererPlugin
-      )
-    : null;
-
-const htmlRendererModulePromise =
-  process.env.INTLAYER_NODE_TYPE_HTML !== 'false'
-    ? import('./html/HTMLRendererPlugin').then((m) => m.HTMLRendererPlugin)
-    : null;
-
-// These preloads are read later by `useLoadDynamic`, so the rejection must stay
-// on the promise: a `.catch()` chained into it would resolve with `undefined`
-// and be mistaken for a loaded module. Handle it on the side instead, so an
-// aborted chunk load never escapes as an unhandled rejection.
-markdownRendererModulePromise?.catch(() => {});
-htmlRendererModulePromise?.catch(() => {});
+import { useHTMLRendererPlugin, useMarkdownRendererPlugin } from './renderers';
 
 /** ---------------------------------------------
  *  INTLAYER NODE PLUGIN
@@ -192,24 +160,20 @@ export type InsertionCond<T> = T extends {
   : never;
 
 /**
- * Split insertion string and join with React nodes using shared core logic
+ * Joins the values to the template, as a fragment when one is a React node
  */
-const splitAndJoinInsertion = (
-  template: string,
-  values: Record<string, string | number | ReactNode>
-): ReactNode => {
-  const result = splitInsertionTemplate(template, values);
+const joinInsertion: InsertValues = (template, values) => {
+  const { isSimple, parts } = splitInsertionTemplate<ReactNode>(
+    template,
+    values
+  );
 
-  if (result.isSimple) {
-    // Simple string replacement
-    return result.parts as string;
-  }
+  if (isSimple) return parts;
 
-  // Return as Fragment with proper keys
   return createElement(
     Fragment,
     null,
-    ...(result.parts as any[]).map((part, index) =>
+    ...(parts as ReactNode[]).map((part, index) =>
       createElement(Fragment, { key: index }, part)
     )
   );
@@ -219,79 +183,7 @@ const splitAndJoinInsertion = (
 export const insertionPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_INSERTION === 'false'
     ? fallbackPlugin
-    : {
-        id: 'insertion-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.INSERTION,
-        transform: (node: InsertionContent, props, deepTransformNode) => {
-          const newKeyPath: KeyPath[] = [
-            ...props.keyPath,
-            {
-              type: NodeTypes.INSERTION,
-            },
-          ];
-
-          const children = node[NodeTypes.INSERTION];
-
-          /** Insertion string plugin. Replaces string node with a component that render the insertion. */
-          const insertionStringPlugin: Plugins = {
-            id: 'insertion-string-plugin',
-            canHandle: (node) =>
-              typeof node === 'string' || isInterpolableWrapperNode(node),
-            transform: (node, subProps, deepTransformNode) => {
-              // `html()`/`markdown()` nodes carry their `{{ … }}` placeholders
-              // inside a raw string. Interpolate into that string, then re-run
-              // the transform so the html/markdown renderer applies afterwards.
-              // React nodes cannot be injected into a raw markup string, so
-              // string interpolation (not `splitAndJoinInsertion`) is used here.
-              if (isInterpolableWrapperNode(node)) {
-                return (values: {
-                  [K in InsertionContent['fields'][number]]: string | number;
-                }) =>
-                  transformInterpolableNode(
-                    node,
-                    values,
-                    subProps,
-                    props.plugins,
-                    deepTransformNode
-                  );
-              }
-
-              const transformedResult = deepTransformNode(node, {
-                ...subProps,
-                children: node,
-                plugins: (props.plugins ?? ([] as Plugins[])).filter(
-                  (plugin) => plugin.id !== 'intlayer-node-plugin'
-                ),
-              });
-
-              return (values: {
-                [K in InsertionContent['fields'][number]]:
-                  | string
-                  | number
-                  | ReactNode;
-              }) => {
-                const result = splitAndJoinInsertion(transformedResult, values);
-
-                return deepTransformNode(result, {
-                  ...subProps,
-                  plugins: props.plugins,
-                  children: result,
-                });
-              };
-            },
-          };
-
-          const result = deepTransformNode(children, {
-            ...props,
-            children,
-            keyPath: newKeyPath,
-            plugins: [insertionStringPlugin, ...(props.plugins ?? [])],
-          });
-
-          return resolveInsertedSelector(children, result);
-        },
-      };
+    : /* @__PURE__ */ createInsertionPlugin(joinInsertion);
 
 /**
  * MARKDOWN PLUGIN
@@ -311,10 +203,7 @@ const MarkdownSuspenseRenderer: FC<Record<string, any>> = ({
   children,
   ...props
 }) => {
-  const MarkdownRendererPlugin = useLoadDynamic(
-    'markdown-renderer-plugin',
-    markdownRendererModulePromise!
-  );
+  const MarkdownRendererPlugin = useMarkdownRendererPlugin();
   return createElement(MarkdownRendererPlugin as any, props, children);
 };
 
@@ -464,10 +353,7 @@ export type HTMLPluginCond<T> = T extends {
   : never;
 
 const HTMLSuspenseRenderer: FC<Record<string, any>> = (props) => {
-  const HTMLRendererPlugin = useLoadDynamic(
-    'html-renderer-plugin',
-    htmlRendererModulePromise!
-  );
+  const HTMLRendererPlugin = useHTMLRendererPlugin();
   return createElement(HTMLRendererPlugin as any, props);
 };
 
@@ -546,50 +432,11 @@ export type DeepTransformContent<
   L extends LocalesValues = DeclaredLocales,
 > = DeepTransformContentCore<T, IInterpreterPluginState, L>;
 
-const pluginsCache = new Map<string, Plugins[]>();
-
 /**
  * Get the plugins array for React content transformation.
  * This function is used by both getIntlayer and getDictionary to ensure consistent plugin configuration.
  */
-export const getPlugins = (
-  locale?: LocalesValues,
-  fallback: boolean = true
-): Plugins[] => {
-  const currentLocale = resolveInterpreterLocale(locale);
-  const cacheKey = `${currentLocale}_${fallback}`;
-
-  if (pluginsCache.has(cacheKey)) {
-    return pluginsCache.get(cacheKey)!;
-  }
-
-  const plugins = [
-    // First: most nodes are plain strings, which every other plugin rejects
-    intlayerNodePlugins,
-    // Env var allows the bundler to to remove the plugin if not used to make the bundle smaller
-    translationPlugin(
-      currentLocale,
-      fallback ? internationalization.defaultLocale : undefined
-    ),
-    enumerationPlugin,
-    pluralPlugin(currentLocale),
-    conditionPlugin,
-    nestedPlugin(currentLocale),
-
-    filePlugin,
-    genderPlugin,
-    selectPlugin,
-    // Always include: handle React elements
-    reactNodePlugins,
-    insertionPlugin,
-    markdownPlugin,
-    htmlPlugin,
-  ] as Plugins[];
-
-  // Plugins disabled at build time never match: skip them on every node
-  const enabledPlugins = plugins.filter((plugin) => plugin !== fallbackPlugin);
-
-  pluginsCache.set(cacheKey, enabledPlugins);
-
-  return enabledPlugins;
-};
+export const getPlugins = /* @__PURE__ */ createPluginsGetter(
+  intlayerNodePlugins,
+  [reactNodePlugins, insertionPlugin, markdownPlugin, htmlPlugin]
+);

@@ -1,0 +1,4 @@
+{
+  "greeting": "こんにちは {name} さん、おかえりなさい！",
+  "inbox": "{count, plural, other {新着メッセージが # 件あります}}"
+}

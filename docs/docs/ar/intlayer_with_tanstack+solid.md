@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "i18n في TanStack Start + Solid (1 & 2): دليل الترجمة الكامل"
 description: "إعداد Intlayer في TanStack Start مع Solid: معامل اللغة في المسارات، ومحتوى مترجم تفاعلي، وبيانات head مترجمة، وhreflang."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "الاستجابة برمز حالة 404 حقيقي للبادئات والمسارات غير المعروفة"
   - version: 10.0.0
     date: 2026-12-19
     changes: "استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
@@ -331,13 +334,14 @@ import {
 } from "@tanstack/solid-router";
 import { Loading, type ParentComponent } from "solid-js";
 import { IntlayerProvider } from "solid-intlayer";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -374,13 +378,14 @@ import {
 import { HydrationScript } from "solid-js/web";
 import { Suspense, type ParentComponent } from "solid-js";
 import { IntlayerProvider } from "solid-intlayer";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -414,23 +419,15 @@ export const Route = createRootRouteWithContext()({
 > هذه الخطوة اختيارية إذا لم تكن بحاجة إلى التحقق من بادئة اللغة على مستوى المسار.
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/solid-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // التحقق من بادئة اللغة
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-        replace: true,
-      });
-    }
+    // ليست لغة معلنة (`/xx`، `/concept`): الاستجابة بالرمز 404 في المكان نفسه، دون إعادة توجيه
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -725,7 +722,8 @@ export default LocaleSwitcher;
 ```tsx fileName="src/routes/__root.tsx"
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -958,7 +956,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 في TanStack Router ، تتطلب معالجة صفحات 404 مع المسارات المترجمة نهجًا متعدد المستويات:
 
 1. **مسار 404 مخصص**: مسار محدد لعرض واجهة مستخدم 404
-2. **التحقق على مستوى المسار**: يتحقق من بادئات اللغة ويعيد توجيه البادئات غير الصالحة إلى 404
+2. **التحقق على مستوى المسار**: يتحقق من صحة بادئات اللغة ويستجيب بالرمز 404 للبادئات غير المعروفة
 3. **مسار التقاط الكل (Catch-all)**: يلتقط أي مسارات غير متطابقة داخل جزء اللغة
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -970,7 +968,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// يتم تصديره بشكل منفصل بحيث يمكن إعادة استخدامه في notFoundComponent ومسارات التقاط الكل
+// يتم تصديره بشكل منفصل حتى يتمكن `route.tsx` من استخدامه كـ `notFoundComponent`
 export function NotFoundComponent() {
   return (
     <div>
@@ -981,7 +979,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/solid-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -989,18 +987,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // يتم تشغيل beforeLoad قبل عرض المسار (كل من الخادم والعميل)
   // إنه المكان المثالي للتحقق من بادئة اللغة
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // يتحقق validatePrefix مما إذا كانت اللغة صالحة وفقًا لإعدادات intlayer الخاصة بك
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // بادئة لغة غير صالحة - إعادة توجيه إلى صفحة 404 مع بادئة لغة صالحة
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // ليست لغة معلنة (`/xx`، `/concept`): الاستجابة بالرمز 404 في المكان نفسه، دون إعادة توجيه
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // يتم استدعاء notFoundComponent عندما لا يكون المسار الفرعي موجودًا
@@ -1010,16 +1000,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/solid-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/solid-router";
 
 // يطابق مسار $ (الكل) أي مسار لا يطابق المسارات الأخرى
 // مثال: /en/بعض/المسارات/العميقة/غير/الصالحة
 // يضمن هذا أن تعرض جميع المسارات غير المتطابقة داخل اللغة صفحة 404
 // بدون هذا ، قد تعرض المسارات العميقة غير المتطابقة صفحة فارغة أو خطأ
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // تعرض `notFound()` مكوّن `notFoundComponent` الخاص بالـ layout وترسل رمز الحالة 404
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 

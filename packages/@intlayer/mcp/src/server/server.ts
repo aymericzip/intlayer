@@ -1,7 +1,9 @@
 import { createRequire } from 'node:module';
 import { z } from 'zod/mini';
+import { loadAccessKeyTools } from '../tools/accessKeys';
 import { loadAnalyticsTools } from '../tools/analytics';
 import { loadAPITools } from '../tools/api';
+import type { APIToolsOptions } from '../tools/apiAuth';
 import { loadCLITools } from '../tools/cli';
 import { loadDatabaseTools } from '../tools/database';
 import { loadDocsTools } from '../tools/docs';
@@ -9,6 +11,8 @@ import { loadExperimentTools } from '../tools/experiments';
 import { loadFlagTools } from '../tools/flags';
 import { loadInstallLSPTool } from '../tools/installLSP';
 import { loadInstallSkillsTool } from '../tools/installSkills';
+import { getLocalSession } from '../tools/localSession';
+import { loadLoginTools, loadSessionTool } from '../tools/session';
 import { type McpRequestContext, mcpRequestContext } from './requestContext';
 
 const packageJson: { version: string } = createRequire(import.meta.url)(
@@ -165,6 +169,7 @@ export const loadServer: LoadServer = ({ isLocal }) => {
 
   if (isLocal) {
     try {
+      loadLoginTools(server);
       loadCLITools(server);
       loadInstallSkillsTool(server);
       loadInstallLSPTool(server);
@@ -179,9 +184,19 @@ export const loadServer: LoadServer = ({ isLocal }) => {
     console.error('Error loading docs tools:', error);
   }
 
-  // Server env credentials are only a fallback for a local server: a hosted
+  // The user session and env credentials are only a fallback for a local server: a hosted
   // one must authenticate every caller from its own request headers.
-  const apiToolsOptions = { allowEnvironmentCredentials: isLocal };
+  const apiToolsOptions: APIToolsOptions = {
+    allowEnvironmentCredentials: isLocal,
+    getLocalSession: isLocal ? getLocalSession : undefined,
+  };
+
+  try {
+    loadSessionTool(server, apiToolsOptions);
+    loadAccessKeyTools(server, { ...apiToolsOptions, isLocal });
+  } catch (error) {
+    console.error('Error loading session and access key tools:', error);
+  }
 
   try {
     loadAPITools(server, apiToolsOptions);

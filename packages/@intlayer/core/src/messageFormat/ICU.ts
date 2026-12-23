@@ -22,7 +22,7 @@ import { isCompositeMessage } from './compositeMessage';
  * 2. Intlayer Internal Format:
  *    - Simple variables: {{name}}  (double braces for clarity and to distinguish from literal text)
  *    - Formatted variables: {amount, number, currency}  (keeps ICU format)
- *    - Plural: enu({ 0: 'none', fallback: '{{count}} items' })
+ *    - Plural: plural({ '=0': 'none', other: '{{count}} items' })
  *    - Select/Gender: gender({ male: 'He', female: 'She', fallback: 'They' })
  *
  * Conversion flow:
@@ -61,15 +61,6 @@ export type JsonValue =
 
 /** Characters an ICU apostrophe can quote to make them literal. */
 const QUOTABLE_SYNTAX_CHARACTERS = ['{', '}'];
-
-/** ICU plural categories (CLDR) and the enumeration key each maps to. */
-const PLURAL_CATEGORY_TO_ENUMERATION_KEY: Record<string, string> = {
-  one: '1',
-  two: '2',
-  few: '<=3',
-  many: '>=4',
-  other: 'fallback',
-};
 
 /** Spelling of `<` and `#` as literals, as `intlayerTextToIcu` writes them. */
 const QUOTED_LESS_THAN = "'<'";
@@ -294,6 +285,9 @@ const parseICU = (text: string): ICUNode[] => {
 const hasLiteralBrace = (text: string): boolean =>
   /[{}]/.test(text.replace(/\{\{[^{}]+\}\}/g, ''));
 
+/** A plural or ordinal block, inside which `#` is its own number. */
+const PLURAL_BLOCK_PATTERN = /,\s*(?:plural|selectordinal)\s*,/;
+
 const HTML_TAG_PATTERN = /<[a-zA-Z0-9-]+[^>]*>/;
 
 /** Intlayer content of a text: `html` with tags, `insert` with variables. */
@@ -316,6 +310,26 @@ const hashToVariable = (text: string, variableName: string): string =>
   text
     .replaceAll(QUOTED_HASH, HASH_PLACEHOLDER)
     .replaceAll('#', `{{${variableName}}}`);
+
+/**
+ * Replaces the `#` of a plural case, in the cases of its selects too. A nested
+ * plural is left as is: its `#` is its own number.
+ */
+const replaceHashes = (nodes: ICUNode[], variableName: string): ICUNode[] =>
+  nodes.map((node) => {
+    if (typeof node === 'string') return hashToVariable(node, variableName);
+    if (node.type !== 'select') return node;
+
+    return {
+      ...node,
+      options: Object.fromEntries(
+        Object.entries(node.options).map(([key, value]) => [
+          key,
+          replaceHashes(value, variableName),
+        ])
+      ),
+    };
+  });
 
 const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
   if (nodes.length === 0) return '';
@@ -352,71 +366,22 @@ const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
     const node = nodes[0] as Exclude<ICUNode, string> | undefined;
 
     if (node?.type === 'plural') {
+      // CLDR categories and exact `=N` keys are kept as they are: the plural
+      // node picks `=N` first, then the category of the locale
       const options: Record<string, any> = {};
-      let hasExactMatch = false;
 
-      for (const key of Object.keys(node.options)) {
-        if (key.startsWith('=')) {
-          hasExactMatch = true;
-          break;
-        }
+      for (const [key, val] of Object.entries(node.options)) {
+        options[key] = icuNodesToIntlayer(replaceHashes(val, node.name));
       }
 
-      if (hasExactMatch) {
-        const explicitKeys = Object.keys(node.options)
-          .filter((key) => key.startsWith('='))
-          .map((key) => key.substring(1));
-
-        for (const [key, val] of Object.entries(node.options)) {
-          // Map ICU keys to Intlayer keys (=0 -> 0, one -> 1, other -> fallback).
-          // A category whose key is already taken by an explicit `=N` keeps
-          // its CLDR name: ICU checks `=N` first, so both must survive.
-          const categoryKey = PLURAL_CATEGORY_TO_ENUMERATION_KEY[key];
-          const newKey = key.startsWith('=')
-            ? key.substring(1)
-            : categoryKey && !explicitKeys.includes(categoryKey)
-              ? categoryKey
-              : key;
-          // Handle # in plural value
-          // For plural, we need to pass the variable name down or replace #
-          // Intlayer uses {{n}} (or whatever var name) for simple variables
-          // We should replace # with {{n}} in the string parts of val
-          const replacedVal = val.map((v) => {
-            if (typeof v === 'string') {
-              return hashToVariable(v, node.name);
-            }
-            return v;
-          });
-
-          options[newKey] = icuNodesToIntlayer(replacedVal);
-        }
-
-        // Preserve variable name
-        options.__intlayer_icu_var = node.name;
-
-        return enu(options);
-      } else {
-        for (const [key, val] of Object.entries(node.options)) {
-          // Handle # in plural value
-          const replacedVal = val?.map((v) => {
-            if (typeof v === 'string') {
-              return hashToVariable(v, node.name);
-            }
-            return v;
-          });
-
-          options[key] = icuNodesToIntlayer(replacedVal);
-        }
-
-        // Keep the selector name: it cannot be inferred back from the
-        // branches when they don't use `#`
-        return plural(
-          options as any,
-          node.name === DEFAULT_PLURAL_VARIABLE
-            ? undefined
-            : { variable: node.name }
-        );
-      }
+      // Keep the selector name: it cannot be inferred back from the
+      // branches when they don't use `#`
+      return plural(
+        options as any,
+        node.name === DEFAULT_PLURAL_VARIABLE
+          ? undefined
+          : { variable: node.name }
+      );
     }
     if (node?.type === 'select') {
       const options: Record<string, any> = {};
@@ -457,14 +422,7 @@ const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
             ? 'fallback'
             : key;
 
-        const replacedVal = val.map((value) => {
-          if (typeof value === 'string') {
-            return hashToVariable(value, node.name);
-          }
-          return value;
-        });
-
-        options[newKey] = icuNodesToIntlayer(replacedVal);
+        options[newKey] = icuNodesToIntlayer(replaceHashes(val, node.name));
       }
 
       options.__intlayer_icu_var = node.name;
@@ -519,7 +477,10 @@ const createIntlayerToIcuPlugin = ({
         ? message.replaceAll("'#", "''#").replaceAll('#', QUOTED_HASH)
         : message;
 
-    return text.replaceAll(`{${variableName}}`, '#');
+    // Inside a nested plural, `#` would read the variable of that plural
+    return PLURAL_BLOCK_PATTERN.test(text)
+      ? text
+      : text.replaceAll(`{${variableName}}`, '#');
   };
 
   return {

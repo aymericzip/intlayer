@@ -197,6 +197,10 @@ export const createLiveProxy = (
           proxyResponse.headers
         );
         proxyResponse.pipe(response);
+        // The application died before the end: the browser must not wait for it
+        proxyResponse.on('close', () => {
+          if (!proxyResponse.complete) response.destroy();
+        });
       }
     );
 

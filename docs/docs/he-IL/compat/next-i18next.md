@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-22
 priority: 7
 title: "@intlayer/next-i18next: מתאם תאימות עבור next-i18next"
 description: "שמרו על קוד ה-next-i18next שלכם והגישו אותו מ-Intlayer: התקינו את @intlayer/next-i18next, בצעו alias לייבואים, וגלו מה המתאם משנה מתחת למכסה המנוע."
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - next-i18next
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "תיעוד זיהוי השפה של `getT` ב-Next.js 14 ו-15, וה-build callers של `getT`, `useT` ו-`<Trans>`"
   - version: 9.0.0
     date: 2026-06-13
     changes: "אתחול היסטוריה"
@@ -58,6 +61,8 @@ export default withIntlayer(nextConfig);
 
 - **`serverSideTranslations` ו-`appWithTranslation`:** הם מתפקדים כעת כעוטפים (wrappers) עבור ה-loaders הפנימיים של Intlayer, ועוקפים הזרקת קובצי JSON סטטיים גדולים.
 - **Client hooks:** מאציל באופן מיידי ל-`@intlayer/react-i18next` תוך שמירה על כל תכונות העיצוב, צורות הרבים ומרחבי השמות המקוננים.
+- **`getT` (App Router):** השפה מגיעה מהאפשרות `lng`, אחר כך מה-root param `localeParamName`, מה-header `headerName`, מה-cookie `cookieName`, מה-locale ש-`next-intlayer` מזהה (header `x-intlayer-locale`, cookie של ה-locale, `Accept-Language`), ולבסוף מ-`fallbackLng`. ה-plugin מפעיל root params רק היכן ש-Next.js מספק את `next/root-params`: ב-Next.js 16, או ב-Next.js 15 עם `experimental.rootParams`. ב-Next.js 14, וב-15 ללא ה-flag הזה, `getT` אף פעם לא מייבא את המודול הזה, ולכן ה-build לא צריך שום מעקף: העבירו `lng`, או תנו ל-proxy להגדיר את ה-header של ה-locale.
+- **אופטימיזציה של ה-build:** ה-build מכיר את `getT`, `useT` ו-`<Trans>` מתוך `next-i18next/server` ו-`next-i18next/client`, ושומר וגוזם את המילונים שלהם כמו עבור `useIntlayer`.
 
 > כדי להבין מהיכן הגיעו הספריות הללו, קראו את ההיסטוריה של JavaScript i18n.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Konten Markdown di Intlayer"
 description: "Deklarasikan Markdown terjemahan di Intlayer dengan md() atau file .content.md, lalu render dengan komponen Anda di framework apa pun."
@@ -20,6 +20,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "Mengizinkan pra-parsing AST Markdown untuk SSR / hidrasi"
@@ -449,18 +452,20 @@ Rendering Markdown mendukung **MDX**, gunakan komponen JSX/kerangka kerja apa pu
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular menggunakan direktif `[innerHTML]` untuk merender konten Markdown.
+    Angular merender konten Markdown dengan `[innerHTML]` dan `useTrustedHTML()`, yang mempertahankan tag kustom Anda dan merendernya dengan komponen Anda. Lihat [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/angular-intlayer/useTrustedHTML.md).
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1122,41 +1127,42 @@ Utilitas ini merender **hanya string Markdown mentah** dan independen dari `useI
   </Tab>
   <Tab label="Angular" value="angular">
 
+    Daftarkan komponen tag Markdown Anda, standar atau kustom, dengan `provideIntlayerMarkdownComponents`. Masing-masing mengembalikan HTML. Komponen ini merender node yang Anda berikan ke `useTrustedHTML()`.
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
+    > MDX didukung, nama komponen apa pun yang digunakan di dalam Markdown Anda (misalnya `<MyCustomComponent />`) dicocokkan dengan komponen-komponen ini. Lihat [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/angular-intlayer/useTrustedHTML.md).
 
-    > MDX didukung, nama komponen apa pun yang digunakan di dalam Markdown Anda (misalnya `<MyCustomJSXComponent />`) diselesaikan terhadap peta `components`.
-
-    Anda juga dapat menggunakan perender markdown Anda sendiri:
+    Anda juga dapat menggunakan perender markdown Anda sendiri, sebuah fungsi yang mengembalikan HTML:
 
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          },
-        }),
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
       ],
     };
     ```
-
-    > Mengimpor perender Markdown Anda secara dinamis adalah cara yang bagus untuk mengurangi ukuran bundel aplikasi Anda.
 
   </Tab>
   <Tab label="Remix" value="remix">

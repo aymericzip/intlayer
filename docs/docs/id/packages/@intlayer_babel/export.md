@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-22
 priority: 5
 title: "Dokumentasi Paket @intlayer/babel"
 description: Plugin Babel untuk Intlayer untuk menangani ekstraksi konten, optimasi impor, pemangkasan bidang yang tidak digunakan, dan pengaburan nama bidang selama pembuatan.
@@ -20,6 +20,9 @@ slugs:
   - "@intlayer/babel"
   - export
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Tipe caller adalah `CallerDescriptor`, bukan `CompatCallerConfig`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Penyatuan dokumentasi semua ekspor"
@@ -79,7 +82,7 @@ import { ... } from "@intlayer/babel";
 | `DictionaryFieldUsage`  | Hasil penggunaan bidang untuk satu kamus: `Set<string>` atau `'all'` ketika analisis statis tidak meyakinkan.                |
 | `NestedRenameEntry`     | Node di pohon penggantian nama: `shortName` dan peta anak.                                                                   |
 | `NestedRenameMap`       | Satu level di pohon penggantian nama: `Map<string, NestedRenameEntry>`.                                                      |
-| `CompatCallerConfig`    | Konfigurasi untuk penganalisis penggunaan yang kompatibel untuk paket `compat-adapter` (nama pemanggil dan opsi pemrosesan). |
+| `CallerDescriptor`      | Konfigurasi untuk penganalisis penggunaan yang kompatibel untuk paket `compat-adapter` (nama pemanggil dan opsi pemrosesan). |
 | `ScriptBlock`           | Blok skrip yang diekstrak dari file SFC (Vue atau Svelte): konten, offset awal, dan offset akhir.                            |
 
 ### Fungsi Utilitas

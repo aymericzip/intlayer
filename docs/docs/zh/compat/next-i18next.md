@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 7
 title: "@intlayer/next-i18next：next-i18next 兼容适配器"
 description: "保留 next-i18next 代码，改由 Intlayer 提供内容：安装 @intlayer/next-i18next，为导入设置别名，并了解适配器在底层做了哪些改变。"
@@ -15,6 +15,9 @@ slugs:
   - compatibility
   - next-i18next
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "说明 `getT` 在 Next.js 14 和 15 上的语言检测,以及 `getT`、`useT` 和 `<Trans>` 的构建 caller"
   - version: 9.0.0
     date: 2026-06-13
     changes: "Init history"
@@ -58,6 +61,8 @@ export default withIntlayer(nextConfig);
 
 - **`serverSideTranslations` 和 `appWithTranslation`：** 现在作为 Intlayer 内部加载器的包装器运行，绕过了大型静态 JSON 注入。
 - **客户端 hook：** 立即委托给 `@intlayer/react-i18next`，保留所有格式化、复数和嵌套命名空间功能。
+- **`getT`(App Router):** 语言依次取自 `lng` 选项、`localeParamName` root param、`headerName` header、`cookieName` cookie、`next-intlayer` 解析出的 locale(`x-intlayer-locale` header、locale cookie、`Accept-Language`),最后是 `fallbackLng`。插件只在 Next.js 提供 `next/root-params` 时启用 root params:Next.js 16,或开启 `experimental.rootParams` 的 Next.js 15。在 Next.js 14 以及未开启该 flag 的 15 上,`getT` 从不 import 这个模块,因此构建无需任何变通:传入 `lng`,或让 proxy 设置 locale header。
+- **构建优化:** 构建能识别 `next-i18next/server` 和 `next-i18next/client` 中的 `getT`、`useT` 和 `<Trans>`,并像 `useIntlayer` 一样保留和裁剪它们的字典。
 
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 

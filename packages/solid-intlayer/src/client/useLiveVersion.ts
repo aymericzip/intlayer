@@ -25,24 +25,28 @@ const initialLiveVersion: Accessor<number> = () => INITIAL_LIVE_VERSION;
 export const useLiveVersion = (
   getKey: () => string | undefined
 ): Accessor<number> => {
-  if (process.env.INTLAYER_LIVE_SYNC === 'false' || isServerEnvironment()) {
+  if (process.env.INTLAYER_LIVE_SYNC === 'false') {
     return initialLiveVersion;
   }
 
   const [liveVersion, setLiveVersion] = createSignal(INITIAL_LIVE_VERSION);
 
-  // An effect runs after the render that hydrates
-  createWatchEffect(getKey, (key) => {
-    if (key === undefined) return;
+  // Solid 2 assigns an id to each effect during SSR. Register it on both
+  // sides so the DOM that follows keeps the same hydration ids.
+  createWatchEffect(
+    () => (isServerEnvironment() ? undefined : getKey()),
+    (key) => {
+      if (key === undefined) return;
 
-    const updateVersion = () => setLiveVersion(getLiveDictionaryVersion(key));
-    const unsubscribe = subscribeLiveDictionary(key, updateVersion);
+      const updateVersion = () => setLiveVersion(getLiveDictionaryVersion(key));
+      const unsubscribe = subscribeLiveDictionary(key, updateVersion);
 
-    // A change may have landed before the subscription
-    updateVersion();
+      // A change may have landed before the subscription
+      updateVersion();
 
-    return unsubscribe;
-  });
+      return unsubscribe;
+    }
+  );
 
   return liveVersion;
 };

@@ -5,6 +5,7 @@ import type {
   ProviderVariant,
 } from '@intlayer/types/module_augmentation';
 import { useEditor } from '../editor/useEditor';
+import { loadLocaleContent } from './localeContentLoads';
 import { getLocaleInStorage } from './useLocaleStorage';
 
 type LocaleListener = (locale: LocalesValues) => void;
@@ -13,6 +14,7 @@ export class IntlayerClient {
   private _locale: LocalesValues;
   private _variant: ProviderVariant | undefined;
   private _listeners: Set<LocaleListener> = new Set();
+  private _localeSwitch = 0;
   isCookieEnabled: boolean;
 
   constructor(
@@ -45,11 +47,27 @@ export class IntlayerClient {
     return this._variant;
   }
 
+  /**
+   * Switches the locale and notifies the listeners. When dictionaries of the
+   * page still have to load for it (`importMode: 'dynamic'`), the previous
+   * locale stays current until they are in memory, so the page switches at once.
+   */
   setLocale(newLocale: LocalesValues): void {
-    this._locale = newLocale;
-    for (const listener of this._listeners) {
-      listener(newLocale);
-    }
+    this._localeSwitch += 1;
+    const localeSwitch = this._localeSwitch;
+
+    const applyLocale = () => {
+      // A later switch replaced this one while its content was loading
+      if (localeSwitch !== this._localeSwitch) return;
+
+      this._locale = newLocale;
+      this.notify();
+    };
+
+    const pendingContent = loadLocaleContent(newLocale);
+
+    if (pendingContent) void pendingContent.then(applyLocale, applyLocale);
+    else applyLocale();
   }
 
   setVariant(newVariant: ProviderVariant | undefined): void {
@@ -108,6 +126,7 @@ export const getIntlayerClient = (): IntlayerClient => {
  * Install Intlayer into your vanilla JS application.
  *
  * Call this once at application startup, before any Intlayer APIs are used.
+ * It also starts the visual editor and the analytics, when they are enabled.
  *
  * When called with a `config` argument, `window.INTLAYER_CONFIG` is set so
  * that `@intlayer/config/built` resolves the correct values in the browser
@@ -159,6 +178,15 @@ export const installIntlayer = ({
   }
 
   useEditor();
+
+  // Off the critical path: only loaded when analytics can run
+  if (process.env.INTLAYER_ANALYTICS_ENABLED !== 'false') {
+    import('../analytics/useAnalytics')
+      .then(({ useAnalytics }) => {
+        useAnalytics();
+      })
+      .catch(() => {});
+  }
 
   return client;
 };

@@ -1,20 +1,29 @@
 {
+  "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
     "jsx": "preserve",
     "jsxImportSource": "solid-js",
-    "allowJs": true,
     "strict": true,
-    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
     "types": ["vite/client"],
-    "isolatedModules": true,
     "paths": {
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      "solid-js": ["./node_modules/solid-js/types/index.d.ts"],
+      "solid-js/web": ["./node_modules/solid-js/web/types/index.d.ts"],
+      "solid-js/store": ["./node_modules/solid-js/store/types/index.d.ts"]
     }
   },
-  "include": ["src", "*.ts", ".intlayer/**/*.ts"]
+  "include": ["src", "db", "*.config.ts", ".intlayer/types/*.ts"],
+  "exclude": ["node_modules", ".output"]
 }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: vite-intlayer Paket Dokümantasyonu
 description: Intlayer için Vite eklentisi, sözlük alias'ları ve watcher'lar sağlar.
@@ -16,6 +16,9 @@ slugs:
   - vite-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "vite-intlayer'ın dışa aktarmadığı `CompatCallerConfig` kaldırıldı"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Kullanımdan kaldırılan export'lar silindi"
@@ -70,4 +73,3 @@ import "vite-intlayer";
 | `IntlayerPluginOptions`      | `intlayer()` tarafından kabul edilen seçenekler. `GetConfigurationOptions` öğesini `compatCallers` ve `proxy` ile genişletir.         |
 | `IntlayerProxyPluginOptions` | `intlayerProxy()` ve `createIntlayerProxyHandler()` tarafından kabul edilen seçenekler. `ignore` ve `configOptions` öğelerini içerir. |
 | `IntlayerCompilerOptions`    | `intlayerCompiler()` tarafından kabul edilen seçenekler. `configOptions` ve `compilerConfig` öğelerini içerir.                        |
-| `CompatCallerConfig`         | `@intlayer/babel` öğesinden yeniden dışa aktarılan. Alan kullanımı analizi için compat-adapter çağrı deseni tanımlar.                 |

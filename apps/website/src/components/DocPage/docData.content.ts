@@ -1223,6 +1223,12 @@ const docDataContent: Dictionary = {
                     './docs/en/packages/angular-intlayer/usePathname.md'
                   ),
                 },
+                useTrustedHTML: {
+                  title: 'useTrustedHTML',
+                  default: getDocMetadata(
+                    './docs/en/packages/angular-intlayer/useTrustedHTML.md'
+                  ),
+                },
               },
             },
             'react-native-intlayer': {

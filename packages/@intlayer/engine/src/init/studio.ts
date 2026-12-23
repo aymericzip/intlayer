@@ -90,7 +90,7 @@ const upsertEnvVariable = (
   const keyMatcher = new RegExp(`^${key}=.*$`, 'm');
 
   if (keyMatcher.test(content)) {
-    return content.replace(keyMatcher, line);
+    return content.replace(keyMatcher, () => line);
   }
 
   const needsLeadingNewline = content.length > 0 && !content.endsWith('\n');

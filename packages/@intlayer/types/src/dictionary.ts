@@ -279,6 +279,15 @@ export type DictionarySelector = {
 };
 
 /**
+ * The locale-or-selector argument of the dictionary read hooks: the value, or
+ * a function returning it. Frameworks whose component setup runs once (Vue,
+ * Svelte, Angular, Solid, Lit) call the function inside their reactive scope,
+ * so the read follows the state the function reads:
+ * `useIntlayer('hero', () => ({ variant }))`.
+ */
+export type MaybeGetter<Value> = Value | (() => Value | undefined);
+
+/**
  * Plain data describing a dictionary (strings, numbers, booleans, arrays…),
  * read with `{ metadataOnly: true }`.
  */

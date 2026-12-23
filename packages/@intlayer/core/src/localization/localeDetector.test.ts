@@ -55,15 +55,75 @@ describe('localeDetector', () => {
     expect(result).toBe(Locales.ENGLISH);
   });
 
-  it('should resolve a missing header and an empty header differently', () => {
-    const available = [Locales.FRENCH, Locales.ENGLISH];
+  describe('when the default locale is not listed first', () => {
+    // Alphabetical order: `ar` comes first, the default locale is `en`
+    const available = [
+      Locales.ARABIC,
+      Locales.GERMAN,
+      Locales.ENGLISH,
+      Locales.FRENCH,
+    ];
 
-    // No header means `*`: the first available locale wins
-    expect(localeDetector({}, available, Locales.ENGLISH)).toBe(Locales.FRENCH);
-    // An empty header matches nothing: the default locale wins
-    expect(
-      localeDetector({ 'accept-language': '' }, available, Locales.ENGLISH)
-    ).toBe(Locales.ENGLISH);
+    it('should resolve a missing header (implied `*`) to the default locale', () => {
+      expect(localeDetector({}, available, Locales.ENGLISH)).toBe(
+        Locales.ENGLISH
+      );
+    });
+
+    it('should resolve an empty header to the default locale', () => {
+      expect(
+        localeDetector({ 'accept-language': '' }, available, Locales.ENGLISH)
+      ).toBe(Locales.ENGLISH);
+      expect(
+        localeDetector({ 'accept-language': ' , ' }, available, Locales.ENGLISH)
+      ).toBe(Locales.ENGLISH);
+    });
+
+    it('should resolve a wildcard header to the default locale', () => {
+      expect(
+        localeDetector({ 'accept-language': '*' }, available, Locales.ENGLISH)
+      ).toBe(Locales.ENGLISH);
+      expect(
+        localeDetector(
+          { 'accept-language': 'xx, *;q=0.1' },
+          available,
+          Locales.ENGLISH
+        )
+      ).toBe(Locales.ENGLISH);
+    });
+
+    it('should rank q-values before the wildcard', () => {
+      // `de` outranks the wildcard
+      expect(
+        localeDetector(
+          { 'accept-language': 'de;q=0.9, *;q=0.5' },
+          available,
+          Locales.ENGLISH
+        )
+      ).toBe(Locales.GERMAN);
+      // The wildcard outranks `de`: any language, so the default one
+      expect(
+        localeDetector(
+          { 'accept-language': 'de;q=0.2, *;q=0.9' },
+          available,
+          Locales.ENGLISH
+        )
+      ).toBe(Locales.ENGLISH);
+      // `q=0` refuses a language
+      expect(
+        localeDetector(
+          { 'accept-language': 'fr;q=0, ar;q=0.3' },
+          available,
+          Locales.ENGLISH
+        )
+      ).toBe(Locales.ARABIC);
+    });
+
+    it('should keep an explicit preference for a non-default locale', () => {
+      expect(
+        localeDetector({ 'accept-language': 'ar' }, available, Locales.ENGLISH)
+      ).toBe(Locales.ARABIC);
+    });
   });
 
   it('should return the same locale when served from the cache', () => {

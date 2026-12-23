@@ -29,11 +29,11 @@ export const detectPackageName = (searchDir: string): PackageName => {
 
       if (frameworkPackageName) return frameworkPackageName;
 
-      const compatPackageName = Object.keys(COMPAT_PACKAGE_NAMES).find(
-        (packageName) => allDeps[packageName]
-      );
-
-      if (compatPackageName) return COMPAT_PACKAGE_NAMES[compatPackageName];
+      for (const [adapter, packageName] of Object.entries(
+        COMPAT_PACKAGE_NAMES
+      )) {
+        if (allDeps[adapter]) return packageName;
+      }
     } catch {
       // Ignore JSON errors
     }

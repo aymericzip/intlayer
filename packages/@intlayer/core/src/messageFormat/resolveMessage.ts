@@ -162,15 +162,24 @@ const formatArgument = (
 export type MessageInterpolation = 'default' | 'double-brace';
 
 /**
- * Interpolates a message template with values.
+ * The `{{name}}` / `{{price, number, EUR}}` placeholders (first three groups)
+ * and the `{name}` / `{price, number, EUR}` ones (last three). Adjacent
+ * quantifiers never accept the same character, so a failed match stays linear.
+ */
+const PLACEHOLDER_PATTERN =
+  /\{\{([^{},]+)(?:,\s*(\w+)\s*(?:,([^{}]+))?)?\}\}|\{\s*([\w.]+)\s*(?:,\s*(\w+)\s*(?:,([^{}]+))?)?\}/g;
+
+/**
+ * Interpolates a message template with values, in one pass: placeholders held
+ * by a value are text, never read again.
  *
- * Handles, in order:
- * 1. Intlayer insertions `{{name}}` (whitespace-tolerant, dotted paths),
- *    optionally formatted the i18next way (`{{price, number}}`)
- * 2. ICU formatted arguments `{value, number}` / `{ts, date, long}`
- * 3. Bare single-brace arguments `{name}` (ICU / vue-i18n simple args)
+ * Handles:
+ * - Intlayer insertions `{{name}}` (whitespace-tolerant, dotted paths),
+ *   optionally formatted the i18next way (`{{price, number}}`)
+ * - ICU formatted arguments `{value, number}` / `{ts, date, long}`
+ * - Bare single-brace arguments `{name}` (ICU / vue-i18n simple args)
  *
- * With `'double-brace'` interpolation, only step 1 runs.
+ * With `'double-brace'` interpolation, only the insertions are read.
  */
 export const interpolateMessage = (
   template: string,
@@ -178,37 +187,35 @@ export const interpolateMessage = (
   locale: LocalesValues = 'en' as LocalesValues,
   formatters?: MessageArgumentFormatters,
   interpolation: MessageInterpolation = 'default'
-): string => {
-  const interpolated = template.replace(
-    /\{\{\s*([^{},]+?)\s*(?:,\s*(\w+)\s*(?:,\s*([^{}]+?)\s*)?)?\}\}/g,
-    (match, path: string, type: string | undefined, style?: string) => {
-      // i18next's unescaped `{{- name}}` is read as `-name`
+): string =>
+  template.replace(
+    PLACEHOLDER_PATTERN,
+    (
+      match,
+      insertionPath?: string,
+      insertionType?: string,
+      insertionStyle?: string,
+      argumentPath?: string,
+      argumentType?: string,
+      argumentStyle?: string
+    ) => {
+      if (!insertionPath && interpolation === 'double-brace') return match;
+
+      const path = (insertionPath ?? argumentPath ?? '').trim();
+      const type = insertionType ?? argumentType;
+      const style = insertionStyle ?? argumentStyle;
       const value =
         resolveValuePath(values, path) ??
+        // i18next's unescaped `{{- name}}` is read as `-name`
         resolveValuePath(values, path.replace(/^-\s+/, '-'));
+
       if (value === undefined) return match;
+
       return type
-        ? formatArgument(value, type, style, locale, formatters)
+        ? formatArgument(value, type, style?.trim(), locale, formatters)
         : String(value);
     }
   );
-
-  if (interpolation === 'double-brace') return interpolated;
-
-  return interpolated
-    .replace(
-      /\{\s*([\w.]+)\s*,\s*(\w+)\s*(?:,\s*([^}]+?)\s*)?\}/g,
-      (match, path: string, type: string, style: string | undefined) => {
-        const value = resolveValuePath(values, path);
-        if (value === undefined) return match;
-        return formatArgument(value, type, style, locale, formatters);
-      }
-    )
-    .replace(/\{\s*([\w.]+)\s*\}/g, (match, path: string) => {
-      const value = resolveValuePath(values, path);
-      return value === undefined ? match : String(value);
-    });
-};
 
 /** Reads the selector value of an enumeration/plural node from the values. */
 const getSelectorValue = (

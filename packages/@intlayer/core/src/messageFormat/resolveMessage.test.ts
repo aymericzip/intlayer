@@ -16,6 +16,28 @@ import {
 } from './resolveMessage';
 
 describe('interpolateMessage', () => {
+  it('never reads the placeholders held by a value', () => {
+    const values = { name: '{secret} {{secret}}', secret: 'hidden' };
+
+    expect(interpolateMessage('Hello {{name}}', values)).toBe(
+      'Hello {secret} {{secret}}'
+    );
+    expect(interpolateMessage('Hello {name}', values)).toBe(
+      'Hello {secret} {{secret}}'
+    );
+  });
+
+  it('stays linear on unclosed placeholders followed by many spaces', () => {
+    const spaces = ' '.repeat(3000);
+    const startTime = performance.now();
+
+    interpolateMessage('Hello {{name}}', { name: `{a,b,${spaces}` });
+    interpolateMessage(`{{${spaces}`);
+    interpolateMessage(`{{a,b,${spaces}`);
+
+    expect(performance.now() - startTime).toBeLessThan(500);
+  });
+
   it('should interpolate double-brace insertions', () => {
     expect(interpolateMessage('Hello {{name}}!', { name: 'John' })).toBe(
       'Hello John!'
@@ -253,6 +275,39 @@ describe('resolveMessage', () => {
 
   it('should return plain strings unchanged when no syntax matches', () => {
     expect(resolveMessage('Just text', {}, 'en', 'icu')).toBe('Just text');
+  });
+});
+
+describe('ICU plurals with an exact count', () => {
+  const clicks = icuToIntlayerFormatter(
+    '{count, plural, =0 {No clicks} one {# клик} few {# клика} many {# кликов} other {# клика}}'
+  );
+  const arabicClicks = icuToIntlayerFormatter(
+    '{count, plural, =0 {لا نقرات} one {نقرة واحدة} two {نقرتان} few {# نقرات} many {# نقرة} other {# نقرة}}'
+  );
+
+  it.each([
+    [0, 'No clicks'],
+    [1, '1 клик'],
+    [3, '3 клика'],
+    [5, '5 кликов'],
+    [21, '21 клик'],
+    [22, '22 клика'],
+  ])('picks the Russian form of %i by its CLDR category', (count, expected) => {
+    expect(resolveMessageNodeToString(clicks, { count }, 'ru')).toBe(expected);
+  });
+
+  it.each([
+    [0, 'لا نقرات'],
+    [1, 'نقرة واحدة'],
+    [2, 'نقرتان'],
+    [5, '5 نقرات'],
+    [11, '11 نقرة'],
+    [100, '100 نقرة'],
+  ])('picks the Arabic form of %i by its CLDR category', (count, expected) => {
+    expect(resolveMessageNodeToString(arabicClicks, { count }, 'ar')).toBe(
+      expected
+    );
   });
 });
 

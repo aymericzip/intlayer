@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 5
 title: Документация плагина intlayer для Vite | vite-intlayer
 description: Узнайте, как использовать плагин intlayer для пакета vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Compat-адаптеры определяются сразу после установки, без `compatCallers`"
   - version: 10.0.0
     date: 2026-12-21
     changes: "Удалены устаревшие экспорты"
@@ -59,7 +62,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 | Параметр        | Тип                             | По умолчанию | Описание                                                                                                                                                                                                                                                                                              |
 | --------------- | ------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`         | Дополнительные паттерны вызывающих функций для пакетов compat-adapter (например, `@intlayer/react-i18next`). Передается анализатору использования полей во время сборки.                                                                                                                              |
+| `compatCallers` | `CallerDescriptor[]`            | `[]`         | Шаблоны вызовов ваших собственных обёрток над compat-адаптером. Шаблоны установленных адаптеров (`@intlayer/react-i18next`, `@intlayer/vue-i18n`…) определяются автоматически.                                                                                                                        |
 | `proxy`         | `{ ignore?: (req) => boolean }` | `undefined`  | Параметры, передаваемые встроенному прокси маршрутизации локалей. Используйте `ignore` для исключения определенных путей (например, маршруты API) из маршрутизации локалей.                                                                                                                           |
 | `navigation`    | `NavigationAlias[]`             | `undefined`  | Локализует ссылки и функции навигации вашего роутера без изменения импортов. Пресеты: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
@@ -91,21 +94,6 @@ export default defineConfig({
   plugins: [
     intlayer({
       configFile: "./config/intlayer.config.ts",
-    }),
-  ],
-});
-```
-
-#### С использованием compat-adapter callers
-
-```ts
-import { intlayer } from "vite-intlayer";
-import { reactI18nextCallerConfig } from "@intlayer/react-i18next/plugin";
-
-export default defineConfig({
-  plugins: [
-    intlayer({
-      compatCallers: [reactI18nextCallerConfig],
     }),
   ],
 });

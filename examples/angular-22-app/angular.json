@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "angular-21-app": {
+    "angular-22-app": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -24,15 +24,21 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css"]
+            "styles": ["src/styles.css"],
+            "server": "src/main.server.ts",
+            "outputMode": "static",
+            "plugins": [
+              "./esbuild.plugins.ts",
+              "@intlayer/ngx-translate/esbuild"
+            ]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "1.5MB",
+                  "maximumError": "2MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -54,16 +60,13 @@
           "builder": "angular-intlayer:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "angular-21-app:build:production"
+              "buildTarget": "angular-22-app:build:production"
             },
             "development": {
-              "buildTarget": "angular-21-app:build:development"
+              "buildTarget": "angular-22-app:build:development"
             }
           },
           "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "angular-intlayer:unit-test"
         }
       }
     }

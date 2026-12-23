@@ -3,15 +3,12 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import fg from 'fast-glob';
 import * as recast from 'recast';
 import { babelTsParser } from '../../../utils/babelParser';
+import { stripScriptExtension } from '../setupFiles';
 
 const { namedTypes: n } = recast.types;
 
 /** Source file extensions whose relative imports must be rewritten after a move. */
 const SCRIPT_GLOB = '**/*.{ts,tsx,js,jsx,mjs,cjs}';
-
-/** Strips a known script extension from a file name, e.g. `page.tsx` -> `page`. */
-const stripScriptExtension = (fileName: string): string =>
-  fileName.replace(/\.(tsx|ts|jsx|js|mjs|cjs)$/, '');
 
 /**
  * Detects whether a top-level App Router entry is already a locale segment, in

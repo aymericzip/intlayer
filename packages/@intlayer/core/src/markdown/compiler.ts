@@ -122,10 +122,22 @@ type FootnoteDef = { footnote: string; identifier: string };
 const IMAGE_R = /^!\[(.*?)\]\( *((?:\([^)]*\)|[^() ])*) *"?([^)"]*)?"?\)/;
 const LINK_INSIDE =
   '(?:\\[[^\\[\\]]*(?:\\[[^\\[\\]]*\\][^\\[\\]]*)*\\]|[^\\[\\]])*';
-const LINK_HREF_AND_TITLE =
-  '\\s*<?((?:\\([^)]*\\)|[^\\s\\\\]|\\\\.)*?)>?(?:\\s+[\'"]([\\s\\S]*?)[\'"])?\\s*';
+/** What follows a link target; `title` is the pattern of the title's text. */
+const generateLinkEnd = (title: string): string =>
+  `>?(?:\\s+['"]${title}['"])?\\s*\\)`;
+const LINK_END_AHEAD = `(?=${generateLinkEnd('[\\s\\S]*?')})`;
+const LINK_HREF_PART = '(?:\\([^)]*\\)|[^\\s\\\\(]|\\\\.)';
+/**
+ * A link target, whose parentheses are balanced when possible. The second
+ * branch reads the last `(` as a plain character, and stops at the next `)`:
+ * going past it would overlap with the balanced reading and backtrack
+ * exponentially.
+ */
+const LINK_HREF =
+  `${LINK_HREF_PART}*?${LINK_END_AHEAD}|` +
+  `${LINK_HREF_PART}*\\((?:[^\\s\\\\)]|\\\\(?!\\)).)*?${LINK_END_AHEAD}`;
 const LINK_R = new RegExp(
-  `^\\[(${LINK_INSIDE})\\]\\(${LINK_HREF_AND_TITLE}\\)`
+  `^\\[(${LINK_INSIDE})\\]\\(\\s*<?(${LINK_HREF})${generateLinkEnd('([\\s\\S]*?)')}`
 );
 
 /**
@@ -1659,6 +1671,52 @@ const parseWithRules = (
   return { ast, footnotes, references: refs, inline };
 };
 
+/**
+ * Emits the top-level nodes of a document as `emitter` does (same keys, and
+ * adjacent strings merged), and counts the blocks that render something.
+ *
+ * A string runtime merges every block into one string, so the count is what
+ * tells one block from several when choosing the outer wrapper.
+ */
+const emitDocument = (
+  ast: ParsedMarkdown['ast'],
+  emitter: DocumentEmitter,
+  state: ParseState
+): { outputs: any[]; blockCount: number } => {
+  if (!Array.isArray(ast)) {
+    return { outputs: emitter(ast, state) as any[], blockCount: 1 };
+  }
+
+  const outputs: any[] = [];
+  let blockCount = 0;
+  let renderedIndex = 0;
+  let isLastString = false;
+
+  for (const node of ast) {
+    state.key = renderedIndex;
+    const output = emitter(node, state);
+    const isString = typeof output === 'string';
+
+    if (output === null) {
+      isLastString = false;
+      continue;
+    }
+
+    if (!isString || output.trim()) blockCount++;
+
+    if (isString && isLastString) {
+      outputs[outputs.length - 1] += output;
+    } else {
+      outputs.push(output);
+      renderedIndex++;
+    }
+
+    isLastString = isString;
+  }
+
+  return { outputs, blockCount };
+};
+
 /** Runs the render phase against an already-built rule set. */
 const renderWithRules = (
   parsed: ParsedMarkdown,
@@ -1672,7 +1730,9 @@ const renderWithRules = (
   const footnotes = parsed.footnotes || [];
 
   const inline = parsed.inline;
-  const arr = emitter(parsed.ast, { inline }) as unknown as any[];
+  const { outputs: arr, blockCount } = emitDocument(parsed.ast, emitter, {
+    inline,
+  });
 
   while (typeof arr[arr.length - 1] === 'string' && !arr[arr.length - 1].trim())
     arr.pop();
@@ -1692,26 +1752,16 @@ const renderWithRules = (
       }
 
       if (typeof node === 'string') {
-        const spanProps: Record<string, any> = { key: 'outer' };
-
-        if (!inline && components) {
-          const pOverrideProps = (get(components, 'p.props', {}) ??
-            {}) as Record<string, any>;
-          const mergedClassName = cx(
-            spanProps.className,
-            pOverrideProps.className
-          );
-          const finalSpanProps: Record<string, any> = {
-            ...spanProps,
-            ...pOverrideProps,
-          };
-
-          if (mergedClassName) finalSpanProps.className = mergedClassName;
-
-          return createElement('span', finalSpanProps, node);
+        // Block content is a string only with a string runtime (vanilla,
+        // Lit…): its blocks merged into one HTML string. Wrapped like the
+        // elements of other runtimes: alone as is, several in the wrapper
+        if (!inline) {
+          return blockCount > 1
+            ? createElement(wrapper, { key: 'outer' }, node)
+            : node;
         }
 
-        return createElement('span', spanProps, node);
+        return createElement('span', { key: 'outer' }, node);
       }
 
       return node;
@@ -1771,6 +1821,11 @@ export const renderMarkdownAst = (
   ctx: MarkdownContext<any>,
   options: MarkdownOptions = {}
 ): unknown => {
+  // Content still loading: `loadingContentPlaceholder` returns itself for any key
+  if ((parsed as { ast?: unknown } | undefined)?.ast === parsed && parsed) {
+    return '';
+  }
+
   const { emit, createElement, scope } = getRuleSet(ctx, options, false);
   const documentScope: DocumentScope = {
     footnotes: parsed.footnotes ?? [],

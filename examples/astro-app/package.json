@@ -1,45 +1,45 @@
 {
-  "name": "intlayer-astro-react",
+  "name": "astro-app-example",
   "version": "0.0.1",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro check && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "typecheck": "astro check",
+    "start": "bun intlayer live 3001:4321 --with 'astro preview --port 4321'",
+    "start:editor": "bun intlayer-editor start -e development --with 'astro dev'",
+    "astro": "astro",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
-    "@astrojs/lit": "^4.3.0",
-    "@astrojs/preact": "^6.1.7",
-    "@astrojs/react": "^7.1.10",
-    "@astrojs/solid-js": "^7.1.6",
-    "@astrojs/svelte": "^9.1.7",
-    "@astrojs/vue": "^7.1.7",
-    "@webcomponents/template-shadowroot": "^0.2.1",
-    "astro": "^7.5.2",
+    "@astrojs/react": "7.1.10",
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/i18next": "workspace:*",
+    "astro": "7.5.2",
     "astro-intlayer": "workspace:*",
+    "i18next": "27.2.15",
     "intlayer": "workspace:*",
-    "lit": "^3.3.3",
-    "lit-intlayer": "workspace:*",
-    "preact": "^11.2.0",
-    "preact-intlayer": "workspace:*",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-intlayer": "workspace:*",
-    "solid-intlayer": "workspace:*",
-    "solid-js": "^2.0.3",
-    "svelte": "^5.59.1",
-    "svelte-intlayer": "workspace:*",
-    "vanilla-intlayer": "workspace:*",
-    "vue": "^3.5.46",
-    "vue-intlayer": "workspace:*"
+    "shiki": "4.6.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
-    "typescript": "^7.0.2"
+    "@astrojs/check": "0.9.12",
+    "@intlayer/ai": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "intlayer-editor": "workspace:*",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.23.4"
   }
 }

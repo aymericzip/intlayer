@@ -1,4 +1,5 @@
 import { ensureArrayQueryFilter } from '@utils/ensureArrayQueryFilter';
+import { getDictionaryEnvironmentFilter } from '@utils/environmentAccess';
 import type { FastifyRequest } from 'fastify';
 import {
   type FiltersAndPagination,
@@ -114,11 +115,6 @@ export const getDictionaryFiltersAndPagination = (
     fetchAll,
   } = filtersRequest ?? {};
 
-  // null = production (default env); an ObjectId string = a specific non-default env.
-  // The session always carries this convention (set by the selectEnvironment endpoint).
-  const sessionEnvironmentId =
-    (req.session?.session as any)?.activeEnvironmentId ?? null;
-
   if (ids) {
     filters = { ...filters, _id: { $in: ensureArrayQueryFilter(ids) } };
   }
@@ -212,42 +208,11 @@ export const getDictionaryFiltersAndPagination = (
     sortOptions = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
   }
 
-  // Always scope by environment.
-  // Production (sessionEnvironmentId = null): match dicts with no environmentId set.
-  // { environmentId: null } in $match covers both explicit null and missing field.
-  // Other envs: match dicts with the exact environmentId.
-  if (sessionEnvironmentId) {
-    filters = { ...filters, environmentId: sessionEnvironmentId };
-  } else {
-    filters = { ...filters, environmentId: null };
-  }
-
-  // Enforce allowedEnvironmentIds constraint (from memberAccess or access key scope).
-  // Skip for admin/org_admin/project_admin who bypass granular constraints.
-  const sessionAllowedEnvironmentIds =
-    req.session?.allowedEnvironmentIds ?? null;
-  const isGlobalAdmin =
-    roles?.includes('admin') ||
-    roles?.includes('org_admin') ||
-    roles?.includes('project_admin');
-
-  if (sessionAllowedEnvironmentIds !== null && !isGlobalAdmin) {
-    // Check whether the session's active environment is in the allowed list.
-    const isSessionEnvAllowed = sessionAllowedEnvironmentIds.some(
-      (allowedEnvId) => {
-        if (sessionEnvironmentId === null) {
-          return allowedEnvId === null;
-        }
-        return String(allowedEnvId) === String(sessionEnvironmentId);
-      }
-    );
-
-    if (!isSessionEnvAllowed) {
-      // Block all dictionary access — current env is not in the allowed set.
-      filters = { ...filters, _id: null };
-    }
-    // When allowed, the session env filter applied above is already correct.
-  }
+  // Always scope by environment; nothing matches when it is not allowed
+  filters = {
+    ...filters,
+    ...(getDictionaryEnvironmentFilter(req.session) ?? { _id: null }),
+  };
 
   return { filters, sortOptions, ...pagination };
 };

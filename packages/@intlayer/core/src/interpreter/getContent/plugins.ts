@@ -446,78 +446,89 @@ export type InsertionCond<T, S, _L> = T extends {
       : DeepTransformContent<I, S>
   : never;
 
-/** Insertion plugin. Replaces node with a function that takes quantity => string. */
+/**
+ * Injects the values of an `insert()` in its template: a string, or framework
+ * nodes when a value is one (React element, VNode…).
+ */
+export type InsertValues = (
+  template: string,
+  values: Record<string, any>
+) => unknown;
+
+/**
+ * Creates the insertion plugin of a framework. Only the way values are joined
+ * to the template differs from one framework to another.
+ *
+ * Callers guard it with `INTLAYER_NODE_TYPE_INSERTION`, so bundlers drop it
+ * along with `insertValues` when the node type is unused.
+ *
+ * @param insertValues - Joins the values to the template.
+ */
+export const createInsertionPlugin = (insertValues: InsertValues): Plugins => ({
+  id: 'insertion-plugin',
+  canHandle: (node) =>
+    typeof node === 'object' && node?.nodeType === NodeTypes.INSERTION,
+  transform: (node: InsertionContent, props, deepTransformNode) => {
+    const children = node[NodeTypes.INSERTION];
+
+    /** Replaces each string with a function that inserts the values. */
+    const insertionStringPlugin: Plugins = {
+      id: 'insertion-string-plugin',
+      canHandle: (child) =>
+        typeof child === 'string' || isInterpolableWrapperNode(child),
+      transform: (child, subProps, deepTransformChild) => {
+        // `html()`/`markdown()` nodes carry their `{{ … }}` placeholders
+        // inside a raw string. Interpolate into that string, then re-run
+        // the transform so the html/markdown renderer applies afterwards.
+        // Framework nodes cannot be injected into a raw markup string, so
+        // string interpolation (not `insertValues`) is used here.
+        if (isInterpolableWrapperNode(child)) {
+          return (values: Record<string, string | number>) =>
+            transformInterpolableNode(
+              child,
+              values,
+              subProps,
+              props.plugins,
+              deepTransformChild
+            );
+        }
+
+        const template = deepTransformChild(child, {
+          ...subProps,
+          children: child,
+          plugins: (props.plugins ?? []).filter(
+            (plugin) => plugin.id !== 'intlayer-node-plugin'
+          ),
+        });
+
+        return (values: Parameters<InsertValues>[1]) => {
+          const inserted = insertValues(template, values);
+
+          return deepTransformChild(inserted, {
+            ...subProps,
+            plugins: props.plugins,
+            children: inserted,
+          });
+        };
+      },
+    };
+
+    const result = deepTransformNode(children, {
+      ...props,
+      children,
+      keyPath: [...props.keyPath, { type: NodeTypes.INSERTION }],
+      plugins: [insertionStringPlugin, ...(props.plugins ?? [])],
+    });
+
+    return resolveInsertedSelector(children, result);
+  },
+});
+
+/** Insertion plugin. Replaces node with a function that takes values => string. */
 export const insertionPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_INSERTION === 'false'
     ? fallbackPlugin
-    : {
-        id: 'insertion-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.INSERTION,
-        transform: (node: InsertionContent, props, deepTransformNode) => {
-          const newKeyPath: KeyPath[] = [
-            ...props.keyPath,
-            {
-              type: NodeTypes.INSERTION,
-            },
-          ];
-
-          const children = node[NodeTypes.INSERTION];
-
-          /** Insertion string plugin. Replaces string node with a component that render the insertion. */
-          const insertionStringPlugin: Plugins = {
-            id: 'insertion-string-plugin',
-            canHandle: (node) =>
-              typeof node === 'string' || isInterpolableWrapperNode(node),
-            transform: (node, subProps, deepTransformNode) => {
-              // `html()`/`markdown()` nodes carry their `{{ … }}` placeholders
-              // inside a raw string. Interpolate into that string, then re-run
-              // the transform so the html/markdown renderer applies afterwards.
-              if (isInterpolableWrapperNode(node)) {
-                return (values: {
-                  [K in InsertionContent['fields'][number]]: string | number;
-                }) =>
-                  transformInterpolableNode(
-                    node,
-                    values,
-                    subProps,
-                    props.plugins,
-                    deepTransformNode
-                  );
-              }
-
-              const transformedResult = deepTransformNode(node, {
-                ...subProps,
-                children: node,
-                plugins: (props.plugins ?? ([] as Plugins[])).filter(
-                  (plugin) => plugin.id !== 'intlayer-node-plugin'
-                ),
-              });
-
-              return (values: {
-                [K in InsertionContent['fields'][number]]: string | number;
-              }) => {
-                const children = getInsertion(transformedResult, values);
-
-                return deepTransformNode(children, {
-                  ...subProps,
-                  plugins: props.plugins,
-                  children,
-                });
-              };
-            },
-          };
-
-          const result = deepTransformNode(children, {
-            ...props,
-            children,
-            keyPath: newKeyPath,
-            plugins: [insertionStringPlugin, ...(props.plugins ?? [])],
-          });
-
-          return resolveInsertedSelector(children, result);
-        },
-      };
+    : /* @__PURE__ */ createInsertionPlugin(getInsertion);
 
 /** Container nodes resolved by a selector call: `enu(3)`, `cond(true)`, … */
 const selectorNodeTypes: string[] = [
@@ -748,11 +759,18 @@ export type NestedCond<T, S, _L> = T extends {
  * with its `getIntlayer` import, and therefore the whole
  * `@intlayer/entry` module. That is what allows the dictionaries
  * entry to be emptied while `nest()` keeps working.
+ *
+ * Read on each call, not while the module evaluates: `getNesting` imports this
+ * module back (through `getIntlayer`), so it may not be initialized yet.
  */
-const resolveNesting =
+const resolveNesting: typeof getNestingOptimized = (
+  dictionaryKey,
+  path,
+  props
+) =>
   process.env.INTLAYER_OPTIMIZED_NESTING === 'true'
-    ? getNestingOptimized
-    : getNesting;
+    ? getNestingOptimized(dictionaryKey, path, props)
+    : getNesting(dictionaryKey, path, props);
 
 /** Nested plugin. Replaces node with the result of `getNesting`. */
 export const nestedPlugin = (locale?: LocalesValues): Plugins =>

@@ -1,7 +1,11 @@
-import { getClientDictionaryChunkUrls } from '@intlayer/core/dictionaryManipulator';
+import {
+  getClientDictionaryChunkUrls,
+  readMaybeGetter,
+} from '@intlayer/core/dictionaryManipulator';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
+  MaybeGetter,
   QualifiedDictionaryGroup,
 } from '@intlayer/types/dictionary';
 import type {
@@ -44,7 +48,7 @@ export const useDictionary = <
     DeclaredLocales,
 >(
   dictionary: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ) => {
   const serverValue = createAsyncValue(
     () => dictionary,
@@ -59,7 +63,7 @@ export const useDictionary = <
   addServerHeadModulePreloads((render) =>
     getClientDictionaryChunkUrls({
       dictionaryKey: dictionary.key,
-      localeOrSelector,
+      localeOrSelector: readMaybeGetter(localeOrSelector),
       contextLocale: context?.locale?.(),
       contextVariant: context?.variant?.(),
       render,

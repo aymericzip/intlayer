@@ -83,6 +83,14 @@ export const checkCMSAuth = async (
     try {
       const result = await intlayerAPI.oAuth.getCliSessionMe();
       const project = result.data?.project;
+      const environment = result.data?.environment;
+
+      // Kept by the session between commands, so never silently
+      if (environment && !environment.isDefault) {
+        appLogger(
+          `Environment selected in this session: ${colorize(environment.name, ANSIColors.CYAN)}`
+        );
+      }
 
       if (project && shouldCheckConfigConsistency) {
         checkProjectConfigConsistency(project, configuration, appLogger);

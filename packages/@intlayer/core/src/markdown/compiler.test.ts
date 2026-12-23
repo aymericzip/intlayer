@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+import { loadingContentPlaceholder } from '../dictionaryManipulator';
 import { parseMarkdown, renderMarkdownAst } from './compiler';
+import {
+  ATTR_EXTRACTOR_R,
+  CODE_BLOCK_R,
+  CODE_INLINE_R,
+  TEXT_BOLD_R,
+} from './constants';
 import { compile, type MarkdownContext, type MarkdownRuntime } from './index';
 
 // Simple mock runtime that returns objects for elements
@@ -36,6 +43,10 @@ describe('Markdown Core Compiler', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('renders content that is still loading as an empty string', () => {
+    expect(renderMarkdownAst(loadingContentPlaceholder, ctx)).toBe('');
   });
 
   it('should handle a basic string', () => {
@@ -383,5 +394,131 @@ describe('Markdown attribute values', () => {
         )
       )
     ).toBe(true);
+  });
+});
+
+describe('Markdown outer wrapper with a string runtime', () => {
+  /** Renders elements as HTML strings, as the vanilla and Lit runtimes do. */
+  const stringRuntime: MarkdownRuntime = {
+    createElement: (type, props, ...children) => {
+      const attributes = Object.entries(props ?? {})
+        .filter(([name]) => name !== 'key')
+        .map(([name, value]) => ` ${name}="${String(value)}"`)
+        .join('');
+
+      return `<${String(type)}${attributes}>${children.flat(Infinity).join('')}</${String(type)}>`;
+    },
+  };
+
+  /** Records the element tree, as React and Vue runtimes do. */
+  const objectRuntime: MarkdownRuntime = {
+    createElement: (type, props, ...children) => ({
+      type,
+      key: props?.key,
+      children,
+    }),
+  };
+
+  const render = (markdown: string, options = {}) =>
+    compile(markdown, { runtime: stringRuntime }, options);
+
+  it('keeps a single block as is', () => {
+    expect(render('# Hi')).toBe('<h1 id="hi">Hi</h1>');
+    expect(render('- a\n- b')).toBe('<ul><li>a</li><li>b</li></ul>');
+  });
+
+  it('wraps several blocks in a div, as element runtimes do', () => {
+    expect(render('# Hi\n\ntext')).toBe(
+      '<div><h1 id="hi">Hi</h1><p>text</p>\n</div>'
+    );
+    expect(
+      (compile('# Hi\n\ntext', { runtime: objectRuntime }) as { type: string })
+        .type
+    ).toBe('div');
+  });
+
+  it('does not count blocks that render nothing', () => {
+    expect(render('[x]: https://intlayer.org\n\n# Hi')).toBe(
+      '<h1 id="hi">Hi</h1>'
+    );
+  });
+
+  it('keeps inline markdown in a span', () => {
+    expect(render('Hello **world**')).toBe(
+      '<span>Hello <strong>world</strong></span>'
+    );
+    expect(render('Hello')).toBe('<span>Hello</span>');
+    expect(render('# Hi', { forceInline: true })).toBe('<span># Hi</span>');
+  });
+
+  it('keeps the element tree and keys of element runtimes', () => {
+    const tree = compile('# A\n\n# B', { runtime: objectRuntime }) as {
+      children: { key: number }[][];
+    };
+
+    expect(tree.children[0]!.map((child) => child.key)).toEqual([0, 1]);
+  });
+});
+
+describe('regular expression denial of service', () => {
+  const maximumDuration = 250;
+  // Long enough to block for seconds when a pattern is ambiguous, and short
+  // enough for the engine not to give up on the match.
+  const repetitions = 32;
+
+  const maliciousSources: [name: string, source: string][] = [
+    [
+      'unclosed double-quoted attribute',
+      `<div a="${'\\a'.repeat(repetitions)}>x</div>`,
+    ],
+    [
+      'unclosed single-quoted attribute',
+      `<div a='${'\\a'.repeat(repetitions)}>x</div>`,
+    ],
+    [
+      'unclosed brace attribute',
+      `<div a={${'\\a'.repeat(repetitions)}>x</div>`,
+    ],
+    ['unclosed inline code', `a \`\`${'\\`a'.repeat(repetitions)}`],
+    ['bold closed inside a link', `a **[**](a)${'\\a'.repeat(repetitions)}`],
+    ['emphasis closed inside code', `a *\`*\`${'\\a'.repeat(repetitions)}`],
+    ['mark closed inside code', `a ==\`==\`${'\\a'.repeat(repetitions)}`],
+    [
+      'strikethrough closed inside code',
+      `a ~~\`~~\`${'`a`'.repeat(repetitions)}`,
+    ],
+    ['bold closed inside a tag', `a **<**>${'<a>'.repeat(repetitions)}`],
+    ['unclosed link target', `a [x](${'(\\)'.repeat(repetitions)}`],
+  ];
+
+  for (const [name, source] of maliciousSources) {
+    it(`parses in a bounded time: ${name}`, () => {
+      const start = performance.now();
+      parseMarkdown(source, { runtime: mockRuntime });
+
+      expect(performance.now() - start).toBeLessThan(maximumDuration);
+    });
+  }
+
+  it('does not split an indented line in several ways', () => {
+    const start = performance.now();
+
+    expect(CODE_BLOCK_R.test('    a'.repeat(repetitions))).toBe(false);
+    expect(performance.now() - start).toBeLessThan(maximumDuration);
+  });
+
+  it('keeps matching escaped and nested delimiters', () => {
+    const matchAttributes = (source: string) => source.match(ATTR_EXTRACTOR_R);
+
+    expect(matchAttributes(String.raw`a="x\"y" b='z'`)).toEqual([
+      String.raw`a="x\"y"`,
+      "b='z'",
+    ]);
+    expect(matchAttributes(String.raw`a="C:\"`)).toEqual([String.raw`a="C:\"`]);
+    expect(matchAttributes('a={{ b: 1 }} c')).toEqual(['a={{ b: 1 }}', 'c']);
+    expect(CODE_INLINE_R.exec('``a \\` b``')?.[2]).toBe('a \\` b');
+    expect(CODE_INLINE_R.exec('`a\\`')?.[2]).toBe('a\\');
+    expect(TEXT_BOLD_R.exec('**a [**](b) c** d')?.[2]).toBe('a [**](b) c');
+    expect(TEXT_BOLD_R.exec('**a `b** c')?.[2]).toBe('a `b');
   });
 });

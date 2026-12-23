@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Intlayer의 마크다운 콘텐츠"
 description: "md() 또는 .content.md 파일로 번역된 마크다운을 선언하고 어떤 프레임워크에서든 직접 만든 컴포넌트로 렌더링합니다."
@@ -20,6 +20,9 @@ slugs:
   - content
   - markdown
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.11.0
     date: 2026-05-28
     changes: "SSR / 하이드레이션을 위한 Markdown AST 사전 파싱 허용"
@@ -449,18 +452,20 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
 
   </Tab>
   <Tab label="Angular" value="angular">
-    Angular는 `[innerHTML]` 지시문을 사용하여 Markdown 콘텐츠를 렌더링합니다.
+    Angular는 `[innerHTML]`과 `useTrustedHTML()`로 Markdown 콘텐츠를 렌더링합니다. 커스텀 태그는 유지되고 직접 만든 컴포넌트로 렌더링됩니다. [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/angular-intlayer/useTrustedHTML.md)을 참고하세요.
 
     ```typescript fileName="app.component.ts"
     import { Component } from "@angular/core";
     import { useIntlayer } from "angular-intlayer";
+    import { useTrustedHTML } from "angular-intlayer/markdown";
 
     @Component({
       selector: "app-root",
-      template: `<div [innerHTML]="content().myMarkdownContent"></div>`,
+      template: `<div [innerHTML]="renderHTML(content().myMarkdownContent)"></div>`,
     })
     export class AppComponent {
       content = useIntlayer("app");
+      renderHTML = useTrustedHTML();
     }
     ```
 
@@ -1122,42 +1127,42 @@ Markdown 렌더링은 **MDX**를 지원합니다. Markdown 내에서 이름으�
   </Tab>
   <Tab label="Angular" value="angular">
 
+    표준 또는 커스텀 Markdown 태그의 component를 `provideIntlayerMarkdownComponents`로 등록하세요. 각 component는 HTML을 반환하며, `useTrustedHTML()`에 전달한 노드를 렌더링합니다.
+
     ```typescript fileName="app.config.ts"
-    import { createIntlayerMarkdownProvider } from "angular-intlayer/markdown";
+    import type { ApplicationConfig } from "@angular/core";
+    import { provideIntlayerMarkdownComponents } from "angular-intlayer/markdown";
 
     export const appConfig: ApplicationConfig = {
       providers: [
-        createIntlayerMarkdownProvider({
-          components: {
-            h1: { class: "text-2xl font-bold" },
-          },
+        provideIntlayerMarkdownComponents({
+          h1: ({ children }) => `<h1 class="text-2xl font-bold">${children}</h1>`,
+          MyCustomComponent: ({ children }) =>
+            `<aside class="callout">${children}</aside>`,
         }),
       ],
     };
     ```
 
-    > MDX가 지원됨, Markdown 내에서 사용되는 모든 component 이름(예: `<MyCustomJSXComponent />`)은 `components` 맵에 대해 해석됩니다.
+    > MDX가 지원됩니다. Markdown 내에서 사용되는 모든 component 이름(예: `<MyCustomComponent />`)은 이 component들로 해석됩니다. [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/angular-intlayer/useTrustedHTML.md)을 참고하세요.
 
-자신의 markdown renderer를 사용할 수도 있습니다:
+    HTML을 반환하는 함수로 자신의 markdown renderer를 사용할 수도 있습니다:
 
-    ```typescript fileName="app.module.ts"
-    import { NgModule } from '@angular/core';
-    import { IntlayerMarkdownModule } from 'angular-intlayer/markdown';
+    ```typescript fileName="app.config.ts"
+    import type { ApplicationConfig } from "@angular/core";
+    import {
+      compileMarkdown,
+      createIntlayerMarkdownProvider,
+    } from "angular-intlayer/markdown";
 
-    @NgModule({
-      imports: [
-        IntlayerMarkdownModule.forRoot({
-          renderMarkdown: async (md) => {
-            const { renderMarkdown } = await import('angular-intlayer/markdown');
-            return renderMarkdown(md);
-          }
-        })
-      ]
-    })
-    export class AppModule {}
+    export const appConfig: ApplicationConfig = {
+      providers: [
+        createIntlayerMarkdownProvider((markdown) =>
+          compileMarkdown(markdown, { forceBlock: true })
+        ),
+      ],
+    };
     ```
-
-    > Markdown 렌더러를 동적으로 가져오는 것은 애플리케이션 번들 크기를 줄이는 좋은 방법입니다.
 
   </Tab>
   <Tab label="Remix" value="remix">

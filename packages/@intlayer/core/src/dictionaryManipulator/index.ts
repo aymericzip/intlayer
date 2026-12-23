@@ -1,4 +1,5 @@
 export * from './clientDictionaryChunks';
+export * from './dictionaryLocaleLoader';
 export * from './dynamicDictionary';
 export * from './editDictionaryByKeyPath';
 export * from './getContentNodeByKeyPath';
@@ -17,6 +18,7 @@ export * from './preloadedDynamicLoader';
 export * from './qualifiedDictionary';
 export * from './qualifiedDictionaryDeclaration';
 export * from './qualifiedDynamicLoader';
+export * from './readMaybeGetter';
 export * from './removeContentNodeByKeyPath';
 export * from './renameContentNodeByKeyPath';
 export * from './toBuiltDictionary';

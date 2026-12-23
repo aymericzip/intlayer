@@ -25,11 +25,40 @@ export type PlainVariableInfo = {
 };
 
 /**
+ * Reads the field names of a destructuring pattern such as
+ * `{ title, nested: alias, ...rest }`. Returns `undefined` when the pattern
+ * keeps the whole object (rest element) or holds a computed key.
+ */
+const readDestructuredFields = (pattern: string): string[] | undefined => {
+  const fieldNames: string[] = [];
+
+  for (const property of pattern.split(',')) {
+    const trimmedProperty = property.trim();
+
+    if (trimmedProperty === '') continue;
+    if (trimmedProperty.startsWith('...')) return undefined;
+
+    const fieldName = trimmedProperty.match(/^(\w+)\s*(?:[:=]|$)/)?.[1];
+
+    if (!fieldName) return undefined;
+
+    fieldNames.push(fieldName);
+  }
+
+  return fieldNames;
+};
+
+/**
  * Analyzes a Svelte SFC source string and returns the top-level content field
  * names that are statically accessed for each plain intlayer variable binding.
  *
- * Matches the Svelte reactive store access pattern `$varName.fieldName`
- * throughout the entire file (both `<script>` and markup regions).
+ * Recognizes, throughout the file (`<script>` and markup):
+ * - the store access `$varName.fieldName`
+ * - the destructuring `const { a, b } = $derived($varName)` or `= $varName`
+ * - the tests `{#if $varName}` and `!$varName`, which read no field
+ *
+ * Any other use of `$varName` (passed whole, indexed with `[key]`, spread…)
+ * makes the fields unknowable, so the key is left out of the map.
  *
  * @param code           - Full `.svelte` file source.
  * @param plainVariables - List of plain variable bindings to analyse.
@@ -47,20 +76,58 @@ export const extractSvelteIntlayerFieldUsage = (
 
   for (const { variableName, dictionaryKey } of plainVariables) {
     const fields = new Set<string>();
-    const esc = escapeRegExp(variableName);
+    const escapedName = escapeRegExp(variableName);
+    let hasUnknownUsage = false;
 
-    // Svelte store auto-subscription: $varName.fieldName
-    // The `$` must be preceded by a word boundary or the start of the
-    // expression (not an identifier character) to avoid false positives such
-    // as matching `$$bm.field` or `_$bm.field`.
-    const storeRe = new RegExp(`(?<![\\w$])\\$${esc}\\.(\\w+)`, 'g');
+    // Destructuring: `{ a, b } = $derived($varName)` or `{ a, b } = $varName`
+    const destructuringPattern = new RegExp(
+      `\\{([^{}]*)\\}\\s*=\\s*(?:\\$derived\\(\\s*)?\\$${escapedName}(?![\\w$])(\\s*\\))?`,
+      'g'
+    );
+    let analyzedCode = code;
 
-    storeRe.lastIndex = 0;
-    for (let m = storeRe.exec(code); m !== null; m = storeRe.exec(code)) {
-      fields.add(m[1]);
+    for (const match of code.matchAll(destructuringPattern)) {
+      const destructuredFields = readDestructuredFields(match[1] ?? '');
+
+      if (!destructuredFields) {
+        hasUnknownUsage = true;
+        break;
+      }
+
+      for (const fieldName of destructuredFields) fields.add(fieldName);
+
+      // Analyzed: hide it from the bare usage check below
+      analyzedCode = analyzedCode.replace(match[0], '');
     }
 
-    if (fields.size > 0) {
+    // Svelte store auto-subscription: $varName.fieldName
+    // The `$` must not follow an identifier character, to avoid matching
+    // `$$bm.field` or `_$bm.field`.
+    const storeAccessPattern = new RegExp(
+      `(?<![\\w$])\\$${escapedName}\\.(\\w+)`,
+      'g'
+    );
+
+    for (const match of analyzedCode.matchAll(storeAccessPattern)) {
+      fields.add(match[1]!);
+    }
+
+    // Tested only, no key name escapes: `{#if $varName}`,
+    // `{:else if $varName}`, `!$varName`
+    const testOnlyUsagePattern = new RegExp(
+      `\\{\\s*(?:#if|:else\\s+if)\\s+\\$${escapedName}\\s*\\}|!\\s*\\$${escapedName}(?![\\w$])(?!\\s*(?:\\?\\.|\\.|\\[))`,
+      'g'
+    );
+    analyzedCode = analyzedCode.replace(testOnlyUsagePattern, '');
+
+    // Any other `$varName` reads the store whole
+    const bareUsagePattern = new RegExp(
+      `(?<![\\w$])\\$${escapedName}(?![\\w$])(?!\\s*\\.\\s*\\w)`
+    );
+
+    if (bareUsagePattern.test(analyzedCode)) hasUnknownUsage = true;
+
+    if (!hasUnknownUsage && fields.size > 0) {
       result.set(dictionaryKey, fields);
     }
   }

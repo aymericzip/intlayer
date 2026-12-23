@@ -1,53 +1,12 @@
 import type { Locale } from '@intlayer/types/allLocales';
+import { type EmailLocale, resolveLocaleCopy } from './emailCopy';
 import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Img,
-  Link,
-  Preview,
-  pixelBasedPreset,
-  Section,
-  Tailwind,
-  Text,
-} from 'react-email';
-
-/** Locales every notification email is translated into. */
-export type EmailLocale =
-  | 'en'
-  | 'en-GB'
-  | 'fr'
-  | 'es'
-  | 'ru'
-  | 'ja'
-  | 'ko'
-  | 'zh'
-  | 'de'
-  | 'ar'
-  | 'it'
-  | 'pt'
-  | 'hi'
-  | 'tr'
-  | 'pl'
-  | 'id'
-  | 'vi'
-  | 'uk'
-  | 'he-IL';
-
-/**
- * Copy of the recipient locale, English when the locale has no translation.
- *
- * @param localeCopies - Copy per email locale.
- * @param locale - The recipient locale.
- */
-export const resolveLocaleCopy = <Copy,>(
-  localeCopies: Record<EmailLocale, Copy>,
-  locale?: Locale
-): Copy => localeCopies[locale as EmailLocale] ?? localeCopies.en;
+  EmailButton,
+  EmailFooter,
+  EmailLayout,
+  EmailText,
+  EmailTextLink,
+} from './EmailLayout';
 
 /** Copy shared by every notification email. */
 export type CommonEmailCopy = {
@@ -203,23 +162,6 @@ const commonEmailCopies: Record<EmailLocale, CommonEmailCopy> = {
 export const getCommonEmailCopy = (locale?: Locale): CommonEmailCopy =>
   resolveLocaleCopy(commonEmailCopies, locale);
 
-/** Replaces each `{name}` placeholder with its value. */
-export const fillPlaceholders = (
-  template: string,
-  values: Record<string, string>
-): string =>
-  template.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
-    name in values ? values[name] : placeholder
-  );
-
-/** Long date in the recipient locale, UTC so every reader sees one instant. */
-export const formatEmailDate = (date: Date | string, locale?: Locale): string =>
-  `${new Intl.DateTimeFormat(locale ?? 'en', {
-    dateStyle: 'long',
-    timeStyle: 'short',
-    timeZone: 'UTC',
-  }).format(new Date(date))} UTC`;
-
 export type NotificationEmailLayoutProps = {
   locale?: Locale;
   previewText: string;
@@ -232,8 +174,8 @@ export type NotificationEmailLayoutProps = {
 };
 
 /**
- * Shared layout of the plain notification emails: logo, heading, paragraphs,
- * one call to action, support line and footer. Right-to-left for Arabic.
+ * Shared layout of the plain notification emails: heading, paragraphs, one call
+ * to action, support line and footer.
  */
 export const NotificationEmailLayout = ({
   locale,
@@ -245,52 +187,21 @@ export const NotificationEmailLayout = ({
   support,
   footer,
 }: NotificationEmailLayoutProps) => (
-  <Html
+  <EmailLayout
+    locale={locale}
     lang={locale ?? 'en'}
-    dir={locale === 'ar' || locale === 'he-IL' ? 'rtl' : 'ltr'}
+    previewText={previewText}
+    heading={heading}
   >
-    <Head />
-    <Preview>{previewText}</Preview>
-    <Tailwind config={{ presets: [pixelBasedPreset] }}>
-      <Body className="m-auto px-2 font-sans">
-        <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-          <Section className="mt-8">
-            <Img
-              src="https://intlayer.org/apple-touch-icon.png"
-              width="40"
-              height="37"
-              alt="Intlayer"
-              className="mx-auto my-0"
-            />
-          </Section>
-          <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-            {heading}
-          </Heading>
-          <Text className="text-sm leading-6 text-black">{greeting}</Text>
-          {paragraphs.map((paragraph) => (
-            <Text key={paragraph} className="text-sm leading-6 text-black">
-              {paragraph}
-            </Text>
-          ))}
-          <Section className="my-8 text-center">
-            <Button
-              className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-              href={button.url}
-            >
-              {button.label}
-            </Button>
-          </Section>
-          <Text className="text-sm leading-6 text-black">
-            {support.text}{' '}
-            <Link href={support.url} className="text-[#000000] no-underline">
-              {support.linkLabel}
-            </Link>
-            .
-          </Text>
-          <Hr className="mx-0 my-6.5 w-full border border-solid border-[#eaeaea]" />
-          <Text className="text-xs leading-6 text-[#666666]">{footer}</Text>
-        </Container>
-      </Body>
-    </Tailwind>
-  </Html>
+    <EmailText>{greeting}</EmailText>
+    {paragraphs.map((paragraph) => (
+      <EmailText key={paragraph}>{paragraph}</EmailText>
+    ))}
+    <EmailButton href={button.url}>{button.label}</EmailButton>
+    <EmailText>
+      {support.text}{' '}
+      <EmailTextLink href={support.url}>{support.linkLabel}</EmailTextLink>.
+    </EmailText>
+    <EmailFooter>{footer}</EmailFooter>
+  </EmailLayout>
 );

@@ -65,11 +65,19 @@ export { unwrapAwait } from './staticAstReaders';
  * @param pruneContext - Shared mutable state written by this plugin.
  * @param options      - Optional overrides. `compatCallers` defaults to an
  *                       empty registry, disabling compat-adapter analysis.
+ *                       `sfcSource` is the whole SFC of a script block.
  */
 export const makeUsageAnalyzerBabelPlugin =
   (
     pruneContext: PruneContext,
-    options?: { compatCallers?: readonly CallerDescriptor[] }
+    options?: {
+      compatCallers?: readonly CallerDescriptor[];
+      /**
+       * Whole source of the Vue / Svelte / Astro file the analysed script
+       * block comes from, scanned for template calls of compat callers.
+       */
+      sfcSource?: string;
+    }
   ) =>
   ({ types: babelTypes }: { types: typeof BabelTypes }): PluginObject => {
     const compatCallers = options?.compatCallers ?? [];
@@ -107,7 +115,15 @@ export const makeUsageAnalyzerBabelPlugin =
               const importSource = statement.source.value;
 
               for (const importSpecifier of statement.specifiers) {
-                if (!babelTypes.isImportSpecifier(importSpecifier)) continue;
+                if (!babelTypes.isImportSpecifier(importSpecifier)) {
+                  // Default and namespace imports also enable method callers.
+                  compatAnalyzer?.noteImport(
+                    importSource,
+                    'default',
+                    importSpecifier.local.name
+                  );
+                  continue;
+                }
 
                 const importedName = babelTypes.isIdentifier(
                   importSpecifier.imported
@@ -130,6 +146,10 @@ export const makeUsageAnalyzerBabelPlugin =
                   localName
                 );
               }
+            }
+
+            if (isSfcFile && options?.sfcSource !== undefined) {
+              compatAnalyzer?.scanSfcSource(options.sfcSource);
             }
 
             const hasCompatCallers =

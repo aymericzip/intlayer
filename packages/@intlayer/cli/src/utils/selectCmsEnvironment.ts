@@ -7,8 +7,8 @@ import type { IntlayerConfig } from '@intlayer/types/config';
  * Selects the CMS project environment that matches `environmentName`.
  *
  * Convention: session.activeEnvironmentId = null means "production" (default).
- * When the target environment is the project's default, we reset the session to
- * null instead of storing the env's ObjectId — so no API call is needed.
+ * When the target environment is the project's default, the session is reset to
+ * null, which only takes an API call if it had another environment selected.
  *
  * No-op when `environmentName` is undefined.
  */
@@ -57,8 +57,14 @@ export const selectCmsEnvironment = async (
       return;
     }
 
-    // Production / default env → null convention; no API call needed
+    // Production / default env → null convention
     if (targetEnvironment.isDefault) {
+      const selectedEnvironment = sessionResult.data?.environment;
+
+      if (selectedEnvironment && !selectedEnvironment.isDefault) {
+        await intlayerAPI.environment.resetToProductionEnvironment();
+      }
+
       appLogger(
         `Using environment: ${colorize(targetEnvironment.name, ANSIColors.CYAN)} (default)`
       );

@@ -1,0 +1,10 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ko\n"
+
+msgid "headline"
+msgstr "번역은 gettext 카탈로그에 둘 수도 있습니다"
+
+msgid "tooling"
+msgstr "번역가가 Poedit나 Weblate로 수정합니다"

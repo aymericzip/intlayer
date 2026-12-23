@@ -58,9 +58,10 @@ class FlagSnapshotController<Snapshot> implements ReactiveController {
   hostUpdated(): void {
     if (this.hasUpdated) return;
 
-    // Hydrated: render the current values when they differ
+    // Hydrated: render the current values when they differ. Requested once
+    // the update completed: from `updated()`, Lit warns `change-in-update`
     this.hasUpdated = true;
-    this.updateOnChange();
+    queueMicrotask(this.updateOnChange);
   }
 
   hostDisconnected(): void {

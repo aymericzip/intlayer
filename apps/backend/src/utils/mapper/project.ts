@@ -62,7 +62,7 @@ const sanitizeProjectConfiguration = (
 };
 
 /** Options of {@link mapProjectToAPI}. */
-export type MapProjectToAPIOptions = {
+type MapProjectToAPIOptions = {
   /**
    * Keep the `clientSecret` of each access key readable. Only for a browser
    * session allowed to manage the project's access keys (see

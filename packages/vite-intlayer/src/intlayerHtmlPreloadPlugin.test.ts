@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import {
@@ -7,9 +10,14 @@ import {
   type Plugin,
   parseSync,
 } from 'vite';
+import type {
+  PreloadedRead,
+  QualifiedEntrySpecifiers,
+} from './dictionaryChunks';
 import {
   buildStartupPreloadScript,
   collectStartupDictionaryChunks,
+  collectStartupReadChunks,
   findEagerDynamicImports,
   intlayerHtmlPreload,
   type LocaleResolverOptions,
@@ -306,6 +314,22 @@ describe('buildStartupPreloadScript', () => {
     ).toEqual(['/base/assets/en.js']);
   });
 
+  it('reads the locale after the base path', () => {
+    const script = buildStartupPreloadScript(
+      routing('prefix-no-default', { basePath: '/my/app' }),
+      CHUNKS,
+      '/'
+    ) as string;
+
+    expect(runScript(script, { pathname: '/my/app/fr/a' })).toEqual([
+      '/assets/fr.js',
+    ]);
+    expect(runScript(script, { pathname: '/my/app' })).toEqual([
+      '/assets/en.js',
+    ]);
+    expect(runScript(script, { pathname: '/fr/a' })).toEqual(['/assets/fr.js']);
+  });
+
   it('prefix-all: falls back to storage when the URL has no locale', () => {
     const script = buildStartupPreloadScript(
       routing('prefix-all'),
@@ -428,5 +452,89 @@ describe('intlayerHtmlPreload', () => {
 
     expect(apply({}, { command: 'build' })).toBe(true);
     expect(apply({}, { command: 'serve' })).toBe(false);
+  });
+
+  it('does not apply to a SvelteKit project, which has no index.html', () => {
+    const projectDirectory = mkdtempSync(join(tmpdir(), 'intlayer-kit-'));
+    writeFileSync(
+      join(projectDirectory, 'package.json'),
+      JSON.stringify({ devDependencies: { '@sveltejs/kit': '3.5.3' } })
+    );
+    const svelteKitConfig = {
+      ...config,
+      system: { ...config.system, baseDir: projectDirectory },
+    } as IntlayerConfig;
+    const apply = intlayerHtmlPreload(svelteKitConfig, new Set()).apply as (
+      config: unknown,
+      env: { command: string }
+    ) => boolean;
+
+    try {
+      expect(apply({}, { command: 'build' })).toBe(false);
+    } finally {
+      rmSync(projectDirectory, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('collectStartupReadChunks', () => {
+  const createBundle = (paths: string[]): StartupBundle =>
+    Object.fromEntries(
+      paths.map((path) => {
+        const fileName = `assets/${path.replaceAll('/', '-')}.js`;
+        return [
+          fileName,
+          {
+            type: 'chunk',
+            fileName,
+            imports: [],
+            moduleIds: [`${DYNAMIC_DIR}/json/${path}.json`],
+          },
+        ];
+      })
+    );
+
+  it('lists the entries each read targets, in the page locale', () => {
+    const bundle = createBundle([
+      'changelog/en',
+      'changelog/v1/en',
+      'changelog/v2/en',
+      'hero/default/en',
+      'hero/promo/en',
+    ]);
+    const entries: Record<string, QualifiedEntrySpecifiers> = {
+      changelog: {
+        __intlayerQualifierTypes: ['item'],
+        __intlayerMetadata: { en: './json/changelog/en.json' },
+        en: {
+          v1: './json/changelog/v1/en.json',
+          v2: './json/changelog/v2/en.json',
+        },
+      },
+      hero: {
+        __intlayerQualifierTypes: ['variant'],
+        en: {
+          default: './json/hero/default/en.json',
+          promo: './json/hero/promo/en.json',
+        },
+      },
+    };
+    const collect = (reads: PreloadedRead[]) =>
+      collectStartupReadChunks(
+        reads,
+        bundle,
+        DYNAMIC_DIR,
+        ['en'],
+        (key) => entries[key]
+      ).en;
+
+    expect(collect([{ key: 'hero' }])).toEqual(['assets/hero-default-en.js']);
+    expect(
+      collect([{ key: 'changelog', localeOrSelector: { metadataOnly: true } }])
+    ).toEqual(['assets/changelog-en.js']);
+    expect(collect([{ key: 'changelog' }])).toEqual([
+      'assets/changelog-v1-en.js',
+      'assets/changelog-v2-en.js',
+    ]);
   });
 });

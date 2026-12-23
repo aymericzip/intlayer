@@ -3,7 +3,11 @@ import {
   type DynamicLoaderMap,
   type QualifiedDynamicLoaderMap,
 } from '@intlayer/core/dictionaryManipulator';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type {
+  Dictionary,
+  DictionarySelector,
+  MaybeGetter,
+} from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -60,7 +64,7 @@ export const useDictionaryDynamic = <
     | StrictModeLocaleMap<() => Promise<T>>
     | QualifiedDynamicLoaderMap,
   key: K,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): IntlayerLitProxy<DeepTransformContent<T['content']>> => {
   const readContent = dynamicContentStore.createReader(
     dictionaryPromise as DynamicLoaderMap,
@@ -68,10 +72,13 @@ export const useDictionaryDynamic = <
   );
 
   return createContentProxy(
-    ({ contextLocale, contextVariant, flagVariant, liveVersion }, onLoad) =>
+    (
+      { contextLocale, contextVariant, flagVariant, liveVersion, callArgument },
+      onLoad
+    ) =>
       readContent(
         {
-          localeOrSelector,
+          localeOrSelector: callArgument,
           contextLocale,
           contextVariant,
           flagVariant,
@@ -79,6 +86,7 @@ export const useDictionaryDynamic = <
         },
         onLoad
       ),
-    String(key)
+    String(key),
+    localeOrSelector as MaybeGetter<LocalesValues | DictionarySelector>
   );
 };

@@ -61,7 +61,7 @@ export type DatabaseFunctions<FunctionsModule = DatabaseFunctionsModule> =
       };
 
 /** Runs one function by name: locally on the server, over HTTP elsewhere. */
-export type FunctionCaller = (
+type FunctionCaller = (
   name: string,
   callArguments: unknown,
   options: FunctionCallOptions

@@ -26,6 +26,7 @@ import type {
   PathWithoutLocale,
 } from '@intlayer/types/module_augmentation';
 import { checkIsURLAbsolute } from '../utils/checkIsURLAbsolute';
+import { joinBasePath, splitBasePath } from './basePath';
 
 /**
  * Removes the locale segment from the given URL or pathname if present.
@@ -45,6 +46,9 @@ import { checkIsURLAbsolute } from '../utils/checkIsURLAbsolute';
  * getPathWithoutLocale('https://example.com/fr/dashboard') // Returns 'https://example.com/dashboard'
  * getPathWithoutLocale('https://example.com/dashboard') // Returns 'https://example.com/dashboard'
  * getPathWithoutLocale('https://example.com/dashboard?locale=fr') // Returns 'https://example.com/dashboard'
+ *
+ * // routing: { basePath: '/app' } — the base path is kept
+ * getPathWithoutLocale('/app/fr/dashboard') // Returns '/app/dashboard'
  * ```
  *
  * @param inputUrl - The complete URL string or pathname to process.
@@ -88,8 +92,14 @@ export const getPathWithoutLocale = <
 
   // Only strip locale path prefix in prefix-based routing modes
   if (!TREE_SHAKE_PREFIX_MODES) {
+    // The locale follows the base path: `/app/fr/about`
+    const { basePath, pathname: applicationPathname } =
+      process.env.INTLAYER_ROUTING_BASE_PATH !== 'false'
+        ? splitBasePath(pathname)
+        : { basePath: '', pathname };
+
     // Split the pathname to extract the first segment
-    const pathSegments = pathname.split('/');
+    const pathSegments = applicationPathname.split('/');
     const firstSegment = pathSegments[1]; // The segment after the first '/'
 
     // Check if the first segment is a supported locale
@@ -98,8 +108,12 @@ export const getPathWithoutLocale = <
       pathSegments.splice(1, 1); // Remove the first segment
 
       // Reconstruct the pathname
-      const newPathname = pathSegments.join('/') ?? '/';
-      url.pathname = newPathname;
+      const newPathname = pathSegments.join('/') || '/';
+
+      url.pathname =
+        process.env.INTLAYER_ROUTING_BASE_PATH !== 'false'
+          ? joinBasePath(basePath, newPathname)
+          : newPathname;
     }
   }
 

@@ -5,6 +5,7 @@ import {
   getDomainOrigin,
   getRewriteRules,
   isLocaleExclusiveOnDomain,
+  normalizeBasePath,
 } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig, RoutingConfig } from '@intlayer/types/config';
@@ -52,6 +53,17 @@ export const formatRewriteRules = (
     .join('; ');
 
   return `; rewrite: { ${formattedRules} }`;
+};
+
+/**
+ * Serializes the normalized `routing.basePath` as a type literal, so the
+ * localization helpers can tell it from a locale segment at the type level.
+ * Returns an empty string when the project declares none.
+ */
+export const formatBasePath = (basePath: RoutingConfig['basePath']): string => {
+  const normalizedBasePath = normalizeBasePath(basePath);
+
+  return normalizedBasePath ? `; basePath: '${normalizedBasePath}'` : '';
 };
 
 /**
@@ -281,12 +293,13 @@ const generateTypeIndexContent = (
   fileContent += `  interface __StrictModeRegistry { mode: '${strictKey}' }\n\n`;
   // Editor registry
   fileContent += `  interface __EditorRegistry { enabled : ${enabled} }\n\n`;
-  // Routing registry (mode + defaultLocale narrowed to literals, rewrite rules
-  // and domain map serialized as type literals)
+  // Routing registry (mode + defaultLocale narrowed to literals, rewrite rules,
+  // domain map and base path serialized as type literals)
   const routingMode = routing?.mode ?? 'prefix-no-default';
   const formattedRewriteRules = formatRewriteRules(routing?.rewrite);
   const formattedDomains = formatDomains(routing?.domains);
-  fileContent += `  interface __RoutingRegistry { mode: '${routingMode}'; defaultLocale: '${defaultLocale}'${formattedRewriteRules}${formattedDomains} }\n`;
+  const formattedBasePath = formatBasePath(routing?.basePath);
+  fileContent += `  interface __RoutingRegistry { mode: '${routingMode}'; defaultLocale: '${defaultLocale}'${formattedRewriteRules}${formattedDomains}${formattedBasePath} }\n`;
   fileContent += `}\n`;
 
   return fileContent;

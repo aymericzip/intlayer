@@ -426,6 +426,19 @@ describe('babel-plugin-intlayer-optimize', () => {
       );
     });
 
+    it('keeps only the registry dictionaries a compat call names', () => {
+      const output = transform(
+        dictionaryEntryCode,
+        { replaceDictionaryEntry: false, registryDictionaryKeys: ['common'] },
+        '/app/.intlayer/dictionaries.mjs'
+      );
+
+      expect(output).toContain('common.json');
+      expect(output).toContain('"common": _hashCommon');
+      expect(output).not.toContain('dashboard');
+      expect(output).toContain('export { getDictionaries };');
+    });
+
     it('leaves the entry untouched when replacement is disabled', () => {
       const output = transform(
         dictionaryEntryCode,
@@ -617,6 +630,78 @@ describe('babel-plugin-intlayer-optimize', () => {
         '/app/src/page.tsx'
       );
       expect(output).not.toContain('getDictionaryAsync');
+    });
+  });
+
+  describe('useIntlayer in an async Server Component', () => {
+    it('should await the per-locale loader in dynamic mode', () => {
+      const code = `
+        import { useIntlayer } from "next-intlayer";
+        const Page = async ({ params }) => {
+          const { locale } = await params;
+          const title = useIntlayer("app", locale).title;
+          return title;
+        };
+        const Panel = () => useIntlayer("app");
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic' },
+        '/app/src/page.tsx'
+      );
+      expect(output).toContain(
+        'import { awaitDictionary as _awaitDictionary } from "next-intlayer";'
+      );
+      expect(output).toContain(
+        'const title = (await _awaitDictionary(_dicHash2_dyn, "app", locale)).title;'
+      );
+      expect(output).toContain(
+        'const Panel = () => useIntlayer(_dicHash2_dyn, "app");'
+      );
+    });
+
+    it('should await the bundled dictionary in static mode', () => {
+      const code = `
+        import { useIntlayer } from "next-intlayer/server";
+        const Page = async () => useIntlayer("app");
+      `;
+      const output = transform(
+        code,
+        { importMode: 'static' },
+        '/app/src/page.tsx'
+      );
+      expect(output).toContain(
+        'const Page = async () => await _awaitDictionary(_dicHash2, "app");'
+      );
+    });
+
+    it('should leave nested callbacks and parameter defaults untouched', () => {
+      const code = `
+        import { useIntlayer } from "next-intlayer";
+        const Page = async (content = useIntlayer("app")) => {
+          const Nested = () => useIntlayer("app");
+          class Reader { content = useIntlayer("app"); }
+        };
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic' },
+        '/app/src/page.tsx'
+      );
+      expect(output).not.toContain('awaitDictionary');
+    });
+
+    it('should only apply to the packages of Server Components', () => {
+      const code = `
+        import { useIntlayer } from "vue-intlayer";
+        const setup = async () => useIntlayer("app");
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic' },
+        '/app/src/page.tsx'
+      );
+      expect(output).not.toContain('awaitDictionary');
     });
   });
 

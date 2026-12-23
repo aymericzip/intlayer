@@ -59,6 +59,33 @@ describe('getCatalogNamespaces', () => {
   });
 });
 
+describe('getCatalogNamespaces: groups of flat ids', () => {
+  it('groups ids whose prefix is a property of every object', () => {
+    expect(
+      getCatalogNamespaces(
+        { 'constructor.title': 'Title', 'toString.label': 'Label' },
+        'key-prefix'
+      )
+    ).toEqual({
+      constructor: { title: 'Title' },
+      toString: { label: 'Label' },
+    });
+  });
+
+  it('leaves the nested objects of the catalog as they are', () => {
+    const catalog = {
+      home: { title: 'Home' },
+      'home.first': '1',
+      'home.second': '2',
+    };
+
+    expect(getCatalogNamespaces(catalog, 'key-prefix')).toEqual({
+      home: { title: 'Home', first: '1', second: '2' },
+    });
+    expect(catalog.home).toEqual({ title: 'Home' });
+  });
+});
+
 describe('getIsNestedCatalog', () => {
   it.each([
     [{ 'home.title': 'Home' }, false],

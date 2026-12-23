@@ -91,7 +91,19 @@ vi.mock('@intlayer/core/localization', () => {
     }
   };
 
+  const normalizeBasePath = (basePath?: string): string => {
+    const trimmedBasePath = basePath?.replace(/^\/+|\/+$/g, '');
+
+    return trimmedBasePath ? `/${trimmedBasePath}` : '';
+  };
+
   return {
+    normalizeBasePath,
+    joinBasePath: (basePath: string, path: string): string =>
+      basePath && path === '/' ? basePath : `${basePath}${path}`,
+    // No test of this file sends a request under a base path: see
+    // intlayerProxyHandler.basePath.test.ts, which runs the real helpers
+    splitBasePath: (pathname: string) => ({ basePath: '', pathname }),
     getCanonicalPath: mockGetCanonicalPath,
     resolveLocalizedPath: mockResolveLocalizedPath,
     getRewriteRules: mockGetRewriteRules,

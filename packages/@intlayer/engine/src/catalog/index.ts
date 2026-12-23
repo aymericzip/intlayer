@@ -9,5 +9,6 @@ export * from './messageSyntax';
 export * from './patchContent';
 export * from './updateCatalogFile';
 export * from './adapterPlugin';
+export * from './getContentSourceLoaders';
 export * from './getEnginePlugins';
 export * from './runAfterBuild';

@@ -1,7 +1,14 @@
+import { basename, extname } from 'node:path';
 import { getAppLogger } from '@intlayer/config/logger';
+import {
+  DEFAULT_DECLARATION_SUFFIX,
+  getDeclarationSuffixes,
+} from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { getEnginePlugins } from '../catalog/getEnginePlugins';
+import { getContentSourceLoaders } from '../catalog/getContentSourceLoaders';
+import { findRuleForContentFile } from '../contentRules/findContentRule';
+import { resolveContentRules } from '../contentRules/resolveContentRules';
 import { filterInvalidDictionaries } from '../filterInvalidDictionaries';
 import { formatDictionaries } from '../formatDictionary';
 import {
@@ -32,28 +39,68 @@ export type DictionariesStatus = {
   error?: string;
 };
 
-let loadDictionariesStatus: DictionariesStatus[] = [];
+/** Last status of each dictionary, in the order they were found. */
+const loadDictionariesStatus = new Map<string, DictionariesStatus>();
 const logger = new DictionariesLogger();
 
 const setLoadDictionariesStatus = (statuses: DictionariesStatus[]) => {
-  const updated: DictionariesStatus[] = [...loadDictionariesStatus];
+  for (const status of statuses) {
+    loadDictionariesStatus.set(getDictionaryStatusId(status), status);
+  }
+};
 
-  for (const incoming of statuses) {
-    const incomingId = getDictionaryStatusId(incoming);
-    const index = updated.findIndex(
-      (status) => getDictionaryStatusId(status) === incomingId
+const updateRemoteStatus = (statuses: DictionariesStatus[]) => {
+  setLoadDictionariesStatus(statuses);
+  logger.updateRemote(statuses);
+};
+
+const validateDictionaries = async (
+  dictionaries: Dictionary[],
+  configuration: IntlayerConfig
+): Promise<Dictionary[]> =>
+  await formatDictionaries(
+    await filterInvalidDictionaries(dictionaries, configuration)
+  );
+
+/**
+ * Groups the content declarations by source: the name of their content rule,
+ * the suffix of the files otherwise (`.content`, `.i18n`).
+ */
+const groupDeclarationsBySource = async (
+  filePaths: string[],
+  configuration: IntlayerConfig
+): Promise<Map<string, string[]>> => {
+  const rules = await resolveContentRules(configuration);
+  const suffixes = getDeclarationSuffixes(configuration.content?.rules);
+  const filesBySource = new Map<string, string[]>();
+
+  for (const filePath of filePaths) {
+    const match = findRuleForContentFile(
+      filePath,
+      rules,
+      configuration.system.baseDir
     );
-    if (index >= 0) {
-      updated[index] = incoming;
-    } else {
-      updated.push(incoming);
-    }
+    const suffix = suffixes.find((candidate) =>
+      basename(filePath).includes(`${candidate}.`)
+    );
+    const name = match?.rule.rule.name ?? suffix ?? extname(filePath);
+
+    const sourceFiles = filesBySource.get(name);
+
+    if (sourceFiles) sourceFiles.push(filePath);
+    else filesBySource.set(name, [filePath]);
   }
 
-  loadDictionariesStatus = updated;
-  logger.update(statuses);
+  const [defaultSuffix] = suffixes;
 
-  return updated;
+  // The order of the files changes from a build to the next
+  return new Map(
+    [...filesBySource].sort(
+      ([first], [second]) =>
+        Number(second === defaultSuffix) - Number(first === defaultSuffix) ||
+        first.localeCompare(second)
+    )
+  );
 };
 
 const getStatusTone = (
@@ -129,19 +176,18 @@ const getSummaryRows = (
 
 const printSummary = (
   configuration: IntlayerConfig,
-  hasPluginDictionaries: boolean
+  hasOtherSources: boolean
 ) => {
   if (configuration.log.mode !== 'verbose') return;
 
   const appLogger = getAppLogger(configuration);
-  const hasRemoteDictionaries = loadDictionariesStatus.some(
-    ({ type }) => type === 'remote'
-  );
+  const statuses = [...loadDictionariesStatus.values()];
+  const hasRemoteDictionaries = statuses.some(({ type }) => type === 'remote');
 
   for (const line of formatDictionaryStatusRows(
-    getSummaryRows(loadDictionariesStatus),
-    // Name the source only when local content is not the only one
-    { showLocation: hasRemoteDictionaries || hasPluginDictionaries }
+    getSummaryRows(statuses),
+    // Name the source only when declarations are not the only one
+    { showLocation: hasRemoteDictionaries || hasOtherSources }
   )) {
     appLogger(line);
   }
@@ -151,10 +197,15 @@ export const loadDictionaries = async (
   contentDeclarationsPaths: string[] | string,
   configuration: IntlayerConfig
 ): Promise<{
+  /** Content declarations (`.content.ts`). */
   localDictionaries: Dictionary[];
+  /** Message files and adapters of the content rules. */
+  ruleDictionaries: Dictionary[];
   remoteDictionaries: Dictionary[];
+  /** Content the `plugins` of the configuration load. */
   pluginDictionaries: Dictionary[];
   time: {
+    /** Content declarations and content rules. */
     localDictionaries: number;
     remoteDictionaries: number;
     pluginDictionaries: number;
@@ -175,72 +226,81 @@ export const loadDictionaries = async (
   // Started first so the CMS round trips (OAuth2 token, update timestamps)
   // overlap plugin and local loading instead of running after them.
   const remoteDictionariesPromise: Promise<Dictionary[]> = hasRemoteDictionaries
-    ? loadRemoteDictionaries(configuration, setLoadDictionariesStatus, {
+    ? loadRemoteDictionaries(configuration, updateRemoteStatus, {
         onStartRemoteCheck: () => logger.startRemoteCheck(),
         onStopRemoteCheck: () => logger.stopRemoteCheck(),
         onError: (error) => logger.setRemoteError(error),
-      })
-        .then((dictionaries) =>
-          filterInvalidDictionaries(dictionaries, configuration)
-        )
-        .then((dictionaries) => formatDictionaries(dictionaries))
+      }).then((dictionaries) =>
+        validateDictionaries(dictionaries, configuration)
+      )
     : Promise.resolve([]);
 
   // Awaited later; this keeps an early rejection from being reported as unhandled
   remoteDictionariesPromise.catch(() => undefined);
 
-  // Message files, adapters and plugins of the configuration
-  const enginePlugins = await getEnginePlugins(configuration);
-
-  const pluginsWithLoadDictionaries = enginePlugins.filter(
-    (plugin) => plugin.loadDictionaries
-  );
-
-  logger.setPluginNames(pluginsWithLoadDictionaries.map(({ name }) => name));
-
-  const loadPluginDictionariesPromise = pluginsWithLoadDictionaries.map(
-    async (plugin) => {
-      try {
-        const res = await plugin.loadDictionaries?.({
-          configuration,
-        });
-
-        return (res as Dictionary[] | undefined) ?? [];
-      } catch (error) {
-        logger.setPluginError(error as Error, plugin.name);
-
-        return [];
-      }
-    }
-  );
-
-  const pluginDictionaries: Dictionary[] = await Promise.all(
-    loadPluginDictionariesPromise as Promise<Dictionary[]>[]
-  )
-    .then((dictionaries) => dictionaries.flat())
-    .then((dictionaries) =>
-      filterInvalidDictionaries(dictionaries, configuration)
-    )
-    .then((dictionaries) => formatDictionaries(dictionaries));
-
-  logger.setPluginTotal(pluginDictionaries.length);
-  logger.setPluginDone(pluginDictionaries.length);
-
-  const pluginDictionariesTime = Date.now();
-
   const files = Array.isArray(contentDeclarationsPaths)
     ? contentDeclarationsPaths
     : [contentDeclarationsPaths];
+  const [declarationSources, sourceLoaders] = await Promise.all([
+    groupDeclarationsBySource(files, configuration),
+    getContentSourceLoaders(configuration),
+  ]);
+  const ruleLoaders = sourceLoaders.filter(({ type }) => type === 'rule');
+  const pluginLoaders = sourceLoaders.filter(({ type }) => type === 'plugin');
 
-  const localDictionaries: Dictionary[] = await loadContentDeclarations(
-    files,
-    configuration,
-    setLoadDictionariesStatus
-  )
-    .then((dictionaries) =>
-      filterInvalidDictionaries(dictionaries, configuration)
-    )
-    .then((dictionaries) => formatDictionaries(dictionaries));
+  const [declarationSuffix = DEFAULT_DECLARATION_SUFFIX] =
+    getDeclarationSuffixes(configuration.content?.rules);
+
+  // An empty project, or one whose rules changed the extension while its files
+  // kept the former one, still says what it looks for
+  if (
+    declarationSources.size === 0 &&
+    (sourceLoaders.length === 0 ||
+      declarationSuffix !== DEFAULT_DECLARATION_SUFFIX)
+  ) {
+    declarationSources.set(declarationSuffix, []);
+  }
+
+  logger.setPluginNames(pluginLoaders.map(({ name }) => name));
+
+  // One source after the other, in the order of their lines in the logs
+  const localDictionaries: Dictionary[] = [];
+
+  for (const [sourceName, sourceFiles] of declarationSources) {
+    logger.startSource(`declaration:${sourceName}`, sourceName);
+
+    const dictionaries = await loadContentDeclarations(
+      sourceFiles,
+      configuration,
+      (statuses) => {
+        setLoadDictionariesStatus(statuses);
+        logger.updateSource(`declaration:${sourceName}`, statuses);
+      }
+    ).then((declarations) => validateDictionaries(declarations, configuration));
+
+    // No status is sent for a source without any valid declaration
+    logger.updateSource(`declaration:${sourceName}`, []);
+    localDictionaries.push(...dictionaries);
+  }
+
+  const ruleDictionaries: Dictionary[] = [];
+
+  for (const [index, { name, load }] of ruleLoaders.entries()) {
+    const sourceId = `rule:${index}`;
+    logger.startSource(sourceId, name);
+
+    try {
+      const dictionaries = await validateDictionaries(
+        await load(),
+        configuration
+      );
+
+      ruleDictionaries.push(...dictionaries);
+      logger.finishSource(sourceId, dictionaries.length);
+    } catch (error) {
+      logger.setSourceError(sourceId, error as Error);
+    }
+  }
 
   const localDictionariesTime = Date.now();
 
@@ -256,6 +316,26 @@ export const loadDictionaries = async (
 
   setLoadDictionariesStatus(localDictionariesStatus);
 
+  // The plugins share a line: they load at once
+  const pluginDictionaries: Dictionary[] = (
+    await Promise.all(
+      pluginLoaders.map(async ({ name, load }) => {
+        try {
+          return await validateDictionaries(await load(), configuration);
+        } catch (error) {
+          logger.setPluginError(error as Error, name);
+
+          return [];
+        }
+      })
+    )
+  ).flat();
+
+  logger.setPluginTotal(pluginDictionaries.length);
+  logger.setPluginDone(pluginDictionaries.length);
+
+  const pluginDictionariesTime = Date.now();
+
   const remoteDictionaries: Dictionary[] = await remoteDictionariesPromise;
 
   const remoteDictionariesTime = Date.now();
@@ -263,16 +343,20 @@ export const loadDictionaries = async (
   // Stop spinner and show final progress line(s)
   logger.finish();
 
-  printSummary(configuration, pluginDictionaries.length > 0);
+  printSummary(
+    configuration,
+    ruleDictionaries.length + pluginDictionaries.length > 0
+  );
 
   return {
     localDictionaries,
+    ruleDictionaries,
     remoteDictionaries,
     pluginDictionaries,
     time: {
-      localDictionaries: localDictionariesTime - pluginDictionariesTime,
-      remoteDictionaries: remoteDictionariesTime - localDictionariesTime,
-      pluginDictionaries: pluginDictionariesTime - loadDictionariesStartTime,
+      localDictionaries: localDictionariesTime - loadDictionariesStartTime,
+      remoteDictionaries: remoteDictionariesTime - pluginDictionariesTime,
+      pluginDictionaries: pluginDictionariesTime - localDictionariesTime,
     },
   };
 };

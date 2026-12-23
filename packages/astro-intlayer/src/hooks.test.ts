@@ -159,7 +159,10 @@ describe('astro-intlayer server hooks', () => {
     const content = useIntlayer('greeting');
 
     expect(String(content.title)).toBe('Hello');
-    expect(content.onChange(() => {})).toBe(content);
+    const subscribedContent = content.onChange(() => {});
+
+    expect(subscribedContent.title).toBe(content.title);
+    expect(subscribedContent.unsubscribe).toBeTypeOf('function');
     expect(useLocale().subscribe(() => {})).toBeTypeOf('function');
   });
 

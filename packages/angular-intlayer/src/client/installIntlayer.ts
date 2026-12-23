@@ -6,8 +6,10 @@ import { provideIntlayerAnalytics } from '../analytics/useAnalytics';
 import { provideIntlayerEditor } from '../editor/useEditor';
 import {
   createIntlayerClient,
+  createIntlayerProvider,
   INTLAYER_TOKEN,
   IntlayerProvider,
+  isServerSide,
 } from './intlayerToken';
 
 export { createIntlayerClient, INTLAYER_TOKEN, IntlayerProvider };
@@ -17,6 +19,10 @@ export { createIntlayerClient, INTLAYER_TOKEN, IntlayerProvider };
  *
  * Registers the Intlayer locale token **and** automatically starts the Intlayer
  * editor client (when the editor is enabled) via `provideAppInitializer`.
+ *
+ * In the browser, the app shares the `createIntlayerClient()` singleton. On the
+ * server, each bootstrapped app (one per request or pre-rendered route) gets
+ * its own provider, so concurrent renders never read each other's locale.
  *
  * This is the recommended way to set up Intlayer in `app.config.ts`.
  *
@@ -47,12 +53,18 @@ export const provideIntlayer = (
   isCookieEnabled = true,
   variant?: ProviderVariant
 ) => {
-  const client = installIntlayer(locale, isCookieEnabled, variant);
-
   return [
-    { provide: INTLAYER_TOKEN, useValue: client },
-    provideIntlayerEditor(client),
-    provideIntlayerAnalytics(client),
+    {
+      provide: INTLAYER_TOKEN,
+      // Resolved once per app injector: a server process renders many apps
+      useFactory: (): IntlayerProvider =>
+        isServerSide()
+          ? createIntlayerProvider(locale, isCookieEnabled, variant)
+          : installIntlayer(locale, isCookieEnabled, variant),
+    },
+    // Both inject the provider of their own app
+    provideIntlayerEditor(),
+    provideIntlayerAnalytics(),
   ];
 };
 

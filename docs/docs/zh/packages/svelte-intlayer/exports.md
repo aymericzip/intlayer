@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-22
 priority: 5
 title: svelte-intlayer 包文档
 description: 针对 Svelte 的 Intlayer 集成，为 Svelte 应用提供 setup 函数和 stores。
@@ -15,6 +15,9 @@ slugs:
   - svelte-intlayer
   - exports
 history:
+  - version: 9.13.0
+    date: 2026-12-22
+    changes: "每个读取 hook 的第二个参数都可以是返回 locale 或选择器的函数"
   - version: 10.0.0
     date: 2026-06-23
     changes: "添加 usePathname 实用程序"
@@ -78,6 +81,8 @@ import "svelte-intlayer";
 | `usePathname`          | 返回当前路径名（pathname）作为 `Readable<string>` store，其中 locale 细分已被移除。对 `popstate` 具有响应性。 | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/svelte-intlayer/usePathname.md)     |
 | `useRewriteURL`        | 用于客户端管理 URL 重写的函数。如果存在本地化的重写规则，会自动更新 URL。                                     | [useRewriteURL](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/svelte-intlayer/useRewriteURL.md) |
 | `useIntl`              | 返回当前 locale 的 Intl 对象。                                                                                | -                                                                                                                        |
+
+> `useIntlayer` 和 `useDictionary` 的第二个参数可以是返回 locale 或选择器的函数：Svelte 会在其响应式作用域中调用它。参见 [响应式选择器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/variants.md)。
 
 ### Markdown
 

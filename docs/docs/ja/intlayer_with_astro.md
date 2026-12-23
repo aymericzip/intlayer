@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "Astro i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Astro に Intlayer を導入：ローカライズされたルート、翻訳済みの .astro ページとアイランド、hreflang タグ、多言語サイトマップ。"
@@ -368,6 +368,8 @@ const { title } = useIntlayer("app");
 ```
 
 > `Astro.locals.intlayer` は、独自のミドルウェアやエンドポイントにも `locale`、`defaultLocale`、`availableLocales` を公開します。第2引数としてロケールまたはセレクターを渡すことで（`useIntlayer("app", "fr")`、`useIntlayer("faq", { item: 2 })`）、1回の呼び出しに対してリクエストロケールを上書きできます。
+>
+> コンテンツノードは `.astro` テンプレートでテキストとしてレンダリングされます。ビジュアルエディターが有効な場合も同様なので、`{title}` は `<title>` 内でもページ内でも機能します。prop が `string` 型の場合は `.value` を読み取ってください。例: `<Layout title={title.value} />`。
 
 </Step>
 <Step number={7} title="ローカライズされたルーティング">

@@ -172,7 +172,7 @@ const ServerComponentExample = () => {
 
 ```html
 <!-- 对于无障碍属性（例如 aria-label），请使用 .value，因为需要纯字符串 -->
-<button aria-label={t("button.ariaLabel").value}>{t("button.text")}</button>
+<button aria-label='{t("button.ariaLabel").value}'>{t("button.text")}</button>
 ```
 
 ## 额外资源

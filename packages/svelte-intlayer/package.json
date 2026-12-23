@@ -84,8 +84,8 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "svelte-package -i src -o dist",
-    "build:ci": "svelte-package -i src -o dist",
+    "build": "svelte-package -i src -o dist && bun --bun rimraf --glob \"dist/**/*.test.*\"",
+    "build:ci": "svelte-package -i src -o dist && bun --bun rimraf --glob \"dist/**/*.test.*\"",
     "check:svelte": "svelte-check --tsconfig ./tsconfig.types.json",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "svelte-package -i src -o dist --watch",

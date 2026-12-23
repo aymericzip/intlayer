@@ -1,6 +1,7 @@
 import {
   parseDictionarySelector,
   resolveDictionaryArgument,
+  readMaybeGetter,
 } from '@intlayer/core/dictionaryManipulator';
 import { getVisitorDictionaryFlagVariant } from '@intlayer/core/flags';
 import { getDictionary } from '@intlayer/core/interpreter';
@@ -9,6 +10,7 @@ import type {
   DictionarySelectorForGroup,
   QualifiedDictionaryGroup,
   ResolveQualifiedDictionaryContent,
+  MaybeGetter,
 } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -16,7 +18,7 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import { type DeepTransformContent, getPlugins } from './plugins';
-import { getRequestLocale } from './requestStorage';
+import { getRequestLocale, getRequestVariant } from './requestStorage';
 
 /**
  * Transforms an imported dictionary (or qualified dictionary group) and returns
@@ -24,7 +26,7 @@ import { getRequestLocale } from './requestStorage';
  *
  * The second argument is either a locale or a selector object
  * (`{ item }`, `{ variant }`, optionally with `locale`); it takes precedence
- * over the request locale.
+ * over the request locale and the ambient variant of the request.
  *
  * `md()` and `html()` nodes render to HTML strings: read `.value`, or call
  * `.use(components)` to override tags, and inject the result with `html.raw`
@@ -46,18 +48,21 @@ export const useDictionary = <
     DeclaredLocales,
 >(
   dictionary: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): DeepTransformContent<
   ResolveQualifiedDictionaryContent<T, A>,
   ExtractSelectorLocale<A>
 > => {
+  const callArgument = readMaybeGetter(localeOrSelector);
   // Selectors disabled project-wide (build-time flag) ⇒ the argument can only
   // be a locale, so the selector resolution is dropped by the bundler.
   const argument =
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? resolveDictionaryArgument({
-          localeOrSelector,
+          localeOrSelector: callArgument,
           contextLocale: getRequestLocale(),
+          // Ambient variant of the request (`variant` option, `setVariant`)
+          contextVariant: getRequestVariant(),
           // Variant chosen by the feature flag driving it, if any
           flagVariant:
             process.env.INTLAYER_FLAG_CONTENT === 'false'
@@ -67,7 +72,7 @@ export const useDictionary = <
                 }),
           dictionaryKey: dictionary.key,
         })
-      : (localeOrSelector ?? getRequestLocale());
+      : (callArgument ?? getRequestLocale());
   const locale =
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? parseDictionarySelector(argument).locale

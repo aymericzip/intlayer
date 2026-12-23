@@ -4,6 +4,7 @@ import {
   type IntlayerEsbuildPluginOptions,
   intlayerEsbuildPlugin,
 } from 'angular-intlayer/esbuild';
+import { NGX_TRANSLATE_BUILD_CALLERS } from '../buildCallers';
 
 /** Imports rewritten to the adapter. */
 const NGX_TRANSLATE_IMPORT_FILTER = /^@ngx-translate\/core$/;
@@ -13,7 +14,8 @@ const ADAPTER_MODULE = '@intlayer/ngx-translate';
 
 /**
  * esbuild plugin for the Angular CLI: sets up angular-intlayer's build
- * integration and resolves `@ngx-translate/core` to `@intlayer/ngx-translate`.
+ * integration, with the ngx-translate callers for the dictionary purge, and
+ * resolves `@ngx-translate/core` to `@intlayer/ngx-translate`.
  * It carries the Intlayer plugin marker, so the `angular-intlayer` builders
  * use it in place of their own Intlayer plugin.
  *
@@ -39,7 +41,14 @@ const ADAPTER_MODULE = '@intlayer/ngx-translate';
 export const ngxTranslateEsbuildPlugin = (
   options?: IntlayerEsbuildPluginOptions
 ): EsbuildPlugin => {
-  const intlayerPlugin = intlayerEsbuildPlugin(options);
+  // The dictionary purge must see the `translate.instant('home.title')` reads.
+  const intlayerPlugin = intlayerEsbuildPlugin({
+    ...options,
+    compatCallers: [
+      ...(options?.compatCallers ?? []),
+      ...NGX_TRANSLATE_BUILD_CALLERS,
+    ],
+  });
 
   return {
     name: 'intlayer-ngx-translate',

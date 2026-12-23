@@ -14,6 +14,12 @@ const dictionaryContents = vi.hoisted(
         nav: { about: 'About' },
         items: (values: { count: number }) =>
           values.count === 1 ? '1 item' : `${values.count} items`,
+        // `format: 'icu'` builds tags into an html node
+        rich: {
+          nodeType: 'html',
+          html: 'Read <b>{name}</b>, <i>then <b>{name}</b></i>.',
+          tags: { b: true, i: true },
+        },
       },
     },
     fr: {
@@ -206,4 +212,41 @@ it('matches upstream ICU formatter instances and cached locale selection', async
   expect(actual.getAst()).toEqual(expected.getAst());
   expect(actual.resolvedOptions()).toEqual(expected.resolvedOptions());
   expect(getMessageFormatter(message, 'de')).toBe(actual);
+});
+
+it('renders tag functions with ignoreTag: false, as upstream', async () => {
+  const upstream = await import('svelte-i18n');
+  const message = 'Read <b>{name}</b>, <i>then <b>{name}</b></i>.';
+  const bold = (chunks: unknown[]) => `<strong>${chunks.join('')}</strong>`;
+  const italic = (chunks: unknown[]) => `<em>${chunks.join('')}</em>`;
+  // A value is text: its markup is not parsed as a tag
+  const values = { name: '<u>Ada</u>', b: bold, i: italic };
+
+  // Default `ignoreTag: true`: tags stay literal text
+  await init({ fallbackLocale: 'en', initialLocale: 'en' });
+  expect(get(_)('home.rich', { values })).toBe(
+    'Read <b><u>Ada</u></b>, <i>then <b><u>Ada</u></b></i>.'
+  );
+
+  const options = {
+    fallbackLocale: 'en',
+    initialLocale: 'en',
+    ignoreTag: false,
+  };
+  upstream.addMessages('en', { home: { rich: message } });
+  await Promise.all([init(options), upstream.init(options)]);
+  const expected = get(upstream._)('home.rich', { values });
+
+  expect(expected).toBe(
+    'Read <strong><u>Ada</u></strong>, <em>then <strong><u>Ada</u></strong></em>.'
+  );
+  expect(get(_)('home.rich', { values })).toBe(expected);
+  // Same for the `default` message of a missing id
+  expect(get(_)('home.missing', { default: message, values })).toBe(expected);
+  // A tag without a function keeps its content
+  expect(get(_)('home.rich', { values: { name: 'Ada', b: bold } })).toBe(
+    'Read <strong>Ada</strong>, then <strong>Ada</strong>.'
+  );
+
+  await init({ fallbackLocale: 'en', ignoreTag: true });
 });

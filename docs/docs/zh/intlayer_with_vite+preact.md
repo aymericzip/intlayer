@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Preact i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Preact 应用中配置 Intlayer：按组件的类型化内容、语言切换器、本地化路由和小巧的包体积。"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "说明 `importMode: 'dynamic'` 所需的根级 `<Suspense>`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
@@ -491,6 +494,24 @@ export default App;
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 - [提取命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
+
+使用 [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 时，组件会在首次渲染前等待其字典。请在应用根部添加 `<Suspense>`，并置于所有调用 `useIntlayer` 的组件之上。否则这些组件可能无法渲染：
+
+```tsx fileName="src/app.tsx"
+import type { FunctionalComponent } from "preact";
+import { Suspense } from "preact/compat";
+import { IntlayerProvider } from "preact-intlayer";
+
+const App: FunctionalComponent = () => (
+  <IntlayerProvider>
+    <Suspense fallback={null}>
+      <AppContent />
+    </Suspense>
+  </IntlayerProvider>
+);
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
 
 </Step>
 <Step number={7} title="更改您的内容语言" isOptional={true}>

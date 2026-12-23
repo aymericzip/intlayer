@@ -9,6 +9,7 @@ import {
   x,
 } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
+import { hasDeclarationExtension } from '@intlayer/config/utils';
 import {
   loadContentDeclarations,
   prepareIntlayer,
@@ -130,7 +131,11 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
         .filter(({ location }) => location !== 'remote')
         .map(({ filePath }) => filePath)
         // Message files hold no metadata
-        .filter((filePath) => filePath?.includes('.content.')) as string[]
+        .filter(
+          (filePath): filePath is string =>
+            filePath !== undefined &&
+            hasDeclarationExtension(filePath, configuration.content?.rules)
+        )
     ),
   ];
   const sourceDictionaries = await loadContentDeclarations(

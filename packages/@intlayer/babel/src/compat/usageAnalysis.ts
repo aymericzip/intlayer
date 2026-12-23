@@ -14,9 +14,11 @@ import {
 } from '../staticAstReaders';
 import {
   DEFAULT_COMPAT_NAMESPACE,
+  findTranslationFunctionBinding,
   resolveKeyPrefixForAnalysis,
   resolveNamespaceForAnalysis,
 } from './namespaceResolution';
+import { createRegistryReadRecorder } from './registryUsage';
 
 /**
  * Analyses how the translation function produced by a compat namespace caller
@@ -235,40 +237,11 @@ export const analyzeNamespaceCallerUsage = (
   }
 
   // 4. Locate the `t` function binding.
-  let translationBinding: ReturnType<NodePath['scope']['getBinding']> | null =
-    null;
-
-  if (callerConfig.translationFunction === 'destructured-t') {
-    // const { t } = useTranslation('ns')
-    const parentNode = callExpressionPath.parent;
-    if (
-      babelTypes.isVariableDeclarator(parentNode) &&
-      babelTypes.isObjectPattern(parentNode.id)
-    ) {
-      for (const property of parentNode.id.properties) {
-        if (
-          babelTypes.isObjectProperty(property) &&
-          babelTypes.isIdentifier(property.key) &&
-          property.key.name === 't' &&
-          babelTypes.isIdentifier(property.value)
-        ) {
-          translationBinding =
-            callExpressionPath.scope.getBinding(property.value.name) ?? null;
-        }
-      }
-    }
-  } else {
-    // const t = useTranslations('ns')  /  const t = await getTranslations('ns')
-    const resultPath = unwrapAwait(babelTypes, callExpressionPath);
-    const parentNode = resultPath.parent;
-    if (
-      babelTypes.isVariableDeclarator(parentNode) &&
-      babelTypes.isIdentifier(parentNode.id)
-    ) {
-      translationBinding =
-        callExpressionPath.scope.getBinding(parentNode.id.name) ?? null;
-    }
-  }
+  const translationBinding = findTranslationFunctionBinding(
+    babelTypes,
+    callExpressionPath,
+    callerConfig.translationFunction
+  );
 
   // Could not statically locate `t` (e.g. result stored whole, re-exported) →
   // conservatively keep all fields.
@@ -395,6 +368,11 @@ export type CompatUsageAnalyzer = {
    */
   hasMatchableCallers: () => boolean;
   /**
+   * Records the registry reads of a whole Vue / Svelte / Astro file, template
+   * included. Called once every import was noted.
+   */
+  scanSfcSource: (sfcSource: string) => void;
+  /**
    * Analyses one call site. Returns `true` when the call belonged to a compat
    * caller and was handled, `false` when the native path should look at it.
    */
@@ -433,12 +411,25 @@ export const createCompatUsageAnalyzer = (
   /** Module specifiers imported by the file, gating `requiresImport` callers. */
   const fileImportSources = new Set<string>();
 
+  const registryReadRecorder = createRegistryReadRecorder({
+    babelTypes,
+    pruneContext,
+    compatCallers,
+    sourceFilePath,
+  });
+
   const analyze = (
     callArguments: BabelTypes.CallExpression['arguments'],
     descriptor: CallerDescriptor,
     callExpressionPath?: NodePath<BabelTypes.CallExpression>,
     namespaceOverride?: string
-  ) =>
+  ) => {
+    registryReadRecorder.recordCall(
+      callArguments,
+      descriptor,
+      callExpressionPath,
+      namespaceOverride
+    );
     analyzeNamespaceCallerUsage(
       babelTypes,
       pruneContext,
@@ -449,6 +440,7 @@ export const createCompatUsageAnalyzer = (
       callExpressionPath,
       namespaceOverride
     );
+  };
 
   /**
    * Method-matched callers (`i18n.getFixedT(…)`, `intl.formatMessage(…)`) are
@@ -479,6 +471,9 @@ export const createCompatUsageAnalyzer = (
       );
       if (descriptor) callersByLocalName.set(localName, descriptor);
     },
+
+    scanSfcSource: (sfcSource) =>
+      registryReadRecorder.scanSfcSource(sfcSource, callersByLocalName),
 
     hasMatchableCallers: () =>
       callersByLocalName.size > 0 || getMethodCallers().length > 0,
@@ -546,7 +541,10 @@ export const createCompatUsageAnalyzer = (
           jsxOpeningElementPath.node,
           descriptor.jsxNamespaceAttribute
         );
-        if (!namespaceNode) return;
+        if (!namespaceNode) {
+          registryReadRecorder.recordJsxWithoutNamespace(descriptor, idNode);
+          return;
+        }
         namespaceOverride = namespaceNode.value;
       }
 

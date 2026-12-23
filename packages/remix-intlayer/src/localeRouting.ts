@@ -7,6 +7,7 @@ import {
   getRewriteRules,
   isProxyStorageLocaleEnabled,
   localeDetector,
+  normalizeBasePath,
   resolveLocalizedPath,
   resolveProxyMode,
 } from '@intlayer/core/localization';
@@ -126,7 +127,7 @@ export const createLocaleRouting = (
     options;
   const { locales, defaultLocale } = configuration.internationalization;
   const {
-    basePath = '',
+    basePath,
     mode = ROUTING_MODE,
     rewrite,
     domains,
@@ -143,9 +144,7 @@ export const createLocaleRouting = (
   const noPrefix = mode === 'no-prefix' || isSearchParamsMode;
   const prefixDefault = mode === 'prefix-all';
   const rewriteRules = getRewriteRules(rewrite, 'url');
-  const normalizedBasePath = trimTrailingSlash(
-    basePath && !basePath.startsWith('/') ? `/${basePath}` : basePath
-  );
+  const normalizedBasePath = normalizeBasePath(basePath);
 
   const isSupportedLocale = (value: string | undefined): value is Locale =>
     value !== undefined && locales.includes(value as Locale);
@@ -215,8 +214,9 @@ export const createLocaleRouting = (
   };
 
   /**
-   * Public path of an application path for a locale: base path, then the
-   * locale prefix when the routing mode shows one for that locale.
+   * Public URL of an application path for a locale: base path, then the
+   * locale prefix when the routing mode shows one for that locale. The path is
+   * percent-encoded; `search` is appended as is, being encoded already.
    */
   const toPublicPath = (
     locale: Locale,
@@ -228,14 +228,15 @@ export const createLocaleRouting = (
       ? `/${locale}${path === '/' ? '' : path}`
       : path;
 
-    return `${normalizedBasePath}${trimTrailingSlash(prefixedPath)}${withLocaleSearch(search, locale)}`;
+    return `${encodeURI(`${normalizedBasePath}${trimTrailingSlash(prefixedPath)}`)}${withLocaleSearch(search, locale)}`;
   };
 
   /**
-   * Internal path handed to the router: base path plus the canonical path.
+   * Internal URL handed to the router: base path plus the canonical path,
+   * percent-encoded, then `search`, which is encoded already.
    */
   const toInternalPath = (path: string, search: string): string =>
-    `${normalizedBasePath}${path}${search}`;
+    `${encodeURI(`${normalizedBasePath}${path}`)}${search}`;
 
   const rewriteTo = (
     path: string,
@@ -243,31 +244,25 @@ export const createLocaleRouting = (
     locale?: Locale
   ): LocaleRoutingAction => ({
     kind: 'rewrite',
-    path: encodeURI(toInternalPath(path, search)),
+    path: toInternalPath(path, search),
     locale,
   });
 
   /**
-   * Same-origin redirect. A target equal to the request itself is served in
-   * place instead, so a configuration mismatch can never loop.
+   * Same-origin redirect to an encoded `location`. A target equal to the
+   * request itself is served in place instead, so a configuration mismatch can
+   * never loop.
    */
   const redirectTo = (
     location: string,
     current: string,
     persistLocale?: Locale
   ): LocaleRoutingAction => {
-    const encodedLocation = encodeURI(location);
-
-    if (encodedLocation === current) return PASS;
+    if (location === current) return PASS;
 
     return persistLocale
-      ? {
-          kind: 'redirect',
-          location: encodedLocation,
-          status: 302,
-          persistLocale,
-        }
-      : { kind: 'redirect', location: encodedLocation, status: 302 };
+      ? { kind: 'redirect', location, status: 302, persistLocale }
+      : { kind: 'redirect', location, status: 302 };
   };
 
   /**
@@ -307,7 +302,7 @@ export const createLocaleRouting = (
       return searchLocale === locale
         ? rewriteTo(canonicalPath, url.search, locale)
         : redirectTo(
-            `${normalizedBasePath}${pathname}${withLocaleSearch(url.search, locale)}`,
+            `${encodeURI(`${normalizedBasePath}${pathname}`)}${withLocaleSearch(url.search, locale)}`,
             current
           );
     }
@@ -425,7 +420,7 @@ export const createLocaleRouting = (
     if (localeDomain && getDomainHostname(localeDomain) !== url.hostname) {
       return {
         kind: 'redirect',
-        location: `${getDomainOrigin(localeDomain)}${encodeURI(stripLocalePrefix(pathname, pathLocale))}${url.search}`,
+        location: `${getDomainOrigin(localeDomain)}${encodeURI(`${normalizedBasePath}${stripLocalePrefix(pathname, pathLocale)}`)}${url.search}`,
         status: 301,
       };
     }

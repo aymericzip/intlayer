@@ -1,8 +1,10 @@
 import {
   type CookieBuildAttributes,
+  setLocaleInStorageClient,
   setLocaleInStorageServer,
 } from '@intlayer/core/utils';
 import type { Locale } from '@intlayer/types/allLocales';
+import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { SetCookie } from 'remix/headers';
 
 /**
@@ -48,35 +50,71 @@ export const writeLocaleHeaders = (
   });
 
 /**
- * Returns the response with the locale headers set. A response whose headers
- * are immutable (`Response.redirect`, `Response.error`) is re-created.
+ * Returns the response with `headers` added: `set-cookie` values are
+ * appended, the other headers replace their current value. A response whose
+ * headers are immutable (`Response.redirect`, `Response.error`) is re-created.
  */
-export const withLocaleHeaders = (
+export const withResponseHeaders = (
   response: Response,
-  locale: Locale
+  headers: Headers
 ): Response => {
-  // Written apart first: `setLocaleInStorageServer` swallows setter errors,
-  // so an immutable target has to be detected on the copy.
-  const localeHeaders = new Headers();
-  writeLocaleHeaders(localeHeaders, locale);
+  const setCookies = headers.getSetCookie();
+  const otherHeaders = [...headers].filter(
+    ([name]) => name.toLowerCase() !== 'set-cookie'
+  );
+
+  if (setCookies.length === 0 && otherHeaders.length === 0) return response;
+
+  const applyHeaders = (target: Headers): void => {
+    for (const [name, value] of otherHeaders) target.set(name, value);
+    for (const cookie of setCookies) target.append('set-cookie', cookie);
+  };
 
   try {
-    for (const [name, value] of localeHeaders) {
-      response.headers.set(name, value);
-    }
+    applyHeaders(response.headers);
 
     return response;
   } catch {
-    const headers = new Headers(response.headers);
-
-    for (const [name, value] of localeHeaders) {
-      headers.set(name, value);
-    }
+    const copiedHeaders = new Headers(response.headers);
+    applyHeaders(copiedHeaders);
 
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
-      headers,
+      headers: copiedHeaders,
     });
   }
+};
+
+/**
+ * Locale cookies of `routing.storage`, serialized for `document.cookie`.
+ *
+ * A Remix locale switcher is a link: the server renders the target in the
+ * locale of its URL, but `/` (default locale, `prefix-no-default`) is
+ * redirected to the locale of the cookie. Give these strings to the client
+ * entry of the switcher, which assigns them before navigating, as `setLocale`
+ * of `react-intlayer` does.
+ *
+ * @param locale - Locale to store.
+ * @returns One `document.cookie` value per configured cookie.
+ *
+ * @example
+ * ```tsx
+ * // Server component
+ * <LocaleLink href="/" cookies={serializeLocaleCookies('en')} />
+ *
+ * // Client entry
+ * on('click', () => {
+ *   for (const cookie of handle.props.cookies) document.cookie = cookie;
+ * });
+ * ```
+ */
+export const serializeLocaleCookies = (locale: LocalesValues): string[] => {
+  const cookies: string[] = [];
+
+  setLocaleInStorageClient(locale, {
+    setCookieString: (_name, cookie) => cookies.push(cookie),
+  });
+
+  return cookies;
 };

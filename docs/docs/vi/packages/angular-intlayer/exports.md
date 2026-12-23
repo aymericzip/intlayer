@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-22
 priority: 5
 title: Tài liệu gói angular-intlayer
 description: Tích hợp dành cho Angular của Intlayer, cung cấp providers và services cho các ứng dụng Angular.
@@ -15,6 +15,9 @@ slugs:
   - angular-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Add useTrustedHTML, provideIntlayerHTMLComponents and provideIntlayerMarkdownComponents"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Đã thêm tiện ích usePathname"
@@ -60,6 +63,22 @@ import "angular-intlayer";
 | `usePathname`          | Trả về đường dẫn hiện tại dưới dạng `Signal<string>` với phần ngôn ngữ đã bị loại bỏ. Phản hồi với `popstate` thông qua `DestroyRef`. | [usePathname](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/angular-intlayer/usePathname.md) |
 | `useIntl`              | Trả về đối tượng Intl cho locale hiện tại.                                                                                            | -                                                                                                                     |
 | `useLoadDynamic`       | Hook để tải các từ điển động.                                                                                                         | -                                                                                                                     |
+
+### HTML và Markdown
+
+```tsx
+import {
+  provideIntlayerHTMLComponents,
+  provideIntlayerMarkdownComponents,
+  useTrustedHTML,
+} from "angular-intlayer/html";
+```
+
+| Chức năng                           | Mô tả                                                                                                   | Tài liệu liên quan                                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `useTrustedHTML`                    | Trả về một hàm render node `html()` hoặc `md()` cho `[innerHTML]`. Mọi giá trị khác trả về dạng string. | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerHTMLComponents`     | Đăng ký component cho các thẻ tùy chỉnh của node `html()`.                                              | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/angular-intlayer/useTrustedHTML.md) |
+| `provideIntlayerMarkdownComponents` | Đăng ký component cho các thẻ tùy chỉnh của node `md()`.                                                | [useTrustedHTML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/angular-intlayer/useTrustedHTML.md) |
 
 ### Thành phần
 

@@ -173,6 +173,12 @@ pub struct PluginConfig {
     #[serde(rename = "replaceDictionaryEntry")]
     pub replace_dictionary_entry: Option<bool>,
 
+    /// Dictionaries the entry file keeps when `replaceDictionaryEntry` is off,
+    /// because compat calls the plugin cannot rewrite still read them from the
+    /// registry. `None` leaves the entry whole.
+    #[serde(rename = "registryDictionaryKeys")]
+    pub registry_dictionary_keys: Option<Vec<String>>,
+
     /// Keys of the dictionaries that reference other dictionaries through `nest()`.
     ///
     /// For those, the injected static import points at the generated companion

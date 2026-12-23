@@ -4,7 +4,7 @@ import type {
   DictionaryVariantValue,
 } from '@intlayer/types/dictionary';
 import type { RenameId } from '@utils/mongoDB/types';
-import type { Document, Model, ObjectIdToString, Types } from 'mongoose';
+import type { Document, ObjectIdToString, Types } from 'mongoose';
 import type { Project } from './project.types';
 import type { User } from './user.types';
 
@@ -79,7 +79,6 @@ export type VersionedContentEl = {
   content: ContentNode;
 };
 
-export type ContentVersion = string;
 export type VersionedContent = Map<string, VersionedContentEl>;
 
 export type DictionaryData = DictionaryQualifiers &
@@ -120,5 +119,4 @@ export type DictionaryAPI = ObjectIdToString<
 >;
 
 export type DictionarySchema = RenameId<Dictionary>;
-export type DictionaryModelType = Model<Dictionary>;
 export type DictionaryDocument = Document<unknown, {}, Dictionary> & Dictionary;

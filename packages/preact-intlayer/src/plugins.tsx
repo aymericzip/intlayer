@@ -1,29 +1,17 @@
-import { editor, internationalization } from '@intlayer/config/built';
+import { editor } from '@intlayer/config/built';
 import {
-  conditionPlugin,
+  createInsertionPlugin,
+  createPluginsGetter,
   type DeepTransformContent as DeepTransformContentCore,
-  enumerationPlugin,
   fallbackPlugin,
-  filePlugin,
-  genderPlugin,
   type IInterpreterPluginState as IInterpreterPluginStateCore,
-  isInterpolableWrapperNode,
+  type InsertValues,
   type MergedTextFields,
-  nestedPlugin,
   type Plugins,
-  pluralPlugin,
-  resolveInsertedSelector,
-  resolveInterpreterLocale,
-  selectPlugin,
-  transformInterpolableNode,
-  translationPlugin,
+  splitInsertionTemplate,
 } from '@intlayer/core/interpreter';
 import { getMarkdownMetadata } from '@intlayer/core/markdown';
-import type {
-  HTMLContent,
-  InsertionContent,
-  MarkdownContent,
-} from '@intlayer/core/transpiler';
+import type { HTMLContent, MarkdownContent } from '@intlayer/core/transpiler';
 import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
@@ -33,33 +21,17 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { Fragment, type FunctionComponent, h, type VNode } from 'preact';
-import { lazy } from 'preact/compat';
+import { type ComponentChildren, Fragment, h, type VNode } from 'preact';
 import { reportExposure } from './analytics/exposureSink';
 import { ContentSelector } from './editor/ContentSelector';
 import type { HTMLComponents } from './html/types';
 import { type IntlayerNode, renderIntlayerNode } from './IntlayerNode';
 import { renderPreactElement } from './preactElement/renderPreactElement';
-
-const markdownRendererModulePromise =
-  process.env.INTLAYER_NODE_TYPE_MARKDOWN !== 'false'
-    ? import('./markdown/MarkdownRendererPlugin').then((m) => ({
-        MarkdownRendererPlugin: m.MarkdownRendererPlugin,
-        MarkdownMetadataRenderer: m.MarkdownMetadataRenderer,
-      }))
-    : null;
-
-const htmlRendererModulePromise =
-  process.env.INTLAYER_NODE_TYPE_HTML !== 'false'
-    ? import('./html/HTMLRenderer').then((m) => m.HTMLRenderer)
-    : null;
-
-// These preloads are read later by `useLoadDynamic`, so the rejection must stay
-// on the promise: a `.catch()` chained into it would resolve with `undefined`
-// and be mistaken for a loaded module. Handle it on the side instead, so an
-// aborted chunk load never escapes as an unhandled rejection.
-markdownRendererModulePromise?.catch(() => {});
-htmlRendererModulePromise?.catch(() => {});
+import {
+  HTMLSuspenseRenderer,
+  MarkdownMetadataSuspenseRenderer,
+  MarkdownSuspenseRenderer,
+} from './renderers';
 
 /** ---------------------------------------------
  * INTLAYER NODE PLUGIN
@@ -196,69 +168,22 @@ export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
   : never;
 
 /**
- * Check if a value is a Preact VNode
+ * Joins the values to the template, as a fragment when one is a VNode
  */
-const isVNode = (value: any): value is VNode => {
-  return (
-    value !== null &&
-    value !== undefined &&
-    typeof value !== 'string' &&
-    typeof value !== 'number' &&
-    typeof value !== 'boolean'
+const joinInsertion: InsertValues = (template, values) => {
+  const { isSimple, parts } = splitInsertionTemplate<ComponentChildren>(
+    template,
+    values
   );
-};
 
-/**
- * Split insertion string and join with Preact VNodes
- */
-const splitAndJoinInsertion = (
-  template: string,
-  values: Record<string, string | number | VNode>
-): VNode => {
-  // Check if any value is a VNode
-  const hasVNode = Object.values(values).some(isVNode);
+  if (isSimple) return parts;
 
-  if (!hasVNode) {
-    // Simple string replacement
-    return template.replace(/\{\{\s*(.*?)\s*\}\}/g, (_, key) => {
-      const trimmedKey = key.trim();
-      return (values[trimmedKey] ?? '').toString();
-    }) as any;
-  }
-
-  // Split the template by placeholders while keeping the structure
-  const parts: (string | VNode)[] = [];
-  let lastIndex = 0;
-  const regex = /\{\{\s*(.*?)\s*\}\}/g;
-  let match: RegExpExecArray | null = regex.exec(template);
-
-  while (match !== null) {
-    // Add text before the placeholder
-    if (match.index > lastIndex) {
-      parts.push(template.substring(lastIndex, match.index));
-    }
-
-    // Add the replaced value
-    const key = match[1]?.trim();
-    const value = key && values[key];
-    if (value !== undefined && value !== null) {
-      parts.push(typeof value === 'number' ? String(value) : value);
-    }
-
-    lastIndex = match.index + match[0].length;
-    match = regex.exec(template);
-  }
-
-  // Add remaining text
-  if (lastIndex < template.length) {
-    parts.push(template.substring(lastIndex));
-  }
-
-  // Return as Fragment
   return h(
     Fragment,
     null,
-    ...parts.map((part, index) => h(Fragment, { key: index }, part))
+    ...(parts as ComponentChildren[]).map((part, index) =>
+      h(Fragment, { key: index }, part)
+    )
   );
 };
 
@@ -266,79 +191,7 @@ const splitAndJoinInsertion = (
 export const insertionPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_INSERTION === 'false'
     ? fallbackPlugin
-    : {
-        id: 'insertion-plugin',
-        canHandle: (node) =>
-          typeof node === 'object' && node?.nodeType === NodeTypes.INSERTION,
-        transform: (node: InsertionContent, props, deepTransformNode) => {
-          const newKeyPath: KeyPath[] = [
-            ...props.keyPath,
-            {
-              type: NodeTypes.INSERTION,
-            },
-          ];
-
-          const children = node[NodeTypes.INSERTION];
-
-          /** Insertion string plugin. Replaces string node with a component that render the insertion. */
-          const insertionStringPlugin: Plugins = {
-            id: 'insertion-string-plugin',
-            canHandle: (node) =>
-              typeof node === 'string' || isInterpolableWrapperNode(node),
-            transform: (node, subProps, deepTransformNode) => {
-              // `html()`/`markdown()` nodes carry their `{{ … }}` placeholders
-              // inside a raw string. Interpolate into that string, then re-run
-              // the transform so the html/markdown renderer applies afterwards.
-              // VNodes cannot be injected into a raw markup string, so string
-              // interpolation (not `splitAndJoinInsertion`) is used here.
-              if (isInterpolableWrapperNode(node)) {
-                return (values: {
-                  [K in InsertionContent['fields'][number]]: string | number;
-                }) =>
-                  transformInterpolableNode(
-                    node,
-                    values,
-                    subProps,
-                    props.plugins,
-                    deepTransformNode
-                  );
-              }
-
-              const transformedResult = deepTransformNode(node, {
-                ...subProps,
-                children: node,
-                plugins: (props.plugins ?? ([] as Plugins[])).filter(
-                  (plugin) => plugin.id !== 'intlayer-node-plugin'
-                ),
-              });
-
-              return (values: {
-                [K in InsertionContent['fields'][number]]:
-                  | string
-                  | number
-                  | VNode;
-              }) => {
-                const result = splitAndJoinInsertion(transformedResult, values);
-
-                return deepTransformNode(result, {
-                  ...subProps,
-                  plugins: props.plugins,
-                  children: result as any,
-                });
-              };
-            },
-          };
-
-          const result = deepTransformNode(children, {
-            ...props,
-            children,
-            keyPath: newKeyPath,
-            plugins: [insertionStringPlugin, ...(props.plugins ?? [])],
-          });
-
-          return resolveInsertedSelector(children, result);
-        },
-      };
+    : /* @__PURE__ */ createInsertionPlugin(joinInsertion);
 
 /**
  * MARKDOWN PLUGIN
@@ -353,28 +206,6 @@ export type MarkdownStringCond<T> = T extends string
       }
     >
   : never;
-
-/**
- * Code-split renderers are loaded with `lazy` rather than a hand-rolled
- * suspender. A node that suspended on the hand-rolled one never recovered once
- * the chunk landed, so every markdown node present on the first paint stayed
- * blank forever; `lazy` implements the suspend/retry handshake correctly.
- */
-const MarkdownSuspenseRenderer = lazy(() =>
-  markdownRendererModulePromise!.then((modules) => ({
-    default: modules.MarkdownRendererPlugin as FunctionComponent<
-      Record<string, any>
-    >,
-  }))
-);
-
-const MarkdownMetadataSuspenseRenderer = lazy(() =>
-  markdownRendererModulePromise!.then((modules) => ({
-    default: modules.MarkdownMetadataRenderer as FunctionComponent<
-      Record<string, any>
-    >,
-  }))
-);
 
 /** Markdown string plugin. Replaces string node with a component that render the markdown. */
 export const markdownStringPlugin: Plugins =
@@ -470,14 +301,17 @@ export const markdownStringPlugin: Plugins =
 
 export type MarkdownCond<T> = T extends {
   nodeType: NodeType | string;
-  [NodeTypes.MARKDOWN]: infer _M;
-  metadata?: infer U;
+  [NodeTypes.MARKDOWN]: infer M;
   tags?: infer U;
+  metadata?: infer V;
 }
-  ? {
-      use: (components?: HTMLComponents<'permissive', U>) => VNode;
-      metadata: DeepTransformContent<U>;
-    }
+  ? IntlayerNode<
+      M,
+      {
+        use: (components?: HTMLComponents<'permissive', U>) => VNode;
+        metadata: DeepTransformContent<V>;
+      }
+    >
   : never;
 
 export const markdownPlugin: Plugins =
@@ -515,16 +349,13 @@ export type HTMLPluginCond<T> = T extends {
   [NodeTypes.HTML]: infer I;
   tags?: infer U;
 }
-  ? {
-      use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<I>;
-    }
+  ? IntlayerNode<
+      I,
+      {
+        use: (components?: HTMLComponents<'permissive', U>) => IntlayerNode<I>;
+      }
+    >
   : never;
-
-const HTMLSuspenseRenderer = lazy(() =>
-  htmlRendererModulePromise!.then((HTMLRenderer) => ({
-    default: HTMLRenderer as FunctionComponent<Record<string, any>>,
-  }))
-);
 
 /** HTML plugin. Replaces node with a function that takes components => VNode. */
 export const htmlPlugin: Plugins =
@@ -604,48 +435,11 @@ export type DeepTransformContent<
   L extends LocalesValues = DeclaredLocales,
 > = DeepTransformContentCore<T, IInterpreterPluginState, L>;
 
-const pluginsCache = new Map<string, Plugins[]>();
-
 /**
  * Get the plugins array for Preact content transformation.
  * This function is used by both getIntlayer and getDictionary to ensure consistent plugin configuration.
  */
-export const getPlugins = (
-  locale?: LocalesValues,
-  fallback: boolean = true
-): Plugins[] => {
-  const currentLocale = resolveInterpreterLocale(locale);
-  const cacheKey = `${currentLocale}_${fallback}`;
-
-  if (pluginsCache.has(cacheKey)) {
-    return pluginsCache.get(cacheKey)!;
-  }
-
-  const plugins = [
-    // First: most nodes are plain strings, which every other plugin rejects
-    intlayerNodePlugins,
-    translationPlugin(
-      currentLocale,
-      fallback ? internationalization.defaultLocale : undefined
-    ),
-    enumerationPlugin,
-    pluralPlugin(currentLocale),
-    conditionPlugin,
-    nestedPlugin(currentLocale),
-    filePlugin,
-    genderPlugin,
-    selectPlugin,
-    // Always include: handle plain strings/numbers and React elements
-    preactNodePlugins,
-    insertionPlugin,
-    markdownPlugin,
-    htmlPlugin,
-  ] as Plugins[];
-
-  // Plugins disabled at build time never match: skip them on every node
-  const enabledPlugins = plugins.filter((plugin) => plugin !== fallbackPlugin);
-
-  pluginsCache.set(cacheKey, enabledPlugins);
-
-  return enabledPlugins;
-};
+export const getPlugins = /* @__PURE__ */ createPluginsGetter(
+  intlayerNodePlugins,
+  [preactNodePlugins, insertionPlugin, markdownPlugin, htmlPlugin]
+);

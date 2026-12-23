@@ -103,8 +103,11 @@ export type IntlayerProjectConfig = {
     unmergedDictionariesDir: string;
   };
   /** Directories the code lives in, the project root first. */
-  content?: { codeDirectories?: string[] };
+  content?: { codeDirectories?: string[]; rules?: readonly unknown[] };
 };
+
+/** Lifetime of the cached project scan, in milliseconds. */
+export const DEFAULT_CACHE_TTL_MS = 30_000;
 
 /** A field path read from one dictionary, as the analyser reports it. */
 type DictionaryFieldRead = {
@@ -343,6 +346,50 @@ export const getProjectConfiguration = (
   return configuration;
 };
 
+/** The part of `@intlayer/config/utils` read from the linted project. */
+type ConfigUtils = {
+  getDeclarationExtensions?: (rules?: readonly unknown[]) => string[];
+};
+
+/**
+ * Extensions of the content declarations of a project: `.content.ts`, or the
+ * ones its content rules set. The default ones with an older Intlayer.
+ */
+const getProjectDeclarationExtensions = (
+  configuration: IntlayerProjectConfig
+): string[] =>
+  requireFromProject<ConfigUtils>(
+    '@intlayer/config/utils',
+    configuration.system.baseDir
+  )?.getDeclarationExtensions?.(configuration.content?.rules) ??
+  FILE_EXTENSIONS;
+
+/** A name with a suffix before its extension: `hero.i18n.ts`. */
+const SUFFIXED_FILE_EXPRESSION = /[^/\\]\.[A-Za-z][\w-]*\.\w+$/;
+
+/**
+ * True for a content declaration file of the project. Its configuration is
+ * only loaded for a file whose name may be the one of a declaration.
+ *
+ * @param filename - Absolute path of the linted file.
+ * @param baseDir - Project root, normally ESLint's working directory.
+ * @param cacheTtlMs - Lifetime of the cached configuration.
+ */
+export const isContentDeclarationFile = (
+  filename: string,
+  baseDir: string,
+  cacheTtlMs: number = DEFAULT_CACHE_TTL_MS
+): boolean => {
+  if (!SUFFIXED_FILE_EXPRESSION.test(filename)) return false;
+
+  const configuration = getProjectConfiguration(baseDir, cacheTtlMs);
+  const extensions = configuration
+    ? getProjectDeclarationExtensions(configuration)
+    : FILE_EXTENSIONS;
+
+  return extensions.some((extension) => filename.endsWith(extension));
+};
+
 // ── Scanning ─────────────────────────────────────────────────────────────────
 
 /** The glob patterns and roots one project scan walks. */
@@ -365,9 +412,9 @@ type ScanTargets = {
 const getScanTargets = (configuration: IntlayerProjectConfig): ScanTargets => {
   const allPatterns = configuration.build.traversePattern ?? [];
 
-  const contentFilePatterns = FILE_EXTENSIONS.map(
-    (extension) => `**/*${extension}`
-  );
+  const contentFilePatterns = getProjectDeclarationExtensions(
+    configuration
+  ).map((extension) => `**/*${extension}`);
 
   const roots = [
     configuration.system.baseDir,

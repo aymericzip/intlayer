@@ -1,6 +1,7 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
 import { readDictionaryFlagVariant } from '@intlayer/core/flags';
 import { readForRender } from '@intlayer/core/live';
+import type { MaybeGetter } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -12,6 +13,7 @@ import type {
 import { derived, type Readable } from 'svelte/store';
 import type { DeepTransformContent } from '../plugins';
 import { readIntlayer } from '../readIntlayer';
+import { toCallArgumentStore } from './callArgumentStore';
 import {
   createFlagVariantVersionStore,
   FLAG_HYDRATION_VERSION,
@@ -29,6 +31,9 @@ import { createLiveVersionStore } from './liveVersionStore';
  * - `{ item: 2 }` — collection item (omit `item` to get every item as array)
  * - `{ variant: 'black-friday' }` — named variant (omit for the `default` one)
  * - `locale` composes with any selector and overrides the context locale
+ *
+ * Pass a function to follow component state: `() => ({ variant })` runs in a
+ * rune-tracked scope, so the content updates when `variant` changes.
  *
  * @param key - The unique key of the dictionary to retrieve.
  * @param localeOrSelector - Optional locale or selector.
@@ -50,7 +55,7 @@ export const useIntlayer = <
   const A extends LocalesValues | DictionarySelectorForKey<T> = DeclaredLocales,
 >(
   key: T,
-  localeOrSelector?: A
+  localeOrSelector?: MaybeGetter<A>
 ): Readable<
   DeepTransformContent<DictionaryRegistryResult<T, A>, ExtractSelectorLocale<A>>
 > => {
@@ -62,8 +67,9 @@ export const useIntlayer = <
       intlayerStore,
       createLiveVersionStore(key as string),
       createFlagVariantVersionStore(key as string),
+      toCallArgumentStore(localeOrSelector),
     ],
-    ([$store, $liveVersion, $flagVersion]) =>
+    ([$store, $liveVersion, $flagVersion, $callArgument]) =>
       readForRender(() => {
         const contextLocale = context?.locale ?? $store.locale;
 
@@ -72,7 +78,7 @@ export const useIntlayer = <
           return readIntlayer(
             key,
             resolveDictionaryArgument({
-              localeOrSelector,
+              localeOrSelector: $callArgument,
               contextLocale,
               contextVariant: context?.variant,
               // Variant chosen by the feature flag driving it, if any
@@ -89,7 +95,7 @@ export const useIntlayer = <
           );
         }
 
-        return readIntlayer(key, (localeOrSelector ?? contextLocale) as A);
+        return readIntlayer(key, ($callArgument ?? contextLocale) as A);
       }, $liveVersion)
   );
 };

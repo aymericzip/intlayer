@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export type UncontrolledEditorValue = {
+type UncontrolledEditorValue = {
   /** Changes when the value was replaced from outside the editor. */
   revision: number;
   /** Reports a value typed in the editor. */

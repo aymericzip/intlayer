@@ -74,11 +74,11 @@ const app = new Elysia().use(intlayer()).get("/", () =>
 | الخاصية           | النوع                  | الوصف                                                                             |
 | ----------------- | ---------------------- | --------------------------------------------------------------------------------- |
 | `locale`          | `Locale`               | الـ locale المستخدم لهذا الطلب، مع أولوية `locale_storage` على `locale_detected`. |
-| `locale_storage`  | `Locale` (اختياري)     | الـ locale الذي طلبه العميل صراحةً عبر كوكي أو هيدر.                              |
+| `locale_storage`  | `Locale` (اختياري)     | الـ locale الذي طلبه العميل صراحةً عبر كوكي أو هيدر.                               |
 | `locale_detected` | `Locale`               | الـ locale المتفاوض عليه من رؤوس الطلب.                                           |
-| `defaultLocale`   | `Locale`               | الـ locale المُعد كخيار احتياطي في `intlayer.config.ts`.                          |
+| `defaultLocale`   | `Locale`               | الـ locale المُعد كخيار احتياطي في `intlayer.config.ts`.                           |
 | `t`               | `TranslateFunction`    | دالة ترجمة.                                                                       |
-| `getIntlayer`     | `typeof getIntlayer`   | دالة لاسترجاع القواميس عبر المفتاح.                                               |
+| `getIntlayer`     | `typeof getIntlayer`   | دالة لاسترجاع القواميس عبر المفتاح.                                                |
 | `getDictionary`   | `typeof getDictionary` | دالة لمعالجة كائنات القواميس.                                                     |
 
 عند استدعاء الدوال المساعدة المستقلة خارج طلب يعالجه المكوّن، تعود إلى الـ locale الافتراضي المُعد.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-21
+updatedAt: 2026-12-22
 priority: 9
 title: "SvelteKit i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-SvelteKit: ניתוב שפות באמצעות hooks, תוכן מתורגם בפונקציות load וברכיבים, hreflang ומפת אתר."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "הרצת פרוקסי השפה ב-`hooks.server.ts` עם `createIntlayerWebProxyHandler` ועדכון המדריך ל-SvelteKit 3"
   - version: 10.0.0
     date: 2026-12-19
     changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
@@ -136,7 +139,6 @@ Intlayer מותאם לפעול בצורה מושלמת עם SvelteKit על יד�
 │   ├── app.html
 │   ├── hooks.server.ts
 │   ├── lib
-│   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
 │   ├── params.ts                 # SvelteKit 2: params/locale.ts
@@ -161,7 +163,6 @@ Intlayer מותאם לפעול בצורה מושלמת עם SvelteKit על יד�
 ├── static
 │   ├── favicon.svg
 │   └── robots.txt
-├── svelte.config.js
 ├── tsconfig.json
 └── vite.config.ts
 ```
@@ -258,14 +259,20 @@ export default config;
 עדכן את `vite.config.ts` שלך כדי לכלול את תוסף Intlayer. תוסף זה מטפל בטרנספילציה של קובצי התוכן שלך.
 
 ```typescript fileName="vite.config.ts"
+import adapter from "@sveltejs/adapter-node";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
 export default defineConfig({
-  plugins: [intlayer(), sveltekit()], // הסדר חשוב, יש למקם את Intlayer לפני SvelteKit
+  plugins: [
+    intlayer(), // הסדר חשוב, יש למקם את Intlayer לפני SvelteKit
+    sveltekit({ adapter: adapter() }), // SvelteKit 3: האפשרויות של svelte.config.js
+  ],
 });
 ```
+
+> SvelteKit 3 קורא את האפשרויות שלו (`adapter`, `prerender`…) מתוך `sveltekit({...})` ודוחה קובץ `svelte.config.js`, ו-`tsconfig.json` מרחיב את `$app/tsconfig`. ב-SvelteKit 2, השאירו את האפשרויות ב-`svelte.config.js`, קראו ל-`sveltekit()` בלי ארגומנט והרחיבו את `./.svelte-kit/tsconfig.json`.
 
 </Step>
 <Step number={5} title="הצהרה על התוכן שלך">
@@ -326,8 +333,6 @@ export default heroContent;
 └─── src
     ├── app.d.ts                  # הגדרת טיפוס השפה (locale)
     ├── hooks.server.ts           # ניהול ניתוב שפות
-    ├── lib
-    │   └── getLocale.ts          # בדיקת השפה מהכותרת, עוגיות
     ├── params.ts                 # הגדרת פרמטר השפה (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # עטיפה בקבוצת נתיבים להגדרת השפה
@@ -344,95 +349,91 @@ export default heroContent;
 </Step>
 <Step number={8} title="טיפול בזיהוי שפה בצד השרת">
 
-ב-SvelteKit, השרת צריך לדעת את שפת המשתמש כדי לרנדר את התוכן הנכון במהלך SSR. אנו משתמשים ב-`hooks.server.ts` כדי לזהות את השפה מכתובת ה-URL או מהעוגיות.
+השרת צריך את השפה כדי לרנדר את התוכן הנכון במהלך SSR. הקידומת של ה-URL קובעת אותה: `/fr/about` מוצג בצרפתית, גם למבקרים וגם לסורקים. עבור URL בלי קידומת, הפרוקסי של Intlayer קורא את השפה השמורה (cookie) או את ה-header `Accept-Language` ומבצע הפניה, למשל מ-`/about` ל-`/fr/about` עבור מבקר דובר צרפתית.
 
-צור או שנה את `src/hooks.server.ts`:
+ה-plugin של Vite `intlayer()` מריץ את הפרוקסי הזה בשרת הפיתוח. בשרת הייצור, הריצו אותו ב-`src/hooks.server.ts` עם `createIntlayerWebProxyHandler`:
 
 ```typescript fileName="src/hooks.server.ts"
-import type { Handle } from "@sveltejs/kit";
-import { getLocalizedUrl } from "intlayer";
-import { getLocale } from "$lib/getLocale";
-
-export const handle: Handle = async ({ event, resolve }) => {
-  const detectedLocale = getLocale(event);
-
-  // בדיקה אם הנתיב הנוכחי כבר מתחיל בשפה (למשל /fr, /en)
-  const pathname = event.url.pathname;
-  const targetPathname = getLocalizedUrl(pathname, detectedLocale);
-
-  // אם אין שפה ב-URL (למשל המשתמש מבקר ב-"/"), הפנה אותו
-  if (targetPathname !== pathname) {
-    return new Response(undefined, {
-      headers: { Location: targetPathname },
-      status: 307, // הפניה זמנית
-    });
-  }
-
-  return resolve(event, {
-    transformPageChunk: ({ html }) => html.replace("%lang%", detectedLocale),
-  });
-};
-```
-
-לאחר מכן, צור פונקציית עזר לקבלת שפת המשתמש מאירוע הבקשה:
-
-```typescript fileName="src/lib/getLocale.ts"
+import { building, dev } from "$app/env";
+import * as builtConfiguration from "@intlayer/config/built";
+import type { Handle } from "@sveltejs/kit/hooks";
 import {
   defaultLocale,
-  getLocaleFromStorageServer,
-  localeDetector,
-  type Locale,
+  getHTMLTextDir,
+  getLocaleFromPath,
+  getLocaleLang,
 } from "intlayer";
-import type { RequestEvent } from "@sveltejs/kit";
+import { createIntlayerWebProxyHandler } from "vite-intlayer/web-proxy-handler";
 
-/**
- * קבלת שפת המשתמש מתוך אירוע הבקשה.
- * פונקציה זו משמשת ב-hook של `handle` ב-`src/hooks.server.ts`.
- *
- * תחילה היא מנסה לקבל את השפה מאחסון Intlayer (עוגיות או כותרות מותאמות אישית).
- * אם השפה לא נמצאה, היא נעזרת במשא ומתן של "Accept-Language" של הדפדפן.
- *
- * @param event - אירוע הבקשה מ-SvelteKit
- * @returns שפת המשתמש
- */
-export const getLocale = (event: RequestEvent): Locale => {
-  // ניסיון לקבל את השפה מאחסון Intlayer (עוגיות או כותרות)
-  const storedLocale = getLocaleFromStorageServer({
-    // גישה לעוגיות SvelteKit
-    getCookie: (name: string) => event.cookies.get(name) ?? null,
-    // גישה לכותרות SvelteKit
-    getHeader: (name: string) => event.request.headers.get(name) ?? null,
-  });
+type ProxyConfiguration = Parameters<
+  typeof createIntlayerWebProxyHandler
+>[0]["configuration"];
 
-  if (storedLocale) {
-    return storedLocale;
+const runIntlayerProxy = createIntlayerWebProxyHandler({
+  // התצורה הבנויה של הפרויקט (בלי סודות)
+  configuration: builtConfiguration as unknown as ProxyConfiguration,
+  isDevServer: dev,
+  // נקודות קצה של השרת לא מקבלות קידומת שפה
+  ignore: (request) => request.url?.startsWith("/api/"),
+});
+
+export const handle: Handle = async ({ event, resolve }) => {
+  let proxyHeaders = new Headers();
+
+  // עמוד שעבר רינדור מוקדם מרונדר פעם אחת לכל המבקרים: רק ה-URL שלו קובע את השפה
+  if (!building) {
+    const outcome = runIntlayerProxy({
+      url: event.url,
+      headers: event.request.headers,
+    });
+
+    // הפניית שפה, למשל "/about" → "/fr/about"
+    if (outcome.kind === "response") return outcome.response;
+    proxyHeaders = outcome.headers;
   }
 
-  // חזרה למשא ומתן "Accept-Language" של הדפדפן
-  const negotiatorHeaders: Record<string, string> = {};
+  // קידומת ה-URL גוברת: "/fr" מוצג בצרפתית, גם לסורק בלי cookie
+  const locale = getLocaleFromPath(event.url.pathname) ?? defaultLocale;
+  event.locals.locale = locale;
 
-  // המרת אובייקט Headers של SvelteKit ל-Record<string, string> פשוט
-  event.request.headers.forEach((value, key) => {
-    negotiatorHeaders[key] = value;
+  // <html lang dir> של src/app.html
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) =>
+      html
+        .replace("%lang%", getLocaleLang(locale))
+        .replace("%dir%", getHTMLTextDir(locale)),
   });
 
-  // בדיקת השפה מתוך כותרת ה-`Accept-Language`
-  const userFallbackLocale = localeDetector(negotiatorHeaders);
-
-  if (userFallbackLocale) {
-    return userFallbackLocale;
+  // Set-Cookie של השפה שהפרוקסי קבע
+  for (const [name, value] of proxyHeaders) {
+    response.headers.append(name, value);
   }
 
-  // החזרת שפת ברירת המחדל אם לא נמצאה התאמה
-  return defaultLocale;
+  return response;
 };
 ```
 
-> `getLocaleFromStorageServer` יבדוק את השפה מהכותרת או מהעוגייה בהתאם לתצורה שלך. עיין ב[תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) לפרטים נוספים.
+לאחר מכן הוסיפו את ה-placeholders `%lang%` ו-`%dir%` ל-`src/app.html`:
+
+```html fileName="src/app.html"
+<!doctype html>
+<html lang="%lang%" dir="%dir%">
+  <head>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
+```
+
+> הפרוקסי פועל לפי הסעיף `routing` בתצורה שלכם (מצב קידומת, שמירה ב-cookie או ב-header). ראו [תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
-> הפונקציה `localeDetector` תעבד את כותרת ה-`Accept-Language` ותחזיר את ההתאמה הטובה ביותר.
+> SvelteKit 2: ייבאו את `Handle` מ-`@sveltejs/kit`, ואת `building` ו-`dev` מ-`$app/environment`.
+
+> עם `adapter-node`, עמודים שעברו רינדור מוקדם מוגשים כקבצים סטטיים לפני ש-`handle` רץ: הפרוקסי חל רק על שאר ה-URLs.
 
 אם השפה אינה מוגדרת, ברצוננו להחזיר שגיאת 404. כדי להקל על כך, נוכל ליצור פונקציית `match` לבדיקה אם השפה תקינה:
 
@@ -441,11 +442,10 @@ export const getLocale = (event: RequestEvent): Locale => {
 
 ```ts fileName="src/params.ts"
 import { defineParams } from "@sveltejs/kit/params";
-import { locales, type Locale } from "intlayer";
+import { locales } from "intlayer";
 
 export const params = defineParams({
-  locale: (param) =>
-    locales.includes(param as Locale) ? (param as Locale) : undefined,
+  locale: (param) => locales.find((locale) => locale === param),
 });
 ```
 
@@ -497,29 +497,25 @@ export const match = (param: string): param is Locale =>
 לאחר מכן, צור דף ופריסה חדשים תחת הקבוצה `[[locale=locale]]`:
 
 ```ts fileName="src/routes/[[locale=locale]]/+layout.ts"
-import type { Load } from "@sveltejs/kit";
-import { defaultLocale, type Locale } from "intlayer";
+import { defaultLocale } from "intlayer";
+import type { LayoutLoad } from "./$types";
 
 export const prerender = true;
 
-// שימוש בטיפוס ה-Load הגנרי
-export const load: Load = ({ params }) => {
-  const locale: Locale = (params.locale as Locale) ?? defaultLocale;
-
-  return {
-    locale,
-  };
-};
+export const load: LayoutLoad = ({ params }) => ({
+  // "params.locale" היא שפה מוצהרת, שנבדקה על ידי src/params.ts
+  locale: params.locale ?? defaultLocale,
+});
 ```
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { untrack } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
-	import type { LayoutData } from './$types';
+	import type { LayoutProps } from './$types';
 
-	let { children, data }: { children: Snippet, data: LayoutData } = $props();
+	let { children, data }: LayoutProps = $props();
 
 	// אתחול Intlayer עם השפה מתוך הנתיב
 	const intlayer = setupIntlayer(untrack(() => data.locale));
@@ -600,6 +596,24 @@ export const prerender = true;
 </a>
 ```
 
+SvelteKit 3 הסיר את הכינוי `$lib`. כדי לייבא את הקומפוננטה, הצהירו על subpath import בשם `#lib` ב-`package.json` (SvelteKit 2: `$lib/components/LocalizedLink.svelte`):
+
+```json fileName="package.json"
+{
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
+```
+
+```svelte fileName="src/routes/[[locale=locale]]/Header.svelte"
+<script lang="ts">
+  import LocalizedLink from "#lib/components/LocalizedLink.svelte";
+</script>
+
+<LocalizedLink href="/about">אודות</LocalizedLink>
+```
+
 קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
 
 <Tabs group="localized-link">
@@ -667,7 +681,8 @@ export default defineConfig({
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
       const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
-      goto(localizedPath);
+      // שומר על מיקום הגלילה והפוקוס (SvelteKit 2: noScroll: true, keepFocus: true)
+      goto(localizedPath, { reset: false });
     },
   });
 </script>
@@ -697,7 +712,7 @@ export default defineConfig({
 </Step>
 <Step number={11} title="הוספת פרוקסי בצד השרת (Backend proxy)" isOptional={true}>
 
-כדי להוסיף פרוקסי בצד השרת לאפליקציית ה-SvelteKit שלך, תוכל להשתמש בפונקציה `intlayerProxy` המסופקת על ידי התוסף `vite-intlayer`. תוסף זה יזהה אוטומטית את השפה המתאימה ביותר עבור המשתמש על סמך ה-URL, העוגיות והעדפות השפה של הדפדפן.
+ה-plugin `intlayer()` מריץ את פרוקסי השפה בשרתי הפיתוח וה-preview של Vite, ו-`hooks.server.ts` מריץ אותו בייצור (שלב 8). כדי להשאיר בקשות מסוימות ללא שינוי, כמו נתיבי ה-API, העבירו פונקציית `ignore` לשניהם:
 
 > החל מ-Intlayer v9, `intlayerProxy()` מצורף ישירות לתוסף `intlayer()` ומופעל כברירת מחדל דרך האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הוא כעת אופציונלי. הוא נשמר עבור תאימות לאחור ועבור הגדרות הזקוקות לשליטה על סדר התוספים. הגדר `routing.enableProxy: false` כדי לבטל זאת. עיין ב[הערות גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
 

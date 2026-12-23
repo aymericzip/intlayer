@@ -508,9 +508,9 @@ export const createDynamicContentStore = <Content>(
 
 /**
  * Inert stand-in for content still loading: any property access, call or
- * construction returns it again, and string coercion yields `''`. It never
- * passes for a thenable, an iterable, a DOM node or a Lit template part, so
- * renderers print nothing instead of crashing.
+ * construction returns it again, string coercion yields `''`, and iterating it
+ * yields nothing. It never passes for a thenable, a DOM node or a Lit template
+ * part, so renderers print nothing instead of crashing.
  */
 export const loadingContentPlaceholder: any = /* @__PURE__ */ new Proxy(
   function loadingContent() {},
@@ -524,10 +524,12 @@ export const loadingContentPlaceholder: any = /* @__PURE__ */ new Proxy(
         return () => '';
       }
 
+      // A list still loading is empty: `[...items]` and `@for` must not throw
+      if (property === Symbol.iterator) return () => [][Symbol.iterator]();
+
       if (
         property === 'then' ||
         property === 'nodeType' ||
-        property === Symbol.iterator ||
         (typeof property === 'string' && property.startsWith('_$'))
       ) {
         return undefined;

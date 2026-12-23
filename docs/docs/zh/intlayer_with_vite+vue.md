@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Vue i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Vue 应用中配置 Intlayer：通过组合式函数提供按组件的类型化内容、语言切换器和本地化路由。"
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "说明 `importMode: 'dynamic'` 所需的根级 `<Suspense>`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
@@ -483,6 +486,22 @@ const countRef = ref(0);
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 - [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
+
+使用 [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 时，组件会在首次渲染前等待其字典。请在应用根部添加 `<Suspense>`，并置于所有调用 `useIntlayer` 的组件之上。否则这些组件可能无法渲染：
+
+```vue fileName="src/App.vue"
+<script setup lang="ts">
+import HelloWord from "./HelloWord.vue";
+</script>
+
+<template>
+  <Suspense>
+    <HelloWord msg="Vite + Vue" />
+  </Suspense>
+</template>
+```
+
+- [importMode](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
 
 #### 在 Intlayer 中访问内容
 

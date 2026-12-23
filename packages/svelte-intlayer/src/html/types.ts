@@ -16,9 +16,17 @@ type PropsFromConfig<Value> = Value extends true
 type ElementProps = Record<string, any>;
 
 /**
- * Svelte Component type
+ * Renders one tag to an HTML string. The Markdown and HTML renderers build
+ * the strings given to `{@html}`, so they call each override with the tag
+ * props and the rendered children.
  */
-type SvelteComponentType<P = any> = Component<P>;
+type StringComponentType<P> = (props: P & { children: string[] }) => string;
+
+/**
+ * A tag override: a string render function. Svelte components stay accepted
+ * by the type for backward compatibility.
+ */
+type SvelteComponentType<P = any> = Component<P> | StringComponentType<P>;
 
 /**
  * Helper: Defines the mapping for the explicitly listed keys in T.

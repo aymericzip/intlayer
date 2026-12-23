@@ -4,7 +4,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as upstream from 'react-intl';
 
-vi.mock('@intlayer/core/interpreter', () => ({
+vi.mock('@intlayer/core/interpreter', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@intlayer/core/interpreter')>()),
   getIntlayer: () => {
     throw new Error('not found');
   },

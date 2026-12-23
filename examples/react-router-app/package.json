@@ -4,35 +4,58 @@
   "description": "A React Router v7 + Intlayer i18n example project",
   "type": "module",
   "scripts": {
-    "build": "react-router build",
+    "build": "react-router build && bun run typecheck",
     "dev": "react-router dev",
     "intlayer:build": "intlayer build",
-    "start": "react-router-serve ./build/server/index.js",
-    "typecheck": "react-router typegen && bun check"
+    "start": "NODE_ENV=production node server.ts",
+    "start:live": "bun intlayer live 3001:4173 --with 'NODE_ENV=production node server.ts'",
+    "start:editor": "bun intlayer-editor start -e development --with 'react-router dev'",
+    "typecheck": "react-router typegen && bun check",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
-    "@react-router/node": "7.16.0",
-    "@react-router/serve": "7.16.0",
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/lingui": "workspace:*",
+    "@intlayer/react-i18next": "workspace:*",
+    "@intlayer/react-intl": "workspace:*",
+    "@intlayer/use-intl": "workspace:*",
+    "@lingui/core": "6.13.0",
+    "@lingui/react": "6.13.0",
+    "@react-router/express": "7.18.8",
+    "@react-router/node": "7.18.8",
+    "compression": "1.8.2",
+    "express": "5.3.0",
+    "i18next": "27.2.15",
     "intlayer": "workspace:*",
     "isbot": "5.2.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-i18next": "18.0.4",
+    "react-intl": "13.0.0",
     "react-intlayer": "workspace:*",
-    "react-router": "7.16.0",
-    "react-router-dom": "7.18.8"
+    "react-router": "7.18.8",
+    "shiki": "4.6.1",
+    "use-intl": "4.16.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@react-router/dev": "7.16.0",
+    "@intlayer/ai": "workspace:*",
+    "@react-router/dev": "7.18.8",
     "@tailwindcss/vite": "4.3.5",
+    "@types/compression": "1.8.1",
+    "@types/express": "5.0.6",
     "@types/node": "20",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "intlayer-editor": "workspace:*",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
     "vite": "8.4.4",
     "vite-intlayer": "workspace:*"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   }
 }

@@ -3,23 +3,39 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && bun check --project tsconfig.json",
     "dev": "vite dev --port 3000",
     "preview": "vite preview",
-    "start": "node .output/server/index.mjs"
+    "start": "node .output/server/index.mjs",
+    "start:live": "bun intlayer live 3001:4173 --with 'vite preview --port 4173 --strictPort'",
+    "start:editor": "bun intlayer-editor start -e development --with 'vite dev --port 3000'",
+    "typecheck": "bun check --project tsconfig.json",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
-    "@solidjs/meta": "^0.29.4",
-    "@solidjs/router": "^1.0.0",
-    "@solidjs/start": "^2.2.5",
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/core": "workspace:*",
+    "@intlayer/db": "workspace:*",
+    "@intlayer/i18next": "workspace:*",
+    "@solidjs/meta": "0.29.8",
+    "@solidjs/router": "1.0.0",
+    "@solidjs/start": "2.2.5",
+    "i18next": "27.2.15",
     "intlayer": "workspace:*",
-    "nitro": "^3.0.260610-beta",
+    "nitro": "3.0.260610-beta",
+    "shiki": "4.6.1",
     "solid-intlayer": "workspace:*",
-    "solid-js": "^1.9.14",
-    "vite": "^8.2.1",
-    "vite-intlayer": "workspace:*"
+    "solid-js": "1.9.21",
+    "vite": "8.4.4",
+    "vite-intlayer": "workspace:*",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@intlayer/ai": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "intlayer-editor": "workspace:*",
+    "tailwindcss": "4.3.5",
     "typescript": "7.1.2"
   },
   "engines": {
