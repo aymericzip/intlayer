@@ -46,7 +46,9 @@ const createToolCollector = () => {
  *
  * @param shape - Fields, by name.
  */
-export const shapeToJsonSchema = (shape: ZodShape) => {
+export const shapeToJsonSchema = (
+  shape: ZodShape
+): ReturnType<typeof jsonSchema> => {
   const { $schema: _schema, ...raw } = z.toJSONSchema(z.object(shape), {
     target: 'draft-7',
   });
