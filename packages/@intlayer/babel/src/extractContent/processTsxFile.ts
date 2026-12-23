@@ -9,7 +9,6 @@ import {
   getDestructuringInsertion,
 } from '@intlayer/config/extract';
 import { colorizePath, getAppLogger } from '@intlayer/config/logger';
-import { runFormatCommand } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { SourceMap } from 'magic-string';
 import {
@@ -19,8 +18,6 @@ import {
   type SourceSelection,
 } from './babelProcessor';
 import {
-  type ExistingIntlayerInfo,
-  getContentScopeParent,
   getParserPlugins,
   NODE_INSERTION_PACKAGES,
   type PackageName,
@@ -188,9 +185,9 @@ export const processTsxFile = (
     replacements,
     componentsNeedingHooks,
     componentKeyMap,
-    componentPaths,
     hookMap,
     existingInfoByNode: existingInfoCache,
+    getProviderPath,
   } = extractBabelContentForComponents(
     ast,
     fileCode,
@@ -207,92 +204,16 @@ export const processTsxFile = (
 
   const textEdits: TextEdit[] = [];
 
-  // Build a lookup map: component AST node → NodePath (O(1) access).
-  // Existing-intlayer info comes pre-cached from the extraction pass.
-  const componentNodeToPath = new Map<t.Node, NodePath>();
-  for (const componentPath of componentPaths) {
-    componentNodeToPath.set(componentPath.node, componentPath);
-  }
-
-  /**
-   * Walks up the ancestor chain to find the nearest enclosing component's
-   * existing Intlayer info (if any).
-   */
-  const getExistingInfoForPath = (
-    path: NodePath
-  ): ExistingIntlayerInfo | undefined => {
-    let current: NodePath | null = path;
-    while (current) {
-      if (componentNodeToPath.has(current.node)) {
-        const componentPath = componentNodeToPath.get(current.node)!;
-
-        const existingInfo = existingInfoCache.get(current.node);
-        if (existingInfo) {
-          return existingInfo;
-        }
-
-        if (componentsNeedingHooks.has(componentPath)) {
-          return undefined;
-        }
-      }
-      current = getContentScopeParent(current);
-    }
-    return undefined;
-  };
-
-  const getProvidingHookType = (
-    path: NodePath
-  ): 'useIntlayer' | 'getIntlayer' => {
-    let current: NodePath | null = path;
-    while (current) {
-      const componentPath = componentNodeToPath.get(current.node);
-
-      if (componentPath) {
-        const existingInfo = existingInfoCache.get(componentPath.node);
-
-        if (existingInfo) {
-          return existingInfo.hook;
-        }
-
-        if (componentsNeedingHooks.has(componentPath)) {
-          return hookMap.get(componentPath.node) || 'useIntlayer';
-        }
-      }
-      current = getContentScopeParent(current);
-    }
-    return 'useIntlayer';
-  };
-
-  /** Function (or Program) whose injected call provides the content of `path`. */
-  const getProviderPath = (path: NodePath): NodePath | undefined => {
-    for (
-      let current: NodePath | null = path;
-      current;
-      current = getContentScopeParent(current)
-    ) {
-      const componentPath = componentNodeToPath.get(current.node);
-
-      if (
-        componentPath &&
-        (existingInfoCache.get(componentPath.node) ||
-          componentsNeedingHooks.has(componentPath))
-      )
-        return componentPath;
-    }
-
-    return undefined;
-  };
-
   /** Paths where each provider's variable will be read. */
   const accessPathsByProvider = new Map<NodePath, NodePath[]>();
   for (const { path } of replacements) {
     const providerPath = getProviderPath(path);
     if (!providerPath) continue;
 
-    accessPathsByProvider.set(providerPath, [
-      ...(accessPathsByProvider.get(providerPath) ?? []),
-      path,
-    ]);
+    const accessPaths = accessPathsByProvider.get(providerPath);
+
+    if (accessPaths) accessPaths.push(path);
+    else accessPathsByProvider.set(providerPath, [path]);
   }
 
   /**
@@ -376,14 +297,6 @@ export const processTsxFile = (
     );
   }
 
-  /** Variable holding the destructured field `key` at `path`. */
-  const getDestructuredVariable = (path: NodePath, key: string): string => {
-    const providerPath = getProviderPath(path);
-    const names = providerPath && destructuredNamesByProvider.get(providerPath);
-
-    return names?.bound.get(key) ?? names?.added.get(key) ?? key;
-  };
-
   // An Astro frontmatter runs on each render, a module once per import
   const isModuleEvaluatedOnce = extname(filePath) !== '.astro';
 
@@ -445,18 +358,6 @@ export const processTsxFile = (
     return true;
   };
 
-  const getProvidingVarName = (path: NodePath): string => {
-    const providerPath = getProviderPath(path);
-
-    if (!providerPath) return 'content';
-
-    return (
-      existingInfoCache.get(providerPath.node)?.variableName ??
-      generatedVarNames.get(providerPath) ??
-      'content'
-    );
-  };
-
   for (const {
     path,
     key,
@@ -467,16 +368,26 @@ export const processTsxFile = (
     trailingWhitespace,
   } of replacements) {
     const edgeWhitespace = { leadingWhitespace, trailingWhitespace };
-    const existingInfo = getExistingInfoForPath(path);
-    const hookType = getProvidingHookType(path);
-    // When the existing call is destructured (e.g. `const { a } = getIntlayer(...)`),
-    // new keys are added directly to that destructuring, so access them by variable.
-    const varName = existingInfo?.variableName ?? getProvidingVarName(path);
-    const isReadThroughAccessor = isModuleAccessorProvider(
-      getProviderPath(path)
-    );
+    const providerPath = getProviderPath(path);
+    const existingInfo =
+      providerPath && existingInfoCache.get(providerPath.node);
+    const hookType =
+      existingInfo?.hook ??
+      (providerPath && hookMap.get(providerPath.node)) ??
+      'useIntlayer';
+    const varName =
+      existingInfo?.variableName ??
+      (providerPath && generatedVarNames.get(providerPath)) ??
+      'content';
+    const isReadThroughAccessor = isModuleAccessorProvider(providerPath);
+    const destructuredNames =
+      providerPath && destructuredNamesByProvider.get(providerPath);
+    // The fields a destructured call misses are added to its pattern, so each
+    // one is read through its own variable
     const contentAccessCode = existingInfo?.isDestructured
-      ? getDestructuredVariable(path, key)
+      ? (destructuredNames?.bound.get(key) ??
+        destructuredNames?.added.get(key) ??
+        key)
       : isReadThroughAccessor ||
           existingInfo?.isAccessor ||
           (usesSignalAccessor && hookType === 'useIntlayer')
@@ -725,44 +636,14 @@ export const processTsxFile = (
     );
 
     if (!existingImport) {
-      const newImportStr = `import { ${hookName} } from '${targetPackage}';\n`;
-      let insertPos = 0;
+      const importCode = `import { ${hookName} } from '${targetPackage}';\n`;
+      const position = ast.program.body[0]?.start ?? 0;
 
-      if (ast.program.body.length > 0) {
-        const firstBodyStmt = ast.program.body[0];
-        if (firstBodyStmt?.start != null) {
-          insertPos = firstBodyStmt.start;
-        }
-      } else if (ast.program.directives && ast.program.directives.length > 0) {
-        const lastDirective =
-          ast.program.directives[ast.program.directives.length - 1];
-        if (lastDirective?.end != null) {
-          insertPos = lastDirective.end;
-        }
-
-        if (fileCode[insertPos] === ';') insertPos++;
-
-        textEdits.push({
-          start: insertPos,
-          end: insertPos,
-          replacement: `\n${newImportStr}`,
-        });
-        return;
-      }
-
-      const firstBodyStmt = ast.program.body[0];
-      if (
-        insertPos === 0 ||
-        (ast.program.body.length > 0 &&
-          firstBodyStmt?.start != null &&
-          insertPos === firstBodyStmt.start)
-      ) {
-        textEdits.push({
-          start: insertPos,
-          end: insertPos,
-          replacement: newImportStr,
-        });
-      }
+      textEdits.push({
+        start: position,
+        end: position,
+        replacement: importCode,
+      });
     } else {
       const importStart = existingImport.start!;
       const importCode = fileCode.slice(importStart, existingImport.end!);
@@ -799,7 +680,7 @@ export const processTsxFile = (
     cursor = start;
   }
 
-  const formattedCode = `${fileCode.slice(0, cursor)}${codeParts.reverse().join('')}`;
+  const modifiedCode = `${fileCode.slice(0, cursor)}${codeParts.reverse().join('')}`;
 
   if (frozenModuleTexts.length > 0) {
     getAppLogger(configuration)(
@@ -813,15 +694,13 @@ export const processTsxFile = (
     );
   }
 
-  if (save) {
-    writeFileSync(filePath, formattedCode);
-    runFormatCommand(filePath, configuration);
-  }
+  // Formatted by the caller, once its content is written
+  if (save) writeFileSync(filePath, modifiedCode);
 
   return {
     extractedContent,
-    modifiedCode: formattedCode,
+    modifiedCode,
     createSourceMap: () =>
-      createTextEditsSourceMap(fileCode, textEdits, formattedCode, filePath),
+      createTextEditsSourceMap(fileCode, textEdits, modifiedCode, filePath),
   };
 };

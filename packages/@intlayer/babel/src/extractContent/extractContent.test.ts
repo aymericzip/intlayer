@@ -162,6 +162,40 @@ export const Test = () => {
     );
   });
 
+  it.each([
+    ['tsx', 'export const Card = () => <p>Hello formatted world</p>;'],
+    ['vue', '<template><p>Hello formatted world</p></template>'],
+    ['astro', '<p>Hello formatted world</p>'],
+  ])(
+    'should format a rewritten .%s component once',
+    async (extension, code) => {
+      const componentPath = join(tmpDir, `Card.${extension}`);
+      const runsPath = join(tmpDir, 'format-runs.txt');
+      const configuration = getConfiguration();
+
+      writeFileSync(componentPath, code);
+
+      await extractContent(componentPath, 'react-intlayer', {
+        configuration: {
+          ...configuration,
+          build: {
+            ...configuration.build,
+            formatCommand: `echo "{{file}}" >> "${runsPath}"`,
+          },
+        },
+      });
+
+      const formattedComponents = readFileSync(runsPath, 'utf-8')
+        .split('\n')
+        .filter((line) => line.includes('Card.'));
+
+      expect(readFileSync(componentPath, 'utf-8')).toMatch(
+        /(?:use|get)Intlayer\('card'\)/
+      );
+      expect(formattedComponents).toHaveLength(1);
+    }
+  );
+
   it('should extract text from Solid patterns using direct proxy access', async () => {
     const componentPath = join(tmpDir, 'SolidTest.tsx');
     const componentCode = `

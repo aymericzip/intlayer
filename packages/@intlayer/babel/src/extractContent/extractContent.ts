@@ -499,10 +499,7 @@ const processFileInternal = (
       modifiedFullCode = modifiedFullCode.replace(/\n;\n---\n/, '\n---\n');
     }
 
-    if (saveComponent) {
-      writeFileSync(filePath, modifiedFullCode);
-      runFormatCommand(filePath, configuration);
-    }
+    if (saveComponent) writeFileSync(filePath, modifiedFullCode);
 
     return {
       extractedContentMap: result.extractedContent,
@@ -542,12 +539,9 @@ const handleExtractionSideEffects = async (
     configuration,
     baseDir,
     appLogger,
-  }: {
-    configuration: IntlayerConfig;
-    baseDir: string;
-    appLogger: ReturnType<typeof getAppLogger>;
-  },
-  saveComponent: boolean
+    unmergedDictionaries,
+    saveComponent,
+  }: ExtractContext
 ) => {
   if (options?.onExtract) {
     for (const [key, content] of Object.entries(extractedContentMap)) {
@@ -564,7 +558,8 @@ const handleExtractionSideEffects = async (
         key,
         filePath,
         configuration,
-        !options?.selection
+        !options?.selection,
+        unmergedDictionaries as Record<string, Dictionary[]>
       );
 
       const relativeContentFilePath = relative(baseDir, contentFilePath);
@@ -855,8 +850,7 @@ export const extractContent = async (
     result.extractedContentMap,
     filePath,
     options,
-    { configuration, baseDir, appLogger },
-    saveComponent
+    context
   );
 
   // Stored once the dictionaries are written, so their state is fingerprinted
@@ -875,8 +869,8 @@ export const extractContent = async (
  * Differences from `extractContent`:
  * - Loads external compilers (Vue, Svelte) via `require()` instead of `import()`
  * - Fires `onExtract` callbacks as fire-and-forget (cannot await in sync context)
- * - Does NOT write dictionary files or run the code formatter; callers that
- *   need persistence should supply an `onExtract` callback
+ * - Does NOT write dictionary files; callers that need persistence should
+ *   supply an `onExtract` callback
  */
 export const extractContentSync = (
   filePath: string,
@@ -951,6 +945,8 @@ export const extractContentSync = (
   }
 
   const { extractedContentMap, transformedCode } = result;
+
+  if (saveComponent) runFormatCommand(filePath, configuration);
 
   if (options?.onExtract) {
     for (const [key, content] of Object.entries(extractedContentMap)) {

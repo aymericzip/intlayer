@@ -8,6 +8,7 @@ import {
   shouldExtract,
   TECHNICAL_KEYS,
   type TranslatableAttributeOptions,
+  walkScript,
 } from '@intlayer/config/extract';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
@@ -165,32 +166,6 @@ const getAncestorNodes = (path: NodePath): t.Node[] => {
   return ancestors.reverse();
 };
 
-/**
- * Whether a file may hold a string to extract. Most files hold none: they
- * skip the scope analysis and the traversals, the slow part of the extraction.
- */
-const hasExtractableString = (ast: t.File): boolean => {
-  let isFound = false;
-
-  t.traverseFast(ast, (node) => {
-    if (
-      t.isJSXText(node)
-        ? node.value.trim()
-        : t.isJSXExpressionContainer(node)
-          ? t.isStringLiteral(node.expression)
-          : t.isStringLiteral(node)
-            ? shouldExtract(node.value)
-            : t.isTemplateLiteral(node) &&
-              node.quasis.some((quasi) => /\p{L}/u.test(getQuasiText(quasi)))
-    ) {
-      isFound = true;
-      return t.traverseFast.stop;
-    }
-  });
-
-  return isFound;
-};
-
 /** Element name as written (`input`, `Setting`, `Menu.Item`, `svg:rect`). */
 const getJsxElementName = (
   name: t.JSXOpeningElement['name']
@@ -305,6 +280,10 @@ const isUntranslatedElement = (element: t.JSXElement): boolean =>
       t.isJSXIdentifier(attribute.name, { name: 'translate' }) &&
       t.isStringLiteral(attribute.value, { value: 'no' })
   );
+
+/** Whether a source may hold an element whose text stays as written. */
+const mayHoldKeptElement = (fileCode: string): boolean =>
+  /<\s*(?:style|script)\b|\btranslate\b/.test(fileCode);
 
 /**
  * Whether `path` is, or sits inside, an element whose text stays as written:
@@ -655,6 +634,82 @@ export const handleJsxInsertionBabel = (
   return false;
 };
 
+/** Whether a text holds a letter: without one, it is never copy. */
+const hasLetter = (text: string): boolean => /\p{L}/u.test(text);
+
+/**
+ * Whether a node looks like a text, judging by its value only. Every text the
+ * extraction replaces holds such a node.
+ */
+const isTextLikeNode = (node: t.Node): boolean => {
+  switch (node.type) {
+    case 'JSXText':
+      return hasLetter(node.value);
+    case 'JSXExpressionContainer':
+      return (
+        t.isStringLiteral(node.expression) && hasLetter(node.expression.value)
+      );
+    case 'StringLiteral':
+      return shouldExtract(node.value);
+    case 'TemplateLiteral':
+      return node.quasis.some((quasi) => hasLetter(getQuasiText(quasi)));
+    default:
+      return false;
+  }
+};
+
+/**
+ * Whether a file may hold a string to extract. Most files hold none: they
+ * skip the scope analysis and the traversal, the slow part of the extraction.
+ *
+ * A first pass looks at the values only. When it finds one, a second pass
+ * leaves out the strings that are code because of where they sit (class
+ * names, module specifiers, logs).
+ */
+const hasExtractableString = (ast: t.File, fileCode: string): boolean => {
+  let isFound = false;
+
+  t.traverseFast(ast, (node) => {
+    if (!isTextLikeNode(node)) return;
+
+    isFound = true;
+    return t.traverseFast.stop;
+  });
+
+  if (!isFound) return false;
+
+  isFound = false;
+
+  walkScript(ast.program, (scriptNode, ancestors) => {
+    if (isFound) return false;
+
+    const node = scriptNode as t.Node;
+
+    if (!isTextLikeNode(node)) return true;
+
+    const parent = ancestors.at(-1) as t.Node | undefined;
+
+    if (t.isStringLiteral(node)) {
+      isFound = !isTechnicalString(node, ancestors);
+    } else if (t.isTemplateLiteral(node)) {
+      isFound =
+        // Joined with the texts next to it
+        t.isJSXExpressionContainer(parent) ||
+        (!isTechnicalString(node, ancestors) &&
+          shouldExtract(
+            getTemplateText(node, createInsertionVariables(fileCode)) ?? ''
+          ));
+    } else {
+      // `className={'flex'}`: decided on the string itself
+      isFound = !t.isJSXAttribute(parent);
+    }
+
+    return !isFound;
+  });
+
+  return isFound;
+};
+
 /**
  * Traverses the AST to identify components and extract content.
  * Returns extraction results and metadata about which components need Intlayer hooks.
@@ -680,11 +735,11 @@ export const extractBabelContentForComponents = (
   replacements: BabelReplacement[];
   componentsNeedingHooks: Set<NodePath>;
   componentKeyMap: Map<t.Node, string>;
-  componentPaths: NodePath[];
   hookMap: Map<t.Node, 'useIntlayer' | 'getIntlayer'>;
   /** Cached `getExistingIntlayerInfo` result per component node, so callers do not re-traverse. */
   existingInfoByNode: Map<t.Node, ExistingIntlayerInfo | undefined>;
-  isSolid: boolean;
+  /** Function (or Program) whose call gives a path its content. */
+  getProviderPath: (path: NodePath) => NodePath | undefined;
 } => {
   let extractedContent: Record<string, Record<string, string>> = {};
   const replacements: BabelReplacement[] = [];
@@ -700,30 +755,32 @@ export const extractBabelContentForComponents = (
 
   const componentPaths: NodePath[] = [];
 
-  if (!hasExtractableString(ast))
+  if (!hasExtractableString(ast, fileCode))
     return {
       extractedContent,
       replacements,
       componentsNeedingHooks: new Set(),
       componentKeyMap,
-      componentPaths,
       hookMap,
       existingInfoByNode: new Map(),
-      isSolid: false,
+      getProviderPath: () => undefined,
     };
 
+  /** Paths that may hold a text, in source order. */
+  const textPaths: NodePath[] = [];
+
+  // Every key is resolved before the first text is read: the texts are only
+  // collected here, so the file is traversed once
   traverse(ast, {
-    Program(path) {
+    'Program|FunctionDeclaration|ArrowFunctionExpression|FunctionExpression'(
+      path: NodePath
+    ) {
       componentPaths.push(path);
     },
-    FunctionDeclaration(path) {
-      componentPaths.push(path);
-    },
-    ArrowFunctionExpression(path) {
-      componentPaths.push(path);
-    },
-    FunctionExpression(path) {
-      componentPaths.push(path);
+    'JSXElement|JSXFragment|JSXText|JSXAttribute|StringLiteral|TemplateLiteral'(
+      path: NodePath
+    ) {
+      textPaths.push(path);
     },
   });
 
@@ -900,6 +957,7 @@ export const extractBabelContentForComponents = (
   };
 
   const ignoreDirectives = getExtractionIgnoreDirectives(fileCode);
+  const hasKeptElement = mayHoldKeptElement(fileCode);
 
   /**
    * Start offset of the JSX element a string directly belongs to: its text,
@@ -942,7 +1000,7 @@ export const extractBabelContentForComponents = (
   const isIgnoredPath = (path: NodePath): boolean => {
     const { node } = path;
 
-    if (isInsideKeptElement(path)) return true;
+    if (hasKeptElement && isInsideKeptElement(path)) return true;
     if (mayCallIntlayer && isEvaluatedBeforeContent(path)) return true;
 
     if (typeof node.start === 'number') {
@@ -958,11 +1016,115 @@ export const extractBabelContentForComponents = (
     return ignoreDirectives.isOffsetIgnored(getEnclosingJsxElementStart(path));
   };
 
-  traverse(ast, {
-    JSXElement(path) {
-      if (handledNodes.has(path.node)) return;
-      if (isIgnoredPath(path)) return;
+  /** Registers the text `path` holds, to be replaced by its content. */
+  const addText = (
+    path: NodePath,
+    type: BabelReplacement['type'],
+    text: string,
+    edgeWhitespace: EdgeWhitespace,
+    insertionExpressions?: InsertionExpression[]
+  ): void => {
+    const componentKey = getComponentKeyForPath(path);
 
+    replacements.push({
+      path,
+      key: getOrGenerateKey(text, componentKey, existingKeys, extractedContent),
+      type,
+      componentKey,
+      insertionExpressions,
+      ...edgeWhitespace,
+    });
+  };
+
+  const extractJsxText = (path: NodePath<t.JSXText>): void => {
+    const text = normalizeJsxText(path.node.value);
+
+    if (!shouldExtract(text) || isIgnoredPath(path)) return;
+
+    addText(
+      path,
+      'jsx-text',
+      collapseHtmlWhitespace(text).trim(),
+      // Whitespace next to an element or expression on the same line renders
+      getEdgeWhitespace(text)
+    );
+  };
+
+  const extractJsxAttribute = (path: NodePath<t.JSXAttribute>): void => {
+    const { value } = path.node;
+
+    if (
+      !t.isStringLiteral(value) ||
+      !isTranslatableJsxAttribute(path, value.value, attributeOptions) ||
+      hasLiteralPlaceholder(value.value) ||
+      !shouldExtract(value.value) ||
+      isIgnoredPath(path)
+    )
+      return;
+
+    addText(
+      path,
+      'jsx-attribute',
+      value.value.trim(),
+      getEdgeWhitespace(value.value)
+    );
+  };
+
+  const extractStringLiteral = (path: NodePath<t.StringLiteral>): void => {
+    const text = path.node.value;
+
+    if (
+      path.parentPath?.isJSXAttribute() ||
+      hasLiteralPlaceholder(text) ||
+      !shouldExtract(text) ||
+      isTechnicalString(path.node, getAncestorNodes(path)) ||
+      isNonTranslatableJsxAttributeValue(path, attributeOptions) ||
+      isIgnoredPath(path)
+    )
+      return;
+
+    // `'Use $skill in ' + link` concatenates: the space is part of the code
+    addText(path, 'string-literal', text.trim(), getEdgeWhitespace(text));
+  };
+
+  const extractTemplateLiteral = (path: NodePath<t.TemplateLiteral>): void => {
+    if (
+      !path.node.quasis.some((quasi) => getQuasiText(quasi).trim()) ||
+      isTechnicalString(path.node, getAncestorNodes(path)) ||
+      isNonTranslatableJsxAttributeValue(path, attributeOptions) ||
+      isIgnoredPath(path)
+    )
+      return;
+
+    const insertionVariables = createInsertionVariables(fileCode);
+    const text = getTemplateText(path.node, insertionVariables);
+
+    if (text === null || !shouldExtract(text)) return;
+
+    // The line breaks are part of the value (messages, `<pre>`)
+    addText(
+      path,
+      'template-literal',
+      text.trim(),
+      getEdgeWhitespace(text),
+      insertionVariables.expressions
+    );
+
+    for (const node of insertionVariables.droppedNodes) handledNodes.add(node);
+  };
+
+  for (const path of textPaths) {
+    if (handledNodes.has(path.node)) continue;
+
+    if (path.isJSXText()) extractJsxText(path);
+    else if (path.isStringLiteral()) extractStringLiteral(path);
+    else if (path.isJSXAttribute()) extractJsxAttribute(path);
+    else if (path.isTemplateLiteral()) extractTemplateLiteral(path);
+    else if (
+      (path.isJSXElement() || path.isJSXFragment()) &&
+      path.node.children.length > 1 &&
+      !isIgnoredPath(path)
+    ) {
       handleJsxInsertionBabel(
         path,
         fileCode,
@@ -973,150 +1135,8 @@ export const extractBabelContentForComponents = (
         handledNodes,
         isNodeInsertionAllowed(path)
       );
-    },
-    JSXFragment(path) {
-      if (handledNodes.has(path.node)) return;
-      if (isIgnoredPath(path)) return;
-
-      handleJsxInsertionBabel(
-        path,
-        fileCode,
-        existingKeys,
-        getComponentKeyForPath,
-        extractedContent,
-        replacements,
-        handledNodes,
-        isNodeInsertionAllowed(path)
-      );
-    },
-    JSXText(path) {
-      if (handledNodes.has(path.node)) return;
-      if (isIgnoredPath(path)) return;
-
-      const text = normalizeJsxText(path.node.value);
-
-      if (shouldExtract(text)) {
-        const componentKey = getComponentKeyForPath(path);
-        const key = getOrGenerateKey(
-          collapseHtmlWhitespace(text).trim(),
-          componentKey,
-          existingKeys,
-          extractedContent
-        );
-        replacements.push({
-          path,
-          key,
-          type: 'jsx-text',
-          componentKey,
-          // Whitespace next to an element or expression on the same line renders
-          ...getEdgeWhitespace(text),
-        });
-      }
-    },
-    JSXAttribute(path) {
-      if (handledNodes.has(path.node)) return;
-      if (isIgnoredPath(path)) return;
-
-      const value = path.node.value;
-
-      if (
-        t.isStringLiteral(value) &&
-        isTranslatableJsxAttribute(path, value.value, attributeOptions) &&
-        !hasLiteralPlaceholder(value.value) &&
-        shouldExtract(value.value)
-      ) {
-        const componentKey = getComponentKeyForPath(path);
-        const key = getOrGenerateKey(
-          value.value.trim(),
-          componentKey,
-          existingKeys,
-          extractedContent
-        );
-        replacements.push({
-          path,
-          key,
-          type: 'jsx-attribute',
-          componentKey,
-          ...getEdgeWhitespace(value.value),
-        });
-      }
-    },
-    StringLiteral(path) {
-      if (handledNodes.has(path.node)) return;
-      if (isIgnoredPath(path)) return;
-
-      const text = path.node.value;
-
-      if (hasLiteralPlaceholder(text) || !shouldExtract(text)) return;
-
-      if (
-        path.parentPath.isJSXAttribute() ||
-        isTechnicalString(path.node, getAncestorNodes(path)) ||
-        isNonTranslatableJsxAttributeValue(path, attributeOptions)
-      )
-        return;
-
-      const componentKey = getComponentKeyForPath(path);
-      const key = getOrGenerateKey(
-        text.trim(),
-        componentKey,
-        existingKeys,
-        extractedContent
-      );
-      replacements.push({
-        path,
-        key,
-        type: 'string-literal',
-        componentKey,
-        // `'Use $skill in ' + link` concatenates: the space is part of the code
-        ...getEdgeWhitespace(text),
-      });
-    },
-    TemplateLiteral(path) {
-      if (handledNodes.has(path.node)) return;
-      if (isIgnoredPath(path)) return;
-
-      if (
-        isTechnicalString(path.node, getAncestorNodes(path)) ||
-        isNonTranslatableJsxAttributeValue(path, attributeOptions)
-      )
-        return;
-
-      const insertionVariables = createInsertionVariables(fileCode);
-      const combinedString = getTemplateText(path.node, insertionVariables);
-
-      if (
-        combinedString === null ||
-        !path.node.quasis.some((quasi) => getQuasiText(quasi).trim())
-      )
-        return;
-
-      // The line breaks are part of the value (messages, `<pre>`)
-      const cleanString = combinedString.trim();
-
-      if (!shouldExtract(cleanString)) return;
-
-      const componentKey = getComponentKeyForPath(path);
-      const key = getOrGenerateKey(
-        cleanString,
-        componentKey,
-        existingKeys,
-        extractedContent
-      );
-
-      replacements.push({
-        path,
-        key,
-        type: 'template-literal',
-        componentKey,
-        insertionExpressions: insertionVariables.expressions,
-        ...getEdgeWhitespace(combinedString),
-      });
-
-      for (const node of insertionVariables.droppedNodes)
-        handledNodes.add(node);
-    },
-  });
+    }
+  }
 
   // Extract only what the selection covers: hooks are then injected only in
   // the components that receive one of the kept replacements.
@@ -1139,78 +1159,84 @@ export const extractBabelContentForComponents = (
     extractedContent = selectedContent;
   }
 
-  /** Returns true when `componentNode` encloses the replacement's path. */
-  const replacementIsInside = (
-    replacement: BabelReplacement,
-    componentNode: t.Node
-  ): boolean => {
-    let current: NodePath | null = replacement.path;
-    while (current) {
-      if (current.node === componentNode) return true;
-      current = getContentScopeParent(current);
+  /** Nodes enclosing a replacement whose content variable it may read. */
+  const nodesHoldingText = new Set<t.Node>();
+  /** Whether a text belongs to the module itself, not to one of its functions. */
+  let isTextAtModuleScope = false;
+
+  for (const { path } of replacements) {
+    let isInFunction = false;
+
+    for (
+      let current: NodePath | null = path;
+      current;
+      current = getContentScopeParent(current)
+    ) {
+      nodesHoldingText.add(current.node);
+
+      if (current.isProgram()) isTextAtModuleScope ||= !isInFunction;
+      else isInFunction ||= componentNodeToPath.has(current.node);
     }
+  }
+
+  /** Whether a function around `componentPath` already gives it `key`. */
+  const isKeyProvidedByAncestor = (
+    componentPath: NodePath,
+    key: string | undefined
+  ): boolean => {
+    for (
+      let current = getContentScopeParent(componentPath);
+      current;
+      current = getContentScopeParent(current)
+    ) {
+      // The ancestors of a function holding a text hold it as well
+      if (
+        !current.isProgram() &&
+        componentNodeToPath.has(current.node) &&
+        componentKeyMap.get(current.node) === key &&
+        (nodesHoldingText.has(current.node) ||
+          existingInfoByNode.get(current.node))
+      )
+        return true;
+    }
+
     return false;
   };
 
-  const componentsNeedingHooks = new Set<NodePath>();
-  for (const componentPath of componentPaths) {
-    if (componentPath.isProgram()) {
-      // Only count replacements that belong to the Program scope itself, not
-      // to a nested component (which provides its own hook).
-      const hasDirectReplacements = replacements.some((replacement) => {
-        let current: NodePath | null = replacement.path;
-        while (current) {
-          if (current.node === componentPath.node) {
-            return true;
-          }
-          if (componentNodeToPath.has(current.node)) {
-            return false; // reached an enclosing component first
-          }
-          current = getContentScopeParent(current);
-        }
-        return false;
-      });
+  const componentsNeedingHooks = new Set(
+    componentPaths.filter((componentPath) =>
+      componentPath.isProgram()
+        ? isTextAtModuleScope
+        : nodesHoldingText.has(componentPath.node) &&
+          !isKeyProvidedByAncestor(
+            componentPath,
+            componentKeyMap.get(componentPath.node)
+          )
+    )
+  );
 
-      if (hasDirectReplacements) {
-        componentsNeedingHooks.add(componentPath);
-      }
-      continue;
+  /**
+   * Function (or Program) giving `path` its content: through its existing
+   * call, or the one to inject.
+   */
+  const getProviderPath = (path: NodePath): NodePath | undefined => {
+    for (
+      let current: NodePath | null = path;
+      current;
+      current = getContentScopeParent(current)
+    ) {
+      const componentPath = componentNodeToPath.get(current.node);
+
+      if (
+        componentPath &&
+        (existingInfoByNode.get(current.node) ||
+          componentsNeedingHooks.has(componentPath))
+      )
+        return componentPath;
     }
 
-    const hasReplacements = replacements.some((replacement) =>
-      replacementIsInside(replacement, componentPath.node)
-    );
-
-    if (hasReplacements) {
-      const key = componentKeyMap.get(componentPath.node)!;
-      let ancestorProvidesKey = false;
-      let currentPath = getContentScopeParent(componentPath);
-      while (currentPath) {
-        const ancestorPath = componentNodeToPath.get(currentPath.node);
-
-        if (ancestorPath && !ancestorPath.isProgram()) {
-          const ancestorKey = componentKeyMap.get(ancestorPath.node);
-
-          if (ancestorKey === key) {
-            const ancestorHasReplacements = replacements.some((replacement) =>
-              replacementIsInside(replacement, ancestorPath.node)
-            );
-            const existingInfo = existingInfoByNode.get(ancestorPath.node);
-
-            if (ancestorHasReplacements || existingInfo) {
-              ancestorProvidesKey = true;
-              break;
-            }
-          }
-        }
-        currentPath = getContentScopeParent(currentPath);
-      }
-
-      if (!ancestorProvidesKey) {
-        componentsNeedingHooks.add(componentPath);
-      }
-    }
-  }
+    return undefined;
+  };
 
   extractedContent = splitModuleScopeContent({
     replacements,
@@ -1220,6 +1246,7 @@ export const extractBabelContentForComponents = (
     componentNodeToPath,
     hookMap,
     existingInfoByNode,
+    getProviderPath,
     resolveModuleScopeKey: (baseKey) => {
       const moduleScopeKey = resolveDictionaryKey(
         getModuleScopeDictionaryKey(baseKey),
@@ -1250,10 +1277,9 @@ export const extractBabelContentForComponents = (
     replacements,
     componentsNeedingHooks,
     componentKeyMap,
-    componentPaths,
     hookMap,
     existingInfoByNode,
-    isSolid: false,
+    getProviderPath,
   };
 };
 
@@ -1313,6 +1339,7 @@ type SplitModuleScopeContentParams = {
   componentNodeToPath: Map<t.Node, NodePath>;
   hookMap: Map<t.Node, 'useIntlayer' | 'getIntlayer'>;
   existingInfoByNode: Map<t.Node, ExistingIntlayerInfo | undefined>;
+  getProviderPath: (path: NodePath) => NodePath | undefined;
   /** Resolves (and reserves) the module-scope key paired with a key. */
   resolveModuleScopeKey: (baseKey: string) => string;
 };
@@ -1337,28 +1364,9 @@ const splitModuleScopeContent = ({
   componentNodeToPath,
   hookMap,
   existingInfoByNode,
+  getProviderPath,
   resolveModuleScopeKey,
 }: SplitModuleScopeContentParams): Record<string, Record<string, string>> => {
-  /** Function receiving the content of `path`: an existing call or a new hook. */
-  const getProviderPath = (path: NodePath): NodePath | undefined => {
-    for (
-      let current: NodePath | null = path;
-      current;
-      current = getContentScopeParent(current)
-    ) {
-      const componentPath = componentNodeToPath.get(current.node);
-
-      if (
-        componentPath &&
-        (existingInfoByNode.get(current.node) ||
-          componentsNeedingHooks.has(componentPath))
-      )
-        return componentPath;
-    }
-
-    return undefined;
-  };
-
   /** Keys some function of the file reads through `useIntlayer`. */
   const reactiveKeys = new Set<string>();
 

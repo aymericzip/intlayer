@@ -13,7 +13,7 @@ export const getOrGenerateKey = (
     extractedContent[componentKey] = {};
   }
   const existingEntry = Object.entries(extractedContent[componentKey]).find(
-    ([_, value]) => value === text
+    ([, value]) => value === text
   );
 
   if (existingEntry) {

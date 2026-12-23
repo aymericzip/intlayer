@@ -741,13 +741,16 @@ export const writeExtractedContent = async (
  * @param prune - Drop the existing fields that are neither in
  * `extractedContent` nor read by the component through its hook (full-file
  * extraction). Off for a partial extraction, which only adds.
+ * @param unmergedDictionaries - Already loaded unmerged dictionaries, read
+ * from the disk when omitted.
  */
 export const writeContentHelper = async (
   extractedContent: Record<string, string>,
   dictionaryKey: DictionaryKey,
   filePath: string,
   configuration: IntlayerConfig,
-  prune = true
+  prune = true,
+  unmergedDictionaries?: Record<string, Dictionary[]>
 ): Promise<string> => {
   const { absolutePath, dictionaryToBuild, movedDictionaries } =
     await writeExtractedContent(
@@ -755,7 +758,7 @@ export const writeContentHelper = async (
       dictionaryKey,
       filePath,
       configuration,
-      { prune }
+      { prune, unmergedDictionaries }
     );
 
   if (dictionaryToBuild) {
