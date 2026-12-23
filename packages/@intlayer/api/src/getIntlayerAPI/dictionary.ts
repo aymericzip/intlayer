@@ -47,6 +47,8 @@ const dictionaryEndpoints = {
   updateDictionary: { method: 'PUT', path: '/:dictionaryId' },
   deleteDictionary: { method: 'DELETE', path: '/:dictionaryId' },
   deleteDictionaries: { method: 'POST', path: '/delete' },
+  // Called by the marketplace with its own client
+  countDictionaryWords: { method: 'POST', path: '/word-count' },
 } as const satisfies RouteEndpoints<DictionaryRoutes>;
 
 export const getDictionaryAPI = (
