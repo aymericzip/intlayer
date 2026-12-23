@@ -108,8 +108,26 @@ const SLUGIFY_REPLACEMENTS: [pattern: RegExp, replacement: string][] = [
   [/[ŸÿÝý]/g, 'y'],
 ];
 const NON_ASCII_R = /[\u0080-\uffff]/;
-const SLUGIFY_STRIP_R = /[^\p{L}\p{N}\p{M} -]/gu;
 const SLUGIFY_SPACE_R = / /g;
+
+let slugifyStripPattern: RegExp | undefined;
+
+/**
+ * Characters dropped from a slug. Built on first use instead of written as a
+ * literal: the Lynx engine has no Unicode property escapes and rejects the
+ * whole bundle over one. There, only the ASCII punctuation is dropped.
+ */
+const getSlugifyStripPattern = (): RegExp => {
+  if (!slugifyStripPattern) {
+    try {
+      slugifyStripPattern = new RegExp('[^\\p{L}\\p{N}\\p{M} -]', 'gu');
+    } catch {
+      slugifyStripPattern = /[^\w\u0080-\uffff -]|_/g;
+    }
+  }
+
+  return slugifyStripPattern;
+};
 
 export const slugify = (str: string): string => {
   let result = str;
@@ -123,7 +141,9 @@ export const slugify = (str: string): string => {
     }
   }
 
-  result = result.replace(SLUGIFY_STRIP_R, '').replace(SLUGIFY_SPACE_R, '-');
+  result = result
+    .replace(getSlugifyStripPattern(), '')
+    .replace(SLUGIFY_SPACE_R, '-');
 
   return result.toLowerCase();
 };

@@ -53,6 +53,11 @@ export const bundleIntlayer = async (options: BundleIntlayerOptions) => {
     configOptions,
     bundlePackages = [...packageList],
     version = defaultVersion,
+    // Merged below: spread with the other options, they would replace the
+    // defines, aliases and plugins of the bundle
+    define,
+    alias: aliasOverrides,
+    plugins = [],
     ...esbuildOptions
   } = options;
 
@@ -156,14 +161,14 @@ export const bundleIntlayer = async (options: BundleIntlayerOptions) => {
         'process.env': '{}', // Fix ReferenceError: process is not defined
         // Inject generated environment variables
         ...treeShakingDefines,
-        ...esbuildOptions.define,
+        ...define,
       },
       alias: {
         ...alias,
-        ...esbuildOptions.alias,
+        ...aliasOverrides,
       },
       ...esbuildOptions,
-      plugins: [intlayerBundlePlugin, ...(esbuildOptions.plugins || [])],
+      plugins: [intlayerBundlePlugin, ...plugins],
     };
 
     logger.setStatus('bundling');

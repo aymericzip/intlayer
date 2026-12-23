@@ -9,6 +9,7 @@ import {
   type IntlayerDependencyRemoval,
   type IntlayerDependencyUpgrade,
   isDeprecatedIntlayerPackage,
+  isDistTag,
   listIntlayerDependencies,
   type PackageJsonIntlayerDependencies,
   runPackageInstall,
@@ -142,8 +143,31 @@ export const upgradeIntlayerPackages = async (
     const packageManager = detectPackageManager(installDir);
 
     try {
-      await writeIntlayerDependencyUpgrades(rootDir, upgrades, removals);
       logger(colorize(`Running ${packageManager} install...`, ANSIColors.CYAN));
+
+      if (upgrades.some(({ nextRange }) => isDistTag(nextRange))) {
+        // A lock file keeps the version it resolved a dist-tag to: the exact
+        // version is installed first, so that the tag written back resolves to it
+        await writeIntlayerDependencyUpgrades(
+          rootDir,
+          upgrades.map((upgrade) => ({
+            ...upgrade,
+            nextRange: isDistTag(upgrade.nextRange)
+              ? upgrade.nextVersion
+              : upgrade.nextRange,
+          })),
+          removals
+        );
+
+        try {
+          runPackageInstall(installDir, packageManager);
+        } finally {
+          await writeIntlayerDependencyUpgrades(rootDir, upgrades);
+        }
+      } else {
+        await writeIntlayerDependencyUpgrades(rootDir, upgrades, removals);
+      }
+
       runPackageInstall(installDir, packageManager);
 
       if (upgrades.length > 0) {

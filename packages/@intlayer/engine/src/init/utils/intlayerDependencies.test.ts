@@ -150,6 +150,7 @@ describe('intlayerDependencies', () => {
           dependencyField: 'dependencies',
           currentRange: '^9.0.0',
           nextRange: '^9.5.7',
+          nextVersion: '9.5.7',
         },
       ]);
     });
