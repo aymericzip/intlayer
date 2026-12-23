@@ -24,7 +24,7 @@ export const Header: Component = () => {
         <span class="flex items-center gap-1.5 text-sm text-neutral">
           <TanStackMark class="text-accent" />
           {/* Next to the emblem, the name has no room on a phone */}
-          <span class="sr-only sm:not-sr-only">TanStack Start</span>
+          <span class="sr-only sm:not-sr-only">TanStack Start (Solid)</span>
         </span>
 
         <div class="ms-auto flex items-center gap-2">

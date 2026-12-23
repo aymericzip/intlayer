@@ -1,4 +1,4 @@
-# Intlayer showcase · TanStack Start + Solid
+# Intlayer showcase · TanStack Start (Solid)
 
 Every Intlayer feature in one [TanStack Start](https://tanstack.com/start)
 page (one card per feature, 19 locales), on Solid 2 and TanStack Start
