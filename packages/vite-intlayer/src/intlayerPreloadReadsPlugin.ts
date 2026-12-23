@@ -25,6 +25,7 @@ import {
   readEntryValue,
   readQualifiedEntrySpecifiers,
 } from './intlayerSsrChunkPreloadPlugin';
+import { NODE_MODULES_PATTERN } from './moduleFilters';
 
 /** Local name the runtime is imported under in a transformed module. */
 export const REGISTER_READ_IDENTIFIER = '__intlayerRegisterRead';
@@ -35,6 +36,9 @@ const DYNAMIC_HOOK_NAME = 'useDictionaryDynamic';
 /** Bindings whose first render needs its content (see `intlayerAwaitEntry`). */
 const NOTIFYING_BINDING_PATTERN =
   /^(?:svelte|lit|vanilla|solid)-intlayer(?:\/|$)/;
+
+/** Cheap pre-filter: a module naming none of them has no read to preload. */
+const NOTIFYING_BINDING_HINT = /(?:svelte|lit|vanilla|solid)-intlayer/;
 
 /**
  * Most variants preloaded for a read choosing one at run time, when none is the
@@ -285,11 +289,17 @@ export const intlayerPreloadReads = (
     // Svelte components are plain JavaScript
     transform: {
       order: 'post',
+      filter: {
+        id: { exclude: NODE_MODULES_PATTERN },
+        code: NOTIFYING_BINDING_HINT,
+      },
       handler(code, moduleId, options) {
         if (options?.ssr || !code.includes(DYNAMIC_HOOK_NAME)) return null;
+        // A React or Vue module reads through the same hook name
+        if (!NOTIFYING_BINDING_HINT.test(code)) return null;
+        if (NODE_MODULES_PATTERN.test(moduleId)) return null;
 
         const posixId = toPosixModuleId(moduleId);
-        if (posixId.includes('/node_modules/')) return null;
 
         let program: EstreeNode;
         try {

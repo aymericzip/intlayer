@@ -10,14 +10,13 @@ import {
 const transformVueSource = (code: string): string => {
   const plugin = intlayerVueAsyncPlugin(
     { build: {}, dictionary: { importMode: 'dynamic' } } as IntlayerConfig,
-    ['/app/Hero.vue']
+    () => new Set(['/app/Hero.vue'])
   ) as Plugin;
-  const transform = plugin.transform as unknown as (
-    code: string,
-    id: string
-  ) => { code: string } | null;
+  const { handler } = plugin.transform as unknown as {
+    handler: (code: string, id: string) => { code: string } | null;
+  };
 
-  return transform(code, '/app/Hero.vue')?.code ?? code;
+  return handler(code, '/app/Hero.vue')?.code ?? code;
 };
 
 describe('intlayerVueAsyncPlugin', () => {

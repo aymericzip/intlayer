@@ -78,12 +78,14 @@ const firstPluginOf = (plugins: unknown[]): Plugin => plugins[0] as Plugin;
 
 /** Runs a plugin's `transform` hook over a dictionary file. */
 const runTransform = async (plugin: Plugin, code: string): Promise<string> => {
-  const transform = plugin.transform as unknown as (
-    code: string,
-    moduleId: string
-  ) => Promise<{ code: string } | null>;
+  const { handler } = plugin.transform as unknown as {
+    handler: (
+      code: string,
+      moduleId: string
+    ) => Promise<{ code: string } | null>;
+  };
 
-  return (await transform(code, STATIC_DICTIONARY_PATH))?.code ?? code;
+  return (await handler(code, STATIC_DICTIONARY_PATH))?.code ?? code;
 };
 
 /** Whether a plugin opts into the production build. */

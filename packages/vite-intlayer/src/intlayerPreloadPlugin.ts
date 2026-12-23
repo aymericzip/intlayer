@@ -8,7 +8,11 @@ import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
-import { DICTIONARY_PRELOAD_RUNTIME_ID } from './dictionaryChunks';
+import {
+  DICTIONARY_PRELOAD_RUNTIME_ID,
+  toPosixModuleId,
+} from './dictionaryChunks';
+import { createDirectoryPattern } from './moduleFilters';
 
 /**
  * Absolute id of the locale resolver the injected preamble imports.
@@ -57,14 +61,16 @@ export const intlayerPreload = (
   intlayerConfig: IntlayerConfig,
   injectedKeys?: Set<string>
 ): Plugin => {
-  const dynamicDictionariesDir = normalizePath(
-    intlayerConfig.system.dynamicDictionariesDir
-  );
+  const { dynamicDictionariesDir, fetchDictionariesDir } =
+    intlayerConfig.system;
+
   // Fetch entry points start their live request at evaluation the same way,
   // so a page reading several of them issues the requests in parallel.
-  const fetchDictionariesDir = normalizePath(
-    intlayerConfig.system.fetchDictionariesDir
+  const entryPattern = createDirectoryPattern(
+    [dynamicDictionariesDir, fetchDictionariesDir],
+    '.mjs'
   );
+  const fetchEntryPattern = createDirectoryPattern([fetchDictionariesDir]);
 
   const appLogger = getAppLogger(intlayerConfig);
 
@@ -100,41 +106,39 @@ export const intlayerPreload = (
     // `fetch` global mode, and that dictionary suspends exactly like a fully
     // dynamic one. Only entry points the optimizer actually imported reach this
     // hook, so membership of the module graph is the accurate gate.
-    transform(code, moduleId, options) {
-      if (options?.ssr) return null;
+    transform: {
+      filter: { id: entryPattern },
+      handler(code, moduleId, options) {
+        if (options?.ssr) return null;
 
-      const posixId = normalizePath(moduleId.split('?', 1)[0] ?? moduleId);
-      if (
-        !posixId.startsWith(`${dynamicDictionariesDir}/`) &&
-        !posixId.startsWith(`${fetchDictionariesDir}/`)
-      ) {
-        return null;
-      }
+        if (!entryPattern.test(moduleId)) return null;
 
-      const key = DYNAMIC_ENTRY_PATTERN.exec(posixId)?.groups?.key;
-      if (!key) return null;
+        const key = DYNAMIC_ENTRY_PATTERN.exec(toPosixModuleId(moduleId))
+          ?.groups?.key;
+        if (!key) return null;
 
-      const result = addDynamicEntryPreload(
-        code,
-        preloadModuleId,
-        registerChunkPreloads ? DICTIONARY_PRELOAD_RUNTIME_ID : undefined,
-        posixId.startsWith(`${fetchDictionariesDir}/`)
-      );
+        const result = addDynamicEntryPreload(
+          code,
+          preloadModuleId,
+          registerChunkPreloads ? DICTIONARY_PRELOAD_RUNTIME_ID : undefined,
+          fetchEntryPattern.test(moduleId)
+        );
 
-      if (result.skipped) {
-        if (result.skipped === 'unrecognized-shape') {
-          appLogger(
-            `Dictionary entry point ${key} has an unexpected shape and was not preloaded.`,
-            { level: 'warn', isVerbose: true }
-          );
+        if (result.skipped) {
+          if (result.skipped === 'unrecognized-shape') {
+            appLogger(
+              `Dictionary entry point ${key} has an unexpected shape and was not preloaded.`,
+              { level: 'warn', isVerbose: true }
+            );
+          }
+          return null;
         }
-        return null;
-      }
 
-      preloadedKeys.add(key);
-      injectedKeys?.add(key);
+        preloadedKeys.add(key);
+        injectedKeys?.add(key);
 
-      return { code: result.code, map: null };
+        return { code: result.code, map: null };
+      },
     },
 
     /**

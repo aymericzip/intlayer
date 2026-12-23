@@ -4,6 +4,7 @@ import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
+import { toPosixModuleId } from './dictionaryChunks';
 import {
   applyTextEdits,
   collectFacadeRedirectEdits,
@@ -59,7 +60,7 @@ export const createDictionaryModuleParser = (
 
   return (moduleId) => {
     // Vite appends query suffixes (`?import`, `?url`) to module ids.
-    const posixId = normalizePath(moduleId.split('?', 1)[0] ?? moduleId);
+    const posixId = toPosixModuleId(moduleId);
     if (!posixId.startsWith(prefix)) return null;
 
     const segments = posixId.slice(prefix.length).split('/');
@@ -108,7 +109,7 @@ export const createQualifiedChunkDetector = (
   const qualifiedByKey = new Map<string, boolean>();
 
   return (moduleId) => {
-    const posixId = normalizePath(moduleId.split('?', 1)[0] ?? moduleId);
+    const posixId = toPosixModuleId(moduleId);
     if (!posixId.startsWith(prefix)) return false;
 
     const segments = posixId.slice(prefix.length).split('/');

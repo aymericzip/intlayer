@@ -1,6 +1,6 @@
-import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { PluginOption } from 'vite';
+import { toPosixModuleId } from './dictionaryChunks';
 
 /** The `useIntlayer('key')` calls the plugin prefixes with `await`. */
 const AWAITED_CALL_REGEX = /(?:\s+|=\s*)useIntlayer\s*\(\s*(['"`])([^'"`]+)\1/g;
@@ -14,12 +14,19 @@ const AWAITED_CALL_REGEX = /(?:\s+|=\s*)useIntlayer\s*\(\s*(['"`])([^'"`]+)\1/g;
 export const getAwaitedVueDictionaryKeys = (code: string): string[] =>
   Array.from(code.matchAll(AWAITED_CALL_REGEX), (match) => match[2]!);
 
+/**
+ * Awaits the `useIntlayer` calls of the Vue components, so that Vue compiles
+ * them as async components.
+ *
+ * @param configuration - Resolved Intlayer configuration.
+ * @param getTransformableFiles - POSIX paths of the files to transform, read
+ *   once a component is transformed.
+ */
 export const intlayerVueAsyncPlugin = (
   configuration: IntlayerConfig,
-  filesList: string[]
+  getTransformableFiles: () => ReadonlySet<string>
 ): PluginOption => {
   const { optimize } = configuration.build;
-  const normalizedFilesList = filesList.map(normalizePath);
   const importMode = configuration.dictionary?.importMode;
 
   return {
@@ -42,39 +49,41 @@ export const intlayerVueAsyncPlugin = (
       return isEnabled && isAsync;
     },
 
-    transform(code, id) {
-      // Only process .vue files
-      // The await injection is only needed for Vue to trigger async component compilation
-      if (!id.endsWith('.vue')) return null;
+    transform: {
+      filter: { id: /\.vue$/, code: 'useIntlayer' },
+      handler(code, id) {
+        // Only process .vue files
+        // The await injection is only needed for Vue to trigger async component compilation
+        if (!id.endsWith('.vue')) return null;
 
-      /**
-       * Transform file as
-       * .../HelloWorld.vue?vue&type=script&setup=true&lang.ts
-       * Into
-       * .../HelloWorld.vue
-       *
-       * Prevention for virtual file
-       */
-      const filename = normalizePath(id.split('?', 1)[0] ?? id);
+        /**
+         * Transform file as
+         * .../HelloWorld.vue?vue&type=script&setup=true&lang.ts
+         * Into
+         * .../HelloWorld.vue
+         *
+         * Prevention for virtual file
+         */
+        const filename = toPosixModuleId(id);
 
-      if (!normalizedFilesList.includes(filename)) return null;
+        // Check if the file actually uses the composable to avoid unnecessary work
+        if (!code.includes('useIntlayer')) return null;
+        if (!getTransformableFiles().has(filename)) return null;
 
-      // Check if the file actually uses the composable to avoid unnecessary work
-      if (!code.includes('useIntlayer')) return null;
+        // Add 'await' to the function call
+        //    Matches: useIntlayer(args) -> await useIntlayer(args)
+        //    Skips a call already awaited: Vue would nest two `withAsyncContext`
+        //    Note: Since we aliased the import above, 'useIntlayer' now refers to 'useDictionaryAsync'
+        const transformedCode = code.replace(
+          /(?<!\bawait\s*)(\s+|=\s*)useIntlayer\s*\(/g,
+          '$1await useIntlayer('
+        );
 
-      // Add 'await' to the function call
-      //    Matches: useIntlayer(args) -> await useIntlayer(args)
-      //    Skips a call already awaited: Vue would nest two `withAsyncContext`
-      //    Note: Since we aliased the import above, 'useIntlayer' now refers to 'useDictionaryAsync'
-      const transformedCode = code.replace(
-        /(?<!\bawait\s*)(\s+|=\s*)useIntlayer\s*\(/g,
-        '$1await useIntlayer('
-      );
-
-      return {
-        code: transformedCode,
-        map: null, // Simple string replace doesn't strictly need a sourcemap for this case
-      };
+        return {
+          code: transformedCode,
+          map: null, // Simple string replace doesn't strictly need a sourcemap for this case
+        };
+      },
     },
   };
 };

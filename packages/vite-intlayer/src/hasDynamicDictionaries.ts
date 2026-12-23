@@ -1,7 +1,7 @@
-import { IMPORT_MODE } from '@intlayer/config/defaultValues';
 import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { getImportModeByDictionaryKey } from './buildOptimization';
 
 /**
  * Creates a check of whether a dictionary loads dynamically: without one, a
@@ -16,14 +16,12 @@ export const createDynamicDictionariesCheck = (
   let hasDynamicDictionaries: boolean | undefined;
 
   return () => {
-    hasDynamicDictionaries ??= (
-      Object.values(getDictionaries(intlayerConfig)) as Dictionary[]
-    ).some(
-      (dictionary) =>
-        (dictionary.importMode ??
-          intlayerConfig.dictionary?.importMode ??
-          IMPORT_MODE) === 'dynamic'
-    );
+    hasDynamicDictionaries ??= Object.values(
+      getImportModeByDictionaryKey(
+        Object.values(getDictionaries(intlayerConfig)) as Dictionary[],
+        intlayerConfig
+      )
+    ).includes('dynamic');
 
     return hasDynamicDictionaries;
   };

@@ -405,7 +405,10 @@ describe('resolveAssetBase', () => {
 describe('intlayerHtmlPreload', () => {
   const config = {
     build: { dictionariesPreload: true },
-    system: { dynamicDictionariesDir: DYNAMIC_DIR },
+    system: {
+      dynamicDictionariesDir: DYNAMIC_DIR,
+      fetchDictionariesDir: '/app/.intlayer/fetch_dictionary',
+    },
     internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
     routing: { mode: 'no-prefix', storage: {} },
     log: { mode: 'disabled' },

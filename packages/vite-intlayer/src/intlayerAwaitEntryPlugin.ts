@@ -254,11 +254,14 @@ export const intlayerAwaitEntry = (intlayerConfig: IntlayerConfig): Plugin => {
         isAwaited ? `await ${name}()` : 'void 0'
       );
 
-      try {
-        this.parse(magicString.toString());
-      } catch {
-        // The bundler moved the entry module into a function: nothing to await
-        magicString = replaceCall(() => 'void 0');
+      // Parsing the entry chunk is only worth it to check the `await`
+      if (isAwaited) {
+        try {
+          this.parse(magicString.toString());
+        } catch {
+          // The bundler moved the entry module into a function: nothing to await
+          magicString = replaceCall(() => 'void 0');
+        }
       }
 
       return {

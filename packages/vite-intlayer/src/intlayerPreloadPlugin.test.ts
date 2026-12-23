@@ -44,11 +44,13 @@ const transform = (
   moduleId: string,
   options?: { ssr?: boolean }
 ): { code: string } | null => {
-  const handler = plugin.transform as unknown as (
-    code: string,
-    id: string,
-    options?: { ssr?: boolean }
-  ) => { code: string } | null;
+  const { handler } = plugin.transform as unknown as {
+    handler: (
+      code: string,
+      id: string,
+      options?: { ssr?: boolean }
+    ) => { code: string } | null;
+  };
 
   return handler.call({} as never, code, moduleId, options);
 };

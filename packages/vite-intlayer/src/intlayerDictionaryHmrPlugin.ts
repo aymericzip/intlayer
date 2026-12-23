@@ -1,7 +1,8 @@
 import { basename, dirname } from 'node:path';
-import { normalizePath } from '@intlayer/config/utils';
+import { escapeRegExp, normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
+import { toPosixModuleId } from './dictionaryChunks';
 
 /**
  * Appended to the generated `.intlayer/main/*.mjs` entry points in the dev
@@ -33,10 +34,6 @@ type TransformedModule = {
   file: string | null;
   transformResult: { code: string } | null;
 };
-
-/** Escapes a dictionary key for use inside a regular expression. */
-const escapeRegExp = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Callee names that read a dictionary by key — `useIntlayer`, `getIntlayer`,
@@ -138,7 +135,7 @@ export const intlayerDictionaryHmr = (
       // holds state worth preserving.
       if (options?.ssr) return null;
 
-      const posixId = normalizePath(moduleId.split('?', 1)[0] ?? moduleId);
+      const posixId = toPosixModuleId(moduleId);
       if (!posixId.endsWith('.mjs')) return null;
       if (dirname(posixId) !== mainEntryDir) return null;
       if (!/\bconst dictionaries\b/.test(code)) return null;

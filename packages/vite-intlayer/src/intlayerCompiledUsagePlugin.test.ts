@@ -103,18 +103,22 @@ type TransformHook = (
   moduleId: string
 ) => Promise<{ code: string } | null>;
 
+/** Reads a `transform` hook, declared as a function or with a `filter`. */
+const getTransformHandler = (plugin: Plugin): TransformHook => {
+  const transform = plugin.transform as unknown as
+    | TransformHook
+    | { handler: TransformHook };
+
+  return typeof transform === 'function' ? transform : transform.handler;
+};
+
 /** Runs a plugin's `transform` hook with an optional plugin context. */
 const runTransform = (
   plugin: Plugin,
   code: string,
   moduleId: string,
   pluginContext?: unknown
-) =>
-  (plugin.transform as unknown as TransformHook).call(
-    pluginContext,
-    code,
-    moduleId
-  );
+) => getTransformHandler(plugin).call(pluginContext, code, moduleId);
 
 /** Narrows the first plugin of a plugin list to its object form. */
 const firstPluginOf = (plugins: unknown[]): Plugin => plugins[0] as Plugin;
@@ -283,7 +287,10 @@ describe('dictionaries extracted in memory by the compiler', () => {
   });
 
   it('keeps the field names with live content, whose payload is not renamed', async () => {
-    const liveConfig = { ...config, liveContent: { enabled: true } };
+    const liveConfig: IntlayerConfig = {
+      ...config,
+      liveContent: { ...config.liveContent, enabled: true },
+    };
 
     registerCompilerDictionaryOwners(
       pruneContext,

@@ -18,10 +18,7 @@ import {
   sealDictionaryUsage,
 } from '@intlayer/babel';
 import * as ANSIColors from '@intlayer/config/colors';
-import {
-  DYNAMIC_DICTIONARIES_JSON_SUBDIR,
-  IMPORT_MODE,
-} from '@intlayer/config/defaultValues';
+import { DYNAMIC_DICTIONARIES_JSON_SUBDIR } from '@intlayer/config/defaultValues';
 import {
   colorize,
   colorizeKey,
@@ -33,12 +30,17 @@ import { getComponentRule, isCatalogRule } from '@intlayer/engine/contentRules';
 import { buildExtractableFilesList, formatPath } from '@intlayer/engine/utils';
 import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, ImportMode } from '@intlayer/types/dictionary';
 import type { Plugin } from 'vite';
+import {
+  getImportModeByDictionaryKey,
+  isFieldRenameEnabled,
+  isOptimizedBuild,
+} from './buildOptimization';
+import { toPosixModuleId } from './dictionaryChunks';
+import { createDirectoryPattern } from './moduleFilters';
 
 type AppLogger = ReturnType<typeof getAppLogger>;
-
-type ImportMode = 'static' | 'dynamic' | 'fetch';
 
 /** Script sources the Babel usage analyser reads as a whole (no SFC blocks). */
 const SCRIPT_SOURCE_REGEX = /\.(?:[cm]?[jt]sx?)$/;
@@ -470,11 +472,8 @@ export const intlayerCompiledUsage = (
   pruneContext: PruneContext,
   compatCallers?: CallerDescriptor[]
 ): Plugin => {
-  const { optimize, purge, minify } = intlayerConfig.build;
-  const isFieldRenameEnabled =
-    !intlayerConfig.editor.enabled &&
-    !intlayerConfig.liveContent.enabled &&
-    !!minify;
+  const { purge, minify } = intlayerConfig.build;
+  const shouldRenameFields = isFieldRenameEnabled(intlayerConfig);
   const logger = getAppLogger(intlayerConfig);
 
   let renameOptions: FieldRenameOptions | undefined;
@@ -483,33 +482,28 @@ export const intlayerCompiledUsage = (
   const getRenameOptions = (): FieldRenameOptions => {
     if (renameOptions) return renameOptions;
 
-    const configuredImportMode =
-      intlayerConfig.dictionary?.importMode ?? IMPORT_MODE;
-    const importModeByDictionaryKey: Record<string, ImportMode> = {};
-
-    for (const dictionary of Object.values(
-      getDictionaries(intlayerConfig)
-    ) as Dictionary[]) {
-      importModeByDictionaryKey[dictionary.key] =
-        dictionary.importMode ?? configuredImportMode;
-    }
-
     renameOptions = {
       pruneContext,
       dictionariesDir: intlayerConfig.system.dictionariesDir,
       dynamicDictionariesDir: intlayerConfig.system.dynamicDictionariesDir,
-      importModeByDictionaryKey,
+      importModeByDictionaryKey: getImportModeByDictionaryKey(
+        Object.values(getDictionaries(intlayerConfig)) as Dictionary[],
+        intlayerConfig
+      ),
       logger,
     };
 
     return renameOptions;
   };
 
-  const dictionaryDirectories = [
-    intlayerConfig.system.dictionariesDir,
-    intlayerConfig.system.dynamicDictionariesDir,
-    intlayerConfig.system.fetchDictionariesDir,
-  ].map(normalizePath);
+  const dictionaryJsonPattern = createDirectoryPattern(
+    [
+      intlayerConfig.system.dictionariesDir,
+      intlayerConfig.system.dynamicDictionariesDir,
+      intlayerConfig.system.fetchDictionariesDir,
+    ],
+    '.json'
+  );
 
   const {
     ownedKeysBySource,
@@ -524,7 +518,7 @@ export const intlayerCompiledUsage = (
     dictionaryKey: string,
     sourcePath: string
   ): Promise<void> => {
-    if (!isFieldRenameEnabled) return;
+    if (!shouldRenameFields) return;
 
     const owners = ownersByDictionaryKey.get(dictionaryKey);
     const isLastOwner = [...(owners ?? [])].every(
@@ -562,18 +556,10 @@ export const intlayerCompiledUsage = (
     name: 'vite-intlayer-compiled-usage-analyzer',
     enforce: 'pre',
 
-    apply: (_viteConfig, env) => {
-      const isBuildCommand = env.command === 'build';
-      const isOptimizeActive =
-        (optimize === undefined && isBuildCommand) || optimize === true;
-
-      return (
-        isBuildCommand &&
-        isOptimizeActive &&
-        (!!purge || !!minify) &&
-        isCompilerExtractingInMemory(intlayerConfig)
-      );
-    },
+    apply: (_viteConfig, env) =>
+      isOptimizedBuild(intlayerConfig, env) &&
+      (!!purge || !!minify) &&
+      isCompilerExtractingInMemory(intlayerConfig),
 
     /** Verbose summary: how many compiler dictionaries were renamed, and why not. */
     buildEnd: () => {
@@ -620,16 +606,9 @@ export const intlayerCompiledUsage = (
      * module imported first), and the compiler rewrites it meanwhile.
      */
     async load(moduleId) {
-      const filePath = normalizePath(moduleId.split('?', 1)[0] ?? '');
+      if (!dictionaryJsonPattern.test(moduleId)) return null;
 
-      if (
-        !filePath.endsWith('.json') ||
-        !dictionaryDirectories.some((directory) =>
-          filePath.startsWith(`${directory}/`)
-        )
-      ) {
-        return null;
-      }
+      const filePath = toPosixModuleId(moduleId);
 
       let dictionaryKey: unknown;
       try {

@@ -6,13 +6,13 @@ import {
   type CallerDescriptor,
   getCollectionDictionaryKeys,
   getDictionaryFieldNames,
-  INTLAYER_USAGE_REGEX,
   logUntrackedBindings,
   optimizeSourceFile,
   type PruneContext,
   preserveCollectionListReads,
   preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
+  recordFieldUsage,
   resolveDictionaryRegistryKeys,
   SOURCE_FILE_REGEX,
 } from '@intlayer/babel';
@@ -24,7 +24,7 @@ import {
   colorizeNumber,
   getAppLogger,
 } from '@intlayer/config/logger';
-import { normalizePath } from '@intlayer/config/utils';
+import { normalizePath, parallelize } from '@intlayer/config/utils';
 import {
   getNestedDictionaryGraph,
   getNestedDictionaryReferences,
@@ -39,6 +39,13 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary, ImportMode } from '@intlayer/types/dictionary';
 import type { PluginOption } from 'vite';
 import {
+  getImportModeByDictionaryKey,
+  isFieldRenameEnabled,
+  isOptimizedBuild,
+} from './buildOptimization';
+import { toPosixModuleId } from './dictionaryChunks';
+import { frameworkUsageExtractors } from './frameworkFieldUsage';
+import {
   collectQuotedLiterals,
   isCompilerExtractingInMemory,
   mergeDeclarationsByKey,
@@ -51,6 +58,7 @@ import {
   getAwaitedVueDictionaryKeys,
   intlayerVueAsyncPlugin,
 } from './intlayerVueAsyncPlugin';
+import { SOURCE_MODULE_PATTERN } from './moduleFilters';
 
 /** Build data the optimize plugins derive from the merged dictionaries. */
 type DictionaryBuildData = {
@@ -93,7 +101,6 @@ export const intlayerOptimize = async (
     const logger = getAppLogger(intlayerConfig);
 
     const { optimize, purge, minify } = intlayerConfig.build;
-    const editorEnabled = intlayerConfig.editor.enabled;
 
     const importMode = intlayerConfig.dictionary?.importMode;
     // Mirrors the condition under which `intlayerVueAsyncPlugin` awaits calls
@@ -120,13 +127,31 @@ export const intlayerOptimize = async (
       join(mainDir, 'dynamic_dictionaries.mjs')
     );
 
-    const componentFilesList =
-      buildComponentFilesList(intlayerConfig).map(normalizePath);
+    const fetchDictionariesEntryPath = join(mainDir, 'fetch_dictionaries.mjs');
 
-    const transformableFilesList = [
-      ...componentFilesList,
-      dictionariesEntryPath,
-    ];
+    let componentFilesList: string[] | undefined;
+
+    /** Scanned on first use: the dev server and `preview` never read it. */
+    const getComponentFilesList = (): string[] => {
+      componentFilesList ??=
+        buildComponentFilesList(intlayerConfig).map(normalizePath);
+
+      return componentFilesList;
+    };
+
+    let transformableFiles:
+      | { list: string[]; paths: ReadonlySet<string> }
+      | undefined;
+
+    /** Files the transform may rewrite, as `optimizeSourceFile` reads them. */
+    const getTransformableFiles = () => {
+      if (!transformableFiles) {
+        const list = [...getComponentFilesList(), dictionariesEntryPath];
+        transformableFiles = { list, paths: new Set(list) };
+      }
+
+      return transformableFiles;
+    };
 
     let dictionaryBuildData: DictionaryBuildData | undefined;
 
@@ -142,16 +167,12 @@ export const intlayerOptimize = async (
         getDictionaries(intlayerConfig)
       ) as Dictionary[];
 
-      const importModeByDictionaryKey: Record<string, ImportMode> = {};
-
-      for (const dictionary of dictionaries) {
-        importModeByDictionaryKey[dictionary.key] =
-          dictionary.importMode ?? importMode ?? IMPORT_MODE;
-      }
-
       dictionaryBuildData = {
         dictionaries,
-        importModeByDictionaryKey,
+        importModeByDictionaryKey: getImportModeByDictionaryKey(
+          dictionaries,
+          intlayerConfig
+        ),
         // Dictionaries pulled in by `nest()`: resolved at runtime by
         // `getNesting` through the dictionary registry, never by a
         // `useIntlayer` call site.
@@ -166,24 +187,7 @@ export const intlayerOptimize = async (
       return dictionaryBuildData;
     };
 
-    const isBuildOptimizeEnabled = (
-      _config: unknown,
-      env: { command: string }
-    ) => {
-      const isBuildCommand = env.command === 'build';
-      return (optimize === undefined && isBuildCommand) || optimize === true;
-    };
-
-    // Field renaming rewrites the content keys the interpreter walks, so the
-    // `keyPath` reported by `ContentSelector` would no longer resolve against
-    // the unmerged dictionaries the visual editor edits. Purging and the
-    // keyPath-neutral part of minification stay active while the editor is on.
-    // Live sync serves content with the original field names.
-    const isFieldRenameEnabled =
-      !editorEnabled && !intlayerConfig.liveContent.enabled && !!minify;
-
-    const isAnalysisEnabled = (_config: unknown, env: { command: string }) =>
-      (!!purge || !!minify) && isBuildOptimizeEnabled(_config, env);
+    const shouldRenameFields = isFieldRenameEnabled(intlayerConfig);
 
     // Compat callers the optimize pass cannot bind (`$_('home.title')`, a
     // bare `useI18n()`) still read the runtime registry: emptying it would
@@ -191,6 +195,18 @@ export const intlayerOptimize = async (
     const keepsDictionaryRegistry = requiresDictionaryRegistry(
       compatCallers ?? []
     );
+
+    const compatCallerNames = (compatCallers ?? []).map(
+      (caller) => caller.callerName
+    );
+    // Matches the native calls plus the compat ones (`useTranslation`, …), so
+    // compat-only files are optimized too.
+    const usageCheckRegex = buildUsageCheckRegex(compatCallerNames);
+
+    /** Environments the current analysis serves, by name. */
+    let currentAnalysis:
+      | { environmentNames: Set<string>; completion: Promise<void> }
+      | undefined;
 
     /** Set once `buildStart` analysed every source file. */
     let isRegistryUsageAnalyzed = false;
@@ -218,389 +234,282 @@ export const intlayerOptimize = async (
 
     let partiallyMinifiedDictionariesCount = 0;
 
+    /**
+     * Records in `pruneContext` the fields every source file reads, then the
+     * short names the minified dictionaries get.
+     */
+    const analyzeSources = async (
+      pruneContext: PruneContext
+    ): Promise<void> => {
+      const isTrackingCompilerDictionaries =
+        isCompilerExtractingInMemory(intlayerConfig);
+
+      /** Quoted literals of each source calling a reader, by path. */
+      const quotedLiteralsBySource = new Map<string, Set<string>>();
+
+      // Phase 1: Babel-based field-usage analysis for all component files
+      await Promise.all(
+        getComponentFilesList().map(async (sourceFilePath) => {
+          if (!SOURCE_FILE_REGEX.test(sourceFilePath)) return;
+
+          let sourceCode: string;
+          try {
+            sourceCode = await readFile(sourceFilePath, 'utf-8');
+          } catch {
+            return; // unreadable file – skip silently
+          }
+
+          if (!usageCheckRegex.test(sourceCode)) return;
+
+          if (isTrackingCompilerDictionaries) {
+            quotedLiteralsBySource.set(
+              sourceFilePath,
+              collectQuotedLiterals(sourceCode)
+            );
+          }
+
+          // For Vue/Svelte SFCs, the usage analyzer expects the raw script
+          // content. `analyzeFieldUsageInFile` handles block extraction
+          // internally via `extractScriptBlocks`.
+          if (isVueAwaitInjected && sourceFilePath.endsWith('.vue')) {
+            for (const dictionaryKey of getAwaitedVueDictionaryKeys(
+              sourceCode
+            )) {
+              pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+            }
+          }
+
+          try {
+            await analyzeFieldUsageInFile(
+              sourceFilePath,
+              sourceCode,
+              pruneContext,
+              compatCallers
+            );
+          } catch (parseError) {
+            pruneContext.hasUnparsableSourceFiles = true;
+            logger(
+              [
+                `Could not parse`,
+                formatPath(sourceFilePath),
+                `for field-usage analysis.`,
+                'Dictionaries whose usage cannot be confirmed will not be pruned.',
+                parseError instanceof Error
+                  ? `(${parseError.message})`
+                  : String(parseError),
+              ],
+              { level: 'warn' }
+            );
+          }
+        })
+      );
+
+      isRegistryUsageAnalyzed = true;
+
+      // Phase 2: Framework-specific analysis for Vue / Svelte / Astro SFC
+      // bindings that Babel scope analysis cannot resolve:
+      //   Vue    → `.value` ref-accessor indirection
+      //   Svelte → `$` reactive store prefix
+      //   Astro  → frontmatter variables referenced in the HTML template
+      if (pruneContext.pendingFrameworkAnalysis.size > 0) {
+        const { pendingFrameworkAnalysis } = pruneContext;
+
+        /** Merge framework-extracted field usage into pruneContext. */
+        const mergeFrameworkResult = (
+          dictionaryKey: string,
+          fields: ReadonlySet<string> | undefined
+        ): void => {
+          if (fields && fields.size > 0) {
+            // The Babel rename plugin cannot update source-code property
+            // accesses for SFC indirect patterns → suppress field renaming.
+            pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+          }
+
+          recordFieldUsage(
+            pruneContext,
+            dictionaryKey,
+            fields && fields.size > 0 ? new Set(fields) : 'all'
+          );
+        };
+
+        for (const [extension, loadExtractor] of frameworkUsageExtractors) {
+          const pendingFiles = [...pendingFrameworkAnalysis].filter(
+            ([filePath]) => filePath.endsWith(extension)
+          );
+          if (pendingFiles.length === 0) continue;
+
+          // Compiler not installed: every field is kept
+          const extractFieldUsage = await loadExtractor().catch(
+            () => undefined
+          );
+
+          await Promise.all(
+            pendingFiles.map(async ([filePath, bindings]) => {
+              const fileCode = await readFile(filePath, 'utf-8').catch(
+                () => undefined
+              );
+              const fieldsByDictionaryKey =
+                fileCode === undefined
+                  ? undefined
+                  : extractFieldUsage?.(fileCode, bindings);
+
+              for (const { dictionaryKey } of bindings) {
+                mergeFrameworkResult(
+                  dictionaryKey,
+                  fieldsByDictionaryKey?.get(dictionaryKey)
+                );
+              }
+            })
+          );
+        }
+      }
+
+      // Phase 2.4: Dictionaries the compiler extracts in memory are read
+      // from compiled code during `transform`; register their owners so
+      // their JSON waits for that analysis.
+      if (isTrackingCompilerDictionaries) {
+        registerCompilerDictionaryOwners(
+          pruneContext,
+          mergeDeclarationsByKey(
+            readCompilerDeclarations(intlayerConfig),
+            readCatalogComponentOwners(intlayerConfig)
+          ),
+          quotedLiteralsBySource,
+          baseDir
+        );
+      }
+
+      // Phase 2.5: Keep `nest()` targets resolvable — must run before the
+      // rename maps of Phase 4 are built.
+      const { dictionaries, nestedDictionaryReferences } =
+        getDictionaryBuildData();
+      preserveNestedDictionaryFields(pruneContext, nestedDictionaryReferences);
+
+      // A collection read as a list (`items.map(…)`) keeps every field:
+      // the item fields are read in callbacks the analysis does not follow.
+      preserveCollectionListReads(
+        pruneContext,
+        getCollectionDictionaryKeys(dictionaries)
+      );
+
+      // Fallback namespaces need the fields of every dictionary. Otherwise
+      // only inspect dictionaries whose usage could trigger a warning.
+      const { dictionaryKeysWithUntrackedBindings } = pruneContext;
+      const dictionaryFieldNames = getDictionaryFieldNames(
+        compatCallers?.length
+          ? dictionaries
+          : dictionaries.filter(({ key }) =>
+              dictionaryKeysWithUntrackedBindings.has(key)
+            )
+      );
+      if (compatCallers?.length) {
+        preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+      }
+
+      // Phase 3: Warn about untracked field reads.
+      logUntrackedBindings(logger, pruneContext, dictionaryFieldNames);
+
+      // Phase 4: Build field-rename map for minification
+      // Reads each compiled dictionary JSON to discover the full nested
+      // user-defined field structure, then builds a NestedRenameMap that
+      // assigns short alphabetic aliases at every level.
+      if (shouldRenameFields) {
+        const { ownersByDictionaryKey } = pruneContext.compilerDictionaryUsage;
+
+        const renameOptions = {
+          pruneContext,
+          dictionariesDir,
+          dynamicDictionariesDir,
+          importModeByDictionaryKey:
+            getDictionaryBuildData().importModeByDictionaryKey,
+          logger,
+        };
+
+        // Those of the compiler are decided once their owner's compiled
+        // code has been analysed.
+        const renamableDictionaryKeys = [
+          ...pruneContext.dictionaryKeyToFieldUsageMap.keys(),
+        ].filter((dictionaryKey) => !ownersByDictionaryKey.has(dictionaryKey));
+
+        const resolutions = await parallelize(
+          renamableDictionaryKeys,
+          (dictionaryKey) => resolveFieldRenameMap(dictionaryKey, renameOptions)
+        );
+
+        for (const [
+          index,
+          dictionaryKey,
+        ] of renamableDictionaryKeys.entries()) {
+          const resolution = resolutions[index];
+          if (!resolution) continue;
+
+          if (resolution.isPartiallyMinified) {
+            partiallyMinifiedDictionariesCount += 1;
+          }
+
+          pruneContext.dictionaryKeyToFieldRenameMap.set(
+            dictionaryKey,
+            resolution.renameMap
+          );
+        }
+
+        if (partiallyMinifiedDictionariesCount > 0) {
+          runOnce(
+            join(cacheDir, 'intlayer-partial-minify-summary.lock'),
+            () => {
+              logger([
+                `Partially minified`,
+                colorizeNumber(partiallyMinifiedDictionariesCount),
+                `dictionar${partiallyMinifiedDictionariesCount === 1 ? 'y' : 'ies'}`,
+                `(preserved nested keys for opaque fields).`,
+              ]);
+            },
+            { cacheTimeoutMs: 1000 * 5 }
+          );
+        }
+      }
+    };
+
     return [
-      intlayerVueAsyncPlugin(intlayerConfig, transformableFilesList),
+      intlayerVueAsyncPlugin(
+        intlayerConfig,
+        () => getTransformableFiles().paths
+      ),
 
       // Plugin 1: Usage analyser
       {
         name: 'vite-intlayer-usage-analyzer',
         enforce: 'pre',
-        apply: isAnalysisEnabled,
+        // `optimize: true` alone does not rewrite anything in dev: nothing would
+        // read the analysis
+        apply: (_config, env) =>
+          (!!purge || !!minify) && isOptimizedBuild(intlayerConfig, env),
 
-        buildStart: async () => {
+        async buildStart() {
           if (!pruneContext) return;
 
-          const extraCallerNames = (compatCallers ?? []).map(
-            (caller) => caller.callerName
-          );
-          const usageCheckRegex = buildUsageCheckRegex(extraCallerNames);
+          // Undefined before Vite 6
+          const environmentName: string | undefined = this.environment?.name;
 
-          const isTrackingCompilerDictionaries =
-            isCompilerExtractingInMemory(intlayerConfig);
-
-          /** Quoted literals of each source calling a reader, by path. */
-          const quotedLiteralsBySource = new Map<string, Set<string>>();
-
-          // Phase 1: Babel-based field-usage analysis for all component files
-          await Promise.all(
-            componentFilesList.map(async (sourceFilePath) => {
-              if (!SOURCE_FILE_REGEX.test(sourceFilePath)) return;
-
-              let sourceCode: string;
-              try {
-                sourceCode = await readFile(sourceFilePath, 'utf-8');
-              } catch {
-                return; // unreadable file – skip silently
-              }
-
-              if (!usageCheckRegex.test(sourceCode)) return;
-
-              if (isTrackingCompilerDictionaries) {
-                quotedLiteralsBySource.set(
-                  sourceFilePath,
-                  collectQuotedLiterals(sourceCode)
-                );
-              }
-
-              // For Vue/Svelte SFCs, the usage analyzer expects the raw script
-              // content. `analyzeFieldUsageInFile` handles block extraction
-              // internally via `extractScriptBlocks`.
-              if (isVueAwaitInjected && sourceFilePath.endsWith('.vue')) {
-                for (const dictionaryKey of getAwaitedVueDictionaryKeys(
-                  sourceCode
-                )) {
-                  pruneContext.dictionariesSkippingFieldRename.add(
-                    dictionaryKey
-                  );
-                }
-              }
-
-              try {
-                await analyzeFieldUsageInFile(
-                  sourceFilePath,
-                  sourceCode,
-                  pruneContext,
-                  compatCallers
-                );
-              } catch (parseError) {
-                pruneContext.hasUnparsableSourceFiles = true;
-                logger(
-                  [
-                    `Could not parse`,
-                    formatPath(sourceFilePath),
-                    `for field-usage analysis.`,
-                    'Dictionaries whose usage cannot be confirmed will not be pruned.',
-                    parseError instanceof Error
-                      ? `(${parseError.message})`
-                      : String(parseError),
-                  ],
-                  { level: 'warn' }
-                );
-              }
-            })
-          );
-
-          isRegistryUsageAnalyzed = true;
-
-          // Phase 2: Framework-specific analysis for Vue / Svelte / Astro SFC
-          // bindings that Babel scope analysis cannot resolve:
-          //   Vue    → `.value` ref-accessor indirection
-          //   Svelte → `$` reactive store prefix
-          //   Astro  → frontmatter variables referenced in the HTML template
-          if (pruneContext.pendingFrameworkAnalysis.size > 0) {
-            const vuePending = new Map<
-              string,
-              { variableName: string; dictionaryKey: string }[]
-            >();
-            const sveltePending = new Map<
-              string,
-              { variableName: string; dictionaryKey: string }[]
-            >();
-            const astroPending = new Map<
-              string,
-              { variableName: string; dictionaryKey: string }[]
-            >();
-
-            for (const [
-              filePath,
-              entries,
-            ] of pruneContext.pendingFrameworkAnalysis) {
-              if (filePath.endsWith('.vue')) {
-                vuePending.set(filePath, entries);
-              } else if (filePath.endsWith('.svelte')) {
-                sveltePending.set(filePath, entries);
-              } else if (filePath.endsWith('.astro')) {
-                astroPending.set(filePath, entries);
-              }
-            }
-
-            /** Merge framework-extracted field usage into pruneContext. */
-            const mergeFrameworkResult = (
-              dictionaryKey: string,
-              fields: Set<string> | undefined
-            ): void => {
-              if (fields && fields.size > 0) {
-                // The Babel rename plugin cannot update source-code property
-                // accesses for SFC indirect patterns → suppress field renaming.
-                pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
-
-                const existing =
-                  pruneContext.dictionaryKeyToFieldUsageMap.get(dictionaryKey);
-                if (existing === 'all') return;
-
-                const merged =
-                  existing instanceof Set
-                    ? new Set([...existing, ...fields])
-                    : new Set(fields);
-                pruneContext.dictionaryKeyToFieldUsageMap.set(
-                  dictionaryKey,
-                  merged
-                );
-              } else {
-                pruneContext.dictionaryKeyToFieldUsageMap.set(
-                  dictionaryKey,
-                  'all'
-                );
-              }
-            };
-
-            // Vue files
-            if (vuePending.size > 0) {
-              let extractVueIntlayerFieldUsage:
-                | ((
-                    code: string,
-                    vars: { variableName: string; dictionaryKey: string }[]
-                  ) => Map<string, Set<string>>)
-                | null = null;
-
-              try {
-                const vueCompiler = await import('@intlayer/vue-compiler');
-                extractVueIntlayerFieldUsage =
-                  vueCompiler.extractVueIntlayerFieldUsage;
-              } catch {
-                // @intlayer/vue-compiler not installed – fall back to 'all'
-              }
-
-              for (const [filePath, entries] of vuePending) {
-                if (!extractVueIntlayerFieldUsage) {
-                  for (const { dictionaryKey } of entries) {
-                    mergeFrameworkResult(dictionaryKey, undefined);
-                  }
-                  continue;
-                }
-
-                let fileCode: string;
-                try {
-                  fileCode = await readFile(filePath, 'utf-8');
-                } catch {
-                  for (const { dictionaryKey } of entries) {
-                    mergeFrameworkResult(dictionaryKey, undefined);
-                  }
-                  continue;
-                }
-
-                const result = extractVueIntlayerFieldUsage(fileCode, entries);
-                for (const { dictionaryKey } of entries) {
-                  mergeFrameworkResult(
-                    dictionaryKey,
-                    result.get(dictionaryKey)
-                  );
-                }
-              }
-            }
-
-            // Svelte files
-            if (sveltePending.size > 0) {
-              let extractSvelteIntlayerFieldUsage:
-                | ((
-                    code: string,
-                    vars: { variableName: string; dictionaryKey: string }[]
-                  ) => Map<string, Set<string>>)
-                | null = null;
-
-              try {
-                const svelteCompiler =
-                  await import('@intlayer/svelte-compiler');
-                extractSvelteIntlayerFieldUsage =
-                  svelteCompiler.extractSvelteIntlayerFieldUsage;
-              } catch {
-                // @intlayer/svelte-compiler not installed – fall back to 'all'
-              }
-
-              for (const [filePath, entries] of sveltePending) {
-                if (!extractSvelteIntlayerFieldUsage) {
-                  for (const { dictionaryKey } of entries) {
-                    mergeFrameworkResult(dictionaryKey, undefined);
-                  }
-                  continue;
-                }
-
-                let fileCode: string;
-                try {
-                  fileCode = await readFile(filePath, 'utf-8');
-                } catch {
-                  for (const { dictionaryKey } of entries) {
-                    mergeFrameworkResult(dictionaryKey, undefined);
-                  }
-                  continue;
-                }
-
-                const result = extractSvelteIntlayerFieldUsage(
-                  fileCode,
-                  entries
-                );
-                for (const { dictionaryKey } of entries) {
-                  mergeFrameworkResult(
-                    dictionaryKey,
-                    result.get(dictionaryKey)
-                  );
-                }
-              }
-            }
-
-            // Astro files
-            // Frontmatter variables are used in the HTML template, which is not
-            // visible to Babel's scope analysis.  Scan the template section for
-            // `variableName.fieldName` accesses using a lightweight regex pass.
-            if (astroPending.size > 0) {
-              for (const [filePath, entries] of astroPending) {
-                let fileCode: string;
-                try {
-                  fileCode = await readFile(filePath, 'utf-8');
-                } catch {
-                  for (const { dictionaryKey } of entries) {
-                    mergeFrameworkResult(dictionaryKey, undefined);
-                  }
-                  continue;
-                }
-
-                // Extract only the template (everything after the closing ---).
-                // The frontmatter was already handled by Babel in Phase 1.
-                const fenceMatch = /^---\r?\n[\s\S]*?\r?\n---/.exec(fileCode);
-                const template = fenceMatch
-                  ? fileCode.slice(fenceMatch.index + fenceMatch[0].length)
-                  : fileCode;
-
-                for (const { variableName, dictionaryKey } of entries) {
-                  const escapedVar = variableName.replace(
-                    /[.*+?^${}()|[\]\\]/g,
-                    '\\$&'
-                  );
-                  const fieldRe = new RegExp(
-                    `\\b${escapedVar}\\.([a-zA-Z_$][a-zA-Z0-9_$]*)`,
-                    'g'
-                  );
-                  const foundFields = new Set<string>();
-                  let m = fieldRe.exec(template);
-                  while (m !== null) {
-                    foundFields.add(m[1]!);
-                    m = fieldRe.exec(template);
-                  }
-                  mergeFrameworkResult(
-                    dictionaryKey,
-                    foundFields.size > 0 ? foundFields : undefined
-                  );
-                }
-              }
-            }
+          // The client and server environments of one build read the same
+          // sources. A known environment starting again is a watch rebuild, and
+          // the compiler writes dictionaries between two environments.
+          if (
+            currentAnalysis &&
+            environmentName &&
+            !currentAnalysis.environmentNames.has(environmentName) &&
+            !isCompilerExtractingInMemory(intlayerConfig)
+          ) {
+            currentAnalysis.environmentNames.add(environmentName);
+            return currentAnalysis.completion;
           }
 
-          // Phase 2.4: Dictionaries the compiler extracts in memory are read
-          // from compiled code during `transform`; register their owners so
-          // their JSON waits for that analysis.
-          if (isTrackingCompilerDictionaries) {
-            registerCompilerDictionaryOwners(
-              pruneContext,
-              mergeDeclarationsByKey(
-                readCompilerDeclarations(intlayerConfig),
-                readCatalogComponentOwners(intlayerConfig)
-              ),
-              quotedLiteralsBySource,
-              baseDir
-            );
-          }
+          currentAnalysis = {
+            environmentNames: new Set(environmentName ? [environmentName] : []),
+            completion: analyzeSources(pruneContext),
+          };
 
-          // Phase 2.5: Keep `nest()` targets resolvable — must run before the
-          // rename maps of Phase 4 are built.
-          const { dictionaries, nestedDictionaryReferences } =
-            getDictionaryBuildData();
-          preserveNestedDictionaryFields(
-            pruneContext,
-            nestedDictionaryReferences
-          );
-
-          // A collection read as a list (`items.map(…)`) keeps every field:
-          // the item fields are read in callbacks the analysis does not follow.
-          preserveCollectionListReads(
-            pruneContext,
-            getCollectionDictionaryKeys(dictionaries)
-          );
-
-          // Fallback namespaces need the fields of every dictionary. Otherwise
-          // only inspect dictionaries whose usage could trigger a warning.
-          const { dictionaryKeysWithUntrackedBindings } = pruneContext;
-          const dictionaryFieldNames = getDictionaryFieldNames(
-            compatCallers?.length
-              ? dictionaries
-              : dictionaries.filter(({ key }) =>
-                  dictionaryKeysWithUntrackedBindings.has(key)
-                )
-          );
-          if (compatCallers?.length) {
-            preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
-          }
-
-          // Phase 3: Warn about untracked field reads.
-          logUntrackedBindings(logger, pruneContext, dictionaryFieldNames);
-
-          // Phase 4: Build field-rename map for minification
-          // Reads each compiled dictionary JSON to discover the full nested
-          // user-defined field structure, then builds a NestedRenameMap that
-          // assigns short alphabetic aliases at every level.
-          if (isFieldRenameEnabled) {
-            const { ownersByDictionaryKey } =
-              pruneContext.compilerDictionaryUsage;
-
-            for (const dictionaryKey of pruneContext.dictionaryKeyToFieldUsageMap.keys()) {
-              // Decided once its owner's compiled code has been analysed.
-              if (ownersByDictionaryKey.has(dictionaryKey)) continue;
-
-              const resolution = await resolveFieldRenameMap(dictionaryKey, {
-                pruneContext,
-                dictionariesDir,
-                dynamicDictionariesDir,
-                importModeByDictionaryKey:
-                  getDictionaryBuildData().importModeByDictionaryKey,
-                logger,
-              });
-
-              if (!resolution) continue;
-
-              if (resolution.isPartiallyMinified) {
-                partiallyMinifiedDictionariesCount += 1;
-              }
-
-              pruneContext.dictionaryKeyToFieldRenameMap.set(
-                dictionaryKey,
-                resolution.renameMap
-              );
-            }
-
-            if (partiallyMinifiedDictionariesCount > 0) {
-              runOnce(
-                join(cacheDir, 'intlayer-partial-minify-summary.lock'),
-                () => {
-                  logger([
-                    `Partially minified`,
-                    colorizeNumber(partiallyMinifiedDictionariesCount),
-                    `dictionar${partiallyMinifiedDictionariesCount === 1 ? 'y' : 'ies'}`,
-                    `(preserved nested keys for opaque fields).`,
-                  ]);
-                },
-                { cacheTimeoutMs: 1000 * 5 }
-              );
-            }
-          }
+          return currentAnalysis.completion;
         },
       },
 
@@ -609,11 +518,7 @@ export const intlayerOptimize = async (
         name: 'vite-intlayer-babel-transform',
         enforce: 'post', // Run after framework transformations (e.g. Vue SFC)
         apply: (_config, env) => {
-          const isBuildCommand = env.command === 'build';
-          const isEnabled =
-            (optimize === undefined && isBuildCommand) || optimize === true;
-
-          if (!isBuildCommand || !isEnabled) return false;
+          if (!isOptimizedBuild(intlayerConfig, env)) return false;
 
           runOnce(
             join(cacheDir, 'intlayer-optimize-plugin-enabled.lock'),
@@ -645,79 +550,76 @@ export const intlayerOptimize = async (
           return true;
         },
 
-        transform: async (sourceCode, moduleId, options) => {
-          // Strip query parameters added by Vue/Svelte loaders
-          // e.g. "HelloWorld.vue?vue&type=script&setup=true&lang.ts" → "HelloWorld.vue"
-          const sourceFilePath = normalizePath(
-            moduleId.split('?', 1)[0] ?? moduleId
-          );
+        transform: {
+          filter: {
+            id: SOURCE_MODULE_PATTERN,
+            // `getDictionaries`: the dictionaries entry, which exports it
+            code: buildUsageCheckRegex([
+              ...compatCallerNames,
+              'getDictionaries',
+            ]),
+          },
+          handler: async (sourceCode, moduleId, options) => {
+            // Strip query parameters added by Vue/Svelte loaders
+            // e.g. "HelloWorld.vue?vue&type=script&setup=true&lang.ts" → "HelloWorld.vue"
+            const sourceFilePath = toPosixModuleId(moduleId);
 
-          if (!SOURCE_FILE_REGEX.test(sourceFilePath)) return null;
-          if (!transformableFilesList.includes(sourceFilePath)) return null;
+            if (!SOURCE_FILE_REGEX.test(sourceFilePath)) return null;
 
-          const isDictionaryEntryFile =
-            sourceFilePath === dictionariesEntryPath;
+            const isDictionaryEntryFile =
+              sourceFilePath === dictionariesEntryPath;
+            const isUsingIntlayer = usageCheckRegex.test(sourceCode);
 
-          // Match native intlayer calls plus any configured compat callers
-          // (`useTranslation`, `useTranslations`, …) so compat-only files are
-          // still optimized.
-          const optimizeUsageRegex = compatCallers?.length
-            ? buildUsageCheckRegex(
-                compatCallers.map((caller) => caller.callerName)
-              )
-            : INTLAYER_USAGE_REGEX;
+            if (!isUsingIntlayer && !isDictionaryEntryFile) return null;
 
-          const isUsingIntlayer = optimizeUsageRegex.test(sourceCode);
-          if (!isUsingIntlayer && !isDictionaryEntryFile) return null;
+            const { list: filesList, paths } = getTransformableFiles();
+            if (!paths.has(sourceFilePath)) return null;
 
-          // Field rename + optimize (useIntlayer('key') → useDictionary(_hash))
-          // in a single Babel pass: the rename runs first, before the optimize
-          // step erases the dictionary key it keys off.
-          const fieldRenamePruneContext =
-            isFieldRenameEnabled && pruneContext && isUsingIntlayer
-              ? pruneContext
-              : undefined;
+            // Field rename + optimize (useIntlayer('key') → useDictionary(_hash))
+            // in a single Babel pass: the rename runs first, before the optimize
+            // step erases the dictionary key it keys off.
+            const fieldRenamePruneContext =
+              shouldRenameFields && pruneContext && isUsingIntlayer
+                ? pruneContext
+                : undefined;
 
-          const transformResult = await optimizeSourceFile(
-            sourceCode,
-            sourceFilePath,
-            {
-              optimize,
-              dictionariesDir,
-              dictionariesEntryPath,
-              unmergedDictionariesEntryPath,
-              unmergedDictionariesDir,
-              dynamicDictionariesDir,
-              dynamicDictionariesEntryPath,
-              fetchDictionariesDir,
-              fetchDictionariesEntryPath: join(
-                mainDir,
-                'fetch_dictionaries.mjs'
-              ),
-              importMode,
-              filesList: transformableFilesList,
-              replaceDictionaryEntry:
-                isBuildOptimizeEnabled(null, { command: 'build' }) &&
-                !keepsDictionaryRegistry,
-              registryDictionaryKeys: isDictionaryEntryFile
-                ? getRegistryDictionaryKeys()
-                : undefined,
-              nestingDictionaryKeys:
-                getDictionaryBuildData().nestingDictionaryKeys,
-              dictionaryModeMap:
-                getDictionaryBuildData().importModeByDictionaryKey,
-              isServer: options?.ssr === true,
-              compatCallers,
-            },
-            fieldRenamePruneContext
-          );
+            const transformResult = await optimizeSourceFile(
+              sourceCode,
+              sourceFilePath,
+              {
+                optimize,
+                dictionariesDir,
+                dictionariesEntryPath,
+                unmergedDictionariesEntryPath,
+                unmergedDictionariesDir,
+                dynamicDictionariesDir,
+                dynamicDictionariesEntryPath,
+                fetchDictionariesDir,
+                fetchDictionariesEntryPath,
+                importMode,
+                filesList,
+                replaceDictionaryEntry:
+                  optimize !== false && !keepsDictionaryRegistry,
+                registryDictionaryKeys: isDictionaryEntryFile
+                  ? getRegistryDictionaryKeys()
+                  : undefined,
+                nestingDictionaryKeys:
+                  getDictionaryBuildData().nestingDictionaryKeys,
+                dictionaryModeMap:
+                  getDictionaryBuildData().importModeByDictionaryKey,
+                isServer: options?.ssr === true,
+                compatCallers,
+              },
+              fieldRenamePruneContext
+            );
 
-          if (!transformResult) return null;
+            if (!transformResult) return null;
 
-          return {
-            code: transformResult.code,
-            map: transformResult.map as any,
-          };
+            return {
+              code: transformResult.code,
+              map: transformResult.map as any,
+            };
+          },
         },
       },
     ];

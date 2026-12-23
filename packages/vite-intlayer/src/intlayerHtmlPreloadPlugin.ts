@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
-import { normalizePath } from '@intlayer/config/utils';
 import {
   collectQualifiedLeaves,
   isQualifiedDynamicLoaderMap,
@@ -27,6 +26,10 @@ import {
 } from './dictionaryChunks';
 import { isEstreeNode } from './estreeImports';
 import { readQualifiedEntrySpecifiers } from './intlayerSsrChunkPreloadPlugin';
+import {
+  createDirectoryPattern,
+  DYNAMIC_IMPORT_PATTERN,
+} from './moduleFilters';
 
 /**
  * The subset of a Rolldown/Rollup output chunk this plugin reads.
@@ -413,9 +416,6 @@ export const resolveAssetBase = (base: string, htmlPath: string): string => {
   return depth > 0 ? '../'.repeat(depth) : './';
 };
 
-/** Cheap pre-filter: only modules with an `import(` are parsed. */
-const EAGER_IMPORT_HINT = /\bimport\s*\(/;
-
 /** Whether the project in `baseDir` declares SvelteKit in its dependencies. */
 const isSvelteKitProject = (baseDir: string): boolean =>
   detectFileRouter(baseDir)?.name === 'SvelteKit';
@@ -449,6 +449,11 @@ export const intlayerHtmlPreload = (
   const eagerDynamicImports = new Map<string, Set<string>>();
   /** The bundler's parser, which the HTML hook has no access to. */
   let parse: ((code: string) => unknown) | undefined;
+  /** The generated entry points only hold loaders, never run on evaluation. */
+  const generatedEntryPattern = createDirectoryPattern([
+    intlayerConfig.system.dynamicDictionariesDir,
+    intlayerConfig.system.fetchDictionariesDir,
+  ]);
 
   return {
     name: 'vite-intlayer-html-preload-plugin',
@@ -473,29 +478,36 @@ export const intlayerHtmlPreload = (
      * A normal-order hook sees plain JavaScript (TypeScript and JSX already
      * stripped) before Vite wraps dynamic imports in its preload helper.
      */
-    async transform(code, moduleId, options) {
-      if (options?.ssr || !EAGER_IMPORT_HINT.test(code)) return null;
+    transform: {
+      filter: {
+        id: { exclude: generatedEntryPattern },
+        code: DYNAMIC_IMPORT_PATTERN,
+      },
+      async handler(code, moduleId, options) {
+        if (options?.ssr || !DYNAMIC_IMPORT_PATTERN.test(code)) return null;
+        if (generatedEntryPattern.test(moduleId)) return null;
 
-      let specifiers: string[];
-      try {
-        specifiers = findEagerDynamicImports(this.parse(code));
-      } catch {
+        let specifiers: string[];
+        try {
+          specifiers = findEagerDynamicImports(this.parse(code));
+        } catch {
+          return null;
+        }
+
+        const importerId = toPosixModuleId(moduleId);
+        eagerDynamicImports.delete(importerId);
+
+        for (const specifier of specifiers) {
+          const resolved = await this.resolve(specifier, moduleId);
+          if (!resolved || resolved.external) continue;
+
+          const targets = eagerDynamicImports.get(importerId) ?? new Set();
+          targets.add(toPosixModuleId(resolved.id));
+          eagerDynamicImports.set(importerId, targets);
+        }
+
         return null;
-      }
-
-      const importerId = normalizePath(moduleId.split('?', 1)[0] ?? moduleId);
-      eagerDynamicImports.delete(importerId);
-
-      for (const specifier of specifiers) {
-        const resolved = await this.resolve(specifier, moduleId);
-        if (!resolved || resolved.external) continue;
-
-        const targets = eagerDynamicImports.get(importerId) ?? new Set();
-        targets.add(normalizePath(resolved.id.split('?', 1)[0] ?? resolved.id));
-        eagerDynamicImports.set(importerId, targets);
-      }
-
-      return null;
+      },
     },
 
     transformIndexHtml: {

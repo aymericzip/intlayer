@@ -26,6 +26,11 @@ import {
   isEstreeNode,
 } from './estreeImports';
 import { createDynamicDictionariesCheck } from './hasDynamicDictionaries';
+import {
+  createDirectoryPattern,
+  DYNAMIC_IMPORT_PATTERN,
+  NODE_MODULES_PATTERN,
+} from './moduleFilters';
 
 export { DICTIONARY_PRELOAD_RUNTIME_ID } from './dictionaryChunks';
 export {
@@ -68,9 +73,6 @@ const getRuntimeSource = (): string => {
   );
   return runtimeSource;
 };
-
-/** Cheap pre-filter: only modules with an `import(` are parsed. */
-const DYNAMIC_IMPORT_HINT = /\bimport\s*\(/;
 
 /** End offset of the leading directive prologue (`'use client'`, …). */
 export const getDirectivePrologueEnd = (program: EstreeNode): number => {
@@ -300,12 +302,16 @@ export const intlayerAwaitPreloads = (
   preloadedReads: PreloadedReadsByModule = new Map()
 ): Plugin => {
   const { dynamicDictionariesDir } = intlayerConfig.system;
-  const intlayerDirectories = [
-    dynamicDictionariesDir,
-    intlayerConfig.system.fetchDictionariesDir,
-    intlayerConfig.system.dictionariesDir,
-    intlayerConfig.system.mainDir,
-  ].map((directory) => `${normalizePath(directory)}/`);
+  /** Dependencies, and the files Intlayer generates. */
+  const excludedModulePatterns = [
+    NODE_MODULES_PATTERN,
+    createDirectoryPattern([
+      dynamicDictionariesDir,
+      intlayerConfig.system.fetchDictionariesDir,
+      intlayerConfig.system.dictionariesDir,
+      intlayerConfig.system.mainDir,
+    ]),
+  ];
 
   /** Imported module ids, indexed by their marker. */
   const targetIds: string[] = [];
@@ -329,15 +335,14 @@ export const intlayerAwaitPreloads = (
     // the plugin order the application declares.
     transform: {
       order: 'post',
+      filter: {
+        id: { exclude: excludedModulePatterns },
+        code: DYNAMIC_IMPORT_PATTERN,
+      },
       async handler(code, moduleId, options) {
         if (options?.ssr || moduleId.startsWith('\0')) return null;
-        if (!DYNAMIC_IMPORT_HINT.test(code)) return null;
-
-        const posixId = toPosixModuleId(moduleId);
-        if (posixId.includes('/node_modules/')) return null;
-        if (
-          intlayerDirectories.some((directory) => posixId.startsWith(directory))
-        ) {
+        if (!DYNAMIC_IMPORT_PATTERN.test(code)) return null;
+        if (excludedModulePatterns.some((pattern) => pattern.test(moduleId))) {
           return null;
         }
 

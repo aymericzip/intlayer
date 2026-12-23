@@ -273,6 +273,7 @@ export const intlayerSsrChunkPreload = (
 
     transform: {
       order: 'post',
+      filter: { code: dictionariesDirName },
       handler(code, moduleId, options) {
         if (!options?.ssr || moduleId.startsWith('\0')) return null;
 

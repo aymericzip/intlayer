@@ -2,11 +2,13 @@ import { join } from 'node:path';
 import { type PruneContext, renameCompiledDictionary } from '@intlayer/babel';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
-import { normalizePath } from '@intlayer/config/utils';
 import { formatPath, runOnce } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin, PluginOption } from 'vite';
+import { isOptimizedBuild, needsOriginalFieldNames } from './buildOptimization';
+import { toPosixModuleId } from './dictionaryChunks';
 import { settleCompilerDictionaryUsage } from './intlayerCompiledUsagePlugin';
+import { createDirectoryPattern } from './moduleFilters';
 
 // Plugin
 
@@ -53,45 +55,30 @@ export const intlayerMinify = (
 ): PluginOption[] => {
   const logger = getAppLogger(intlayerConfig);
 
-  const { optimize, minify } = intlayerConfig.build;
-
-  // Field renaming rewrites the content keys the interpreter walks, so the
-  // `keyPath` emitted by `ContentSelector` would no longer resolve against the
-  // unmerged dictionaries the editor edits, and live content is served with the
-  // original names. Whitespace compaction and the top-level metadata strip are
-  // keyPath-neutral and stay active.
+  // Whitespace compaction and the top-level metadata strip are
+  // keyPath-neutral: they stay active when the fields keep their names
   const isEditorEnabled = intlayerConfig.editor.enabled;
-  const isFieldRenameEnabled =
-    !isEditorEnabled && !intlayerConfig.liveContent.enabled;
+  const isFieldRenameAllowed = !needsOriginalFieldNames(intlayerConfig);
 
-  const { cacheDir } = intlayerConfig.system;
-  // Vite module ids use forward slashes, the configured dirs native separators
-  const dictionariesDir = normalizePath(intlayerConfig.system.dictionariesDir);
-  const dynamicDictionariesDir = normalizePath(
-    intlayerConfig.system.dynamicDictionariesDir
-  );
+  const { cacheDir, dictionariesDir, dynamicDictionariesDir } =
+    intlayerConfig.system;
 
   // Fetch-mode dictionaries are served from a remote API at runtime using their
   // original field names.  Minifying them (renaming fields) would create a
   // mismatch between the server response and the renamed client-side accesses.
-  const isDictionaryJsonFile = (absoluteFilePath: string): boolean =>
-    absoluteFilePath.endsWith('.json') &&
-    (absoluteFilePath.startsWith(dictionariesDir) ||
-      absoluteFilePath.startsWith(dynamicDictionariesDir));
+  const dictionaryJsonPattern = createDirectoryPattern(
+    [dictionariesDir, dynamicDictionariesDir],
+    '.json'
+  );
 
   const isMinifyEnabled = (
     _config: unknown,
     env: { command: string }
   ): boolean => {
-    const isBuildCommand = env.command === 'build';
-    const isOptimizeActive =
-      (optimize === undefined && isBuildCommand) || optimize === true;
+    if (!isOptimizedBuild(intlayerConfig, env)) return false;
+    if (!intlayerConfig.build.minify) return false;
 
-    if (!isOptimizeActive) return false;
-    if (!minify) return false;
-    if (!isBuildCommand) return false;
-
-    if (!isFieldRenameEnabled) {
+    if (!isFieldRenameAllowed) {
       runOnce(
         join(cacheDir, 'intlayer-minify-editor-warning.lock'),
         () =>
@@ -128,74 +115,78 @@ export const intlayerMinify = (
     apply: isMinifyEnabled,
 
     // A function, not an arrow: settling a compiler dictionary uses `this.load`.
-    async transform(rawJsonCode, moduleId) {
-      const absoluteFilePath = normalizePath(moduleId.split('?', 1)[0] ?? '');
+    transform: {
+      filter: { id: dictionaryJsonPattern },
+      async handler(rawJsonCode, moduleId) {
+        if (!dictionaryJsonPattern.test(moduleId)) return null;
 
-      if (!absoluteFilePath || !isDictionaryJsonFile(absoluteFilePath))
-        return null;
+        // Parse JSON
+        let parsedDict: Record<string, unknown>;
+        try {
+          parsedDict = JSON.parse(rawJsonCode) as Record<string, unknown>;
+        } catch (parseError) {
+          logger(
+            [
+              `Could not parse`,
+              formatPath(toPosixModuleId(moduleId)),
+              `as JSON. Skipping minification for this file.`,
+              parseError instanceof Error
+                ? `(${parseError.message})`
+                : String(parseError),
+            ],
+            { level: 'warn' }
+          );
+          return null;
+        }
 
-      // Parse JSON
-      let parsedDict: Record<string, unknown>;
-      try {
-        parsedDict = JSON.parse(rawJsonCode) as Record<string, unknown>;
-      } catch (parseError) {
-        logger(
-          [
-            `Could not parse`,
-            formatPath(absoluteFilePath),
-            `as JSON. Skipping minification for this file.`,
-            parseError instanceof Error
-              ? `(${parseError.message})`
-              : String(parseError),
-          ],
-          { level: 'warn' }
-        );
-        return null;
-      }
+        const dictionaryKey =
+          typeof parsedDict.key === 'string' ? parsedDict.key : undefined;
 
-      const dictionaryKey =
-        typeof parsedDict.key === 'string' ? parsedDict.key : undefined;
+        // Compiler dictionaries: the rename map exists once every owner is read
+        if (pruneContext && dictionaryKey) {
+          await settleCompilerDictionaryUsage(
+            this,
+            pruneContext,
+            dictionaryKey
+          );
+        }
 
-      // Compiler dictionaries: the rename map exists once every owner is read
-      if (pruneContext && dictionaryKey) {
-        await settleCompilerDictionaryUsage(this, pruneContext, dictionaryKey);
-      }
+        // Skip edge-case dictionaries
+        if (
+          pruneContext &&
+          dictionaryKey &&
+          pruneContext.dictionariesWithEdgeCases.has(dictionaryKey)
+        ) {
+          return null; // structural issue flagged during prune – leave untouched
+        }
 
-      // Skip edge-case dictionaries
-      if (
-        pruneContext &&
-        dictionaryKey &&
-        pruneContext.dictionariesWithEdgeCases.has(dictionaryKey)
-      ) {
-        return null; // structural issue flagged during prune – leave untouched
-      }
+        const fieldRenameMap =
+          isFieldRenameAllowed && pruneContext && dictionaryKey
+            ? pruneContext.dictionaryKeyToFieldRenameMap.get(dictionaryKey)
+            : undefined;
 
-      const fieldRenameMap =
-        isFieldRenameEnabled && pruneContext && dictionaryKey
-          ? pruneContext.dictionaryKeyToFieldRenameMap.get(dictionaryKey)
-          : undefined;
+        if (fieldRenameMap && fieldRenameMap.size > 0) {
+          parsedDict = renameCompiledDictionary(parsedDict, fieldRenameMap);
+        }
 
-      if (fieldRenameMap && fieldRenameMap.size > 0) {
-        parsedDict = renameCompiledDictionary(parsedDict, fieldRenameMap);
-      }
+        const { key, qualifierTypes, content, metadata, revision } = parsedDict;
 
-      const { key, qualifierTypes, content, metadata, revision } = parsedDict;
-
-      // Strip the other top-level fields. The coordinates of a qualified entry
-      // (collection item, variant) live in its composite id.
-      return {
-        code: JSON.stringify({
-          key,
-          ...(Array.isArray(qualifierTypes) && { qualifierTypes }),
-          content,
-          // Kept for `{ metadataOnly: true }` reads.
-          ...(metadata !== undefined && { metadata }),
-          // Written under `liveContent.enabled` only: compared with the live
-          // revision so that only the dictionaries changed since the build load
-          ...(typeof revision === 'string' && { revision }),
-        }),
-        map: null,
-      };
+        // Strip the other top-level fields. The coordinates of a qualified entry
+        // (collection item, variant) live in its composite id.
+        return {
+          code: JSON.stringify({
+            key,
+            ...(Array.isArray(qualifierTypes) && { qualifierTypes }),
+            content,
+            // Kept for `{ metadataOnly: true }` reads.
+            ...(metadata !== undefined && { metadata }),
+            // Written under `liveContent.enabled` only: compared with the live
+            // revision so that only the dictionaries changed since the build load
+            ...(typeof revision === 'string' && { revision }),
+          }),
+          map: null,
+        };
+      },
     },
   };
 
