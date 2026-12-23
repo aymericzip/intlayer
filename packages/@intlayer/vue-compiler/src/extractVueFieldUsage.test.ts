@@ -88,7 +88,7 @@ const content = useIntlayer('benchmark');
 const raw = content.n01_t.value;
 </script>
 
-<template><span>{{ content.value }}</span></template>
+<template><span>{{ raw }}</span></template>
 `;
 
     expect(extractVueIntlayerFieldUsage(code, plainVariables)).toEqual(
@@ -104,6 +104,124 @@ const content = useIntlayer('benchmark');
 
 <template><span>nothing</span></template>
 `;
+
+    expect(extractVueIntlayerFieldUsage(code, plainVariables)).toEqual(
+      new Map()
+    );
+  });
+
+  describe('reads next to a tracked field', () => {
+    /** Fields found for a component also reading `content.title`. */
+    const getFields = (template: string, script = ''): string[] | undefined => {
+      const fields = extractVueIntlayerFieldUsage(
+        `<script setup>
+const content = useIntlayer('benchmark');
+${script}
+</script>
+<template><h1>{{ content.title }}</h1>${template}</template>`,
+        plainVariables
+      ).get('benchmark');
+
+      return fields ? [...fields].sort() : undefined;
+    };
+
+    it.each([
+      ['{{ content?.body }}'],
+      ["{{ content['body'] }}"],
+      ['<content.body />'],
+      ['<p><content.body.nested>text</content.body.nested></p>'],
+      ['<p :title="content?.[\'body\']" />'],
+      ['{{ content\n  .body }}'],
+      ['<p :[content.body]="1" />'],
+      [
+        '<template v-for="entry in list"><i v-text="content.body" /></template>',
+      ],
+    ])('collects the field of %p', (template) => {
+      expect(getFields(template)).toEqual(['body', 'title']);
+    });
+
+    it('collects a field named `value` read in the template', () => {
+      expect(getFields('{{ content.value }}')).toEqual(['title', 'value']);
+    });
+
+    it('collects the fields of the legacy ref read with optional chaining', () => {
+      expect(getFields('', 'const text = content.value?.body;')).toEqual([
+        'body',
+        'title',
+      ]);
+    });
+
+    it.each([
+      ['<Card :content="content" />'],
+      ['<Card :content />'],
+      ['<Card v-bind="content" />'],
+      ['<p v-for="(text, name) in content">{{ text }}</p>'],
+      ['{{ content[name] }}'],
+      ['<p v-if="content[name]" />'],
+      ['{{ { ...content } }}'],
+    ])('keeps every field of %p', (template) => {
+      expect(getFields(template)).toBeUndefined();
+    });
+
+    it.each([
+      ['const { body } = content.value;'],
+      ['const text = content.value[name];'],
+      ['show(content.value);'],
+    ])('keeps every field of the script %p', (script) => {
+      expect(getFields('', script)).toBeUndefined();
+    });
+
+    it.each([
+      ['<p v-if="content" />'],
+      ['{{ content ? 1 : 2 }}{{ !content }}{{ content && 1 }}'],
+      ['<p class="content" :style="{ content: 1 }">content</p>'],
+      ["{{ label('content') }}{{ other.content }}"],
+    ])('ignores %p, which reads no field', (template) => {
+      expect(getFields(template)).toEqual(['title']);
+    });
+  });
+
+  it('merges the bindings of a dictionary, unless one is used whole', () => {
+    const bindings = [
+      { variableName: 'first', dictionaryKey: 'app' },
+      { variableName: 'second', dictionaryKey: 'app' },
+    ];
+
+    expect(
+      extractVueIntlayerFieldUsage(
+        '<template>{{ first.title }}{{ second.body }}</template>',
+        bindings
+      )
+    ).toEqual(new Map([['app', new Set(['title', 'body'])]]));
+    expect(
+      extractVueIntlayerFieldUsage(
+        '<template><Card :first />{{ second.body }}</template>',
+        bindings
+      )
+    ).toEqual(new Map());
+  });
+
+  it('reads a Pug template, whose expressions are not parsed', () => {
+    const getPugFields = (template: string) =>
+      extractVueIntlayerFieldUsage(
+        `<template lang="pug">\n${template}\n</template>`,
+        plainVariables
+      ).get('benchmark');
+
+    expect(
+      getPugFields('h1(:title="content.title") {{ content.body }}')
+    ).toEqual(new Set(['title', 'body']));
+    expect(
+      getPugFields('Card(:content="content") {{ content.body }}')
+    ).toBeUndefined();
+  });
+
+  it('keeps every field when the template is in another file', () => {
+    const code = `<template src="./view.html"></template>
+<script setup>
+const content = useIntlayer('benchmark');
+console.log(content.title);
+</script>`;
 
     expect(extractVueIntlayerFieldUsage(code, plainVariables)).toEqual(
       new Map()
