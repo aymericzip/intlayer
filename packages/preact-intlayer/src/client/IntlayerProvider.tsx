@@ -99,18 +99,26 @@ export const IntlayerProviderContent: FunctionComponent<
         defaultLocaleProp ??
         defaultLocaleConfig) as LocalesValues
   );
+  const [adoptedLocaleProp, setAdoptedLocaleProp] = useState(localeProp);
+
+  // Adopt a new `locale` prop during render rather than in an effect, which
+  // would render the subtree once with the stale locale. Between two changes of
+  // the prop, `setLocale` switches the locale.
+  if (localeProp !== adoptedLocaleProp) {
+    setAdoptedLocaleProp(localeProp);
+
+    if (localeProp && localeProp !== currentLocale) {
+      setCurrentLocale(localeProp);
+    }
+  }
 
   useEffect(() => {
     setIntlayerIdentifier();
   }, []);
 
-  // The prop wins over the state. It is read directly instead of being mirrored
-  // into state by an effect, which re-rendered the subtree after every change.
-  const activeLocale = localeProp ?? currentLocale;
-
   const setLocaleBase = useCallback(
     (newLocale: LocalesValues) => {
-      if (activeLocale.toString() === newLocale.toString()) return;
+      if (currentLocale.toString() === newLocale.toString()) return;
 
       if (!availableLocales?.map(String).includes(newLocale)) {
         console.error(`Locale ${newLocale} is not available`);
@@ -120,13 +128,13 @@ export const IntlayerProviderContent: FunctionComponent<
       setCurrentLocale(newLocale); // Update state
       setLocaleInStorage(newLocale, isCookieEnabled ?? true); // Optionally set cookie for persistence
     },
-    [activeLocale, availableLocales, isCookieEnabled]
+    [currentLocale, availableLocales, isCookieEnabled]
   );
 
   const setLocale = setLocaleProp ?? setLocaleBase;
 
   // The current page stays until the dynamic dictionaries of the new locale load
-  const resolvedLocale = localeResolver(useDeferredLocale(activeLocale));
+  const resolvedLocale = localeResolver(useDeferredLocale(currentLocale));
 
   // Stable value so a parent re-render does not re-render every consumer
   const contextValue = useMemo<IntlayerValue>(

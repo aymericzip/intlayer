@@ -99,6 +99,23 @@ describe('IntlayerProviderContent', () => {
     expect(renderedLocales).toEqual([]);
   });
 
+  it('keeps a locale set through the context until the prop changes', () => {
+    const { LocaleRecorder, renderedLocales, setLocale } =
+      createLocaleRecorder();
+    const consumer = <LocaleRecorder />;
+
+    renderProvider('en', consumer);
+    act(() => setLocale('es'));
+    expect(renderedLocales.at(-1)).toBe('es');
+
+    // Same prop: a parent re-render does not bring the old locale back
+    renderProvider('en', consumer);
+    expect(renderedLocales.at(-1)).toBe('es');
+
+    renderProvider('fr', consumer);
+    expect(renderedLocales.at(-1)).toBe('fr');
+  });
+
   it('updates the locale through the context when no prop is given', () => {
     const { LocaleRecorder, renderedLocales, setLocale } =
       createLocaleRecorder();
