@@ -14,7 +14,7 @@ vi.mock('@intlayer/config/built', () => ({
 
 registerSvelteLoader('server');
 
-const { render } = await import('svelte/server');
+const { renderToHTML } = await import('../test/renderToHTML');
 const { default: ContentSelector } =
   await import('./editor/ContentSelector.svelte');
 const { default: IntlayerNodeWrapper } =
@@ -35,16 +35,6 @@ const markedTag =
   (tagName: string, className: string) =>
   ({ children = [] }: TagProps): string =>
     `<${tagName} class="${className}">${children.join('')}</${tagName}>`;
-
-/** Server-renders a component and strips Svelte's hydration comments. */
-const renderToHTML = (
-  component: Parameters<typeof render>[0],
-  props: Record<string, unknown>
-): string =>
-  render(component, { props } as Parameters<typeof render>[1]).body.replace(
-    /<!--[^>]*-->/g,
-    ''
-  );
 
 describe('MarkdownProvider props', () => {
   it('applies the components passed as a prop', () => {

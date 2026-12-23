@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'bun:test';
 import { md } from '@intlayer/core/transpiler';
+import type { RenderableComponent } from '../test/renderToHTML';
 import { registerSvelteLoader } from '../test/svelteLoader';
 
 const mockConfig = vi.hoisted(() => ({
@@ -17,7 +18,7 @@ vi.mock('@intlayer/config/built', () => ({
 
 registerSvelteLoader('server');
 
-const { render } = await import('svelte/server');
+const { renderToHTML } = await import('../test/renderToHTML');
 const { getDictionary } = await import('./getDictionary');
 const { default: MarkdownProviderHarness } =
   await import('../test/fixtures/MarkdownProviderHarness.svelte');
@@ -33,23 +34,13 @@ const markedTag =
 /** Interprets a markdown node the way `useIntlayer` does. */
 const getMarkdownNode = (source: string) =>
   getDictionary(
-    { key: 'markdown-node', content: { article: md(source) } } as never,
+    { key: 'markdown-node', content: { article: md(source) } },
     'en'
-  ).article as unknown as Parameters<typeof render>[0] & {
+  ).article as RenderableComponent & {
     metadata: Record<string, unknown>;
     toString: () => string;
-    use: (components: Record<string, unknown>) => Parameters<typeof render>[0];
+    use: (components: Record<string, unknown>) => RenderableComponent;
   };
-
-/** Server-renders a component and strips Svelte's hydration comments. */
-const renderToHTML = (
-  component: Parameters<typeof render>[0],
-  props: Record<string, unknown> = {}
-): string =>
-  render(component, { props } as Parameters<typeof render>[1]).body.replace(
-    /<!--[^>]*-->/g,
-    ''
-  );
 
 describe('markdown node', () => {
   it('renders on the server, with no chunk to wait for', () => {

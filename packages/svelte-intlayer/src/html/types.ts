@@ -26,7 +26,9 @@ type StringComponentType<P> = (props: P & { children: string[] }) => string;
  * A tag override: a string render function. Svelte components stay accepted
  * by the type for backward compatibility.
  */
-type SvelteComponentType<P = any> = Component<P> | StringComponentType<P>;
+type SvelteComponentType<P extends ElementProps> =
+  | Component<P>
+  | StringComponentType<P>;
 
 /**
  * Helper: Defines the mapping for the explicitly listed keys in T.
