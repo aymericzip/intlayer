@@ -23,7 +23,7 @@ export const LIVE_RECONNECT_INITIAL_DELAY_MS = 3000;
 
 export const LIVE_RECONNECT_MAX_DELAY_MS = 60_000;
 
-const resolvedPromise = Promise.resolve();
+const resolvedPromise = /* @__PURE__ */ Promise.resolve();
 
 let connectionRetainCount = 0;
 let stopConnection: (() => void) | undefined;
