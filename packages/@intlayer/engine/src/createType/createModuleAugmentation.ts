@@ -9,11 +9,11 @@ import {
 } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig, RoutingConfig } from '@intlayer/types/config';
-import fg from 'fast-glob';
 import { getDatabaseFunctionsSpecifier } from '../createDictionaryEntryPoint/writeDatabaseFunctionsEntry';
 import { getPathHash } from '../utils';
 import { writeFileIfChanged } from '../writeFileIfChanged';
 import { formatDatabaseRegistry } from './formatDatabaseRegistry';
+import { listTypeFiles } from './listTypeFiles';
 import { zodToTsString } from './zodToTsString';
 
 export { zodToTsString } from './zodToTsString';
@@ -309,14 +309,11 @@ const generateTypeIndexContent = (
 export const createModuleAugmentation = async (
   configuration: IntlayerConfig
 ) => {
-  const { moduleAugmentationDir, typesDir } = configuration.system;
+  const { moduleAugmentationDir } = configuration.system;
 
   await mkdir(moduleAugmentationDir, { recursive: true });
 
-  const dictionariesTypesDefinitions: string[] = await fg(
-    `${fg.convertPathToPattern(typesDir)}/*.ts`,
-    { ignore: ['**/*.d.ts'] }
-  );
+  const dictionariesTypesDefinitions = await listTypeFiles(configuration);
 
   const tsContent = generateTypeIndexContent(
     dictionariesTypesDefinitions,

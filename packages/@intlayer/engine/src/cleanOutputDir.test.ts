@@ -14,6 +14,7 @@ import { cleanOutputDir } from './cleanOutputDir';
 const outputDirectory = join(process.cwd(), 'tmp_test_clean_output_dir');
 const cacheDirectory = join(outputDirectory, 'cache');
 const dictionariesDirectory = join(outputDirectory, 'dictionary');
+const typesDirectory = join(outputDirectory, 'types');
 
 const configuration = {
   system: {
@@ -23,7 +24,7 @@ const configuration = {
     remoteDictionariesDir: join(outputDirectory, 'remote_dictionary'),
     fetchDictionariesDir: join(outputDirectory, 'fetch_dictionary'),
     mainDir: join(outputDirectory, 'main'),
-    typesDir: join(outputDirectory, 'types'),
+    typesDir: typesDirectory,
     configDir: join(outputDirectory, 'config'),
     cacheDir: cacheDirectory,
   },
@@ -55,5 +56,14 @@ describe('cleanOutputDir', () => {
     expect(
       existsSync(join(cacheDirectory, COMPILER_CACHE_DIR, 'entry.json'))
     ).toBe(true);
+  });
+
+  it('keeps the types, which a type checker may be reading', async () => {
+    mkdirSync(typesDirectory, { recursive: true });
+    writeFileSync(join(typesDirectory, 'home.ts'), '');
+
+    await cleanOutputDir(configuration);
+
+    expect(existsSync(join(typesDirectory, 'home.ts'))).toBe(true);
   });
 });

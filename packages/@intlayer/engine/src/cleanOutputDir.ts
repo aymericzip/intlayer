@@ -24,6 +24,11 @@ const cleanCacheDir = async (cacheDir: string): Promise<void> => {
   );
 };
 
+/**
+ * Removes the generated output before a clean build, except the types: a type
+ * checker may be reading them (`svelte-check` loads the Vite config, which
+ * starts a build). `cleanStaleTypes` removes the outdated ones afterwards.
+ */
 export const cleanOutputDir = async (configuration: IntlayerConfig) => {
   const {
     dictionariesDir,
@@ -32,7 +37,6 @@ export const cleanOutputDir = async (configuration: IntlayerConfig) => {
     remoteDictionariesDir,
     fetchDictionariesDir,
     mainDir,
-    typesDir,
     configDir,
     cacheDir,
   } = configuration.system;
@@ -46,7 +50,6 @@ export const cleanOutputDir = async (configuration: IntlayerConfig) => {
     remoteDictionariesDir, // Remote dictionaries
     fetchDictionariesDir, // Fetch dictionaries
     mainDir, // Main files
-    typesDir, // Types
     configDir, // Configuration
   ];
 

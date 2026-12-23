@@ -21,6 +21,7 @@ import { resolveContentRules } from './contentRules/resolveContentRules';
 import { createDictionaryEntryPoint } from './createDictionaryEntryPoint/createDictionaryEntryPoint';
 import { writeFlags } from './createDictionaryEntryPoint/writeFlags';
 import {
+  cleanStaleTypes,
   createModuleAugmentation,
   createTypes,
   isDatabaseRegistryUpToDate,
@@ -162,7 +163,9 @@ export const prepareIntlayer = async (
       const isCorrectVersionUnderLock =
         (await readOutputVersion(configuration)) === packageJson.version;
 
-      if (clean || !isCorrectVersionUnderLock) {
+      const isCleanBuild = clean || !isCorrectVersionUnderLock;
+
+      if (isCleanBuild) {
         await cleanOutputDir(configuration);
         // `cleanOutputDir` wipes the cache directory the sentinel lives in.
         // Re-create it immediately, otherwise a concurrent process (e.g. the
@@ -271,7 +274,9 @@ export const prepareIntlayer = async (
         dictionariesOutput?.mergedDictionaries ?? {}
       ).map((dictionary) => dictionary.dictionary);
 
-      await createTypes(dictionariesToBuild, configuration);
+      const typePaths = await createTypes(dictionariesToBuild, configuration);
+
+      if (isCleanBuild) await cleanStaleTypes(typePaths, configuration);
 
       // A dictionary following a flag needs a variant for each of its values
       const flagContentIssues = checkFlagContent(
