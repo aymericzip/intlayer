@@ -135,6 +135,8 @@ export const createMissionRequestedReviewerEmail = (locale?: Locale) => {
 
     return (
       <EmailLayout
+        // English when the body has no translation
+        locale={locale && locale in localeCopies ? locale : 'en'}
         previewText={fillPlaceholders(copy.preview, { clientName })}
         heading={renderCopy(copy.heading)}
       >

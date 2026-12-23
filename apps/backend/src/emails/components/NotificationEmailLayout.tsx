@@ -187,12 +187,7 @@ export const NotificationEmailLayout = ({
   support,
   footer,
 }: NotificationEmailLayoutProps) => (
-  <EmailLayout
-    locale={locale}
-    lang={locale ?? 'en'}
-    previewText={previewText}
-    heading={heading}
-  >
+  <EmailLayout locale={locale} previewText={previewText} heading={heading}>
     <EmailText>{greeting}</EmailText>
     {paragraphs.map((paragraph) => (
       <EmailText key={paragraph}>{paragraph}</EmailText>

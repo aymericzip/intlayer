@@ -94,6 +94,8 @@ export const createReviewerApplicationEmail = (locale?: Locale) => {
 
     return (
       <EmailLayout
+        // English when the body has no translation
+        locale={locale && locale in localeCopies ? locale : 'en'}
         previewText={fillPlaceholders(copy.preview, { username })}
         heading={renderCopy(copy.heading)}
       >

@@ -45,7 +45,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Date de début : **{subscriptionStartDate}**',
     organization: 'Organisation : **{organizationName}**',
     button: 'Gérer votre abonnement',
-    billing: 'See your billing',
+    billing: 'Voir votre facturation',
   },
   es: {
     subject: 'Tu pago por la suscripción de Intlayer ha sido confirmado',
@@ -55,7 +55,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Fecha de inicio: **{subscriptionStartDate}**',
     organization: 'Organización: **{organizationName}**',
     button: 'Gestionar tu suscripción',
-    billing: 'See your billing',
+    billing: 'Ver tu facturación',
   },
   ru: {
     subject: 'Ваш платеж за подписку Intlayer подтвержден',
@@ -65,7 +65,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Дата начала: **{subscriptionStartDate}**',
     organization: 'Организация: **{organizationName}**',
     button: 'Управление подпиской',
-    billing: 'See your billing',
+    billing: 'Посмотреть счета и платежи',
   },
   ja: {
     subject: 'Intlayerサブスクリプションの支払いが確認されました',
@@ -75,7 +75,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: '開始日: **{subscriptionStartDate}**',
     organization: '組織: **{organizationName}**',
     button: 'サブスクリプションを管理する',
-    billing: 'See your billing',
+    billing: '請求情報を見る',
   },
   ko: {
     subject: 'Intlayer 구독 결제가 완료되었습니다',
@@ -85,7 +85,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: '시작일: **{subscriptionStartDate}**',
     organization: '조직: **{organizationName}**',
     button: '구독 관리하기',
-    billing: 'See your billing',
+    billing: '결제 정보 보기',
   },
   zh: {
     subject: '您的 Intlayer 订阅付款已确认',
@@ -95,7 +95,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: '开始日期：**{subscriptionStartDate}**',
     organization: '组织：**{organizationName}**',
     button: '管理您的订阅',
-    billing: 'See your billing',
+    billing: '查看账单',
   },
   de: {
     subject: 'Ihre Zahlung für das Intlayer-Abonnement wurde bestätigt',
@@ -105,7 +105,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Startdatum: **{subscriptionStartDate}**',
     organization: 'Organisation: **{organizationName}**',
     button: 'Ihr Abonnement verwalten',
-    billing: 'See your billing',
+    billing: 'Abrechnung ansehen',
   },
   ar: {
     subject: 'تم تأكيد دفعك لاشتراك Intlayer',
@@ -115,7 +115,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'تاريخ البدء: **{subscriptionStartDate}**',
     organization: 'المنظمة: **{organizationName}**',
     button: 'إدارة اشتراكك',
-    billing: 'See your billing',
+    billing: 'عرض الفوترة',
   },
   it: {
     subject: "Il tuo pagamento per l'abbonamento Intlayer è confermato",
@@ -125,7 +125,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Data di inizio: **{subscriptionStartDate}**',
     organization: 'Organizzazione: **{organizationName}**',
     button: 'Gestisci il tuo abbonamento',
-    billing: 'See your billing',
+    billing: 'Vedi la fatturazione',
   },
   'en-GB': {
     ...englishCopy,
@@ -139,7 +139,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Data de início: **{subscriptionStartDate}**',
     organization: 'Organização: **{organizationName}**',
     button: 'Gerencie sua assinatura',
-    billing: 'See your billing',
+    billing: 'Ver o seu faturamento',
   },
   hi: {
     subject: 'Intlayer सदस्यता के लिए आपका भुगतान पुष्ट हो गया है',
@@ -149,7 +149,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'प्रारंभ तिथि: **{subscriptionStartDate}**',
     organization: 'संगठन: **{organizationName}**',
     button: 'अपनी सदस्यता प्रबंधित करें',
-    billing: 'See your billing',
+    billing: 'अपनी बिलिंग देखें',
   },
   tr: {
     subject: 'Intlayer aboneliği için ödemeniz onaylandı',
@@ -159,7 +159,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Başlangıç Tarihi: **{subscriptionStartDate}**',
     organization: 'Kuruluş: **{organizationName}**',
     button: 'Aboneliğinizi Yönetin',
-    billing: 'See your billing',
+    billing: 'Faturalandırmanızı görüntüleyin',
   },
   pl: {
     subject: 'Twoja płatność za subskrypcję Intlayer została potwierdzona',
@@ -169,7 +169,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Data rozpoczęcia: **{subscriptionStartDate}**',
     organization: 'Organizacja: **{organizationName}**',
     button: 'Zarządzaj swoją subskrypcją',
-    billing: 'See your billing',
+    billing: 'Zobacz swoje rozliczenia',
   },
   id: {
     subject: 'Pembayaran Anda untuk langganan Intlayer telah dikonfirmasi',
@@ -179,7 +179,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Tanggal Mulai: **{subscriptionStartDate}**',
     organization: 'Organisasi: **{organizationName}**',
     button: 'Kelola Langganan Anda',
-    billing: 'See your billing',
+    billing: 'Lihat tagihan Anda',
   },
   vi: {
     subject: 'Thanh toán cho gói thuê bao Intlayer của bạn đã được xác nhận',
@@ -189,7 +189,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Ngày bắt đầu: **{subscriptionStartDate}**',
     organization: 'Tổ chức: **{organizationName}**',
     button: 'Quản lý gói thuê bao của bạn',
-    billing: 'See your billing',
+    billing: 'Xem thông tin thanh toán của bạn',
   },
   uk: {
     subject: 'Ваш платіж за підписку Intlayer підтверджено',
@@ -199,7 +199,7 @@ const localeCopies: TransactionalCopies<SubscriptionPaymentSuccessCopy> = {
     startDate: 'Дата початку: **{subscriptionStartDate}**',
     organization: 'Організація: **{organizationName}**',
     button: 'Керувати підпискою',
-    billing: 'See your billing',
+    billing: 'Переглянути рахунки та платежі',
   },
   'he-IL': {
     subject: 'התשלום עבור המנוי שלכם ל-Intlayer אושר',

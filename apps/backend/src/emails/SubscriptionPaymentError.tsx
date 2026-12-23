@@ -40,7 +40,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'Nous avons rencontré un problème lors du traitement de votre paiement pour le plan **{planName}** le **{errorDate}**. Veuillez mettre à jour vos informations de paiement pour garantir un accès continu à votre abonnement.',
     organization: 'Organisation : **{organizationName}**',
     button: 'Réessayer le Paiement',
-    billing: 'See your billing',
+    billing: 'Voir votre facturation',
   },
   es: {
     subject: 'Hubo un problema con el pago de tu suscripción de Intlayer',
@@ -49,7 +49,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'Hubo un problema al procesar tu pago para el plan **{planName}** el **{errorDate}**. Por favor, actualiza tu información de pago para garantizar el acceso continuo a tu suscripción.',
     organization: 'Organización : **{organizationName}**',
     button: 'Reintentar el Pago',
-    billing: 'See your billing',
+    billing: 'Ver tu facturación',
   },
   ru: {
     subject: 'Возникла проблема с оплатой подписки Intlayer',
@@ -58,7 +58,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'При обработке вашего платежа за тарифный план **{planName}** от **{errorDate}** возникла проблема. Пожалуйста, обновите свою платежную информацию, чтобы обеспечить непрерывный доступ к вашей подписке.',
     organization: 'Организация: **{organizationName}**',
     button: 'Повторить попытку оплаты',
-    billing: 'See your billing',
+    billing: 'Посмотреть счета и платежи',
   },
   ja: {
     subject: 'Intlayerサブスクリプションの支払いに問題が発生しました',
@@ -67,7 +67,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: '**{errorDate}**に行われた**{planName}**プランのお支払い処理中に問題が発生しました。サブスクリプションへのアクセスを継続するために、お支払い情報を更新してください。',
     organization: '組織: **{organizationName}**',
     button: '支払いを再試行する',
-    billing: 'See your billing',
+    billing: '請求情報を見る',
   },
   ko: {
     subject: 'Intlayer 구독 결제 중 문제가 발생했습니다',
@@ -76,7 +76,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: '**{errorDate}**에 귀하의 **{planName}** 플랜 결제를 처리하는 도중 문제가 발생했습니다. 구독을 계속 유지하시려면 결제 정보를 업데이트해 주세요.',
     organization: '조직: **{organizationName}**',
     button: '결제 재시도하기',
-    billing: 'See your billing',
+    billing: '결제 정보 보기',
   },
   zh: {
     subject: '您的 Intlayer 订阅付款出现问题',
@@ -85,7 +85,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: '我们在处理您 **{errorDate}** 的 **{planName}** 计划支付时遇到问题。请更新您的支付信息， 以确保能够持续访问您的订阅。',
     organization: '组织：**{organizationName}**',
     button: '重试支付',
-    billing: 'See your billing',
+    billing: '查看账单',
   },
   de: {
     subject: 'Es gab ein Problem mit Ihrer Intlayer-Abonnementzahlung',
@@ -95,7 +95,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'beim Verarbeiten Ihrer Zahlung für den **{planName}**-Plan am **{errorDate}** ist ein Problem aufgetreten. Bitte aktualisieren Sie Ihre Zahlungsinformationen, um den fortlaufenden Zugriff auf Ihr Abonnement zu gewährleisten.',
     organization: 'Organisation: **{organizationName}**',
     button: 'Zahlung erneut versuchen',
-    billing: 'See your billing',
+    billing: 'Abrechnung ansehen',
   },
   ar: {
     subject: 'كانت هناك مشكلة في دفع اشتراك Intlayer الخاص بك',
@@ -104,7 +104,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'لقد واجهنا مشكلة في معالجة دفعتك لخطة **{planName}** بتاريخ **{errorDate}**. يرجى تحديث معلومات الدفع الخاصة بك لضمان استمرار الوصول إلى اشتراكك.',
     organization: 'المنظمة: **{organizationName}**',
     button: 'إعادة محاولة الدفع',
-    billing: 'See your billing',
+    billing: 'عرض الفوترة',
   },
   it: {
     subject: "C'è stato un problema con il pagamento dell'abbonamento Intlayer",
@@ -114,7 +114,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: "Abbiamo riscontrato un problema durante l'elaborazione del tuo pagamento per il piano **{planName}** il **{errorDate}**. Aggiorna le tue informazioni di pagamento per garantire l'accesso continuo al tuo abbonamento.",
     organization: 'Organizzazione: **{organizationName}**',
     button: 'Riprova il Pagamento',
-    billing: 'See your billing',
+    billing: 'Vedi la fatturazione',
   },
   'en-GB': {
     ...englishCopy,
@@ -127,7 +127,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'Encontramos um problema ao processar o seu pagamento para o plano **{planName}** em **{errorDate}**. Por favor, atualize as suas informações de pagamento para garantir o acesso contínuo à sua assinatura.',
     organization: 'Organização: **{organizationName}**',
     button: 'Repetir Pagamento',
-    billing: 'See your billing',
+    billing: 'Ver o seu faturamento',
   },
   hi: {
     subject: 'आपकी Intlayer सदस्यता के भुगतान में कोई समस्या थी',
@@ -136,7 +136,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'हमें **{errorDate}** को आपके **{planName}** प्लान के भुगतान को संसाधित करने में एक समस्या आई। अपनी सदस्यता तक निरंतर पहुँच सुनिश्चित करने के लिए कृपया अपनी भुगतान जानकारी अपडेट करें।',
     organization: 'संगठन: **{organizationName}**',
     button: 'भुगतान पुनः प्रयास करें',
-    billing: 'See your billing',
+    billing: 'अपनी बिलिंग देखें',
   },
   tr: {
     subject: 'Intlayer abonelik ödemenizde bir sorun oluştu',
@@ -145,7 +145,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: '**{errorDate}** tarihinde **{planName}** planı için ödemenizi işleme koyarken bir sorunla karşılaştık. Aboneliğinize kesintisiz erişim sağlamak için lütfen ödeme bilgilerinizi güncelleyin.',
     organization: 'Kuruluş: **{organizationName}**',
     button: 'Ödemeyi Tekrar Dene',
-    billing: 'See your billing',
+    billing: 'Faturalandırmanızı görüntüleyin',
   },
   pl: {
     subject: 'Wystąpił problem z płatnością za subskrypcję Intlayer',
@@ -154,7 +154,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'Napotkaliśmy problem podczas przetwarzania płatności za plan **{planName}** w dniu **{errorDate}**. Zaktualizuj swoje dane płatnicze, aby zapewnić nieprzerwany dostęp do subskrypcji.',
     organization: 'Organizacja: **{organizationName}**',
     button: 'Ponów Płatność',
-    billing: 'See your billing',
+    billing: 'Zobacz swoje rozliczenia',
   },
   id: {
     subject: 'Terjadi masalah dengan pembayaran langganan Intlayer Anda',
@@ -163,7 +163,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'Kami mengalami masalah saat memproses pembayaran Anda untuk paket **{planName}** pada **{errorDate}**. Harap perbarui informasi pembayaran Anda untuk memastikan akses berlanjut ke langganan Anda.',
     organization: 'Organisasi: **{organizationName}**',
     button: 'Coba Lagi Pembayaran',
-    billing: 'See your billing',
+    billing: 'Lihat tagihan Anda',
   },
   vi: {
     subject:
@@ -173,7 +173,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'Chúng tôi đã gặp sự cố khi xử lý thanh toán của bạn cho gói **{planName}** vào ngày **{errorDate}**. Vui lòng cập nhật thông tin thanh toán của bạn để đảm bảo quyền truy cập liên tục vào gói thuê bao của bạn.',
     organization: 'Tổ chức: **{organizationName}**',
     button: 'Thử lại Thanh toán',
-    billing: 'See your billing',
+    billing: 'Xem thông tin thanh toán của bạn',
   },
   uk: {
     subject: 'Виникла проблема з оплатою підписки Intlayer',
@@ -182,7 +182,7 @@ const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
     body: 'Ми зіткнулися з проблемою під час обробки вашого платежу за тарифний план **{planName}** від **{errorDate}**. Будь ласка, оновіть свою платіжну інформацію, щоб забезпечити безперервний доступ до вашої підписки.',
     organization: 'Організація: **{organizationName}**',
     button: 'Повторити спробу оплати',
-    billing: 'See your billing',
+    billing: 'Переглянути рахунки та платежі',
   },
   'he-IL': {
     subject: 'אירעה בעיה בתשלום המנוי שלכם ל-Intlayer',

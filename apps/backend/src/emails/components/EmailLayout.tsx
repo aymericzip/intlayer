@@ -16,6 +16,7 @@ import {
   Tailwind,
   Text,
 } from 'react-email';
+import { resolveEmailLocale } from './emailCopy';
 
 type ChildrenProps = { children: ReactNode };
 
@@ -103,8 +104,6 @@ export const EmailCopyLink = ({
 export type EmailLayoutProps = ChildrenProps & {
   /** Locale of the copy, right-to-left for Arabic and Hebrew. */
   locale?: Locale;
-  /** `lang` of the document. By default, only Hebrew declares its own. */
-  lang?: string;
   previewText: string;
   heading: ReactNode;
 };
@@ -112,12 +111,14 @@ export type EmailLayoutProps = ChildrenProps & {
 /** Frame every email shares: document, inbox preview, logo and heading. */
 export const EmailLayout = ({
   locale,
-  lang = locale === 'he-IL' ? 'he' : 'en',
   previewText,
   heading,
   children,
 }: EmailLayoutProps) => (
-  <Html lang={lang} dir={locale === 'ar' || locale === 'he-IL' ? 'rtl' : 'ltr'}>
+  <Html
+    lang={resolveEmailLocale(locale)}
+    dir={locale === 'ar' || locale === 'he-IL' ? 'rtl' : 'ltr'}
+  >
     <Head />
     <Preview>{previewText}</Preview>
     <Tailwind config={{ presets: [pixelBasedPreset] }}>

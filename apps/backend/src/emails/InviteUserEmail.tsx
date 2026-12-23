@@ -34,9 +34,9 @@ const englishCopy: TransactionalCopies<InviteUserCopy>['en'] = {
   heading: 'Join **{organizationName}** on **Intlayer**',
   body: '**{invitedByUsername}** ({invitedByEmail}) has invited you to the **{organizationName}** team on **Intlayer**.',
   button: 'Join the team',
-  location: 'located in {inviteFromLocation}',
+  location: ', located in {inviteFromLocation}',
   footer:
-    "This invitation was intended for {username}. This invite was sent from {inviteFromIp} {location}. If you were not expecting this invitation, you can ignore this email. If you are concerned about your account's safety, please reply to this email to get in touch with us.",
+    "This invitation was intended for {username}. This invite was sent from {inviteFromIp}{location}. If you were not expecting this invitation, you can ignore this email. If you are concerned about your account's safety, please reply to this email to get in touch with us.",
 };
 
 const localeCopies: TransactionalCopies<InviteUserCopy> = {
@@ -87,7 +87,7 @@ const localeCopies: TransactionalCopies<InviteUserCopy> = {
     heading: '**Intlayer**에서 **{organizationName}** 팀에 참여하세요',
     body: '**{invitedByUsername}** ({invitedByEmail})님이 당신을 **Intlayer**의 **{organizationName}** 팀으로 초대했습니다.',
     button: '팀 참여하기',
-    location: '(위치: {inviteFromLocation})',
+    location: ' (위치: {inviteFromLocation})',
     footer:
       '이 초대는 {username}님을 위해 발송되었습니다. 이 초대는 IP {inviteFromIp}{location}에서 전송되었습니다. 만약 이 초대를 기다리지 않으셨다면 이 이메일을 무시하셔도 됩니다. 계정 보안이 걱정되신다면 이 이메일에 답장을 보내 저희에게 문의해 주세요.',
   },
@@ -148,9 +148,9 @@ const localeCopies: TransactionalCopies<InviteUserCopy> = {
     heading: '**Intlayer** पर **{organizationName}** में शामिल हों',
     body: '**{invitedByUsername}** ({invitedByEmail}) ने आपको **Intlayer** पर **{organizationName}** टीम में शामिल होने के लिए आमंत्रित किया है।',
     button: 'टीम में शामिल हों',
-    location: 'से भेजा गया था जो {inviteFromLocation} में स्थित है। ',
+    location: ' ({inviteFromLocation})',
     footer:
-      'यह आमंत्रण {username} के लिए था। यह आमंत्रण IP {inviteFromIp} {location}यदि आप इस आमंत्रण की अपेक्षा नहीं कर रहे थे, तो आप इस ईमेल को नज़रअंदाज़ कर सकते हैं। यदि आप अपने खाते की सुरक्षा को लेकर चिंतित हैं, तो कृपया हमसे संपर्क करने के लिए इस ईमेल का उत्तर दें।',
+      'यह आमंत्रण {username} के लिए था। यह आमंत्रण IP {inviteFromIp}{location} से भेजा गया था। यदि आप इस आमंत्रण की अपेक्षा नहीं कर रहे थे, तो आप इस ईमेल को नज़रअंदाज़ कर सकते हैं। यदि आप अपने खाते की सुरक्षा को लेकर चिंतित हैं, तो कृपया हमसे संपर्क करने के लिए इस ईमेल का उत्तर दें।',
   },
   tr: {
     subject: "Intlayer'a katılmanız için davet edildiniz",
@@ -158,9 +158,9 @@ const localeCopies: TransactionalCopies<InviteUserCopy> = {
     heading: "**Intlayer**'da **{organizationName}** ekibine katılın",
     body: "**{invitedByUsername}** ({invitedByEmail}), sizi **Intlayer**'daki **{organizationName}** ekibine davet etti.",
     button: 'Ekibe katıl',
-    location: '({inviteFromLocation})',
+    location: ' ({inviteFromLocation})',
     footer:
-      'Bu davet {username} için gönderilmiştir. Bu davet {inviteFromIp} IP adresinden {location}gönderilmiştir. Eğer bu daveti beklemiyorsanız, bu e-postayı dikkate almayabilirsiniz. Hesabınızın güvenliği konusunda endişeleriniz varsa, bizimle iletişime geçmek için lütfen bu e-postayı yanıtlayın.',
+      'Bu davet {username} için gönderilmiştir. Bu davet {inviteFromIp} IP adresinden{location} gönderilmiştir. Eğer bu daveti beklemiyorsanız, bu e-postayı dikkate almayabilirsiniz. Hesabınızın güvenliği konusunda endişeleriniz varsa, bizimle iletişime geçmek için lütfen bu e-postayı yanıtlayın.',
   },
   pl: {
     subject: 'Zostałeś zaproszony do dołączenia do Intlayer',
@@ -208,9 +208,9 @@ const localeCopies: TransactionalCopies<InviteUserCopy> = {
     heading: 'הצטרפו אל **{organizationName}** ב-**Intlayer**',
     body: '**{invitedByUsername}** ({invitedByEmail}) הזמין/ה אתכם להצטרף לצוות **{organizationName}** ב-**Intlayer**.',
     button: 'הצטרפות לצוות',
-    location: 'הממוקם ב-{inviteFromLocation}',
+    location: ', הממוקם ב-{inviteFromLocation}',
     footer:
-      'הזמנה זו נועדה עבור {username}. ההזמנה נשלחה מ-{inviteFromIp} {location}. אם לא ציפיתם להזמנה זו, ניתן להתעלם מהודעה זו. אם אתם חוששים לאבטחת החשבון שלכם, השיבו להודעה זו כדי ליצור איתנו קשר.',
+      'הזמנה זו נועדה עבור {username}. ההזמנה נשלחה מ-{inviteFromIp}{location}. אם לא ציפיתם להזמנה זו, ניתן להתעלם מהודעה זו. אם אתם חוששים לאבטחת החשבון שלכם, השיבו להודעה זו כדי ליצור איתנו קשר.',
   },
 };
 

@@ -26,6 +26,10 @@ export const emailLocales = [
 
 export type EmailLocale = (typeof emailLocales)[number];
 
+/** Locale the copy is written in: English when the locale has no translation. */
+export const resolveEmailLocale = (locale?: Locale): EmailLocale =>
+  emailLocales.find((emailLocale) => emailLocale === locale) ?? 'en';
+
 /** Copy per locale, English when a locale has no translation. */
 export type PartialLocaleCopies<Copy> = { en: Copy } & Partial<
   Record<EmailLocale, Copy>

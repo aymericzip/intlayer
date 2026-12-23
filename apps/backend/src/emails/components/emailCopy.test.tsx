@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { render } from 'react-email';
+import { createInviteUserEmail } from '../InviteUserEmail';
 import { createMagicLinkEmail, getMagicLinkSubject } from '../MagicLinkEmail';
 import { renderCopy, resolveTransactionalCopy } from './emailCopy';
 
@@ -55,11 +56,41 @@ describe('transactional emails', () => {
     expect(shared.greeting).toBe('Hello {username},');
   });
 
+  it('declares the language of the copy', async () => {
+    const FrenchEmail = createMagicLinkEmail('fr');
+    const UntranslatedEmail = createMagicLinkEmail('sv');
+
+    expect(
+      await render(<FrenchEmail {...FrenchEmail.PreviewProps} />)
+    ).toContain('lang="fr"');
+    expect(
+      await render(<UntranslatedEmail {...UntranslatedEmail.PreviewProps} />)
+    ).toContain('lang="en"');
+  });
+
+  it('completes the invitation sentence with or without a location', async () => {
+    const InvitationEmail = createInviteUserEmail('en');
+    const renderInvitation = async (inviteFromLocation: string) =>
+      (
+        await render(
+          <InvitationEmail
+            {...InvitationEmail.PreviewProps}
+            inviteFromLocation={inviteFromLocation}
+          />
+        )
+      ).replace(/<[^>]*>/g, '');
+
+    expect(await renderInvitation('Paris')).toContain(
+      '204.13.x.x, located in Paris. If'
+    );
+    expect(await renderInvitation('')).toContain('204.13.x.x. If');
+  });
+
   it('renders Hebrew right-to-left', async () => {
     const HebrewEmail = createMagicLinkEmail('he-IL');
     const html = await render(<HebrewEmail {...HebrewEmail.PreviewProps} />);
 
-    expect(html).toContain('<html dir="rtl" lang="he">');
+    expect(html).toContain('<html dir="rtl" lang="he-IL">');
     expect(html).toContain('alanturing');
   });
 });
