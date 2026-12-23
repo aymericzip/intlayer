@@ -17,6 +17,9 @@ import { setExposureSink } from './exposureSink';
 export const useAnalytics = () => {
   const { locale } = useContext(IntlayerClientContext) ?? {};
   const clientRef = useRef<AnalyticsClient | null>(null);
+  // Read through a ref: the locale can change while the module loads
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
 
   useEffect(() => {
     if (process.env.INTLAYER_ANALYTICS_ENABLED === 'false' || !isEnabled) {
@@ -37,7 +40,7 @@ export const useAnalytics = () => {
         initialized = true;
         clientRef.current = client;
 
-        if (locale) client.setLocale(locale);
+        if (localeRef.current) client.setLocale(localeRef.current);
         client.trackPageView({ reason: 'initial' });
 
         // Route node-level exposures (from the interpreter plugins) into the

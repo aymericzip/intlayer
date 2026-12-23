@@ -23,7 +23,8 @@ const startAnalytics = (): (() => void) => {
       const client = initAnalyticsClient();
       isInitialized = true;
 
-      client.setLocale(intlayerClient.locale);
+      let viewedLocale = intlayerClient.locale;
+      client.setLocale(viewedLocale);
       client.trackPageView({ reason: 'initial' });
 
       // Serialization happens here, off the hot render path
@@ -32,6 +33,9 @@ const startAnalytics = (): (() => void) => {
       );
 
       unsubscribeLocale = intlayerClient.subscribe((locale) => {
+        if (locale === viewedLocale) return;
+
+        viewedLocale = locale;
         client.setLocale(locale);
         client.trackPageView({ reason: 'locale_change' });
       });
