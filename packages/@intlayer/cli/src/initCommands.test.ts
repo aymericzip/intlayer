@@ -125,6 +125,7 @@ describe('intlayer init subcommands', () => {
   const singleStepCommands: Array<[string, InitStep]> = [
     ['packages', 'packages'],
     ['project', 'projectSetup'],
+    ['ci', 'githubActions'],
     ['github-actions', 'githubActions'],
     ['vscode-extension', 'vscodeExtension'],
     ['lsp', 'lsp'],

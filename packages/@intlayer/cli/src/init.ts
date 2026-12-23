@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   CATALOG_MESSAGE_FORMATS,
+  CI_PROVIDERS,
+  type CIProvider,
   type CatalogMessageFormat,
   CONTENT_FORMATS_BY_LAYOUT,
   type ContentFormat,
@@ -122,7 +124,7 @@ export const INIT_STEP_COMMANDS: Record<InitStep, string> = {
   ai: 'intlayer init ai --provider <provider> [--model <model>] [--api-key <key>]',
   projectSetup:
     'intlayer init project [--routing <routing>] [--content <layout>] [--content-format <format>] [--message-format <format>]',
-  githubActions: 'intlayer init github-actions',
+  githubActions: 'intlayer init ci [--provider <provider>]',
   vscodeExtension: 'intlayer init vscode-extension',
   eslint: 'intlayer init eslint',
   prettier: 'intlayer init prettier',
@@ -291,8 +293,8 @@ export const INIT_STEP_GROUPS: Record<string, InitStepOption[]> = {
     },
     {
       value: 'githubActions',
-      label: 'CI/CD (GitHub Actions)',
-      hint: 'scaffold the fill and test workflows that run on every pull request (covers every project in a monorepo)',
+      label: 'CI/CD (GitHub, GitLab, Bitbucket, Codeberg)',
+      hint: 'scaffold the fill and test pipelines that run on every pull request (covers every project in a monorepo)',
     },
   ],
   DevTools: [
@@ -415,6 +417,10 @@ export const LOCALE_ROUTING_CHOICES = ROUTING_OPTIONS.map(
 /** Validates a `--routing` value, throwing on an unknown choice. */
 export const parseLocaleRoutingChoice = (value: string): LocaleRoutingChoice =>
   parseChoice(value, LOCALE_ROUTING_CHOICES, '--routing');
+
+/** Validates an `init ci --provider` value, throwing on an unknown provider. */
+export const parseCIProvider = (value: string): CIProvider =>
+  parseChoice(value, [...CI_PROVIDERS], '--provider');
 
 /** Maps a routing choice to the init options it sets. */
 export const getRoutingInitOptions = (

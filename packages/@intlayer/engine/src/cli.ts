@@ -18,6 +18,12 @@ export * from './init/index';
 export * from './init/migrateConfig';
 export * from './init/upgradeIntlayerPackages';
 export type { RoutingMode } from './init/utils';
+export { CI_PROVIDERS, type CIProvider } from './init/utils/ciPipelines';
+export {
+  type GitRemoteRepository,
+  type GitRepositoryProvider,
+  parseGitRemoteUrl,
+} from './init/utils/gitProvider';
 export * from './init/utils/contentLayout';
 export {
   type MigrateIntlayerConfigResult,

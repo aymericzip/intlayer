@@ -350,7 +350,7 @@ export const createProgram = (): Command => {
     .option('--no-gitignore', 'Do not add .intlayer to .gitignore')
     .option(
       '--no-github-actions',
-      'With --interactive: do not scaffold the GitHub Actions workflows, even if selected'
+      'With --interactive: do not scaffold the CI pipelines, even if selected'
     )
     .option(
       '--no-framework-setup',
@@ -465,15 +465,21 @@ export const createProgram = (): Command => {
     });
 
   initCmd
-    .command('github-actions')
-    .alias('ci')
+    .command('ci')
+    .alias('github-actions')
     .description(
-      'Scaffold the fill and test GitHub Actions workflows that run on every pull request'
+      'Scaffold the fill and test pipelines that run on every pull request (GitHub Actions, GitLab CI, Bitbucket Pipelines, Codeberg)'
     )
     .option('--project-root [projectRoot]', 'Project root directory')
+    .option(
+      '--provider <provider>',
+      'Git provider: github | gitlab | bitbucket | codeberg. Defaults to the host of the origin remote'
+    )
     .action(async (options) => {
-      const { initSteps } = await import('./init');
-      return initSteps(options.projectRoot, ['githubActions']);
+      const { initSteps, parseCIProvider } = await import('./init');
+      return initSteps(options.projectRoot, ['githubActions'], {
+        ciProvider: options.provider && parseCIProvider(options.provider),
+      });
     });
 
   initCmd

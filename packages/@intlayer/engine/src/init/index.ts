@@ -5,6 +5,7 @@ import { colorize, colorizePath, logger, v, x } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
 import { getAlias } from '@intlayer/config/utils';
 import { initConfig } from '../initConfig';
+import { setupCIPipelines } from './ciSetup';
 import {
   DocumentationRouter,
   type DocumentationRouterType,
@@ -18,7 +19,7 @@ import {
   setRoutingStorageOnlyInConfig,
 } from './studio';
 import { upgradeIntlayerPackages } from './upgradeIntlayerPackages';
-import type { CompatSyncConfig, RoutingMode } from './utils';
+import type { CIProvider, CompatSyncConfig, RoutingMode } from './utils';
 import {
   ANGULAR_WORKSPACE_FILE,
   addAngularBuildPlugin,
@@ -41,7 +42,6 @@ import {
   ensureDirectory,
   exists,
   findTsConfigFiles,
-  getGithubWorkflows,
   getMetroConfigTemplate,
   hasAngularIntlayerBuilders,
   INTLAYER_ESBUILD_PLUGIN,
@@ -65,7 +65,6 @@ import {
   parseJSONWithComments,
   readFileFromRoot,
   replaceViteConfigPluginImportSource,
-  resolveGithubWorkflowsContext,
   SCRIPT_PRETTIER_CONFIG_FILES,
   setAngularIntlayerBuilders,
   setTanStackRouteFileIgnorePattern,
@@ -123,8 +122,13 @@ export const getDefaultApplicationURL = (
  */
 export type InitOptions = {
   noGitignore?: boolean;
-  /** Skip scaffolding the `fill` and `test` GitHub Actions workflows. */
+  /** Skip scaffolding the `fill` and `test` CI pipelines. */
   noGithubActions?: boolean;
+  /**
+   * Git provider the CI pipelines are written for. Defaults to the host of
+   * the `origin` remote, or GitHub when it is unknown.
+   */
+  ciProvider?: CIProvider;
   /**
    * Skip installing missing Intlayer dependencies and upgrading the Intlayer
    * packages of every `package.json` to their latest version.
@@ -517,50 +521,9 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
     }
   }
 
-  // SCAFFOLD GITHUB ACTIONS WORKFLOWS (fill + test)
-  // Generate two workflows whose commands match the detected package manager:
-  // - intlayer-fill.yml: auto-fills missing translations on pull requests
-  // - intlayer-test.yml: fails the PR when required locales are missing
-  // Every command runs with `--ci`, which iterates over the Intlayer
-  // project(s) of the repository. GitHub only triggers workflows stored at the
-  // repository root, so in a monorepo the files are written to the git root
-  // (see resolveGithubWorkflowsContext).
+  // SCAFFOLD THE CI PIPELINES (fill + test)
   if (!options?.noGithubActions) {
-    const workflowsContext = await resolveGithubWorkflowsContext(
-      rootDir,
-      packageManager
-    );
-    const workflows = getGithubWorkflows(
-      workflowsContext.packageManager,
-      workflowsContext.options
-    );
-
-    for (const workflow of workflows) {
-      if (await exists(workflowsContext.workflowsRootDir, workflow.filePath)) {
-        logger(`${v} ${colorizePath(workflow.filePath)} already exists`);
-        continue;
-      }
-
-      try {
-        await ensureDirectory(
-          workflowsContext.workflowsRootDir,
-          join('.github', 'workflows')
-        );
-        await writeFileToRoot(
-          workflowsContext.workflowsRootDir,
-          workflow.filePath,
-          workflow.content
-        );
-        logger(
-          `${v} Added GitHub Actions workflow ${colorizePath(workflow.filePath)}`
-        );
-      } catch {
-        logger(
-          `${x} Could not create ${colorizePath(workflow.filePath)}. You may need to add it manually.`,
-          { level: 'warn' }
-        );
-      }
-    }
+    await setupCIPipelines(rootDir, packageManager, options?.ciProvider);
   }
 
   // CHECK VS CODE EXTENSION RECOMMENDATIONS

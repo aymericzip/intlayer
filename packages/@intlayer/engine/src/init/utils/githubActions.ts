@@ -1,50 +1,35 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { getGitRootDir, listProjects } from '../../listProjects';
+import {
+  CI_NODE_IMAGE,
+  CI_NODE_VERSION,
+  type CIPipelineFile,
+  type CIPipelineOptions,
+  DEFAULT_CI_AI_MODEL,
+  DEFAULT_CI_AI_PROVIDER,
+  getCommitScript,
+  getFillCommand,
+  indentLines,
+  PACKAGE_MANAGER_COMMANDS,
+} from './ciScripts';
 import { detectPackageManager, type PackageManager } from './packageManager';
-
-/** A GitHub Actions workflow file to be written to the project. */
-export type GithubWorkflowFile = {
-  /** Path relative to the project root, e.g. `.github/workflows/intlayer-fill.yml`. */
-  filePath: string;
-  /** Full YAML content of the workflow file. */
-  content: string;
-};
-
-/** Options controlling how the CI workflows are generated. */
-export type GithubWorkflowsOptions = {
-  /**
-   * The repository hosts several Intlayer projects. Every scaffolded command
-   * always carries `--ci` (the CLI discovers each Intlayer project of the
-   * repository and runs the command inside it), so this only adds the
-   * `INTLAYER_PROJECT_CREDENTIALS` hint to the workflow env: a JSON map of
-   * project path to CMS access keys injected per project by the CLI.
-   */
-  isMonorepo?: boolean;
-  /**
-   * Repository-relative directory (posix separators) the workflow commands run
-   * in. Set when the Intlayer project lives in a subdirectory of the
-   * repository and the repository root has no workspace manifest to install
-   * dependencies from. Undefined = repository root.
-   */
-  workingDirectory?: string;
-};
 
 /**
  * Resolved placement and generation parameters for the CI workflows.
- * See {@link resolveGithubWorkflowsContext}.
+ * See {@link resolveCIPipelinesContext}.
  */
-export type GithubWorkflowsContext = {
+export type CIPipelinesContext = {
   /**
-   * Directory the workflow files must be written to. GitHub only triggers
-   * workflows stored in `.github/workflows` at the repository root, so this is
-   * the git root whenever the project lives inside a git repository.
+   * Directory the CI files must be written to. Git providers only read them
+   * at the repository root, so this is the git root whenever the project lives
+   * inside a git repository.
    */
   workflowsRootDir: string;
   /** Package manager whose commands are baked into the workflows. */
   packageManager: PackageManager;
-  /** Generation options forwarded to {@link getGithubWorkflows}. */
-  options: GithubWorkflowsOptions;
+  /** Generation options forwarded to the pipeline generators. */
+  options: CIPipelineOptions;
 };
 
 /**
@@ -77,17 +62,17 @@ const hasWorkspaceManifest = (repositoryRootDir: string): boolean => {
  *   discovered by `listProjects`), the per-project credentials hint is added.
  * - Project nested in a repository whose root has a `package.json`
  *   (workspace-managed monorepo): workflows are written at the git root —
- *   GitHub ignores `.github/workflows` in subdirectories — dependencies are
+ *   providers ignore CI files in subdirectories — dependencies are
  *   installed at the root with the root's package manager, and the per-project
  *   credentials hint is added.
  * - Project nested in a repository without a root `package.json`: workflows
  *   are written at the git root but run inside the project directory
  *   (`working-directory`), keeping the project's own package manager.
  */
-export const resolveGithubWorkflowsContext = async (
+export const resolveCIPipelinesContext = async (
   rootDir: string,
   projectPackageManager: PackageManager
-): Promise<GithubWorkflowsContext> => {
+): Promise<CIPipelinesContext> => {
   const projectRootDir = resolve(rootDir);
 
   let repositoryRootDir = projectRootDir;
@@ -149,19 +134,6 @@ export const resolveGithubWorkflowsContext = async (
   };
 };
 
-/**
- * Package-manager-specific snippets used to assemble the CI workflows.
- * - `setupSteps`: YAML steps (already indented for the `steps:` list) that
- *   install the package manager and Node.js, including dependency caching.
- * - `installCommand`: command that installs the project dependencies.
- * - `execCommand`: prefix used to run the locally installed `intlayer` binary.
- */
-type PackageManagerCIConfig = {
-  setupSteps: string;
-  installCommand: string;
-  execCommand: string;
-};
-
 /** Dependency lock file of each package manager, used for cache invalidation. */
 const LOCK_FILE_BY_PACKAGE_MANAGER: Record<PackageManager, string> = {
   bun: 'bun.lock',
@@ -171,59 +143,83 @@ const LOCK_FILE_BY_PACKAGE_MANAGER: Record<PackageManager, string> = {
 };
 
 /**
- * Returns the package-manager-specific steps and commands used to build the
- * GitHub Actions workflows. Each package manager needs a slightly different
- * setup action and a different way to run the local `intlayer` binary.
+ * Returns the YAML steps (already indented for the `steps:` list) installing
+ * the package manager and Node.js on a GitHub runner, with dependency caching.
  *
  * `workingDirectory` is the repository-relative directory holding the lock
  * file when the project is nested: `actions/setup-node` looks for the lock
  * file at the repository root by default and fails the cache setup otherwise.
  */
-const getPackageManagerCIConfig = (
+const getGithubSetupSteps = (
   packageManager: PackageManager,
   workingDirectory?: string
-): PackageManagerCIConfig => {
-  const setupNodeStep = (cache: PackageManager | undefined): string => {
-    const cacheDependencyPath =
-      cache && workingDirectory
-        ? `\n          cache-dependency-path: ${workingDirectory}/${LOCK_FILE_BY_PACKAGE_MANAGER[cache]}`
-        : '';
+): string => {
+  if (packageManager === 'bun') {
+    return `      - name: 🥟 Setup Bun
+        uses: oven-sh/setup-bun@v2`;
+  }
 
-    return `      - name: 🟢 Setup Node.js
+  const cacheDependencyPath = workingDirectory
+    ? `\n          cache-dependency-path: ${workingDirectory}/${LOCK_FILE_BY_PACKAGE_MANAGER[packageManager]}`
+    : '';
+  const setupNodeStep = `      - name: 🟢 Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20${cache ? `\n          cache: ${cache}` : ''}${cacheDependencyPath}`;
-  };
+          node-version: ${CI_NODE_VERSION}
+          cache: ${packageManager}${cacheDependencyPath}`;
 
-  switch (packageManager) {
-    case 'bun':
-      return {
-        setupSteps: `      - name: 🥟 Setup Bun
-        uses: oven-sh/setup-bun@v2`,
-        installCommand: 'bun install --frozen-lockfile',
-        execCommand: 'bunx intlayer',
-      };
-    case 'pnpm':
-      return {
-        setupSteps: `      - name: 📦 Setup pnpm
+  return packageManager === 'pnpm'
+    ? `      - name: 📦 Setup pnpm
         uses: pnpm/action-setup@v4
-${setupNodeStep('pnpm')}`,
-        installCommand: 'pnpm install --frozen-lockfile',
-        execCommand: 'pnpm exec intlayer',
-      };
-    case 'yarn':
-      return {
-        setupSteps: setupNodeStep('yarn'),
-        installCommand: 'yarn install --frozen-lockfile',
-        execCommand: 'yarn intlayer',
-      };
-    case 'npm':
-      return {
-        setupSteps: setupNodeStep('npm'),
-        installCommand: 'npm ci',
-        execCommand: 'npx intlayer',
-      };
-  }
+${setupNodeStep}`
+    : setupNodeStep;
+};
+
+/** What differs between the forges running GitHub-compatible workflows. */
+type WorkflowRunner = {
+  /** Directory of the workflow files. */
+  directory: string;
+  /** `runs-on` value, and the container when the runner needs one. */
+  runsOn: string;
+  checkoutAction: string;
+  /** Where to add the secrets. */
+  secretsPath: string;
+  botName: string;
+  botEmail: string;
+  getSetupSteps: (
+    packageManager: PackageManager,
+    workingDirectory?: string
+  ) => string;
+};
+
+const GITHUB_RUNNER: WorkflowRunner = {
+  directory: '.github/workflows',
+  runsOn: 'ubuntu-latest',
+  checkoutAction: 'actions/checkout@v4',
+  secretsPath: 'Settings → Secrets and variables → Actions',
+  botName: 'github-actions[bot]',
+  botEmail: 'github-actions[bot]@users.noreply.github.com',
+  getSetupSteps: getGithubSetupSteps,
+};
+
+/** Codeberg runs Forgejo Actions, in a container that already has Node.js. */
+const CODEBERG_RUNNER: WorkflowRunner = {
+  directory: '.forgejo/workflows',
+  runsOn: `codeberg-tiny
+    container:
+      image: ${CI_NODE_IMAGE}`,
+  checkoutAction: 'https://code.forgejo.org/actions/checkout@v4',
+  secretsPath: 'Settings → Actions → Secrets',
+  botName: 'intlayer-bot',
+  botEmail: 'intlayer-bot@noreply.codeberg.org',
+  getSetupSteps: (packageManager) => {
+    const { containerSetupCommand } = PACKAGE_MANAGER_COMMANDS[packageManager];
+
+    return containerSetupCommand
+      ? `      - name: 📦 Setup ${packageManager}
+        run: ${containerSetupCommand}`
+      : '';
+  },
 };
 
 /**
@@ -255,6 +251,10 @@ const getMonorepoCredentialsBlock = (isMonorepo?: boolean): string =>
       # INTLAYER_PROJECT_CREDENTIALS: \${{ secrets.INTLAYER_PROJECT_CREDENTIALS }}`
     : '';
 
+/** Joins YAML blocks, skipping the empty ones. */
+const joinBlocks = (...blocks: string[]): string =>
+  blocks.filter(Boolean).join('\n');
+
 /**
  * Builds the `intlayer fill` workflow. Runs on pull requests, regenerates the
  * missing translations for the changed dictionaries (`--git-diff`) using AI,
@@ -269,20 +269,29 @@ const getMonorepoCredentialsBlock = (isMonorepo?: boolean): string =>
  * - Intlayer Studio access keys (`INTLAYER_CLIENT_ID` / `INTLAYER_CLIENT_SECRET`).
  */
 const generateFillWorkflow = (
+  runner: WorkflowRunner,
   packageManager: PackageManager,
-  options: GithubWorkflowsOptions
+  { isMonorepo, workingDirectory }: CIPipelineOptions
 ): string => {
-  const { setupSteps, installCommand, execCommand } = getPackageManagerCIConfig(
-    packageManager,
-    options.workingDirectory
+  const { installCommand, execCommand } =
+    PACKAGE_MANAGER_COMMANDS[packageManager];
+
+  const setupSteps = joinBlocks(
+    `      - name: ⬇️ Checkout repository
+        uses: ${runner.checkoutAction}
+        with:
+          ref: \${{ github.head_ref }} # PR branch, not the merge commit
+          persist-credentials: true # Keep credentials to push back to the PR
+          fetch-depth: 0 # Full history so --git-diff can compare refs`,
+    runner.getSetupSteps(packageManager, workingDirectory),
+    `      - name: 📦 Install dependencies
+        run: ${installCommand}`
   );
 
   return `name: Intlayer Fill
 # Auto-fill missing translations on every pull request.
 on:
   pull_request:
-    branches:
-      - main
 
 permissions:
   contents: write
@@ -294,47 +303,42 @@ concurrency:
 
 jobs:
   fill:
-    runs-on: ubuntu-latest${getWorkingDirectoryBlock(options.workingDirectory)}
+    # Forks have no access to the secrets, nor to this repository.
+    if: \${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ${runner.runsOn}${getWorkingDirectoryBlock(workingDirectory)}
     env:
       # AI access is required to generate translations.
-      # Add the secret in: Settings → Secrets and variables → Actions.
+      # Add the secret in: ${runner.secretsPath}.
       #
-      # Option 1 — Use your own AI provider key (forwarded below via CLI flags):
-      AI_PROVIDER: openai
-      AI_MODEL: gpt-5.6-terra
+      # Option 1 — Use your own AI provider key:
+      AI_PROVIDER: ${DEFAULT_CI_AI_PROVIDER}
+      AI_MODEL: ${DEFAULT_CI_AI_MODEL}
       AI_API_KEY: \${{ secrets.AI_API_KEY }}
       #
       # Option 2 — Use Intlayer Studio access keys instead of your own AI key.
       # Wire them in your intlayer.config and uncomment the lines below:
       # INTLAYER_CLIENT_ID: \${{ secrets.INTLAYER_CLIENT_ID }}
-      # INTLAYER_CLIENT_SECRET: \${{ secrets.INTLAYER_CLIENT_SECRET }}${getMonorepoCredentialsBlock(options.isMonorepo)}
+      # INTLAYER_CLIENT_SECRET: \${{ secrets.INTLAYER_CLIENT_SECRET }}${getMonorepoCredentialsBlock(isMonorepo)}
     steps:
-      - name: ⬇️ Checkout repository
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: true # Keep credentials to push back to the PR
-          fetch-depth: 0 # Full history so --git-diff can compare refs
 ${setupSteps}
-      - name: 📦 Install dependencies
-        run: ${installCommand}
       - name: ⚙️ Build dictionaries
         run: ${execCommand} build --ci
       - name: 🤖 Fill missing translations
         # Skip when no AI credentials are configured, so the workflow stays green
         # until an \`AI_API_KEY\` (or Intlayer Studio access keys) secret is added.
         if: \${{ env.AI_API_KEY != '' || env.INTLAYER_CLIENT_ID != '' }}
-        run: ${execCommand} fill --ci --git-diff --mode complete --provider $AI_PROVIDER --model $AI_MODEL --api-key $AI_API_KEY
+        run: |
+          ${getFillCommand(execCommand, 'GITHUB_BASE_REF')}
       - name: 📤 Commit and push changes
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          if [ -n "$(git status --porcelain)" ]; then
-            git add .
-            git commit -m "chore(intlayer): fill missing translations [skip ci]"
-            git push origin HEAD:\${{ github.head_ref }}
-          else
-            echo "No missing translations to fill."
-          fi
+${indentLines(
+  getCommitScript({
+    userEmail: runner.botEmail,
+    userName: runner.botName,
+    pushCommand: 'git push origin "HEAD:refs/heads/$GITHUB_HEAD_REF"',
+  }),
+  10
+)}
 `;
 };
 
@@ -343,20 +347,25 @@ ${setupSteps}
  * check when required locales are missing translations. No AI access needed.
  */
 const generateTestWorkflow = (
+  runner: WorkflowRunner,
   packageManager: PackageManager,
-  options: GithubWorkflowsOptions
+  { workingDirectory }: CIPipelineOptions
 ): string => {
-  const { setupSteps, installCommand, execCommand } = getPackageManagerCIConfig(
-    packageManager,
-    options.workingDirectory
+  const { installCommand, execCommand } =
+    PACKAGE_MANAGER_COMMANDS[packageManager];
+
+  const setupSteps = joinBlocks(
+    `      - name: ⬇️ Checkout repository
+        uses: ${runner.checkoutAction}`,
+    runner.getSetupSteps(packageManager, workingDirectory),
+    `      - name: 📦 Install dependencies
+        run: ${installCommand}`
   );
 
   return `name: Intlayer Test
 # Fail the pull request when required locales are missing translations.
 on:
   pull_request:
-    branches:
-      - main
 
 concurrency:
   group: intlayer-test-\${{ github.ref }}
@@ -364,13 +373,9 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest${getWorkingDirectoryBlock(options.workingDirectory)}
+    runs-on: ${runner.runsOn}${getWorkingDirectoryBlock(workingDirectory)}
     steps:
-      - name: ⬇️ Checkout repository
-        uses: actions/checkout@v4
 ${setupSteps}
-      - name: 📦 Install dependencies
-        run: ${installCommand}
       - name: ⚙️ Build dictionaries
         run: ${execCommand} build --ci
       - name: 🧪 Test for missing translations
@@ -378,26 +383,33 @@ ${setupSteps}
 `;
 };
 
-/** Workflow file path constants, relative to the project root. */
+/** Workflow file path constants, relative to the repository root. */
 export const GITHUB_FILL_WORKFLOW_PATH = '.github/workflows/intlayer-fill.yml';
 export const GITHUB_TEST_WORKFLOW_PATH = '.github/workflows/intlayer-test.yml';
+
+const createWorkflowGenerator =
+  (runner: WorkflowRunner) =>
+  (
+    packageManager: PackageManager,
+    options: CIPipelineOptions = {}
+  ): CIPipelineFile[] => [
+    {
+      filePath: `${runner.directory}/intlayer-fill.yml`,
+      content: generateFillWorkflow(runner, packageManager, options),
+    },
+    {
+      filePath: `${runner.directory}/intlayer-test.yml`,
+      content: generateTestWorkflow(runner, packageManager, options),
+    },
+  ];
 
 /**
  * Returns the two Intlayer GitHub Actions workflows (`fill` and `test`),
  * generated with commands matching the detected package manager and the
- * repository layout (see {@link GithubWorkflowsOptions} for the monorepo and
+ * repository layout (see {@link CIPipelineOptions} for the monorepo and
  * nested-project variants).
  */
-export const getGithubWorkflows = (
-  packageManager: PackageManager,
-  options: GithubWorkflowsOptions = {}
-): GithubWorkflowFile[] => [
-  {
-    filePath: GITHUB_FILL_WORKFLOW_PATH,
-    content: generateFillWorkflow(packageManager, options),
-  },
-  {
-    filePath: GITHUB_TEST_WORKFLOW_PATH,
-    content: generateTestWorkflow(packageManager, options),
-  },
-];
+export const getGithubWorkflows = createWorkflowGenerator(GITHUB_RUNNER);
+
+/** Same workflows as {@link getGithubWorkflows}, for Codeberg (Forgejo Actions). */
+export const getCodebergWorkflows = createWorkflowGenerator(CODEBERG_RUNNER);

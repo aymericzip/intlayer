@@ -6,7 +6,7 @@ import {
   GITHUB_FILL_WORKFLOW_PATH,
   GITHUB_TEST_WORKFLOW_PATH,
   getGithubWorkflows,
-  resolveGithubWorkflowsContext,
+  resolveCIPipelinesContext,
 } from './githubActions';
 import type { PackageManager } from './packageManager';
 
@@ -58,8 +58,21 @@ describe('githubActions', () => {
 
       expect(fillWorkflow?.content).toContain('--git-diff');
       expect(fillWorkflow?.content).toContain('--mode complete');
-      expect(fillWorkflow?.content).toContain('--api-key $AI_API_KEY');
+      expect(fillWorkflow?.content).toContain('--api-key "$AI_API_KEY"');
       expect(fillWorkflow?.content).toContain('contents: write');
+    });
+
+    it('fills and pushes the pull request branch, not its merge commit', () => {
+      const [fillWorkflow] = getGithubWorkflows('npm');
+
+      expect(fillWorkflow?.content).toContain('ref: ${{ github.head_ref }}');
+      expect(fillWorkflow?.content).toContain(
+        '--git-diff-base "origin/$GITHUB_BASE_REF"'
+      );
+      // Branch names are untrusted: never inlined in the script
+      expect(fillWorkflow?.content).toContain(
+        'git push origin "HEAD:refs/heads/$GITHUB_HEAD_REF"'
+      );
     });
 
     it('skips the fill step when no AI credentials are configured', () => {
@@ -135,7 +148,7 @@ describe('githubActions', () => {
     });
   });
 
-  describe('resolveGithubWorkflowsContext', () => {
+  describe('resolveCIPipelinesContext', () => {
     const temporaryDirs: string[] = [];
 
     const createTemporaryDir = (): string => {
@@ -154,7 +167,7 @@ describe('githubActions', () => {
       const projectDir = createTemporaryDir();
       writeFileSync(join(projectDir, 'package.json'), '{}');
 
-      const context = await resolveGithubWorkflowsContext(projectDir, 'npm');
+      const context = await resolveCIPipelinesContext(projectDir, 'npm');
 
       expect(context.workflowsRootDir).toBe(projectDir);
       expect(context.packageManager).toBe('npm');
@@ -169,7 +182,7 @@ describe('githubActions', () => {
         JSON.stringify({ workspaces: ['apps/*'] })
       );
 
-      const context = await resolveGithubWorkflowsContext(projectDir, 'npm');
+      const context = await resolveCIPipelinesContext(projectDir, 'npm');
 
       expect(context.workflowsRootDir).toBe(projectDir);
       expect(context.options.isMonorepo).toBe(true);
@@ -185,7 +198,7 @@ describe('githubActions', () => {
         writeFileSync(join(projectDir, 'intlayer.config.ts'), 'export {};');
       }
 
-      const context = await resolveGithubWorkflowsContext(rootDir, 'npm');
+      const context = await resolveCIPipelinesContext(rootDir, 'npm');
 
       expect(context.options.isMonorepo).toBe(true);
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { parseGitRemoteUrl } from './detectGitRepository';
+import { parseGitRemoteUrl } from './gitProvider';
 
 describe('parseGitRemoteUrl', () => {
   it('parses HTTPS remotes', () => {
