@@ -63,7 +63,7 @@ The `upgrade` command lists the Intlayer packages declared in every `package.jso
 
 1. **Lists the Intlayer packages** - Scans every `package.json` of the project (skipping `node_modules` and build outputs) for `intlayer`, `@intlayer/*`, `*-intlayer` and `intlayer-*` dependencies and dev dependencies.
 2. **Fetches the target version** - Reads the version of the selected dist-tag (`latest` by default) of each package from the npm registry.
-3. **Rewrites the ranges** - Updates each outdated range in place, keeping its operator (`^`, `~` or none) and the file indentation. Packages that are no longer part of Intlayer, such as `@intlayer/dictionaries-entry`, `@intlayer/chokidar` or `intlayer-cli`, are removed from `package.json`: `intlayer` already ships what they provided.
+3. **Rewrites the ranges** - Updates each outdated range in place, keeping its operator (`^`, `~` or none) and the file indentation. A dist-tag (`latest`, `canary`) is replaced with a caret range: npm keeps any version already installed or cached for a tag, so the previous packages could stay in place on your CI. Packages that are no longer part of Intlayer, such as `@intlayer/dictionaries-entry`, `@intlayer/chokidar` or `intlayer-cli`, are removed from `package.json`: `intlayer` already ships what they provided.
 4. **Installs once** - Runs a single install from the workspace root (the nearest directory with a lock file), using the package manager that owns the lock file:
 
 | Lock file                      | Command        |

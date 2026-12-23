@@ -415,7 +415,6 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
     devPackagesToInstall,
     compatSyncConfig,
     compatVitePluginConfig,
-    pendingCompatAdapters,
   } = detectMissingIntlayerPackages(allDeps, {
     linguiCatalogFormat,
     dependencies: packageJson.dependencies,
@@ -423,21 +422,6 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
     skipLintPlugin: options?.noEslint,
     skipPrettierPlugin: options?.noPrettier,
   });
-
-  /** Whether the compat adapter for a library is not released yet. */
-  const isCompatAdapterPending = (adapterPackage: string): boolean =>
-    pendingCompatAdapters.includes(adapterPackage);
-
-  if (pendingCompatAdapters.length > 0) {
-    logger(
-      `${x} No released Intlayer adapter yet for ${pendingCompatAdapters
-        .map((adapterPackage) => colorize(adapterPackage, ANSIColors.MAGENTA))
-        .join(
-          ', '
-        )} — keeping your current i18n library and only syncing its catalogs with Intlayer.`,
-      { level: 'warn' }
-    );
-  }
 
   // Catalog content layouts use the same sync pipeline as the compat
   // libraries. A detected compat library keeps precedence — its own catalog
@@ -1065,10 +1049,6 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
               `${v} ${colorizePath(file)} already includes @intlayer/next-intl/plugin`
             );
           }
-        } else if (isCompatAdapterPending('@intlayer/next-translate')) {
-          logger(
-            `${v} Kept ${colorizePath(file)} untouched (next-translate stays in charge)`
-          );
         } else if (
           allDeps['next-translate'] ||
           allDeps['@intlayer/next-translate']
@@ -1146,11 +1126,7 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
 
         const content = await readFileFromRoot(rootDir, file);
 
-        if (isCompatAdapterPending('@intlayer/nuxtjs-i18n')) {
-          logger(
-            `${v} Kept ${colorizePath(file)} untouched (@nuxtjs/i18n stays in charge)`
-          );
-        } else if (allDeps['@nuxtjs/i18n']) {
+        if (allDeps['@nuxtjs/i18n']) {
           if (!content.includes('@intlayer/nuxtjs-i18n')) {
             const updatedContent = updateNuxtConfigForNuxtjsI18n(content);
             await writeFileToRoot(rootDir, file, updatedContent);
@@ -1181,10 +1157,9 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
 
       const content = await readFileFromRoot(rootDir, ANGULAR_WORKSPACE_FILE);
       const contentWithBuilders = setAngularIntlayerBuilders(content);
-      const usesNgxTranslate =
-        Boolean(
-          allDeps['@ngx-translate/core'] || allDeps['@intlayer/ngx-translate']
-        ) && !isCompatAdapterPending('@intlayer/ngx-translate');
+      const usesNgxTranslate = Boolean(
+        allDeps['@ngx-translate/core'] || allDeps['@intlayer/ngx-translate']
+      );
       const updatedContent = usesNgxTranslate
         ? addAngularBuildPlugin(
             contentWithBuilders,

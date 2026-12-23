@@ -14,7 +14,6 @@ import {
   moveCompatPackagesToDevDependencies,
   normalizeVersion,
   type PackageManager,
-  PENDING_COMPAT_ADAPTERS,
 } from './packageManager';
 
 describe('detectCompatI18nLibraries', () => {
@@ -52,19 +51,14 @@ describe('detectCompatI18nLibraries', () => {
   it('only lists packages compat detection actually wires an adapter for', () => {
     for (const library of COMPAT_I18N_LIBRARIES) {
       for (const packageName of library.packages) {
-        const {
-          packagesToInstall,
-          devPackagesToInstall,
-          pendingCompatAdapters,
-        } = detectMissingIntlayerPackages({ [packageName]: '*' });
+        const { packagesToInstall, devPackagesToInstall } =
+          detectMissingIntlayerPackages({ [packageName]: '*' });
 
-        // Anything beyond the always-required `intlayer` package — or an
-        // adapter reported as not released yet — means the compat branch of
-        // the detection recognized the dependency.
+        // Anything beyond the always-required `intlayer` package means the
+        // compat branch of the detection recognized the dependency.
         const compatScheduled = [
           ...packagesToInstall,
           ...devPackagesToInstall,
-          ...pendingCompatAdapters,
         ].filter((scheduled) => scheduled !== 'intlayer');
 
         expect(
@@ -154,52 +148,20 @@ describe('detectMissingIntlayerPackages', () => {
     });
   });
 
-  describe('pending compat adapters', () => {
-    it.each([...PENDING_COMPAT_ADAPTERS])(
-      'never installs the unreleased %s',
-      (adapterPackage) => {
-        const library = COMPAT_I18N_LIBRARIES.find((compatLibrary) =>
-          Object.values(compatLibrary.replacements).includes(adapterPackage)
-        );
-        const originalPackage = Object.keys(library?.replacements ?? {}).find(
-          (packageName) => library?.replacements[packageName] === adapterPackage
-        );
-        expect(originalPackage).toBeDefined();
+  describe('compat adapters', () => {
+    it.each([
+      ['@nuxtjs/i18n', '@intlayer/nuxtjs-i18n'],
+      ['svelte-i18n', '@intlayer/svelte-i18n'],
+      ['@ngx-translate/core', '@intlayer/ngx-translate'],
+    ])('replaces %s with its adapter', (originalPackage, adapterPackage) => {
+      const result = detectMissingIntlayerPackages(
+        { [originalPackage]: '^1.0.0' },
+        { dependencies: { [originalPackage]: '^1.0.0' } }
+      );
 
-        const result = detectMissingIntlayerPackages(
-          { [originalPackage as string]: '^1.0.0' },
-          { dependencies: { [originalPackage as string]: '^1.0.0' } }
-        );
-
-        expect(result.packagesToInstall).not.toContain(adapterPackage);
-        expect(result.packagesToMoveToDev).not.toContain(originalPackage);
-        expect(result.pendingCompatAdapters).toContain(adapterPackage);
-        expect(result.compatVitePluginConfig?.pluginPackageSource).not.toBe(
-          `${adapterPackage}/plugin`
-        );
-      }
-    );
-
-    it('keeps syncing the catalogs of a library without a released adapter', () => {
-      const result = detectMissingIntlayerPackages({ 'svelte-i18n': '^4.0.0' });
-
+      expect(result.packagesToInstall).toContain(adapterPackage);
+      expect(result.packagesToMoveToDev).toContain(originalPackage);
       expect(result.compatSyncConfig).toBeDefined();
-      // Catalogs are read by a content rule: no plugin to install
-      expect(result.devPackagesToInstall).not.toContain(
-        '@intlayer/sync-json-plugin'
-      );
-    });
-
-    it('uses an unreleased adapter the project already installed', () => {
-      const result = detectMissingIntlayerPackages({
-        'svelte-i18n': '^4.0.0',
-        '@intlayer/svelte-i18n': 'file:../svelte-i18n',
-      });
-
-      expect(result.pendingCompatAdapters).toEqual([]);
-      expect(result.compatVitePluginConfig?.pluginPackageSource).toBe(
-        '@intlayer/svelte-i18n/plugin'
-      );
     });
   });
 

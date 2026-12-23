@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -114,7 +113,7 @@ describe('upgradeIntlayerPackages', () => {
     ]);
   });
 
-  it('moves packages declared with a dist-tag to the requested one', async () => {
+  it('replaces a dist-tag with a range on the requested version', async () => {
     await writePackageJson('.', {
       name: 'root',
       dependencies: { intlayer: 'latest' },
@@ -122,42 +121,10 @@ describe('upgradeIntlayerPackages', () => {
 
     await upgradeIntlayerPackages(rootDir, { distTag: 'canary' });
 
-    expect((await readPackageJson('.')).dependencies.intlayer).toBe('canary');
-  });
-
-  it('installs the exact version before writing the dist-tag back', async () => {
-    await writePackageJson('.', {
-      name: 'root',
-      dependencies: { intlayer: 'latest' },
-    });
-    const installedRanges: string[] = [];
-    runPackageInstallMock.mockImplementation(() => {
-      installedRanges.push(
-        JSON.parse(readFileSync(join(rootDir, 'package.json'), 'utf8'))
-          .dependencies.intlayer
-      );
-    });
-
-    await upgradeIntlayerPackages(rootDir);
-
-    expect(installedRanges).toEqual(['9.5.7', 'latest']);
-  });
-
-  it('leaves a dist-tag whose version is already installed', async () => {
-    await rm(join(rootDir, 'apps'), { recursive: true, force: true });
-    await writePackageJson('.', {
-      name: 'root',
-      dependencies: { intlayer: 'latest' },
-    });
-    await writePackageJson('node_modules/intlayer', {
-      name: 'intlayer',
-      version: '9.5.7',
-    });
-
-    const { upgrades } = await upgradeIntlayerPackages(rootDir);
-
-    expect(upgrades).toEqual([]);
-    expect(runPackageInstallMock).not.toHaveBeenCalled();
+    expect((await readPackageJson('.')).dependencies.intlayer).toBe(
+      '^9.6.0-canary.1'
+    );
+    expect(runPackageInstallMock).toHaveBeenCalledTimes(1);
   });
 
   it('removes the deprecated packages without asking the registry', async () => {

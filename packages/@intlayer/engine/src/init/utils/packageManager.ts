@@ -86,25 +86,7 @@ export type IntlayerPackageAnalysis = {
    * library requires alias injection.
    */
   compatVitePluginConfig: CompatVitePluginConfig | undefined;
-  /**
-   * Compat adapters the project would need but that are not published yet
-   * (see {@link PENDING_COMPAT_ADAPTERS}). The original library is kept as is;
-   * only its catalogs are synced.
-   */
-  pendingCompatAdapters: string[];
 };
-
-/**
- * Compat adapters that live in `compat-comming/` and are not published to npm
- * yet. Installing one fails the whole install command, so init keeps the
- * original library, skips the adapter and its bundler / framework wiring, and
- * only syncs the catalogs. Remove an entry once its package is released.
- */
-export const PENDING_COMPAT_ADAPTERS: ReadonlySet<string> = new Set([
-  '@intlayer/nuxtjs-i18n',
-  '@intlayer/svelte-i18n',
-  '@intlayer/ngx-translate',
-]);
 
 /** Lock files revealing the package manager, in detection priority order. */
 const LOCK_FILE_PACKAGE_MANAGERS: ReadonlyArray<
@@ -459,7 +441,6 @@ export const detectMissingIntlayerPackages = (
   const packagesToInstall: string[] = [];
   const devPackagesToInstall: string[] = [];
   const packagesToMoveToDev: string[] = [];
-  const pendingCompatAdapters: string[] = [];
 
   let compatSyncConfig: CompatSyncConfig | undefined;
   let compatVitePluginConfig: CompatVitePluginConfig | undefined;
@@ -479,24 +460,10 @@ export const detectMissingIntlayerPackages = (
     }
   };
 
-  /**
-   * Whether an adapter can be used: published, or already installed by the
-   * user (e.g. a local build).
-   */
-  const isAdapterAvailable = (adapterPackage: string): boolean =>
-    !PENDING_COMPAT_ADAPTERS.has(adapterPackage) || isInstalled(adapterPackage);
-
   const markCompatReplacement = (
     originalPackage: string,
     adapterPackage: string
   ): void => {
-    if (!isAdapterAvailable(adapterPackage)) {
-      if (!pendingCompatAdapters.includes(adapterPackage)) {
-        pendingCompatAdapters.push(adapterPackage);
-      }
-      return;
-    }
-
     addIfMissing(adapterPackage);
     addDevIfMissing(originalPackage);
 
@@ -729,12 +696,10 @@ export const detectMissingIntlayerPackages = (
   // @todo syncJSON format not yet implemented for transloco
   if (isInstalled('@ngneat/transloco') || isInstalled('@intlayer/transloco')) {
     markCompatReplacement('@ngneat/transloco', '@intlayer/transloco');
-    if (isAdapterAvailable('@intlayer/transloco')) {
-      compatVitePluginConfig ??= {
-        pluginFunctionName: 'translocoVitePlugin',
-        pluginPackageSource: '@intlayer/transloco/plugin',
-      };
-    }
+    compatVitePluginConfig ??= {
+      pluginFunctionName: 'translocoVitePlugin',
+      pluginPackageSource: '@intlayer/transloco/plugin',
+    };
   }
 
   // svelte-i18n — vite alias injection required, flat JSON (i18next-compatible)
@@ -744,24 +709,20 @@ export const detectMissingIntlayerPackages = (
       format: 'i18next',
       sourceTemplate: './src/locales/${locale}.json',
     };
-    if (isAdapterAvailable('@intlayer/svelte-i18n')) {
-      compatVitePluginConfig ??= {
-        pluginFunctionName: 'svelteI18nVitePlugin',
-        pluginPackageSource: '@intlayer/svelte-i18n/plugin',
-      };
-    }
+    compatVitePluginConfig ??= {
+      pluginFunctionName: 'svelteI18nVitePlugin',
+      pluginPackageSource: '@intlayer/svelte-i18n/plugin',
+    };
   }
 
   // node-polyglot — vite alias injection required
   // @todo syncJSON format not yet implemented for polyglot
   if (isInstalled('node-polyglot') || isInstalled('@intlayer/polyglot')) {
     markCompatReplacement('node-polyglot', '@intlayer/polyglot');
-    if (isAdapterAvailable('@intlayer/polyglot')) {
-      compatVitePluginConfig ??= {
-        pluginFunctionName: 'polyglotVitePlugin',
-        pluginPackageSource: '@intlayer/polyglot/plugin',
-      };
-    }
+    compatVitePluginConfig ??= {
+      pluginFunctionName: 'polyglotVitePlugin',
+      pluginPackageSource: '@intlayer/polyglot/plugin',
+    };
   }
 
   // @nuxtjs/i18n — nuxt module (no vite plugin), vue-i18n JSON format
@@ -784,12 +745,10 @@ export const detectMissingIntlayerPackages = (
       format: 'i18next',
       sourceTemplate: './assets/i18n/${locale}.json',
     };
-    if (isAdapterAvailable('@intlayer/ngx-translate')) {
-      compatVitePluginConfig ??= {
-        pluginFunctionName: 'ngxTranslateVitePlugin',
-        pluginPackageSource: '@intlayer/ngx-translate/plugin',
-      };
-    }
+    compatVitePluginConfig ??= {
+      pluginFunctionName: 'ngxTranslateVitePlugin',
+      pluginPackageSource: '@intlayer/ngx-translate/plugin',
+    };
   }
 
   // @lingui/core — vite alias injection required.
@@ -839,12 +798,10 @@ export const detectMissingIntlayerPackages = (
   // @todo syncJSON format not yet implemented for i18n-js
   if (isInstalled('i18n-js') || isInstalled('@intlayer/i18n-js')) {
     markCompatReplacement('i18n-js', '@intlayer/i18n-js');
-    if (isAdapterAvailable('@intlayer/i18n-js')) {
-      compatVitePluginConfig ??= {
-        pluginFunctionName: 'i18nJsVitePlugin',
-        pluginPackageSource: '@intlayer/i18n-js/plugin',
-      };
-    }
+    compatVitePluginConfig ??= {
+      pluginFunctionName: 'i18nJsVitePlugin',
+      pluginPackageSource: '@intlayer/i18n-js/plugin',
+    };
   }
 
   return {
@@ -853,7 +810,6 @@ export const detectMissingIntlayerPackages = (
     packagesToMoveToDev,
     compatSyncConfig,
     compatVitePluginConfig,
-    pendingCompatAdapters,
   };
 };
 

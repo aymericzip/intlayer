@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import fg from 'fast-glob';
 import { isIntlayerPackageName } from './packageManager';
@@ -41,11 +41,6 @@ export type IntlayerDependency = {
   dependencyField: DependencyField;
   /** Declared version range, e.g. `^9.5.0`. */
   currentRange: string;
-  /**
-   * Version found in `node_modules`, read for the dependencies declared with a
-   * dist-tag: the tag alone does not tell which version is installed.
-   */
-  installedVersion?: string;
 };
 
 /** Intlayer dependencies of one `package.json`. */
@@ -60,8 +55,6 @@ export type IntlayerDependencyUpgrade = IntlayerDependency & {
   packageJsonPath: string;
   /** Range written back to the `package.json`, e.g. `^9.5.7`. */
   nextRange: string;
-  /** Version the dist-tag points to, e.g. `9.5.7`. */
-  nextVersion: string;
 };
 
 /** A deprecated dependency to remove from its `package.json`. */
@@ -70,7 +63,7 @@ export type IntlayerDependencyRemoval = IntlayerDependency & {
 };
 
 /** Whether a range is an npm dist-tag (`latest`, `canary`). */
-export const isDistTag = (range: string): boolean =>
+const isDistTag = (range: string): boolean =>
   /^(?!v?\d|x$)[a-z][\w.-]*$/i.test(range.trim());
 
 /**
@@ -121,30 +114,6 @@ export const getIntlayerDependencies = (
       }))
   );
 
-/**
- * Reads the version of a package installed next to a `package.json`, or at the
- * project root (hoisted workspaces).
- */
-const readInstalledVersion = async (
-  directories: string[],
-  packageName: string
-): Promise<string | undefined> => {
-  for (const directory of directories) {
-    try {
-      const { version } = JSON.parse(
-        await readFile(
-          join(directory, 'node_modules', packageName, 'package.json'),
-          'utf8'
-        )
-      ) as { version?: string };
-      return version;
-    } catch {
-      // Not installed there
-    }
-  }
-  return undefined;
-};
-
 /** Lists the Intlayer dependencies of every `package.json` of the project. */
 export const listIntlayerDependencies = async (
   rootDir: string
@@ -157,20 +126,7 @@ export const listIntlayerDependencies = async (
         const packageJson = JSON.parse(
           await readFile(join(rootDir, packageJsonPath), 'utf8')
         );
-        const directories = [join(rootDir, dirname(packageJsonPath)), rootDir];
-        const dependencies = await Promise.all(
-          getIntlayerDependencies(packageJson).map(async (dependency) =>
-            isDistTag(dependency.currentRange)
-              ? {
-                  ...dependency,
-                  installedVersion: await readInstalledVersion(
-                    directories,
-                    dependency.packageName
-                  ),
-                }
-              : dependency
-          )
-        );
+        const dependencies = getIntlayerDependencies(packageJson);
         return { packageJsonPath, dependencies };
       } catch {
         return { packageJsonPath, dependencies: [] };
@@ -209,20 +165,19 @@ export const fetchLatestPackageVersion = async (
 
 /**
  * Keeps the range operator (`^`, `~` or none) of `currentRange` and points it
- * to `version`. A dist-tag is replaced with the target dist-tag, so that the
- * project keeps following a tag.
+ * to `version`. A dist-tag becomes a caret range: npm accepts any installed or
+ * cached version for a tag, so the old packages would stay in place.
  *
- * @example toRange('^9.0.0', '9.5.7') // '^9.5.7'
- * @example toRange('latest', '10.0.0-canary.0', 'canary') // 'canary'
+ * @example toRange('~9.0.0', '9.5.7') // '~9.5.7'
+ * @example toRange('latest', '10.0.0') // '^10.0.0'
  */
-export const toRange = (
-  currentRange: string,
-  version: string,
-  distTag = 'latest'
-): string =>
-  isDistTag(currentRange)
-    ? distTag
-    : `${currentRange.trim().match(/^[\^~]/)?.[0] ?? ''}${version}`;
+export const toRange = (currentRange: string, version: string): string => {
+  const operator = isDistTag(currentRange)
+    ? '^'
+    : (currentRange.trim().match(/^[\^~]/)?.[0] ?? '');
+
+  return `${operator}${version}`;
+};
 
 /**
  * Computes the upgrades bringing every listed dependency to its latest version.
@@ -231,8 +186,7 @@ export const toRange = (
  */
 export const getIntlayerDependencyUpgrades = (
   packageJsonDependencies: PackageJsonIntlayerDependencies[],
-  latestVersions: Map<string, string | null>,
-  distTag = 'latest'
+  latestVersions: Map<string, string | null>
 ): IntlayerDependencyUpgrade[] =>
   packageJsonDependencies.flatMap(({ packageJsonPath, dependencies }) =>
     dependencies.flatMap((dependency) => {
@@ -240,28 +194,12 @@ export const getIntlayerDependencyUpgrades = (
 
       if (!latestVersion) return [];
 
-      const nextRange = toRange(
-        dependency.currentRange,
-        latestVersion,
-        distTag
-      );
+      const nextRange = toRange(dependency.currentRange, latestVersion);
 
       // Compared in full: `10.0.0-canary.0` is behind `10.0.0`
-      const isUpToDate =
-        nextRange === dependency.currentRange.trim() &&
-        (!isDistTag(nextRange) ||
-          dependency.installedVersion === latestVersion);
+      if (nextRange === dependency.currentRange.trim()) return [];
 
-      if (isUpToDate) return [];
-
-      return [
-        {
-          ...dependency,
-          packageJsonPath,
-          nextRange,
-          nextVersion: latestVersion,
-        },
-      ];
+      return [{ ...dependency, packageJsonPath, nextRange }];
     })
   );
 

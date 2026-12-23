@@ -105,9 +105,9 @@ describe('intlayerDependencies', () => {
       expect(toRange('9.0.0', '9.5.7')).toBe('9.5.7');
     });
 
-    it('replaces a dist-tag with the target one', () => {
-      expect(toRange('latest', '10.0.0-canary.0', 'canary')).toBe('canary');
-      expect(toRange('canary', '10.0.0')).toBe('latest');
+    it('replaces a dist-tag with a caret range', () => {
+      expect(toRange('latest', '10.0.0-canary.0')).toBe('^10.0.0-canary.0');
+      expect(toRange('canary', '10.0.0')).toBe('^10.0.0');
     });
   });
 
@@ -150,7 +150,6 @@ describe('intlayerDependencies', () => {
           dependencyField: 'dependencies',
           currentRange: '^9.0.0',
           nextRange: '^9.5.7',
-          nextVersion: '9.5.7',
         },
       ]);
     });
