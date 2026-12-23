@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "intlayer build && bun run check:svelte && vite build && vite build --ssr src/entry-server.ts --outDir dist-ssr && node scripts/prerender.ts",
+    "build": "vite build && bun run check:svelte && vite build --ssr src/entry-server.ts --outDir dist-ssr && node scripts/prerender.ts",
     "check:svelte": "svelte-check --tsconfig ./tsconfig.app.json && bun check -p tsconfig.node.json",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",

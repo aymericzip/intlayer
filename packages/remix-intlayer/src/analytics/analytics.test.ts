@@ -5,7 +5,7 @@ import { getAnalyticsProps, getAnalyticsSettings } from './getAnalyticsProps';
 import { useTracker } from './useTracker';
 
 vi.mock('@intlayer/engine/build', () => ({
-  prepareIntlayerServer: vi.fn(),
+  prepareIntlayerServer: vi.fn(() => () => undefined),
 }));
 
 vi.mock('@intlayer/entry', () => ({ getDictionaries: () => ({}) }));

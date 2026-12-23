@@ -12,7 +12,7 @@ import {
 } from './index';
 
 vi.mock('@intlayer/engine/build', () => ({
-  prepareIntlayerServer: vi.fn(),
+  prepareIntlayerServer: vi.fn(() => () => undefined),
 }));
 
 const greetingDictionary = {

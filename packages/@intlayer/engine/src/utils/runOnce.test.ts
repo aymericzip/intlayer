@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  utimes,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import packageJson from '@intlayer/core/package.json' with { type: 'json' };
 import { runOnce } from './runOnce';
 
@@ -174,6 +181,21 @@ describe('runOnce', () => {
     });
 
     expect(callCount).toBe(2);
+  });
+
+  it('should reclaim an empty sentinel left by an interrupted write', async () => {
+    const oneMinuteAgo = new Date(Date.now() - 60 * 1000);
+    let callCount = 0;
+
+    await mkdir(dirname(sentinelFilePath), { recursive: true });
+    await writeFile(sentinelFilePath, '');
+    await utimes(sentinelFilePath, oneMinuteAgo, oneMinuteAgo);
+
+    await runOnce(sentinelFilePath, () => {
+      callCount++;
+    });
+
+    expect(callCount).toBe(1);
   });
 
   it('should treat a legacy sentinel without status as a finished run', async () => {

@@ -35,7 +35,7 @@ vi.mock('@intlayer/config/built', async (importOriginal) => {
 });
 
 vi.mock('@intlayer/engine/build', () => ({
-  prepareIntlayerServer: vi.fn(),
+  prepareIntlayerServer: vi.fn(() => () => undefined),
 }));
 
 import type { HttpContext } from '@adonisjs/core/http';

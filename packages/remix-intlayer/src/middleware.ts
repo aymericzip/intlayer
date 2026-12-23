@@ -112,9 +112,11 @@ export const intlayer = (
   property: typeof INTLAYER_CONTEXT_PROPERTY;
 }> => {
   // Ensures the generated dictionaries exist when the server starts without a
-  // prior `intlayer build`. Fire-and-forget, like the other server integrations.
+  // prior `intlayer build`: requests wait for them in that case only.
   const configuration = getConfiguration();
-  prepareIntlayerServer(configuration, { label: 'remix-intlayer' });
+  const waitForDictionaries = prepareIntlayerServer(configuration, {
+    label: 'remix-intlayer',
+  });
 
   const { variant, ...routingOptions } = options;
   const resolveLocaleRouting = createLocaleRouting(
@@ -130,6 +132,8 @@ export const intlayer = (
     const action = resolveLocaleRouting(context);
 
     if (action.kind === 'redirect') return createRedirectResponse(action);
+
+    await waitForDictionaries();
 
     let routedLocale: Locale | undefined;
 

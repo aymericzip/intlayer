@@ -8,7 +8,7 @@ import { intlayer } from './index';
 import { localize } from './navigation';
 
 vi.mock('@intlayer/engine/build', () => ({
-  prepareIntlayerServer: vi.fn(),
+  prepareIntlayerServer: vi.fn(() => () => undefined),
 }));
 
 vi.mock('@intlayer/entry', () => ({

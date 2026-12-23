@@ -54,7 +54,9 @@ const intlayerStorage = new AsyncLocalStorage<IntlayerRequestContext>();
 // to the locale of the request being handled.
 registerAmbientLocaleResolver(() => intlayerStorage.getStore()?.locale);
 
-prepareIntlayerServer(getConfiguration(), { label: 'hono-intlayer' });
+const waitForDictionaries = prepareIntlayerServer(getConfiguration(), {
+  label: 'hono-intlayer',
+});
 
 /**
  * Builds the translation function bound to the locale stored in the Hono context.
@@ -114,21 +116,34 @@ export const intlayer =
 
     const getIntlayer: typeof getIntlayerFunction = (
       key,
-      localeArg = locale as typeof localeArg,
+      localeArg,
       ...props
-    ) => getIntlayerFunction(key, localeArg, ...props);
+    ) =>
+      getIntlayerFunction(
+        key,
+        (localeArg ?? locale) as typeof localeArg,
+        ...props
+      );
 
     const getDictionary: typeof getDictionaryFunction = (
       key,
-      localeArg = locale as typeof localeArg,
+      localeArg,
       ...props
-    ) => getDictionaryFunction(key, localeArg, ...props);
+    ) =>
+      getDictionaryFunction(
+        key,
+        (localeArg ?? locale) as typeof localeArg,
+        ...props
+      );
 
     context.set('t', t);
     context.set('getIntlayer', getIntlayer);
     context.set('getDictionary', getDictionary);
 
-    return intlayerStorage.run({ locale, t, getIntlayer, getDictionary }, next);
+    const runRequest = (): Promise<void> =>
+      intlayerStorage.run({ locale, t, getIntlayer, getDictionary }, next);
+
+    return waitForDictionaries()?.then(runRequest) ?? runRequest();
   };
 
 /**

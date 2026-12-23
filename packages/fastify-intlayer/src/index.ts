@@ -156,9 +156,10 @@ const fastifyIntlayer: FastifyPluginAsync = async (fastify) => {
     debug = (message: string) => fastify.log.debug(message);
   }
 
-  prepareIntlayerServer(getConfiguration({ logFunctions: fastify.log }), {
-    label: 'fastify-intlayer',
-  });
+  const waitForDictionaries = prepareIntlayerServer(
+    getConfiguration({ logFunctions: fastify.log }),
+    { label: 'fastify-intlayer' }
+  );
 
   // Declared upfront so every request object keeps the same shape
   if (!fastify.hasRequestDecorator('intlayer')) {
@@ -174,7 +175,12 @@ const fastifyIntlayer: FastifyPluginAsync = async (fastify) => {
     request.intlayer = context;
 
     // Run the rest of the request lifecycle inside the Intlayer context
-    intlayerStorage.run(context, done);
+    const runRequest = (): void => intlayerStorage.run(context, done);
+
+    const pendingDictionaries = waitForDictionaries();
+
+    if (pendingDictionaries) void pendingDictionaries.then(runRequest);
+    else runRequest();
   });
 };
 

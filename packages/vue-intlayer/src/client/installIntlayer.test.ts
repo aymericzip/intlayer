@@ -92,9 +92,22 @@ describe('installIntlayer', () => {
 
     expect(
       secondApp.runWithContext(() => createIntlayerClient()).locale.value
-    ).toBe('fr');
+    ).toBe('de');
     expect(createIntlayerClient()).toBe(
       firstApp.runWithContext(() => createIntlayerClient())
     );
+  });
+
+  it('applies the locale of a later install to the shared browser client', async () => {
+    const { createIntlayerClient, installIntlayer } = await importInstall();
+
+    // Astro mounts a new app per island after a client-side navigation
+    installIntlayer(createSSRApp({ render: () => null }), { locale: 'en' });
+    installIntlayer(createSSRApp({ render: () => null }), { locale: 'fr' });
+    expect(createIntlayerClient().locale.value).toBe('fr');
+
+    // Without a locale, the current one is kept
+    installIntlayer(createSSRApp({ render: () => null }));
+    expect(createIntlayerClient().locale.value).toBe('fr');
   });
 });

@@ -48,7 +48,10 @@ export const intlayerStorage = new AsyncLocalStorage<IntlayerRequestContext>();
 // to the locale of the request being handled.
 registerAmbientLocaleResolver(() => intlayerStorage.getStore()?.locale);
 
-prepareIntlayerServer(getConfiguration(), { label: 'adonis-intlayer' });
+/** Awaited by the middleware while the dictionaries are not built yet. */
+export const waitForDictionaries = prepareIntlayerServer(getConfiguration(), {
+  label: 'adonis-intlayer',
+});
 
 /**
  * Retrieves the locale from storage (cookies, headers).

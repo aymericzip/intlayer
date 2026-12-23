@@ -109,7 +109,9 @@ export const intlayer = () => {
     debug = (message: string) => console.debug(message);
   }
 
-  prepareIntlayerServer(getConfiguration(), { label: 'elysia-intlayer' });
+  const waitForDictionaries = prepareIntlayerServer(getConfiguration(), {
+    label: 'elysia-intlayer',
+  });
 
   const { locales, defaultLocale } = internationalization;
 
@@ -117,11 +119,12 @@ export const intlayer = () => {
     new Elysia({ name: 'elysia-intlayer' })
       // Runs the whole request, hooks and streamed body included, in its own
       // scope, so the context never leaks to the caller of `app.handle`
-      .wrap(
-        (handle) =>
-          (...parameters: unknown[]) =>
-            intlayerStorage.run({}, () => handle(...parameters))
-      )
+      .wrap((handle) => (...parameters: unknown[]) => {
+        const runRequest = () =>
+          intlayerStorage.run({}, () => handle(...parameters));
+
+        return waitForDictionaries()?.then(runRequest) ?? runRequest();
+      })
       .derive({ as: 'global' }, ({ request, cookie }) => {
         const localeFromStorage = getLocaleFromStorageServer({
           getCookie: (name: string) =>
@@ -147,16 +150,18 @@ export const intlayer = () => {
           locale,
           defaultLocale,
           t: (content, localeArg) => translate(content, localeArg ?? locale),
-          getIntlayer: (
-            key,
-            localeArg = locale as typeof localeArg,
-            ...props
-          ) => getIntlayerFunction(key, localeArg, ...props),
-          getDictionary: (
-            key,
-            localeArg = locale as typeof localeArg,
-            ...props
-          ) => getDictionaryFunction(key, localeArg, ...props),
+          getIntlayer: (key, localeArg, ...props) =>
+            getIntlayerFunction(
+              key,
+              (localeArg ?? locale) as typeof localeArg,
+              ...props
+            ),
+          getDictionary: (key, localeArg, ...props) =>
+            getDictionaryFunction(
+              key,
+              (localeArg ?? locale) as typeof localeArg,
+              ...props
+            ),
         };
 
         const contextRef = intlayerStorage.getStore();

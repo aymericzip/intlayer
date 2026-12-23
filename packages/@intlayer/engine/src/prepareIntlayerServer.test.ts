@@ -1,4 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import packageJson from '@intlayer/config/package.json' with { type: 'json' };
 import type { IntlayerConfig } from '@intlayer/types/config';
 import {
   getIsDevWatcherCommand,
@@ -6,19 +10,22 @@ import {
   prepareIntlayerServer,
 } from './prepareIntlayerServer';
 
-const { getProcessChainCommandsMock, startContentWatcherMock } = vi.hoisted(
-  () => ({
-    getProcessChainCommandsMock: vi.fn(async (): Promise<string[]> => []),
-    startContentWatcherMock: vi.fn(),
-  })
-);
+const {
+  getProcessChainCommandsMock,
+  prepareIntlayerMock,
+  startContentWatcherMock,
+} = vi.hoisted(() => ({
+  prepareIntlayerMock: vi.fn(async (): Promise<void> => {}),
+  getProcessChainCommandsMock: vi.fn(async (): Promise<string[]> => []),
+  startContentWatcherMock: vi.fn(),
+}));
 
 vi.mock('./utils/getProcessChainCommands', () => ({
   getProcessChainCommands: getProcessChainCommandsMock,
 }));
 
 vi.mock('./prepareIntlayer', () => ({
-  prepareIntlayer: vi.fn(async () => {}),
+  prepareIntlayer: prepareIntlayerMock,
 }));
 
 vi.mock('./utils/startContentWatcher', () => ({
@@ -198,6 +205,7 @@ describe('prepareIntlayerServer', () => {
 
     const configuration = {
       build: { watch: true },
+      system: { mainDir: '/missing/main', cacheDir: '/missing/cache' },
     } as unknown as IntlayerConfig;
 
     prepareIntlayerServer(configuration, { label: 'fastify-intlayer' });
@@ -210,5 +218,81 @@ describe('prepareIntlayerServer', () => {
     expect(getProcessChainCommandsMock).toHaveBeenCalledTimes(1);
 
     vi.unstubAllEnvs();
+  });
+
+  describe('waitForDictionaries', () => {
+    let rootDir: string;
+    let configuration: IntlayerConfig;
+
+    const writeOutput = (version: string): void => {
+      const { cacheDir, mainDir } = configuration.system;
+      mkdirSync(mainDir, { recursive: true });
+      mkdirSync(cacheDir, { recursive: true });
+      writeFileSync(join(mainDir, 'dictionaries.cjs'), '');
+      writeFileSync(join(cacheDir, 'intlayer-version.txt'), version);
+    };
+
+    beforeEach(() => {
+      rootDir = mkdtempSync(join(tmpdir(), 'intlayer-prepare-server-'));
+      configuration = {
+        build: { watch: false },
+        system: {
+          mainDir: join(rootDir, 'main'),
+          cacheDir: join(rootDir, 'cache'),
+        },
+      } as unknown as IntlayerConfig;
+    });
+
+    afterEach(() => {
+      rmSync(rootDir, { recursive: true, force: true });
+    });
+
+    it('holds the requests until the first build ends', async () => {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      prepareIntlayerMock.mockReturnValueOnce(promise);
+
+      const waitForDictionaries = prepareIntlayerServer(configuration, {
+        label: 'hono-intlayer',
+      });
+      const pendingDictionaries = waitForDictionaries();
+
+      expect(pendingDictionaries).toBeInstanceOf(Promise);
+
+      resolve();
+      await pendingDictionaries;
+
+      expect(waitForDictionaries()).toBeUndefined();
+    });
+
+    it('serves the existing dictionaries without waiting', () => {
+      writeOutput(packageJson.version);
+
+      const waitForDictionaries = prepareIntlayerServer(configuration, {
+        label: 'hono-intlayer',
+      });
+
+      expect(waitForDictionaries()).toBeUndefined();
+    });
+
+    it('waits when another version built them, as they get cleaned', () => {
+      writeOutput('0.0.1');
+
+      const waitForDictionaries = prepareIntlayerServer(configuration, {
+        label: 'hono-intlayer',
+      });
+
+      expect(waitForDictionaries()).toBeInstanceOf(Promise);
+    });
+
+    it('releases the requests when the build fails', async () => {
+      prepareIntlayerMock.mockRejectedValueOnce(new Error('read-only'));
+
+      const waitForDictionaries = prepareIntlayerServer(configuration, {
+        label: 'hono-intlayer',
+      });
+      await waitForDictionaries();
+
+      expect(waitForDictionaries()).toBeUndefined();
+    });
   });
 });

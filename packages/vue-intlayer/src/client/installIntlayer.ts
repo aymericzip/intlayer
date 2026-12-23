@@ -106,7 +106,8 @@ export const createIntlayerClient = (
  * like `useIntlayer` and `useLocale`.
  *
  * @param app - The Vue application instance.
- * @param options.locale - Initial locale to use.
+ * @param options.locale - Initial locale to use. Applied to the browser client
+ *   when another app already created it.
  * @param options.isCookieEnabled - Whether to store the locale in cookies.
  * @param options.variant - Ambient variant applied to every dictionary read in
  *   the app — for a dimension fixed for the whole session (tenant, school type,
@@ -145,6 +146,10 @@ export const installIntlayer = (
   const client = isServerSide()
     ? createIntlayerProvider(locale, isCookieEnabled ?? true, variant)
     : createIntlayerClient(locale, isCookieEnabled, variant);
+
+  // The browser client is shared: a later app (an Astro island mounted after a
+  // client-side navigation) brings the locale of the new page
+  if (locale && client.locale.value !== locale) client.setLocale(locale);
 
   app.provide(INTLAYER_SYMBOL, client);
 

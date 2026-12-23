@@ -212,6 +212,29 @@ const removeSentinel = async (sentinelFilePath: string): Promise<void> => {
   } catch {}
 };
 
+/**
+ * A sentinel without readable content older than this was left by a process
+ * that died while writing it. A younger one may be a write in progress.
+ */
+const UNREADABLE_SENTINEL_STALE_MS = 2 * 1000;
+
+/**
+ * Removes a sentinel that exists but cannot be parsed (empty or truncated):
+ * nothing tells who owns it, so waiting for its release would never end.
+ */
+const removeStaleUnreadableSentinel = async (
+  sentinelFilePath: string
+): Promise<void> => {
+  const sentinelStats = await stat(sentinelFilePath).catch(() => undefined);
+
+  if (
+    sentinelStats &&
+    Date.now() - sentinelStats.mtime.getTime() > UNREADABLE_SENTINEL_STALE_MS
+  ) {
+    await removeSentinel(sentinelFilePath);
+  }
+};
+
 /** Delay between two attempts to enter the sentinel critical section. */
 const MUTEX_POLL_INTERVAL_MS = 10;
 
@@ -350,6 +373,8 @@ export const runOnce = async (
           }
 
           await removeSentinel(sentinelFilePath);
+        } else {
+          await removeStaleUnreadableSentinel(sentinelFilePath);
         }
 
         const hasAcquiredSentinel = await acquireSentinel(

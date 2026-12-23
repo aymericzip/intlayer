@@ -70,7 +70,9 @@ const intlayerStorage = new AsyncLocalStorage<IntlayerRequestContext>();
 // to the locale of the request being handled.
 registerAmbientLocaleResolver(() => intlayerStorage.getStore()?.locale);
 
-prepareIntlayerServer(getConfiguration(), { label: 'express-intlayer' });
+const waitForDictionaries = prepareIntlayerServer(getConfiguration(), {
+  label: 'express-intlayer',
+});
 
 /**
  * Builds the translation function bound to the locale stored in `res.locals`.
@@ -150,7 +152,13 @@ export const intlayer = (): RequestHandler => (req, res, next) => {
   res.locals.getIntlayer = getIntlayer;
   res.locals.getDictionary = getDictionary;
 
-  intlayerStorage.run({ locale, t, getIntlayer, getDictionary }, next);
+  const runRequest = (): void =>
+    intlayerStorage.run({ locale, t, getIntlayer, getDictionary }, next);
+
+  const pendingDictionaries = waitForDictionaries();
+
+  if (pendingDictionaries) void pendingDictionaries.then(runRequest);
+  else runRequest();
 };
 
 /**

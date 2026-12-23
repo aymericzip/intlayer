@@ -7,13 +7,20 @@ import {
 } from '@intlayer/core/interpreter';
 import { localeDetector } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
-import { getStorageLocale, intlayerStorage, translateFunction } from './index';
+import {
+  getStorageLocale,
+  intlayerStorage,
+  translateFunction,
+  waitForDictionaries,
+} from './index';
 
 /**
  * AdonisJS middleware that detects the user's locale and populates the context with Intlayer data.
  */
 export default class IntlayerMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
+    await waitForDictionaries();
+
     // Detect if locale is set by intlayer frontend lib in the headers or cookies
     const localeFromStorage = getStorageLocale(ctx);
 

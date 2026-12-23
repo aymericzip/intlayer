@@ -2,6 +2,7 @@ import { getAppLogger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { prepareIntlayer } from './prepareIntlayer';
 import { getProcessChainCommands } from './utils/getProcessChainCommands';
+import { isOutputServable } from './utils/outputVersion';
 import { startContentWatcher } from './utils/startContentWatcher';
 
 /**
@@ -134,6 +135,12 @@ export type PrepareIntlayerServerOptions = {
 };
 
 /**
+ * Returns a promise to await before handling a request while the dictionaries
+ * cannot be read yet, `undefined` otherwise. The promise never rejects.
+ */
+export type WaitForDictionaries = () => Promise<void> | undefined;
+
+/**
  * Prepares the dictionaries for a server integration (Express, Fastify, Hono…)
  * and, in development, keeps them in sync with the content declarations.
  *
@@ -142,21 +149,43 @@ export type PrepareIntlayerServerOptions = {
  * server restarted by `tsx watch` / `node --watch` hands it over to its
  * successor, and a remaining `intlayer watch` makes it stand down.
  *
- * Fire-and-forget: the server must not wait on the build to start listening.
+ * The server starts listening without waiting for the build. Its requests do
+ * wait when there is nothing to serve meanwhile — no prior `intlayer build`,
+ * or one made by another version — through the returned function. Otherwise
+ * they are served from the dictionaries on disk.
  *
  * @param configuration - The resolved Intlayer configuration.
  * @param options - How the integration identifies itself, and whether to watch.
+ * @returns The function every request handler calls first.
  *
  * @example
  * ```ts
- * prepareIntlayerServer(getConfiguration(), { label: 'express-intlayer' });
+ * const waitForDictionaries = prepareIntlayerServer(getConfiguration(), {
+ *   label: 'express-intlayer',
+ * });
+ *
+ * // In the middleware
+ * const pendingDictionaries = waitForDictionaries();
+ * if (pendingDictionaries) await pendingDictionaries;
  * ```
  */
 export const prepareIntlayerServer = (
   configuration: IntlayerConfig,
   { label, watch }: PrepareIntlayerServerOptions
-): void => {
-  prepareIntlayer(configuration)
+): WaitForDictionaries => {
+  const logError = (error: unknown): void => {
+    getAppLogger(configuration)(
+      ['Failed to prepare Intlayer dictionaries:', error],
+      { level: 'error' }
+    );
+  };
+
+  // Read before the preparation starts writing
+  const isServable = isOutputServable(configuration);
+  const preparation = prepareIntlayer(configuration);
+
+  // Not part of what requests wait for: the dictionaries are already built
+  preparation
     .then(async () => {
       if (!configuration.build.watch) return;
 
@@ -164,10 +193,17 @@ export const prepareIntlayerServer = (
 
       if (shouldWatch) startContentWatcher(configuration, { label });
     })
-    .catch((error: unknown) => {
-      getAppLogger(configuration)(
-        ['Failed to prepare Intlayer dictionaries:', error],
-        { level: 'error' }
-      );
-    });
+    .catch(logError);
+
+  let pendingDictionaries: Promise<void> | undefined;
+
+  if (!isServable) {
+    const release = (): void => {
+      pendingDictionaries = undefined;
+    };
+    // A failure is logged above, and must not hold the requests back
+    pendingDictionaries = preparation.then(release, release);
+  }
+
+  return () => pendingDictionaries;
 };

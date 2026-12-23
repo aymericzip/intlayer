@@ -1,5 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import packageJson from '@intlayer/config/package.json' with { type: 'json' };
 import type { IntlayerConfig } from '@intlayer/types/config';
 
 /** File of the cache directory naming the version that built the output. */
@@ -26,6 +28,30 @@ export const readOutputVersion = async ({
     return version.trim() || undefined;
   } catch {
     return undefined;
+  }
+};
+
+/**
+ * Whether the dictionaries on disk can be served as they are: the entry point
+ * exists, and the installed version built it. An output of another version is
+ * cleaned by `prepareIntlayer` before being built again.
+ *
+ * Synchronous, so a server integration knows it before its first request.
+ */
+export const isOutputServable = ({
+  system,
+}: Pick<IntlayerConfig, 'system'>): boolean => {
+  if (!existsSync(join(system.mainDir, 'dictionaries.cjs'))) return false;
+
+  try {
+    const version = readFileSync(
+      join(system.cacheDir, OUTPUT_VERSION_FILE_NAME),
+      'utf8'
+    );
+
+    return version.trim() === packageJson.version;
+  } catch {
+    return false;
   }
 };
 

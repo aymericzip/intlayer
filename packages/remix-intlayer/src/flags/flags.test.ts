@@ -5,7 +5,7 @@ import { intlayer } from '../middleware';
 import { useFlag, useFlags } from './useFlag';
 
 vi.mock('@intlayer/engine/build', () => ({
-  prepareIntlayerServer: vi.fn(),
+  prepareIntlayerServer: vi.fn(() => () => undefined),
 }));
 
 vi.mock('@intlayer/entry', () => ({ getDictionaries: () => ({}) }));

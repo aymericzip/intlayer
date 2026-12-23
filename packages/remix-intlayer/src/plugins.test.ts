@@ -4,7 +4,7 @@ import { html } from 'remix/html-template';
 import { useDictionary, useIntlayer } from './index';
 
 vi.mock('@intlayer/engine/build', () => ({
-  prepareIntlayerServer: vi.fn(),
+  prepareIntlayerServer: vi.fn(() => () => undefined),
 }));
 
 const pageDictionary = {
