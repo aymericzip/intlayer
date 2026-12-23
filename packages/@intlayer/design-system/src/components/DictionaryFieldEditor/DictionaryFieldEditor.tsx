@@ -16,6 +16,7 @@ import { ArrowLeft } from 'lucide-react';
 import { type FC, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Button } from '../Button';
+import { preloadMonaco } from '../IDE/MonacoCode';
 import { LocaleSwitcherContentProvider } from '../LocaleSwitcherContentDropDown';
 import { TabSelector } from '../TabSelector';
 import { ContentGrid } from './ContentGrid/ContentGrid';
@@ -353,6 +354,10 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                         className={tabClassName}
                         data-active={activeView === value}
                         onClick={() => selectView(value)}
+                        onPointerEnter={
+                          value === 'json' ? preloadMonaco : undefined
+                        }
+                        onFocus={value === 'json' ? preloadMonaco : undefined}
                         type="button"
                       >
                         {viewLabel}
