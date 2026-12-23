@@ -1131,3 +1131,174 @@ export const Greeting = ({ name }: Props) => <p>Welcome back home</p>;`,
     expect(code).toContain('<p>{content.welcomeBackHome}</p>');
   });
 });
+
+describe('processTsxFile – functions providing the content', () => {
+  it('shares the hook of a component with the ones nested in it', () => {
+    const { code } = transform(`export const List = () => {
+  const Row = () => <li>Nested row label</li>;
+  return <ul><Row /></ul>;
+};
+export const Footer = () => <p>Another component here</p>;`);
+
+    expect(code.match(/useIntlayer\('component'\)/g)).toHaveLength(2);
+    expect(code).toContain(
+      'const Row = () => <li>{content.nestedRowLabel}</li>'
+    );
+  });
+
+  it('reads the content of the component in a list callback', () => {
+    const { code, content } = transform(
+      `export const Cart = ({ items }) => (
+  <ul>{items.map((item) => <li key={item.id}>Buy {item.name} now</li>)}</ul>
+);`
+    );
+
+    expect(code.match(/useIntlayer\('component'\)/g)).toHaveLength(1);
+    expect(code).toContain('{content.buyNameNow({ name: item.name })}');
+    expect(content).toEqual({ component: { buyNameNow: 'Buy {{name}} now' } });
+  });
+
+  it('gives a class component no hook', () => {
+    const { code } = transform(`export class Page extends Component {
+  title = 'Class field title';
+  render() { return <p>Hello from a class</p>; }
+}`);
+
+    expect(code).not.toContain('useIntlayer');
+    expect(code).toContain("const content = () => getIntlayer('component');");
+    expect(code).toContain('title = content().classFieldTitle;');
+    expect(code).toContain('<p>{content().helloFromAClass}</p>');
+  });
+});
+
+describe('processTsxFile – selected values', () => {
+  it('extracts the texts behind ternaries and logical operators', () => {
+    const { content } =
+      transform(`export const Status = ({ count, isBusy, name }) => (
+  <p>{isBusy && 'Please wait'}{count > 0 ? <b>Some items</b> : 'No items'}{name ?? 'Unknown user'}</p>
+);`);
+
+    expect(Object.values(content.component!)).toEqual([
+      'Please wait',
+      'Some items',
+      'No items',
+      'Unknown user',
+    ]);
+  });
+
+  it('extracts every form of an attribute value', () => {
+    const { code } = transform(
+      'export const Field = () => <input aria-label="Search field" placeholder={\'Type here\'} title={`Nice title`} name="Field Name" className="Field Wrapper" />;'
+    );
+
+    expect(code).toContain(
+      '<input aria-label={content.searchField.value} placeholder={content.typeHere.value} title={content.niceTitle.value} name="Field Name" className="Field Wrapper" />'
+    );
+  });
+});
+
+describe('processTsxFile – entities', () => {
+  it('stores the decoded text of children and attributes', () => {
+    const { content } = transform(
+      `export const Card = () => <p title="Tom &amp; Jerry">Cats &lt;and&gt; mice &copy;</p>;`
+    );
+
+    expect(Object.values(content.component!)).toEqual([
+      'Tom & Jerry',
+      'Cats <and> mice ©',
+    ]);
+  });
+});
+
+describe('processTsxFile – position of the injected code', () => {
+  it('keeps `use client` first and reads the client entry', () => {
+    const { code } = transform(
+      `'use client';
+export default function Page() { return <p>Hello client page</p>; }`,
+      { packageName: 'next-intlayer' }
+    );
+
+    expect(code).toStartWith(
+      `'use client';\nimport { useIntlayer } from 'next-intlayer';`
+    );
+  });
+
+  it('reads a server action through getIntlayer on each call', () => {
+    const { code } = transform(
+      `'use server';
+export async function save() { return { message: 'Saved with success' }; }`,
+      { fileName: 'actions.ts', packageName: 'next-intlayer' }
+    );
+
+    expect(code).toStartWith(
+      `'use server';\nimport { getIntlayer } from 'intlayer';`
+    );
+    expect(code).toContain('return { message: content.savedWithSuccess };');
+  });
+
+  it('keeps a shebang on the first line', () => {
+    const { code } = transform(
+      `#!/usr/bin/env node
+export const getGreeting = () => 'Hello from the shell';`,
+      { fileName: 'cli.ts' }
+    );
+
+    expect(code).toStartWith('#!/usr/bin/env node\nimport { getIntlayer }');
+  });
+
+  it('gives generic components a block body', () => {
+    const { code } = transform(
+      `export const Picker = <Item,>({ item }: { item: Item }) => <Select<Item> label="Pick an item" />;`
+    );
+
+    expect(code).toContain('<Item,>({ item }: { item: Item }) => {');
+    expect(code).toContain('<Select<Item> label={content.pickAnItem.value} />');
+  });
+});
+
+describe('processTsxFile – nothing to extract', () => {
+  it.each([
+    ['class names', `cn('Card wrapper', isOpen && 'Card open')`],
+    ['a module name', `import('Some module')`],
+    ['a log', `console.log('Something was logged')`],
+    ['a compared value', `status === 'Some status'`],
+    ['a URL', `'https://intlayer.org/doc'`],
+    ['a template of placeholders', '`${width} – ${height}`'],
+    ['a tagged template', 'gql`Some query text`'],
+  ])('leaves %s as written', (_name, expression) => {
+    expect(
+      processTsxFile(
+        `${BASE_DIR}/src/helper.ts`,
+        'component',
+        'react-intlayer',
+        configuration,
+        false,
+        {},
+        `export const getValue = () => ${expression};`
+      )
+    ).toBeNull();
+  });
+
+  it('finds nothing left in a file already extracted', () => {
+    const { code } =
+      transform(`export const Card = ({ count, label = 'Default label' }) => (
+  <article title="Card title">
+    <h2>{label}</h2>
+    <p>You have {count} messages</p>
+    {count > 0 ? <a href="/inbox">Open the inbox</a> : 'Nothing new'}
+  </article>
+);`);
+
+    expect(
+      processTsxFile(
+        `${BASE_DIR}/src/Component.tsx`,
+        'component',
+        'react-intlayer',
+        configuration,
+        false,
+        {},
+        code
+      )
+    ).toBeNull();
+  });
+});
