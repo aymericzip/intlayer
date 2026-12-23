@@ -299,4 +299,23 @@ describe('getMissingLocalesContent', () => {
     // Both locales have arrays, just different lengths - should be empty
     expect(result).toEqual([]);
   });
+
+  it('should accept locales with different plural forms', () => {
+    const getMissingLocales = (french: unknown) =>
+      getMissingLocalesContent(
+        {
+          $t: {
+            en: { items: { $plural: { one: 'item', other: 'items' } } },
+            fr: { items: french },
+          },
+        } as unknown as ContentNode,
+        [Locales.ENGLISH, Locales.FRENCH],
+        { dictionaryKey: 'items', keyPath: [] }
+      );
+
+    expect(getMissingLocales({ $plural: { other: 'éléments' } })).toEqual([]);
+    expect(getMissingLocales({ $plural: { other: null } })).toEqual([
+      Locales.FRENCH,
+    ]);
+  });
 });

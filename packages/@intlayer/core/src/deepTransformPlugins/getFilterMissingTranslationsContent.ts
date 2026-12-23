@@ -14,6 +14,7 @@ import {
 } from '../interpreter';
 import { deepTransformNode } from '../interpreter/getContent/deepTransform';
 import { type TranslationContent, t as tCore } from '../transpiler';
+import { getComparableContent } from './getComparableContent';
 
 /**
  * Helper function to check if a node or its children contain translation nodes
@@ -108,7 +109,9 @@ const checkTranslationStructureConsistency = (
     const allKeys = new Set<string>();
     const objectLocales = new Map<string, any>();
 
-    for (const [locale, value] of localeValues.entries()) {
+    for (const [locale, localeValue] of localeValues.entries()) {
+      const value = getComparableContent(localeValue);
+
       if (
         typeof value === 'object' &&
         value !== null &&

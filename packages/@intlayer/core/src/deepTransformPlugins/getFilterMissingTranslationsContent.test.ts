@@ -471,4 +471,19 @@ describe('getFilterMissingTranslationsContent', () => {
       }),
     });
   });
+
+  it('should not keep a translation whose plural forms differ', () => {
+    const result = getFilterMissingTranslationsContent(
+      {
+        items: t({
+          en: { $plural: { one: 'item', other: 'items' } },
+          ja: { $plural: { other: 'アイテム' } },
+        }),
+      } as unknown as ContentNode,
+      Locales.JAPANESE,
+      nodeProps
+    );
+
+    expect(result).toEqual({});
+  });
 });

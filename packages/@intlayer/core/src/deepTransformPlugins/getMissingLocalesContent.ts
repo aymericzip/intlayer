@@ -6,13 +6,16 @@ import * as NodeTypes from '@intlayer/types/nodeType';
 import type { DeepTransformContent, NodeProps, Plugins } from '../interpreter';
 import { deepTransformNode } from '../interpreter/getContent/deepTransform';
 import type { TranslationContent } from '../transpiler';
+import { getComparableContent } from './getComparableContent';
 
 /**
  * Returns all key paths present in obj, INCLUDING those whose leaf value is null.
  * Used for structural presence checks (a locale must have every key another locale has,
  * even if the value is a null placeholder).
  */
-const getAllKeyPaths = (obj: any, prefix: string[] = []): string[][] => {
+const getAllKeyPaths = (content: any, prefix: string[] = []): string[][] => {
+  const obj: any = getComparableContent(content);
+
   if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) {
     return [];
   }
@@ -33,7 +36,12 @@ const getAllKeyPaths = (obj: any, prefix: string[] = []): string[][] => {
  * Used for translation value checks (a locale must not have null where another locale
  * already has a real translated value).
  */
-const getNonNullKeyPaths = (obj: any, prefix: string[] = []): string[][] => {
+const getNonNullKeyPaths = (
+  content: any,
+  prefix: string[] = []
+): string[][] => {
+  const obj: any = getComparableContent(content);
+
   if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) {
     return [];
   }
