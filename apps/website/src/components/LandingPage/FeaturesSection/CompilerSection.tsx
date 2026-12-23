@@ -42,6 +42,11 @@ export const CompilerSection: FC<CompilerSectionProps> = ({ position }) => {
       {
         path: sample.componentPath,
         content: toCodeFence(sample.lang, sample.before),
+        // The component imports nothing yet that tells these from React
+        logo:
+          framework === 'solid' || framework === 'preact'
+            ? framework
+            : undefined,
         isOpen: true,
       },
       {

@@ -17,6 +17,7 @@ export type TechLogoName =
   | 'solid'
   | 'svelte'
   | 'tanstack'
+  | 'typescript'
   | 'vite'
   | 'vue'
   | 'htmx'

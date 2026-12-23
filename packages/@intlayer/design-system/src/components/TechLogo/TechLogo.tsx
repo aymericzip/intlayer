@@ -48,6 +48,7 @@ const logoRecord: Record<TechLogoName, ReturnType<typeof dynamicLogo>> = {
   solid: dynamicLogo(() => import('./logos/Solid'), 'SolidLogo'),
   svelte: dynamicLogo(() => import('./logos/Svelte'), 'SvelteLogo'),
   tanstack: dynamicLogo(() => import('./logos/Tanstack'), 'TanstackLogo'),
+  typescript: dynamicLogo(() => import('./logos/TypeScript'), 'TypeScriptLogo'),
   vite: dynamicLogo(() => import('./logos/Vitejs'), 'ViteLogo'),
   vue: dynamicLogo(() => import('./logos/Vuejs'), 'VuejsLogo'),
   lit: dynamicLogo(() => import('./logos/Lit'), 'LitLogo'),

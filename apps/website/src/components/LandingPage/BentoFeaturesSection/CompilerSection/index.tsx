@@ -1,4 +1,5 @@
 import { IDE } from '@intlayer/design-system/ide';
+import type { TechLogoName } from '@intlayer/design-system/tech-logo';
 import { WithResizer } from '@intlayer/design-system/with-resizer';
 import type { FC } from 'react';
 import { useTheme } from '~/providers/ThemeProvider';
@@ -18,7 +19,7 @@ import { VisualEditorSection } from './Visual';
 
 const frameworkTabs: Record<
   Framework,
-  { path: string; content: string; isOpen: boolean }[]
+  { path: string; content: string; isOpen: boolean; logo?: TechLogoName }[]
 > = {
   next: [
     {
@@ -78,6 +79,7 @@ const frameworkTabs: Record<
     {
       path: 'src/components/Component.tsx',
       content: componentPreact,
+      logo: 'preact',
       isOpen: true,
     },
     { path: 'intlayer.config.ts', content: configFile, isOpen: false },
@@ -87,6 +89,7 @@ const frameworkTabs: Record<
     {
       path: 'src/components/Component.tsx',
       content: componentSolid,
+      logo: 'solid',
       isOpen: true,
     },
     { path: 'intlayer.config.ts', content: configFile, isOpen: false },

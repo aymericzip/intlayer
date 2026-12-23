@@ -38,6 +38,7 @@ export { RemixLogo as REMIX } from './logos/Remix';
 export { SolidLogo as SOLID } from './logos/Solid';
 export { SvelteLogo as SVELTE } from './logos/Svelte';
 export { TanstackLogo as TANSTACK } from './logos/Tanstack';
+export { TypeScriptLogo as TYPESCRIPT } from './logos/TypeScript';
 export { JavaScriptLogo as VANILLA } from './logos/Vanilla';
 export { ViteLogo as VITE } from './logos/Vitejs';
 export { VuejsLogo as VUE } from './logos/Vuejs';

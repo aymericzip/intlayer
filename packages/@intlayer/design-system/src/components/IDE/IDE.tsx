@@ -1,11 +1,14 @@
 'use client';
 
 import { cn } from '@utils/cn';
+import { Braces, File } from 'lucide-react';
 import { type FC, type HTMLAttributes, useEffect, useState } from 'react';
 import { Container } from '../Container';
 import { ScrollFade } from '../ScrollFade';
+import { TechLogo, type TechLogoName } from '../TechLogo';
 import { WithResizer } from '../WithResizer';
 import { FileTree } from './FileTree';
+import { getFileLogo } from './getFileLogo';
 import { MarkdownRenderer } from './MarkDownRender';
 
 export type IDEProps = {
@@ -13,9 +16,33 @@ export type IDEProps = {
     path: string;
     content: string;
     isOpen?: boolean;
+    /** Logo of the tab. Defaults to the one read from the path and the code. */
+    logo?: TechLogoName;
   }[];
   activeTab?: number;
 } & HTMLAttributes<HTMLDivElement>;
+
+type FileIconProps = Pick<IDEProps['pages'][number], 'path' | 'logo'>;
+
+/** Logo of a file, or a generic icon when its technology has none. */
+const FileIcon: FC<FileIconProps> = ({ path, logo }) => {
+  const className = 'size-3.5 shrink-0';
+
+  if (logo) {
+    return (
+      <TechLogo
+        name={logo}
+        className={className}
+        fallback={<span className={className} />}
+        aria-hidden
+      />
+    );
+  }
+
+  const Icon = path.endsWith('.json') ? Braces : File;
+
+  return <Icon className={className} aria-hidden />;
+};
 
 export const IDE: FC<IDEProps> = ({
   pages: initialPages,
@@ -24,9 +51,8 @@ export const IDE: FC<IDEProps> = ({
   ...props
 }) => {
   const [pages, setPages] = useState(initialPages);
-  const tabs = pages.filter(({ isOpen }) => isOpen);
-
-  const firstTabIndex = tabs.findIndex(({ isOpen }) => isOpen);
+  // The active tab is an index in `pages`, closed files included
+  const firstTabIndex = pages.findIndex(({ isOpen }) => isOpen);
   const [activeTab, setActiveTab] = useState(defaultActiveTab ?? firstTabIndex);
 
   useEffect(() => {
@@ -75,7 +101,9 @@ export const IDE: FC<IDEProps> = ({
           <div className="size-3 rounded-full bg-green-500" />
         </div>
         <div className="flex h-full divide-x overflow-y-auto border-x">
-          {tabs.map(({ path }, index) => {
+          {pages.map(({ path, content, logo, isOpen }, index) => {
+            if (!isOpen) return null;
+
             const fullPath = path.split('/');
             const title = fullPath[fullPath.length - 1];
             const isActive = index === activeTab;
@@ -83,15 +111,19 @@ export const IDE: FC<IDEProps> = ({
             return (
               <button
                 className={cn(
-                  'flex h-8 max-w-100 min-w-20 items-center justify-start truncate px-3 py-1 text-nowrap transition',
+                  'flex h-8 max-w-100 min-w-20 items-center justify-start gap-1.5 px-3 py-1 text-nowrap transition',
                   isActive
                     ? 'bg-background font-medium text-foreground'
                     : 'cursor-pointer hover:text-foreground'
                 )}
-                key={title}
+                key={path}
                 onClick={() => setActiveTab(index)}
               >
-                {title}
+                <FileIcon
+                  path={path}
+                  logo={logo ?? getFileLogo(path, content)}
+                />
+                <span className="truncate">{title}</span>
               </button>
             );
           })}
