@@ -4,7 +4,7 @@ import { logger } from '@logger';
 import { sendAccessKeyNotification } from '@services/accessKeyNotification.service';
 import { sendEmail } from '@services/email.service';
 import * as projectAccessKeyService from '@services/projectAccessKey.service';
-import { type AppError, ErrorHandler } from '@utils/errors';
+import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
 import {
   hasPermission,
   intersectPermissions,
@@ -16,6 +16,28 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import type { AccessKeyData, OAuth2Access } from '@/types/project.types';
 
+/**
+ * Limits of a key created by a session. An access key creates keys at most as
+ * wide as itself: no requested limit means its own ones.
+ *
+ * @param requestedLimits - Limits of the request, `null` for none.
+ * @param sessionLimits - Limits of the access key of the session, if any.
+ * @throws GenericError `PERMISSION_DENIED` beyond the limits of the session.
+ */
+const getNewKeyLimits = <Limit>(
+  requestedLimits: Limit[] | null | undefined,
+  sessionLimits: Limit[] | null | undefined
+): Limit[] | null => {
+  if (!sessionLimits) return requestedLimits ?? null;
+  if (!requestedLimits) return sessionLimits;
+
+  if (!requestedLimits.every((limit) => sessionLimits.includes(limit))) {
+    throw new GenericError('PERMISSION_DENIED');
+  }
+
+  return requestedLimits;
+};
+
 export type AddNewAccessKeyBody = AccessKeyData;
 export type AddNewAccessKeyResponse = ResponseData<OAuth2Access>;
 
@@ -26,8 +48,16 @@ export const addNewAccessKey = async (
   request: FastifyRequest<{ Body: AddNewAccessKeyBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, organization, roles, permissions } =
-    request.session || {};
+  const {
+    user,
+    project,
+    organization,
+    roles,
+    permissions,
+    accessKeyId,
+    allowedEnvironmentIds: sessionEnvironmentIds,
+    allowedLocales: sessionLocales,
+  } = request.session || {};
   const { grants, name, expiresAt, allowedEnvironmentIds, allowedLocales } =
     request.body;
 
@@ -65,8 +95,14 @@ export const addNewAccessKey = async (
         name,
         expiresAt,
         grants: filteredPermisions,
-        allowedEnvironmentIds: allowedEnvironmentIds ?? null,
-        allowedLocales: allowedLocales ?? null,
+        allowedEnvironmentIds: getNewKeyLimits(
+          allowedEnvironmentIds,
+          accessKeyId ? sessionEnvironmentIds : null
+        ),
+        allowedLocales: getNewKeyLimits(
+          allowedLocales,
+          accessKeyId ? sessionLocales : null
+        ),
       },
       project.id,
       user
@@ -264,6 +300,14 @@ export const refreshAccessKey = async (
     assertPermission(request.session, 'project:write', {
       targetProjectIds: [project?.id],
     });
+
+    // The response holds the new secret: an access key would get the rights
+    // of the wider keys of its creator
+    const { accessKeyId } = request.session ?? {};
+
+    if (accessKeyId && accessKeyId !== clientId) {
+      throw new GenericError('PERMISSION_DENIED');
+    }
 
     const newAccessKey = await projectAccessKeyService.refreshAccessKey(
       clientId,

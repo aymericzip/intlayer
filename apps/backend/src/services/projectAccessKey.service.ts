@@ -28,6 +28,21 @@ const generateClientCredentials = () => ({
 });
 
 /**
+ * Filter of the project holding an access key of a user. `$elemMatch`: with
+ * one condition per field, the positional `$` may point at another key.
+ */
+const getAccessKeyFilter = (
+  clientId: string | Types.ObjectId,
+  projectId: string | Types.ObjectId,
+  userId: string | Types.ObjectId
+) => ({
+  _id: projectId,
+  oAuth2Access: {
+    $elemMatch: { clientId: String(clientId), userId: String(userId) },
+  },
+});
+
+/**
  * Adds a new access key to a project.
  *
  * @param accessKeyData - The access key data.
@@ -103,10 +118,7 @@ export const deleteAccessKey = async (
   }
 
   const result = await ProjectModel.updateOne(
-    {
-      'oAuth2Access.clientId': String(clientId),
-      'oAuth2Access.userId': String(userId),
-    },
+    getAccessKeyFilter(clientId, project.id, userId),
     { $pull: { oAuth2Access: { clientId: String(clientId) } } }
   );
 
@@ -125,11 +137,8 @@ export const refreshAccessKey = async (
   projectId: string | Types.ObjectId,
   userId: string | Types.ObjectId
 ): Promise<OAuth2Access> => {
-  const project = await ProjectModel.findOne({
-    _id: projectId,
-    'oAuth2Access.clientId': String(clientId),
-    'oAuth2Access.userId': String(userId),
-  });
+  const accessKeyFilter = getAccessKeyFilter(clientId, projectId, userId);
+  const project = await ProjectModel.findOne(accessKeyFilter);
 
   if (!project) {
     throw new GenericError('PROJECT_NOT_FOUND', {
@@ -152,18 +161,9 @@ export const refreshAccessKey = async (
 
   const { clientSecret } = generateClientCredentials();
 
-  const result = await ProjectModel.updateOne(
-    {
-      'oAuth2Access.clientId': String(clientId),
-      'oAuth2Access.userId': String(userId),
-    },
-    {
-      $set: {
-        'oAuth2Access.$.clientId': projectAccess.clientId,
-        'oAuth2Access.$.clientSecret': clientSecret,
-      },
-    }
-  );
+  const result = await ProjectModel.updateOne(accessKeyFilter, {
+    $set: { 'oAuth2Access.$.clientSecret': clientSecret },
+  });
 
   if (result.modifiedCount === 0) {
     throw new GenericError('ACCESS_KEY_UPDATE_FAILED', {
