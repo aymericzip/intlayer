@@ -49,14 +49,13 @@ export const chunkText = (
         return acc;
       }
 
+      const lastChunk = acc[acc.length - 1];
+
       // If we have no chunks yet, start with this line
-      if (acc.length === 0) {
+      if (!lastChunk) {
         acc.push(line);
         return acc;
       }
-
-      // Get the last chunk
-      const lastChunk = acc[acc.length - 1];
 
       // Calculate what the combined length would be (including newline character)
       const combinedLength = lastChunk.content.length + line.content.length;
@@ -107,12 +106,10 @@ export const chunkText = (
 
   if (overlapChars === 0) return splittedLines;
 
-  const overlapChunks: ChunkLineResult[] =
-    splittedLines.length > 0 ? [splittedLines[0]] : [];
+  return splittedLines.map((chunk, index) => {
+    const previousChunk = splittedLines[index - 1];
 
-  for (let i = 1; i < splittedLines.length; i++) {
-    const previousChunk = splittedLines[i - 1];
-    const chunk = splittedLines[i];
+    if (!previousChunk) return chunk;
 
     const overlapContent = previousChunk.content.slice(-overlapChars);
     const overlapLineNb = splitTextByLines(overlapContent).length;
@@ -126,16 +123,12 @@ export const chunkText = (
     const newLineLength = splitTextByLines(newContent).length;
     const lineDiff = chunk.lineLength - newLineLength;
 
-    const overlappedChunk = {
+    return {
       content: newContent,
       lineStart: chunk.lineStart + lineDiff,
       lineLength: chunk.lineLength - lineDiff,
       charStart: chunk.charStart - overlapContentWithoutPartialLine.length,
       charLength: newContent.length,
     };
-
-    overlapChunks.push(overlappedChunk);
-  }
-
-  return overlapChunks;
+  });
 };

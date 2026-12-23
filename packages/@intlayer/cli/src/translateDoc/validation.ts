@@ -75,8 +75,7 @@ export const validateTranslation = (
 export const sanitizeChunk = (translated: string, original: string): string => {
   let cleaned = translated;
   const wrapRegex = /^```(?:markdown|md|txt)?\n([\s\S]*?)\n```$/i;
-  const match = cleaned.match(wrapRegex);
-  if (match) cleaned = match[1];
+  cleaned = cleaned.match(wrapRegex)?.[1] ?? cleaned;
 
   if (!original.startsWith('\n') && cleaned.startsWith('\n')) {
     cleaned = cleaned.replace(/^\n+/, '');
