@@ -4,7 +4,7 @@ import {
 } from '@intlayer/engine/scan/detection';
 import { type FC, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { Button } from '../Button';
+import { ChoiceTabs } from '../TabSelector';
 import { getHreflangs } from './scanResult';
 import { StatusMark } from './StatusMark';
 import type { ScanResult } from './types';
@@ -36,6 +36,7 @@ export const LocalizedPages: FC<LocalizedPagesProps> = ({
 
   if (localizedPages.length < 2) return null;
 
+  const currentPage = localizedPages.find(({ isCurrent }) => isCurrent);
   const isBasePage =
     site?.routing !== undefined &&
     isBaseLocalePage({ pageUrl: url, hreflangs, routing: site.routing });
@@ -46,27 +47,19 @@ export const LocalizedPages: FC<LocalizedPagesProps> = ({
         <h3 className="text-base font-medium text-text">{title}</h3>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
-      <ul className="flex flex-wrap gap-2">
-        {localizedPages.map(({ url: pageUrl, hreflang, isCurrent }) => (
-          <li key={pageUrl}>
-            <Button
-              label={pageUrl}
-              title={pageUrl}
-              variant={isCurrent ? 'default' : 'outline'}
-              color="text"
-              size="sm"
-              roundedSize="full"
-              aria-current={isCurrent ? 'page' : undefined}
-              disabled={isScanning && !isCurrent}
-              onClick={() => {
-                if (!isCurrent) onScanPage(pageUrl);
-              }}
-            >
-              {hreflang}
-            </Button>
-          </li>
-        ))}
-      </ul>
+      <ChoiceTabs
+        label={title.value}
+        choices={localizedPages.map(({ url: pageUrl, hreflang }) => ({
+          value: pageUrl,
+          label: <bdi dir="ltr">{hreflang}</bdi>,
+          title: pageUrl,
+        }))}
+        selected={currentPage?.url}
+        onSelect={(pageUrl) => {
+          if (pageUrl !== currentPage?.url) onScanPage(pageUrl);
+        }}
+        isDisabled={isScanning}
+      />
       {isBasePage && !isScanning && (
         <p className="flex max-w-3xl items-start gap-3 text-sm leading-relaxed text-muted-foreground">
           <StatusMark status="warning" />

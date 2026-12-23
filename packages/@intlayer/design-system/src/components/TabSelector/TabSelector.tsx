@@ -165,6 +165,9 @@ export const TabSelector = <T extends TabSelectorItemProps>({
     ]?.focus();
   };
 
+  // Without a selected tab, the first one still takes the keyboard focus
+  const hasSelection = tabs.some((tab) => tab.key === selectedChoice);
+
   return (
     <div
       aria-label={ariaLabel}
@@ -199,7 +202,7 @@ export const TabSelector = <T extends TabSelectorItemProps>({
           },
           'aria-selected': isSelected,
           'data-active': isSelected as unknown as string,
-          tabIndex: isSelected ? 0 : -1,
+          tabIndex: isSelected || (!hasSelection && index === 0) ? 0 : -1,
           ref: (el: HTMLElement) => {
             optionsRefs.current[index] = el!;
           },
