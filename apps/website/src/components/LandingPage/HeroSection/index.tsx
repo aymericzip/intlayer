@@ -5,7 +5,7 @@ import { CodeBlock } from '@intlayer/design-system/ide';
 import {
   External_Github,
   Website_Doc_Path,
-  Website_ReleasesV9_Path,
+  Website_ReleasesV10_Path,
 } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { ArrowRight, Check, ChevronRight, Copy, Megaphone } from 'lucide-react';
@@ -50,7 +50,7 @@ export const HeroSection: FC = () => {
         <div className="flex flex-1 flex-col items-center justify-evenly gap-4 py-3 sm:gap-3">
           {SHOW_WHATS_NEW && (
             <div className="hero-enter flex items-center justify-center gap-2">
-              <Link to={Website_ReleasesV9_Path} label={whatsNewLabel.value}>
+              <Link to={Website_ReleasesV10_Path} label={whatsNewLabel.value}>
                 <Tag
                   size="md"
                   border="with"
