@@ -80,9 +80,28 @@ export type ClassFieldReferences = {
   referencePaths: NodePath<BabelTypes.Node>[];
   /**
    * `this` used another way (`const { content } = this`, `this[key]`,
-   * `return this`): the field can be read where the analysis cannot see it.
+   * `return this`), or the field named on another object (`other.content`,
+   * `this.content` of a nested function): it can be read where the analysis
+   * cannot see it.
    */
   hasEscapedThis: boolean;
+};
+
+/** Field `member` reads, `undefined` for a computed access. */
+const readMemberFieldName = (
+  babelTypes: typeof BabelTypes,
+  {
+    property,
+    computed,
+  }: BabelTypes.MemberExpression | BabelTypes.OptionalMemberExpression
+): { name: string; isPrivateName: boolean } | undefined => {
+  if (babelTypes.isPrivateName(property)) {
+    return { name: property.id.name, isPrivateName: true };
+  }
+
+  return !computed && babelTypes.isIdentifier(property)
+    ? { name: property.name, isPrivateName: false }
+    : undefined;
 };
 
 /** Skips a function or class: it binds its own `this`. */
@@ -111,8 +130,8 @@ const isHostArgument = (
 
 /**
  * Collects the `this.<fieldName>` reads in the body of the class declaring the
- * field. Nested functions and classes are skipped: their `this` is another
- * object.
+ * field. The `this` of nested functions and classes is another object, unless
+ * they read the field on it.
  */
 export const collectClassFieldReferences = (
   babelTypes: typeof BabelTypes,
@@ -141,20 +160,40 @@ export const collectClassFieldReferences = (
         return;
       }
 
-      const property = memberNode.property;
-      const isPrivateRead = babelTypes.isPrivateName(property);
-      const readFieldName = isPrivateRead
-        ? property.id.name
-        : babelTypes.isIdentifier(property)
-          ? property.name
-          : undefined;
+      const readField = readMemberFieldName(babelTypes, memberNode);
 
       if (
-        readFieldName === fieldName &&
-        isPrivateRead === isPrivateName &&
+        readField?.name === fieldName &&
+        readField.isPrivateName === isPrivateName &&
         thisPath.parentPath
       ) {
         referencePaths.push(thisPath.parentPath);
+      }
+    },
+  });
+
+  // Another instance (`other.content`), or a nested function called on this one
+  const followedNodes = new Set(referencePaths.map(({ node }) => node));
+
+  classPath.get('body').traverse({
+    'MemberExpression|OptionalMemberExpression': ({ node }: NodePath) => {
+      if (
+        followedNodes.has(node) ||
+        (!babelTypes.isMemberExpression(node) &&
+          !babelTypes.isOptionalMemberExpression(node)) ||
+        (!babelTypes.isIdentifier(node.object) &&
+          !babelTypes.isThisExpression(node.object))
+      ) {
+        return;
+      }
+
+      const readField = readMemberFieldName(babelTypes, node);
+
+      if (
+        readField?.name === fieldName &&
+        readField.isPrivateName === isPrivateName
+      ) {
+        hasEscapedThis = true;
       }
     },
   });

@@ -193,6 +193,24 @@ describe('class field content (Angular / Lit)', () => {
     );
   });
 
+  it.each([
+    ['equals(other: Hero) { return this.content === other.content; }'],
+    ['static read(hero: Hero) { return hero.content.subtitle; }'],
+    ['read = function () { return this.content.subtitle; };'],
+  ])('keeps every field when another object exposes it: %p', (member) => {
+    const pruneContext = analyze(`
+      import { useIntlayer } from 'lit-intlayer';
+
+      export class Hero {
+        private readonly content = useIntlayer('hero');
+        render() { return this.content.title; }
+        ${member}
+      }
+    `);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('hero')).toBe('all');
+  });
+
   it('keeps every field when the template is built at runtime', () => {
     const pruneContext = analyze(`
       import { Component } from '@angular/core';
