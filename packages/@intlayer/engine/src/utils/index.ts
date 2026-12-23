@@ -23,3 +23,4 @@ export * from './verifyIdenticObjectFormat';
 export * from './withFileLock';
 export * from './formatDictionaryStatusRows';
 export * from './liveLogRenderer';
+export { writeFileIfChanged } from '../writeFileIfChanged';

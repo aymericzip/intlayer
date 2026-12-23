@@ -29,6 +29,10 @@ const readLiveContentConfiguration = (): typeof liveContent | undefined => {
   }
 };
 
+/** Whether the built configuration enables Live Content. */
+export const isLiveContentEnabled = (): boolean =>
+  Boolean(readLiveContentConfiguration()?.enabled);
+
 /** Whether the code runs on a server (no `window`). */
 export const isServerEnvironment = (): boolean => typeof window === 'undefined';
 

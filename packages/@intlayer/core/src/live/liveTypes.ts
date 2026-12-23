@@ -23,6 +23,17 @@ export type LiveStateListener = (
   change: LiveStateChange
 ) => void;
 
+/**
+ * File `intlayer live` writes for the application server it starts, which reads
+ * it before its first render instead of rendering the build once.
+ */
+export type LiveBootSnapshot = {
+  tag: string;
+  state: LiveState;
+  /** Dictionaries changed since the build, one per key and locale. */
+  dictionaries: Dictionary[];
+};
+
 /** What a server render sends so the browser hydrates the same content. */
 export type LiveTransferRecord = {
   /** Flag values read on the server. */

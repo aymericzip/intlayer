@@ -14,6 +14,7 @@ export type { IntlayerProviderProps } from './client/IntlayerProvider';
 export {
   IntlayerClientContext,
   IntlayerProvider,
+  IntlayerProviderBase,
   IntlayerProviderContent,
   useIntlayerContext,
 } from './client/IntlayerProvider';

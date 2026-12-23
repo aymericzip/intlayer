@@ -16,7 +16,10 @@ import {
   resetLiveStore,
   setRenderedLiveStateTag,
 } from '@intlayer/core/live';
-import LiveRouterRefresh, { LIVE_REFRESH_DELAY_MS } from './LiveRouterRefresh';
+import LiveRouterRefresh, {
+  LIVE_REFRESH_DELAY_MS,
+  LIVE_REFRESH_SPREAD_MS,
+} from './LiveRouterRefresh';
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -62,6 +65,28 @@ describe('LiveRouterRefresh', () => {
     act(() => vi.advanceTimersByTime(LIVE_REFRESH_DELAY_MS));
 
     expect(router.refresh).toHaveBeenCalledOnce();
+  });
+
+  it('spreads the refreshes of the open pages in production', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+
+    try {
+      setRenderedLiveStateTag('rendered');
+      mountRefresh();
+
+      act(() => applyLiveState({ dictionaries: {} }, 'change-1'));
+      act(() => vi.advanceTimersByTime(LIVE_REFRESH_DELAY_MS));
+
+      expect(router.refresh).not.toHaveBeenCalled();
+
+      act(() => vi.advanceTimersByTime(LIVE_REFRESH_SPREAD_MS / 2));
+
+      expect(router.refresh).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+    }
   });
 
   it('refreshes when the state came before it mounted', () => {

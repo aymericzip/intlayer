@@ -1,6 +1,6 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { FlagDefinitions, FlagValues } from '@intlayer/types/flag';
-import { fetchLive } from './liveFetch';
+import { fetchLive, startUnrefTimer } from './liveFetch';
 import { getLiveDictionaryURL, getLiveSyncBaseURL } from './liveSyncURL';
 import type {
   LiveState,
@@ -8,8 +8,10 @@ import type {
   LiveTransferRecord,
 } from './liveTypes';
 
-/** Delay before a failed dictionary request is tried again. */
+/** Delay before a failed dictionary request is tried again, then doubled. */
 export const LIVE_FAILED_REQUEST_RETRY_DELAY_MS = 5000;
+
+export const LIVE_FAILED_REQUEST_MAX_RETRY_DELAY_MS = 60_000;
 
 /** Bundle revision seen at the last read of one key and locale. */
 type DictionaryRead = { bundleRevision: string | undefined };
@@ -28,7 +30,10 @@ const transferredEntries = new Map<string, Dictionary>();
 /** Locales read for each key: the ones reloaded when the key changes. */
 const dictionaryReads = new Map<string, Map<string, DictionaryRead>>();
 const pendingRequests = new Set<string>();
-const failedRequestTimes = new Map<string, number>();
+/** Failed requests waiting for their next attempt. */
+const retryTimers = new Map<string, ReturnType<typeof setTimeout>>();
+/** Failures in a row of each request still waited for. */
+const failedRequestCounts = new Map<string, number>();
 const dictionaryListeners = new Map<string, Set<() => void>>();
 const dictionaryVersions = new Map<string, number>();
 const stateListeners = new Set<LiveStateListener>();
@@ -48,7 +53,22 @@ let renderedStateTag: string | undefined;
 export type LiveReadMode = 'live' | 'bundle' | 'hydration';
 
 let liveReadMode: LiveReadMode = 'live';
-let liveReadObserver: ((dictionary: Dictionary) => void) | undefined;
+
+/**
+ * Chooses the dictionary one server render reads for a key and locale, so
+ * every read of the render agrees with what is sent to the browser.
+ *
+ * @param dictionary - The bundled dictionary.
+ * @param locale - The resolved locale.
+ * @param readLive - Reads the latest content.
+ */
+export type LiveDictionaryResolver = (
+  dictionary: Dictionary,
+  locale: string,
+  readLive: () => Dictionary
+) => Dictionary;
+
+let liveDictionaryResolver: LiveDictionaryResolver | undefined;
 
 /** Whether this object is a live dictionary (never a bundled one). */
 export const isLiveDictionary = (dictionary: unknown): boolean =>
@@ -151,7 +171,8 @@ export const getTransferredLiveDictionary = (
   locale: string
 ): Dictionary | undefined => transferredEntries.get(getEntryId(key, locale));
 
-const storeLiveDictionary = (
+/** Keeps a live dictionary, read from now on for its key and locale. */
+export const storeLiveDictionary = (
   dictionary: Dictionary,
   locale: string,
   revision: string
@@ -174,8 +195,43 @@ const isDictionaryPayload = (
   typeof (payload as Dictionary).content !== 'undefined';
 
 /**
+ * Tries a failed request again after a delay, while its revision is still the
+ * current one: nothing else would ask for it in a page left open.
+ */
+const scheduleRetry = (
+  requestId: string,
+  key: string,
+  locale: string,
+  revision: string
+): void => {
+  const failureCount = failedRequestCounts.get(requestId) ?? 0;
+
+  failedRequestCounts.set(requestId, failureCount + 1);
+  retryTimers.set(
+    requestId,
+    startUnrefTimer(
+      () => {
+        retryTimers.delete(requestId);
+
+        if (liveRevisions.get(key) === revision) {
+          requestLiveDictionary(key, locale, revision);
+        } else {
+          failedRequestCounts.delete(requestId);
+        }
+      },
+      Math.min(
+        LIVE_FAILED_REQUEST_RETRY_DELAY_MS * 2 ** failureCount,
+        LIVE_FAILED_REQUEST_MAX_RETRY_DELAY_MS
+      )
+    )
+  );
+};
+
+/**
  * Loads one locale of a dictionary at a revision, then notifies its key.
- * Concurrent calls share one request; a failure is retried after a delay.
+ * Concurrent calls share one request; a failure is retried after a delay. So
+ * is an answer at another revision: behind a load balancer, the replica
+ * answering may not have received the change yet.
  */
 export const requestLiveDictionary = (
   key: string,
@@ -188,27 +244,23 @@ export const requestLiveDictionary = (
 
   const entryId = getEntryId(key, locale);
   const requestId = `${entryId}\u0000${revision}`;
-  const failedTime = failedRequestTimes.get(requestId);
 
-  if (
-    pendingRequests.has(requestId) ||
-    (failedTime !== undefined &&
-      Date.now() - failedTime < LIVE_FAILED_REQUEST_RETRY_DELAY_MS)
-  ) {
-    return;
-  }
+  if (pendingRequests.has(requestId) || retryTimers.has(requestId)) return;
 
   pendingRequests.add(requestId);
 
   fetchLive(getLiveDictionaryURL(baseURL, key, locale, revision))
     .then((response) => (response?.ok ? response.json() : undefined))
     .then((payload: unknown) => {
-      if (!isDictionaryPayload(payload, key)) {
-        failedRequestTimes.set(requestId, Date.now());
+      if (
+        !isDictionaryPayload(payload, key) ||
+        (payload.revision !== undefined && payload.revision !== revision)
+      ) {
+        scheduleRetry(requestId, key, locale, revision);
         return;
       }
 
-      failedRequestTimes.delete(requestId);
+      failedRequestCounts.delete(requestId);
 
       // A late answer never replaces the entry of the current revision
       const currentRevision = liveRevisions.get(key);
@@ -222,9 +274,7 @@ export const requestLiveDictionary = (
       storeLiveDictionary(payload, locale, revision);
       notifyDictionary(key);
     })
-    .catch(() => {
-      failedRequestTimes.set(requestId, Date.now());
-    })
+    .catch(() => scheduleRetry(requestId, key, locale, revision))
     .finally(() => {
       pendingRequests.delete(requestId);
     });
@@ -387,8 +437,8 @@ export const seedLiveTransfer = (record: LiveTransferRecord): void => {
  *
  * @param mode - How the read resolves live dictionaries.
  * @param read - The read, such as `() => getDictionary(dictionary, locale)`.
- * @param onLiveDictionaryRead - Called with each live dictionary served
- * (`live` mode), to send it with the HTML.
+ * @param resolveDictionary - Chooses the dictionaries of a server render
+ * (`live` mode), which sends them with the HTML.
  *
  * @example
  * // A server render without transfer: the browser hydrates with the build
@@ -397,19 +447,19 @@ export const seedLiveTransfer = (record: LiveTransferRecord): void => {
 export const readWithLiveMode = <T>(
   mode: LiveReadMode,
   read: () => T,
-  onLiveDictionaryRead?: (dictionary: Dictionary) => void
+  resolveDictionary?: LiveDictionaryResolver
 ): T => {
   const previousMode = liveReadMode;
-  const previousObserver = liveReadObserver;
+  const previousResolver = liveDictionaryResolver;
 
   liveReadMode = mode;
-  liveReadObserver = onLiveDictionaryRead;
+  liveDictionaryResolver = resolveDictionary;
 
   try {
     return read();
   } finally {
     liveReadMode = previousMode;
-    liveReadObserver = previousObserver;
+    liveDictionaryResolver = previousResolver;
   }
 };
 
@@ -420,9 +470,10 @@ export const withoutLiveOverlay = <T>(read: () => T): T =>
 /** Mode of the current read. */
 export const getLiveReadMode = (): LiveReadMode => liveReadMode;
 
-/** Reports a live dictionary served to the observer of the current read. */
-export const reportLiveDictionaryRead = (dictionary: Dictionary): void =>
-  liveReadObserver?.(dictionary);
+/** Resolver of the server render the current read belongs to, if any. */
+export const getLiveDictionaryResolver = ():
+  | LiveDictionaryResolver
+  | undefined => liveDictionaryResolver;
 
 /** Clears every live value. For tests. */
 export const resetLiveStore = (): void => {
@@ -431,7 +482,9 @@ export const resetLiveStore = (): void => {
   transferredEntries.clear();
   dictionaryReads.clear();
   pendingRequests.clear();
-  failedRequestTimes.clear();
+  for (const retryTimer of retryTimers.values()) clearTimeout(retryTimer);
+  retryTimers.clear();
+  failedRequestCounts.clear();
   dictionaryListeners.clear();
   dictionaryVersions.clear();
   stateListeners.clear();
@@ -441,5 +494,5 @@ export const resetLiveStore = (): void => {
   latestStateTag = undefined;
   renderedStateTag = undefined;
   liveReadMode = 'live';
-  liveReadObserver = undefined;
+  liveDictionaryResolver = undefined;
 };

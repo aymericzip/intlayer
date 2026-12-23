@@ -34,6 +34,10 @@ export type LiveServerState = {
   getTag: () => string;
   /** Merged dictionary: the CMS version merged in memory, else `.intlayer`. */
   getDictionary: (key: string) => MergedDictionary | undefined;
+  /** Dictionaries whose content changed since the build. */
+  getChangedDictionaries: () => Dictionary[];
+  /** Dictionaries of the CMS, as received. */
+  getRemoteDictionaries: () => Dictionary[];
   /** Applies dictionaries received from the CMS (changed or added). */
   applyRemoteDictionaries: (
     dictionaries: (DictionaryAPI | Dictionary)[]
@@ -195,6 +199,24 @@ export const createLiveServerState = (
     getTag: () => currentTag,
     getDictionary: (key) =>
       mergedInMemory.get(key) ?? dictionaryReader.read(key),
+
+    getChangedDictionaries: () =>
+      [...mergedInMemory].flatMap(([key, dictionary]) => {
+        const builtDictionary = dictionaryReader.read(key);
+
+        return isQualifiedDictionaryGroup(dictionary) ||
+          (builtDictionary &&
+            getRevision(builtDictionary) === getRevision(dictionary))
+          ? []
+          : [dictionary as Dictionary];
+      }),
+
+    getRemoteDictionaries: () =>
+      [...remoteDictionaries.values()].flatMap((remoteByLocalId) =>
+        [...remoteByLocalId.values()].filter(
+          (dictionary): dictionary is Dictionary => dictionary !== null
+        )
+      ),
 
     applyRemoteDictionaries: (dictionaries) => {
       remergeKeys(groupByKey(dictionaries));

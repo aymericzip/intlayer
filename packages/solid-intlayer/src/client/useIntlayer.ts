@@ -107,7 +107,11 @@ export const useIntlayer = <
     const currentLiveVersion = liveVersion();
 
     return interpretInstanceContent(() =>
-      readForRender(interpret, currentLiveVersion)
+      readForRender(
+        interpret,
+        currentLiveVersion,
+        context.liveTransferCollector?.resolveDictionary
+      )
     );
   });
 

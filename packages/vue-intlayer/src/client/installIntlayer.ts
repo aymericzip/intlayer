@@ -1,5 +1,6 @@
 import { internationalization } from '@intlayer/config/built';
 import { setIntlayerIdentifier } from '@intlayer/config/client';
+import type { LiveTransferCollector } from '@intlayer/core/live';
 import type { Locale } from '@intlayer/types/allLocales';
 import type {
   LocalesValues,
@@ -32,6 +33,11 @@ export type IntlayerProvider = {
   variant: Ref<ProviderVariant | undefined>;
   setVariant: (variant: ProviderVariant | undefined) => void;
   isCookieEnabled?: boolean;
+  /**
+   * Chooses and sends the live content (`intlayer live`) of the current server
+   * render. Absent in the browser and without a framework sending it.
+   */
+  liveTransferCollector?: LiveTransferCollector;
 };
 
 /**
@@ -116,6 +122,8 @@ export const createIntlayerClient = (
  *   per-key map (`{ key1: 'school1', default: 'base' }`). A plain object is
  *   always the per-key map; nest a structured variant as
  *   `{ default: { id: 'prod_abc' } }`. A call-site selector always wins.
+ * @param options.liveTransferCollector - Server render only: collects the live
+ *   content read, which the caller must send to the browser (`nuxt-intlayer`).
  * @returns The Vue application instance.
  *
  * @example
@@ -137,14 +145,19 @@ export const installIntlayer = (
     locale?: LocalesValues;
     isCookieEnabled?: boolean;
     variant?: ProviderVariant;
+    liveTransferCollector?: LiveTransferCollector;
   }
 ) => {
-  const { locale, isCookieEnabled, variant } = options ?? {};
+  const { locale, isCookieEnabled, variant, liveTransferCollector } =
+    options ?? {};
 
   // A server process renders many requests: a shared provider would let
   // concurrent renders overwrite each other's locale
   const client = isServerSide()
-    ? createIntlayerProvider(locale, isCookieEnabled ?? true, variant)
+    ? {
+        ...createIntlayerProvider(locale, isCookieEnabled ?? true, variant),
+        liveTransferCollector,
+      }
     : createIntlayerClient(locale, isCookieEnabled, variant);
 
   // The browser client is shared: a later app (an Astro island mounted after a

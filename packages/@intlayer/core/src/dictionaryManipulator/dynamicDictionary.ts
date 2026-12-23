@@ -5,6 +5,7 @@ import type {
 } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { resolveInterpreterLocale } from '../interpreter/resolveInterpreterLocale';
+import type { LiveDictionaryResolver } from '../live/liveStore';
 import { readForRender } from '../live/readForRender';
 import {
   findPlainDynamicLoader,
@@ -310,6 +311,8 @@ export type DynamicStoreRead = DictionaryRead & {
   key: string;
   /** Live version of the key the read renders (see `readForRender`). */
   liveVersion?: number;
+  /** Set by a server render sending the live content it reads. */
+  resolveLiveDictionary?: LiveDictionaryResolver;
 };
 
 /** Settled content of a read; wrapped, since `null` is a valid content. */
@@ -329,6 +332,11 @@ export type DynamicReadContext = {
    * sync (`intlayer live`): a new version reads the content again.
    */
   liveVersion?: number;
+  /**
+   * `resolveDictionary` of the live transfer collector, in a server render
+   * that has one: the content read is then the one of this render only.
+   */
+  resolveLiveDictionary?: LiveDictionaryResolver;
 };
 
 /**
@@ -398,18 +406,23 @@ export const createDynamicContentStore = <Content>(
   // the chunks loaded
   const getReadTransform = ({
     liveVersion,
+    resolveLiveDictionary,
   }: DynamicStoreRead): DynamicChunkTransform<Content> =>
     process.env.INTLAYER_LIVE_SYNC === 'false' || liveVersion === undefined
       ? transform
       : (dictionary, argument) =>
-          readForRender(() => transform(dictionary, argument), liveVersion);
+          readForRender(
+            () => transform(dictionary, argument),
+            liveVersion,
+            resolveLiveDictionary
+          );
 
   const peek = (
     read: DynamicStoreRead
   ): SettledDynamicContent<Content> | undefined => {
-    const settled = entriesByLoaderMap
-      .get(read.loaderMap)
-      ?.get(getReadId(read))?.settled;
+    const settled = read.resolveLiveDictionary
+      ? undefined
+      : entriesByLoaderMap.get(read.loaderMap)?.get(getReadId(read))?.settled;
 
     if (settled) return settled;
 
@@ -436,6 +449,14 @@ export const createDynamicContentStore = <Content>(
   };
 
   const load = (read: DynamicStoreRead): Promise<DynamicContent<Content>> => {
+    // Live content of one render: never shared with the others
+    if (read.resolveLiveDictionary) {
+      return resolveDynamicContentAsync({
+        ...read,
+        transform: getReadTransform(read),
+      });
+    }
+
     const entries =
       entriesByLoaderMap.get(read.loaderMap) ??
       new Map<string, DynamicStoreEntry<Content>>();
@@ -479,6 +500,7 @@ export const createDynamicContentStore = <Content>(
         loaderMap,
         key: dictionaryKey,
         liveVersion: context.liveVersion,
+        resolveLiveDictionary: context.resolveLiveDictionary,
         ...resolveDictionaryRead({ ...context, dictionaryKey }),
       };
       latestRead = read;

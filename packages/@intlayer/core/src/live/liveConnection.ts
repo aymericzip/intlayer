@@ -1,3 +1,4 @@
+import { readLiveBootSnapshot } from './liveBootSnapshot';
 import { fetchLive, getLiveFetch, startUnrefTimer } from './liveFetch';
 import { applyLiveState } from './liveStore';
 import {
@@ -329,7 +330,8 @@ export const setLiveConnectionActive = (isActive: boolean): void => {
 
 /**
  * Called on each server read. Under `intlayer live` (URL in the environment),
- * opens a lasting connection to `/events` once; elsewhere, polls `/state`
+ * reads the content it started with, then opens a lasting connection to
+ * `/events` once; elsewhere, polls `/state`
  * at most once per second. Both serve the previous content meanwhile.
  */
 export const onServerLiveRead = (): void => {
@@ -339,6 +341,7 @@ export const onServerLiveRead = (): void => {
 
   if (internalURL) {
     isServerConnectionStarted = true;
+    readLiveBootSnapshot();
     openConnection(`${internalURL}${LIVE_ROUTE_PREFIX}`);
     return;
   }

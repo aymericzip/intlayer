@@ -14,9 +14,11 @@ import {
   getTransferredLiveDictionary,
   readLiveDictionary,
   resetLiveStore,
+  seedLiveTransfer,
 } from './liveStore';
 import {
   createLiveTransferCollector,
+  getLiveTransferElement,
   getLiveTransferScript,
   getServerRenderLiveStateTag,
   LIVE_TRANSFER_GLOBAL,
@@ -76,10 +78,11 @@ describe('createLiveTransferCollector', () => {
     const collector = createLiveTransferCollector();
     const liveHome = readLiveDictionary(bundledHome, 'fr');
 
-    expect(collector.record(bundledHome)).toBe(bundledHome);
-    expect(collector.record(liveHome)).toBe(liveHome);
-    collector.record(liveHome);
-    collector.recordFlags({ beta: true });
+    expect(collector.resolveDictionary(bundledHome, 'fr', () => liveHome)).toBe(
+      liveHome
+    );
+    collector.resolveDictionary(bundledHome, 'fr', () => liveHome);
+    collector.resolveFlags({ beta: true });
 
     const script = collector.flushScript();
 
@@ -104,8 +107,10 @@ describe('createLiveTransferCollector', () => {
 
     expect(collector.flushScript()).toBeUndefined(); // nothing read
 
-    collector.recordFlags({ beta: false });
-    collector.recordFlags({ beta: true }); // a state arrived mid-render
+    collector.resolveFlags({ beta: false });
+
+    // A state arrived mid-render: the render keeps its first values
+    expect(collector.resolveFlags({ beta: true })).toEqual({ beta: false });
 
     expect(collector.flushScript()).toContain('{"beta":false}');
     expect(collector.flushScript()).toBeUndefined();
@@ -119,6 +124,82 @@ describe('createLiveTransferCollector', () => {
     } finally {
       mockLiveSync.enabled = true;
     }
+  });
+});
+
+describe('a render sending one record', () => {
+  const bundledHome = { key: 'home', revision: 'build', content: 'Bundled' };
+
+  /** A live dictionary, as the store keeps it. */
+  const createLiveHome = (locale: string) => {
+    seedLiveTransfer({
+      dictionaries: [
+        {
+          key: 'home',
+          locale: locale as 'fr',
+          revision: 'cms-1',
+          content: '</script>Live',
+        },
+      ],
+    });
+
+    return getTransferredLiveDictionary('home', locale)!;
+  };
+
+  it('keeps the first content read for a key during the whole render', () => {
+    const collector = createLiveTransferCollector();
+    const readBundle = () => bundledHome;
+
+    collector.resolveDictionary(bundledHome, 'fr', readBundle);
+
+    // The live content arrived mid-render
+    expect(
+      collector.resolveDictionary(bundledHome, 'fr', () => createLiveHome('fr'))
+    ).toBe(bundledHome);
+    expect(collector.close()).toBeUndefined();
+  });
+
+  it('renders the build for what is read too late to be sent', () => {
+    const collector = createLiveTransferCollector();
+    const liveHome = createLiveHome('fr');
+    collector.resolveDictionary(bundledHome, 'fr', () => liveHome);
+
+    expect(collector.close()?.dictionaries).toHaveLength(1);
+
+    expect(
+      collector.resolveDictionary(bundledHome, 'fr', () => bundledHome)
+    ).toBe(liveHome);
+    expect(
+      collector.resolveDictionary(bundledHome, 'en', () => createLiveHome('en'))
+    ).toBe(bundledHome);
+    expect(collector.resolveFlags({ beta: true })).toBeUndefined();
+    expect(collector.close()?.dictionaries).toHaveLength(1);
+  });
+
+  it('is read once from the data block of the page', () => {
+    const collector = createLiveTransferCollector();
+    const liveHome = createLiveHome('fr');
+    collector.resolveDictionary(bundledHome, 'fr', () => liveHome);
+    const markup = getLiveTransferElement(collector.close());
+
+    expect(markup.match(/<\/script>/g)).toHaveLength(1);
+
+    const elements = [
+      {
+        textContent: markup.slice(markup.indexOf('>') + 1, -'</script>'.length),
+        removeAttribute: () => elements.pop(),
+      },
+    ];
+    vi.stubGlobal('document', { getElementById: () => elements[0] ?? null });
+    resetLiveStore();
+
+    readPendingLiveTransfer();
+
+    expect(elements).toHaveLength(0);
+    expect(getTransferredLiveDictionary('home', 'fr')).toMatchObject({
+      revision: 'cms-1',
+      content: '</script>Live',
+    });
   });
 });
 

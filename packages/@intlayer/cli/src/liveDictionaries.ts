@@ -165,7 +165,7 @@ const parseRequestPath = (
  * Keeps what the browser reads of a dictionary, as minified builds do. The
  * route is public: file paths and CMS fields (author, projects) stay private.
  */
-const toPublicDictionary = (
+export const toPublicDictionary = (
   dictionary: MergedDictionary & Pick<Dictionary, 'metadata' | 'locale'>
 ) => ({
   key: dictionary.key,

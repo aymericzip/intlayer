@@ -106,6 +106,7 @@ export const useDynamicContent = async (
             toValue(intlayer?.locale) as string | undefined
           ),
     liveVersion: liveVersion.value,
+    resolveLiveDictionary: intlayer?.liveTransferCollector?.resolveDictionary,
   });
 
   // Registered before the first await, while the component instance is current

@@ -583,7 +583,7 @@ Barely. The values are a small object written in a generated module. The live co
 </Question>
 <Question title="What happens with server-side rendering?">
 
-Components render without hydration mismatch. With Next.js, the server renders the live values and sends them with the HTML. With other frameworks, components render the values of the build on the server and while hydrating, then show the live values. `getFlag` outside components always returns the live value.
+Components render without hydration mismatch. With Next.js, TanStack Start and React Router, the server renders the live values and sends them with the HTML. With other frameworks, components render the values of the build on the server and while hydrating, then show the live values. `getFlag` outside components always returns the live value.
 
 </Question>
 

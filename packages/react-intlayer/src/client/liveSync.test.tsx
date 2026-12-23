@@ -44,6 +44,7 @@ import {
 } from '@intlayer/core/live';
 import { DynamicDictionaryCollectorContext } from './dynamicDictionaryCollectorContext';
 import { createDynamicDictionaryCollector } from './dynamicDictionaryTransfer';
+import { LiveContentTransfer } from './LiveContentTransfer';
 import { useDictionary } from './useDictionary';
 
 const bundledHome = {
@@ -160,6 +161,65 @@ describe('useDictionary with live sync', () => {
     });
 
     expect(renderedTitles).toEqual(['Groupé']);
+  });
+});
+
+describe('LiveContentTransfer', () => {
+  const page = (
+    <LiveContentTransfer>
+      <HomeTitle />
+    </LiveContentTransfer>
+  );
+
+  const renderOnServer = () => {
+    vi.stubGlobal('window', undefined);
+
+    try {
+      return renderToString(page);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  };
+
+  const hydrate = async (html: string) => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    container.innerHTML = html;
+    const onRecoverableError = vi.fn();
+
+    await act(async () => {
+      hydrateRoot(container, page, { onRecoverableError });
+    });
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    container.remove();
+
+    return container;
+  };
+
+  it('hydrates the live content the server rendered', async () => {
+    await loadLiveHome();
+    const html = renderOnServer();
+
+    expect(html).toStartWith('<h1>Modifié dans le CMS</h1>');
+
+    // Another process: the browser only knows what the page carries
+    resetLiveStore();
+    const container = await hydrate(html);
+
+    expect(container.innerHTML).toBe('<h1>Modifié dans le CMS</h1>');
+  });
+
+  it('hydrates the build when nothing changed', async () => {
+    const container = await hydrate(renderOnServer());
+
+    expect(container.innerHTML).toBe('<h1>Groupé</h1>');
+  });
+
+  it('adds nothing to a page rendered in the browser only', () => {
+    const { container } = render(page);
+
+    expect(container.innerHTML).toBe('<h1>Groupé</h1>');
   });
 });
 

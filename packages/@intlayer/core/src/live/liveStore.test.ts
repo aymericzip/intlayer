@@ -22,6 +22,7 @@ import {
   getTransferredFlagValues,
   getTransferredLiveDictionary,
   isLiveDictionary,
+  LIVE_FAILED_REQUEST_RETRY_DELAY_MS,
   readLiveDictionary,
   resetLiveStore,
   seedLiveTransfer,
@@ -160,6 +161,65 @@ describe('readLiveDictionary', () => {
     applyLiveState({ dictionaries: { home: 'cms-1' } });
     await flushPromises();
     readLiveDictionary(bundledHome, 'fr');
+
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+});
+
+describe('a replica that has not received the change yet', () => {
+  beforeEach(() => resetLiveStore());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps the previous content, then loads the change on its own', async () => {
+    vi.useFakeTimers();
+    let replicaRevision = 'build';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          key: 'home',
+          locale: 'fr',
+          revision: replicaRevision,
+          content: { title: replicaRevision },
+        }),
+      }))
+    );
+    const listener = vi.fn();
+    addLiveDictionaryListener('home', listener);
+    readLiveDictionary(bundledHome, 'fr');
+    applyLiveState({ dictionaries: { home: 'cms-1' } });
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(readLiveDictionary(bundledHome, 'fr')).toBe(bundledHome);
+    expect(listener).not.toHaveBeenCalled();
+
+    // Nothing reads the key again: the page stays open
+    replicaRevision = 'cms-1';
+    await vi.advanceTimersByTimeAsync(LIVE_FAILED_REQUEST_RETRY_DELAY_MS);
+
+    expect(listener).toHaveBeenCalledOnce();
+    expect(readLiveDictionary(bundledHome, 'fr')).toMatchObject({
+      revision: 'cms-1',
+      content: { title: 'cms-1' },
+    });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops asking for a revision that is no longer the current one', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, json: async () => undefined }))
+    );
+    readLiveDictionary(bundledHome, 'fr');
+    applyLiveState({ dictionaries: { home: 'cms-1' } });
+    await vi.advanceTimersByTimeAsync(0);
+    applyLiveState({ dictionaries: { home: 'build' } });
+    await vi.advanceTimersByTimeAsync(600_000);
 
     expect(fetch).toHaveBeenCalledOnce();
   });

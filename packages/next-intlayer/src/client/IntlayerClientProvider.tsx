@@ -10,7 +10,7 @@ import {
 } from 'react';
 import {
   IntlayerClientContext,
-  IntlayerProvider,
+  IntlayerProviderBase,
   type IntlayerProviderProps,
   setDynamicEntryLocale,
 } from 'react-intlayer';
@@ -89,10 +89,10 @@ export const IntlayerClientProviderBase: FC<IntlayerProviderProps> = (props) =>
     process.env.INTLAYER_LIVE_SYNC === 'true') ? (
     <DynamicDictionaryServerProvider {...props} />
   ) : (
-    <IntlayerProvider {...props}>
+    <IntlayerProviderBase {...props}>
       <DynamicEntryLocale />
       {props.children}
-    </IntlayerProvider>
+    </IntlayerProviderBase>
   );
 
 /**

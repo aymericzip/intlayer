@@ -24,7 +24,13 @@ export type LiveFlagSync = {
    * Resolves the values (Studio values first when `pullFromBackend`), then
    * follows the edits of `flags.json` by hand.
    */
-  start: (options: { pullFromBackend: boolean }) => Promise<void>;
+  start: (options: {
+    pullFromBackend: boolean;
+    /** Flags of the previous run, served until Studio answers. */
+    savedFlags?: FlagAPI[];
+  }) => Promise<void>;
+  /** Flags of Studio, as received. */
+  getRemoteFlags: () => FlagAPI[];
   /** Applies the flags of Studio again, after a lost connection. */
   resync: () => Promise<void>;
   /** Applies a value, rules or content changed in Studio. */
@@ -67,6 +73,8 @@ export const createLiveFlagSync = (
   const contentFlagValues = new Map<string, FlagValue>();
   /** Rules and content set in Studio, by key. */
   let cmsDefinitions: FlagDefinitions = {};
+  /** Flags of Studio as received, by key. */
+  const remoteFlags = new Map<string, FlagAPI>();
   let currentValues: FlagValues = {};
   let fileWatcher: FSWatcher | undefined;
   let fileChangeTimer: NodeJS.Timeout | undefined;
@@ -113,6 +121,8 @@ export const createLiveFlagSync = (
 
   /** Keeps Studio value of a flag: declared, or a content flag. */
   const setCMSValue = (flag: FlagAPI) => {
+    remoteFlags.set(flag.key, flag);
+
     if (flag.kind === 'content') {
       contentFlagValues.set(flag.key, flag.value);
     } else {
@@ -162,6 +172,10 @@ export const createLiveFlagSync = (
       const flags = result.data ?? [];
       const remoteKeys = new Set(flags.map(({ key }) => key));
 
+      for (const key of remoteFlags.keys()) {
+        if (!remoteKeys.has(key)) remoteFlags.delete(key);
+      }
+
       for (const key of contentFlagValues.keys()) {
         if (!remoteKeys.has(key)) contentFlagValues.delete(key);
       }
@@ -188,7 +202,16 @@ export const createLiveFlagSync = (
   };
 
   return {
-    start: async ({ pullFromBackend }) => {
+    getRemoteFlags: () => [...remoteFlags.values()],
+
+    start: async ({ pullFromBackend, savedFlags = [] }) => {
+      for (const flag of savedFlags) {
+        setCMSValue(flag);
+        setDefinition(flag);
+      }
+
+      if (savedFlags.length > 0) await resolveValues();
+
       if (pullFromBackend) await pullFlags();
 
       if (!hasFlags && contentFlagValues.size === 0) return;
@@ -222,6 +245,7 @@ export const createLiveFlagSync = (
     },
 
     applyFlagDeletion: async (flag) => {
+      remoteFlags.delete(flag.key);
       setDefinition({ ...flag, rules: [], content: undefined });
 
       if (contentFlagValues.delete(flag.key)) await resolveValues();

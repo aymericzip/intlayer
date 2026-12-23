@@ -1,5 +1,6 @@
 import { internationalization } from '@intlayer/config/built';
 import { setIntlayerIdentifier } from '@intlayer/config/client';
+import type { LiveTransferCollector } from '@intlayer/core/live';
 import { localeResolver } from '@intlayer/core/localization';
 import type {
   LocalesValues,
@@ -21,6 +22,7 @@ import {
   onMounted,
   runInTransition,
 } from '../solidCompat';
+import { createServerLiveTransfer } from './createServerLiveTransfer';
 import { getLocaleInStorage, setLocaleInStorage } from './useLocaleStorage';
 
 export type IntlayerValue = {
@@ -34,6 +36,8 @@ export type IntlayerValue = {
   variant?: () => ProviderVariant | undefined;
   disableEditor?: boolean;
   isCookieEnabled?: boolean;
+  /** Live content of the current server render (`intlayer live`). */
+  liveTransferCollector?: LiveTransferCollector;
 };
 
 /**
@@ -122,6 +126,8 @@ export const IntlayerProviderContent: Component<IntlayerProviderProps> = (
   // Use createMemo for derived reactive values
   const locale = createMemo(() => localeResolver(currentLocale()));
 
+  const liveTransferCollector = createServerLiveTransfer();
+
   onMounted(() => {
     setIntlayerIdentifier();
   });
@@ -133,6 +139,7 @@ export const IntlayerProviderContent: Component<IntlayerProviderProps> = (
         setLocale,
         // Kept as an accessor so reading it stays reactive to the prop.
         variant: () => props.variant,
+        liveTransferCollector,
       }}
     >
       {props.children}

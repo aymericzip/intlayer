@@ -19,6 +19,7 @@ import react, {
 } from 'react';
 import { AnalyticsProvider } from '../analytics/AnalyticsProvider';
 import { EditorProvider } from '../editor/EditorProvider';
+import { LiveContentTransfer } from './LiveContentTransfer';
 import { getLocaleInStorage, setLocaleInStorage } from './useLocaleStorage';
 
 // Resolved once at load, so React 18+ calls its own functions with no added
@@ -203,6 +204,26 @@ export const IntlayerProviderContent: FC<IntlayerProviderProps> = ({
 };
 
 /**
+ * {@link IntlayerProvider} without the live content transfer, for a framework
+ * integration sending the live content itself (Next.js).
+ *
+ * @param props - The provider props.
+ */
+export const IntlayerProviderBase: FC<IntlayerProviderProps> = ({
+  children,
+  ...props
+}) => (
+  <IntlayerProviderContent {...props}>
+    {/* Build flags drop these, and their modules, when the feature is off */}
+    {process.env.INTLAYER_EDITOR_ENABLED !== 'false' && <EditorProvider />}
+    {process.env.INTLAYER_ANALYTICS_ENABLED !== 'false' && (
+      <AnalyticsProvider />
+    )}
+    {children}
+  </IntlayerProviderContent>
+);
+
+/**
  * Main provider for Intlayer in React applications.
  *
  * It includes the editor provider by default, allowing for live content editing
@@ -226,12 +247,11 @@ export const IntlayerProvider: FC<IntlayerProviderProps> = ({
   children,
   ...props
 }) => (
-  <IntlayerProviderContent {...props}>
-    {/* Build flags drop these, and their modules, when the feature is off */}
-    {process.env.INTLAYER_EDITOR_ENABLED !== 'false' && <EditorProvider />}
-    {process.env.INTLAYER_ANALYTICS_ENABLED !== 'false' && (
-      <AnalyticsProvider />
+  <IntlayerProviderBase {...props}>
+    {process.env.INTLAYER_LIVE_SYNC !== 'false' ? (
+      <LiveContentTransfer>{children}</LiveContentTransfer>
+    ) : (
+      children
     )}
-    {children}
-  </IntlayerProviderContent>
+  </IntlayerProviderBase>
 );

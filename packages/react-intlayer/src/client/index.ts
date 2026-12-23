@@ -9,6 +9,7 @@ export type { IntlayerProviderProps } from './IntlayerProvider';
 export {
   IntlayerClientContext,
   IntlayerProvider,
+  IntlayerProviderBase,
   IntlayerProviderContent,
   useIntlayerContext,
 } from './IntlayerProvider';

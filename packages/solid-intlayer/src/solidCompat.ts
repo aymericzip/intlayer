@@ -297,3 +297,22 @@ export const addServerHeadModulePreloads = (
     assets.push(() => markup);
   }
 };
+
+/**
+ * Adds markup to the `<head>` of the current server render, computed when the
+ * head is written: after the content rendered by then. Same queue as
+ * {@link addServerHeadModulePreloads}.
+ *
+ * @param getMarkup - Returns the HTML to add.
+ * @returns Whether the current render has the queue (Solid 1 on a server).
+ */
+export const addServerHeadMarkup = (getMarkup: () => string): boolean => {
+  const assets = (Solid as { sharedConfig?: { context?: ServerAssetContext } })
+    .sharedConfig?.context?.assets;
+
+  if (!Array.isArray(assets)) return false;
+
+  assets.push(getMarkup);
+
+  return true;
+};

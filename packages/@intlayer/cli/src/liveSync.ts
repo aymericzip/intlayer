@@ -3,6 +3,7 @@ import {
   type IncomingMessage,
   type ServerResponse,
 } from 'node:http';
+import { resolve } from 'node:path';
 import type { DictionaryAPI } from '@intlayer/api';
 import { extractBrowserConfiguration } from '@intlayer/config/client';
 import * as ANSIColors from '@intlayer/config/colors';
@@ -13,6 +14,7 @@ import {
 } from '@intlayer/config/node';
 import packageJson from '@intlayer/config/package.json' with { type: 'json' };
 import {
+  LIVE_BOOT_SNAPSHOT_ENVIRONMENT_VARIABLE,
   LIVE_ROUTE_PREFIX,
   LIVE_SYNC_URL_ENVIRONMENT_VARIABLE,
 } from '@intlayer/core/live';
@@ -31,12 +33,32 @@ import {
   parseLiveProxyPorts,
 } from './liveProxy';
 import { createLiveServerState } from './liveServerState';
+import {
+  createLiveBootFile,
+  type LiveBootFile,
+  readStudioSnapshot,
+  writeStudioSnapshot,
+} from './liveSnapshot';
 import { createLiveStateRoutes } from './liveStateRoutes';
+
+/**
+ * Longest time the `--with` application waits for Studio, so its first render
+ * serves the current content. Later, it receives the changes once started.
+ */
+const STUDIO_START_TIMEOUT_MS = 3000;
+
+/** Delay grouping the writes of a burst of changes. */
+const SNAPSHOT_WRITE_DELAY_MS = 500;
+
+/** `code` is a string when the process could not start (`ENOENT`). */
+type ProcessFailure = { code?: number | string | null };
 
 type LiveSyncOptions = {
   /** `<public>:<application>` (`3000:4143`): proxy mode. */
   ports?: string;
   with?: string | string[];
+  /** File keeping Studio content between two runs. */
+  snapshot?: string;
   configOptions?: GetConfigurationOptions;
 };
 
@@ -47,6 +69,8 @@ type LiveSyncOptions = {
  * - `intlayer live 3000:4143 --with 'next start'`: one port. The application
  *   listens on 4143 (`PORT`), port 3000 serves it and the live routes under
  *   `/_intlayer`.
+ *
+ * Stops with the application, with its exit code.
  */
 export const liveSync = async (options?: LiveSyncOptions) => {
   const configuration = getConfiguration(options?.configOptions);
@@ -94,6 +118,23 @@ export const liveSync = async (options?: LiveSyncOptions) => {
 
   let parallelProcess: ParallelHandle | null = null;
   let eventListener: IntlayerEventListener | null = null;
+  let liveBootFile: LiveBootFile | undefined;
+  let snapshotTimer: NodeJS.Timeout | undefined;
+  let isCleanedUp = false;
+
+  /** Stops everything the command started, once. */
+  const cleanup = () => {
+    if (isCleanedUp) return;
+
+    isCleanedUp = true;
+    clearTimeout(snapshotTimer);
+    eventListener?.cleanup();
+    liveFlagSync.stop();
+    liveStateRoutes.stop();
+    liveServerState.stopWatching();
+    parallelProcess?.kill();
+    liveBootFile?.remove();
+  };
 
   const handleLiveRequest = (req: IncomingMessage, res: ServerResponse) => {
     if (req.method === 'OPTIONS') {
@@ -163,7 +204,8 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     else socket.destroy();
   });
 
-  // Open the public port first: the application must never wait for Studio
+  // Open the public port first: requests get a `503` until the application
+  // listens
   server.on('error', (error: NodeJS.ErrnoException) => {
     appLogger(
       error.code === 'EADDRINUSE'
@@ -175,26 +217,28 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     process.exit(1);
   });
 
-  const listening = new Promise<void>((resolve) =>
-    server.listen(listenPort, resolve)
+  const listening = new Promise<void>((resolveListening) =>
+    server.listen(listenPort, resolveListening)
   );
 
   // Dictionaries rebuilt by `intlayer build`, `intlayer watch` or the bundler
   // plugin: followed from the start, not after Studio answers
   liveServerState.startWatching();
 
-  if (options?.with) {
-    parallelProcess = runParallel(options.with, {
-      env: {
-        [LIVE_SYNC_URL_ENVIRONMENT_VARIABLE]: internalLiveSyncURL,
-        ...(proxyPorts && { PORT: String(proxyPorts.applicationPort) }),
-      },
+  const stopServer = () => {
+    if (isCleanedUp) return;
+
+    cleanup();
+    server.close(() => {
+      appLogger('Live sync server stopped');
+      process.exit(0);
     });
-    // Handle the promise to avoid unhandled rejection
-    parallelProcess.result.catch(() => {
-      // Parallel process failed or was terminated
-    });
-  }
+  };
+
+  // Stops the child process and Studio connection with the main process
+  process.on('SIGINT', stopServer);
+  process.on('SIGTERM', stopServer);
+  process.on('exit', cleanup);
 
   const canReachCMS = Boolean(
     configuration.liveContent.enabled &&
@@ -203,35 +247,152 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     configuration.auth.clientSecret
   );
 
+  const snapshotPath = options?.snapshot
+    ? resolve(options.snapshot)
+    : undefined;
+  const studioSnapshot =
+    canReachCMS && snapshotPath
+      ? readStudioSnapshot(snapshotPath, configuration.system.dictionariesDir)
+      : undefined;
+
+  if (studioSnapshot) {
+    liveServerState.replaceRemoteDictionaries(studioSnapshot.dictionaries);
+  }
+
+  /** Whether Studio answered: before, the saved content must be kept. */
+  let hasStudioContent = false;
+
+  /** Saves the live content, for the application and for the next run. */
+  const writeSnapshots = async () => {
+    try {
+      await liveBootFile?.write();
+
+      if (snapshotPath && hasStudioContent) {
+        await writeStudioSnapshot(snapshotPath, {
+          dictionaries: liveServerState.getRemoteDictionaries(),
+          flags: liveFlagSync.getRemoteFlags(),
+        });
+      }
+    } catch (error) {
+      appLogger(`Failed to save the live content: ${String(error)}`, {
+        level: 'warn',
+      });
+    }
+  };
+
+  const scheduleSnapshots = () => {
+    if (isCleanedUp) return;
+
+    clearTimeout(snapshotTimer);
+    snapshotTimer = setTimeout(writeSnapshots, SNAPSHOT_WRITE_DELAY_MS);
+  };
+
+  liveServerState.subscribe(scheduleSnapshots);
+
+  /** Applies the Studio changes made since the build, or while offline. */
+  const syncDictionaries = async () => {
+    let hasFailed = false;
+    const missingKeys = new Set<string>();
+
+    const remoteDictionaries = await loadRemoteDictionaries(
+      configuration,
+      (statuses) => {
+        for (const { dictionaryKey, status } of statuses) {
+          if (status === 'error') missingKeys.add(dictionaryKey);
+        }
+      },
+      {
+        onError: (error) => {
+          hasFailed = true;
+          appLogger(
+            `Failed to fetch the dictionaries of Studio, keeping the current ones: ${error.message}`,
+            { level: 'warn' }
+          );
+        },
+      }
+    );
+
+    if (hasFailed) return;
+
+    // Not received is not deleted: these keys keep their current content
+    if (missingKeys.size > 0) {
+      appLogger(
+        `Failed to fetch ${[...missingKeys].map((key) => colorizeKey(key)).join(', ')} from Studio, keeping the current content`,
+        { level: 'warn' }
+      );
+      liveServerState.applyRemoteDictionaries(remoteDictionaries);
+      return;
+    }
+
+    liveServerState.replaceRemoteDictionaries(remoteDictionaries);
+    hasStudioContent = true;
+    // Saved even when nothing changed: the content is confirmed as of now
+    scheduleSnapshots();
+  };
+
   // Feature flags: Studio values first, then `.intlayer/flag/flags.json`
-  await liveFlagSync.start({ pullFromBackend: canReachCMS });
+  const initialSync = Promise.all([
+    liveFlagSync.start({
+      pullFromBackend: canReachCMS,
+      savedFlags: studioSnapshot?.flags,
+    }),
+    canReachCMS && syncDictionaries(),
+  ]);
+
+  if (options?.with) {
+    await Promise.race([
+      initialSync,
+      new Promise((resolveTimeout) => {
+        setTimeout(resolveTimeout, STUDIO_START_TIMEOUT_MS).unref();
+      }),
+    ]);
+
+    liveBootFile = await createLiveBootFile(configuration, liveServerState);
+
+    if (isCleanedUp) {
+      liveBootFile?.remove();
+      return;
+    }
+
+    parallelProcess = runParallel(options.with, {
+      env: {
+        [LIVE_SYNC_URL_ENVIRONMENT_VARIABLE]: internalLiveSyncURL,
+        ...(liveBootFile && {
+          [LIVE_BOOT_SNAPSHOT_ENVIRONMENT_VARIABLE]: liveBootFile.path,
+        }),
+        ...(proxyPorts && { PORT: String(proxyPorts.applicationPort) }),
+      },
+    });
+
+    // Without its application, stop too: Docker or the process manager then
+    // sees the failure and restarts both
+    parallelProcess.result.then(
+      () => {
+        // Own port: the command may be a short task run next to the server
+        if (isCleanedUp || !proxyPorts) return;
+
+        appLogger('The application stopped: stopping intlayer live');
+        cleanup();
+        process.exit(0);
+      },
+      (failure: ProcessFailure) => {
+        if (isCleanedUp) return;
+
+        const exitCode = typeof failure.code === 'number' ? failure.code : 1;
+
+        appLogger(
+          `The application stopped with code ${exitCode}: stopping intlayer live`,
+          { level: 'error' }
+        );
+        cleanup();
+        process.exit(exitCode);
+      }
+    );
+  }
+
+  await initialSync;
 
   if (canReachCMS) {
-    /** Applies the Studio changes made since the build, or while offline. */
-    const syncDictionaries = async () => {
-      let hasFailed = false;
-
-      const remoteDictionaries = await loadRemoteDictionaries(
-        configuration,
-        undefined,
-        {
-          onError: (error) => {
-            hasFailed = true;
-            appLogger(
-              `Failed to fetch the dictionaries of Studio, keeping the current ones: ${error.message}`,
-              { level: 'warn' }
-            );
-          },
-        }
-      );
-
-      if (!hasFailed) {
-        liveServerState.replaceRemoteDictionaries(remoteDictionaries);
-      }
-    };
-
-    await syncDictionaries();
-
     // Awaited by the changes received meanwhile: they are the most recent
     let resync: Promise<unknown> = Promise.resolve();
     eventListener = new IntlayerEventListener(configuration);
@@ -332,28 +493,4 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       - Parallel process:              ${options?.with ? `\x1b[90m${Array.isArray(options.with) ? options.with.join(' ') : options.with}\x1b[0m` : '-'}
       - Access key:                    ${configuration.auth.clientId ?? '-'}
       `);
-
-  let isCleanedUp = false;
-
-  // Stops the child process and Studio connection with the main process
-  const cleanup = () => {
-    if (isCleanedUp) return;
-
-    isCleanedUp = true;
-    eventListener?.cleanup();
-    liveFlagSync.stop();
-    liveStateRoutes.stop();
-    liveServerState.stopWatching();
-    parallelProcess?.kill();
-
-    server.close(() => {
-      appLogger('Live sync server stopped');
-      process.exit(0);
-    });
-  };
-
-  // Handle process termination signals
-  process.on('SIGINT', cleanup);
-  process.on('SIGTERM', cleanup);
-  process.on('exit', cleanup);
 };

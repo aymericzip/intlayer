@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: Live Content | Update your app's content in production without a rebuild
 description: Update the content of a running application, in production too, from Intlayer Studio or the visual editor, without rebuilding or redeploying it.
@@ -21,6 +21,9 @@ slugs:
   - concept
   - live-sync
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "TanStack Start, React Router, Nuxt, SvelteKit and SolidStart render the new content on the server, `--snapshot` option, `intlayer live` stops with your app"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Rename the `liveSync` configuration to `liveContent`"
@@ -179,7 +182,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ```
 
 - **Browsers** keep one event stream open while a component displays content. When a dictionary they display changes, they load this dictionary in the displayed locale only, then re-render the components that read it.
-- **Your server** checks the state at most once per second while it renders, and serves the previous content meanwhile. Started by `intlayer live`, it receives the changes as they happen.
+- **Your server** keeps the changed dictionaries in memory: rendering a page never sends a request. Started by `intlayer live` (`--with`), it starts with the current content and receives the changes as they happen. Started on its own, it checks the state at most once per second while it renders, and serves the previous content meanwhile.
 - **React Native** checks the state every 10 seconds while the app is in the foreground.
 
 Each framework renders the change the following way:
@@ -187,10 +190,23 @@ Each framework renders the change the following way:
 | Framework                                                 | Server rendering                                                                          | Browser                                                              |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Next.js                                                   | Renders the new content and sends it with the HTML. Open pages refresh Server Components. | Hydrates with the content the server sent, then follows the changes. |
-| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Components render the content of the build.                                               | Hydrate with the content of the build, then show the new content.    |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | Renders the new content and sends it with the HTML.                                       | Hydrates with the content the server sent, then follows the changes. |
+| Other servers (Angular, Preact, Lit, Solid 2, Vue SSR)    | Components render the content of the build.                                               | Hydrate with the content of the build, then show the new content.    |
 | Vite single-page apps                                     | None.                                                                                     | Shows the new content.                                               |
 | Astro pages, loaders, API routes (`getIntlayer`)          | Reads the new content.                                                                    | Islands follow their framework above.                                |
 | React Native                                              | None.                                                                                     | Shows the new content.                                               |
+
+SvelteKit needs a hook to send the content with the HTML. Without it, components render the content of the build on the server:
+
+```typescript fileName="src/hooks.server.ts"
+import { sequence } from "@sveltejs/kit/hooks";
+import { handleLiveContent } from "svelte-intlayer/kit";
+
+// `handleLocale` is your existing hook, if you have one
+export const handle = sequence(handleLiveContent, handleLocale);
+```
+
+After a change, open Next.js pages refresh their Server Components at a random moment within 3 seconds, so that they do not all reach your server at once.
 
 [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md) use the same connection. Without Live Content, `intlayer build` includes the flag values and experiments of Studio when an access key is configured.
 
@@ -212,11 +228,29 @@ In proxy mode, your app and the live routes share the public port (`3000` above)
 `intlayer live` keeps an HTTPS connection open to `studio.backendURL` (`https://back.intlayer.org` by default) to receive Studio changes. Allow this outbound connection.
 
 </Step>
+<Step number={4} title="Restart without Studio" isOptional={true}>
+
+At startup, `intlayer live` loads the changes made in Studio since the build, then starts your app. It waits 3 seconds at most: if Studio does not answer in time, your app starts with the content of its build and updates once Studio answers.
+
+To start with the last content received instead, give it a file on a volume that survives restarts:
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live 3000:4143 --snapshot /data/live.json --with 'next start'",
+  },
+}
+```
+
+A file older than the build is ignored.
+
+</Step>
 </Steps>
 
 ## Notes and constraints
 
-- A Next.js page rendered at build time (static) keeps the content of its build in Server Components: make it dynamic to show the changes. Client components update on every page.
+- A page rendered at build time (static) is served with the content of its build. Its components show the changes in the browser, except Next.js Server Components: make the page dynamic to update them.
+- `intlayer live` stops when the app started by `--with` stops, with the same exit code: your container or process manager restarts both.
 - A `liveContent.url` on another origin than your site must be allowed in the `connect-src` of your security policy (CSP).
 - If `intlayer live` cannot be reached, open pages keep the content they last received and reconnect on their own.
 - The `/_intlayer` routes are public and read-only. Content and flags only change in Studio, with an account or access key allowed to write. `clientSecret` never reaches the browser.

@@ -1,6 +1,8 @@
-import { createLiveTransferCollector } from '@intlayer/core/live';
+import {
+  createLiveTransferCollector,
+  type LiveTransferCollector,
+} from '@intlayer/core/live';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import type { FlagValues } from '@intlayer/types/flag';
 
 /**
  * Global the transfer scripts push into: one `cacheKey → chunk` record per
@@ -70,15 +72,10 @@ export type DynamicDictionaryCollector = {
     dictionary: T
   ) => T;
   /**
-   * Records a live dictionary (`intlayer live`) read during the render.
-   * Absent when live sync is off.
+   * Chooses and sends the live content and flags (`intlayer live`) the render
+   * reads. Absent when live sync is off.
    */
-  recordLiveDictionary?: (dictionary: Dictionary) => void;
-  /**
-   * Records the feature flag values the render read, sent so the browser
-   * hydrates with them. Absent when live sync is off.
-   */
-  recordLiveFlags?: (values: FlagValues) => void;
+  live?: LiveTransferCollector;
   /**
    * Inline script source for the chunks recorded since the previous call, or
    * `undefined` when there are none — called before each HTML flush.
@@ -116,8 +113,7 @@ export const createDynamicDictionaryCollector =
 
         return dictionary;
       },
-      recordLiveDictionary: liveTransferCollector?.record,
-      recordLiveFlags: liveTransferCollector?.recordFlags,
+      live: liveTransferCollector,
       flushScript: () => {
         const scripts = [
           flushDictionaryScript(),

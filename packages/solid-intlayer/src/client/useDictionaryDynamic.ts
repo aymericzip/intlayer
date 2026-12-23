@@ -220,7 +220,8 @@ export const useDictionaryDynamic = <
 
       return readForRender(
         () => resolved.map((dictionary) => getDictionary(dictionary, locale)),
-        liveVersion()
+        liveVersion(),
+        context.liveTransferCollector?.resolveDictionary
       );
     });
 

@@ -369,7 +369,8 @@ export const useResolvedContent = <Source>(params: {
     ([currentSource, argument, currentLiveVersion]) => {
       source.value = readForRender(
         () => params.readContent(currentSource, argument),
-        currentLiveVersion
+        currentLiveVersion,
+        intlayer?.liveTransferCollector?.resolveDictionary
       );
     },
     { immediate: true, flush: 'sync' }

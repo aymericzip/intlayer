@@ -6,11 +6,11 @@ import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { onServerLiveRead, retainLiveConnection } from './liveConnection';
 import {
   addLiveDictionaryListener,
+  getLiveDictionaryResolver,
   getLiveReadMode,
   getTransferredLiveDictionary,
   isLiveDictionary,
   readLiveDictionary,
-  reportLiveDictionaryRead,
 } from './liveStore';
 import { getLiveSyncBaseURL, isServerEnvironment } from './liveSyncURL';
 import { readPendingLiveTransfer } from './liveTransfer';
@@ -60,13 +60,12 @@ export const resolveLiveDictionary = <
   if (isServerEnvironment()) onServerLiveRead();
   else readPendingLiveTransfer();
 
-  const resolvedDictionary = readLiveDictionary(dictionary, String(locale));
+  const readLive = () => readLiveDictionary(dictionary, String(locale));
+  const resolveDictionary = getLiveDictionaryResolver();
 
-  if (resolvedDictionary !== dictionary) {
-    reportLiveDictionaryRead(resolvedDictionary);
-  }
-
-  return resolvedDictionary;
+  return resolveDictionary
+    ? resolveDictionary(dictionary, String(locale), readLive)
+    : readLive();
 };
 
 /**

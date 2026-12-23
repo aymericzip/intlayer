@@ -23,6 +23,7 @@ import {
 } from './flagVariantStore';
 import { getIntlayerContext } from './intlayerContext';
 import { intlayerStore } from './intlayerStore';
+import { getLiveTransferCollector } from './liveTransferStorage';
 import { createLiveVersionStore } from './liveVersionStore';
 
 /** Content cache shared by every dynamic read of the page. */
@@ -94,6 +95,7 @@ export function useDictionaryDynamic<
     ($store) => context?.locale ?? $store.locale
   );
 
+  const resolveLiveDictionary = getLiveTransferCollector()?.resolveDictionary;
   let resolvedContent: unknown;
 
   return derived(
@@ -126,6 +128,7 @@ export function useDictionaryDynamic<
                   $contextLocale as string | undefined
                 ),
           liveVersion: $liveVersion,
+          resolveLiveDictionary,
         },
         publish,
         (error) => {

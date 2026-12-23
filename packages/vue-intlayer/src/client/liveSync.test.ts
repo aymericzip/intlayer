@@ -2,12 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import {
   createApp,
+  createSSRApp,
   defineComponent,
   h,
   nextTick,
   Suspense,
   toDisplayString,
 } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 
 const mockConfig = vi.hoisted(() => ({
   liveContent: { enabled: true, url: 'http://localhost:4000' },
@@ -28,9 +30,12 @@ vi.mock('../getDictionary', async () => ({
 
 import {
   applyLiveState,
+  createLiveTransferCollector,
   resetLiveConnection,
   resetLiveStore,
+  resolveLiveDictionary,
 } from '@intlayer/core/live';
+import { installIntlayer } from './installIntlayer';
 import { useDictionary } from './useDictionary';
 import { useDictionaryDynamic } from './useDictionaryDynamic';
 
@@ -130,6 +135,59 @@ describe('useDictionary with live sync (Vue)', () => {
     await nextTick();
 
     expect(renderedTitles).toEqual(['Groupé', 'Modifié dans le CMS']);
+  });
+});
+
+describe('server render with a collector (Vue)', () => {
+  const loadFrench = async () =>
+    ({ key: 'home', revision: 'build', content: { title: 'Groupé' } }) as never;
+
+  const DynamicTitle = defineComponent({
+    setup: async () => {
+      const content = (await useDictionaryDynamic(
+        { en: loadFrench, fr: loadFrench } as never,
+        'home' as never,
+        'fr' as never
+      )) as unknown as { title: unknown };
+
+      return () => h('h2', toDisplayString(content.title));
+    },
+  });
+
+  const Page = defineComponent({
+    render: () => [h(HomeTitle), h(DynamicTitle)],
+  });
+
+  const renderPage = async (withCollector: boolean) => {
+    vi.stubGlobal('window', undefined);
+    const app = createSSRApp(Page);
+    const collector = withCollector ? createLiveTransferCollector() : undefined;
+    installIntlayer(app, { locale: 'fr', liveTransferCollector: collector });
+
+    return { html: await renderToString(app), record: collector?.close() };
+  };
+
+  beforeEach(async () => {
+    applyLiveState({ dictionaries: { home: 'cms-1' } });
+    resolveLiveDictionary(bundledHome, 'fr');
+    await flushPromises();
+  });
+
+  it('renders the live content and collects it', async () => {
+    const { html, record } = await renderPage(true);
+
+    expect(html).toContain('<h1>Modifié dans le CMS</h1>');
+    expect(html).toContain('<h2>Modifié dans le CMS</h2>');
+    expect(record?.dictionaries).toHaveLength(1);
+  });
+
+  it('renders the build when nothing sends the content', async () => {
+    // After a live render: dynamic content is never shared between renders
+    await renderPage(true);
+    const { html } = await renderPage(false);
+
+    expect(html).toContain('<h1>Groupé</h1>');
+    expect(html).toContain('<h2>Groupé</h2>');
   });
 });
 

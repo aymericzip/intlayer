@@ -5,6 +5,7 @@ vi.mock('@intlayer/config/built', () => ({
   internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
 }));
 
+import type { Dictionary } from '@intlayer/types/dictionary';
 import { getDictionary } from '../interpreter/getDictionary';
 import { resetLiveConnection } from './liveConnection';
 import {
@@ -93,21 +94,26 @@ describe('resolveLiveDictionary', () => {
 });
 
 describe('readWithLiveMode', () => {
-  it('reports the live dictionaries served in live mode', async () => {
+  it('lets the server render choose the dictionary in live mode', async () => {
     applyLiveState({ dictionaries: { home: 'cms-1' } });
     resolveLiveDictionary(bundledHome, 'fr');
     await flushPromises();
-    const onLiveDictionaryRead = vi.fn();
+    const resolveDictionary = vi.fn(
+      (_dictionary: Dictionary, _locale: string, readLive: () => Dictionary) =>
+        readLive()
+    );
 
     const title = readWithLiveMode(
       'live',
       () => getDictionary(bundledHome, 'fr').title,
-      onLiveDictionaryRead
+      resolveDictionary
     );
 
     expect(title).toBe('Modifié dans le CMS');
-    expect(onLiveDictionaryRead).toHaveBeenCalledWith(
-      expect.objectContaining({ key: 'home', revision: 'cms-1' })
+    expect(resolveDictionary).toHaveBeenCalledWith(
+      bundledHome,
+      'fr',
+      expect.any(Function)
     );
   });
 

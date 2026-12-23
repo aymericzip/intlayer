@@ -5,8 +5,8 @@ import type { DynamicDictionaryCollector } from './dynamicDictionaryTransfer';
 
 /**
  * Collector of the current server render, provided by a framework integration
- * (Next.js) around the application. Absent in the browser and elsewhere, so
- * the readers record nothing.
+ * (Next.js) or, with live sync, by `IntlayerProvider`. Absent in the browser,
+ * so the readers record nothing.
  */
 export const DynamicDictionaryCollectorContext = createContext<
   DynamicDictionaryCollector | undefined

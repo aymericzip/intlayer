@@ -12,6 +12,18 @@ import { type FC, useEffect } from 'react';
 export const LIVE_REFRESH_DELAY_MS = 200;
 
 /**
+ * Open pages receive a change at the same moment: each one waits up to this
+ * delay more, so they do not all ask the server for a render at once.
+ */
+export const LIVE_REFRESH_SPREAD_MS = 3000;
+
+/** In development, the only open page refreshes at once. */
+const getRefreshDelay = (): number =>
+  process.env.NODE_ENV === 'production'
+    ? LIVE_REFRESH_DELAY_MS + Math.random() * LIVE_REFRESH_SPREAD_MS
+    : LIVE_REFRESH_DELAY_MS;
+
+/**
  * Refreshes the Server Components when the state of `intlayer live` differs
  * from the one the server rendered with (`router.refresh()`): client
  * components already follow the changes of the dictionaries they read.
@@ -28,7 +40,7 @@ const LiveRouterRefresh: FC = () => {
       if (!takeOutdatedServerRender()) return;
 
       clearTimeout(refreshTimer);
-      refreshTimer = setTimeout(() => router.refresh(), LIVE_REFRESH_DELAY_MS);
+      refreshTimer = setTimeout(() => router.refresh(), getRefreshDelay());
     };
 
     const releaseConnection = retainLiveConnection();

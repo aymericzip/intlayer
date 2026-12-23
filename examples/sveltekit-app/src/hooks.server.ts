@@ -1,12 +1,13 @@
 import { building, dev } from '$app/env';
 import * as builtConfiguration from '@intlayer/config/built';
-import type { Handle } from '@sveltejs/kit/hooks';
+import { type Handle, sequence } from '@sveltejs/kit/hooks';
 import {
   defaultLocale,
   getHTMLTextDir,
   getLocaleFromPath,
   getLocaleLang,
 } from 'intlayer';
+import { handleLiveContent } from 'svelte-intlayer/kit';
 import { createIntlayerWebProxyHandler } from 'vite-intlayer/web-proxy-handler';
 
 /** Resolved configuration expected by the proxy. */
@@ -28,7 +29,7 @@ const runIntlayerProxy = createIntlayerWebProxyHandler({
   ignore: (request) => request.url?.startsWith('/api/'),
 });
 
-export const handle: Handle = async ({ event, resolve }) => {
+const handleLocale: Handle = async ({ event, resolve }) => {
   let proxyHeaders = new Headers();
 
   // A pre-rendered page is rendered once for every visitor: its URL alone
@@ -62,3 +63,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 
   return response;
 };
+
+/** Pages render the content of `intlayer live`, when it runs. */
+export const handle = sequence(handleLiveContent, handleLocale);

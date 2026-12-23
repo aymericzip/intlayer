@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const liveSyncConfiguration = vi.hoisted(() => ({
   current: { enabled: true } as {
@@ -22,6 +25,7 @@ import {
 import {
   getLiveFlagValues,
   getLiveStateTag,
+  readLiveDictionary,
   resetLiveStore,
 } from './liveStore';
 
@@ -193,6 +197,54 @@ describe('on a server', () => {
     await refreshLiveState({ force: true });
 
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('serves the content intlayer live started it with, from the first read', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'intlayer-boot-'));
+    const snapshotPath = join(directory, 'boot.json');
+    await writeFile(
+      snapshotPath,
+      JSON.stringify({
+        tag: 'tag-1',
+        state: { flags: { beta: true }, dictionaries: { home: 'cms-1' } },
+        dictionaries: [
+          { key: 'home', locale: 'fr', revision: 'cms-1', content: 'Live' },
+        ],
+      })
+    );
+    vi.stubEnv('INTLAYER_LIVE_SYNC_URL', 'http://127.0.0.1:3000');
+    vi.stubEnv('INTLAYER_LIVE_BOOT_SNAPSHOT', snapshotPath);
+    const fetchMock = vi.fn(async () => new Promise<never>(() => undefined));
+    vi.stubGlobal('fetch', fetchMock);
+
+    try {
+      onServerLiveRead();
+
+      expect(
+        readLiveDictionary(
+          { key: 'home', revision: 'build', content: 'Bundled' },
+          'fr'
+        ).content
+      ).toBe('Live');
+      expect(getLiveFlagValues()).toEqual({ beta: true });
+      expect(getLiveStateTag()).toBe('tag-1');
+      // The connection only: the dictionary came with the snapshot
+      expect(fetchMock).toHaveBeenCalledOnce();
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('connects without a readable snapshot', () => {
+    vi.stubEnv('INTLAYER_LIVE_SYNC_URL', 'http://127.0.0.1:3000');
+    vi.stubEnv('INTLAYER_LIVE_BOOT_SNAPSHOT', '/missing/boot.json');
+    const fetchMock = vi.fn(async () => new Promise<never>(() => undefined));
+    vi.stubGlobal('fetch', fetchMock);
+
+    onServerLiveRead();
+
+    expect(getLiveStateTag()).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledOnce();
   });
 
   it('streams the events of the URL set by intlayer live', async () => {

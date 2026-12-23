@@ -1,51 +1,18 @@
 'use client';
 
-import {
-  decideFlagValues,
-  EMPTY_FLAG_CONTEXT,
-  getDecidedHydrationFlags,
-  getFlagStore,
-  getVisitorFlags,
-} from '@intlayer/core/flags';
-import type { FlagValues } from '@intlayer/types/flag';
+import { getFlagStore, getVisitorFlags } from '@intlayer/core/flags';
 import type {
   FlagKey,
   FlagRegistryValues,
   FlagValueOf,
 } from '@intlayer/types/module_augmentation';
 import { useCallback, useContext } from 'react';
-import { DynamicDictionaryCollectorContext } from '../client/dynamicDictionaryCollectorContext';
 import { IntlayerClientContext } from '../client/IntlayerProvider';
 import { useSyncExternalStoreCompat } from '../useSyncExternalStoreCompat';
+import { useServerFlagValues } from './useServerFlagValues';
 
 const subscribeToFlags = (onStoreChange: () => void) =>
   getFlagStore().subscribe(onStoreChange);
-
-const getFlagValues = () => getFlagStore().getValues();
-
-/**
- * Values rendered on the server and while hydrating. Next.js sends the live
- * values with the HTML (`recordLiveFlags`); elsewhere, the server renders
- * those of the build and the browser hydrates with them. Both sides decide
- * the rules without a visitor, so they render alike.
- */
-const useServerFlagValues = (): (() => FlagRegistryValues) => {
-  const collector = useContext(DynamicDictionaryCollectorContext);
-
-  return useCallback(() => {
-    if (!collector?.recordLiveFlags) return getDecidedHydrationFlags();
-
-    const values = getFlagValues() as FlagRegistryValues;
-
-    // The browser hydrates with these values, even if newer ones arrive
-    collector.recordLiveFlags(values);
-
-    return decideFlagValues(
-      values as FlagValues,
-      EMPTY_FLAG_CONTEXT
-    ) as FlagRegistryValues;
-  }, [collector]);
-};
 
 /**
  * Values served to the visitor of the page, the provider locale included.

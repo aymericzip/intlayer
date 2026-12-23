@@ -1388,6 +1388,10 @@ export const createProgram = (): Command => {
 
   const liveOptions = [
     ['--with [with...]', 'Start command in parallel with the live sync'],
+    [
+      '--snapshot <path>',
+      'File keeping Studio content between two runs, served at startup while Studio cannot be reached',
+    ],
   ];
 
   const liveCmd = program

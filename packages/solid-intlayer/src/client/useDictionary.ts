@@ -102,7 +102,11 @@ export const useInterpretedDictionary = <
     const currentLiveVersion = liveVersion();
 
     return interpretInstanceContent(() =>
-      readForRender(interpret, currentLiveVersion)
+      readForRender(
+        interpret,
+        currentLiveVersion,
+        context.liveTransferCollector?.resolveDictionary
+      )
     );
   });
 

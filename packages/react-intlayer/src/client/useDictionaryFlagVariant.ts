@@ -2,11 +2,13 @@
 
 import {
   getDictionaryFlagKey,
+  getDictionaryFlagVariant,
   getFlagStore,
-  getHydrationDictionaryFlagVariant,
   getVisitorDictionaryFlagVariant,
 } from '@intlayer/core/flags';
+import type { FlagValues } from '@intlayer/types/flag';
 import { useCallback, useContext } from 'react';
+import { useServerFlagValues } from '../flags/useServerFlagValues';
 import { useSyncExternalStoreCompat } from '../useSyncExternalStoreCompat';
 import { IntlayerClientContext } from './IntlayerProvider';
 
@@ -37,9 +39,14 @@ const useFlagDrivenVariant = (dictionaryKey: string): string | undefined => {
     [dictionaryKey, locale]
   );
 
+  const getServerFlagValues = useServerFlagValues();
   const getServerVariant = useCallback(
-    () => getHydrationDictionaryFlagVariant(dictionaryKey),
-    [dictionaryKey]
+    () =>
+      getDictionaryFlagVariant(
+        dictionaryKey,
+        getServerFlagValues() as FlagValues
+      ),
+    [dictionaryKey, getServerFlagValues]
   );
 
   return useSyncExternalStoreCompat(

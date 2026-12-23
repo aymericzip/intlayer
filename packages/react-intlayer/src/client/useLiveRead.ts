@@ -31,9 +31,9 @@ const useLiveReadEnabled = (key: string): LiveRead => {
 
   return {
     liveVersion,
-    // Next.js sends what the render read, so the browser hydrates the same
+    // The server render sends what it read, so the browser hydrates the same
     readForRender: (read) =>
-      readForRender(read, liveVersion, collector?.recordLiveDictionary),
+      readForRender(read, liveVersion, collector?.live?.resolveDictionary),
   };
 };
 

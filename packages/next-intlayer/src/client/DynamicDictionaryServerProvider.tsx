@@ -6,7 +6,7 @@ import {
   createDynamicDictionaryCollector,
   type DynamicDictionaryCollector,
   DynamicDictionaryCollectorContext,
-  IntlayerProvider,
+  IntlayerProviderBase,
   type IntlayerProviderProps,
 } from 'react-intlayer';
 
@@ -51,14 +51,14 @@ const DynamicDictionaryServerProvider: FC<IntlayerProviderProps> = ({
   });
 
   return (
-    <IntlayerProvider {...props}>
+    <IntlayerProviderBase {...props}>
       {/* Mirrors the browser's children, whose first slot is
           `DynamicEntryLocale`, so `useId` values match on hydration */}
       {null}
       <DynamicDictionaryCollectorContext.Provider value={collector}>
         {children}
       </DynamicDictionaryCollectorContext.Provider>
-    </IntlayerProvider>
+    </IntlayerProviderBase>
   );
 };
 

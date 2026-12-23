@@ -20,6 +20,7 @@ import {
 } from './flagVariantStore';
 import { getIntlayerContext } from './intlayerContext';
 import { intlayerStore } from './intlayerStore';
+import { getLiveTransferCollector } from './liveTransferStorage';
 import { createLiveVersionStore } from './liveVersionStore';
 
 /**
@@ -60,6 +61,7 @@ export const useIntlayer = <
   DeepTransformContent<DictionaryRegistryResult<T, A>, ExtractSelectorLocale<A>>
 > => {
   const context = getIntlayerContext();
+  const resolveLiveDictionary = getLiveTransferCollector()?.resolveDictionary;
 
   // Create a derived store that reactively updates when locale changes
   return derived(
@@ -70,32 +72,36 @@ export const useIntlayer = <
       toCallArgumentStore(localeOrSelector),
     ],
     ([$store, $liveVersion, $flagVersion, $callArgument]) =>
-      readForRender(() => {
-        const contextLocale = context?.locale ?? $store.locale;
+      readForRender(
+        () => {
+          const contextLocale = context?.locale ?? $store.locale;
 
-        if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
-          // Layers the provider's locale and variant under the call-site argument.
-          return readIntlayer(
-            key,
-            resolveDictionaryArgument({
-              localeOrSelector: $callArgument,
-              contextLocale,
-              contextVariant: context?.variant,
-              // Variant chosen by the feature flag driving it, if any
-              flagVariant:
-                process.env.INTLAYER_FLAG_CONTENT === 'false'
-                  ? undefined
-                  : readDictionaryFlagVariant(
-                      key as string,
-                      $flagVersion !== FLAG_HYDRATION_VERSION,
-                      contextLocale as string | undefined
-                    ),
-              dictionaryKey: key as string,
-            }) as A
-          );
-        }
+          if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
+            // Layers the provider's locale and variant under the call-site argument.
+            return readIntlayer(
+              key,
+              resolveDictionaryArgument({
+                localeOrSelector: $callArgument,
+                contextLocale,
+                contextVariant: context?.variant,
+                // Variant chosen by the feature flag driving it, if any
+                flagVariant:
+                  process.env.INTLAYER_FLAG_CONTENT === 'false'
+                    ? undefined
+                    : readDictionaryFlagVariant(
+                        key as string,
+                        $flagVersion !== FLAG_HYDRATION_VERSION,
+                        contextLocale as string | undefined
+                      ),
+                dictionaryKey: key as string,
+              }) as A
+            );
+          }
 
-        return readIntlayer(key, ($callArgument ?? contextLocale) as A);
-      }, $liveVersion)
+          return readIntlayer(key, ($callArgument ?? contextLocale) as A);
+        },
+        $liveVersion,
+        resolveLiveDictionary
+      )
   );
 };
