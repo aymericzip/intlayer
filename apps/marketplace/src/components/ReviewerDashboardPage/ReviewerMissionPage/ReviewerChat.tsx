@@ -33,12 +33,11 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
   missionId,
   currentUserId,
 }) => {
-  const { data } = useGetChatHistory(missionId);
+  const { data, refetch: refetchHistory } = useGetChatHistory(missionId);
   const { mutate: sendMessage, isPending } = useSendReviewerMessage();
   const [content, setContent] = useState('');
   const [liveMessages, setLiveMessages] = useState<ReviewerMessageAPI[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const eventSourceRef = useRef<EventSource | null>(null);
 
   const history = data?.data;
 
@@ -51,9 +50,17 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
   }, [history]);
 
   useEffect(() => {
-    const es = new EventSource(getChatStreamUrl(missionId));
+    const eventSource = new EventSource(getChatStreamUrl(missionId));
 
-    es.onmessage = (event) => {
+    // The browser reconnects on its own after a network error, but the stream
+    // only holds new messages: read again those sent in the meantime.
+    let hasConnected = false;
+    eventSource.onopen = () => {
+      if (hasConnected) refetchHistory();
+      hasConnected = true;
+    };
+
+    eventSource.onmessage = (event) => {
       try {
         const msg: ReviewerMessageAPI = JSON.parse(event.data);
         setLiveMessages((prev) => mergeMessages(prev, [msg]));
@@ -62,12 +69,8 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
       }
     };
 
-    // Let the browser auto-reconnect on transient errors instead of closing
-    // the stream permanently.
-
-    eventSourceRef.current = es;
-    return () => es.close();
-  }, [missionId]);
+    return () => eventSource.close();
+  }, [missionId, refetchHistory]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -84,6 +87,8 @@ export const ReviewerChat: FC<ReviewerChatProps> = ({
           const sent = res?.data;
           if (sent) setLiveMessages((prev) => mergeMessages(prev, [sent]));
         },
+        // Give the text back, unless another message was started
+        onError: () => setContent((current) => current || text),
       }
     );
   };

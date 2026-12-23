@@ -40,10 +40,13 @@ const languagePairSchema = z.object({
   to: z.string().check(z.maxLength(35)),
 });
 
+/** Web address, shown as a link on the public profile. */
+const webUrlSchema = z.url({ protocol: /^https?$/ }).check(z.maxLength(500));
+
 const socialLinksSchema = z.object({
-  github: z.optional(z.string().check(z.maxLength(500))),
-  linkedin: z.optional(z.string().check(z.maxLength(500))),
-  portfolio: z.optional(z.string().check(z.maxLength(500))),
+  github: z.optional(webUrlSchema),
+  linkedin: z.optional(webUrlSchema),
+  portfolio: z.optional(webUrlSchema),
 });
 
 const reviewerProfileBodyShape = {

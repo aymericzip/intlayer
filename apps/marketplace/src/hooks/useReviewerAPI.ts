@@ -214,7 +214,8 @@ export const useUpdateReviewerProfile = () => {
         { method: 'PUT', json: body }
       ),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['reviewer', 'me'] });
+      // The profile is also read by its public page and the listing
+      queryClient.invalidateQueries({ queryKey: ['reviewer'] });
     },
   });
 };
@@ -250,7 +251,8 @@ const useUploadReviewerPicture = (kind: ReviewerPictureKind) => {
         }
       ),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['reviewer', 'me'] });
+      // The profile is also read by its public page and the listing
+      queryClient.invalidateQueries({ queryKey: ['reviewer'] });
     },
   });
 };

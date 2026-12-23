@@ -32,7 +32,7 @@ export const toReviewerAPI = (
   pricePerHour: reviewer.pricePerHour,
   status: reviewer.status,
   totalMissions: reviewer.totalMissions,
-  averageRating: reviewer.averageRating,
+  averageRating: Math.round(reviewer.averageRating * 10) / 10,
   reviewCount: reviewer.reviewCount,
   socialLinks: reviewer.socialLinks,
   isHidden: reviewer.isHidden,
@@ -302,7 +302,11 @@ export const incrementMissionCount = async (
   );
 };
 
-/** Adds a rating to the profile's average, in one atomic update. */
+/**
+ * Adds a rating to the profile's average, in one atomic update. The stored
+ * average is not rounded: the next one is computed from it, so a rounding
+ * would be repeated until new ratings no longer move the average.
+ */
 export const addRating = async (
   reviewerId: ObjectId,
   rating: number
@@ -313,19 +317,11 @@ export const addRating = async (
     {
       $set: {
         averageRating: {
-          $round: [
+          $divide: [
             {
-              $divide: [
-                {
-                  $add: [
-                    { $multiply: ['$averageRating', '$reviewCount'] },
-                    rating,
-                  ],
-                },
-                { $add: ['$reviewCount', 1] },
-              ],
+              $add: [{ $multiply: ['$averageRating', '$reviewCount'] }, rating],
             },
-            1,
+            { $add: ['$reviewCount', 1] },
           ],
         },
         reviewCount: { $add: ['$reviewCount', 1] },

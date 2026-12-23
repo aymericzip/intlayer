@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { ObjectId } from 'mongodb';
+import { updateReviewerBodySchema } from '#/types/reviewer';
 import { parseObjectId, toReviewerAPI } from './reviewers';
 import type { ReviewerDocument } from './types';
 
@@ -35,6 +36,27 @@ describe('toReviewerAPI', () => {
 
     expect(reviewer.id).toBe('64b7f0c2a1b2c3d4e5f60718');
     expect(reviewer.updatedAt).toBe('2026-01-02T00:00:00.000Z');
+  });
+});
+
+describe('average rating', () => {
+  it('shows one decimal of the exact stored average', () => {
+    const reviewer = toReviewerAPI({
+      ...createReviewer(),
+      averageRating: 104 / 21,
+    });
+
+    expect(reviewer.averageRating).toBe(5);
+  });
+});
+
+describe('updateReviewerBodySchema', () => {
+  const parseLink = (portfolio: string): boolean =>
+    updateReviewerBodySchema.safeParse({ socialLinks: { portfolio } }).success;
+
+  it('only accepts web addresses as social links', () => {
+    expect(parseLink('https://example.com/ada')).toBe(true);
+    expect(parseLink('javascript:alert(1)')).toBe(false);
   });
 });
 
