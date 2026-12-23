@@ -260,19 +260,17 @@ const createIntlayerToVueI18nPlugin = ({
           typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
       }
 
-      if (
-        transformedOptions.zero &&
-        transformedOptions.one &&
-        transformedOptions.other
-      ) {
-        return `${transformedOptions.zero} | ${transformedOptions.one} | ${transformedOptions.other}`;
-      }
+      // An exact `=N` case wins over the CLDR category, as in ICU
+      const zero = transformedOptions['=0'] ?? transformedOptions.zero;
+      const one = transformedOptions['=1'] ?? transformedOptions.one;
+      const { other } = transformedOptions;
 
-      if (transformedOptions.one && transformedOptions.other) {
-        return `${transformedOptions.one} | ${transformedOptions.other}`;
-      }
+      // vue-i18n choices are positional: `zero | one | other`
+      if (zero && other) return `${zero} | ${one || other} | ${other}`;
 
-      return transformedOptions.other || Object.values(transformedOptions)[0];
+      if (one && other) return `${one} | ${other}`;
+
+      return other || Object.values(transformedOptions)[0];
     }
 
     if (node.nodeType === NodeTypes.ENUMERATION) {

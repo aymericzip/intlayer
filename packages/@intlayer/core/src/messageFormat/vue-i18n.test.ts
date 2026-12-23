@@ -86,6 +86,28 @@ describe('vue-i18n', () => {
       ).toEqual('car | cars');
     });
 
+    it('should keep the exact `=N` cases of an ICU plural', () => {
+      expect(
+        intlayerToVueI18nFormatter(
+          plural({
+            '=0': 'No items',
+            one: '{{count}} item',
+            other: '{{count}} items',
+          })
+        )
+      ).toEqual('No items | {count} item | {count} items');
+
+      expect(
+        intlayerToVueI18nFormatter(
+          plural({ '=0': 'none', '=1': 'single', one: 'one', other: 'many' })
+        )
+      ).toEqual('none | single | many');
+
+      expect(
+        intlayerToVueI18nFormatter(plural({ '=0': 'none', other: 'many' }))
+      ).toEqual('none | many | many');
+    });
+
     it('should transform plural (3 CLDR choices)', () => {
       expect(
         intlayerToVueI18nFormatter(
