@@ -10,7 +10,7 @@ import {
   push,
   pushConfig,
 } from '@intlayer/cli';
-import { listProjects } from '@intlayer/engine/cli';
+import { type ListGitFilesOptions, listProjects } from '@intlayer/engine/cli';
 import { scanWebsite } from '@intlayer/engine/scan';
 import { ALL_LOCALES } from '@intlayer/types/allLocales';
 import { z } from 'zod/mini';
@@ -33,7 +33,7 @@ const configOptionsSchema = z
       override: z
         .optional(
           z.object({
-            editor: z.optional(
+            auth: z.optional(
               z.object({
                 clientId: z.optional(z.string()).register(z.globalRegistry, {
                   description: 'Intlayer Studio client ID',
@@ -43,6 +43,10 @@ const configOptionsSchema = z
                   .register(z.globalRegistry, {
                     description: 'Intlayer Studio client secret',
                   }),
+              })
+            ),
+            studio: z.optional(
+              z.object({
                 backendURL: z.optional(z.string()).register(z.globalRegistry, {
                   description: 'Intlayer Studio backend URL',
                 }),
@@ -84,6 +88,34 @@ const configOptionsSchema = z
     description:
       'Configuration options. Required when running remotely or when no intlayer config file is present',
   });
+
+const gitOptionsSchema = z
+  .optional(
+    z.object({
+      gitDiff: z.optional(z.boolean()),
+      gitDiffBase: z.optional(z.string()),
+      gitDiffCurrent: z.optional(z.string()),
+      uncommitted: z.optional(z.boolean()),
+      unpushed: z.optional(z.boolean()),
+      untracked: z.optional(z.boolean()),
+    })
+  )
+  .register(z.globalRegistry, { description: 'Git options' });
+
+/** Git filter of a tool call, in the shape the commands expect. */
+export const toListGitFilesOptions = (
+  gitOptions: z.output<typeof gitOptionsSchema>
+): ListGitFilesOptions | undefined => {
+  if (!gitOptions) return undefined;
+
+  const modes = ['gitDiff', 'uncommitted', 'unpushed', 'untracked'] as const;
+
+  return {
+    mode: modes.filter((mode) => gitOptions[mode]),
+    baseRef: gitOptions.gitDiffBase,
+    currentRef: gitOptions.gitDiffCurrent,
+  };
+};
 
 /**
  * Result of a command calling Intlayer Studio, with its warnings.
@@ -131,16 +163,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
           ],
         };
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'An unknown error occurred';
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Initialization failed: ${errorMessage}`,
-            },
-          ],
-        };
+        return fail('Initialization', error);
       }
     }
   );
@@ -174,16 +197,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
           ],
         };
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'An unknown error occurred';
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Build failed: ${errorMessage}`,
-            },
-          ],
-        };
+        return fail('Build', error);
       }
     }
   );
@@ -218,18 +232,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
         pathFilter: z
           .optional(z.union([z.string(), z.array(z.string())]))
           .register(z.globalRegistry, { description: 'Path filter' }),
-        gitOptions: z
-          .optional(
-            z.object({
-              gitDiff: z.optional(z.boolean()),
-              gitDiffBase: z.optional(z.string()),
-              gitDiffCurrent: z.optional(z.string()),
-              uncommitted: z.optional(z.boolean()),
-              unpushed: z.optional(z.boolean()),
-              untracked: z.optional(z.boolean()),
-            })
-          )
-          .register(z.globalRegistry, { description: 'Git options' }),
+        gitOptions: gitOptionsSchema,
         aiOptions: z
           .optional(
             z.object({
@@ -250,22 +253,10 @@ export const loadCLITools: LoadCLITools = async (server) => {
     },
     async (props) => {
       try {
-        const { gitOptions, ...rest } = props;
-        const fillOptions: any = { ...rest, gitOptions: undefined };
-
-        if (gitOptions) {
-          const { gitDiff, uncommitted, unpushed, untracked, ...restGit } =
-            gitOptions;
-          const mode = [];
-          if (gitDiff) mode.push('gitDiff');
-          if (uncommitted) mode.push('uncommitted');
-          if (unpushed) mode.push('unpushed');
-          if (untracked) mode.push('untracked');
-
-          fillOptions.gitOptions = { ...restGit, mode };
-        }
-
-        const fillResult = await fill(fillOptions);
+        const fillResult = await fill({
+          ...props,
+          gitOptions: toListGitFilesOptions(props.gitOptions),
+        });
 
         if (fillResult.status !== 'completed') {
           return {
@@ -294,16 +285,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
           isError: failedCount > 0,
         };
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'An unknown error occurred';
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Fill failed: ${errorMessage}`,
-            },
-          ],
-        };
+        return fail('Fill', error);
       }
     }
   );
@@ -329,18 +311,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
           .register(z.globalRegistry, {
             description: 'List of dictionaries to push',
           }),
-        gitOptions: z
-          .optional(
-            z.object({
-              gitDiff: z.optional(z.boolean()),
-              gitDiffBase: z.optional(z.string()),
-              gitDiffCurrent: z.optional(z.string()),
-              uncommitted: z.optional(z.boolean()),
-              unpushed: z.optional(z.boolean()),
-              untracked: z.optional(z.boolean()),
-            })
-          )
-          .register(z.globalRegistry, { description: 'Git options' }),
+        gitOptions: gitOptionsSchema,
         configOptions: configOptionsSchema,
       },
       annotations: {
@@ -349,45 +320,21 @@ export const loadCLITools: LoadCLITools = async (server) => {
     },
     async (props) => {
       try {
-        const { gitOptions, ...rest } = props;
-        const pushOptions: any = { ...rest, gitOptions: undefined };
-
-        if (gitOptions) {
-          const { gitDiff, uncommitted, unpushed, untracked, ...restGit } =
-            gitOptions;
-          const mode = [];
-          if (gitDiff) mode.push('gitDiff');
-          if (uncommitted) mode.push('uncommitted');
-          if (unpushed) mode.push('unpushed');
-          if (untracked) mode.push('untracked');
-
-          pushOptions.gitOptions = { ...restGit, mode };
-        }
-
         const warnings = await runStudioCommand(
           props.configOptions,
           (configOptions) =>
             push({
-              ...pushOptions,
+              ...props,
+              gitOptions: toListGitFilesOptions(props.gitOptions),
               // Without a choice, the command prompts in the terminal
-              keepLocaleDictionary: !pushOptions.deleteLocaleDictionary,
+              keepLocaleDictionary: !props.deleteLocaleDictionary,
               configOptions,
             })
         );
 
         return formatStudioCommandResult('Push', warnings);
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'An unknown error occurred';
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Push failed: ${errorMessage}`,
-            },
-          ],
-          isError: true,
-        };
+        return fail('Push', error);
       }
     }
   );
@@ -443,17 +390,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
 
         return formatStudioCommandResult('Pull', warnings);
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'An unknown error occurred';
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Pull failed: ${errorMessage}`,
-            },
-          ],
-          isError: true,
-        };
+        return fail('Pull', error);
       }
     }
   );
@@ -492,16 +429,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
           ],
         };
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'An unknown error occurred';
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Content list failed: ${errorMessage}`,
-            },
-          ],
-        };
+        return fail('Content list', error);
       }
     }
   );
@@ -533,16 +461,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
           ],
         };
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'An unknown error occurred';
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Content test failed: ${errorMessage}`,
-            },
-          ],
-        };
+        return fail('Content test', error);
       }
     }
   );
@@ -585,16 +504,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
           ],
         };
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'An unknown error occurred';
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Extract failed: ${errorMessage}`,
-            },
-          ],
-        };
+        return fail('Extract', error);
       }
     }
   );
@@ -631,16 +541,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
           ],
         };
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'An unknown error occurred';
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Scan failed: ${errorMessage}`,
-            },
-          ],
-        };
+        return fail('Scan', error);
       }
     }
   );
@@ -703,16 +604,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
           ],
         };
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'An unknown error occurred';
-        return {
-          content: [
-            {
-              type: 'text',
-              text: `Projects list failed: ${errorMessage}`,
-            },
-          ],
-        };
+        return fail('Projects list', error);
       }
     }
   );

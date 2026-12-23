@@ -54,24 +54,26 @@ export const runStudioCommand = async (
   const options: GetConfigurationOptions = { ...configOptions, logFunctions };
   const previousExitCode = process.exitCode;
 
-  await commandLogs.run(logs, async () => {
-    const isSignedIn = await checkCMSAuth(
-      getConfiguration(options),
-      false,
-      false
-    );
-
-    if (!isSignedIn) {
-      throw new Error(
-        `Not signed in to Intlayer Studio, call intlayer-login first. ${logs.errors.join(' ')}`
+  try {
+    await commandLogs.run(logs, async () => {
+      const isSignedIn = await checkCMSAuth(
+        getConfiguration(options),
+        false,
+        false
       );
-    }
 
-    await command(options);
-  });
+      if (!isSignedIn) {
+        throw new Error(
+          `Not signed in to Intlayer Studio, call intlayer-login first. ${logs.errors.join(' ')}`
+        );
+      }
 
-  // Set by the commands for the shell: it would fail the server on exit
-  process.exitCode = previousExitCode;
+      await command(options);
+    });
+  } finally {
+    // Set by the commands for the shell: it would fail the server on exit
+    process.exitCode = previousExitCode;
+  }
 
   if (logs.errors.length > 0) throw new Error(logs.errors.join('\n'));
 
