@@ -310,7 +310,6 @@ const I18nBenchmarkRenderer = (props: {
 }) => (
   <I18nBenchmark
     initialFramework={props.framework}
-    hideTitle
     packages={props.packages
       ?.split(',')
       .map((packageName) => packageName.trim())}

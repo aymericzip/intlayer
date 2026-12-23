@@ -1,18 +1,19 @@
-import FluentVueLogo from './logo/fluent-vue.png';
-import FormatJSLogo from './logo/format-js.svg';
-import GTLogo from './logo/general-translation.svg';
-import I18nextLogo from './logo/i18next.svg';
-import LingoDevLogo from './logo/lingo.dev.png';
-import LinguiLogo from './logo/lingui.svg';
-import NextInternationalLogo from './logo/next-international.png';
-import NextIntlLogo from './logo/next-intl.svg';
-import NextTranslateLogo from './logo/next-translate.svg';
-import ParaglideJSLogo from './logo/paragrlidejs.png';
-import SolidPrimitivesI18nLogo from './logo/solid-primitive.png';
-import SvelteI18nLogo from './logo/svelte-i18n.png';
-import TolgeeLogo from './logo/tolgee.svg';
-import VueI18nLogo from './logo/vue-i18n.png';
-import WuchaleLogo from './logo/wuchale.png';
+import FluentVueLogo from './logo/fluent-vue.webp';
+import FormatJSLogo from './logo/format-js.webp';
+import GTLogo from './logo/general-translation.webp';
+import I18nextLogo from './logo/i18next.webp';
+import LingoDevLogo from './logo/lingo-dev.webp';
+import LinguiLogo from './logo/lingui.webp';
+import NextInternationalLogo from './logo/next-international.webp';
+import NextIntlLogo from './logo/next-intl.webp';
+import NextTranslateLogo from './logo/next-translate.webp';
+import ParaglideJSLogo from './logo/paraglide.webp';
+import SolidPrimitivesI18nLogo from './logo/solid-primitives.webp';
+import SvelteI18nLogo from './logo/svelte-i18n.webp';
+import TolgeeLogo from './logo/tolgee.webp';
+import VueI18nLogo from './logo/vue-i18n.webp';
+import WuchaleLogo from './logo/wuchale.webp';
+
 /** Frameworks covered by the benchmark reports. */
 export type FrameworkKey =
   | 'nextjs'
@@ -136,6 +137,10 @@ export type LibInfo = {
   version: string | null;
 };
 
+/** Main Intlayer package of a framework, whose scores head the benchmark. */
+export const isMainIntlayerLib = (id: string): boolean =>
+  id === 'intlayer' || id === 'next-intlayer';
+
 export const isIntlayerLib = (id: string): boolean =>
   id.includes('intlayer') || id.startsWith('@intlayer/');
 
@@ -186,7 +191,10 @@ export const getLibColor = (libId: string, isDarkMode: boolean): string => {
   return LIB_COLORS[libId] ?? DEFAULT_LIB_COLOR;
 };
 
-/** Logo URL per library id; Intlayer packages resolve to the site logo. */
+/**
+ * Square icon per library id (96px, own background). Intlayer packages are
+ * drawn by `LibLogo` instead.
+ */
 const LIB_LOGOS: Record<string, string> = {
   'next-intl': NextIntlLogo,
   'use-intl': NextIntlLogo,
@@ -212,7 +220,5 @@ const LIB_LOGOS: Record<string, string> = {
   'primitives-i18n': SolidPrimitivesI18nLogo,
 };
 
-const INTLAYER_LOGO_URL = '/logo.svg';
-
 export const getLibLogoUrl = (libId: string): string | undefined =>
-  isIntlayerLib(libId) ? INTLAYER_LOGO_URL : LIB_LOGOS[libId];
+  LIB_LOGOS[libId];

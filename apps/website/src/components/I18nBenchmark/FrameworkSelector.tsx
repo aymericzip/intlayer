@@ -28,7 +28,10 @@ export const FrameworkSelector: FC<FrameworkSelectorProps> = ({
         value: framework,
         content: (
           <span className="flex items-center justify-center gap-1.5 px-1">
-            <TechLogo name={FRAMEWORK_LOGOS[framework]} className="size-3.5" />
+            <TechLogo
+              name={FRAMEWORK_LOGOS[framework]}
+              className="size-3.5 max-sm:hidden"
+            />
             {labels[framework]}
           </span>
         ),

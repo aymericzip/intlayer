@@ -3,14 +3,15 @@ import { BENCHMARK_METRICS, type MetricId } from './benchmarkMetrics';
 import {
   buildChartData,
   buildLibraries,
+  buildLibraryRows,
   buildVersionChartData,
-  buildVersionedLibraries,
   compareVersions,
   getDisplayName,
+  getMetricValue,
+  getRowsMaximum,
   resolveCategoryData,
 } from './benchmarkUtils';
 import type {
-  BenchmarkHistoryIndex,
   BenchmarkSummary,
   LibraryRelease,
   LibraryTimeline,
@@ -62,41 +63,36 @@ const summary: BenchmarkSummary = {
 
 const baseOptions = {
   summary,
-  libraries: buildLibraries(summary, 'Base App'),
-  activeLibs: {},
+  libraries: buildLibraries(summary),
   category: 'static' as const,
   isDarkMode: false,
 };
 
 describe('getDisplayName', () => {
   it('maps ids to readable names', () => {
-    expect(getDisplayName('base', 'Base App')).toBe('Base App');
-    expect(getDisplayName('intlayer-app-tanstack', 'Base App')).toBe(
-      'Intlayer'
-    );
-    expect(getDisplayName('intlayer-compat-next-intl', 'Base App')).toBe(
+    expect(getDisplayName('intlayer-app-tanstack')).toBe('Intlayer');
+    expect(getDisplayName('intlayer-compat-next-intl')).toBe(
       '@intlayer/next-intl'
     );
-    expect(getDisplayName('next-intl', 'Base App')).toBe('next-intl');
+    expect(getDisplayName('next-intl')).toBe('next-intl');
   });
 });
 
 describe('buildLibraries', () => {
-  it('sorts libraries by popularity and reads versions', () => {
-    expect(buildLibraries(summary, 'Base App')).toEqual([
-      { id: 'base', name: 'Base App', version: null },
+  it('leaves out the baseline, sorts by popularity and reads versions', () => {
+    expect(buildLibraries(summary)).toEqual([
       { id: 'intlayer', name: 'Intlayer', version: '9.0.0' },
       { id: 'react-i18next', name: 'react-i18next', version: '15.0.0' },
     ]);
   });
-  it('keeps only the listed packages and the baseline', () => {
+  it('keeps only the listed packages', () => {
     expect(
-      buildLibraries(summary, 'Base App', ['react-i18next']).map(({ id }) => id)
-    ).toEqual(['base', 'react-i18next']);
+      buildLibraries(summary, ['react-i18next']).map(({ id }) => id)
+    ).toEqual(['react-i18next']);
   });
 
   it('keeps every library when the package list is empty', () => {
-    expect(buildLibraries(summary, 'Base App', [])).toHaveLength(3);
+    expect(buildLibraries(summary, [])).toHaveLength(2);
   });
 });
 
@@ -123,10 +119,7 @@ describe('buildChartData', () => {
         min,
         max,
       }))
-    ).toEqual([
-      { libId: 'intlayer', value: 3.3, min: 3.3, max: 3.3 },
-      { libId: 'base', value: 8, min: 6.5, max: 12 },
-    ]);
+    ).toEqual([{ libId: 'intlayer', value: 3.3, min: 3.3, max: 3.3 }]);
   });
 
   it('reports hydration time', () => {
@@ -136,7 +129,6 @@ describe('buildChartData', () => {
     });
 
     expect(chartData.map(({ libId, min, max }) => [libId, min, max])).toEqual([
-      ['base', 4, 4],
       ['intlayer', 2, 9],
     ]);
   });
@@ -149,16 +141,6 @@ describe('buildChartData', () => {
 
     expect(chartData).toHaveLength(1);
     expect(chartData[0]).toMatchObject({ libId: 'intlayer', value: 2 });
-  });
-
-  it('hides libraries toggled off', () => {
-    const chartData = buildChartData({
-      ...baseOptions,
-      activeLibs: { base: false },
-      metric: getMetric('reactivity'),
-    });
-
-    expect(chartData.map(({ libId }) => libId)).toEqual(['intlayer']);
   });
 });
 
@@ -177,53 +159,6 @@ describe('compareVersions', () => {
     expect(compareVersions('9.9.7', '9.9.7')).toBe(0);
   });
 });
-
-const historyIndex: BenchmarkHistoryIndex = {
-  libs: {
-    'next-i18next': {
-      package: 'next-i18next',
-      versions: [
-        {
-          version: '15.0.0',
-          path: 'next-i18next/15.0.0.json',
-          updatedAt: '2026-11-01T00:00:00.000Z',
-          frameworks: { nextjs: ['static'] },
-        },
-        {
-          version: '16.3.0',
-          path: 'next-i18next/16.3.0.json',
-          updatedAt: '2026-12-01T00:00:00.000Z',
-          frameworks: { nextjs: ['static', 'dynamic'] },
-        },
-      ],
-      timelines: {
-        nextjs: {
-          latest: 'next-i18next/timeline/nextjs.latest.json',
-          all: 'next-i18next/timeline/nextjs.json',
-          versions: 2,
-        },
-      },
-    },
-    'vue-i18n': {
-      package: 'vue-i18n',
-      versions: [
-        {
-          version: '11.0.0',
-          path: 'vue-i18n/11.0.0.json',
-          updatedAt: '2026-12-01T00:00:00.000Z',
-          frameworks: { 'vite-vue': ['static'] },
-        },
-      ],
-      timelines: {
-        'vite-vue': {
-          latest: 'vue-i18n/timeline/vite-vue.latest.json',
-          all: 'vue-i18n/timeline/vite-vue.json',
-          versions: 1,
-        },
-      },
-    },
-  },
-};
 
 const release = (
   version: string,
@@ -245,21 +180,10 @@ const timelineOf = (...versions: LibraryRelease[]): LibraryTimeline => ({
 });
 
 describe('version history', () => {
-  it('keeps only libraries with a timeline on the framework, with their newest release', () => {
-    expect(buildVersionedLibraries(historyIndex, 'nextjs', 'Base')).toEqual([
-      { id: 'next-i18next', name: 'next-i18next', version: '16.3.0' },
-    ]);
-    expect(
-      buildVersionedLibraries(historyIndex, 'nextjs', 'Base', ['next-intl'])
-    ).toEqual([]);
-    expect(buildVersionedLibraries(undefined, 'nextjs', 'Base')).toEqual([]);
-  });
-
-  it('charts one row per active release, oldest first', () => {
+  it('charts one item per release, oldest first', () => {
     const items = buildVersionChartData({
       metric: getMetric('lib-size'),
       timeline: timelineOf(release('16.3.0', 4096), release('15.0.0', 2048)),
-      activeVersions: {},
       category: 'static',
       isDarkMode: false,
     });
@@ -270,7 +194,7 @@ describe('version history', () => {
     ]);
   });
 
-  it('skips toggled-off releases and releases without the metric', () => {
+  it('skips releases without the metric', () => {
     const items = buildVersionChartData({
       metric: getMetric('reactivity'),
       timeline: timelineOf(
@@ -278,12 +202,11 @@ describe('version history', () => {
         release('15.0.0', 2048),
         release('14.0.0', 1024, 20)
       ),
-      activeVersions: { '14.0.0': false },
       category: 'dynamic',
       isDarkMode: false,
     });
 
-    expect(items.map(({ version }) => version)).toEqual(['16.3.0']);
+    expect(items.map(({ version }) => version)).toEqual(['14.0.0', '16.3.0']);
   });
 
   it('charts nothing before the timeline loads', () => {
@@ -291,10 +214,86 @@ describe('version history', () => {
       buildVersionChartData({
         metric: getMetric('lib-size'),
         timeline: undefined,
-        activeVersions: {},
         category: 'static',
         isDarkMode: false,
       })
     ).toEqual([]);
+  });
+});
+
+describe('getMetricValue', () => {
+  it('reads one library, baseline included', () => {
+    expect(
+      getMetricValue(getMetric('hydration'), summary, 'base', 'static')
+    ).toBe(4);
+    expect(
+      getMetricValue(getMetric('lib-size'), summary, 'react-i18next', 'static')
+    ).toBeNull();
+    expect(
+      getMetricValue(getMetric('lib-size'), undefined, 'intlayer', 'static')
+    ).toBeNull();
+  });
+});
+
+describe('buildLibraryRows', () => {
+  const rowSummary: BenchmarkSummary = {
+    libs: {
+      'next-intlayer': release('9.0.0', 4096),
+      'next-i18next': release('16.3.0', 8192),
+      'next-intl': release('4.0.0', 2048),
+      wuchale: { global: { version: '1.0.0' }, static: {} },
+    },
+  };
+  const rowOptions = {
+    metric: getMetric('lib-size'),
+    summary: rowSummary,
+    libraries: buildLibraries(rowSummary),
+    hiddenLibraryIds: new Set<string>(),
+    category: 'static' as const,
+    isDarkMode: false,
+  };
+
+  it('orders by value, then unmeasured, then unchecked libraries', () => {
+    const rows = buildLibraryRows({
+      ...rowOptions,
+      hiddenLibraryIds: new Set(['next-intl']),
+    });
+
+    expect(rows.map(({ library }) => library.id)).toEqual([
+      'next-intlayer',
+      'next-i18next',
+      'wuchale',
+      'next-intl',
+    ]);
+    expect(rows.at(-1)?.isVisible).toBe(false);
+  });
+
+  it('scales on the visible libraries only', () => {
+    expect(getRowsMaximum(buildLibraryRows(rowOptions))).toBe(8);
+    expect(
+      getRowsMaximum(
+        buildLibraryRows({
+          ...rowOptions,
+          hiddenLibraryIds: new Set(['next-i18next']),
+        })
+      )
+    ).toBe(4);
+    expect(getRowsMaximum([])).toBe(0);
+  });
+
+  it('lists the older releases, without the current one', () => {
+    const rows = buildLibraryRows({
+      ...rowOptions,
+      timelines: {
+        'next-i18next': timelineOf(
+          release('16.3.0', 8192),
+          release('15.0.0', 10240)
+        ),
+      },
+    });
+    const row = rows.find(({ library }) => library.id === 'next-i18next');
+
+    expect(row?.previous.map(({ version }) => version)).toEqual(['15.0.0']);
+    expect(getRowsMaximum(rows)).toBe(10);
   });
 });

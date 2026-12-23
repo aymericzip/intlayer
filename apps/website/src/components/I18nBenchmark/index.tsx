@@ -1,59 +1,49 @@
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
 import { H2 } from '@intlayer/design-system/headers';
-import { CodeBlock } from '@intlayer/design-system/ide';
+import { Checkbox } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
 import {
   External_Github_i18n_benchmark,
   Website_Benchmark_Path,
 } from '@intlayer/design-system/routes';
 import { buildDatasetJsonLd } from '@intlayer/design-system/structured-data';
-import { SwitchSelector } from '@intlayer/design-system/switch-selector';
-import { cn } from '@intlayer/design-system/utils';
 import { useQuery } from '@tanstack/react-query';
-import { AnimatePresence, m } from 'framer-motion';
-import { ChevronRight } from 'lucide-react';
-import { type FC, type ReactNode, useMemo, useState } from 'react';
-import { useIntlayer } from 'react-intlayer';
+import { type FC, type ReactNode, useId, useMemo, useState } from 'react';
+import { useIntlayer, useLocale } from 'react-intlayer';
 import { JsonLd } from '~/components/JsonLd';
 import { Link } from '~/components/Link/Link';
 import { useTheme } from '~/providers/ThemeProvider';
-import { AdaptiveSwitchSelector } from './AdaptiveSwitchSelector';
 import {
   BENCHMARK_CATEGORIES,
   fetchBenchmarkData,
-  fetchBenchmarkHistoryIndex,
-  fetchLibraryTimeline,
   getBenchmarkHistoryUrl,
   getBenchmarkReportUrl,
 } from './benchmarkData';
-import { BENCHMARK_METRICS, type MetricId } from './benchmarkMetrics';
+import {
+  BENCHMARK_METRICS,
+  type MetricDefinition,
+  type MetricId,
+} from './benchmarkMetrics';
 import { BenchmarkTable } from './BenchmarkTable';
 import {
-  buildChartData,
+  BASE_LIBRARY_ID,
   buildLibraries,
-  buildVersionChartData,
-  buildVersionedLibraries,
+  buildLibraryRows,
+  getMetricValue,
 } from './benchmarkUtils';
-import { ChartComponent } from './ChartComponent';
-import type { BenchmarkCategory, FrameworkKey } from './constants';
+import {
+  type BenchmarkCategory,
+  type FrameworkKey,
+  isMainIntlayerLib,
+} from './constants';
 import { FrameworkSelector } from './FrameworkSelector';
-import { LibCard } from './LibCard';
+import { LibraryChart, type LibraryChartLayout } from './LibraryChart';
+import { type MetricTab, MetricTabs } from './MetricTabs';
+import { useLibraryTimelines } from './useLibraryTimelines';
 
 export type { FrameworkKey };
 
-type RenderMode = 'graph' | 'table' | 'json';
-
-/** Libraries side by side, or the releases of one library. */
-type CompareMode = 'libraries' | 'versions';
-
 const BENCHMARK_STALE_TIME_MS = 60 * 60 * 1000;
-
-/** Keys of invisible flex items keeping the last library row from stretching. */
-const LIB_GRID_FILLER_KEYS = Array.from(
-  { length: 6 },
-  (_, fillerIndex) => `filler-${fillerIndex}`
-);
 
 const getCategory = (
   isDynamicEnabled: boolean,
@@ -65,91 +55,90 @@ const getCategory = (
   return 'static';
 };
 
-type CategoryToggleProps = {
-  label: ReactNode;
-  description: ReactNode;
-  value: boolean;
-  onChange: (value: boolean) => void;
+type OptionButtonProps = {
+  label: string;
+  isOpen: boolean;
+  onToggle: (isOpen: boolean) => void;
 };
 
-const CategoryToggle: FC<CategoryToggleProps> = ({
+const OptionButton: FC<OptionButtonProps> = ({ label, isOpen, onToggle }) => (
+  <Button
+    type="button"
+    label={label}
+    variant={isOpen ? 'fade' : 'hoverable'}
+    color="text"
+    size="sm"
+    aria-pressed={isOpen}
+    onClick={() => onToggle(!isOpen)}
+  >
+    {label}
+  </Button>
+);
+
+type LoadingOptionProps = {
+  label: ReactNode;
+  description: ReactNode;
+  isEnabled: boolean;
+  onChange: (isEnabled: boolean) => void;
+};
+
+const LoadingOption: FC<LoadingOptionProps> = ({
   label,
   description,
-  value,
+  isEnabled,
   onChange,
-}) => (
-  <div className="flex items-start justify-between gap-4">
-    <div>
-      <p className="text-lg font-bold">{label}</p>
-      <p className="text-sm leading-snug text-muted-foreground">
-        {description}
-      </p>
-    </div>
-    <SwitchSelector size="sm" value={value} onChange={onChange} color="text" />
-  </div>
-);
+}) => {
+  const id = useId();
+
+  return (
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-2.5">
+      <Checkbox
+        id={id}
+        name={id}
+        size="sm"
+        checked={isEnabled}
+        onChange={(event) => onChange(event.target.checked)}
+        className="mt-0.5 shrink-0"
+      />
+      <span>
+        <span className="font-medium">{label}</span>
+        <span className="block text-xs text-muted-foreground">
+          {description}
+        </span>
+      </span>
+    </label>
+  );
+};
 
 type I18nBenchmarkProps = {
   /** Locks the benchmark to one framework and hides the framework selector. */
   initialFramework?: FrameworkKey;
-  vertical?: boolean;
-  /** Hides the loading strategy toggles and the render mode selector. */
-  hideControls?: boolean;
-  /** Hides the benchmark heading, e.g. when embedded under a doc section title. */
-  hideTitle?: boolean;
+  /**
+   * `columns` is the wide landing page section, with its heading. `rows` fits
+   * a doc column and adds the table and the loading strategies.
+   */
+  layout?: LibraryChartLayout;
   /** Library ids to show (e.g. `next-intl`); others are filtered out. All shown when omitted. */
   packages?: readonly string[];
 };
 
-const LibGrid: FC<{ children: ReactNode }> = ({ children }) => (
-  <div className="max-h-60 overflow-y-auto rounded-lg border">
-    <div className="flex flex-wrap">
-      {children}
-      {LIB_GRID_FILLER_KEYS.map((fillerKey) => (
-        <div
-          key={fillerKey}
-          className="m-0 h-0 flex-[1_1_10rem] border-0 p-0"
-          aria-hidden="true"
-        />
-      ))}
-    </div>
-  </div>
-);
-
-const LibGridCell: FC<{ children: ReactNode; isWide?: boolean }> = ({
-  children,
-  isWide = false,
-}) => (
-  <div
-    className={cn(
-      'min-w-max border-e border-b border-dashed border-border p-2',
-      isWide ? 'flex-[2_2_16rem]' : 'flex-[1_1_10rem]'
-    )}
-  >
-    {children}
-  </div>
-);
-
 export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
   initialFramework,
-  vertical = true,
-  hideControls = false,
-  hideTitle = false,
+  layout = 'rows',
   packages,
 }) => {
   const {
     title,
     description,
+    tagline,
     framework: frameworkLabel,
     metric: metricLabel,
-    seeBenchmark,
     readFullReport,
+    previousVersions,
+    showAllLibraries,
+    categoriesTitle,
     whatIsThisMetric,
-    whyItsImportant,
-    renderLabel,
-    renderGraph,
     renderTable,
-    renderJson,
     metrics: metricsContent,
     noData,
     errorLoadingData,
@@ -157,21 +146,13 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
     dynamicLoadingDesc,
     scopedNamespacing,
     scopedNamespacingDesc,
-    library,
-    value,
-    range,
-    version,
+    library: libraryLabel,
     baseApp,
     nextjs,
     tanstack,
     vite_vue,
     vite_solid,
     vite_svelte,
-    compareBy,
-    compareLibraries,
-    compareVersions,
-    allVersions,
-    latestVersionsOnly,
   } = useIntlayer('i18n-benchmark');
 
   const frameworkLabels = {
@@ -182,44 +163,36 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
     'vite-svelte': vite_svelte,
   } satisfies Record<FrameworkKey, ReactNode>;
 
+  const { locale } = useLocale();
   const { resolvedTheme } = useTheme();
   const isDarkMode = resolvedTheme === 'dark';
+  const isLandingSection = layout === 'columns';
 
   const [framework, setFramework] = useState<FrameworkKey>(
     initialFramework ?? 'nextjs'
   );
   const [selectedMetricId, setSelectedMetricId] =
-    useState<MetricId>('lib-size');
-  // Only explicit toggles are stored; a library missing here is active.
-  const [activeLibs, setActiveLibs] = useState<Record<string, boolean>>({});
+    useState<MetricId>('page-size');
+  const [hiddenLibraryIds, setHiddenLibraryIds] = useState<ReadonlySet<string>>(
+    new Set()
+  );
   const [isDynamicEnabled, setIsDynamicEnabled] = useState(false);
   const [isScopedEnabled, setIsScopedEnabled] = useState(false);
-  const [renderMode, setRenderMode] = useState<RenderMode>('graph');
-  const [compareMode, setCompareMode] = useState<CompareMode>('libraries');
-  const [versionLibId, setVersionLibId] = useState<string | null>(null);
-  // Only explicit toggles are stored; a release missing here is active.
-  const [showAllVersions, setShowAllVersions] = useState(false);
-  const [activeVersions, setActiveVersions] = useState<Record<string, boolean>>(
-    {}
-  );
+  const [showPreviousVersions, setShowPreviousVersions] = useState(false);
+  const [showTable, setShowTable] = useState(false);
+  const [showLoadingOptions, setShowLoadingOptions] = useState(false);
+  const [showExplanation, setShowExplanation] = useState(false);
 
   const category = getCategory(isDynamicEnabled, isScopedEnabled);
 
-  const summaryQuery = useQuery({
+  const {
+    data: summary,
+    isPending,
+    isError,
+  } = useQuery({
     queryKey: ['benchmarkData', framework, category],
     queryFn: () => fetchBenchmarkData(framework, category),
     staleTime: BENCHMARK_STALE_TIME_MS,
-  });
-  const summary = summaryQuery.data;
-
-  // Small file; read up front so the version switch only shows when a
-  // library of this framework has measured releases.
-  const historyIndexQuery = useQuery({
-    queryKey: ['benchmarkHistoryIndex'],
-    queryFn: fetchBenchmarkHistoryIndex,
-    staleTime: BENCHMARK_STALE_TIME_MS,
-    enabled: !hideControls,
-    retry: false,
   });
 
   const selectedMetric =
@@ -227,162 +200,95 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
     BENCHMARK_METRICS[0];
   const selectedMetricContent = metricsContent[selectedMetric.id];
 
-  // Dictionary nodes are rebuilt on every render: depend on `.value` only.
-  const baseAppLabel = baseApp.value;
   // Callers may pass a new array every render: depend on its content only.
   const packagesKey = packages?.join(',') ?? '';
-
   const libraries = useMemo(
-    () =>
-      buildLibraries(
-        summary,
-        baseAppLabel,
-        packagesKey.split(',').filter(Boolean)
-      ),
-    [summary, baseAppLabel, packagesKey]
+    () => buildLibraries(summary, packagesKey.split(',').filter(Boolean)),
+    [summary, packagesKey]
   );
 
-  const versionedLibraries = useMemo(
-    () =>
-      buildVersionedLibraries(
-        historyIndexQuery.data,
-        framework,
-        baseAppLabel,
-        packagesKey.split(',').filter(Boolean)
-      ),
-    [historyIndexQuery.data, framework, baseAppLabel, packagesKey]
-  );
-
-  const canCompareVersions = versionedLibraries.length > 0;
-  const isVersionMode = compareMode === 'versions' && canCompareVersions;
-
-  // Keep the picked library while it has releases on this framework.
-  const selectedVersionLibId =
-    versionedLibraries.find((libraryInfo) => libraryInfo.id === versionLibId)
-      ?.id ??
-    versionedLibraries[0]?.id ??
-    null;
-
-  // One request per library and framework: the latest releases by default,
-  // every release only on demand.
-  const timelineRef = selectedVersionLibId
-    ? historyIndexQuery.data?.libs[selectedVersionLibId]?.timelines?.[framework]
-    : undefined;
-  const timelinePath = showAllVersions ? timelineRef?.all : timelineRef?.latest;
-
-  const timelineQuery = useQuery({
-    queryKey: ['benchmarkTimeline', timelinePath],
-    queryFn: () => fetchLibraryTimeline(timelinePath ?? ''),
+  const { timelines, isError: isHistoryError } = useLibraryTimelines({
+    libraries,
+    framework,
+    isEnabled: showPreviousVersions,
     staleTime: BENCHMARK_STALE_TIME_MS,
-    enabled: isVersionMode && Boolean(timelinePath),
   });
-  const timeline = timelineQuery.data;
-  const hasOlderVersions =
-    (timelineRef?.versions ?? 0) > (timeline?.versions.length ?? 0);
 
-  const chartData = useMemo(
-    () =>
-      isVersionMode
-        ? buildVersionChartData({
-            metric: selectedMetric,
-            timeline,
-            activeVersions,
-            category,
-            isDarkMode,
-          })
-        : buildChartData({
-            metric: selectedMetric,
-            summary,
-            libraries,
-            activeLibs,
-            category,
-            isDarkMode,
-          }),
-    [
-      isVersionMode,
-      selectedMetric,
-      timeline,
-      activeVersions,
-      summary,
-      libraries,
-      activeLibs,
-      category,
-      isDarkMode,
-    ]
+  const numberFormat = useMemo(
+    () => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+    [locale]
   );
+  const formatNumber = (value: number): string => numberFormat.format(value);
 
-  const isLoading = isVersionMode
-    ? timelineQuery.isLoading
-    : summaryQuery.isLoading;
-  const isError = isVersionMode ? timelineQuery.isError : summaryQuery.isError;
+  const getValue = (metric: MetricDefinition, libId: string): number | null =>
+    getMetricValue(metric, summary, libId, category);
 
-  const toggleLib = (libId: string) =>
-    setActiveLibs((previousActiveLibs) => ({
-      ...previousActiveLibs,
-      [libId]: !(previousActiveLibs[libId] ?? true),
-    }));
+  const intlayerLibraryId = Object.keys(summary?.libs ?? {}).find(
+    isMainIntlayerLib
+  );
+  const metricTabs = BENCHMARK_METRICS.map((metric): MetricTab => ({
+    metric,
+    label: metricsContent[metric.id].shortLabel.value,
+    score: intlayerLibraryId ? getValue(metric, intlayerLibraryId) : null,
+  }));
 
-  const toggleVersion = (version: string) =>
-    setActiveVersions((previousActiveVersions) => ({
-      ...previousActiveVersions,
-      [version]: !(previousActiveVersions[version] ?? true),
-    }));
+  const rows = buildLibraryRows({
+    metric: selectedMetric,
+    summary,
+    libraries,
+    hiddenLibraryIds,
+    timelines,
+    category,
+    isDarkMode,
+  });
+  const hasHiddenLibraries = rows.some(({ isVisible }) => !isVisible);
+  const baseValue = getValue(selectedMetric, BASE_LIBRARY_ID);
 
-  const selectVersionLib = (libId: string) => {
-    setVersionLibId(libId);
-    setActiveVersions({});
-    setShowAllVersions(false);
-  };
+  const toggleLibrary = (libraryId: string) =>
+    setHiddenLibraryIds((previousIds) => {
+      const nextIds = new Set(previousIds);
+      if (!nextIds.delete(libraryId)) nextIds.add(libraryId);
+      return nextIds;
+    });
 
-  const renderChartContent = () => {
-    if (isLoading) return <Loader className="h-full min-h-40" />;
+  const renderContent = () => {
+    if (isPending) return <Loader className="min-h-88" />;
 
-    if (isError) {
+    if (isError || rows.length === 0) {
       return (
-        <div className="flex h-full items-center justify-center text-sm text-error">
-          {errorLoadingData}
-        </div>
+        <p className="flex min-h-88 items-center justify-center text-sm text-muted-foreground">
+          {isError ? errorLoadingData : noData}
+        </p>
       );
     }
 
-    if (chartData.length === 0) {
-      return (
-        <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-          {noData}
-        </div>
-      );
-    }
-
-    if (renderMode === 'table') {
+    if (showTable) {
       return (
         <BenchmarkTable
-          data={chartData}
-          unit={selectedMetric.unit}
-          headers={{
-            library: library.value,
-            value: value.value,
-            range: range.value,
-            version: version.value,
-          }}
+          libraries={rows
+            .filter(({ isVisible }) => isVisible)
+            .map(({ library }) => library)}
+          metrics={metricTabs}
+          getValue={getValue}
+          formatNumber={formatNumber}
+          libraryLabel={libraryLabel.value}
         />
       );
     }
 
-    if (renderMode === 'json') {
-      return (
-        <div className="size-full overflow-auto">
-          <CodeBlock lang="json" className="h-full text-xs">
-            {JSON.stringify(chartData, null, 2)}
-          </CodeBlock>
-        </div>
-      );
-    }
-
-    return <ChartComponent data={chartData} unit={selectedMetric.unit} />;
+    return (
+      <LibraryChart
+        rows={rows}
+        unit={selectedMetric.unit}
+        formatNumber={formatNumber}
+        onToggle={toggleLibrary}
+        layout={layout}
+      />
+    );
   };
 
   return (
-    <>
+    <div className="not-prose flex flex-col gap-5 text-text">
       <JsonLd
         jsonLd={buildDatasetJsonLd({
           name: `${title.value} (${frameworkLabels[framework].value})`,
@@ -408,261 +314,128 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
           })),
         })}
       />
-      <div
-        className={cn(
-          'flex flex-col gap-8',
-          vertical ? 'flex-col' : 'lg:flex-row'
-        )}
-      >
-        {/* Left sidebar */}
-        <div className="flex h-auto min-w-1/4 flex-col gap-10">
-          <div className="w-full shrink-0 space-y-6">
-            {!initialFramework && (
-              <div>
-                <p className="mb-4 text-base font-bold text-muted-foreground">
-                  {frameworkLabel}
-                </p>
-                <FrameworkSelector
-                  value={framework}
-                  onChange={setFramework}
-                  labels={frameworkLabels}
-                />
-              </div>
-            )}
 
-            <div>
-              <p className="mb-4 text-base font-bold text-muted-foreground">
-                {metricLabel}
-              </p>
-              <AdaptiveSwitchSelector<MetricId>
-                choices={BENCHMARK_METRICS.map((metric) => ({
-                  value: metric.id,
-                  content: metricsContent[metric.id].label.value,
-                }))}
-                value={selectedMetric.id}
-                onChange={setSelectedMetricId}
-              />
-            </div>
-
-            {!hideControls && canCompareVersions && (
-              <div>
-                <p className="mb-4 text-base font-bold text-muted-foreground">
-                  {compareBy}
-                </p>
-                <SwitchSelector<CompareMode>
-                  size="sm"
-                  choices={[
-                    { content: compareLibraries.value, value: 'libraries' },
-                    { content: compareVersions.value, value: 'versions' },
-                  ]}
-                  value={compareMode}
-                  onChange={setCompareMode}
-                  className="w-full"
-                  color="text"
-                />
-              </div>
-            )}
-
-            {!hideControls && (
-              <div className="space-y-4">
-                <CategoryToggle
-                  label={dynamicLoading}
-                  description={dynamicLoadingDesc}
-                  value={isDynamicEnabled}
-                  onChange={setIsDynamicEnabled}
-                />
-                <CategoryToggle
-                  label={scopedNamespacing}
-                  description={scopedNamespacingDesc}
-                  value={isScopedEnabled}
-                  onChange={setIsScopedEnabled}
-                />
-              </div>
-            )}
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          {isLandingSection && <H2>{title}</H2>}
+          <p className="text-sm text-muted-foreground">{tagline}</p>
         </div>
-
-        {/* Main content */}
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
-          <div className="flex flex-wrap justify-between gap-4 align-middle">
-            {!hideTitle && <H2>{title}</H2>}
-            {!vertical && (
-              <div className="mb-2 flex flex-wrap items-center justify-end gap-4 max-md:w-full">
-                <Link
-                  label={seeBenchmark.value}
-                  variant="button-outlined"
-                  color="text"
-                  size="md"
-                  roundedSize="sm"
-                  className="max-md:w-full"
-                  to={External_Github_i18n_benchmark}
-                >
-                  {seeBenchmark}
-                </Link>
-                <Link
-                  label={readFullReport.value}
-                  variant="button"
-                  color="text"
-                  size="md"
-                  roundedSize="sm"
-                  className="max-md:w-full"
-                  to={Website_Benchmark_Path}
-                >
-                  <span className="flex items-center gap-1">
-                    {readFullReport}
-                    <ChevronRight />
-                  </span>
-                </Link>
-              </div>
-            )}
-          </div>
-
-          <Container
-            padding="md"
-            roundedSize="2xl"
-            background="none"
-            border
-            borderColor="neutral"
-            className={cn(
-              'flex',
-              vertical ? 'flex-col' : 'flex-col md:flex-row'
-            )}
+        {!initialFramework && (
+          <fieldset
+            aria-label={frameworkLabel.value}
+            className="w-full min-w-0 md:w-md"
           >
-            <div className="min-w-0 flex-1">
-              <AnimatePresence mode="wait">
-                <m.div
-                  key={`${framework}-${selectedMetric.id}-${category}-${compareMode}-${selectedVersionLibId}`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.12 }}
-                  className="size-full"
-                >
-                  {renderChartContent()}
-                </m.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Insight panel */}
-            <div
-              className={cn(
-                'relative flex w-full flex-col gap-3 border-neutral/10 pt-10',
-                vertical
-                  ? 'md:w-full'
-                  : 'md:w-56 md:shrink-0 md:border-s md:ps-6'
-              )}
-            >
-              <AnimatePresence mode="wait">
-                <m.div
-                  key={selectedMetric.id}
-                  initial={{ opacity: 0, x: 10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  transition={{ duration: 0.18 }}
-                  className="flex h-full flex-col justify-between"
-                >
-                  <div className="flex flex-col gap-6">
-                    <div className="flex flex-col gap-2">
-                      <p className="text-lg font-bold">{whatIsThisMetric}</p>
-                      <p className="text-xs leading-relaxed text-neutral-500 dark:text-muted-foreground">
-                        {selectedMetricContent.whatIsIt}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <p className="text-lg font-bold">{whyItsImportant}</p>
-                      <p className="text-xs leading-relaxed text-neutral-500 dark:text-muted-foreground">
-                        {selectedMetricContent.whyItsImportant}
-                      </p>
-                    </div>
-                  </div>
-
-                  {!hideControls && (
-                    <div className="mt-6 flex flex-col gap-2 border-t border-neutral/20 pt-2 dark:border-neutral/10">
-                      <p className="text-sm font-semibold">{renderLabel}</p>
-                      <SwitchSelector<RenderMode>
-                        size="sm"
-                        choices={[
-                          { content: renderGraph.value, value: 'graph' },
-                          { content: renderTable.value, value: 'table' },
-                          { content: renderJson.value, value: 'json' },
-                        ]}
-                        value={renderMode}
-                        onChange={setRenderMode}
-                        className="w-full"
-                        color="text"
-                      />
-                    </div>
-                  )}
-                </m.div>
-              </AnimatePresence>
-            </div>
-          </Container>
-        </div>
+            <FrameworkSelector
+              value={framework}
+              onChange={setFramework}
+              labels={frameworkLabels}
+            />
+          </fieldset>
+        )}
       </div>
 
-      {/* Library selector: toggles libraries, or picks the one whose releases are compared */}
-      <LibGrid>
-        {(isVersionMode ? versionedLibraries : libraries).map(
-          (libraryInfo, index) => (
-            <LibGridCell key={libraryInfo.id} isWide={index < 2}>
-              <LibCard
-                lib={libraryInfo}
-                isActive={
-                  isVersionMode
-                    ? libraryInfo.id === selectedVersionLibId
-                    : (activeLibs[libraryInfo.id] ?? true)
-                }
-                onToggle={() =>
-                  isVersionMode
-                    ? selectVersionLib(libraryInfo.id)
-                    : toggleLib(libraryInfo.id)
-                }
-              />
-            </LibGridCell>
-          )
-        )}
-      </LibGrid>
+      <MetricTabs
+        tabs={metricTabs}
+        selectedMetricId={selectedMetric.id}
+        onSelect={setSelectedMetricId}
+        formatNumber={formatNumber}
+        label={metricLabel.value}
+        isLarge={isLandingSection}
+      />
 
-      {/* Release selector of the picked library */}
-      {isVersionMode && selectedVersionLibId && (
-        <LibGrid>
-          {timeline?.versions.map((release) => (
-            <LibGridCell key={release.version}>
-              <LibCard
-                lib={{
-                  id: selectedVersionLibId,
-                  name: `v${release.version}`,
-                  version: null,
-                }}
-                isActive={activeVersions[release.version] ?? true}
-                onToggle={() => toggleVersion(release.version)}
-              />
-            </LibGridCell>
-          ))}
-          {(hasOlderVersions || showAllVersions) && (
-            <LibGridCell>
-              <Button
-                label={
-                  showAllVersions
-                    ? latestVersionsOnly.value
-                    : allVersions({ count: timelineRef?.versions ?? 0 }).value
-                }
-                type="button"
-                color="text"
-                size="sm"
-                variant="hoverable"
-                onClick={() => setShowAllVersions(!showAllVersions)}
-                className="min-h-12 w-full"
-              >
-                {showAllVersions
-                  ? latestVersionsOnly
-                  : allVersions({ count: timelineRef?.versions ?? 0 })}
-              </Button>
-            </LibGridCell>
+      {showExplanation && (
+        <div className="flex max-w-3xl flex-col gap-1 text-sm text-muted-foreground">
+          <p>
+            <strong className="font-semibold text-text">
+              {selectedMetricContent.label}
+            </strong>{' '}
+            {selectedMetricContent.whatIsIt}
+          </p>
+          <p>{selectedMetricContent.whyItsImportant}</p>
+          {baseValue !== null && baseValue > 0 && (
+            <p>
+              {baseApp}: {formatNumber(baseValue)} {selectedMetric.unit}
+            </p>
           )}
-        </LibGrid>
+        </div>
       )}
-    </>
+
+      {showLoadingOptions && (
+        <div className="grid gap-3 text-sm sm:grid-cols-2">
+          <LoadingOption
+            label={dynamicLoading}
+            description={dynamicLoadingDesc}
+            isEnabled={isDynamicEnabled}
+            onChange={setIsDynamicEnabled}
+          />
+          <LoadingOption
+            label={scopedNamespacing}
+            description={scopedNamespacingDesc}
+            isEnabled={isScopedEnabled}
+            onChange={setIsScopedEnabled}
+          />
+        </div>
+      )}
+
+      {renderContent()}
+
+      {isHistoryError && (
+        <p className="text-sm text-error">{errorLoadingData}</p>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+        <div className="-ms-3 flex flex-wrap gap-1">
+          <OptionButton
+            label={previousVersions.value}
+            isOpen={showPreviousVersions && !showTable}
+            onToggle={(isOpen) => {
+              setShowPreviousVersions(isOpen);
+              setShowTable(false);
+            }}
+          />
+          {!isLandingSection && (
+            <>
+              <OptionButton
+                label={renderTable.value}
+                isOpen={showTable}
+                onToggle={setShowTable}
+              />
+              <OptionButton
+                label={categoriesTitle.value}
+                isOpen={showLoadingOptions}
+                onToggle={setShowLoadingOptions}
+              />
+            </>
+          )}
+          <OptionButton
+            label={whatIsThisMetric.value}
+            isOpen={showExplanation}
+            onToggle={setShowExplanation}
+          />
+          {hasHiddenLibraries && (
+            <Button
+              type="button"
+              label={showAllLibraries.value}
+              variant="hoverable"
+              color="text"
+              size="sm"
+              onClick={() => setHiddenLibraryIds(new Set())}
+            >
+              {showAllLibraries}
+            </Button>
+          )}
+        </div>
+        {isLandingSection && (
+          <Link
+            label={readFullReport.value}
+            to={Website_Benchmark_Path}
+            color="text"
+            className="text-sm"
+          >
+            {readFullReport}
+          </Link>
+        )}
+      </div>
+    </div>
   );
 };
