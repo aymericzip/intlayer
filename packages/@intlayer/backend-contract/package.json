@@ -85,6 +85,9 @@
       "organization": [
         "./dist/types/organization.d.ts"
       ],
+      "pageFlow": [
+        "./dist/types/pageFlow.d.ts"
+      ],
       "project": [
         "./dist/types/project.d.ts"
       ],
@@ -209,6 +212,11 @@
       "types": "./dist/types/organization.d.ts",
       "require": "./dist/cjs/organization.cjs",
       "import": "./dist/esm/organization.mjs"
+    },
+    "./pageFlow": {
+      "types": "./dist/types/pageFlow.d.ts",
+      "require": "./dist/cjs/pageFlow.cjs",
+      "import": "./dist/esm/pageFlow.mjs"
     },
     "./project": {
       "types": "./dist/types/project.d.ts",

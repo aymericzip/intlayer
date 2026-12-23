@@ -1,7 +1,5 @@
-import {
-  PAGE_FLOW_ENTRANCE,
-  type PageFlow,
-} from '@intlayer/backend-contract/analytics';
+import type { PageFlow } from '@intlayer/backend-contract/analytics';
+import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/pageFlow';
 
 /** Weighted fictional sessions illustrate localization, exploration and signup. */
 export const sampleJourneys = [

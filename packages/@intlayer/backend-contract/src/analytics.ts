@@ -18,6 +18,7 @@ import {
 import { type ResponseData, responseDataSchema } from './responseData';
 
 export * from './analyticsReport';
+export { PAGE_FLOW_ENTRANCE } from './pageFlow';
 
 /** Kind of analytics event sent by the SDK. */
 export const analyticsEventTypeSchema = z.enum([
@@ -128,12 +129,6 @@ export const liveVisitorFlowSchema = z.object({
   visitor: z.nullable(liveVisitorSchema),
   steps: z.array(liveVisitorFlowStepSchema),
 });
-
-/**
- * Pseudo-page a session starts from. Used as the flow's starting page, the
- * next step lists the landing pages.
- */
-export const PAGE_FLOW_ENTRANCE = '(entrance)';
 
 /** One page of a flow step; `url` is `null` for the "other pages" bucket. */
 export const pageFlowNodeSchema = z.object({

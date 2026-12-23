@@ -1,4 +1,4 @@
-import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/analytics';
+import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/pageFlow';
 import { m, useTransform } from 'framer-motion';
 import { type FC, lazy, Suspense, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
