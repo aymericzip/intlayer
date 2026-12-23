@@ -184,34 +184,6 @@ export const useGetDatabaseMigrations = (
   });
 };
 
-/** Versions of the tables in every environment of the project. */
-export const useGetDatabaseEnvironmentsOverview = (
-  options?: AppQueryOptions
-) => {
-  const databaseAPI = useDatabaseAPI();
-
-  return useAppQuery({
-    queryKey: useDatabaseQueryKey('environments'),
-    queryFn: ({ signal }) => databaseAPI.getEnvironmentsOverview({ signal }),
-    requireUser: true,
-    requireProject: true,
-    ...options,
-  });
-};
-
-/** Public token of the session environment. */
-export const useGetDatabasePublicToken = (options?: AppQueryOptions) => {
-  const databaseAPI = useDatabaseAPI();
-
-  return useAppQuery({
-    queryKey: useDatabaseQueryKey('publicToken'),
-    queryFn: ({ signal }) => databaseAPI.getPublicToken({ signal }),
-    requireUser: true,
-    requireProject: true,
-    ...options,
-  });
-};
-
 /** Background jobs of the session environment. */
 export const useGetDatabaseJobs = (
   filters: GetJobsParams = {},
@@ -447,17 +419,6 @@ export const useControlDatabaseMigration = () => {
     mutationKey: [DATABASE_QUERY_KEY, 'controlMigration'],
     mutationFn: (params: ControlMigrationParams) =>
       databaseAPI.controlMigration(params),
-    meta: invalidateDatabaseQueries,
-  });
-};
-
-/** Replaces the public token of the session environment. */
-export const useRotateDatabasePublicToken = () => {
-  const databaseAPI = useDatabaseAPI();
-
-  return useMutation({
-    mutationKey: [DATABASE_QUERY_KEY, 'rotatePublicToken'],
-    mutationFn: () => databaseAPI.rotatePublicToken(),
     meta: invalidateDatabaseQueries,
   });
 };

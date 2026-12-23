@@ -19,9 +19,6 @@ export type RecordVariantChain = DictionaryVariantChain;
 /** Name designating the base record. */
 export const DEFAULT_VARIANT = 'default';
 
-/** Prefix of the key of an object variant. */
-const OBJECT_VARIANT_KEY_PREFIX = 'sha256:';
-
 /**
  * Key identifying a variant in storage and URLs: the name of a named variant,
  * `sha256:<hex>` of the canonical JSON of an object variant. Two objects with
@@ -33,10 +30,6 @@ export const getVariantKey = async (
   variant: RecordVariantValue
 ): Promise<string> =>
   typeof variant === 'string' ? variant : hashCanonicalJson(variant);
-
-/** Whether a variant key designates an object variant. */
-export const isObjectVariantKey = (variantKey: string): boolean =>
-  variantKey.startsWith(OBJECT_VARIANT_KEY_PREFIX);
 
 /**
  * Turns a selector into the ordered list of variant keys to try, without

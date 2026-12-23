@@ -42,7 +42,7 @@ export type IntlayerFieldMetadata = TranslatableMetadata | ReferenceMetadata;
  *
  * @param value - Content of the `intlayer` metadata key.
  */
-export const isIntlayerFieldMetadata = (
+const isIntlayerFieldMetadata = (
   value: unknown
 ): value is IntlayerFieldMetadata => {
   if (typeof value !== 'object' || value === null) return false;

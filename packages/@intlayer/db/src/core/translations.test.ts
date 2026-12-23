@@ -3,7 +3,6 @@ import type { Locale } from '@intlayer/types/allLocales';
 import {
   type AutoFillTarget,
   applyTranslatableWrite,
-  canWriteAutoFillResult,
   type FieldTranslations,
   getLocaleFallbackChain,
   type LocalizedValue,
@@ -248,20 +247,5 @@ describe('applyTranslatableWrite', () => {
       sourceHash: 'hash:Bonjour',
       updatedAt: NOW,
     });
-  });
-});
-
-describe('canWriteAutoFillResult', () => {
-  it('drops a result when the source changed during the job', () => {
-    const translations = {
-      fr: { status: 'source', sourceHash: 'hash:Salut', updatedAt: NOW },
-    } as FieldTranslations;
-
-    expect(
-      canWriteAutoFillResult(translations, 'fr' as Locale, 'hash:Salut')
-    ).toBe(true);
-    expect(
-      canWriteAutoFillResult(translations, 'fr' as Locale, 'hash:Bonjour')
-    ).toBe(false);
   });
 });

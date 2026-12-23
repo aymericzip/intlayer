@@ -6,7 +6,6 @@ import {
   findProtectedVariantFields,
   getVariantKey,
   getVariantKeyChain,
-  isObjectVariantKey,
   mergeVariantData,
   pickVariantKey,
 } from './variants';
@@ -21,7 +20,7 @@ describe('getVariantKey', () => {
     const second = await getVariantKey({ plan: 2, tenant: 'school1' });
 
     expect(first).toBe(second);
-    expect(isObjectVariantKey(first)).toBe(true);
+    expect(first).toStartWith('sha256:');
     expect(await getVariantKey({ tenant: 'school2', plan: 2 })).not.toBe(first);
   });
 });

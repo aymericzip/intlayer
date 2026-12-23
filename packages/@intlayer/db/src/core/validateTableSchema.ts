@@ -20,7 +20,7 @@ export type ValidateTableSchemaOptions = {
 };
 
 /** Whether a field name is refused (§4.2): `_` prefix, `.` or `$`. */
-export const isForbiddenFieldName = (name: string): boolean =>
+const isForbiddenFieldName = (name: string): boolean =>
   name.startsWith('_') || name.includes('.') || name.includes('$');
 
 /** Builds an issue of the table being validated. */
@@ -159,7 +159,7 @@ const validateTranslatableField = (
  * @param analysis - Analyzed table schema.
  * @param localeCount - Number of locales of the project.
  */
-export const estimateBoundedRecordBytes = (
+const estimateBoundedRecordBytes = (
   analysis: TableSchemaAnalysis,
   localeCount: number
 ): number =>

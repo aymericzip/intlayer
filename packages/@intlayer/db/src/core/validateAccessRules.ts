@@ -10,7 +10,7 @@ import type { SchemaIssue, SchemaIssues } from './schemaIssues';
 import { normalizeTableIndex } from './tableDefinition';
 
 /** Table name of the issues of `database.auth`. */
-export const DATABASE_AUTH_ISSUE_TABLE = 'database.auth';
+const DATABASE_AUTH_ISSUE_TABLE = 'database.auth';
 
 /** Hosts whose keys sign the tokens of every customer of a provider. */
 const SHARED_JWKS_HOSTS = new Set(['www.googleapis.com', 'googleapis.com']);

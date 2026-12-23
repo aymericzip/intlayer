@@ -293,18 +293,3 @@ export const applyTranslatableWrite = (
 
   return { value, translations, sourceChanged, pendingLocales };
 };
-
-/**
- * Whether an Auto-fill result may still be written: the source must not have
- * changed since the job started (spec §7.5). Otherwise the result is dropped,
- * a newer job being already queued.
- *
- * @param translations - Current translation states of the field.
- * @param sourceLocale - Source locale of the record.
- * @param expectedSourceHash - Source hash read when the job started.
- */
-export const canWriteAutoFillResult = (
-  translations: FieldTranslations | undefined,
-  sourceLocale: Locale,
-  expectedSourceHash: string
-): boolean => translations?.[sourceLocale]?.sourceHash === expectedSourceHash;

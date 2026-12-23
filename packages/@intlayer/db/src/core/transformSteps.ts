@@ -26,9 +26,6 @@ export type TransformStep =
   | { type: 'mapEnum'; field: string; mapping: Record<string, string> }
   | { type: 'drop'; field: string };
 
-/** Type of a {@link TransformStep}. */
-export type TransformStepType = TransformStep['type'];
-
 /**
  * Builders of {@link TransformStep}s, used in migration files.
  *
@@ -113,9 +110,7 @@ export const transform = {
  * @param step - Step to invert.
  * @returns The inverse step, or `null` when information is lost.
  */
-export const invertTransformStep = (
-  step: TransformStep
-): TransformStep | null => {
+const invertTransformStep = (step: TransformStep): TransformStep | null => {
   switch (step.type) {
     case 'rename':
       return { type: 'rename', from: step.to, to: step.from };

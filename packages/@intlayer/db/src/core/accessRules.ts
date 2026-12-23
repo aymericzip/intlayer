@@ -110,25 +110,6 @@ const createOwnerCondition = (field: string, subject: string): FilterNode => ({
 });
 
 /**
- * Joins filters with `and`, skipping the empty ones.
- *
- * @param filters - Filters to join; `null` means "no condition".
- * @returns The joined filter, `null` when every filter is empty.
- */
-export const combineFilters = (
-  ...filters: (FilterNode | null)[]
-): FilterNode | null => {
-  const conditions = filters.filter(
-    (filter): filter is FilterNode => filter !== null
-  );
-
-  if (conditions.length === 0) return null;
-  if (conditions.length === 1) return conditions[0] ?? null;
-
-  return { type: 'and', conditions };
-};
-
-/**
  * Lists the fields a filter tree names, in order, duplicates included.
  *
  * @param filter - Parsed filter, `null` for none.
