@@ -325,8 +325,24 @@ export type JsonContentField = {
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
+/**
+ * Span of the property key at `keyPath` (quotes included) in a JSON/JSONC
+ * text, `undefined` when the text declares no such key.
+ *
+ * @example
+ * findJsonKeySpan('{ "content": { "title": {} } }', ['content', 'title']);
+ * // → { start: 15, end: 22 }
+ */
+export const findJsonKeySpan = (
+  text: string,
+  keyPath: readonly string[]
+): OffsetSpan | undefined =>
+  scanJsonKeySpans(text).get(keyPath.join(JSON_PATH_SEPARATOR));
+
 /** Parse a JSON/JSON5/JSONC content file, `null` when it is not an object. */
-const parseJsonContentFile = (text: string): Record<string, unknown> | null => {
+export const parseJsonContentFile = (
+  text: string
+): Record<string, unknown> | null => {
   try {
     const parsed: unknown = JSON.parse(stripJsonComments(text));
 

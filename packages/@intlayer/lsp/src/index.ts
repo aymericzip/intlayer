@@ -40,6 +40,7 @@ import {
   pickPreviewContent,
   resolveIntlayerNode,
 } from './contentPreview';
+import { computeContentSyntaxDiagnostics } from './contentSyntaxDiagnostics';
 import {
   computeUndeclaredKeyDiagnostics,
   computeUnusedContentDiagnostics,
@@ -385,21 +386,32 @@ const computeDocumentDiagnostics = async (
   if (!config) return [];
 
   if (isContentFile(uri, config)) {
-    if (clientFeatures.unusedFields) return [];
+    const syntaxDiagnostics = computeContentSyntaxDiagnostics(
+      text,
+      absolutePath
+    );
+
+    if (clientFeatures.unusedFields) return syntaxDiagnostics;
 
     try {
-      return await computeUnusedContentDiagnostics(text, absolutePath, {
-        config,
-        getDictionaries: (dictionaryKey) =>
-          project.getDictionariesForKey(config, dictionaryKey),
-        getUsages: (dictionaryKey) =>
-          project.getDictionaryUsages(config, dictionaryKey, () =>
-            scanDictionaryUsages(dictionaryKey, getProjectSources(config))
-          ),
-      });
+      const unusedDiagnostics = await computeUnusedContentDiagnostics(
+        text,
+        absolutePath,
+        {
+          config,
+          getDictionaries: (dictionaryKey) =>
+            project.getDictionariesForKey(config, dictionaryKey),
+          getUsages: (dictionaryKey) =>
+            project.getDictionaryUsages(config, dictionaryKey, () =>
+              scanDictionaryUsages(dictionaryKey, getProjectSources(config))
+            ),
+        }
+      );
+
+      return [...syntaxDiagnostics, ...unusedDiagnostics];
     } catch (error) {
       log(`unused field scan failed: ${error}`);
-      return [];
+      return syntaxDiagnostics;
     }
   }
 

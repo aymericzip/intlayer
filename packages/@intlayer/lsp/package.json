@@ -88,6 +88,7 @@
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
+    "@intlayer/core": "workspace:*",
     "@intlayer/engine": "workspace:*",
     "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
