@@ -1,49 +1,61 @@
-import { Container } from '@intlayer/design-system/container';
-import { H2 } from '@intlayer/design-system/headers';
-import { Table, Td, Th, Tr } from '@intlayer/design-system/table';
+import { cn } from '@intlayer/design-system/utils';
 import { Check, Minus } from 'lucide-react';
-import type { FC, ReactNode } from 'react';
+import { type FC, Fragment, type ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
+
+const PLAN_KEYS = ['free', 'premium', 'enterprise', 'lifetime'] as const;
+
+type PlanKey = (typeof PLAN_KEYS)[number];
+
+/** Plan whose column is raised as a panel. */
+const HIGHLIGHTED_PLAN: PlanKey = 'premium';
 
 type CellValue = boolean | ReactNode;
 
 type Feature = {
   key: string;
   label: ReactNode;
-  free: CellValue;
-  premium: CellValue;
-  enterprise: CellValue;
-  lifetime: CellValue;
-};
+} & Record<PlanKey, CellValue>;
 
 type Category = {
+  key: string;
   label: ReactNode;
   features: Feature[];
 };
 
-const CheckIcon: FC = () => (
-  <span className="inline-flex items-center justify-center rounded-full border-2 border-lime-300 p-0.5 text-lime-800 dark:border-lime-900 dark:text-lime-600">
-    <Check className="size-3" />
-  </span>
-);
-
-const MinusIcon: FC = () => (
-  <Minus className="size-4 text-neutral-400 dark:text-neutral-600" />
-);
-
 const Cell: FC<{ value: CellValue }> = ({ value }) => {
-  if (value === true) return <CheckIcon />;
-  if (value === false) return <MinusIcon />;
+  const { included, notIncluded } = useIntlayer('pricing').comparisonTable;
+
+  if (value === true) {
+    return (
+      <Check
+        role="img"
+        aria-label={included.value}
+        className="mx-auto size-5"
+      />
+    );
+  }
+
+  if (value === false) {
+    return (
+      <Minus
+        role="img"
+        aria-label={notIncluded.value}
+        className="mx-auto size-4 text-neutral/60"
+      />
+    );
+  }
 
   return value;
 };
 
 export const PricingComparisonTable: FC = () => {
-  const { comparisonTable } = useIntlayer('pricing') as any;
+  const { comparisonTable } = useIntlayer('pricing');
   const { title, categories, features, planNames } = comparisonTable;
 
   const tableCategories: Category[] = [
     {
+      key: 'core',
       label: categories.core,
       features: [
         {
@@ -73,6 +85,7 @@ export const PricingComparisonTable: FC = () => {
       ],
     },
     {
+      key: 'limits',
       label: categories.limits,
       features: [
         {
@@ -102,12 +115,13 @@ export const PricingComparisonTable: FC = () => {
       ],
     },
     {
+      key: 'ai',
       label: categories.ai,
       features: [
         {
           key: 'aiContentGeneration',
           label: features.aiContentGeneration,
-          free: 'At the cost of your AI provider',
+          free: comparisonTable.ownAIProvider,
           premium: true,
           enterprise: true,
           lifetime: true,
@@ -115,6 +129,7 @@ export const PricingComparisonTable: FC = () => {
       ],
     },
     {
+      key: 'support',
       label: categories.support,
       features: [
         {
@@ -137,59 +152,87 @@ export const PricingComparisonTable: FC = () => {
     },
   ];
 
-  const planKeys = ['free', 'premium', 'enterprise', 'lifetime'] as const;
-
   return (
-    <section className="m-auto max-w-250 px-4 pt-10 pb-20 text-xl">
-      <H2 className="mb-10 text-center text-3xl">{title}</H2>
-      <Container
-        roundedSize="4xl"
-        transparency="lg"
-        gap="xl"
-        className="overflow-hidden"
-      >
-        <Table className="table-fixed">
+    <section className="mx-auto w-full max-w-6xl py-16 md:py-24">
+      <h2 className="px-4 text-center text-3xl leading-tight font-medium tracking-[-0.035em] text-balance md:text-4xl">
+        {title}
+      </h2>
+      <div className="mt-10 overflow-x-auto px-4">
+        <table className="w-full min-w-180 table-fixed border-separate border-spacing-0 text-base leading-snug">
           <thead>
-            <Tr>
-              <Th className="w-2/5 text-text/80" />
-              {planKeys.map((plan) => (
-                <Th key={plan} className="text-center text-text/80 uppercase">
+            <tr>
+              <td className="w-[28%]" />
+              {PLAN_KEYS.map((plan) => (
+                <th
+                  key={plan}
+                  scope="col"
+                  className={cn(
+                    'px-3 py-4 text-center text-lg font-medium',
+                    plan === HIGHLIGHTED_PLAN &&
+                      'rounded-t-2xl border-x border-t border-foreground/20 bg-card'
+                  )}
+                >
                   {planNames[plan]}
-                </Th>
+                </th>
               ))}
-            </Tr>
+            </tr>
           </thead>
           <tbody>
-            {tableCategories.map((category, catIndex) => (
-              <>
-                <Tr key={`cat-${catIndex}`} className="bg-background!">
-                  <Td
-                    colSpan={5}
-                    className="h-20 ps-30 pt-6 pb-2 text-2xl font-semibold tracking-wider text-neutral uppercase"
+            {tableCategories.map((category, categoryIndex) => (
+              <Fragment key={category.key}>
+                <tr>
+                  <th
+                    scope="rowgroup"
+                    className="pt-8 pb-3 text-start text-lg font-medium"
                   >
                     {category.label}
-                  </Td>
-                </Tr>
-                {category.features.map((feature) => (
-                  <Tr key={feature.key}>
-                    <Td className="text-text/80">{feature.label}</Td>
-                    {planKeys.map((plan) => (
-                      <Td
-                        key={plan}
-                        className="border border-solid border-neutral/20"
+                  </th>
+                  {PLAN_KEYS.map((plan) => (
+                    <td
+                      key={plan}
+                      className={cn(
+                        plan === HIGHLIGHTED_PLAN &&
+                          'border-x border-foreground/20 bg-card'
+                      )}
+                    />
+                  ))}
+                </tr>
+                {category.features.map((feature, featureIndex) => {
+                  const isLastRow =
+                    categoryIndex === tableCategories.length - 1 &&
+                    featureIndex === category.features.length - 1;
+
+                  return (
+                    <tr key={feature.key}>
+                      <th
+                        scope="row"
+                        className="border-t border-foreground/10 py-3.5 pe-4 text-start font-normal text-neutral"
                       >
-                        <div className="m-auto flex justify-center text-center">
+                        {feature.label}
+                      </th>
+                      {PLAN_KEYS.map((plan) => (
+                        <td
+                          key={plan}
+                          className={cn(
+                            'border-t border-foreground/10 px-3 py-3.5 text-center',
+                            plan === HIGHLIGHTED_PLAN &&
+                              'border-x border-x-foreground/20 bg-card',
+                            plan === HIGHLIGHTED_PLAN &&
+                              isLastRow &&
+                              'rounded-b-2xl border-b border-b-foreground/20'
+                          )}
+                        >
                           <Cell value={feature[plan]} />
-                        </div>
-                      </Td>
-                    ))}
-                  </Tr>
-                ))}
-              </>
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </Fragment>
             ))}
           </tbody>
-        </Table>
-      </Container>
+        </table>
+      </div>
     </section>
   );
 };

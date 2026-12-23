@@ -16,7 +16,6 @@ import {
   localeMap,
 } from 'intlayer';
 import { Suspense } from 'react';
-import { BackgroundLayout } from '#components/BackgroundLayout';
 import { PricingPage as PricingPageContent } from '#components/PricingPage';
 import { PricingSkeleton } from '#components/PricingPage/PricingSkeleton';
 import { redirectIfSelfHosted } from '#utils/selfHosted';
@@ -124,12 +123,8 @@ function PricingPage() {
   if (!pricingData) return null;
 
   return (
-    <BackgroundLayout>
-      <Suspense fallback={<PricingSkeleton />}>
-        <PricingPageContent
-          pricings={pricingData as GetPricingResult['data']}
-        />
-      </Suspense>
-    </BackgroundLayout>
+    <Suspense fallback={<PricingSkeleton />}>
+      <PricingPageContent pricings={pricingData as GetPricingResult['data']} />
+    </Suspense>
   );
 }

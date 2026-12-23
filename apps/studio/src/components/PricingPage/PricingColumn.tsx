@@ -1,34 +1,40 @@
-import {
-  Container,
-  type ContainerProps,
-} from '@intlayer/design-system/container';
-import { H2 } from '@intlayer/design-system/headers';
+import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
-import { Tag } from '@intlayer/design-system/tag';
+import { SquarePattern } from '@intlayer/design-system/pattern';
 import { cn } from '@intlayer/design-system/utils';
 import { Check } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { Link } from '#components/Link/Link';
+import { PlanPrice } from './PlanPrice';
 
 type PricingColumnProps = {
-  title: ReactNode;
+  title: string;
+  /** Short label beside the title, such as a recommendation. */
+  highlight?: ReactNode;
   badge?: ReactNode;
   totalPrice: number;
   basePrice: number;
   isPriceLoading: boolean;
-  unit?: ReactNode;
+  unit: string;
   period: ReactNode;
   description: ReactNode;
-  checkPoint: string[];
-  previousCheckpoints?: string[];
+  checkPoints: string[];
+  /** Points of the plan below: the ones already in it are toned down. */
+  previousCheckPoints?: string[];
   callToActionUrl: string;
   callToActionLabel: string;
-  callToActionText: string;
+  callToActionText: ReactNode;
+  /** Replaces the price, for plans on request. */
   priceLabel?: ReactNode;
-} & ContainerProps;
+  /** Whether the card is at the center of the carousel. */
+  isActive: boolean;
+  /** Brings the card to the center, from a click anywhere on it. */
+  onSelect: () => void;
+};
 
 export const PricingColumn: FC<PricingColumnProps> = ({
   title,
+  highlight,
   badge,
   totalPrice,
   basePrice,
@@ -36,116 +42,105 @@ export const PricingColumn: FC<PricingColumnProps> = ({
   unit,
   period,
   description,
+  checkPoints,
+  previousCheckPoints = [],
   callToActionUrl,
   callToActionLabel,
   callToActionText,
-  checkPoint,
-  previousCheckpoints,
   priceLabel,
-  className,
-  ...props
+  isActive,
+  onSelect,
 }) => (
   <Container
-    roundedSize="3xl"
+    roundedSize="4xl"
+    transparency="none"
+    border
+    borderColor="neutral"
     className={cn(
-      'max-w-lg min-w-80 flex-1 flex-col gap-8 p-4 transition-all duration-300',
-      className
+      'relative h-full overflow-hidden p-7 transition-colors duration-500 motion-reduce:transition-none sm:p-10',
+      isActive ? 'border-foreground!' : 'border-foreground/20!'
     )}
-    itemScope
-    transparency="md"
-    itemType="http://schema.org/Offer"
-    {...props}
   >
-    <div className="mt-4 flex flex-col items-center gap-2">
-      <H2 className="text-center" itemProp="name">
-        {title}
-      </H2>
-      {badge && (
-        <Tag size="sm" color="warning">
-          {badge}
-        </Tag>
+    <SquarePattern
+      cellSize={12}
+      side="end"
+      className={cn(
+        'transition-opacity duration-500 motion-reduce:transition-none',
+        isActive ? 'opacity-60' : 'opacity-0'
       )}
-    </div>
-    <div className="flex min-h-18 flex-col justify-center">
-      <Loader isLoading={isPriceLoading}>
-        {priceLabel ? (
-          <span className="relative m-auto text-center text-4xl font-bold">
-            {priceLabel}
-          </span>
-        ) : (
-          <span className="relative m-auto text-center text-6xl font-bold">
-            <span itemProp="price" className="hidden">
-              {totalPrice.toFixed(2)}
-            </span>
-            <span>{totalPrice.toFixed(2).split('.')[0]}</span>
-            <span className="text-3xl">
-              {`.${totalPrice.toFixed(2).split('.')[1]}`}
-            </span>
-            <span className="text-xl" itemProp="priceCurrency">
-              {unit}
-            </span>
+    />
 
-            {totalPrice !== basePrice && (
-              <span className="absolute inset-s-full top-0 m-auto scale-90 text-center text-2xl font-bold text-neutral">
-                <span className="absolute inset-s-0 top-1/2 h-0.5 w-full bg-neutral" />
-
-                <span itemProp="price" className="hidden">
-                  {basePrice.toFixed(2)}
-                </span>
-                <span>{basePrice.toFixed(2).split('.')[0]}</span>
-                <span className="text-xl">
-                  {`.${basePrice.toFixed(2).split('.')[1]}`}
-                </span>
-                <span className="text-base" itemProp="priceCurrency">
-                  $
-                </span>
-              </span>
-            )}
+    <div className="relative">
+      <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="text-3xl font-medium tracking-[-0.035em]">{title}</h2>
+        {highlight && (
+          <span className="rounded-full bg-foreground px-3 py-1 text-sm font-medium text-background">
+            {highlight}
           </span>
         )}
-      </Loader>
-      <span
-        className="text-center text-xl text-neutral"
-        itemProp="billingPeriod"
+      </div>
+      <p className="mt-2 min-h-6 text-base text-neutral">{badge}</p>
+
+      <div className="mt-6 flex min-h-26 flex-col gap-2">
+        <Loader isLoading={isPriceLoading}>
+          {priceLabel ? (
+            <span className="text-4xl font-medium tracking-[-0.035em]">
+              {priceLabel}
+            </span>
+          ) : (
+            <>
+              <PlanPrice
+                totalPrice={totalPrice}
+                basePrice={basePrice}
+                unit={unit}
+              />
+              <span className="text-neutral">{period}</span>
+            </>
+          )}
+        </Loader>
+      </div>
+
+      <Link
+        label={callToActionLabel}
+        to={callToActionUrl}
+        variant={isActive ? 'button' : 'button-outlined'}
+        color="text"
+        roundedSize="lg"
+        size="lg"
+        className="relative z-10 mt-4 w-full justify-center text-center"
       >
-        {period} {/* This can be 'monthly' or 'yearly' */}
-      </span>
-    </div>
-    <Link
-      label={callToActionLabel}
-      to={callToActionUrl}
-      variant="button"
-      color="text"
-      className="text-center"
-    >
-      {callToActionText}
-    </Link>
-    <span
-      className="text-md justify-center leading-7 text-text/50"
-      itemProp="description"
-    >
-      {description}
-    </span>
-    <ul className="flex flex-col gap-4 p-4">
-      {checkPoint.map((el, index) => {
-        const isNew =
-          previousCheckpoints !== undefined &&
-          !previousCheckpoints.includes(el);
-        return (
-          <li className="flex items-center gap-5" key={el || index}>
-            <span className="block aspect-square rounded-full border-[2.5px] border-lime-300 p-0.5 text-2xl text-lime-800 dark:border-lime-900 dark:text-lime-600">
-              <Check className="size-2" />
-            </span>
-            <span
-              className={cn('text-md', isNew ? 'text-text/50' : 'text-neutral')}
-              itemProp="feature"
-            >
-              {el}
-            </span>
+        {callToActionText}
+      </Link>
+
+      <p className="mt-6 text-base leading-relaxed text-neutral">
+        {description}
+      </p>
+
+      <ul className="mt-6 flex flex-col gap-3 text-base">
+        {checkPoints.map((checkPoint) => (
+          <li
+            key={checkPoint}
+            className={cn(
+              'flex items-start gap-3',
+              previousCheckPoints.includes(checkPoint) && 'text-neutral'
+            )}
+          >
+            <Check aria-hidden className="mt-1 size-4 shrink-0" />
+            {checkPoint}
           </li>
-        );
-      })}
-    </ul>
-    <link itemProp="availability" href="http://schema.org/InStock" />
+        ))}
+      </ul>
+    </div>
+
+    {!isActive && (
+      <button
+        type="button"
+        // The dots of the carousel do the same from the keyboard.
+        tabIndex={-1}
+        aria-label={title}
+        className="absolute inset-0 cursor-pointer group-data-dragging/track:cursor-grabbing"
+        onClick={onSelect}
+      />
+    )}
   </Container>
 );
