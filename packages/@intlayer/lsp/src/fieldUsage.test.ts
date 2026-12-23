@@ -155,10 +155,8 @@ describe('collectContentFieldSpans', () => {
 });
 
 describe('findUnreadContentFields', () => {
-  const fields = [
-    { dottedKey: 'title', start: 0, end: 5 },
-    { dottedKey: 'errors.missing', start: 6, end: 13 },
-  ];
+  const missingErrorField = { dottedKey: 'errors.missing', start: 6, end: 13 };
+  const fields = [{ dottedKey: 'title', start: 0, end: 5 }, missingErrorField];
   const usageOf = (
     keys: string[],
     dynamicParentKeys: string[] = []
@@ -171,7 +169,7 @@ describe('findUnreadContentFields', () => {
 
   it('reports fields no usage reads', () => {
     expect(findUnreadContentFields(fields, [usageOf(['title'])])).toEqual([
-      { field: fields[1], reason: { kind: 'unused' } },
+      { field: missingErrorField, reason: { kind: 'unused' } },
     ]);
   });
 

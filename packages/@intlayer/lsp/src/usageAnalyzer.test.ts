@@ -141,8 +141,9 @@ describe('base intlayer usages', () => {
       (usage) => usage.kind === 'member'
     );
 
-    expect(usages).toHaveLength(1);
-    expect(usages[0].start).toBe(text.indexOf('{footer}') + 1);
+    expect(usages.map(({ start }) => start)).toEqual([
+      text.indexOf('{footer}') + 1,
+    ]);
   });
 
   it('marks a runtime key on a destructured field as a dynamic access', () => {
