@@ -48,7 +48,7 @@ export const getPerLocaleDictionary = <
   locale: L,
   fallback?: LocalesValues
 ): Dictionary => ({
-  ...dictionary,
+  ...(dictionary as Dictionary),
   locale,
   content: getLocalizedContent(
     dictionary.content,

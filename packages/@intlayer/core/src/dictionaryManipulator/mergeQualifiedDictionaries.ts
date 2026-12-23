@@ -59,7 +59,9 @@ export const mergeQualifiedDictionaries = (
   const entriesDictionaries = new Map<string, Dictionary[]>();
 
   dictionaries.forEach((dictionary, index) => {
-    if (perDictionaryTypes[index]?.length === 0) {
+    const declaredTypes = perDictionaryTypes[index] ?? [];
+
+    if (declaredTypes.length === 0) {
       baseDictionaries.push(dictionary);
       return;
     }
@@ -73,7 +75,7 @@ export const mergeQualifiedDictionaries = (
 
     if (compositeIds === undefined) {
       appLogger(
-        `Dictionary ${colorizeKey(dictionary.key)} declares (${perDictionaryTypes[index].join(', ')}) but the key's dimensions are (${groupQualifierTypes.join(', ')}); every entry must declare all of them. Entry ignored${dictionary.filePath ? ` - ${dictionary.filePath}` : ''}.`,
+        `Dictionary ${colorizeKey(dictionary.key)} declares (${declaredTypes.join(', ')}) but the key's dimensions are (${groupQualifierTypes.join(', ')}); every entry must declare all of them. Entry ignored${dictionary.filePath ? ` - ${dictionary.filePath}` : ''}.`,
         { level: 'error' }
       );
       return;

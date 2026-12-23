@@ -43,34 +43,28 @@ export const validateHTML = (content: string): HTMLValidationResult => {
   const stack: Array<{ tag: string }> = [];
 
   for (const match of content.matchAll(TAG_REGEX)) {
-    const isClosing = !!match[1];
-    const tagName = match[2];
-    const attrs = match[3];
-    const isSelfClosing = !!match[4];
+    const [, closingSlash, tagName = '', attributes = '', selfClosing] = match;
+    const isClosing = !!closingSlash;
+    const isSelfClosing = !!selfClosing;
 
     // Skip URL autolinks like <https://example.com> or <mailto:user@example.com>
-    if (
-      attrs.trimStart().startsWith('://') ||
-      attrs.trimStart().startsWith(':')
-    ) {
+    if (attributes.trimStart().startsWith(':')) {
       continue;
     }
 
     if (isClosing) {
-      if (stack.length === 0) {
+      const last = stack.pop();
+
+      if (!last) {
         issues.push({
           type: 'error',
           message: `Closing tag </${tagName}> has no matching opening tag`,
         });
-      } else {
-        const last = stack[stack.length - 1];
-        if (last.tag.toLowerCase() !== tagName.toLowerCase()) {
-          issues.push({
-            type: 'error',
-            message: `Mismatched closing tag: expected </${last.tag}> but found </${tagName}>`,
-          });
-        }
-        stack.pop();
+      } else if (last.tag.toLowerCase() !== tagName.toLowerCase()) {
+        issues.push({
+          type: 'error',
+          message: `Mismatched closing tag: expected </${last.tag}> but found </${tagName}>`,
+        });
       }
     } else {
       const isVoidElement = VOID_HTML_ELEMENTS.has(tagName.toLowerCase());

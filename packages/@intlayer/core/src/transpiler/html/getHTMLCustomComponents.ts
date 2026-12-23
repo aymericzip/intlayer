@@ -12,8 +12,7 @@ const parseAttributes = (attributesString: string): Record<string, string> => {
 
   const matches = [...attributesString.matchAll(attrRegex)];
 
-  matches.forEach((match) => {
-    const attrName = match[1];
+  matches.forEach(([, attrName = '']) => {
     attributes[attrName] = 'string';
   });
 
@@ -38,10 +37,10 @@ export const getHTMLCustomComponents = (
   const components: Record<string, Record<string, string> | true> = {};
 
   matches.forEach((match) => {
-    const isClosing = !!match[1];
-    const tagName = match[2];
-    const attributesString = match[3];
-    const isSelfClosing = !!match[4];
+    const [, closingSlash, tagName = '', attributesString = '', selfClosing] =
+      match;
+    const isClosing = !!closingSlash;
+    const isSelfClosing = !!selfClosing;
 
     // Matches any tag that is entirely lowercase letters and numbers (e.g., div, h1)
     const isStandardHTMLTag = /^[a-z][a-z0-9]*$/.test(tagName);

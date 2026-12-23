@@ -7,5 +7,7 @@ export const getInsertionValues = (content: string): string[] => {
   if (matches.length === 0) return [];
 
   // Extract field names from matches and return as an object with the field names
-  return [...new Set(matches.map((match) => match[1].trim()))].filter(Boolean);
+  return [...new Set(matches.map(([, field = '']) => field.trim()))].filter(
+    Boolean
+  );
 };

@@ -250,15 +250,16 @@ export const filterMissingTranslationsOnlyPlugin = (
       const baseLocale = internationalization?.defaultLocale;
 
       const availableLocales = Object.keys(result);
+      const [firstAvailableLocale] = availableLocales;
 
-      if (availableLocales.length === 0) {
+      if (firstAvailableLocale === undefined) {
         return undefined; // No translations available
       }
 
       // Try to get the base locale first, then any available locale as fallback
       const fallbackLocale = availableLocales.includes(baseLocale)
         ? baseLocale
-        : availableLocales[0];
+        : firstAvailableLocale;
 
       const fallbackValue = getTranslation(result, baseLocale, fallbackLocale);
 
@@ -318,11 +319,12 @@ export const filterMissingTranslationsOnlyPlugin = (
       }
 
       // If any array child is present, append primitive siblings into the first array
+      const [targetArrayKey] = arrayKeysIncluded;
+
       if (
-        arrayKeysIncluded.length > 0 &&
+        targetArrayKey !== undefined &&
         primitiveSiblingsToAppend.length > 0
       ) {
-        const targetArrayKey = arrayKeysIncluded[0];
         // Ensure array exists in result (it should, but be defensive)
         if (Array.isArray(result[targetArrayKey])) {
           result[targetArrayKey] = [

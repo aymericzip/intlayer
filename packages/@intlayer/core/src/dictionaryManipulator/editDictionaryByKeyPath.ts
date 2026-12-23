@@ -102,15 +102,15 @@ export const editDictionaryByKeyPath = (
 
       // Only update the value when processing the last key in the keyPath.
 
-      if (i === keyPath.length - 1 && parentValue && lastKeys.length > 0) {
+      const finalKey = lastKeys[lastKeys.length - 1];
+
+      if (i === keyPath.length - 1 && parentValue && finalKey !== undefined) {
         let target = parentValue;
 
         // Drill down to the container holding the value to be changed
         for (const key of lastKeys.slice(0, -1)) {
           target = target[key];
         }
-
-        const finalKey = lastKeys[lastKeys.length - 1];
 
         if (typeof newValue === 'undefined') {
           // Use splice for arrays to re-index the list, use delete for objects

@@ -56,7 +56,7 @@ export const withRequestedLocale = <
   locale: LocalesValues
 ): Argument =>
   (typeof localeOrSelector === 'object' && localeOrSelector !== null
-    ? { ...localeOrSelector, locale }
+    ? { ...(localeOrSelector as DictionarySelector), locale }
     : locale) as Argument;
 
 /**

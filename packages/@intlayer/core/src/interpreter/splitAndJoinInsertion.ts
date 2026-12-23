@@ -34,17 +34,17 @@ export const splitInsertionTemplate = <T = any>(
     };
   }
 
-  const chunks = template.split(INSERTION_PATTERN);
   const parts: any[] = [];
 
-  for (let i = 0; i < chunks.length; i++) {
-    if (i % 2 === 0) {
-      if (chunks[i]) parts.push(chunks[i]);
+  // `split` alternates the text chunks and the captured placeholders
+  template.split(INSERTION_PATTERN).forEach((chunk, index) => {
+    if (index % 2 === 0) {
+      if (chunk) parts.push(chunk);
     } else {
-      const value = getInsertedValue(chunks[i], values);
+      const value = getInsertedValue(chunk, values);
       if (value != null) parts.push(value);
     }
-  }
+  });
 
   return { isSimple: false, parts };
 };

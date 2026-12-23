@@ -31,7 +31,8 @@ const parseAttributes = (attributes: string): Record<string, string> => {
 
   let match = attrRegex.exec(attributes);
   while (match !== null) {
-    props[match[1]] = match[2];
+    const [, name = '', value = ''] = match;
+    props[name] = value;
     match = attrRegex.exec(attributes);
   }
   return props;
@@ -68,14 +69,17 @@ const parseHTML = (content: string): ASTNode[] => {
   let match = tagRegex.exec(content);
 
   const appendChild = (child: ASTNode) => {
-    const target =
-      stack.length > 0 ? stack[stack.length - 1].children : elements;
-    target.push(child);
+    (stack[stack.length - 1]?.children ?? elements).push(child);
   };
 
   while (match !== null) {
-    const [fullMatch, isClosingRaw, tagName, attributesRaw, isSelfClosingRaw] =
-      match;
+    const [
+      fullMatch,
+      isClosingRaw,
+      tagName = '',
+      attributesRaw = '',
+      isSelfClosingRaw,
+    ] = match;
     const matchIndex = match.index;
 
     if (matchIndex > lastIndex) {
@@ -141,7 +145,7 @@ const parseHTML = (content: string): ASTNode[] => {
   return elements;
 };
 
-const RESERVED_ENTITIES: Record<string, string> = {
+const RESERVED_ENTITIES = {
   amp: '&',
   lt: '<',
   gt: '>',
@@ -155,7 +159,11 @@ const RESERVED_ENTITIES: Record<string, string> = {
 const decodeReservedEntities = (text: string): string =>
   text.replace(
     /&(?:#([1-9]\d{0,5})|(amp|lt|gt|quot));/g,
-    (_entity, codePoint: string | undefined, name: string) =>
+    (
+      _entity,
+      codePoint: string | undefined,
+      name: keyof typeof RESERVED_ENTITIES
+    ) =>
       codePoint
         ? String.fromCodePoint(Number(codePoint))
         : RESERVED_ENTITIES[name]
