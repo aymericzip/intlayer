@@ -38,7 +38,7 @@ import { SelectWrapper } from './SelectWrapper';
 import { StringWrapper } from './StringWrapper';
 import { TranslationWrapper } from './TranslationWrapper';
 
-export const traceKeys: string[] = ['filePath', 'id', 'nodeType'];
+export const traceKeys: string[] = ['filePath', 'id'];
 
 export type NodeWrapperProps = {
   keyPath: KeyPath[];

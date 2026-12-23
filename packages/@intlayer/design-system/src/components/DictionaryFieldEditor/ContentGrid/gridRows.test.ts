@@ -20,7 +20,7 @@ import {
 const options = { locales: ['en', 'fr'], sourceLocale: 'en' };
 
 const translation = (values: Record<string, ContentNode>): ContentNode =>
-  ({ nodeType: NodeTypes.TRANSLATION, translation: values }) as ContentNode;
+  ({ $t: values }) as ContentNode;
 
 const content = {
   title: translation({ en: 'Shoes', fr: 'Chaussures' }),
@@ -72,13 +72,13 @@ describe('getCellPreview', () => {
   it('flattens whitespace and describes file and nested nodes', () => {
     expect(getCellPreview('a\n  b')).toBe('a b');
     expect(getCellPreview(3)).toBe('3');
-    expect(
-      getCellPreview({ nodeType: 'file', file: './logo.svg' } as ContentNode)
-    ).toBe('./logo.svg');
+    expect(getCellPreview({ $file: './logo.svg' } as ContentNode)).toBe(
+      './logo.svg'
+    );
     expect(
       getCellPreview({
-        nodeType: 'nested',
-        nested: { dictionaryKey: 'footer', path: 'copyright' },
+        $nest: 'footer',
+        $path: 'copyright',
       } as unknown as ContentNode)
     ).toBe('footer / copyright');
   });

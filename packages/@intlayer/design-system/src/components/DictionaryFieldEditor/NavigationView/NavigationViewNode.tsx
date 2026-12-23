@@ -30,7 +30,7 @@ import { getIsEditableSection } from '../getIsEditableSection';
 import { useFieldReorder } from '../useFieldReorder';
 import { getArrayItemLabel } from './getArrayItemLabel';
 
-export const traceKeys: string[] = ['filePath', 'id', 'nodeType'];
+export const traceKeys: string[] = ['filePath', 'id'];
 
 type GatedAccordionProps = AccordionProps & { children: ReactNode };
 
@@ -87,7 +87,7 @@ const getReorderableChildKeys = (section: ContentNode): string[] => {
   if (
     section &&
     typeof section === 'object' &&
-    typeof (section as { nodeType?: unknown }).nodeType !== 'string'
+    !NodeTypes.isContentNode(section)
   ) {
     return Object.keys(section);
   }
@@ -189,7 +189,7 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
       return (
         <div className="flex flex-col justify-between gap-2">
           {Object.keys(
-            (section as any)[nodeType as unknown as keyof typeof section]
+            NodeTypes.getNodeContent(section, nodeType) as object
           ).map((key) => {
             const childKeyPath: KeyPath[] = [
               ...keyPath,
@@ -304,10 +304,10 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
       );
     }
 
-    if (typeof section.nodeType === 'string') {
+    if (NodeTypes.isContentNode(section)) {
       const childKeyPath: KeyPath[] = [
         ...keyPath,
-        { type: section.nodeType } as KeyPath,
+        { type: nodeType } as KeyPath,
       ];
 
       return (

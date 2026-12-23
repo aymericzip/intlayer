@@ -36,7 +36,11 @@ import { useRightDrawer } from '@intlayer/design-system/right-drawer';
 import { App_Dashboard_Dictionaries_Path } from '@intlayer/design-system/routes';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { cn } from '@intlayer/design-system/utils';
-import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
+import type {
+  ContentNode,
+  Dictionary,
+  LocalDictionaryId,
+} from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
@@ -182,9 +186,12 @@ const TranslateRow: FC<{
                           keyPath
                         );
 
-                  const translationContent = (content as any)?.[nodeType]?.[
-                    locale
-                  ];
+                  const translations = (
+                    NodeTypes.isNodeOfType(content, NodeTypes.TRANSLATION)
+                      ? NodeTypes.getNodeContent(content, NodeTypes.TRANSLATION)
+                      : undefined
+                  ) as Record<string, ContentNode> | undefined;
+                  const translationContent = translations?.[locale];
 
                   if (typeof translationContent === 'undefined') {
                     return (
@@ -198,19 +205,18 @@ const TranslateRow: FC<{
                           Icon={Plus}
                           color="neutral"
                           onClick={() => {
-                            const contentMap =
-                              (content as any)?.[nodeType] ?? {};
+                            const contentMap = translations ?? {};
                             const referenceContent =
                               contentMap[defaultLocale] ??
-                              contentMap[Object.keys(contentMap)[0]];
+                              contentMap[Object.keys(contentMap)[0]!];
 
-                            const newContent = {
-                              ...((content as Record<string, any>) ?? {}),
-                              [nodeType]: {
+                            const newContent = NodeTypes.formatNodeType(
+                              NodeTypes.TRANSLATION,
+                              {
                                 ...contentMap,
                                 [locale]: getEmptyNode(referenceContent),
-                              },
-                            };
+                              }
+                            ) as ContentNode;
 
                             addEditedContent(
                               dictionary.localId!,

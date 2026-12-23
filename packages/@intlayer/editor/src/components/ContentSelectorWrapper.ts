@@ -1,7 +1,6 @@
 import { isSameKeyPath } from '@intlayer/core/utils';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
-import type { TypedNodeModel } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import type {
   EditorStateManager,
@@ -264,20 +263,13 @@ export class IntlayerContentSelectorWrapperElement extends _HTMLElement {
     // steps, not the final leaf. Resolve manually when the returned value is
     // still a translation object (happens when Translation steps are filtered
     // out and the leaf IS the translation object).
-    if (
-      value !== null &&
-      value !== undefined &&
-      typeof value === 'object' &&
-      (value as { nodeType?: unknown }).nodeType === NodeTypes.TRANSLATION
-    ) {
+    if (NodeTypes.isNodeOfType(value, NodeTypes.TRANSLATION)) {
       const locale = manager.currentLocale.value as string | undefined;
-      // TypedNodeModel<Translation, …> structurally satisfies TypedNode<BaseNode>
-      // (both have nodeType), so this narrowing cast is sound.
-      const node = value as TypedNodeModel<
-        typeof NodeTypes.TRANSLATION,
-        Record<string, ContentNode>
-      >;
-      value = locale ? node[NodeTypes.TRANSLATION][locale] : undefined;
+      const translations = NodeTypes.getNodeContent(
+        value,
+        NodeTypes.TRANSLATION
+      ) as Record<string, ContentNode> | undefined;
+      value = locale ? translations?.[locale] : undefined;
     }
 
     this._editedValue = value;

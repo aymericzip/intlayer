@@ -19,8 +19,8 @@ export const FileWrapper: FC<FileWrapperProps> = (props) => {
     keyPath
   ) as FileContent | undefined;
 
-  const subSection = section[NodeTypes.FILE];
-  const { content } = section;
+  const subSection = NodeTypes.getNodeContent(section, NodeTypes.FILE);
+  const content = NodeTypes.getNodeAttribute<string>(section, 'content') ?? '';
 
   const newKeyPath: KeyPath[] = [
     ...keyPath,
@@ -36,13 +36,17 @@ export const FileWrapper: FC<FileWrapperProps> = (props) => {
         {...props}
         keyPath={newKeyPath}
         section={content}
-        editedContentValue={editedContentValue?.content}
+        editedContentValue={
+          editedContentValue
+            ? NodeTypes.getNodeAttribute<string>(editedContentValue, 'content')
+            : undefined
+        }
         onContentChange={(content) => {
           addEditedContent(
             props.dictionary.localId as LocalDictionaryId,
             {
               ...section,
-              content: content.newValue,
+              [NodeTypes.getNodeAttributeKey('content')]: content.newValue,
             } as FileContent,
             keyPath
           );

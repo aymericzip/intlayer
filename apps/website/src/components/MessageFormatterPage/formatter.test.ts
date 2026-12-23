@@ -150,8 +150,7 @@ describe('Message Formatter Page', () => {
 
     it('should pass on valid JSON dictionaries', () => {
       const validJson = JSON.stringify({
-        nodeType: 'translation',
-        translation: { en: 'Hello', fr: 'Bonjour' },
+        $t: { en: 'Hello', fr: 'Bonjour' },
       });
       expect(validateIntlayerMessage(validJson).isValid).toBe(true);
     });

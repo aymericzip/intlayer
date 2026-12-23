@@ -12,7 +12,10 @@ type GenderWrapperProps = Omit<NodeWrapperProps, 'section'> & {
 export const GenderWrapper: FC<GenderWrapperProps> = (props) => {
   const { keyPath, section } = props;
 
-  const genders = section[NodeTypes.GENDER] as Record<string, ContentNode>;
+  const genders = NodeTypes.getNodeContent(section, NodeTypes.GENDER) as Record<
+    string,
+    ContentNode
+  >;
 
   return (
     <div className="ms-2 grid grid-cols-[auto,1fr] gap-2">

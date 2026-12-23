@@ -1,16 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import type { ContentNode } from '@intlayer/types/dictionary';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import { getArrayItemLabel } from './getArrayItemLabel';
 
 /** Casts a plain fixture to a content node. */
 const asNode = (value: unknown): ContentNode => value as ContentNode;
 
 const translation = (translations: Record<string, string>): ContentNode =>
-  ({
-    nodeType: NodeTypes.TRANSLATION,
-    [NodeTypes.TRANSLATION]: translations,
-  }) as unknown as ContentNode;
+  ({ $t: translations }) as unknown as ContentNode;
 
 describe('getArrayItemLabel', () => {
   it('prefers title over id', () => {

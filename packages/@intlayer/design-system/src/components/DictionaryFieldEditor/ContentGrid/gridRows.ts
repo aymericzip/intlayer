@@ -108,15 +108,16 @@ export const getCellPreview = (value: ContentNode): string => {
     return String(value);
   }
 
-  const record = value as unknown as Record<string, unknown>;
-
-  if (record.nodeType === NodeTypes.FILE) return String(record.file ?? '');
-  if (record.nodeType === NodeTypes.NESTED) {
-    const nested = (record.nested ?? {}) as {
-      dictionaryKey?: string;
-      path?: string;
-    };
-    return [nested.dictionaryKey, nested.path].filter(Boolean).join(' / ');
+  if (NodeTypes.isNodeOfType(value, NodeTypes.FILE)) {
+    return String(NodeTypes.getNodeContent(value, NodeTypes.FILE) ?? '');
+  }
+  if (NodeTypes.isNodeOfType(value, NodeTypes.NESTED)) {
+    return [
+      NodeTypes.getNodeContent(value, NodeTypes.NESTED),
+      NodeTypes.getNodeAttribute<string>(value, 'path'),
+    ]
+      .filter(Boolean)
+      .join(' / ');
   }
 
   return '';

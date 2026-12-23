@@ -114,11 +114,10 @@ export const flattenDictionary = (
       // Explicitly handle Insertion and Markdown to traverse into Translation content
       // This bypasses generic getNodeChildren/wrapperKey lookup which may be flaky for these types
       if (nodeType === NodeTypes.INSERTION || nodeType === NodeTypes.MARKDOWN) {
-        const innerContent = (node as Record<string, any>)[
-          nodeType === NodeTypes.INSERTION
-            ? NodeTypes.INSERTION
-            : NodeTypes.MARKDOWN
-        ];
+        const innerContent = NodeTypes.getNodeContent(
+          node as object,
+          nodeType
+        ) as ContentNode;
 
         // Ensure we only traverse if the inner content is a Translation
         if (

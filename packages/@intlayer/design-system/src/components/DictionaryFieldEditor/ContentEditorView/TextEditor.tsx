@@ -73,7 +73,7 @@ const CollapsibleEditor = memo<CollapsibleEditorProps>(
   }
 );
 
-export const traceKeys: string[] = ['filePath', 'id', 'nodeType'];
+export const traceKeys: string[] = ['filePath', 'id'];
 
 type ContentEditorTextAreaProps = Omit<
   ContentEditorTextAreaPropsBase,
@@ -233,9 +233,10 @@ const TranslationTextEditor: FC<TextEditorProps> = ({
   const { locale, defaultLocale } = useLocale();
   const { selectedLocales } = useLocaleSwitcherContent();
 
-  const content: any = (section as TranslationContent<string>)[
+  const content: any = NodeTypes.getNodeContent(
+    section as TranslationContent<string>,
     NodeTypes.TRANSLATION
-  ];
+  );
 
   return (
     <table className="w-full">
@@ -283,18 +284,17 @@ const EnumerationTextEditor: FC<TextEditorProps> = ({
   const { addNewEnumeration, removeEnumeration } =
     useIntlayer('navigation-view');
 
-  const content = (section as EnumerationContent<string>)[
+  const content = NodeTypes.getNodeContent(
+    section as EnumerationContent<string>,
     NodeTypes.ENUMERATION
-  ];
+  );
   const firstKey = Object.keys(content)[0] as keyof typeof content;
 
   return (
     <div className="flex flex-col gap-2">
       <table className="w-full">
         <tbody className="flex w-full flex-col gap-2">
-          {Object.keys(
-            (section as EnumerationContent<ContentNode>)[NodeTypes.ENUMERATION]
-          ).map((enumKey) => {
+          {Object.keys(content).map((enumKey) => {
             const childrenKeyPath = [
               ...keyPath,
               { type: NodeTypes.ENUMERATION, key: enumKey },
@@ -331,21 +331,15 @@ const EnumerationTextEditor: FC<TextEditorProps> = ({
                     <EnumKeyInput
                       value={enumKey}
                       onChange={(value) => {
-                        const preValueContent = (
-                          section as EnumerationContent<string>
-                        )[NodeTypes.ENUMERATION];
-
-                        const newValueContent = renameKey(
-                          preValueContent,
-                          enumKey as keyof typeof preValueContent,
-                          value
+                        const newValue = NodeTypes.setNodeContent(
+                          section as EnumerationContent<string>,
+                          NodeTypes.ENUMERATION,
+                          renameKey(
+                            content,
+                            enumKey as keyof typeof content,
+                            value
+                          )
                         );
-                        const newValue = {
-                          ...(section as EnumerationContent<string>),
-                          [NodeTypes.ENUMERATION]: newValueContent,
-                        };
-
-                        console.log('newValue', newValue);
 
                         addEditedContent(
                           dictionary.localId!,
@@ -406,10 +400,10 @@ const SelectTextEditor: FC<TextEditorProps> = ({
   const { addEditedContent } = useEditedContent();
   const { addNewSelectCase, removeSelectCase } = useIntlayer('navigation-view');
 
-  const content = (section as SelectContent)[NodeTypes.SELECT] as Record<
-    string,
-    ContentNode
-  >;
+  const content = NodeTypes.getNodeContent(
+    section as SelectContent,
+    NodeTypes.SELECT
+  ) as Record<string, ContentNode>;
   const firstKey = Object.keys(content)[0] ?? '';
 
   return (
@@ -458,14 +452,11 @@ const SelectTextEditor: FC<TextEditorProps> = ({
                       type="text"
                       variant="default"
                       onContentChange={(value) => {
-                        const newValue = {
-                          ...(section as SelectContent),
-                          [NodeTypes.SELECT]: renameKey(
-                            content,
-                            caseKey,
-                            String(value)
-                          ),
-                        };
+                        const newValue = NodeTypes.setNodeContent(
+                          section as SelectContent,
+                          NodeTypes.SELECT,
+                          renameKey(content, caseKey, String(value))
+                        );
 
                         addEditedContent(
                           dictionary.localId!,
@@ -524,7 +515,10 @@ const ConditionTextEditor: FC<TextEditorProps> = ({
   dictionary,
   renderSection,
 }) => {
-  const content = (section as ConditionContent<string>)[NodeTypes.CONDITION];
+  const content = NodeTypes.getNodeContent(
+    section as ConditionContent<string>,
+    NodeTypes.CONDITION
+  );
 
   return (
     <table className="w-full">
@@ -569,7 +563,10 @@ const GenderTextEditor: FC<TextEditorProps> = ({
   dictionary,
   renderSection,
 }) => {
-  const content = (section as GenderContent<string>)[NodeTypes.GENDER];
+  const content = NodeTypes.getNodeContent(
+    section as GenderContent<string>,
+    NodeTypes.GENDER
+  );
 
   return (
     <table className="w-full">
@@ -616,7 +613,10 @@ const PluralTextEditor: FC<TextEditorProps> = ({
   dictionary,
   renderSection,
 }) => {
-  const content = (section as PluralContent<string>)[NodeTypes.PLURAL];
+  const content = NodeTypes.getNodeContent(
+    section as PluralContent<string>,
+    NodeTypes.PLURAL
+  );
 
   return (
     <table className="w-full">
@@ -849,9 +849,10 @@ const HtmlTextEditor: FC<TextEditorProps> = ({
   ] as SwitchSelectorChoices<HtmlViewMode>;
   const childKeyPath: KeyPath[] = [...keyPath, { type: NodeTypes.HTML }];
 
-  const content = (section as HTMLContent<ContentNode>)[
+  const content = NodeTypes.getNodeContent(
+    section as HTMLContent<ContentNode>,
     NodeTypes.HTML
-  ] as ContentNode;
+  ) as ContentNode;
 
   return (
     <div className="flex w-full flex-col justify-center gap-6 p-2">
@@ -887,9 +888,10 @@ const MarkdownTextEditor: FC<TextEditorProps> = ({
   const { addEditedContent } = useEditedContent();
   const childKeyPath: KeyPath[] = [...keyPath, { type: NodeTypes.MARKDOWN }];
 
-  const content = ((section as MarkdownContent<ContentNode>)[
+  const content = (NodeTypes.getNodeContent(
+    section as MarkdownContent<ContentNode>,
     NodeTypes.MARKDOWN
-  ] ?? '') as ContentNode;
+  ) ?? '') as ContentNode;
 
   /**
    * Rendered on every markdown string leaf. When the markdown node wraps
@@ -937,9 +939,10 @@ const InsertionTextEditor: FC<TextEditorProps> = ({
 }) => {
   const childKeyPath: KeyPath[] = [...keyPath, { type: NodeTypes.INSERTION }];
 
-  const content = (section as InsertionContent<ContentNode>)[
+  const content = NodeTypes.getNodeContent(
+    section as InsertionContent<ContentNode>,
     NodeTypes.INSERTION
-  ];
+  );
 
   return (
     <div className="flex w-full flex-col justify-center gap-6 p-2">
@@ -959,8 +962,14 @@ const FileTextEditor: FC<TextEditorProps> = ({
 }) => {
   const childKeyPath: KeyPath[] = [...keyPath, { type: NodeTypes.FILE }];
 
-  const fileUrl = (section as FileContent)[NodeTypes.FILE];
-  const { content } = section as FileContent;
+  const fileUrl = NodeTypes.getNodeContent(
+    section as FileContent,
+    NodeTypes.FILE
+  );
+  const content = NodeTypes.getNodeAttribute<string>(
+    section as FileContent,
+    'content'
+  );
 
   return (
     <div className="flex w-full flex-col justify-center gap-6 p-2">
@@ -983,8 +992,26 @@ const NestedTextEditor: FC<TextEditorProps> = ({
 }) => {
   const { addEditedContent } = useEditedContent();
 
-  const content = (section as any)[NodeTypes.NESTED];
-  const childrenKeyPath = [...keyPath, { type: NodeTypes.NESTED }] as KeyPath[];
+  const nestedNode = section as unknown as NodeTypes.TypedNodeModel<
+    typeof NodeTypes.NESTED,
+    string,
+    { path?: string }
+  >;
+  const dictionaryKey = NodeTypes.getNodeContent(nestedNode, NodeTypes.NESTED);
+  const path = NodeTypes.getNodeAttribute<string>(nestedNode, 'path');
+
+  /** Replaces the whole nested node, so a cleared path drops `$path`. */
+  const updateNestedNode = (
+    nextDictionaryKey: string,
+    nextPath: string | undefined
+  ) =>
+    addEditedContent(
+      dictionary.localId!,
+      NodeTypes.formatNodeType(NodeTypes.NESTED, nextDictionaryKey, {
+        path: nextPath,
+      }) as ContentNode,
+      keyPath
+    );
 
   return (
     <div className="flex w-full flex-col gap-4 p-2">
@@ -994,18 +1021,9 @@ const NestedTextEditor: FC<TextEditorProps> = ({
         type="text"
         variant="default"
         {...props}
-        onContentChange={(newValue) => {
-          addEditedContent(
-            dictionary.localId!,
-            {
-              ...content,
-              dictionaryKey: String(newValue),
-            },
-            childrenKeyPath
-          );
-        }}
+        onContentChange={(newValue) => updateNestedNode(String(newValue), path)}
       >
-        {content.dictionaryKey ?? ''}
+        {dictionaryKey ?? ''}
       </ContentEditorInputBase>
 
       <Label>Path (optional)</Label>
@@ -1014,18 +1032,14 @@ const NestedTextEditor: FC<TextEditorProps> = ({
         type="text"
         variant="default"
         {...props}
-        onContentChange={(newValue) => {
-          addEditedContent(
-            dictionary.localId!,
-            {
-              ...content,
-              path: newValue !== '' ? newValue : undefined,
-            },
-            childrenKeyPath
-          );
-        }}
+        onContentChange={(newValue) =>
+          updateNestedNode(
+            dictionaryKey ?? '',
+            newValue !== '' ? String(newValue) : undefined
+          )
+        }
       >
-        {content.path ?? ''}
+        {path ?? ''}
       </ContentEditorInputBase>
     </div>
   );

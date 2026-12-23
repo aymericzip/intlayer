@@ -2,7 +2,7 @@ import {
   getNodeChildren,
   getNodeType,
 } from '@intlayer/core/dictionaryManipulator';
-import type { ContentNode, TypedNode } from '@intlayer/types/dictionary';
+import type { ContentNode } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
 
 export const getIsEditableSection = (section: ContentNode): boolean => {
@@ -16,11 +16,14 @@ export const getIsEditableSection = (section: ContentNode): boolean => {
     return true;
   }
 
-  if (children && typeof (children as TypedNode).nodeType === 'string') {
+  const childrenNodeType = NodeTypes.getContentNodeType(children);
+
+  if (children && childrenNodeType !== undefined) {
     return getIsEditableSection(
-      (children as TypedNode)[
-        (children as TypedNode).nodeType as keyof typeof section
-      ]
+      NodeTypes.getNodeContent(
+        children as object,
+        childrenNodeType
+      ) as ContentNode
     );
   }
 

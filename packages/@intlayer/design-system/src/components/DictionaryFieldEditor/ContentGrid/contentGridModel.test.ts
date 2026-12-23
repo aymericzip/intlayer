@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'bun:test';
 import type { ContentNode } from '@intlayer/types/dictionary';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import { getCellStatus, indexCells } from './cellStatus';
 import { computeChangeSet } from './changeSet';
 import { convertNodeType } from './convertNodeType';
@@ -14,27 +13,24 @@ import {
 const options = { locales: ['en', 'fr', 'pl'], sourceLocale: 'en' };
 
 const translation = (values: Record<string, ContentNode>): ContentNode =>
-  ({ nodeType: NodeTypes.TRANSLATION, translation: values }) as ContentNode;
+  ({ $t: values }) as ContentNode;
 
 const sampleContent = {
   title: translation({ en: 'Shoes', fr: 'Chaussures' }),
   price: 49.9,
   reviews: translation({
     en: {
-      nodeType: NodeTypes.PLURAL,
-      plural: { one: '1', other: 'n' },
+      $plural: { one: '1', other: 'n' },
     } as unknown as ContentNode,
     pl: {
-      nodeType: NodeTypes.PLURAL,
-      plural: { one: '1', few: 'f', many: 'm', other: 'n' },
+      $plural: { one: '1', few: 'f', many: 'm', other: 'n' },
     } as unknown as ContentNode,
   }),
   body: {
-    nodeType: NodeTypes.MARKDOWN,
-    markdown: translation({ en: '# Title', fr: '# Titre' }),
+    $md: translation({ en: '# Title', fr: '# Titre' }),
   },
   features: [{ label: translation({ en: 'Light', fr: 'Léger' }) }],
-  hero: { nodeType: NodeTypes.REACT_NODE, reactNode: {} },
+  hero: { $react: {} },
 } as unknown as ContentNode;
 
 const rowsById = (content: ContentNode) =>
@@ -114,8 +110,7 @@ describe('flattenContentRows', () => {
   it('detects markdown documents', () => {
     expect(
       getIsMarkdownDocument({
-        nodeType: NodeTypes.MARKDOWN,
-        markdown: '# Doc',
+        $md: '# Doc',
       } as ContentNode)
     ).toBe(true);
     expect(getIsMarkdownDocument(sampleContent)).toBe(false);
@@ -215,13 +210,13 @@ describe('convertNodeType', () => {
     const source = translation({ en: 'a', fr: 'b' });
     const { node } = convertNodeType(source, 'markdown', options);
 
-    expect(node).toEqual({ nodeType: 'markdown', markdown: source });
+    expect(node).toEqual({ $md: source });
   });
 
   it('unwraps markdown(translation) back to the translation', () => {
     const source = translation({ en: 'a', fr: 'b' });
     const { node, isLossless } = convertNodeType(
-      { nodeType: 'markdown', markdown: source } as ContentNode,
+      { $md: source } as ContentNode,
       'translation',
       options
     );
@@ -245,8 +240,7 @@ describe('convertNodeType', () => {
     const { node } = convertNodeType('n items', 'plural', options);
 
     expect(node).toEqual({
-      nodeType: 'plural',
-      plural: { one: 'n items', other: 'n items' },
+      $plural: { one: 'n items', other: 'n items' },
     });
   });
 });

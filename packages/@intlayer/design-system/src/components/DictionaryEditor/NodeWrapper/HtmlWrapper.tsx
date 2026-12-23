@@ -19,7 +19,10 @@ export const HtmlWrapper: FC<HtmlWrapperProps> = (props) => {
     },
   ];
 
-  const subSection = section[NodeTypes.HTML] as ContentNode;
+  const subSection = NodeTypes.getNodeContent(
+    section,
+    NodeTypes.HTML
+  ) as ContentNode;
 
   return (
     <div className="ms-2 grid grid-cols-[auto,1fr] gap-2">

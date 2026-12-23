@@ -3,9 +3,10 @@ import {
   getEmptyNode,
   getNodeType,
 } from '@intlayer/core/dictionaryManipulator';
-import type { ContentNode, TypedNode } from '@intlayer/types/dictionary';
+import type { ContentNode } from '@intlayer/types/dictionary';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
+import { getTypedContent } from './flattenContentRows';
 
 export type ConvertNodeTypeOptions = {
   locales: string[];
@@ -37,11 +38,6 @@ const PRIMITIVE_TYPES: NodeType[] = [
   NodeTypes.NUMBER,
   NodeTypes.BOOLEAN,
 ];
-
-const getTypedContent = (node: ContentNode): ContentNode =>
-  (node as TypedNode)[
-    (node as TypedNode).nodeType as keyof TypedNode
-  ] as ContentNode;
 
 const castPrimitive = (
   value: ContentNode,
@@ -91,17 +87,17 @@ export const convertNodeType = (
   // Wrap: the current node becomes the content of the new one
   if (targetType === NodeTypes.TRANSLATION) {
     return {
-      node: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: Object.fromEntries(
+      node: NodeTypes.formatNodeType(
+        NodeTypes.TRANSLATION,
+        Object.fromEntries(
           locales.map((locale) => [
             locale,
             locale === sourceLocale
               ? structuredClone(node)
               : getEmptyNode(node),
           ])
-        ),
-      } as ContentNode,
+        )
+      ) as ContentNode,
       isLossless: true,
     };
   }
@@ -110,11 +106,10 @@ export const convertNodeType = (
     WRAPPER_TYPES.includes(targetType) &&
     !WRAPPER_TYPES.includes(currentType)
   ) {
+    // Default node of the wrapper, holding the current value with the
+    // computed attributes it starts with (`$fields`, `$tags`)
     return {
-      node: {
-        nodeType: targetType,
-        [targetType]: structuredClone(node),
-      } as ContentNode,
+      node: getDefaultNode(targetType, locales, node),
       isLossless: true,
     };
   }

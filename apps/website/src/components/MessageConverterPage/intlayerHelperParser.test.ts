@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { isContentNode } from '@intlayer/types/nodeType';
 import { INTLAYER_TEMPLATES } from '../MessageFormatterPage/templates/intlayerTemplates';
 import { parseIntlayerHelperCode } from './converterUtils';
 import { parseIntlayerHelperExpression } from './intlayerHelperParser';
@@ -7,34 +8,27 @@ describe('parseIntlayerHelperExpression', () => {
   describe('accepted grammar', () => {
     it('should parse each helper into its Intlayer node', () => {
       expect(parseIntlayerHelperExpression('t({ en: "Hi" })')).toEqual({
-        nodeType: 'translation',
-        translation: { en: 'Hi' },
+        $t: { en: 'Hi' },
       });
       expect(parseIntlayerHelperExpression('plural({ one: "1" })')).toEqual({
-        nodeType: 'plural',
-        plural: { one: '1' },
+        $plural: { one: '1' },
       });
       expect(parseIntlayerHelperExpression('enu({ 0: "Zero" })')).toEqual({
-        nodeType: 'enumeration',
-        enumeration: { '0': 'Zero' },
+        $enu: { '0': 'Zero' },
       });
       expect(
         parseIntlayerHelperExpression('cond({ true: "On", false: "Off" })')
       ).toEqual({
-        nodeType: 'condition',
-        condition: { true: 'On', false: 'Off' },
+        $cond: { true: 'On', false: 'Off' },
       });
       expect(parseIntlayerHelperExpression('gender({ male: "He" })')).toEqual({
-        nodeType: 'gender',
-        gender: { male: 'He' },
+        $gender: { male: 'He' },
       });
       expect(parseIntlayerHelperExpression('md("**bold**")')).toEqual({
-        nodeType: 'markdown',
-        markdown: '**bold**',
+        $md: '**bold**',
       });
       expect(parseIntlayerHelperExpression('html("<p>Hi</p>")')).toEqual({
-        nodeType: 'html',
-        html: '<p>Hi</p>',
+        $html: '<p>Hi</p>',
       });
     });
 
@@ -42,13 +36,11 @@ describe('parseIntlayerHelperExpression', () => {
       expect(
         parseIntlayerHelperExpression('select({ admin: "Admin" }, "role")')
       ).toEqual({
-        nodeType: 'select',
-        select: { admin: 'Admin' },
-        variable: 'role',
+        $select: { admin: 'Admin' },
+        $variable: 'role',
       });
       expect(parseIntlayerHelperExpression('select({ a: "A" })')).toEqual({
-        nodeType: 'select',
-        select: { a: 'A' },
+        $select: { a: 'A' },
       });
     });
 
@@ -58,10 +50,9 @@ describe('parseIntlayerHelperExpression', () => {
           't({\n  en: md("# Title"),\n  fr: html("<b>Titre</b>"),\n})'
         )
       ).toEqual({
-        nodeType: 'translation',
-        translation: {
-          en: { nodeType: 'markdown', markdown: '# Title' },
-          fr: { nodeType: 'html', html: '<b>Titre</b>' },
+        $t: {
+          en: { $md: '# Title' },
+          fr: { $html: '<b>Titre</b>' },
         },
       });
       expect(parseIntlayerHelperExpression('[1, "two", true, null,]')).toEqual([
@@ -78,19 +69,17 @@ describe('parseIntlayerHelperExpression', () => {
           'plural({ "=0": "None", 1: "One", other: "Many" })'
         )
       ).toEqual({
-        nodeType: 'plural',
-        plural: { '=0': 'None', '1': 'One', other: 'Many' },
+        $plural: { '=0': 'None', '1': 'One', other: 'Many' },
       });
     });
 
     it('should parse string literals in all three quote styles', () => {
       expect(parseIntlayerHelperExpression('md(`line1\nline2`)')).toEqual({
-        nodeType: 'markdown',
-        markdown: 'line1\nline2',
+        $md: 'line1\nline2',
       });
       expect(
         parseIntlayerHelperExpression(`html('<a href="/x">x</a>')`)
-      ).toEqual({ nodeType: 'html', html: '<a href="/x">x</a>' });
+      ).toEqual({ $html: '<a href="/x">x</a>' });
     });
 
     it('should decode escape sequences', () => {
@@ -217,7 +206,7 @@ describe('parseIntlayerHelperExpression', () => {
       helperTemplates.map((template) => [template.id, template.template])
     )('should parse template %s', (_id, template) => {
       const parsed = parseIntlayerHelperExpression(template);
-      expect(parsed).toHaveProperty('nodeType');
+      expect(isContentNode(parsed)).toBe(true);
     });
   });
 });

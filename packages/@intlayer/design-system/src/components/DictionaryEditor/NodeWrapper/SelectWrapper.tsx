@@ -12,7 +12,10 @@ type SelectWrapperProps = Omit<NodeWrapperProps, 'section'> & {
 export const SelectWrapper: FC<SelectWrapperProps> = (props) => {
   const { keyPath, section } = props;
 
-  const cases = section[NodeTypes.SELECT] as Record<string, ContentNode>;
+  const cases = NodeTypes.getNodeContent(section, NodeTypes.SELECT) as Record<
+    string,
+    ContentNode
+  >;
 
   return (
     <div className="ms-2 grid grid-cols-[auto,1fr] gap-2">

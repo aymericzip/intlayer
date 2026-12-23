@@ -13,17 +13,13 @@ const resolveTranslation = (
   node: ContentNode,
   locale?: LocalesValues
 ): ContentNode => {
-  if (
-    !node ||
-    typeof node !== 'object' ||
-    (node as { nodeType?: unknown }).nodeType !== NodeTypes.TRANSLATION
-  ) {
+  if (!NodeTypes.isNodeOfType(node, NodeTypes.TRANSLATION)) {
     return node;
   }
 
-  const translations = (node as unknown as Record<string, unknown>)[
-    NodeTypes.TRANSLATION
-  ] as Record<string, ContentNode> | undefined;
+  const translations = NodeTypes.getNodeContent(node, NodeTypes.TRANSLATION) as
+    | Record<string, ContentNode>
+    | undefined;
 
   if (!translations) return undefined;
 
@@ -46,7 +42,7 @@ export const getArrayItemLabel = (
     return undefined;
   }
 
-  if (typeof (item as { nodeType?: unknown }).nodeType === 'string') {
+  if (NodeTypes.isContentNode(item)) {
     return undefined;
   }
 

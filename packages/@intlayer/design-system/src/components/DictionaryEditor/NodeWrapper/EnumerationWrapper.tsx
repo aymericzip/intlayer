@@ -12,19 +12,18 @@ type EnumerationWrapperProps = Omit<NodeWrapperProps, 'section'> & {
 export const EnumerationWrapper: FC<EnumerationWrapperProps> = (props) => {
   const { keyPath, section } = props;
 
+  const cases = NodeTypes.getNodeContent(section, NodeTypes.ENUMERATION);
+
   return (
     <div className="ms-2 grid grid-cols-[auto,1fr] gap-2">
-      {Object.keys(section[NodeTypes.ENUMERATION]).map((key) => {
+      {Object.keys(cases).map((key) => {
         const newKeyPathEl: KeyPath = {
           type: NodeTypes.ENUMERATION,
           key,
         };
         const newKeyPath: KeyPath[] = [...keyPath, newKeyPathEl];
 
-        const subSection =
-          section[NodeTypes.ENUMERATION][
-            key as keyof (typeof section)[typeof NodeTypes.ENUMERATION]
-          ]!;
+        const subSection = cases[key as keyof typeof cases]!;
 
         return (
           <>

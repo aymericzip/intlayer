@@ -7,12 +7,6 @@ import {
   onGlobalEditorManagerChange,
 } from './globalManager';
 
-type SourceNode = {
-  nodeType?: unknown;
-  content?: unknown;
-  [key: string]: unknown;
-};
-
 /**
  * Unwraps an edited node down to its raw source string: translation → locale
  * entry, markdown / html → inner node, file → loaded content.
@@ -24,20 +18,17 @@ export const resolveEditedSource = (
   let currentNode: unknown = node;
 
   while (currentNode && typeof currentNode === 'object') {
-    const sourceNode = currentNode as SourceNode;
+    const nodeType = NodeTypes.getContentNodeType(currentNode);
 
-    if (sourceNode.nodeType === NodeTypes.TRANSLATION) {
-      const translations = sourceNode[NodeTypes.TRANSLATION] as
+    if (nodeType === NodeTypes.TRANSLATION) {
+      const translations = NodeTypes.getNodeContent(currentNode, nodeType) as
         | Record<string, unknown>
         | undefined;
       currentNode = locale ? translations?.[locale] : undefined;
-    } else if (
-      sourceNode.nodeType === NodeTypes.MARKDOWN ||
-      sourceNode.nodeType === NodeTypes.HTML
-    ) {
-      currentNode = sourceNode[sourceNode.nodeType];
-    } else if (sourceNode.nodeType === NodeTypes.FILE) {
-      currentNode = sourceNode.content;
+    } else if (nodeType === NodeTypes.MARKDOWN || nodeType === NodeTypes.HTML) {
+      currentNode = NodeTypes.getNodeContent(currentNode, nodeType);
+    } else if (nodeType === NodeTypes.FILE) {
+      currentNode = NodeTypes.getNodeAttribute(currentNode, 'content');
     } else {
       return undefined;
     }

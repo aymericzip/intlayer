@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'bun:test';
 import type { ContentNode, Dictionary } from '@intlayer/types/dictionary';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import {
   buildUseIntlayerSnippet,
   findSiblingForSelection,
@@ -15,7 +14,7 @@ import {
 } from './siblingSelection';
 
 const translation = (values: Record<string, string>): ContentNode =>
-  ({ nodeType: NodeTypes.TRANSLATION, translation: values }) as ContentNode;
+  ({ $t: values }) as ContentNode;
 
 const makeDictionary = (
   qualifier: Pick<Dictionary, 'item' | 'variant'>,

@@ -2,7 +2,7 @@ import {
   getEmptyNode,
   getNodeType,
 } from '@intlayer/core/dictionaryManipulator';
-import type { ContentNode, TypedNode } from '@intlayer/types/dictionary';
+import type { ContentNode } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
@@ -115,10 +115,14 @@ const appendKey = (path: string, key: string): string => {
 const appendIndex = (path: string, index: number): string =>
   `${path}[${index}]`;
 
-const getTypedContent = (node: ContentNode): ContentNode =>
-  (node as TypedNode)[
-    (node as TypedNode).nodeType as keyof TypedNode
-  ] as ContentNode;
+/** Value a content node wraps, or `undefined` for a plain value. */
+export const getTypedContent = (node: ContentNode): ContentNode => {
+  const nodeType = NodeTypes.getContentNodeType(node);
+
+  return nodeType === undefined
+    ? undefined
+    : (NodeTypes.getNodeContent(node as object, nodeType) as ContentNode);
+};
 
 type WalkContext = {
   path: string;

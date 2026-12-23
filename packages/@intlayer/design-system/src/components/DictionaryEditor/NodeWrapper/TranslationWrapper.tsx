@@ -19,10 +19,9 @@ export const TranslationWrapper: FC<TranslationWrapperProps> = (props) => {
 
   const newKeyPath: KeyPath[] = [...keyPath, newKeyPathEl];
 
+  const translations = NodeTypes.getNodeContent(section, NodeTypes.TRANSLATION);
   const subSection =
-    section[NodeTypes.TRANSLATION][
-      locale as unknown as keyof (typeof section)[typeof NodeTypes.TRANSLATION]
-    ]!;
+    translations[locale as unknown as keyof typeof translations]!;
 
   return <NodeWrapper {...props} keyPath={newKeyPath} section={subSection} />;
 };

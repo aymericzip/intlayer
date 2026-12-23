@@ -19,11 +19,9 @@ describe('resolveEditedSource', () => {
 
   it('unwraps a file node nested in a markdown node', () => {
     const node = {
-      nodeType: NodeTypes.MARKDOWN,
-      [NodeTypes.MARKDOWN]: {
-        nodeType: NodeTypes.FILE,
-        [NodeTypes.FILE]: './landingParagraph.en.md',
-        content: '- **Edited** item',
+      $md: {
+        $file: './landingParagraph.en.md',
+        $content: '- **Edited** item',
       },
     };
 
@@ -32,10 +30,9 @@ describe('resolveEditedSource', () => {
 
   it('resolves the translation of the given locale', () => {
     const node = {
-      nodeType: NodeTypes.TRANSLATION,
-      [NodeTypes.TRANSLATION]: {
-        en: { nodeType: NodeTypes.MARKDOWN, [NodeTypes.MARKDOWN]: '**en**' },
-        fr: { nodeType: NodeTypes.MARKDOWN, [NodeTypes.MARKDOWN]: '**fr**' },
+      $t: {
+        en: { $md: '**en**' },
+        fr: { $md: '**fr**' },
       },
     };
 
@@ -45,7 +42,7 @@ describe('resolveEditedSource', () => {
   it('returns undefined for missing or unsupported nodes', () => {
     expect(resolveEditedSource(undefined, 'en')).toBeUndefined();
     expect(
-      resolveEditedSource({ nodeType: NodeTypes.INSERTION } as never, 'en')
+      resolveEditedSource({ $insert: 'Hi {{name}}' } as never, 'en')
     ).toBeUndefined();
   });
 });
@@ -86,14 +83,11 @@ describe('subscribeToEditedContentSource', () => {
         localId: dictionaryId,
         content: {
           landingParagraph: {
-            nodeType: NodeTypes.TRANSLATION,
-            [NodeTypes.TRANSLATION]: {
+            $t: {
               en: {
-                nodeType: NodeTypes.MARKDOWN,
-                [NodeTypes.MARKDOWN]: {
-                  nodeType: NodeTypes.FILE,
-                  [NodeTypes.FILE]: './landingParagraph.en.md',
-                  content: '- **Edited**',
+                $md: {
+                  $file: './landingParagraph.en.md',
+                  $content: '- **Edited**',
                 },
               },
             },

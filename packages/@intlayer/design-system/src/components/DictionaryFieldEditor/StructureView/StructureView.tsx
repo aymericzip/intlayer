@@ -19,7 +19,7 @@ import {
   getNodeType,
 } from '@intlayer/core/dictionaryManipulator';
 import { isSameKeyPath } from '@intlayer/core/utils';
-import type { LocalDictionaryId, TypedNode } from '@intlayer/types/dictionary';
+import type { LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
@@ -66,7 +66,7 @@ const NodeTypeView: FC<NodeTypeViewProps> = ({
     nodeType === NodeTypes.PLURAL
   ) {
     const firstKey = Object.keys(
-      (section as unknown as TypedNode)[nodeType as keyof typeof section]
+      NodeTypes.getNodeContent(section as object, nodeType) as object
     )[0];
     const childrenKeyPath = [
       ...keyPath,
@@ -336,7 +336,7 @@ export const StructureView: FC<StructureViewProps> = ({
   if (
     !section ||
     typeof section !== 'object' ||
-    typeof section.nodeType === 'string'
+    NodeTypes.isContentNode(section)
   ) {
     return (
       <NodeView

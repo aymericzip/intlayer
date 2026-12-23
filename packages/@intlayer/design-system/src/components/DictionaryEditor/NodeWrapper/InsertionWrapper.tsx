@@ -19,7 +19,7 @@ export const InsertionWrapper: FC<InsertionWrapperProps> = (props) => {
     },
   ];
 
-  const subSection = section[NodeTypes.INSERTION];
+  const subSection = NodeTypes.getNodeContent(section, NodeTypes.INSERTION);
 
   return (
     <div className="ms-2 grid grid-cols-[auto,1fr] gap-2">

@@ -12,7 +12,10 @@ type PluralWrapperProps = Omit<NodeWrapperProps, 'section'> & {
 export const PluralWrapper: FC<PluralWrapperProps> = (props) => {
   const { keyPath, section } = props;
 
-  const categories = section[NodeTypes.PLURAL] as Record<string, ContentNode>;
+  const categories = NodeTypes.getNodeContent(
+    section,
+    NodeTypes.PLURAL
+  ) as Record<string, ContentNode>;
 
   return (
     <div className="ms-2 grid grid-cols-[auto,1fr] gap-2">

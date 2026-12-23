@@ -12,19 +12,18 @@ type ConditionWrapperProps = Omit<NodeWrapperProps, 'section'> & {
 export const ConditionWrapper: FC<ConditionWrapperProps> = (props) => {
   const { keyPath, section } = props;
 
+  const cases = NodeTypes.getNodeContent(section, NodeTypes.CONDITION);
+
   return (
     <div className="ms-2 grid grid-cols-[auto,1fr] gap-2">
-      {Object.keys(section[NodeTypes.CONDITION]).map((key) => {
+      {Object.keys(cases).map((key) => {
         const newKeyPathEl: KeyPath = {
           type: NodeTypes.CONDITION,
           key,
         };
         const newKeyPath: KeyPath[] = [...keyPath, newKeyPathEl];
 
-        const subSection =
-          section[NodeTypes.CONDITION][
-            key as keyof (typeof section)[typeof NodeTypes.CONDITION]
-          ]!;
+        const subSection = cases[key as keyof typeof cases]!;
 
         return (
           <>
