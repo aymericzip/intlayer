@@ -1,0 +1,125 @@
+---
+createdAt: 2026-12-23
+updatedAt: 2026-12-23
+priority: 6
+title: "Manage Content in Intlayer Studio: Dictionaries and Translations"
+description: "Create, edit, translate, merge and delete dictionaries in Intlayer Studio, edit content on your site, and organize it with tags, collections and variants."
+keywords:
+  - Dictionaries
+  - Translations
+  - Content management
+  - Visual editor
+  - Tags
+  - Collections
+  - Variants
+  - Intlayer Studio
+slugs:
+  - doc
+  - concept
+  - studio
+  - content
+author: aymericzip
+---
+
+# Manage Content in Intlayer Studio
+
+Your content is stored in dictionaries. Studio lets you edit them from a list, side by side for translation, or directly on your site.
+
+| Page                                                  | Use it to                                    |
+| ----------------------------------------------------- | -------------------------------------------- |
+| [/](https://studio.intlayer.org)                      | See translation progress and what is missing |
+| [/dictionary](https://studio.intlayer.org/dictionary) | Find, create, edit and delete dictionaries   |
+| [/translate](https://studio.intlayer.org/translate)   | Translate several dictionaries on one page   |
+| [/editor](https://studio.intlayer.org/editor)         | Edit content on your running site            |
+
+All of them show the environment selected in the top bar. Check it before you edit.
+
+> Only project admins can create, edit or delete dictionaries. Other members can read them. See [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md#project-roles).
+
+## Table of Contents
+
+<TOC/>
+
+## Add dictionaries
+
+- **From your code**: run [`npx intlayer dictionary push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/push.md).
+- **From Studio**: open [/dictionary](https://studio.intlayer.org/dictionary), click **Create** and enter a key. Your application reads the dictionary with this key.
+
+## Edit a dictionary
+
+Click a dictionary in [the list](https://studio.intlayer.org/dictionary), or open `/dictionary/<dictionary-key>`. The page has these tabs:
+
+- **Content**: the fields and their translations.
+- **Details**: title, description, tags, location and type.
+- **Metadata**: extra data such as a slug or a date.
+
+Edit the fields, then click **Save changes**. Hover the button to review each change before saving. **Discard changes** goes back to the saved version.
+
+Your site shows the new content at the next build, or right away with [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
+
+## Translate content
+
+- **One dictionary**: in the **Content** tab, filter on **Missing**, then type the translations or use the AI buttons to fill a row or a column. Review the AI values before saving.
+- **Several dictionaries**: open [/translate](https://studio.intlayer.org/translate), edit, then click **Save all**.
+- **Automatically**: turn on [auto-fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md#set-up-ai-and-auto-fill). The **Translation Status** button then appears in the top bar and shows running jobs.
+
+AI translation uses the [AI credits](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md#follow-ai-credits-and-storage) of your organization, unless the project has its own AI key.
+
+## Edit content on your site
+
+Open [/editor](https://studio.intlayer.org/editor). Studio displays your application: long press a text, or `Ctrl`/`⌘` + click it, to edit its dictionary.
+
+The page needs the application URL in the [project configuration](https://studio.intlayer.org/projects#configuration), and the `@intlayer/editor` package in your application. See the [setup guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md#install-the-editor-and-analytics-packages).
+
+## Delete dictionaries
+
+- **One**: open it and click **Delete dictionary**.
+- **Several**: check them in [the list](https://studio.intlayer.org/dictionary), click **Delete** and confirm.
+
+Deleting a dictionary in Studio does not delete the `.content` file in your code.
+
+## Merge duplicates
+
+If two dictionaries share the same key, a **Merge** button appears above [the list](https://studio.intlayer.org/dictionary). Choose which one to keep: its values win, and the other one is deleted.
+
+## Organize with tags, collections and variants
+
+| Page                                                  | Use it to                                                                                                                                                   |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [/tags](https://studio.intlayer.org/tags)             | Group dictionaries and give the AI instructions, such as a tone or a glossary                                                                               |
+| [/collection](https://studio.intlayer.org/collection) | Manage lists of items sharing one key. See [Collections](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/collections.md) |
+| [/variants](https://studio.intlayer.org/variants)     | Manage several versions of the same content. See [Variants](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dynamic_dictionaries/variants.md) |
+
+These pages can be hidden from the sidebar. See [Show a hidden section](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md#show-a-hidden-section).
+
+## Upload images
+
+Open [/assets](https://studio.intlayer.org/assets), click **Upload image**, then **Copy URL** to use the image in your content.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Why is my dictionary not in the list?">
+
+Check the project and the environment in the top bar, then the filters of the list. If the dictionary only exists in your code, push it first.
+
+</Question>
+<Question title="Why can I not edit or save a dictionary?">
+
+Editing dictionaries needs the **Admin** role on the project. Some fields are also read-only because they come from your code.
+
+</Question>
+<Question title="Should I use a dictionary or a database table?">
+
+Use dictionaries for the texts of your interface, and [tables](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md#dictionary-or-table) for your data, such as products or articles.
+
+</Question>
+
+</FAQ>
+
+## Useful links
+
+- [Where to find everything in Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)
+- [Intlayer Studio setup](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
+- [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md)

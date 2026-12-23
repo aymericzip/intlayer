@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Intlayer Studio | Translations, databases and analytics"
 description: "Manage translations and databases, and track project analytics in Intlayer Studio."
@@ -46,6 +46,18 @@ Edit translations in the multilingual CMS, manage database records and track sit
 ## Table of Contents
 
 <TOC/>
+
+## Find your way in Studio
+
+| Guide                                                                                                | Covers                                                             |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| [Navigation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)     | Which URL to open for each task                                    |
+| [Access keys](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)   | Create, refresh and delete a client ID and client secret           |
+| [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md) | Invite your team, choose roles, limit access                       |
+| [Projects](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/projects.md)         | Configuration, environments, Git repository, AI settings, deletion |
+| [Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md)           | Dictionaries, translations, visual editor, tags, images            |
+| [Organization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/organization.md) | Plan, invoices, AI credits, SSO, deletion                          |
+| [Account](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/account.md)           | Password, 2FA, passkeys, account deletion                          |
 
 ## Understanding distant dictionaries
 

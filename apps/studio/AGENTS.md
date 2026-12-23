@@ -81,6 +81,19 @@ Use `useIntlayer('key')` (client) or `getIntlayer('key', locale)` (server/SSR).
 - `src/utils/auth.tsx` exports `sessionQueryOptions` + `validateAuth()` — used in route `beforeLoad()`.
 - `validateAuth` calls `accessValidation()` from `#components/Auth/AuthenticationBarrier/accessValidation`.
 
+## Documentation
+
+The Studio user guides live in `docs/docs/en/studio/*.md`. They quote page URLs, `#section` hashes, button labels, roles and permissions, so a change here can make them wrong.
+
+When you add, move, rename or remove a page, a settings section, a visible action or a permission:
+
+- Update the matching guide in the same change, and its `updatedAt`. `navigation.md` lists every URL by task: check it each time.
+- New page or feature: add it to `navigation.md`, and to a guide if it needs steps.
+- Quote the English label of the `.content.ts` file, exactly as displayed.
+- Check who can do the action in `apps/backend/src/utils/permissions.ts`, not only in the UI text.
+- Renamed URL or hash: search the old one in `docs/docs/en` (other docs link to Studio too).
+- Edit the English version only, unless translations are requested. Follow `docs/AGENTS.md`.
+
 ## Tauri
 
 App also builds as desktop. `tauri:dev` / `tauri:build` scripts exist, separate from web dev flow.

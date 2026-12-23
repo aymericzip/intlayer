@@ -1,0 +1,132 @@
+---
+createdAt: 2026-12-23
+updatedAt: 2026-12-23
+priority: 6
+title: "Access Keys: Create and Manage Intlayer Studio Credentials"
+description: "Create an Intlayer Studio access key, get your client ID and client secret, choose its permissions, then refresh or delete it."
+keywords:
+  - Access key
+  - Client ID
+  - Client secret
+  - API key
+  - Permissions
+  - Intlayer Studio
+  - CLI
+slugs:
+  - doc
+  - concept
+  - studio
+  - access-keys
+author: aymericzip
+---
+
+# Intlayer Studio Access Keys
+
+An access key connects your application, the CLI or your CI to a Studio project. It is made of a **client ID** and a **client secret**.
+
+**Where:** [https://studio.intlayer.org/projects#access-keys](https://studio.intlayer.org/projects#access-keys), with the project selected.
+
+## Table of Contents
+
+<TOC/>
+
+## Create an access key
+
+> The fastest way is [`npx intlayer login`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/login.md): it opens Studio and gives you the credentials.
+
+To create one by hand:
+
+<Steps>
+<Step number={1} title="Open the access keys">
+
+Select your project, then open [Projects > Access keys](https://studio.intlayer.org/projects#access-keys) and click **Create access key**.
+
+</Step>
+<Step number={2} title="Name it and set its limits">
+
+- **Name**: one key per use (`local`, `ci`, `production`) makes a leak easier to handle.
+- **Expires at**: from 1 day to 3 years, a custom date, or no expiration.
+- **Rights**: see [Choose the rights](#choose-the-rights).
+- **Environment scope** and **Locale scope**: limit the key to some environments or locales. Each appears only if the project has several of them.
+
+</Step>
+<Step number={3} title="Copy the credentials">
+
+Copy the client ID and the client secret into your `.env` file:
+
+```bash fileName=".env"
+INTLAYER_CLIENT_ID=your-client-id
+INTLAYER_CLIENT_SECRET=your-client-secret
+```
+
+</Step>
+<Step number={4} title="Reference them in your configuration">
+
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  auth: {
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+};
+
+export default config;
+```
+
+</Step>
+</Steps>
+
+> [!WARNING]
+> The client secret can give write access to your content. Keep it on the server, never commit it and never expose it to the browser.
+
+## Choose the rights
+
+You can only give a key the rights you have yourself.
+
+| Right                         | Checked by default | Needed to                                                                                                                          |
+| ----------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `PROJECT`                     | Yes                | Push your configuration                                                                                                            |
+| `DICTIONARY`                  | Yes                | Push and pull dictionaries                                                                                                         |
+| `FLAG : READ`, `FLAG : WRITE` | Yes                | Read and push [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md)                      |
+| `DATABASE SCHEMA`             | No                 | Read or push the tables of [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_database.md) |
+| `DATABASE RECORD`             | No                 | Read or write records                                                                                                              |
+| `ANALYTICS : READ`            | No                 | Read analytics, with the [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md) for example     |
+
+## Refresh a key
+
+Click **Refresh** on the key to generate a new client secret. The old secret stops working right away, so update every place that uses it. The client ID does not change.
+
+## Delete a key
+
+Click **Delete** on the key. This cannot be undone: applications using it lose access to Studio.
+
+## Frequently Asked Questions
+
+<FAQ>
+
+<Question title="Why is the client secret hidden behind asterisks?">
+
+You do not have write access to the project. Only members who can manage its access keys see the full secret.
+
+</Question>
+<Question title="Why is Create access key disabled?">
+
+You need write access to the project. Ask a project admin to change your role in [Projects > Members](https://studio.intlayer.org/projects#members).
+
+</Question>
+<Question title="My secret leaked. What should I do?">
+
+Refresh the key, or delete it if nothing uses it anymore, then update your environment variables.
+
+</Question>
+
+</FAQ>
+
+## Useful links
+
+- [Where to find everything in Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)
+- [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)
+- [`intlayer login`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/login.md)
+- [Auth configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md#auth-configuration)

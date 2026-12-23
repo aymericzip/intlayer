@@ -1,0 +1,103 @@
+---
+createdAt: 2026-12-23
+updatedAt: 2026-12-23
+priority: 6
+title: "Manage Intlayer Studio Projects: Environments, Git and Settings"
+description: "Create an Intlayer Studio project, change its locales and application URL, add environments, connect a Git repository, set up AI and delete the project."
+keywords:
+  - Project
+  - Environments
+  - Git repository
+  - Configuration
+  - Webhooks
+  - Auto-fill
+  - Intlayer Studio
+slugs:
+  - doc
+  - concept
+  - studio
+  - projects
+author: aymericzip
+---
+
+# Manage Projects in Intlayer Studio
+
+A project holds the content, access keys and configuration of one application.
+
+**Where:** [https://studio.intlayer.org/projects](https://studio.intlayer.org/projects). The page shows the settings of the selected project, or the list of projects if none is selected. Click **Go back to all projects** in the sidebar to return to the list.
+
+## Table of Contents
+
+<TOC/>
+
+## Create a project
+
+Click **Create project** in the list, or open the project menu in the top bar and click **Create new project**. Then either:
+
+- **Import a Git repository**: Studio finds your `intlayer.config` and creates the project from it.
+- **Start with an empty project**: enter a name.
+
+The number of projects depends on your [plan](https://studio.intlayer.org/pricing). Next, [create an access key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md) to connect your application.
+
+## Change the configuration
+
+**Where:** [/projects#configuration](https://studio.intlayer.org/projects#configuration)
+
+This section shows the locales, the application URL and the AI settings of the project. Update them in one of these ways:
+
+- Push them from your code with [`npx intlayer config push`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/configuration.md).
+- As a project admin, use the buttons of the section: **Edit configuration**, **Upload configuration file** or **Import from repository**. They appear once the project has a configuration.
+
+The [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/content.md#edit-content-on-your-site) needs the application URL.
+
+## Use environments
+
+**Where:** [/projects#configuration](https://studio.intlayer.org/projects#configuration), under **Environments**
+
+Each environment has its own content. `production` always exists and cannot be deleted. Only project admins can create, migrate or delete an environment.
+
+- **Create**: click **Add environment**, enter a name such as `staging`, then click **Create**.
+- **Switch**: select it in the list, or use the environment menu in the top bar.
+- **Copy content**: click **Migrate**, choose the source and the target, then what to copy. **Fill missing only** keeps the existing content of the target, **Overwrite all** replaces it.
+- **Delete**: click the trash icon. The content and settings of the environment are lost.
+
+In the CLI, `--env staging` loads `.env.staging`:
+
+```bash
+npx intlayer dictionary push --env staging
+```
+
+## Set up AI and auto-fill
+
+**Where:** [/projects#ai](https://studio.intlayer.org/projects#ai)
+
+- **Use OpenRouter**: run the AI features on your own OpenRouter key and model. They stop using the AI credits of your plan.
+- **Auto-fill on push**: translate missing content automatically when a dictionary changes.
+
+See [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) to translate from your codebase.
+
+## Connect a Git repository
+
+**Where:** [/projects#repository](https://studio.intlayer.org/projects#repository)
+
+Studio supports GitHub, GitLab (self-hosted included), Bitbucket, Codeberg and Gitee. Choose a provider, connect your account and select the repository. You can then:
+
+- **Commit Studio edits to the repository**: when a dictionary with the `hybrid` location is edited in Studio, its `.content` file is updated and committed.
+- **Configure CI**: check whether the repository has a CI workflow, and add one that builds your application when content changes.
+- **Add Webhook**: call Vercel, Netlify or your own pipeline when content changes.
+
+See [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/CI_CD.md).
+
+## Delete a project
+
+> [!WARNING]
+> This cannot be undone. The configuration, the access keys and the data of the project are lost.
+
+Open [/projects#danger-zone](https://studio.intlayer.org/projects#danger-zone), click **Delete Project** and confirm. Only project admins see this section.
+
+## Useful links
+
+- [Where to find everything in Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/navigation.md)
+- [Access keys](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md)
+- [Members and roles](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/members.md)
+- [Configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md)
