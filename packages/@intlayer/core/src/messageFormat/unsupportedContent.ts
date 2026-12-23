@@ -63,7 +63,7 @@ const hasValidTags = (text: string): boolean => {
   const openTags: string[] = [];
 
   for (const [tag, closing, name, rest] of text.matchAll(
-    /<(\/?)([a-zA-Z][\w.-]*)([^<>]*)>/g
+    /<(\/?)([a-zA-Z][\w.-]*)(?![\w.-])([^<>]*)>/g
   )) {
     if (tag.endsWith('/>') && !rest?.trim().replace('/', '')) continue;
     if (rest) return false;
