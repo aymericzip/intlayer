@@ -15,13 +15,53 @@ vi.mock('@schemas/cliSessionToken.schema', () => ({
   CliSessionTokenModel: { updateOne: cliSessionUpdateOne },
 }));
 
-const { setActiveEnvironment, setActiveSessionContext } =
-  await import('./session.service');
+const {
+  clearZombieSessionContext,
+  restoreSessionContext,
+  setActiveEnvironment,
+  setActiveSessionContext,
+} = await import('./session.service');
 
 const sessionId = '64b000000000000000000001';
 const userId = '64b000000000000000000002';
 const organizationId = '64b000000000000000000003';
 const projectId = '64b000000000000000000004';
+
+describe('stored context', () => {
+  beforeEach(() => {
+    sessionUpdateOne.mockReset();
+    userUpdateOne.mockReset();
+  });
+
+  // Mongoose has no `id` path: a filter on it matches no session
+  it('restores the last context by _id', async () => {
+    await restoreSessionContext({
+      sessionId,
+      currentOrganizationId: null,
+      currentProjectId: null,
+      lastActiveOrganizationId: organizationId,
+      lastActiveProjectId: projectId,
+    });
+
+    expect(sessionUpdateOne.mock.calls[0]?.[0]).toEqual({ _id: sessionId });
+  });
+
+  it('clears a deleted project by _id', async () => {
+    await clearZombieSessionContext({
+      sessionId,
+      userId,
+      storedOrganizationId: organizationId,
+      organizationExists: true,
+      storedProjectId: projectId,
+      projectExists: false,
+    });
+
+    expect(sessionUpdateOne).toHaveBeenCalledExactlyOnceWith(
+      { _id: sessionId },
+      { $set: { activeProjectId: null, activeEnvironmentId: null } }
+    );
+  });
+});
 
 describe('setActiveSessionContext', () => {
   beforeEach(() => {

@@ -153,6 +153,7 @@ export const addOrganization = async (
     if (session?.id) {
       await setActiveSessionContext({
         sessionId: session.id,
+        isCliSession: session.isCliSession,
         userId: user.id,
         organizationId: String(newOrganization.id),
         projectId: null,

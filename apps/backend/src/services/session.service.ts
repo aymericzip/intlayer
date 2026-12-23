@@ -41,7 +41,7 @@ export const restoreSessionContext = async ({
 
   if (needsWrite) {
     await SessionModel.updateOne(
-      { id: sessionId },
+      { _id: sessionId },
       {
         $set: {
           activeOrganizationId: restoredOrganizationId,
@@ -123,7 +123,7 @@ export const clearZombieSessionContext = async ({
 
   const writes: Promise<unknown>[] = [
     SessionModel.updateOne(
-      { id: sessionId },
+      { _id: sessionId },
       // Convert undefined values → null for MongoDB
       {
         $set: Object.fromEntries(
