@@ -27,7 +27,7 @@
     "@react-router/node": "7.18.8",
     "compression": "1.8.2",
     "express": "5.3.0",
-    "i18next": "27.2.15",
+    "i18next": "27.2.16",
     "intlayer": "workspace:*",
     "isbot": "5.2.6",
     "react": "19.3.1",
@@ -36,7 +36,7 @@
     "react-intl": "13.0.0",
     "react-intlayer": "workspace:*",
     "react-router": "7.18.8",
-    "shiki": "4.6.1",
+    "shiki": "4.8.2",
     "use-intl": "4.16.2",
     "zod": "4.6.7"
   },
@@ -53,7 +53,7 @@
     "intlayer-editor": "workspace:*",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vite-intlayer": "workspace:*"
   },
   "engines": {

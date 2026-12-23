@@ -23,7 +23,7 @@
     "@intlayer/react-intl": "workspace:*",
     "@lingui/core": "6.13.0",
     "@lingui/react": "6.13.0",
-    "i18next": "27.2.15",
+    "i18next": "27.2.16",
     "intlayer": "workspace:*",
     "next": "14.2.35",
     "next-i18next": "16.5.3",
@@ -34,7 +34,7 @@
     "react-i18next": "18.0.4",
     "react-intl": "13.0.0",
     "react-intlayer": "workspace:*",
-    "shiki": "4.6.1",
+    "shiki": "4.8.2",
     "zod": "4.6.7"
   },
   "devDependencies": {

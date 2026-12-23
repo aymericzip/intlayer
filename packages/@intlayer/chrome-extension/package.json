@@ -54,7 +54,7 @@
     "@intlayer/engine": "workspace:*",
     "fuse.js": "7.5.0",
     "intlayer": "workspace:*",
-    "lucide-react": "1.94.0",
+    "lucide-react": "1.95.0",
     "preact": "11.3.0",
     "preact-intlayer": "workspace:*"
   },
@@ -64,10 +64,10 @@
     "@tailwindcss/vite": "4.3.5",
     "@types/chrome": "0.3.10",
     "@utils/intlayer-config": "workspace:*",
-    "rimraf": "6.1.5",
+    "rimraf": "6.1.6",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vite-intlayer": "workspace:*"
   }
 }

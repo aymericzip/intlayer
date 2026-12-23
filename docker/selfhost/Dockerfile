@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28.0
+# syntax=docker/dockerfile:1.29.0
 #
 # Intlayer self-hosting images. One Dockerfile, three build targets:
 #

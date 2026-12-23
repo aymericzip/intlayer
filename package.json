@@ -90,7 +90,7 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-react": "6.4.0",
     "bun": "1.5.0",
     "enquirer": "2.4.1",
     "fast-glob": "3.3.3",
@@ -98,7 +98,7 @@
     "intlayer": "workspace:*",
     "jsdom": "31.3.0",
     "minimist": "1.2.8",
-    "rimraf": "6.1.5",
+    "rimraf": "6.1.6",
     "rollup-plugin-visualizer": "7.3.0",
     "tsdown": "0.23.11",
     "tslib": "2.9.1",
@@ -123,6 +123,6 @@
     "url": "https://github.com/aymericzip/intlayer/issues"
   },
   "patchedDependencies": {
-    "@tanstack/redact@0.3.1": "patches/@tanstack%2Fredact@0.3.1.patch"
+    "@tanstack/redact@0.4.0": "patches/@tanstack%2Fredact@0.4.0.patch"
   }
 }

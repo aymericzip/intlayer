@@ -176,10 +176,10 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "i18next": "27.2.15",
+    "i18next": "27.2.16",
     "next-i18next": "16.5.3",
     "react-i18next": "18.0.4",
-    "rimraf": "6.1.5",
+    "rimraf": "6.1.6",
     "tsdown": "0.23.11",
     "typescript": "7.1.2"
   },

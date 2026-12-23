@@ -94,7 +94,7 @@
   "dependencies": {
     "esbuild": "0.28.2",
     "fast-glob": "3.3.3",
-    "oxc-parser": "0.163.0",
+    "oxc-parser": "0.164.0",
     "picocolors": "1.1.1"
   },
   "devDependencies": {
@@ -113,27 +113,27 @@
     "@types/mocha": "10.0.10",
     "@types/node": ">=26",
     "@types/vscode": "1.96.0",
-    "@typescript-eslint/eslint-plugin": "8.76.0",
-    "@typescript-eslint/parser": "8.76.0",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
     "@vscode/test-cli": "0.0.16",
     "@vscode/test-electron": "4.0.0",
     "@vscode/vsce": "4.1.1",
     "dotenv": "18.0.10",
     "fuse.js": "7.5.0",
     "ovsx": "1.5.0",
-    "svelte": "5.62.0",
+    "svelte": "5.63.0",
     "tsdown": "0.23.11",
     "typescript": "7.1.2",
     "vscode-languageclient": "12.0.0"
   },
   "optionalDependencies": {
-    "@oxc-parser/binding-darwin-arm64": "0.163.0",
-    "@oxc-parser/binding-darwin-x64": "0.163.0",
-    "@oxc-parser/binding-linux-arm64-gnu": "0.163.0",
-    "@oxc-parser/binding-linux-x64-gnu": "0.163.0",
-    "@oxc-parser/binding-linux-x64-musl": "0.163.0",
-    "@oxc-parser/binding-win32-arm64-msvc": "0.163.0",
-    "@oxc-parser/binding-win32-x64-msvc": "0.163.0"
+    "@oxc-parser/binding-darwin-arm64": "0.164.0",
+    "@oxc-parser/binding-darwin-x64": "0.164.0",
+    "@oxc-parser/binding-linux-arm64-gnu": "0.164.0",
+    "@oxc-parser/binding-linux-x64-gnu": "0.164.0",
+    "@oxc-parser/binding-linux-x64-musl": "0.164.0",
+    "@oxc-parser/binding-win32-arm64-msvc": "0.164.0",
+    "@oxc-parser/binding-win32-x64-msvc": "0.164.0"
   },
   "contributes": {
     "keybindings": [

@@ -99,14 +99,14 @@
     "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@jridgewell/sourcemap-codec": "1.6.0",
-    "magic-string": "1.5.1"
+    "magic-string": "1.5.2"
   },
   "devDependencies": {
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.5",
+    "rimraf": "6.1.6",
     "tsdown": "0.23.11",
     "typescript": "7.1.2"
   },

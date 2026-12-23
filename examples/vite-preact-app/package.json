@@ -16,12 +16,12 @@
     "@intlayer/analytics": "workspace:*",
     "@intlayer/db": "workspace:*",
     "@intlayer/i18next": "workspace:*",
-    "i18next": "27.2.15",
+    "i18next": "27.2.16",
     "intlayer": "workspace:*",
     "preact": "11.3.0",
     "preact-intlayer": "workspace:*",
     "preact-iso": "2.12.2",
-    "shiki": "4.6.1",
+    "shiki": "4.8.2",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -32,7 +32,7 @@
     "preact-render-to-string": "6.8.4",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vite-intlayer": "workspace:*"
   }
 }

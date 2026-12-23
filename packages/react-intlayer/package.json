@@ -194,7 +194,7 @@
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
     "react-router": "8.5.5",
-    "rimraf": "6.1.5",
+    "rimraf": "6.1.6",
     "tsdown": "0.23.11",
     "typescript": "7.1.2"
   },

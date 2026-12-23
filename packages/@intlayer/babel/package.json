@@ -95,7 +95,7 @@
     "@intlayer/engine": "workspace:*",
     "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
-    "magic-string": "1.5.1"
+    "magic-string": "1.5.2"
   },
   "devDependencies": {
     "@angular/compiler": "22.3.4",
@@ -107,8 +107,8 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "@vitejs/plugin-react": "6.3.1",
-    "rimraf": "6.1.5",
+    "@vitejs/plugin-react": "6.4.0",
+    "rimraf": "6.1.6",
     "tsdown": "0.23.11",
     "typescript": "7.1.2"
   },

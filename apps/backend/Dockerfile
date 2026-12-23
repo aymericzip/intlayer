@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.28.0
+# syntax=docker/dockerfile:1.29.0
 
 # Base stage: system deps shared between builder and runner
 FROM oven/bun:1.5.0-alpine AS base

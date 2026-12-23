@@ -83,7 +83,7 @@
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
     "prettier": "3.10.3",
-    "rimraf": "6.1.5",
+    "rimraf": "6.1.6",
     "tsdown": "0.23.11",
     "typescript": "7.1.2"
   },

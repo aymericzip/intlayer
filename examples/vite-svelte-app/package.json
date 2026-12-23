@@ -18,9 +18,9 @@
     "@intlayer/core": "workspace:*",
     "@intlayer/db": "workspace:*",
     "@intlayer/svelte-i18n": "workspace:*",
-    "dompurify": "3.5.1",
+    "dompurify": "3.5.2",
     "intlayer": "workspace:*",
-    "shiki": "4.6.1",
+    "shiki": "4.8.2",
     "svelte-intlayer": "workspace:*",
     "zod": "4.6.7"
   },
@@ -32,11 +32,11 @@
     "@tsconfig/svelte": "5.0.9",
     "@types/node": "^26",
     "intlayer-editor": "workspace:*",
-    "svelte": "5.62.0",
+    "svelte": "5.63.0",
     "svelte-check": "4.8.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vite-intlayer": "workspace:*"
   }
 }

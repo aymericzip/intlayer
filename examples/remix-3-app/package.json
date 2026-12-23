@@ -22,11 +22,11 @@
     "@intlayer/db": "workspace:*",
     "@intlayer/i18next": "workspace:*",
     "@intlayer/types": "workspace:*",
-    "i18next": "27.2.15",
+    "i18next": "27.2.16",
     "intlayer": "workspace:*",
     "remix": "3.5.0",
     "remix-intlayer": "workspace:*",
-    "shiki": "4.6.1",
+    "shiki": "4.8.2",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -18,9 +18,9 @@
     "@intlayer/vue-i18n": "workspace:*",
     "intlayer": "workspace:*",
     "nuxt": "4.7.1",
-    "shiki": "4.6.1",
+    "shiki": "4.8.2",
     "vue": "3.5.48",
-    "vue-i18n": "11.5.2",
+    "vue-i18n": "11.5.3",
     "vue-intlayer": "workspace:*",
     "vue-router": "5.7.6",
     "zod": "4.6.7"

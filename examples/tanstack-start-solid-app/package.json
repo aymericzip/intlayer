@@ -23,9 +23,9 @@
     "@solidjs/web": "2.0.5",
     "@tanstack/solid-router": "2.0.0-rc.12",
     "@tanstack/solid-start": "2.0.0-rc.12",
-    "i18next": "27.2.15",
+    "i18next": "27.2.16",
     "intlayer": "workspace:*",
-    "shiki": "4.6.1",
+    "shiki": "4.8.2",
     "solid-intlayer": "workspace:*",
     "solid-js": "2.0.5",
     "zod": "4.6.7"
@@ -39,7 +39,7 @@
     "nitro": "latest",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vite-intlayer": "workspace:*"
   }
 }

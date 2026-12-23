@@ -122,12 +122,12 @@
     "fuse.js": "7.5.0",
     "globals": "17.15.0",
     "intlayer": "workspace:*",
-    "lucide-react": "1.94.0",
+    "lucide-react": "1.95.0",
     "preact": "11.3.0",
     "tailwindcss": "4.3.5",
     "tsdown": "0.23.11",
     "typescript": "7.1.2",
-    "vite": "8.4.4"
+    "vite": "8.4.5"
   },
   "engines": {
     "node": ">=18.0.0"

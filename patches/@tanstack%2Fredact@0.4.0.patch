@@ -1,5 +1,5 @@
 diff --git a/dist/core/attributes.js b/dist/core/attributes.js
-index e4060c7..58307f9 100644
+index 6f09f86..3390644 100644
 --- a/dist/core/attributes.js
 +++ b/dist/core/attributes.js
 @@ -1,11 +1,15 @@
@@ -45,61 +45,8 @@ index 9d8e82b..bc45c10 100644
        node.remove();
    }
  }
-diff --git a/dist/dom/features/context/full.js b/dist/dom/features/context/full.js
-index 460c2eb..fd855a9 100644
---- a/dist/dom/features/context/full.js
-+++ b/dist/dom/features/context/full.js
-@@ -56,15 +56,42 @@ function hasContextChanged(fiber, includeFallback = true) {
-   }
-   return includeFallback && fiber.t === 11 && !!fiber.b?.f && hasContextChanged(fiber.b.f);
- }
-+// Patched (intlayer): whether a subtree holds its own queued update. Retained
-+// primaries of a suspended boundary (`su`) are left to that boundary.
-+function hasPendingWork(fiber) {
-+  if (fiber.su)
-+    return false;
-+  if (fiber.g)
-+    return true;
-+  for (let child = fiber.c; child; child = child.s) {
-+    if (hasPendingWork(child))
-+      return true;
-+  }
-+  return false;
-+}
- function renderContextConsumers(fiber) {
--  if (!changingProviders)
--    return;
-   let child = fiber.c;
-   while (child) {
--    if (child.g || (child.t === 11 ? hasContextChanged(child) : ownContextChanged(child))) {
--      renderNode(child);
--    } else {
--      renderContextConsumers(child);
-+    if (changingProviders) {
-+      if (child.g || (child.t === 11 ? hasContextChanged(child) : ownContextChanged(child))) {
-+        renderNode(child);
-+      } else {
-+        renderContextConsumers(child);
-+      }
-+    } else if (!child.su) {
-+      // Patched (intlayer): a memo bailout must still reach descendants with
-+      // their own queued update. After a suspended attempt rewinds, a store
-+      // update can live only in a descendant's flag (its queue entry was
-+      // redirected to the boundary), so returning here dropped it: the
-+      // boundary resolved with the old content and nothing re-rendered it.
-+      // A Suspense child renders itself so suspensions keep their handler.
-+      if (child.g)
-+        renderNode(child);
-+      else if (child.t === 11) {
-+        if (hasPendingWork(child))
-+          renderNode(child);
-+      } else
-+        renderContextConsumers(child);
-     }
-     child = child.s;
-   }
 diff --git a/dist/dom/features/hydration/full.js b/dist/dom/features/hydration/full.js
-index 8aca788..ed1c1d7 100644
+index 24c4156..b3a7091 100644
 --- a/dist/dom/features/hydration/full.js
 +++ b/dist/dom/features/hydration/full.js
 @@ -76,7 +76,13 @@ function findMetadata(parent, tag, props, fallback) {
@@ -117,22 +64,22 @@ index 8aca788..ed1c1d7 100644
  const isHydrationBailout = (error) => !!error && error.f !== void 0;
  function endHydration(root) {
    root.h = false;
-@@ -461,6 +467,7 @@ function hydrateRootImpl(container, initialChildren, options) {
-   };
+@@ -462,6 +468,7 @@ function hydrateRootImpl(container, initialChildren, options) {
  }
+ const supportsHydration = true;
  export {
 +  readBoundaryIdRange,
    HydrationCursor,
    abortHydration,
    adoptHostDom,
 diff --git a/dist/dom/features/hydration/stub.js b/dist/dom/features/hydration/stub.js
-index 01bde86..f93ae41 100644
+index c3d253d..7d605f0 100644
 --- a/dist/dom/features/hydration/stub.js
 +++ b/dist/dom/features/hydration/stub.js
-@@ -53,7 +53,10 @@ function assignReactIds(_parent, _children) {
- const deferHydration = () => false;
+@@ -54,7 +54,10 @@ const deferHydration = () => false;
  function finishHydration(_f, _isTextarea) {
  }
+ const supportsHydration = false;
 +// Patched (intlayer): no server markers to read without hydration.
 +const readBoundaryIdRange = () => void 0;
  export {
@@ -198,16 +145,16 @@ index 8343e11..30a766d 100644
      fiber.m = props;
      return;
 diff --git a/dist/dom/features/suspense-runtime/stub.js b/dist/dom/features/suspense-runtime/stub.js
-index 6752187..ef384eb 100644
+index 482ebca..9383c48 100644
 --- a/dist/dom/features/suspense-runtime/stub.js
 +++ b/dist/dom/features/suspense-runtime/stub.js
 @@ -1,4 +1,4 @@
 -const a = void 0, p = void 0, q = void 0, r = void 0, t = void 0, v = void 0, c = void 0, s = void 0;
 +const a = void 0, p = void 0, q = void 0, r = void 0, t = void 0, v = void 0, c = void 0, s = void 0, w = void 0;
+ const pendingSuspenseWork = void 0;
  export {
    a,
-   c,
-@@ -7,6 +7,7 @@ export {
+@@ -9,6 +9,7 @@ export {
    r,
    s,
    t,
@@ -217,10 +164,10 @@ index 6752187..ef384eb 100644
  };
  //# sourceMappingURL=stub.js.map
 diff --git a/dist/dom/features/suspense/full.js b/dist/dom/features/suspense/full.js
-index 1449439..196e9c9 100644
+index 8592dd8..c4d073c 100644
 --- a/dist/dom/features/suspense/full.js
 +++ b/dist/dom/features/suspense/full.js
-@@ -122,6 +122,15 @@ function renderSuspense(fiber) {
+@@ -121,6 +121,15 @@ function renderSuspense(fiber) {
      const checkpoint2 = checkpointCommit(fiber);
      const wasHydrating = root.h;
      root.h = true;
@@ -236,7 +183,7 @@ index 1449439..196e9c9 100644
      try {
        hydrateSuspenseBoundary(fiber, props, [state.b.data === "$!" ? 2 : 0, 0, state.b, state.e]);
      } catch (error) {
-@@ -131,6 +140,7 @@ function renderSuspense(fiber) {
+@@ -130,6 +139,7 @@ function renderSuspense(fiber) {
        fiber.b = state;
        retryHydration(fiber, error);
      } finally {
@@ -244,35 +191,22 @@ index 1449439..196e9c9 100644
        root.h = wasHydrating;
      }
      return;
-@@ -147,6 +157,12 @@ function renderSuspense(fiber) {
-   const hadCommittedPrimary = fiber.m && fiber.c;
-   state.u = false;
-   const checkpoint = checkpointCommit(fiber);
-+  // Patched (intlayer): a retried hidden primary belongs to this attempt, so
-+  // its queued work must be reachable again; the checkpoint restores these
-+  // update targets if it suspends again.
-+  if (state.d)
-+    for (let child = fiber.c; child; child = child.s)
-+      setUpdateBoundary(child, fiber.su);
-   const prevHandler = suspendHandler;
-   fiber.cx?.clear();
-   let pendingThenable;
 diff --git a/dist/dom/reconcile.js b/dist/dom/reconcile.js
-index c91b3da..c229490 100644
+index 4818ac6..8318a26 100644
 --- a/dist/dom/reconcile.js
 +++ b/dist/dom/reconcile.js
-@@ -14,7 +14,7 @@ import { deferHydration } from "./features/hydration/index.js";
+@@ -15,7 +15,7 @@ import { deferHydration } from "./features/hydration/index.js";
  import { m as markTransitionUpdate, d as deferTransition, c as cancelTransitions, l as deferTransitionLayout, p as deferTransitionPassive } from "./features/view-transition/index.js";
  import { clearAttributes, clearHostContainer, documentMetadataParent, documentSingleton, DOCUMENT_HEAD_TAGS } from "./document-metadata.js";
  import { acquireResource } from "./resources.js";
--import { a as transitionRender, p as hasTransition, t as flushTransitions, c as cancelPendingTransitions, s as scheduleTransitionRoot } from "./features/suspense-runtime/index.js";
-+import { a as transitionRender, p as hasTransition, t as flushTransitions, c as cancelPendingTransitions, s as scheduleTransitionRoot, w as prewarmingTransition } from "./features/suspense-runtime/index.js";
+-import { a as transitionRender, p as hasTransition, t as flushTransitions, c as cancelPendingTransitions, s as scheduleTransitionRoot, pendingSuspenseWork } from "./features/suspense-runtime/index.js";
++import { a as transitionRender, p as hasTransition, t as flushTransitions, c as cancelPendingTransitions, s as scheduleTransitionRoot, w as prewarmingTransition, pendingSuspenseWork } from "./features/suspense-runtime/index.js";
  import { commitFragmentRef, placeFragmentCommits, updateFragmentHost, refreshFragmentInstances } from "./features/fragment-refs/index.js";
  import { isObject } from "../core/functions.js";
  import { createFiber, REACT_ELEMENT_TYPE, REACT_LEGACY_ELEMENT_TYPE, REACT_FRAGMENT_TYPE } from "../core/index.js";
-@@ -920,7 +920,11 @@ function renderNode(fiber) {
-       })(fiber);
-     fiber.type = resolveRefreshType(fiber.type);
+@@ -936,7 +936,11 @@ function renderNode(fiber) {
+     renderPendingChildren(fiber);
+     return;
    }
 -  if (fiber.t !== 9)
 +  // Patched (intlayer): a lazy fiber delegates to its resolved type on this
@@ -283,7 +217,7 @@ index c91b3da..c229490 100644
      fiber.g = false;
    fiber.r ||= currentRoot || findRoot2(fiber);
    if (fiber.r?.sp && fiber.p?.ld && fiber.m === null)
-@@ -1126,8 +1130,11 @@ function handleSuspended(fiber, thenable) {
+@@ -1152,8 +1156,11 @@ function handleSuspended(fiber, thenable) {
      defaultHandleSuspended(fiber, thenable);
      return;
    }

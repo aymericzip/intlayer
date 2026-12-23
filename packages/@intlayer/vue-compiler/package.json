@@ -77,7 +77,7 @@
   "dependencies": {
     "@intlayer/config": "workspace:*",
     "@intlayer/types": "workspace:*",
-    "magic-string": "1.5.1"
+    "magic-string": "1.5.2"
   },
   "devDependencies": {
     "@types/node": "^26",
@@ -86,7 +86,7 @@
     "@utils/tsdown-config": "workspace:*",
     "@vue/compiler-sfc": "3.5.48",
     "pug": "3.0.3",
-    "rimraf": "6.1.5",
+    "rimraf": "6.1.6",
     "tsdown": "0.23.11",
     "typescript": "7.1.2"
   },

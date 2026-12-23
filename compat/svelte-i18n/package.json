@@ -84,12 +84,12 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.5",
-    "svelte": "5.62.0",
+    "rimraf": "6.1.6",
+    "svelte": "5.63.0",
     "svelte-i18n": "^4.0.1",
     "tsdown": "0.23.11",
     "typescript": "7.1.2",
-    "vite": "8.4.4"
+    "vite": "8.4.5"
   },
   "peerDependencies": {
     "svelte": ">=5.0.0",

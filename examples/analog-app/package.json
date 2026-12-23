@@ -30,7 +30,7 @@
     "h3": "1.15.11",
     "intlayer": "workspace:*",
     "rxjs": "~7.8.2",
-    "shiki": "4.6.1",
+    "shiki": "4.8.2",
     "tslib": "2.9.1",
     "zod": "4.6.7"
   },
@@ -45,7 +45,7 @@
     "intlayer-editor": "workspace:*",
     "tailwindcss": "4.3.5",
     "typescript": "~6.0.3",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vite-intlayer": "workspace:*"
   },
   "engines": {
