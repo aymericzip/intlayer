@@ -2,6 +2,7 @@ import type { DictionaryAPI, FlagAPI, MessageEventData } from '@intlayer/api';
 import { getIntlayerAPIProxy, intlayerVersionHeaders } from '@intlayer/api';
 import { auth, studio, log } from '@intlayer/config/built';
 import { getAppLogger } from '@intlayer/config/logger';
+import { extractErrorMessage } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { type ErrorEvent, EventSource } from 'eventsource';
 
@@ -155,10 +156,14 @@ export class IntlayerEventListener {
 
       this.eventSource.onmessage = (event) => this.handleMessage(event);
       this.eventSource.onerror = (event) => this.handleError(event);
-    } catch (_error) {
-      this.appLogger('Failed to establish EventSource connection:', {
-        level: 'error',
-      });
+    } catch (error) {
+      this.appLogger(
+        [
+          'Failed to establish EventSource connection:',
+          extractErrorMessage(error),
+        ],
+        { level: 'error' }
+      );
       this.scheduleReconnect();
     }
   }
