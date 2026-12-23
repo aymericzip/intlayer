@@ -25,28 +25,7 @@ history:
     changes: "Los formateadores usan la locale de la petición, luego la locale almacenada, cuando no se pasa ninguna locale"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Añadidos formateadores para Vue"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Añadida documentación de formateadores"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Añadido formateadores de vue"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Añadida documentación de formateadores"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Añadida documentación del formateador de listas"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Añadidas utilidades Intl adicionales (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Añadidas utilidades de configuración regional (getLocaleName, getLocaleLang, getLocaleFromPath, etc.)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Añadidas utilidades para manejo de contenido (getContent, getTranslation, getIntlayer, etc.)"
+    changes: "Añadidos formateadores para Vue. Añadida documentación de formateadores. Añadido formateadores de vue. Añadida documentación del formateador de listas. Añadidas utilidades Intl adicionales (DisplayNames, Collator, PluralRules). Añadidas utilidades de configuración regional (getLocaleName, getLocaleLang, getLocaleFromPath, etc.). Añadidas utilidades para manejo de contenido (getContent, getTranslation, getIntlayer, etc.)"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

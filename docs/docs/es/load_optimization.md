@@ -28,10 +28,7 @@ history:
     changes: "Las páginas de Svelte, Lit, vanilla y Solid esperan a sus diccionarios antes de hidratarse; las colecciones y variantes se precargan"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "Añadida la precarga de chunks anunciada por el servidor para TanStack Start, React Router, Nuxt y SolidStart"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "Documento inicial: agrupación de chunks, precarga anticipada, espera en navegación y transferencia del servidor al cliente en Next.js"
+    changes: "Añadida la precarga de chunks anunciada por el servidor para TanStack Start, React Router, Nuxt y SolidStart. Documento inicial: agrupación de chunks, precarga anticipada, espera en navegación y transferencia del servidor al cliente en Next.js"
 author: aymericzip
 ---
 

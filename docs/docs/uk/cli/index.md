@@ -38,10 +38,7 @@ history:
     changes: "Додано вміст команди standalone"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "Додано вміст команди CI"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "Додано вміст команди list projects"
+    changes: "Додано вміст команди CI. Додано вміст команди list projects"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Додано вміст команди init"
@@ -62,10 +59,7 @@ history:
     changes: "Додано вміст команди version"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "Встановлено опцію verbose в true за замовчуванням через CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "Додано команду watch та опцію with"
+    changes: "Встановлено опцію verbose в true за замовчуванням через CLI. Додано команду watch та опцію with"
   - version: 6.0.1
     date: 2025-09-23
     changes: "Додано вміст команди editor"

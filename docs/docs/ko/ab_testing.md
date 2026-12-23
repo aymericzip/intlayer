@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "규칙의 `experiment`는 기본적으로 실험의 키입니다. 결과는 방문자마다 한 번 집계합니다"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "초기 기록"
 author: aymericzip
 ---
 

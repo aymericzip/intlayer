@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Veraltete Exporte entfernt"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "Dienstprogramm usePathname hinzufügen"
+    changes: "Veraltete Exporte entfernt. Dienstprogramm usePathname hinzufügen"
   - version: 7.5.14
     date: 2026-01-21
     changes: "Vereinheitlichte Dokumentation für alle Exporte"

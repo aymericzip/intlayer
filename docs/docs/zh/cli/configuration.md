@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "记录取代 `system` 各文件夹的 `system.dir`"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "在 `configuration migrate` 中把 `codeDir` 和 `excludedPath` 转换为内容规则的 `code` 和 `exclude`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "在 `configuration migrate` 中把 `content`、`compiler`、`dictionary.fill` 和 sync 插件转换为内容规则，并新增 `configuration explain`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "新增 `configuration migrate` 命令"
+    changes: "记录取代 `system` 各文件夹的 `system.dir`。在 `configuration migrate` 中把 `codeDir` 和 `excludedPath` 转换为内容规则的 `code` 和 `exclude`。在 `configuration migrate` 中把 `content`、`compiler`、`dictionary.fill` 和 sync 插件转换为内容规则，并新增 `configuration explain`。新增 `configuration migrate` 命令"
 author: aymericzip
 ---
 

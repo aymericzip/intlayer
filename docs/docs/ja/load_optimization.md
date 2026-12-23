@@ -28,10 +28,7 @@ history:
     changes: "Svelte、Lit、vanilla、Solid のページはハイドレーション前に辞書を待機し、コレクションとバリアントもプリロード"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "TanStack Start、React Router、Nuxt、SolidStart 向けに、サーバーが通知するチャンクのプリロードを追加"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "初版：チャンクのグループ化、先行プリロード、遷移時の待機、Next.js のサーバーからクライアントへの転送"
+    changes: "TanStack Start、React Router、Nuxt、SolidStart 向けに、サーバーが通知するチャンクのプリロードを追加。初版：チャンクのグループ化、先行プリロード、遷移時の待機、Next.js のサーバーからクライアントへの転送"
 author: aymericzip
 ---
 

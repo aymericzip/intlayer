@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`experiment` de una regla toma por defecto la clave de su experimento; `intlayer build` incluye los valores y reglas del CMS cuando tiene una clave de acceso"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Añadido `experiments`: reglas de segmentación, despliegues progresivos y tests A/B sobre un flag, y los diccionarios y tablas cuya variante lo sigue"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Añade useFlag para Next.js, Vue, Svelte, Solid, Preact, Angular, Lit y vanilla JS; valores escritos en un módulo JS; flags.json solo contiene los valores que defines"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "Historial inicial"
+    changes: "`experiment` de una regla toma por defecto la clave de su experimento; `intlayer build` incluye los valores y reglas del CMS cuando tiene una clave de acceso. Añadido `experiments`: reglas de segmentación, despliegues progresivos y tests A/B sobre un flag, y los diccionarios y tablas cuya variante lo sigue. Añade useFlag para Next.js, Vue, Svelte, Solid, Preact, Angular, Lit y vanilla JS; valores escritos en un módulo JS; flags.json solo contiene los valores que defines"
 author: aymericzip
 ---
 

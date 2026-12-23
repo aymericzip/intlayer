@@ -22,13 +22,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "מתאמי התאימות מזוהים מיד עם התקנתם, ללא `compatCallers`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "הסרת ה-exports שהוצאו משימוש"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "ה-compiler כבר לא צריך `compiler.output`"
+    changes: "מתאמי התאימות מזוהים מיד עם התקנתם, ללא `compatCallers`. הסרת ה-exports שהוצאו משימוש. ה-compiler כבר לא צריך `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "נוספה האפשרות `navigation`"

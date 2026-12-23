@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Витягнутий контент записується туди, куди вказують правила контенту"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Правила контенту замість `contentDir` і `compiler.output`"
+    changes: "Витягнутий контент записується туди, куди вказують правила контенту. Правила контенту замість `contentDir` і `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Інтегровано в intlayer(); ініціалізація доки"

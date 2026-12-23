@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "`system` klasörlerinin yerini alan `system.dir` belgelendi"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`configuration migrate` içinde `codeDir` ve `excludedPath`'i içerik kurallarının `code` ve `exclude` alanlarına dönüştürme"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`configuration migrate` içinde `content`, `compiler`, `dictionary.fill` ve sync eklentilerini içerik kurallarına dönüştürme ve `configuration explain` ekleme"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`configuration migrate` komutu eklendi"
+    changes: "`system` klasörlerinin yerini alan `system.dir` belgelendi. `configuration migrate` içinde `codeDir` ve `excludedPath`'i içerik kurallarının `code` ve `exclude` alanlarına dönüştürme. `configuration migrate` içinde `content`, `compiler`, `dictionary.fill` ve sync eklentilerini içerik kurallarına dönüştürme ve `configuration explain` ekleme. `configuration migrate` komutu eklendi"
 author: aymericzip
 ---
 

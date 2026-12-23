@@ -20,13 +20,7 @@ history:
     changes: "كتابة قواعد محتوى بدلًا من `compiler.output` وإضافات sync"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "إضافة init editor"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "إضافة init database"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "إضافة init analytics"
+    changes: "إضافة init editor. إضافة init database. إضافة init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "توثيق إعداد أطر العمل واكتشاف مكتبات i18n والأسئلة التفاعلية وinit repository"

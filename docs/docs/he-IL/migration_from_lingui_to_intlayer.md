@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "הגדרת המאקרו עם `@rolldown/plugin-babel` עבור `@vitejs/plugin-react` 6"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "קבצי הודעות נקראים באמצעות כלל תוכן במקום התוסף `syncJSON` / `syncPO`"
+    changes: "הגדרת המאקרו עם `@rolldown/plugin-babel` עבור `@vitejs/plugin-react` 6. קבצי הודעות נקראים באמצעות כלל תוכן במקום התוסף `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"

@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Add useTrustedHTML, provideIntlayerHTMLComponents and provideIntlayerMarkdownComponents"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "usePathname 유틸리티 추가"
+    changes: "Add useTrustedHTML, provideIntlayerHTMLComponents and provideIntlayerMarkdownComponents. usePathname 유틸리티 추가"
   - version: 8.0.0
     date: 2026-01-21
     changes: "모든 내보내기에 대한 통합 문서" 통합"

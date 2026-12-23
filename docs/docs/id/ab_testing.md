@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`experiment` pada aturan default ke key eksperimennya; hasil menghitung setiap pengunjung sekali"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Riwayat awal"
 author: aymericzip
 ---
 

@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "إزالة التصديرات المهملة"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "إضافة أداة usePathname"
+    changes: "إزالة التصديرات المهملة. إضافة أداة usePathname"
   - version: 7.5.14
     date: 2026-01-21
     changes: "توثيق موحّد لجميع الصادرات"

@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Extracted content वहाँ लिखें जहाँ content rules इंगित करते हैं"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir` और `compiler.output` के बजाय content rules का उपयोग करें"
+    changes: "Extracted content वहाँ लिखें जहाँ content rules इंगित करते हैं। `contentDir` और `compiler.output` के बजाय content rules का उपयोग करें"
   - version: 9.0.0
     date: 2026-06-25
     changes: "intlayer() में बंडल किया गया; दस्तावेज़ प्रारंभ"

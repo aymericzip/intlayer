@@ -20,13 +20,7 @@ history:
     changes: "`compiler.output` と sync プラグインの代わりにコンテンツルールを書き込む"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "init editor を追加"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "init database を追加"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "init analytics を追加"
+    changes: "init editor を追加。init database を追加。init analytics を追加"
   - version: 9.11.0
     date: 2026-12-09
     changes: "フレームワークのセットアップ、i18n ライブラリの検出、対話式の質問、init repository を記載"

@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-18
-    changes: "`useTracker()`, `useConversion()` ve `useExperiment()` yerine gelir: deneyler flag'lerden gelir, hedefler otomatik olarak atfedilir"
-  - version: 10.0.0
-    date: 2026-12-13
-    changes: "Analytics dışa aktarımları `/analytics` giriş noktasına taşındı (ör. `react-intlayer/analytics`) ve paket kökünden kaldırıldı"
+    changes: "`useTracker()`, `useConversion()` ve `useExperiment()` yerine gelir: deneyler flag'lerden gelir, hedefler otomatik olarak atfedilir. Analytics dışa aktarımları `/analytics` giriş noktasına taşındı (ör. `react-intlayer/analytics`) ve paket kökünden kaldırıldı"
   - version: 9.3.3
     date: 2026-08-22
     changes: "`@intlayer/analytics` kuruluyken analitiği varsayılan olarak etkinleştir"

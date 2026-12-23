@@ -19,16 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "`system` کے فولڈرز (`dictionariesDir`، `mainDir`، `cacheDir`…) کو `system.dir` سے بدلیں: ہر بنایا گیا فولڈر اسی سے اخذ ہوتا ہے۔ کنفیگریشن فائل اپ ڈیٹ کرنے کے لیے `npx intlayer config migrate` چلائیں"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`system.codeDir` اور `system.excludedPath` کی جگہ content rules کے `code` اور `exclude` کا استعمال"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`codeDir`، `excludedPath` اور `outputFormat` کو `system` میں منتقل کیا گیا، `liveSync` کا نام بدل کر `liveContent` کر دیا گیا۔ `excludedPath` بطور ڈیفالٹ `out` اور دیگر build آؤٹ پٹس کو چھوڑ دیتا ہے، ناموں کو `.gitignore` کی طرح پڑھتا ہے اور extraction پر بھی لاگو ہوتا ہے۔ `flags`، `experiments` اور `database` کی دستاویز شامل کی گئی"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor` کو `auth`، `editor`، `studio` اور `liveContent` میں تقسیم کیا گیا: کریڈنشلز اور `applicationURL` `auth` میں، `cmsURL` اور `backendURL` `studio` میں، `liveSync*` فیلڈز `liveContent` میں منتقل ہوتے ہیں، اور `editorURL` اب `editor.url` ہے۔ کنفیگریشن فائل اپ ڈیٹ کرنے کے لیے `npx intlayer config migrate` چلائیں"
+    changes: "`system` کے فولڈرز (`dictionariesDir`، `mainDir`، `cacheDir`…) کو `system.dir` سے بدلیں: ہر بنایا گیا فولڈر اسی سے اخذ ہوتا ہے۔ کنفیگریشن فائل اپ ڈیٹ کرنے کے لیے `npx intlayer config migrate` چلائیں۔ `system.codeDir` اور `system.excludedPath` کی جگہ content rules کے `code` اور `exclude` کا استعمال۔ `codeDir`، `excludedPath` اور `outputFormat` کو `system` میں منتقل کیا گیا، `liveSync` کا نام بدل کر `liveContent` کر دیا گیا۔ `excludedPath` بطور ڈیفالٹ `out` اور دیگر build آؤٹ پٹس کو چھوڑ دیتا ہے، ناموں کو `.gitignore` کی طرح پڑھتا ہے اور extraction پر بھی لاگو ہوتا ہے۔ `flags`، `experiments` اور `database` کی دستاویز شامل کی گئی۔ `editor` کو `auth`، `editor`، `studio` اور `liveContent` میں تقسیم کیا گیا: کریڈنشلز اور `applicationURL` `auth` میں، `cmsURL` اور `backendURL` `studio` میں، `liveSync*` فیلڈز `liveContent` میں منتقل ہوتے ہیں، اور `editorURL` اب `editor.url` ہے۔ کنفیگریشن فائل اپ ڈیٹ کرنے کے لیے `npx intlayer config migrate` چلائیں"
   - version: 9.11.0
     date: 2026-12-08
     changes: "`excludedPath` میں test اور spec فائلوں کو بطور ڈیفالٹ خارج کریں"
@@ -46,10 +37,7 @@ history:
     changes: "`routing.enableProxy` کو تین حالتوں والا بنایا گیا: غیر مقرر (auto)، `true`، `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "`analytics` کنفیگریشن شامل کی گئی"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "`analytics` کنفیگریشن شامل کی گئی۔ Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "ڈکشنری کی ترتیب میں `format` کا اختیار شامل کیا گیا"
@@ -58,10 +46,7 @@ history:
     changes: "LM Studio فراہم کنندہ کے لیے سپورٹ شامل کریں"
   - version: 8.7.0
     date: 2026-04-07
-    changes: "بلڈ کنفیگریشن میں `minify` اور `prune` کے اختیارات شامل کیے گئے۔"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "`currentDomain` آپشن شامل کیا گیا۔"
+    changes: "بلڈ کنفیگریشن میں `minify` اور `prune` کے اختیارات شامل کیے گئے۔ `currentDomain` آپشن شامل کیا گیا"
   - version: 8.4.0
     date: 2026-03-20
     changes: "'compiler.output' اور 'dictionary.fill' کے لیے فی لوکیل (per-locale) نوٹیشن شامل کی گئی۔"
@@ -85,19 +70,7 @@ history:
     changes: "AI کنفیگریشن میں `dataSerialization` شامل کیا گیا۔"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "اندرونی طریقہ کار کو بہتر طور پر بیان کرنے کے لیے `live` امپورٹ موڈ کا نام تبدیل کر کے `fetch` کر دیا گیا۔"
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "`importMode` بلڈ کنفیگریشن کو `dictionary` کنفیگریشن میں منتقل کیا گیا۔"
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "راؤٹنگ کنفیگریشن میں `rewrite` آپشن شامل کیا گیا۔"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "سسٹم کنفیگریشن کو مواد (content) کنفیگریشن سے الگ کیا گیا۔ اندرونی راستوں کو `system` پراپرٹی میں منتقل کیا گیا۔ مواد کی فائلوں کو کوڈ کی تبدیلی سے الگ کرنے کے لیے `codeDir` شامل کیا گیا۔"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "لغت کے اختیارات `location` اور `schema` شامل کیے گئے۔"
+    changes: "اندرونی طریقہ کار کو بہتر طور پر بیان کرنے کے لیے `live` امپورٹ موڈ کا نام تبدیل کر کے `fetch` کر دیا گیا۔ `importMode` بلڈ کنفیگریشن کو `dictionary` کنفیگریشن میں منتقل کیا گیا۔ راؤٹنگ کنفیگریشن میں `rewrite` آپشن شامل کیا گیا۔ سسٹم کنفیگریشن کو مواد (content) کنفیگریشن سے الگ کیا گیا۔ اندرونی راستوں کو `system` پراپرٹی میں منتقل کیا گیا۔ مواد کی فائلوں کو کوڈ کی تبدیلی سے الگ کرنے کے لیے `codeDir` شامل کیا گیا۔ لغت کے اختیارات `location` اور `schema` شامل کیے گئے"
   - version: 7.5.1
     date: 2026-01-10
     changes: "JSON5 اور JSONC فائل فارمیٹس کے لیے سپورٹ شامل کی گئی۔"
@@ -106,13 +79,7 @@ history:
     changes: "`buildMode` آپشن شامل کیا گیا۔"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "`dictionary` کنفیگریشن شامل کی گئی۔"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "`middleware` کو `routing` کنفیگریشن سے بدل دیا گیا۔"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "`formatCommand` آپشن شامل کیا گیا۔"
+    changes: "`dictionary` کنفیگریشن شامل کی گئی۔ `middleware` کو `routing` کنفیگریشن سے بدل دیا گیا۔ `formatCommand` آپشن شامل کیا گیا"
   - version: 6.2.0
     date: 2025-10-12
     changes: "`excludedPath` آپشن کو اپ ڈیٹ کیا گیا۔"
@@ -121,13 +88,7 @@ history:
     changes: "`outputFormat` آپشن شامل کیا گیا۔"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "`dictionaryOutput` فیلڈ اور `i18nextResourcesDir` فیلڈ کو ہٹا دیا گیا۔"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "`live` امپورٹ موڈ شامل کیا گیا۔"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "`hotReload` فیلڈ کو `liveSync` سے بدل دیا گیا اور `liveSyncPort` اور `liveSyncURL` فیلڈز شامل کی گئیں۔"
+    changes: "`dictionaryOutput` فیلڈ اور `i18nextResourcesDir` فیلڈ کو ہٹا دیا گیا۔ `live` امپورٹ موڈ شامل کیا گیا۔ `hotReload` فیلڈ کو `liveSync` سے بدل دیا گیا اور `liveSyncPort` اور `liveSyncURL` فیلڈز شامل کی گئیں"
   - version: 5.6.1
     date: 2025-07-25
     changes: "`activateDynamicImport` کو `importMode` آپشن سے بدل دیا گیا۔"

@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "더 이상 사용되지 않는 export 제거"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "usePathname 유틸리티 추가"
+    changes: "더 이상 사용되지 않는 export 제거. usePathname 유틸리티 추가"
   - version: 7.5.14
     date: 2026-01-21
     changes: "Unified documentation for all exports"

@@ -28,10 +28,7 @@ history:
     changes: "Seiten mit Svelte, Lit, Vanilla und Solid warten vor der Hydration auf ihre Wörterbücher; Collections und Varianten werden vorgeladen"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "Vom Server angekündigtes Chunk-Preloading für TanStack Start, React Router, Nuxt und SolidStart hinzugefügt"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "Neues Dokument: Chunk-Gruppierung, frühes Preloading, Warten bei Navigation und Server-Client-Übertragung in Next.js"
+    changes: "Vom Server angekündigtes Chunk-Preloading für TanStack Start, React Router, Nuxt und SolidStart hinzugefügt. Neues Dokument: Chunk-Gruppierung, frühes Preloading, Warten bei Navigation und Server-Client-Übertragung in Next.js"
 author: aymericzip
 ---
 

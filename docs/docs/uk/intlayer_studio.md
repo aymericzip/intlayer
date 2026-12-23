@@ -22,10 +22,7 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
   - version: 9.0.0
     date: 2026-07-08
-    changes: "Розділ «Live Sync» перенесено на окрему сторінку (live-sync.md), тут залишено короткий вступ і посилання"
-  - version: 9.0.0
-    date: 2026-06-30
-    changes: "Додано розділ «Самостійне розгортання»"
+    changes: "Розділ «Live Sync» перенесено на окрему сторінку (live-sync.md), тут залишено короткий вступ і посилання. Додано розділ «Самостійне розгортання»"
   - version: 6.0.1
     date: 2025-09-22
     changes: "Додано документацію `liveSync`"

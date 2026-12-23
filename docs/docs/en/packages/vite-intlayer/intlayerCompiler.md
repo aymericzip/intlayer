@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Write extracted content where the content rules say"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Use content rules instead of `contentDir` and `compiler.output`"
+    changes: "Write extracted content where the content rules say. Use content rules instead of `contentDir` and `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Bundled into intlayer(); init doc"

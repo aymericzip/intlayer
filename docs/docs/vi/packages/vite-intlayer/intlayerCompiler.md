@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Ghi nội dung trích xuất vào nơi content rules chỉ định"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Dùng content rules thay vì `contentDir` và `compiler.output`"
+    changes: "Ghi nội dung trích xuất vào nơi content rules chỉ định. Dùng content rules thay vì `contentDir` và `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Đã tích hợp vào intlayer(); khởi tạo tài liệu"

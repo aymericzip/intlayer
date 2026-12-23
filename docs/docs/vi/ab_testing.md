@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`experiment` của quy tắc mặc định là key của thử nghiệm; kết quả đếm mỗi khách truy cập một lần"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Lịch sử ban đầu"
 author: aymericzip
 ---
 

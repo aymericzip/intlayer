@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "ルールの`experiment`はデフォルトで実験のキーになります。アクセスキーがある場合、`intlayer build`はCMSの値とルールを含めます"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`experiments`を追加：フラグに対するターゲティングルール、段階的ロールアウト、A/Bテスト、およびバリアントがフラグに従う辞書とテーブル"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JS向けのuseFlagを追加。値はJSモジュールに書き込まれ、flags.jsonには設定した値のみを保持"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "初期履歴"
+    changes: "ルールの`experiment`はデフォルトで実験のキーになります。アクセスキーがある場合、`intlayer build`はCMSの値とルールを含めます。`experiments`を追加：フラグに対するターゲティングルール、段階的ロールアウト、A/Bテスト、およびバリアントがフラグに従う辞書とテーブル。Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JS向けのuseFlagを追加。値はJSモジュールに書き込まれ、flags.jsonには設定した値のみを保持"
 author: aymericzip
 ---
 

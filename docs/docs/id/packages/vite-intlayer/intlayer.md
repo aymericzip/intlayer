@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Adaptor kompatibilitas dideteksi setelah terpasang, tanpa `compatCallers`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Menghapus export yang sudah deprecated"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Compiler tidak lagi memerlukan `compiler.output`"
+    changes: "Adaptor kompatibilitas dideteksi setelah terpasang, tanpa `compatCallers`. Menghapus export yang sudah deprecated. Compiler tidak lagi memerlukan `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Menambahkan opsi `navigation`"

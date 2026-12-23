@@ -28,10 +28,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "בחירת המקום של התוכן שחולץ באמצעות כללי תוכן. `compiler.output`, `compiler.noMetadata` ו-`compiler.dictionaryKeyPrefix` הוחלפו. החילוץ עובד ללא נתיב פלט, וגם אל קבצי הודעות של next-intl, i18next, vue-i18n, react-intl או Lingui"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'חילוץ תבניות Angular ותבניות Pug של Vue, דילוג על `translate="no"`, ניתוח קבצי Flow, והוספת `intlayer extract --check`'
+    changes: 'בחירת המקום של התוכן שחולץ באמצעות כללי תוכן. `compiler.output`, `compiler.noMetadata` ו-`compiler.dictionaryKeyPrefix` הוחלפו. החילוץ עובד ללא נתיב פלט, וגם אל קבצי הודעות של next-intl, i18next, vue-i18n, react-intl או Lingui. חילוץ תבניות Angular ותבניות Pug של Vue, דילוג על `translate="no"`, ניתוח קבצי Flow, והוספת `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "תיקון ההנחיה להגדרת הקומפיילר עם `intlayer init --interactive`"

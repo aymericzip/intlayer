@@ -22,10 +22,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "הוסר `CompatCallerConfig`, ש-vite-intlayer אינו מייצא"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "הסרת ה-exports שהוצאו משימוש"
+    changes: "הוסר `CompatCallerConfig`, ש-vite-intlayer אינו מייצא. הסרת ה-exports שהוצאו משימוש"
   - version: 9.0.0
     date: 2026-06-25
     changes: "עדכון אינדקס ייצואים – ה-proxy וה-compiler מאוגדים כעת בתוך intlayer(); נוסף תיעוד עבור intlayerProxy, intlayerCompiler, intlayerMinify"

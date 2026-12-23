@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Chọn nơi chứa nội dung trích xuất bằng content rules. `compiler.output`, `compiler.noMetadata` và `compiler.dictionaryKeyPrefix` đã được thay thế. Việc trích xuất hoạt động không cần output path, và cả vào các file thông điệp next-intl, i18next, vue-i18n, react-intl hoặc Lingui"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'Trích xuất template Angular và template Pug của Vue, bỏ qua `translate="no"`, phân tích file Flow, thêm `intlayer extract --check`'
+    changes: 'Chọn nơi chứa nội dung trích xuất bằng content rules. `compiler.output`, `compiler.noMetadata` và `compiler.dictionaryKeyPrefix` đã được thay thế. Việc trích xuất hoạt động không cần output path, và cả vào các file thông điệp next-intl, i18next, vue-i18n, react-intl hoặc Lingui. Trích xuất template Angular và template Pug của Vue, bỏ qua `translate="no"`, phân tích file Flow, thêm `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Sửa hướng dẫn thiết lập compiler bằng `intlayer init --interactive`"

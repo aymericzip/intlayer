@@ -28,10 +28,7 @@ history:
     changes: "تنتظر صفحات Svelte وLit وvanilla وSolid قواميسها قبل الترطيب، وتُحمَّل المجموعات والمتغيرات مسبقًا"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "إضافة التحميل المسبق للأجزاء الذي يعلنه الخادم في TanStack Start وReact Router وNuxt وSolidStart"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "إنشاء المستند: تجميع الأجزاء والتحميل المبكر وانتظار التنقل ونقل القواميس من الخادم إلى العميل في Next.js"
+    changes: "إضافة التحميل المسبق للأجزاء الذي يعلنه الخادم في TanStack Start وReact Router وNuxt وSolidStart. إنشاء المستند: تجميع الأجزاء والتحميل المبكر وانتظار التنقل ونقل القواميس من الخادم إلى العميل في Next.js"
 author: aymericzip
 ---
 

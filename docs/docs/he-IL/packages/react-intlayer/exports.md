@@ -17,13 +17,10 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "הסרת ה-exports שהוצאו משימוש"
+    changes: "הסרת ה-exports שהוצאו משימוש. הוספת כלי העזר usePathname"
   - version: 9.4.0
     date: 2026-08-22
     changes: "עדכון לארכיטקטורת Next.js >= 9.4.0"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "הוספת כלי העזר usePathname"
   - version: 7.5.14
     date: 2026-01-21
     changes: "תיעוד מאוחד לכל הייצואים"

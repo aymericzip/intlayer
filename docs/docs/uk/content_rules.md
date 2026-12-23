@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Додано `exclude` до правил, що замінює `system.excludedPath`; що залишається поза межами, визначає найточніше правило. `code` вказує код поза проєктом або в пакеті, замінюючи `system.codeDir`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Додано правила контенту, що замінюють `content.contentDir`, `compiler.output`, `dictionary.fill` і sync-плагіни"
+    changes: "Додано `exclude` до правил, що замінює `system.excludedPath`; що залишається поза межами, визначає найточніше правило. `code` вказує код поза проєктом або в пакеті, замінюючи `system.codeDir`. Додано правила контенту, що замінюють `content.contentDir`, `compiler.output`, `dictionary.fill` і sync-плагіни"
 author: aymericzip
 ---
 

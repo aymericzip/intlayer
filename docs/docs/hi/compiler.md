@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Content rules से चुनें कि extracted content कहाँ जाए। `compiler.output`, `compiler.noMetadata` और `compiler.dictionaryKeyPrefix` बदल दिए गए। Extraction बिना output path के भी काम करता है, और next-intl, i18next, vue-i18n, react-intl या Lingui की message फ़ाइलों में भी"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'Angular टेम्पलेट और Vue के Pug टेम्पलेट का एक्सट्रैक्शन, `translate="no"` को छोड़ना, Flow फ़ाइलों की पार्सिंग, `intlayer extract --check` जोड़ा गया'
+    changes: 'Content rules से चुनें कि extracted content कहाँ जाए। `compiler.output`, `compiler.noMetadata` और `compiler.dictionaryKeyPrefix` बदल दिए गए। Extraction बिना output path के भी काम करता है, और next-intl, i18next, vue-i18n, react-intl या Lingui की message फ़ाइलों में भी। Angular टेम्पलेट और Vue के Pug टेम्पलेट का एक्सट्रैक्शन, `translate="no"` को छोड़ना, Flow फ़ाइलों की पार्सिंग, `intlayer extract --check` जोड़ा गया'
   - version: 9.11.0
     date: 2026-12-09
     changes: "`intlayer init --interactive` से कंपाइलर सेटअप का संकेत ठीक किया गया"

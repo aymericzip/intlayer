@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Заменить папки `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) на `system.dir`: каждая генерируемая папка выводится из него. Запустите `npx intlayer config migrate`, чтобы обновить файл конфигурации"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Заменить `system.codeDir` и `system.excludedPath` полями `code` и `exclude` правил контента"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Перенести `codeDir`, `excludedPath` и `outputFormat` в `system`, переименовать `liveSync` в `liveContent`. `excludedPath` по умолчанию исключает `out` и другие выходные данные сборки, читает имена как `.gitignore` и применяется также к извлечению. Задокументировать `flags`, `experiments` и `database`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Заменить `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` и плагины синхронизации правилами контента. `codeDir` и `excludedPath` переходят в `system`, `watch` и `formatCommand` в `build`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor` разделен на `auth`, `editor`, `studio` и `liveContent`: учетные данные и `applicationURL` переходят в `auth`, `cmsURL` и `backendURL` в `studio`, поля `liveSync*` в `liveContent`, а `editorURL` становится `editor.url`. Запустите `npx intlayer config migrate`, чтобы обновить файл конфигурации"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL` необязателен и принимает только origin: live-маршруты находятся под `/_intlayer`, на origin страницы, если значение не задано. `liveSyncPort` по умолчанию равен порту `liveSyncURL`"
+    changes: "Заменить папки `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) на `system.dir`: каждая генерируемая папка выводится из него. Запустите `npx intlayer config migrate`, чтобы обновить файл конфигурации. Заменить `system.codeDir` и `system.excludedPath` полями `code` и `exclude` правил контента. Перенести `codeDir`, `excludedPath` и `outputFormat` в `system`, переименовать `liveSync` в `liveContent`. `excludedPath` по умолчанию исключает `out` и другие выходные данные сборки, читает имена как `.gitignore` и применяется также к извлечению. Задокументировать `flags`, `experiments` и `database`. Заменить `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` и плагины синхронизации правилами контента. `codeDir` и `excludedPath` переходят в `system`, `watch` и `formatCommand` в `build`. `editor` разделен на `auth`, `editor`, `studio` и `liveContent`: учетные данные и `applicationURL` переходят в `auth`, `cmsURL` и `backendURL` в `studio`, поля `liveSync*` в `liveContent`, а `editorURL` становится `editor.url`. Запустите `npx intlayer config migrate`, чтобы обновить файл конфигурации. `liveSyncURL` необязателен и принимает только origin: live-маршруты находятся под `/_intlayer`, на origin страницы, если значение не задано. `liveSyncPort` по умолчанию равен порту `liveSyncURL`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Исключать файлы test и spec по умолчанию в `excludedPath`"
@@ -50,10 +35,7 @@ history:
     changes: "Сделать `routing.enableProxy` трёхпозиционным: не задано (auto), `true`, `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "Добавлена конфигурация `analytics`"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "Добавлена конфигурация `analytics`. Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "Добавлена опция `format` в конфигурацию словаря"
@@ -62,10 +44,7 @@ history:
     changes: "Добавлена поддержка провайдера LM Studio"
   - version: 8.7.0
     date: 2026-04-08
-    changes: "Добавлены опции `prune` и `minify` в конфигурацию сборки"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "Добавлена опция `currentDomain`"
+    changes: "Добавлены опции `prune` и `minify` в конфигурацию сборки. Добавлена опция `currentDomain`"
   - version: 8.4.0
     date: 2026-03-20
     changes: "Добавлена объектная нотация для каждого языка для 'compiler.output' и 'dictionary.fill'"
@@ -89,19 +68,7 @@ history:
     changes: "Добавлен `dataSerialization` в конфигурацию ИИ"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "Режим импорта `live` переименован в `fetch` для лучшего описания базового механизма."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Конфигурация сборки `importMode` перенесена в конфигурацию `dictionary`."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Добавлена опция `rewrite` в конфигурацию маршрутизации"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Конфигурация системы отделена от конфигурации контента. Внутренние пути перенесены в свойство `system`. Добавлен `codeDir` для отделения файлов контента от преобразования кода."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Добавлены опции словаря `location` и `schema`"
+    changes: "Режим импорта `live` переименован в `fetch` для лучшего описания базового механизма. Конфигурация сборки `importMode` перенесена в конфигурацию `dictionary`. Добавлена опция `rewrite` в конфигурацию маршрутизации. Конфигурация системы отделена от конфигурации контента. Внутренние пути перенесены в свойство `system`. Добавлен `codeDir` для отделения файлов контента от преобразования кода. Добавлены опции словаря `location` и `schema`"
   - version: 7.5.1
     date: 2026-01-10
     changes: "Добавлена поддержка форматов файлов JSON5 и JSONC"
@@ -110,13 +77,7 @@ history:
     changes: "Добавлена опция `buildMode`"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "Добавлена конфигурация `dictionary`"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "`middleware` заменен на конфигурацию `routing`"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "Добавлена опция `formatCommand`"
+    changes: "Добавлена конфигурация `dictionary`. `middleware` заменен на конфигурацию `routing`. Добавлена опция `formatCommand`"
   - version: 6.2.0
     date: 2025-10-12
     changes: "Обновлена опция `excludedPath`"
@@ -125,13 +86,7 @@ history:
     changes: "Добавлена опция `outputFormat`"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "Удалены поля `dictionaryOutput` и `i18nextResourcesDir`"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "Добавлен режим импорта `live`"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "Поле `hotReload` заменено на `liveSync` и добавлены поля `liveSyncPort`, `liveSyncURL`"
+    changes: "Удалены поля `dictionaryOutput` и `i18nextResourcesDir`. Добавлен режим импорта `live`. Поле `hotReload` заменено на `liveSync` и добавлены поля `liveSyncPort`, `liveSyncURL`"
   - version: 5.6.1
     date: 2025-07-25
     changes: "`activateDynamicImport` заменен на опцию `importMode`"

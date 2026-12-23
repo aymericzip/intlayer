@@ -18,10 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "`CompatCallerConfig` entfernt, vite-intlayer exportiert es nicht"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Veraltete Exporte entfernt"
+    changes: "`CompatCallerConfig` entfernt, vite-intlayer exportiert es nicht. Veraltete Exporte entfernt"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Export-Index aktualisiert – Proxy und Compiler nun in intlayer() gebündelt; Doku für intlayerProxy, intlayerCompiler, intlayerMinify hinzugefügt"

@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`experiment` reguły domyślnie przyjmuje klucz jej eksperymentu; wyniki liczą każdego odwiedzającego raz"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Początkowa historia"
 author: aymericzip
 ---
 

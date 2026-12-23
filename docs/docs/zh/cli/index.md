@@ -38,10 +38,7 @@ history:
     changes: "添加 standalone 命令内容"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "添加 CI 命令内容"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "添加 list projects 命令内容"
+    changes: "添加 CI 命令内容。添加 list projects 命令内容"
   - version: 7.5.9
     date: 2025-12-30
     changes: "添加 init 命令内容"
@@ -62,10 +59,7 @@ history:
     changes: "添加 version 命令内容"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "通过 CLI 将 verbose 选项默认设置为 true"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "添加 watch 命令和 with 选项"
+    changes: "通过 CLI 将 verbose 选项默认设置为 true。添加 watch 命令和 with 选项"
   - version: 6.0.1
     date: 2025-09-23
     changes: "添加 editor 命令内容"

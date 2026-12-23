@@ -38,10 +38,7 @@ history:
     changes: "Agregar comando standalone"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "Agregar comando CI"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "Agregar comando list projects"
+    changes: "Agregar comando CI. Agregar comando list projects"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Agregar comando init"
@@ -62,10 +59,7 @@ history:
     changes: "Agregar comando version"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "Establecer opción verbose por defecto en true usando CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "Agregar comando watch y opción with"
+    changes: "Establecer opción verbose por defecto en true usando CLI. Agregar comando watch y opción with"
   - version: 6.0.1
     date: 2025-09-23
     changes: "Agregar comando editor"

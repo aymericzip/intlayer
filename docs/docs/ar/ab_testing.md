@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "يأخذ `experiment` في القاعدة افتراضيًا مفتاح تجربتها؛ تحسب النتائج كل زائر مرة واحدة"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "السجل الأولي"
 author: aymericzip
 ---
 

@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "The `content` of a rule can change the `.content` extension, such as `.i18n.ts`"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Add `exclude` to the rules, replacing `system.excludedPath`; the most precise rule decides what is left out. `code` names code outside the project or in a package, replacing `system.codeDir`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Add content rules, replacing `content.contentDir`, `compiler.output`, `dictionary.fill` and the sync plugins"
+    changes: "The `content` of a rule can change the `.content` extension, such as `.i18n.ts`. Add `exclude` to the rules, replacing `system.excludedPath`; the most precise rule decides what is left out. `code` names code outside the project or in a package, replacing `system.codeDir`. Add content rules, replacing `content.contentDir`, `compiler.output`, `dictionary.fill` and the sync plugins"
 author: aymericzip
 ---
 

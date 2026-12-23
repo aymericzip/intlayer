@@ -20,13 +20,7 @@ history:
     changes: "Запис правил контенту замість `compiler.output` і sync-плагінів"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "Додано init editor"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "Додано init database"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "Додано init analytics"
+    changes: "Додано init editor. Додано init database. Додано init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Описано налаштування фреймворків, виявлення i18n-бібліотек, інтерактивні запитання та init repository"

@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "抽出したコンテンツの書き込み先をコンテンツルールで選択。`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix` は置き換えられます。抽出は出力パスなしでも、next-intl、i18next、vue-i18n、react-intl、Lingui のメッセージファイルに対しても動作します"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'Angular テンプレートと Vue の Pug テンプレートを抽出、`translate="no"` をスキップ、Flow ファイルを解析、`intlayer extract --check` を追加'
+    changes: '抽出したコンテンツの書き込み先をコンテンツルールで選択。`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix` は置き換えられます。抽出は出力パスなしでも、next-intl、i18next、vue-i18n、react-intl、Lingui のメッセージファイルに対しても動作します。Angular テンプレートと Vue の Pug テンプレートを抽出、`translate="no"` をスキップ、Flow ファイルを解析、`intlayer extract --check` を追加'
   - version: 9.11.0
     date: 2026-12-09
     changes: "`intlayer init --interactive` によるコンパイラー設定の説明を修正"

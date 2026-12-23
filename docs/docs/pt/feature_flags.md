@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`experiment` de uma regra usa por padrão a chave do seu experimento; `intlayer build` inclui os valores e regras do CMS quando tem uma chave de acesso"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Adição de `experiments`: regras de segmentação, rollouts progressivos e testes A/B em uma flag, além dos dicionários e tabelas cuja variante a segue"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Adiciona useFlag para Next.js, Vue, Svelte, Solid, Preact, Angular, Lit e vanilla JS; valores gravados em um módulo JS; flags.json contém apenas os valores que você define"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "Histórico inicial"
+    changes: "`experiment` de uma regra usa por padrão a chave do seu experimento; `intlayer build` inclui os valores e regras do CMS quando tem uma chave de acesso. Adição de `experiments`: regras de segmentação, rollouts progressivos e testes A/B em uma flag, além dos dicionários e tabelas cuja variante a segue. Adiciona useFlag para Next.js, Vue, Svelte, Solid, Preact, Angular, Lit e vanilla JS; valores gravados em um módulo JS; flags.json contém apenas os valores que você define"
 author: aymericzip
 ---
 

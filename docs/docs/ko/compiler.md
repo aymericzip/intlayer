@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "추출된 콘텐츠가 갈 위치를 콘텐츠 규칙으로 선택. `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`는 대체됩니다. 추출은 출력 경로 없이도, 그리고 next-intl, i18next, vue-i18n, react-intl, Lingui 메시지 파일로도 동작합니다"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'Angular 템플릿과 Vue Pug 템플릿 추출, `translate="no"` 건너뜀, Flow 파일 파싱, `intlayer extract --check` 추가'
+    changes: '추출된 콘텐츠가 갈 위치를 콘텐츠 규칙으로 선택. `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`는 대체됩니다. 추출은 출력 경로 없이도, 그리고 next-intl, i18next, vue-i18n, react-intl, Lingui 메시지 파일로도 동작합니다. Angular 템플릿과 Vue Pug 템플릿 추출, `translate="no"` 건너뜀, Flow 파일 파싱, `intlayer extract --check` 추가'
   - version: 9.11.0
     date: 2026-12-09
     changes: "`intlayer init --interactive`를 사용한 컴파일러 설정 안내 수정"

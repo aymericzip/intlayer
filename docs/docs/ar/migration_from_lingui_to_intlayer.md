@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "إعداد الماكرو عبر `@rolldown/plugin-babel` لـ `@vitejs/plugin-react` 6"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "قراءة ملفات الرسائل عبر قاعدة محتوى بدلًا من إضافة `syncJSON` / `syncPO`"
+    changes: "إعداد الماكرو عبر `@rolldown/plugin-babel` لـ `@vitejs/plugin-react` 6. قراءة ملفات الرسائل عبر قاعدة محتوى بدلًا من إضافة `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"

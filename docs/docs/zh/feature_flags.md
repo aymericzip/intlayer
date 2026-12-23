@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "规则的 `experiment` 默认为其实验的 key；有访问密钥时，`intlayer build` 会包含 CMS 的值和规则"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "新增 `experiments`：flag 上的定向规则、渐进式发布和 A/B 测试，以及变体跟随该 flag 的字典和数据表"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "为 Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 和 vanilla JS 新增 useFlag；值写入 JS 模块；flags.json 只保存你设置的值"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "初始历史"
+    changes: "规则的 `experiment` 默认为其实验的 key；有访问密钥时，`intlayer build` 会包含 CMS 的值和规则。新增 `experiments`：flag 上的定向规则、渐进式发布和 A/B 测试，以及变体跟随该 flag 的字典和数据表。为 Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 和 vanilla JS 新增 useFlag；值写入 JS 模块；flags.json 只保存你设置的值"
 author: aymericzip
 ---
 

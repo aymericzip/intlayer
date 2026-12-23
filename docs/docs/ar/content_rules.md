@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "إضافة `exclude` إلى القواعد بدل `system.excludedPath`؛ القاعدة الأكثر دقة هي التي تحدد ما يُستبعد. يسمّي `code` كودًا خارج المشروع أو داخل حزمة، بدل `system.codeDir`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "إضافة قواعد المحتوى التي تستبدل `content.contentDir` و`compiler.output` و`dictionary.fill` وإضافات sync"
+    changes: "إضافة `exclude` إلى القواعد بدل `system.excludedPath`؛ القاعدة الأكثر دقة هي التي تحدد ما يُستبعد. يسمّي `code` كودًا خارج المشروع أو داخل حزمة، بدل `system.codeDir`. إضافة قواعد المحتوى التي تستبدل `content.contentDir` و`compiler.output` و`dictionary.fill` وإضافات sync"
 author: aymericzip
 ---
 

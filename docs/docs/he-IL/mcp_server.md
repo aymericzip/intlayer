@@ -26,13 +26,7 @@ history:
     changes: "קיבוץ סעיפי הגדרת הפלטפורמות לתוך לשוניות (tabs)"
   - version: 5.5.12
     date: 2025-07-11
-    changes: "הוספת הגדרה עבור ChatGPT"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "הוספת הגדרה עבור Claude Desktop"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "הוספת תעבורת Streamable HTTP ושרת מרוחק"
+    changes: "הוספת הגדרה עבור ChatGPT. הוספת הגדרה עבור Claude Desktop. הוספת תעבורת Streamable HTTP ושרת מרוחק"
   - version: 5.5.10
     date: 2025-06-29
     changes: "אתחול היסטוריה"

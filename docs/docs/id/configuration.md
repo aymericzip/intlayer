@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Mengganti folder `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) dengan `system.dir`: setiap folder yang dihasilkan diturunkan darinya. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Mengganti `system.codeDir` dan `system.excludedPath` dengan `code` dan `exclude` pada aturan konten"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Memindahkan `codeDir`, `excludedPath`, dan `outputFormat` ke `system`, mengganti nama `liveSync` menjadi `liveContent`. `excludedPath` secara default mengecualikan `out` dan output build lainnya, membaca nama seperti `.gitignore`, dan juga berlaku untuk ekstraksi. Mendokumentasikan `flags`, `experiments`, dan `database`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Mengganti `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`, dan plugin sinkronisasi dengan aturan konten. `codeDir` dan `excludedPath` pindah ke `system`, `watch` dan `formatCommand` ke `build`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor` dipecah menjadi `auth`, `editor`, `studio`, dan `liveContent`: kredensial dan `applicationURL` pindah ke `auth`, `cmsURL` dan `backendURL` ke `studio`, field `liveSync*` ke `liveContent`, dan `editorURL` menjadi `editor.url`. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL` bersifat opsional dan hanya menerima origin: rute live berada di bawah `/_intlayer`, pada origin halaman jika tidak diatur. `liveSyncPort` secara default memakai port dari `liveSyncURL`"
+    changes: "Mengganti folder `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) dengan `system.dir`: setiap folder yang dihasilkan diturunkan darinya. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi. Mengganti `system.codeDir` dan `system.excludedPath` dengan `code` dan `exclude` pada aturan konten. Memindahkan `codeDir`, `excludedPath`, dan `outputFormat` ke `system`, mengganti nama `liveSync` menjadi `liveContent`. `excludedPath` secara default mengecualikan `out` dan output build lainnya, membaca nama seperti `.gitignore`, dan juga berlaku untuk ekstraksi. Mendokumentasikan `flags`, `experiments`, dan `database`. Mengganti `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`, dan plugin sinkronisasi dengan aturan konten. `codeDir` dan `excludedPath` pindah ke `system`, `watch` dan `formatCommand` ke `build`. `editor` dipecah menjadi `auth`, `editor`, `studio`, dan `liveContent`: kredensial dan `applicationURL` pindah ke `auth`, `cmsURL` dan `backendURL` ke `studio`, field `liveSync*` ke `liveContent`, dan `editorURL` menjadi `editor.url`. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi. `liveSyncURL` bersifat opsional dan hanya menerima origin: rute live berada di bawah `/_intlayer`, pada origin halaman jika tidak diatur. `liveSyncPort` secara default memakai port dari `liveSyncURL`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Kecualikan file test dan spec secara default di `excludedPath`"
@@ -50,10 +35,7 @@ history:
     changes: "Menjadikan `routing.enableProxy` tiga keadaan: tidak diatur (auto), `true`, `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "Menambahkan konfigurasi `analytics`"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "Menambahkan konfigurasi `analytics`. Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "Menambahkan opsi `format` ke konfigurasi kamus"
@@ -62,10 +44,7 @@ history:
     changes: "Menambahkan dukungan untuk penyedia LM Studio"
   - version: 8.7.0
     date: 2026-04-07
-    changes: "Menambahkan opsi `minify` dan `prune` ke konfigurasi build"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "Menambahkan opsi `currentDomain`"
+    changes: "Menambahkan opsi `minify` dan `prune` ke konfigurasi build. Menambahkan opsi `currentDomain`"
   - version: 8.4.0
     date: 2026-03-20
     changes: "Menambahkan notasi per-locale untuk 'compiler.output' dan 'dictionary.fill'"
@@ -89,19 +68,7 @@ history:
     changes: "Menambahkan `dataSerialization` ke konfigurasi AI"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "Mengubah nama mode impor `live` menjadi `fetch` untuk mendeskripsikan mekanisme dasarnya dengan lebih baik."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Memindahkan konfigurasi build `importMode` ke konfigurasi `dictionary`."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Menambahkan opsi `rewrite` ke konfigurasi routing"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Memisahkan konfigurasi sistem dari konfigurasi konten. Memindahkan path internal ke properti `system`. Menambahkan `codeDir` untuk memisahkan file konten dari transformasi kode."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Menambahkan opsi kamus `location` dan `schema`"
+    changes: "Mengubah nama mode impor `live` menjadi `fetch` untuk mendeskripsikan mekanisme dasarnya dengan lebih baik. Memindahkan konfigurasi build `importMode` ke konfigurasi `dictionary`. Menambahkan opsi `rewrite` ke konfigurasi routing. Memisahkan konfigurasi sistem dari konfigurasi konten. Memindahkan path internal ke properti `system`. Menambahkan `codeDir` untuk memisahkan file konten dari transformasi kode. Menambahkan opsi kamus `location` dan `schema`"
   - version: 7.5.1
     date: 2026-01-10
     changes: "Menambahkan dukungan untuk format file JSON5 dan JSONC"
@@ -110,13 +77,7 @@ history:
     changes: "Menambahkan opsi `buildMode`"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "Menambahkan konfigurasi `dictionary`"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "Mengganti `middleware` dengan konfigurasi `routing`"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "Menambahkan opsi `formatCommand`"
+    changes: "Menambahkan konfigurasi `dictionary`. Mengganti `middleware` dengan konfigurasi `routing`. Menambahkan opsi `formatCommand`"
   - version: 6.2.0
     date: 2025-10-12
     changes: "Memperbarui opsi `excludedPath`"
@@ -125,13 +86,7 @@ history:
     changes: "Menambahkan opsi `outputFormat`"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "Menghapus bidang `dictionaryOutput` dan bidang `i18nextResourcesDir`"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "Menambahkan mode impor `live`"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "Mengganti bidang `hotReload` dengan `liveSync` dan menambahkan bidang `liveSyncPort` dan `liveSyncURL`"
+    changes: "Menghapus bidang `dictionaryOutput` dan bidang `i18nextResourcesDir`. Menambahkan mode impor `live`. Mengganti bidang `hotReload` dengan `liveSync` dan menambahkan bidang `liveSyncPort` dan `liveSyncURL`"
   - version: 5.6.1
     date: 2025-07-25
     changes: "Mengganti `activateDynamicImport` dengan opsi `importMode`"

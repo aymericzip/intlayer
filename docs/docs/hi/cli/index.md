@@ -38,10 +38,7 @@ history:
     changes: "standalone कमांड जोड़ा गया"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "CI कमांड जोड़ा गया"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "list projects कमांड जोड़ा गया"
+    changes: "CI कमांड जोड़ा गया। list projects कमांड जोड़ा गया"
   - version: 7.5.9
     date: 2025-12-30
     changes: "init कमांड जोड़ा गया"
@@ -62,10 +59,7 @@ history:
     changes: "version कमांड जोड़ा गया"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "CLI के माध्यम से verbose विकल्प को डिफ़ॉल्ट रूप से true पर सेट किया गया"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "watch कमांड और with विकल्प जोड़े गए"
+    changes: "CLI के माध्यम से verbose विकल्प को डिफ़ॉल्ट रूप से true पर सेट किया गया। watch कमांड और with विकल्प जोड़े गए"
   - version: 6.0.1
     date: 2025-09-23
     changes: "editor कमांड जोड़ा गया"

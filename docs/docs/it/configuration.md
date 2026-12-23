@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Sostituire le cartelle di `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) con `system.dir`: ogni cartella generata ne deriva. Eseguire `npx intlayer config migrate` per aggiornare un file di configurazione"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Sostituire `system.codeDir` e `system.excludedPath` con `code` ed `exclude` delle regole di contenuto"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Spostare `codeDir`, `excludedPath` e `outputFormat` in `system`, rinominare `liveSync` in `liveContent`. `excludedPath` esclude per impostazione predefinita `out` e le altre uscite di build, legge i nomi come un `.gitignore` e si applica anche all'estrazione. Documentare `flags`, `experiments` e `database`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Sostituire `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` e i plugin di sincronizzazione con le regole di contenuto. `codeDir` e `excludedPath` passano in `system`, `watch` e `formatCommand` in `build`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor` è diviso in `auth`, `editor`, `studio` e `liveContent`: le credenziali e `applicationURL` passano in `auth`, `cmsURL` e `backendURL` in `studio`, i campi `liveSync*` in `liveContent`, e `editorURL` diventa `editor.url`. Esegui `npx intlayer config migrate` per aggiornare un file di configurazione"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL` è opzionale e accetta solo un'origin: le route live sono sotto `/_intlayer`, sull'origin della pagina se non è impostato. `liveSyncPort` usa per default la porta di `liveSyncURL`"
+    changes: "Sostituire le cartelle di `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) con `system.dir`: ogni cartella generata ne deriva. Eseguire `npx intlayer config migrate` per aggiornare un file di configurazione. Sostituire `system.codeDir` e `system.excludedPath` con `code` ed `exclude` delle regole di contenuto. Spostare `codeDir`, `excludedPath` e `outputFormat` in `system`, rinominare `liveSync` in `liveContent`. `excludedPath` esclude per impostazione predefinita `out` e le altre uscite di build, legge i nomi come un `.gitignore` e si applica anche all'estrazione. Documentare `flags`, `experiments` e `database`. Sostituire `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` e i plugin di sincronizzazione con le regole di contenuto. `codeDir` e `excludedPath` passano in `system`, `watch` e `formatCommand` in `build`. `editor` è diviso in `auth`, `editor`, `studio` e `liveContent`: le credenziali e `applicationURL` passano in `auth`, `cmsURL` e `backendURL` in `studio`, i campi `liveSync*` in `liveContent`, e `editorURL` diventa `editor.url`. Esegui `npx intlayer config migrate` per aggiornare un file di configurazione. `liveSyncURL` è opzionale e accetta solo un'origin: le route live sono sotto `/_intlayer`, sull'origin della pagina se non è impostato. `liveSyncPort` usa per default la porta di `liveSyncURL`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Escludere per impostazione predefinita i file di test e spec in `excludedPath`"
@@ -50,10 +35,7 @@ history:
     changes: "Rendere `routing.enableProxy` a tre stati: non impostato (auto), `true`, `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "Aggiunta la configurazione `analytics`"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "Aggiunta la configurazione `analytics`. Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "Aggiunta l'opzione `format` alla configurazione del dizionario"
@@ -62,10 +44,7 @@ history:
     changes: "Aggiunto il supporto per il provider LM Studio"
   - version: 8.7.0
     date: 2026-04-08
-    changes: "Aggiunte le opzioni `prune` e `minify` alla configurazione di build"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "Aggiunta l'opzione `currentDomain`"
+    changes: "Aggiunte le opzioni `prune` e `minify` alla configurazione di build. Aggiunta l'opzione `currentDomain`"
   - version: 8.4.0
     date: 2026-03-20
     changes: "Aggiunta la notazione ad oggetto per 'compiler.output' e 'dictionary.fill' per locale"
@@ -89,19 +68,7 @@ history:
     changes: "Aggiunto `dataSerialization` alla configurazione AI"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "Rinominata la modalità di importazione `live` in `fetch` per descrivere meglio il meccanismo sottostante."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Spostata la configurazione di build `importMode` nella configurazione `dictionary`."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Aggiunta l'opzione `rewrite` alla configurazione del routing"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Separata la configurazione di sistema dalla configurazione del contenuto. Spostati i percorsi interni alla proprietà `system`. Aggiunto `codeDir` per separare i file di contenuto dalle trasformazioni del codice."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Aggiunte le opzioni del dizionario `location` e `schema`"
+    changes: "Rinominata la modalità di importazione `live` in `fetch` per descrivere meglio il meccanismo sottostante. Spostata la configurazione di build `importMode` nella configurazione `dictionary`. Aggiunta l'opzione `rewrite` alla configurazione del routing. Separata la configurazione di sistema dalla configurazione del contenuto. Spostati i percorsi interni alla proprietà `system`. Aggiunto `codeDir` per separare i file di contenuto dalle trasformazioni del codice. Aggiunte le opzioni del dizionario `location` e `schema`"
   - version: 7.5.1
     date: 2026-01-10
     changes: "Aggiunto supporto per i formati di file JSON5 e JSONC"
@@ -110,13 +77,7 @@ history:
     changes: "Aggiunta l'opzione `buildMode`"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "Aggiunta la configurazione `dictionary`"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "Sostituito `middleware` con la configurazione `routing`"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "Aggiunta l'opzione `formatCommand`"
+    changes: "Aggiunta la configurazione `dictionary`. Sostituito `middleware` con la configurazione `routing`. Aggiunta l'opzione `formatCommand`"
   - version: 6.2.0
     date: 2025-10-12
     changes: "Aggiornata l'opzione `excludedPath`"
@@ -125,13 +86,7 @@ history:
     changes: "Aggiunta l'opzione `outputFormat`"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "Rimosse le proprietà `dictionaryOutput` e `i18nextResourcesDir`"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "Aggiunta la modalità di importazione `live`"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "Sostituita la proprietà `hotReload` con `liveSync` e aggiunte le proprietà `liveSyncPort`, `liveSyncURL`"
+    changes: "Rimosse le proprietà `dictionaryOutput` e `i18nextResourcesDir`. Aggiunta la modalità di importazione `live`. Sostituita la proprietà `hotReload` con `liveSync` e aggiunte le proprietà `liveSyncPort`, `liveSyncURL`"
   - version: 5.6.1
     date: 2025-07-25
     changes: "Sostituita l'opzione `activateDynamicImport` con `importMode`"

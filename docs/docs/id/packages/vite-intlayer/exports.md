@@ -18,10 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "`CompatCallerConfig` dihapus, vite-intlayer tidak mengekspornya"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Menghapus export yang sudah deprecated"
+    changes: "`CompatCallerConfig` dihapus, vite-intlayer tidak mengekspornya. Menghapus export yang sudah deprecated"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Indeks ekspor diperbarui – proxy dan compiler sekarang dibundel ke dalam intlayer(); menambahkan dokumentasi intlayerProxy, intlayerCompiler, intlayerMinify"

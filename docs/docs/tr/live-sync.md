@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "`liveSync` yapılandırması `liveContent` olarak yeniden adlandırıldı"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Proxy modu (`intlayer live 3000:4143`), `/_intlayer` altında live rotaları, isteğe bağlı `liveSyncURL` (yalnızca origin), sayfalar her import modunda yeniden yüklenmeden güncellenir, `.intlayer` içine hiçbir şey yazılmaz"
+    changes: "`liveSync` yapılandırması `liveContent` olarak yeniden adlandırıldı. Proxy modu (`intlayer live 3000:4143`), `/_intlayer` altında live rotaları, isteğe bağlı `liveSyncURL` (yalnızca origin), sayfalar her import modunda yeniden yüklenmeden güncellenir, `.intlayer` içine hiçbir şey yazılmaz"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Intlayer CMS belgelerinden ayrılarak kendi sayfasına taşındı"

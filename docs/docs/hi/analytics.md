@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-18
-    changes: "`useTracker()` अब `useConversion()` और `useExperiment()` की जगह लेता है: प्रयोग flags से आते हैं, लक्ष्य अपने-आप attribute होते हैं"
-  - version: 10.0.0
-    date: 2026-12-13
-    changes: "Analytics एक्सपोर्ट `/analytics` एंट्री पॉइंट पर ले जाए गए (जैसे `react-intlayer/analytics`) और पैकेज रूट से हटा दिए गए"
+    changes: "`useTracker()` अब `useConversion()` और `useExperiment()` की जगह लेता है: प्रयोग flags से आते हैं, लक्ष्य अपने-आप attribute होते हैं। Analytics एक्सपोर्ट `/analytics` एंट्री पॉइंट पर ले जाए गए (जैसे `react-intlayer/analytics`) और पैकेज रूट से हटा दिए गए"
   - version: 9.3.3
     date: 2026-08-22
     changes: "`@intlayer/analytics` इंस्टॉल होने पर एनालिटिक्स डिफ़ॉल्ट रूप से सक्षम किया गया"

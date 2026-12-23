@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Выбор места для извлечённого контента с помощью правил контента. `compiler.output`, `compiler.noMetadata` и `compiler.dictionaryKeyPrefix` заменены. Извлечение работает без пути вывода, а также в файлы сообщений next-intl, i18next, vue-i18n, react-intl или Lingui"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'Извлечение шаблонов Angular и Pug-шаблонов Vue, `translate="no"` пропускается, разбор файлов Flow, добавлена команда `intlayer extract --check`'
+    changes: 'Выбор места для извлечённого контента с помощью правил контента. `compiler.output`, `compiler.noMetadata` и `compiler.dictionaryKeyPrefix` заменены. Извлечение работает без пути вывода, а также в файлы сообщений next-intl, i18next, vue-i18n, react-intl или Lingui. Извлечение шаблонов Angular и Pug-шаблонов Vue, `translate="no"` пропускается, разбор файлов Flow, добавлена команда `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Исправлена подсказка по настройке компилятора через `intlayer init --interactive`"

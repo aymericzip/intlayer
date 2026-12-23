@@ -18,10 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "vite-intlayer가 내보내지 않는 `CompatCallerConfig` 제거"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "더 이상 사용되지 않는 export 제거"
+    changes: "vite-intlayer가 내보내지 않는 `CompatCallerConfig` 제거. 더 이상 사용되지 않는 export 제거"
   - version: 9.0.0
     date: 2026-06-25
     changes: "내보내기 색인 업데이트 – 프록시 및 컴파일러가 이제 intlayer()에 번들됨; intlayerProxy, intlayerCompiler, intlayerMinify 문서 추가"

@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Các adapter tương thích được phát hiện ngay khi cài đặt, không cần `compatCallers`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Xóa các export đã lỗi thời"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Compiler không còn cần `compiler.output`"
+    changes: "Các adapter tương thích được phát hiện ngay khi cài đặt, không cần `compatCallers`. Xóa các export đã lỗi thời. Compiler không còn cần `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Thêm tùy chọn `navigation`"

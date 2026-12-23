@@ -18,10 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "移除 vite-intlayer 并未导出的 `CompatCallerConfig`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "移除已弃用的导出"
+    changes: "移除 vite-intlayer 并未导出的 `CompatCallerConfig`。移除已弃用的导出"
   - version: 9.0.0
     date: 2026-06-25
     changes: "更新了导出索引 – 代理和编译器现已打包到 intlayer() 中；添加了 intlayerProxy、intlayerCompiler、intlayerMinify 文档"

@@ -20,13 +20,7 @@ history:
     changes: "`compiler.output` ve sync eklentileri yerine içerik kuralları yazma"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "init editor eklendi"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "init database eklendi"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "init analytics eklendi"
+    changes: "init editor eklendi. init database eklendi. init analytics eklendi"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Framework kurulumu, i18n kütüphanesi algılama, interaktif sorular ve init repository belgelendi"

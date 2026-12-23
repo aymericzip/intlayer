@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "توثيق `system.dir` الذي يحل محل مجلدات `system`"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "تحويل `codeDir` و`excludedPath` إلى `code` و`exclude` في قواعد المحتوى ضمن `configuration migrate`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "تحويل `content` و`compiler` و`dictionary.fill` وإضافات sync إلى قواعد محتوى في `configuration migrate`، وإضافة `configuration explain`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "إضافة الأمر `configuration migrate`"
+    changes: "توثيق `system.dir` الذي يحل محل مجلدات `system`. تحويل `codeDir` و`excludedPath` إلى `code` و`exclude` في قواعد المحتوى ضمن `configuration migrate`. تحويل `content` و`compiler` و`dictionary.fill` وإضافات sync إلى قواعد محتوى في `configuration migrate`، وإضافة `configuration explain`. إضافة الأمر `configuration migrate`"
 author: aymericzip
 ---
 

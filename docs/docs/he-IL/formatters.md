@@ -35,22 +35,7 @@ history:
     changes: "הסרת getIntlayerAsync ממעצבים"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "הוספת מעצבי vue"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "הוספת תיעוד מעצבים"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "הוספת תיעוד מעצב רשימות"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "הוספת כלי שירות נוספים של Intl (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "הוספת כלי שירות לשפות (getLocaleName, getLocaleLang, getLocaleFromPath וכו')"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "הוספת כלי עזר לטיפול בתוכן (getContent, getTranslation, getIntlayer וכו')"
+    changes: "הוספת מעצבי vue. הוספת תיעוד מעצבים. הוספת תיעוד מעצב רשימות. הוספת כלי שירות נוספים של Intl (DisplayNames, Collator, PluralRules). הוספת כלי שירות לשפות (getLocaleName, getLocaleLang, getLocaleFromPath וכו'). הוספת כלי עזר לטיפול בתוכן (getContent, getTranslation, getIntlayer וכו')"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

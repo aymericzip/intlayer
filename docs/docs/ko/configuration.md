@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "`system` 폴더(`dictionariesDir`, `mainDir`, `cacheDir`…)를 `system.dir`로 대체: 생성되는 모든 폴더가 여기서 파생됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`system.codeDir`와 `system.excludedPath`를 콘텐츠 규칙의 `code`와 `exclude`로 대체"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`codeDir`, `excludedPath`, `outputFormat`을 `system`으로 이동하고 `liveSync`를 `liveContent`로 이름 변경. `excludedPath`는 기본적으로 `out`과 다른 빌드 출력을 제외하고, `.gitignore`처럼 이름을 해석하며 추출에도 적용됩니다. `flags`, `experiments`, `database` 문서화"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` 및 sync 플러그인을 콘텐츠 규칙으로 교체. `codeDir`와 `excludedPath`는 `system`으로, `watch`와 `formatCommand`는 `build`로 이동"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor`가 `auth`, `editor`, `studio`, `liveContent`로 나뉩니다: 인증 정보와 `applicationURL`은 `auth`로, `cmsURL`과 `backendURL`은 `studio`로, `liveSync*` 필드는 `liveContent`로 이동하며, `editorURL`은 `editor.url`이 됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL`은 선택 사항이며 origin만 받습니다. live 라우트는 `/_intlayer` 아래에 있으며, 설정하지 않으면 페이지의 origin에 있습니다. `liveSyncPort`의 기본값은 `liveSyncURL`의 포트입니다"
+    changes: "`system` 폴더(`dictionariesDir`, `mainDir`, `cacheDir`…)를 `system.dir`로 대체: 생성되는 모든 폴더가 여기서 파생됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요. `system.codeDir`와 `system.excludedPath`를 콘텐츠 규칙의 `code`와 `exclude`로 대체. `codeDir`, `excludedPath`, `outputFormat`을 `system`으로 이동하고 `liveSync`를 `liveContent`로 이름 변경. `excludedPath`는 기본적으로 `out`과 다른 빌드 출력을 제외하고, `.gitignore`처럼 이름을 해석하며 추출에도 적용됩니다. `flags`, `experiments`, `database` 문서화. `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` 및 sync 플러그인을 콘텐츠 규칙으로 교체. `codeDir`와 `excludedPath`는 `system`으로, `watch`와 `formatCommand`는 `build`로 이동. `editor`가 `auth`, `editor`, `studio`, `liveContent`로 나뉩니다: 인증 정보와 `applicationURL`은 `auth`로, `cmsURL`과 `backendURL`은 `studio`로, `liveSync*` 필드는 `liveContent`로 이동하며, `editorURL`은 `editor.url`이 됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요. `liveSyncURL`은 선택 사항이며 origin만 받습니다. live 라우트는 `/_intlayer` 아래에 있으며, 설정하지 않으면 페이지의 origin에 있습니다. `liveSyncPort`의 기본값은 `liveSyncURL`의 포트입니다"
   - version: 9.11.0
     date: 2026-12-08
     changes: "`excludedPath`에서 test 및 spec 파일을 기본으로 제외"
@@ -50,10 +35,7 @@ history:
     changes: "`routing.enableProxy`를 3상태로 변경: 미설정(auto), `true`, `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "`analytics` 구성 추가"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "`analytics` 구성 추가. Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "사전 구성에 `format` 옵션 추가"
@@ -62,10 +44,7 @@ history:
     changes: "LM Studio 공급자 지원 추가"
   - version: 8.7.0
     date: 2026-04-08
-    changes: "빌드 구성에 `prune` 및 `minify` 옵션 추가"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "`currentDomain` 옵션 추가"
+    changes: "빌드 구성에 `prune` 및 `minify` 옵션 추가. `currentDomain` 옵션 추가"
   - version: 8.4.0
     date: 2026-03-20
     changes: "'compiler.output' 및 'dictionary.fill'에 대해 로케일별 객체 표기법 지원 추가"
@@ -89,19 +68,7 @@ history:
     changes: "AI 구성에 `dataSerialization` 추가"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "기본 메커니즘을 더 잘 설명하기 위해 `live` 임포트 모드를 `fetch`로 변경."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "빌드 구성 `importMode`를 `dictionary` 구성으로 이동."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "라우팅 구성에 `rewrite` 옵션 추가"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "콘텐츠 구성에서 시스템 구성을 분리함. 내부 경로를 `system` 속성으로 이동. 콘텐츠 파일과 코드 변환을 분리하기 위해 `codeDir` 추가."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "딕셔너리 옵션 `location` 및 `schema` 추가"
+    changes: "기본 메커니즘을 더 잘 설명하기 위해 `live` 임포트 모드를 `fetch`로 변경. 빌드 구성 `importMode`를 `dictionary` 구성으로 이동. 라우팅 구성에 `rewrite` 옵션 추가. 콘텐츠 구성에서 시스템 구성을 분리함. 내부 경로를 `system` 속성으로 이동. 콘텐츠 파일과 코드 변환을 분리하기 위해 `codeDir` 추가. 딕셔너리 옵션 `location` 및 `schema` 추가"
   - version: 7.5.1
     date: 2026-01-10
     changes: "JSON5 및 JSONC 파일 형식 지원 추가"
@@ -110,13 +77,7 @@ history:
     changes: "`buildMode` 옵션 추가"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "`dictionary` 구성 추가"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "`middleware`를 `routing` 구성으로 교체"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "`formatCommand` 옵션 추가"
+    changes: "`dictionary` 구성 추가. `middleware`를 `routing` 구성으로 교체. `formatCommand` 옵션 추가"
   - version: 6.2.0
     date: 2025-10-12
     changes: "`excludedPath` 옵션 업데이트"
@@ -125,13 +86,7 @@ history:
     changes: "`outputFormat` 옵션 추가"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "`dictionaryOutput` 필드 및 `i18nextResourcesDir` 필드 제거"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "`live` 임포트 모드 추가"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "`hotReload` 필드를 `liveSync`로 교체하고 `liveSyncPort`, `liveSyncURL` 필드 추가"
+    changes: "`dictionaryOutput` 필드 및 `i18nextResourcesDir` 필드 제거. `live` 임포트 모드 추가. `hotReload` 필드를 `liveSync`로 교체하고 `liveSyncPort`, `liveSyncURL` 필드 추가"
   - version: 5.6.1
     date: 2025-07-25
     changes: "`activateDynamicImport`를 `importMode` 옵션으로 교체"

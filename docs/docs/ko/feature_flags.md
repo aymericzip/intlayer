@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "규칙의 `experiment`는 기본적으로 실험의 키입니다. 액세스 키가 있으면 `intlayer build`가 CMS 값과 규칙을 포함합니다"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`experiments` 추가: flag에 대한 타기팅 규칙, 점진적 롤아웃, A/B 테스트, 그리고 변형이 flag를 따르는 사전과 테이블"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, vanilla JS용 useFlag 추가. 값은 JS 모듈에 기록되며, flags.json에는 설정한 값만 저장됨"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "초기 기록"
+    changes: "규칙의 `experiment`는 기본적으로 실험의 키입니다. 액세스 키가 있으면 `intlayer build`가 CMS 값과 규칙을 포함합니다. `experiments` 추가: flag에 대한 타기팅 규칙, 점진적 롤아웃, A/B 테스트, 그리고 변형이 flag를 따르는 사전과 테이블. Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, vanilla JS용 useFlag 추가. 값은 JS 모듈에 기록되며, flags.json에는 설정한 값만 저장됨"
 author: aymericzip
 ---
 

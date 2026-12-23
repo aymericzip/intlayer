@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Настройка макросов через `@rolldown/plugin-babel` для `@vitejs/plugin-react` 6"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Файлы сообщений читаются правилом контента вместо плагина `syncJSON` / `syncPO`"
+    changes: "Настройка макросов через `@rolldown/plugin-babel` для `@vitejs/plugin-react` 6. Файлы сообщений читаются правилом контента вместо плагина `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"

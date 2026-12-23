@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Mendokumentasikan `system.dir`, yang menggantikan folder `system`"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Mengonversi `codeDir` dan `excludedPath` menjadi `code` dan `exclude` pada aturan konten di `configuration migrate`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Mengubah `content`, `compiler`, `dictionary.fill`, dan plugin sync menjadi aturan konten di `configuration migrate`, dan menambahkan `configuration explain`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Menambahkan perintah `configuration migrate`"
+    changes: "Mendokumentasikan `system.dir`, yang menggantikan folder `system`. Mengonversi `codeDir` dan `excludedPath` menjadi `code` dan `exclude` pada aturan konten di `configuration migrate`. Mengubah `content`, `compiler`, `dictionary.fill`, dan plugin sync menjadi aturan konten di `configuration migrate`, dan menambahkan `configuration explain`. Menambahkan perintah `configuration migrate`"
 author: aymericzip
 ---
 

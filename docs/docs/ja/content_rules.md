@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "`system.excludedPath` を置き換える `exclude` をルールに追加し、最も限定的なルールが除外対象を決める。`code` でプロジェクト外やパッケージ内のコードを指定でき、`system.codeDir` を置き換え"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`content.contentDir`、`compiler.output`、`dictionary.fill`、sync プラグインを置き換えるコンテンツルールを追加"
+    changes: "`system.excludedPath` を置き換える `exclude` をルールに追加し、最も限定的なルールが除外対象を決める。`code` でプロジェクト外やパッケージ内のコードを指定でき、`system.codeDir` を置き換え。`content.contentDir`、`compiler.output`、`dictionary.fill`、sync プラグインを置き換えるコンテンツルールを追加"
 author: aymericzip
 ---
 

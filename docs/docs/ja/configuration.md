@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "`system` のフォルダ（`dictionariesDir`、`mainDir`、`cacheDir`…）を `system.dir` に置き換え：生成されるすべてのフォルダはそこから導出されます。設定ファイルを更新するには `npx intlayer config migrate` を実行してください"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`system.codeDir` と `system.excludedPath` をコンテンツルールの `code` と `exclude` に置き換え"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`codeDir`、`excludedPath`、`outputFormat` を `system` に移動し、`liveSync` を `liveContent` に名前変更。`excludedPath` はデフォルトで `out` などのビルド出力を除外し、`.gitignore` のように名前を解釈し、抽出にも適用される。`flags`、`experiments`、`database` を文書化"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` と同期プラグインをコンテンツルールに置き換え。`codeDir` と `excludedPath` は `system` に、`watch` と `formatCommand` は `build` に移動"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor` を `auth`、`editor`、`studio`、`liveContent` に分割: 認証情報と `applicationURL` は `auth` に、`cmsURL` と `backendURL` は `studio` に、`liveSync*` フィールドは `liveContent` に移動し、`editorURL` は `editor.url` になります。設定ファイルを更新するには `npx intlayer config migrate` を実行してください"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL` は任意で、origin のみを受け付けます。live ルートは `/_intlayer` 以下にあり、未設定の場合はページの origin 上になります。`liveSyncPort` のデフォルトは `liveSyncURL` のポートです"
+    changes: "`system` のフォルダ（`dictionariesDir`、`mainDir`、`cacheDir`…）を `system.dir` に置き換え：生成されるすべてのフォルダはそこから導出されます。設定ファイルを更新するには `npx intlayer config migrate` を実行してください。`system.codeDir` と `system.excludedPath` をコンテンツルールの `code` と `exclude` に置き換え。`codeDir`、`excludedPath`、`outputFormat` を `system` に移動し、`liveSync` を `liveContent` に名前変更。`excludedPath` はデフォルトで `out` などのビルド出力を除外し、`.gitignore` のように名前を解釈し、抽出にも適用される。`flags`、`experiments`、`database` を文書化。`content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` と同期プラグインをコンテンツルールに置き換え。`codeDir` と `excludedPath` は `system` に、`watch` と `formatCommand` は `build` に移動。`editor` を `auth`、`editor`、`studio`、`liveContent` に分割: 認証情報と `applicationURL` は `auth` に、`cmsURL` と `backendURL` は `studio` に、`liveSync*` フィールドは `liveContent` に移動し、`editorURL` は `editor.url` になります。設定ファイルを更新するには `npx intlayer config migrate` を実行してください。`liveSyncURL` は任意で、origin のみを受け付けます。live ルートは `/_intlayer` 以下にあり、未設定の場合はページの origin 上になります。`liveSyncPort` のデフォルトは `liveSyncURL` のポートです"
   - version: 9.11.0
     date: 2026-12-08
     changes: "`excludedPath` で test ファイルと spec ファイルをデフォルトで除外"
@@ -50,10 +35,7 @@ history:
     changes: "`routing.enableProxy` を三状態化: 未設定 (auto)、`true`、`false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "`analytics` 設定を追加"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "`analytics` 設定を追加。Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "辞書設定に `format` オプションを追加"
@@ -62,10 +44,7 @@ history:
     changes: "LM Studio プロバイダーのサポートを追加"
   - version: 8.7.0
     date: 2026-04-08
-    changes: "ビルド設定に `prune` と `minify` オプションを追加"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "`currentDomain` オプションを追加"
+    changes: "ビルド設定に `prune` と `minify` オプションを追加。`currentDomain` オプションを追加"
   - version: 8.4.0
     date: 2026-03-20
     changes: "'compiler.output' と 'dictionary.fill' にロケールごとのオブジェクト記法を追加"
@@ -89,19 +68,7 @@ history:
     changes: "AI設定に `dataSerialization` を追加"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "基盤となるメカニズムをより正確に表すため、`live` インポートモードを `fetch` に名前変更。"
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "`importMode` ビルド設定を `dictionary` 設定に移動。"
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "ルーティング設定に `rewrite` オプションを追加"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "コンテンツ設定からシステム設定を分離。内部パスを `system` プロパティに移動。コンテンツファイルとコード変換を分離するため `codeDir` を追加。"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "`location` と `schema` 辞書オプションを追加"
+    changes: "基盤となるメカニズムをより正確に表すため、`live` インポートモードを `fetch` に名前変更。`importMode` ビルド設定を `dictionary` 設定に移動。ルーティング設定に `rewrite` オプションを追加。コンテンツ設定からシステム設定を分離。内部パスを `system` プロパティに移動。コンテンツファイルとコード変換を分離するため `codeDir` を追加。`location` と `schema` 辞書オプションを追加"
   - version: 7.5.1
     date: 2026-01-10
     changes: "JSON5 および JSONC ファイル形式のサポートを追加"
@@ -110,13 +77,7 @@ history:
     changes: "`buildMode` オプションを追加"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "`dictionary` 設定を追加"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "`middleware` を `routing` 設定に置き換え"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "`formatCommand` オプションを追加"
+    changes: "`dictionary` 設定を追加。`middleware` を `routing` 設定に置き換え。`formatCommand` オプションを追加"
   - version: 6.2.0
     date: 2025-10-12
     changes: "`excludedPath` オプションを更新"
@@ -125,13 +86,7 @@ history:
     changes: "`outputFormat` オプションを追加"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "`dictionaryOutput` フィールドと `i18nextResourcesDir` フィールドを削除"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "`live` インポートモードを追加"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "`hotReload` フィールドを `liveSync` に置き換え、`liveSyncPort` と `liveSyncURL` フィールドを追加"
+    changes: "`dictionaryOutput` フィールドと `i18nextResourcesDir` フィールドを削除。`live` インポートモードを追加。`hotReload` フィールドを `liveSync` に置き換え、`liveSyncPort` と `liveSyncURL` フィールドを追加"
   - version: 5.6.1
     date: 2025-07-25
     changes: "`activateDynamicImport` を `importMode` オプションに置き換え"

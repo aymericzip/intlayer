@@ -38,10 +38,7 @@ history:
     changes: "הוספת פקודת standalone"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "הוספת פקודת CI"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "הוספת פקודת רשימת פרויקטים (projects list)"
+    changes: "הוספת פקודת CI. הוספת פקודת רשימת פרויקטים (projects list)"
   - version: 7.5.9
     date: 2025-12-30
     changes: "הוספת פקודת init"
@@ -62,10 +59,7 @@ history:
     changes: "הוספת פקודת version"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "הגדרת אפשרות verbose לברירת מחדל true בשימוש ב-CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "הוספת פקודת watch ואפשרות with"
+    changes: "הגדרת אפשרות verbose לברירת מחדל true בשימוש ב-CLI. הוספת פקודת watch ואפשרות with"
   - version: 6.0.1
     date: 2025-09-23
     changes: "הוספת פקודת editor"

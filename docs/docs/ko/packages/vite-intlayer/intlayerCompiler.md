@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "추출된 콘텐츠를 콘텐츠 규칙이 지정한 곳에 작성"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
+    changes: "추출된 콘텐츠를 콘텐츠 규칙이 지정한 곳에 작성. `contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.0.0
     date: 2026-06-25
     changes: "intlayer()에 포함됨; 문서 초기화"

@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Compat adapters are detected once installed, without `compatCallers`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Remove the deprecated exports"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "The compiler no longer needs `compiler.output`"
+    changes: "Compat adapters are detected once installed, without `compatCallers`. Remove the deprecated exports. The compiler no longer needs `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Added the `navigation` option"

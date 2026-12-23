@@ -20,13 +20,7 @@ history:
     changes: "`compiler.output`과 sync 플러그인 대신 콘텐츠 규칙 작성"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "init editor 추가"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "init database 추가"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "init analytics 추가"
+    changes: "init editor 추가. init database 추가. init analytics 추가"
   - version: 9.11.0
     date: 2026-12-09
     changes: "프레임워크 설정, i18n 라이브러리 감지, 대화형 질문, init repository 문서화"

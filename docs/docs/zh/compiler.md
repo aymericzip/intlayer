@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "用内容规则选择提取内容的去向。`compiler.output`、`compiler.noMetadata` 和 `compiler.dictionaryKeyPrefix` 被取代。提取无需输出路径即可工作，也可以写入 next-intl、i18next、vue-i18n、react-intl 或 Lingui 的消息文件"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: '支持提取 Angular 模板和 Vue 的 Pug 模板，跳过 `translate="no"`，解析 Flow 文件，新增 `intlayer extract --check`'
+    changes: '用内容规则选择提取内容的去向。`compiler.output`、`compiler.noMetadata` 和 `compiler.dictionaryKeyPrefix` 被取代。提取无需输出路径即可工作，也可以写入 next-intl、i18next、vue-i18n、react-intl 或 Lingui 的消息文件。支持提取 Angular 模板和 Vue 的 Pug 模板，跳过 `translate="no"`，解析 Flow 文件，新增 `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "修正使用 `intlayer init --interactive` 设置编译器的提示"

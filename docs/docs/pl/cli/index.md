@@ -38,10 +38,7 @@ history:
     changes: "Dodano polecenie standalone"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "Dodano polecenie CI"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "Dodano polecenie list projects"
+    changes: "Dodano polecenie CI. Dodano polecenie list projects"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Dodano polecenie init"
@@ -62,10 +59,7 @@ history:
     changes: "Dodano polecenie version"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "Ustawiono domyślnie verbose na true przez CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "Dodano polecenie watch i opcję with"
+    changes: "Ustawiono domyślnie verbose na true przez CLI. Dodano polecenie watch i opcję with"
   - version: 6.0.1
     date: 2025-09-23
     changes: "Dodano polecenie editor"

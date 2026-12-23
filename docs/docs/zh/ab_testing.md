@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "规则的 `experiment` 默认为其实验的 key；结果对每个访客只计一次"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "初始历史"
 author: aymericzip
 ---
 

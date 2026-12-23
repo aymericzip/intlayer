@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Document `system.dir`, which replaces the `system` folders"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Convert `codeDir` and `excludedPath` to the `code` and `exclude` of the content rules in `configuration migrate`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Convert `content`, `compiler`, `dictionary.fill` and the sync plugins to content rules in `configuration migrate`, and add `configuration explain`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Add the `configuration migrate` command"
+    changes: "Document `system.dir`, which replaces the `system` folders. Convert `codeDir` and `excludedPath` to the `code` and `exclude` of the content rules in `configuration migrate`. Convert `content`, `compiler`, `dictionary.fill` and the sync plugins to content rules in `configuration migrate`, and add `configuration explain`. Add the `configuration migrate` command"
 author: aymericzip
 ---
 

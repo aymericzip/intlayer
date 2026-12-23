@@ -25,22 +25,7 @@ history:
     changes: "로케일이 전달되지 않으면 포매터가 요청의 로케일, 그다음 저장된 로케일을 사용"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Vue 포매터 추가"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "포매터 문서 추가"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "리스트 포매터 문서 추가"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "추가 Intl 유틸리티 추가 (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "로케일 유틸리티 추가 (getLocaleName, getLocaleLang, getLocaleFromPath 등)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "콘텐츠 처리 유틸리티 추가 (getContent, getTranslation, getIntlayer 등)"
+    changes: "Vue 포매터 추가. 포매터 문서 추가. 리스트 포매터 문서 추가. 추가 Intl 유틸리티 추가 (DisplayNames, Collator, PluralRules). 로케일 유틸리티 추가 (getLocaleName, getLocaleLang, getLocaleFromPath 등). 콘텐츠 처리 유틸리티 추가 (getContent, getTranslation, getIntlayer 등)"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

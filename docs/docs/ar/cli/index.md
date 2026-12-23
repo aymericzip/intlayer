@@ -38,10 +38,7 @@ history:
     changes: "إضافة أمر standalone"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "إضافة أمر CI"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "إضافة أمر list projects"
+    changes: "إضافة أمر CI. إضافة أمر list projects"
   - version: 7.5.9
     date: 2025-12-30
     changes: "إضافة أمر init"
@@ -62,10 +59,7 @@ history:
     changes: "إضافة أمر version"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "تعيين خيار verbose إلى true افتراضيًا عبر CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "إضافة أمر watch وخيار with"
+    changes: "تعيين خيار verbose إلى true افتراضيًا عبر CLI. إضافة أمر watch وخيار with"
   - version: 6.0.1
     date: 2025-09-23
     changes: "إضافة أمر editor"

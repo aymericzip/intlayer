@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "إعادة تسمية إعداد `liveSync` إلى `liveContent`"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "وضع proxy (`intlayer live 3000:4143`)، ومسارات live تحت `/_intlayer`، و`liveSyncURL` اختياري (origin فقط)، وتتحدث الصفحات دون إعادة تحميل في كل أوضاع الاستيراد، ولا يُكتب شيء في `.intlayer`"
+    changes: "إعادة تسمية إعداد `liveSync` إلى `liveContent`. وضع proxy (`intlayer live 3000:4143`)، ومسارات live تحت `/_intlayer`، و`liveSyncURL` اختياري (origin فقط)، وتتحدث الصفحات دون إعادة تحميل في كل أوضاع الاستيراد، ولا يُكتب شيء في `.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "تم نقله من توثيق Intlayer CMS إلى صفحة مستقلة خاصة به"

@@ -25,22 +25,7 @@ history:
     changes: "Форматтеры используют локаль запроса, затем сохранённую локаль, если локаль не передана"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Добавлены форматтеры для Vue"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Добавлены форматтеры списка"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Добавлены дополнительные утилиты Intl (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Добавлены утилиты локали (getLocaleName, getLocaleLang, getLocaleFromPath и др.)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Добавлены утилиты для работы с контентом (getContent, getTranslation, getIntlayer и др.)"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Добавлена документация по форматтерам"
+    changes: "Добавлены форматтеры для Vue. Добавлены форматтеры списка. Добавлены дополнительные утилиты Intl (DisplayNames, Collator, PluralRules). Добавлены утилиты локали (getLocaleName, getLocaleLang, getLocaleFromPath и др.). Добавлены утилиты для работы с контентом (getContent, getTranslation, getIntlayer и др.). Добавлена документация по форматтерам"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

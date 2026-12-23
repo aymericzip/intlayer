@@ -28,10 +28,7 @@ history:
     changes: "`purge` and `minify` now work on Next.js through `@intlayer/swc`, no `babel.config.js` required"
   - version: 8.12.0
     date: 2026-06-24
-    changes: "List Babel plugins in required pipeline order (extract → purge → minify → optimize) in the reference tables"
-  - version: 8.12.0
-    date: 2026-06-07
-    changes: "Add `intlayerPurgeBabelPlugin` and `intlayerMinifyBabelPlugin` for Babel/Webpack; clarify plugin pipeline"
+    changes: "List Babel plugins in required pipeline order (extract → purge → minify → optimize) in the reference tables. Add `intlayerPurgeBabelPlugin` and `intlayerMinifyBabelPlugin` for Babel/Webpack; clarify plugin pipeline"
   - version: 8.7.0
     date: 2026-04-08
     changes: "Add `minify` and `purge` options to the build configuration"

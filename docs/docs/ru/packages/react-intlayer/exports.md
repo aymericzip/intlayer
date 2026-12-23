@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Удалены устаревшие экспорты"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "Добавлена утилита usePathname"
+    changes: "Удалены устаревшие экспорты. Добавлена утилита usePathname"
   - version: 7.5.14
     date: 2026-01-21
     changes: "Унифицированная документация для всех экспортов"

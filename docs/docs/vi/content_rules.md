@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Thêm `exclude` vào các rule, thay thế `system.excludedPath`; rule chính xác nhất quyết định những gì bị loại trừ. `code` chỉ định code nằm ngoài dự án hoặc trong một package, thay thế `system.codeDir`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Thêm content rules thay thế `content.contentDir`, `compiler.output`, `dictionary.fill` và các plugin sync"
+    changes: "Thêm `exclude` vào các rule, thay thế `system.excludedPath`; rule chính xác nhất quyết định những gì bị loại trừ. `code` chỉ định code nằm ngoài dự án hoặc trong một package, thay thế `system.codeDir`. Thêm content rules thay thế `content.contentDir`, `compiler.output`, `dictionary.fill` và các plugin sync"
 author: aymericzip
 ---
 

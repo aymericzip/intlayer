@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Suppression des exports dépréciés"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "Ajout de l'utilitaire usePathname"
+    changes: "Suppression des exports dépréciés. Ajout de l'utilitaire usePathname"
   - version: 7.5.14
     date: 2026-01-21
     changes: "Documentation unifiée pour tous les exports"

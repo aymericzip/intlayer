@@ -19,16 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "תיעוד `system.dir`, שמחליף את תיקיות `system`"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "המרת `codeDir` ו-`excludedPath` ל-`code` ול-`exclude` של כללי התוכן ב-`configuration migrate`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "המרת `content`, `compiler`, `dictionary.fill` ותוספי sync לכללי תוכן ב-`configuration migrate`, והוספת `configuration explain`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "נוספה הפקודה `configuration migrate`"
+    changes: "תיעוד `system.dir`, שמחליף את תיקיות `system`. המרת `codeDir` ו-`excludedPath` ל-`code` ול-`exclude` של כללי התוכן ב-`configuration migrate`. המרת `content`, `compiler`, `dictionary.fill` ותוספי sync לכללי תוכן ב-`configuration migrate`, והוספת `configuration explain`. נוספה הפקודה `configuration migrate`"
 author: aymericzip
 ---
 

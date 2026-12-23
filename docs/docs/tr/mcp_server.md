@@ -21,13 +21,7 @@ history:
     changes: "Group the platform setup sections into tabs"
   - version: 5.5.12
     date: 2025-07-11
-    changes: "ChatGPT kurulumu eklendi"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Claude Desktop kurulumu eklendi"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Streamable HTTP aktarımı ve uzak sunucu eklendi"
+    changes: "ChatGPT kurulumu eklendi. Claude Desktop kurulumu eklendi. Streamable HTTP aktarımı ve uzak sunucu eklendi"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Geçmiş başlatıldı"

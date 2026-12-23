@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`experiment` d'une règle prend par défaut la clé de son expérience ; les résultats comptent chaque visiteur une fois"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Historique initial"
 author: aymericzip
 ---
 

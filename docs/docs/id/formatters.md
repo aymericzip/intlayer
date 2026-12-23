@@ -28,22 +28,7 @@ history:
     changes: "Menghapus getIntlayerAsync dari formatters"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Menambahkan formatters untuk vue"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Menambahkan dokumentasi formatters"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Menambahkan dokumentasi list formatter"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Menambahkan utilitas Intl tambahan (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Menambahkan utilitas lokal (getLocaleName, getLocaleLang, getLocaleFromPath, dll.)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Menambahkan utilitas penanganan konten (getContent, getTranslation, getIntlayer, dll.)"
+    changes: "Menambahkan formatters untuk vue. Menambahkan dokumentasi formatters. Menambahkan dokumentasi list formatter. Menambahkan utilitas Intl tambahan (DisplayNames, Collator, PluralRules). Menambahkan utilitas lokal (getLocaleName, getLocaleLang, getLocaleFromPath, dll.). Menambahkan utilitas penanganan konten (getContent, getTranslation, getIntlayer, dll.)"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

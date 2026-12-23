@@ -28,22 +28,7 @@ history:
     changes: "Usunięto getIntlayerAsync z formatterów"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Dodano formatery vue"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Dodano dokumentację formatterów"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Dodano dokumentację formattera listy"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Dodano dodatkowe narzędzia Intl (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Dodano narzędzia lokalizacyjne (getLocaleName, getLocaleLang, getLocaleFromPath, itd.)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Dodano narzędzia do obsługi treści (getContent, getTranslation, getIntlayer, itd.)"
+    changes: "Dodano formatery vue. Dodano dokumentację formatterów. Dodano dokumentację formattera listy. Dodano dodatkowe narzędzia Intl (DisplayNames, Collator, PluralRules). Dodano narzędzia lokalizacyjne (getLocaleName, getLocaleLang, getLocaleFromPath, itd.). Dodano narzędzia do obsługi treści (getContent, getTranslation, getIntlayer, itd.)"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

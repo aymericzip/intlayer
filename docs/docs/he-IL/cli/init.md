@@ -21,13 +21,7 @@ history:
     changes: "כתיבת כללי תוכן במקום `compiler.output` ותוספי sync"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "הוספת init editor"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "הוספת init database"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "הוספת init analytics"
+    changes: "הוספת init editor. הוספת init database. הוספת init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "תיעוד הגדרת ה-frameworks, זיהוי ספריות ה-i18n, השאלות האינטראקטיביות ו-init repository"

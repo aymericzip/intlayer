@@ -38,10 +38,7 @@ history:
     changes: "standaloneコマンドの追加"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "CIコマンドの追加"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "list projectsコマンドの追加"
+    changes: "CIコマンドの追加。list projectsコマンドの追加"
   - version: 7.5.9
     date: 2025-12-30
     changes: "initコマンドの追加"
@@ -62,10 +59,7 @@ history:
     changes: "versionコマンドの追加"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "CLIでverboseオプションをデフォルトでtrueに設定"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "watchコマンドとwithオプションの追加"
+    changes: "CLIでverboseオプションをデフォルトでtrueに設定。watchコマンドとwithオプションの追加"
   - version: 6.0.1
     date: 2025-09-23
     changes: "editorコマンドの追加"

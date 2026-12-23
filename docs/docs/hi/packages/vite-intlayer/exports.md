@@ -18,10 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "`CompatCallerConfig` हटाया, vite-intlayer इसे export नहीं करता"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "deprecated exports हटाए गए"
+    changes: "`CompatCallerConfig` हटाया, vite-intlayer इसे export नहीं करता। deprecated exports हटाए गए"
   - version: 9.0.0
     date: 2026-06-25
     changes: "निर्यात अनुक्रमणिका अपडेट की गई - प्रॉक्सी और कंपाइलर अब intlayer() में बंडल किए गए हैं; intlayerProxy, intlayerCompiler, intlayerMinify दस्तावेज़ जोड़े गए"

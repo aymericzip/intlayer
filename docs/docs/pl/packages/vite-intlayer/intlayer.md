@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Adaptery kompatybilności są wykrywane po instalacji, bez `compatCallers`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Usunięcie przestarzałych eksportów"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Kompilator nie potrzebuje już `compiler.output`"
+    changes: "Adaptery kompatybilności są wykrywane po instalacji, bez `compatCallers`. Usunięcie przestarzałych eksportów. Kompilator nie potrzebuje już `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Dodano opcję `navigation`"

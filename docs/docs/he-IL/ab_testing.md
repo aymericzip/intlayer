@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`experiment` של כלל מקבל כברירת מחדל את המפתח של הניסוי שלו; התוצאות סופרות כל מבקר פעם אחת"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "היסטוריה ראשונית"
 author: aymericzip
 ---
 

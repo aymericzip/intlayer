@@ -22,10 +22,7 @@ history:
     changes: "Add `--ci` flag"
   - version: 9.0.0
     date: 2026-08-06
-    changes: "Replace --log by --mode and log a synthesis at the end of the run"
-  - version: 9.0.0
-    date: 2026-06-17
-    changes: "Add --log option"
+    changes: "Replace --log by --mode and log a synthesis at the end of the run. Add --log option"
 author: aymericzip
 ---
 

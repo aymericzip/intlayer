@@ -25,28 +25,7 @@ history:
     changes: "Formatter verwenden die Locale der Anfrage, dann die gespeicherte Locale, wenn keine Locale übergeben wird"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Vue-Formatter hinzugefügt"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Dokumentation der Formatter hinzugefügt"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Hinzufügen von Vue-Formatierern"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Hinzufügen der Dokumentation zu Formatierern"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Hinzufügen der Dokumentation zum Listen-Formatter"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Hinzufügen zusätzlicher Intl-Dienstprogramme (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Hinzufügen von Locale-Dienstprogrammen (getLocaleName, getLocaleLang, getLocaleFromPath, etc.)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Hinzufügen von Dienstprogrammen zur Inhaltsverwaltung (getContent, getTranslation, getIntlayer, etc.)"
+    changes: "Vue-Formatter hinzugefügt. Dokumentation der Formatter hinzugefügt. Hinzufügen von Vue-Formatierern. Hinzufügen der Dokumentation zu Formatierern. Hinzufügen der Dokumentation zum Listen-Formatter. Hinzufügen zusätzlicher Intl-Dienstprogramme (DisplayNames, Collator, PluralRules). Hinzufügen von Locale-Dienstprogrammen (getLocaleName, getLocaleLang, getLocaleFromPath, etc.). Hinzufügen von Dienstprogrammen zur Inhaltsverwaltung (getContent, getTranslation, getIntlayer, etc.)"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

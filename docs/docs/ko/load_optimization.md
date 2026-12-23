@@ -28,10 +28,7 @@ history:
     changes: "Svelte, Lit, vanilla, Solid 페이지가 하이드레이션 전에 사전을 기다리고, 컬렉션과 변형도 프리로드"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "TanStack Start, React Router, Nuxt, SolidStart에 서버가 알리는 청크 프리로드 추가"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "문서 생성: 청크 그룹화, 조기 프리로드, 탐색 대기 및 Next.js 서버-클라이언트 전송"
+    changes: "TanStack Start, React Router, Nuxt, SolidStart에 서버가 알리는 청크 프리로드 추가. 문서 생성: 청크 그룹화, 조기 프리로드, 탐색 대기 및 Next.js 서버-클라이언트 전송"
 author: aymericzip
 ---
 

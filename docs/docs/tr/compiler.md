@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Çıkarılan içeriğin nereye gideceğini içerik kurallarıyla seçme. `compiler.output`, `compiler.noMetadata` ve `compiler.dictionaryKeyPrefix` değiştirildi. Çıkarma, çıktı yolu olmadan ve ayrıca next-intl, i18next, vue-i18n, react-intl veya Lingui mesaj dosyalarına doğru da çalışır"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'Angular şablonları ve Vue Pug şablonları çıkarılır, `translate="no"` atlanır, Flow dosyaları ayrıştırılır, `intlayer extract --check` eklendi'
+    changes: 'Çıkarılan içeriğin nereye gideceğini içerik kurallarıyla seçme. `compiler.output`, `compiler.noMetadata` ve `compiler.dictionaryKeyPrefix` değiştirildi. Çıkarma, çıktı yolu olmadan ve ayrıca next-intl, i18next, vue-i18n, react-intl veya Lingui mesaj dosyalarına doğru da çalışır. Angular şablonları ve Vue Pug şablonları çıkarılır, `translate="no"` atlanır, Flow dosyaları ayrıştırılır, `intlayer extract --check` eklendi'
   - version: 9.11.0
     date: 2026-12-09
     changes: "`intlayer init --interactive` ile derleyici kurulum ipucu düzeltildi"

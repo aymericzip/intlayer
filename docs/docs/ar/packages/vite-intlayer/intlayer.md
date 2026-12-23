@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "تُكتشف محوّلات التوافق بمجرد تثبيتها، من دون `compatCallers`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "إزالة التصديرات المهملة"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "لم يعد المترجم يحتاج إلى `compiler.output`"
+    changes: "تُكتشف محوّلات التوافق بمجرد تثبيتها، من دون `compatCallers`. إزالة التصديرات المهملة. لم يعد المترجم يحتاج إلى `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "إضافة الخيار `navigation`"

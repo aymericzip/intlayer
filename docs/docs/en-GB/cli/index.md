@@ -38,10 +38,7 @@ history:
     changes: "Added standalone command content"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "Added CI command content"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "Added list projects command content"
+    changes: "Added CI command content. Added list projects command content"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Added init command content"
@@ -62,10 +59,7 @@ history:
     changes: "Added version command content"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "Set verbose option to true by default via CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "Added watch command and with option"
+    changes: "Set verbose option to true by default via CLI. Added watch command and with option"
   - version: 6.0.1
     date: 2025-09-23
     changes: "Added editor command content"

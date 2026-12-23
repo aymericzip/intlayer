@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "Bir kuralın `experiment` alanı varsayılan olarak deneyinin anahtarını alır; sonuçlar her ziyaretçiyi bir kez sayar"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "İlk geçmiş"
 author: aymericzip
 ---
 

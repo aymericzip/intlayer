@@ -26,10 +26,7 @@ history:
     changes: "הוספת דגל `--ci`"
   - version: 9.0.0
     date: 2026-08-06
-    changes: "החלפת --log ב---mode ורישום סיכום בסיום הריצה"
-  - version: 9.0.0
-    date: 2026-06-17
-    changes: "הוספת אפשרות --log"
+    changes: "החלפת --log ב---mode ורישום סיכום בסיום הריצה. הוספת אפשרות --log"
 author: aymericzip
 ---
 

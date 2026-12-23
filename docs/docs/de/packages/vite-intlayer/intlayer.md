@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Compat-Adapter werden nach der Installation erkannt, ohne `compatCallers`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Veraltete Exporte entfernt"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Der Compiler benötigt `compiler.output` nicht mehr"
+    changes: "Compat-Adapter werden nach der Installation erkannt, ohne `compatCallers`. Veraltete Exporte entfernt. Der Compiler benötigt `compiler.output` nicht mehr"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Option `navigation` hinzugefügt"

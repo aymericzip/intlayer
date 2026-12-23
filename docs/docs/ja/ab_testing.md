@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "ルールの`experiment`はデフォルトで実験のキーになります。結果は各訪問者を1回だけ数えます"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "初期履歴"
 author: aymericzip
 ---
 

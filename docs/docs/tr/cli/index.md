@@ -38,10 +38,7 @@ history:
     changes: "Standalone komutu eklendi"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "CI komutu eklendi"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "list projects komutu eklendi"
+    changes: "CI komutu eklendi. list projects komutu eklendi"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Init komutu eklendi"
@@ -62,10 +59,7 @@ history:
     changes: "Version komutu eklendi"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "CLI üzerinden verbose seçeneği varsayılan olarak true olarak ayarlandı"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "Watch komutu ve with seçeneği eklendi"
+    changes: "CLI üzerinden verbose seçeneği varsayılan olarak true olarak ayarlandı. Watch komutu ve with seçeneği eklendi"
   - version: 6.0.1
     date: 2025-09-23
     changes: "Editor komutu eklendi"

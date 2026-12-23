@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "互換アダプターはインストールするだけで検出され、`compatCallers` は不要に"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "非推奨のエクスポートを削除"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "コンパイラーに `compiler.output` は不要に"
+    changes: "互換アダプターはインストールするだけで検出され、`compatCallers` は不要に。非推奨のエクスポートを削除。コンパイラーに `compiler.output` は不要に"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`navigation` オプションを追加"

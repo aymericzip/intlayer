@@ -28,9 +28,6 @@ history:
     changes: "سٹرنگ کے طور پر استعمال ہونے والے مواد کے لیے .value شامل کرنا متعارف کرایا گیا"
   - version: 9.7.1
     date: 2026-11-03
-    changes: "ابتدائی تاریخ"
-  - version: 9.7.1
-    date: 2026-11-03
     changes: "oxfmt کے ساتھ استعمال شامل کیا گیا"
 author: aymericzip
 ---

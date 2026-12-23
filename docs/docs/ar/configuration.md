@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "استبدال مجلدات `system` (`dictionariesDir` و`mainDir` و`cacheDir`…) بـ `system.dir`: كل مجلد مُولَّد مشتق منه. شغّل `npx intlayer config migrate` لتحديث ملف الإعدادات"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "استبدال `system.codeDir` و`system.excludedPath` بالحقلين `code` و`exclude` في قواعد المحتوى"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "نقل `codeDir` و`excludedPath` و`outputFormat` إلى `system`، وإعادة تسمية `liveSync` إلى `liveContent`. يستثني `excludedPath` افتراضيًا `out` ومخرجات البناء الأخرى، ويقرأ الأسماء مثل `.gitignore`، ويسري أيضًا على الاستخراج. توثيق `flags` و`experiments` و`database`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "استبدال `content.contentDir` و`content.fileExtensions` و`compiler.output` و`compiler.noMetadata` و`compiler.dictionaryKeyPrefix` و`dictionary.fill` وإضافات المزامنة بقواعد المحتوى. ينتقل `codeDir` و`excludedPath` إلى `system`، وينتقل `watch` و`formatCommand` إلى `build`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "تم تقسيم `editor` إلى `auth` و`editor` و`studio` و`liveContent`: تنتقل بيانات الاعتماد و`applicationURL` إلى `auth`، و`cmsURL` و`backendURL` إلى `studio`، وحقول `liveSync*` إلى `liveContent`، ويصبح `editorURL` هو `editor.url`. شغّل `npx intlayer config migrate` لتحديث ملف الإعدادات"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "أصبح `liveSyncURL` اختياريًا ويقبل origin فقط: توجد مسارات live تحت `/_intlayer`، على origin الصفحة عند عدم تعيينه. القيمة الافتراضية لـ `liveSyncPort` هي منفذ `liveSyncURL`"
+    changes: "استبدال مجلدات `system` (`dictionariesDir` و`mainDir` و`cacheDir`…) بـ `system.dir`: كل مجلد مُولَّد مشتق منه. شغّل `npx intlayer config migrate` لتحديث ملف الإعدادات. استبدال `system.codeDir` و`system.excludedPath` بالحقلين `code` و`exclude` في قواعد المحتوى. نقل `codeDir` و`excludedPath` و`outputFormat` إلى `system`، وإعادة تسمية `liveSync` إلى `liveContent`. يستثني `excludedPath` افتراضيًا `out` ومخرجات البناء الأخرى، ويقرأ الأسماء مثل `.gitignore`، ويسري أيضًا على الاستخراج. توثيق `flags` و`experiments` و`database`. استبدال `content.contentDir` و`content.fileExtensions` و`compiler.output` و`compiler.noMetadata` و`compiler.dictionaryKeyPrefix` و`dictionary.fill` وإضافات المزامنة بقواعد المحتوى. ينتقل `codeDir` و`excludedPath` إلى `system`، وينتقل `watch` و`formatCommand` إلى `build`. تم تقسيم `editor` إلى `auth` و`editor` و`studio` و`liveContent`: تنتقل بيانات الاعتماد و`applicationURL` إلى `auth`، و`cmsURL` و`backendURL` إلى `studio`، وحقول `liveSync*` إلى `liveContent`، ويصبح `editorURL` هو `editor.url`. شغّل `npx intlayer config migrate` لتحديث ملف الإعدادات. أصبح `liveSyncURL` اختياريًا ويقبل origin فقط: توجد مسارات live تحت `/_intlayer`، على origin الصفحة عند عدم تعيينه. القيمة الافتراضية لـ `liveSyncPort` هي منفذ `liveSyncURL`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "استبعاد ملفات test و spec افتراضياً في `excludedPath`"
@@ -50,10 +35,7 @@ history:
     changes: "جعل `routing.enableProxy` ثلاثي الحالات: غير محدد (auto)، `true`، `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "إضافة إعدادات `analytics`"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "إضافة إعدادات `analytics`. Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "إضافة خيار `format` إلى تكوين القاموس"
@@ -62,10 +44,7 @@ history:
     changes: "إضافة دعم لمزود LM Studio"
   - version: 8.7.0
     date: 2026-04-08
-    changes: "إضافة خياري `prune` و `minify` إلى إعدادات البناء"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "إضافة خيار `currentDomain`"
+    changes: "إضافة خياري `prune` و `minify` إلى إعدادات البناء. إضافة خيار `currentDomain`"
   - version: 8.4.0
     date: 2026-03-20
     changes: "إضافة تمثيل الكائن لكل لغة لـ 'compiler.output' و 'dictionary.fill'"
@@ -89,19 +68,7 @@ history:
     changes: "إضافة `dataSerialization` إلى إعدادات الذكاء الاصطناعي"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "تم تغيير اسم وضع الاستيراد `live` إلى `fetch` لوصف الآلية الأساسية بشكل أفضل."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "تم نقل إعدادات البناء `importMode` إلى إعدادات `dictionary`."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "إضافة خيار `rewrite` إلى إعدادات التوجيه"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "فصل إعدادات النظام عن إعدادات المحتوى. نقل المسارات الداخلية إلى خاصية `system`. إضافة `codeDir` لفصل ملفات المحتوى عن تحويل الكود."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "إضافة خيارات القاموس `location` و `schema`"
+    changes: "تم تغيير اسم وضع الاستيراد `live` إلى `fetch` لوصف الآلية الأساسية بشكل أفضل. تم نقل إعدادات البناء `importMode` إلى إعدادات `dictionary`. إضافة خيار `rewrite` إلى إعدادات التوجيه. فصل إعدادات النظام عن إعدادات المحتوى. نقل المسارات الداخلية إلى خاصية `system`. إضافة `codeDir` لفصل ملفات المحتوى عن تحويل الكود. إضافة خيارات القاموس `location` و `schema`"
   - version: 7.5.1
     date: 2026-01-10
     changes: "إضافة دعم لصيغ ملفات JSON5 و JSONC"
@@ -110,13 +77,7 @@ history:
     changes: "إضافة خيار `buildMode`"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "إضافة إعدادات `dictionary`"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "استبدال `middleware` بإعدادات `routing`"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "إضافة خيار `formatCommand`"
+    changes: "إضافة إعدادات `dictionary`. استبدال `middleware` بإعدادات `routing`. إضافة خيار `formatCommand`"
   - version: 6.2.0
     date: 2025-10-12
     changes: "تحديث خيار `excludedPath`"
@@ -125,13 +86,7 @@ history:
     changes: "إضافة خيار `outputFormat`"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "إزالة حقول `dictionaryOutput` و `i18nextResourcesDir`"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "إضافة وضع الاستيراد `live`"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "استبدال حقل `hotReload` بـ `liveSync` وإضافة حقول `liveSyncPort` و `liveSyncURL`"
+    changes: "إزالة حقول `dictionaryOutput` و `i18nextResourcesDir`. إضافة وضع الاستيراد `live`. استبدال حقل `hotReload` بـ `liveSync` وإضافة حقول `liveSyncPort` و `liveSyncURL`"
   - version: 5.6.1
     date: 2025-07-25
     changes: "استبدال `activateDynamicImport` بخيار `importMode`"

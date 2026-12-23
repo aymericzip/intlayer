@@ -20,13 +20,7 @@ history:
     changes: "Ghi content rules thay vì `compiler.output` và các plugin sync"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "Thêm init editor"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "Thêm init database"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "Thêm init analytics"
+    changes: "Thêm init editor. Thêm init database. Thêm init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Bổ sung tài liệu về thiết lập framework, phát hiện thư viện i18n, các câu hỏi tương tác và init repository"

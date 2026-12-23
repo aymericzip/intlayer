@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`experiment` de uma regra usa por padrão a chave do seu experimento; os resultados contam cada visitante uma vez"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Histórico inicial"
 author: aymericzip
 ---
 

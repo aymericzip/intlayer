@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "كتابة المحتوى المستخرج حيث تشير قواعد المحتوى"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
+    changes: "كتابة المحتوى المستخرج حيث تشير قواعد المحتوى. استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "مدمج في intlayer()؛ بدء التوثيق"

@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "`liveSync` 설정을 `liveContent`로 이름 변경"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "프록시 모드(`intlayer live 3000:4143`), `/_intlayer` 아래의 live 라우트, 선택 사항이 된 `liveSyncURL`(origin만), 모든 import 모드에서 새로고침 없이 페이지 업데이트, `.intlayer`에는 아무것도 쓰지 않음"
+    changes: "`liveSync` 설정을 `liveContent`로 이름 변경. 프록시 모드(`intlayer live 3000:4143`), `/_intlayer` 아래의 live 라우트, 선택 사항이 된 `liveSyncURL`(origin만), 모든 import 모드에서 새로고침 없이 페이지 업데이트, `.intlayer`에는 아무것도 쓰지 않음"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Intlayer CMS 문서에서 별도의 페이지로 이동"

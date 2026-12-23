@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Menghapus export yang sudah deprecated"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "Tambahkan utilitas usePathname"
+    changes: "Menghapus export yang sudah deprecated. Tambahkan utilitas usePathname"
   - version: 7.5.14
     date: 2026-01-21
     changes: "Dokumentasi terpadu untuk semua ekspor"

@@ -25,22 +25,7 @@ history:
     changes: "I formatter usano la locale della richiesta, poi la locale salvata, quando non viene passata alcuna locale"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Aggiunti formatter per Vue"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Aggiunta documentazione dei formatter"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Aggiunta documentazione del formatter per le liste"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Aggiunte ulteriori utility Intl (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Aggiunte utility per la gestione delle locale (getLocaleName, getLocaleLang, getLocaleFromPath, ecc.)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Aggiunte utility per la gestione dei contenuti (getContent, getTranslation, getIntlayer, ecc.)"
+    changes: "Aggiunti formatter per Vue. Aggiunta documentazione dei formatter. Aggiunta documentazione del formatter per le liste. Aggiunte ulteriori utility Intl (DisplayNames, Collator, PluralRules). Aggiunte utility per la gestione delle locale (getLocaleName, getLocaleLang, getLocaleFromPath, ecc.). Aggiunte utility per la gestione dei contenuti (getContent, getTranslation, getIntlayer, ecc.)"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

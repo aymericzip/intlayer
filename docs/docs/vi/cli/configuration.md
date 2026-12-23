@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Tài liệu hóa `system.dir`, thay thế các thư mục của `system`"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Chuyển `codeDir` và `excludedPath` thành `code` và `exclude` của content rules trong `configuration migrate`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Chuyển `content`, `compiler`, `dictionary.fill` và các plugin sync thành content rules trong `configuration migrate`, và thêm `configuration explain`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Thêm lệnh `configuration migrate`"
+    changes: "Tài liệu hóa `system.dir`, thay thế các thư mục của `system`. Chuyển `codeDir` và `excludedPath` thành `code` và `exclude` của content rules trong `configuration migrate`. Chuyển `content`, `compiler`, `dictionary.fill` và các plugin sync thành content rules trong `configuration migrate`, và thêm `configuration explain`. Thêm lệnh `configuration migrate`"
 author: aymericzip
 ---
 

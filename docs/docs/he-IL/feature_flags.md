@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`experiment` של כלל מקבל כברירת מחדל את המפתח של הניסוי שלו; `intlayer build` כולל את הערכים והכללים של ה-CMS כשיש לו מפתח גישה"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "נוספו `experiments`: כללי טרגוט, rollouts הדרגתיים ובדיקות A/B על flag, וגם המילונים והטבלאות שהווריאנט שלהם עוקב אחריו"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "הוספת useFlag עבור Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit ו-vanilla JS; הערכים נכתבים למודול JS; ‏flags.json מכיל רק את הערכים שהגדרתם"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "היסטוריה ראשונית"
+    changes: "`experiment` של כלל מקבל כברירת מחדל את המפתח של הניסוי שלו; `intlayer build` כולל את הערכים והכללים של ה-CMS כשיש לו מפתח גישה. נוספו `experiments`: כללי טרגוט, rollouts הדרגתיים ובדיקות A/B על flag, וגם המילונים והטבלאות שהווריאנט שלהם עוקב אחריו. הוספת useFlag עבור Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit ו-vanilla JS; הערכים נכתבים למודול JS; ‏flags.json מכיל רק את הערכים שהגדרתם"
 author: aymericzip
 ---
 

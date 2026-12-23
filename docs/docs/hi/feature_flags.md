@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "नियम का `experiment` default रूप से उसके प्रयोग की key होता है; access key होने पर `intlayer build` CMS के मान और नियम शामिल करता है"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`experiments` जोड़ा गया: flag पर टारगेटिंग नियम, क्रमिक rollouts और A/B टेस्ट, साथ ही वे dictionaries और tables जिनका variant उसके अनुसार चलता है"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Next.js, Vue, Svelte, Solid, Preact, Angular, Lit और vanilla JS के लिए useFlag जोड़ा गया; मान JS मॉड्यूल में लिखे जाते हैं; flags.json में केवल वही मान होते हैं जो आप सेट करते हैं"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "शुरुआती इतिहास"
+    changes: "नियम का `experiment` default रूप से उसके प्रयोग की key होता है; access key होने पर `intlayer build` CMS के मान और नियम शामिल करता है। `experiments` जोड़ा गया: flag पर टारगेटिंग नियम, क्रमिक rollouts और A/B टेस्ट, साथ ही वे dictionaries और tables जिनका variant उसके अनुसार चलता है। Next.js, Vue, Svelte, Solid, Preact, Angular, Lit और vanilla JS के लिए useFlag जोड़ा गया; मान JS मॉड्यूल में लिखे जाते हैं; flags.json में केवल वही मान होते हैं जो आप सेट करते हैं"
 author: aymericzip
 ---
 

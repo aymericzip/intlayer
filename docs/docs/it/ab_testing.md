@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`experiment` di una regola usa per default la chiave del suo esperimento; i risultati contano ogni visitatore una volta"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Cronologia iniziale"
 author: aymericzip
 ---
 

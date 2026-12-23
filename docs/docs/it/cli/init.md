@@ -20,13 +20,7 @@ history:
     changes: "Scrivere regole di contenuto al posto di `compiler.output` e dei plugin sync"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "Aggiunto init editor"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "Aggiunto init database"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "Aggiunto init analytics"
+    changes: "Aggiunto init editor. Aggiunto init database. Aggiunto init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Documentati la configurazione dei framework, il rilevamento delle librerie i18n, le domande interattive e init repository"

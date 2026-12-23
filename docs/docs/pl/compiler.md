@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Wybór miejsca wyodrębnionej treści za pomocą reguł treści. `compiler.output`, `compiler.noMetadata` i `compiler.dictionaryKeyPrefix` zostały zastąpione. Ekstrakcja działa bez ścieżki wyjściowej, a także do plików komunikatów next-intl, i18next, vue-i18n, react-intl lub Lingui"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'Wyodrębnianie szablonów Angular i szablonów Pug w Vue, pomijanie `translate="no"`, obsługa plików Flow, nowa komenda `intlayer extract --check`'
+    changes: 'Wybór miejsca wyodrębnionej treści za pomocą reguł treści. `compiler.output`, `compiler.noMetadata` i `compiler.dictionaryKeyPrefix` zostały zastąpione. Ekstrakcja działa bez ścieżki wyjściowej, a także do plików komunikatów next-intl, i18next, vue-i18n, react-intl lub Lingui. Wyodrębnianie szablonów Angular i szablonów Pug w Vue, pomijanie `translate="no"`, obsługa plików Flow, nowa komenda `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Poprawka wskazówki dotyczącej konfiguracji kompilatora przez `intlayer init --interactive`"

@@ -20,13 +20,7 @@ history:
     changes: "`compiler.output` और sync plugins के बजाय content rules लिखें"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "init editor जोड़ा गया"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "init database जोड़ा गया"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "init analytics जोड़ा गया"
+    changes: "init editor जोड़ा गया। init database जोड़ा गया। init analytics जोड़ा गया"
   - version: 9.11.0
     date: 2026-12-09
     changes: "फ्रेमवर्क सेटअप, i18n लाइब्रेरी पहचान, इंटरैक्टिव सवाल और init repository का दस्तावेज़ीकरण"

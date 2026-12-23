@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-18
-    changes: "`useTracker()` menggantikan `useConversion()` dan `useExperiment()`: eksperimen berasal dari flag, tujuan diatribusikan secara otomatis"
-  - version: 10.0.0
-    date: 2026-12-13
-    changes: "Ekspor Analytics dipindahkan ke entry point `/analytics` (mis. `react-intlayer/analytics`) dan dihapus dari root package"
+    changes: "`useTracker()` menggantikan `useConversion()` dan `useExperiment()`: eksperimen berasal dari flag, tujuan diatribusikan secara otomatis. Ekspor Analytics dipindahkan ke entry point `/analytics` (mis. `react-intlayer/analytics`) dan dihapus dari root package"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Mengaktifkan analitik secara default saat `@intlayer/analytics` terpasang"

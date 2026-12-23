@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "兼容适配器安装后即可自动检测，无需 `compatCallers`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "移除已弃用的导出"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "编译器不再需要 `compiler.output`"
+    changes: "兼容适配器安装后即可自动检测，无需 `compatCallers`。移除已弃用的导出。编译器不再需要 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "新增 `navigation` 选项"

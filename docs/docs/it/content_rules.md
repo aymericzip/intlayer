@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Aggiunta di `exclude` alle regole, che sostituisce `system.excludedPath`; la regola più precisa decide cosa viene escluso. `code` indica codice fuori dal progetto o in un pacchetto, e sostituisce `system.codeDir`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Aggiunta delle regole di contenuto, che sostituiscono `content.contentDir`, `compiler.output`, `dictionary.fill` e i plugin sync"
+    changes: "Aggiunta di `exclude` alle regole, che sostituisce `system.excludedPath`; la regola più precisa decide cosa viene escluso. `code` indica codice fuori dal progetto o in un pacchetto, e sostituisce `system.codeDir`. Aggiunta delle regole di contenuto, che sostituiscono `content.contentDir`, `compiler.output`, `dictionary.fill` e i plugin sync"
 author: aymericzip
 ---
 

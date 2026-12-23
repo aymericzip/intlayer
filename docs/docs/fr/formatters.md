@@ -25,28 +25,7 @@ history:
     changes: "Les formatteurs utilisent la locale de la requête, puis la locale stockée, lorsqu'aucune locale n'est passée"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Ajout des formateurs vue"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Ajout de la documentation des formateurs"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Ajout des formateurs vue"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Ajout de la documentation des formateurs"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Ajout de la documentation du formateur de liste"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Ajout d'utilitaires Intl supplémentaires (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Ajout d'utilitaires de locale (getLocaleName, getLocaleLang, getLocaleFromPath, etc.)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Ajout d'utilitaires de gestion de contenu (getContent, getTranslation, getIntlayer, etc.)"
+    changes: "Ajout des formateurs vue. Ajout de la documentation des formateurs. Ajout de la documentation du formateur de liste. Ajout d'utilitaires Intl supplémentaires (DisplayNames, Collator, PluralRules). Ajout d'utilitaires de locale (getLocaleName, getLocaleLang, getLocaleFromPath, etc.). Ajout d'utilitaires de gestion de contenu (getContent, getTranslation, getIntlayer, etc.)"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

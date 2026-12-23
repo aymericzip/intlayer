@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Xóa các export đã lỗi thời"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "Thêm tiện ích usePathname"
+    changes: "Xóa các export đã lỗi thời. Thêm tiện ích usePathname"
   - version: 7.5.14
     date: 2026-01-21
     changes: "Hợp nhất tài liệu cho tất cả các exports"

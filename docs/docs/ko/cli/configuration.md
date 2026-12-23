@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "`system` 폴더를 대체하는 `system.dir` 문서화"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`configuration migrate`에서 `codeDir`와 `excludedPath`를 콘텐츠 규칙의 `code`와 `exclude`로 변환"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`configuration migrate`에서 `content`, `compiler`, `dictionary.fill`, sync 플러그인을 콘텐츠 규칙으로 변환하고 `configuration explain` 추가"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`configuration migrate` 명령 추가"
+    changes: "`system` 폴더를 대체하는 `system.dir` 문서화. `configuration migrate`에서 `codeDir`와 `excludedPath`를 콘텐츠 규칙의 `code`와 `exclude`로 변환. `configuration migrate`에서 `content`, `compiler`, `dictionary.fill`, sync 플러그인을 콘텐츠 규칙으로 변환하고 `configuration explain` 추가. `configuration migrate` 명령 추가"
 author: aymericzip
 ---
 

@@ -22,10 +22,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "כתיבת התוכן שחולץ לאן שכללי התוכן מצביעים"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
+    changes: "כתיבת התוכן שחולץ לאן שכללי התוכן מצביעים. שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "אוגד בתוך intlayer(); התחלת תיעוד"

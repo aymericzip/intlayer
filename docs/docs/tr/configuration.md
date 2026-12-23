@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "`system` klasörlerini (`dictionariesDir`, `mainDir`, `cacheDir`…) `system.dir` ile değiştirin: oluşturulan her klasör ondan türetilir. Bir yapılandırma dosyasını güncellemek için `npx intlayer config migrate` çalıştırın"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`system.codeDir` ve `system.excludedPath`, içerik kurallarının `code` ve `exclude` alanlarıyla değiştirildi"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`codeDir`, `excludedPath` ve `outputFormat` `system` altına taşındı, `liveSync` adı `liveContent` oldu. `excludedPath` varsayılan olarak `out` ve diğer build çıktılarını dışarıda bırakır, adları bir `.gitignore` gibi okur ve çıkarma işlemine de uygulanır. `flags`, `experiments` ve `database` belgelendi"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` ve senkronizasyon eklentileri içerik kurallarıyla değiştirildi. `codeDir` ve `excludedPath` `system` altına, `watch` ve `formatCommand` ise `build` altına taşınır"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor`, `auth`, `editor`, `studio` ve `liveContent` olarak bölündü: kimlik bilgileri ve `applicationURL` `auth`'a, `cmsURL` ve `backendURL` `studio`'e, `liveSync*` alanları `liveContent`'e taşındı ve `editorURL` `editor.url` oldu. Bir yapılandırma dosyasını güncellemek için `npx intlayer config migrate` komutunu çalıştırın"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL` isteğe bağlıdır ve yalnızca bir origin alır: live rotaları `/_intlayer` altındadır, ayarlanmadığında sayfanın origin'indedir. `liveSyncPort` varsayılan olarak `liveSyncURL` portunu kullanır"
+    changes: "`system` klasörlerini (`dictionariesDir`, `mainDir`, `cacheDir`…) `system.dir` ile değiştirin: oluşturulan her klasör ondan türetilir. Bir yapılandırma dosyasını güncellemek için `npx intlayer config migrate` çalıştırın. `system.codeDir` ve `system.excludedPath`, içerik kurallarının `code` ve `exclude` alanlarıyla değiştirildi. `codeDir`, `excludedPath` ve `outputFormat` `system` altına taşındı, `liveSync` adı `liveContent` oldu. `excludedPath` varsayılan olarak `out` ve diğer build çıktılarını dışarıda bırakır, adları bir `.gitignore` gibi okur ve çıkarma işlemine de uygulanır. `flags`, `experiments` ve `database` belgelendi. `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` ve senkronizasyon eklentileri içerik kurallarıyla değiştirildi. `codeDir` ve `excludedPath` `system` altına, `watch` ve `formatCommand` ise `build` altına taşınır. `editor`, `auth`, `editor`, `studio` ve `liveContent` olarak bölündü: kimlik bilgileri ve `applicationURL` `auth`'a, `cmsURL` ve `backendURL` `studio`'e, `liveSync*` alanları `liveContent`'e taşındı ve `editorURL` `editor.url` oldu. Bir yapılandırma dosyasını güncellemek için `npx intlayer config migrate` komutunu çalıştırın. `liveSyncURL` isteğe bağlıdır ve yalnızca bir origin alır: live rotaları `/_intlayer` altındadır, ayarlanmadığında sayfanın origin'indedir. `liveSyncPort` varsayılan olarak `liveSyncURL` portunu kullanır"
   - version: 9.11.0
     date: 2026-12-08
     changes: "`excludedPath` içinde test ve spec dosyalarını varsayılan olarak hariç tut"
@@ -50,10 +35,7 @@ history:
     changes: "`routing.enableProxy` üç durumlu hale getirildi: ayarlanmamış (auto), `true`, `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "`analytics` yapılandırması eklendi"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "`analytics` yapılandırması eklendi. Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "Sözlük yapılandırmasına `format` seçeneği eklendi"
@@ -62,10 +44,7 @@ history:
     changes: "LM Studio sağlayıcısı için destek eklendi"
   - version: 8.7.0
     date: 2026-04-07
-    changes: "Derleme yapılandırmasına `minify` ve `prune` seçenekleri eklendi"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "`currentDomain` seçeneği eklendi"
+    changes: "Derleme yapılandırmasına `minify` ve `prune` seçenekleri eklendi. `currentDomain` seçeneği eklendi"
   - version: 8.4.0
     date: 2026-03-20
     changes: "'compiler.output' ve 'dictionary.fill' için dil başına nesne notasyonu eklendi"
@@ -89,19 +68,7 @@ history:
     changes: "Yapay Zeka yapılandırmasına `dataSerialization` eklendi"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "Alttaki mekanizmayı daha iyi tanımlamak için `live` içe aktarma modu `fetch` olarak yeniden adlandırıldı."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "`importMode` derleme yapılandırması `dictionary` yapılandırmasına taşındı."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Yönlendirme yapılandırmasına `rewrite` seçeneği eklendi"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Sistem yapılandırması içerik yapılandırmasından ayrıldı. Dahili yollar `system` özelliğine taşındı. İçerik dosyalarını kod dönüşümünden ayırmak için `codeDir` eklendi."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "`location` ve `schema` sözlük seçenekleri eklendi"
+    changes: "Alttaki mekanizmayı daha iyi tanımlamak için `live` içe aktarma modu `fetch` olarak yeniden adlandırıldı. `importMode` derleme yapılandırması `dictionary` yapılandırmasına taşındı. Yönlendirme yapılandırmasına `rewrite` seçeneği eklendi. Sistem yapılandırması içerik yapılandırmasından ayrıldı. Dahili yollar `system` özelliğine taşındı. İçerik dosyalarını kod dönüşümünden ayırmak için `codeDir` eklendi. `location` ve `schema` sözlük seçenekleri eklendi"
   - version: 7.5.1
     date: 2026-01-10
     changes: "JSON5 ve JSONC dosya formatları için destek eklendi"
@@ -110,13 +77,7 @@ history:
     changes: "`buildMode` seçeneği eklendi"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "`dictionary` yapılandırması eklendi"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "`middleware`, `routing` yapılandırması ile değiştirildi"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "`formatCommand` seçeneği eklendi"
+    changes: "`dictionary` yapılandırması eklendi. `middleware`, `routing` yapılandırması ile değiştirildi. `formatCommand` seçeneği eklendi"
   - version: 6.2.0
     date: 2025-10-12
     changes: "`excludedPath` seçeneği güncellendi"
@@ -125,13 +86,7 @@ history:
     changes: "`outputFormat` seçeneği eklendi"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "`dictionaryOutput` alanı ve `i18nextResourcesDir` alanı kaldırıldı"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "`live` içe aktarma modu eklendi"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "`hotReload` alanı `liveSync` ile değiştirildi ve `liveSyncPort` ile `liveSyncURL` alanları eklendi"
+    changes: "`dictionaryOutput` alanı ve `i18nextResourcesDir` alanı kaldırıldı. `live` içe aktarma modu eklendi. `hotReload` alanı `liveSync` ile değiştirildi ve `liveSyncPort` ile `liveSyncURL` alanları eklendi"
   - version: 5.6.1
     date: 2025-07-25
     changes: "`activateDynamicImport`, `importMode` seçeneği ile değiştirildi"

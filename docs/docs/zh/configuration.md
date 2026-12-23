@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "用 `system.dir` 替换 `system` 的各个文件夹（`dictionariesDir`、`mainDir`、`cacheDir`…）：所有生成的文件夹都由它派生。运行 `npx intlayer config migrate` 以更新配置文件"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "用内容规则的 `code` 和 `exclude` 取代 `system.codeDir` 和 `system.excludedPath`"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "将 `codeDir`、`excludedPath` 和 `outputFormat` 移到 `system`，将 `liveSync` 重命名为 `liveContent`。`excludedPath` 默认排除 `out` 和其他构建输出，像 `.gitignore` 一样解析名称，并同样适用于提取。补充 `flags`、`experiments` 和 `database` 的文档"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "用内容规则替换 `content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` 和同步插件。`codeDir` 和 `excludedPath` 移到 `system`，`watch` 和 `formatCommand` 移到 `build`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor` 拆分为 `auth`、`editor`、`studio` 和 `liveContent`：凭据和 `applicationURL` 移至 `auth`，`cmsURL` 和 `backendURL` 移至 `studio`，`liveSync*` 字段移至 `liveContent`，`editorURL` 改为 `editor.url`。运行 `npx intlayer config migrate` 以更新配置文件"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL` 为可选项，且只接受 origin：live 路由位于 `/_intlayer` 下，未设置时位于页面的 origin 上。`liveSyncPort` 默认为 `liveSyncURL` 的端口"
+    changes: "用 `system.dir` 替换 `system` 的各个文件夹（`dictionariesDir`、`mainDir`、`cacheDir`…）：所有生成的文件夹都由它派生。运行 `npx intlayer config migrate` 以更新配置文件。用内容规则的 `code` 和 `exclude` 取代 `system.codeDir` 和 `system.excludedPath`。将 `codeDir`、`excludedPath` 和 `outputFormat` 移到 `system`，将 `liveSync` 重命名为 `liveContent`。`excludedPath` 默认排除 `out` 和其他构建输出，像 `.gitignore` 一样解析名称，并同样适用于提取。补充 `flags`、`experiments` 和 `database` 的文档。用内容规则替换 `content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` 和同步插件。`codeDir` 和 `excludedPath` 移到 `system`，`watch` 和 `formatCommand` 移到 `build`。`editor` 拆分为 `auth`、`editor`、`studio` 和 `liveContent`：凭据和 `applicationURL` 移至 `auth`，`cmsURL` 和 `backendURL` 移至 `studio`，`liveSync*` 字段移至 `liveContent`，`editorURL` 改为 `editor.url`。运行 `npx intlayer config migrate` 以更新配置文件。`liveSyncURL` 为可选项，且只接受 origin：live 路由位于 `/_intlayer` 下，未设置时位于页面的 origin 上。`liveSyncPort` 默认为 `liveSyncURL` 的端口"
   - version: 9.11.0
     date: 2026-12-08
     changes: "默认在 `excludedPath` 中排除 test 和 spec 文件"
@@ -50,10 +35,7 @@ history:
     changes: "将 `routing.enableProxy` 改为三态：未设置（auto）、`true`、`false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "添加 `analytics` 配置"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "添加 `analytics` 配置。Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "向字典配置添加 `format` 选项"
@@ -62,10 +44,7 @@ history:
     changes: "添加对 LM Studio 提供者的支持"
   - version: 8.7.0
     date: 2026-04-08
-    changes: "在构建配置中添加了 `prune` 和 `minify` 选项"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "添加了 `currentDomain` 选项"
+    changes: "在构建配置中添加了 `prune` 和 `minify` 选项。添加了 `currentDomain` 选项"
   - version: 8.4.0
     date: 2026-03-20
     changes: "为 'compiler.output' 和 'dictionary.fill' 添加了按区域设置的路径定义支持"
@@ -89,19 +68,7 @@ history:
     changes: "在 AI 配置中添加了 `dataSerialization`"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "将 `live` 导入模式重命名为 `fetch`，以更好地描述底层机制。"
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "将构建配置 `importMode` 移至 `dictionary` 配置。"
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "在路由配置中添加了 `rewrite` 选项"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "将系统配置从内容配置中分离。将内部路径移至 `system` 属性。添加了 `codeDir` 以将内容文件与代码转换分离。"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "添加了字典选项 `location` 和 `schema`"
+    changes: "将 `live` 导入模式重命名为 `fetch`，以更好地描述底层机制。将构建配置 `importMode` 移至 `dictionary` 配置。在路由配置中添加了 `rewrite` 选项。将系统配置从内容配置中分离。将内部路径移至 `system` 属性。添加了 `codeDir` 以将内容文件与代码转换分离。添加了字典选项 `location` 和 `schema`"
   - version: 7.5.1
     date: 2026-01-10
     changes: "添加了对 JSON5 和 JSONC 文件格式的支持"
@@ -110,13 +77,7 @@ history:
     changes: "添加了 `buildMode` 选项"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "添加了 `dictionary` 配置"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "将 `middleware` 替换为 `routing` 配置"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "添加了 `formatCommand` 选项"
+    changes: "添加了 `dictionary` 配置。将 `middleware` 替换为 `routing` 配置。添加了 `formatCommand` 选项"
   - version: 6.2.0
     date: 2025-10-12
     changes: "更新了 `excludedPath` 选项"
@@ -125,13 +86,7 @@ history:
     changes: "添加了 `outputFormat` 选项"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "删除了 `dictionaryOutput` 和 `i18nextResourcesDir` 字段"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "添加了 `live` 导入模式"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "将 `hotReload` 字段替换为 `liveSync` 并添加了 `liveSyncPort`、`liveSyncURL` 字段"
+    changes: "删除了 `dictionaryOutput` 和 `i18nextResourcesDir` 字段。添加了 `live` 导入模式。将 `hotReload` 字段替换为 `liveSync` 并添加了 `liveSyncPort`、`liveSyncURL` 字段"
   - version: 5.6.1
     date: 2025-07-25
     changes: "将 `activateDynamicImport` 替换为 `importMode` 选项"

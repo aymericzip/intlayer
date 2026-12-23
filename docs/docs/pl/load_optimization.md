@@ -28,10 +28,7 @@ history:
     changes: "Strony Svelte, Lit, vanilla i Solid czekają na słowniki przed hydratacją; kolekcje i warianty są ładowane wstępnie"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "Dodano wstępne ładowanie chunków ogłaszanych przez serwer dla TanStack Start, React Router, Nuxt i SolidStart"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "Nowy dokument: grupowanie chunków, wstępne ładowanie, oczekiwanie przy nawigacji i przesyłanie z serwera do klienta w Next.js"
+    changes: "Dodano wstępne ładowanie chunków ogłaszanych przez serwer dla TanStack Start, React Router, Nuxt i SolidStart. Nowy dokument: grupowanie chunków, wstępne ładowanie, oczekiwanie przy nawigacji i przesyłanie z serwera do klienta w Next.js"
 author: aymericzip
 ---
 

@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`experiment` правила за замовчуванням дорівнює ключу його експерименту; `intlayer build` з ключем доступу включає значення й правила CMS"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Додано `experiments`: правила таргетингу, поступові розгортання та A/B-тести на прапорці, а також словники й таблиці, варіант яких іде за ним"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Додано useFlag для Next.js, Vue, Svelte, Solid, Preact, Angular, Lit і vanilla JS; значення записуються в JS-модуль; flags.json містить лише задані вами значення"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "Початкова історія"
+    changes: "`experiment` правила за замовчуванням дорівнює ключу його експерименту; `intlayer build` з ключем доступу включає значення й правила CMS. Додано `experiments`: правила таргетингу, поступові розгортання та A/B-тести на прапорці, а також словники й таблиці, варіант яких іде за ним. Додано useFlag для Next.js, Vue, Svelte, Solid, Preact, Angular, Lit і vanilla JS; значення записуються в JS-модуль; flags.json містить лише задані вами значення"
 author: aymericzip
 ---
 

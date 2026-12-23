@@ -22,10 +22,7 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
   - version: 9.0.0
     date: 2026-07-08
-    changes: "'Canlı senkronizasyon' bölümü kendi sayfasına (live-sync.md) taşındı, burada yalnızca kısa bir giriş ve bağlantı bırakıldı"
-  - version: 9.0.0
-    date: 2026-06-30
-    changes: "Kendi Sunucuda Barındırma bölümü eklendi"
+    changes: "'Canlı senkronizasyon' bölümü kendi sayfasına (live-sync.md) taşındı, burada yalnızca kısa bir giriş ve bağlantı bırakıldı. Kendi Sunucuda Barındırma bölümü eklendi"
   - version: 6.0.1
     date: 2025-09-22
     changes: "Canlı senkronizasyon dokümantasyonu eklendi"

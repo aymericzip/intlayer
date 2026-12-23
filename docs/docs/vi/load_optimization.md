@@ -28,10 +28,7 @@ history:
     changes: "Trang Svelte, Lit, vanilla và Solid chờ từ điển trước khi hydrate; collection và variant được tải trước"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "Thêm preload chunk do server thông báo cho TanStack Start, React Router, Nuxt và SolidStart"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "Tạo tài liệu: gom chunk, tải trước sớm, chờ khi điều hướng và truyền từ server sang client trong Next.js"
+    changes: "Thêm preload chunk do server thông báo cho TanStack Start, React Router, Nuxt và SolidStart. Tạo tài liệu: gom chunk, tải trước sớm, chờ khi điều hướng và truyền từ server sang client trong Next.js"
 author: aymericzip
 ---
 

@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-18
-    changes: "`useTracker()` заменяет `useConversion()` и `useExperiment()`: эксперименты задаются во флагах, цели атрибутируются автоматически"
-  - version: 10.0.0
-    date: 2026-12-13
-    changes: "Экспорты Analytics перенесены в точку входа `/analytics` (например, `react-intlayer/analytics`) и удалены из корня пакета"
+    changes: "`useTracker()` заменяет `useConversion()` и `useExperiment()`: эксперименты задаются во флагах, цели атрибутируются автоматически. Экспорты Analytics перенесены в точку входа `/analytics` (например, `react-intlayer/analytics`) и удалены из корня пакета"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Аналитика включена по умолчанию, если установлен `@intlayer/analytics`"

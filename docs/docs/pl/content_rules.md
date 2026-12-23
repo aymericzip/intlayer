@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Dodanie `exclude` do reguł, zastępującego `system.excludedPath`; o pominięciu decyduje najdokładniejsza reguła. `code` wskazuje kod spoza projektu lub z pakietu i zastępuje `system.codeDir`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Dodanie reguł treści zastępujących `content.contentDir`, `compiler.output`, `dictionary.fill` i pluginy sync"
+    changes: "Dodanie `exclude` do reguł, zastępującego `system.excludedPath`; o pominięciu decyduje najdokładniejsza reguła. `code` wskazuje kod spoza projektu lub z pakietu i zastępuje `system.codeDir`. Dodanie reguł treści zastępujących `content.contentDir`, `compiler.output`, `dictionary.fill` i pluginy sync"
 author: aymericzip
 ---
 

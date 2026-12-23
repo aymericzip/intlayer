@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-18
-    changes: "`useTracker()` が `useConversion()` と `useExperiment()` を置き換えます。実験はフラグから決まり、ゴールは自動で紐づけられます"
-  - version: 10.0.0
-    date: 2026-12-13
-    changes: "Analytics のエクスポートを `/analytics` エントリーポイントに移動（例: `react-intlayer/analytics`）し、パッケージのルートから削除"
+    changes: "`useTracker()` が `useConversion()` と `useExperiment()` を置き換えます。実験はフラグから決まり、ゴールは自動で紐づけられます。Analytics のエクスポートを `/analytics` エントリーポイントに移動（例: `react-intlayer/analytics`）し、パッケージのルートから削除"
   - version: 9.3.3
     date: 2026-08-22
     changes: "`@intlayer/analytics` がインストールされている場合、アナリティクスをデフォルトで有効化"

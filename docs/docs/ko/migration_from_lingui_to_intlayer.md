@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "`@vitejs/plugin-react` 6용 `@rolldown/plugin-babel`로 매크로 설정"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`syncJSON` / `syncPO` 플러그인 대신 콘텐츠 규칙으로 메시지 파일 읽기"
+    changes: "`@vitejs/plugin-react` 6용 `@rolldown/plugin-babel`로 매크로 설정. `syncJSON` / `syncPO` 플러그인 대신 콘텐츠 규칙으로 메시지 파일 읽기"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"

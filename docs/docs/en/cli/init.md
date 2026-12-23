@@ -20,13 +20,7 @@ history:
     changes: "Write content rules instead of `compiler.output` and the sync plugins"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "Add init editor"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "Add init database"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "Add init analytics"
+    changes: "Add init editor. Add init database. Add init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Document the framework scaffolding, the i18n library detection, the interactive questions and init repository"

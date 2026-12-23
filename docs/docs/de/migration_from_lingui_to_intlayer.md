@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Einrichtung der Makros mit `@rolldown/plugin-babel` für `@vitejs/plugin-react` 6"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Die Nachrichtendateien mit einer Inhaltsregel statt mit dem Plugin `syncJSON` / `syncPO` lesen"
+    changes: "Einrichtung der Makros mit `@rolldown/plugin-babel` für `@vitejs/plugin-react` 6. Die Nachrichtendateien mit einer Inhaltsregel statt mit dem Plugin `syncJSON` / `syncPO` lesen"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"

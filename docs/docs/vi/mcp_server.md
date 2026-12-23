@@ -21,13 +21,7 @@ history:
     changes: "Group the platform setup sections into tabs"
   - version: 5.5.12
     date: 2025-07-11
-    changes: "Thêm thiết lập ChatGPT"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Thêm thiết lập Claude Desktop"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Thêm giao thức Streamable HTTP và máy chủ từ xa"
+    changes: "Thêm thiết lập ChatGPT. Thêm thiết lập Claude Desktop. Thêm giao thức Streamable HTTP và máy chủ từ xa"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Khởi tạo lịch sử"

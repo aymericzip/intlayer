@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Kullanımdan kaldırılan export'lar silindi"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "usePathname yardımcı programını ekle"
+    changes: "Kullanımdan kaldırılan export'lar silindi. usePathname yardımcı programını ekle"
   - version: 7.5.14
     date: 2026-01-21
     changes: "Tüm dışa aktarımlar için birleşik dokümantasyon"

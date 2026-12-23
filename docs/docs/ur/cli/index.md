@@ -32,10 +32,7 @@ history:
     changes: "اسٹینڈ اکیلے (standalone) کمانڈ کا مواد شامل کیا گیا"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "CI کمانڈ کا مواد شامل کیا گیا"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "پروجیکٹس کی فہرست (list projects) کمانڈ شامل کی گئی"
+    changes: "CI کمانڈ کا مواد شامل کیا گیا۔ پروجیکٹس کی فہرست (list projects) کمانڈ شامل کی گئی"
   - version: 7.5.9
     date: 2025-12-30
     changes: "انیشئیلائز (init) کمانڈ شامل کی گئی"
@@ -56,10 +53,7 @@ history:
     changes: "ورژن کمانڈ شامل کی گئی"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "CLI کے ذریعے verbose آپشن کو ڈیفالٹ طور پر true سیٹ کیا گیا"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "واچ (watch) کمانڈ اور with آپشن شامل کیا گیا"
+    changes: "CLI کے ذریعے verbose آپشن کو ڈیفالٹ طور پر true سیٹ کیا گیا۔ واچ (watch) کمانڈ اور with آپشن شامل کیا گیا"
   - version: 6.0.1
     date: 2025-09-23
     changes: "ایڈیٹر کمانڈ شامل کی گئی"

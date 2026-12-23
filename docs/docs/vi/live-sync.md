@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Đổi tên cấu hình `liveSync` thành `liveContent`"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Chế độ proxy (`intlayer live 3000:4143`), route live nằm dưới `/_intlayer`, `liveSyncURL` không bắt buộc (chỉ origin), trang cập nhật không cần tải lại ở mọi chế độ import, không ghi gì vào `.intlayer`"
+    changes: "Đổi tên cấu hình `liveSync` thành `liveContent`. Chế độ proxy (`intlayer live 3000:4143`), route live nằm dưới `/_intlayer`, `liveSyncURL` không bắt buộc (chỉ origin), trang cập nhật không cần tải lại ở mọi chế độ import, không ghi gì vào `.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Được tách từ tài liệu Intlayer CMS sang trang riêng"

@@ -28,10 +28,7 @@ history:
     changes: "Svelte, Lit, vanilla और Solid के पेज हाइड्रेशन से पहले अपनी डिक्शनरी का इंतज़ार करते हैं; collections और variants प्रीलोड होते हैं"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "TanStack Start, React Router, Nuxt और SolidStart के लिए सर्वर द्वारा घोषित chunk प्रीलोड जोड़े गए"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "शुरुआती दस्तावेज़: chunk समूह, शुरुआती प्रीलोड, नेविगेशन में प्रतीक्षा और Next.js में सर्वर से क्लाइंट ट्रांसफ़र"
+    changes: "TanStack Start, React Router, Nuxt और SolidStart के लिए सर्वर द्वारा घोषित chunk प्रीलोड जोड़े गए। शुरुआती दस्तावेज़: chunk समूह, शुरुआती प्रीलोड, नेविगेशन में प्रतीक्षा और Next.js में सर्वर से क्लाइंट ट्रांसफ़र"
 author: aymericzip
 ---
 

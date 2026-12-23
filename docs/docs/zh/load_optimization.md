@@ -28,10 +28,7 @@ history:
     changes: "Svelte、Lit、vanilla 和 Solid 页面在水合前等待字典；集合和变体也会预加载"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "为 TanStack Start、React Router、Nuxt 和 SolidStart 添加由服务端声明的 chunk 预加载"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "初始文档：chunk 分组、提前预加载、导航等待及 Next.js 服务端到客户端传输"
+    changes: "为 TanStack Start、React Router、Nuxt 和 SolidStart 添加由服务端声明的 chunk 预加载。初始文档：chunk 分组、提前预加载、导航等待及 Next.js 服务端到客户端传输"
 author: aymericzip
 ---
 

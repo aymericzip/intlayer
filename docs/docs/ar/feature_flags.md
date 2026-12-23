@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "يأخذ `experiment` في القاعدة افتراضيًا مفتاح تجربتها؛ يتضمن `intlayer build` قيم CMS وقواعده عند وجود مفتاح وصول"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "إضافة `experiments`: قواعد الاستهداف والإطلاق التدريجي واختبارات A/B على flag، إضافةً إلى القواميس والجداول التي يتبعه متغيّرها"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "إضافة useFlag لـ Next.js وVue وSvelte وSolid وPreact وAngular وLit وvanilla JS؛ تُكتب القيم في وحدة JS؛ لا يحتوي flags.json إلا على القيم التي تحددها"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "السجل الأولي"
+    changes: "يأخذ `experiment` في القاعدة افتراضيًا مفتاح تجربتها؛ يتضمن `intlayer build` قيم CMS وقواعده عند وجود مفتاح وصول. إضافة `experiments`: قواعد الاستهداف والإطلاق التدريجي واختبارات A/B على flag، إضافةً إلى القواميس والجداول التي يتبعه متغيّرها. إضافة useFlag لـ Next.js وVue وSvelte وSolid وPreact وAngular وLit وvanilla JS؛ تُكتب القيم في وحدة JS؛ لا يحتوي flags.json إلا على القيم التي تحددها"
 author: aymericzip
 ---
 

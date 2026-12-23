@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`experiment` de una regla toma por defecto la clave de su experimento; los resultados cuentan cada visitante una vez"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Historial inicial"
 author: aymericzip
 ---
 

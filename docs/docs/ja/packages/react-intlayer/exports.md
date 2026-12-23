@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "非推奨のエクスポートを削除"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "usePathnameユーティリティを追加"
+    changes: "非推奨のエクスポートを削除。usePathnameユーティリティを追加"
   - version: 7.5.14
     date: 2026-01-21
     changes: "すべてのエクスポートのドキュメントを統一"

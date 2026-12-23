@@ -19,13 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Remove the deprecated Intlayer packages"
-  - version: 10.0.0
-    date: 2026-12-22
-    changes: "Convert the content declaration files to the `$` syntax"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Migrate the configuration files to v10"
+    changes: "Remove the deprecated Intlayer packages. Convert the content declaration files to the `$` syntax. Migrate the configuration files to v10"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Install and register the lint / Prettier plugins, refresh the MCP server entries"

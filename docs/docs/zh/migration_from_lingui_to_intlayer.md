@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "为 `@vitejs/plugin-react` 6 使用 `@rolldown/plugin-babel` 配置宏"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "用内容规则读取消息文件，取代 `syncJSON` / `syncPO` 插件"
+    changes: "为 `@vitejs/plugin-react` 6 使用 `@rolldown/plugin-babel` 配置宏。用内容规则读取消息文件，取代 `syncJSON` / `syncPO` 插件"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"

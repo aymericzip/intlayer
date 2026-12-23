@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "移除已弃用的导出"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "添加 usePathname 实用工具"
+    changes: "移除已弃用的导出。添加 usePathname 实用工具"
   - version: 7.5.14
     date: 2026-01-21
     changes: "统一了所有导出项的文档"

@@ -28,10 +28,7 @@ history:
     changes: "Le pagine Svelte, Lit, vanilla e Solid attendono i loro dizionari prima dell'idratazione; collezioni e varianti vengono precaricate"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "Aggiunto il precaricamento dei chunk annunciato dal server per TanStack Start, React Router, Nuxt e SolidStart"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "Documento iniziale: raggruppamento dei chunk, precaricamento, attesa nella navigazione e trasferimento server-client in Next.js"
+    changes: "Aggiunto il precaricamento dei chunk annunciato dal server per TanStack Start, React Router, Nuxt e SolidStart. Documento iniziale: raggruppamento dei chunk, precaricamento, attesa nella navigazione e trasferimento server-client in Next.js"
 author: aymericzip
 ---
 

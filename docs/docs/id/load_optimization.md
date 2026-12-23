@@ -28,10 +28,7 @@ history:
     changes: "Halaman Svelte, Lit, vanilla, dan Solid menunggu kamusnya sebelum hidrasi; koleksi dan varian di-preload"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "Menambahkan preload chunk yang diumumkan server untuk TanStack Start, React Router, Nuxt, dan SolidStart"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "Dokumen awal: pengelompokan chunk, preload awal, penantian navigasi, dan transfer server ke klien Next.js"
+    changes: "Menambahkan preload chunk yang diumumkan server untuk TanStack Start, React Router, Nuxt, dan SolidStart. Dokumen awal: pengelompokan chunk, preload awal, penantian navigasi, dan transfer server ke klien Next.js"
 author: aymericzip
 ---
 

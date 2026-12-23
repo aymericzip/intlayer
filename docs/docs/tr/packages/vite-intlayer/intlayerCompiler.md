@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Çıkarılan içeriği içerik kurallarının gösterdiği yere yazma"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
+    changes: "Çıkarılan içeriği içerik kurallarının gösterdiği yere yazma. `contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 9.0.0
     date: 2026-06-25
     changes: "intlayer() içine dahil edildi; dokümantasyon başlatıldı"

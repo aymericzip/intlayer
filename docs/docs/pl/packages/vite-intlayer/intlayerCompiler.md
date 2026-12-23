@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Zapisywanie wyodrębnionej treści tam, gdzie wskazują reguły treści"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Reguły treści zamiast `contentDir` i `compiler.output`"
+    changes: "Zapisywanie wyodrębnionej treści tam, gdzie wskazują reguły treści. Reguły treści zamiast `contentDir` i `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Zintegrowano z intlayer(); inicjalizacja dokumentacji"

@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Rinominata la configurazione `liveSync` in `liveContent`"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Modalità proxy (`intlayer live 3000:4143`), route live sotto `/_intlayer`, `liveSyncURL` opzionale (solo origin), le pagine si aggiornano senza ricaricare in ogni modalità di import, nulla viene scritto in `.intlayer`"
+    changes: "Rinominata la configurazione `liveSync` in `liveContent`. Modalità proxy (`intlayer live 3000:4143`), route live sotto `/_intlayer`, `liveSyncURL` opzionale (solo origin), le pagine si aggiornano senza ricaricare in ogni modalità di import, nulla viene scritto in `.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Spostato dalla documentazione del CMS Intlayer in una pagina dedicata"

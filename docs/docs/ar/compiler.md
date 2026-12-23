@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "اختيار مكان المحتوى المستخرج عبر قواعد المحتوى. تم استبدال `compiler.output` و`compiler.noMetadata` و`compiler.dictionaryKeyPrefix`. يعمل الاستخراج دون مسار إخراج، وأيضًا نحو ملفات رسائل next-intl أو i18next أو vue-i18n أو react-intl أو Lingui"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'استخراج قوالب Angular وقوالب Pug في Vue، وتخطي `translate="no"`، وتحليل ملفات Flow، وإضافة `intlayer extract --check`'
+    changes: 'اختيار مكان المحتوى المستخرج عبر قواعد المحتوى. تم استبدال `compiler.output` و`compiler.noMetadata` و`compiler.dictionaryKeyPrefix`. يعمل الاستخراج دون مسار إخراج، وأيضًا نحو ملفات رسائل next-intl أو i18next أو vue-i18n أو react-intl أو Lingui. استخراج قوالب Angular وقوالب Pug في Vue، وتخطي `translate="no"`، وتحليل ملفات Flow، وإضافة `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "تصحيح تلميح إعداد المترجم باستخدام `intlayer init --interactive`"

@@ -18,10 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "vite-intlayer'ın dışa aktarmadığı `CompatCallerConfig` kaldırıldı"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Kullanımdan kaldırılan export'lar silindi"
+    changes: "vite-intlayer'ın dışa aktarmadığı `CompatCallerConfig` kaldırıldı. Kullanımdan kaldırılan export'lar silindi"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Dışa aktarma dizini güncellendi – proxy ve compiler artık intlayer() içinde birleştirildi; intlayerProxy, intlayerCompiler, intlayerMinify belgeleri eklendi"

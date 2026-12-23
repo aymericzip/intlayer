@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Memilih ke mana konten hasil ekstraksi pergi dengan aturan konten. `compiler.output`, `compiler.noMetadata`, dan `compiler.dictionaryKeyPrefix` digantikan. Ekstraksi berjalan tanpa path output, dan juga ke file pesan next-intl, i18next, vue-i18n, react-intl, atau Lingui"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'Ekstraksi template Angular dan template Pug Vue, `translate="no"` dilewati, parsing file Flow, tambah `intlayer extract --check`'
+    changes: 'Memilih ke mana konten hasil ekstraksi pergi dengan aturan konten. `compiler.output`, `compiler.noMetadata`, dan `compiler.dictionaryKeyPrefix` digantikan. Ekstraksi berjalan tanpa path output, dan juga ke file pesan next-intl, i18next, vue-i18n, react-intl, atau Lingui. Ekstraksi template Angular dan template Pug Vue, `translate="no"` dilewati, parsing file Flow, tambah `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Perbaikan petunjuk penyiapan compiler dengan `intlayer init --interactive`"

@@ -38,10 +38,7 @@ history:
     changes: "Ajout de la commande standalone"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "Ajout de la commande CI"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "Ajout de la commande list projects"
+    changes: "Ajout de la commande CI. Ajout de la commande list projects"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Ajout de la commande init"
@@ -62,10 +59,7 @@ history:
     changes: "Ajout de la commande version"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "Réglage de l'option verbose par défaut sur vrai via CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "Ajout de la commande watch et de l'option with"
+    changes: "Réglage de l'option verbose par défaut sur vrai via CLI. Ajout de la commande watch et de l'option with"
   - version: 6.0.1
     date: 2025-09-23
     changes: "Ajout de la commande editor"

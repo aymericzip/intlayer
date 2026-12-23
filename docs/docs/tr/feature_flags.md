@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Bir kuralın `experiment` alanı varsayılan olarak deneyinin anahtarını alır; `intlayer build` erişim anahtarıyla CMS değerlerini ve kurallarını içerir"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`experiments` eklendi: bir flag üzerinde hedefleme kuralları, kademeli rollout'lar ve A/B testleri, ayrıca varyantı onu takip eden sözlükler ve tablolar"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ve vanilla JS için useFlag eklendi; değerler bir JS modülüne yazılır; flags.json yalnızca sizin belirlediğiniz değerleri içerir"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "İlk geçmiş"
+    changes: "Bir kuralın `experiment` alanı varsayılan olarak deneyinin anahtarını alır; `intlayer build` erişim anahtarıyla CMS değerlerini ve kurallarını içerir. `experiments` eklendi: bir flag üzerinde hedefleme kuralları, kademeli rollout'lar ve A/B testleri, ayrıca varyantı onu takip eden sözlükler ve tablolar. Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ve vanilla JS için useFlag eklendi; değerler bir JS modülüne yazılır; flags.json yalnızca sizin belirlediğiniz değerleri içerir"
 author: aymericzip
 ---
 

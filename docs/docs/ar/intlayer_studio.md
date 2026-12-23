@@ -21,10 +21,7 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
   - version: 9.0.0
     date: 2026-07-08
-    changes: "نقل قسم «التزامن الحي» إلى صفحة مستقلة (live-sync.md)، مع الإبقاء هنا على مقدمة قصيرة ورابط"
-  - version: 9.0.0
-    date: 2026-06-30
-    changes: "إضافة قسم الاستضافة الذاتية"
+    changes: "نقل قسم «التزامن الحي» إلى صفحة مستقلة (live-sync.md)، مع الإبقاء هنا على مقدمة قصيرة ورابط. إضافة قسم الاستضافة الذاتية"
   - version: 6.0.1
     date: 2025-09-22
     changes: "إضافة توثيق المزامنة الحية"

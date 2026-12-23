@@ -20,13 +20,7 @@ history:
     changes: "写入内容规则，取代 `compiler.output` 和 sync 插件"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "新增 init editor"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "新增 init database"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "新增 init analytics"
+    changes: "新增 init editor。新增 init database。新增 init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "补充框架设置、i18n 库检测、交互式问题和 init repository 的文档"

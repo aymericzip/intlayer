@@ -28,9 +28,6 @@ history:
     changes: "Add .value rewrite for content used as a string"
   - version: 9.7.1
     date: 2026-11-03
-    changes: "Init history"
-  - version: 9.7.1
-    date: 2026-11-03
     changes: "Add oxfmt usage"
 author: aymericzip
 ---

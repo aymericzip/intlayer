@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-18
-    changes: "`useTracker()`가 `useConversion()`과 `useExperiment()`를 대체합니다. 실험은 플래그에서 정해지고 목표는 자동으로 귀속됩니다"
-  - version: 10.0.0
-    date: 2026-12-13
-    changes: "Analytics 내보내기를 `/analytics` 엔트리 포인트로 이동 (예: `react-intlayer/analytics`)하고 패키지 루트에서 제거"
+    changes: "`useTracker()`가 `useConversion()`과 `useExperiment()`를 대체합니다. 실험은 플래그에서 정해지고 목표는 자동으로 귀속됩니다. Analytics 내보내기를 `/analytics` 엔트리 포인트로 이동 (예: `react-intlayer/analytics`)하고 패키지 루트에서 제거"
   - version: 9.3.3
     date: 2026-08-22
     changes: "`@intlayer/analytics`가 설치되면 애널리틱스를 기본적으로 활성화"

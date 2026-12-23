@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "抽出したコンテンツをコンテンツルールが示す場所に書き込む"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
+    changes: "抽出したコンテンツをコンテンツルールが示す場所に書き込む。`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
   - version: 9.0.0
     date: 2026-06-25
     changes: "intlayer()にバンドル。ドキュメント初期化"

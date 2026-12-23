@@ -17,13 +17,7 @@ slugs:
 history:
   - version: 9.12.1
     date: 2026-12-18
-    changes: "init editor شامل کیا گیا"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "init database شامل کیا گیا"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "init analytics شامل کیا گیا"
+    changes: "init editor شامل کیا گیا۔ init database شامل کیا گیا۔ init analytics شامل کیا گیا"
   - version: 9.11.0
     date: 2026-12-09
     changes: "فریم ورک سیٹ اپ، i18n لائبریری کی پہچان، انٹرایکٹو سوالات اور init repository کی دستاویزات"

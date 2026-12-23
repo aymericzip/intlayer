@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Menambahkan `exclude` pada aturan, menggantikan `system.excludedPath`; aturan yang paling spesifik menentukan apa yang dikecualikan. `code` menyebut kode di luar proyek atau di dalam package, menggantikan `system.codeDir`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Menambahkan aturan konten yang menggantikan `content.contentDir`, `compiler.output`, `dictionary.fill`, dan plugin sync"
+    changes: "Menambahkan `exclude` pada aturan, menggantikan `system.excludedPath`; aturan yang paling spesifik menentukan apa yang dikecualikan. `code` menyebut kode di luar proyek atau di dalam package, menggantikan `system.codeDir`. Menambahkan aturan konten yang menggantikan `content.contentDir`, `compiler.output`, `dictionary.fill`, dan plugin sync"
 author: aymericzip
 ---
 

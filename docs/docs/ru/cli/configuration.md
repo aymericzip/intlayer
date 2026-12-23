@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Описать `system.dir`, заменяющий папки `system`"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Преобразование `codeDir` и `excludedPath` в `code` и `exclude` правил контента в `configuration migrate`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Преобразование `content`, `compiler`, `dictionary.fill` и sync-плагинов в правила контента в `configuration migrate`, добавлена `configuration explain`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Добавлена команда `configuration migrate`"
+    changes: "Описать `system.dir`, заменяющий папки `system`. Преобразование `codeDir` и `excludedPath` в `code` и `exclude` правил контента в `configuration migrate`. Преобразование `content`, `compiler`, `dictionary.fill` и sync-плагинов в правила контента в `configuration migrate`, добавлена `configuration explain`. Добавлена команда `configuration migrate`"
 author: aymericzip
 ---
 

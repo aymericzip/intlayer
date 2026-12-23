@@ -21,13 +21,7 @@ history:
     changes: "Group the platform setup sections into tabs"
   - version: 5.5.12
     date: 2025-07-11
-    changes: "Añadida configuración de ChatGPT"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Añadida configuración de Claude Desktop"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Añadido transporte Streamable HTTP y servidor remoto"
+    changes: "Añadida configuración de ChatGPT. Añadida configuración de Claude Desktop. Añadido transporte Streamable HTTP y servidor remoto"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Historial inicial"

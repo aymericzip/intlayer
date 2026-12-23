@@ -25,22 +25,7 @@ history:
     changes: "تستخدم المنسقات لغة الطلب ثم اللغة المخزنة عند عدم تمرير أي لغة"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "إضافة منسقات vue"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "إضافة توثيق المنسقات"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "إضافة توثيق منسق القوائم"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "إضافة أدوات Intl إضافية (DisplayNames، Collator، PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "إضافة أدوات التعامل مع اللغة (getLocaleName، getLocaleLang، getLocaleFromPath، إلخ)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "إضافة أدوات التعامل مع المحتوى (getContent، getTranslation، getIntlayer، إلخ)"
+    changes: "إضافة منسقات vue. إضافة توثيق المنسقات. إضافة توثيق منسق القوائم. إضافة أدوات Intl إضافية (DisplayNames، Collator، PluralRules). إضافة أدوات التعامل مع اللغة (getLocaleName، getLocaleLang، getLocaleFromPath، إلخ). إضافة أدوات التعامل مع المحتوى (getContent، getTranslation، getIntlayer، إلخ)"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

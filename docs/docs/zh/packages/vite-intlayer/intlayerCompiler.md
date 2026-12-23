@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "把提取的内容写入内容规则指定的位置"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
+    changes: "把提取的内容写入内容规则指定的位置。使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "集成到 intlayer() 中；初始化文档"

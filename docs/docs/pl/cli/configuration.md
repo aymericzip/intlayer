@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Udokumentowanie `system.dir`, który zastępuje foldery `system`"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Konwersja `codeDir` i `excludedPath` na pola `code` i `exclude` reguł treści w `configuration migrate`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Konwersja `content`, `compiler`, `dictionary.fill` i pluginów sync na reguły treści w `configuration migrate` oraz dodanie `configuration explain`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Dodano polecenie `configuration migrate`"
+    changes: "Udokumentowanie `system.dir`, który zastępuje foldery `system`. Konwersja `codeDir` i `excludedPath` na pola `code` i `exclude` reguł treści w `configuration migrate`. Konwersja `content`, `compiler`, `dictionary.fill` i pluginów sync na reguły treści w `configuration migrate` oraz dodanie `configuration explain`. Dodano polecenie `configuration migrate`"
 author: aymericzip
 ---
 

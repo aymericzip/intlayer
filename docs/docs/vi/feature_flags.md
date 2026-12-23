@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`experiment` của quy tắc mặc định là key của thử nghiệm; `intlayer build` bao gồm giá trị và quy tắc của CMS khi có access key"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Thêm `experiments`: quy tắc nhắm mục tiêu, rollout dần dần và A/B test trên flag, cùng các dictionary và bảng có biến thể đi theo flag"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Thêm useFlag cho Next.js, Vue, Svelte, Solid, Preact, Angular, Lit và vanilla JS; giá trị được ghi trong một module JS; flags.json chỉ chứa các giá trị bạn đặt"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "Lịch sử ban đầu"
+    changes: "`experiment` của quy tắc mặc định là key của thử nghiệm; `intlayer build` bao gồm giá trị và quy tắc của CMS khi có access key. Thêm `experiments`: quy tắc nhắm mục tiêu, rollout dần dần và A/B test trên flag, cùng các dictionary và bảng có biến thể đi theo flag. Thêm useFlag cho Next.js, Vue, Svelte, Solid, Preact, Angular, Lit và vanilla JS; giá trị được ghi trong một module JS; flags.json chỉ chứa các giá trị bạn đặt"
 author: aymericzip
 ---
 

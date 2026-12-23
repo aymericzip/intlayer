@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Zmieniono nazwę konfiguracji `liveSync` na `liveContent`"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Tryb proxy (`intlayer live 3000:4143`), trasy live pod `/_intlayer`, opcjonalny `liveSyncURL` (tylko origin), strony aktualizują się bez przeładowania w każdym trybie importu, nic nie jest zapisywane w `.intlayer`"
+    changes: "Zmieniono nazwę konfiguracji `liveSync` na `liveContent`. Tryb proxy (`intlayer live 3000:4143`), trasy live pod `/_intlayer`, opcjonalny `liveSyncURL` (tylko origin), strony aktualizują się bez przeładowania w każdym trybie importu, nic nie jest zapisywane w `.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Przeniesiono z dokumentacji Intlayer CMS na osobną stronę"

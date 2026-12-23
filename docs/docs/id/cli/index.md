@@ -38,10 +38,7 @@ history:
     changes: "Menambahkan konten perintah standalone"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "Menambahkan konten perintah CI"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "Menambahkan konten perintah list projects"
+    changes: "Menambahkan konten perintah CI. Menambahkan konten perintah list projects"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Menambahkan konten perintah init"
@@ -62,10 +59,7 @@ history:
     changes: "Menambahkan konten perintah version"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "Menyetel opsi verbose ke true secara default melalui CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "Menambahkan perintah watch dan opsi with"
+    changes: "Menyetel opsi verbose ke true secara default melalui CLI. Menambahkan perintah watch dan opsi with"
   - version: 6.0.1
     date: 2025-09-23
     changes: "Menambahkan konten perintah editor"

@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "`system` のフォルダを置き換える `system.dir` を記載"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`configuration migrate` で `codeDir` と `excludedPath` をコンテンツルールの `code` と `exclude` に変換"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`configuration migrate` で `content`、`compiler`、`dictionary.fill`、sync プラグインをコンテンツルールに変換し、`configuration explain` を追加"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`configuration migrate` コマンドを追加"
+    changes: "`system` のフォルダを置き換える `system.dir` を記載。`configuration migrate` で `codeDir` と `excludedPath` をコンテンツルールの `code` と `exclude` に変換。`configuration migrate` で `content`、`compiler`、`dictionary.fill`、sync プラグインをコンテンツルールに変換し、`configuration explain` を追加。`configuration migrate` コマンドを追加"
 author: aymericzip
 ---
 

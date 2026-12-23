@@ -22,13 +22,7 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
   - version: 9.0.0
     date: 2026-07-08
-    changes: "העברת סעיף Live Sync לדף ייעודי משלו (live-sync.md), שמירת מבוא קצר וקישור כאן"
-  - version: 9.0.0
-    date: 2026-06-30
-    changes: "הוספת סעיף אירוח עצמי: אתחול Docker Compose, פירוט שירותים, הגדרות SDK, תכונות אופציונליות והערות שדרוג"
-  - version: 9.0.0
-    date: 2026-06-29
-    changes: "הוספת סעיף SDK של @intlayer/api (createIntlayerCMS) לגישה תכנותית ל-CMS"
+    changes: "העברת סעיף Live Sync לדף ייעודי משלו (live-sync.md), שמירת מבוא קצר וקישור כאן. הוספת סעיף אירוח עצמי: אתחול Docker Compose, פירוט שירותים, הגדרות SDK, תכונות אופציונליות והערות שדרוג. הוספת סעיף SDK של @intlayer/api (createIntlayerCMS) לגישה תכנותית ל-CMS"
   - version: 6.0.1
     date: 2025-09-22
     changes: "הוספת תיעוד סנכרון חי (live sync)"

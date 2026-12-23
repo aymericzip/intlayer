@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-18
-    changes: "`useTracker()` מחליף את `useConversion()` ואת `useExperiment()`: הניסויים מגיעים מה-flags, והיעדים משויכים אוטומטית"
-  - version: 10.0.0
-    date: 2026-12-13
-    changes: "ייצואי Analytics הועברו לנקודת הכניסה `/analytics` (למשל `react-intlayer/analytics`) והוסרו משורש החבילה"
+    changes: "`useTracker()` מחליף את `useConversion()` ואת `useExperiment()`: הניסויים מגיעים מה-flags, והיעדים משויכים אוטומטית. ייצואי Analytics הועברו לנקודת הכניסה `/analytics` (למשל `react-intlayer/analytics`) והוסרו משורש החבילה"
   - version: 9.3.3
     date: 2026-08-22
     changes: "הפעלת אנליטיקה כברירת מחדל, פעילה ברגע ש-@intlayer/analytics מותקנת"

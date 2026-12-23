@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Compat-адаптери визначаються одразу після встановлення, без `compatCallers`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Видалено застарілі експорти"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Компілятору більше не потрібен `compiler.output`"
+    changes: "Compat-адаптери визначаються одразу після встановлення, без `compatCallers`. Видалено застарілі експорти. Компілятору більше не потрібен `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Додано опцію `navigation`"

@@ -21,13 +21,7 @@ history:
     changes: "Group the platform setup sections into tabs"
   - version: 5.5.12
     date: 2025-07-11
-    changes: "ChatGPT 설정 추가"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Claude Desktop 설정 추가"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Streamable HTTP 전송 및 원격 서버 추가"
+    changes: "ChatGPT 설정 추가. Claude Desktop 설정 추가. Streamable HTTP 전송 및 원격 서버 추가"
   - version: 5.5.10
     date: 2025-06-29
     changes: "초기 기록"

@@ -28,10 +28,7 @@ history:
     changes: "Svelte, Lit, vanilla and Solid pages wait for their dictionaries before hydrating; collections and variants are preloaded"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "Add server-announced chunk preloads for TanStack Start, React Router, Nuxt and SolidStart"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "Init doc: chunk grouping, early preload, navigation wait and Next.js server-to-client transfer"
+    changes: "Add server-announced chunk preloads for TanStack Start, React Router, Nuxt and SolidStart. Init doc: chunk grouping, early preload, navigation wait and Next.js server-to-client transfer"
 author: aymericzip
 ---
 

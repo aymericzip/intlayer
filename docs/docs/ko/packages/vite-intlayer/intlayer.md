@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "호환 어댑터는 설치하면 `compatCallers` 없이 감지됨"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "더 이상 사용되지 않는 export 제거"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "컴파일러에 더 이상 `compiler.output`이 필요 없음"
+    changes: "호환 어댑터는 설치하면 `compatCallers` 없이 감지됨. 더 이상 사용되지 않는 export 제거. 컴파일러에 더 이상 `compiler.output`이 필요 없음"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`navigation` 옵션 추가"

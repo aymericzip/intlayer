@@ -18,10 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Bỏ `CompatCallerConfig`, vite-intlayer không export nó"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Xóa các export đã lỗi thời"
+    changes: "Bỏ `CompatCallerConfig`, vite-intlayer không export nó. Xóa các export đã lỗi thời"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Cập nhật chỉ mục xuất – proxy và compiler hiện được đóng gói trong intlayer(); thêm tài liệu intlayerProxy, intlayerCompiler, intlayerMinify"

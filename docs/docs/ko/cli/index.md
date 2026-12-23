@@ -38,10 +38,7 @@ history:
     changes: "standalone 명령어 추가"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "CI 명령어 추가"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "프로젝트 목록(list projects) 명령어 추가"
+    changes: "CI 명령어 추가. 프로젝트 목록(list projects) 명령어 추가"
   - version: 7.5.9
     date: 2025-12-30
     changes: "init 명령어 추가"
@@ -62,10 +59,7 @@ history:
     changes: "version 명령어 추가"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "CLI를 통해 verbose 옵션 기본값을 true로 설정"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "watch 명령어 및 with 옵션 추가"
+    changes: "CLI를 통해 verbose 옵션 기본값을 true로 설정. watch 명령어 및 with 옵션 추가"
   - version: 6.0.1
     date: 2025-09-23
     changes: "editor 명령어 추가"

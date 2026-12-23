@@ -38,10 +38,7 @@ history:
     changes: "Thêm nội dung lệnh standalone"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "Thêm nội dung lệnh CI"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "Thêm nội dung lệnh liệt kê dự án"
+    changes: "Thêm nội dung lệnh CI. Thêm nội dung lệnh liệt kê dự án"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Thêm nội dung lệnh khởi tạo"
@@ -62,10 +59,7 @@ history:
     changes: "Thêm nội dung lệnh phiên bản"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "Đặt tùy chọn verbose mặc định là true qua CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "Thêm lệnh theo dõi và tùy chọn with"
+    changes: "Đặt tùy chọn verbose mặc định là true qua CLI. Thêm lệnh theo dõi và tùy chọn with"
   - version: 6.0.1
     date: 2025-09-23
     changes: "Thêm nội dung lệnh chỉnh sửa"

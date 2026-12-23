@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`experiment` of a rule defaults to the key of its experiment. `intlayer build` includes the values and rules of the CMS when it has an access key"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Add `experiments`: targeting rules, progressive rollouts and A/B tests on a flag, and the dictionaries and tables whose variant follows it"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Add useFlag for Next.js, Vue, Svelte, Solid, Preact, Angular, Lit and vanilla JS; values written in a JS module; flags.json only holds the values you set"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "Init history"
+    changes: "`experiment` of a rule defaults to the key of its experiment. `intlayer build` includes the values and rules of the CMS when it has an access key. Add `experiments`: targeting rules, progressive rollouts and A/B tests on a flag, and the dictionaries and tables whose variant follows it. Add useFlag for Next.js, Vue, Svelte, Solid, Preact, Angular, Lit and vanilla JS; values written in a JS module; flags.json only holds the values you set"
 author: aymericzip
 ---
 

@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "הוספת `exclude` לכללים, במקום `system.excludedPath`; הכלל המדויק ביותר קובע מה מוחרג. ‏`code` מציין קוד מחוץ לפרויקט או בתוך חבילה, במקום `system.codeDir`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "הוספת כללי תוכן שמחליפים את `content.contentDir`, `compiler.output`, `dictionary.fill` ותוספי sync"
+    changes: "הוספת `exclude` לכללים, במקום `system.excludedPath`; הכלל המדויק ביותר קובע מה מוחרג. ‏`code` מציין קוד מחוץ לפרויקט או בתוך חבילה, במקום `system.codeDir`. הוספת כללי תוכן שמחליפים את `content.contentDir`, `compiler.output`, `dictionary.fill` ותוספי sync"
 author: aymericzip
 ---
 

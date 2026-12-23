@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`experiment` pada aturan default ke key eksperimennya; `intlayer build` menyertakan nilai dan aturan CMS saat memiliki access key"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Menambahkan `experiments`: aturan penargetan, rollout bertahap, dan uji A/B pada flag, serta kamus dan tabel yang variannya mengikuti flag"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Menambahkan useFlag untuk Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, dan vanilla JS; nilai ditulis di modul JS; flags.json hanya berisi nilai yang Anda atur"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "Riwayat awal"
+    changes: "`experiment` pada aturan default ke key eksperimennya; `intlayer build` menyertakan nilai dan aturan CMS saat memiliki access key. Menambahkan `experiments`: aturan penargetan, rollout bertahap, dan uji A/B pada flag, serta kamus dan tabel yang variannya mengikuti flag. Menambahkan useFlag untuk Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, dan vanilla JS; nilai ditulis di modul JS; flags.json hanya berisi nilai yang Anda atur"
 author: aymericzip
 ---
 

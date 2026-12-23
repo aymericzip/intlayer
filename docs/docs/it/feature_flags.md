@@ -26,16 +26,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`experiment` di una regola usa per default la chiave del suo esperimento; `intlayer build` include valori e regole del CMS quando ha una chiave di accesso"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Aggiunto `experiments`: regole di targeting, rollout progressivi e test A/B su un flag, e i dizionari e le tabelle la cui variante lo segue"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Aggiunto useFlag per Next.js, Vue, Svelte, Solid, Preact, Angular, Lit e vanilla JS; valori scritti in un modulo JS; flags.json contiene solo i valori che imposti"
-  - version: 10.0.0
-    date: 2026-12-16
-    changes: "Cronologia iniziale"
+    changes: "`experiment` di una regola usa per default la chiave del suo esperimento; `intlayer build` include valori e regole del CMS quando ha una chiave di accesso. Aggiunto `experiments`: regole di targeting, rollout progressivi e test A/B su un flag, e i dizionari e le tabelle la cui variante lo segue. Aggiunto useFlag per Next.js, Vue, Svelte, Solid, Preact, Angular, Lit e vanilla JS; valori scritti in un modulo JS; flags.json contiene solo i valori che imposti"
 author: aymericzip
 ---
 

@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "החלפת תיקיות `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) ב-`system.dir`: כל תיקייה שנוצרת נגזרת ממנו. הריצו `npx intlayer config migrate` כדי לעדכן קובץ תצורה"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "החלפת `system.codeDir` ו-`system.excludedPath` ב-`code` וב-`exclude` של כללי התוכן"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "העברת `codeDir`, ‏`excludedPath` ו-`outputFormat` אל `system`, ושינוי שם `liveSync` ל-`liveContent`. `excludedPath` מוציא כברירת מחדל את `out` ושאר פלטי ה-build, קורא שמות כמו `.gitignore` וחל גם על החילוץ. תיעוד של `flags`, ‏`experiments` ו-`database`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "החלפת `content.contentDir`, ‏`content.fileExtensions`, ‏`compiler.output`, ‏`compiler.noMetadata`, ‏`compiler.dictionaryKeyPrefix`, ‏`dictionary.fill` ותוספי הסנכרון בכללי תוכן. `codeDir` ו-`excludedPath` עוברים ל-`system`, ו-`watch` ו-`formatCommand` עוברים ל-`build`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor` מפוצל ל-`auth`, `editor`, `studio` ו-`liveContent`: פרטי ההתחברות ו-`applicationURL` עוברים ל-`auth`, `cmsURL` ו-`backendURL` ל-`studio`, שדות `liveSync*` ל-`liveContent`, ו-`editorURL` הופך ל-`editor.url`. הריצו `npx intlayer config migrate` כדי לעדכן קובץ הגדרות"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL` הוא אופציונלי ומקבל origin בלבד: נתיבי ה-live נמצאים תחת `/_intlayer`, על ה-origin של העמוד כשלא מוגדר. ברירת המחדל של `liveSyncPort` היא ה-port של `liveSyncURL`"
+    changes: "החלפת תיקיות `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) ב-`system.dir`: כל תיקייה שנוצרת נגזרת ממנו. הריצו `npx intlayer config migrate` כדי לעדכן קובץ תצורה. החלפת `system.codeDir` ו-`system.excludedPath` ב-`code` וב-`exclude` של כללי התוכן. העברת `codeDir`, ‏`excludedPath` ו-`outputFormat` אל `system`, ושינוי שם `liveSync` ל-`liveContent`. `excludedPath` מוציא כברירת מחדל את `out` ושאר פלטי ה-build, קורא שמות כמו `.gitignore` וחל גם על החילוץ. תיעוד של `flags`, ‏`experiments` ו-`database`. החלפת `content.contentDir`, ‏`content.fileExtensions`, ‏`compiler.output`, ‏`compiler.noMetadata`, ‏`compiler.dictionaryKeyPrefix`, ‏`dictionary.fill` ותוספי הסנכרון בכללי תוכן. `codeDir` ו-`excludedPath` עוברים ל-`system`, ו-`watch` ו-`formatCommand` עוברים ל-`build`. `editor` מפוצל ל-`auth`, `editor`, `studio` ו-`liveContent`: פרטי ההתחברות ו-`applicationURL` עוברים ל-`auth`, `cmsURL` ו-`backendURL` ל-`studio`, שדות `liveSync*` ל-`liveContent`, ו-`editorURL` הופך ל-`editor.url`. הריצו `npx intlayer config migrate` כדי לעדכן קובץ הגדרות. `liveSyncURL` הוא אופציונלי ומקבל origin בלבד: נתיבי ה-live נמצאים תחת `/_intlayer`, על ה-origin של העמוד כשלא מוגדר. ברירת המחדל של `liveSyncPort` היא ה-port של `liveSyncURL`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "החרגת קובצי test ו-spec כברירת מחדל ב-`excludedPath`"
@@ -50,10 +35,7 @@ history:
     changes: "הפיכת `routing.enableProxy` לשלושה מצבים: לא מוגדר (אוטומטי), `true`, `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "הוספת הגדרת `analytics`"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "הוספת אפשרות `enableProxy` להגדרות הניתוב"
+    changes: "הוספת הגדרת `analytics`. הוספת אפשרות `enableProxy` להגדרות הניתוב"
   - version: 8.10.0
     date: 2026-06-17
     changes: "הוספת אפשרות `format` להגדרות המילון"
@@ -62,10 +44,7 @@ history:
     changes: "הוספת תמיכה בספק LM Studio"
   - version: 8.7.0
     date: 2026-04-08
-    changes: "הוספת אפשרויות `prune` ו-`minify` להגדרות הבנייה"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "הוספת אפשרות `currentDomain`"
+    changes: "הוספת אפשרויות `prune` ו-`minify` להגדרות הבנייה. הוספת אפשרות `currentDomain`"
   - version: 8.4.0
     date: 2026-03-20
     changes: "הוספת סימון אובייקט לפי שפה עבור 'compiler.output' ו-'dictionary.fill'"
@@ -89,19 +68,7 @@ history:
     changes: "הוספת `dataSerialization` להגדרות ה-AI"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "שינוי שם מצב ייבוא `live` ל-`fetch` כדי לתאר טוב יותר את המנגנון הפנימי."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "העברת הגדרת הבנייה `importMode` להגדרות `dictionary`."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "הוספת אפשרות `rewrite` להגדרות הניתוב"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "הפרדת הגדרות המערכת מהגדרות התוכן. העברת נתיבים פנימיים למאפיין `system`. הוספת `codeDir` להפרדת קובצי תוכן מטרנספורמציית קוד."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "הוספת אפשרויות מילון `location` ו-`schema`"
+    changes: "שינוי שם מצב ייבוא `live` ל-`fetch` כדי לתאר טוב יותר את המנגנון הפנימי. העברת הגדרת הבנייה `importMode` להגדרות `dictionary`. הוספת אפשרות `rewrite` להגדרות הניתוב. הפרדת הגדרות המערכת מהגדרות התוכן. העברת נתיבים פנימיים למאפיין `system`. הוספת `codeDir` להפרדת קובצי תוכן מטרנספורמציית קוד. הוספת אפשרויות מילון `location` ו-`schema`"
   - version: 7.5.1
     date: 2026-01-10
     changes: "הוספת תמיכה בפורמטי קבצים JSON5 ו-JSONC"
@@ -110,13 +77,7 @@ history:
     changes: "הוספת אפשרות `buildMode`"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "הוספת הגדרת `dictionary`"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "החלפת הגדרת `middleware` בהגדרת `routing`"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "הוספת אפשרות `formatCommand`"
+    changes: "הוספת הגדרת `dictionary`. החלפת הגדרת `middleware` בהגדרת `routing`. הוספת אפשרות `formatCommand`"
   - version: 6.2.0
     date: 2025-10-12
     changes: "עדכון אפשרות `excludedPath`"
@@ -125,13 +86,7 @@ history:
     changes: "הוספת אפשרות `outputFormat`"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "הסרת שדה `dictionaryOutput` ושדה `i18nextResourcesDir`"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "הוספת מצב ייבוא `live`"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "החלפת שדה `hotReload` ב-`liveSync` והוספת שדות `liveSyncPort` ו-`liveSyncURL`"
+    changes: "הסרת שדה `dictionaryOutput` ושדה `i18nextResourcesDir`. הוספת מצב ייבוא `live`. החלפת שדה `hotReload` ב-`liveSync` והוספת שדות `liveSyncPort` ו-`liveSyncURL`"
   - version: 5.6.1
     date: 2025-07-25
     changes: "החלפת `activateDynamicImport` באפשרות `importMode`"

@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Extrahierte Inhalte dorthin schreiben, wo es die Inhaltsregeln vorgeben"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
+    changes: "Extrahierte Inhalte dorthin schreiben, wo es die Inhaltsregeln vorgeben. Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
   - version: 9.0.0
     date: 2026-06-25
     changes: "In intlayer() integriert; Dokumentation initialisiert"

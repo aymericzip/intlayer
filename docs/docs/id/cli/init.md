@@ -20,13 +20,7 @@ history:
     changes: "Menulis aturan konten sebagai ganti `compiler.output` dan plugin sync"
   - version: 9.12.1
     date: 2026-12-18
-    changes: "Menambahkan init editor"
-  - version: 9.12.1
-    date: 2026-12-14
-    changes: "Menambahkan init database"
-  - version: 9.12.1
-    date: 2026-12-13
-    changes: "Menambahkan init analytics"
+    changes: "Menambahkan init editor. Menambahkan init database. Menambahkan init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Dokumentasi penyiapan framework, deteksi library i18n, pertanyaan interaktif, dan init repository"

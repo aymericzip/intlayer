@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "Thay thế các thư mục của `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) bằng `system.dir`: mọi thư mục được tạo đều suy ra từ nó. Chạy `npx intlayer config migrate` để cập nhật tệp cấu hình"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Thay `system.codeDir` và `system.excludedPath` bằng `code` và `exclude` của content rules"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "Chuyển `codeDir`, `excludedPath` và `outputFormat` sang `system`, đổi tên `liveSync` thành `liveContent`. `excludedPath` mặc định loại trừ `out` và các output build khác, đọc tên như một `.gitignore` và cũng áp dụng cho việc trích xuất. Ghi tài liệu cho `flags`, `experiments` và `database`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Thay `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` và các plugin sync bằng content rules. `codeDir` và `excludedPath` chuyển sang `system`, `watch` và `formatCommand` sang `build`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor` được tách thành `auth`, `editor`, `studio` và `liveContent`: thông tin xác thực và `applicationURL` chuyển sang `auth`, `cmsURL` và `backendURL` sang `studio`, các trường `liveSync*` sang `liveContent`, và `editorURL` trở thành `editor.url`. Chạy `npx intlayer config migrate` để cập nhật file cấu hình"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL` là tùy chọn và chỉ nhận một origin: các route live nằm dưới `/_intlayer`, trên origin của trang khi không đặt. `liveSyncPort` mặc định là port của `liveSyncURL`"
+    changes: "Thay thế các thư mục của `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) bằng `system.dir`: mọi thư mục được tạo đều suy ra từ nó. Chạy `npx intlayer config migrate` để cập nhật tệp cấu hình. Thay `system.codeDir` và `system.excludedPath` bằng `code` và `exclude` của content rules. Chuyển `codeDir`, `excludedPath` và `outputFormat` sang `system`, đổi tên `liveSync` thành `liveContent`. `excludedPath` mặc định loại trừ `out` và các output build khác, đọc tên như một `.gitignore` và cũng áp dụng cho việc trích xuất. Ghi tài liệu cho `flags`, `experiments` và `database`. Thay `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` và các plugin sync bằng content rules. `codeDir` và `excludedPath` chuyển sang `system`, `watch` và `formatCommand` sang `build`. `editor` được tách thành `auth`, `editor`, `studio` và `liveContent`: thông tin xác thực và `applicationURL` chuyển sang `auth`, `cmsURL` và `backendURL` sang `studio`, các trường `liveSync*` sang `liveContent`, và `editorURL` trở thành `editor.url`. Chạy `npx intlayer config migrate` để cập nhật file cấu hình. `liveSyncURL` là tùy chọn và chỉ nhận một origin: các route live nằm dưới `/_intlayer`, trên origin của trang khi không đặt. `liveSyncPort` mặc định là port của `liveSyncURL`"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Mặc định loại trừ các tệp test và spec trong `excludedPath`"
@@ -50,10 +35,7 @@ history:
     changes: "Chuyển `routing.enableProxy` thành ba trạng thái: không đặt (auto), `true`, `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "Thêm cấu hình `analytics`"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "Thêm cấu hình `analytics`. Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "Thêm tùy chọn `format` vào cấu hình từ điển"
@@ -62,10 +44,7 @@ history:
     changes: "Thêm hỗ trợ cho nhà cung cấp LM Studio"
   - version: 8.7.0
     date: 2026-04-07
-    changes: "Thêm tùy chọn `minify` và `prune` vào cấu hình build"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "Thêm tùy chọn `currentDomain`"
+    changes: "Thêm tùy chọn `minify` và `prune` vào cấu hình build. Thêm tùy chọn `currentDomain`"
   - version: 8.4.0
     date: 2026-03-20
     changes: "Thêm hỗ trợ định nghĩa đường dẫn theo từng locale cho 'compiler.output' và 'dictionary.fill'"
@@ -89,19 +68,7 @@ history:
     changes: "Thêm `dataSerialization` vào cấu hình AI"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "Đổi tên chế độ import `live` thành `fetch` để mô tả tốt hơn cơ chế cơ bản."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Di chuyển cấu hình build `importMode` vào cấu hình `dictionary`."
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "Thêm tùy chọn `rewrite` vào cấu hình routing"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Tách cấu hình hệ thống khỏi cấu hình nội dung. Di chuyển các đường dẫn nội bộ sang thuộc tính `system`. Thêm `codeDir` để tách các tệp nội dung khỏi các chuyển đổi mã (code transformations)."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Thêm các tùy chọn dictionary `location` và `schema`"
+    changes: "Đổi tên chế độ import `live` thành `fetch` để mô tả tốt hơn cơ chế cơ bản. Di chuyển cấu hình build `importMode` vào cấu hình `dictionary`. Thêm tùy chọn `rewrite` vào cấu hình routing. Tách cấu hình hệ thống khỏi cấu hình nội dung. Di chuyển các đường dẫn nội bộ sang thuộc tính `system`. Thêm `codeDir` để tách các tệp nội dung khỏi các chuyển đổi mã (code transformations). Thêm các tùy chọn dictionary `location` và `schema`"
   - version: 7.5.1
     date: 2026-01-10
     changes: "Thêm hỗ trợ cho các định dạng tệp JSON5 và JSONC"
@@ -110,13 +77,7 @@ history:
     changes: "Thêm tùy chọn `buildMode`"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "Thêm cấu hình `dictionary`"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "Thay thế `middleware` bằng cấu hình `routing`"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "Thêm tùy chọn `formatCommand`"
+    changes: "Thêm cấu hình `dictionary`. Thay thế `middleware` bằng cấu hình `routing`. Thêm tùy chọn `formatCommand`"
   - version: 6.2.0
     date: 2025-10-12
     changes: "Cập nhật tùy chọn `excludedPath`"
@@ -125,13 +86,7 @@ history:
     changes: "Thêm tùy chọn `outputFormat`"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "Loại bỏ các trường `dictionaryOutput` và `i18nextResourcesDir`"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "Thêm chế độ import `live`"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "Thay thế trường `hotReload` bằng `liveSync` và thêm các trường `liveSyncPort`, `liveSyncURL`"
+    changes: "Loại bỏ các trường `dictionaryOutput` và `i18nextResourcesDir`. Thêm chế độ import `live`. Thay thế trường `hotReload` bằng `liveSync` và thêm các trường `liveSyncPort`, `liveSyncURL`"
   - version: 5.6.1
     date: 2025-07-25
     changes: "Thay thế tùy chọn `activateDynamicImport` bằng `importMode`"

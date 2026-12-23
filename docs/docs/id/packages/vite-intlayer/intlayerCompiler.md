@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Menulis konten hasil ekstraksi ke tempat yang ditunjuk aturan konten"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
+    changes: "Menulis konten hasil ekstraksi ke tempat yang ditunjuk aturan konten. Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Dibundel ke dalam intlayer(); inisialisasi dokumen"

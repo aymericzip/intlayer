@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Escribir el contenido extraído donde indican las reglas de contenido"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Usar reglas de contenido en lugar de `contentDir` y `compiler.output`"
+    changes: "Escribir el contenido extraído donde indican las reglas de contenido. Usar reglas de contenido en lugar de `contentDir` y `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Integrado en intlayer(); inicialización de doc"

@@ -25,22 +25,7 @@ history:
     changes: "未传入语言环境时，格式化器使用请求的语言环境，然后是存储的语言环境"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "添加了 vue 格式化器"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "添加了格式化器文档"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "添加列表格式化器文档"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "添加额外的 Intl 工具（DisplayNames、Collator、PluralRules）"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "添加语言环境工具（getLocaleName、getLocaleLang、getLocaleFromPath 等）"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "添加内容处理工具（getContent、getTranslation、getIntlayer 等）"
+    changes: "添加了 vue 格式化器。添加了格式化器文档。添加列表格式化器文档。添加额外的 Intl 工具（DisplayNames、Collator、PluralRules）。添加语言环境工具（getLocaleName、getLocaleLang、getLocaleFromPath 等）。添加内容处理工具（getContent、getTranslation、getIntlayer 等）"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

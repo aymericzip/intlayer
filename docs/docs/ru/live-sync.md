@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Конфигурация `liveSync` переименована в `liveContent`"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Режим прокси (`intlayer live 3000:4143`), live-маршруты под `/_intlayer`, необязательный `liveSyncURL` (только origin), страницы обновляются без перезагрузки в любом режиме импорта, в `.intlayer` ничего не записывается"
+    changes: "Конфигурация `liveSync` переименована в `liveContent`. Режим прокси (`intlayer live 3000:4143`), live-маршруты под `/_intlayer`, необязательный `liveSyncURL` (только origin), страницы обновляются без перезагрузки в любом режиме импорта, в `.intlayer` ничего не записывается"
   - version: 9.0.0
     date: 2026-07-08
     changes: "Перенесено из документации Intlayer CMS в отдельную страницу"

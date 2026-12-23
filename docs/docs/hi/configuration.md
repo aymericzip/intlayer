@@ -17,22 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "`system` फ़ोल्डरों (`dictionariesDir`, `mainDir`, `cacheDir`…) को `system.dir` से बदलें: हर जनरेट किया गया फ़ोल्डर इसी से बनता है। कॉन्फ़िगरेशन फ़ाइल अपडेट करने के लिए `npx intlayer config migrate` चलाएँ"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`system.codeDir` और `system.excludedPath` की जगह content rules के `code` और `exclude` का उपयोग करें"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`codeDir`, `excludedPath` और `outputFormat` को `system` में ले जाया गया, `liveSync` का नाम बदलकर `liveContent` किया गया। `excludedPath` डिफ़ॉल्ट रूप से `out` और अन्य build आउटपुट को बाहर रखता है, नामों को `.gitignore` की तरह पढ़ता है और extraction पर भी लागू होता है। `flags`, `experiments` और `database` का दस्तावेज़ीकरण जोड़ा गया"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` और sync प्लगइन्स को content rules से बदला गया। `codeDir` और `excludedPath` `system` में, `watch` और `formatCommand` `build` में जाते हैं"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`editor` को `auth`, `editor`, `studio` और `liveContent` में बाँटा गया: क्रेडेंशियल्स और `applicationURL` `auth` में, `cmsURL` और `backendURL` `studio` में, `liveSync*` फ़ील्ड `liveContent` में जाते हैं, और `editorURL` अब `editor.url` है। कॉन्फ़िगरेशन फ़ाइल अपडेट करने के लिए `npx intlayer config migrate` चलाएँ"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "`liveSyncURL` वैकल्पिक है और केवल origin लेता है: live routes `/_intlayer` के अंतर्गत होते हैं, और सेट न होने पर पेज के origin पर होते हैं। `liveSyncPort` डिफ़ॉल्ट रूप से `liveSyncURL` का port होता है"
+    changes: "`system` फ़ोल्डरों (`dictionariesDir`, `mainDir`, `cacheDir`…) को `system.dir` से बदलें: हर जनरेट किया गया फ़ोल्डर इसी से बनता है। कॉन्फ़िगरेशन फ़ाइल अपडेट करने के लिए `npx intlayer config migrate` चलाएँ। `system.codeDir` और `system.excludedPath` की जगह content rules के `code` और `exclude` का उपयोग करें। `codeDir`, `excludedPath` और `outputFormat` को `system` में ले जाया गया, `liveSync` का नाम बदलकर `liveContent` किया गया। `excludedPath` डिफ़ॉल्ट रूप से `out` और अन्य build आउटपुट को बाहर रखता है, नामों को `.gitignore` की तरह पढ़ता है और extraction पर भी लागू होता है। `flags`, `experiments` और `database` का दस्तावेज़ीकरण जोड़ा गया। `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` और sync प्लगइन्स को content rules से बदला गया। `codeDir` और `excludedPath` `system` में, `watch` और `formatCommand` `build` में जाते हैं। `editor` को `auth`, `editor`, `studio` और `liveContent` में बाँटा गया: क्रेडेंशियल्स और `applicationURL` `auth` में, `cmsURL` और `backendURL` `studio` में, `liveSync*` फ़ील्ड `liveContent` में जाते हैं, और `editorURL` अब `editor.url` है। कॉन्फ़िगरेशन फ़ाइल अपडेट करने के लिए `npx intlayer config migrate` चलाएँ। `liveSyncURL` वैकल्पिक है और केवल origin लेता है: live routes `/_intlayer` के अंतर्गत होते हैं, और सेट न होने पर पेज के origin पर होते हैं। `liveSyncPort` डिफ़ॉल्ट रूप से `liveSyncURL` का port होता है"
   - version: 9.11.0
     date: 2026-12-08
     changes: "`excludedPath` में test और spec फ़ाइलों को डिफ़ॉल्ट रूप से बाहर रखें"
@@ -50,10 +35,7 @@ history:
     changes: "`routing.enableProxy` को तीन-स्थिति बनाया गया: अनसेट (auto), `true`, `false`"
   - version: 9.0.0
     date: 2026-07-11
-    changes: "`analytics` कॉन्फ़िगरेशन जोड़ा गया"
-  - version: 9.0.0
-    date: 2026-06-24
-    changes: "Add `enableProxy` option to the routing configuration"
+    changes: "`analytics` कॉन्फ़िगरेशन जोड़ा गया। Add `enableProxy` option to the routing configuration"
   - version: 8.10.0
     date: 2026-06-17
     changes: "शब्दकोश कॉन्फ़िगरेशन में `format` विकल्प जोड़ा गया"
@@ -62,10 +44,7 @@ history:
     changes: "LM Studio प्रदाता के लिए समर्थन जोड़ें"
   - version: 8.7.0
     date: 2026-04-08
-    changes: "बिल्ड कॉन्फ़िगरेशन में `prune` और `minify` विकल्प जोड़े गए"
-  - version: 8.7.0
-    date: 2026-04-03
-    changes: "`currentDomain` विकल्प जोड़ा गया"
+    changes: "बिल्ड कॉन्फ़िगरेशन में `prune` और `minify` विकल्प जोड़े गए। `currentDomain` विकल्प जोड़ा गया"
   - version: 8.4.0
     date: 2026-03-20
     changes: "'compiler.output' और 'dictionary.fill' के लिए प्रति लोकेल ऑब्जेक्ट नोटेशन जोड़ा गया"
@@ -89,19 +68,7 @@ history:
     changes: "AI कॉन्फ़िगरेशन में `dataSerialization` जोड़ा गया"
   - version: 8.0.0
     date: 2026-01-24
-    changes: "अंतर्निहित तंत्र को बेहतर ढंग से वर्णित करने के लिए `live` आयात मोड का नाम बदलकर `fetch` कर दिया गया।"
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "बिल्ड कॉन्फ़िगरेशन `importMode` को `dictionary` कॉन्फ़िगरेशन में स्थानांतरित किया गया।"
-  - version: 8.0.0
-    date: 2026-01-22
-    changes: "राउटींग कॉन्फ़िगरेशन में `rewrite` विकल्प जोड़ा गया"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "सिस्टम कॉन्फ़िगरेशन को कंटेंट कॉन्फ़िगरेशन से अलग किया गया। आंतरिक पथों को `system` प्रॉपर्टी में स्थानांतरित किया गया। कंटेंट फ़ाइलों को कोड ट्रांसफ़ॉर्मेशन से अलग करने के लिए `codeDir` जोड़ा गया।"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "डिक्शनरी विकल्प `location` और `schema` जोड़े गए"
+    changes: "अंतर्निहित तंत्र को बेहतर ढंग से वर्णित करने के लिए `live` आयात मोड का नाम बदलकर `fetch` कर दिया गया। बिल्ड कॉन्फ़िगरेशन `importMode` को `dictionary` कॉन्फ़िगरेशन में स्थानांतरित किया गया। राउटींग कॉन्फ़िगरेशन में `rewrite` विकल्प जोड़ा गया। सिस्टम कॉन्फ़िगरेशन को कंटेंट कॉन्फ़िगरेशन से अलग किया गया। आंतरिक पथों को `system` प्रॉपर्टी में स्थानांतरित किया गया। कंटेंट फ़ाइलों को कोड ट्रांसफ़ॉर्मेशन से अलग करने के लिए `codeDir` जोड़ा गया। डिक्शनरी विकल्प `location` और `schema` जोड़े गए"
   - version: 7.5.1
     date: 2026-01-10
     changes: "JSON5 और JSONC फ़ाइल स्वरूपों के लिए समर्थन जोड़ा गया"
@@ -110,13 +77,7 @@ history:
     changes: "`buildMode` विकल्प जोड़ा गया"
   - version: 7.0.0
     date: 2025-10-25
-    changes: "`dictionary` कॉन्फ़िगरेशन जोड़ा गया"
-  - version: 7.0.0
-    date: 2025-10-21
-    changes: "`middleware` को `routing` कॉन्फ़िगरेशन से बदल दिया गया"
-  - version: 7.0.0
-    date: 2025-10-12
-    changes: "`formatCommand` विकल्प जोड़ा गया"
+    changes: "`dictionary` कॉन्फ़िगरेशन जोड़ा गया। `middleware` को `routing` कॉन्फ़िगरेशन से बदल दिया गया। `formatCommand` विकल्प जोड़ा गया"
   - version: 6.2.0
     date: 2025-10-12
     changes: "`excludedPath` विकल्प को अपडेट किया गया"
@@ -125,13 +86,7 @@ history:
     changes: "`outputFormat` विकल्प जोड़ा गया"
   - version: 6.0.0
     date: 2025-09-21
-    changes: "`dictionaryOutput` और `i18nextResourcesDir` फ़ील्ड हटा दिए गए"
-  - version: 6.0.0
-    date: 2025-09-16
-    changes: "`live` आयात मोड जोड़ा गया"
-  - version: 6.0.0
-    date: 2025-09-04
-    changes: "`hotReload` फ़ील्ड को `liveSync` से बदल दिया गया और `liveSyncPort`, `liveSyncURL` फ़ील्ड जोड़े गए"
+    changes: "`dictionaryOutput` और `i18nextResourcesDir` फ़ील्ड हटा दिए गए। `live` आयात मोड जोड़ा गया। `hotReload` फ़ील्ड को `liveSync` से बदल दिया गया और `liveSyncPort`, `liveSyncURL` फ़ील्ड जोड़े गए"
   - version: 5.6.1
     date: 2025-07-25
     changes: "`activateDynamicImport` को `importMode` विकल्प से बदल दिया गया"

@@ -21,13 +21,7 @@ history:
     changes: "Group the platform setup sections into tabs"
   - version: 5.5.12
     date: 2025-07-11
-    changes: "添加 ChatGPT 的设置"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "添加 Claude Desktop 的设置"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "添加 Streamable HTTP 传输和远程服务器支持"
+    changes: "添加 ChatGPT 的设置。添加 Claude Desktop 的设置。添加 Streamable HTTP 传输和远程服务器支持"
   - version: 5.5.10
     date: 2025-06-29
     changes: "初始化历史记录"

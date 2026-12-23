@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Añadir `exclude` a las reglas, que sustituye a `system.excludedPath`; la regla más precisa decide lo que se excluye. `code` nombra código fuera del proyecto o en un paquete, y sustituye a `system.codeDir`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Añadir las reglas de contenido, que sustituyen a `content.contentDir`, `compiler.output`, `dictionary.fill` y los plugins sync"
+    changes: "Añadir `exclude` a las reglas, que sustituye a `system.excludedPath`; la regla más precisa decide lo que se excluye. `code` nombra código fuera del proyecto o en un paquete, y sustituye a `system.codeDir`. Añadir las reglas de contenido, que sustituyen a `content.contentDir`, `compiler.output`, `dictionary.fill` y los plugins sync"
 author: aymericzip
 ---
 

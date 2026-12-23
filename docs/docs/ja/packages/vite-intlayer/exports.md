@@ -18,10 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "vite-intlayer がエクスポートしていない `CompatCallerConfig` を削除"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "非推奨のエクスポートを削除"
+    changes: "vite-intlayer がエクスポートしていない `CompatCallerConfig` を削除。非推奨のエクスポートを削除"
   - version: 9.0.0
     date: 2026-06-25
     changes: "エクスポートインデックスを更新 – プロキシとコンパイラが intlayer() にバンドルされました。intlayerProxy、intlayerCompiler、intlayerMinify のドキュメントを追加"

@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "שינוי שם ההגדרה `liveSync` ל-`liveContent`"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "מצב proxy (`intlayer live 3000:4143`), נתיבי live תחת `/_intlayer`, ‏`liveSyncURL` אופציונלי (origin בלבד), דפים מתעדכנים בלי רענון בכל מצב import, שום דבר לא נכתב ל-`.intlayer`"
+    changes: "שינוי שם ההגדרה `liveSync` ל-`liveContent`. מצב proxy (`intlayer live 3000:4143`), נתיבי live תחת `/_intlayer`, ‏`liveSyncURL` אופציונלי (origin בלבד), דפים מתעדכנים בלי רענון בכל מצב import, שום דבר לא נכתב ל-`.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "חולץ מתיעוד Intlayer CMS לדף עצמאי"

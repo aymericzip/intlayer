@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Mit Inhaltsregeln festlegen, wohin extrahierte Inhalte gehen. `compiler.output`, `compiler.noMetadata` und `compiler.dictionaryKeyPrefix` werden ersetzt. Die Extraktion funktioniert ohne Ausgabepfad und in Nachrichtendateien von next-intl, i18next, vue-i18n, react-intl oder Lingui"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: 'Extraktion von Angular-Templates und Vue-Pug-Templates, `translate="no"` wird übersprungen, Flow-Dateien werden geparst, neu: `intlayer extract --check`'
+    changes: 'Mit Inhaltsregeln festlegen, wohin extrahierte Inhalte gehen. `compiler.output`, `compiler.noMetadata` und `compiler.dictionaryKeyPrefix` werden ersetzt. Die Extraktion funktioniert ohne Ausgabepfad und in Nachrichtendateien von next-intl, i18next, vue-i18n, react-intl oder Lingui. Extraktion von Angular-Templates und Vue-Pug-Templates, `translate="no"` wird übersprungen, Flow-Dateien werden geparst, neu: `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Hinweis zur Compiler-Einrichtung mit `intlayer init --interactive` korrigiert"

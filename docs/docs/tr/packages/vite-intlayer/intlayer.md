@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Uyumluluk adaptörleri kurulduğunda `compatCallers` olmadan algılanır"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Kullanımdan kaldırılan export'lar silindi"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Compiler artık `compiler.output` gerektirmiyor"
+    changes: "Uyumluluk adaptörleri kurulduğunda `compatCallers` olmadan algılanır. Kullanımdan kaldırılan export'lar silindi. Compiler artık `compiler.output` gerektirmiyor"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`navigation` seçeneği eklendi"

@@ -28,22 +28,7 @@ history:
     changes: "Loại bỏ getIntlayerAsync khỏi bộ định dạng"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Thêm bộ định dạng cho vue"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Thêm tài liệu cho bộ định dạng"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Thêm tài liệu cho bộ định dạng danh sách"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Thêm các tiện ích Intl bổ sung (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Thêm các tiện ích locale (getLocaleName, getLocaleLang, getLocaleFromPath, v.v.)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Thêm các tiện ích xử lý nội dung (getContent, getTranslation, getIntlayer, v.v.)"
+    changes: "Thêm bộ định dạng cho vue. Thêm tài liệu cho bộ định dạng. Thêm tài liệu cho bộ định dạng danh sách. Thêm các tiện ích Intl bổ sung (DisplayNames, Collator, PluralRules). Thêm các tiện ích locale (getLocaleName, getLocaleLang, getLocaleFromPath, v.v.). Thêm các tiện ích xử lý nội dung (getContent, getTranslation, getIntlayer, v.v.)"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Los adaptadores de compatibilidad se detectan al instalarlos, sin `compatCallers`"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Eliminación de los exports obsoletos"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "El compilador ya no necesita `compiler.output`"
+    changes: "Los adaptadores de compatibilidad se detectan al instalarlos, sin `compatCallers`. Eliminación de los exports obsoletos. El compilador ya no necesita `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Se añadió la opción `navigation`"

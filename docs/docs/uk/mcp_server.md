@@ -21,13 +21,7 @@ history:
     changes: "Group the platform setup sections into tabs"
   - version: 5.5.12
     date: 2025-07-11
-    changes: "Додано налаштування ChatGPT"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Додано налаштування Claude Desktop"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Додано SSE-транспорт і віддалений сервер"
+    changes: "Додано налаштування ChatGPT. Додано налаштування Claude Desktop. Додано SSE-транспорт і віддалений сервер"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Ініціалізовано історію"

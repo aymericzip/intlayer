@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "rules में `exclude` जोड़ा गया, जो `system.excludedPath` की जगह लेता है; बहिष्करण का फ़ैसला सबसे सटीक rule करता है। `code` प्रोजेक्ट के बाहर या किसी package में मौजूद कोड बताता है, और `system.codeDir` की जगह लेता है"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`content.contentDir`, `compiler.output`, `dictionary.fill` और sync plugins की जगह लेने वाले content rules जोड़े गए"
+    changes: "rules में `exclude` जोड़ा गया, जो `system.excludedPath` की जगह लेता है; बहिष्करण का फ़ैसला सबसे सटीक rule करता है। `code` प्रोजेक्ट के बाहर या किसी package में मौजूद कोड बताता है, और `system.codeDir` की जगह लेता है। `content.contentDir`, `compiler.output`, `dictionary.fill` और sync plugins की जगह लेने वाले content rules जोड़े गए"
 author: aymericzip
 ---
 

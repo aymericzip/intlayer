@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-18
-    changes: "`useTracker()` thay thế `useConversion()` và `useExperiment()`: thử nghiệm đến từ flag, mục tiêu được gán tự động"
-  - version: 10.0.0
-    date: 2026-12-13
-    changes: "Chuyển các export Analytics sang entry point `/analytics` (ví dụ `react-intlayer/analytics`) và xóa khỏi gốc của package"
+    changes: "`useTracker()` thay thế `useConversion()` và `useExperiment()`: thử nghiệm đến từ flag, mục tiêu được gán tự động. Chuyển các export Analytics sang entry point `/analytics` (ví dụ `react-intlayer/analytics`) và xóa khỏi gốc của package"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Bật phân tích theo mặc định khi `@intlayer/analytics` được cài đặt"

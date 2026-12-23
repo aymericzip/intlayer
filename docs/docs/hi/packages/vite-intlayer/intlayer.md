@@ -20,13 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "कम्पैट एडैप्टर इंस्टॉल होते ही पहचाने जाते हैं, `compatCallers` के बिना"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "deprecated exports हटाए गए"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Compiler को अब `compiler.output` की ज़रूरत नहीं"
+    changes: "कम्पैट एडैप्टर इंस्टॉल होते ही पहचाने जाते हैं, `compatCallers` के बिना। deprecated exports हटाए गए। Compiler को अब `compiler.output` की ज़रूरत नहीं"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`navigation` option जोड़ा गया"

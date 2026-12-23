@@ -21,13 +21,7 @@ history:
     changes: "Group the platform setup sections into tabs"
   - version: 5.5.12
     date: 2025-07-11
-    changes: "Menambahkan pengaturan ChatGPT"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Menambahkan pengaturan Claude Desktop"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Menambahkan transport Streamable HTTP dan server jarak jauh"
+    changes: "Menambahkan pengaturan ChatGPT. Menambahkan pengaturan Claude Desktop. Menambahkan transport Streamable HTTP dan server jarak jauh"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inisialisasi riwayat"

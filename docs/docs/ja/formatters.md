@@ -25,28 +25,7 @@ history:
     changes: "ロケールが渡されない場合、フォーマッターはリクエストのロケール、次に保存されたロケールを使用"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Vueフォーマッターを追加"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "フォーマッターのドキュメントを追加"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Vueフォーマッターを追加"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "フォーマッターのドキュメントを追加"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "リストフォーマッターのドキュメントを追加"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "追加のIntlユーティリティ（DisplayNames、Collator、PluralRules）を追加"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "ロケールユーティリティ（getLocaleName、getLocaleLang、getLocaleFromPathなど）を追加"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "コンテンツ処理ユーティリティ（getContent、getTranslation、getIntlayerなど）を追加"
+    changes: "Vueフォーマッターを追加。フォーマッターのドキュメントを追加。リストフォーマッターのドキュメントを追加。追加のIntlユーティリティ（DisplayNames、Collator、PluralRules）を追加。ロケールユーティリティ（getLocaleName、getLocaleLang、getLocaleFromPathなど）を追加。コンテンツ処理ユーティリティ（getContent、getTranslation、getIntlayerなど）を追加"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

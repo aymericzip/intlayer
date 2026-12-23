@@ -28,10 +28,7 @@ history:
     changes: "Svelte, Lit, vanilla ve Solid sayfaları hidrasyondan önce sözlüklerini bekler; koleksiyonlar ve varyantlar ön yüklenir"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "TanStack Start, React Router, Nuxt ve SolidStart için sunucu tarafından bildirilen chunk ön yüklemeleri eklendi"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "İlk belge: chunk gruplama, erken ön yükleme, gezinmede bekleme ve Next.js sunucudan istemciye aktarımı"
+    changes: "TanStack Start, React Router, Nuxt ve SolidStart için sunucu tarafından bildirilen chunk ön yüklemeleri eklendi. İlk belge: chunk gruplama, erken ön yükleme, gezinmede bekleme ve Next.js sunucudan istemciye aktarımı"
 author: aymericzip
 ---
 

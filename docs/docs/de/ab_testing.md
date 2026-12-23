@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`experiment` einer Regel ist standardmäßig der Schlüssel ihres Experiments; Ergebnisse zählen jeden Besucher einmal"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Erster Verlauf"
 author: aymericzip
 ---
 

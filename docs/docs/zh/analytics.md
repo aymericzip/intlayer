@@ -21,10 +21,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-18
-    changes: "`useTracker()` 取代 `useConversion()` 和 `useExperiment()`：实验来自 flag，目标自动归因"
-  - version: 10.0.0
-    date: 2026-12-13
-    changes: "Analytics 导出移至 `/analytics` 入口（如 `react-intlayer/analytics`），并从包根入口移除"
+    changes: "`useTracker()` 取代 `useConversion()` 和 `useExperiment()`：实验来自 flag，目标自动归因。Analytics 导出移至 `/analytics` 入口（如 `react-intlayer/analytics`），并从包根入口移除"
   - version: 9.3.3
     date: 2026-08-22
     changes: "安装 `@intlayer/analytics` 后默认启用分析功能"

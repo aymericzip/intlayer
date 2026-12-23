@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "नियम का `experiment` default रूप से उसके प्रयोग की key होता है; नतीजे हर विज़िटर को एक बार गिनते हैं"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "शुरुआती इतिहास"
 author: aymericzip
 ---
 

@@ -18,16 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-21
-    changes: "`system` फ़ोल्डरों की जगह लेने वाले `system.dir` का दस्तावेज़ीकरण"
-  - version: 10.0.0
-    date: 2026-12-20
-    changes: "`configuration migrate` में `codeDir` और `excludedPath` को content rules के `code` और `exclude` में बदलें"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`configuration migrate` में `content`, `compiler`, `dictionary.fill` और sync plugins को content rules में बदलें, और `configuration explain` जोड़ें"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`configuration migrate` कमांड जोड़ी गई"
+    changes: "`system` फ़ोल्डरों की जगह लेने वाले `system.dir` का दस्तावेज़ीकरण। `configuration migrate` में `codeDir` और `excludedPath` को content rules के `code` और `exclude` में बदलें। `configuration migrate` में `content`, `compiler`, `dictionary.fill` और sync plugins को content rules में बदलें, और `configuration explain` जोड़ें। `configuration migrate` कमांड जोड़ी गई"
 author: aymericzip
 ---
 

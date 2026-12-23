@@ -18,10 +18,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Вилучено `CompatCallerConfig`: vite-intlayer його не експортує"
-  - version: 10.0.0
-    date: 2026-12-21
-    changes: "Видалено застарілі експорти"
+    changes: "Вилучено `CompatCallerConfig`: vite-intlayer його не експортує. Видалено застарілі експорти"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Оновлено індекс експорту – проксі та компілятор тепер об'єднані в intlayer(); додано документацію intlayerProxy, intlayerCompiler, intlayerMinify"

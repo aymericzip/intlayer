@@ -17,10 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Add useTrustedHTML, provideIntlayerHTMLComponents and provideIntlayerMarkdownComponents"
-  - version: 10.0.0
-    date: 2026-06-23
-    changes: "usePathname ユーティリティの追加"
+    changes: "Add useTrustedHTML, provideIntlayerHTMLComponents and provideIntlayerMarkdownComponents。usePathname ユーティリティの追加"
   - version: 8.0.0
     date: 2026-01-21
     changes: "すべてのエクスポートに対するドキュメントを統一"

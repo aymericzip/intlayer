@@ -21,13 +21,7 @@ history:
     changes: "Group the platform setup sections into tabs"
   - version: 5.5.12
     date: 2025-07-11
-    changes: "ChatGPT सेट अप जोड़ा"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Claude Desktop सेट अप जोड़ा"
-  - version: 5.5.12
-    date: 2025-07-10
-    changes: "Streamable HTTP ट्रांसपोर्ट और दूरस्थ सर्वर जोड़ा"
+    changes: "ChatGPT सेट अप जोड़ा। Claude Desktop सेट अप जोड़ा। Streamable HTTP ट्रांसपोर्ट और दूरस्थ सर्वर जोड़ा"
   - version: 5.5.10
     date: 2025-06-29
     changes: "इतिहास प्रारंभ करें"

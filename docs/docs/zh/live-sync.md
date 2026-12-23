@@ -23,10 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "将 `liveSync` 配置重命名为 `liveContent`"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "代理模式（`intlayer live 3000:4143`）、`/_intlayer` 下的 live 路由、`liveSyncURL` 变为可选（仅 origin）、所有 import 模式下页面无需刷新即可更新、不再向 `.intlayer` 写入任何内容"
+    changes: "将 `liveSync` 配置重命名为 `liveContent`。代理模式（`intlayer live 3000:4143`）、`/_intlayer` 下的 live 路由、`liveSyncURL` 变为可选（仅 origin）、所有 import 模式下页面无需刷新即可更新、不再向 `.intlayer` 写入任何内容"
   - version: 9.0.0
     date: 2026-07-08
     changes: "从 Intlayer CMS 文档中拆分为独立页面"

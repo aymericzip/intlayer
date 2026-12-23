@@ -25,22 +25,7 @@ history:
     changes: "Formatters fall back to the request locale, then the stored locale, when no locale is passed"
   - version: 5.8.0
     date: 2025-08-20
-    changes: "Add Vue formatters"
-  - version: 5.8.0
-    date: 2025-08-18
-    changes: "Add formatters documentation"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Add list formatter documentation"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Add additional Intl utilities (DisplayNames, Collator, PluralRules)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Add locale utilities (getLocaleName, getLocaleLang, getLocaleFromPath, etc.)"
-  - version: 5.8.0
-    date: 2025-08-20
-    changes: "Add content handling utilities (getContent, getTranslation, getIntlayer, etc.)"
+    changes: "Add Vue formatters. Add formatters documentation. Add list formatter documentation. Add additional Intl utilities (DisplayNames, Collator, PluralRules). Add locale utilities (getLocaleName, getLocaleLang, getLocaleFromPath, etc.). Add content handling utilities (getContent, getTranslation, getIntlayer, etc.)"
 author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---

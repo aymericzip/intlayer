@@ -25,10 +25,7 @@ history:
     changes: "Rename `autoFill` to `fill` and update behavior"
   - version: 6.0.0
     date: 2025-09-20
-    changes: "Add global configuration"
-  - version: 6.0.0
-    date: 2025-09-17
-    changes: "Add `{{fileName}}` variable"
+    changes: "Add global configuration. Add `{{fileName}}` variable"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Init history"

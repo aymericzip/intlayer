@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "为规则新增 `exclude`，取代 `system.excludedPath`；由最精确的规则决定排除什么。`code` 可指定项目之外或包中的代码，取代 `system.codeDir`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "新增内容规则，取代 `content.contentDir`、`compiler.output`、`dictionary.fill` 和 sync 插件"
+    changes: "为规则新增 `exclude`，取代 `system.excludedPath`；由最精确的规则决定排除什么。`code` 可指定项目之外或包中的代码，取代 `system.codeDir`。新增内容规则，取代 `content.contentDir`、`compiler.output`、`dictionary.fill` 和 sync 插件"
 author: aymericzip
 ---
 

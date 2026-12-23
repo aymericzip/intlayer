@@ -25,9 +25,6 @@ history:
   - version: 10.0.0
     date: 2026-12-19
     changes: "`experiment` of a rule defaults to the key of its experiment. Results count each visitor once"
-  - version: 10.0.0
-    date: 2026-12-17
-    changes: "Init history"
 author: aymericzip
 ---
 

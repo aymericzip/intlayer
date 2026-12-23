@@ -22,10 +22,7 @@ youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
   - version: 9.0.0
     date: 2026-07-08
-    changes: "Move Live Sync section to its own page (live-sync.md), keep a short intro + link here"
-  - version: 9.0.0
-    date: 2026-06-30
-    changes: "Add Self-Hosting section"
+    changes: "Move Live Sync section to its own page (live-sync.md), keep a short intro + link here. Add Self-Hosting section"
   - version: 6.0.1
     date: 2025-09-22
     changes: "Add live sync documentation"

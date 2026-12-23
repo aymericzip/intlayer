@@ -20,10 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "Kurallara `system.excludedPath` yerine geçen `exclude` eklendi; nelerin dışarıda kalacağına en kesin kural karar verir. `code`, proje dışındaki veya bir paketteki kodu belirtir ve `system.codeDir` yerine geçer"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`content.contentDir`, `compiler.output`, `dictionary.fill` ve sync eklentilerinin yerini alan içerik kuralları eklendi"
+    changes: "Kurallara `system.excludedPath` yerine geçen `exclude` eklendi; nelerin dışarıda kalacağına en kesin kural karar verir. `code`, proje dışındaki veya bir paketteki kodu belirtir ve `system.codeDir` yerine geçer. `content.contentDir`, `compiler.output`, `dictionary.fill` ve sync eklentilerinin yerini alan içerik kuralları eklendi"
 author: aymericzip
 ---
 

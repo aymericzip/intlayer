@@ -38,10 +38,7 @@ history:
     changes: "Standalone-Befehl hinzugefügt"
   - version: 7.5.11
     date: 2026-01-06
-    changes: "CI-Befehl hinzugefügt"
-  - version: 7.5.11
-    date: 2026-01-06
-    changes: "Befehl zur Projektliste hinzugefügt"
+    changes: "CI-Befehl hinzugefügt. Befehl zur Projektliste hinzugefügt"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Befehl init hinzugefügt"
@@ -62,10 +59,7 @@ history:
     changes: "Version-Befehl hinzugefügt"
   - version: 6.1.0
     date: 2025-09-26
-    changes: "Verbose-Option standardmäßig auf wahr gesetzt via CLI"
-  - version: 6.1.0
-    date: 2025-09-23
-    changes: "Watch-Befehl und with-Option hinzugefügt"
+    changes: "Verbose-Option standardmäßig auf wahr gesetzt via CLI. Watch-Befehl und with-Option hinzugefügt"
   - version: 6.0.1
     date: 2025-09-23
     changes: "Editor-Befehl hinzugefügt"

@@ -28,10 +28,7 @@ history:
     changes: "דפי Svelte, Lit, vanilla ו-Solid ממתינים למילונים שלהם לפני ההידרציה; אוספים ווריאנטים נטענים מראש"
   - version: 9.10.0
     date: 2026-12-03
-    changes: "הוספת טעינה מראש של chunks שהשרת מכריז עליהם ב-TanStack Start, React Router, Nuxt ו-SolidStart"
-  - version: 9.10.0
-    date: 2026-12-03
-    changes: "מסמך ראשוני: קיבוץ chunks, טעינה מוקדמת, המתנה בניווט והעברה מהשרת ללקוח ב-Next.js"
+    changes: "הוספת טעינה מראש של chunks שהשרת מכריז עליהם ב-TanStack Start, React Router, Nuxt ו-SolidStart. מסמך ראשוני: קיבוץ chunks, טעינה מוקדמת, המתנה בניווט והעברה מהשרת ללקוח ב-Next.js"
 author: aymericzip
 ---
 
