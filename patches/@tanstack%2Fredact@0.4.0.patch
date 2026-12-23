@@ -278,8 +278,62 @@ index 520687f..a4bd74d 100644
 +  w
  };
  //# sourceMappingURL=transitions.js.map
+diff --git a/dist/server/bootstrap-script.js b/dist/server/bootstrap-script.js
+index 13cb401..d2800e6 100644
+--- a/dist/server/bootstrap-script.js
++++ b/dist/server/bootstrap-script.js
+@@ -1,12 +1,14 @@
+ import { escapeAttr } from "./escape.js";
+-const BOUNDARY_REVEAL_RUNTIME = `(function(){var c={},r=new Map;function place(n,v){var a=document.head.querySelectorAll('link[rel="stylesheet"][data-precedence],style[data-precedence]'),t=a.length?a[a.length-1]:null,p=t;for(var k=0;k<a.length;k++){if(a[k].getAttribute("data-precedence")===v)p=a[k];else if(p!==t)break}document.head.insertBefore(n,p?p.nextSibling:document.head.firstChild);}function load(n,e){return new Promise(function(y,x){n.onload=function(){e.p=null;y()};n.onerror=function(){e.p=null;x()}})}window.$RH=function(i,f){if(!document.getElementById("B:"+i))f();else c[i]=f;};window.$RC=function(i){var s=document.getElementById("S:"+i),b=document.getElementById("B:"+i);if(!s||!b)return;var a=document.querySelectorAll('body link[rel="stylesheet"][data-precedence],body style[data-precedence]');for(var j=0;j<a.length;j++){var n=a[j];if(n.getAttribute("media")==="not all")n.removeAttribute("media");place(n,n.getAttribute("data-precedence"));}var p=b.parentNode,m=b.previousSibling;while(s.firstChild)p.insertBefore(s.firstChild,b);s.parentNode.removeChild(s);p.removeChild(b);if(m&&m.nodeType===8)m.data="$"+i;if(c[i]){var f=c[i];delete c[i];f()}};window.$RL=function(i,d){var w=[];for(var j=0;j<d.length;j++){var a=d[j],e=r.get(a[0]);if(!e){var n=null,l=document.querySelectorAll('link[rel="stylesheet"]');for(var k=0;k<l.length;k++)if(l[k].getAttribute("href")===a[0]){n=l[k];break}e={n:n,p:null};r.set(a[0],e);if(!n){n=e.n=document.createElement("link");n.rel="stylesheet";n.href=a[0];n.setAttribute("data-precedence",a[1]);for(var k=2;k<a.length;k+=2)n.setAttribute(a[k],a[k+1]);e.p=load(n,e);place(n,a[1]);}}var m=e.n.getAttribute("media");if(e.p&&(!m||matchMedia(m).matches))w.push(e.p);}Promise.all(w).then(function(){$RC(i)},function(){$RB(i,1)});};window.$RB=function(i,e){var b=document.getElementById("B:"+i);if(!b)return;var m=b.previousSibling;if(m&&m.nodeType===8)m.data=(e?"$E":"$!")+i;b.removeAttribute("id");if(c[i]){var f=c[i];delete c[i];f()}};var q=[];window.$RE_q=q;var evs=["click","submit","input","change","keydown"];function h(e){q.push([e.type,e.target,e.timeStamp])}for(var j=0;j<evs.length;j++)document.addEventListener(evs[j],h,true);window.$RE_stop=function(){for(var j=0;j<evs.length;j++)document.removeEventListener(evs[j],h,true)};})();`;
++const BOUNDARY_REVEAL_RUNTIME = `(function(){var c={},r=new Map;function place(n,v){var a=document.head.querySelectorAll('link[rel="stylesheet"][data-precedence],style[data-precedence]'),t=a.length?a[a.length-1]:null,p=t;for(var k=0;k<a.length;k++){if(a[k].getAttribute("data-precedence")===v)p=a[k];else if(p!==t)break}document.head.insertBefore(n,p?p.nextSibling:document.head.firstChild);}function load(n,e){return new Promise(function(y,x){n.onload=function(){e.p=null;y()};n.onerror=function(){e.p=null;x()}})}window.$RH=function(i,f){if(!document.getElementById("B:"+i))f();else c[i]=f;};window.$RC=function(i,g){var s=document.getElementById("S:"+i),b=document.getElementById("B:"+i);if(!s||!b)return;var a=document.querySelectorAll('body link[rel="stylesheet"][data-precedence],body style[data-precedence]');for(var j=0;j<a.length;j++){var n=a[j];if(n.getAttribute("media")==="not all")n.removeAttribute("media");place(n,n.getAttribute("data-precedence"));}var p=b.parentNode,m=b.previousSibling;while(s.firstChild)p.insertBefore(s.firstChild,b);s.parentNode.removeChild(s);p.removeChild(b);if(m&&m.nodeType===8)m.data="$"+i+(g?":"+g:"");if(c[i]){var f=c[i];delete c[i];f()}};window.$RL=function(i,d,g){var w=[];for(var j=0;j<d.length;j++){var a=d[j],e=r.get(a[0]);if(!e){var n=null,l=document.querySelectorAll('link[rel="stylesheet"]');for(var k=0;k<l.length;k++)if(l[k].getAttribute("href")===a[0]){n=l[k];break}e={n:n,p:null};r.set(a[0],e);if(!n){n=e.n=document.createElement("link");n.rel="stylesheet";n.href=a[0];n.setAttribute("data-precedence",a[1]);for(var k=2;k<a.length;k+=2)n.setAttribute(a[k],a[k+1]);e.p=load(n,e);place(n,a[1]);}}var m=e.n.getAttribute("media");if(e.p&&(!m||matchMedia(m).matches))w.push(e.p);}Promise.all(w).then(function(){$RC(i,g)},function(){$RB(i,1)});};window.$RB=function(i,e){var b=document.getElementById("B:"+i);if(!b)return;var m=b.previousSibling;if(m&&m.nodeType===8)m.data=(e?"$E":"$!")+i;b.removeAttribute("id");if(c[i]){var f=c[i];delete c[i];f()}};var q=[];window.$RE_q=q;var evs=["click","submit","input","change","keydown"];function h(e){q.push([e.type,e.target,e.timeStamp])}for(var j=0;j<evs.length;j++)document.addEventListener(evs[j],h,true);window.$RE_stop=function(){for(var j=0;j<evs.length;j++)document.removeEventListener(evs[j],h,true)};})();`;
+ function injectBootstrapScript(nonce) {
+   const n = nonce ? ` nonce="${escapeAttr(nonce)}"` : "";
+   return `<script${n}>${BOUNDARY_REVEAL_RUNTIME}<\/script>`;
+ }
+-function revealScript(id, nonce, styles) {
++// Patched (intlayer): `idRange` (`<from>:<to>`) lands in the revealed marker.
++function revealScript(id, nonce, styles, idRange) {
+   const n = nonce ? ` nonce="${escapeAttr(nonce)}"` : "";
+-  return `<script${n}>${styles?.length ? `$RL(${id},${JSON.stringify(styles).replace(/</g, "\\u003c")})` : `$RC(${id})`}<\/script>`;
++  const range = idRange ? `,"${idRange}"` : "";
++  return `<script${n}>${styles?.length ? `$RL(${id},${JSON.stringify(styles).replace(/</g, "\\u003c")}${range})` : `$RC(${id}${range})`}<\/script>`;
+ }
+ export {
+   BOUNDARY_REVEAL_RUNTIME,
+diff --git a/dist/server/stream.js b/dist/server/stream.js
+index 1a3b17c..598797e 100644
+--- a/dist/server/stream.js
++++ b/dist/server/stream.js
+@@ -168,6 +168,10 @@ function streamBoundary(b, emit, options, state) {
+     const previous = beginSSR(options.identifierPrefix, state.frame);
+     state.frame?.resources?.takeStylesheets();
+     const restore = applyContextSnapshot(b[3]);
++    // Patched (intlayer): the revealed marker carries the first useId() index
++    // of the streamed content, then the one its following siblings start from.
++    const firstIdIndex = state.frame?.idCounter;
++    const idRange = firstIdIndex === void 0 || b[5] === void 0 ? void 0 : `${firstIdIndex}:${b[5]}`;
+     try {
+       walk(b[1], {
+         emit: (s) => parts.push(s),
+@@ -181,6 +185,7 @@ function streamBoundary(b, emit, options, state) {
+       state.frame?.resources?.mergeScope(resourceScope);
+     } catch (err) {
+       if (isThenable(err)) {
++        if (firstIdIndex !== void 0) state.frame.idCounter = firstIdIndex;
+         b[2] = err;
+         streamBoundary(b, emit, options, state);
+       } else
+@@ -194,7 +199,7 @@ function streamBoundary(b, emit, options, state) {
+       if (hints)
+         emit(hints);
+     }
+-    emit(`<div hidden id="S:${b[0]}">${parts.join("")}</div>${revealScript(b[0], nonce, styles)}`);
++    emit(`<div hidden id="S:${b[0]}">${parts.join("")}</div>${revealScript(b[0], nonce, styles, idRange)}`);
+     for (const s of sub)
+       streamBoundary(s, emit, options, state);
+   })();
 diff --git a/dist/server/walk.js b/dist/server/walk.js
-index 56938b1..8f6cecb 100644
+index 56938b1..ed1e713 100644
 --- a/dist/server/walk.js
 +++ b/dist/server/walk.js
 @@ -300,6 +300,10 @@ function walkSuspense(props, opts) {
@@ -293,7 +347,26 @@ index 56938b1..8f6cecb 100644
    try {
      walkNode(props.children, {
        ...opts,
-@@ -343,7 +347,12 @@ function walkSuspense(props, opts) {
+@@ -311,6 +315,9 @@ function walkSuspense(props, opts) {
+     });
+   } catch (thenable) {
+     nested.length = 0;
++    // Patched (intlayer): the ids of the discarded attempt never reach the
++    // page, and the client does not count them either.
++    if (firstIdIndex !== void 0) currentSSRFrame().idCounter = firstIdIndex;
+     const suspended = isThenable(thenable);
+     if (!suspended) {
+       if (isBrowserError(thenable))
+@@ -337,13 +344,20 @@ function walkSuspense(props, opts) {
+         props.children,
+         thenable,
+         contextSnapshot,
+-        thrownInfo.componentStack || opts.componentStack || ""
++        thrownInfo.componentStack || opts.componentStack || "",
++        // Patched (intlayer): index the content after the boundary starts from.
++        currentSSRFrame()?.idCounter
+       ]);
+     return;
    }
    if (resourceScope)
      currentSSRFrame().resources?.mergeScope(resourceScope, opts.resourceScope);
