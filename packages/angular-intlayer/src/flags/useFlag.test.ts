@@ -8,7 +8,15 @@ const flagStoreReference = vi.hoisted(() => ({
 
 // The real configuration needs esbuild, which jsdom breaks: the store runs on
 // its own values
-vi.mock('@intlayer/config/built', () => ({ editor: {} }));
+vi.mock('@intlayer/config/built', () => ({
+  analytics: {},
+  auth: {},
+  dictionary: {},
+  editor: {},
+  internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
+  routing: { storage: { cookies: [], localStorage: [], headers: [] } },
+  studio: {},
+}));
 vi.mock('@intlayer/entry/flags', () => ({ getFlags: () => ({}) }));
 
 vi.mock('@intlayer/core/flags', async (importOriginal) => {
@@ -18,8 +26,11 @@ vi.mock('@intlayer/core/flags', async (importOriginal) => {
   return {
     ...flagModule,
     getFlagStore: () => flagStoreReference.current,
-    // Without rules, the values served are those of the store
-    getVisitorFlags: () => flagStoreReference.current?.getValues(),
+    // A rule serves French visitors, else the values are those of the store
+    getVisitorFlags: (context?: { locale?: string }) =>
+      context?.locale === 'fr'
+        ? { layout: 'french' }
+        : flagStoreReference.current?.getValues(),
     // No server render: hydrating reads the values of the store
     getHydrationFlags: () => flagStoreReference.current?.getValues(),
     getDecidedHydrationFlags: () => flagStoreReference.current?.getValues(),
@@ -40,6 +51,10 @@ const createLayoutStore = async (): Promise<FlagStore> => {
   });
 };
 
+import {
+  createIntlayerProvider,
+  INTLAYER_TOKEN,
+} from '../client/intlayerToken';
 import { useFlag } from './useFlag';
 
 describe('useFlag (Angular)', () => {
@@ -62,5 +77,19 @@ describe('useFlag (Angular)', () => {
 
     injector.destroy();
     expect(stopConnection).toHaveBeenCalledOnce();
+  });
+
+  it('decides for the locale of the provider, and again when it changes', async () => {
+    const provider = createIntlayerProvider('en');
+    const injector = Injector.create({
+      providers: [{ provide: INTLAYER_TOKEN, useValue: provider }],
+    });
+    const layout = runInInjectionContext(injector, () => useFlag('layout'));
+
+    await Promise.resolve();
+    expect(layout()).toBe('grid');
+
+    provider.setLocale('fr');
+    expect(layout()).toBe('french');
   });
 });

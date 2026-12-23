@@ -27,7 +27,7 @@ export const useFlag = <Key extends FlagKey>(
   key: Key
 ): Readable<FlagValueOf<Key>> =>
   createFlagSnapshotStore(
-    () => getVisitorFlags()[key] as FlagValueOf<Key>,
+    (locale) => getVisitorFlags({ locale })[key] as FlagValueOf<Key>,
     () => getDecidedHydrationFlags()[key] as FlagValueOf<Key>
   );
 
@@ -44,6 +44,6 @@ export const useFlag = <Key extends FlagKey>(
  */
 export const useFlags = (): Readable<FlagRegistryValues> =>
   createFlagSnapshotStore(
-    () => getVisitorFlags() as FlagRegistryValues,
+    (locale) => getVisitorFlags({ locale }) as FlagRegistryValues,
     getDecidedHydrationFlags
   );

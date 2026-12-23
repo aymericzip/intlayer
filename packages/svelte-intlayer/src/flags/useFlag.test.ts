@@ -8,7 +8,15 @@ const flagStoreReference = vi.hoisted(() => ({
 
 // The real configuration needs esbuild, which jsdom breaks: the store runs on
 // its own values
-vi.mock('@intlayer/config/built', () => ({ editor: {} }));
+vi.mock('@intlayer/config/built', () => ({
+  analytics: {},
+  auth: {},
+  dictionary: {},
+  editor: {},
+  internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
+  routing: { storage: { cookies: [], localStorage: [], headers: [] } },
+  studio: {},
+}));
 vi.mock('@intlayer/entry/flags', () => ({ getFlags: () => ({}) }));
 
 vi.mock('@intlayer/core/flags', async (importOriginal) => {
@@ -18,8 +26,11 @@ vi.mock('@intlayer/core/flags', async (importOriginal) => {
   return {
     ...flagModule,
     getFlagStore: () => flagStoreReference.current,
-    // Without rules, the values served are those of the store
-    getVisitorFlags: () => flagStoreReference.current?.getValues(),
+    // A rule serves French visitors, else the values are those of the store
+    getVisitorFlags: (context?: { locale?: string }) =>
+      context?.locale === 'fr'
+        ? { layout: 'french' }
+        : flagStoreReference.current?.getValues(),
     // No server render: hydrating reads the values of the store
     getHydrationFlags: () => flagStoreReference.current?.getValues(),
     getDecidedHydrationFlags: () => flagStoreReference.current?.getValues(),
@@ -40,6 +51,7 @@ const createLayoutStore = async (): Promise<FlagStore> => {
   });
 };
 
+import { intlayerStore } from '../client/intlayerStore';
 import { useFlag, useFlags } from './useFlag';
 
 describe('useFlag (Svelte)', () => {
@@ -65,5 +77,20 @@ describe('useFlag (Svelte)', () => {
 
   it('holds every value by key', () => {
     expect(get(useFlags())).toEqual({ layout: 'grid' });
+  });
+
+  it('decides for the current locale, and again when it changes', async () => {
+    const receivedValues: unknown[] = [];
+
+    intlayerStore.setLocale('en');
+    const unsubscribe = useFlag('layout').subscribe((value) =>
+      receivedValues.push(value)
+    );
+    await Promise.resolve();
+    intlayerStore.setLocale('fr');
+    unsubscribe();
+    intlayerStore.setLocale('en');
+
+    expect(receivedValues).toEqual(['grid', 'french']);
   });
 });

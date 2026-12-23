@@ -7,10 +7,21 @@ import type {
   FlagRegistryValues,
   FlagValueOf,
 } from '@intlayer/types/module_augmentation';
-import { useCallback } from 'preact/hooks';
+import { useCallback, useContext } from 'preact/hooks';
+import { IntlayerClientContext } from '../client/IntlayerProvider';
 import { useFlagSnapshot } from './flagSnapshot';
 
-const getFlagValues = () => getVisitorFlags();
+/**
+ * Values served to the visitor of the page, the provider locale included.
+ */
+const useVisitorFlagValues = (): (() => FlagRegistryValues) => {
+  const { locale } = useContext(IntlayerClientContext) ?? {};
+
+  return useCallback(
+    () => getVisitorFlags({ locale: locale as string | undefined }),
+    [locale]
+  );
+};
 
 /**
  * Value of a feature flag declared in `intlayer.config.ts`. Re-renders when
@@ -24,7 +35,11 @@ const getFlagValues = () => getVisitorFlags();
  * ```
  */
 export const useFlag = <Key extends FlagKey>(key: Key): FlagValueOf<Key> => {
-  const getFlagValue = useCallback(() => getVisitorFlags()[key], [key]);
+  const getVisitorFlagValues = useVisitorFlagValues();
+  const getFlagValue = useCallback(
+    () => getVisitorFlagValues()[key],
+    [getVisitorFlagValues, key]
+  );
   const getHydrationFlagValue = useCallback(
     () => getDecidedHydrationFlags()[key],
     [key]
@@ -46,6 +61,6 @@ export const useFlag = <Key extends FlagKey>(key: Key): FlagValueOf<Key> => {
  */
 export const useFlags = (): FlagRegistryValues =>
   useFlagSnapshot(
-    getFlagValues,
+    useVisitorFlagValues(),
     getDecidedHydrationFlags
   ) as FlagRegistryValues;

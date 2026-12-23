@@ -9,6 +9,11 @@ import type {
   FlagValueOf,
 } from '@intlayer/types/module_augmentation';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
+import { getIntlayerClient } from '../client/installIntlayer';
+
+/** Values served to the visitor of the page, the client locale included. */
+const getVisitorFlagValues = (): FlagRegistryValues =>
+  getVisitorFlags({ locale: getIntlayerClient().locale as string });
 
 /**
  * Reactive controller reading `getSnapshot()`: updates the host when the
@@ -19,7 +24,7 @@ class FlagSnapshotController<Snapshot> implements ReactiveController {
   private readonly host: ReactiveControllerHost;
   private readonly getSnapshot: () => Snapshot;
   private readonly getHydrationSnapshot: () => Snapshot;
-  private unsubscribe: (() => void) | undefined;
+  private unsubscribers: (() => void)[] = [];
   private lastSnapshot: Snapshot;
   private hasUpdated = false;
 
@@ -50,7 +55,11 @@ class FlagSnapshotController<Snapshot> implements ReactiveController {
   };
 
   hostConnected(): void {
-    this.unsubscribe = getFlagStore().subscribe(this.updateOnChange);
+    this.unsubscribers = [
+      getFlagStore().subscribe(this.updateOnChange),
+      // A rule may target the locale
+      getIntlayerClient().subscribe(this.updateOnChange),
+    ];
     // A change may have landed while the host was disconnected
     if (this.hasUpdated) this.updateOnChange();
   }
@@ -65,8 +74,8 @@ class FlagSnapshotController<Snapshot> implements ReactiveController {
   }
 
   hostDisconnected(): void {
-    this.unsubscribe?.();
-    this.unsubscribe = undefined;
+    for (const unsubscribe of this.unsubscribers) unsubscribe();
+    this.unsubscribers = [];
   }
 }
 
@@ -77,7 +86,7 @@ export class FlagController<Key extends FlagKey> extends FlagSnapshotController<
   constructor(host: ReactiveControllerHost, key: Key) {
     super(
       host,
-      () => getVisitorFlags()[key] as FlagValueOf<Key>,
+      () => getVisitorFlagValues()[key] as FlagValueOf<Key>,
       () => getDecidedHydrationFlags()[key] as FlagValueOf<Key>
     );
   }
@@ -91,7 +100,7 @@ export class FlagController<Key extends FlagKey> extends FlagSnapshotController<
 /** Values of every feature flag, updating its host when any flag changes. */
 export class FlagsController extends FlagSnapshotController<FlagRegistryValues> {
   constructor(host: ReactiveControllerHost) {
-    super(host, () => getVisitorFlags(), getDecidedHydrationFlags);
+    super(host, getVisitorFlagValues, getDecidedHydrationFlags);
   }
 
   /** Current values, by key. */

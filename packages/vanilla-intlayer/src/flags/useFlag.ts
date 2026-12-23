@@ -4,6 +4,11 @@ import type {
   FlagRegistryValues,
   FlagValueOf,
 } from '@intlayer/types/module_augmentation';
+import { getIntlayerClient } from '../client/installIntlayer';
+
+/** Values served to the visitor of the page, the client locale included. */
+const getVisitorFlagValues = (): FlagRegistryValues =>
+  getVisitorFlags({ locale: getIntlayerClient().locale as string });
 
 /** Current value of a flag, with change notifications. */
 export type UseFlagResult<Value> = {
@@ -31,14 +36,23 @@ const createFlagSnapshot = <Snapshot>(
   subscribe: (callback) => {
     let lastSnapshot = getSnapshot();
 
-    return getFlagStore().subscribe(() => {
+    const notifyOnChange = () => {
       const snapshot = getSnapshot();
 
       if (Object.is(snapshot, lastSnapshot)) return;
 
       lastSnapshot = snapshot;
       callback(snapshot);
-    });
+    };
+
+    const unsubscribeFlags = getFlagStore().subscribe(notifyOnChange);
+    // A rule may target the locale
+    const unsubscribeLocale = getIntlayerClient().subscribe(notifyOnChange);
+
+    return () => {
+      unsubscribeFlags();
+      unsubscribeLocale();
+    };
   },
 });
 
@@ -62,7 +76,7 @@ const createFlagSnapshot = <Snapshot>(
 export const useFlag = <Key extends FlagKey>(
   key: Key
 ): UseFlagResult<FlagValueOf<Key>> =>
-  createFlagSnapshot(() => getVisitorFlags()[key] as FlagValueOf<Key>);
+  createFlagSnapshot(() => getVisitorFlagValues()[key] as FlagValueOf<Key>);
 
 /**
  * Values of every feature flag, by key, and a `subscribe` function to react
@@ -75,4 +89,4 @@ export const useFlag = <Key extends FlagKey>(
  * ```
  */
 export const useFlags = (): UseFlagResult<FlagRegistryValues> =>
-  createFlagSnapshot(() => getVisitorFlags() as FlagRegistryValues);
+  createFlagSnapshot(getVisitorFlagValues);

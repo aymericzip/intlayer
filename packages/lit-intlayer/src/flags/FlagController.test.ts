@@ -13,7 +13,15 @@ const hydrationFlagsReference = vi.hoisted(() => ({
 
 // The real configuration needs esbuild, which jsdom breaks: the store runs on
 // its own values
-vi.mock('@intlayer/config/built', () => ({ editor: {} }));
+vi.mock('@intlayer/config/built', () => ({
+  analytics: {},
+  auth: {},
+  dictionary: {},
+  editor: {},
+  internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
+  routing: { storage: { cookies: [], localStorage: [], headers: [] } },
+  studio: {},
+}));
 vi.mock('@intlayer/entry/flags', () => ({ getFlags: () => ({}) }));
 
 vi.mock('@intlayer/core/flags', async (importOriginal) => {
@@ -23,8 +31,11 @@ vi.mock('@intlayer/core/flags', async (importOriginal) => {
   return {
     ...flagModule,
     getFlagStore: () => flagStoreReference.current,
-    // Without rules, the values served are those of the store
-    getVisitorFlags: () => flagStoreReference.current?.getValues(),
+    // A rule serves French visitors, else the values are those of the store
+    getVisitorFlags: (context?: { locale?: string }) =>
+      context?.locale === 'fr'
+        ? { layout: 'french' }
+        : flagStoreReference.current?.getValues(),
     getHydrationFlags: () => hydrationFlagsReference.current,
     getDecidedHydrationFlags: () => hydrationFlagsReference.current,
   };
@@ -44,6 +55,7 @@ const createLayoutStore = async (): Promise<FlagStore> => {
   });
 };
 
+import { getIntlayerClient } from '../client/installIntlayer';
 import { useFlag } from './FlagController';
 
 /** Host recording its controllers and update requests. */
@@ -107,5 +119,24 @@ describe('useFlag (Lit)', () => {
     expect(host.requestUpdate).toHaveBeenCalledOnce();
 
     layout.hostDisconnected();
+  });
+
+  it('decides for the locale of the client, and again when it changes', async () => {
+    const { host } = createHost();
+    const layout = useFlag(host, 'layout');
+
+    getIntlayerClient().setLocale('en');
+    layout.hostConnected();
+    layout.hostUpdated();
+    await Promise.resolve();
+    expect(layout.value).toBe('grid');
+
+    getIntlayerClient().setLocale('fr');
+    expect(layout.value).toBe('french' as never);
+    expect(host.requestUpdate).toHaveBeenCalledOnce();
+
+    layout.hostDisconnected();
+    getIntlayerClient().setLocale('en');
+    expect(host.requestUpdate).toHaveBeenCalledOnce();
   });
 });

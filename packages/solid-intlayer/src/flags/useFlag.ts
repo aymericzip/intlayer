@@ -25,7 +25,7 @@ export const useFlag = <Key extends FlagKey>(
   key: Key
 ): Accessor<FlagValueOf<Key>> =>
   useFlagSnapshot(
-    () => getVisitorFlags()[key] as FlagValueOf<Key>,
+    (locale) => getVisitorFlags({ locale })[key] as FlagValueOf<Key>,
     () => getDecidedHydrationFlags()[key] as FlagValueOf<Key>
   );
 
@@ -40,6 +40,6 @@ export const useFlag = <Key extends FlagKey>(
  */
 export const useFlags = (): Accessor<FlagRegistryValues> =>
   useFlagSnapshot(
-    () => getVisitorFlags() as FlagRegistryValues,
+    (locale) => getVisitorFlags({ locale }) as FlagRegistryValues,
     getDecidedHydrationFlags
   );
