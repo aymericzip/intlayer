@@ -6,6 +6,7 @@ import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import {
+  getLastUpdateByKey,
   getSyncCommitMessage,
   shouldPullHybridDictionary,
 } from './cmsSyncPolicy';
@@ -78,6 +79,7 @@ export const syncHybridDictionaries = async ({
 
   const { data: remoteUpdateTimestamps } =
     await intlayerAPI.dictionary.getDictionariesUpdateTimestamp();
+  const lastUpdateByKey = getLastUpdateByKey(remoteUpdateTimestamps);
   const unmergedDictionaries: Record<string, Dictionary[] | undefined> =
     getUnmergedDictionaries(configuration);
 
@@ -85,7 +87,7 @@ export const syncHybridDictionaries = async ({
   const modifiedDictionaryKeys: string[] = [];
 
   for (const dictionaryKey of dictionaryKeys) {
-    const remoteUpdatedAt = remoteUpdateTimestamps?.[dictionaryKey]?.updatedAt;
+    const remoteUpdatedAt = lastUpdateByKey.get(dictionaryKey);
     const localFilePath = getLocalFilePath(unmergedDictionaries[dictionaryKey]);
 
     if (!localFilePath) {

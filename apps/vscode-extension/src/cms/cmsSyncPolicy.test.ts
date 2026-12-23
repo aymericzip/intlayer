@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import {
+  getChangedDictionaryKeys,
+  getLastUpdateByKey,
   getSyncCommitMessage,
   resolveTargetEnvironment,
   SYNC_COMMIT_SUBJECT,
@@ -86,5 +88,40 @@ describe('getSyncCommitMessage', () => {
 
   it('keeps the subject within the commitlint header limit', () => {
     expect(SYNC_COMMIT_SUBJECT.length).toBeLessThanOrEqual(100);
+  });
+});
+
+describe('CMS update times', () => {
+  it('keeps the last update of the dictionaries sharing a key', () => {
+    expect(
+      getLastUpdateByKey({
+        'id-1': { key: 'hero', updatedAt: 1 },
+        'id-2': { key: 'hero', updatedAt: 3 },
+        'id-3': { key: 'home', updatedAt: 2 },
+      })
+    ).toEqual(
+      new Map([
+        ['hero', 3],
+        ['home', 2],
+      ])
+    );
+    expect(getLastUpdateByKey(null).size).toBe(0);
+  });
+
+  it('lists the keys added or edited since the last read', () => {
+    expect(
+      getChangedDictionaryKeys(
+        new Map([
+          ['same', 1],
+          ['edited', 1],
+          ['deleted', 1],
+        ]),
+        new Map([
+          ['same', 1],
+          ['edited', 2],
+          ['added', 1],
+        ])
+      )
+    ).toEqual(['edited', 'added']);
   });
 });

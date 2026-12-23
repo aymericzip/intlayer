@@ -23,6 +23,8 @@ import { findAllProjectRoots } from '../utils/findProjectRoot';
 import { getConfigurationOptions } from '../utils/getConfiguration';
 import { prefix } from '../utils/logFunctions';
 import {
+  getChangedDictionaryKeys,
+  getLastUpdateByKey,
   resolveTargetEnvironment,
   shouldPullDictionary,
 } from './cmsSyncPolicy';
@@ -224,14 +226,42 @@ const startProjectSync = async (
   eventListener.onDictionaryAdded = onRemoteDictionaryChange;
   eventListener.onDictionaryChange = onRemoteDictionaryChange;
 
+  const fetchLastUpdateByKey = async (): Promise<Map<string, number>> =>
+    getLastUpdateByKey(
+      (await intlayerAPI.dictionary.getDictionariesUpdateTimestamp()).data
+    );
+
+  /** Update times at the last full read, unset until the initial pull. */
+  let knownUpdateByKey: Map<string, number> | undefined;
+
+  // Changes made while disconnected were not received. Only those are pulled:
+  // the other files may hold local edits
+  eventListener.onConnectionOpen = async () => {
+    if (!knownUpdateByKey) return;
+
+    try {
+      const lastUpdateByKey = await fetchLastUpdateByKey();
+      const changedKeys = getChangedDictionaryKeys(
+        knownUpdateByKey,
+        lastUpdateByKey
+      );
+
+      knownUpdateByKey = lastUpdateByKey;
+      await enqueuePull(changedKeys);
+    } catch (error) {
+      window.showWarningMessage(
+        `${prefix}Studio dictionaries sync failed: ${extractErrorMessage(error)}`
+      );
+    }
+  };
+
   // Before the initial pull, so no change made in between is missed
   await eventListener.initialize();
 
   try {
-    const { data: remoteDictionaryKeys } =
-      await intlayerAPI.dictionary.getDictionariesKeys();
+    knownUpdateByKey = await fetchLastUpdateByKey();
 
-    await enqueuePull(remoteDictionaryKeys ?? []);
+    await enqueuePull([...knownUpdateByKey.keys()]);
   } catch (error) {
     eventListener.cleanup();
     throw error;

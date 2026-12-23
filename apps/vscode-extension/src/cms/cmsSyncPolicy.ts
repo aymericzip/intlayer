@@ -59,6 +59,48 @@ export const shouldPullHybridDictionary = (
   remoteUpdatedAt !== undefined &&
   (lastCommitTime === undefined || remoteUpdatedAt > lastCommitTime);
 
+/** Update time of the CMS dictionaries, by id. */
+type RemoteUpdateTimestamps = Record<
+  string,
+  { key: string; updatedAt: number }
+>;
+
+/**
+ * Last CMS update (ms) of each key: several dictionaries can share one.
+ *
+ * @param remoteUpdateTimestamps - Update times by dictionary id.
+ */
+export const getLastUpdateByKey = (
+  remoteUpdateTimestamps: RemoteUpdateTimestamps | null | undefined
+): Map<string, number> => {
+  const lastUpdateByKey = new Map<string, number>();
+
+  for (const { key, updatedAt } of Object.values(
+    remoteUpdateTimestamps ?? {}
+  )) {
+    lastUpdateByKey.set(
+      key,
+      Math.max(updatedAt, lastUpdateByKey.get(key) ?? updatedAt)
+    );
+  }
+
+  return lastUpdateByKey;
+};
+
+/**
+ * Keys added or edited in the CMS between two reads of the update times.
+ *
+ * @param previousUpdateByKey - Update times read before.
+ * @param lastUpdateByKey - Update times read now.
+ */
+export const getChangedDictionaryKeys = (
+  previousUpdateByKey: Map<string, number>,
+  lastUpdateByKey: Map<string, number>
+): string[] =>
+  [...lastUpdateByKey]
+    .filter(([key, updatedAt]) => previousUpdateByKey.get(key) !== updatedAt)
+    .map(([key]) => key);
+
 /** Commit message listing the synced dictionary keys in its body. */
 export const getSyncCommitMessage = (dictionaryKeys: string[]): string =>
   [
