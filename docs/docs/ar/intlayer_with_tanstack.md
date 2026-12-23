@@ -18,7 +18,7 @@ slugs:
   - environment
   - tanstack-start
 applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-template
-applicationShowcase: https://intlayer-tanstack-start-template.vercel.app
+applicationShowcase: https://tanstack-start.intlayer.org
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
@@ -147,7 +147,7 @@ author: aymericzip
   <Tab label="تجربة" value="demo">
 
 <iframe
-  src="https://intlayer-tanstack-start-template.vercel.app"
+  src="https://tanstack-start.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="تجربة - intlayer-tanstack-start-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

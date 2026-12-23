@@ -61,7 +61,7 @@ author: aymericzip
 <Tab label="데모" value="demo">
 
 <iframe
-  src="https://intlayer-solid-start-template.vercel.app"
+  src="https://solid-start.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Intlayer Solid Start 템플릿 데모"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

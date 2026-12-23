@@ -17,7 +17,7 @@ slugs:
   - environment
   - vite-and-react
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-react-template
-applicationShowcase: https://intlayer-vite-react-template.vercel.app
+applicationShowcase: https://vite-react.intlayer.org
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
   - version: 10.0.0
@@ -117,7 +117,7 @@ Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://g
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-vite-react-template.vercel.app"
+  src="https://vite-react.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-vite-react-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

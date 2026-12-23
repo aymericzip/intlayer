@@ -16,7 +16,7 @@ slugs:
   - environment
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
-applicationShowcase: https://intlayer-vite-solid.vercel.app
+applicationShowcase: https://vite-solid.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-19
@@ -64,7 +64,7 @@ author: aymericzip
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-vite-solid.vercel.app"
+  src="https://vite-solid.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo Intlayer Vite + Solid Template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

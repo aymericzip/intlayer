@@ -19,7 +19,7 @@ slugs:
   - vite-and-react
   - react-router-v7
 applicationTemplate: https://github.com/aymericzip/intlayer-react-router-v7-template
-applicationShowcase: https://intlayer-react-router-v7.vercel.app
+applicationShowcase: https://react-router-v7.intlayer.org
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
   - version: 10.0.0
@@ -140,7 +140,7 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
   <Tab label="演示 (基于配置)" value="demo">
 
 <iframe
-  src="https://intlayer-react-router-v7.vercel.app"
+  src="https://react-router-v7.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="演示 Intlayer React Router v7 Template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

@@ -18,7 +18,7 @@ slugs:
   - environment
   - remix-3
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
-applicationShowcase: https://intlayer-remix-3-template.vercel.app
+applicationShowcase: https://remix-3.intlayer.org
 history:
   - version: 9.12.0
     date: 2026-12-12
@@ -104,7 +104,7 @@ Intlayer는 콘텐츠 선언(`.content.ts`)을 라우트 로직과 같은 위치
   <Tab label="데모" value="demo">
 
 <iframe
-  src="https://intlayer-remix-3-template.vercel.app"
+  src="https://remix-3.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo Intlayer Remix 3 템플릿"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

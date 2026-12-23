@@ -16,7 +16,7 @@ slugs:
   - environment
   - nextjs
 applicationTemplate: https://github.com/aymericzip/intlayer-next-16-template
-applicationShowcase: https://intlayer-next-16-template.vercel.app
+applicationShowcase: https://next-16.intlayer.org
 youtubeVideo: https://www.youtube.com/watch?v=e_PPG7PTqGU
 history:
   - version: 10.0.0
@@ -76,7 +76,7 @@ author: aymericzip
   <Tab label="Démo (chemins de locale)" value="demo">
 
 <iframe
-  src="https://intlayer-next-16-template.vercel.app"
+  src="https://next-16.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Démo Intlayer Next.js 16 Template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

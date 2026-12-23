@@ -17,7 +17,7 @@ slugs:
   - nextjs
   - 14
 applicationTemplate: https://github.com/aymericzip/intlayer-next-14-template
-applicationShowcase: https://intlayer-next-14-template.vercel.app
+applicationShowcase: https://next-14.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-19
@@ -119,7 +119,7 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
   <Tab label="演示" value="demo">
 
 <iframe
-  src="https://intlayer-next-14-template.vercel.app"
+  src="https://next-14.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-next-14-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

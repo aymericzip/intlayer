@@ -121,7 +121,7 @@ Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barın
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-next-14-template.vercel.app"
+  src="https://next-14.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-next-14-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

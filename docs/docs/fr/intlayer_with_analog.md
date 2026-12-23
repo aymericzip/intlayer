@@ -16,7 +16,7 @@ slugs:
   - environment
   - analog
 applicationTemplate: https://github.com/aymericzip/intlayer-analog-template
-applicationShowcase: https://intlayer-analog-template.vercel.app
+applicationShowcase: https://analog.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-19
@@ -47,7 +47,7 @@ author: aymericzip
   <Tab label="Démo" value="demo">
 
 <iframe
-  src="https://intlayer-analog-template.vercel.app"
+  src="https://analog.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Démo - intlayer-analog-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

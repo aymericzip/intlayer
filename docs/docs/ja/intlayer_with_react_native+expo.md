@@ -16,7 +16,7 @@ slugs:
   - environment
   - react-native-and-expo
 applicationTemplate: https://github.com/aymericzip/intlayer-react-native-template
-applicationShowcase: https://intlayer-react-native.vercel.app
+applicationShowcase: https://react-native.intlayer.org
 history:
   - version: 9.12.0
     date: 2026-12-12
@@ -53,7 +53,7 @@ author: aymericzip
   <Tab label="デモ" value="demo">
 
 <iframe
-  src="https://intlayer-react-native.vercel.app"
+  src="https://react-native.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="デモ - intlayer-react-native-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

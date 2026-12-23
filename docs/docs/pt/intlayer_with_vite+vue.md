@@ -116,7 +116,7 @@ Mais do que apenas uma solução i18n, o Intlayer fornece um **[editor visual] a
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-vite-vue-template.vercel.app"
+  src="https://vite-vue.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-vite-vue-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

@@ -17,7 +17,7 @@ slugs:
   - environment
   - vanilla
 applicationTemplate: https://github.com/aymericzip/intlayer-vanilla-template
-applicationShowcase: https://intlayer-vanilla-template.vercel.app
+applicationShowcase: https://vanilla.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-19
@@ -48,7 +48,7 @@ author: aymericzip
   <Tab label="Демо" value="demo">
 
 <iframe
-  src="https://intlayer-vanilla-template.vercel.app"
+  src="https://vanilla.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Демо - intlayer-vanilla-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

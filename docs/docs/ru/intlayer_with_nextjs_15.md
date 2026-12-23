@@ -17,7 +17,7 @@ slugs:
   - nextjs
   - 15
 applicationTemplate: https://github.com/aymericzip/intlayer-next-15-template
-applicationShowcase: https://next-15-intlayer-template-xt83.vercel.app
+applicationShowcase: https://next-15.intlayer.org
 youtubeVideo: https://www.youtube.com/watch?v=e_PPG7PTqGU
 history:
   - version: 10.0.0
@@ -125,7 +125,7 @@ Intlayer это больше, чем просто решение i18n. Он пр
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://next-15-intlayer-template-xt83.vercel.app"
+  src="https://next-15.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-next-15-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

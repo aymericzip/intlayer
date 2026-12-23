@@ -138,7 +138,7 @@ Mais do que apenas uma solução i18n, o Intlayer fornece um **[editor visual] a
   <Tab label="Demo (baseado em configuração)" value="demo">
 
 <iframe
-  src="https://intlayer-react-router-v7.vercel.app"
+  src="https://react-router-v7.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo Intlayer React Router v7 Template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

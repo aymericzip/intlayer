@@ -16,7 +16,7 @@ slugs:
   - environment
   - vite-and-vue
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
-applicationShowcase: https://intlayer-vite-vue-template.vercel.app
+applicationShowcase: https://vite-vue.intlayer.org
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
   - version: 10.0.0
@@ -119,7 +119,7 @@ Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh s
   <Tab label="Bản demo" value="demo">
 
 <iframe
-  src="https://intlayer-vite-vue-template.vercel.app"
+  src="https://vite-vue.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Bản demo - intlayer-vite-vue-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

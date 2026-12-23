@@ -19,7 +19,7 @@ slugs:
   - blog
   - transform-existing-react-app-into-multilingual-app
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-react-template
-applicationShowcase: https://intlayer-vite-react-template.vercel.app
+applicationShowcase: https://vite-react.intlayer.org
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
   - version: 8.9.0

@@ -17,7 +17,7 @@ slugs:
   - environment
   - astro
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
-applicationShowcase: https://intlayer-astro-template.vercel.app
+applicationShowcase: https://astro.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-19
@@ -57,7 +57,7 @@ author: aymericzip
   <Tab label="デモ" value="demo">
 
 <iframe
-  src="https://intlayer-astro-template.vercel.app"
+  src="https://astro.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="デモ - intlayer-astro-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

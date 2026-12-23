@@ -16,7 +16,7 @@ slugs:
   - environment
   - nuxt-and-vue
 applicationTemplate: https://github.com/aymericzip/intlayer-nuxt-4-template
-applicationShowcase: https://intlayer-nuxt-4-template.vercel.app
+applicationShowcase: https://nuxt-4.intlayer.org
 youtubeVideo: https://www.youtube.com/watch?v=nhUcUAVQ6eQ
 history:
   - version: 10.0.0
@@ -116,7 +116,7 @@ Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](h
   <Tab label="Démo" value="demo">
 
 <iframe
-  src="https://intlayer-nuxt-4-template.vercel.app"
+  src="https://nuxt-4.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Démo - intlayer-nuxt-4-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

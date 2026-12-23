@@ -17,7 +17,7 @@ slugs:
   - environment
   - vite-and-lit
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-lit-template
-applicationShowcase: https://intlayer-vite-lit-template.vercel.app
+applicationShowcase: https://vite-lit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
@@ -54,7 +54,7 @@ author: aymericzip
   <Tab label="Démo" value="demo">
 
 <iframe
-  src="https://intlayer-vite-lit-template.vercel.app"
+  src="https://vite-lit.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Démo - intlayer-vite-lit-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

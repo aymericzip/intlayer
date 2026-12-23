@@ -16,7 +16,7 @@ slugs:
   - angular
   - 19
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-19-template
-applicationShowcase: https://intlayer-angular-19-template.vercel.app
+applicationShowcase: https://angular-19.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-19
@@ -113,7 +113,7 @@ Más que una simple solución i18n, Intlayer proporciona un **[editor visual] au
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-angular-19-template.vercel.app"
+  src="https://angular-19.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-angular-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

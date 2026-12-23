@@ -15,7 +15,7 @@ slugs:
   - environment
   - angular
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
-applicationShowcase: https://intlayer-angular-22-template.vercel.app/
+applicationShowcase: https://angular-22.intlayer.org/
 history:
   - version: 9.12.0
     date: 2026-12-11
@@ -72,7 +72,7 @@ Intlayer کے ساتھ، آپ کر سکتے ہیں:
   <Tab label="ڈیمو" value="demo">
 
 <iframe
-  src="https://intlayer-angular-22-template.vercel.app/"
+  src="https://angular-22.intlayer.org/"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo - intlayer-angular-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

@@ -18,7 +18,7 @@ slugs:
   - environment
   - vite-and-vanilla
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
-applicationShowcase: https://intlayer-vite-vanilla.vercel.app
+applicationShowcase: https://vite-vanilla.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
@@ -55,7 +55,7 @@ author: aymericzip
   <Tab label="Bản demo" value="demo">
 
 <iframe
-  src="https://intlayer-vite-vanilla.vercel.app"
+  src="https://vite-vanilla.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Bản demo - intlayer-vite-vanilla-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

@@ -19,7 +19,7 @@ slugs:
   - environment
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
-applicationShowcase: https://intlayer-solid-start-template.vercel.app
+applicationShowcase: https://solid-start.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-19
@@ -62,7 +62,7 @@ author: aymericzip
   <Tab label="Demo" value="demo">
 
 <iframe
-  src="https://intlayer-solid-start-template.vercel.app"
+  src="https://solid-start.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Demo Intlayer Solid Start Template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

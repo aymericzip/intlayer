@@ -16,7 +16,7 @@ slugs:
   - environment
   - sveltekit
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
-applicationShowcase: https://intlayer-sveltekit-template.vercel.app
+applicationShowcase: https://sveltekit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
@@ -59,7 +59,7 @@ author: aymericzip
   <Tab label="Démo" value="demo">
 
 <iframe
-  src="https://intlayer-sveltekit-template.vercel.app"
+  src="https://sveltekit.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Démo - intlayer-sveltekit-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"

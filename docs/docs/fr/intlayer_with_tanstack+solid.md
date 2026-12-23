@@ -20,7 +20,7 @@ slugs:
   - tanstack-start
   - solid
 applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid-template
-applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
+applicationShowcase: https://tanstack-start-solid.intlayer.org
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
@@ -137,7 +137,7 @@ Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](h
   <Tab label="Démo" value="demo">
 
 <iframe
-  src="https://intlayer-tanstack-start-solid.vercel.app"
+  src="https://tanstack-start-solid.intlayer.org"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
   title="Démo - intlayer-tanstack-start-solid-template"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
