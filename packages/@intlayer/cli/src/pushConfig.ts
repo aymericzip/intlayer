@@ -34,7 +34,10 @@ export const pushConfig = async (options?: PushOptions) => {
 
   const hasCMSAuth = await checkCMSAuth(config, false);
 
-  if (!hasCMSAuth) return;
+  if (!hasCMSAuth) {
+    process.exitCode = 1;
+    return;
+  }
 
   const intlayerAPI = await getAuthenticatedAPI(config);
 

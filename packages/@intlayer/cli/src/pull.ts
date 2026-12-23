@@ -119,7 +119,10 @@ export const pull = async (
 
     const hasCMSAuth = await checkCMSAuth(config);
 
-    if (!hasCMSAuth) return [];
+    if (!hasCMSAuth) {
+      process.exitCode = 1;
+      return [];
+    }
 
     const intlayerAPI = await getAuthenticatedAPI(config);
 
@@ -368,6 +371,7 @@ export const pull = async (
     // Output any error messages
     for (const statusObj of dictionariesStatuses) {
       if (statusObj.errorMessage) {
+        process.exitCode = 1;
         appLogger(statusObj.errorMessage, {
           level: 'error',
         });
@@ -380,6 +384,7 @@ export const pull = async (
       filePath,
     }));
   } catch (error) {
+    process.exitCode = 1;
     appLogger(error, {
       level: 'error',
     });

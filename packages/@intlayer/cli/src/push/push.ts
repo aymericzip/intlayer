@@ -76,9 +76,22 @@ export const push = async (options?: PushOptions): Promise<void> => {
   }
 
   try {
+    const deleteOption = options?.deleteLocaleDictionary;
+    const keepOption = options?.keepLocaleDictionary;
+
+    // Checked before anything is sent to the CMS
+    if (deleteOption && keepOption) {
+      throw new Error(
+        'Cannot specify both --deleteLocaleDictionary and --keepLocaleDictionary options.'
+      );
+    }
+
     const hasCMSAuth = await checkCMSAuth(config);
 
-    if (!hasCMSAuth) return;
+    if (!hasCMSAuth) {
+      process.exitCode = 1;
+      return;
+    }
 
     const intlayerAPI = await getAuthenticatedAPI(config);
 
@@ -289,20 +302,11 @@ export const push = async (options?: PushOptions): Promise<void> => {
     // Output any error messages
     for (const statusObj of dictionariesStatuses) {
       if (statusObj.errorMessage) {
+        process.exitCode = 1;
         appLogger(statusObj.errorMessage, {
           level: 'error',
         });
       }
-    }
-
-    // Handle delete or keep options
-    const deleteOption = options?.deleteLocaleDictionary;
-    const keepOption = options?.keepLocaleDictionary;
-
-    if (deleteOption && keepOption) {
-      throw new Error(
-        'Cannot specify both --deleteLocaleDictionary and --keepLocaleDictionary options.'
-      );
     }
 
     if (keepOption) return;
@@ -336,6 +340,7 @@ export const push = async (options?: PushOptions): Promise<void> => {
 
     await deleteLocalDictionaries(remoteDictionaries, config);
   } catch (error) {
+    process.exitCode = 1;
     appLogger(error, {
       level: 'error',
     });

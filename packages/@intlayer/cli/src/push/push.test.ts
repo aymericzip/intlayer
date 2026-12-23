@@ -68,6 +68,7 @@ describe('push local declarations', () => {
   });
 
   afterEach(async () => {
+    process.exitCode = 0;
     await rm(baseDir, { recursive: true, force: true });
   });
 
@@ -80,6 +81,7 @@ describe('push local declarations', () => {
   it('pushes the default hybrid once and ignores its CMS copy', async () => {
     await push(options());
 
+    expect(process.exitCode).not.toBe(1);
     expect(pushDictionaries).toHaveBeenCalledExactlyOnceWith([
       expect.objectContaining({ key: 'home', location: 'hybrid' }),
     ]);
@@ -164,10 +166,23 @@ describe('push local declarations', () => {
     );
   });
 
+  it('sends nothing when asked to both delete and keep the files', async () => {
+    await push({
+      ...options(),
+      deleteLocaleDictionary: true,
+      keepLocaleDictionary: true,
+    });
+
+    expect(process.exitCode).toBe(1);
+    expect(pushDictionaries).not.toHaveBeenCalled();
+  });
+
   it('keeps a remote declaration if its push fails', async () => {
     await writeRemoteDeclaration();
     pushDictionaries.mockRejectedValueOnce(new Error('Push failed'));
     await push({ ...options(), dictionaries: ['about'] });
+
+    expect(process.exitCode).toBe(1);
 
     expect(pushDictionaries).toHaveBeenCalledOnce();
     expect(confirm).not.toHaveBeenCalled();

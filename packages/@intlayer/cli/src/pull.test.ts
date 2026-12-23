@@ -100,10 +100,21 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  process.exitCode = 0;
   rmSync(baseDir, { recursive: true, force: true });
 });
 
 describe('pull', () => {
+  it('fails the process when a dictionary cannot be fetched', async () => {
+    state.localDictionaries = { hero: [createLocal('messages/en.json', 'en')] };
+    state.distantDictionary = undefined;
+
+    expect(await pull()).toEqual([
+      expect.objectContaining({ dictionaryKey: 'hero', status: 'error' }),
+    ]);
+    expect(process.exitCode).toBe(1);
+  });
+
   it('writes the CMS content to each message file, in its format', async () => {
     write('messages/en.json', { hero: { title: 'Hi' }, nav: { home: 'Home' } });
     write('messages/fr.json', { hero: { title: 'Salut' } });
