@@ -39,6 +39,7 @@ type DiscussionStore = {
 export const DashboardChatBot: FC = () => {
   const {
     firstMessage: firstMessageContent,
+    firstMessageWithName,
     openAiAssistant,
     aiAssistant,
     changeApproved,
@@ -58,9 +59,13 @@ export const DashboardChatBot: FC = () => {
   const navigate = useLocalizedNavigate();
   const queryClient = useQueryClient();
 
+  const firstName = session?.user?.name?.trim().split(/\s+/)[0];
+
   const firstMessage: ChatCompletionRequestMessage = {
     role: 'system',
-    content: firstMessageContent.value,
+    content: firstName
+      ? firstMessageWithName({ name: firstName }).value
+      : firstMessageContent.value,
   };
 
   // One discussion per account: several can sign in on the same browser

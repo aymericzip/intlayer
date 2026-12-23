@@ -8,10 +8,14 @@ import { DashboardChatBot } from './index';
 
 const sendChat = vi.fn();
 let userId = 'ada';
+let userName: string | undefined;
 
 vi.mock('react-intlayer', () => ({
   useIntlayer: () => ({
     firstMessage: { value: 'Hello' },
+    firstMessageWithName: ({ name }: { name: string }) => ({
+      value: `Hello ${name}`,
+    }),
     openAiAssistant: { value: 'Open' },
     aiAssistant: 'Assistant',
     approvalTitle: 'Review',
@@ -24,7 +28,7 @@ vi.mock('react-intlayer', () => ({
 
 vi.mock('@intlayer/design-system/api', () => ({
   useChat: () => ({ mutate: sendChat, isPending: false }),
-  useSession: () => ({ session: { user: { id: userId } } }),
+  useSession: () => ({ session: { user: { id: userId, name: userName } } }),
 }));
 
 vi.mock('@intlayer/design-system/button', () => ({
@@ -126,6 +130,7 @@ const requestChange = () => {
 
 beforeEach(() => {
   userId = 'ada';
+  userName = undefined;
   sendChat.mockReset();
 });
 
@@ -171,4 +176,12 @@ it('keeps the discussion of each account apart', () => {
   userId = 'linus';
   renderChat();
   expect(screen.getByTestId('messages').textContent).toBe('Hello');
+});
+
+it('greets the user by first name', () => {
+  userId = 'paul';
+  userName = 'Paul Martin';
+  renderChat();
+
+  expect(screen.getByTestId('messages').textContent).toBe('Hello Paul');
 });

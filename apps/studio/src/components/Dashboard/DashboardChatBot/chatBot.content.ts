@@ -1,4 +1,4 @@
-import { type Dictionary, t } from 'intlayer';
+import { type Dictionary, insert, t } from 'intlayer';
 
 const chatBotContent = {
   key: 'dashboard-chat-bot',
@@ -46,6 +46,29 @@ const chatBotContent = {
       vi: 'Chào! Tôi có thể giúp gì cho dự án Intlayer của bạn?',
       zh: '嘿！我能为您提供什么关于 Intlayer 项目的帮助吗？',
     }),
+    firstMessageWithName: insert(
+      t({
+        en: 'Hey {{name}}! How can I help you with your Intlayer project?',
+        ar: 'مرحباً {{name}}! كيف يمكنني مساعدتك في مشروع Intlayer الخاص بك؟',
+        de: 'Hallo {{name}}! Wie kann ich Ihnen bei Ihrem Intlayer-Projekt helfen?',
+        'en-GB': 'Hey {{name}}! How can I help you with your Intlayer project?',
+        es: '¡Hola, {{name}}! ¿Cómo puedo ayudarte con tu proyecto Intlayer?',
+        fr: 'Salut {{name}} ! Comment puis-je vous aider avec votre projet Intlayer ?',
+        'he-IL': 'היי {{name}}! איך אוכל לעזור לכם עם פרויקט ה-Intlayer שלכם?',
+        hi: 'नमस्ते {{name}}! मैं आपके Intlayer प्रोजेक्ट में आपकी कैसे मदद कर सकता हूँ?',
+        id: 'Hai {{name}}! Bagaimana saya bisa membantu Anda dengan proyek Intlayer Anda?',
+        it: 'Ehi {{name}}! Come posso aiutarti con il tuo progetto Intlayer?',
+        ja: 'こんにちは、{{name}}さん！Intlayerプロジェクトについて何かお手伝いできることはありますか？',
+        ko: '안녕하세요, {{name}}님! Intlayer 프로젝트에 대해 어떻게 도와드릴까요?',
+        pl: 'Hej {{name}}! Jak mogę Ci pomóc w Twoim projekcie Intlayer?',
+        pt: 'Olá, {{name}}! Como posso ajudar você com o seu projeto Intlayer?',
+        ru: 'Привет, {{name}}! Чем я могу помочь вам с вашим проектом Intlayer?',
+        tr: 'Selam {{name}}! Intlayer projenizde size nasıl yardımcı olabilirim?',
+        uk: 'Привіт, {{name}}! Чим я можу допомогти вам із вашим проектом Intlayer?',
+        vi: 'Chào {{name}}! Tôi có thể giúp gì cho dự án Intlayer của bạn?',
+        zh: '嘿，{{name}}！我能为您提供什么关于 Intlayer 项目的帮助吗？',
+      })
+    ),
 
     openAiAssistant: t({
       en: 'Open AI assistant',
