@@ -5,7 +5,7 @@ import type {
   DictionaryKeys,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import {
   IntlayerClientContext,
   useDictionary as useDictionaryBase,
@@ -53,9 +53,13 @@ export const useDictionary = (<T extends Dictionary>(
   const { locale } = useContext(IntlayerClientContext) ?? {};
   const content = useDictionaryBase(dictionary);
 
-  return createDictionaryTranslator(
-    locale as LocalesValues,
-    content,
-    namespacePrefix
+  return useMemo(
+    () =>
+      createDictionaryTranslator(
+        locale as LocalesValues,
+        content,
+        namespacePrefix
+      ),
+    [locale, content, namespacePrefix]
   );
 }) as UseDictionary;

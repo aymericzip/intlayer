@@ -6,7 +6,7 @@ import type {
   LocalesValues,
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import {
   IntlayerClientContext,
   useDictionaryDynamic as useDictionaryDynamicBase,
@@ -51,9 +51,13 @@ export const useDictionaryDynamic = (<
   const { locale } = useContext(IntlayerClientContext) ?? {};
   const content = useDictionaryDynamicBase<T, K>(dictionaryPromise, key);
 
-  return createDictionaryTranslator(
-    locale as LocalesValues,
-    content,
-    namespacePrefix
+  return useMemo(
+    () =>
+      createDictionaryTranslator(
+        locale as LocalesValues,
+        content,
+        namespacePrefix
+      ),
+    [locale, content, namespacePrefix]
   );
 }) as UseDictionaryDynamic;

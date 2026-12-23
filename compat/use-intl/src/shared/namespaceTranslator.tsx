@@ -4,7 +4,7 @@ import {
   navigatePath,
   parseTaggedMessage,
   shieldTagMarkup,
-  resolveMessageNodeToString,
+  resolveMessageNode,
   type TaggedMessageToken,
 } from '@intlayer/core/messageFormat';
 import { getDictionaries } from '@intlayer/entry';
@@ -12,7 +12,7 @@ import type {
   DictionaryKeys,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, isValidElement, type ReactNode } from 'react';
 
 export { navigatePath } from '@intlayer/core/messageFormat';
 
@@ -22,16 +22,29 @@ export type RichChunkRenderer = (chunks: ReactNode) => ReactNode;
 /** Chunk renderer used by `t.markup()` — maps tag children to a string. */
 export type MarkupChunkRenderer = (chunks: string) => string;
 
-/** Splits rich values into scalar interpolation values and tag renderers. */
+/**
+ * Splits rich values into scalar interpolation values and tag renderers. A
+ * React element becomes the renderer of a tag written in its place, so that
+ * `{ name: <b>Ada</b> }` fills `{name}` with the element.
+ *
+ * Scalars are shielded: tags come from the message only, values render as text.
+ */
 export const splitRichValues = (
   values: Record<string, unknown> = {}
 ): { scalarValues: MessageValues; renderers: Record<string, unknown> } => {
   const scalarValues: MessageValues = {};
   const renderers: Record<string, unknown> = {};
 
-  for (const [valueKey, value] of Object.entries(values)) {
-    if (typeof value === 'function') renderers[valueKey] = value;
-    else scalarValues[valueKey] = value;
+  for (const [index, [key, value]] of Object.entries(values).entries()) {
+    if (typeof value === 'function') {
+      renderers[key] = value;
+    } else if (isValidElement(value) || Array.isArray(value)) {
+      const tag = `intlayer-value-${index}`;
+      renderers[tag] = () => value;
+      scalarValues[key] = `<${tag}/>`;
+    } else {
+      scalarValues[key] = shieldTagMarkup(value);
+    }
   }
 
   return { scalarValues, renderers };
@@ -204,10 +217,16 @@ const createLookupTranslator = (
     values: MessageValues = {}
   ): string | undefined => {
     const rawValue = lookup(key);
-    if (rawValue === null || rawValue === undefined) return undefined;
+    if (Array.isArray(rawValue)) return undefined;
+
     // Dictionary content was converted to intlayer nodes at build time, so no
     // ICU parser is needed here — which keeps it out of the client bundle.
-    return resolveMessageNodeToString(rawValue, values, locale);
+    const message = resolveMessageNode(rawValue, values, locale);
+
+    // Like use-intl, a group of messages is no message
+    return message === null || typeof message === 'object'
+      ? undefined
+      : message?.toString();
   };
 
   const translate = (key: string, values?: MessageValues): string =>
@@ -226,8 +245,7 @@ const createLookupTranslator = (
      */
     rich: (key: string, values?: Record<string, unknown>): ReactNode => {
       const { scalarValues, renderers } = splitRichValues(values);
-      // Shielded: tags come from the message only, values render as text
-      const message = resolveToString(key, shieldTagMarkup(scalarValues));
+      const message = resolveToString(key, scalarValues);
       if (message === undefined) return missingKeyFallback(key);
       return <>{renderRichTokens(parseTaggedMessage(message), renderers)}</>;
     },
@@ -238,8 +256,7 @@ const createLookupTranslator = (
      */
     markup: (key: string, values?: Record<string, unknown>): string => {
       const { scalarValues, renderers } = splitRichValues(values);
-      // Shielded: value markup stays raw text, never mapped to a renderer
-      const message = resolveToString(key, shieldTagMarkup(scalarValues));
+      const message = resolveToString(key, scalarValues);
       if (message === undefined) return missingKeyFallback(key);
       return renderMarkupTokens(parseTaggedMessage(message), renderers);
     },
