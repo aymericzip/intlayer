@@ -45,18 +45,19 @@ export const ProductsSection: FC = () => {
   return (
     <div
       ref={sectionRef}
-      className="flex min-h-[75vh] w-full items-center justify-center overflow-hidden border-b border-neutral"
+      className="flex min-h-[75vh] w-full items-center justify-center overflow-hidden border-b border-neutral py-12"
     >
-      <Carousel initialIndex={1} className="space-y-10 overflow-visible">
+      <Carousel initialIndex={1} isFaded={false} className="overflow-visible">
         {PRODUCTS.map(({ Component, key }) => (
           <Carousel.Item key={key}>
-            <div className="max-w-2xl rounded-2xl border bg-card p-6 max-sm:min-w-[80vw]">
-              <Component />
-            </div>
+            <Component />
           </Carousel.Item>
         ))}
 
-        <Carousel.Indicators disableKeyboardShortcuts={!isActionEnabled} />
+        <Carousel.Indicators
+          className="-bottom-6"
+          disableKeyboardShortcuts={!isActionEnabled}
+        />
       </Carousel>
     </div>
   );

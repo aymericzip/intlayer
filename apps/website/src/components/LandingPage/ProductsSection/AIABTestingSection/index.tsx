@@ -3,6 +3,7 @@ import { TestTubeIcon } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProductSectionLayout } from '../ProductSectionLayout';
+import { ExperimentVisual } from './ExperimentVisual';
 
 export const AIABTestingSection: FC = () => {
   const { betaTag, title, description, ctaButton } = useIntlayer(
@@ -11,19 +12,16 @@ export const AIABTestingSection: FC = () => {
 
   return (
     <ProductSectionLayout
-      tag={
-        <span className="flex items-center gap-2">
-          <TestTubeIcon className="size-3" />
-          {betaTag}
-        </span>
-      }
+      Icon={TestTubeIcon}
+      name={betaTag}
       title={title}
-      description={<p>{description}</p>}
+      description={description}
       cta={{
         href: Website_ABTesting_Path,
         text: ctaButton.text,
         label: ctaButton.label.value,
       }}
+      visual={<ExperimentVisual />}
     />
   );
 };

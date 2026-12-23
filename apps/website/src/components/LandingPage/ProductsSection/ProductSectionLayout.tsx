@@ -1,68 +1,69 @@
-import { Tag, type TagColor } from '@intlayer/design-system/tag';
-import { ArrowRightIcon } from 'lucide-react';
+import { Container } from '@intlayer/design-system/container';
+import type { LucideIcon } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
-import { Link } from '~/components/Link/Link';
+import {
+  ProductAction,
+  type ProductActionProps,
+} from '~/components/ProductLanding/ProductAction';
 
-export interface ProductSectionLayoutProps {
-  tag: ReactNode;
-  tagColor?: TagColor;
+export type ProductSectionLayoutProps = {
+  Icon: LucideIcon;
+  /** Name of the product, above the title. */
+  name: ReactNode;
   title: ReactNode;
   description: ReactNode;
   cta: {
-    href: string;
+    href: ProductActionProps['to'];
     text: ReactNode;
     label: string;
-    isExternal?: boolean;
   };
-}
+  /** Working sample of the product. */
+  visual: ReactNode;
+};
 
+/**
+ * Card of a product: its text beside a sample of it. The card stays opaque
+ * behind the others, only its content fades.
+ */
 export const ProductSectionLayout: FC<ProductSectionLayoutProps> = ({
-  tag,
-  tagColor = 'text',
+  Icon,
+  name,
   title,
   description,
   cta,
-}) => {
-  return (
-    <div className="flex w-full max-w-xl flex-col items-center py-10 text-center">
-      {/* Tag */}
-      <Tag
-        size="sm"
-        border="with"
-        color={tagColor as any /* shhhtt */}
-        className="mb-6 rounded-full border text-sm font-medium"
+  visual,
+}) => (
+  <Container
+    roundedSize="4xl"
+    transparency="none"
+    border
+    className="w-[min(58rem,88vw)] border-text/10 p-2.5 shadow-lg shadow-black/5"
+  >
+    <div className="grid min-h-178 grid-rows-[auto_1fr] gap-2.5 transition-opacity duration-300 group-data-[distance=1]/slide:opacity-50 group-data-[distance=2]/slide:opacity-25 motion-reduce:transition-none md:min-h-108 md:grid-cols-2 md:grid-rows-1">
+      <div className="flex min-w-0 flex-col items-start gap-4 p-4 md:p-7">
+        <p className="flex items-center gap-2 text-base text-muted-foreground">
+          <Icon aria-hidden className="size-4 shrink-0 stroke-[1.5]" />
+          {name}
+        </p>
+        <h2 className="text-2xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-3xl">
+          {title}
+        </h2>
+        <div className="text-sm leading-relaxed text-muted-foreground md:text-base">
+          {description}
+        </div>
+        <ProductAction to={cta.href} label={cta.label} className="mt-auto">
+          {cta.text}
+        </ProductAction>
+      </div>
+
+      <Container
+        roundedSize="3xl"
+        transparency="none"
+        border
+        className="min-h-60 min-w-0 justify-center overflow-hidden border-text/10 bg-background p-4 md:p-6"
       >
-        {tag}
-      </Tag>
-
-      {/* Main Title */}
-      <h2 className="mb-6 max-w-5xl text-center text-2xl leading-tight font-bold text-foreground">
-        {title}
-      </h2>
-
-      {/* Description */}
-      <div className="mb-10 grow text-start leading-relaxed text-muted-foreground">
-        {description}
-      </div>
-
-      {/* CTA Button */}
-      <div className="flex w-full justify-end">
-        <Link
-          to={cta.href}
-          isExternalLink={cta.isExternal}
-          target={cta.isExternal ? '_blank' : undefined}
-          variant="button"
-          color="text"
-          label={cta.label}
-          roundedSize="full"
-          size="md"
-        >
-          <span className="flex items-center gap-2">
-            {cta.text}
-            <ArrowRightIcon width={20} height={20} />
-          </span>
-        </Link>
-      </div>
+        {visual}
+      </Container>
     </div>
-  );
-};
+  </Container>
+);

@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { Link, type LinkProps } from '~/components/Link/Link';
 import { handleSectionLinkClick } from './scrollToSection';
 
-type ProductActionProps = Omit<
+export type ProductActionProps = Omit<
   LinkProps,
   'variant' | 'color' | 'size' | 'roundedSize'
 > & {
