@@ -9,7 +9,9 @@ import * as projectService from '@services/project.service';
 import { setActiveEnvironment } from '@services/session.service';
 import { assertEnvironmentAllowed } from '@utils/environmentAccess';
 import { type AppError, ErrorHandler } from '@utils/errors';
+import { keepStoredAPIKey } from '@utils/keepStoredAPIKey';
 import {
+  mapEnvironmentToAPI,
   mapProjectToAPI,
   PRODUCTION_ENV_SENTINEL_ID,
 } from '@utils/mapper/project';
@@ -19,6 +21,7 @@ import { assertPermission, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import { Types } from 'mongoose';
+import type { Dictionary } from '@/types/dictionary.types';
 import type { EnvironmentAPI, EnvironmentData } from '@/types/project.types';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -55,6 +58,18 @@ const toDictionaryEnvironmentId = (
   isDefaultEnvironment || environmentId === PRODUCTION_ENV_SENTINEL_ID
     ? null
     : environmentId;
+
+/**
+ * Identity of a dictionary in its environment: collection items, variants and
+ * per-locale dictionaries share their key.
+ */
+const getDictionaryIdentity = ({
+  key,
+  variant,
+  item,
+  locale,
+}: Pick<Dictionary, 'key' | 'variant' | 'item' | 'locale'>): string =>
+  JSON.stringify([key, variant ?? null, item ?? null, locale ?? null]);
 
 // ─── Add ──────────────────────────────────────────────────────────────────────
 
@@ -178,7 +193,10 @@ export const updateEnvironment = async (
 
     if (name) (environment as any).name = name.trim().replace(/\s+/g, '_');
     if (configuration !== undefined)
-      (environment as any).configuration = configuration;
+      (environment as any).configuration = keepStoredAPIKey(
+        configuration,
+        environment.configuration
+      );
 
     await projectDoc.save();
 
@@ -328,7 +346,7 @@ export const selectEnvironment = async (
       );
 
     assertEnvironmentAllowed(
-      request.session,
+      request.session!,
       environment.isDefault ? null : environmentId
     );
 
@@ -339,11 +357,6 @@ export const selectEnvironment = async (
     );
 
     await setActiveEnvironment(session, sessionEnvironmentId);
-
-    const environmentAPI: EnvironmentAPI = {
-      ...environment,
-      id: String(environment.id),
-    } as any;
 
     return reply.send(
       formatResponse<EnvironmentAPI>({
@@ -368,7 +381,7 @@ export const selectEnvironment = async (
           uk: 'Середовище вибрано',
           'he-IL': 'הסביבה נבחרה',
         }),
-        data: environmentAPI,
+        data: mapEnvironmentToAPI(environment),
       })
     );
   } catch (error) {
@@ -402,12 +415,9 @@ export const resetToProductionEnvironment = async (
 
     // Return the default env for display if one exists in DB
     const projectDoc = await projectService.getProjectById(project.id);
-    const defaultEnvironment =
-      (projectDoc.environments ?? []).find((env) => env.isDefault) ?? null;
-
-    const environmentAPI: EnvironmentAPI | null = defaultEnvironment
-      ? ({ ...defaultEnvironment, id: String(defaultEnvironment.id) } as any)
-      : null;
+    const defaultEnvironment = (projectDoc.environments ?? []).find(
+      (environment) => environment.isDefault
+    );
 
     return reply.send(
       formatResponse<EnvironmentAPI | null>({
@@ -432,7 +442,9 @@ export const resetToProductionEnvironment = async (
           uk: 'Перемкнуто на production',
           'he-IL': 'עברתם לסביבת הייצור',
         }),
-        data: environmentAPI,
+        data: defaultEnvironment
+          ? mapEnvironmentToAPI(defaultEnvironment)
+          : null,
       })
     );
   } catch (error) {
@@ -544,6 +556,11 @@ export const migrateEnvironment = async (
         'ENVIRONMENT_NOT_FOUND'
       );
 
+    // `null` for production, as the dictionaries store it
+    for (const { isDefault, id } of [sourceEnvironment, targetEnvironment]) {
+      assertEnvironmentAllowed(request.session!, isDefault ? null : id);
+    }
+
     let migratedDictionaries = 0;
     let skippedDictionaries = 0;
     let configurationMigrated = false;
@@ -571,8 +588,11 @@ export const migrateEnvironment = async (
         dictionaryService.findDictionaries(targetDictionaryFilter, 0, 10000),
       ]);
 
-      const targetKeySet = new Set(
-        targetDictionaries.map((dictionary) => dictionary.key)
+      const targetDictionaryByIdentity = new Map(
+        targetDictionaries.map((dictionary) => [
+          getDictionaryIdentity(dictionary),
+          dictionary,
+        ])
       );
 
       const newDictionaryEnvironmentId = toDictionaryEnvironmentId(
@@ -581,22 +601,19 @@ export const migrateEnvironment = async (
       );
 
       for (const sourceDictionary of sourceDictionaries) {
-        const existsInTarget = targetKeySet.has(sourceDictionary.key);
+        const existingDictionary = targetDictionaryByIdentity.get(
+          getDictionaryIdentity(sourceDictionary)
+        );
 
-        if (existsInTarget && strategy === 'fill-missing') {
+        if (existingDictionary && strategy === 'fill-missing') {
           skippedDictionaries++;
           continue;
         }
 
-        if (existsInTarget && strategy === 'overwrite') {
-          const existingDictionary = targetDictionaries.find(
-            (dictionary) => dictionary.key === sourceDictionary.key
+        if (existingDictionary) {
+          await dictionaryService.deleteDictionaryById(
+            String(existingDictionary.id)
           );
-          if (existingDictionary) {
-            await dictionaryService.deleteDictionaryById(
-              String(existingDictionary.id)
-            );
-          }
         }
 
         await dictionaryService.createDictionary({
@@ -604,6 +621,14 @@ export const migrateEnvironment = async (
           title: sourceDictionary.title,
           description: sourceDictionary.description,
           tags: sourceDictionary.tags,
+          variant: sourceDictionary.variant,
+          item: sourceDictionary.item,
+          locale: sourceDictionary.locale,
+          importMode: sourceDictionary.importMode,
+          metadata: sourceDictionary.metadata,
+          location: sourceDictionary.location,
+          filePath: sourceDictionary.filePath,
+          componentFilePath: sourceDictionary.componentFilePath,
           content: sourceDictionary.content as any,
           projectIds: sourceDictionary.projectIds as any[],
           creatorId: user.id,
@@ -653,7 +678,12 @@ export const migrateEnvironment = async (
       });
     }
 
-    if (migrateConfiguration && (sourceEnvironment as any).configuration) {
+    // A virtual production (`id: null`) is not stored in the project
+    if (
+      migrateConfiguration &&
+      targetEnvironment.id &&
+      (sourceEnvironment as any).configuration
+    ) {
       (targetEnvironment as any).configuration = (
         sourceEnvironment as any
       ).configuration;
