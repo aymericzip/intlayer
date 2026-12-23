@@ -2596,6 +2596,10 @@ const docDataContent: Dictionary = {
         vi: 'Phiên bản',
       }),
       subSections: {
+        v10: {
+          title: 'v10',
+          default: getDocMetadata('./docs/en/releases/v10.md'),
+        },
         v9: {
           title: 'v9',
           default: getDocMetadata('./docs/en/releases/v9.md'),
