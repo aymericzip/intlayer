@@ -4,6 +4,7 @@ import type {
   ProviderVariantBase,
 } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
+import { isNodeKey } from '@intlayer/types/nodeType';
 import { resolveInterpreterLocale } from '../interpreter/resolveInterpreterLocale';
 import type { LiveDictionaryResolver } from '../live/liveStore';
 import { readForRender } from '../live/readForRender';
@@ -551,7 +552,7 @@ export const loadingContentPlaceholder: any = /* @__PURE__ */ new Proxy(
 
       if (
         property === 'then' ||
-        property === 'nodeType' ||
+        (typeof property === 'string' && isNodeKey(property)) ||
         (typeof property === 'string' && property.startsWith('_$'))
       ) {
         return undefined;

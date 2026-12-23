@@ -24,7 +24,7 @@ export type FindUnsupportedContentOptions = {
   canQuoteHash?: boolean;
 };
 
-type ContentNode = Record<string, unknown> & { nodeType: string };
+type ContentNode = Record<string, unknown>;
 
 const USE_CONTENT_FILE =
   'declare it in a `.content` file, with a content rule without `format`';
@@ -39,12 +39,19 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const isContentNode = (value: unknown): value is ContentNode =>
-  isRecord(value) && typeof value.nodeType === 'string';
+  NodeTypes.isContentNode(value);
+
+/** Content node type of a node known to be one. */
+const getNodeType = (node: ContentNode): NodeTypes.ContentNodeType =>
+  NodeTypes.getContentNodeType(node)!;
 
 const getCases = (node: ContentNode): Record<string, unknown> =>
   Object.fromEntries(
     Object.entries(
-      (node[node.nodeType] ?? {}) as Record<string, unknown>
+      (NodeTypes.getNodeContent(node, getNodeType(node)) ?? {}) as Record<
+        string,
+        unknown
+      >
     ).filter(([, value]) => value !== undefined)
   );
 
@@ -73,10 +80,11 @@ const getText = (value: unknown): string | undefined => {
   if (typeof value === 'string') return value;
   if (!isContentNode(value)) return undefined;
 
-  const source = value[value.nodeType];
+  const nodeType = getNodeType(value);
+  const source = NodeTypes.getNodeContent(value, nodeType);
 
   return [NodeTypes.INSERTION, NodeTypes.HTML, NodeTypes.MARKDOWN].includes(
-    value.nodeType as never
+    nodeType as never
   ) && typeof source === 'string'
     ? source
     : undefined;
@@ -131,14 +139,13 @@ const getAlternative = (
   format: DictionaryFormat,
   { hasTagSyntax = false }: FindUnsupportedContentOptions
 ): string | undefined => {
-  switch (node.nodeType) {
-    case NodeTypes.TEXT:
+  switch (getNodeType(node)) {
     case NodeTypes.INSERTION:
     case NodeTypes.MARKDOWN:
     case NodeTypes.FILE:
       return;
     case NodeTypes.HTML: {
-      const source = node[NodeTypes.HTML];
+      const source = node[NodeTypes.NODE_KEYS[NodeTypes.HTML]];
 
       return hasTagSyntax && typeof source === 'string' && !hasValidTags(source)
         ? 'use closed tags without attributes (`<link>…</link>`), and set the attributes where the message is rendered'
@@ -167,8 +174,8 @@ const getAlternative = (
     case NodeTypes.CONDITION:
       return `use a \`select\`, or ${USE_CONTENT_FILE}`;
     case NodeTypes.NESTED:
-      return format === 'i18next' && isRecord(node[NodeTypes.NESTED])
-        ? (node[NodeTypes.NESTED] as { path?: string }).path
+      return format === 'i18next'
+        ? NodeTypes.getNodeAttribute(node, 'path')
           ? undefined
           : 'give the `path` of a message'
         : `repeat the message, or ${USE_CONTENT_FILE}`;
@@ -227,7 +234,7 @@ export const findUnsupportedContent = (
     }
 
     if (isContentNode(value)) {
-      const { nodeType } = value;
+      const nodeType = getNodeType(value);
       const alternative =
         getAlternative(value, format, options) ??
         (unexpandedNodes.has(value)
@@ -236,7 +243,7 @@ export const findUnsupportedContent = (
 
       if (alternative) return [{ path, type: nodeType, alternative }];
 
-      return isRecord(value[nodeType]) && nodeType !== NodeTypes.NESTED
+      return isRecord(NodeTypes.getNodeContent(value, nodeType))
         ? Object.entries(getCases(value))
             .filter(([key]) => !key.startsWith(ENUMERATION_MARKER_PREFIX))
             .flatMap(([key, item]) =>

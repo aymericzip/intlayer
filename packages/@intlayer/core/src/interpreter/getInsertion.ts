@@ -1,3 +1,4 @@
+import type { NodeAttributeKeys } from '@intlayer/types/nodeType';
 import type { InsertionContent } from '../transpiler';
 
 /**
@@ -38,7 +39,11 @@ export const getInsertedValue = <Value>(
  */
 export const getInsertion = (
   content: string,
-  values: { [K in InsertionContent['fields'][number]]: string | number }
+  values: {
+    [K in InsertionContent[NodeAttributeKeys['fields']][number]]:
+      | string
+      | number;
+  }
 ) =>
   content.replace(INSERTION_PATTERN, (_, placeholder) =>
     (getInsertedValue(placeholder, values) ?? '').toString()

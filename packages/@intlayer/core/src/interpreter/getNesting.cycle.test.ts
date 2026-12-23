@@ -20,8 +20,7 @@ mock.module('@intlayer/entry', () => ({
       key: 'nested-target',
       content: {
         title: {
-          nodeType: 'translation',
-          translation: { en: 'Nested title', fr: 'Titre imbriqué' },
+          $t: { en: 'Nested title', fr: 'Titre imbriqué' },
         },
       },
     },
@@ -59,8 +58,8 @@ describe('getNesting import cycle', () => {
     expect(
       plugin.transform(
         {
-          nodeType: 'nested',
-          nested: { dictionaryKey: 'nested-target', path: 'title' },
+          $nest: 'nested-target',
+          $path: 'title',
         },
         { dictionaryKey: 'parent', keyPath: [] },
         (node) => node

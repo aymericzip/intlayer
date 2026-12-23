@@ -13,8 +13,8 @@ import { getInsertion } from './getInsertion';
  */
 export type InterpolableNode =
   | string
-  | { nodeType: typeof NodeTypes.HTML; [NodeTypes.HTML]: string }
-  | { nodeType: typeof NodeTypes.MARKDOWN; [NodeTypes.MARKDOWN]: string };
+  | NodeTypes.TypedNodeModel<typeof NodeTypes.HTML, string>
+  | NodeTypes.TypedNodeModel<typeof NodeTypes.MARKDOWN, string>;
 
 /**
  * Returns `true` when the node is an `html()` or `markdown()` node whose inner
@@ -27,17 +27,15 @@ export type InterpolableNode =
 export const isInterpolableWrapperNode = (
   node: unknown
 ): node is Exclude<InterpolableNode, string> => {
-  if (typeof node !== 'object' || node === null || !('nodeType' in node)) {
+  if (typeof node !== 'object' || node === null) {
     return false;
   }
 
-  const { nodeType } = node as { nodeType?: unknown };
-
   return (
     (process.env.INTLAYER_NODE_TYPE_HTML !== 'false' &&
-      nodeType === NodeTypes.HTML) ||
+      NodeTypes.isNodeOfType(node, NodeTypes.HTML)) ||
     (process.env.INTLAYER_NODE_TYPE_MARKDOWN !== 'false' &&
-      nodeType === NodeTypes.MARKDOWN)
+      NodeTypes.isNodeOfType(node, NodeTypes.MARKDOWN))
   );
 };
 
@@ -50,7 +48,7 @@ export const isInterpolableWrapperNode = (
  * ```ts
  * getInterpolableContent('{{count}} days'); // '{{count}} days'
  * getInterpolableContent(html('<b>{{count}}</b>')); // '<b>{{count}}</b>'
- * getInterpolableContent({ nodeType: 'translation' }); // undefined
+ * getInterpolableContent(t({ en: 'Hi' })); // undefined
  * ```
  */
 export const getInterpolableContent = (node: unknown): string | undefined => {
@@ -59,9 +57,12 @@ export const getInterpolableContent = (node: unknown): string | undefined => {
   }
 
   if (isInterpolableWrapperNode(node)) {
-    return node.nodeType === NodeTypes.HTML
-      ? node[NodeTypes.HTML]
-      : node[NodeTypes.MARKDOWN];
+    return NodeTypes.isNodeOfType(node, NodeTypes.HTML)
+      ? NodeTypes.getNodeContent(node, NodeTypes.HTML)
+      : NodeTypes.getNodeContent(
+          node as NodeTypes.TypedNodeModel<typeof NodeTypes.MARKDOWN, string>,
+          NodeTypes.MARKDOWN
+        );
   }
 
   return undefined;
@@ -70,12 +71,12 @@ export const getInterpolableContent = (node: unknown): string | undefined => {
 /**
  * Rebuilds an interpolable node from its interpolated raw string, preserving
  * the original node shape (plain string stays a string, `html()`/`markdown()`
- * nodes keep their `nodeType` and sibling fields so the renderer still applies).
+ * nodes keep their key and attributes so the renderer still applies).
  *
  * @example
  * ```ts
  * rebuildInterpolableContent(html('<b>{{count}}</b>'), '<b>1</b>');
- * // { nodeType: 'html', html: '<b>1</b>', … }
+ * // { $html: '<b>1</b>', $tags: … }
  * ```
  */
 export const rebuildInterpolableContent = <T>(
@@ -87,10 +88,11 @@ export const rebuildInterpolableContent = <T>(
   }
 
   if (isInterpolableWrapperNode(node)) {
-    const key =
-      node.nodeType === NodeTypes.HTML ? NodeTypes.HTML : NodeTypes.MARKDOWN;
+    const nodeType = NodeTypes.isNodeOfType(node, NodeTypes.HTML)
+      ? NodeTypes.HTML
+      : NodeTypes.MARKDOWN;
 
-    return { ...node, [key]: interpolated } as T;
+    return NodeTypes.setNodeContent(node, nodeType, interpolated) as T;
   }
 
   return node;

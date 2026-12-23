@@ -1,16 +1,13 @@
 import { describe, expectTypeOf, it } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import type { DeepTransformContent } from './plugins';
 
 type PluralNode<Branch> = {
-  nodeType: typeof NodeTypes.PLURAL;
-  [NodeTypes.PLURAL]: { one: Branch; other: Branch };
+  $plural: { one: Branch; other: Branch };
 };
 
 type InsertionBranch = {
-  nodeType: typeof NodeTypes.INSERTION;
-  [NodeTypes.INSERTION]: string;
-  fields: ['count'];
+  $insert: string;
+  $fields: ['count'];
 };
 
 describe('PluralCond', () => {

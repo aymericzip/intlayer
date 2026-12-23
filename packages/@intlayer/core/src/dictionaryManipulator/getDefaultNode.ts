@@ -11,95 +11,74 @@ export const getDefaultNode = (
   const clonedContent = structuredClone(content);
   switch (nodeType) {
     case NodeTypes.TRANSLATION:
-      return {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: Object.assign(
+      return NodeTypes.formatNodeType(
+        NodeTypes.TRANSLATION,
+        Object.assign(
           {},
           ...locales.map((locale) => ({
             [locale]: structuredClone(clonedContent) ?? '',
           }))
-        ),
-      } as ContentNode;
+        )
+      ) as ContentNode;
 
     case NodeTypes.ENUMERATION:
-      return {
-        nodeType: NodeTypes.ENUMERATION,
-        [NodeTypes.ENUMERATION]: {
-          '1': clonedContent ?? '',
-        },
-      } as ContentNode;
+      return NodeTypes.formatNodeType(NodeTypes.ENUMERATION, {
+        '1': clonedContent ?? '',
+      }) as ContentNode;
 
     case NodeTypes.PLURAL:
-      return {
-        nodeType: NodeTypes.PLURAL,
-        [NodeTypes.PLURAL]: {
-          one: clonedContent ?? '',
-          other: clonedContent ?? '',
-        },
-      } as ContentNode;
+      return NodeTypes.formatNodeType(NodeTypes.PLURAL, {
+        one: clonedContent ?? '',
+        other: clonedContent ?? '',
+      }) as ContentNode;
 
     case NodeTypes.CONDITION:
-      return {
-        nodeType: NodeTypes.CONDITION,
-        [NodeTypes.CONDITION]: {
-          true: clonedContent ?? '',
-          false: clonedContent ?? '',
-        },
-      } as ContentNode;
+      return NodeTypes.formatNodeType(NodeTypes.CONDITION, {
+        true: clonedContent ?? '',
+        false: clonedContent ?? '',
+      }) as ContentNode;
 
     case NodeTypes.GENDER:
-      return {
-        nodeType: NodeTypes.GENDER,
-        [NodeTypes.GENDER]: {
-          male: clonedContent ?? '',
-          female: clonedContent ?? '',
-          fallback: clonedContent ?? '',
-        },
-      } as ContentNode;
+      return NodeTypes.formatNodeType(NodeTypes.GENDER, {
+        male: clonedContent ?? '',
+        female: clonedContent ?? '',
+        fallback: clonedContent ?? '',
+      }) as ContentNode;
 
     case NodeTypes.SELECT:
-      return {
-        nodeType: NodeTypes.SELECT,
-        [NodeTypes.SELECT]: {
-          case1: clonedContent ?? '',
-          fallback: clonedContent ?? '',
-        },
-      } as ContentNode;
+      return NodeTypes.formatNodeType(NodeTypes.SELECT, {
+        case1: clonedContent ?? '',
+        fallback: clonedContent ?? '',
+      }) as ContentNode;
 
     case NodeTypes.INSERTION:
-      return {
-        nodeType: NodeTypes.INSERTION,
-        [NodeTypes.INSERTION]: {
-          insertion: clonedContent ?? '',
-        },
-      } as unknown as ContentNode;
+      return NodeTypes.formatNodeType(
+        NodeTypes.INSERTION,
+        clonedContent ?? '',
+        {
+          fields: [],
+        }
+      ) as ContentNode;
 
     case NodeTypes.NESTED:
-      return {
-        nodeType: NodeTypes.NESTED,
-        [NodeTypes.NESTED]: {
-          dictionaryKey: '',
-        },
-      } as ContentNode;
+      return NodeTypes.formatNodeType(NodeTypes.NESTED, '') as ContentNode;
 
     case NodeTypes.MARKDOWN:
-      return {
-        nodeType: NodeTypes.MARKDOWN,
-        [NodeTypes.MARKDOWN]: clonedContent ?? '',
-      } as ContentNode;
+      return NodeTypes.formatNodeType(
+        NodeTypes.MARKDOWN,
+        clonedContent ?? ''
+      ) as ContentNode;
 
     case NodeTypes.HTML:
-      return {
-        nodeType: NodeTypes.HTML,
-        [NodeTypes.HTML]: clonedContent ?? '',
-        customComponents: [],
-      } as ContentNode;
+      return NodeTypes.formatNodeType(NodeTypes.HTML, clonedContent ?? '', {
+        tags: [],
+      }) as ContentNode;
 
     case NodeTypes.FILE:
-      return {
-        nodeType: NodeTypes.FILE,
-        [NodeTypes.FILE]: clonedContent ?? '',
-      } as ContentNode;
+      return NodeTypes.formatNodeType(
+        NodeTypes.FILE,
+        clonedContent ?? ''
+      ) as ContentNode;
 
     case NodeTypes.OBJECT:
       return {

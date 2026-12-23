@@ -11,33 +11,31 @@ export const getNodeChildren = (section: ContentNode): ContentNode => {
   if (typeof section === 'boolean') {
     return section;
   }
-  if (typeof (section as TypedNode)?.nodeType === 'string') {
-    const typedNode = section as TypedNode;
-    const content =
-      typedNode[typedNode.nodeType as unknown as keyof typeof typedNode];
+  const nodeType = NodeTypes.getContentNodeType(section);
 
-    if (
-      typedNode.nodeType === NodeTypes.MARKDOWN ||
-      typedNode.nodeType === NodeTypes.HTML
-    ) {
+  if (nodeType !== undefined) {
+    const typedNode = section as TypedNode;
+    const content = NodeTypes.getNodeContent(typedNode, nodeType) as any;
+
+    if (nodeType === NodeTypes.MARKDOWN || nodeType === NodeTypes.HTML) {
       return content as ContentNode;
     }
 
     if (
-      typedNode.nodeType === NodeTypes.TRANSLATION ||
-      typedNode.nodeType === NodeTypes.ENUMERATION ||
-      typedNode.nodeType === NodeTypes.PLURAL ||
-      typedNode.nodeType === NodeTypes.CONDITION ||
-      typedNode.nodeType === NodeTypes.INSERTION ||
-      typedNode.nodeType === NodeTypes.GENDER ||
-      typedNode.nodeType === NodeTypes.SELECT ||
-      typedNode.nodeType === NodeTypes.FILE
+      nodeType === NodeTypes.TRANSLATION ||
+      nodeType === NodeTypes.ENUMERATION ||
+      nodeType === NodeTypes.PLURAL ||
+      nodeType === NodeTypes.CONDITION ||
+      nodeType === NodeTypes.INSERTION ||
+      nodeType === NodeTypes.GENDER ||
+      nodeType === NodeTypes.SELECT ||
+      nodeType === NodeTypes.FILE
     ) {
       const firstKey = Object.keys(content)[0] as keyof typeof content;
       return content[firstKey] as ContentNode;
     }
 
-    if (typedNode.nodeType === NodeTypes.NESTED) {
+    if (nodeType === NodeTypes.NESTED) {
       return undefined;
     }
 

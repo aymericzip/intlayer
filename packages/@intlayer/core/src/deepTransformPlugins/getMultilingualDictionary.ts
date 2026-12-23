@@ -1,6 +1,6 @@
 import type { Dictionary, TypedNode } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
-import type { NodeType } from '@intlayer/types/nodeType';
+import * as NodeTypes from '@intlayer/types/nodeType';
 import {
   deepTransformNode,
   type NodeProps,
@@ -53,12 +53,17 @@ export const getMultilingualDictionary = (
 
   const traverseTypedNodePlugin: Plugins = {
     id: 'traverse-typed-node-plugin',
-    canHandle: (node) =>
-      typeof node === 'object' && typeof (node as any)?.nodeType === 'string',
+    canHandle: (node) => NodeTypes.isContentNode(node),
     transform: (node: TypedNode, props, transformFn) => {
-      const nodeType = (node as any).nodeType as NodeType;
+      const nodeType = NodeTypes.getContentNodeType(node)!;
+
+      // A dictionary key or a file path is not a translatable text
+      if (nodeType === NodeTypes.NESTED || nodeType === NodeTypes.FILE) {
+        return node;
+      }
+
       const inner = structuredClone(
-        (node as any)[nodeType as unknown as keyof TypedNode] as any
+        NodeTypes.getNodeContent(node, nodeType) as any
       );
 
       if (typeof inner !== 'object' || inner === null) {
@@ -70,10 +75,7 @@ export const getMultilingualDictionary = (
             { type: nodeType, key: nodeType } as KeyPath,
           ],
         });
-        return {
-          ...node,
-          [nodeType as unknown as keyof TypedNode]: transformed,
-        };
+        return NodeTypes.setNodeContent(node, nodeType, transformed);
       }
 
       for (const key in inner) {
@@ -88,7 +90,7 @@ export const getMultilingualDictionary = (
         );
       }
 
-      return { ...node, [nodeType as unknown as keyof TypedNode]: inner };
+      return NodeTypes.setNodeContent(node, nodeType, inner);
     },
   };
 
@@ -97,6 +99,7 @@ export const getMultilingualDictionary = (
     {
       dictionaryKey: dictionary.key,
       keyPath: [],
+      keepEscapedFields: true,
       plugins: [traverseTypedNodePlugin, wrapPrimitiveInTranslationPlugin],
     }
   );

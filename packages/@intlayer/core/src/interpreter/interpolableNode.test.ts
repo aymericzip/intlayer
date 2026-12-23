@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import type { NodeProps } from './getContent/plugins';
 import {
   getInterpolableContent,
@@ -9,14 +8,12 @@ import {
 } from './interpolableNode';
 
 const htmlNode = {
-  nodeType: NodeTypes.HTML,
-  [NodeTypes.HTML]: '<b>{{count}}</b> day',
-  tags: { b: true },
+  $html: '<b>{{count}}</b> day',
+  $tags: { b: true },
 };
 
 const markdownNode = {
-  nodeType: NodeTypes.MARKDOWN,
-  [NodeTypes.MARKDOWN]: '**{{count}}** days',
+  $md: '**{{count}}** days',
 };
 
 describe('isInterpolableWrapperNode', () => {
@@ -27,9 +24,7 @@ describe('isInterpolableWrapperNode', () => {
 
   it('rejects strings, plain objects and nullish values', () => {
     expect(isInterpolableWrapperNode('{{count}} day')).toBe(false);
-    expect(isInterpolableWrapperNode({ nodeType: NodeTypes.TRANSLATION })).toBe(
-      false
-    );
+    expect(isInterpolableWrapperNode({ $t: {} })).toBe(false);
     expect(isInterpolableWrapperNode(null)).toBe(false);
     expect(isInterpolableWrapperNode(undefined)).toBe(false);
   });
@@ -46,9 +41,7 @@ describe('getInterpolableContent', () => {
   });
 
   it('returns undefined for non-interpolable nodes', () => {
-    expect(
-      getInterpolableContent({ nodeType: NodeTypes.TRANSLATION })
-    ).toBeUndefined();
+    expect(getInterpolableContent({ $t: {} })).toBeUndefined();
     expect(getInterpolableContent(42)).toBeUndefined();
   });
 });
@@ -62,25 +55,23 @@ describe('rebuildInterpolableContent', () => {
     const rebuilt = rebuildInterpolableContent(htmlNode, '<b>1</b> day');
 
     expect(rebuilt).toEqual({
-      nodeType: NodeTypes.HTML,
-      [NodeTypes.HTML]: '<b>1</b> day',
-      tags: { b: true },
+      $html: '<b>1</b> day',
+      $tags: { b: true },
     });
     // Original node stays untouched.
-    expect(htmlNode[NodeTypes.HTML]).toBe('<b>{{count}}</b> day');
+    expect(htmlNode.$html).toBe('<b>{{count}}</b> day');
   });
 
   it('preserves markdown node shape while swapping the inner string', () => {
     const rebuilt = rebuildInterpolableContent(markdownNode, '**1** days');
 
     expect(rebuilt).toEqual({
-      nodeType: NodeTypes.MARKDOWN,
-      [NodeTypes.MARKDOWN]: '**1** days',
+      $md: '**1** days',
     });
   });
 
   it('returns non-interpolable nodes unchanged', () => {
-    const node = { nodeType: NodeTypes.TRANSLATION };
+    const node = { $t: {} };
     expect(rebuildInterpolableContent(node, 'ignored')).toBe(node);
   });
 });
@@ -98,9 +89,8 @@ describe('transformInterpolableNode', () => {
     );
 
     expect(result).toEqual({
-      nodeType: NodeTypes.HTML,
-      [NodeTypes.HTML]: '<b>3</b> day',
-      tags: { b: true },
+      $html: '<b>3</b> day',
+      $tags: { b: true },
     });
   });
 
@@ -123,8 +113,7 @@ describe('transformInterpolableNode', () => {
 
     expect(receivedProps[0]?.plugins).toBe(parentPlugins);
     expect(receivedProps[0]?.children).toEqual({
-      nodeType: NodeTypes.MARKDOWN,
-      [NodeTypes.MARKDOWN]: '**7** days',
+      $md: '**7** days',
     });
   });
 });

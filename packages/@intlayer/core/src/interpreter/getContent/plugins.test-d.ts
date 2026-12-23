@@ -1,5 +1,5 @@
 import { expectTypeOf, it } from 'bun:test';
-import type { MergedTextFields } from './plugins';
+import type { DeepTransformContent, MergedTextFields } from './plugins';
 
 it('merges locale records sharing the same text fields', () => {
   expectTypeOf<
@@ -20,16 +20,21 @@ it('is never for records with different fields or non-text values', () => {
   expectTypeOf<
     MergedTextFields<{ message: 'Ready' } | { message: false }>
   >().toBeNever();
-  expectTypeOf<
-    MergedTextFields<{ title: { nodeType: 'translation' } }>
-  >().toBeNever();
+  expectTypeOf<MergedTextFields<{ title: { $t: { en: 'Hi' } } }>>().toBeNever();
 });
 
 it('is never for content nodes, text, arrays and never', () => {
+  expectTypeOf<MergedTextFields<{ $md: '# Hello' }>>().toBeNever();
   expectTypeOf<
-    MergedTextFields<{ nodeType: 'markdown'; markdown: '# Hello' }>
+    MergedTextFields<{ $nest: 'common'; $path: 'title' }>
   >().toBeNever();
   expectTypeOf<MergedTextFields<'Create'>>().toBeNever();
   expectTypeOf<MergedTextFields<readonly ['Create', 'Créer']>>().toBeNever();
   expectTypeOf<MergedTextFields<never>>().toBeNever();
+});
+
+it('types the escaped fields as the fields they stand for', () => {
+  expectTypeOf<
+    DeepTransformContent<{ $$price: { $t: { en: '10 €' } }; title: 'Hi' }>
+  >().toEqualTypeOf<{ $price: '10 €'; title: 'Hi' }>();
 });

@@ -13,18 +13,17 @@ import * as NodeTypes from '@intlayer/types/nodeType';
  */
 type ContentTree = ContentNode | ContentTree[] | { [key: string]: ContentTree };
 
-/** A `translation` node, e.g. `{ nodeType: 'translation', translation: { en, fr } }`. */
+/** A `translation` node, e.g. `{ $t: { en, fr } }`. */
 type TranslationNode = TypedNodeModel<
   typeof NodeTypes.TRANSLATION,
   Record<string, ContentTree>
 >;
 
 /**
- * Any typed node — a wrapper holding its value under the key named by its own
- * `nodeType` (e.g. `{ nodeType: 'plural', plural: … }`).
+ * Any typed node — a wrapper holding its value under its node key, next to its
+ * attributes (e.g. `{ $plural: …, $variable: 'count' }`).
  */
 type TypedContentNode = {
-  nodeType: string;
   [wrappedValueKey: string]: ContentTree;
 };
 
@@ -32,15 +31,16 @@ type TypedContentNode = {
 const isRecordNode = (node: ContentTree): node is Record<string, ContentTree> =>
   typeof node === 'object' && node !== null && !Array.isArray(node);
 
-/** Whether `node` is a typed node, whatever its `nodeType`. */
+/** Whether `node` is a typed node, whatever its type. */
 const isTypedNode = (node: ContentTree): node is TypedContentNode =>
-  isRecordNode(node) && typeof node.nodeType === 'string';
+  NodeTypes.isContentNode(node);
 
 /** Whether `node` is a `translation` node holding a locale map. */
 const isTranslationNode = (node: ContentTree): node is TranslationNode =>
-  isTypedNode(node) &&
-  node.nodeType === NodeTypes.TRANSLATION &&
-  isRecordNode(node[NodeTypes.TRANSLATION]);
+  NodeTypes.isNodeOfType(node, NodeTypes.TRANSLATION) &&
+  isRecordNode(
+    NodeTypes.getNodeContent(node, NodeTypes.TRANSLATION) as ContentTree
+  );
 
 /** Structural equality for leaf source values (string / number / nested objects). */
 const isSameValue = (a: ContentTree, b: ContentTree): boolean =>
@@ -58,9 +58,11 @@ const getEditedNode = (
 ): ContentTree | undefined => {
   // Translation node: compare the default-locale leaf only.
   if (isTranslationNode(next)) {
-    const nextValue = next[NodeTypes.TRANSLATION][defaultLocale];
+    const nextValue = NodeTypes.getNodeContent(next, NodeTypes.TRANSLATION)[
+      defaultLocale
+    ];
     const previousValue = isTranslationNode(previous)
-      ? previous[NodeTypes.TRANSLATION][defaultLocale]
+      ? NodeTypes.getNodeContent(previous, NodeTypes.TRANSLATION)[defaultLocale]
       : undefined;
 
     // Nothing to (re)translate if the source locale is absent.
@@ -74,22 +76,21 @@ const getEditedNode = (
     }
 
     // Reduce to the source locale only, so every target locale is regenerated.
-    return {
-      nodeType: NodeTypes.TRANSLATION,
-      [NodeTypes.TRANSLATION]: { [defaultLocale]: nextValue },
-    } satisfies TranslationNode;
+    return NodeTypes.formatNodeType(NodeTypes.TRANSLATION, {
+      [defaultLocale]: nextValue,
+    }) satisfies TranslationNode;
   }
 
   // Other typed nodes (enumeration, condition, nested, …): recurse into the
   // wrapped value while preserving the wrapper so the partial stays valid.
   if (isTypedNode(next)) {
-    const { nodeType } = next;
-    const previousInner = isTypedNode(previous)
-      ? previous[nodeType]
+    const nodeType = NodeTypes.getContentNodeType(next)!;
+    const previousInner = NodeTypes.isNodeOfType(previous, nodeType)
+      ? (NodeTypes.getNodeContent(previous, nodeType) as ContentTree)
       : undefined;
     const editedInner = getEditedNode(
       previousInner,
-      next[nodeType],
+      NodeTypes.getNodeContent(next, nodeType) as ContentTree,
       defaultLocale
     );
 
@@ -97,10 +98,7 @@ const getEditedNode = (
       return undefined;
     }
 
-    return {
-      nodeType,
-      [nodeType]: editedInner,
-    } satisfies TypedContentNode;
+    return NodeTypes.formatNodeType(nodeType, editedInner) as TypedContentNode;
   }
 
   // Arrays: keep changed items reduced to source-only, unchanged items as-is to
@@ -167,7 +165,7 @@ const getEditedNode = (
  *   { title: t({ en: 'Old', fr: 'Vieux' }), body: t({ en: 'B', fr: 'B' }) },
  *   { title: t({ en: 'New', fr: 'Vieux' }), body: t({ en: 'B', fr: 'B' }) },
  *   'en'
- * ); // → { title: { nodeType: 'translation', translation: { en: 'New' } } }
+ * ); // → { title: { $t: { en: 'New' } } }
  */
 export const getEditedContent = (
   previousContent: ContentNode | undefined,

@@ -494,7 +494,7 @@ describe('loadingContentPlaceholder', () => {
       loadingContentPlaceholder
     );
     expect(loadingContentPlaceholder.then).toBeUndefined();
-    expect(loadingContentPlaceholder.nodeType).toBeUndefined();
+    expect(loadingContentPlaceholder.$t).toBeUndefined();
     expect([...loadingContentPlaceholder.list]).toEqual([]);
   });
 });

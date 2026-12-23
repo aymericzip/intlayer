@@ -61,8 +61,7 @@ describe('getMaskContent', () => {
       key: 'translation-test',
       content: {
         title: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Onboarding',
             'en-GB': 'Onboarding',
             fr: 'Configurer votre compte',
@@ -110,8 +109,7 @@ describe('getMaskContent', () => {
       key: 'onboard-page',
       content: {
         test1: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'Test 1 en',
             'en-GB': 'Test 1 en',
             fr: 'Test 1 fr',
@@ -130,8 +128,7 @@ describe('getMaskContent', () => {
         test: {
           test2: {
             test3: {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Test 3 en',
                 fr: 'Test 3 fr',
                 hi: 'टेस्ट 3 हिंदी',
@@ -149,8 +146,7 @@ describe('getMaskContent', () => {
             },
           },
           test4: {
-            nodeType: 'translation',
-            translation: {
+            $t: {
               en: 'Test 4 en',
               fr: 'Test 4 fr',
               hi: 'टेस्ट 4 हिंदी',
@@ -168,15 +164,13 @@ describe('getMaskContent', () => {
           },
           test6: [
             {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Test 6 en',
                 fr: 'Test 6 fr',
               },
             },
             {
-              nodeType: 'translation',
-              translation: {
+              $t: {
                 en: 'Test 7 en',
                 fr: 'Test 7 fr',
               },
@@ -261,8 +255,7 @@ describe('getMaskContent', () => {
         plainString: 'Plain String',
         number: 42,
         translationNode: {
-          nodeType: 'translation',
-          translation: {
+          $t: {
             en: 'English',
             fr: 'French',
           },

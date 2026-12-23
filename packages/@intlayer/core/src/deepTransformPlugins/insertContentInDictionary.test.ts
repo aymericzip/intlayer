@@ -127,11 +127,11 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent);
 
-      expect(result.content.title).toHaveProperty('nodeType', 'translation');
-      expect(result.content.title.translation).toHaveProperty('en');
-      expect(result.content.title.translation).toHaveProperty('fr');
-      expect(result.content.title.translation).toHaveProperty('es');
-      expect(result.content.title.translation).toHaveProperty('de');
+      expect(result.content.title).toHaveProperty('$t');
+      expect(result.content.title.$t).toHaveProperty('en');
+      expect(result.content.title.$t).toHaveProperty('fr');
+      expect(result.content.title.$t).toHaveProperty('es');
+      expect(result.content.title.$t).toHaveProperty('de');
     });
   });
 
@@ -154,22 +154,10 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent, 'ja');
 
-      expect(result.content.title.translation).toHaveProperty(
-        'en',
-        'In this page'
-      );
-      expect(result.content.title.translation).toHaveProperty(
-        'fr',
-        'Dans cette page'
-      );
-      expect(result.content.title.translation).toHaveProperty(
-        'es',
-        'En esta página'
-      );
-      expect(result.content.title.translation).toHaveProperty(
-        'ja',
-        'このページ'
-      );
+      expect(result.content.title.$t).toHaveProperty('en', 'In this page');
+      expect(result.content.title.$t).toHaveProperty('fr', 'Dans cette page');
+      expect(result.content.title.$t).toHaveProperty('es', 'En esta página');
+      expect(result.content.title.$t).toHaveProperty('ja', 'このページ');
     });
 
     it('should update existing locale content', () => {
@@ -190,18 +178,9 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent, 'ja');
 
-      expect(result.content.title.translation).toHaveProperty(
-        'en',
-        'Old English'
-      );
-      expect(result.content.title.translation).toHaveProperty(
-        'fr',
-        'Old French'
-      );
-      expect(result.content.title.translation).toHaveProperty(
-        'ja',
-        'New Japanese'
-      );
+      expect(result.content.title.$t).toHaveProperty('en', 'Old English');
+      expect(result.content.title.$t).toHaveProperty('fr', 'Old French');
+      expect(result.content.title.$t).toHaveProperty('ja', 'New Japanese');
     });
 
     it('should handle nested content with locale', () => {
@@ -230,11 +209,11 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent, 'ja');
 
-      expect(result.content.section.title.translation).toHaveProperty(
+      expect(result.content.section.title.$t).toHaveProperty(
         'ja',
         'セクションタイトル'
       );
-      expect(result.content.section.description.translation).toHaveProperty(
+      expect(result.content.section.description.$t).toHaveProperty(
         'ja',
         'セクション説明'
       );
@@ -256,11 +235,8 @@ describe('insertContentInDictionary', () => {
 
       expect(result.content).toHaveProperty('title');
       expect(result.content).toHaveProperty('description');
-      expect(result.content.description).toHaveProperty(
-        'nodeType',
-        'translation'
-      );
-      expect(result.content.description.translation).toHaveProperty(
+      expect(result.content.description).toHaveProperty('$t');
+      expect(result.content.description.$t).toHaveProperty(
         'ja',
         'New Description'
       );
@@ -285,15 +261,15 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent, 'ja');
 
-      expect(result.content.button.translation.en).toEqual({
+      expect(result.content.button.$t.en).toEqual({
         label: 'Click Me',
         aria: 'Button',
       });
-      expect(result.content.button.translation.fr).toEqual({
+      expect(result.content.button.$t.fr).toEqual({
         label: 'Cliquez Moi',
         aria: 'Bouton',
       });
-      expect(result.content.button.translation.ja).toEqual({
+      expect(result.content.button.$t.ja).toEqual({
         label: 'クリックしてください',
       });
     });
@@ -330,7 +306,7 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent, 'ja');
 
-      expect(result.content.button.translation.ja).toEqual({
+      expect(result.content.button.$t.ja).toEqual({
         label: '新しいラベル',
         aria: 'ボタン',
         tooltip: '古いツールチップ',
@@ -354,12 +330,12 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent, 'ja');
 
-      expect(result.content.items.translation.ja).toEqual([
+      expect(result.content.items.$t.ja).toEqual([
         'アイテム 1',
         'アイテム 2',
         'アイテム 3',
       ]);
-      expect(result.content.items.translation.en).toEqual(['Item 1', 'Item 2']);
+      expect(result.content.items.$t.en).toEqual(['Item 1', 'Item 2']);
     });
 
     it('should handle arrays of translations within locale-specific content', () => {
@@ -385,10 +361,10 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent, 'ja');
 
-      expect(result.content.items[0].translation.en).toEqual('Item 1');
-      expect(result.content.items[1].translation.en).toEqual('Item 2');
-      expect(result.content.items[0].translation.ja).toEqual('アイテム 1');
-      expect(result.content.items[1].translation.ja).toEqual('アイテム 2');
+      expect(result.content.items[0].$t.en).toEqual('Item 1');
+      expect(result.content.items[1].$t.en).toEqual('Item 2');
+      expect(result.content.items[0].$t.ja).toEqual('アイテム 1');
+      expect(result.content.items[1].$t.ja).toEqual('アイテム 2');
     });
 
     it('should handle append arrays of translations within locale-specific content', () => {
@@ -414,7 +390,7 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent, 'ar');
 
-      expect(Object.keys(result.content.test.items[0].translation)).toEqual([
+      expect(Object.keys(result.content.test.items[0].$t)).toEqual([
         'en',
         'fr',
         'ar',
@@ -558,27 +534,18 @@ describe('insertContentInDictionary', () => {
       const result = insertContentInDictionary(dictionary, newContent, 'ja');
 
       expect(result.key).toBe('aside-navigation');
-      expect(result.content.title.translation).toHaveProperty(
-        'ja',
-        'このページ'
-      );
-      expect(result.content.linkLabel.translation).toHaveProperty(
+      expect(result.content.title.$t).toHaveProperty('ja', 'このページ');
+      expect(result.content.linkLabel.$t).toHaveProperty(
         'ja',
         'セクションへ移動'
       );
-      expect(result.content.collapseButton.label.translation).toHaveProperty(
+      expect(result.content.collapseButton.label.$t).toHaveProperty(
         'ja',
         '折りたたむ'
       );
       // Ensure other locales are preserved
-      expect(result.content.title.translation).toHaveProperty(
-        'en',
-        'In this page'
-      );
-      expect(result.content.title.translation).toHaveProperty(
-        'fr',
-        'Dans cette page'
-      );
+      expect(result.content.title.$t).toHaveProperty('en', 'In this page');
+      expect(result.content.title.$t).toHaveProperty('fr', 'Dans cette page');
     });
 
     it('should handle mixed content types', () => {
@@ -608,7 +575,7 @@ describe('insertContentInDictionary', () => {
       expect(result.content).toHaveProperty('newStringValue');
       expect(result.content.nested).toHaveProperty('deepValue');
       expect(result.content.nested).toHaveProperty('newDeepValue');
-      expect(result.content.newStringValue.translation).toHaveProperty(
+      expect(result.content.newStringValue.$t).toHaveProperty(
         'ja',
         'New String'
       );
@@ -760,10 +727,10 @@ describe('insertContentInDictionary', () => {
 
       expect(Array.isArray(result.content)).toBe(true);
       expect(result.content).toHaveLength(2);
-      expect(result.content[0]).toHaveProperty('nodeType', 'translation');
-      expect(result.content[0].translation).toHaveProperty('ja', 'アイテム 1');
-      expect(result.content[1]).toHaveProperty('nodeType', 'translation');
-      expect(result.content[1].translation).toHaveProperty('ja', 'アイテム 2');
+      expect(result.content[0]).toHaveProperty('$t');
+      expect(result.content[0].$t).toHaveProperty('ja', 'アイテム 1');
+      expect(result.content[1]).toHaveProperty('$t');
+      expect(result.content[1].$t).toHaveProperty('ja', 'アイテム 2');
     });
 
     it('should handle root content as array of objects with nested translations', () => {
@@ -798,31 +765,23 @@ describe('insertContentInDictionary', () => {
       expect(result.content).toHaveLength(2);
 
       // First item
-      expect(result.content[0].title).toHaveProperty('nodeType', 'translation');
-      expect(result.content[0].title.translation.en).toBe('Title 1');
-      expect(result.content[0].title.translation.fr).toBe('Titre 1');
-      expect(result.content[0].title.translation.ja).toBe('タイトル 1');
+      expect(result.content[0].title).toHaveProperty('$t');
+      expect(result.content[0].title.$t.en).toBe('Title 1');
+      expect(result.content[0].title.$t.fr).toBe('Titre 1');
+      expect(result.content[0].title.$t.ja).toBe('タイトル 1');
 
-      expect(result.content[0].description.translation.en).toBe(
-        'Description 1'
-      );
-      expect(result.content[0].description.translation.fr).toBe(
-        'Description 1'
-      );
-      expect(result.content[0].description.translation.ja).toBe('説明 1');
+      expect(result.content[0].description.$t.en).toBe('Description 1');
+      expect(result.content[0].description.$t.fr).toBe('Description 1');
+      expect(result.content[0].description.$t.ja).toBe('説明 1');
 
       // Second item
-      expect(result.content[1].title.translation.en).toBe('Title 2');
-      expect(result.content[1].title.translation.fr).toBe('Titre 2');
-      expect(result.content[1].title.translation.ja).toBe('タイトル 2');
+      expect(result.content[1].title.$t.en).toBe('Title 2');
+      expect(result.content[1].title.$t.fr).toBe('Titre 2');
+      expect(result.content[1].title.$t.ja).toBe('タイトル 2');
 
-      expect(result.content[1].description.translation.en).toBe(
-        'Description 2'
-      );
-      expect(result.content[1].description.translation.fr).toBe(
-        'Description 2'
-      );
-      expect(result.content[1].description.translation.ja).toBe('説明 2');
+      expect(result.content[1].description.$t.en).toBe('Description 2');
+      expect(result.content[1].description.$t.fr).toBe('Description 2');
+      expect(result.content[1].description.$t.ja).toBe('説明 2');
     });
 
     it('should not mutate original dictionary', () => {
@@ -861,14 +820,8 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent, 'en');
 
-      expect(result.content.translation.en).toHaveProperty(
-        'title',
-        'In this page'
-      );
-      expect(result.content.translation.en).toHaveProperty(
-        'subtitle',
-        'New subtitle'
-      );
+      expect(result.content.$t.en).toHaveProperty('title', 'In this page');
+      expect(result.content.$t.en).toHaveProperty('subtitle', 'New subtitle');
     });
 
     it('should handle string-based translation format', () => {
@@ -885,18 +838,9 @@ describe('insertContentInDictionary', () => {
 
       const result = insertContentInDictionary(dictionary, newContent, 'fr');
 
-      expect(result.content.title.translation).toHaveProperty(
-        'en',
-        'In this page'
-      );
-      expect(result.content.title.translation).toHaveProperty(
-        'ja',
-        'このページ'
-      );
-      expect(result.content.title.translation).toHaveProperty(
-        'fr',
-        'Updated page'
-      );
+      expect(result.content.title.$t).toHaveProperty('en', 'In this page');
+      expect(result.content.title.$t).toHaveProperty('ja', 'このページ');
+      expect(result.content.title.$t).toHaveProperty('fr', 'Updated page');
     });
   });
 });

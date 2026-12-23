@@ -44,22 +44,23 @@ export const editDictionaryByKeyPath = (
         keyObj?.type === NodeTypes.GENDER ||
         keyObj?.type === NodeTypes.SELECT
       ) {
-        lastKeys = [keyObj.type, keyObj.key];
+        const nodeKey = NodeTypes.NODE_KEYS[keyObj.type];
+        lastKeys = [nodeKey, keyObj.key];
 
         if (
-          !currentValue[keyObj.type] ||
-          typeof currentValue[keyObj.type] !== 'object'
+          !currentValue[nodeKey] ||
+          typeof currentValue[nodeKey] !== 'object'
         ) {
-          currentValue[keyObj.type] = {};
+          currentValue[nodeKey] = {};
         }
 
         if (
-          !currentValue[keyObj.type][keyObj.key] ||
-          typeof currentValue[keyObj.type][keyObj.key] !== 'object'
+          !currentValue[nodeKey][keyObj.key] ||
+          typeof currentValue[nodeKey][keyObj.key] !== 'object'
         ) {
-          currentValue[keyObj.type][keyObj.key] = {};
+          currentValue[nodeKey][keyObj.key] = {};
         }
-        currentValue = currentValue[keyObj.type][keyObj.key];
+        currentValue = currentValue[nodeKey][keyObj.key];
       }
 
       if (
@@ -77,8 +78,9 @@ export const editDictionaryByKeyPath = (
           keyObj.type !== NodeTypes.ENUMERATION &&
           keyObj.type !== NodeTypes.PLURAL
         ) {
-          lastKeys = [keyObj.type, keyObj.key];
-          currentValue = currentValue[keyObj.type][keyObj.key];
+          const nodeKey = NodeTypes.NODE_KEYS[keyObj.type];
+          lastKeys = [nodeKey, keyObj.key];
+          currentValue = currentValue[nodeKey][keyObj.key];
         }
       }
 
@@ -87,17 +89,18 @@ export const editDictionaryByKeyPath = (
         keyObj?.type === NodeTypes.HTML ||
         keyObj?.type === NodeTypes.INSERTION
       ) {
-        lastKeys = [keyObj.type];
+        const nodeKey = NodeTypes.NODE_KEYS[keyObj.type];
+        lastKeys = [nodeKey];
 
-        if (currentValue[keyObj.type] == null) {
-          currentValue[keyObj.type] = '';
+        if (currentValue[nodeKey] == null) {
+          currentValue[nodeKey] = '';
         }
-        currentValue = currentValue[keyObj.type];
+        currentValue = currentValue[nodeKey];
       }
 
       if (keyObj?.type === NodeTypes.FILE) {
-        lastKeys = ['content'];
-        currentValue = currentValue.content;
+        lastKeys = [NodeTypes.NODE_ATTRIBUTE_KEYS.content];
+        currentValue = currentValue[NodeTypes.NODE_ATTRIBUTE_KEYS.content];
       }
 
       // Only update the value when processing the last key in the keyPath.

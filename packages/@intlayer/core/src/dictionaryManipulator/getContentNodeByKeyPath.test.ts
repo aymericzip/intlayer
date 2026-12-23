@@ -16,8 +16,7 @@ describe('getContentNodeByKeyPath', () => {
         title: 'Vite + Preact',
         count: 'count is ',
         edit: {
-          nodeType: NodeTypes.MARKDOWN,
-          [NodeTypes.MARKDOWN]: 'Edit `src/app.tsx` and save to test HMR',
+          $md: 'Edit `src/app.tsx` and save to test HMR',
         },
         readTheDocs: 'Click on the Vite and Preact logos to learn more',
       },
@@ -32,9 +31,7 @@ describe('getContentNodeByKeyPath', () => {
       keyPath
     );
 
-    expect(result).toBe(
-      sampleDictionaryContent.content.edit[NodeTypes.MARKDOWN]
-    );
+    expect(result).toBe(sampleDictionaryContent.content.edit.$md);
   });
 
   it('should access the specific keyPath: [{key: "edit", type: "object"}, {type: "markdown"}]', () => {
@@ -48,8 +45,7 @@ describe('getContentNodeByKeyPath', () => {
           title: 'Vite + Preact',
           count: 'count is ',
           edit: {
-            nodeType: NodeTypes.MARKDOWN,
-            [NodeTypes.MARKDOWN]: 'Edit `src/app.tsx` and save to test HMR',
+            $md: 'Edit `src/app.tsx` and save to test HMR',
           },
           readTheDocs: 'Click on the Vite and Preact logos to learn more',
         },
@@ -76,8 +72,7 @@ describe('getContentNodeByKeyPath', () => {
         en: {
           welcomeMessage: 'Welcome',
           numberOfCar: {
-            nodeType: NodeTypes.ENUMERATION,
-            enumeration: {
+            $enu: {
               0: 'No cars',
               1: 'One car',
             },
@@ -97,8 +92,7 @@ describe('getContentNodeByKeyPath', () => {
     );
 
     expect<unknown>(result).toEqual({
-      nodeType: NodeTypes.ENUMERATION,
-      enumeration: {
+      $enu: {
         0: 'No cars',
         1: 'One car',
       },
@@ -112,8 +106,7 @@ describe('getContentNodeByKeyPath', () => {
         en: {
           welcomeMessage: 'Welcome',
           numberOfCar: {
-            nodeType: NodeTypes.ENUMERATION,
-            enumeration: {
+            $enu: {
               0: 'No cars',
               1: 'One car',
             },
@@ -129,8 +122,7 @@ describe('getContentNodeByKeyPath', () => {
     );
 
     expect<unknown>(result).toEqual({
-      nodeType: NodeTypes.ENUMERATION,
-      enumeration: {
+      $enu: {
         0: 'No cars',
         1: 'One car',
       },

@@ -73,8 +73,7 @@ describe('getDictionaryAsync', () => {
       key: 'static-greeting',
       content: {
         title: {
-          nodeType: 'translation',
-          translation: { en: 'Hello', fr: 'Bonjour' },
+          $t: { en: 'Hello', fr: 'Bonjour' },
         },
       },
     } as unknown as Dictionary;

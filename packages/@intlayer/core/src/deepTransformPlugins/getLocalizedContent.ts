@@ -35,6 +35,8 @@ export const getLocalizedContent = <
   ];
 
   return deepTransformNode(node, {
+    // A localized dictionary content keeps its serialized field names
+    keepEscapedFields: true,
     ...nodeProps,
     plugins,
   }) as DeepTransformContent<T>;

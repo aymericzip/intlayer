@@ -41,9 +41,7 @@ export type ValidDotPathsFor<K extends DictionaryKeys> = DotPath<
   >
 >;
 
-export type NestedContentState<K extends DictionaryKeys> = {
-  dictionaryKey: K;
-
+export type NestedContentAttributes<K extends DictionaryKeys> = {
   /**
    * Path must match existing keys in DictionaryRegistryContent<K>.
    * Can be either:
@@ -52,9 +50,11 @@ export type NestedContentState<K extends DictionaryKeys> = {
   path?: ValidDotPathsFor<K>;
 };
 
+/** `{ $nest: dictionaryKey, $path?: path }` */
 export type NestedContent<K extends DictionaryKeys = never> = TypedNodeModel<
   typeof NESTED,
-  NestedContentState<K>
+  K,
+  NestedContentAttributes<K>
 >;
 
 /**
@@ -75,10 +75,6 @@ export type NestedContent<K extends DictionaryKeys = never> = TypedNodeModel<
 const nesting = <K extends DictionaryKeys>(
   dictionaryKey: K,
   path?: ValidDotPathsFor<K>
-): NestedContent<K> =>
-  formatNodeType(NESTED, {
-    dictionaryKey,
-    path,
-  });
+): NestedContent<K> => formatNodeType(NESTED, dictionaryKey, { path });
 
 export { nesting as nest };

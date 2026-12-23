@@ -456,11 +456,17 @@ const icuToIntlayerPlugin = {
 };
 
 /** Text held by a node, of which `#` is a character and not the number. */
-const isTextContent = (node: any): boolean =>
-  typeof node === 'string' ||
-  node?.nodeType === NodeTypes.INSERTION ||
-  node?.nodeType === NodeTypes.HTML ||
-  node?.nodeType === NodeTypes.MARKDOWN;
+const isTextContent = (node: unknown): boolean => {
+  if (typeof node === 'string') return true;
+
+  const nodeType = NodeTypes.getContentNodeType(node);
+
+  return (
+    nodeType === NodeTypes.INSERTION ||
+    nodeType === NodeTypes.HTML ||
+    nodeType === NodeTypes.MARKDOWN
+  );
+};
 
 const createIntlayerToIcuPlugin = ({
   shouldEscapeText = false,
@@ -485,6 +491,7 @@ const createIntlayerToIcuPlugin = ({
 
   return {
     canHandle: (node: any) => {
+      const nodeType = NodeTypes.getContentNodeType(node);
       if (typeof node === 'string') {
         return shouldEscapeText
           ? /[{}<]/.test(node)
@@ -494,14 +501,13 @@ const createIntlayerToIcuPlugin = ({
       if (
         node &&
         typeof node === 'object' &&
-        (node.nodeType === NodeTypes.INSERTION ||
-          node.nodeType === NodeTypes.HTML ||
-          node.nodeType === NodeTypes.MARKDOWN ||
-          node.nodeType === NodeTypes.ENUMERATION ||
-          node.nodeType === NodeTypes.PLURAL ||
-          node.nodeType === NodeTypes.GENDER ||
-          node.nodeType === NodeTypes.SELECT ||
-          node.nodeType === 'composite')
+        (nodeType === NodeTypes.INSERTION ||
+          nodeType === NodeTypes.HTML ||
+          nodeType === NodeTypes.MARKDOWN ||
+          nodeType === NodeTypes.ENUMERATION ||
+          nodeType === NodeTypes.PLURAL ||
+          nodeType === NodeTypes.GENDER ||
+          nodeType === NodeTypes.SELECT)
       ) {
         return true;
       }
@@ -511,6 +517,7 @@ const createIntlayerToIcuPlugin = ({
       return false;
     },
     transform: (node: any, props: any, next: any) => {
+      const nodeType = NodeTypes.getContentNodeType(node);
       // Convert Intlayer's double-brace format {{var}} to ICU's single-brace format {var}
       // Plain strings may already be ICU messages: only unwrap `{{var}}`.
       // Literal braces are carried by `insert()` nodes, escaped below.
@@ -520,27 +527,30 @@ const createIntlayerToIcuPlugin = ({
           : node.replace(/\{\{([^}]+)\}\}/g, '{$1}');
       }
 
-      if (node.nodeType === NodeTypes.INSERTION) {
-        return intlayerTextToIcu(node[NodeTypes.INSERTION], shouldEscapeTags);
+      if (nodeType === NodeTypes.INSERTION) {
+        return intlayerTextToIcu(
+          node[NodeTypes.NODE_KEYS[NodeTypes.INSERTION]],
+          shouldEscapeTags
+        );
       }
 
-      if (node.nodeType === NodeTypes.HTML) {
-        const htmlContent = node[NodeTypes.HTML];
+      if (nodeType === NodeTypes.HTML) {
+        const htmlContent = node[NodeTypes.NODE_KEYS[NodeTypes.HTML]];
         return typeof htmlContent === 'string'
           ? intlayerTextToIcu(htmlContent)
           : next(htmlContent, props);
       }
 
       // ICU has no Markdown type: the source is stored, to render on demand
-      if (node.nodeType === NodeTypes.MARKDOWN) {
-        const markdownContent = node[NodeTypes.MARKDOWN];
+      if (nodeType === NodeTypes.MARKDOWN) {
+        const markdownContent = node[NodeTypes.NODE_KEYS[NodeTypes.MARKDOWN]];
         return typeof markdownContent === 'string'
           ? intlayerTextToIcu(markdownContent, shouldEscapeTags)
           : next(markdownContent, props);
       }
 
-      if (node.nodeType === NodeTypes.PLURAL) {
-        const options = node[NodeTypes.PLURAL];
+      if (nodeType === NodeTypes.PLURAL) {
+        const options = node[NodeTypes.NODE_KEYS[NodeTypes.PLURAL]];
 
         const transformedOptions: Record<string, string> = {};
         for (const [key, val] of Object.entries(options)) {
@@ -550,7 +560,9 @@ const createIntlayerToIcuPlugin = ({
         }
 
         // The plural selects on its declared variable, `count` by default.
-        const varName: string = node.variable ?? DEFAULT_PLURAL_VARIABLE;
+        const varName: string =
+          node[NodeTypes.NODE_ATTRIBUTE_KEYS.variable] ??
+          DEFAULT_PLURAL_VARIABLE;
 
         const parts = [];
 
@@ -560,8 +572,8 @@ const createIntlayerToIcuPlugin = ({
         return `{${varName}, plural, ${parts.join(' ')}}`;
       }
 
-      if (node.nodeType === NodeTypes.ENUMERATION) {
-        const options = node[NodeTypes.ENUMERATION];
+      if (nodeType === NodeTypes.ENUMERATION) {
+        const options = node[NodeTypes.NODE_KEYS[NodeTypes.ENUMERATION]];
 
         const transformedOptions: Record<string, string> = {};
         for (const [key, val] of Object.entries(options)) {
@@ -655,8 +667,8 @@ const createIntlayerToIcuPlugin = ({
         }
       }
 
-      if (node.nodeType === NodeTypes.GENDER) {
-        const options = node[NodeTypes.GENDER];
+      if (nodeType === NodeTypes.GENDER) {
+        const options = node[NodeTypes.NODE_KEYS[NodeTypes.GENDER]];
         const varName = 'gender';
         const parts = [];
 
@@ -682,9 +694,9 @@ const createIntlayerToIcuPlugin = ({
         return `{${varName}, select, ${parts.join(' ')}}`;
       }
 
-      if (node.nodeType === NodeTypes.SELECT) {
-        const options = node[NodeTypes.SELECT];
-        const varName = node.variable || 'value';
+      if (nodeType === NodeTypes.SELECT) {
+        const options = node[NodeTypes.NODE_KEYS[NodeTypes.SELECT]];
+        const varName = node[NodeTypes.NODE_ATTRIBUTE_KEYS.variable] || 'value';
         const parts = [];
 
         // ICU requires the `other` case to come last.
@@ -706,12 +718,9 @@ const createIntlayerToIcuPlugin = ({
         return `{${varName}, select, ${parts.join(' ')}}`;
       }
 
-      if (
-        Array.isArray(node) ||
-        (node.nodeType === 'composite' && Array.isArray(node.composite))
-      ) {
+      if (Array.isArray(node)) {
         // handle array/composite strings that passed canHandle
-        const arr = Array.isArray(node) ? node : node.composite;
+        const arr = node;
         const items = arr.map((item: any) => next(item, props));
         return items.join('');
       }

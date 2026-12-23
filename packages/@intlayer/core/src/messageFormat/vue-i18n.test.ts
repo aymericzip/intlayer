@@ -177,7 +177,7 @@ describe('vue-i18n', () => {
 
     it('should store the Markdown source as a string', () => {
       const input = {
-        body: { nodeType: 'markdown', markdown: '**Hi** {{name}}' },
+        body: { $md: '**Hi** {{name}}' },
       };
       const result = intlayerToVueI18nFormatter(input as any);
       expect(result).toEqual({ body: '**Hi** {name}' });

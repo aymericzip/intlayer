@@ -1,15 +1,15 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { getContentNodeType, getNodeContent } from '@intlayer/types/nodeType';
 import { deepTransformNode, type Plugins } from '../interpreter';
 
 const passTypedNodePlugin: Plugins = {
   id: 'pass-typed-node-plugin',
-  canHandle: (node) =>
-    typeof node === 'object' && typeof node?.nodeType === 'string',
+  canHandle: (node) => getContentNodeType(node) !== undefined,
   transform: (node, props, deepTransformNode) =>
-    deepTransformNode(node[node.nodeType], props),
+    deepTransformNode(getNodeContent(node, getContentNodeType(node)!), props),
 };
 
-/** Translation plugin. Replaces node with a locale string if nodeType = Translation. */
+/** Replaces each text and number with `true`, building the mask of the content. */
 export const buildMaskPlugin: Plugins = {
   id: 'build-mask-plugin',
   canHandle: (node) => typeof node === 'string' || typeof node === 'number',
@@ -21,6 +21,7 @@ export const getMaskContent = (source: Dictionary): any => ({
   content: deepTransformNode(source.content, {
     dictionaryKey: source.key,
     keyPath: [],
+    keepEscapedFields: true,
     plugins: [passTypedNodePlugin, buildMaskPlugin],
   }),
 });

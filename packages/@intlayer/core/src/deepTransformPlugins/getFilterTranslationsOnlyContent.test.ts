@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import * as Locales from '@intlayer/types/locales';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import { getFilterTranslationsOnlyContent } from './getFilterTranslationsOnlyContent';
 
 describe('getFilterTranslationsOnlyContent', () => {
   it('should return the content of a node with only the translation plugin', () => {
     const testData = {
       test1: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: 'Hello',
           fr: 'Bonjour',
         },
@@ -17,8 +15,7 @@ describe('getFilterTranslationsOnlyContent', () => {
       test2: 'Hello',
       test3: {
         test4: {
-          nodeType: NodeTypes.TRANSLATION,
-          [NodeTypes.TRANSLATION]: {
+          $t: {
             en: 'Hello',
             fr: 'Bonjour',
           },
@@ -26,15 +23,13 @@ describe('getFilterTranslationsOnlyContent', () => {
         test5: 'Hello',
         test6: [
           {
-            nodeType: NodeTypes.TRANSLATION,
-            [NodeTypes.TRANSLATION]: {
+            $t: {
               en: 'Hello',
               fr: 'Bonjour',
             },
           },
           {
-            nodeType: NodeTypes.TRANSLATION,
-            [NodeTypes.TRANSLATION]: {
+            $t: {
               en: 'Hello',
               fr: 'Bonjour',
             },
@@ -43,8 +38,7 @@ describe('getFilterTranslationsOnlyContent', () => {
         ],
       },
       test7: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: {
             test8: 'Hello',
           },

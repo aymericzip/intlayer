@@ -9,13 +9,12 @@ import {
 
 const filterTranslationsPlugin = (locales: LocalesValues[]): Plugins => ({
   id: 'filter-translations-plugin',
-  canHandle: (node) =>
-    typeof node === 'object' && node?.nodeType === NodeTypes.TRANSLATION,
+  canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.TRANSLATION),
   transform: (node, props, deepTransformNode) => {
-    const translationMap = node[NodeTypes.TRANSLATION] as Record<
-      LocalesValues,
-      string
-    >;
+    const translationMap = NodeTypes.getNodeContent(
+      node,
+      NodeTypes.TRANSLATION
+    ) as Record<LocalesValues, string>;
 
     const filteredTranslationMap = Object.fromEntries(
       Object.entries(translationMap).filter(([key]) =>
@@ -23,16 +22,17 @@ const filterTranslationsPlugin = (locales: LocalesValues[]): Plugins => ({
       )
     );
 
-    return {
-      ...node,
-      [NodeTypes.TRANSLATION]: deepTransformNode(filteredTranslationMap, {
+    return NodeTypes.setNodeContent(
+      node,
+      NodeTypes.TRANSLATION,
+      deepTransformNode(filteredTranslationMap, {
         ...props,
         keyPath: [
           ...props.keyPath,
           { type: NodeTypes.OBJECT, key: NodeTypes.TRANSLATION },
         ],
-      }),
-    };
+      })
+    );
   },
 });
 
@@ -49,6 +49,7 @@ export const getFilteredLocalesContent = (
   ];
 
   return deepTransformNode(node, {
+    keepEscapedFields: true,
     ...nodeProps,
     plugins,
   });

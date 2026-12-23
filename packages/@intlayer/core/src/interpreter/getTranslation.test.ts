@@ -41,15 +41,13 @@ describe('getTranslation', () => {
 
   it('keeps the forms of a choice node of the locale only', () => {
     const japaneseClicks = {
-      nodeType: 'enumeration',
-      enumeration: { '1': 'まだありません', fallback: '{{count}} 回' },
+      $enu: { '1': 'まだありません', fallback: '{{count}} 回' },
     };
     const content = localeMap<{ clicks: object; title?: string }>({
       en: {
         title: 'Title',
         clicks: {
-          nodeType: 'enumeration',
-          enumeration: { '0': 'None', '1': 'One', fallback: 'Many' },
+          $enu: { '0': 'None', '1': 'One', fallback: 'Many' },
         },
       },
       ja: { clicks: japaneseClicks },

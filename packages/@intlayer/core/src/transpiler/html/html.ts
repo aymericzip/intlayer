@@ -85,5 +85,5 @@ export const html = <
 
   return formatNodeType(HTML, content, {
     tags: getComponents(),
-  });
+  }) as HTMLContent<Content, Components>;
 };

@@ -23,7 +23,7 @@ const hasTranslationNodes = (node: any): boolean => {
     return false;
   }
 
-  if (node?.nodeType === NodeTypes.TRANSLATION) {
+  if (NodeTypes.isNodeOfType(node, NodeTypes.TRANSLATION)) {
     return true;
   }
 
@@ -193,7 +193,7 @@ const checkArrayStructureConsistency = (arr: any[]): boolean => {
   return true;
 };
 
-/** Translation plugin. Replaces node with a locale string if nodeType = Translation. */
+/** Translation plugin. Replaces node with a locale string if it is a translation node. */
 export const filterMissingTranslationsOnlyPlugin = (
   localeToCheck: LocalesValues
 ): Plugins => ({
@@ -203,9 +203,12 @@ export const filterMissingTranslationsOnlyPlugin = (
     return typeof node === 'object' && node !== null;
   },
   transform: (node: ContentNode, props, deepTransformNode) => {
-    if (typeof node === 'object' && node?.nodeType === NodeTypes.TRANSLATION) {
+    if (NodeTypes.isNodeOfType(node, NodeTypes.TRANSLATION)) {
       const result = structuredClone(
-        (node as TranslationContent)[NodeTypes.TRANSLATION]
+        NodeTypes.getNodeContent(
+          node as TranslationContent,
+          NodeTypes.TRANSLATION
+        )
       );
 
       const hasLocaleTranslation = Object.keys(result).includes(localeToCheck);
@@ -269,7 +272,7 @@ export const filterMissingTranslationsOnlyPlugin = (
       typeof node === 'object' &&
       node !== null &&
       !Array.isArray(node) &&
-      !node?.nodeType
+      !NodeTypes.isContentNode(node)
     ) {
       // For regular objects, include only children that are related to translations
       // - Keep children that contain translation nodes (directly or nested)
@@ -399,6 +402,7 @@ export const getFilterMissingTranslationsContent = <
   ];
 
   const result = deepTransformNode(node, {
+    keepEscapedFields: true,
     ...nodeProps,
     plugins,
   }) as DeepTransformContent<T>;

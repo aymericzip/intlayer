@@ -365,7 +365,7 @@ describe('i18next', () => {
 
     it('should store the Markdown source as a string', () => {
       const input = {
-        body: { nodeType: 'markdown', markdown: '**Hi** {{name}}' },
+        body: { $md: '**Hi** {{name}}' },
       };
       const result = intlayerToI18nextFormatter(input as any);
       expect(result).toEqual({ body: '**Hi** {{name}}' });
@@ -374,8 +374,8 @@ describe('i18next', () => {
     it('should write a nested reference as an i18next one', () => {
       const input = {
         label: {
-          nodeType: 'nested',
-          nested: { dictionaryKey: 'common', path: 'button.save' },
+          $nest: 'common',
+          $path: 'button.save',
         },
       };
       const result = intlayerToI18nextFormatter(input as any);

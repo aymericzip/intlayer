@@ -2,42 +2,6 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
 
-// {
-//     {
-//       title: 'このページ',
-//       linkLabel: 'セクションへ移動',
-//       collapseButton: { label: '折りたたむ' }
-//     },
-//   }
-//   {
-//     dictionary: {
-//       key: 'aside-navigation',
-//       content: {
-//         title: {
-//          nodeType: 'translation',
-//          translation: {
-//             ar: 'في هذه الصفحة',
-//             de: 'Auf dieser Seite',
-//             en: 'In this page',
-//             'en-GB': 'On this page',
-//             es: 'En esta página',
-//             fr: 'Dans cette page',
-//             hi: 'इस पृष्ठ में',
-//             it: 'In questa pagina',
-//             ko: '이 페이지에서',
-//             pt: 'Nesta página',
-//             ru: 'На этой странице',
-//             tr: 'Bu sayfada',
-//             zh: '在此页面'
-//           }
-//         },
-//       },
-//       localId: 'aside-navigation::local::src/components/AsideNavigation/asideNavigation.content.ts',
-//       location: 'local',
-//       filePath: 'src/components/AsideNavigation/asideNavigation.content.ts'
-//     }
-//   }
-
 /**
  * Deep merge helper that handles translation blocks
  * @param target - The target object (dictionary content)
@@ -65,15 +29,16 @@ const deepMergeContent = (
   }
 
   // Handle translation nodes FIRST (before arrays) to support arrays within translations
-  if (
-    target &&
-    typeof target === 'object' &&
-    target.nodeType === NodeTypes.TRANSLATION
-  ) {
+  if (NodeTypes.isNodeOfType(target, NodeTypes.TRANSLATION)) {
+    const targetTranslations = NodeTypes.getNodeContent(
+      target,
+      NodeTypes.TRANSLATION
+    ) as Record<string, any>;
+
     // Target is a translation block
     if (locale) {
       // Update only the specific locale - create new object to preserve order
-      const existingLocaleContent = target[NodeTypes.TRANSLATION][locale];
+      const existingLocaleContent = targetTranslations[locale];
       let newLocaleContent: any;
 
       if (typeof source === 'object' && !Array.isArray(source)) {
@@ -92,28 +57,21 @@ const deepMergeContent = (
       }
 
       // Return new object with locale appended at the end (preserve insertion order)
-      return {
-        ...target,
-        [NodeTypes.TRANSLATION]: {
-          ...target[NodeTypes.TRANSLATION],
-          [locale]: newLocaleContent,
-        },
-      };
+      return NodeTypes.setNodeContent(target, NodeTypes.TRANSLATION, {
+        ...targetTranslations,
+        [locale]: newLocaleContent,
+      });
     } else {
       // No locale specified, replace/merge the entire translation
-      if (
-        typeof source === 'object' &&
-        !Array.isArray(source) &&
-        source.nodeType === NodeTypes.TRANSLATION
-      ) {
+      if (NodeTypes.isNodeOfType(source, NodeTypes.TRANSLATION)) {
         // Source is also a translation node, merge translations
-        return {
-          ...target,
-          [NodeTypes.TRANSLATION]: {
-            ...target[NodeTypes.TRANSLATION],
-            ...source[NodeTypes.TRANSLATION],
-          },
-        };
+        return NodeTypes.setNodeContent(target, NodeTypes.TRANSLATION, {
+          ...targetTranslations,
+          ...(NodeTypes.getNodeContent(source, NodeTypes.TRANSLATION) as Record<
+            string,
+            unknown
+          >),
+        });
       } else {
         // Source is not a translation node, wrap it
         return processNewContent(source, locale);
@@ -148,11 +106,7 @@ const deepMergeContent = (
       // No locale or target is not an array - replace entirely
       return source.map((item) => {
         // Process each item in case it needs locale wrapping
-        if (
-          item &&
-          typeof item === 'object' &&
-          item.nodeType === NodeTypes.TRANSLATION
-        ) {
+        if (NodeTypes.isNodeOfType(item, NodeTypes.TRANSLATION)) {
           return item;
         }
         return processNewContent(item, locale);
@@ -199,11 +153,7 @@ const processNewContent = (content: any, locale?: LocalesValues): any => {
   }
 
   // If content is already a translation node, return as-is
-  if (
-    content &&
-    typeof content === 'object' &&
-    content.nodeType === NodeTypes.TRANSLATION
-  ) {
+  if (NodeTypes.isNodeOfType(content, NodeTypes.TRANSLATION)) {
     return content;
   }
 
@@ -227,12 +177,9 @@ const processNewContent = (content: any, locale?: LocalesValues): any => {
   // Handle primitives
   if (locale) {
     // Wrap in translation node with the specific locale
-    return {
-      nodeType: NodeTypes.TRANSLATION,
-      [NodeTypes.TRANSLATION]: {
-        [locale]: content,
-      },
-    };
+    return NodeTypes.formatNodeType(NodeTypes.TRANSLATION, {
+      [locale]: content,
+    });
   } else {
     // If no locale, just return the content as-is (don't wrap)
     return content;

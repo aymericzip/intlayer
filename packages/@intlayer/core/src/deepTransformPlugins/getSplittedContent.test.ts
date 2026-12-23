@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import * as NodeType from '@intlayer/types/nodeType';
 import { t } from '../transpiler';
 import {
   getSplittedContent,
@@ -74,8 +73,7 @@ describe('getSplittedContent', () => {
       key: 'test',
       content: {
         markdown: {
-          nodeType: NodeType.MARKDOWN,
-          [NodeType.MARKDOWN]: '# Title',
+          $md: '# Title',
         },
         name: 'Common name',
       },
@@ -84,8 +82,7 @@ describe('getSplittedContent', () => {
     const result = getSplittedContent(content.content);
     expect<unknown>(result.common).toEqual({
       markdown: {
-        nodeType: NodeType.MARKDOWN,
-        [NodeType.MARKDOWN]: '# Title',
+        $md: '# Title',
       },
       name: 'Common name',
     });

@@ -27,8 +27,8 @@ export const renameContentNodeByKeyPath = (
       keyObj.type === NodeTypes.GENDER ||
       keyObj.type === NodeTypes.SELECT
     ) {
-      lastKey = keyObj.type;
-      currentValue = currentValue[keyObj.type][keyObj.key];
+      lastKey = NodeTypes.NODE_KEYS[keyObj.type];
+      currentValue = currentValue[lastKey][keyObj.key];
     }
 
     if (
@@ -38,8 +38,8 @@ export const renameContentNodeByKeyPath = (
       keyObj.type === NodeTypes.INSERTION ||
       keyObj.type === NodeTypes.FILE
     ) {
-      lastKey = keyObj.type;
-      currentValue = currentValue[keyObj.type];
+      lastKey = NodeTypes.NODE_KEYS[keyObj.type];
+      currentValue = currentValue[lastKey];
     }
   }
 

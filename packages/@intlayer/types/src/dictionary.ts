@@ -6,15 +6,12 @@ import type {
   Schema,
   SchemaKeys,
 } from './module_augmentation';
-import type { NodeType } from './nodeType';
+import type { ContentNodeModel } from './nodeType';
 
 type BaseNode = number | string | boolean | null | undefined;
 
-type TypedNodeBase = {
-  nodeType: NodeType;
-};
-
-export interface TypedNode<_NodeType = undefined> extends TypedNodeBase {}
+/** Any content node (`{ $t: … }`, `{ $plural: …, $variable: … }`…). */
+export type TypedNode<_NodeType = undefined> = ContentNodeModel;
 
 type FetchableContentNode<NodeType> = (
   args?: any
@@ -218,8 +215,8 @@ export type ProviderVariantBase<Key extends string = DictionaryKey> =
  *   "key": "faq",
  *   "qualifierTypes": ["item"],
  *   "content": {
- *     "1": { "nodeType": "translation", "translation": { ... } },
- *     "2": { "nodeType": "translation", "translation": { ... } }
+ *     "1": { "$t": { ... } },
+ *     "2": { "$t": { ... } }
  *   }
  * }
  * ```

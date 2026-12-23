@@ -25,18 +25,18 @@ const extractStringValue = (val: any): string => {
 
 const intlayerToPoPlugin = {
   canHandle: (node: any) => {
+    const nodeType = NodeTypes.getContentNodeType(node);
     if (typeof node === 'string') return true;
 
     if (
       node &&
       typeof node === 'object' &&
-      (node.nodeType === NodeTypes.INSERTION ||
-        node.nodeType === NodeTypes.HTML ||
-        node.nodeType === NodeTypes.MARKDOWN ||
-        node.nodeType === NodeTypes.ENUMERATION ||
-        node.nodeType === NodeTypes.PLURAL ||
-        node.nodeType === NodeTypes.GENDER ||
-        node.nodeType === 'composite')
+      (nodeType === NodeTypes.INSERTION ||
+        nodeType === NodeTypes.HTML ||
+        nodeType === NodeTypes.MARKDOWN ||
+        nodeType === NodeTypes.ENUMERATION ||
+        nodeType === NodeTypes.PLURAL ||
+        nodeType === NodeTypes.GENDER)
     ) {
       return true;
     }
@@ -46,6 +46,7 @@ const intlayerToPoPlugin = {
     return false;
   },
   transform: (node: any, props: any, next: any): PortableObject => {
+    const nodeType = NodeTypes.getContentNodeType(node);
     // 1. Strings
     if (typeof node === 'string') {
       const poVal = node.replace(/\{\{([^}]+)\}\}/g, '%($1)s');
@@ -53,29 +54,26 @@ const intlayerToPoPlugin = {
     }
 
     // 2. Insertions & Variables
-    if (node.nodeType === NodeTypes.INSERTION) {
-      return next(node[NodeTypes.INSERTION], props);
+    if (nodeType === NodeTypes.INSERTION) {
+      return next(node[NodeTypes.NODE_KEYS[NodeTypes.INSERTION]], props);
     }
 
     // 3. HTML
-    if (node.nodeType === NodeTypes.HTML) {
-      const val = node[NodeTypes.HTML];
+    if (nodeType === NodeTypes.HTML) {
+      const val = node[NodeTypes.NODE_KEYS[NodeTypes.HTML]];
       return { msgid: val, msgstr: [val] };
     }
 
-    if (node.nodeType === NodeTypes.MARKDOWN) {
-      return next(node[NodeTypes.MARKDOWN], props);
+    if (nodeType === NodeTypes.MARKDOWN) {
+      return next(node[NodeTypes.NODE_KEYS[NodeTypes.MARKDOWN]], props);
     }
 
     // 4. Plurals & Enumerations
-    if (
-      node.nodeType === NodeTypes.PLURAL ||
-      node.nodeType === NodeTypes.ENUMERATION
-    ) {
-      const isPlural = node.nodeType === NodeTypes.PLURAL;
+    if (nodeType === NodeTypes.PLURAL || nodeType === NodeTypes.ENUMERATION) {
+      const isPlural = nodeType === NodeTypes.PLURAL;
       const options = isPlural
-        ? node[NodeTypes.PLURAL]
-        : node[NodeTypes.ENUMERATION];
+        ? node[NodeTypes.NODE_KEYS[NodeTypes.PLURAL]]
+        : node[NodeTypes.NODE_KEYS[NodeTypes.ENUMERATION]];
 
       const rawMsgid = isPlural
         ? options.one || options.other || options.fallback
@@ -126,8 +124,8 @@ const intlayerToPoPlugin = {
     }
 
     // 5. Gender (mapped to PO via msgctxt)
-    if (node.nodeType === NodeTypes.GENDER) {
-      const options = node[NodeTypes.GENDER];
+    if (nodeType === NodeTypes.GENDER) {
+      const options = node[NodeTypes.NODE_KEYS[NodeTypes.GENDER]];
       const fallback = extractStringValue(next(options.fallback, props));
       return {
         msgctxt: 'gender',
@@ -141,11 +139,8 @@ const intlayerToPoPlugin = {
     }
 
     // 6. Arrays / Composites
-    if (
-      Array.isArray(node) ||
-      (node.nodeType === 'composite' && Array.isArray(node.composite))
-    ) {
-      const arr = Array.isArray(node) ? node : node.composite;
+    if (Array.isArray(node)) {
+      const arr = node;
       const combined = arr
         .map((item: any) => extractStringValue(next(item, props)))
         .join('');

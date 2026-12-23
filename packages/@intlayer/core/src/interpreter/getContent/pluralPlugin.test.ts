@@ -35,8 +35,7 @@ describe('pluralPlugin', () => {
   // an insertion node; the plural string plugin must not reach inside it.
   it('should interpolate {{count}} in auto-transformed insertion branches', () => {
     const resolve = transform({
-      nodeType: NodeTypes.PLURAL,
-      [NodeTypes.PLURAL]: {
+      $plural: {
         one: insert('{{count}} item'),
         other: insert('{{count}} items'),
       },
@@ -68,9 +67,9 @@ describe('resolveInsertedSelector', () => {
 
   it('should return the result unchanged for non-selector children', () => {
     expect(resolveInsertedSelector('text', 'text')).toBe('text');
-    expect(
-      resolveInsertedSelector({ nodeType: NodeTypes.TRANSLATION }, echoSelector)
-    ).toBe(echoSelector);
+    expect(resolveInsertedSelector({ $t: {} }, echoSelector)).toBe(
+      echoSelector
+    );
   });
 
   it('should apply the values to the selected branch', () => {
@@ -79,7 +78,7 @@ describe('resolveInsertedSelector', () => {
         ? (values: { name: string }) => `he ${values.name}`
         : 'they';
     const resolve = resolveInsertedSelector(
-      { nodeType: NodeTypes.GENDER },
+      { $gender: {} },
       resolveSelector
     ) as (values: object) => (selector: unknown) => unknown;
 
@@ -88,10 +87,9 @@ describe('resolveInsertedSelector', () => {
   });
 
   it('should merge the values into an object selector', () => {
-    const resolve = resolveInsertedSelector(
-      { nodeType: NodeTypes.SELECT },
-      echoSelector
-    ) as (values: object) => (selector: unknown) => unknown;
+    const resolve = resolveInsertedSelector({ $select: {} }, echoSelector) as (
+      values: object
+    ) => (selector: unknown) => unknown;
 
     expect(resolve({ name: 'Bo' })({ value: 'a' })).toEqual({
       name: 'Bo',
@@ -100,10 +98,9 @@ describe('resolveInsertedSelector', () => {
   });
 
   it('should pass a plural count along with the values', () => {
-    const resolve = resolveInsertedSelector(
-      { nodeType: NodeTypes.PLURAL },
-      echoSelector
-    ) as (values: object) => (selector: unknown) => unknown;
+    const resolve = resolveInsertedSelector({ $plural: {} }, echoSelector) as (
+      values: object
+    ) => (selector: unknown) => unknown;
 
     expect(resolve({ name: 'Bo' })(5)).toEqual({ name: 'Bo', count: 5 });
   });
@@ -111,9 +108,10 @@ describe('resolveInsertedSelector', () => {
   it.each([NodeTypes.PLURAL, NodeTypes.ENUMERATION])(
     'should let the %s selector win over a count in the values',
     (nodeType) => {
-      const resolve = resolveInsertedSelector({ nodeType }, echoSelector) as (
-        values: object
-      ) => (selector: unknown) => unknown;
+      const resolve = resolveInsertedSelector(
+        NodeTypes.formatNodeType(nodeType, {}),
+        echoSelector
+      ) as (values: object) => (selector: unknown) => unknown;
 
       expect(resolve({ count: 1, name: 'Bo' })(5)).toEqual({
         name: 'Bo',

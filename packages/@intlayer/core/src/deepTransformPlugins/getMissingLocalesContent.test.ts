@@ -1,22 +1,19 @@
 import { describe, expect, it } from 'bun:test';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import * as Locales from '@intlayer/types/locales';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import { getMissingLocalesContent } from './getMissingLocalesContent';
 
 describe('getMissingLocalesContent', () => {
   it('should collect locales missing in any translation node', () => {
     const data = {
       a: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: 'Hello',
         },
       },
       b: {
         c: {
-          nodeType: NodeTypes.TRANSLATION,
-          [NodeTypes.TRANSLATION]: {
+          $t: {
             en: 'World',
             fr: 'Monde',
           },
@@ -39,16 +36,14 @@ describe('getMissingLocalesContent', () => {
   it('should return an empty array when all locales are present', () => {
     const data = {
       x: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: 'Hi',
           fr: 'Salut',
         },
       },
       y: [
         {
-          nodeType: NodeTypes.TRANSLATION,
-          [NodeTypes.TRANSLATION]: {
+          $t: {
             en: 'There',
             fr: 'Là',
           },
@@ -72,16 +67,14 @@ describe('getMissingLocalesContent', () => {
     const data = {
       list: [
         {
-          nodeType: NodeTypes.TRANSLATION,
-          [NodeTypes.TRANSLATION]: {
+          $t: {
             en: 'One',
           },
         },
         {
           group: {
             inner: {
-              nodeType: NodeTypes.TRANSLATION,
-              [NodeTypes.TRANSLATION]: {
+              $t: {
                 en: 'Two',
                 fr: 'Deux',
               },
@@ -125,8 +118,7 @@ describe('getMissingLocalesContent', () => {
   it('should return empty when locales input is empty', () => {
     const data = {
       t: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: 'Hello',
         },
       },
@@ -147,14 +139,12 @@ describe('getMissingLocalesContent', () => {
   it('should not duplicate missing locales across multiple nodes', () => {
     const data = {
       n1: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: 'A',
         },
       },
       n2: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           fr: 'B',
         },
       },
@@ -175,8 +165,7 @@ describe('getMissingLocalesContent', () => {
   it('should detect missing locale when translation values are objects', () => {
     const data = {
       index: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: {
             Index: {
               title: 'Home',
@@ -207,8 +196,7 @@ describe('getMissingLocalesContent', () => {
   it('should detect missing keys when translation values are objects with different structures', () => {
     const data = {
       home: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: {
             title: 'Home',
             description: 'Home page description',
@@ -241,8 +229,7 @@ describe('getMissingLocalesContent', () => {
     // have different numbers of keywords (e.g., 'en' has 12 items, 'fr' has 13)
     const data = {
       keywords: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: ['translation', 'localization', 'multilingual'],
           fr: [
             'Traduction',
@@ -271,8 +258,7 @@ describe('getMissingLocalesContent', () => {
   it('should still detect missing locales when one locale has no array at all', () => {
     const data = {
       keywords: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: ['translation', 'localization'],
           // fr is completely missing
         },
@@ -294,8 +280,7 @@ describe('getMissingLocalesContent', () => {
   it('should handle arrays of objects without comparing array lengths', () => {
     const data = {
       items: {
-        nodeType: NodeTypes.TRANSLATION,
-        [NodeTypes.TRANSLATION]: {
+        $t: {
           en: [{ name: 'Item 1' }, { name: 'Item 2' }, { name: 'Item 3' }],
           fr: [{ name: 'Article 1' }, { name: 'Article 2' }],
         },

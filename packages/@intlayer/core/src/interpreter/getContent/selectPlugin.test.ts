@@ -52,7 +52,7 @@ describe('selectPlugin', () => {
   });
 
   it('should keep the variable name declared on the node', () => {
-    expect(select({ a: 'A' }, 'publishType').variable).toBe('publishType');
+    expect(select({ a: 'A' }, 'publishType').$variable).toBe('publishType');
   });
 });
 

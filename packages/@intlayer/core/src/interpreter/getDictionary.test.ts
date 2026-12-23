@@ -28,8 +28,7 @@ const createDictionary = (key: string): Dictionary =>
     key,
     content: {
       title: {
-        nodeType: 'translation',
-        translation: { en: 'Hello', fr: 'Bonjour' },
+        $t: { en: 'Hello', fr: 'Bonjour' },
       },
     },
   }) as unknown as Dictionary;
@@ -102,9 +101,7 @@ describe('getDictionary memoization', () => {
       {
         id: `constant-${value}`,
         canHandle: (node: unknown) =>
-          typeof node === 'object' &&
-          node !== null &&
-          (node as { nodeType?: string }).nodeType === 'translation',
+          typeof node === 'object' && node !== null && '$t' in node,
         transform: () => value,
       } as unknown as Plugins,
     ];
@@ -123,9 +120,7 @@ describe('getDictionary memoization', () => {
       {
         id: 'counting-plugin',
         canHandle: (node: unknown) =>
-          typeof node === 'object' &&
-          node !== null &&
-          (node as { nodeType?: string }).nodeType === 'translation',
+          typeof node === 'object' && node !== null && '$t' in node,
         transform,
       } as unknown as Plugins,
     ];
@@ -142,8 +137,7 @@ describe('getDictionary memoization', () => {
       key: 'plural-dict',
       content: {
         total: {
-          nodeType: 'plural',
-          plural: {
+          $plural: {
             one: '{{count}} item',
             other: '{{count}} items',
           },
@@ -182,8 +176,8 @@ describe('getDictionary eager transform', () => {
 
   it('resolves two dictionaries nesting each other without recursing', () => {
     const nest = (dictionaryKey: string, path: string) => ({
-      nodeType: 'nested',
-      nested: { dictionaryKey, path },
+      $nest: dictionaryKey,
+      $path: path,
     });
 
     dictionaryRegistry.cycleA = {

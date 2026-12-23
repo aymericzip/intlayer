@@ -7,7 +7,7 @@ describe('html', () => {
     const result = html(content);
 
     // Now expects div to be included
-    expect(result.tags).toEqual({
+    expect(result.$tags).toEqual({
       div: true,
       MyComponent: {
         children: 'string',
@@ -21,9 +21,9 @@ describe('html', () => {
 
     const result = html(content);
 
-    expect(result.tags).not.toBeInstanceOf(Array);
+    expect(result.$tags).not.toBeInstanceOf(Array);
     // This expectation is now correct based on the new logic
-    expect(result.tags).toEqual({
+    expect(result.$tags).toEqual({
       'custom-component': {},
       CustomComponent: {},
       CustomComponent2: {
@@ -50,7 +50,7 @@ describe('html', () => {
 
     const result = html(content, components);
 
-    expect(result.tags).toEqual(components);
-    expect(result.html).toBe(content);
+    expect(result.$tags).toEqual(components);
+    expect(result.$html).toBe(content);
   });
 });

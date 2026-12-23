@@ -9,7 +9,7 @@ import * as NodeTypes from '@intlayer/types/nodeType';
  * enumeration cases…). Each locale lists its own, so the fallback never
  * completes them: a Japanese plural would get an English `=0` form.
  */
-const CHOICE_NODE_TYPES = new Set<string>([
+const CHOICE_NODE_TYPES = new Set<NodeTypes.ContentNodeType | undefined>([
   NodeTypes.ENUMERATION,
   NodeTypes.PLURAL,
   NodeTypes.CONDITION,
@@ -48,7 +48,9 @@ const deepMerge = (target: any, source: any): any => {
   if (source === undefined) return target;
   if (Array.isArray(target)) return target;
   if (!isPlainObject(target) || !isPlainObject(source)) return target;
-  if (CHOICE_NODE_TYPES.has(target.nodeType)) return target;
+  if (CHOICE_NODE_TYPES.has(NodeTypes.getContentNodeType(target))) {
+    return target;
+  }
 
   let result = target;
 

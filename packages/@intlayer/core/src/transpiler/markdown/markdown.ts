@@ -116,7 +116,7 @@ const markdown = <
   return formatNodeType(MARKDOWN, content, {
     metadata,
     tags: getComponents(),
-  });
+  }) as MarkdownContent<Content, Components>;
 };
 
 export { markdown as md };

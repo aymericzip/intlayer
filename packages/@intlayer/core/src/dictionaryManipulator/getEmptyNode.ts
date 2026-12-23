@@ -11,33 +11,34 @@ export const getEmptyNode = (section: ContentNode): ContentNode => {
   if (typeof section === 'boolean') {
     return true;
   }
-  if (typeof (section as TypedNode)?.nodeType === 'string') {
+  const nodeType = NodeTypes.getContentNodeType(section);
+
+  if (nodeType !== undefined) {
     const typedNode = section as TypedNode;
-    const content =
-      typedNode[typedNode.nodeType as unknown as keyof typeof typedNode];
+    const content = NodeTypes.getNodeContent(typedNode, nodeType) as any;
 
     if (
-      typedNode.nodeType === NodeTypes.TRANSLATION ||
-      typedNode.nodeType === NodeTypes.ENUMERATION ||
-      typedNode.nodeType === NodeTypes.PLURAL ||
-      typedNode.nodeType === NodeTypes.CONDITION ||
-      typedNode.nodeType === NodeTypes.INSERTION ||
-      typedNode.nodeType === NodeTypes.GENDER ||
-      typedNode.nodeType === NodeTypes.SELECT ||
-      typedNode.nodeType === NodeTypes.HTML
+      nodeType === NodeTypes.TRANSLATION ||
+      nodeType === NodeTypes.ENUMERATION ||
+      nodeType === NodeTypes.PLURAL ||
+      nodeType === NodeTypes.CONDITION ||
+      nodeType === NodeTypes.INSERTION ||
+      nodeType === NodeTypes.GENDER ||
+      nodeType === NodeTypes.SELECT ||
+      nodeType === NodeTypes.HTML
     ) {
       return getEmptyNode(content as ContentNode);
     }
 
-    if (typedNode.nodeType === NodeTypes.NESTED) {
+    if (nodeType === NodeTypes.NESTED) {
       return 'dictionary-key';
     }
 
-    if (typedNode.nodeType === NodeTypes.FILE) {
+    if (nodeType === NodeTypes.FILE) {
       return 'file/path';
     }
 
-    if (typedNode.nodeType === NodeTypes.MARKDOWN) {
+    if (nodeType === NodeTypes.MARKDOWN) {
       return getEmptyNode(content as ContentNode);
     }
 

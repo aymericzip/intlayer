@@ -1,6 +1,6 @@
 import type { ContentNode, TypedNode } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
-import type { NodeType } from '@intlayer/types/nodeType';
+import * as NodeTypes from '@intlayer/types/nodeType';
 import {
   deepTransformNode,
   type NodeProps,
@@ -18,12 +18,11 @@ const replaceValuesPlugin = (value: string | number | boolean): Plugins => ({
 
 const skipTypedNodePlugin: Plugins = {
   id: 'skip-typed-node-plugin',
-  canHandle: (node) =>
-    typeof node === 'object' && typeof node?.nodeType === 'string',
+  canHandle: (node) => NodeTypes.isContentNode(node),
   transform: (node: TypedNode, props, deepTransformNode) => {
-    const nodeType = node.nodeType as NodeType;
+    const nodeType = NodeTypes.getContentNodeType(node)!;
     const result = structuredClone(
-      node[nodeType as unknown as keyof TypedNode] as any
+      NodeTypes.getNodeContent(node, nodeType) as any
     );
 
     // If the result is a primitive value (string, number, boolean),
@@ -37,10 +36,7 @@ const skipTypedNodePlugin: Plugins = {
           { type: nodeType, key: nodeType } as KeyPath,
         ],
       });
-      return {
-        ...node,
-        [nodeType as unknown as keyof TypedNode]: transformedResult,
-      };
+      return NodeTypes.setNodeContent(node, nodeType, transformedResult);
     }
 
     // For objects and arrays, iterate over their properties
@@ -56,7 +52,7 @@ const skipTypedNodePlugin: Plugins = {
       );
     }
 
-    return { ...node, [nodeType as unknown as keyof TypedNode]: result };
+    return NodeTypes.setNodeContent(node, nodeType, result);
   },
 };
 
@@ -74,6 +70,7 @@ export const getReplacedValuesContent = (
   const JSONNode = JSON.parse(JSON.stringify(node));
 
   return deepTransformNode(JSONNode, {
+    keepEscapedFields: true,
     ...nodeProps,
     plugins,
   });

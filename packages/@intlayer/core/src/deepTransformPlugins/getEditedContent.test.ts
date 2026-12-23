@@ -5,8 +5,7 @@ import { getEditedContent, getEditedDictionary } from './getEditedContent';
 type DictionaryContent = Dictionary['content'];
 
 const translation = (map: Record<string, unknown>) => ({
-  nodeType: 'translation' as const,
-  translation: map,
+  $t: map,
 });
 
 describe('getEditedContent', () => {

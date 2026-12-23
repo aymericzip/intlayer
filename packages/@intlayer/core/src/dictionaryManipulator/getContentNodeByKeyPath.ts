@@ -19,10 +19,13 @@ export const getContentNodeByKeyPath = (
   for (const keyObj of keyPath) {
     // Auto-resolve translation nodes when the key does not target translation
     while (
-      currentValue?.nodeType === NodeTypes.TRANSLATION &&
+      NodeTypes.isNodeOfType(currentValue, NodeTypes.TRANSLATION) &&
       keyObj.type !== NodeTypes.TRANSLATION
     ) {
-      const translations = currentValue[NodeTypes.TRANSLATION];
+      const translations: any = NodeTypes.getNodeContent(
+        currentValue,
+        NodeTypes.TRANSLATION
+      );
       if (!translations) break;
       currentValue =
         (fallbackLocale && translations[fallbackLocale]) ??
@@ -41,7 +44,8 @@ export const getContentNodeByKeyPath = (
       keyObj.type === NodeTypes.GENDER ||
       keyObj.type === NodeTypes.SELECT
     ) {
-      currentValue = currentValue?.[keyObj.type]?.[keyObj.key];
+      currentValue =
+        currentValue?.[NodeTypes.NODE_KEYS[keyObj.type]]?.[keyObj.key];
     }
 
     if (
@@ -50,7 +54,7 @@ export const getContentNodeByKeyPath = (
       keyObj.type === NodeTypes.INSERTION ||
       keyObj.type === NodeTypes.FILE
     ) {
-      currentValue = currentValue?.[keyObj.type];
+      currentValue = currentValue?.[NodeTypes.NODE_KEYS[keyObj.type]];
     }
   }
 

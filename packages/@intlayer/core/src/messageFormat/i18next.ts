@@ -40,7 +40,7 @@ const isContentRecord = (value: unknown): value is ContentRecord =>
   typeof value === 'object' &&
   value !== null &&
   !Array.isArray(value) &&
-  !('nodeType' in value);
+  !NodeTypes.isContentNode(value);
 
 /** Plural variable i18next reads `key_<category>` suffixes on. */
 const I18NEXT_PLURAL_VARIABLE = 'count';
@@ -64,18 +64,17 @@ const getSuffixedEntries = (
 ): [string, unknown][] | undefined => {
   if (typeof value !== 'object' || value === null) return undefined;
 
-  const node = value as ContentRecord & {
-    nodeType?: string;
-    variable?: string;
-  };
+  const nodeType = NodeTypes.getContentNodeType(value);
 
-  if (node.nodeType === NodeTypes.PLURAL) {
-    if (node.variable && node.variable !== I18NEXT_PLURAL_VARIABLE) {
+  if (nodeType === NodeTypes.PLURAL) {
+    const variable = NodeTypes.getNodeAttribute<string>(value, 'variable');
+
+    if (variable && variable !== I18NEXT_PLURAL_VARIABLE) {
       return undefined;
     }
 
     const branches = Object.entries(
-      node[NodeTypes.PLURAL] as ContentRecord
+      NodeTypes.getNodeContent(value, NodeTypes.PLURAL) as ContentRecord
     ).filter(([, content]) => content !== undefined);
 
     // An exact count has no suffix, but `=0`: i18next reads `key_zero` for a
@@ -101,9 +100,11 @@ const getSuffixedEntries = (
 
   if (
     isContextAllowed &&
-    (node.nodeType === NodeTypes.GENDER || node.nodeType === NodeTypes.SELECT)
+    (nodeType === NodeTypes.GENDER || nodeType === NodeTypes.SELECT)
   ) {
-    return Object.entries(node[node.nodeType] as ContentRecord)
+    return Object.entries(
+      NodeTypes.getNodeContent(value, nodeType) as ContentRecord
+    )
       .filter(([, content]) => content !== undefined)
       .flatMap(([context, content]): [string, unknown][] => {
         const contextKey = context === 'fallback' ? key : `${key}_${context}`;
@@ -158,7 +159,7 @@ export const getUnexpandedNodes = (content: unknown): Set<unknown> => {
   const collect = (value: unknown): void => {
     if (typeof value !== 'object' || value === null) return;
 
-    const { nodeType } = value as { nodeType?: string };
+    const nodeType = NodeTypes.getContentNodeType(value);
 
     if (
       nodeType === NodeTypes.PLURAL ||
@@ -178,20 +179,21 @@ export const getUnexpandedNodes = (content: unknown): Set<unknown> => {
 
 const intlayerToI18nextPlugin = {
   canHandle: (node: any) => {
+    const nodeType = NodeTypes.getContentNodeType(node);
     if (typeof node === 'string') return true;
 
     if (
       node &&
       typeof node === 'object' &&
-      (node.nodeType === NodeTypes.INSERTION ||
-        node.nodeType === NodeTypes.HTML ||
-        node.nodeType === NodeTypes.MARKDOWN ||
-        (node.nodeType === NodeTypes.NESTED && node.nested?.path) ||
-        node.nodeType === NodeTypes.ENUMERATION ||
-        node.nodeType === NodeTypes.PLURAL ||
-        node.nodeType === NodeTypes.GENDER ||
-        node.nodeType === NodeTypes.SELECT ||
-        node.nodeType === 'composite')
+      (nodeType === NodeTypes.INSERTION ||
+        nodeType === NodeTypes.HTML ||
+        nodeType === NodeTypes.MARKDOWN ||
+        (nodeType === NodeTypes.NESTED &&
+          NodeTypes.getNodeAttribute(node, 'path')) ||
+        nodeType === NodeTypes.ENUMERATION ||
+        nodeType === NodeTypes.PLURAL ||
+        nodeType === NodeTypes.GENDER ||
+        nodeType === NodeTypes.SELECT)
     ) {
       return true;
     }
@@ -201,30 +203,32 @@ const intlayerToI18nextPlugin = {
     return false;
   },
   transform: (node: any, props: any, next: any) => {
+    const nodeType = NodeTypes.getContentNodeType(node);
     if (typeof node === 'string') {
       return node;
     }
 
-    if (node.nodeType === NodeTypes.INSERTION) {
-      return node[NodeTypes.INSERTION];
+    if (nodeType === NodeTypes.INSERTION) {
+      return node[NodeTypes.NODE_KEYS[NodeTypes.INSERTION]];
     }
 
-    if (node.nodeType === NodeTypes.HTML) {
-      return node[NodeTypes.HTML];
+    if (nodeType === NodeTypes.HTML) {
+      return node[NodeTypes.NODE_KEYS[NodeTypes.HTML]];
     }
 
     // i18next has no Markdown type: the source is stored, to render on demand
-    if (node.nodeType === NodeTypes.MARKDOWN) {
-      return next(node[NodeTypes.MARKDOWN], props);
+    if (nodeType === NodeTypes.MARKDOWN) {
+      return next(node[NodeTypes.NODE_KEYS[NodeTypes.MARKDOWN]], props);
     }
 
-    if (node.nodeType === NodeTypes.NESTED) {
-      const { dictionaryKey, path } = node[NodeTypes.NESTED];
+    if (nodeType === NodeTypes.NESTED) {
+      const dictionaryKey = NodeTypes.getNodeContent(node, NodeTypes.NESTED);
+      const path = NodeTypes.getNodeAttribute(node, 'path');
       return `$t(${dictionaryKey}:${path})`;
     }
 
-    if (node.nodeType === NodeTypes.PLURAL) {
-      const options = node[NodeTypes.PLURAL];
+    if (nodeType === NodeTypes.PLURAL) {
+      const options = node[NodeTypes.NODE_KEYS[NodeTypes.PLURAL]];
 
       const transformedOptions: Record<string, string> = {};
       for (const [key, val] of Object.entries(options)) {
@@ -234,7 +238,8 @@ const intlayerToI18nextPlugin = {
       }
 
       // A plural selects on its `variable`, `count` by default
-      const varName: string = node.variable ?? I18NEXT_PLURAL_VARIABLE;
+      const varName: string =
+        node[NodeTypes.NODE_ATTRIBUTE_KEYS.variable] ?? I18NEXT_PLURAL_VARIABLE;
 
       const parts = [];
 
@@ -250,8 +255,8 @@ const intlayerToI18nextPlugin = {
       return `{${varName}, plural, ${parts.join(' ')}}`;
     }
 
-    if (node.nodeType === NodeTypes.ENUMERATION) {
-      const options = node[NodeTypes.ENUMERATION];
+    if (nodeType === NodeTypes.ENUMERATION) {
+      const options = node[NodeTypes.NODE_KEYS[NodeTypes.ENUMERATION]];
 
       const transformedOptions: Record<string, string> = {};
       for (const [key, val] of Object.entries(options)) {
@@ -336,8 +341,8 @@ const intlayerToI18nextPlugin = {
       }
     }
 
-    if (node.nodeType === NodeTypes.GENDER) {
-      const options = node[NodeTypes.GENDER];
+    if (nodeType === NodeTypes.GENDER) {
+      const options = node[NodeTypes.NODE_KEYS[NodeTypes.GENDER]];
       const varName = 'gender';
       const parts = [];
 
@@ -361,9 +366,9 @@ const intlayerToI18nextPlugin = {
       return `{${varName}, select, ${parts.join(' ')}}`;
     }
 
-    if (node.nodeType === NodeTypes.SELECT) {
-      const options = node[NodeTypes.SELECT];
-      const varName = node.variable || 'value';
+    if (nodeType === NodeTypes.SELECT) {
+      const options = node[NodeTypes.NODE_KEYS[NodeTypes.SELECT]];
+      const varName = node[NodeTypes.NODE_ATTRIBUTE_KEYS.variable] || 'value';
       const parts = [];
 
       // ICU requires the `other` case to come last.
@@ -386,11 +391,8 @@ const intlayerToI18nextPlugin = {
       return `{${varName}, select, ${parts.join(' ')}}`;
     }
 
-    if (
-      Array.isArray(node) ||
-      (node.nodeType === 'composite' && Array.isArray(node.composite))
-    ) {
-      const arr = Array.isArray(node) ? node : node.composite;
+    if (Array.isArray(node)) {
+      const arr = node;
       const items = arr.map((item: any) => next(item, props));
       return items.join('');
     }

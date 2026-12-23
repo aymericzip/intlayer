@@ -97,8 +97,7 @@ describe('getDictionary without a locale', () => {
     key: 'resolve-interpreter-locale-test',
     content: {
       title: {
-        nodeType: 'translation',
-        translation: { en: 'Hello', fr: 'Bonjour', es: 'Hola' },
+        $t: { en: 'Hello', fr: 'Bonjour', es: 'Hola' },
       },
     },
   } as unknown as Dictionary;

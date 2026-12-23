@@ -13,8 +13,7 @@ type SplitResult = Record<string, ContentNode | undefined> & {
 const isObject = (value: unknown): value is Record<string, any> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const hasNodeType = (value: unknown): value is { nodeType: string } =>
-  isObject(value) && typeof (value as any).nodeType === 'string';
+const hasNodeType = (value: unknown): boolean => NodeTypes.isContentNode(value);
 
 const mergeValues = (
   a: ContentNode | undefined,
@@ -71,11 +70,11 @@ const mergeSplitResults = (
 
 const splitNode = (node: ContentNode): SplitResult => {
   // Translation node: allocate entirely to per-locale buckets
-  if (isObject(node) && (node as any)?.nodeType === NodeTypes.TRANSLATION) {
-    const translations = (node as any)[NodeTypes.TRANSLATION] as Record<
-      string,
-      ContentNode
-    >;
+  if (NodeTypes.isNodeOfType(node, NodeTypes.TRANSLATION)) {
+    const translations = NodeTypes.getNodeContent(
+      node,
+      NodeTypes.TRANSLATION
+    ) as Record<string, ContentNode>;
 
     const result: SplitResult = {};
     for (const locale of Object.keys(translations)) {

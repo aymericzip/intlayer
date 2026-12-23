@@ -1,4 +1,9 @@
-import { NESTED } from '@intlayer/types/nodeType';
+import {
+  getNodeAttribute,
+  getNodeContent,
+  isNodeOfType,
+  NESTED,
+} from '@intlayer/types/nodeType';
 
 /**
  * Top-level content fields of a nest target that are referenced through
@@ -9,12 +14,6 @@ import { NESTED } from '@intlayer/types/nodeType';
  * dropped.
  */
 export type NestedFieldReferences = Set<string> | 'all';
-
-/**
- * Compact alias some minified pipelines emit in place of `nodeType: 'nested'`.
- * Matched defensively so the scan keeps working on already-minified content.
- */
-const MINIFIED_NESTED_NODE_TYPE = 'n';
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -93,21 +92,16 @@ export const getNestedDictionaryReferences = (
       continue;
     }
 
-    const { nodeType } = node;
+    if (isNodeOfType(node, NESTED)) {
+      const dictionaryKey = getNodeContent(node, NESTED);
+      const path = getNodeAttribute(node, 'path');
 
-    if (nodeType === NESTED || nodeType === MINIFIED_NESTED_NODE_TYPE) {
-      const nestedState = node[nodeType];
-
-      if (isTraversable(nestedState)) {
-        const { dictionaryKey, path } = nestedState;
-
-        if (typeof dictionaryKey === 'string') {
-          addNestedReference(
-            references,
-            dictionaryKey,
-            typeof path === 'string' ? path : undefined
-          );
-        }
+      if (typeof dictionaryKey === 'string') {
+        addNestedReference(
+          references,
+          dictionaryKey,
+          typeof path === 'string' ? path : undefined
+        );
       }
 
       // A nested node only carries the reference descriptor — no sub-content.

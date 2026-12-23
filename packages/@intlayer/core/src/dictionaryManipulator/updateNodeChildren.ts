@@ -17,18 +17,19 @@ export const updateNodeChildren = <
   if (typeof section === 'boolean') {
     return newChildren;
   }
-  if (typeof (section as TypedNode)?.nodeType === 'string') {
+  const nodeType = NodeTypes.getContentNodeType(section);
+
+  if (nodeType !== undefined) {
     const typedNode = section as TypedNode;
-    const content =
-      typedNode[typedNode.nodeType as unknown as keyof typeof typedNode];
+    const content = NodeTypes.getNodeContent(typedNode, nodeType) as any;
 
     if (
-      typedNode.nodeType === NodeTypes.TRANSLATION ||
-      typedNode.nodeType === NodeTypes.ENUMERATION ||
-      typedNode.nodeType === NodeTypes.PLURAL ||
-      typedNode.nodeType === NodeTypes.CONDITION ||
-      typedNode.nodeType === NodeTypes.GENDER ||
-      typedNode.nodeType === NodeTypes.SELECT
+      nodeType === NodeTypes.TRANSLATION ||
+      nodeType === NodeTypes.ENUMERATION ||
+      nodeType === NodeTypes.PLURAL ||
+      nodeType === NodeTypes.CONDITION ||
+      nodeType === NodeTypes.GENDER ||
+      nodeType === NodeTypes.SELECT
     ) {
       const newContent = Object.entries(content).reduce(
         (acc, [key]) => {
@@ -38,20 +39,22 @@ export const updateNodeChildren = <
         {} as Record<string, ContentNode>
       );
 
-      return {
-        ...typedNode,
-        [typedNode.nodeType]: newContent,
-      };
+      return NodeTypes.setNodeContent(
+        typedNode,
+        nodeType,
+        newContent
+      ) as ContentNode;
     }
 
-    if (typedNode.nodeType === NodeTypes.NESTED) {
+    if (nodeType === NodeTypes.NESTED) {
       return typedNode;
     }
 
-    return {
-      ...typedNode,
-      [typedNode.nodeType]: newChildren,
-    };
+    return NodeTypes.setNodeContent(
+      typedNode,
+      nodeType,
+      newChildren
+    ) as ContentNode;
   }
 
   if (!section || typeof section !== 'object') {

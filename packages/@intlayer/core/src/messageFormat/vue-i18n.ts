@@ -205,19 +205,19 @@ const createIntlayerToVueI18nPlugin = ({
   shouldEscapeText = false,
 }: IntlayerToVueI18nOptions) => ({
   canHandle: (node: any) => {
+    const nodeType = NodeTypes.getContentNodeType(node);
     if (typeof node === 'string') return true;
 
     if (
       node &&
       typeof node === 'object' &&
-      (node.nodeType === NodeTypes.INSERTION ||
-        node.nodeType === NodeTypes.HTML ||
-        node.nodeType === NodeTypes.MARKDOWN ||
-        node.nodeType === NodeTypes.ENUMERATION ||
-        node.nodeType === NodeTypes.PLURAL ||
-        node.nodeType === NodeTypes.GENDER ||
-        node.nodeType === NodeTypes.SELECT ||
-        node.nodeType === 'composite')
+      (nodeType === NodeTypes.INSERTION ||
+        nodeType === NodeTypes.HTML ||
+        nodeType === NodeTypes.MARKDOWN ||
+        nodeType === NodeTypes.ENUMERATION ||
+        nodeType === NodeTypes.PLURAL ||
+        nodeType === NodeTypes.GENDER ||
+        nodeType === NodeTypes.SELECT)
     ) {
       return true;
     }
@@ -227,6 +227,7 @@ const createIntlayerToVueI18nPlugin = ({
     return false;
   },
   transform: (node: any, props: any, next: any) => {
+    const nodeType = NodeTypes.getContentNodeType(node);
     if (typeof node === 'string') {
       // replace {{...}} with {...} even in strings
       return shouldEscapeText
@@ -234,24 +235,26 @@ const createIntlayerToVueI18nPlugin = ({
         : node.replace(/\{\{([^}]+)\}\}/g, '{$1}');
     }
 
-    if (node.nodeType === NodeTypes.INSERTION) {
-      return intlayerTextToVueI18n(node[NodeTypes.INSERTION]);
+    if (nodeType === NodeTypes.INSERTION) {
+      return intlayerTextToVueI18n(
+        node[NodeTypes.NODE_KEYS[NodeTypes.INSERTION]]
+      );
     }
 
     // vue-i18n has no HTML nor Markdown type: the source is stored
-    if (
-      node.nodeType === NodeTypes.HTML ||
-      node.nodeType === NodeTypes.MARKDOWN
-    ) {
-      const source = node[node.nodeType];
+    if (nodeType === NodeTypes.HTML || nodeType === NodeTypes.MARKDOWN) {
+      const source =
+        nodeType === NodeTypes.HTML
+          ? NodeTypes.getNodeContent(node, NodeTypes.HTML)
+          : NodeTypes.getNodeContent(node, NodeTypes.MARKDOWN);
 
       return typeof source === 'string'
         ? intlayerTextToVueI18n(source)
         : next(source, props);
     }
 
-    if (node.nodeType === NodeTypes.PLURAL) {
-      const options = node[NodeTypes.PLURAL];
+    if (nodeType === NodeTypes.PLURAL) {
+      const options = node[NodeTypes.NODE_KEYS[NodeTypes.PLURAL]];
 
       const transformedOptions: Record<string, string> = {};
       for (const [key, val] of Object.entries(options)) {
@@ -273,8 +276,8 @@ const createIntlayerToVueI18nPlugin = ({
       return other || Object.values(transformedOptions)[0];
     }
 
-    if (node.nodeType === NodeTypes.ENUMERATION) {
-      const options = node[NodeTypes.ENUMERATION];
+    if (nodeType === NodeTypes.ENUMERATION) {
+      const options = node[NodeTypes.NODE_KEYS[NodeTypes.ENUMERATION]];
 
       const transformedOptions: Record<string, string> = {};
       for (const [key, val] of Object.entries(options)) {
@@ -338,8 +341,8 @@ const createIntlayerToVueI18nPlugin = ({
       );
     }
 
-    if (node.nodeType === NodeTypes.GENDER) {
-      const options = node[NodeTypes.GENDER];
+    if (nodeType === NodeTypes.GENDER) {
+      const options = node[NodeTypes.NODE_KEYS[NodeTypes.GENDER]];
       const transformedOptions: Record<string, any> = {};
 
       for (const [key, val] of Object.entries(options)) {
@@ -352,8 +355,8 @@ const createIntlayerToVueI18nPlugin = ({
       return transformedOptions;
     }
 
-    if (node.nodeType === NodeTypes.SELECT) {
-      const options = node[NodeTypes.SELECT];
+    if (nodeType === NodeTypes.SELECT) {
+      const options = node[NodeTypes.NODE_KEYS[NodeTypes.SELECT]];
       const transformedOptions: Record<string, any> = {};
 
       // vue-i18n has no `select` syntax: the cases become a nested message
@@ -366,11 +369,8 @@ const createIntlayerToVueI18nPlugin = ({
       return transformedOptions;
     }
 
-    if (
-      Array.isArray(node) ||
-      (node.nodeType === 'composite' && Array.isArray(node.composite))
-    ) {
-      const arr = Array.isArray(node) ? node : node.composite;
+    if (Array.isArray(node)) {
+      const arr = node;
       const items = arr.map((item: any) => next(item, props));
       return items.join('');
     }

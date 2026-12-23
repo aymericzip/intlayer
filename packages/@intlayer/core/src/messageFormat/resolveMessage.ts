@@ -275,11 +275,11 @@ export const resolveMessageNode = (
       .join('');
   }
 
-  const typedNode = node as Record<string, unknown> & { nodeType?: string };
+  const typedNode = node as Record<string, unknown>;
 
   // A framework node (`IntlayerNode`, boxed string) standing for a string:
   // interpolated as that string
-  if (typedNode.nodeType === undefined) {
+  if (!NodeTypes.isContentNode(typedNode)) {
     const primitiveValue = (node as { valueOf: () => unknown }).valueOf();
 
     if (typeof primitiveValue === 'string') {
@@ -293,9 +293,9 @@ export const resolveMessageNode = (
     }
   }
 
-  if (typedNode.nodeType === NodeTypes.INSERTION) {
+  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.INSERTION)) {
     return resolveMessageNode(
-      typedNode[NodeTypes.INSERTION],
+      typedNode[NodeTypes.NODE_KEYS[NodeTypes.INSERTION]],
       values,
       locale,
       formatters,
@@ -303,10 +303,10 @@ export const resolveMessageNode = (
     );
   }
 
-  if (typedNode.nodeType === NodeTypes.HTML) {
+  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.HTML)) {
     // Tags are kept intact — rich rendering is handled by the caller
     return resolveMessageNode(
-      typedNode[NodeTypes.HTML],
+      typedNode[NodeTypes.NODE_KEYS[NodeTypes.HTML]],
       values,
       locale,
       formatters,
@@ -314,13 +314,14 @@ export const resolveMessageNode = (
     );
   }
 
-  if (typedNode.nodeType === NodeTypes.PLURAL) {
-    const pluralState = typedNode[
+  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.PLURAL)) {
+    const pluralState = NodeTypes.getNodeContent(
+      typedNode,
       NodeTypes.PLURAL
-    ] as PluralContentState<unknown>;
+    ) as PluralContentState<unknown>;
     const variableName =
-      typeof typedNode.variable === 'string'
-        ? typedNode.variable
+      typeof typedNode[NodeTypes.NODE_ATTRIBUTE_KEYS.variable] === 'string'
+        ? typedNode[NodeTypes.NODE_ATTRIBUTE_KEYS.variable]
         : DEFAULT_PLURAL_VARIABLE;
     const count = Number(getSelectorValue(values, variableName) ?? 1);
     const selected = getPlural(
@@ -337,11 +338,10 @@ export const resolveMessageNode = (
     );
   }
 
-  if (typedNode.nodeType === NodeTypes.ENUMERATION) {
-    const enumerationState = typedNode[NodeTypes.ENUMERATION] as Record<
-      string,
-      unknown
-    >;
+  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.ENUMERATION)) {
+    const enumerationState = typedNode[
+      NodeTypes.NODE_KEYS[NodeTypes.ENUMERATION]
+    ] as Record<string, unknown>;
 
     const variableName = (ENUMERATION_METADATA_KEYS.map(
       (metadataKey) => enumerationState[metadataKey]
@@ -397,13 +397,17 @@ export const resolveMessageNode = (
     );
   }
 
-  if (typedNode.nodeType === NodeTypes.SELECT) {
-    const selectState = typedNode[NodeTypes.SELECT] as Record<string, unknown>;
+  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.SELECT)) {
+    const selectState = typedNode[
+      NodeTypes.NODE_KEYS[NodeTypes.SELECT]
+    ] as Record<string, unknown>;
 
     // The node records the ICU variable it was imported from; fall back to
     // `value` for nodes authored directly with `select()`.
     const variableName =
-      typeof typedNode.variable === 'string' ? typedNode.variable : 'value';
+      typeof typedNode[NodeTypes.NODE_ATTRIBUTE_KEYS.variable] === 'string'
+        ? typedNode[NodeTypes.NODE_ATTRIBUTE_KEYS.variable]
+        : 'value';
 
     const selector = getSelectorValue(values, variableName);
     const selected = getSelect(selectState, String(selector ?? ''));
@@ -417,8 +421,10 @@ export const resolveMessageNode = (
     );
   }
 
-  if (typedNode.nodeType === NodeTypes.GENDER) {
-    const genderState = typedNode[NodeTypes.GENDER] as Record<string, unknown>;
+  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.GENDER)) {
+    const genderState = typedNode[
+      NodeTypes.NODE_KEYS[NodeTypes.GENDER]
+    ] as Record<string, unknown>;
     const genderValue = String(values.gender ?? '');
     const selected =
       genderState[genderValue] ?? genderState.fallback ?? genderState.other;

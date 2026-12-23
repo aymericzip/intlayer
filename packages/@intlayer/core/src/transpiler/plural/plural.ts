@@ -88,6 +88,6 @@ const plural = <
     PLURAL,
     content,
     options?.variable ? { variable: options.variable } : undefined
-  );
+  ) as PluralContent<Content, Variable>;
 
 export { plural };

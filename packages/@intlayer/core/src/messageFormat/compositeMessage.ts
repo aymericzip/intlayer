@@ -6,7 +6,6 @@ const BRANCHING_NODE_TYPES: ReadonlySet<unknown> = new Set([
   NodeTypes.PLURAL,
   NodeTypes.GENDER,
   NodeTypes.SELECT,
-  'composite',
 ]);
 
 /** Node types holding a text. */
@@ -15,10 +14,7 @@ const TEXT_NODE_TYPES: ReadonlySet<unknown> = new Set([
   NodeTypes.HTML,
 ]);
 
-const getNodeType = (value: unknown): unknown =>
-  typeof value === 'object' && value !== null && 'nodeType' in value
-    ? value.nodeType
-    : undefined;
+const getNodeType = NodeTypes.getContentNodeType;
 
 /**
  * Whether an array holds the segments of a single message (`Hello {count,

@@ -1,5 +1,6 @@
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
+import { unescapeFieldKey } from '@intlayer/types/nodeType';
 import type { NodeProps } from './plugins';
 
 /** Props of a child node: same context, one more key path segment. */
@@ -56,10 +57,13 @@ export const deepTransformNode = (node: any, props: NodeProps): any => {
   const result: Record<string, any> = {};
 
   for (const key in node) {
+    // The key path addresses the serialized content: `$$price` stays escaped
     const keyPathSegment = { type: NodeTypes.OBJECT, key } as KeyPath;
+    // `$$price` is the field `$price`
+    const fieldName = props.keepEscapedFields ? key : unescapeFieldKey(key);
 
     if (props.eager) {
-      result[key] = deepTransformNode(
+      result[fieldName] = deepTransformNode(
         node[key],
         getChildProps(props, node[key], keyPathSegment)
       );
@@ -67,7 +71,7 @@ export const deepTransformNode = (node: any, props: NodeProps): any => {
     }
 
     // Lazy mode: transform on first read, then memoize onto the property
-    Object.defineProperty(result, key, {
+    Object.defineProperty(result, fieldName, {
       enumerable: true,
       configurable: true,
       get: function () {
@@ -76,7 +80,7 @@ export const deepTransformNode = (node: any, props: NodeProps): any => {
           getChildProps(props, node[key], keyPathSegment)
         );
 
-        Object.defineProperty(this, key, {
+        Object.defineProperty(this, fieldName, {
           value: transformed,
           enumerable: true,
           configurable: true,

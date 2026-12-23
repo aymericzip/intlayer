@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'bun:test';
-import * as NodeTypes from '@intlayer/types/nodeType';
 import { enu, gender, html, insert, plural, select } from '../transpiler';
 import { icuToIntlayerFormatter, intlayerToICUFormatter } from './ICU';
 import { resolveMessageNode } from './resolveMessage';
@@ -14,9 +13,8 @@ describe('ICU Formatter', () => {
     it('should transform interpolation', () => {
       const result = icuToIntlayerFormatter('Hello {name}');
       expect(result).toEqual({
-        nodeType: NodeTypes.INSERTION,
-        insertion: 'Hello {{name}}',
-        fields: ['name'],
+        $insert: 'Hello {{name}}',
+        $fields: ['name'],
       });
     });
 
@@ -87,8 +85,7 @@ describe('ICU Formatter', () => {
       );
 
       expect(result).toEqual({
-        nodeType: NodeTypes.PLURAL,
-        plural: {
+        $plural: {
           one: 'One item',
           other: '{{count}} items',
         },
@@ -132,8 +129,7 @@ describe('ICU Formatter', () => {
       );
 
       expect(result).toEqual({
-        nodeType: NodeTypes.GENDER,
-        gender: {
+        $gender: {
           male: 'He',
           female: 'She',
           fallback: 'They',
@@ -147,13 +143,12 @@ describe('ICU Formatter', () => {
       );
 
       expect(result).toEqual({
-        nodeType: NodeTypes.SELECT,
-        select: {
+        $select: {
           draft: 'draft',
           published: 'published',
           fallback: 'Unknown',
         },
-        variable: 'publishType',
+        $variable: 'publishType',
       });
     });
 
@@ -163,8 +158,7 @@ describe('ICU Formatter', () => {
       const result = icuToIntlayerFormatter(input);
 
       expect<unknown>(result).toEqual({
-        nodeType: NodeTypes.GENDER,
-        gender: {
+        $gender: {
           male: [
             'He has ',
             plural({ '=0': 'no cars', other: '{{count}} cars' }),
@@ -185,14 +179,12 @@ describe('ICU Formatter', () => {
       expect(result).toEqual([
         'Hello ',
         {
-          nodeType: NodeTypes.INSERTION,
-          insertion: '{{name}}',
-          fields: ['name'],
+          $insert: '{{name}}',
+          $fields: ['name'],
         },
         ', you have ',
         {
-          nodeType: NodeTypes.PLURAL,
-          plural: {
+          $plural: {
             one: '{{count}} unread message',
             other: '{{count}} unread messages',
           },
@@ -482,7 +474,7 @@ describe('ICU Formatter', () => {
 
     it('should store the Markdown source as a string', () => {
       const input = {
-        body: { nodeType: 'markdown', markdown: '**Hi** {{name}}' },
+        body: { $md: '**Hi** {{name}}' },
       };
       const result = intlayerToICUFormatter(input as any);
       expect(result).toEqual({ body: '**Hi** {name}' });

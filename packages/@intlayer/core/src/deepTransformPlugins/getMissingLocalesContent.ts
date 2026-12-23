@@ -94,16 +94,18 @@ const hasNonNullValue = (obj: any, keyPath: string[]): boolean => {
   return current !== null;
 };
 
-/** Translation plugin. Replaces node with a locale string if nodeType = Translation. */
+/** Reports the locales a translation node lacks. */
 export const checkMissingLocalesPlugin = (
   locales: Locale[],
   onMissingLocale: (locale: Locale) => void
 ): Plugins => ({
   id: 'check-missing-locales-plugin',
-  canHandle: (node) =>
-    typeof node === 'object' && node?.nodeType === NodeTypes.TRANSLATION,
+  canHandle: (node) => NodeTypes.isNodeOfType(node, NodeTypes.TRANSLATION),
   transform: (node: TranslationContent, props, deepTransformNode) => {
-    const translations = node[NodeTypes.TRANSLATION] as Record<string, any>;
+    const translations = NodeTypes.getNodeContent(
+      node,
+      NodeTypes.TRANSLATION
+    ) as Record<string, any>;
 
     /**
      * Two path sets built from all locales' content:

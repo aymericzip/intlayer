@@ -7,8 +7,8 @@ import {
 
 /** Builds a compiled `nest()` node as emitted by the transpiler. */
 const nestedNode = (dictionaryKey: string, path?: string) => ({
-  nodeType: 'nested',
-  nested: { dictionaryKey, ...(path ? { path } : {}) },
+  $nest: dictionaryKey,
+  ...(path ? { $path: path } : {}),
 });
 
 describe('getNestedDictionaryReferences', () => {
@@ -68,8 +68,7 @@ describe('getNestedDictionaryReferences', () => {
       content: {
         list: [{ label: nestedNode('common', 'submit') }],
         translated: {
-          nodeType: 'translation',
-          translation: { en: nestedNode('labels', 'save') },
+          $t: { en: nestedNode('labels', 'save') },
         },
       },
     };
@@ -113,7 +112,7 @@ describe('getNestedDictionaryReferences', () => {
   it('should ignore a nested node without a dictionary key', () => {
     const dictionary = {
       key: 'broken',
-      content: { ref: { nodeType: 'nested', nested: {} } },
+      content: { ref: { $nest: {} } },
     };
 
     expect(getNestedDictionaryKeys([dictionary]).size).toBe(0);

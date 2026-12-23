@@ -1,3 +1,4 @@
+export * from './contentSyntax';
 export * from './ICU';
 export * from './i18next';
 export * from './navigatePath';

@@ -27,8 +27,7 @@ const bundledHome = {
   revision: 'build',
   content: {
     title: {
-      nodeType: 'translation',
-      translation: { en: 'Bundled', fr: 'Groupé' },
+      $t: { en: 'Bundled', fr: 'Groupé' },
     },
   },
 };

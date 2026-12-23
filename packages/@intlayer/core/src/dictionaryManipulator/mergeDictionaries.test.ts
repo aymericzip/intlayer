@@ -161,12 +161,12 @@ describe('mergeDictionaries', () => {
     const merged = mergeDictionaries([base, withTr]);
 
     // Ensure locales from both are preserved
-    expect(merged.content.title.translation.en).toBe('404 - Page not found');
-    expect(merged.content.content.translation.en).toBe('Page not found');
+    expect(merged.content.title.$t.en).toBe('404 - Page not found');
+    expect(merged.content.content.$t.en).toBe('Page not found');
 
     // Critical assertion: tr exists and is not emptied
-    expect(merged.content.title.translation.tr).toBe('404 - Sayfa Bulunamadı');
-    expect(merged.content.content.translation.tr).toBe('Sayfa bulunamadı');
+    expect(merged.content.title.$t.tr).toBe('404 - Sayfa Bulunamadı');
+    expect(merged.content.content.$t.tr).toBe('Sayfa bulunamadı');
   });
 
   it('order of inputs should not cause loss of tr locale', () => {
@@ -201,8 +201,8 @@ describe('mergeDictionaries', () => {
 
     const merged = mergeDictionaries([withTr, base]);
 
-    expect(merged.content.title.translation.tr).toBe('404 - Sayfa Bulunamadı');
-    expect(merged.content.content.translation.tr).toBe('Sayfa bulunamadı');
+    expect(merged.content.title.$t.tr).toBe('404 - Sayfa Bulunamadı');
+    expect(merged.content.content.$t.tr).toBe('Sayfa bulunamadı');
   });
 
   it('should use fallback values when first dictionary has undefined values', () => {
@@ -243,14 +243,14 @@ describe('mergeDictionaries', () => {
     const merged = mergeDictionaries([withUndefinedTr, withDefinedTr]);
 
     // Should use the defined values from second dictionary, not undefined
-    expect(merged.content.title.translation.en).toBe('404 - Page not found');
-    expect(merged.content.title.translation.fr).toBe('404 - Page non trouvée');
-    expect(merged.content.title.translation.tr).toBe('404 - Sayfa Bulunamadı');
-    expect(merged.content.content.translation.tr).toBe('Sayfa bulunamadı');
+    expect(merged.content.title.$t.en).toBe('404 - Page not found');
+    expect(merged.content.title.$t.fr).toBe('404 - Page non trouvée');
+    expect(merged.content.title.$t.tr).toBe('404 - Sayfa Bulunamadı');
+    expect(merged.content.content.$t.tr).toBe('Sayfa bulunamadı');
 
     // Ensure undefined is not in the result
-    expect(merged.content.title.translation.tr).not.toBe(undefined);
-    expect(merged.content.content.translation.tr).not.toBe(undefined);
+    expect(merged.content.title.$t.tr).not.toBe(undefined);
+    expect(merged.content.content.$t.tr).not.toBe(undefined);
   });
 
   it('should handle nested undefined values and use fallback', () => {
@@ -289,14 +289,12 @@ describe('mergeDictionaries', () => {
     const merged = mergeDictionaries([firstDict, secondDict]);
 
     // Should keep en.title from first and add en.description from second
-    expect(merged.content.nested.translation.en.title).toBe('English Title');
-    expect(merged.content.nested.translation.en.description).toBe(
-      'English Description'
-    );
+    expect(merged.content.nested.$t.en.title).toBe('English Title');
+    expect(merged.content.nested.$t.en.description).toBe('English Description');
 
     // Should use fr from second since it's undefined in first
-    expect(merged.content.nested.translation.fr.title).toBe('Titre Français');
-    expect(merged.content.nested.translation.fr.description).toBe(
+    expect(merged.content.nested.$t.fr.title).toBe('Titre Français');
+    expect(merged.content.nested.$t.fr.description).toBe(
       'Description Française'
     );
   });
