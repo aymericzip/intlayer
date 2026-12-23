@@ -90,11 +90,11 @@ describe('listMissingTranslationsWithConfig', () => {
         listMissingTranslationsWithConfig(baseConfig);
 
       expect(missingTranslations).toHaveLength(1);
-      expect(missingTranslations[0].key).toBe('test');
-      expect(missingTranslations[0].locales).toEqual(
+      expect(missingTranslations[0]?.key).toBe('test');
+      expect(missingTranslations[0]?.locales).toEqual(
         expect.arrayContaining(['fr', 'es'])
       );
-      expect(missingTranslations[0].locales).not.toContain('en');
+      expect(missingTranslations[0]?.locales).not.toContain('en');
 
       expect(missingLocales).toEqual(expect.arrayContaining(['fr', 'es']));
       expect(missingRequiredLocales).toEqual(
@@ -122,8 +122,8 @@ describe('listMissingTranslationsWithConfig', () => {
         listMissingTranslationsWithConfig(baseConfig);
 
       expect(missingTranslations).toHaveLength(1);
-      expect(missingTranslations[0].key).toBe('partial');
-      expect(missingTranslations[0].locales).toEqual(
+      expect(missingTranslations[0]?.key).toBe('partial');
+      expect(missingTranslations[0]?.locales).toEqual(
         expect.arrayContaining(['fr', 'es'])
       );
     });
@@ -180,5 +180,16 @@ describe('listMissingTranslationsWithConfig', () => {
       // fr and es are missing but not required
       expect(missingRequiredLocales).toHaveLength(0);
     });
+  });
+
+  it('skips a per-locale dictionary whose merged output is not built yet', () => {
+    mockUnmerged.mockReturnValue({
+      partial: [{ key: 'partial', locale: 'en', content: { title: 'Hello' } }],
+    });
+    mockMerged.mockReturnValue({});
+
+    expect(
+      listMissingTranslationsWithConfig(baseConfig).missingTranslations
+    ).toEqual([]);
   });
 });

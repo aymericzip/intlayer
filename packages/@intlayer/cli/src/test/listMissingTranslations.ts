@@ -92,6 +92,11 @@ export const listMissingTranslationsWithConfig = (
 
     const mergedDictionary = mergedDictionaries[dictionaryKey];
 
+    // The merged build lags behind the unmerged one: nothing to compare yet
+    if (!mergedDictionary) {
+      continue;
+    }
+
     const missingLocales = getMissingLocalesContentFromDictionary(
       mergedDictionary,
       locales
