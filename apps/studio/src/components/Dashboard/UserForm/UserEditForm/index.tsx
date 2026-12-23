@@ -10,8 +10,10 @@ import { Form, FormButton, useForm } from '@intlayer/design-system/form';
 import { H3 } from '@intlayer/design-system/headers';
 import { Loader } from '@intlayer/design-system/loader';
 import { toast } from '@intlayer/design-system/toaster';
+import { UserX } from 'lucide-react';
 import { type FC, useEffect, useMemo, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useUserEditSchema } from '../../AdminPage/AdminUsers/useUserEditSchema';
 import { UserDates } from './UserDates';
 import { UserFormFields } from './UserFormFields';
@@ -230,11 +232,7 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
           </div>
         </div>
       ) : (
-        <div className="py-12 text-center">
-          <p className="text-neutral-500 dark:text-neutral-400">
-            {userNotFound}
-          </p>
-        </div>
+        <EmptyState Icon={UserX} title={userNotFound} />
       )}
     </Loader>
   );

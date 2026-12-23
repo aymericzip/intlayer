@@ -1,8 +1,7 @@
-import { CopyButton } from '@intlayer/design-system/copy-button';
-import { CodeBlock } from '@intlayer/design-system/ide';
 import type { LucideIcon } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { CopyableCode } from '#components/EmptyState/SetupSteps';
 
 type CommandEmptyStateProps = {
   /** Icon shown above the title. */
@@ -22,14 +21,11 @@ export const CommandEmptyState: FC<CommandEmptyStateProps> = ({
 }) => (
   <EmptyState Icon={Icon} title={title} description={description}>
     {commands.map((command) => (
-      <div
+      <CopyableCode
         key={command}
-        dir="ltr"
-        className="flex items-center gap-2 rounded-lg bg-neutral/10 px-3 py-2 text-sm"
-      >
-        <CodeBlock lang="bash">{command}</CodeBlock>
-        <CopyButton content={command} />
-      </div>
+        code={command}
+        className="max-w-full overflow-x-auto text-sm"
+      />
     ))}
   </EmptyState>
 );

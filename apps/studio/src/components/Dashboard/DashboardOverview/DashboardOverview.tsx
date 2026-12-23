@@ -16,7 +16,9 @@ import { cn } from '@intlayer/design-system/utils';
 import { getLocaleName } from 'intlayer';
 import {
   Bot,
+  FolderOpen,
   GitBranch,
+  History,
   Languages,
   Layers,
   MessageSquare,
@@ -25,6 +27,7 @@ import {
 } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { DashboardAudience } from './DashboardAudience';
 
@@ -155,9 +158,7 @@ export const DashboardOverview: FC = () => {
   if (!hasProject) {
     return (
       <div className="flex flex-1 items-center justify-center p-10">
-        <p className="max-w-sm text-center text-sm text-neutral">
-          {content.noProjectSelected}
-        </p>
+        <EmptyState Icon={FolderOpen} title={content.noProjectSelected} />
       </div>
     );
   }
@@ -371,7 +372,7 @@ export const DashboardOverview: FC = () => {
             </Link>
           </div>
           {insights.recentlyUpdated.length === 0 ? (
-            <p className="text-sm text-neutral">{content.noActivity}</p>
+            <EmptyState size="sm" Icon={History} title={content.noActivity} />
           ) : (
             <ul className="flex flex-col">
               {insights.recentlyUpdated.map((item) => (

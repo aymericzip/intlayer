@@ -5,9 +5,10 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
 import { Select } from '@intlayer/design-system/select';
-import { Trash2 } from 'lucide-react';
+import { Trash2, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 
 /** A role a member can be given, with its translated name and description. */
 export type RoleOption<Role extends string> = {
@@ -128,9 +129,7 @@ export const MembersTable = <Role extends string>({
 
       <Loader isLoading={isLoading}>
         {members.length === 0 && (
-          <p className="px-4 py-6 text-center text-sm text-neutral">
-            {noMembers}
-          </p>
+          <EmptyState size="sm" Icon={Users} title={noMembers} />
         )}
 
         <ul className="flex flex-col divide-y divide-neutral/20">

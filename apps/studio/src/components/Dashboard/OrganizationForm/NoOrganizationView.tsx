@@ -1,8 +1,8 @@
 import { Button } from '@intlayer/design-system/button';
-import { H3 } from '@intlayer/design-system/headers';
-import { Plus } from 'lucide-react';
+import { Building2, Plus } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 
 type NoOrganizationViewProps = {
   onClickCreateOrganization: () => void;
@@ -18,11 +18,11 @@ export const NoOrganizationView: FC<NoOrganizationViewProps> = ({
   } = useIntlayer('organization-form');
 
   return (
-    <div className="flex size-full max-w-100 flex-1 flex-col items-center justify-center gap-3">
-      <H3>{createOrganizationTitle}</H3>
-      <span className="mb-3 text-sm text-neutral">
-        {createOrganizationDescription}
-      </span>
+    <EmptyState
+      Icon={Building2}
+      title={createOrganizationTitle}
+      description={createOrganizationDescription}
+    >
       <Button
         color="text"
         label={createOrganizationButton.ariaLabel.value}
@@ -33,6 +33,6 @@ export const NoOrganizationView: FC<NoOrganizationViewProps> = ({
       >
         {createOrganizationButton.text}
       </Button>
-    </div>
+    </EmptyState>
   );
 };

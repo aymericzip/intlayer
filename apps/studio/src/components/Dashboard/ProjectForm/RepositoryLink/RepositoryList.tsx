@@ -2,8 +2,10 @@ import { useSearch } from '@intlayer/design-system/hooks';
 import { SearchInput } from '@intlayer/design-system/input';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import Fuse from 'fuse.js';
+import { GitBranch } from 'lucide-react';
 import { type FC, useMemo, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useRepositoryList } from './hooks/useRepositoryList';
 import { RepositoryItem } from './RepositoryItem';
 import type { RepoData, RepositoryProvider } from './types';
@@ -85,9 +87,7 @@ export const RepositoryList: FC<RepositoryListProps> = ({
             <p className="text-sm text-neutral">{repositoryList.loading}</p>
           </div>
         ) : filteredRepos.length === 0 ? (
-          <div className="py-8 text-center">
-            <p className="text-sm text-neutral">{repositoryList.empty}</p>
-          </div>
+          <EmptyState size="sm" Icon={GitBranch} title={repositoryList.empty} />
         ) : (
           /* The Virtualized List Wrapper */
           <div

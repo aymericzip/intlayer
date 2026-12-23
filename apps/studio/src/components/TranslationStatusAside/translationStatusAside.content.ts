@@ -35,10 +35,16 @@ const translationStatusAsideContent = {
       de: 'Aktuelle Aktivität',
     }),
     noCurrentActivity: t({
-      en: 'No translation running. New content changes will start one automatically.',
-      fr: 'Aucune traduction en cours. Un changement de contenu en lancera une automatiquement.',
-      es: 'No hay traducciones en curso. Un cambio de contenido iniciará una automáticamente.',
-      de: 'Keine Übersetzung aktiv. Eine Inhaltsänderung startet automatisch eine.',
+      en: 'No translation running',
+      fr: 'Aucune traduction en cours',
+      es: 'No hay traducciones en curso',
+      de: 'Keine Übersetzung aktiv',
+    }),
+    noCurrentActivityDescription: t({
+      en: 'New content changes will start one automatically.',
+      fr: 'Un changement de contenu en lancera une automatiquement.',
+      es: 'Un cambio de contenido iniciará una automáticamente.',
+      de: 'Eine Inhaltsänderung startet automatisch eine.',
     }),
     dictionaryUpdated: t({
       en: 'Dictionary updated',

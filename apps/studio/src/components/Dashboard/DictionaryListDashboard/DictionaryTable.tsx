@@ -3,6 +3,7 @@ import { Table } from '@intlayer/design-system/table';
 import { cn } from '@intlayer/design-system/utils';
 import { flexRender, type RowData } from '@tanstack/react-table';
 import { memo, type ReactNode, useEffect } from 'react';
+import { NoResults } from '#components/EmptyState/NoResults';
 import { ResponsiveCardGrid } from '#components/ViewMode/ResponsiveCardGrid';
 import type { ViewMode } from '#hooks/useViewMode';
 import type { DataTableInstance, DataTableRow } from '#utils/reactTable';
@@ -54,11 +55,7 @@ const DataTableComponent = <TData extends RowData>({
       onScroll={(e) => notifyScroll(e.currentTarget.scrollTop)}
     >
       {table.getRowModel().rows.length === 0 ? (
-        (emptyState ?? (
-          <div className="flex min-h-60 items-center justify-center">
-            <span className="text-neutral">{noDataFound}</span>
-          </div>
-        ))
+        (emptyState ?? <NoResults title={noDataFound} />)
       ) : viewMode === 'grid' && renderCard ? (
         <ResponsiveCardGrid className="px-10 pb-2">
           {table.getRowModel().rows.map((row) => (

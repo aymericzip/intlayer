@@ -12,10 +12,11 @@ import {
 import { Modal } from '@intlayer/design-system/modal';
 import { Popover } from '@intlayer/design-system/popover';
 import { Tag } from '@intlayer/design-system/tag';
-import { ChevronLeft, PencilRuler } from 'lucide-react';
+import { BookOpen, ChevronLeft, PencilRuler, SearchX } from 'lucide-react';
 import { type FC, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import {
   useDashboardRightPanel,
   useDashboardRightPanelContainer,
@@ -68,7 +69,7 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
   if (!focusedContent?.dictionaryKey)
     return createPortal(
       <div className="flex size-full items-center justify-center">
-        <span className="text-sm text-neutral">{noDictionaryFocused}</span>
+        <EmptyState size="sm" Icon={BookOpen} title={noDictionaryFocused} />
       </div>,
       portalTarget
     );
@@ -80,9 +81,11 @@ export const DictionaryEditionDrawer: FC<DictionaryEditionDrawerProps> = ({
   if (!dictionary)
     return createPortal(
       <div className="flex size-full items-center justify-center">
-        <span className="text-sm text-neutral">
-          {focusedDictionaryNotFound}
-        </span>
+        <EmptyState
+          size="sm"
+          Icon={SearchX}
+          title={focusedDictionaryNotFound}
+        />
       </div>,
       portalTarget
     );

@@ -2,9 +2,11 @@ import type { GetScannedHostResult } from '@intlayer/backend-contract/scan';
 import { useGetScannedHost } from '@intlayer/design-system/api';
 import { Loader } from '@intlayer/design-system/loader';
 import { Table } from '@intlayer/design-system/table';
+import { ScanSearch } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { TechnologyTags } from './TechnologyTags';
 
 /** Scan history of a host: one row per stored scan, newest first. */
@@ -24,7 +26,7 @@ export const ScannedHostDetail: FC<{ host: string }> = ({ host }) => {
     return isFetching ? (
       <Loader className="m-auto my-8 size-6" />
     ) : (
-      <p className="p-4 text-neutral">{noData}</p>
+      <EmptyState size="sm" Icon={ScanSearch} title={noData} />
     );
   }
 

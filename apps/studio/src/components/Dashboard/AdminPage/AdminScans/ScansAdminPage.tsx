@@ -12,7 +12,7 @@ import { Container } from '@intlayer/design-system/container';
 import { SearchInput } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { Table } from '@intlayer/design-system/table';
-import { ScanSearch, X } from 'lucide-react';
+import { ChartBar, ScanSearch, X } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -124,7 +124,7 @@ export const ScansAdminPageContent: FC = () => {
         </div>
 
         {technologyUsage.length === 0 && !technologyUsageQuery.isFetching ? (
-          <p className="text-sm text-neutral">{noData}</p>
+          <EmptyState size="sm" Icon={ChartBar} title={noData} />
         ) : (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
             {technologyUsage.map((technology) => (

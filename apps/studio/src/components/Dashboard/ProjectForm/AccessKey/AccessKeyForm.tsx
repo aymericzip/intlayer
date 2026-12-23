@@ -15,6 +15,7 @@ import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';
 import { getAccessKeySchema } from './AccessKeyFormSchema';
 
@@ -313,9 +314,7 @@ export const AccessKeyForm: FC = () => {
           />
         ))}
         {nbAccessKeys === 0 ? (
-          <span className="mb-6 text-center text-sm text-neutral">
-            {noAccessKeys}
-          </span>
+          <EmptyState size="sm" Icon={KeyRound} title={noAccessKeys} />
         ) : (
           <>
             <blockquote className="mb-6 flex flex-col gap-3 border-s-4 border-card ps-5 text-neutral">

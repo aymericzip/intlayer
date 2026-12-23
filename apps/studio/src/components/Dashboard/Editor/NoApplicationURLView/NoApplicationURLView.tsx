@@ -1,8 +1,8 @@
-import { Container } from '@intlayer/design-system/container';
-import { H3 } from '@intlayer/design-system/headers';
 import { Website_Doc_IntlayerStudio } from '@intlayer/design-system/routes';
+import { Globe } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 
 export const NoApplicationURLView: FC = () => {
@@ -11,27 +11,18 @@ export const NoApplicationURLView: FC = () => {
   );
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center p-4">
-      <Container
-        roundedSize="3xl"
-        padding="2xl"
-        className="mb-[30%]"
-        border
-        borderColor="neutral"
-      >
-        <H3 className="mb-4 text-lg">{title}</H3>
-        <p className="block text-neutral">{description}</p>
+    <div className="flex flex-1 items-center justify-center">
+      <EmptyState Icon={Globe} title={title} description={description}>
         <Link
           label={documentationLink.label.value}
           to={`${Website_Doc_IntlayerStudio}#configuration`}
           color="text"
-          className="ms-auto mt-6"
           variant="button"
           isExternalLink
         >
           {documentationLink.text}
         </Link>
-      </Container>
+      </EmptyState>
     </div>
   );
 };

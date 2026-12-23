@@ -6,9 +6,11 @@ import { useGetAICreditUsage } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
+import { Sparkles } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate, useNumber } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { AICredits } from './AICredits';
 
 /** Selectable lengths (in days) of the usage series. */
@@ -272,14 +274,7 @@ export const AICreditUsage: FC = () => {
               <DailyChart days={days} />
             </>
           ) : (
-            <Container
-              roundedSize="2xl"
-              border
-              borderColor="neutral"
-              className="flex min-h-64 items-center justify-center p-5"
-            >
-              <p className="text-sm text-neutral">{noUsage}</p>
-            </Container>
+            <EmptyState Icon={Sparkles} title={noUsage} />
           )}
         </div>
       </div>

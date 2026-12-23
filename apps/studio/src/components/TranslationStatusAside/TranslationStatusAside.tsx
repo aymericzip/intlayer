@@ -21,6 +21,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Database,
+  History,
   Languages,
   type LucideIcon,
   Pause,
@@ -42,6 +43,7 @@ import {
 import { createPortal } from 'react-dom';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { JobProgress } from '#components/Database/JobProgress';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import {
   DashboardRightPanelId,
@@ -761,9 +763,12 @@ export const TranslationStatusAside: FC = () => {
               </div>
 
               {!isProcessing ? (
-                <p className="rounded-2xl border border-dashed border-neutral/30 px-4 py-6 text-center text-sm text-neutral">
-                  {content.noCurrentActivity}
-                </p>
+                <EmptyState
+                  size="sm"
+                  Icon={Languages}
+                  title={content.noCurrentActivity}
+                  description={content.noCurrentActivityDescription}
+                />
               ) : (
                 <>
                   {runningJobs.map((job) => (
@@ -967,9 +972,11 @@ export const TranslationStatusAside: FC = () => {
               </div>
 
               {recentItems.length === 0 ? (
-                <p className="text-sm text-neutral">
-                  {content.noRecentActivity}
-                </p>
+                <EmptyState
+                  size="sm"
+                  Icon={History}
+                  title={content.noRecentActivity}
+                />
               ) : (
                 <ul className="divide-y divide-neutral/15 rounded-2xl border border-neutral/20">
                   {displayedRecentItems.map((item) => (

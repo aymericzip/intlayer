@@ -1,5 +1,4 @@
 import { Browser } from '@intlayer/design-system/browser';
-import { Container } from '@intlayer/design-system/container';
 import {
   useConfiguration,
   useCrossURLPathState,
@@ -56,11 +55,7 @@ export const IframeController: FC<{
   }, [iframePath, setParam, trackVisit]);
 
   if (!auth?.applicationURL) {
-    return (
-      <Container className="max-w-xl" padding="xl" roundedSize="2xl">
-        <NoApplicationURLView />
-      </Container>
-    );
+    return <NoApplicationURLView />;
   }
 
   return (

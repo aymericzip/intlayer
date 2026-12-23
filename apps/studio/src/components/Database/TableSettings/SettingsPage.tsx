@@ -19,6 +19,7 @@ import {
   type TypedConfirmation,
 } from '#components/ConfirmModal/ConfirmModal';
 import { SettingsCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
 import { PageLoading } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
@@ -67,7 +68,7 @@ const TableVariantsSection: FC<SectionProps> = ({ definition }) => {
       {variantsQuery.isPending ? (
         <PageLoading />
       ) : summaries.length === 0 ? (
-        <p className="text-sm text-neutral">{content.empty}</p>
+        <EmptyState size="sm" Icon={Layers} title={content.empty} />
       ) : (
         <div className="overflow-x-auto">
           <DatabaseTable>

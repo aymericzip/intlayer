@@ -20,6 +20,7 @@ import { Lock, Pin, PinOff } from 'lucide-react';
 import { type FC, Suspense, useEffect, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { LinkedFlagBlock } from '#components/Experiments/LinkedFlagBlock';
 import { getDictionaryVariantName } from '#components/Experiments/utils/experimentUtils';
 import { useDictionarySidebar } from '#hooks/useDictionarySidebar';
@@ -123,12 +124,12 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
       <Loader isLoading={!dictionary && isPending && !isError}>
         <div className="flex h-full min-h-0 w-full flex-1 flex-col">
           {!dictionary && (isError || !isPending) && (
-            <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-              <Lock className="size-8 text-neutral" aria-hidden />
-              <h1 className="text-xl font-bold">{notAccessible.title}</h1>
-              <p className="max-w-md text-neutral">
-                {notAccessible.description}
-              </p>
+            <EmptyState
+              Icon={Lock}
+              title={notAccessible.title}
+              description={notAccessible.description}
+              className="flex-1 justify-center"
+            >
               <Button
                 type="button"
                 variant="outline"
@@ -138,7 +139,7 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
               >
                 {notAccessible.backToDictionaries}
               </Button>
-            </div>
+            </EmptyState>
           )}
           {dictionary && (kind === 'variant' || variantNames.length > 0) && (
             <LinkedFlagBlock

@@ -7,11 +7,13 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
 import { SwitchSelector } from '@intlayer/design-system/switch-selector';
+import { CalendarX2, MailX } from 'lucide-react';
 import type { FC } from 'react';
 import { useCallback, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
 import { AffiliateOnboarding } from '#components/AffiliatePage/AffiliateOnboarding';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { CountrySelector } from './CountrySelector';
 
 type StripeAccountType = 'express' | 'standard';
@@ -67,14 +69,11 @@ const AffiliationContent: FC<AffiliateInvitationPageProps> = ({
 
   if (!invitation) {
     return (
-      <Container roundedSize="2xl" padding="xl" border borderColor="neutral">
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 p-10 text-center">
-          <p className="text-lg font-medium">{content.invitationNotFound}</p>
-          <p className="max-w-md text-sm text-neutral/60">
-            {content.thisInvitationLinkIsInvalid}
-          </p>
-        </div>
-      </Container>
+      <EmptyState
+        Icon={MailX}
+        title={content.invitationNotFound}
+        description={content.thisInvitationLinkIsInvalid}
+      />
     );
   }
 
@@ -131,14 +130,11 @@ const AffiliationContent: FC<AffiliateInvitationPageProps> = ({
 
   if (invitation.status === 'expired') {
     return (
-      <Container roundedSize="2xl" padding="xl" border borderColor="neutral">
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 p-10 text-center">
-          <p className="text-lg font-medium">{content.invitationExpired}</p>
-          <p className="max-w-md text-sm text-neutral/60">
-            {content.thisInvitationLinkHasExpired}
-          </p>
-        </div>
-      </Container>
+      <EmptyState
+        Icon={CalendarX2}
+        title={content.invitationExpired}
+        description={content.thisInvitationLinkHasExpired}
+      />
     );
   }
 

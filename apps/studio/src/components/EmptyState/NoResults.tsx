@@ -13,7 +13,7 @@ type NoResultsProps = {
 export const NoResults: FC<NoResultsProps> = ({ title, onReset }) => {
   const { clearFilters } = useIntlayer('no-results');
   return (
-    <EmptyState Icon={SearchX} title={title} className="px-4">
+    <EmptyState Icon={SearchX} title={title}>
       {onReset && (
         <Button
           color="text"

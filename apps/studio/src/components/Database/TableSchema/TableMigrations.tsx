@@ -7,10 +7,11 @@ import { Container } from '@intlayer/design-system/container';
 import { CodeBlock } from '@intlayer/design-system/ide';
 import { getAppDatabaseRecordRoute } from '@intlayer/design-system/routes';
 import { formatFieldLabel } from '@intlayer/design-system/utils';
-import { Pause, Play, Undo2 } from 'lucide-react';
+import { History, Pause, Play, Undo2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { CopyableId } from '../CopyableId';
@@ -204,7 +205,7 @@ export const TableMigrations: FC<TableMigrationsProps> = ({ table }) => {
       ) : migrationsQuery.isError ? (
         <PageError onRetry={() => migrationsQuery.refetch()} />
       ) : migrations.length === 0 ? (
-        <p className="text-sm text-neutral">{content.empty}</p>
+        <EmptyState size="sm" Icon={History} title={content.empty} />
       ) : (
         <div className="flex flex-col gap-2">
           {migrations.map((migration) => (

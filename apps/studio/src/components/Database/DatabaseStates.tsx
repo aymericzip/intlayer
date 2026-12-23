@@ -1,4 +1,3 @@
-import { Container } from '@intlayer/design-system/container';
 import { ShieldX, Table2 } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -19,19 +18,12 @@ export const DatabaseAccessDenied: FC = () => {
   const { accessDenied } = useIntlayer('database-common');
 
   return (
-    <div className="flex flex-1 items-center justify-center p-10">
-      <Container
-        roundedSize="xl"
-        border
-        borderColor="neutral"
-        padding="lg"
-        className="max-w-md items-center gap-3 text-center"
-        role="alert"
-      >
-        <ShieldX className="size-8 text-neutral" aria-hidden="true" />
-        <h2 className="text-lg font-semibold">{accessDenied.title}</h2>
-        <p className="text-sm text-neutral">{accessDenied.description}</p>
-      </Container>
+    <div role="alert" className="flex flex-1 items-center justify-center">
+      <EmptyState
+        Icon={ShieldX}
+        title={accessDenied.title}
+        description={accessDenied.description}
+      />
     </div>
   );
 };

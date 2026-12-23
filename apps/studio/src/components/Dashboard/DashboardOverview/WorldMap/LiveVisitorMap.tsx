@@ -16,9 +16,10 @@ import {
   groupVisitorsByPlace,
   type LiveMapPlace,
 } from '@intlayer/design-system/world-map';
-import { ArrowLeft, FileText, X } from 'lucide-react';
+import { ArrowLeft, FileText, Users, X } from 'lucide-react';
 import { type FC, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import {
   EMPTY_LIVE_VISITOR_SELECTION,
   getVisitorsActiveAt,
@@ -424,7 +425,7 @@ export const LiveVisitorMap: FC<LiveVisitorMapProps> = ({
               />
             </>
           ) : (
-            <p className="text-sm text-neutral">{content.noVisitors}</p>
+            <EmptyState size="sm" Icon={Users} title={content.noVisitors} />
           )}
         </div>
       </aside>

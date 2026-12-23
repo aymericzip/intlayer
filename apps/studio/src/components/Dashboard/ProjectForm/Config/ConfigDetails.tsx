@@ -5,9 +5,7 @@ import {
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { CopyButton } from '@intlayer/design-system/copy-button';
 import { H3, H4, H5 } from '@intlayer/design-system/headers';
-import { CodeBlock } from '@intlayer/design-system/ide';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { Website_Doc_IntlayerStudio } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
@@ -18,6 +16,11 @@ import { getLocaleName, type Locale } from 'intlayer';
 import { GitBranch, Pencil, SlidersHorizontal, Upload } from 'lucide-react';
 import { type FC, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
+import {
+  CopyableCode,
+  PUSH_CONFIGURATION_COMMAND,
+} from '#components/EmptyState/SetupSteps';
 import { Link } from '#components/Link/Link';
 import { parseConfigContent } from '../RepositoryLink/parseConfigContent';
 import { ConfigEditionForm } from './ConfigEditionForm';
@@ -115,23 +118,16 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
           <H3 className="mb-0">{title}</H3>
         </div>
 
-        <Container
-          background="none"
-          border
-          roundedSize="2xl"
-          className="flex flex-col gap-2 p-4 text-sm"
+        <EmptyState
+          size="sm"
+          Icon={SlidersHorizontal}
+          title={noConfig.title}
+          description={noConfig.description}
         >
-          <strong className="block text-neutral">{noConfig.message}</strong>
-
-          <div className="my-2 flex items-center gap-2 rounded-xl bg-text/90 px-2 py-1">
-            <CodeBlock isInverse lang="bash">
-              npx intlayer config push
-            </CodeBlock>
-            <CopyButton
-              className="text-text-opposite"
-              content="npx intlayer config push"
-            />
-          </div>
+          <CopyableCode
+            code={PUSH_CONFIGURATION_COMMAND}
+            className="max-w-full overflow-x-auto text-sm"
+          />
           <Link
             label={pushConfigDocLink.label.value}
             to={`${Website_Doc_IntlayerStudio}#using-studio`}
@@ -139,7 +135,7 @@ export const ConfigDetails: FC<ConfigDetailsProps> = ({ projectConfig }) => {
           >
             {pushConfigDocLink.text}
           </Link>
-        </Container>
+        </EmptyState>
       </div>
     );
   }

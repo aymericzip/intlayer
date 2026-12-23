@@ -3,6 +3,7 @@ import type {
   ExperimentHistoryEntry,
 } from '@intlayer/backend-contract/experiment';
 import { useGetExperimentHistory } from '@intlayer/design-system/api';
+import { History } from 'lucide-react';
 import type { FC, ReactNode } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import {
@@ -12,6 +13,7 @@ import {
   DataTableStaticRow,
 } from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
 import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { ExperimentStatusTag } from './ExperimentStatusTag';
 import { formatRate, isExperimentStatus } from './utils/experimentUtils';
@@ -98,11 +100,7 @@ export const ExperimentHistoryView: FC<{ experiment: ExperimentAPI }> = ({
   );
 
   if (entries.length === 0) {
-    return (
-      <p className="flex min-h-60 items-center justify-center text-sm text-neutral">
-        {history.empty}
-      </p>
-    );
+    return <EmptyState Icon={History} title={history.empty} />;
   }
 
   return (

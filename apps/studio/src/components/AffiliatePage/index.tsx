@@ -3,8 +3,10 @@ import {
   useGetAffiliateStats,
 } from '@intlayer/design-system/api';
 import { Loader } from '@intlayer/design-system/loader';
+import { Handshake } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { AffiliateOnboarding } from './AffiliateOnboarding';
 import { AffiliateStatsPanel } from './AffiliateStats';
 import { ReferralLink } from './ReferralLink';
@@ -31,12 +33,11 @@ export const AffiliatePage: FC = () => {
 
   if (!affiliate) {
     return (
-      <div className="flex flex-col items-center gap-4 p-10 text-center">
-        <p className="text-lg font-medium">{content.affiliateProgram}</p>
-        <p className="max-w-md text-sm text-neutral/60">
-          {content.youHaventBeenInvitedTo}
-        </p>
-      </div>
+      <EmptyState
+        Icon={Handshake}
+        title={content.affiliateProgram}
+        description={content.youHaventBeenInvitedTo}
+      />
     );
   }
 

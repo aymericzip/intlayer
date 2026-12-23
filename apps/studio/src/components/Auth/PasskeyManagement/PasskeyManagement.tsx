@@ -1,8 +1,9 @@
 import { useAddPasskey, useDeletePasskey } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
+import { Fingerprint } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { AddPasskeyModal } from './AddPasskeyModal';
 import { PasskeyItem } from './PasskeyItem';
 import type { Passkey } from './types';
@@ -56,14 +57,12 @@ export const PasskeyManagement: FC<PasskeyManagementProps> = ({
       </div>
 
       {passkeys.length === 0 ? (
-        <Container className="p-6">
-          <div className="space-y-2">
-            <h3 className="text-lg font-semibold">{noPasskeysTitle}</h3>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              {noPasskeysDescription}
-            </p>
-          </div>
-        </Container>
+        <EmptyState
+          size="sm"
+          Icon={Fingerprint}
+          title={noPasskeysTitle}
+          description={noPasskeysDescription}
+        />
       ) : (
         <div className="space-y-4">
           {passkeys.map((passkey) => (

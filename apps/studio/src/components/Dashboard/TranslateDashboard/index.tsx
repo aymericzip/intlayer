@@ -45,10 +45,11 @@ import type {
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { ArrowRight, ArrowUp, Plus, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUp, Languages, Plus, Zap } from 'lucide-react';
 import { type FC, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { type Components, Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { FilterButton } from '#components/Filters/FilterButton';
 import { Link } from '#components/Link/Link';
@@ -806,9 +807,11 @@ const TranslateDashboardList: FC = () => {
             components={virtuosoComponents}
           />
         ) : hasLoadedDictionaries ? (
-          <div className="flex min-h-60 items-center justify-center text-sm">
-            <p className="text-center text-neutral">{noTranslatableContent}</p>
-          </div>
+          <EmptyState
+            Icon={Languages}
+            title={noTranslatableContent.title}
+            description={noTranslatableContent.description}
+          />
         ) : !activeVisualEditorKeys &&
           !params.search &&
           !params.tags &&

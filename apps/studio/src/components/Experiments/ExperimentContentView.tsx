@@ -11,7 +11,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -21,6 +21,7 @@ import {
 } from '#components/Dashboard/DictionaryListDashboard/DataTableElements';
 import { DATA_TABLE_CLASS_NAMES } from '#components/Dashboard/DictionaryListDashboard/dataTableStyles';
 import { DatabaseRow } from '#components/Database/DatabaseTable';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 import { PageError, PageLoading } from '#components/PageStates/PageStates';
 import { ArmLabel } from './ArmLabel';
@@ -72,11 +73,7 @@ export const ExperimentContentView: FC<{ experiment: ExperimentAPI }> = ({
   }
 
   if (dictionaryKeys.length + tableNames.length === 0) {
-    return (
-      <p className="mx-auto flex min-h-60 max-w-md items-center px-4 text-center text-sm text-neutral">
-        {content.noTargets}
-      </p>
-    );
+    return <EmptyState Icon={BookOpen} title={content.noTargets} />;
   }
 
   const variantsByKey = new Map<string, Set<string>>();

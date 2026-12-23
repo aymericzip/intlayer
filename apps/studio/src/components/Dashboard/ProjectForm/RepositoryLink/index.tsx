@@ -19,12 +19,13 @@ import {
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { ConfigPreviewModal } from './ConfigPreviewModal';
 import { ConfigSelectionModal } from './ConfigSelectionModal';
 import { useProjectConfigActions } from './hooks/useProjectConfigActions';
 import { useProviderLink } from './hooks/useProviderLink';
-import { PROVIDER_NAMES, ProviderLogo } from './providers';
+import { PROVIDER_LOGOS, PROVIDER_NAMES, ProviderLogo } from './providers';
 import { ProviderSelector } from './ProviderSelector';
 import { RepositoryList } from './RepositoryList';
 import type { ConfigPreviewState, DetectedRepository, RepoData } from './types';
@@ -222,27 +223,14 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
 
           {/* Provider Not Linked - Show Connect Button */}
           {selectedProvider && isProviderLinked === false && (
-            <Container
-              roundedSize="2xl"
-              border={true}
-              background="none"
-              borderColor="card"
-              className="flex flex-col gap-4 px-6 py-4 text-center"
+            <EmptyState
+              size="sm"
+              Icon={PROVIDER_LOGOS[selectedProvider]}
+              title={content.connectTitle({
+                provider: PROVIDER_NAMES[selectedProvider],
+              })}
+              description={content.connectDescription}
             >
-              <ProviderLogo
-                provider={selectedProvider}
-                className="mx-auto size-12 text-text [&_path]:fill-text/60!"
-              />
-              <div className="space-y-1">
-                <h5 className="font-semibold">
-                  {content.connectTitle({
-                    provider: PROVIDER_NAMES[selectedProvider],
-                  })}
-                </h5>
-                <p className="text-sm text-neutral">
-                  {content.connectDescription}
-                </p>
-              </div>
               <Button
                 onClick={handleConnectClick}
                 label={
@@ -254,13 +242,12 @@ export const RepositoryLink: FC<RepositoryLinkProps> = ({
                 disabled={isLinking || !hasProjectWritePermission}
                 Icon={Link}
                 color="text"
-                className="mx-auto"
               >
                 {content.actions?.connectWithProvider({
                   provider: PROVIDER_NAMES[selectedProvider],
                 })}
               </Button>
-            </Container>
+            </EmptyState>
           )}
 
           {/* Provider Linked - Show Browse Repos Button */}

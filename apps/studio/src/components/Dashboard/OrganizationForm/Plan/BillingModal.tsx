@@ -7,10 +7,11 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
-import { CreditCard, Info } from 'lucide-react';
+import { CreditCard, Info, Receipt } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link.tsx';
 
 type BillingModalProps = {
@@ -136,8 +137,12 @@ export const BillingModal: FC<BillingModalProps> = ({ isOpen, onClose }) => {
                 </tr>
               ) : !invoices || invoices.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="py-4 text-center text-neutral">
-                    {billingModal.noInvoices}
+                  <td colSpan={4}>
+                    <EmptyState
+                      size="sm"
+                      Icon={Receipt}
+                      title={billingModal.noInvoices}
+                    />
                   </td>
                 </tr>
               ) : (

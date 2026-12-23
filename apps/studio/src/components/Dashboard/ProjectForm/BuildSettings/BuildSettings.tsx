@@ -23,12 +23,14 @@ import {
   Play,
   Plus,
   Trash,
+  Webhook as WebhookIcon,
   XCircle,
   Zap,
 } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { CIWorkflowModal } from './CIWorkflowModal';
 import { WebhookModal } from './WebhookModal';
 
@@ -369,17 +371,11 @@ export const BuildSettings: FC = () => {
           {/* List Display */}
           <div className="flex flex-col gap-3">
             {webhooksList.length === 0 ? (
-              <Container
-                roundedSize="2xl"
-                border={true}
-                background="none"
-                borderColor="neutral"
-                className="h-20 items-center justify-center px-6 py-2"
-              >
-                <p className="text-sm text-neutral">
-                  {webhooksSection.noWebhooks}
-                </p>
-              </Container>
+              <EmptyState
+                size="sm"
+                Icon={WebhookIcon}
+                title={webhooksSection.noWebhooks}
+              />
             ) : (
               webhooksList.map((webhook, index) => (
                 <WebhookItem

@@ -62,7 +62,7 @@ export const REQUIRED_LINK_SCOPES: Partial<
   github: ['repo'],
 };
 
-const PROVIDER_LOGOS: Record<
+export const PROVIDER_LOGOS: Record<
   RepositoryProvider,
   FC<SVGProps<SVGSVGElement>>
 > = {

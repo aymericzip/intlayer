@@ -161,11 +161,9 @@ export const OrganizationList: FC<OrganizationListProps> = ({
         ) : search ? (
           <NoResults title={noOrganizationFound} />
         ) : (
-          <div className="m-auto flex justify-center py-6">
-            <NoOrganizationView
-              onClickCreateOrganization={() => setIsCreationModalOpen(true)}
-            />
-          </div>
+          <NoOrganizationView
+            onClickCreateOrganization={() => setIsCreationModalOpen(true)}
+          />
         )}
       </Loader>
 

@@ -1,5 +1,4 @@
 import { useGetOrganizations, useSession } from '@intlayer/design-system/api';
-import { Container } from '@intlayer/design-system/container';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
@@ -114,13 +113,7 @@ const OrganizationFormContent: FC = () => {
 
   if (isSuccess && !isPending) {
     return (
-      <Container
-        roundedSize="3xl"
-        padding="2xl"
-        border
-        borderColor="neutral"
-        className="flex justify-center"
-      >
+      <>
         <Modal
           aria-label={createOrganizationButton.text.value}
           isOpen={isCreationModalOpen}
@@ -143,7 +136,7 @@ const OrganizationFormContent: FC = () => {
         <NoOrganizationView
           onClickCreateOrganization={() => setIsCreationModalOpen(true)}
         />
-      </Container>
+      </>
     );
   }
 
