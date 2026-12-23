@@ -52,3 +52,19 @@ export const isCompositeMessage = (items: readonly unknown[]): boolean => {
     !hasAdjacentStrings
   );
 };
+
+/**
+ * Whether a value is a node the message syntaxes write as one message: a text,
+ * a branching node, or the segments of a message.
+ */
+export const isMessageNode = (value: unknown): value is object => {
+  if (Array.isArray(value)) return isCompositeMessage(value);
+
+  const nodeType = getNodeType(value);
+
+  return (
+    nodeType === NodeTypes.MARKDOWN ||
+    TEXT_NODE_TYPES.has(nodeType) ||
+    BRANCHING_NODE_TYPES.has(nodeType)
+  );
+};

@@ -1,9 +1,19 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { deepTransformNode } from '../interpreter';
+import type { Plugins } from '../interpreter';
 import { enu, gender, html, insert, plural } from '../transpiler';
-import { isCompositeMessage } from './compositeMessage';
-import type { JsonValue } from './ICU';
+import type {
+  PluralCategory,
+  PluralContentState,
+} from '../transpiler/plural/plural';
+import { isMessageNode } from './compositeMessage';
+import {
+  convertFromIntlayer,
+  convertToIntlayer,
+  getNodeCases,
+  HTML_TAG_PATTERN,
+  type JsonValue,
+} from './messageNodes';
 
 export type PortableObject = {
   msgid: string;
@@ -12,232 +22,196 @@ export type PortableObject = {
   msgstr: string[];
 };
 
+const isPortableObject = (value: unknown): value is PortableObject =>
+  typeof value === 'object' &&
+  value !== null &&
+  'msgid' in value &&
+  'msgstr' in value;
+
+const PLURAL_CATEGORIES: readonly PluralCategory[] = [
+  'zero',
+  'one',
+  'two',
+  'few',
+  'many',
+  'other',
+];
+
 /**
- * Extracts the string value from a transformed AST node or generic object.
+ * Categories of the plural forms of a language, by their number. The rule of
+ * the `Plural-Forms` header is not known here: these are the usual ones.
  */
-const extractStringValue = (val: any): string => {
-  if (typeof val === 'string') return val;
-  if (val && typeof val === 'object' && 'msgstr' in val) {
-    return val.msgstr[0] || '';
-  }
-  return JSON.stringify(val);
+const CATEGORIES_BY_FORM_COUNT: Record<number, readonly PluralCategory[]> = {
+  1: ['other'],
+  2: ['one', 'other'],
+  // Polish, Russian: the last form is the one of `many` and `other`
+  3: ['one', 'few', 'other'],
+  // Slovenian
+  4: ['one', 'two', 'few', 'other'],
+  // Irish
+  5: ['one', 'two', 'few', 'many', 'other'],
+  // Arabic
+  6: PLURAL_CATEGORIES,
 };
 
-const intlayerToPoPlugin = {
-  canHandle: (node: any) => {
-    const nodeType = NodeTypes.getContentNodeType(node);
-    if (typeof node === 'string') return true;
+/** Converts the `{{name}}` of a text to the gettext `%(name)s`. */
+const textToGettext = (text: string): string =>
+  text.replace(
+    /\{\{([^{}]+)\}\}/g,
+    (_, variableName: string) => `%(${variableName.trim()})s`
+  );
+
+/** Forms of a plural in the gettext order, `other` last. */
+const getPluralForms = (cases: Map<string, string>): string[] => {
+  const forms = PLURAL_CATEGORIES.flatMap((category) => {
+    const form = cases.get(category);
+
+    return form === undefined ? [] : [form];
+  });
+
+  // Gettext has no form for `other` next to the same `many`
+  return cases.get('many') !== undefined &&
+    cases.get('many') === cases.get('other')
+    ? forms.slice(0, -1)
+    : forms;
+};
+
+const portableObjectPlugin: Plugins = {
+  id: 'po',
+  canHandle: (node) =>
+    typeof node === 'string' ||
+    (isMessageNode(node) && !NodeTypes.isNodeOfType(node, NodeTypes.SELECT)),
+  transform: (node: string | object, props, next): PortableObject => {
+    const toText = (value: unknown): string => {
+      const message: unknown = next(value, props);
+
+      return isPortableObject(message)
+        ? (message.msgstr[0] ?? '')
+        : JSON.stringify(message);
+    };
+
+    if (typeof node === 'string' || Array.isArray(node)) {
+      const message =
+        typeof node === 'string'
+          ? textToGettext(node)
+          : node.map(toText).join('');
+
+      return { msgid: message, msgstr: [message] };
+    }
+
+    const nodeType = NodeTypes.getContentNodeType(node)!;
+    const content: unknown = NodeTypes.getNodeContent(node, nodeType);
 
     if (
-      node &&
-      typeof node === 'object' &&
-      (nodeType === NodeTypes.INSERTION ||
-        nodeType === NodeTypes.HTML ||
-        nodeType === NodeTypes.MARKDOWN ||
-        nodeType === NodeTypes.ENUMERATION ||
-        nodeType === NodeTypes.PLURAL ||
-        nodeType === NodeTypes.GENDER)
+      nodeType !== NodeTypes.PLURAL &&
+      nodeType !== NodeTypes.ENUMERATION &&
+      nodeType !== NodeTypes.GENDER
     ) {
-      return true;
+      return next(content, props);
     }
 
-    if (Array.isArray(node)) return isCompositeMessage(node);
+    const cases = new Map(
+      getNodeCases(content).map(([key, value]) => [key, toText(value)])
+    );
+    const fallback =
+      cases.get(nodeType === NodeTypes.PLURAL ? 'other' : 'fallback') ??
+      [...cases.values()].at(-1) ??
+      '';
 
-    return false;
-  },
-  transform: (node: any, props: any, next: any): PortableObject => {
-    const nodeType = NodeTypes.getContentNodeType(node);
-    // 1. Strings
-    if (typeof node === 'string') {
-      const poVal = node.replace(/\{\{([^}]+)\}\}/g, '%($1)s');
-      return { msgid: poVal, msgstr: [poVal] };
-    }
-
-    // 2. Insertions & Variables
-    if (nodeType === NodeTypes.INSERTION) {
-      return next(node[NodeTypes.NODE_KEYS[NodeTypes.INSERTION]], props);
-    }
-
-    // 3. HTML
-    if (nodeType === NodeTypes.HTML) {
-      const val = node[NodeTypes.NODE_KEYS[NodeTypes.HTML]];
-      return { msgid: val, msgstr: [val] };
-    }
-
-    if (nodeType === NodeTypes.MARKDOWN) {
-      return next(node[NodeTypes.NODE_KEYS[NodeTypes.MARKDOWN]], props);
-    }
-
-    // 4. Plurals & Enumerations
-    if (nodeType === NodeTypes.PLURAL || nodeType === NodeTypes.ENUMERATION) {
-      const isPlural = nodeType === NodeTypes.PLURAL;
-      const options = isPlural
-        ? node[NodeTypes.NODE_KEYS[NodeTypes.PLURAL]]
-        : node[NodeTypes.NODE_KEYS[NodeTypes.ENUMERATION]];
-
-      const rawMsgid = isPlural
-        ? options.one || options.other || options.fallback
-        : options.fallback || options['0'];
-
-      const msgid = extractStringValue(next(rawMsgid, props));
-      const msgid_plural = isPlural
-        ? extractStringValue(
-            next(options.other || options.fallback || rawMsgid, props)
-          )
-        : extractStringValue(next(options.fallback || rawMsgid, props));
-
-      const msgstr: string[] = [];
-
-      if (isPlural) {
-        // Standard CLDR/Gettext mapping fallback
-        if ('zero' in options)
-          msgstr.push(extractStringValue(next(options.zero, props)));
-        msgstr.push(
-          extractStringValue(next(options.one || options.fallback, props))
-        );
-        if ('two' in options)
-          msgstr.push(extractStringValue(next(options.two, props)));
-        if ('few' in options)
-          msgstr.push(extractStringValue(next(options.few, props)));
-        if ('many' in options)
-          msgstr.push(extractStringValue(next(options.many, props)));
-
-        // Ensure 'other' is always the last fallback if others are missing
-        const otherVal = extractStringValue(
-          next(options.other || options.fallback, props)
-        );
-        if (!msgstr.includes(otherVal)) msgstr.push(otherVal);
-      } else {
-        // Enums don't have standard PO mapping, pack linearly
-        msgstr[0] = extractStringValue(
-          next(options.fallback || options['0'], props)
-        );
-        msgstr[1] = msgstr[0];
-      }
-
-      return {
-        msgctxt: isPlural ? undefined : 'enumeration',
-        msgid,
-        msgid_plural,
-        msgstr,
-      };
-    }
-
-    // 5. Gender (mapped to PO via msgctxt)
     if (nodeType === NodeTypes.GENDER) {
-      const options = node[NodeTypes.NODE_KEYS[NodeTypes.GENDER]];
-      const fallback = extractStringValue(next(options.fallback, props));
       return {
         msgctxt: 'gender',
         msgid: fallback,
         msgstr: [
-          extractStringValue(next(options.male || options.fallback, props)),
-          extractStringValue(next(options.female || options.fallback, props)),
+          cases.get('male') ?? fallback,
+          cases.get('female') ?? fallback,
           fallback,
         ],
       };
     }
 
-    // 6. Arrays / Composites
-    if (Array.isArray(node)) {
-      const arr = node;
-      const combined = arr
-        .map((item: any) => extractStringValue(next(item, props)))
-        .join('');
-      return { msgid: combined, msgstr: [combined] };
+    // Enumerations have no PO mapping: only their fallback is kept
+    if (nodeType === NodeTypes.ENUMERATION) {
+      return {
+        msgctxt: 'enumeration',
+        msgid: fallback,
+        msgid_plural: fallback,
+        msgstr: [fallback, fallback],
+      };
     }
 
-    return node;
+    return {
+      msgid: cases.get('one') ?? fallback,
+      msgid_plural: fallback,
+      msgstr: getPluralForms(cases),
+    };
   },
 };
 
-const poToIntlayerPlugin = {
-  canHandle: (node: any) =>
-    node && typeof node === 'object' && 'msgid' in node && 'msgstr' in node,
+/** Converts a gettext message to Intlayer content. */
+const gettextToIntlayer = (message: string): unknown => {
+  // Python/C-style variables: %(name)s or %(name)d -> {{name}}
+  const text = message.replace(/%\(([\w.-]+)\)[sdf]/g, '{{$1}}');
 
-  transform: (node: PortableObject) => {
-    const msgstr = node.msgstr || [];
-    const isPlural = Boolean(node.msgid_plural) || msgstr.length > 1;
+  if (HTML_TAG_PATTERN.test(text)) return html(text);
 
-    const processString = (str: string = '') => {
-      if (!str) return '';
-      // Convert Python/C-style gettext variables %(name)s or %(name)d -> {{name}}
-      const parsed = str.replace(/%\(([a-zA-Z0-9_-]+)\)[sdf]/g, '{{$1}}');
+  return text.includes('{{') ? insert(text) : text;
+};
 
-      if (/<[a-zA-Z0-9-]+[^>]*>/.test(parsed)) return html(parsed);
-      if (parsed.includes('{{')) return insert(parsed);
-      return parsed;
-    };
+const portableObjectToIntlayer = ({
+  msgid,
+  msgid_plural: msgidPlural,
+  msgctxt,
+  msgstr = [],
+}: PortableObject): unknown => {
+  // Fast-path: single string translation
+  if (!msgidPlural && msgstr.length <= 1) {
+    return gettextToIntlayer(msgstr[0] || msgid || '');
+  }
 
-    // Fast-path: Single string translation
-    if (!isPlural) {
-      return processString(msgstr[0] || node.msgid || '');
-    }
+  const lastForm = msgstr.at(-1) ?? '';
 
-    // Handle Plural/Enum/Gender matrix
-    const options: Record<string, any> = {};
+  if (msgctxt === 'gender') {
+    return gender({
+      male: gettextToIntlayer(msgstr[0] || msgid),
+      female: gettextToIntlayer(msgstr[1] || msgstr[0] || ''),
+      fallback: gettextToIntlayer(msgstr[2] || lastForm),
+    });
+  }
 
-    if (node.msgctxt === 'gender') {
-      return gender({
-        male: processString(msgstr[0] || node.msgid),
-        female: processString(msgstr[1] || msgstr[0]),
-        fallback: processString(msgstr[2] || msgstr[msgstr.length - 1]),
-      });
-    }
+  if (msgctxt === 'enumeration') {
+    return enu({
+      '0': gettextToIntlayer(msgstr[0] ?? ''),
+      fallback: gettextToIntlayer(lastForm),
+    });
+  }
 
-    if (node.msgctxt === 'enumeration') {
-      return enu({
-        '0': processString(msgstr[0]),
-        fallback: processString(msgstr[msgstr.length - 1]),
-      });
-    }
+  const categories = CATEGORIES_BY_FORM_COUNT[msgstr.length] ?? [
+    'one',
+    'other',
+  ];
 
-    // Plural Form Mapping based on array length (Gettext Plural-Forms approximation)
-    if (msgstr.length === 2) {
-      options.one = processString(msgstr[0]);
-      options.other = processString(msgstr[1]);
-    } else if (msgstr.length === 3) {
-      // E.g., Polish/Russian: one, few, many/other
-      options.one = processString(msgstr[0]);
-      options.few = processString(msgstr[1]);
-      options.other = processString(msgstr[2]);
-    } else if (msgstr.length === 6) {
-      // E.g., Arabic: zero, one, two, few, many, other
-      options.zero = processString(msgstr[0]);
-      options.one = processString(msgstr[1]);
-      options.two = processString(msgstr[2]);
-      options.few = processString(msgstr[3]);
-      options.many = processString(msgstr[4]);
-      options.other = processString(msgstr[5]);
-    } else {
-      // Generic arbitrary length mapping
-      options.one = processString(msgstr[0]);
-      options.other = processString(msgstr[msgstr.length - 1]);
-      for (let i = 1; i < msgstr.length - 1; i++) {
-        options[`${i + 1}`] = processString(msgstr[i]);
-      }
-    }
-
-    return plural(options as any);
-  },
+  return plural(
+    Object.fromEntries(
+      categories.map((category, index) => [
+        category,
+        gettextToIntlayer(
+          (category === 'other' ? lastForm : msgstr[index]) ?? ''
+        ),
+      ])
+    ) as PluralContentState<unknown>
+  );
 };
 
 export const intlayerToPortableObjectFormatter = (
   dictionary: Dictionary['content']
-): JsonValue => {
-  return deepTransformNode(dictionary, {
-    dictionaryKey: 'po',
-    keyPath: [],
-    plugins: [{ id: 'po', ...intlayerToPoPlugin }],
-  });
-};
+): JsonValue => convertFromIntlayer(dictionary, [portableObjectPlugin]);
 
 export const portableObjectToIntlayerFormatter = (
   message: JsonValue
-): Dictionary['content'] => {
-  return deepTransformNode(message, {
-    dictionaryKey: 'po',
-    keyPath: [],
-    plugins: [{ id: 'po', ...poToIntlayerPlugin }],
+): Dictionary['content'] =>
+  convertToIntlayer(message, {
+    id: 'po',
+    canHandle: isPortableObject,
+    transform: portableObjectToIntlayer,
   });
-};

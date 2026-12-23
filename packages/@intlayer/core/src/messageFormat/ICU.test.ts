@@ -548,7 +548,11 @@ describe('ICU Formatter', () => {
       expect(
         resolveMessageNode(content, { count: 3, gender: 'male' }, 'en')
       ).toBe('3 items of him');
-      expect(intlayerToICUFormatter(content)).toBe(message);
+      // formatjs reads the `#` of a select as a character: the variable is
+      // written by its name, which every library reads
+      expect(intlayerToICUFormatter(content)).toBe(
+        '{count, plural, one {# item} other {{gender, select, male {{count} items of him} other {{count} items}}}}'
+      );
     });
 
     it('keeps the outer variable of a plural nested in a plural case', () => {

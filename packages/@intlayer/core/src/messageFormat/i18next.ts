@@ -1,15 +1,22 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { deepTransformNode } from '../interpreter';
+import type { Plugins } from '../interpreter';
 import { html, insert } from '../transpiler';
-import { isCompositeMessage } from './compositeMessage';
-import type { JsonValue } from './ICU';
+import { isMessageNode } from './compositeMessage';
+import { serializeICU } from './icuSerializer';
+import {
+  convertFromIntlayer,
+  convertToIntlayer,
+  HTML_TAG_PATTERN,
+  type JsonValue,
+} from './messageNodes';
 
-/** An HTML-like tag (`<strong>`, `<1>`), rendered through an `html` node. */
-const HTML_TAG_PATTERN = /<[a-zA-Z0-9-]+[^>]*>/;
+/** Whether a message holds a closed `{{…}}` interpolation. */
+const hasInterpolation = (message: string): boolean => {
+  const start = message.indexOf('{{');
 
-/** A closed `{{…}}` interpolation. */
-const INTERPOLATION_PATTERN = /\{\{[\s\S]*?\}\}/;
+  return start !== -1 && message.includes('}}', start + 2);
+};
 
 /**
  * Converts one i18next message into intlayer content.
@@ -21,16 +28,9 @@ const INTERPOLATION_PATTERN = /\{\{[\s\S]*?\}\}/;
  */
 const i18nextMessageToIntlayer = (message: string) => {
   if (HTML_TAG_PATTERN.test(message)) return html(message);
-  if (INTERPOLATION_PATTERN.test(message)) return insert(message);
+  if (hasInterpolation(message)) return insert(message);
 
   return message;
-};
-
-const i18nextToIntlayerPlugin = {
-  canHandle: (node: unknown): node is string =>
-    typeof node === 'string' &&
-    (node.includes('{{') || HTML_TAG_PATTERN.test(node)),
-  transform: (node: string) => i18nextMessageToIntlayer(node),
 };
 
 /** Content keyed by name: a plain object, not an intlayer node. */
@@ -177,246 +177,52 @@ export const getUnexpandedNodes = (content: unknown): Set<unknown> => {
   return unexpandedNodes;
 };
 
-const intlayerToI18nextPlugin = {
-  canHandle: (node: any) => {
-    const nodeType = NodeTypes.getContentNodeType(node);
-    if (typeof node === 'string') return true;
+/** Writes a `nest()` node with a path as an i18next reference. */
+const nestingPlugin: Plugins = {
+  id: 'i18next-nesting',
+  canHandle: (node) =>
+    NodeTypes.isNodeOfType(node, NodeTypes.NESTED) &&
+    Boolean(NodeTypes.getNodeAttribute(node, 'path')),
+  transform: (node: object) =>
+    `$t(${NodeTypes.getNodeContent(node, NodeTypes.NESTED)}:${NodeTypes.getNodeAttribute(node, 'path')})`,
+};
 
-    if (
-      node &&
-      typeof node === 'object' &&
-      (nodeType === NodeTypes.INSERTION ||
-        nodeType === NodeTypes.HTML ||
-        nodeType === NodeTypes.MARKDOWN ||
-        (nodeType === NodeTypes.NESTED &&
-          NodeTypes.getNodeAttribute(node, 'path')) ||
-        nodeType === NodeTypes.ENUMERATION ||
-        nodeType === NodeTypes.PLURAL ||
-        nodeType === NodeTypes.GENDER ||
-        nodeType === NodeTypes.SELECT)
-    ) {
-      return true;
-    }
-
-    if (Array.isArray(node)) return isCompositeMessage(node);
-
-    return false;
-  },
-  transform: (node: any, props: any, next: any) => {
-    const nodeType = NodeTypes.getContentNodeType(node);
-    if (typeof node === 'string') {
-      return node;
-    }
-
-    if (nodeType === NodeTypes.INSERTION) {
-      return node[NodeTypes.NODE_KEYS[NodeTypes.INSERTION]];
-    }
-
-    if (nodeType === NodeTypes.HTML) {
-      return node[NodeTypes.NODE_KEYS[NodeTypes.HTML]];
-    }
-
-    // i18next has no Markdown type: the source is stored, to render on demand
-    if (nodeType === NodeTypes.MARKDOWN) {
-      return next(node[NodeTypes.NODE_KEYS[NodeTypes.MARKDOWN]], props);
-    }
-
-    if (nodeType === NodeTypes.NESTED) {
-      const dictionaryKey = NodeTypes.getNodeContent(node, NodeTypes.NESTED);
-      const path = NodeTypes.getNodeAttribute(node, 'path');
-      return `$t(${dictionaryKey}:${path})`;
-    }
-
-    if (nodeType === NodeTypes.PLURAL) {
-      const options = node[NodeTypes.NODE_KEYS[NodeTypes.PLURAL]];
-
-      const transformedOptions: Record<string, string> = {};
-      for (const [key, val] of Object.entries(options)) {
-        const childVal = next(val, props);
-        transformedOptions[key] =
-          typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
-      }
-
-      // A plural selects on its `variable`, `count` by default
-      const varName: string =
-        node[NodeTypes.NODE_ATTRIBUTE_KEYS.variable] ?? I18NEXT_PLURAL_VARIABLE;
-
-      const parts = [];
-
-      for (const [key, val] of Object.entries(transformedOptions)) {
-        const icuKey = key;
-        let strVal = val;
-
-        strVal = strVal.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{$1}');
-        strVal = strVal.replace(new RegExp(`\\{${varName}\\}`, 'g'), '#');
-
-        parts.push(`${icuKey} {${strVal}}`);
-      }
-      return `{${varName}, plural, ${parts.join(' ')}}`;
-    }
-
-    if (nodeType === NodeTypes.ENUMERATION) {
-      const options = node[NodeTypes.NODE_KEYS[NodeTypes.ENUMERATION]];
-
-      const transformedOptions: Record<string, string> = {};
-      for (const [key, val] of Object.entries(options)) {
-        if (key === '__intlayer_icu_var' || key === '__intlayer_icu_ordinal')
-          continue;
-        const childVal = next(val, props);
-        transformedOptions[key] =
-          typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
-      }
-
-      let varName = options.__intlayer_icu_var || 'count';
-
-      if (!options.__intlayer_icu_var) {
-        const fallbackVal =
-          transformedOptions.fallback ||
-          transformedOptions.other ||
-          Object.values(transformedOptions)[0];
-
-        const match =
-          fallbackVal?.match(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/) ||
-          fallbackVal?.match(/\{([a-zA-Z0-9_]+)\}(?!,)/);
-        if (match?.[1]) {
-          varName = match[1];
-        }
-      }
-
-      const keys = Object.keys(transformedOptions);
-      const pluralKeys = [
-        '1',
-        '2',
-        '<=3',
-        '>=4',
-        'fallback',
-        'other',
-        'zero',
-        'one',
-        'two',
-        'few',
-        'many',
-      ];
-      const isPlural = keys.every(
-        (k) => pluralKeys.includes(k) || /^[<>=]?\d+(\.\d+)?$/.test(k)
-      );
-
-      const parts = [];
-
-      if (isPlural) {
-        for (const [key, val] of Object.entries(transformedOptions)) {
-          let icuKey = key;
-          if (key === 'fallback') icuKey = 'other';
-          else if (key === '<=3') icuKey = 'few';
-          else if (key === '>=4') icuKey = 'many';
-          else if (/^\d+$/.test(key)) icuKey = `=${key}`;
-
-          let strVal = val;
-
-          strVal = strVal.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{$1}');
-          strVal = strVal.replace(new RegExp(`\\{${varName}\\}`, 'g'), '#');
-
-          parts.push(`${icuKey} {${strVal}}`);
-        }
-        return `{${varName}, plural, ${parts.join(' ')}}`;
-      } else {
-        const entries = Object.entries(transformedOptions).sort(
-          ([keyA], [keyB]) => {
-            if (keyA === 'fallback' || keyA === 'other') return 1;
-            if (keyB === 'fallback' || keyB === 'other') return -1;
-            return 0;
-          }
-        );
-
-        for (const [key, val] of entries) {
-          let icuKey = key;
-          if (key === 'fallback') icuKey = 'other';
-
-          let strVal = val;
-          strVal = strVal.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{$1}');
-
-          parts.push(`${icuKey} {${strVal}}`);
-        }
-        return `{${varName}, select, ${parts.join(' ')}}`;
-      }
-    }
-
-    if (nodeType === NodeTypes.GENDER) {
-      const options = node[NodeTypes.NODE_KEYS[NodeTypes.GENDER]];
-      const varName = 'gender';
-      const parts = [];
-
-      const entries = Object.entries(options).sort(([keyA], [keyB]) => {
-        if (keyA === 'fallback') return 1;
-        if (keyB === 'fallback') return -1;
-        return 0;
-      });
-
-      for (const [key, val] of entries) {
-        let icuKey = key;
-        if (key === 'fallback') icuKey = 'other';
-
-        const childVal = next(val, props);
-        let strVal =
-          typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
-
-        strVal = strVal.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{$1}');
-        parts.push(`${icuKey} {${strVal}}`);
-      }
-      return `{${varName}, select, ${parts.join(' ')}}`;
-    }
-
-    if (nodeType === NodeTypes.SELECT) {
-      const options = node[NodeTypes.NODE_KEYS[NodeTypes.SELECT]];
-      const varName = node[NodeTypes.NODE_ATTRIBUTE_KEYS.variable] || 'value';
-      const parts = [];
-
-      // ICU requires the `other` case to come last.
-      const entries = Object.entries(options).sort(([keyA], [keyB]) => {
-        if (keyA === 'fallback') return 1;
-        if (keyB === 'fallback') return -1;
-        return 0;
-      });
-
-      for (const [key, val] of entries) {
-        const icuKey = key === 'fallback' ? 'other' : key;
-
-        const childVal = next(val, props);
-        let strVal =
-          typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
-
-        strVal = strVal.replace(/\{\{\s*([^}]+?)\s*\}\}/g, '{$1}');
-        parts.push(`${icuKey} {${strVal}}`);
-      }
-      return `{${varName}, select, ${parts.join(' ')}}`;
-    }
-
+/**
+ * Writes the nodes left once the suffixed keys are expanded. A text keeps its
+ * source, whose `{{…}}` is the i18next one; i18next has no Markdown type, and
+ * a branching node without suffixed keys is written as ICU.
+ */
+const messagePlugin: Plugins = {
+  id: 'i18next',
+  canHandle: isMessageNode,
+  transform: (node: object, props, next) => {
     if (Array.isArray(node)) {
-      const arr = node;
-      const items = arr.map((item: any) => next(item, props));
-      return items.join('');
+      return node.map((item) => next(item, props)).join('');
     }
 
-    return next(node, props);
+    const nodeType = NodeTypes.getContentNodeType(node)!;
+
+    return nodeType === NodeTypes.INSERTION ||
+      nodeType === NodeTypes.HTML ||
+      nodeType === NodeTypes.MARKDOWN
+      ? next(NodeTypes.getNodeContent(node, nodeType), props)
+      : serializeICU(node, I18NEXT_PLURAL_VARIABLE, [nestingPlugin]);
   },
 };
 
 export const intlayerToI18nextFormatter = (
   message: Dictionary['content']
-): JsonValue => {
-  return deepTransformNode(expandSuffixedKeys(message), {
-    dictionaryKey: 'i18next',
-    keyPath: [],
-    plugins: [{ id: 'i18next', ...intlayerToI18nextPlugin }],
-  });
-};
+): JsonValue =>
+  convertFromIntlayer(expandSuffixedKeys(message), [
+    messagePlugin,
+    nestingPlugin,
+  ]);
 
 export const i18nextToIntlayerFormatter = (
   message: JsonValue
-): Dictionary['content'] => {
-  return deepTransformNode(message, {
-    dictionaryKey: 'i18next',
-    keyPath: [],
-    plugins: [{ id: 'i18next', ...i18nextToIntlayerPlugin }],
+): Dictionary['content'] =>
+  convertToIntlayer(message, {
+    id: 'i18next',
+    canHandle: (node) => typeof node === 'string',
+    transform: i18nextMessageToIntlayer,
   });
-};

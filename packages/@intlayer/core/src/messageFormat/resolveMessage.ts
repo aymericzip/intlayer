@@ -13,6 +13,7 @@ import {
 } from '../transpiler/plural/plural';
 import { i18nextToIntlayerFormatter } from './i18next';
 import { icuToIntlayerFormatter } from './ICU';
+import { ENUMERATION_METADATA_KEYS, getNodeCases } from './messageNodes';
 import { vueI18nToIntlayerFormatter } from './vue-i18n';
 
 /**
@@ -33,13 +34,6 @@ export type MessageFormatDialect = 'icu' | 'i18next' | 'vue-i18n';
 
 /** Interpolation values passed alongside a translation lookup. */
 export type MessageValues = Record<string, unknown>;
-
-/** Internal enumeration metadata keys injected by the converters. */
-const ENUMERATION_METADATA_KEYS = [
-  '__intlayer_icu_var',
-  '__intlayer_icu_ordinal',
-  '__intlayer_vue_i18n_var',
-] as const;
 
 /**
  * Resolves a possibly-dotted path (`user.name`) inside the values object.
@@ -223,6 +217,41 @@ const getSelectorValue = (
   variableName: string
 ): unknown => values[variableName] ?? values.count ?? values.n;
 
+/** Case of an enumeration for a selector: a count, or the text of a case. */
+const selectEnumerationCase = (
+  cases: Record<string, unknown>,
+  selector: unknown,
+  locale: LocalesValues,
+  isOrdinal: boolean
+): unknown => {
+  const count = Number(selector);
+
+  // String selector — ICU `select` converted to an enumeration
+  if (Number.isNaN(count) && typeof selector !== 'number') {
+    return cases[String(selector)] ?? cases.fallback ?? cases.other;
+  }
+
+  // ICU `selectordinal` — exact numeric match first, then the CLDR ordinal
+  // category, then the fallback
+  if (isOrdinal && !Number.isNaN(count)) {
+    const category = getCachedIntl('PluralRules', locale, {
+      type: 'ordinal',
+    }).select(count);
+
+    return (
+      cases[String(count)] ?? cases[category] ?? cases.fallback ?? cases.other
+    );
+  }
+
+  // Exact / range keys first, then a CLDR category, then the fallback
+  const matchedKey = findMatchingCondition(cases, count);
+
+  return matchedKey
+    ? cases[matchedKey]
+    : (cases[getCachedIntl('PluralRules', locale).select(count)] ??
+        getEnumeration(cases, count));
+};
+
 /**
  * Resolves an intlayer message node tree (as produced by the
  * `*ToIntlayerFormatter` converters, or already present in a built
@@ -238,6 +267,10 @@ export const resolveMessageNode = (
   formatters?: MessageArgumentFormatters,
   interpolation: MessageInterpolation = 'default'
 ): unknown => {
+  /** Resolves a part of the node, in the same context. */
+  const resolve = (part: unknown): unknown =>
+    resolveMessageNode(part, values, locale, formatters, interpolation);
+
   if (node === null || node === undefined) return node;
 
   if (typeof node === 'string') {
@@ -252,188 +285,88 @@ export const resolveMessageNode = (
   // are exposed as callables taking the interpolation values.
   if (typeof node === 'function') {
     try {
-      return resolveMessageNode(
-        (node as (arg: MessageValues) => unknown)(values),
-        values,
-        locale,
-        formatters,
-        interpolation
-      );
+      return resolve((node as (arg: MessageValues) => unknown)(values));
     } catch {
       return undefined;
     }
   }
 
   if (Array.isArray(node)) {
-    return node
-      .map((item) =>
-        String(
-          resolveMessageNode(item, values, locale, formatters, interpolation) ??
-            ''
-        )
-      )
-      .join('');
+    return node.map((item) => String(resolve(item) ?? '')).join('');
   }
 
   const typedNode = node as Record<string, unknown>;
+  const nodeType = NodeTypes.getContentNodeType(typedNode);
 
   // A framework node (`IntlayerNode`, boxed string) standing for a string:
   // interpolated as that string
-  if (!NodeTypes.isContentNode(typedNode)) {
+  if (nodeType === undefined) {
     const primitiveValue = (node as { valueOf: () => unknown }).valueOf();
 
-    if (typeof primitiveValue === 'string') {
-      return interpolateMessage(
-        primitiveValue,
-        values,
-        locale,
-        formatters,
-        interpolation
-      );
-    }
+    return typeof primitiveValue === 'string' ? resolve(primitiveValue) : node;
   }
 
-  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.INSERTION)) {
-    return resolveMessageNode(
-      typedNode[NodeTypes.NODE_KEYS[NodeTypes.INSERTION]],
+  const content: unknown = NodeTypes.getNodeContent(typedNode, nodeType);
+
+  // Tags are kept intact — rich rendering is handled by the caller
+  if (nodeType === NodeTypes.INSERTION || nodeType === NodeTypes.HTML) {
+    return resolve(content);
+  }
+
+  /** Value the node selects on, `defaultVariable` when it declares none. */
+  const getSelector = (defaultVariable: string): unknown => {
+    const variable = typedNode[NodeTypes.NODE_ATTRIBUTE_KEYS.variable];
+
+    return getSelectorValue(
       values,
-      locale,
-      formatters,
-      interpolation
+      typeof variable === 'string' ? variable : defaultVariable
+    );
+  };
+
+  if (nodeType === NodeTypes.PLURAL) {
+    return resolve(
+      getPlural(
+        content as PluralContentState<string>,
+        Number(getSelector(DEFAULT_PLURAL_VARIABLE) ?? 1),
+        locale
+      )
     );
   }
 
-  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.HTML)) {
-    // Tags are kept intact — rich rendering is handled by the caller
-    return resolveMessageNode(
-      typedNode[NodeTypes.NODE_KEYS[NodeTypes.HTML]],
-      values,
-      locale,
-      formatters,
-      interpolation
-    );
-  }
-
-  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.PLURAL)) {
-    const pluralState = NodeTypes.getNodeContent(
-      typedNode,
-      NodeTypes.PLURAL
-    ) as PluralContentState<unknown>;
-    const variableName =
-      typeof typedNode[NodeTypes.NODE_ATTRIBUTE_KEYS.variable] === 'string'
-        ? typedNode[NodeTypes.NODE_ATTRIBUTE_KEYS.variable]
-        : DEFAULT_PLURAL_VARIABLE;
-    const count = Number(getSelectorValue(values, variableName) ?? 1);
-    const selected = getPlural(
-      pluralState as PluralContentState<string>,
-      count,
-      locale
-    );
-    return resolveMessageNode(
-      selected,
-      values,
-      locale,
-      formatters,
-      interpolation
-    );
-  }
-
-  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.ENUMERATION)) {
-    const enumerationState = typedNode[
-      NodeTypes.NODE_KEYS[NodeTypes.ENUMERATION]
-    ] as Record<string, unknown>;
-
-    const variableName = (ENUMERATION_METADATA_KEYS.map(
+  if (nodeType === NodeTypes.ENUMERATION) {
+    const enumerationState = content as Record<string, unknown>;
+    const variableName = ENUMERATION_METADATA_KEYS.map(
       (metadataKey) => enumerationState[metadataKey]
-    ).find((name) => typeof name === 'string') ?? 'count') as string;
+    ).find((name) => typeof name === 'string') as string | undefined;
 
-    const isOrdinal = enumerationState.__intlayer_icu_ordinal === true;
-
-    const options: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(enumerationState)) {
-      if (!(ENUMERATION_METADATA_KEYS as readonly string[]).includes(key)) {
-        options[key] = value;
-      }
-    }
-
-    const selector = getSelectorValue(values, variableName);
-
-    let selected: unknown;
-    if (isOrdinal && !Number.isNaN(Number(selector))) {
-      // ICU `selectordinal` — exact numeric match first, then the CLDR
-      // ordinal category, then the fallback
-      const ordinalCount = Number(selector);
-      const ordinalCategory = getCachedIntl('PluralRules', locale, {
-        type: 'ordinal',
-      }).select(ordinalCount);
-      selected =
-        options[String(ordinalCount)] ??
-        options[ordinalCategory] ??
-        options.fallback ??
-        options.other;
-    } else if (
-      typeof selector === 'number' ||
-      !Number.isNaN(Number(selector))
-    ) {
-      // Exact / range keys first, then a CLDR category kept by the ICU
-      // converter (`=1 {…} one {…}`), then the fallback
-      const count = Number(selector);
-      const matchedKey = findMatchingCondition(options, count);
-      selected = matchedKey
-        ? options[matchedKey]
-        : (options[getCachedIntl('PluralRules', locale).select(count)] ??
-          getEnumeration(options, count));
-    } else {
-      // String selector — ICU `select` converted to an enumeration
-      selected = options[String(selector)] ?? options.fallback ?? options.other;
-    }
-
-    return resolveMessageNode(
-      selected,
-      values,
-      locale,
-      formatters,
-      interpolation
+    return resolve(
+      selectEnumerationCase(
+        Object.fromEntries(getNodeCases(enumerationState)),
+        getSelectorValue(values, variableName ?? 'count'),
+        locale,
+        enumerationState.__intlayer_icu_ordinal === true
+      )
     );
   }
 
-  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.SELECT)) {
-    const selectState = typedNode[
-      NodeTypes.NODE_KEYS[NodeTypes.SELECT]
-    ] as Record<string, unknown>;
-
+  if (nodeType === NodeTypes.SELECT) {
     // The node records the ICU variable it was imported from; fall back to
     // `value` for nodes authored directly with `select()`.
-    const variableName =
-      typeof typedNode[NodeTypes.NODE_ATTRIBUTE_KEYS.variable] === 'string'
-        ? typedNode[NodeTypes.NODE_ATTRIBUTE_KEYS.variable]
-        : 'value';
-
-    const selector = getSelectorValue(values, variableName);
-    const selected = getSelect(selectState, String(selector ?? ''));
-
-    return resolveMessageNode(
-      selected,
-      values,
-      locale,
-      formatters,
-      interpolation
+    return resolve(
+      getSelect(
+        content as Record<string, unknown>,
+        String(getSelector('value') ?? '')
+      )
     );
   }
 
-  if (NodeTypes.isNodeOfType(typedNode, NodeTypes.GENDER)) {
-    const genderState = typedNode[
-      NodeTypes.NODE_KEYS[NodeTypes.GENDER]
-    ] as Record<string, unknown>;
-    const genderValue = String(values.gender ?? '');
-    const selected =
-      genderState[genderValue] ?? genderState.fallback ?? genderState.other;
-    return resolveMessageNode(
-      selected,
-      values,
-      locale,
-      formatters,
-      interpolation
+  if (nodeType === NodeTypes.GENDER) {
+    const genderState = content as Record<string, unknown>;
+
+    return resolve(
+      genderState[String(values.gender ?? '')] ??
+        genderState.fallback ??
+        genderState.other
     );
   }
 
@@ -611,8 +544,11 @@ export const restoreTagMarkup = (text: string): string =>
     character === SHIELDED_LESS_THAN ? '<' : '>'
   );
 
-/** Opening (`<b>`, `<a href="…">`), closing (`</b>`) or self-closing (`<br/>`) tag. */
-const TAG_PATTERN = /<(\/?)([\w-]+)[^<>]*?(\/?)>/g;
+/**
+ * Opening (`<b>`, `<a href="…">`), closing (`</b>`) or self-closing (`<br/>`)
+ * tag. The lookahead stops a name from being split again on a failed match.
+ */
+const TAG_PATTERN = /<(\/?)([\w-]+)(?![\w-])[^<>]*?(\/?)>/g;
 
 /** A tag opened but not yet closed while tokenizing. */
 type OpenTag = {

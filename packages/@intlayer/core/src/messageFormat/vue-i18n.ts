@@ -1,17 +1,15 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { deepTransformNode } from '../interpreter';
+import type { Plugins } from '../interpreter';
 import { enu, insert } from '../transpiler';
-import { isCompositeMessage } from './compositeMessage';
-import type { JsonValue } from './ICU';
-
-// Types for our AST
-type VueI18nNode =
-  | string
-  | {
-      type: 'argument';
-      name: string;
-    };
+import { isMessageNode } from './compositeMessage';
+import {
+  convertFromIntlayer,
+  convertToIntlayer,
+  getNodeCases,
+  type JsonValue,
+  toCaseText,
+} from './messageNodes';
 
 /** Options of `intlayerToVueI18nFormatter`. */
 export type IntlayerToVueI18nOptions = {
@@ -28,374 +26,181 @@ export type IntlayerToVueI18nOptions = {
  * - links (`@:key`, `@.lower:key`) are kept as is
  * - any other `{`, `}`, `@` or `|` is a literal, escaped as `{'@'}`
  */
-const intlayerTextToVueI18n = (text: string): string =>
+const textToVueI18n = (text: string): string =>
   text.replace(
-    /\{\{\s*([^{}]+?)\s*\}\}|(@(?:\.\w+)?:)|[{}@|]/g,
-    (match, variableName?: string, link?: string) => {
-      if (variableName) return `{${variableName}}`;
+    /\{\{([^{}]+)\}\}|(@(?:\.\w+)?:)|[{}@|]/g,
+    (match, variableName?: string, link?: string) =>
+      variableName ? `{${variableName.trim()}}` : (link ?? `{'${match}'}`)
+  );
 
-      return link ?? `{'${match}'}`;
+/**
+ * Syntax of a message: a literal (`{'@'}`, first group), a variable (`{name}`,
+ * second group), an escaped pipe or the pipe between two choices.
+ */
+const SYNTAX_PATTERN = /\{\s*'((?:\\.|[^'\\])*|')'\s*\}|\{([^{}]*)\}|\\\||\|/g;
+
+/** Splits the choices of a message, trimmed; a single one is kept as is. */
+const splitChoices = (message: string): string[] => {
+  const choices: string[] = [];
+  let choiceStart = 0;
+
+  for (const { 0: token, index } of message.matchAll(SYNTAX_PATTERN)) {
+    if (token !== '|') continue;
+
+    choices.push(message.slice(choiceStart, index).trim());
+    choiceStart = index + 1;
+  }
+
+  if (choices.length === 0) return [message];
+
+  return [...choices, message.slice(choiceStart).trim()];
+};
+
+const choiceToIntlayer = (choice: string): unknown => {
+  let hasVariable = false;
+
+  const text = choice.replace(
+    SYNTAX_PATTERN,
+    (_token, literal?: string, variableName?: string) => {
+      if (literal !== undefined) return literal.replace(/\\(['\\])/g, '$1');
+      if (variableName === undefined) return '|';
+
+      hasVariable = true;
+      return `{{${variableName.trim()}}}`;
     }
   );
 
-/** Literal interpolation (`{'@'}`) starting at an index of a message. */
-const readLiteral = (
-  text: string,
-  index: number
-): { literal: string; end: number } | undefined => {
-  if (!text.startsWith("{'", index)) return undefined;
-
-  const end = text.indexOf("'}", index + 2);
-
-  return end === -1
-    ? undefined
-    : { literal: text.slice(index + 2, end), end: end + 2 };
+  return hasVariable ? insert(text) : text;
 };
 
-const parseVueI18nPart = (text: string): VueI18nNode[] => {
-  let index = 0;
-  const nodes: VueI18nNode[] = [];
-  let currentText = '';
+/**
+ * Converts one vue-i18n message into intlayer content.
+ *
+ * vue-i18n's choice rule is POSITIONAL (`1 | other`, `0 | 1 | other`), not
+ * CLDR-based: an enumeration node preserves those semantics in every locale,
+ * whereas a plural node would select by CLDR category (e.g. count 0 resolves
+ * to 'one' in French, 'other' in English — never 'zero').
+ */
+const vueI18nMessageToIntlayer = (message: string): unknown => {
+  const choices = splitChoices(message).map(choiceToIntlayer);
 
-  while (index < text.length) {
-    const char = text[index];
-    const literal = readLiteral(text, index);
+  if (choices.length === 1) return choices[0];
 
-    if (literal) {
-      currentText += literal.literal;
-      index = literal.end;
-    } else if (char === '{') {
-      if (currentText) {
-        nodes.push(currentText);
-        currentText = '';
-      }
-      index++; // skip {
-      let name = '';
-      while (index < text.length && text[index] !== '}') {
-        name += text[index];
-        index++;
-      }
-      if (index < text.length) {
-        index++; // skip }
-      }
-      nodes.push({ type: 'argument', name: name.trim() });
-    } else {
-      currentText += char;
-      index++;
-    }
-  }
+  const firstCount = choices.length === 2 ? 1 : 0;
+  const options: Record<string, unknown> = Object.fromEntries(
+    choices.map((choice, index) => [
+      index === choices.length - 1 ? 'fallback' : String(index + firstCount),
+      choice,
+    ])
+  );
 
-  if (currentText) {
-    nodes.push(currentText);
-  }
-
-  return nodes;
-};
-
-const parseVueI18n = (text: string): VueI18nNode[][] => {
-  // Split by | but handle escaped \|
-  const parts: string[] = [];
-  let currentPart = '';
-  let index = 0;
-
-  while (index < text.length) {
-    const char = text[index];
-    const literal = readLiteral(text, index);
-
-    if (literal) {
-      currentPart += text.slice(index, literal.end);
-      index = literal.end;
-    } else if (
-      char === '\\' &&
-      index + 1 < text.length &&
-      text[index + 1] === '|'
-    ) {
-      currentPart += '|';
-      index += 2;
-    } else if (char === '|') {
-      parts.push(currentPart.trim()); // Trim to remove surrounding spaces
-      currentPart = '';
-      index++;
-    } else {
-      currentPart += char;
-      index++;
-    }
-  }
-  parts.push(currentPart.trim()); // Trim last part too
-
-  return parts.map(parseVueI18nPart);
-};
-
-const vueI18nPartToIntlayer = (nodes: VueI18nNode[]): any => {
-  if (nodes.length === 0) return '';
-  if (nodes.length === 1 && typeof nodes[0] === 'string') {
-    return nodes[0];
-  }
-
-  let str = '';
-  for (const node of nodes) {
-    if (typeof node === 'string') {
-      str += node;
-    } else {
-      str += `{{${node.name}}}`;
-    }
-  }
-  return insert(str);
-};
-
-const vueI18nNodesToIntlayer = (parts: VueI18nNode[][]): any => {
-  if (parts.length === 1 && parts[0]) {
-    return vueI18nPartToIntlayer(parts[0]);
-  }
-
-  // Handle pluralization (choice).
-  // vue-i18n's choice rule is POSITIONAL (0 | 1 | other), not CLDR-based:
-  // an enumeration node preserves those semantics in every locale, whereas
-  // a plural node would select by CLDR category (e.g. count 0 resolves to
-  // 'one' in French, 'other' in English — never 'zero').
-  const options: Record<string, any> = {};
-  const varName = 'count'; // Default variable for vue-i18n choices
-
-  if (parts.length === 2 && parts[0] && parts[1]) {
-    // 2 choices: 1 | other
-    return enu({
-      '1': vueI18nPartToIntlayer(parts[0]),
-      fallback: vueI18nPartToIntlayer(parts[1]),
-    });
-  }
-
-  if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
-    // 3 choices: 0 | 1 | other
-    return enu({
-      '0': vueI18nPartToIntlayer(parts[0]),
-      '1': vueI18nPartToIntlayer(parts[1]),
-      fallback: vueI18nPartToIntlayer(parts[2]),
-    });
-  }
-
-  // > 3 choices: 0 | 1 | 2 | ... | other
-  parts.forEach((part, index) => {
-    if (index === parts.length - 1) {
-      options.fallback = vueI18nPartToIntlayer(part);
-    } else {
-      options[index.toString()] = vueI18nPartToIntlayer(part);
-    }
-  });
-
-  // Preserve variable name
-  options.__intlayer_vue_i18n_var = varName;
+  // Tells the 4+ choices from an enumeration on exact counts
+  if (choices.length > 3) options.__intlayer_vue_i18n_var = 'count';
 
   return enu(options);
 };
 
-const vueI18nToIntlayerPlugin = {
-  canHandle: (node: any) =>
-    typeof node === 'string' && (node.includes('{') || node.includes('|')),
-  transform: (node: any) => {
-    try {
-      const ast = parseVueI18n(node);
-      return vueI18nNodesToIntlayer(ast);
-    } catch {
-      return node;
-    }
-  },
+/** Joins choices, an empty one taking a single space: `a | | b`. */
+const joinChoices = (choices: string[]): string =>
+  choices.join(' | ').replaceAll(' |  |', ' | |');
+
+/** Writes the choices of a plural: `zero | one | other`. */
+const writePlural = (cases: Record<string, string>): string => {
+  const other = cases.other ?? Object.values(cases).at(-1) ?? '';
+  // An exact `=N` case wins over the CLDR category, as in ICU
+  const zero = cases['=0'] ?? cases.zero;
+  const one = cases['=1'] ?? cases.one;
+
+  if (zero !== undefined) return joinChoices([zero, one ?? other, other]);
+
+  return one === undefined ? other : joinChoices([one, other]);
 };
 
-const createIntlayerToVueI18nPlugin = ({
+/** Writes the choices of an enumeration on exact counts, by position. */
+const writeEnumeration = (cases: Record<string, string>): string => {
+  const fallback =
+    cases.fallback ?? cases.other ?? Object.values(cases)[0] ?? '';
+
+  if (cases['0'] === undefined) {
+    return cases['1'] === undefined
+      ? fallback
+      : joinChoices([cases['1'], fallback]);
+  }
+
+  const lastCount = Object.keys(cases)
+    .filter((key) => /^\d+$/.test(key))
+    .reduce((highest, key) => Math.max(highest, Number(key)), 1);
+
+  return joinChoices([
+    ...Array.from({ length: lastCount + 1 }, (_, count) => cases[count] ?? ''),
+    fallback,
+  ]);
+};
+
+const createVueI18nPlugin = ({
   shouldEscapeText = false,
-}: IntlayerToVueI18nOptions) => ({
-  canHandle: (node: any) => {
-    const nodeType = NodeTypes.getContentNodeType(node);
-    if (typeof node === 'string') return true;
-
-    if (
-      node &&
-      typeof node === 'object' &&
-      (nodeType === NodeTypes.INSERTION ||
-        nodeType === NodeTypes.HTML ||
-        nodeType === NodeTypes.MARKDOWN ||
-        nodeType === NodeTypes.ENUMERATION ||
-        nodeType === NodeTypes.PLURAL ||
-        nodeType === NodeTypes.GENDER ||
-        nodeType === NodeTypes.SELECT)
-    ) {
-      return true;
-    }
-
-    if (Array.isArray(node)) return isCompositeMessage(node);
-
-    return false;
-  },
-  transform: (node: any, props: any, next: any) => {
-    const nodeType = NodeTypes.getContentNodeType(node);
+}: IntlayerToVueI18nOptions): Plugins => ({
+  id: 'vue-i18n',
+  canHandle: (node) => typeof node === 'string' || isMessageNode(node),
+  transform: (node: string | object, props, next) => {
     if (typeof node === 'string') {
       // replace {{...}} with {...} even in strings
       return shouldEscapeText
-        ? intlayerTextToVueI18n(node)
-        : node.replace(/\{\{([^}]+)\}\}/g, '{$1}');
-    }
-
-    if (nodeType === NodeTypes.INSERTION) {
-      return intlayerTextToVueI18n(
-        node[NodeTypes.NODE_KEYS[NodeTypes.INSERTION]]
-      );
-    }
-
-    // vue-i18n has no HTML nor Markdown type: the source is stored
-    if (nodeType === NodeTypes.HTML || nodeType === NodeTypes.MARKDOWN) {
-      const source =
-        nodeType === NodeTypes.HTML
-          ? NodeTypes.getNodeContent(node, NodeTypes.HTML)
-          : NodeTypes.getNodeContent(node, NodeTypes.MARKDOWN);
-
-      return typeof source === 'string'
-        ? intlayerTextToVueI18n(source)
-        : next(source, props);
-    }
-
-    if (nodeType === NodeTypes.PLURAL) {
-      const options = node[NodeTypes.NODE_KEYS[NodeTypes.PLURAL]];
-
-      const transformedOptions: Record<string, string> = {};
-      for (const [key, val] of Object.entries(options)) {
-        const childVal = next(val, props);
-        transformedOptions[key] =
-          typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
-      }
-
-      // An exact `=N` case wins over the CLDR category, as in ICU
-      const zero = transformedOptions['=0'] ?? transformedOptions.zero;
-      const one = transformedOptions['=1'] ?? transformedOptions.one;
-      const { other } = transformedOptions;
-
-      // vue-i18n choices are positional: `zero | one | other`
-      if (zero && other) return `${zero} | ${one || other} | ${other}`;
-
-      if (one && other) return `${one} | ${other}`;
-
-      return other || Object.values(transformedOptions)[0];
-    }
-
-    if (nodeType === NodeTypes.ENUMERATION) {
-      const options = node[NodeTypes.NODE_KEYS[NodeTypes.ENUMERATION]];
-
-      const transformedOptions: Record<string, string> = {};
-      for (const [key, val] of Object.entries(options)) {
-        if (
-          key === '__intlayer_vue_i18n_var' ||
-          key === '__intlayer_icu_var' ||
-          key === '__intlayer_icu_ordinal'
-        )
-          continue;
-        const childVal = next(val, props);
-        transformedOptions[key] =
-          typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
-      }
-
-      const keys = Object.keys(transformedOptions);
-
-      if (keys.includes('0')) {
-        const indices = keys.filter((key) => /^\d+$/.test(key)).map(Number);
-        const maxIndex = Math.max(...indices);
-
-        const fallback =
-          transformedOptions.fallback || transformedOptions.other;
-        const resultParts = [];
-
-        if (maxIndex <= 1 && !keys.includes('2')) {
-          const zero = transformedOptions['0'] || '';
-          const one = transformedOptions['1'] || '';
-          return `${zero} | ${one} | ${fallback}`;
-        }
-
-        const limit = Math.max(1, maxIndex);
-
-        for (let i = 0; i <= limit; i++) {
-          const key = i.toString();
-          if (transformedOptions[key]) {
-            resultParts.push(transformedOptions[key]);
-          } else {
-            resultParts.push('');
-          }
-        }
-        resultParts.push(fallback);
-        return resultParts.join(' | ').replace(/ \| {2}\| /g, ' | | ');
-      }
-
-      if (
-        keys.includes('1') &&
-        (keys.includes('fallback') || keys.includes('other'))
-      ) {
-        return `${transformedOptions['1']} | ${transformedOptions.fallback || transformedOptions.other}`;
-      }
-
-      if (
-        keys.length === 1 &&
-        (keys.includes('fallback') || keys.includes('other'))
-      ) {
-        return transformedOptions.fallback || transformedOptions.other;
-      }
-
-      return (
-        transformedOptions.fallback || Object.values(transformedOptions)[0]
-      );
-    }
-
-    if (nodeType === NodeTypes.GENDER) {
-      const options = node[NodeTypes.NODE_KEYS[NodeTypes.GENDER]];
-      const transformedOptions: Record<string, any> = {};
-
-      for (const [key, val] of Object.entries(options)) {
-        let newKey = key;
-        if (key === 'fallback') newKey = 'other';
-
-        const childVal = next(val, props);
-        transformedOptions[newKey] = childVal;
-      }
-      return transformedOptions;
-    }
-
-    if (nodeType === NodeTypes.SELECT) {
-      const options = node[NodeTypes.NODE_KEYS[NodeTypes.SELECT]];
-      const transformedOptions: Record<string, any> = {};
-
-      // vue-i18n has no `select` syntax: the cases become a nested message
-      // object, resolved by the caller with `t('key.Draft')`.
-      for (const [key, val] of Object.entries(options)) {
-        const newKey = key === 'fallback' ? 'other' : key;
-
-        transformedOptions[newKey] = next(val, props);
-      }
-      return transformedOptions;
+        ? textToVueI18n(node)
+        : node.replace(/\{\{([^{}]+)\}\}/g, '{$1}');
     }
 
     if (Array.isArray(node)) {
-      const arr = node;
-      const items = arr.map((item: any) => next(item, props));
-      return items.join('');
+      return node.map((item) => next(item, props)).join('');
     }
 
-    return next(node, props);
+    const nodeType = NodeTypes.getContentNodeType(node)!;
+    const content: unknown = NodeTypes.getNodeContent(node, nodeType);
+
+    switch (nodeType) {
+      case NodeTypes.PLURAL:
+      case NodeTypes.ENUMERATION: {
+        const cases = Object.fromEntries(
+          getNodeCases(content).map(([key, value]) => [
+            key,
+            toCaseText(next(value, props)),
+          ])
+        );
+
+        return nodeType === NodeTypes.PLURAL
+          ? writePlural(cases)
+          : writeEnumeration(cases);
+      }
+      case NodeTypes.GENDER:
+      case NodeTypes.SELECT:
+        // vue-i18n has no `select` syntax: the cases become a nested message
+        // object, resolved by the caller with `t('key.Draft')`
+        return Object.fromEntries(
+          getNodeCases(content).map(([key, value]) => [
+            key === 'fallback' ? 'other' : key,
+            next(value, props),
+          ])
+        );
+      default:
+        // vue-i18n has no HTML nor Markdown type: the source is stored
+        return typeof content === 'string'
+          ? textToVueI18n(content)
+          : next(content, props);
+    }
   },
 });
 
 export const intlayerToVueI18nFormatter = (
   message: Dictionary['content'],
   options: IntlayerToVueI18nOptions = {}
-): JsonValue => {
-  return deepTransformNode(message, {
-    dictionaryKey: 'vue-i18n',
-    keyPath: [],
-    plugins: [{ id: 'vue-i18n', ...createIntlayerToVueI18nPlugin(options) }],
-  });
-};
+): JsonValue => convertFromIntlayer(message, [createVueI18nPlugin(options)]);
 
 export const vueI18nToIntlayerFormatter = (
   message: JsonValue
-): Dictionary['content'] => {
-  return deepTransformNode(message, {
-    dictionaryKey: 'vue-i18n',
-    keyPath: [],
-    plugins: [{ id: 'vue-i18n', ...vueI18nToIntlayerPlugin }],
+): Dictionary['content'] =>
+  convertToIntlayer(message, {
+    id: 'vue-i18n',
+    canHandle: (node) =>
+      typeof node === 'string' && (node.includes('{') || node.includes('|')),
+    transform: vueI18nMessageToIntlayer,
   });
-};
