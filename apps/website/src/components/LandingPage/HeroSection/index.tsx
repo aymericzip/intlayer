@@ -74,7 +74,9 @@ export const HeroSection: FC = () => {
               // Remount on locale change to restart from the first word
               key={title.value}
               title={title.value}
-              words={titleWords.map((word: IntlayerNode<string>) => word.value)}
+              words={(titleWords as IntlayerNode<string>[]).map(
+                (word) => word.value
+              )}
               className="mb-3 px-2 text-center text-3xl leading-tight font-bold sm:text-4xl md:text-5xl lg:text-6xl"
             />
             {/* Subtitle */}

@@ -103,7 +103,7 @@ describe('buildLibraries', () => {
 describe('resolveCategoryData', () => {
   it('falls back to a less specific category', () => {
     expect(resolveCategoryData(summary.libs.intlayer, 'scoped-dynamic')).toBe(
-      summary.libs.intlayer.static
+      summary.libs.intlayer.static ?? null
     );
     expect(resolveCategoryData(undefined, 'static')).toBeNull();
   });
