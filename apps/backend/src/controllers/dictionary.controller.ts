@@ -26,7 +26,7 @@ import {
   isEnvironmentAllowed,
   requireDictionaryEnvironmentFilter,
 } from '@utils/environmentAccess';
-import { type AppError, ErrorHandler } from '@utils/errors';
+import { AppError, ErrorHandler } from '@utils/errors';
 import {
   type DictionaryFiltersParams,
   getDictionaryFiltersAndPagination,
@@ -49,6 +49,7 @@ import type {
   DictionaryAPI,
   DictionaryCreationData,
   DictionaryData,
+  DictionaryDocument,
   VersionedContent,
 } from '@/types/dictionary.types';
 
@@ -110,6 +111,24 @@ const extractSource = (
     componentFilePath: source.componentFilePath,
   }),
 });
+
+/**
+ * Fields a push updates besides the content. One the client does not send keeps
+ * its stored value, so it is not a change.
+ */
+const PUSHED_METADATA_FIELDS = [
+  'title',
+  'description',
+  'tags',
+  'variant',
+  'item',
+  'locale',
+  'importMode',
+  'metadata',
+  'location',
+  'filePath',
+  'componentFilePath',
+] as const satisfies (keyof Dictionary & keyof LocalDictionary)[];
 
 /**
  * Retrieves a list of dictionaries based on filters and pagination.
@@ -582,6 +601,10 @@ type PushDictionariesResultData = {
 };
 export type PushDictionariesResult = ResponseData<PushDictionariesResultData>;
 
+/** Whether a service failed because the dictionary does not exist. */
+const isDictionaryNotFoundError = (error: unknown): error is AppError =>
+  error instanceof AppError && error.errorKey === 'DICTIONARY_NOT_FOUND';
+
 /**
  * Check each dictionaries, add the new ones and update the existing ones.
  */
@@ -698,9 +721,24 @@ export const pushDictionaries = async (
     }
 
     for (const dictionaryDataEl of existingDictionaries) {
-      const remoteDictionary = await dictionaryService.getDictionaryById(
-        dictionaryDataEl.id!
-      );
+      let remoteDictionary: DictionaryDocument;
+
+      try {
+        remoteDictionary = await dictionaryService.getDictionaryById(
+          dictionaryDataEl.id!
+        );
+      } catch (error) {
+        if (!isDictionaryNotFoundError(error)) throw error;
+
+        // Deleted since the last pull: the other dictionaries are still pushed
+        errorResult.push({
+          id: dictionaryDataEl.id!,
+          key: dictionaryDataEl.key,
+          localId: dictionaryDataEl.localId!,
+          message: error.message,
+        });
+        continue;
+      }
 
       // The id comes from the client: never update another project's dictionary
       if (
@@ -739,30 +777,11 @@ export const pushDictionaries = async (
 
       const isSameContent = isDeepStrictEqual(lastContent, cleanedContent);
 
-      const isSameQualifiers = isDeepStrictEqual(
-        extractQualifiers(remoteDictionary),
-        extractQualifiers(dictionaryDataEl)
+      const isSameMetadata = PUSHED_METADATA_FIELDS.every(
+        (field) =>
+          dictionaryDataEl[field] === undefined ||
+          isDeepStrictEqual(remoteDictionary[field], dictionaryDataEl[field])
       );
-      const isSameTitle = remoteDictionary.title === dictionaryDataEl.title;
-      const isSameDescription =
-        remoteDictionary.description === dictionaryDataEl.description;
-      const isSameTags = isDeepStrictEqual(
-        remoteDictionary.tags ?? [],
-        dictionaryDataEl.tags ?? []
-      );
-
-      const isSameSource = isDeepStrictEqual(
-        extractSource(remoteDictionary),
-        extractSource(dictionaryDataEl)
-      );
-
-      const isSameMetadata =
-        isSameQualifiers &&
-        isSameTitle &&
-        isSameDescription &&
-        isSameTags &&
-        isSameSource &&
-        isDeepStrictEqual(remoteDictionary.metadata, dictionaryDataEl.metadata);
 
       if (isSameContent && isSameMetadata) {
         upToDateDictionariesResult.push({
