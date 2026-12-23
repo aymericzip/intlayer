@@ -13,6 +13,9 @@ import React, {
 
 const HANDLE_DOUBLE_CLICK_ZONE_PX = 16;
 
+/** Width added or removed by one arrow key press. */
+const KEYBOARD_STEP_PX = 24;
+
 /**
  * Props for the WithResizer component.
  *
@@ -70,6 +73,10 @@ type WithResizerProps = {
   isOpen?: boolean;
   /** Width to restore when isOpen becomes true and current width is 0 */
   defaultOpenWidth?: number;
+  /** Accessible name of the resize handle */
+  'aria-label'?: string;
+  /** Called when the user starts to resize, by pointer or keyboard */
+  onResizeStart?: () => void;
 };
 
 /**
@@ -112,7 +119,7 @@ type WithResizerProps = {
  * ## Accessibility Features
  * - **ARIA Slider**: Proper slider role for screen readers
  * - **Value Announcements**: Current, minimum, and maximum values announced
- * - **Keyboard Focus**: Focusable with tab navigation
+ * - **Keyboard**: The handle takes the focus; arrows, Home and End resize
  * - **Clear Affordances**: Visual indicators for interactive elements
  *
  * @example
@@ -192,6 +199,8 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
   className,
   isOpen,
   defaultOpenWidth,
+  'aria-label': ariaLabel = 'Resizable component',
+  onResizeStart,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialWidth);
@@ -293,7 +302,10 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
         isHandleOnPhysicalLeft: getIsHandleOnPhysicalLeft(),
       };
 
+      // A CSS limit may keep the panel narrower than its state: start from there
+      setWidth(offsetWidth);
       setIsResizing(true);
+      onResizeStart?.();
       document.body.style.cursor = 'ew-resize';
       document.body.style.userSelect = 'none';
       disableIframePointerEvents();
@@ -309,6 +321,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       stopResizing,
       getIsHandleOnPhysicalLeft,
       disableIframePointerEvents,
+      onResizeStart,
     ]
   );
 
@@ -370,18 +383,51 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
     [getIsHandleOnPhysicalLeft, maxWidth, minWidth, width]
   );
 
+  /** Arrow keys move the handle, Home and End reach the limits. */
+  const resizeWithKeyboard = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const currentWidth = containerRef.current?.offsetWidth;
+    if (isOpen === false || currentWidth === undefined) return;
+
+    const step = getIsHandleOnPhysicalLeft()
+      ? -KEYBOARD_STEP_PX
+      : KEYBOARD_STEP_PX;
+    const widthByKey: Record<string, number | undefined> = {
+      ArrowRight: currentWidth + step,
+      ArrowLeft: currentWidth - step,
+      Home: minWidth,
+      End: maxWidth,
+    };
+    const nextWidth = widthByKey[event.key];
+    if (nextWidth === undefined) return;
+
+    event.preventDefault();
+    onResizeStart?.();
+    setWidth(Math.max(Math.min(nextWidth, maxWidth ?? Infinity), minWidth));
+  };
+
+  const handleProps = {
+    role: 'slider',
+    tabIndex: isOpen === false ? -1 : 0,
+    'aria-label': ariaLabel,
+    'aria-valuemin': minWidth,
+    'aria-valuemax': maxWidth,
+    'aria-valuenow': width,
+    onMouseDown: startResizing,
+    onTouchStart: startResizing,
+    onDoubleClick: handleDoubleClick,
+    onKeyDown: resizeWithKeyboard,
+  } as const;
+
   const handle = (
     <div
-      role="presentation"
+      {...handleProps}
       className={cn(
-        'group relative z-10 flex h-full w-5 shrink-0 items-center justify-center transition-colors',
+        'group relative z-10 flex w-5 shrink-0 touch-none items-center justify-center self-stretch transition-colors',
         handlePosition === 'right' && 'border-s border-border',
         isOpen !== false ? 'cursor-ew-resize' : 'cursor-default',
+        'outline-none focus-visible:bg-muted',
         isResizing ? 'bg-muted' : 'bg-card'
       )}
-      onMouseDown={startResizing}
-      onTouchStart={startResizing}
-      onDoubleClick={handleDoubleClick}
     >
       <span
         aria-hidden="true"
@@ -389,7 +435,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
           'pointer-events-none h-8 w-0.5 rounded-full transition-colors',
           isResizing
             ? 'bg-muted-foreground'
-            : 'bg-border group-hover:bg-muted-foreground'
+            : 'bg-border group-hover:bg-muted-foreground group-focus-visible:bg-muted-foreground'
         )}
       />
     </div>
@@ -412,12 +458,6 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
         transition: isResizing ? 'none' : 'width 200ms ease-in-out',
       }}
       ref={containerRef}
-      aria-valuemin={minWidth}
-      aria-valuemax={maxWidth}
-      aria-valuenow={width}
-      aria-label="Resizable component"
-      role="slider"
-      tabIndex={0}
     >
       {isHandleVisible ? (
         <>
@@ -443,17 +483,13 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
           >
             {children}
           </div>
-          {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Invisible handle strip — owns resize events so content stopPropagation doesn't block them */}
           <div
-            role="presentation"
+            {...handleProps}
             className={cn(
-              'absolute top-0 z-10 h-full w-3',
+              'absolute top-0 z-10 h-full w-3 outline-none focus-visible:bg-text/10',
               isOpen !== false ? 'cursor-ew-resize' : 'cursor-default',
               handlePosition === 'right' ? 'inset-e-0' : 'inset-s-0'
             )}
-            onMouseDown={startResizing}
-            onTouchStart={startResizing}
-            onDoubleClick={handleDoubleClick}
           />
         </>
       )}

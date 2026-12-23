@@ -1,11 +1,11 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it, mock } from 'bun:test';
 import { fireEvent, render } from '@testing-library/react';
 import { WithResizer } from './index';
 
 const getHandle = (container: HTMLElement): HTMLElement => {
-  const slider = container.querySelector('[role="slider"]');
-  if (!slider?.lastElementChild) throw new Error('resize handle not found');
-  return slider.lastElementChild as HTMLElement;
+  const handle = container.querySelector<HTMLElement>('[role="slider"]');
+  if (!handle) throw new Error('resize handle not found');
+  return handle;
 };
 
 afterEach(() => {
@@ -56,5 +56,27 @@ describe('WithResizer', () => {
 
     unmount();
     expect(iframe.style.pointerEvents).toBe('');
+  });
+
+  it('resizes from the keyboard, within the limits', () => {
+    const handleResizeStart = mock();
+    const { container } = render(
+      <WithResizer
+        initialWidth={300}
+        minWidth={100}
+        maxWidth={400}
+        onResizeStart={handleResizeStart}
+      >
+        <div>panel</div>
+      </WithResizer>
+    );
+    const handle = getHandle(container);
+
+    fireEvent.keyDown(handle, { key: 'End' });
+    expect(handle.getAttribute('aria-valuenow')).toBe('400');
+
+    fireEvent.keyDown(handle, { key: 'Home' });
+    expect(handle.getAttribute('aria-valuenow')).toBe('100');
+    expect(handleResizeStart).toHaveBeenCalledTimes(2);
   });
 });
