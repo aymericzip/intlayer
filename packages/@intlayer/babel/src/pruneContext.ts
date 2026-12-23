@@ -428,11 +428,29 @@ export const preserveNestedDictionaryFields = (
 /** Top-level field names per dictionary key, `null` for an unrecognised shape. */
 export type DictionaryFieldNames = Map<string, ReadonlySet<string> | null>;
 
-/** Separator of i18next's plural and context suffixes (`clicks_one`). */
-const I18NEXT_SUFFIX_SEPARATOR = '_';
+/**
+ * Characters after which a field continues a shorter key: i18next's plural and
+ * context suffixes (`clicks_one`), and the dotted keys of flat message files
+ * (`"features.code"`), which the runtime reads before the nested path.
+ */
+const FIELD_CONTINUATION_PATTERN = /[_.]/g;
 
 /** Separator of i18next's namespace-qualified keys (`common:actions.save`). */
 const NAMESPACE_SEPARATOR = ':';
+
+/**
+ * Whether a translation key whose first segment is in `readFieldNames` may
+ * read `fieldName`: the same name, or a continuation of it (`clicks` →
+ * `clicks_one`, `features` → `features.code`).
+ */
+const isFieldReachable = (
+  fieldName: string,
+  readFieldNames: ReadonlySet<string>
+): boolean =>
+  readFieldNames.has(fieldName) ||
+  [...fieldName.matchAll(FIELD_CONTINUATION_PATTERN)].some(({ index }) =>
+    readFieldNames.has(fieldName.slice(0, index))
+  );
 
 const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -568,7 +586,8 @@ export const preserveCollectionListReads = (
  * dictionary declaring it, so purge keeps it wherever the runtime may look.
  * Those dictionaries also skip field renaming, since the runtime reads them
  * through string paths. A field also keeps its i18next plural and context
- * variants (`clicks` → `clicks_one`, `clicks_other`).
+ * variants (`clicks` → `clicks_one`, `clicks_other`), and the flat dotted keys
+ * it starts (`features` → `features.code`).
  *
  * @param pruneContext - Shared analysis state to update in place.
  * @param dictionaryFieldNames - Top-level field names of every dictionary,
@@ -591,15 +610,11 @@ export const preserveFallbackNamespaceFields = (
     // Unrecognised shape: the analysis cannot tell what the dictionary holds.
     if (ownFieldNames === null) continue;
 
-    // i18next suffixes plurals and contexts: `clicks` reads `clicks_one`…
-    const suffixedFieldNames = [...(ownFieldNames ?? [])].filter(
-      (ownFieldName) =>
-        [...fieldUsage].some((fieldName) =>
-          ownFieldName.startsWith(`${fieldName}${I18NEXT_SUFFIX_SEPARATOR}`)
-        )
+    const reachableFieldNames = [...(ownFieldNames ?? [])].filter(
+      (ownFieldName) => isFieldReachable(ownFieldName, fieldUsage)
     );
-    for (const suffixedFieldName of suffixedFieldNames) {
-      fieldUsage.add(suffixedFieldName);
+    for (const reachableFieldName of reachableFieldNames) {
+      fieldUsage.add(reachableFieldName);
     }
 
     for (const fieldName of fieldUsage) {
@@ -617,8 +632,8 @@ export const preserveFallbackNamespaceFields = (
   for (const [dictionaryKey, fieldNames] of dictionaryFieldNames) {
     if (!fieldNames) continue;
 
-    const servedOrphanFieldNames = [...orphanFieldNames].filter((fieldName) =>
-      fieldNames.has(fieldName)
+    const servedOrphanFieldNames = [...fieldNames].filter((fieldName) =>
+      isFieldReachable(fieldName, orphanFieldNames)
     );
     if (servedOrphanFieldNames.length === 0) continue;
 

@@ -436,7 +436,7 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
         const Table = () => {
           const { comparisonTable } = useIntlayer('pricing') as any;
           const { title, features } = comparisonTable;
-          return [title, features.storage];
+          return title + features.storage;
         };
       `);
 
@@ -444,7 +444,9 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
         new Set(['comparisonTable'])
       );
       expect(ctx.dictionaryKeysWithUntrackedBindings.size).toBe(0);
-      expect(ctx.dictionaryKeysWithOpaqueFields.has('pricing')).toBe(false);
+      expect([
+        ...(ctx.dictionaryKeysWithOpaqueFields.get('pricing')?.keys() ?? []),
+      ]).toEqual(['comparisonTable.title', 'comparisonTable.features.storage']);
     });
 
     it('looks through a cast inside a member chain', () => {
@@ -462,6 +464,55 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
   });
 
   describe('field aliases and test-only uses', () => {
+    it('ignores the content listed in a hook dependency array', () => {
+      const ctx = analyze(`
+        import { useIntlayer } from 'react-intlayer';
+        const Search = () => {
+          const content = useIntlayer('search');
+          const { groups } = useIntlayer('menu');
+          return useMemo(
+            () => content.title + groups.pages.label,
+            [content, groups]
+          );
+        };
+      `);
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('search')).toEqual(
+        new Set(['title'])
+      );
+      expect(
+        ctx.dictionaryKeysWithOpaqueFields.get('menu')?.has('groups') ?? false
+      ).toBe(false);
+    });
+
+    it('keeps the content passed in an array that is no dependency list', () => {
+      const ctx = analyze(`
+        import { useIntlayer } from 'react-intlayer';
+        const Search = () => render(Item, [useIntlayer('search').title, content]);
+        const content = useIntlayer('menu');
+      `);
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('menu')).toBe('all');
+    });
+
+    it('records the fields an SFC script reads next to its template', () => {
+      const ctx = analyze(
+        `
+        import { useIntlayer } from 'svelte-intlayer';
+        const content = useIntlayer('page');
+        document.title = content.pageTitle;
+        `,
+        '/app/src/Page.svelte'
+      );
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('page')).toEqual(
+        new Set(['pageTitle'])
+      );
+      expect(ctx.pendingFrameworkAnalysis.get('/app/src/Page.svelte')).toEqual([
+        { variableName: 'content', dictionaryKey: 'page' },
+      ]);
+    });
+
     it('follows a const alias and ignores truthiness guards', () => {
       const ctx = analyze(`
         import { useIntlayer } from 'react-intlayer';
@@ -478,7 +529,7 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
       expect(opaque?.has('labels.summary.chunkTable.file')).toBe(true);
     });
 
-    it('keeps an alias opaque in SFC files, whose templates Babel cannot see', () => {
+    it('keeps local variables opaque in SFC files, whose templates Babel cannot see', () => {
       for (const filePath of [
         '/app/src/Summary.vue',
         '/app/src/Summary.svelte',
@@ -488,13 +539,18 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
           `
           import { useIntlayer } from 'vue-intlayer';
           const { labels } = useIntlayer('results');
-          const table = labels.table;
+          const table = useIntlayer('summary').labels.table;
           `,
           filePath
         );
 
-        const opaque = ctx.dictionaryKeysWithOpaqueFields.get('results');
-        expect(opaque?.has('labels.table')).toBe(true);
+        const { dictionaryKeysWithOpaqueFields } = ctx;
+        expect(
+          dictionaryKeysWithOpaqueFields.get('results')?.has('labels')
+        ).toBe(true);
+        expect(
+          dictionaryKeysWithOpaqueFields.get('summary')?.has('labels.table')
+        ).toBe(true);
       }
     });
 
@@ -2207,6 +2263,43 @@ describe('preserveFallbackNamespaceFields', () => {
     expect(pruneContext.dictionaryKeyToFieldUsageMap.get('counter')).toEqual(
       new Set(['clicks', 'clicks_zero', 'clicks_one', 'clicks_other'])
     );
+  });
+
+  it('keeps the flat dotted keys a nested path may name', () => {
+    const pruneContext = analyze(
+      `
+        import { useTranslation } from 'react-i18next';
+
+        export const Component = () => {
+          const { t } = useTranslation('app');
+          return [t('features.code'), t('shared.save')];
+        };
+      `,
+      '/app/src/Component.tsx',
+      REACT_I18NEXT_CALLERS
+    );
+    pruneContext.dictionaryKeyToFieldUsageMap.set(
+      'common',
+      new Set(['cancel'])
+    );
+
+    preserveFallbackNamespaceFields(
+      pruneContext,
+      new Map([
+        ['app', new Set(['features.code', 'featuresList', 'unused'])],
+        ['common', new Set(['cancel', 'shared.save', 'unused'])],
+      ])
+    );
+
+    const appFields = pruneContext.dictionaryKeyToFieldUsageMap.get('app');
+    expect(appFields).toContain('features.code');
+    expect(appFields).not.toContain('featuresList');
+    expect(appFields).not.toContain('unused');
+
+    const commonFields =
+      pruneContext.dictionaryKeyToFieldUsageMap.get('common');
+    expect(commonFields).toContain('shared.save');
+    expect(commonFields).not.toContain('unused');
   });
 
   it('changes nothing when every recorded field exists in its dictionary', () => {
