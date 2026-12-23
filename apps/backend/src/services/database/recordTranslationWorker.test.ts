@@ -8,11 +8,24 @@ import type { TranslationScope } from './databaseTranslation.service';
 import { getAutoFillTarget } from './recordData';
 import type { RecordStore } from './recordStore';
 import { getRecordTranslationTargets } from './recordTranslationTargets';
-import { runRecordTranslationJob } from './recordTranslationWorker';
+import {
+  processAutoFill,
+  runRecordTranslationJob,
+} from './recordTranslationWorker';
 
 const jobState = vi.hoisted(() => ({
   status: 'running',
   updates: [] as Record<string, unknown>[],
+  /** Input of the jobs created. */
+  inputs: [] as Record<string, unknown>[],
+}));
+
+const scopeState = vi.hoisted(() => ({
+  createOperationContext: (): unknown => undefined,
+}));
+
+vi.mock('./databaseScope', () => ({
+  loadScopeContext: async () => scopeState,
 }));
 
 const translateMock = vi.hoisted(() => ({
@@ -22,6 +35,11 @@ const translateMock = vi.hoisted(() => ({
 
 vi.mock('@schemas/databaseJob.schema', () => ({
   DatabaseJobModel: {
+    create: async ({ input }: { input: Record<string, unknown> }) => {
+      jobState.inputs.push(input);
+
+      return { toObject: () => ({ _id: new Types.ObjectId() }) };
+    },
     findById: () => ({ lean: async () => ({ status: jobState.status }) }),
     updateOne: vi.fn(async (_filter: unknown, update: { $set?: object }) => {
       if (update.$set) jobState.updates.push({ ...update.$set });
@@ -168,6 +186,7 @@ const runJob = (
 beforeEach(() => {
   jobState.status = 'running';
   jobState.updates = [];
+  jobState.inputs = [];
   translateMock.translate = (value, locale) => `${locale}:${value}`;
 });
 
@@ -236,6 +255,43 @@ describe('getAutoFillTarget', () => {
       locales: ['fr'],
       overwriteManual: true,
     });
+  });
+});
+
+describe('processAutoFill', () => {
+  it('fills the locales of the table options only', async () => {
+    const context = getTestTableContext('post');
+    const runAutoFill = async (locales: string[]) => {
+      scopeState.createOperationContext = () => ({
+        ...createOperationContext([createPost({ en: 'Hello' })], {
+          findRecord: async () => null,
+        }),
+        getTable: async () => ({
+          ...context,
+          definition: {
+            ...context.definition,
+            options: { ...context.definition.options, autoFill: { locales } },
+          },
+        }),
+      });
+      // The job is not run: only what it asks for matters
+      jobState.status = 'cancelled';
+      jobState.inputs = [];
+
+      await processAutoFill({
+        kind: 'autoFill',
+        projectId: scope.projectId.toHexString(),
+        environmentId: null,
+        table: 'post',
+        requestedById: 'user-1',
+      });
+
+      return jobState.inputs.map((input) => input.locales);
+    };
+
+    expect(await runAutoFill(['fr'])).toEqual([['fr']]);
+    // None of them is a locale of the project anymore
+    expect(await runAutoFill(['de'])).toEqual([]);
   });
 });
 

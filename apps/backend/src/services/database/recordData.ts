@@ -55,6 +55,21 @@ export const hashSourceValue = (value: string): string =>
   `sha256:${createHash('sha256').update(value).digest('hex')}`;
 
 /**
+ * Locales Auto-fill writes in a table: the ones of `autoFill.locales` the
+ * project still has, every project locale by default.
+ *
+ * @param context - Table.
+ */
+export const getAutoFillLocales = (context: TableContext): Locale[] => {
+  const { autoFill } = context.definition.options;
+  const projectLocales = context.locales.locales;
+
+  return typeof autoFill === 'object' && autoFill?.locales?.length
+    ? autoFill.locales.filter((locale) => projectLocales.includes(locale))
+    : projectLocales;
+};
+
+/**
  * Auto-fill of a field (spec §7.4): on when the table declares `autoFill` and
  * the field does not opt out with `translatable(…, { autoFill: false })`.
  *
@@ -72,11 +87,7 @@ export const getAutoFillTarget = (
 
   return {
     enabled: Boolean(tableAutoFill) && isFieldEnabled,
-    locales: options.locales?.length
-      ? options.locales.filter((locale) =>
-          context.locales.locales.includes(locale)
-        )
-      : context.locales.locales,
+    locales: getAutoFillLocales(context),
     overwriteManual: options.overwriteManual ?? false,
   };
 };
@@ -93,8 +104,11 @@ export const failValidation = (
   );
 };
 
-/** Checks the locales of a value written for several locales at once. */
-const assertKnownLocales = (
+/**
+ * Checks a value written for several locales at once: locales of the project
+ * and strings only.
+ */
+const assertLocalizedValue = (
   context: TableContext,
   path: string,
   value: PlainObject
@@ -113,6 +127,66 @@ const assertKnownLocales = (
       }))
     );
   }
+
+  const invalidLocales = Object.keys(value).filter(
+    (locale) => value[locale] !== undefined && typeof value[locale] !== 'string'
+  );
+
+  if (invalidLocales.length) {
+    failValidation(
+      context.definition.name,
+      invalidLocales.map((locale) => ({
+        path: `${path}.${locale}`,
+        code: 'invalid_type',
+        message: 'A translation must be a string.',
+      }))
+    );
+  }
+};
+
+/**
+ * Moves the values stored before their field became translatable under the
+ * source locale, so the record matches the current schema.
+ */
+const moveValuesUnderSourceLocale = (
+  context: TableContext,
+  { data, translations, sourceLocale }: PreviousRecordData,
+  now: Date
+): Pick<PreviousRecordData, 'data' | 'translations'> =>
+  context.analysis.translatablePaths.reduce(
+    (moved, path) => {
+      const value = getAtPath(moved.data, path);
+
+      if (typeof value !== 'string') return moved;
+
+      const written = applyTranslatableWrite({
+        previousValue: undefined,
+        previousTranslations: undefined,
+        input: value,
+        locale: sourceLocale,
+        sourceLocale,
+        autoFill: getAutoFillTarget(context, path),
+        hashValue: hashSourceValue,
+        now: now.toISOString(),
+      });
+
+      return {
+        data: setAtPath(moved.data, path, written.value),
+        translations: { ...moved.translations, [path]: written.translations },
+      };
+    },
+    { data, translations }
+  );
+
+/** Whether a write replaces a parent of `path` by something else than an object. */
+const isParentCleared = (input: PlainObject, path: string): boolean => {
+  const parents = path.split('.').slice(0, -1);
+
+  return parents.some((_segment, index) => {
+    const parent = getAtPath(input, parents.slice(0, index + 1).join('.'));
+
+    return parent !== undefined && !isPlainObject(parent);
+  });
 };
 
 /** Inputs of {@link mergeWrittenFields}. */
@@ -171,7 +245,9 @@ const mergeWrittenFields = ({
 
     if (writtenValue === undefined) {
       // The parent object was replaced without this field: keep its values
-      data = setAtPath(data, path, previousValue);
+      if (previousValue !== undefined && !isParentCleared(input, path)) {
+        data = setAtPath(data, path, previousValue);
+      }
       continue;
     }
 
@@ -185,7 +261,7 @@ const mergeWrittenFields = ({
     }
 
     if (isPlainObject(writtenValue)) {
-      assertKnownLocales(context, path, writtenValue);
+      assertLocalizedValue(context, path, writtenValue);
     }
 
     const result = applyTranslatableWrite({
@@ -265,14 +341,14 @@ export const prepareRecordData = ({
 }: PrepareRecordDataInput): PreparedRecordData => {
   const sourceLocale =
     previous?.sourceLocale ?? locale ?? context.locales.defaultLocale;
+  const kept =
+    mode === 'patch' && previous
+      ? moveValuesUnderSourceLocale(context, previous, now)
+      : { data: {}, translations: {} };
   const merged = mergeWrittenFields({
     context,
-    previousData:
-      mode === 'patch' && previous
-        ? (toWireValue(previous.data) as PlainObject)
-        : {},
-    previousTranslations:
-      mode === 'patch' && previous ? previous.translations : {},
+    previousData: toWireValue(kept.data) as PlainObject,
+    previousTranslations: kept.translations,
     input,
     writeLocale: locale ?? sourceLocale,
     sourceLocale,
@@ -318,19 +394,27 @@ export const prepareVariantData = ({
   PreparedRecordData,
   'data' | 'translations'
 > => {
+  const { sourceLocale } = base;
+  const kept = previousVariant
+    ? moveValuesUnderSourceLocale(
+        context,
+        { ...previousVariant, sourceLocale },
+        now
+      )
+    : { data: {}, translations: {} };
   const merged = mergeWrittenFields({
     context,
-    previousData: previousVariant
-      ? (toWireValue(previousVariant.data) as PlainObject)
-      : {},
-    previousTranslations: previousVariant?.translations ?? {},
+    previousData: toWireValue(kept.data) as PlainObject,
+    previousTranslations: kept.translations,
     input,
-    writeLocale: locale ?? base.sourceLocale,
-    sourceLocale: base.sourceLocale,
+    writeLocale: locale ?? sourceLocale,
+    sourceLocale,
     now,
   });
   const servedData = validateRecordData(context, {
-    ...(toWireValue(base.data) as PlainObject),
+    ...(toWireValue(
+      moveValuesUnderSourceLocale(context, base, now).data
+    ) as PlainObject),
     ...merged.data,
   });
 
@@ -461,7 +545,8 @@ export const assertAllowedWriteLocales = (
           ? [locale]
           : isPlainObject(value)
             ? Object.keys(value)
-            : [];
+            : // Clearing the field erases every locale
+              refuse(path);
 
       for (const writtenLocale of writtenLocales) {
         if (!allowedLocales.includes(writtenLocale as Locale)) {

@@ -12,6 +12,7 @@ import {
   prepareVariantData,
   promoteVariantData,
 } from './recordData';
+import { createTableContext } from './tableContext';
 
 const context = getTestTableContext('post');
 const now = new Date('2026-12-14T10:00:00.000Z');
@@ -112,6 +113,68 @@ describe('prepareRecordData', () => {
     });
   });
 
+  it('clears a nullable object holding a translatable field', () => {
+    const { document, locales } = context;
+    const seo = document.jsonSchema.properties?.seo ?? {};
+    const nullableContext = createTableContext(
+      {
+        ...document,
+        jsonSchema: {
+          ...document.jsonSchema,
+          properties: {
+            ...document.jsonSchema.properties,
+            seo: { anyOf: [seo, { type: 'null' }] },
+          },
+        },
+      },
+      locales
+    );
+    const created = prepareRecordData({
+      context: nullableContext,
+      input: { title: 'Hello', slug: 'a', seo: { description: 'Desc' } },
+      mode: 'insert',
+      now,
+    });
+    const cleared = prepareRecordData({
+      context: nullableContext,
+      input: { seo: null },
+      mode: 'patch',
+      previous: created,
+      now,
+    });
+
+    expect(cleared.data.seo).toBeNull();
+    expect(cleared.translations).not.toHaveProperty('seo.description');
+  });
+
+  it('refuses a translation that is not a string', () => {
+    for (const value of [null, 3]) {
+      expect(
+        catchDatabaseError(() => insert({ title: { en: value }, slug: 'a' }))
+          .details.issues
+      ).toEqual([
+        expect.objectContaining({ path: 'title.en', code: 'invalid_type' }),
+      ]);
+    }
+  });
+
+  it('updates a record stored before its field was translatable', () => {
+    const patched = prepareRecordData({
+      context,
+      input: { slug: 'b' },
+      mode: 'patch',
+      previous: {
+        data: { title: 'Hello', slug: 'a', views: 0 },
+        translations: {},
+        sourceLocale: en,
+      },
+      now,
+    });
+
+    expect(patched.data.title).toEqual({ en: 'Hello' });
+    expect(patched.translations.title?.en?.status).toBe('source');
+  });
+
   it('reports schema issues with their path', () => {
     const error = catchDatabaseError(() =>
       insert({ title: 'A title longer than twenty', slug: 'Not A Slug' })
@@ -174,6 +237,14 @@ describe('access checks', () => {
       assertAllowedWriteLocales(context, { slug: 'a' }, fr, null)
     ).not.toThrow();
   });
+
+  it('never lets a restricted member erase every translation', () => {
+    expect(
+      catchDatabaseError(() =>
+        assertAllowedWriteLocales(context, { title: null }, fr, [fr])
+      ).code
+    ).toBe('LOCALE_NOT_ALLOWED');
+  });
 });
 
 describe('unique keys and references', () => {
@@ -217,6 +288,21 @@ describe('variants', () => {
 
     expect(variant.data).toEqual({ title: { en: 'Hey' } });
     expect(variant.translations.title?.en?.status).toBe('source');
+  });
+
+  it('overrides a record stored before its field was translatable', () => {
+    const variant = prepareVariantData({
+      context,
+      base: {
+        data: { title: 'Hello', slug: 'a', views: 0 },
+        translations: {},
+        sourceLocale: en,
+      },
+      input: { views: 2 },
+      now,
+    });
+
+    expect(variant.data).toEqual({ views: 2 });
   });
 
   it('validates the record served through the variant', () => {

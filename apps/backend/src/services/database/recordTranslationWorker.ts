@@ -47,7 +47,7 @@ import {
   type TranslationScope,
 } from './databaseTranslation.service';
 import { type DatabaseWork, enqueueDatabaseWork } from './databaseWorkQueue';
-import { hashSourceValue } from './recordData';
+import { getAutoFillLocales, hashSourceValue } from './recordData';
 import {
   getRecordTranslationTargets,
   type RecordTranslationTarget,
@@ -883,7 +883,15 @@ export const processAutoFill = async (
     kind: 'autoFill',
     id: work.requestedById,
   });
+  const locales = getAutoFillLocales(
+    await operationContext.getTable(work.table)
+  );
+
+  // An empty list would mean every locale of the project
+  if (locales.length === 0) return;
+
   const input: DatabaseTranslationJobInput = {
+    locales,
     overwriteManual: false,
     pendingOnly: true,
     // Auto-fill works for the project, whatever locales the author may write
