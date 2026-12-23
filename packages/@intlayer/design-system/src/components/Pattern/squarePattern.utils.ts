@@ -47,6 +47,30 @@ export const getSquareSparkle = (column: number, row: number): number =>
 export const getRestingLevel = (xRatio: number, yRatio: number): number =>
   0.6 * Math.abs(2 * xRatio - 1) ** 3 * yRatio ** 1.5;
 
+/** Sides of the pattern that hold squares, in reading direction. */
+export type SquarePatternSide = 'both' | 'start' | 'end';
+
+/** Part of the width that stays blank, then where the squares are opaque. */
+const SIDE_BLANK_RATIO = 0.45;
+const SIDE_OPAQUE_RATIO = 0.7;
+
+/**
+ * Opacity factor that keeps the other side blank, pointer effect included.
+ *
+ * @param xRatio - Position in reading direction, in [0, 1].
+ */
+export const getSideVisibility = (
+  side: SquarePatternSide,
+  xRatio: number
+): number => {
+  if (side === 'both') return 1;
+
+  const distance = side === 'end' ? xRatio : 1 - xRatio;
+  const visibility =
+    (distance - SIDE_BLANK_RATIO) / (SIDE_OPAQUE_RATIO - SIDE_BLANK_RATIO);
+  return Math.min(1, Math.max(0, visibility));
+};
+
 /** Intensity added by the pointer: 1 under it, 0 from `radius` onwards. */
 export const getPointerLevel = (distance: number, radius: number): number =>
   distance >= radius ? 0 : (Math.cos((distance / radius) * Math.PI) + 1) / 2;
@@ -57,7 +81,7 @@ export const getSquareGrowth = (level: number): number =>
 
 /**
  * Opacity of a square of the title band, before its shimmer. The squares are
- * dense on the right and fade to the left, faster at the top than at the bottom.
+ * dense at the end and fade toward the title, faster at the top than below.
  */
 export const getBandOpacity = (
   column: number,

@@ -2,7 +2,11 @@
 
 import { cn } from '@utils/cn';
 import type { CanvasHTMLAttributes, FC } from 'react';
-import type { SquareCanvasOptions, SquareSeed } from './squareCanvas';
+import {
+  SQUARE_CANVAS_CLASS_NAME,
+  type SquareCanvasOptions,
+  type SquareSeed,
+} from './squareCanvas';
 import {
   getBandOpacity,
   getSquareClearing,
@@ -41,8 +45,8 @@ const BAND_OPTIONS: SquareCanvasOptions<BandSquare> = {
   cellSize: CELL_SIZE,
   radius: 90,
   isReachableFromOutside: false,
-  // The shimmer is too slow to need more frames.
-  restingFrameInterval: 80,
+  // A square changes by about one shade of gray in that time.
+  restingFrameInterval: 160,
   createSquare: ({ column, row, xRatio, yRatio }) => {
     const opacity = getBandOpacity(column, row, xRatio, yRatio);
     if (opacity < MIN_VISIBLE_OPACITY) return null;
@@ -89,10 +93,7 @@ export const SquareBand: FC<CanvasHTMLAttributes<HTMLCanvasElement>> = ({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={cn(
-        'pointer-events-none absolute inset-0 size-full text-border',
-        className
-      )}
+      className={cn(SQUARE_CANVAS_CLASS_NAME, 'text-border', className)}
       {...props}
     />
   );

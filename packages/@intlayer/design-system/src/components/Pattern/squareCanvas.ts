@@ -16,7 +16,7 @@ const MAX_ELAPSED_TIME = 50;
 export type SquarePlacement = {
   column: number;
   row: number;
-  /** Position of its center in the canvas, in [0, 1]. */
+  /** Position of its center in reading direction, in [0, 1]. */
   xRatio: number;
   yRatio: number;
 };
@@ -66,6 +66,10 @@ export type SquareCanvas = {
   repaint: () => void;
   destroy: () => void;
 };
+
+/** Flips the canvas in RTL, so that squares follow the reading direction. */
+export const SQUARE_CANVAS_CLASS_NAME =
+  'pointer-events-none absolute inset-0 size-full rtl:-scale-x-100';
 
 /**
  * Draws a grid of squares that react to the pointer.
@@ -135,8 +139,10 @@ export const createSquareCanvas = <Seed extends SquareSeed>(
   const getLocalPointer = (): { x: number; y: number } | null => {
     if (!pointer) return null;
 
-    const { left, top } = canvas.getBoundingClientRect();
-    const x = pointer.clientX - left;
+    const { left, right, top } = canvas.getBoundingClientRect();
+    // The canvas is mirrored in RTL: its origin is then on the right.
+    const isMirrored = getComputedStyle(canvas).direction === 'rtl';
+    const x = isMirrored ? right - pointer.clientX : pointer.clientX - left;
     const y = pointer.clientY - top;
     const reach = isReachableFromOutside ? radius : 0;
     const isInReach =
@@ -165,12 +171,16 @@ export const createSquareCanvas = <Seed extends SquareSeed>(
     }
   };
 
-  /** Moves the active squares toward their target, returns if any moved. */
-  const updateActiveSquares = (elapsedTime: number, time: number): boolean => {
+  /**
+   * Moves the active squares toward their target.
+   *
+   * @returns The squares whose look changed.
+   */
+  const updateActiveSquares = (elapsedTime: number): Square<Seed>[] => {
     const localPointer = getLocalPointer();
     if (localPointer) activateSquaresAround(localPointer.x, localPointer.y);
 
-    let hasMoved = false;
+    const changedSquares: Square<Seed>[] = [];
 
     for (const square of activeSquares) {
       const target = localPointer
@@ -184,18 +194,27 @@ export const createSquareCanvas = <Seed extends SquareSeed>(
         : 0;
       const difference = target - square.pointerLevel;
 
+      if (target === 0 && Math.abs(difference) < SETTLE_THRESHOLD) {
+        activeSquares.delete(square);
+      }
+      if (difference === 0) continue;
+
       if (Math.abs(difference) < SETTLE_THRESHOLD) {
         square.pointerLevel = target;
-        if (target === 0) activeSquares.delete(square);
       } else {
         const duration =
           difference > 0 ? RISE_DURATION : square.seed.fadeDuration;
         square.pointerLevel +=
           difference * (1 - Math.exp(-elapsedTime / duration));
-        hasMoved = true;
       }
+      changedSquares.push(square);
+    }
+    return changedSquares;
+  };
 
-      // Only this cell is repainted, the rest of the canvas is kept as is.
+  /** Repaints the cells of some squares, the rest of the canvas is kept. */
+  const repaintCells = (changedSquares: Square<Seed>[], time: number) => {
+    for (const square of changedSquares) {
       context.clearRect(
         square.centerX - cellSize / 2,
         square.centerY - cellSize / 2,
@@ -204,7 +223,6 @@ export const createSquareCanvas = <Seed extends SquareSeed>(
       );
       paintSquare(square, time);
     }
-    return hasMoved;
   };
 
   const requestFrame = () => {
@@ -226,10 +244,13 @@ export const createSquareCanvas = <Seed extends SquareSeed>(
       isAnimatedAtRest && time - lastFullPaintTime >= restingFrameInterval;
 
     if (isColorOutdated) updateColor();
+
+    const changedSquares = updateActiveSquares(elapsedTime);
     if (isColorOutdated || isRestingFrameDue) paintAll(time);
+    else repaintCells(changedSquares, time);
     isColorOutdated = false;
 
-    const hasMoved = updateActiveSquares(elapsedTime, time);
+    const hasMoved = changedSquares.length > 0;
     previousTime = hasMoved ? time : null;
 
     if (hasMoved) {
@@ -318,6 +339,8 @@ export const createSquareCanvas = <Seed extends SquareSeed>(
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
+  // Catches a move to a screen with another pixel ratio, for the same size.
+  window.addEventListener('resize', resize);
 
   const visibilityObserver = new IntersectionObserver((entries) => {
     isOnScreen = entries.at(-1)?.isIntersecting ?? true;
@@ -340,6 +363,7 @@ export const createSquareCanvas = <Seed extends SquareSeed>(
       requestFrame();
     },
     destroy: () => {
+      window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
       page.removeEventListener('pointerleave', handlePointerLeave);
       resizeObserver.disconnect();

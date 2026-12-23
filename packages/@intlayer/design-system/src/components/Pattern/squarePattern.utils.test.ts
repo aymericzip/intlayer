@@ -3,6 +3,7 @@ import {
   getBandOpacity,
   getPointerLevel,
   getRestingLevel,
+  getSideVisibility,
   getSquareClearing,
   getSquareGrowth,
   getSquareSparkle,
@@ -32,6 +33,14 @@ describe('squarePattern utils', () => {
     expect(getSquareGrowth(0)).toBeCloseTo(0.22);
     expect(getSquareGrowth(0.1)).toBeLessThan(getSquareGrowth(0.3));
     expect(getSquareGrowth(0.8)).toBe(1);
+  });
+
+  it('keeps the other side of the pattern blank', () => {
+    expect(getSideVisibility('both', 0)).toBe(1);
+    expect(getSideVisibility('end', 0.4)).toBe(0);
+    expect(getSideVisibility('end', 0.8)).toBe(1);
+    expect(getSideVisibility('start', 0.2)).toBe(1);
+    expect(getSideVisibility('start', 0.6)).toBe(0);
   });
 
   it('makes the title band denser at the bottom right', () => {

@@ -2,15 +2,23 @@
 
 import { cn } from '@utils/cn';
 import { type CanvasHTMLAttributes, type FC, useMemo } from 'react';
-import type { SquareCanvasOptions, SquareSeed } from './squareCanvas';
+import {
+  SQUARE_CANVAS_CLASS_NAME,
+  type SquareCanvasOptions,
+  type SquareSeed,
+} from './squareCanvas';
 import {
   getRestingLevel,
+  getSideVisibility,
   getSquareGrowth,
   getSquareSparkle,
   hash2d,
   MAX_SQUARE_LEVEL,
+  type SquarePatternSide,
 } from './squarePattern.utils';
 import { useSquareCanvas } from './useSquareCanvas';
+
+export type { SquarePatternSide };
 
 /** Opacity of the whole pattern: the text must stand out first. */
 const PATTERN_OPACITY = 0.62;
@@ -27,19 +35,10 @@ const MAX_FADE_DURATION = 900;
 
 type PatternSquare = SquareSeed & {
   sparkle: number;
+  /** Opacity factor of its side of the pattern, in (0, 1]. */
+  visibility: number;
   /** Intensity without any pointer around. */
   restingLevel: number;
-};
-
-/** Sides of the pattern that hold squares, in reading direction. */
-export type SquarePatternSide = 'both' | 'start' | 'end';
-
-/** Masks that keep the other side blank, pointer effect included. */
-const SIDE_CLASS_NAMES: Record<SquarePatternSide, string> = {
-  both: '',
-  start:
-    'mask-[linear-gradient(to_left,transparent_45%,black_70%)] rtl:mask-[linear-gradient(to_right,transparent_45%,black_70%)]',
-  end: 'mask-[linear-gradient(to_right,transparent_45%,black_70%)] rtl:mask-[linear-gradient(to_left,transparent_45%,black_70%)]',
 };
 
 type SquarePatternProps = {
@@ -71,17 +70,21 @@ export const SquarePattern: FC<SquarePatternProps> = ({
       radius,
       isReachableFromOutside: true,
       createSquare: ({ column, row, xRatio, yRatio }) => {
+        const visibility = getSideVisibility(side, xRatio);
+        if (visibility === 0) return null;
+
         const sparkle = getSquareSparkle(column, row);
 
         return {
           sparkle,
+          visibility,
           restingLevel: sparkle * getRestingLevel(xRatio, yRatio),
           fadeDuration:
             MIN_FADE_DURATION +
             (MAX_FADE_DURATION - MIN_FADE_DURATION) * hash2d(column, row, 97),
         };
       },
-      getAppearance: ({ sparkle, restingLevel }, pointerLevel) => {
+      getAppearance: ({ sparkle, visibility, restingLevel }, pointerLevel) => {
         const level = Math.min(
           MAX_SQUARE_LEVEL,
           restingLevel + pointerLevel * POINTER_INTENSITY * sparkle
@@ -89,12 +92,12 @@ export const SquarePattern: FC<SquarePatternProps> = ({
         if (level < MIN_VISIBLE_LEVEL) return { opacity: 0, size: 0 };
 
         return {
-          opacity: level * PATTERN_OPACITY,
+          opacity: level * PATTERN_OPACITY * visibility,
           size: (cellSize - gap) * getSquareGrowth(level),
         };
       },
     }),
-    [cellSize, gap, radius]
+    [cellSize, gap, radius, side]
   );
   const canvasRef = useSquareCanvas(options);
 
@@ -102,11 +105,7 @@ export const SquarePattern: FC<SquarePatternProps> = ({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={cn(
-        'pointer-events-none absolute inset-0 size-full text-foreground',
-        SIDE_CLASS_NAMES[side],
-        className
-      )}
+      className={cn(SQUARE_CANVAS_CLASS_NAME, 'text-foreground', className)}
       {...props}
     />
   );
