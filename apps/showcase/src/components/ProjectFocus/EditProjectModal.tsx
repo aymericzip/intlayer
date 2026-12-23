@@ -34,8 +34,6 @@ export const EditProjectModal = ({
       name: project.title,
       url: project.websiteUrl,
       githubUrl: project.githubUrl ?? '',
-      tagline: project.description,
-      description: '',
       useCases: project.tags ?? [],
     },
   });
@@ -49,7 +47,6 @@ export const EditProjectModal = ({
         name: data.name,
         url: data.url,
         githubUrl: data.githubUrl ?? '',
-        tagline: data.tagline,
         useCases: data.useCases,
       });
 

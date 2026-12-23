@@ -25,9 +25,11 @@ export const ErrorComponent = ({ error, reset }: ErrorComponentProps) => {
         className="my-10 max-w-xl gap-4 text-start"
       >
         <p className="text-lg font-bold">
-          {error.message || content.unexpectedError}
+          {(error instanceof Error && error.message) || content.unexpectedError}
         </p>
-        <p className="text-sm text-neutral">{error.stack}</p>
+        <p className="text-sm text-neutral">
+          {error instanceof Error ? error.stack : null}
+        </p>
       </Container>
       <div className="flex gap-4">
         <Button
@@ -49,6 +51,7 @@ export const ErrorComponent = ({ error, reset }: ErrorComponentProps) => {
           variant="button"
           color="text"
           size="xl"
+          label={content.backToHome.value}
         >
           {content.backToHome}
         </Link>

@@ -38,7 +38,12 @@ export function NotFoundComponent() {
       <p className="mb-8 max-w-md text-base text-neutral">
         {content.thePageYoureLookingFor}
       </p>
-      <Link to={Showcase_Root_Path} variant="button" color="text">
+      <Link
+        to={Showcase_Root_Path}
+        variant="button"
+        color="text"
+        label={content.backToHome.value}
+      >
         {content.backToHome}
       </Link>
     </main>

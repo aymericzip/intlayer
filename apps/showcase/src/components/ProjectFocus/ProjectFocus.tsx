@@ -39,7 +39,12 @@ export const ProjectFocus = ({ project }: ProjectFocusProps) => {
           {content.projectNotFound.title}
         </h1>
         <p className="text-neutral">{content.projectNotFound.description}</p>
-        <Link to="/" color="text" variant="button">
+        <Link
+          to="/"
+          color="text"
+          variant="button"
+          label={content.projectNotFound.backToGallery.value}
+        >
           {content.projectNotFound.backToGallery}
         </Link>
       </div>
@@ -52,6 +57,7 @@ export const ProjectFocus = ({ project }: ProjectFocusProps) => {
       <Link
         to={Showcase_Root_Path}
         color="text"
+        label={content.backToShowcase.value}
         className="group mb-6 inline-flex items-center gap-2 text-sm text-neutral transition-colors hover:text-text"
       >
         <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />

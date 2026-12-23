@@ -113,7 +113,6 @@ export const Route = createFileRoute('/{-$locale}/')({
 });
 
 function App() {
-  const { locale } = Route.useParams();
   const content = useIntlayer('showcase-index');
   const { params, setParam, setParams } = useSearchParamState({
     page: { type: 'number', fallbackValue: 1 },

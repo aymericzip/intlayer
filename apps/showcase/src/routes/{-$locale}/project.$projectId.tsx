@@ -106,7 +106,6 @@ export const Route = createFileRoute('/{-$locale}/project/$projectId')({
 function ProjectPage() {
   const { project } = Route.useLoaderData();
   const content = useIntlayer('project-focus');
-  const { locale } = Route.useParams();
 
   if (!project) {
     return (

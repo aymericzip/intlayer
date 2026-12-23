@@ -76,6 +76,7 @@ export const SubmitProjectForm: FC = () => {
       {/* Back Link */}
       <Link
         to="/"
+        label={content.backToShowcase.value}
         className="group mb-6 inline-flex items-center gap-2 text-sm text-neutral transition-colors hover:text-text"
       >
         <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
