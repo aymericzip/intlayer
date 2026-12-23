@@ -67,6 +67,7 @@ export const NavTitles: FC<NavTitlesProps> = ({ onActiveLinkChange }) => {
   const navRef = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
   const { linkLabel } = useIntlayer('nav-titles');
+  const { title: navigationLabel } = useIntlayer('aside-navigation');
 
   const {
     topLevelHeadings,
@@ -140,7 +141,11 @@ export const NavTitles: FC<NavTitlesProps> = ({ onActiveLinkChange }) => {
   }, [activeId, onActiveLinkChange]);
 
   return (
-    <nav ref={navRef} className="flex h-full min-h-0 flex-col">
+    <nav
+      ref={navRef}
+      aria-label={navigationLabel.value}
+      className="flex h-full min-h-0 flex-col"
+    >
       <ScrollFade className="min-h-0 flex-1">
         <ul className="flex flex-col gap-3 pe-3 pt-8 pb-20">
           {topLevelHeadings.map((h2) => {

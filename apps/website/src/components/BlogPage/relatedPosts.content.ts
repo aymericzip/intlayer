@@ -1,4 +1,4 @@
-import { type Dictionary, insert, t } from 'intlayer';
+import { type Dictionary, t } from 'intlayer';
 
 const relatedPostsContent = {
   key: 'related-posts',
@@ -48,30 +48,6 @@ const relatedPostsContent = {
       vi: 'Bài viết liên quan',
       zh: '相关文章',
     }),
-
-    visitBlogTitle: insert(
-      t({
-        en: 'Visit blog - {{title}}',
-        ar: 'زيارة المدونة - {{title}}',
-        de: 'Blog besuchen - {{title}}',
-        'en-GB': 'Visit blog - {{title}}',
-        es: 'Visitar el blog - {{title}}',
-        fr: 'Visiter le blog - {{title}}',
-        'he-IL': 'ביקור בבלוג - {{title}}',
-        hi: 'ब्लॉग पर जाएँ - {{title}}',
-        id: 'Kunjungi blog - {{title}}',
-        it: 'Visita il blog - {{title}}',
-        ja: 'ブログへ - {{title}}',
-        ko: '블로그 방문 - {{title}}',
-        pl: 'Odwiedź blog - {{title}}',
-        pt: 'Visitar o blog - {{title}}',
-        ru: 'Перейти в блог - {{title}}',
-        tr: 'Blogu ziyaret et - {{title}}',
-        uk: 'Відвідати блог - {{title}}',
-        vi: 'Truy cập blog - {{title}}',
-        zh: '访问博客 - {{title}}',
-      })
-    ),
   },
 } satisfies Dictionary;
 

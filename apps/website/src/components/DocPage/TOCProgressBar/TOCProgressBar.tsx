@@ -36,6 +36,8 @@ export const TOCProgressBar: FC = () => {
   return (
     <div
       ref={containerRef}
+      // Pointer shortcut: the titles next to it hold the same links
+      aria-hidden="true"
       className="no-scrollbar sticky top-16 mt-16 flex max-h-[50lvh] w-9 flex-col items-center gap-0.5 self-start overflow-y-auto py-1"
       style={{ maxHeight: '308px' }}
     >
@@ -48,8 +50,10 @@ export const TOCProgressBar: FC = () => {
           <button
             key={id}
             type="button"
+            tabIndex={-1}
             className="group flex h-3 w-6 shrink-0 cursor-pointer items-center justify-center transition-all duration-300"
             aria-label={title}
+            title={title}
             data-toc-active={isActive ? '' : undefined}
             onClick={() => handleScrollTo(id)}
           >

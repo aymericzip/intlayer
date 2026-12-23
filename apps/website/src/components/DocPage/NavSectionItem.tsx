@@ -78,7 +78,9 @@ export const OptionalLink: FC<OptionalLinkProps> = ({
             ? 'flex min-w-0 flex-1 items-center truncate text-start text-sm font-medium text-nowrap'
             : cn(
                 'flex w-full min-w-0 items-center truncate px-2.5 py-1.5 text-start text-sm text-nowrap',
-                isLevel1 ? 'font-medium text-text' : 'font-medium text-neutral'
+                isLevel1
+                  ? 'font-medium text-text'
+                  : 'font-medium text-muted-foreground'
               ),
           className
         )}
@@ -97,7 +99,7 @@ export const OptionalLink: FC<OptionalLinkProps> = ({
       isActive={isActive}
       className={cn(
         'block w-full truncate px-2.5 py-1.5 text-start text-sm text-nowrap',
-        isLevel1 ? 'font-medium text-text' : 'text-neutral',
+        isLevel1 ? 'font-medium text-text' : 'text-muted-foreground',
         isActive && 'font-medium text-text',
         className
       )}
@@ -205,6 +207,7 @@ export const NavAccordion: FC<NavAccordionProps> = ({
           label={label}
           frameworks={frameworks}
           inAccordion
+          className={isDeployed ? undefined : 'text-muted-foreground'}
           onClick={handleTitleClick}
         >
           {title}
@@ -212,7 +215,7 @@ export const NavAccordion: FC<NavAccordionProps> = ({
       }
       headerClassName={cn(
         'group flex w-full items-center justify-between px-2.5 py-1.5 text-start text-sm font-medium',
-        isDeployed ? 'text-text' : 'text-neutral',
+        isDeployed ? 'text-text' : 'text-muted-foreground',
         headerClassName
       )}
       // Lets the grid item shrink so long titles ellipsize instead of scrolling
@@ -296,7 +299,7 @@ export const NavSectionItem: FC<NavSectionItemProps> = ({
     return (
       <OptionalLink
         to={sectionDefault?.relativeUrl ?? ''}
-        label={sectionKey}
+        label={sectionData.title}
         isActive={isSelfActive && !isSubSectionActive}
         frameworks={sectionData.frameworks}
         isLevel1={level === 1}
@@ -314,7 +317,7 @@ export const NavSectionItem: FC<NavSectionItemProps> = ({
 
   return (
     <NavAccordion
-      label={sectionKey}
+      label={sectionData.title}
       identifier={pathKey}
       title={sectionData.title}
       to={sectionDefault?.relativeUrl ?? sectionDefault?.url}
@@ -331,7 +334,7 @@ export const NavSectionItem: FC<NavSectionItemProps> = ({
           <li>
             <OptionalLink
               to={sectionDefault.relativeUrl}
-              label={`${sectionKey}-overview`}
+              label={`${overviewText}: ${sectionData.title}`}
               isActive={isSelfActive}
               frameworks={sectionData.frameworks}
               title={sectionData.title}

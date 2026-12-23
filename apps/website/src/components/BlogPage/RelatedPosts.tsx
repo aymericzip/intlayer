@@ -59,6 +59,13 @@ const shuffleWithSeed = <ItemType,>(
 };
 
 /**
+ * Accessible name of a post card. It replaces the content of the link for
+ * assistive technologies, so it carries everything the card displays.
+ */
+const getPostLabel = ({ title, description, author }: BlogNavMetadata) =>
+  [title, description, author?.name].filter(Boolean).join('. ');
+
+/**
  * Displays a grid of related blog posts, excluding the currently-viewed post.
  * The selection is shuffled deterministically from the current document key.
  */
@@ -90,7 +97,7 @@ export const RelatedPosts: FC<RelatedPostsProps> = ({
             <Link
               to={post.relativeUrl}
               variant="invisible-link"
-              label={content.visitBlogTitle({ title: post.title }).value}
+              label={getPostLabel(post)}
               className="group flex flex-col gap-2.5 py-5 no-underline sm:px-5 first:sm:ps-0 last:sm:pe-0"
             >
               <p className="group-hover:text-foreground-secondary line-clamp-2 text-sm font-medium text-foreground transition-colors group-hover:underline">
@@ -158,7 +165,7 @@ export const LastPosts: FC<LastPostsProps> = ({
             <Link
               to={post.relativeUrl}
               variant="invisible-link"
-              label={content.visitBlogTitle({ title: post.title }).value}
+              label={getPostLabel(post)}
               className="group flex flex-col gap-2.5 py-5 no-underline sm:px-5 first:sm:ps-0 last:sm:pe-0"
             >
               <p className="group-hover:text-foreground-secondary line-clamp-2 text-sm font-medium text-foreground transition-colors group-hover:underline">

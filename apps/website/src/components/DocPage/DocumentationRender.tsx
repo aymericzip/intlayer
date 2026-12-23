@@ -523,7 +523,7 @@ const DocumentationWrapper: FC<ComponentProps<'div'>> = ({
       )}
       <div
         className={cn(
-          'flex flex-col gap-5 py-8 text-base leading-7 text-foreground/50',
+          'flex flex-col gap-5 py-8 text-base leading-7 text-foreground/65',
           ARTICLE_HEADING_SPACING
         )}
         {...props}
