@@ -1,13 +1,14 @@
 import { createServerFn } from '@tanstack/react-start';
 import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions';
-import { getIntlayer } from 'intlayer';
+import { getIntlayer, type LocalesValues } from 'intlayer';
 import { parseMarkdown } from 'react-intlayer/markdown';
-import { getPreviousNextBlogData } from '~/components/BlogPage/blogData';
-import type {
-  BlogNavMetadata,
-  CategorizedBlogData,
-  Section,
-} from '~/components/BlogPage/types';
+import {
+  getPreviousNextBlogData,
+  toBlogNavSection,
+} from '~/components/BlogPage/blogData';
+import type { Section } from '~/components/BlogPage/types';
+import { getTechLinkTargets } from '~/components/DocPage/TechLink/techLinkTargets';
+import { toAdjacentPage } from '~/utils/adjacentPage';
 import { getArticleBenchmarkComparison } from '~/utils/getBenchmarkComparison';
 import { urlRenamer } from '~/utils/markdown';
 
@@ -28,7 +29,13 @@ export const loadBlogPage = createServerFn()
         (blog) => blog.slugs.join('/') === ['blog', ...slugs].join('/')
       ) ?? null;
 
-    if (!exactMatch) return { exactMatch: null, blogsData, content: null };
+    if (!exactMatch) {
+      return {
+        exactMatch: null,
+        redirectUrl: blogsData[0]?.relativeUrl,
+        content: null,
+      };
+    }
 
     const { highlightMarkdownCodeBlocks } =
       await import('~/utils/highlightMarkdown');
@@ -46,6 +53,11 @@ export const loadBlogPage = createServerFn()
       locale
     );
 
+    const techLinkTargets = await getTechLinkTargets(
+      blogContent,
+      locale as LocalesValues
+    );
+
     const { prevBlogData, nextBlogData } = getPreviousNextBlogData(
       exactMatch.docKey as any,
       locale
@@ -58,13 +70,15 @@ export const loadBlogPage = createServerFn()
 
     return {
       exactMatch: exactMatchWithAuthor,
-      blogsData,
+      redirectUrl: undefined,
       content: {
         blogParsed,
         codeStyleSheet,
         benchmarkComparison,
-        prevBlogData,
-        nextBlogData,
+        techLinkTargets,
+        // The neighbours are links: their title and URL are all the page reads
+        prevBlog: toAdjacentPage(prevBlogData.title, prevBlogData.blogs),
+        nextBlog: toAdjacentPage(nextBlogData.title, nextBlogData.blogs),
       },
     };
   });
@@ -96,32 +110,7 @@ export const loadBlogNavData = createServerFn()
   .middleware([staticFunctionMiddleware])
   .handler(async ({ data: { locale } }) => {
     const { getAuthor } = await import('@intlayer/docs');
-    const blogData = (await getIntlayer('blog-data', locale)) as Record<
-      string,
-      CategorizedBlogData
-    >;
+    const blogData = (await getIntlayer('blog-data', locale)) as Section;
 
-    /** Replaces every author handle of the tree with its profile. */
-    const resolveAuthors = (section: Section): Section<BlogNavMetadata> => {
-      const resolved: Section<BlogNavMetadata> = {};
-
-      for (const [key, value] of Object.entries(section)) {
-        if (!value) continue;
-
-        const { default: metadata, subSections, ...rest } = value;
-
-        resolved[key] = {
-          ...rest,
-          default: metadata && {
-            ...metadata,
-            author: metadata.author ? getAuthor(metadata.author) : undefined,
-          },
-          subSections: subSections && resolveAuthors(subSections),
-        };
-      }
-
-      return resolved;
-    };
-
-    return resolveAuthors(blogData);
+    return toBlogNavSection(blogData, (author) => getAuthor(author)?.name);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { normalizeTechLogos } from './TechLink';
+import { normalizeTechLogos } from './techLogos';
 
 describe('TechLink helpers', () => {
   it('normalizes single tech logo names', () => {

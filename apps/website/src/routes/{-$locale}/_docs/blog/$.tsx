@@ -10,11 +10,9 @@ import {
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { defaultLocale, getLocalizedUrl } from 'intlayer';
 import { BlogPageLayout } from '~/components/BlogPage/BlogPageLayout';
-import {
-  DocPageNavigation,
-  type DocPageNavigationProps,
-} from '~/components/DocPage/DocPageNavigation/DocPageNavigation';
+import { DocPageNavigation } from '~/components/DocPage/DocPageNavigation/DocPageNavigation';
 import { DocumentationRender } from '~/components/DocPage/DocumentationRender';
+import { TechLinkTargetsProvider } from '~/components/DocPage/TechLink/TechLinkTargetsContext';
 import { loadBlogNavData, loadBlogPage } from '~/serverFunctions/blog';
 import { getCanonicalSlugs } from '~/utils/canonicalSlugs';
 import {
@@ -43,14 +41,14 @@ export const Route = createFileRoute('/{-$locale}/_docs/blog/$')({
         getCreativeWorkStructuredData({ data: locale }),
       ]);
 
-    const { exactMatch, blogsData, content } = result;
+    const { exactMatch, redirectUrl, content } = result;
 
     if (!exactMatch) {
       // Same post under another casing or segment order: send search engines
       // to the canonical URL. Anything else is a real 404, not a soft one.
-      if (blogsData.length > 0) {
+      if (redirectUrl) {
         throw redirect({
-          to: getLocalizedUrl(blogsData[0].relativeUrl, locale) as any,
+          to: getLocalizedUrl(redirectUrl, locale) as any,
           statusCode: 301,
         });
       }
@@ -61,22 +59,19 @@ export const Route = createFileRoute('/{-$locale}/_docs/blog/$')({
       blogParsed,
       codeStyleSheet,
       benchmarkComparison,
-      prevBlogData,
-      nextBlogData,
+      techLinkTargets,
+      prevBlog: previousPage,
+      nextBlog: nextPage,
     } = content!;
 
-    const nextBlog: DocPageNavigationProps['nextDoc'] = nextBlogData?.blogs
-      ? {
-          title: nextBlogData.title,
-          url: getLocalizedUrl(nextBlogData.blogs.relativeUrl, locale),
-        }
-      : undefined;
-    const prevBlog: DocPageNavigationProps['prevDoc'] = prevBlogData?.blogs
-      ? {
-          title: prevBlogData.title,
-          url: getLocalizedUrl(prevBlogData.blogs.relativeUrl, locale),
-        }
-      : undefined;
+    const nextBlog = nextPage && {
+      title: nextPage.title,
+      url: getLocalizedUrl(nextPage.relativeUrl, locale),
+    };
+    const prevBlog = previousPage && {
+      title: previousPage.title,
+      url: getLocalizedUrl(previousPage.relativeUrl, locale),
+    };
 
     return {
       siteStructuredData,
@@ -87,6 +82,7 @@ export const Route = createFileRoute('/{-$locale}/_docs/blog/$')({
       blogParsed,
       codeStyleSheet,
       benchmarkComparison,
+      techLinkTargets,
       nextBlog,
       prevBlog,
       navData,
@@ -204,6 +200,7 @@ function BlogPage() {
     blogParsed,
     codeStyleSheet,
     benchmarkComparison,
+    techLinkTargets,
     nextBlog,
     prevBlog,
     navData,
@@ -216,13 +213,15 @@ function BlogPage() {
       locale={locale ?? defaultLocale}
       currentBlogDocKey={blogData.docKey}
     >
-      <DocumentationRender
-        header={blogData}
-        codeStyleSheet={codeStyleSheet}
-        benchmarkComparison={benchmarkComparison}
-      >
-        {blogParsed}
-      </DocumentationRender>
+      <TechLinkTargetsProvider value={techLinkTargets}>
+        <DocumentationRender
+          header={blogData}
+          codeStyleSheet={codeStyleSheet}
+          benchmarkComparison={benchmarkComparison}
+        >
+          {blogParsed}
+        </DocumentationRender>
+      </TechLinkTargetsProvider>
       <DocPageNavigation nextDoc={nextBlog} prevDoc={prevBlog} />
     </BlogPageLayout>
   );

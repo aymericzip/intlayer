@@ -217,7 +217,6 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             isExternalLink={false}
             isActive={selectedChoice === getCleanChoice(url.value)}
             color="text"
-            preload="viewport"
             variant="invisible-link"
             className="flex px-4 py-0.5 text-sm text-nowrap aria-[current]:bg-current/0"
             onClick={id?.value === 'studio' ? handleStudioLinkClick : undefined}
@@ -236,7 +235,6 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             isActive={selectedChoice === getCleanChoice(url.value)}
             label={label.value}
             color="text"
-            preload="viewport"
             variant="invisible-link"
             className="w-full p-3 text-center leading-10 text-nowrap transition hover:font-bold aria-selected:font-bold"
             onClick={id?.value === 'studio' ? handleStudioLinkClick : undefined}
@@ -254,7 +252,6 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             label={github.label.value}
             to={github.url.value}
             variant="button-outlined"
-            preload="viewport"
             color="text"
             className="group/github rounded-2xl! leading-6"
           >
@@ -316,7 +313,6 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             target="_blank"
             color="text"
             variant="button-outlined"
-            preload="viewport"
             roundedSize="full"
             rel="noopener noreferrer nofollow"
             className="flex cursor-pointer items-center gap-2 rounded-full border-[1.3px] p-1.5"

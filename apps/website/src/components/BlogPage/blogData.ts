@@ -2,6 +2,47 @@ import type { BlogKey, BlogMetadata } from '@intlayer/docs';
 import { getIntlayer, type LocalesValues } from 'intlayer';
 import type { BlogNavMetadata, CategorizedBlogData, Section } from './types';
 
+/**
+ * Reduces a blog tree to the fields {@link BlogNavMetadata} lists.
+ *
+ * @param section - Full blog tree.
+ * @param getAuthorName - Resolves an author handle to a display name.
+ */
+export const toBlogNavSection = (
+  section: Section,
+  getAuthorName: (author: string) => string | undefined
+): Section<BlogNavMetadata> =>
+  Object.fromEntries(
+    Object.entries(section)
+      .filter(([, data]) => Boolean(data))
+      .map(([key, data]): [string, CategorizedBlogData<BlogNavMetadata>] => {
+        const { default: metadata, subSections, ...rest } = data;
+        const authorName = metadata?.author && getAuthorName(metadata.author);
+
+        return [
+          key,
+          {
+            ...rest,
+            ...(metadata && {
+              default: {
+                slugs: metadata.slugs,
+                relativeUrl: metadata.relativeUrl,
+                url: metadata.url,
+                docKey: metadata.docKey,
+                title: metadata.title,
+                description: metadata.description,
+                createdAt: metadata.createdAt,
+                ...(authorName && { author: { name: authorName } }),
+              },
+            }),
+            ...(subSections && {
+              subSections: toBlogNavSection(subSections, getAuthorName),
+            }),
+          },
+        ];
+      })
+  );
+
 /** Walks the section tree along the given keys. */
 export const getBlogSubSection = <
   Metadata extends BlogNavMetadata | BlogMetadata = BlogMetadata,

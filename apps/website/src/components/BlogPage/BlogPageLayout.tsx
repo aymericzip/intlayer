@@ -1,6 +1,9 @@
 import type { LocalesValues } from 'intlayer';
-import { type FC, type ReactNode, Suspense } from 'react';
+import { type FC, type ReactNode, Suspense, useMemo } from 'react';
+import { useIntlayer } from 'react-intlayer';
 import { DocPageLayoutShell } from '~/components/DocPage/DocPageLayoutShell';
+import { getSpriteLogos } from '~/components/DocPage/FrameworkFilter';
+import { SpriteLogosProvider } from '~/components/DocPage/FrameworkFilter/SpriteLogosContext';
 import { BlogBreadCrumb } from './BlogBreadCrumb';
 import { BlogCommentSection } from './BlogCommentSection';
 import { getBlogSection } from './blogData';
@@ -33,55 +36,62 @@ export const BlogPageLayout: FC<BlogPageLayoutProps> = ({
   currentBlogDocKey,
   trailingContent,
 }) => {
+  const { onThisPage } = useIntlayer('doc-page-layout', locale);
   const { blog: allBlogs } = getBlogSection(blogData);
   const blogSlug = activeSlugs.join('/');
 
+  const spriteLogos = useMemo(() => getSpriteLogos(blogData), [blogData]);
+
   return (
-    <DocPageLayoutShell
-      nav={
-        <BlogNavList
-          blogData={blogData}
-          activeSlugs={['blog', ...activeSlugs]}
-        />
-      }
-      breadcrumb={
-        <BlogBreadCrumb
-          activeSections={activeSlugs}
-          blogData={blogData}
-          locale={locale}
-        />
-      }
-      innerTrailingContent={
-        currentBlogDocKey ? <BlogCommentSection blogSlug={blogSlug} /> : null
-      }
-      trailingContent={
-        <>
-          {currentBlogDocKey && allBlogs.length > 1 && (
-            <Suspense>
-              <RelatedPosts
-                allBlogs={allBlogs}
-                currentDocKey={currentBlogDocKey}
-                locale={locale}
-              />
-            </Suspense>
-          )}
+    <SpriteLogosProvider value={spriteLogos}>
+      <DocPageLayoutShell
+        nav={
+          <BlogNavList
+            blogData={blogData}
+            activeSlugs={['blog', ...activeSlugs]}
+          />
+        }
+        navAriaLabel="Blog"
+        asideAriaLabel={onThisPage.value}
+        breadcrumb={
+          <BlogBreadCrumb
+            activeSections={activeSlugs}
+            blogData={blogData}
+            locale={locale}
+          />
+        }
+        innerTrailingContent={
+          currentBlogDocKey ? <BlogCommentSection blogSlug={blogSlug} /> : null
+        }
+        trailingContent={
+          <>
+            {currentBlogDocKey && allBlogs.length > 1 && (
+              <Suspense>
+                <RelatedPosts
+                  allBlogs={allBlogs}
+                  currentDocKey={currentBlogDocKey}
+                  locale={locale}
+                />
+              </Suspense>
+            )}
 
-          {allBlogs.length > (currentBlogDocKey ? 1 : 0) && (
-            <Suspense>
-              <LastPosts
-                allBlogs={allBlogs}
-                currentDocKey={currentBlogDocKey}
-                locale={locale}
-              />
-            </Suspense>
-          )}
+            {allBlogs.length > (currentBlogDocKey ? 1 : 0) && (
+              <Suspense>
+                <LastPosts
+                  allBlogs={allBlogs}
+                  currentDocKey={currentBlogDocKey}
+                  locale={locale}
+                />
+              </Suspense>
+            )}
 
-          {trailingContent}
-        </>
-      }
-      displayAsideNavigation={displayAsideNavigation}
-    >
-      {children}
-    </DocPageLayoutShell>
+            {trailingContent}
+          </>
+        }
+        displayAsideNavigation={displayAsideNavigation}
+      >
+        {children}
+      </DocPageLayoutShell>
+    </SpriteLogosProvider>
   );
 };

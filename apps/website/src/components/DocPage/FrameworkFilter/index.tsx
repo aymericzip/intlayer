@@ -7,6 +7,7 @@ import { cn } from '@intlayer/design-system/utils';
 import { Filter } from 'lucide-react';
 import { type ComponentProps, type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { getTechLogoSymbolId } from './SpriteLogosContext';
 
 export type FrameworkLogoKey =
   | 'nextjs'
@@ -121,7 +122,7 @@ export const FrameworkLogo: FC<
 
 /** DOM id of the sprite `<symbol>` holding a framework logo. */
 const getFrameworkLogoSymbolId = (logoKey: FrameworkLogoKey): string =>
-  `framework-logo-${logoMap[logoKey]}`;
+  getTechLogoSymbolId(logoMap[logoKey]);
 
 const isFrameworkLogoKey = (value: string): value is FrameworkLogoKey =>
   value in logoMap;
@@ -157,6 +158,19 @@ export const collectFrameworkLogoKeys = <
 
   return [...logoKeysByLogo.values()];
 };
+
+/**
+ * Logos the sprite of a navigation tree holds, to share with the article next
+ * to it through `SpriteLogosProvider`.
+ *
+ * @param section - Navigation tree whose nodes may carry `frameworks`.
+ */
+export const getSpriteLogos = <
+  Node extends { frameworks?: string[]; subSections?: Record<string, Node> },
+>(
+  section: Record<string, Node>
+): ReadonlySet<TechLogoName> =>
+  new Set(collectFrameworkLogoKeys(section).map((logoKey) => logoMap[logoKey]));
 
 /**
  * Renders each logo once as a `<symbol>`, so long navigation trees reference

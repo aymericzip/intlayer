@@ -1,8 +1,20 @@
 import type { AuthorProfile, BlogMetadata } from '@intlayer/docs';
 
-/** Blog metadata as served to the page: the author handle resolved to a profile. */
-export type BlogNavMetadata = Omit<BlogMetadata, 'author'> & {
-  author?: AuthorProfile;
+/**
+ * The only metadata the navigation, the breadcrumb and the post lists read off
+ * a post. The whole tree ships with each blog page.
+ */
+export type BlogNavMetadata = Pick<
+  BlogMetadata,
+  | 'slugs'
+  | 'relativeUrl'
+  | 'url'
+  | 'docKey'
+  | 'title'
+  | 'description'
+  | 'createdAt'
+> & {
+  author?: Pick<AuthorProfile, 'name'>;
 };
 
 export type Section<

@@ -7,11 +7,9 @@ import {
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { defaultLocale, getLocalizedUrl } from 'intlayer';
 import { DocPageLayout } from '~/components/DocPage/DocPageLayout';
-import {
-  DocPageNavigation,
-  type DocPageNavigationProps,
-} from '~/components/DocPage/DocPageNavigation/DocPageNavigation';
+import { DocPageNavigation } from '~/components/DocPage/DocPageNavigation/DocPageNavigation';
 import { DocumentationRender } from '~/components/DocPage/DocumentationRender';
+import { TechLinkTargetsProvider } from '~/components/DocPage/TechLink/TechLinkTargetsContext';
 import { loadDocPage, loadNavData } from '~/serverFunctions/docs';
 import { getCanonicalSlugs } from '~/utils/canonicalSlugs';
 import {
@@ -40,14 +38,14 @@ export const Route = createFileRoute('/{-$locale}/_docs/doc/$')({
         getCreativeWorkStructuredData({ data: locale }),
       ]);
 
-    const { exactMatch, docsData, content } = result;
+    const { exactMatch, redirectUrl, content } = result;
 
     if (!exactMatch) {
       // Same page under another casing or segment order: send search engines
       // to the canonical URL. Anything else is a real 404, not a soft one.
-      if (docsData.length > 0) {
+      if (redirectUrl) {
         throw redirect({
-          to: getLocalizedUrl(docsData[0].relativeUrl, locale) as any,
+          to: getLocalizedUrl(redirectUrl, locale) as any,
           statusCode: 301,
         });
       }
@@ -55,26 +53,23 @@ export const Route = createFileRoute('/{-$locale}/_docs/doc/$')({
     }
 
     const {
-      defaultDocData,
+      baseUpdatedAt,
       docParsed,
       codeStyleSheet,
       benchmarkComparison,
-      prevDocData,
-      nextDocData,
+      techLinkTargets,
+      prevDoc: previousPage,
+      nextDoc: nextPage,
     } = content!;
 
-    const nextDoc: DocPageNavigationProps['nextDoc'] = nextDocData?.docs
-      ? {
-          title: nextDocData.title,
-          url: getLocalizedUrl(nextDocData.docs.relativeUrl, locale),
-        }
-      : undefined;
-    const prevDoc: DocPageNavigationProps['prevDoc'] = prevDocData?.docs
-      ? {
-          title: prevDocData.title,
-          url: getLocalizedUrl(prevDocData.docs.relativeUrl, locale),
-        }
-      : undefined;
+    const nextDoc = nextPage && {
+      title: nextPage.title,
+      url: getLocalizedUrl(nextPage.relativeUrl, locale),
+    };
+    const prevDoc = previousPage && {
+      title: previousPage.title,
+      url: getLocalizedUrl(previousPage.relativeUrl, locale),
+    };
 
     return {
       siteStructuredData,
@@ -82,10 +77,11 @@ export const Route = createFileRoute('/{-$locale}/_docs/doc/$')({
       locale,
       slugs,
       docData: exactMatch,
-      defaultDocData,
+      baseUpdatedAt,
       docParsed,
       codeStyleSheet,
       benchmarkComparison,
+      techLinkTargets,
       nextDoc,
       prevDoc,
       navData,
@@ -199,27 +195,30 @@ function DocumentationPage() {
     locale,
     slugs,
     docData,
-    defaultDocData,
+    baseUpdatedAt,
     docParsed,
     codeStyleSheet,
     benchmarkComparison,
+    techLinkTargets,
     nextDoc,
     prevDoc,
     navData,
   } = loaderData;
 
-  if (!docData || !defaultDocData) return null;
+  if (!docData) return null;
 
   return (
     <DocPageLayout docData={navData} activeSlugs={slugs} locale={locale}>
-      <DocumentationRender
-        header={{ ...docData, baseUpdatedAt: defaultDocData.updatedAt }}
-        key={Array.isArray(slugs) ? slugs.join('/') : (slugs ?? docData.url)}
-        codeStyleSheet={codeStyleSheet}
-        benchmarkComparison={benchmarkComparison}
-      >
-        {docParsed}
-      </DocumentationRender>
+      <TechLinkTargetsProvider value={techLinkTargets}>
+        <DocumentationRender
+          header={{ ...docData, baseUpdatedAt }}
+          key={Array.isArray(slugs) ? slugs.join('/') : (slugs ?? docData.url)}
+          codeStyleSheet={codeStyleSheet}
+          benchmarkComparison={benchmarkComparison}
+        >
+          {docParsed}
+        </DocumentationRender>
+      </TechLinkTargetsProvider>
       <DocPageNavigation nextDoc={nextDoc} prevDoc={prevDoc} />
     </DocPageLayout>
   );

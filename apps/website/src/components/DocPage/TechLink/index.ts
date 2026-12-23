@@ -1,5 +1,4 @@
 export {
-  normalizeTechLogos,
   TechGrid,
   type TechGridProps,
   TechLink,

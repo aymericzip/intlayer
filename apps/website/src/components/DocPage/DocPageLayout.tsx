@@ -1,9 +1,11 @@
 import { defaultLocale, type LocalesValues } from 'intlayer';
-import type { FC, ReactNode } from 'react';
+import { type FC, type ReactNode, useMemo } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DocBreadCrumb } from './DocBreadCrumb';
 import { DocNavList } from './DocNavList';
 import { DocPageLayoutShell } from './DocPageLayoutShell';
+import { getSpriteLogos } from './FrameworkFilter';
+import { SpriteLogosProvider } from './FrameworkFilter/SpriteLogosContext';
 import type { NavSection } from './types';
 
 type DocPageLayoutProps = {
@@ -25,26 +27,30 @@ export const DocPageLayout: FC<DocPageLayoutProps> = ({
 }) => {
   const content = useIntlayer('doc-page-layout', locale);
 
+  const spriteLogos = useMemo(() => getSpriteLogos(docData), [docData]);
+
   return (
-    <DocPageLayoutShell
-      nav={
-        <DocNavList docData={docData} activeSlugs={['doc', ...activeSlugs]} />
-      }
-      navAriaLabel={content.documentationNavigation.value}
-      breadcrumb={
-        displayBreadCrumb ? (
-          <DocBreadCrumb
-            activeSections={activeSlugs}
-            docData={docData}
-            locale={locale}
-          />
-        ) : null
-      }
-      contentAriaLabel={content.documentationContent.value}
-      asideAriaLabel={content.onThisPage.value}
-      displayAsideNavigation={displayAsideNavigation}
-    >
-      {children}
-    </DocPageLayoutShell>
+    <SpriteLogosProvider value={spriteLogos}>
+      <DocPageLayoutShell
+        nav={
+          <DocNavList docData={docData} activeSlugs={['doc', ...activeSlugs]} />
+        }
+        navAriaLabel={content.documentationNavigation.value}
+        breadcrumb={
+          displayBreadCrumb ? (
+            <DocBreadCrumb
+              activeSections={activeSlugs}
+              docData={docData}
+              locale={locale}
+            />
+          ) : null
+        }
+        contentAriaLabel={content.documentationContent.value}
+        asideAriaLabel={content.onThisPage.value}
+        displayAsideNavigation={displayAsideNavigation}
+      >
+        {children}
+      </DocPageLayoutShell>
+    </SpriteLogosProvider>
   );
 };

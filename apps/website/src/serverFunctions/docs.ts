@@ -1,12 +1,14 @@
 import { createServerFn } from '@tanstack/react-start';
 import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions';
-import { getIntlayer } from 'intlayer';
+import { getIntlayer, type LocalesValues } from 'intlayer';
 import { parseMarkdown } from 'react-intlayer/markdown';
 import {
   getPreviousNextDocMetadata,
   toNavSection,
 } from '~/components/DocPage/docData';
+import { getTechLinkTargets } from '~/components/DocPage/TechLink/techLinkTargets';
 import type { Section } from '~/components/DocPage/types';
+import { toAdjacentPage } from '~/utils/adjacentPage';
 import { getArticleBenchmarkComparison } from '~/utils/getBenchmarkComparison';
 import { urlRenamer } from '~/utils/markdown';
 
@@ -27,7 +29,13 @@ export const loadDocPage = createServerFn()
         (doc) => doc.slugs.join('/') === ['doc', ...slugs].join('/')
       ) ?? null;
 
-    if (!exactMatch) return { exactMatch: null, docsData, content: null };
+    if (!exactMatch) {
+      return {
+        exactMatch: null,
+        redirectUrl: docsData[0]?.relativeUrl,
+        content: null,
+      };
+    }
 
     const { highlightMarkdownCodeBlocks } =
       await import('~/utils/highlightMarkdown');
@@ -46,6 +54,11 @@ export const loadDocPage = createServerFn()
       locale
     );
 
+    const techLinkTargets = await getTechLinkTargets(
+      docContent,
+      locale as LocalesValues
+    );
+
     const { prevDocData, nextDocData } = getPreviousNextDocMetadata(
       exactMatch.docKey as any,
       locale
@@ -58,14 +71,16 @@ export const loadDocPage = createServerFn()
 
     return {
       exactMatch: exactMatchWithAuthor,
-      docsData,
+      redirectUrl: undefined,
       content: {
-        defaultDocData,
+        baseUpdatedAt: defaultDocData?.updatedAt,
         docParsed,
         codeStyleSheet,
         benchmarkComparison,
-        prevDocData,
-        nextDocData,
+        techLinkTargets,
+        // The neighbours are links: their title and URL are all the page reads
+        prevDoc: toAdjacentPage(prevDocData.title, prevDocData.docs),
+        nextDoc: toAdjacentPage(nextDocData.title, nextDocData.docs),
       },
     };
   });

@@ -8,11 +8,34 @@ import { type FC, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NavTitles } from '../NavTitles/NavTitles';
 
-const ChatBot = lazy(() =>
-  import('~/components/ChatBot').then((module) => ({
-    default: module.ChatBot,
-  }))
-);
+/** The aside is hidden below Tailwind's `lg`. */
+const ASIDE_BREAKPOINT = 1024;
+
+/** Resolves once the viewport is wide enough to display the aside. */
+const waitForVisibleAside = (): Promise<void> =>
+  new Promise((resolve) => {
+    if (typeof window === 'undefined') {
+      resolve();
+      return;
+    }
+
+    const mediaQuery = window.matchMedia(`(min-width: ${ASIDE_BREAKPOINT}px)`);
+
+    if (mediaQuery.matches) {
+      resolve();
+      return;
+    }
+
+    mediaQuery.addEventListener('change', () => resolve(), { once: true });
+  });
+
+/** Phones never download the chat of an aside they do not display. */
+const ChatBot = lazy(async () => {
+  await waitForVisibleAside();
+  const { ChatBot } = await import('~/components/ChatBot');
+
+  return { default: ChatBot };
+});
 
 /** Height of the chat panel until the user resizes it */
 const CHAT_INITIAL_HEIGHT = 250;
@@ -31,6 +54,7 @@ export const AsideNavigation: FC = () => {
   };
 
   const { isMobile } = useDevice();
+  const { isMobileScreen: isAsideHidden } = useDevice(ASIDE_BREAKPOINT - 1);
 
   const navigationAreaRef = useRef<HTMLDivElement>(null);
   const [activeLink, setActiveLink] = useState<HTMLElement | null>(null);
@@ -109,28 +133,30 @@ export const AsideNavigation: FC = () => {
               className="pointer-events-auto absolute inset-s-0 bottom-0 size-full bg-background"
             >
               <div className="justify-bottom size-full text-sm">
-                <Suspense
-                  fallback={
-                    <div className="flex size-full items-center justify-center p-4">
-                      <div className="size-full animate-pulse rounded-xl bg-neutral/10" />
-                    </div>
-                  }
-                >
-                  <ChatBot
-                    additionalButtons={
-                      <Button
-                        Icon={MoveDiagonal}
-                        color="text"
-                        size="icon-md"
-                        variant="outline"
-                        label={button.label.value}
-                        onClick={openModal}
-                      />
+                {!isAsideHidden && (
+                  <Suspense
+                    fallback={
+                      <div className="flex size-full items-center justify-center p-4">
+                        <div className="size-full animate-pulse rounded-xl bg-neutral/10" />
+                      </div>
                     }
-                    isLarge={false}
-                    stateReloaderTrigger={isModalOpen}
-                  />
-                </Suspense>
+                  >
+                    <ChatBot
+                      additionalButtons={
+                        <Button
+                          Icon={MoveDiagonal}
+                          color="text"
+                          size="icon-md"
+                          variant="outline"
+                          label={button.label.value}
+                          onClick={openModal}
+                        />
+                      }
+                      isLarge={false}
+                      stateReloaderTrigger={isModalOpen}
+                    />
+                  </Suspense>
+                )}
               </div>
             </HeightResizer>
           </div>

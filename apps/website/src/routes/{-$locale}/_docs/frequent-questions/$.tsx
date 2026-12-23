@@ -3,6 +3,7 @@ import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { defaultLocale, getPrefix } from 'intlayer';
 import { DocPageNavigation } from '~/components/DocPage/DocPageNavigation/DocPageNavigation';
 import { DocumentationRender } from '~/components/DocPage/DocumentationRender';
+import { TechLinkTargetsProvider } from '~/components/DocPage/TechLink/TechLinkTargetsContext';
 import { getAdjacentFaqEntries } from '~/components/FaqPage/faqData';
 import { FaqPageLayout } from '~/components/FaqPage/FaqPageLayout';
 import type { FileRouteTypes } from '~/routeTree.gen';
@@ -51,6 +52,7 @@ export const Route = createFileRoute('/{-$locale}/_docs/frequent-questions/$')({
       creativeWorkContent,
       blogParsed: content!.blogParsed,
       codeStyleSheet: content!.codeStyleSheet,
+      techLinkTargets: content!.techLinkTargets,
       frequentQuestionData: exactMatch,
       locale,
     };
@@ -140,6 +142,7 @@ function FrequentQuestionPage() {
   const {
     blogParsed,
     codeStyleSheet,
+    techLinkTargets,
     frequentQuestionData,
     frequentQuestions,
   } = Route.useLoaderData();
@@ -155,12 +158,14 @@ function FrequentQuestionPage() {
       activeTitle={frequentQuestionData.title}
       locale={Route.useLoaderData().locale}
     >
-      <DocumentationRender
-        header={frequentQuestionData}
-        codeStyleSheet={codeStyleSheet}
-      >
-        {blogParsed}
-      </DocumentationRender>
+      <TechLinkTargetsProvider value={techLinkTargets}>
+        <DocumentationRender
+          header={frequentQuestionData}
+          codeStyleSheet={codeStyleSheet}
+        >
+          {blogParsed}
+        </DocumentationRender>
+      </TechLinkTargetsProvider>
       <DocPageNavigation prevDoc={prevDoc} nextDoc={nextDoc} />
     </FaqPageLayout>
   );

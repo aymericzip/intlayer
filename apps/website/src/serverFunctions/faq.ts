@@ -1,6 +1,8 @@
 import { createServerFn } from '@tanstack/react-start';
 import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions';
+import type { LocalesValues } from 'intlayer';
 import { parseMarkdown } from 'react-intlayer/markdown';
+import { getTechLinkTargets } from '~/components/DocPage/TechLink/techLinkTargets';
 import { urlRenamer } from '~/utils/markdown';
 
 export const loadFaqPage = createServerFn()
@@ -32,6 +34,11 @@ export const loadFaqPage = createServerFn()
     // and grammars off the critical path of every question page.
     const codeStyleSheet = await highlightMarkdownCodeBlocks(blogParsed);
 
+    const techLinkTargets = await getTechLinkTargets(
+      blogContent,
+      locale as LocalesValues
+    );
+
     const exactMatchWithAuthor = {
       ...exactMatch,
       author: exactMatch.author ? getAuthor(exactMatch.author) : undefined,
@@ -40,7 +47,7 @@ export const loadFaqPage = createServerFn()
     return {
       exactMatch: exactMatchWithAuthor,
       faqsData,
-      content: { blogParsed, codeStyleSheet },
+      content: { blogParsed, codeStyleSheet, techLinkTargets },
     };
   });
 
