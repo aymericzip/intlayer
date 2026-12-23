@@ -71,6 +71,26 @@ describe('createLiveFlagSync', () => {
     expect(liveFlagSync.getValues()).toEqual({ beta: true, layout: 'grid' });
   });
 
+  it('applies the CMS flags changed or deleted while disconnected', async () => {
+    getFlags.mockResolvedValueOnce({
+      data: [
+        { key: 'layout', value: 'list' },
+        { key: 'content.hero', kind: 'content', value: 'a' },
+      ],
+    });
+    const liveFlagSync = createLiveFlagSync(getConfiguration(), vi.fn());
+    await liveFlagSync.start({ pullFromBackend: true });
+
+    getFlags.mockResolvedValueOnce({ data: [{ key: 'beta', value: true }] });
+    await liveFlagSync.resync();
+
+    getFlags.mockRejectedValueOnce(new Error('offline'));
+    await liveFlagSync.resync();
+    liveFlagSync.stop();
+
+    expect(liveFlagSync.getValues()).toEqual({ beta: true, layout: 'list' });
+  });
+
   it('applies a CMS change over the file values', async () => {
     await mkdir(join(baseDir, '.intlayer', 'flag'), { recursive: true });
     await writeFile(valuesFilePath(), JSON.stringify({ beta: false }));

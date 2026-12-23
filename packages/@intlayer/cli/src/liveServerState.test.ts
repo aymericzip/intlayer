@@ -128,6 +128,24 @@ describe('createLiveServerState', () => {
     });
   });
 
+  it('drops the CMS dictionaries missing from a new synchronisation', () => {
+    const liveServerState = createLiveServerState(configuration);
+    const remoteHome = {
+      ...storedRemoteHome,
+      content: { title: 'Title from Studio' },
+    };
+
+    liveServerState.replaceRemoteDictionaries([remoteHome]);
+    expect(liveServerState.getDictionary('home')).toMatchObject({
+      content: { translation: { en: { title: 'Title from Studio' } } },
+    });
+
+    liveServerState.replaceRemoteDictionaries([]);
+    expect(liveServerState.getDictionary('home')).toMatchObject({
+      content: { translation: { en: { title: 'Local title' } } },
+    });
+  });
+
   it('changes the tag only when the state does', () => {
     const liveServerState = createLiveServerState(configuration);
     const listener = vi.fn();

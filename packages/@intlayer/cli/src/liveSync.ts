@@ -207,29 +207,48 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   await liveFlagSync.start({ pullFromBackend: canReachCMS });
 
   if (canReachCMS) {
-    // Studio changes made between the build and now
-    const remoteDictionaries = await loadRemoteDictionaries(
-      configuration,
-      undefined,
-      {
-        onError: (error) =>
-          appLogger(
-            `Failed to fetch the dictionaries of Studio, serving the build: ${error.message}`,
-            { level: 'warn' }
-          ),
+    /** Applies the Studio changes made since the build, or while offline. */
+    const syncDictionaries = async () => {
+      let hasFailed = false;
+
+      const remoteDictionaries = await loadRemoteDictionaries(
+        configuration,
+        undefined,
+        {
+          onError: (error) => {
+            hasFailed = true;
+            appLogger(
+              `Failed to fetch the dictionaries of Studio, keeping the current ones: ${error.message}`,
+              { level: 'warn' }
+            );
+          },
+        }
+      );
+
+      if (!hasFailed) {
+        liveServerState.replaceRemoteDictionaries(remoteDictionaries);
       }
-    );
+    };
 
-    if (remoteDictionaries.length > 0) {
-      liveServerState.applyRemoteDictionaries(remoteDictionaries);
-    }
+    await syncDictionaries();
 
+    // Awaited by the changes received meanwhile: they are the most recent
+    let resync: Promise<unknown> = Promise.resolve();
     eventListener = new IntlayerEventListener(configuration);
 
-    eventListener.onConnectionOpen = () =>
+    eventListener.onConnectionOpen = () => {
       appLogger(
         `Live sync connection ${colorize('established', ANSIColors.GREEN)}`
       );
+
+      // Changes made while disconnected were not received
+      resync = Promise.all([syncDictionaries(), liveFlagSync.resync()]).catch(
+        (error) =>
+          appLogger(`Failed to sync with Studio: ${String(error)}`, {
+            level: 'warn',
+          })
+      );
+    };
 
     eventListener.onConnectionError = (error) => {
       const message = (error as { message?: string }).message;
@@ -237,28 +256,27 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       appLogger(`Live sync connection error: ${message ?? 'Unknown error'}`, {
         level: 'warn',
       });
-
-      // A server restart: the listener reconnects by itself
-      if (message?.includes('terminated') || message?.includes('closed')) {
-        appLogger(
-          'Server connection was terminated, automatic reconnection will be attempted...'
-        );
-      }
     };
 
-    const applyDictionary = (dictionary: DictionaryAPI) => {
+    const applyDictionary = async (dictionary: DictionaryAPI) => {
+      await resync;
       appLogger(`Dictionary ${dictionary.key} changed in Studio`);
       liveServerState.applyRemoteDictionaries([dictionary]);
     };
 
     eventListener.onDictionaryAdded = applyDictionary;
     eventListener.onDictionaryChange = applyDictionary;
-    eventListener.onDictionaryDeleted = (dictionary) => {
+    eventListener.onDictionaryDeleted = async (dictionary) => {
+      await resync;
       appLogger(`Dictionary ${dictionary.key} deleted from Studio`);
       liveServerState.removeRemoteDictionary(dictionary);
     };
-    eventListener.onFlagChange = (flag) => liveFlagSync.applyFlagChange(flag);
-    eventListener.onFlagDeleted = (flag) => {
+    eventListener.onFlagChange = async (flag) => {
+      await resync;
+      await liveFlagSync.applyFlagChange(flag);
+    };
+    eventListener.onFlagDeleted = async (flag) => {
+      await resync;
       appLogger(
         `Feature flag ${colorizeKey(flag.key)} deleted from Studio: its current value stays`
       );

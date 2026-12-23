@@ -38,6 +38,13 @@ export type LiveServerState = {
   applyRemoteDictionaries: (
     dictionaries: (DictionaryAPI | Dictionary)[]
   ) => void;
+  /**
+   * Applies every dictionary of the CMS: those received before and missing now
+   * were deleted.
+   */
+  replaceRemoteDictionaries: (
+    dictionaries: (DictionaryAPI | Dictionary)[]
+  ) => void;
   /** Applies a dictionary deleted in the CMS. */
   removeRemoteDictionary: (dictionary: DictionaryAPI | Dictionary) => void;
   /** Sets the feature flag values. */
@@ -191,6 +198,20 @@ export const createLiveServerState = (
 
     applyRemoteDictionaries: (dictionaries) => {
       remergeKeys(groupByKey(dictionaries));
+      refreshState();
+    },
+
+    replaceRemoteDictionaries: (dictionaries) => {
+      // Kept as absences: the stored copies must not come back
+      for (const remoteByLocalId of remoteDictionaries.values()) {
+        for (const localId of remoteByLocalId.keys()) {
+          remoteByLocalId.set(localId, null);
+        }
+      }
+
+      remergeKeys(
+        new Set([...remoteDictionaries.keys(), ...groupByKey(dictionaries)])
+      );
       refreshState();
     },
 

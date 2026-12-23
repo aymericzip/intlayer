@@ -25,6 +25,8 @@ export type LiveFlagSync = {
    * follows the edits of `flags.json` by hand.
    */
   start: (options: { pullFromBackend: boolean }) => Promise<void>;
+  /** Applies the flags of Studio again, after a lost connection. */
+  resync: () => Promise<void>;
   /** Applies a value, rules or content changed in Studio. */
   applyFlagChange: (flag: FlagAPI) => Promise<void>;
   /**
@@ -150,32 +152,55 @@ export const createLiveFlagSync = (
     }
   };
 
+  /** Records the flags of Studio, forgetting those it no longer has. */
+  const pullFlags = async () => {
+    try {
+      const result = await getIntlayerAPIProxy(
+        undefined,
+        configuration
+      ).flag.getFlags();
+      const flags = result.data ?? [];
+      const remoteKeys = new Set(flags.map(({ key }) => key));
+
+      for (const key of contentFlagValues.keys()) {
+        if (!remoteKeys.has(key)) contentFlagValues.delete(key);
+      }
+
+      const keptDefinitions = Object.entries(cmsDefinitions).filter(([key]) =>
+        remoteKeys.has(key)
+      );
+
+      if (keptDefinitions.length < Object.keys(cmsDefinitions).length) {
+        cmsDefinitions = Object.fromEntries(keptDefinitions);
+        onDefinitionsChange(cmsDefinitions);
+      }
+
+      for (const flag of flags) {
+        setCMSValue(flag);
+        setDefinition(flag);
+      }
+    } catch (error) {
+      appLogger(
+        `Failed to fetch the feature flags of Studio, keeping the current ones: ${String(error)}`,
+        { level: 'warn' }
+      );
+    }
+  };
+
   return {
     start: async ({ pullFromBackend }) => {
-      if (pullFromBackend) {
-        try {
-          const result = await getIntlayerAPIProxy(
-            undefined,
-            configuration
-          ).flag.getFlags();
-
-          for (const flag of result.data ?? []) {
-            setCMSValue(flag);
-            setDefinition(flag);
-          }
-        } catch (error) {
-          appLogger(
-            `Failed to fetch the feature flags of Studio, serving ${basename(getFlagValuesPath(configuration))}: ${String(error)}`,
-            { level: 'warn' }
-          );
-        }
-      }
+      if (pullFromBackend) await pullFlags();
 
       if (!hasFlags && contentFlagValues.size === 0) return;
 
       await resolveValues();
 
       if (hasFlags) watchValuesFile();
+    },
+
+    resync: async () => {
+      await pullFlags();
+      await resolveValues();
     },
 
     applyFlagChange: async (flag) => {

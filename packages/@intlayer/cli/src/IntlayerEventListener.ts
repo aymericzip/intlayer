@@ -3,7 +3,20 @@ import { getIntlayerAPIProxy } from '@intlayer/api';
 import { auth, studio, log } from '@intlayer/config/built';
 import { getAppLogger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { EventSource } from 'eventsource';
+import { type ErrorEvent, EventSource } from 'eventsource';
+
+/** Longest delay between two connection attempts. */
+const MAX_RECONNECT_DELAY_MS = 30_000;
+
+/** HTTP errors that a later attempt can solve. */
+const RETRYABLE_CLIENT_ERRORS = new Set([401, 408, 429]);
+
+/** True when Studio refuses the connection for good (wrong URL, no access). */
+const isConnectionRefused = (statusCode: number | undefined): boolean =>
+  statusCode !== undefined &&
+  statusCode >= 400 &&
+  statusCode < 500 &&
+  !RETRYABLE_CLIENT_ERRORS.has(statusCode);
 
 export type IntlayerMessageEvent = MessageEvent;
 
@@ -36,8 +49,7 @@ export class IntlayerEventListener {
 
   private eventSource: EventSource | null = null;
   private reconnectAttempts = 0;
-  private maxReconnectAttempts = 5;
-  private reconnectDelay = 1000; // Start with 1 second
+  private readonly reconnectDelay = 1000; // Start with 1 second
   private isManuallyDisconnected = false;
   private reconnectTimeout: NodeJS.Timeout | null = null;
 
@@ -115,6 +127,9 @@ export class IntlayerEventListener {
 
       const API_ROUTE = `${backendURL}/api/event-listener`;
 
+      // Stopped while the token was requested
+      if (this.isManuallyDisconnected) return;
+
       // Close existing connection if any
       if (this.eventSource) {
         this.eventSource.close();
@@ -133,7 +148,6 @@ export class IntlayerEventListener {
 
       this.eventSource.onopen = () => {
         this.reconnectAttempts = 0;
-        this.reconnectDelay = 1000; // Reset delay
         this.onConnectionOpen?.();
       };
 
@@ -165,37 +179,28 @@ export class IntlayerEventListener {
   }
 
   /**
-   * Schedules a reconnection attempt with exponential backoff.
+   * Schedules a reconnection attempt with exponential backoff. Never gives up:
+   * `intlayer live` runs as long as the application it serves.
    */
   private scheduleReconnect(): void {
-    if (
-      this.isManuallyDisconnected ||
-      this.reconnectAttempts >= this.maxReconnectAttempts
-    ) {
-      if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-        this.appLogger(
-          [
-            `Max reconnection attempts (${this.maxReconnectAttempts}) reached. Giving up.`,
-          ],
-          {
-            level: 'error',
-          }
-        );
-      }
-      return;
-    }
+    if (this.isManuallyDisconnected) return;
 
-    this.reconnectAttempts++;
-    const delay = this.reconnectDelay * 2 ** (this.reconnectAttempts - 1); // Exponential backoff
+    if (this.reconnectTimeout) clearTimeout(this.reconnectTimeout);
 
-    this.appLogger(
-      `Scheduling reconnection attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts} in ${delay}ms`
+    const delay = Math.min(
+      this.reconnectDelay * 2 ** this.reconnectAttempts,
+      MAX_RECONNECT_DELAY_MS
     );
 
-    this.reconnectTimeout = setTimeout(async () => {
-      if (!this.isManuallyDisconnected) {
-        await this.connect();
-      }
+    this.reconnectAttempts++;
+
+    this.appLogger(
+      `Scheduling reconnection attempt ${this.reconnectAttempts} in ${delay}ms`
+    );
+
+    this.reconnectTimeout = setTimeout(() => {
+      this.reconnectTimeout = null;
+      void this.connect();
     }, delay);
   }
 
@@ -257,46 +262,31 @@ export class IntlayerEventListener {
   }
 
   /**
-   * Handles any SSE errors and attempts reconnection if appropriate.
+   * Reconnects after an error, unless Studio refuses the connection.
    */
-  private handleError(event: Event): void {
-    const errorEvent = event as any;
+  private handleError(event: ErrorEvent): void {
+    // Reported by the callback, or here without one
+    if (!this.onConnectionError) {
+      this.appLogger(
+        `EventSource error: ${event.message ?? 'connection closed'}`,
+        { level: 'error' }
+      );
+    }
 
-    // Log detailed error information
-    this.appLogger(
-      [
-        'EventSource error:',
-        {
-          type: errorEvent.type,
-          message: errorEvent.message,
-          code: errorEvent.code,
-          readyState: this.eventSource?.readyState,
-          url: this.eventSource?.url,
-        },
-      ],
-      {
-        level: 'error',
-      }
-    );
-
-    // Notify error callback
     this.onConnectionError?.(event);
 
-    // Check if this is a connection close error
-    const isConnectionClosed =
-      errorEvent.type === 'error' &&
-      (errorEvent.message?.includes('terminated') ||
-        errorEvent.message?.includes('closed') ||
-        this.eventSource?.readyState === EventSource.CLOSED);
-
-    if (isConnectionClosed && !this.isManuallyDisconnected) {
+    if (isConnectionRefused(event.code)) {
       this.appLogger(
-        'Connection was terminated by server, attempting to reconnect...'
+        `Studio refused the connection (${event.code}): check the URL and the access key`,
+        { level: 'error' }
       );
-      this.scheduleReconnect();
-    } else {
-      // For other types of errors, close the connection
       this.cleanup();
+      return;
     }
+
+    // The EventSource would retry by itself with the same, maybe expired, token
+    this.eventSource?.close();
+    this.eventSource = null;
+    this.scheduleReconnect();
   }
 }
