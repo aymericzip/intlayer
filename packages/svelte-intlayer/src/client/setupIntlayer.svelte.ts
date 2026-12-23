@@ -44,7 +44,6 @@ export const setupIntlayer = (
   const startLocale = initialLocale ?? getLocaleInStorage();
 
   setIntlayerIdentifier();
-  useEditor();
   useAnalytics();
 
   // Create Reactive State (Svelte 5)
@@ -71,11 +70,15 @@ export const setupIntlayer = (
     },
     setVariant: (newVariant: ProviderVariant | undefined) => {
       variant = newVariant;
+      // The content stores follow intlayerStore, not the rune
+      intlayerStore.setLocale(contextValue.locale);
     },
   };
 
   // Set the Context
   setIntlayerContext(contextValue);
+
+  useEditor(contextValue.setLocale);
 
   // Return the state if you need it immediately in the layout
   return contextValue;

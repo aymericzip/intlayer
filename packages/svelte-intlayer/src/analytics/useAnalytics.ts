@@ -33,16 +33,18 @@ export const useAnalytics = () => {
         initialized = true;
 
         // Svelte stores call the subscriber with the current value on
-        // subscription — that first call seeds the locale; later calls are
-        // locale switches, which are a real signal worth a page view.
-        let isInitialStoreValue = true;
+        // subscription — that first call seeds the locale. The store also
+        // notifies without a locale switch: only a switch is a page view.
+        let viewedLocale: string | undefined;
         unsubscribeLocale = intlayerStore.subscribe(({ locale }) => {
-          if (!locale) return;
+          if (!locale || locale === viewedLocale) return;
+
+          const isInitialLocale = viewedLocale === undefined;
+          viewedLocale = locale;
           client.setLocale(locale);
-          if (isInitialStoreValue) {
-            isInitialStoreValue = false;
-            return;
-          }
+
+          if (isInitialLocale) return;
+
           client.trackPageView({ reason: 'locale_change' });
         });
 

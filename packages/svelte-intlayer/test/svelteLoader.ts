@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { plugin } from 'bun';
-import { compile } from 'svelte/compiler';
+import { plugin, Transpiler } from 'bun';
+import { compile, compileModule } from 'svelte/compiler';
 
 /** Where the compiled components run: `svelte/server` or the DOM (jsdom). */
 type SvelteTarget = 'client' | 'server';
@@ -47,6 +47,17 @@ export const registerSvelteLoader = (target: SvelteTarget): void => {
       build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => {
         const source = await readFile(path, 'utf8');
         const { js } = compile(source, { filename: path, generate: target });
+
+        return { contents: js.code, loader: 'js' };
+      });
+
+      // Modules using runes
+      build.onLoad({ filter: /\.svelte\.ts$/ }, async ({ path }) => {
+        const source = await readFile(path, 'utf8');
+        const { js } = compileModule(
+          new Transpiler({ loader: 'ts' }).transformSync(source),
+          { filename: path, generate: target }
+        );
 
         return { contents: js.code, loader: 'js' };
       });
