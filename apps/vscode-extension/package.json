@@ -530,7 +530,7 @@
         "intlayer.upgradeHints.enabled": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Show `upgrade → ^x.y.z` at the end of the Intlayer dependencies of `package.json` files that are older than their latest npm version. Clicking it rewrites the version range."
+          "markdownDescription": "Show `upgrade → ^x.y.z` at the end of the Intlayer dependencies of `package.json` files that are older than their latest npm version, and `deprecated → remove` on the packages Intlayer no longer publishes. Clicking a hint upgrades the outdated packages and removes the deprecated ones."
         }
       }
     }

@@ -4,8 +4,11 @@ import {
   detectPackageManager,
   fetchLatestPackageVersion,
   findLockFileDir,
+  getIntlayerDependencyRemovals,
   getIntlayerDependencyUpgrades,
+  type IntlayerDependencyRemoval,
   type IntlayerDependencyUpgrade,
+  isDeprecatedIntlayerPackage,
   listIntlayerDependencies,
   type PackageJsonIntlayerDependencies,
   runPackageInstall,
@@ -27,12 +30,15 @@ export type UpgradeIntlayerPackagesResult = {
   packageJsonDependencies: PackageJsonIntlayerDependencies[];
   /** Upgrades written (or that would be written, in dry-run mode). */
   upgrades: IntlayerDependencyUpgrade[];
+  /** Deprecated packages removed (or that would be, in dry-run mode). */
+  removals: IntlayerDependencyRemoval[];
 };
 
 /**
  * Lists the Intlayer packages of every `package.json` of the project
  * (monorepo workspaces included), rewrites their ranges to the version of the
- * given dist-tag, then runs a single install from the root.
+ * given dist-tag, removes the deprecated packages, then runs a single install
+ * from the root.
  */
 export const upgradeIntlayerPackages = async (
   rootDir: string,
@@ -45,8 +51,10 @@ export const upgradeIntlayerPackages = async (
     logger(`${x} No Intlayer package found in the project.`, {
       level: 'warn',
     });
-    return { packageJsonDependencies, upgrades: [] };
+    return { packageJsonDependencies, upgrades: [], removals: [] };
   }
+
+  const removals = getIntlayerDependencyRemovals(packageJsonDependencies);
 
   const packageNames = [
     ...new Set(
@@ -54,7 +62,7 @@ export const upgradeIntlayerPackages = async (
         dependencies.map(({ packageName }) => packageName)
       )
     ),
-  ];
+  ].filter((packageName) => !isDeprecatedIntlayerPackage(packageName));
 
   const targetVersions = new Map(
     await Promise.all(
@@ -70,7 +78,8 @@ export const upgradeIntlayerPackages = async (
 
   const upgrades = getIntlayerDependencyUpgrades(
     packageJsonDependencies,
-    targetVersions
+    targetVersions,
+    distTag
   );
 
   logger(colorize('Intlayer packages:', ANSIColors.CYAN));
@@ -79,6 +88,13 @@ export const upgradeIntlayerPackages = async (
     logger(`  ${colorizePath(packageJsonPath)}`);
 
     for (const { packageName, currentRange } of dependencies) {
+      if (isDeprecatedIntlayerPackage(packageName)) {
+        logger(
+          `    ${colorize(packageName, ANSIColors.MAGENTA)} ${currentRange} → ${colorize('removed (deprecated)', ANSIColors.YELLOW)}`
+        );
+        continue;
+      }
+
       const upgrade = upgrades.find(
         (candidate) =>
           candidate.packageJsonPath === packageJsonPath &&
@@ -97,13 +113,27 @@ export const upgradeIntlayerPackages = async (
     }
   }
 
-  const dependencyLabel = upgrades.length > 1 ? 'dependencies' : 'dependency';
+  const formatDependencyCount = (count: number, qualifier = ''): string =>
+    `${count} ${qualifier}Intlayer ${count > 1 ? 'dependencies' : 'dependency'}`;
 
-  if (upgrades.length === 0) {
+  if (upgrades.length === 0 && removals.length === 0) {
     logger(`${v} Intlayer dependencies are up to date`);
   } else if (options?.dryRun) {
+    const pendingChanges = [
+      ...(upgrades.length > 0
+        ? [
+            `${formatDependencyCount(upgrades.length)} can be upgraded to ${distTag}`,
+          ]
+        : []),
+      ...(removals.length > 0
+        ? [
+            `${formatDependencyCount(removals.length, 'deprecated ')} can be removed`,
+          ]
+        : []),
+    ];
+
     logger(
-      `${upgrades.length} Intlayer ${dependencyLabel} can be upgraded to ${distTag}. Run without ${colorize('--dry-run', ANSIColors.MAGENTA)} to apply.`
+      `${pendingChanges.join(', ')}. Run without ${colorize('--dry-run', ANSIColors.MAGENTA)} to apply.`
     );
   } else {
     // Install from the workspace root (nearest lock file), with the package
@@ -112,12 +142,20 @@ export const upgradeIntlayerPackages = async (
     const packageManager = detectPackageManager(installDir);
 
     try {
-      await writeIntlayerDependencyUpgrades(rootDir, upgrades);
+      await writeIntlayerDependencyUpgrades(rootDir, upgrades, removals);
       logger(colorize(`Running ${packageManager} install...`, ANSIColors.CYAN));
       runPackageInstall(installDir, packageManager);
-      logger(
-        `${v} Upgraded ${upgrades.length} Intlayer ${dependencyLabel} to ${distTag}`
-      );
+
+      if (upgrades.length > 0) {
+        logger(
+          `${v} Upgraded ${formatDependencyCount(upgrades.length)} to ${distTag}`
+        );
+      }
+      if (removals.length > 0) {
+        logger(
+          `${v} Removed ${formatDependencyCount(removals.length, 'deprecated ')}`
+        );
+      }
     } catch {
       logger(
         `${x} Failed to upgrade the Intlayer packages. Run ${colorize(`${packageManager} install`, ANSIColors.MAGENTA)} manually.`,
@@ -126,5 +164,5 @@ export const upgradeIntlayerPackages = async (
     }
   }
 
-  return { packageJsonDependencies, upgrades };
+  return { packageJsonDependencies, upgrades, removals };
 };

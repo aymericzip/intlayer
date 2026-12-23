@@ -62,6 +62,9 @@ describe('intlayerDependencies', () => {
             react: '^19.0.0',
             '@intlayer/core': 'workspace:*',
             'vite-intlayer': 'catalog:',
+            'lit-intlayer': 'user/lit-intlayer',
+            'vue-intlayer': '*',
+            'react-intlayer': 'latest',
           },
           devDependencies: { '@intlayer/sync-json-plugin': '^9.0.0' },
         })
@@ -82,6 +85,11 @@ describe('intlayerDependencies', () => {
           currentRange: '9.0.0',
         },
         {
+          packageName: 'react-intlayer',
+          dependencyField: 'dependencies',
+          currentRange: 'latest',
+        },
+        {
           packageName: '@intlayer/sync-json-plugin',
           dependencyField: 'devDependencies',
           currentRange: '^9.0.0',
@@ -95,6 +103,11 @@ describe('intlayerDependencies', () => {
       expect(toRange('^9.0.0', '9.5.7')).toBe('^9.5.7');
       expect(toRange('~9.0.0', '9.5.7')).toBe('~9.5.7');
       expect(toRange('9.0.0', '9.5.7')).toBe('9.5.7');
+    });
+
+    it('replaces a dist-tag with the target one', () => {
+      expect(toRange('latest', '10.0.0-canary.0', 'canary')).toBe('canary');
+      expect(toRange('canary', '10.0.0')).toBe('latest');
     });
   });
 
@@ -139,6 +152,35 @@ describe('intlayerDependencies', () => {
           nextRange: '^9.5.7',
         },
       ]);
+    });
+  });
+
+  describe('getIntlayerDependencyUpgrades with pre-releases', () => {
+    const getNextRange = (currentRange: string, version: string) =>
+      getIntlayerDependencyUpgrades(
+        [
+          {
+            packageJsonPath: 'package.json',
+            dependencies: [
+              {
+                packageName: 'intlayer',
+                dependencyField: 'dependencies',
+                currentRange,
+              },
+            ],
+          },
+        ],
+        new Map([['intlayer', version]])
+      )[0]?.nextRange;
+
+    it('upgrades a pre-release to the next one and to the release', () => {
+      expect(getNextRange('10.0.0-canary.0', '10.0.0-canary.1')).toBe(
+        '10.0.0-canary.1'
+      );
+      expect(getNextRange('10.0.0-canary.0', '10.0.0')).toBe('10.0.0');
+      expect(getNextRange('10.0.0-canary.1', '10.0.0-canary.1')).toBe(
+        undefined
+      );
     });
   });
 

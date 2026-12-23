@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 5
 title: CLI - Upgrade Intlayer packages
 description: Learn how to use the Intlayer CLI upgrade command to upgrade every Intlayer package of your project or monorepo, and migrate its configuration and content files.
@@ -17,6 +17,9 @@ slugs:
   - cli
   - upgrade
 history:
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "Remove the deprecated Intlayer packages"
   - version: 10.0.0
     date: 2026-12-22
     changes: "Convert the content declaration files to the `$` syntax"
@@ -66,7 +69,7 @@ The `upgrade` command lists the Intlayer packages declared in every `package.jso
 
 1. **Lists the Intlayer packages** - Scans every `package.json` of the project (skipping `node_modules` and build outputs) for `intlayer`, `@intlayer/*`, `*-intlayer` and `intlayer-*` dependencies and dev dependencies.
 2. **Fetches the target version** - Reads the version of the selected dist-tag (`latest` by default) of each package from the npm registry.
-3. **Rewrites the ranges** - Updates each outdated range in place, keeping its operator (`^`, `~` or none) and the file indentation.
+3. **Rewrites the ranges** - Updates each outdated range in place, keeping its operator (`^`, `~` or none) and the file indentation. Packages that are no longer part of Intlayer, such as `@intlayer/dictionaries-entry`, `@intlayer/chokidar` or `intlayer-cli`, are removed from `package.json`: `intlayer` already ships what they provided.
 4. **Installs once** - Runs a single install from the workspace root (the nearest directory with a lock file), using the package manager that owns the lock file:
 
 | Lock file                      | Command        |
@@ -140,5 +143,6 @@ Running bun install...
 ## Notes:
 
 - Run the command from the root of your repository to upgrade every workspace. Run it from a workspace to upgrade that workspace only.
+- If your own code imports a deprecated package directly, update that import: the package is removed without checking your source files.
 - Packages whose version cannot be fetched (offline, private or unpublished package) are listed and left unchanged.
 - If the install fails, the upgraded ranges are kept in `package.json`. Run your package manager's install command manually.

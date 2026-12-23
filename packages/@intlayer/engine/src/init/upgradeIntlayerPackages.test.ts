@@ -113,6 +113,57 @@ describe('upgradeIntlayerPackages', () => {
     ]);
   });
 
+  it('moves packages declared with a dist-tag to the requested one', async () => {
+    await writePackageJson('.', {
+      name: 'root',
+      dependencies: { intlayer: 'latest' },
+    });
+
+    await upgradeIntlayerPackages(rootDir, { distTag: 'canary' });
+
+    expect((await readPackageJson('.')).dependencies.intlayer).toBe('canary');
+    expect(runPackageInstallMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('removes the deprecated packages without asking the registry', async () => {
+    await writePackageJson('.', {
+      name: 'root',
+      dependencies: {
+        intlayer: '^9.5.7',
+        '@intlayer/dictionaries-entry': '^9.5.7',
+      },
+      devDependencies: { 'intlayer-cli': 'latest', typescript: '^5.0.0' },
+    });
+
+    const { upgrades, removals } = await upgradeIntlayerPackages(rootDir);
+
+    expect(upgrades).toEqual([]);
+    expect(removals.map(({ packageName }) => packageName)).toEqual([
+      '@intlayer/dictionaries-entry',
+      'intlayer-cli',
+    ]);
+    expect(await readPackageJson('.')).toEqual({
+      name: 'root',
+      dependencies: { intlayer: '^9.5.7' },
+      devDependencies: { typescript: '^5.0.0' },
+    });
+    expect(requestedUrls.join()).not.toContain('-entry');
+    expect(runPackageInstallMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the deprecated packages in dry-run mode', async () => {
+    const dependencies = { '@intlayer/dictionaries-entry': '^9.5.7' };
+    await writePackageJson('.', { name: 'root', dependencies });
+
+    const { removals } = await upgradeIntlayerPackages(rootDir, {
+      dryRun: true,
+    });
+
+    expect(removals).toHaveLength(1);
+    expect((await readPackageJson('.')).dependencies).toEqual(dependencies);
+    expect(runPackageInstallMock).not.toHaveBeenCalled();
+  });
+
   it('does nothing when the project has no Intlayer package', async () => {
     await rm(join(rootDir, 'apps'), { recursive: true, force: true });
     await writePackageJson('.', { name: 'root' });

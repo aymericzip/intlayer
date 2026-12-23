@@ -29,6 +29,7 @@ export {
   fetchLatestPackageVersion,
   getIntlayerDependencies,
   type IntlayerDependency,
+  isDeprecatedIntlayerPackage,
   toRange,
 } from './init/utils/intlayerDependencies';
 export { NEXT_INTLAYER_BABEL_CONFIG_CONTENT } from './init/utils/nextCompilerBabel';

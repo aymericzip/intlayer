@@ -21,8 +21,8 @@ export type UpgradeOptions = UpgradeIntlayerPackagesOptions & {
 /**
  * Upgrades every Intlayer package of the project (framework integrations,
  * `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`,
- * `@intlayer/mcp`…) to the given dist-tag, then brings the tooling around
- * them up to date: configuration files migrated to the current keys and
+ * `@intlayer/mcp`…) to the given dist-tag, removes the deprecated ones, then
+ * brings the tooling around them up to date: configuration files migrated to the current keys and
  * content files to the `$` content syntax (every workspace of a monorepo
  * included), lint / Prettier plugins installed and registered when the project lints or formats,
  * and MCP entries pointed at the same dist-tag.

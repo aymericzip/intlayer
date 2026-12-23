@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'bun:test';
-import { findOutdatedIntlayerDependencies } from './intlayerDependencyUpgrades';
+import {
+  findDeprecatedIntlayerDependencies,
+  findOutdatedIntlayerDependencies,
+  upgradeIntlayerDependenciesText,
+} from './intlayerDependencyUpgrades';
 
 const packageJsonText = JSON.stringify(
   {
@@ -95,5 +99,60 @@ describe('findOutdatedIntlayerDependencies', () => {
     expect(
       findOutdatedIntlayerDependencies('{ "dependencies": {', latestVersions)
     ).toEqual([]);
+  });
+});
+
+describe('deprecated packages', () => {
+  const createPackageJsonText = (
+    dependencies: Record<string, string>,
+    devDependencies: Record<string, string> = {}
+  ): string => JSON.stringify({ dependencies, devDependencies }, null, 2);
+
+  it('lists them apart from the outdated ones', () => {
+    const text = createPackageJsonText({
+      '@intlayer/dictionaries-entry': '^9.0.0',
+    });
+
+    expect(
+      findDeprecatedIntlayerDependencies(text).map(
+        ({ packageName }) => packageName
+      )
+    ).toEqual(['@intlayer/dictionaries-entry']);
+    expect(
+      findOutdatedIntlayerDependencies(
+        text,
+        new Map([['@intlayer/dictionaries-entry', '9.13.0']])
+      )
+    ).toEqual([]);
+  });
+
+  it('removes them wherever they are declared and upgrades the others', () => {
+    const text = createPackageJsonText(
+      {
+        '@intlayer/chokidar': '^8.0.0',
+        intlayer: '^9.0.0',
+        '@intlayer/dictionaries-entry': '^9.0.0',
+        'intlayer-cli': '^9.0.0',
+      },
+      { '@intlayer/editor-react': '^9.0.0', '@intlayer/swc': '9.0.0' }
+    );
+
+    expect(upgradeIntlayerDependenciesText(text, latestVersions)).toBe(
+      createPackageJsonText(
+        { intlayer: '^9.8.3' },
+        { '@intlayer/swc': '9.8.3' }
+      )
+    );
+  });
+
+  it('keeps a valid package.json when only deprecated packages remain', () => {
+    const text = createPackageJsonText({
+      '@intlayer/dictionaries-entry': '^9.0.0',
+      'intlayer-cli': '^9.0.0',
+    });
+
+    expect(
+      JSON.parse(upgradeIntlayerDependenciesText(text, latestVersions))
+    ).toEqual({ dependencies: {}, devDependencies: {} });
   });
 });

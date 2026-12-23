@@ -2,10 +2,34 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import fg from 'fast-glob';
-import { isIntlayerPackageName, normalizeVersion } from './packageManager';
+import { isIntlayerPackageName } from './packageManager';
 
 /** Dependency fields of a `package.json` scanned for Intlayer packages. */
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies'] as const;
+
+/**
+ * Published packages removed from Intlayer: they have no version matching the
+ * current packages, and their code now ships with `intlayer` (`@intlayer/cli`,
+ * `@intlayer/engine`, `@intlayer/entry`…). Upgrading a project removes them.
+ */
+const DEPRECATED_INTLAYER_PACKAGES: ReadonlySet<string> = new Set([
+  '@intlayer/chokidar',
+  '@intlayer/db-functions-entry',
+  '@intlayer/dictionaries-entry',
+  '@intlayer/dynamic-dictionaries-entry',
+  '@intlayer/editor-react',
+  '@intlayer/fetch-dictionaries-entry',
+  '@intlayer/mask-dictionaries-entry',
+  '@intlayer/remote-dictionaries-entry',
+  '@intlayer/svelte-transformer',
+  '@intlayer/unmerged-dictionaries-entry',
+  '@intlayer/vue-transformer',
+  'intlayer-cli',
+]);
+
+/** Whether a package was removed from Intlayer and must be uninstalled. */
+export const isDeprecatedIntlayerPackage = (packageName: string): boolean =>
+  DEPRECATED_INTLAYER_PACKAGES.has(packageName);
 
 type DependencyField = (typeof DEPENDENCY_FIELDS)[number];
 
@@ -33,12 +57,21 @@ export type IntlayerDependencyUpgrade = IntlayerDependency & {
   nextRange: string;
 };
 
+/** A deprecated dependency to remove from its `package.json`. */
+export type IntlayerDependencyRemoval = IntlayerDependency & {
+  packageJsonPath: string;
+};
+
+/** Whether a range is an npm dist-tag (`latest`, `canary`). */
+const isDistTag = (range: string): boolean =>
+  /^(?!v?\d|x$)[a-z][\w.-]*$/i.test(range.trim());
+
 /**
  * Ranges that do not point to the registry (monorepo workspaces, local links,
  * aliases, catalogs, git…). They are managed by the user and never rewritten.
  */
 const isRegistryRange = (range: string): boolean =>
-  /^[\^~]?\d/.test(range.trim());
+  /^[\^~]?\d/.test(range.trim()) || isDistTag(range);
 
 /**
  * Lists every `package.json` of the project (root first), skipping
@@ -134,12 +167,20 @@ export const fetchLatestPackageVersion = async (
 
 /**
  * Keeps the range operator (`^`, `~` or none) of `currentRange` and points it
- * to `version`.
+ * to `version`. A dist-tag is replaced with the target dist-tag, so that the
+ * project keeps following a tag.
  *
  * @example toRange('^9.0.0', '9.5.7') // '^9.5.7'
+ * @example toRange('latest', '10.0.0-canary.0', 'canary') // 'canary'
  */
-export const toRange = (currentRange: string, version: string): string =>
-  `${currentRange.trim().match(/^[\^~]/)?.[0] ?? ''}${version}`;
+export const toRange = (
+  currentRange: string,
+  version: string,
+  distTag = 'latest'
+): string =>
+  isDistTag(currentRange)
+    ? distTag
+    : `${currentRange.trim().match(/^[\^~]/)?.[0] ?? ''}${version}`;
 
 /**
  * Computes the upgrades bringing every listed dependency to its latest version.
@@ -148,40 +189,51 @@ export const toRange = (currentRange: string, version: string): string =>
  */
 export const getIntlayerDependencyUpgrades = (
   packageJsonDependencies: PackageJsonIntlayerDependencies[],
-  latestVersions: Map<string, string | null>
+  latestVersions: Map<string, string | null>,
+  distTag = 'latest'
 ): IntlayerDependencyUpgrade[] =>
   packageJsonDependencies.flatMap(({ packageJsonPath, dependencies }) =>
     dependencies.flatMap((dependency) => {
       const latestVersion = latestVersions.get(dependency.packageName);
 
-      if (
-        !latestVersion ||
-        normalizeVersion(dependency.currentRange) ===
-          normalizeVersion(latestVersion)
-      ) {
-        return [];
-      }
+      if (!latestVersion) return [];
 
-      return [
-        {
-          ...dependency,
-          packageJsonPath,
-          nextRange: toRange(dependency.currentRange, latestVersion),
-        },
-      ];
+      const nextRange = toRange(
+        dependency.currentRange,
+        latestVersion,
+        distTag
+      );
+
+      // Compared in full: `10.0.0-canary.0` is behind `10.0.0`
+      if (nextRange === dependency.currentRange.trim()) return [];
+
+      return [{ ...dependency, packageJsonPath, nextRange }];
     })
   );
 
+/** Lists the deprecated packages to remove from every `package.json`. */
+export const getIntlayerDependencyRemovals = (
+  packageJsonDependencies: PackageJsonIntlayerDependencies[]
+): IntlayerDependencyRemoval[] =>
+  packageJsonDependencies.flatMap(({ packageJsonPath, dependencies }) =>
+    dependencies
+      .filter(({ packageName }) => isDeprecatedIntlayerPackage(packageName))
+      .map((dependency) => ({ ...dependency, packageJsonPath }))
+  );
+
 /**
- * Writes the upgraded ranges back to their `package.json`, keeping the file's
- * indentation and trailing newline.
+ * Writes the upgraded ranges back to their `package.json` and drops the removed
+ * dependencies, keeping the file's indentation and trailing newline.
  */
 export const writeIntlayerDependencyUpgrades = async (
   rootDir: string,
-  upgrades: IntlayerDependencyUpgrade[]
+  upgrades: IntlayerDependencyUpgrade[],
+  removals: IntlayerDependencyRemoval[] = []
 ): Promise<void> => {
   const packageJsonPaths = [
-    ...new Set(upgrades.map(({ packageJsonPath }) => packageJsonPath)),
+    ...new Set(
+      [...upgrades, ...removals].map(({ packageJsonPath }) => packageJsonPath)
+    ),
   ];
 
   for (const packageJsonPath of packageJsonPaths) {
@@ -193,6 +245,14 @@ export const writeIntlayerDependencyUpgrades = async (
       if (upgrade.packageJsonPath !== packageJsonPath) continue;
       packageJson[upgrade.dependencyField][upgrade.packageName] =
         upgrade.nextRange;
+    }
+
+    for (const removal of removals) {
+      if (removal.packageJsonPath !== packageJsonPath) continue;
+      Reflect.deleteProperty(
+        packageJson[removal.dependencyField],
+        removal.packageName
+      );
     }
 
     const indentation = content.match(/^[ \t]+(?=")/m)?.[0] ?? 2;
