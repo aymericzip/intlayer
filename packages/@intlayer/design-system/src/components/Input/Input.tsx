@@ -21,7 +21,7 @@ export const inputVariants = cva(
       variant: {
         default: [
           'text-foreground',
-          'bg-accent',
+          'bg-transparent',
           'border border-text/15',
           'ring-text/20',
 
