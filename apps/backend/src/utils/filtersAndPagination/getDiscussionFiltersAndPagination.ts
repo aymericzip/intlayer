@@ -1,5 +1,6 @@
 import { ensureArrayQueryFilter } from '@utils/ensureArrayQueryFilter';
 import type { FastifyRequest } from 'fastify';
+import { createSearchPattern } from './createSearchPattern';
 import {
   type FiltersAndPagination,
   getFiltersAndPaginationFromBody,
@@ -73,7 +74,7 @@ export const getDiscussionFiltersAndPagination = (
   }
 
   if (search) {
-    const searchRegex = new RegExp(search, 'i');
+    const searchRegex = createSearchPattern(search);
     filters = {
       ...filters,
       $or: [

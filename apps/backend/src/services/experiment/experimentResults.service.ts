@@ -4,6 +4,7 @@ import {
   AnalyticsExperimentParticipantModel,
 } from '@schemas/analyticsExperiment.schema';
 import type { FlagScope } from '@services/flag.service';
+import { escapeRegularExpression } from '@utils/escapeRegularExpression';
 import type { Types } from 'mongoose';
 import type { Experiment, ExperimentGoalData } from '@/types/experiment.types';
 import { EXPERIMENT_NODE_TYPE } from './experimentParticipation.service';
@@ -258,10 +259,7 @@ const readExposureRows = async (
  */
 export const urlPatternToRegExp = (urlPattern: string): RegExp =>
   new RegExp(
-    `^${urlPattern
-      .split('*')
-      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-      .join('.*')}$`
+    `^${urlPattern.split('*').map(escapeRegularExpression).join('.*')}$`
   );
 
 /**

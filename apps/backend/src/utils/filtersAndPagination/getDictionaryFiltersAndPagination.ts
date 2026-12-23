@@ -1,6 +1,7 @@
 import { ensureArrayQueryFilter } from '@utils/ensureArrayQueryFilter';
 import { getDictionaryEnvironmentFilter } from '@utils/environmentAccess';
 import type { FastifyRequest } from 'fastify';
+import { createSearchPattern } from './createSearchPattern';
 import {
   type FiltersAndPagination,
   getFiltersAndPaginationFromBody,
@@ -157,19 +158,19 @@ export const getDictionaryFiltersAndPagination = (
   }
 
   if (title) {
-    filters = { ...filters, title: new RegExp(title, 'i') };
+    filters = { ...filters, title: createSearchPattern(title) };
   }
 
   if (description) {
-    filters = { ...filters, description: new RegExp(description, 'i') };
+    filters = { ...filters, description: createSearchPattern(description) };
   }
 
   if (key) {
-    filters = { ...filters, key: new RegExp(key, 'i') };
+    filters = { ...filters, key: createSearchPattern(key) };
   }
 
   if (search) {
-    const searchRegex = new RegExp(search, 'i');
+    const searchRegex = createSearchPattern(search);
     filters = {
       ...filters,
       $or: [

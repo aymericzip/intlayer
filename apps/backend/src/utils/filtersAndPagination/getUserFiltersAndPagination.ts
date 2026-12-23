@@ -2,6 +2,7 @@ import { ensureArrayQueryFilter } from '@utils/ensureArrayQueryFilter';
 import type { FastifyRequest } from 'fastify';
 import type { QueryFilter } from 'mongoose';
 import type { User } from '@/types/user.types';
+import { createSearchPattern } from './createSearchPattern';
 import {
   type FiltersAndPagination,
   getFiltersAndPaginationFromBody,
@@ -83,15 +84,15 @@ export const getUserFiltersAndPagination = (
   }
 
   if (firstName) {
-    filters = { ...filters, firstName: new RegExp(firstName, 'i') };
+    filters = { ...filters, firstName: createSearchPattern(firstName) };
   }
 
   if (lastName) {
-    filters = { ...filters, lastName: new RegExp(lastName, 'i') };
+    filters = { ...filters, lastName: createSearchPattern(lastName) };
   }
 
   if (email) {
-    filters = { ...filters, email: new RegExp(email, 'i') };
+    filters = { ...filters, email: createSearchPattern(email) };
   }
 
   if (emailVerified !== undefined) {
@@ -104,7 +105,7 @@ export const getUserFiltersAndPagination = (
   }
 
   if (search) {
-    const searchRegex = new RegExp(search, 'i');
+    const searchRegex = createSearchPattern(search);
     filters = {
       ...filters,
       $or: [

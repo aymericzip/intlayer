@@ -22,6 +22,16 @@ export type FiltersAndPaginationResult<T extends Filters> = {
 };
 
 /**
+ * Reads a positive integer of the query string. MongoDB refuses a `$skip` or
+ * `$limit` that is not one.
+ */
+const parsePositiveInteger = (value: unknown, defaultValue: number): number => {
+  const parsedValue = Number.parseInt(String(value), 10);
+
+  return parsedValue > 0 ? parsedValue : defaultValue;
+};
+
+/**
  * Extracts filters and pagination information from the request body.
  * @param req - Fastify request object.
  * @returns Object containing filters, page, pageSize, and getNumberOfPages functions.
@@ -42,17 +52,8 @@ export const getFiltersAndPaginationFromBody = <T extends Filters>(
       ...filtersRequest
     } = query;
 
-    if (typeof pageSizeRequest === 'string') {
-      pageSize = parseInt(pageSizeRequest, 10);
-    } else if (typeof pageSizeRequest === 'number') {
-      pageSize = pageSizeRequest;
-    }
-
-    if (typeof pageRequest === 'string') {
-      page = parseInt(pageRequest, 10);
-    } else if (typeof pageRequest === 'number') {
-      page = pageRequest;
-    }
+    pageSize = parsePositiveInteger(pageSizeRequest, DEFAULT_PAGE_SIZE);
+    page = parsePositiveInteger(pageRequest, DEFAULT_PAGE);
 
     if (filtersRequest && Object.keys(filtersRequest).length > 0) {
       filters = filtersRequest as T;

@@ -2,6 +2,7 @@ import { ensureArrayQueryFilter } from '@utils/ensureArrayQueryFilter';
 import type { FastifyRequest } from 'fastify';
 import type { QueryFilter } from 'mongoose';
 import type { Organization } from '@/types/organization.types';
+import { createSearchPattern } from './createSearchPattern';
 import {
   type FiltersAndPagination,
   getFiltersAndPaginationFromBody,
@@ -69,11 +70,11 @@ export const getOrganizationFiltersAndPagination = (
   }
 
   if (name) {
-    filters = { ...filters, name: new RegExp(name, 'i') };
+    filters = { ...filters, name: createSearchPattern(name) };
   }
 
   if (search) {
-    const searchRegex = new RegExp(search, 'i');
+    const searchRegex = createSearchPattern(search);
     filters = { ...filters, $or: [{ name: searchRegex }] };
   }
 

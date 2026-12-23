@@ -15,6 +15,7 @@ import {
   removeExperimentRule,
 } from '@services/flag.service';
 import { GenericError } from '@utils/errors';
+import { escapeRegularExpression } from '@utils/escapeRegularExpression';
 import type { Types } from 'mongoose';
 import type {
   ExperimentArmData,
@@ -238,7 +239,7 @@ const getAvailableKey = async (
       await ExperimentModel.find(
         {
           ...getScopeFilter(scope),
-          key: { $regex: `^${baseKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}` },
+          key: { $regex: `^${escapeRegularExpression(baseKey)}` },
         },
         { key: 1 }
       )
