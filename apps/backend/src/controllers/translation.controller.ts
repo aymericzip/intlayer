@@ -12,12 +12,14 @@ import {
 import { prepareAICreditMeter } from '@utils/AI/aiCreditMetering';
 import { getProjectAIOptions } from '@utils/AI/getProjectAIOptions';
 import { requireDictionaryEnvironmentFilter } from '@utils/environmentAccess';
-import { type AppError, ErrorHandler } from '@utils/errors';
+import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
 import { getRedisClient } from '@utils/redis/connectRedis';
 import { formatResponse, type ResponseData } from '@utils/responseData';
-import { assertPermission } from '@utils/sessionGuards';
+import { assertPermission, requireSession } from '@utils/sessionGuards';
+import type { Job } from 'bullmq';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Types } from 'mongoose';
+import type { Session } from '@/types/session.types';
 
 export type TranslateDictionariesBody = {
   dictionaryIds: string[];
@@ -143,93 +145,122 @@ export const translateDictionaries = async (
   }
 };
 
+/**
+ * Returns a job the session may control. Job ids are sequential: a job of
+ * another project is answered as a missing one.
+ *
+ * @throws GenericError without the permission, or without the job.
+ */
+const getControllableJob = async (
+  session: Session | null | undefined,
+  jobId: string
+): Promise<Job> => {
+  const { project } = requireSession({ session }, 'user', 'project');
+  assertPermission(session, 'dictionary:write');
+
+  const job = await getTranslationQueue().getJob(jobId);
+
+  if (!job || String(job.data.projectId) !== String(project.id)) {
+    throw new GenericError('TRANSLATION_JOB_NOT_FOUND');
+  }
+
+  return job;
+};
+
 export const pauseTranslationJob = async (
   request: FastifyRequest<{ Params: { jobId: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user } = request.session || {};
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
   const { jobId } = request.params;
-  const redis = getRedisClient();
-  await redis.set(translationPauseKey(jobId), '1', 'EX', 86400);
-  return reply.send(formatResponse({ data: { jobId }, message: 'Paused' }));
+
+  try {
+    await getControllableJob(request.session, jobId);
+    await getRedisClient().set(translationPauseKey(jobId), '1', 'EX', 86400);
+
+    return reply.send(formatResponse({ data: { jobId }, message: 'Paused' }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
 };
 
 export const resumeTranslationJob = async (
   request: FastifyRequest<{ Params: { jobId: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user } = request.session || {};
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
   const { jobId } = request.params;
-  const redis = getRedisClient();
-  await redis.del(translationPauseKey(jobId));
-  return reply.send(formatResponse({ data: { jobId }, message: 'Resumed' }));
+
+  try {
+    await getControllableJob(request.session, jobId);
+    await getRedisClient().del(translationPauseKey(jobId));
+
+    return reply.send(formatResponse({ data: { jobId }, message: 'Resumed' }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
 };
 
 export const stopTranslationJob = async (
   request: FastifyRequest<{ Params: { jobId: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user } = request.session || {};
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
   const { jobId } = request.params;
-  const redis = getRedisClient();
-  await redis.set(translationCancelKey(jobId), '1', 'EX', 86400);
-  await redis.del(translationPauseKey(jobId));
 
-  const queue = getTranslationQueue();
-  const job = await queue.getJob(jobId);
-  if (job) {
+  try {
+    const job = await getControllableJob(request.session, jobId);
+    const redis = getRedisClient();
+
+    await redis.set(translationCancelKey(jobId), '1', 'EX', 86400);
+    await redis.del(translationPauseKey(jobId));
+
     const state = await job.getState();
-    if (state === 'waiting' || state === 'delayed') {
-      await job.remove();
-    }
+
+    if (state === 'waiting' || state === 'delayed') await job.remove();
+
+    return reply.send(formatResponse({ data: { jobId }, message: 'Stopped' }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }
-  return reply.send(formatResponse({ data: { jobId }, message: 'Stopped' }));
 };
 
 export const retryTranslationJob = async (
   request: FastifyRequest<{ Params: { jobId: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user } = request.session || {};
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
   const { jobId } = request.params;
-  const queue = getTranslationQueue();
-  const job = await queue.getJob(jobId);
-  if (!job) return reply.status(404).send({ error: 'Job not found' });
-  const redis = getRedisClient();
-  await redis.del(translationCancelKey(jobId));
-  await redis.del(translationPauseKey(jobId));
-  await job.retry();
-  return reply.send(formatResponse({ data: { jobId }, message: 'Retrying' }));
+
+  try {
+    const job = await getControllableJob(request.session, jobId);
+    const redis = getRedisClient();
+
+    await redis.del(translationCancelKey(jobId));
+    await redis.del(translationPauseKey(jobId));
+    await job.retry();
+
+    return reply.send(formatResponse({ data: { jobId }, message: 'Retrying' }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
 };
 
 export const restartTranslationJob = async (
   request: FastifyRequest<{ Params: { jobId: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user } = request.session || {};
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
   const { jobId } = request.params;
-  const queue = getTranslationQueue();
-  const job = await queue.getJob(jobId);
-  if (!job) return reply.status(404).send({ error: 'Job not found' });
-  const newJob = await addTranslationJob(job.data);
-  return reply.send(
-    formatResponse({ data: { jobId: newJob.id! }, message: 'Restarted' })
-  );
+
+  try {
+    const job = await getControllableJob(request.session, jobId);
+    const restartedJob = await addTranslationJob(job.data);
+
+    return reply.send(
+      formatResponse({
+        data: { jobId: restartedJob.id! },
+        message: 'Restarted',
+      })
+    );
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
 };
 
 export const getTranslationStatus = async (

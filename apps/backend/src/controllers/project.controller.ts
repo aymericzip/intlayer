@@ -559,6 +559,7 @@ export const updateProjectMembers = async (
   }
 
   try {
+    assertProjectInOrganization({ project, organization });
     assertPermission(request.session, 'project:write', {
       targetProjectIds: [String(project.id)],
     });
