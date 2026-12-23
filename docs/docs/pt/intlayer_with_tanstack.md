@@ -24,16 +24,10 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Responder com um status 404 real a prefixos e caminhos desconhecidos"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Usar regras de conteúdo em vez de `contentDir` e `compiler.output`"
+    changes: "Responder com um status 404 real a prefixos e caminhos desconhecidos. Usar regras de conteúdo em vez de `contentDir` e `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Ler os metadados com `await getIntlayer`, que substitui `getIntlayerAsync` (obsoleto)"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Usar `localize` para links e navegação localizados"
+    changes: "Ler os metadados com `await getIntlayer`, que substitui `getIntlayerAsync` (obsoleto). Usar `localize` para links e navegação localizados"
   - version: 9.8.2
     date: 2026-11-17
     changes: "Preservar destinos relativos e reducers de params no LocalizedLink, ignorar cliques com teclas modificadoras no seletor de idioma"

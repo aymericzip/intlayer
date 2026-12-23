@@ -25,25 +25,16 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Répondre avec un vrai statut 404 aux préfixes et chemins inconnus"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Utiliser les règles de contenu à la place de `contentDir` et `compiler.output`"
+    changes: "Répondre avec un vrai statut 404 aux préfixes et chemins inconnus. Utiliser les règles de contenu à la place de `contentDir` et `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Lire les métadonnées avec `await getIntlayer`, qui remplace `getIntlayerAsync` (déprécié)"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Utiliser `localize` pour les liens et la navigation localisés"
+    changes: "Lire les métadonnées avec `await getIntlayer`, qui remplace `getIntlayerAsync` (déprécié). Utiliser `localize` pour les liens et la navigation localisés"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Ajout d'onglets Solid 2 / Solid 1 dans les exemples de code"
   - version: 9.8.2
     date: 2026-11-18
-    changes: "Documenter la prise en charge de Solid 1 et Solid 2"
-  - version: 9.8.2
-    date: 2026-11-17
-    changes: "Conserver les destinations relatives et les reducers de params dans LocalizedLink, ignorer les clics avec modificateur dans le sélecteur de langue"
+    changes: "Documenter la prise en charge de Solid 1 et Solid 2. Conserver les destinations relatives et les reducers de params dans LocalizedLink, ignorer les clics avec modificateur dans le sélecteur de langue"
   - version: 9.4.0
     date: 2026-08-25
     changes: "Comparer les résolutions statique, dynamique et dynamique mise en cache des dictionnaires de métadonnées dans les fonctions head des routes"

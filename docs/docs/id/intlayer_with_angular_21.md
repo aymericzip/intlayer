@@ -22,10 +22,7 @@ history:
     changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Menambahkan route dan link yang dilokalkan: `localeMap`, `localizeHref`, dan `localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Mengganti custom builder esbuild dengan builder angular-intlayer"
+    changes: "Menambahkan route dan link yang dilokalkan: `localeMap`, `localizeHref`, dan `localize`. Mengganti custom builder esbuild dengan builder angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Mengunci versi builder Angular ke versi mayor Angular"
@@ -34,10 +31,7 @@ history:
     changes: "Perbarui penggunaan API Solid useIntlayer untuk akses properti langsung"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "Rilis versi stabil"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "Tambahkan perintah init"
+    changes: "Rilis versi stabil. Tambahkan perintah init"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Riwayat awal"

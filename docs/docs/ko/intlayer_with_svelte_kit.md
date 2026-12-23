@@ -20,10 +20,7 @@ applicationShowcase: https://sveltekit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "`hooks.server.ts`에서 `createIntlayerWebProxyHandler`로 로케일 프록시를 실행하고 가이드를 SvelteKit 3에 맞게 업데이트"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
+    changes: "`hooks.server.ts`에서 `createIntlayerWebProxyHandler`로 로케일 프록시를 실행하고 가이드를 SvelteKit 3에 맞게 업데이트. `contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.12.0
     date: 2026-12-11
     changes: "현지화된 링크와 내비게이션에 `localize` 사용"

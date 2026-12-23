@@ -24,16 +24,10 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "החזרת סטטוס 404 אמיתי עבור קידומות ונתיבים לא מוכרים"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
+    changes: "החזרת סטטוס 404 אמיתי עבור קידומות ונתיבים לא מוכרים. שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "קריאת מטא-דאטה עם `await getIntlayer`, שמחליף את `getIntlayerAsync` שהוצא משימוש"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
+    changes: "קריאת מטא-דאטה עם `await getIntlayer`, שמחליף את `getIntlayerAsync` שהוצא משימוש. שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
   - version: 9.8.2
     date: 2026-11-17
     changes: "שמירה על יעדים יחסיים ועל פונקציות reducer של params ב-LocalizedLink, והתעלמות מלחיצות עם מקשי שינוי בבורר השפה"

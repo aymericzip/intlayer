@@ -22,10 +22,7 @@ history:
     changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Yerelleştirilmiş route'lar ve linkler eklendi: `localeMap`, `localizeHref` ve `localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Özel esbuild builder'ı, angular-intlayer builder'larıyla değiştirildi"
+    changes: "Yerelleştirilmiş route'lar ve linkler eklendi: `localeMap`, `localizeHref` ve `localize`. Özel esbuild builder'ı, angular-intlayer builder'larıyla değiştirildi"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Angular builder sürümü Angular ana sürümüne sabitlendi"
@@ -34,10 +31,7 @@ history:
     changes: "Solid useIntlayer API kullanımı doğrudan özellik erişimine güncellendi"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "Kararlı sürüm yayınlandı"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "init komutu eklendi"
+    changes: "Kararlı sürüm yayınlandı. init komutu eklendi"
   - version: 5.5.10
     date: 2025-06-29
     changes: "İlk sürüm geçmişi"

@@ -22,10 +22,7 @@ history:
     changes: "Dùng content rules thay vì `contentDir` và `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Thêm route và link đã bản địa hóa: `localeMap`, `localizeHref` và `localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Thay builder esbuild tùy chỉnh bằng các builder của angular-intlayer"
+    changes: "Thêm route và link đã bản địa hóa: `localeMap`, `localizeHref` và `localize`. Thay builder esbuild tùy chỉnh bằng các builder của angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Ghim phiên bản Angular builder theo phiên bản chính của Angular"
@@ -34,10 +31,7 @@ history:
     changes: "Cập nhật sử dụng API Solid useIntlayer để truy cập trực tiếp vào thuộc tính"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "Phát hành phiên bản ổn định"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "Thêm lệnh init"
+    changes: "Phát hành phiên bản ổn định. Thêm lệnh init"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Lịch sử ban đầu"

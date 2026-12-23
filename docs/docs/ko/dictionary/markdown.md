@@ -31,16 +31,10 @@ history:
     changes: "`.content.md` 파일 지원 추가"
   - version: 8.5.0
     date: 2026-03-24
-    changes: "`intlayerMarkdown` 플러그인 객체 추가; `app.use(installIntlayerMarkdown)` 대신 `app.use(intlayerMarkdown)` 사용"
-  - version: 8.5.0
-    date: 2026-03-24
-    changes: "가져오기를 `{{framework}}-intlayer`에서 `{{framework}}-intlayer/markdown`으로 이동"
+    changes: "`intlayerMarkdown` 플러그인 객체 추가; `app.use(installIntlayerMarkdown)` 대신 `app.use(intlayerMarkdown)` 사용. 가져오기를 `{{framework}}-intlayer`에서 `{{framework}}-intlayer/markdown`으로 이동"
   - version: 8.0.0
     date: 2026-01-22
-    changes: "MarkdownRenderer / useMarkdownRenderer / renderMarkdown 유틸리티 및 forceInline 옵션 추가"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Markdown 콘텐츠의 자동 장식, MDX 및 SSR 지원"
+    changes: "MarkdownRenderer / useMarkdownRenderer / renderMarkdown 유틸리티 및 forceInline 옵션 추가. Markdown 콘텐츠의 자동 장식, MDX 및 SSR 지원"
   - version: 5.5.10
     date: 2025-06-29
     changes: "초기 기록 생성"

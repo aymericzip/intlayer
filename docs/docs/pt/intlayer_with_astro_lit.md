@@ -22,10 +22,7 @@ applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Ler o conteúdo com `useIntlayer(key).observe(this)`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Usar regras de conteúdo em vez de `contentDir` e `compiler.output`"
+    changes: "Ler o conteúdo com `useIntlayer(key).observe(this)`. Usar regras de conteúdo em vez de `contentDir` e `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Adicionar links localizados: `localizeHref`, `localize` e a opção `navigation`"

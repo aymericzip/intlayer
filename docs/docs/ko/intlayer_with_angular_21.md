@@ -22,10 +22,7 @@ history:
     changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "현지화된 라우트와 링크 추가: `localeMap`, `localizeHref`, `localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "커스텀 esbuild 빌더를 angular-intlayer 빌더로 교체"
+    changes: "현지화된 라우트와 링크 추가: `localeMap`, `localizeHref`, `localize`. 커스텀 esbuild 빌더를 angular-intlayer 빌더로 교체"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Angular builder 버전을 Angular 메이저 버전에 고정"
@@ -34,10 +31,7 @@ history:
     changes: "Solid useIntlayer API 사용을 직접 속성 액세스로 업데이트"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "안정화 버전 출시"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "init 명령어 추가"
+    changes: "안정화 버전 출시. init 명령어 추가"
   - version: 5.5.10
     date: 2025-06-29
     changes: "초기 기록"

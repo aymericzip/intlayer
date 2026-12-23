@@ -25,25 +25,16 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Настоящий статус 404 для неизвестных префиксов и путей"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Правила контента вместо `contentDir` и `compiler.output`"
+    changes: "Настоящий статус 404 для неизвестных префиксов и путей. Правила контента вместо `contentDir` и `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Чтение метаданных через `await getIntlayer`, заменяющий устаревший `getIntlayerAsync`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Использование `localize` для локализованных ссылок и навигации"
+    changes: "Чтение метаданных через `await getIntlayer`, заменяющий устаревший `getIntlayerAsync`. Использование `localize` для локализованных ссылок и навигации"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Добавлены вкладки Solid 2 / Solid 1 в примеры кода"
   - version: 9.8.2
     date: 2026-11-18
-    changes: "Описание поддержки Solid 1 и Solid 2"
-  - version: 9.8.2
-    date: 2026-11-17
-    changes: "Сохранение относительных путей и редьюсеров params в LocalizedLink, игнорирование кликов с клавишами-модификаторами в переключателе языка"
+    changes: "Описание поддержки Solid 1 и Solid 2. Сохранение относительных путей и редьюсеров params в LocalizedLink, игнорирование кликов с клавишами-модификаторами в переключателе языка"
   - version: 9.4.0
     date: 2026-08-25
     changes: "Сравнение статического, динамического и кэшированного динамического разрешения словарей метаданных в функциях head маршрутов"

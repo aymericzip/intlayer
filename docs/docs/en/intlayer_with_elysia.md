@@ -22,10 +22,7 @@ history:
     changes: "Use content rules instead of `contentDir` and `compiler.output`"
   - version: 9.4.0
     date: 2026-08-24
-    changes: "Align the guide with the Elysia template (context typing, Bun setup, scripts)"
-  - version: 9.4.0
-    date: 2026-08-23
-    changes: "init Elysia plugin"
+    changes: "Align the guide with the Elysia template (context typing, Bun setup, scripts). init Elysia plugin"
 author: aymericzip
 ---
 

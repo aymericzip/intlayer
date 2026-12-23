@@ -22,10 +22,7 @@ history:
     changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "הוספת נתיבים וקישורים מותאמים לשפה: `localeMap`, `localizeHref` ו-`localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "החלפת ה-custom esbuild builder ב-builders של angular-intlayer"
+    changes: "הוספת נתיבים וקישורים מותאמים לשפה: `localeMap`, `localizeHref` ו-`localize`. החלפת ה-custom esbuild builder ב-builders של angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "נעילת גרסת ה-builder של Angular לגרסה הראשית של Angular"
@@ -34,10 +31,7 @@ history:
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "שחרור גרסה יציבה"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "הוספת פקודת init"
+    changes: "שחרור גרסה יציבה. הוספת פקודת init"
   - version: 5.5.10
     date: 2025-06-29
     changes: "היסטוריה ראשונית"

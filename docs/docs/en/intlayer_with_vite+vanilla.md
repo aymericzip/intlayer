@@ -22,10 +22,7 @@ applicationShowcase: https://vite-vanilla.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Use content rules instead of `contentDir` and `compiler.output`"
+    changes: "Render Markdown with `toHTML()` and import the markdown API from `vanilla-intlayer/markdown`. Use content rules instead of `contentDir` and `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Use `localize` for localized links and navigation"

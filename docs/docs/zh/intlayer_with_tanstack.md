@@ -24,16 +24,10 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "对未知前缀和路径返回真实的 404 状态码"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
+    changes: "对未知前缀和路径返回真实的 404 状态码。使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "使用 `await getIntlayer` 读取元数据，取代已弃用的 `getIntlayerAsync`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "使用 `localize` 实现本地化链接和导航"
+    changes: "使用 `await getIntlayer` 读取元数据，取代已弃用的 `getIntlayerAsync`。使用 `localize` 实现本地化链接和导航"
   - version: 9.8.2
     date: 2026-11-17
     changes: "在 LocalizedLink 中保留相对目标和 params reducer，并在语言切换器中忽略带修饰键的点击"

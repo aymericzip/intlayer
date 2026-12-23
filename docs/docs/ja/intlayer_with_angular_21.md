@@ -22,10 +22,7 @@ history:
     changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "ローカライズされたルートとリンクを追加：`localeMap`、`localizeHref`、`localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "カスタム esbuild ビルダーを angular-intlayer ビルダーに置き換え"
+    changes: "ローカライズされたルートとリンクを追加：`localeMap`、`localizeHref`、`localize`。カスタム esbuild ビルダーを angular-intlayer ビルダーに置き換え"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Angular builderのバージョンをAngularのメジャーバージョンに固定"
@@ -34,10 +31,7 @@ history:
     changes: "Solid useIntlayer APIのプロパティへの直接アクセスへの変更"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "安定版リリース"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "initコマンドの追加"
+    changes: "安定版リリース。initコマンドの追加"
   - version: 5.5.10
     date: 2025-06-29
     changes: "初期履歴"

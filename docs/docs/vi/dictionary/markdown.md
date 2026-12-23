@@ -31,16 +31,10 @@ history:
     changes: "Thêm hỗ trợ cho các tệp `.content.md`"
   - version: 8.5.0
     date: 2026-03-24
-    changes: "Thêm đối tượng plugin `intlayerMarkdown`; sử dụng `app.use(intlayerMarkdown)` thay vì `app.use(installIntlayerMarkdown)`"
-  - version: 8.5.0
-    date: 2026-03-24
-    changes: "Di chuyển import từ `{{framework}}-intlayer` sang `{{framework}}-intlayer/markdown`"
+    changes: "Thêm đối tượng plugin `intlayerMarkdown`; sử dụng `app.use(intlayerMarkdown)` thay vì `app.use(installIntlayerMarkdown)`. Di chuyển import từ `{{framework}}-intlayer` sang `{{framework}}-intlayer/markdown`"
   - version: 8.0.0
     date: 2026-01-22
-    changes: "Thêm tiện ích MarkdownRenderer / useMarkdownRenderer / renderMarkdown và tùy chọn forceInline"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Trang trí tự động nội dung markdown, hỗ trợ MDX và SSR"
+    changes: "Thêm tiện ích MarkdownRenderer / useMarkdownRenderer / renderMarkdown và tùy chọn forceInline. Trang trí tự động nội dung markdown, hỗ trợ MDX và SSR"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Khởi tạo lịch sử"

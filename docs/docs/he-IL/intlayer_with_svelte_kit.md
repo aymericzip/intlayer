@@ -20,10 +20,7 @@ applicationShowcase: https://sveltekit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "הרצת פרוקסי השפה ב-`hooks.server.ts` עם `createIntlayerWebProxyHandler` ועדכון המדריך ל-SvelteKit 3"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
+    changes: "הרצת פרוקסי השפה ב-`hooks.server.ts` עם `createIntlayerWebProxyHandler` ועדכון המדריך ל-SvelteKit 3. שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"

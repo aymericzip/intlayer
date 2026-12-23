@@ -32,10 +32,7 @@ history:
     changes: "Update Solid useIntlayer API usage to direct property access"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "Release stable version"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "Add init command"
+    changes: "Release stable version. Add init command"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Initial history"

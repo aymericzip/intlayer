@@ -32,10 +32,7 @@ history:
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "שחרור גרסה יציבה"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "הוספת פקודת init"
+    changes: "שחרור גרסה יציבה. הוספת פקודת init"
   - version: 5.5.10
     date: 2025-06-29
     changes: "היסטוריה ראשונית"

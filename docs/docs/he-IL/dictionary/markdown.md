@@ -31,16 +31,10 @@ history:
     changes: "הוספת תמיכה בקובצי `.content.md`"
   - version: 8.5.0
     date: 2026-03-24
-    changes: "הוספת אובייקט תוסף `intlayerMarkdown`; שימוש ב-`app.use(intlayerMarkdown)` במקום `app.use(installIntlayerMarkdown)`"
-  - version: 8.5.0
-    date: 2026-03-24
-    changes: "העברת הייבוא מ-`{{framework}}-intlayer` ל-`{{framework}}-intlayer/markdown`"
+    changes: "הוספת אובייקט תוסף `intlayerMarkdown`; שימוש ב-`app.use(intlayerMarkdown)` במקום `app.use(installIntlayerMarkdown)`. העברת הייבוא מ-`{{framework}}-intlayer` ל-`{{framework}}-intlayer/markdown`"
   - version: 8.0.0
     date: 2026-01-22
-    changes: "הוספת כלי העזר MarkdownRenderer / useMarkdownRenderer / renderMarkdown והאפשרות forceInline"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "עיטור אוטומטי של תוכן markdown, תמיכה ב-MDX ו-SSR"
+    changes: "הוספת כלי העזר MarkdownRenderer / useMarkdownRenderer / renderMarkdown והאפשרות forceInline. עיטור אוטומטי של תוכן markdown, תמיכה ב-MDX ו-SSR"
   - version: 5.5.10
     date: 2025-06-29
     changes: "היסטוריה ראשונית"

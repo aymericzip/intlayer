@@ -31,16 +31,10 @@ history:
     changes: "Menambahkan dukungan untuk file `.content.md`"
   - version: 8.5.0
     date: 2026-03-24
-    changes: "Menambahkan objek plugin `intlayerMarkdown`; gunakan `app.use(intlayerMarkdown)` sebagai ganti `app.use(installIntlayerMarkdown)`"
-  - version: 8.5.0
-    date: 2026-03-24
-    changes: "Memindahkan impor dari `{{framework}}-intlayer` ke `{{framework}}-intlayer/markdown`"
+    changes: "Menambahkan objek plugin `intlayerMarkdown`; gunakan `app.use(intlayerMarkdown)` sebagai ganti `app.use(installIntlayerMarkdown)`. Memindahkan impor dari `{{framework}}-intlayer` ke `{{framework}}-intlayer/markdown`"
   - version: 8.0.0
     date: 2026-01-22
-    changes: "Menambahkan utilitas MarkdownRenderer / useMarkdownRenderer / renderMarkdown dan opsi forceInline"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Dekorasi otomatis dari konten markdown, dukungan MDX dan SSR"
+    changes: "Menambahkan utilitas MarkdownRenderer / useMarkdownRenderer / renderMarkdown dan opsi forceInline. Dekorasi otomatis dari konten markdown, dukungan MDX dan SSR"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inisialisasi riwayat"

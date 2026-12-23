@@ -49,10 +49,7 @@ history:
     changes: "Added docs for `getLocale` function on server actions"
   - version: 5.6.2
     date: 2025-09-23
-    changes: "Added docs for watch dictionaries changes on Turbopack"
-  - version: 5.6.2
-    date: 2025-09-22
-    changes: "Added docs for `multipleMiddlewares` helper"
+    changes: "Added docs for watch dictionaries changes on Turbopack. Added docs for `multipleMiddlewares` helper"
   - version: 5.6.0
     date: 2025-07-06
     changes: "Transform `withIntlayer()` function to a promise based function"

@@ -31,16 +31,10 @@ history:
     changes: "تمت إضافة دعم لملفات `.content.md`"
   - version: 8.5.0
     date: 2026-03-24
-    changes: "تمت إضافة كائن إضافة `intlayerMarkdown` ؛ استخدم `app.use(intlayerMarkdown)` بدلاً من `app.use(installIntlayerMarkdown)`"
-  - version: 8.5.0
-    date: 2026-03-24
-    changes: "تم نقل الاستيراد من `{{framework}}-intlayer` إلى `{{framework}}-intlayer/markdown`"
+    changes: "تمت إضافة كائن إضافة `intlayerMarkdown` ؛ استخدم `app.use(intlayerMarkdown)` بدلاً من `app.use(installIntlayerMarkdown)`. تم نقل الاستيراد من `{{framework}}-intlayer` إلى `{{framework}}-intlayer/markdown`"
   - version: 8.0.0
     date: 2026-01-22
-    changes: "إضافة أدوات MarkdownRenderer / useMarkdownRenderer / renderMarkdown وخيار forceInline"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "تزيين تلقائي لمحتوى markdown ، دعم MDX و SSR"
+    changes: "إضافة أدوات MarkdownRenderer / useMarkdownRenderer / renderMarkdown وخيار forceInline. تزيين تلقائي لمحتوى markdown ، دعم MDX و SSR"
   - version: 5.5.10
     date: 2025-06-29
     changes: "تم تهيئة السجل"

@@ -26,9 +26,6 @@ history:
   - version: 7.6.0
     date: 2025-12-31
     changes: "Add init command"
-  - version: 7.6.0
-    date: 2025-12-31
-    changes: "Initial history"
 author: aymericzip
 ---
 

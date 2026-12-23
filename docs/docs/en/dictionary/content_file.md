@@ -30,13 +30,7 @@ history:
     changes: "Add `plural` content node type"
   - version: 8.0.0
     date: 2026-01-28
-    changes: "Add `html` content node type"
-  - version: 8.0.0
-    date: 2026-01-24
-    changes: "Rename `live` import mode to `fetch` to better describe the underlying mechanism."
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Add `location`, `schema`, and `importMode` dictionary options"
+    changes: "Add `html` content node type. Rename `live` import mode to `fetch` to better describe the underlying mechanism. Add `location`, `schema`, and `importMode` dictionary options"
   - version: 7.5.13
     date: 2026-01-10
     changes: "Add support for JSON5 and JSONC file formats"

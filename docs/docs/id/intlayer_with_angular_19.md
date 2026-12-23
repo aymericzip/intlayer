@@ -32,10 +32,7 @@ history:
     changes: "Perbarui penggunaan API useIntlayer Solid ke akses properti langsung"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "Rilis versi stabil"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "Tambahkan perintah init"
+    changes: "Rilis versi stabil. Tambahkan perintah init"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inisialisasi riwayat"

@@ -25,25 +25,16 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "알 수 없는 접두사와 경로에 실제 404 상태로 응답"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
+    changes: "알 수 없는 접두사와 경로에 실제 404 상태로 응답. `contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "메타데이터를 `await getIntlayer`로 읽기 (지원 중단된 `getIntlayerAsync` 대체)"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "현지화된 링크와 내비게이션에 `localize` 사용"
+    changes: "메타데이터를 `await getIntlayer`로 읽기 (지원 중단된 `getIntlayerAsync` 대체). 현지화된 링크와 내비게이션에 `localize` 사용"
   - version: 9.11.0
     date: 2026-12-08
     changes: "코드 예제에 Solid 2 / Solid 1 탭 추가"
   - version: 9.8.2
     date: 2026-11-18
-    changes: "Solid 1 및 Solid 2 지원 문서화"
-  - version: 9.8.2
-    date: 2026-11-17
-    changes: "LocalizedLink에서 상대 경로와 params 리듀서를 유지하고, 언어 전환기에서 보조 키 클릭을 무시"
+    changes: "Solid 1 및 Solid 2 지원 문서화. LocalizedLink에서 상대 경로와 params 리듀서를 유지하고, 언어 전환기에서 보조 키 클릭을 무시"
   - version: 9.4.0
     date: 2026-08-25
     changes: "라우트 head 함수에서 메타데이터 사전의 정적·동적·캐시된 동적 해석 비교"

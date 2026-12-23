@@ -20,10 +20,7 @@ applicationShowcase: https://sveltekit.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "在 `hooks.server.ts` 中通过 `createIntlayerWebProxyHandler` 运行语言环境代理，并将指南更新到 SvelteKit 3"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
+    changes: "在 `hooks.server.ts` 中通过 `createIntlayerWebProxyHandler` 运行语言环境代理，并将指南更新到 SvelteKit 3。使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "使用 `localize` 实现本地化链接和导航"

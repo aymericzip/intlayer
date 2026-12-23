@@ -22,10 +22,7 @@ history:
     changes: "Usar reglas de contenido en lugar de `contentDir` y `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Añadir rutas y enlaces localizados: `localeMap`, `localizeHref` y `localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Sustituir el builder personalizado de esbuild por los builders de angular-intlayer"
+    changes: "Añadir rutas y enlaces localizados: `localeMap`, `localizeHref` y `localize`. Sustituir el builder personalizado de esbuild por los builders de angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Versión del builder de Angular fijada a la versión mayor de Angular"
@@ -34,10 +31,7 @@ history:
     changes: "Actualizar el uso de la API useIntlayer de Solid al acceso directo a propiedades"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "Lanzamiento de versión estable"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "Añadir comando init"
+    changes: "Lanzamiento de versión estable. Añadir comando init"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Historial inicial"

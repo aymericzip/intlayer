@@ -32,10 +32,7 @@ history:
     changes: "تحديث استخدام واجهة برمجة تطبيقات useIntlayer في Solid للوصول المباشر إلى الخصائص"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "إصدار النسخة المستقرة"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "إضافة أمر init"
+    changes: "إصدار النسخة المستقرة. إضافة أمر init"
   - version: 5.5.10
     date: 2025-06-29
     changes: "تهيئة السجل"

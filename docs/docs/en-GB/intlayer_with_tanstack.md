@@ -23,16 +23,10 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Answer unknown prefixes and paths with a real 404 status"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Use content rules instead of `contentDir` and `compiler.output`"
+    changes: "Answer unknown prefixes and paths with a real 404 status. Use content rules instead of `contentDir` and `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Read metadata with `await getIntlayer`, which replaces the deprecated `getIntlayerAsync`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Use `localize` for localised links and navigation"
+    changes: "Read metadata with `await getIntlayer`, which replaces the deprecated `getIntlayerAsync`. Use `localize` for localised links and navigation"
   - version: 9.8.2
     date: 2026-11-17
     changes: "Keep relative destinations and params reducers in LocalizedLink, ignore modified clicks in the locale switcher"

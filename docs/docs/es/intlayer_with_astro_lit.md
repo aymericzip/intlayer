@@ -23,10 +23,7 @@ applicationShowcase: https://astro.intlayer.org
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Leer el contenido con `useIntlayer(key).observe(this)`"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Usar reglas de contenido en lugar de `contentDir` y `compiler.output`"
+    changes: "Leer el contenido con `useIntlayer(key).observe(this)`. Usar reglas de contenido en lugar de `contentDir` y `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Añadir enlaces localizados: `localizeHref`, `localize` y la opción `navigation`"

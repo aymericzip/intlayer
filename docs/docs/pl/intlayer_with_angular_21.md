@@ -22,10 +22,7 @@ history:
     changes: "Reguły treści zamiast `contentDir` i `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Dodano zlokalizowane trasy i linki: `localeMap`, `localizeHref` i `localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Zastąpienie niestandardowego buildera esbuild builderami angular-intlayer"
+    changes: "Dodano zlokalizowane trasy i linki: `localeMap`, `localizeHref` i `localize`. Zastąpienie niestandardowego buildera esbuild builderami angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Przypięcie wersji buildera Angular do głównej wersji Angulara"
@@ -34,10 +31,7 @@ history:
     changes: "Zaktualizowano użycie interfejsu API Solid useIntlayer do bezpośredniego dostępu do właściwości"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "Wydanie stabilnej wersji"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "Dodano polecenie init"
+    changes: "Wydanie stabilnej wersji. Dodano polecenie init"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Historia początkowa"

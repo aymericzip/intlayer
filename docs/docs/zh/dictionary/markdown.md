@@ -31,16 +31,10 @@ history:
     changes: "添加对 `.content.md` 文件的支持"
   - version: 8.5.0
     date: 2026-03-24
-    changes: "添加 `intlayerMarkdown` 插件对象；使用 `app.use(intlayerMarkdown)` 代替 `app.use(installIntlayerMarkdown)`"
-  - version: 8.5.0
-    date: 2026-03-24
-    changes: "将导入从 `{{framework}}-intlayer` 移动到 `{{framework}}-intlayer/markdown`"
+    changes: "添加 `intlayerMarkdown` 插件对象；使用 `app.use(intlayerMarkdown)` 代替 `app.use(installIntlayerMarkdown)`。将导入从 `{{framework}}-intlayer` 移动到 `{{framework}}-intlayer/markdown`"
   - version: 8.0.0
     date: 2026-01-22
-    changes: "添加 MarkdownRenderer / useMarkdownRenderer / renderMarkdown 实用程序和 forceInline 选项"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Markdown 内容的自动装饰，MDX 和 SSR 支持"
+    changes: "添加 MarkdownRenderer / useMarkdownRenderer / renderMarkdown 实用程序和 forceInline 选项。Markdown 内容的自动装饰，MDX 和 SSR 支持"
   - version: 5.5.10
     date: 2025-06-29
     changes: "初始化历史"

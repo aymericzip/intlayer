@@ -31,16 +31,10 @@ history:
     changes: "`.content.md`ファイルサポートを追加"
   - version: 8.5.0
     date: 2026-03-24
-    changes: "`intlayerMarkdown`プラグインオブジェクトを追加。`app.use(installIntlayerMarkdown)`の代わりに`app.use(intlayerMarkdown)`を使用"
-  - version: 8.5.0
-    date: 2026-03-24
-    changes: "インポートを`{{framework}}-intlayer`から`{{framework}}-intlayer/markdown`に移動"
+    changes: "`intlayerMarkdown`プラグインオブジェクトを追加。`app.use(installIntlayerMarkdown)`の代わりに`app.use(intlayerMarkdown)`を使用。インポートを`{{framework}}-intlayer`から`{{framework}}-intlayer/markdown`に移動"
   - version: 8.0.0
     date: 2026-01-22
-    changes: "MarkdownRenderer / useMarkdownRenderer / renderMarkdownユーティリティとforceInlineオプションを追加"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "マークダウンコンテンツの自動装飾、MDXおよびSSRサポート"
+    changes: "MarkdownRenderer / useMarkdownRenderer / renderMarkdownユーティリティとforceInlineオプションを追加。マークダウンコンテンツの自動装飾、MDXおよびSSRサポート"
   - version: 5.5.10
     date: 2025-06-29
     changes: "履歴を初期化"

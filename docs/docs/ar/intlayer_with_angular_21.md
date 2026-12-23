@@ -22,10 +22,7 @@ history:
     changes: "استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "إضافة مسارات وروابط موطّنة: `localeMap` و`localizeHref` و`localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "استبدال أداة البناء esbuild المخصصة بأدوات البناء angular-intlayer"
+    changes: "إضافة مسارات وروابط موطّنة: `localeMap` و`localizeHref` و`localize`. استبدال أداة البناء esbuild المخصصة بأدوات البناء angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "تثبيت إصدار Angular builder على الإصدار الرئيسي من Angular"
@@ -34,10 +31,7 @@ history:
     changes: "تحديث استخدام واجهة برمجة تطبيقات Solid useIntlayer للوصول المباشر إلى الخصائص"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "إصدار نسخة مستقرة"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "إضافة أمر init"
+    changes: "إصدار نسخة مستقرة. إضافة أمر init"
   - version: 5.5.10
     date: 2025-06-29
     changes: "التاريخ الأولي"

@@ -29,16 +29,10 @@ history:
     changes: "Angular: render nodes with `useTrustedHTML` to keep custom tags"
   - version: 8.5.0
     date: 2026-03-24
-    changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`"
-  - version: 8.5.0
-    date: 2026-03-24
-    changes: "İçeri aktarmalar {{framework}}-intlayer'dan {{framework}}-intlayer/html'e taşındı"
+    changes: "Add `intlayerHTML` plugin object; use `app.use(intlayerHTML)` instead of `app.use(installIntlayerHTML)`. İçeri aktarmalar {{framework}}-intlayer'dan {{framework}}-intlayer/html'e taşındı"
   - version: 8.0.0
     date: 2026-01-22
-    changes: "HTMLRenderer / useHTMLRenderer / renderHTML yardımcı araçları eklendi"
-  - version: 8.0.0
-    date: 2026-01-20
-    changes: "HTML ayrıştırma desteği eklendi"
+    changes: "HTMLRenderer / useHTMLRenderer / renderHTML yardımcı araçları eklendi. HTML ayrıştırma desteği eklendi"
 author: aymericzip
 ---
 

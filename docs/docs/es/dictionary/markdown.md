@@ -31,16 +31,10 @@ history:
     changes: "Se agregó soporte para archivos `.content.md`"
   - version: 8.5.0
     date: 2026-03-24
-    changes: "Se agregó el objeto plugin `intlayerMarkdown`; use `app.use(intlayerMarkdown)` en lugar de `app.use(installIntlayerMarkdown)`"
-  - version: 8.5.0
-    date: 2026-03-24
-    changes: "Se movió la importación de `{{framework}}-intlayer` a `{{framework}}-intlayer/markdown`"
+    changes: "Se agregó el objeto plugin `intlayerMarkdown`; use `app.use(intlayerMarkdown)` en lugar de `app.use(installIntlayerMarkdown)`. Se movió la importación de `{{framework}}-intlayer` a `{{framework}}-intlayer/markdown`"
   - version: 8.0.0
     date: 2026-01-22
-    changes: "Se agregó la utilidad MarkdownRenderer / useMarkdownRenderer / renderMarkdown y la opción forceInline"
-  - version: 8.0.0
-    date: 2026-01-18
-    changes: "Decoración automática de contenido markdown, soporte para MDX y SSR"
+    changes: "Se agregó la utilidad MarkdownRenderer / useMarkdownRenderer / renderMarkdown y la opción forceInline. Decoración automática de contenido markdown, soporte para MDX y SSR"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Historial inicializado"

@@ -22,10 +22,7 @@ history:
     changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "添加本地化路由和链接：`localeMap`、`localizeHref` 和 `localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "将自定义 esbuild 构建器替换为 angular-intlayer 构建器"
+    changes: "添加本地化路由和链接：`localeMap`、`localizeHref` 和 `localize`。将自定义 esbuild 构建器替换为 angular-intlayer 构建器"
   - version: 9.11.0
     date: 2026-12-08
     changes: "将 Angular builder 版本固定为对应的 Angular 主版本"
@@ -34,10 +31,7 @@ history:
     changes: "更新Solid useIntlayer API的用法以直接访问属性"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "发布稳定版"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "增加init命令"
+    changes: "发布稳定版。增加init命令"
   - version: 5.5.10
     date: 2025-06-29
     changes: "初始版本"

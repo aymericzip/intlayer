@@ -24,16 +24,10 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "未知のプレフィックスとパスに本物の 404 ステータスを返す"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
+    changes: "未知のプレフィックスとパスに本物の 404 ステータスを返す。`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "メタデータの読み込みに `await getIntlayer` を使用（非推奨の `getIntlayerAsync` を置き換え）"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "ローカライズされたリンクとナビゲーションに `localize` を使用"
+    changes: "メタデータの読み込みに `await getIntlayer` を使用（非推奨の `getIntlayerAsync` を置き換え）。ローカライズされたリンクとナビゲーションに `localize` を使用"
   - version: 9.8.2
     date: 2026-11-17
     changes: "LocalizedLink で相対パスと params のリデューサーを保持し、言語切り替えで修飾キー付きクリックを無視"

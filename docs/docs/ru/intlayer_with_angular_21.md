@@ -22,10 +22,7 @@ history:
     changes: "Правила контента вместо `contentDir` и `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Добавлены локализованные маршруты и ссылки: `localeMap`, `localizeHref` и `localize`"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "Кастомный сборщик esbuild заменён сборщиками angular-intlayer"
+    changes: "Добавлены локализованные маршруты и ссылки: `localeMap`, `localizeHref` и `localize`. Кастомный сборщик esbuild заменён сборщиками angular-intlayer"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Версия Angular builder закреплена за мажорной версией Angular"
@@ -34,10 +31,7 @@ history:
     changes: "Обновлено использование API Solid useIntlayer для прямого доступа к свойствам"
   - version: 8.0.0
     date: 2026-01-26
-    changes: "Релиз стабильной версии"
-  - version: 8.0.0
-    date: 2025-12-30
-    changes: "Добавлена команда init"
+    changes: "Релиз стабильной версии. Добавлена команда init"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Первая запись"

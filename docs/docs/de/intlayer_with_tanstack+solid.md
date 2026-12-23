@@ -25,25 +25,16 @@ youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
   - version: 10.0.0
     date: 2026-12-22
-    changes: "Unbekannte Präfixe und Pfade mit einem echten 404-Status beantworten"
-  - version: 10.0.0
-    date: 2026-12-19
-    changes: "Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
+    changes: "Unbekannte Präfixe und Pfade mit einem echten 404-Status beantworten. Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
   - version: 9.12.0
     date: 2026-12-12
-    changes: "Metadaten mit `await getIntlayer` lesen, das das veraltete `getIntlayerAsync` ersetzt"
-  - version: 9.12.0
-    date: 2026-12-11
-    changes: "`localize` für lokalisierte Links und Navigation verwenden"
+    changes: "Metadaten mit `await getIntlayer` lesen, das das veraltete `getIntlayerAsync` ersetzt. `localize` für lokalisierte Links und Navigation verwenden"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Solid 2 / Solid 1 Tabs zu den Codebeispielen hinzugefügt"
   - version: 9.8.2
     date: 2026-11-18
-    changes: "Unterstützung für Solid 1 und Solid 2 dokumentieren"
-  - version: 9.8.2
-    date: 2026-11-17
-    changes: "Relative Ziele und params-Reducer in LocalizedLink beibehalten, Klicks mit Zusatztasten im Sprachumschalter ignorieren"
+    changes: "Unterstützung für Solid 1 und Solid 2 dokumentieren. Relative Ziele und params-Reducer in LocalizedLink beibehalten, Klicks mit Zusatztasten im Sprachumschalter ignorieren"
   - version: 9.4.0
     date: 2026-08-25
     changes: "Statische, dynamische und gecachte dynamische Auflösung von Metadaten-Dictionaries in head-Funktionen von Routen vergleichen"
