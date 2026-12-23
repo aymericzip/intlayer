@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 5
 title: "intlayer init: Set Up Intlayer in Your Project"
 description: "Run intlayer init to add Intlayer to an existing project: it detects your framework or current i18n library, installs the packages, writes the config and wires your bundler."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-23
+    changes: "init ci scaffolds GitLab CI, Bitbucket Pipelines and Codeberg pipelines"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Write content rules instead of `compiler.output` and the sync plugins"
@@ -119,7 +122,7 @@ npx intlayer init --interactive
 `--interactive` (`-i`) lets you choose what to set up:
 
 1. **A checklist of setup steps**, pre-selected except the Chrome extension, the visual editor, analytics, the database and the infrastructure (lint and Prettier only when the project already uses them):
-   - **Codebase**: packages, project setup, AI translation, GitHub Actions workflows
+   - **Codebase**: packages, project setup, AI translation, CI pipelines
    - **DevTools**: VS Code extension, lint rules, Prettier plugin, Chrome extension
    - **Coding assistant**: AI skills, MCP server, editor LSP
    - **Studio**: Studio login, local visual editor, analytics, database, git repository, infrastructure (desktop app or self-hosting)
@@ -151,31 +154,31 @@ The routing and content questions are skipped when an existing i18n library is d
 - `--no-framework-setup`: only install the packages.
 - `--no-eslint`: do not enable the Intlayer lint rules.
 - `--no-prettier`: do not add the Intlayer Prettier plugin.
-- `--no-github-actions`: with `--interactive`, never scaffold the GitHub Actions workflows, even if selected.
+- `--no-github-actions`: with `--interactive`, never scaffold the CI pipelines, even if selected.
 
 ## Set up one step at a time
 
 Every step of the `--interactive` checklist has its own sub-command. They never prompt when their values are passed as flags, so they are safe to run from an AI agent or a CI job.
 
-| Command                                                                        | What it sets up                                                                                  |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `intlayer init packages`                                                       | Installs the missing Intlayer packages and upgrades the outdated ones                            |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | Configuration file, TypeScript, `.gitignore` and the [framework setup](#framework-setup)         |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Installs the AI provider SDK, lists its models and stores the API key in `.env`                  |
-| `intlayer init github-actions`                                                 | The `fill` and `test` GitHub Actions workflows                                                   |
-| `intlayer init vscode-extension`                                               | Recommends the Intlayer extension in `.vscode/extensions.json`                                   |
-| `intlayer init lsp`                                                            | The Intlayer language server in `.vscode/settings.json`                                          |
-| `intlayer init eslint`                                                         | The Intlayer lint rules (ESLint / oxlint), when the project already lints                        |
-| `intlayer init prettier`                                                       | The Intlayer Prettier plugin, when the project already formats with Prettier                     |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | The Intlayer documentation as AI agent skills                                                    |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | The Intlayer MCP server                                                                          |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Opens the store page of the Intlayer browser extension                                           |
-| `intlayer init studio`                                                         | Logs in to Intlayer Studio through your browser and stores the credentials in `.env`             |
-| `intlayer init editor`                                                         | Installs `intlayer-editor` as a dev dependency and enables the editor in your config             |
-| `intlayer init analytics`                                                      | Installs `@intlayer/analytics` to track which content is shown and run A/B tests on it           |
-| `intlayer init database`                                                       | Installs `@intlayer/db` and `zod` to store app data in multilingual tables                       |
-| `intlayer init repository`                                                     | Connects your git repository to Studio project and sets its build settings, through your browser |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | The desktop app or a self-hosted stack                                                           |
+| Command                                                                        | What it sets up                                                                                                                  |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | Installs the missing Intlayer packages and upgrades the outdated ones                                                            |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | Configuration file, TypeScript, `.gitignore` and the [framework setup](#framework-setup)                                         |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Installs the AI provider SDK, lists its models and stores the API key in `.env`                                                  |
+| `intlayer init ci [--provider <provider>]`                                     | The `fill` and `test` pipelines, for `github`, `gitlab`, `bitbucket` or `codeberg`. Defaults to the host of your `origin` remote |
+| `intlayer init vscode-extension`                                               | Recommends the Intlayer extension in `.vscode/extensions.json`                                                                   |
+| `intlayer init lsp`                                                            | The Intlayer language server in `.vscode/settings.json`                                                                          |
+| `intlayer init eslint`                                                         | The Intlayer lint rules (ESLint / oxlint), when the project already lints                                                        |
+| `intlayer init prettier`                                                       | The Intlayer Prettier plugin, when the project already formats with Prettier                                                     |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | The Intlayer documentation as AI agent skills                                                                                    |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | The Intlayer MCP server                                                                                                          |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Opens the store page of the Intlayer browser extension                                                                           |
+| `intlayer init studio`                                                         | Logs in to Intlayer Studio through your browser and stores the credentials in `.env`                                             |
+| `intlayer init editor`                                                         | Installs `intlayer-editor` as a dev dependency and enables the editor in your config                                             |
+| `intlayer init analytics`                                                      | Installs `@intlayer/analytics` to track which content is shown and run A/B tests on it                                           |
+| `intlayer init database`                                                       | Installs `@intlayer/db` and `zod` to store app data in multilingual tables                                                       |
+| `intlayer init repository`                                                     | Connects your git repository to Studio project and sets its build settings, through your browser                                 |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | The desktop app or a self-hosted stack                                                                                           |
 
 ### From an AI agent or a CI job
 
