@@ -16,6 +16,37 @@
 const escapeRegExp = (str: string): string =>
   str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** Blocks holding no markup: Babel follows the reads of the scripts. */
+const SCRIPT_OR_STYLE_REGEX = /<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/g;
+
+/** Quoted strings holding no interpolation, whose text is no variable read. */
+const STRING_LITERAL_REGEX = /(['"])(?:(?!\1|\$\{)[^\\\n]|\\.)*\1/g;
+
+/** Lists the `{…}` expressions of the markup, nested braces included. */
+const getMarkupExpressions = (code: string): string[] => {
+  const markup = code.replace(SCRIPT_OR_STYLE_REGEX, '');
+  const expressions: string[] = [];
+  let depth = 0;
+  let startIndex = 0;
+
+  for (let index = 0; index < markup.length; index++) {
+    if (markup[index] === '{') {
+      if (depth === 0) startIndex = index + 1;
+      depth++;
+    } else if (markup[index] === '}' && depth > 0) {
+      depth--;
+      if (depth === 0) expressions.push(markup.slice(startIndex, index));
+    }
+  }
+
+  // A brace in a string left the last expression open
+  if (depth > 0) expressions.push(markup.slice(startIndex));
+
+  return expressions.map((expression) =>
+    expression.replace(STRING_LITERAL_REGEX, '')
+  );
+};
+
 /** Input descriptor for a single plain variable binding. */
 export type PlainVariableInfo = {
   /** The local variable name in the script (`bm` in `const bm = useIntlayer(…)`). */
@@ -57,8 +88,9 @@ const readDestructuredFields = (pattern: string): string[] | undefined => {
  * - the destructuring `const { a, b } = $derived($varName)` or `= $varName`
  * - the tests `{#if $varName}` and `!$varName`, which read no field
  *
- * Any other use of `$varName` (passed whole, indexed with `[key]`, spread…)
- * makes the fields unknowable, so the key is left out of the map.
+ * Any other use of `$varName` (passed whole, indexed with `[key]`, spread…),
+ * or the store itself in the markup (`<Card {varName} />`), makes the fields
+ * unknowable, so the key is left out of the map.
  *
  * @param code           - Full `.svelte` file source.
  * @param plainVariables - List of plain variable bindings to analyse.
@@ -73,6 +105,9 @@ export const extractSvelteIntlayerFieldUsage = (
   const result = new Map<string, Set<string>>();
 
   if (plainVariables.length === 0) return result;
+
+  const markupExpressions = getMarkupExpressions(code);
+  const untrackedDictionaryKeys = new Set<string>();
 
   for (const { variableName, dictionaryKey } of plainVariables) {
     const fields = new Set<string>();
@@ -104,7 +139,7 @@ export const extractSvelteIntlayerFieldUsage = (
     // The `$` must not follow an identifier character, to avoid matching
     // `$$bm.field` or `_$bm.field`.
     const storeAccessPattern = new RegExp(
-      `(?<![\\w$])\\$${escapedName}\\.(\\w+)`,
+      `(?<![\\w$])\\$${escapedName}\\s*\\.\\s*(\\w+)`,
       'g'
     );
 
@@ -127,9 +162,33 @@ export const extractSvelteIntlayerFieldUsage = (
 
     if (bareUsagePattern.test(analyzedCode)) hasUnknownUsage = true;
 
-    if (!hasUnknownUsage && fields.size > 0) {
-      result.set(dictionaryKey, fields);
+    // The store itself, whose subscriber can read any field:
+    // `<Card {varName} />`, `{get(varName).title}`
+    const storeMentionPattern = new RegExp(
+      `(?<![\\w$-]|(?<!\\.\\.)\\.)${escapedName}(?![\\w$-])(?!\\s*:)`
+    );
+
+    if (
+      markupExpressions.some((expression) =>
+        storeMentionPattern.test(expression)
+      )
+    ) {
+      hasUnknownUsage = true;
     }
+
+    if (hasUnknownUsage || fields.size === 0) {
+      untrackedDictionaryKeys.add(dictionaryKey);
+      continue;
+    }
+
+    result.set(
+      dictionaryKey,
+      new Set([...(result.get(dictionaryKey) ?? []), ...fields])
+    );
+  }
+
+  for (const dictionaryKey of untrackedDictionaryKeys) {
+    result.delete(dictionaryKey);
   }
 
   return result;

@@ -70,6 +70,47 @@ describe('extractSvelteIntlayerFieldUsage', () => {
     expect(getFields('{$contentList}{$content.title}')).toEqual(['title']);
   });
 
+  it('collects a store access split over two lines', () => {
+    expect(getFields('{$content.title}{$content\n  .body}')).toEqual([
+      'body',
+      'title',
+    ]);
+  });
+
+  it.each([
+    ['<Card {content} />'],
+    ['<Card content={content} />'],
+    ['<Card {...{ content }} />'],
+    ['{get(content).body}'],
+  ])('keeps every field when the store itself is handed over: %p', (markup) => {
+    expect(getFields(`<h1>{$content.title}</h1>${markup}`)).toBeUndefined();
+  });
+
+  it('ignores the variable name where it reads nothing', () => {
+    const code = `<script>
+  const content = useIntlayer('app');
+</script>
+<h1 class="content">content {$content.title}</h1>
+<p style={style({ content: 1 })}>{label('content')}{other.content}</p>
+<style>.content { content: 'content' }</style>`;
+
+    expect(getFields(code)).toEqual(['title']);
+  });
+
+  it('merges the bindings of a dictionary, unless one is used whole', () => {
+    const bindings = [
+      { variableName: 'first', dictionaryKey: 'app' },
+      { variableName: 'second', dictionaryKey: 'app' },
+    ];
+
+    expect(
+      extractSvelteIntlayerFieldUsage('{$first.title}{$second.body}', bindings)
+    ).toEqual(new Map([['app', new Set(['title', 'body'])]]));
+    expect(
+      extractSvelteIntlayerFieldUsage('{show($first)}{$second.body}', bindings)
+    ).toEqual(new Map());
+  });
+
   it('returns no entry when nothing is read', () => {
     expect(getFields('<p>static</p>')).toBeUndefined();
   });
