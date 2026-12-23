@@ -60,7 +60,7 @@ export const attachOAuthInstance = async (
 export const oAuth2Middleware = async (
   request: FastifyRequest,
   reply: FastifyReply
-): Promise<void> => {
+): Promise<FastifyReply | void> => {
   if (request.session?.authType) {
     // Skip if user is already authenticated (ex: session)
     return;
@@ -133,7 +133,9 @@ export const oAuth2Middleware = async (
       formattedSession.user.email
     );
   } catch (error) {
-    ErrorHandler.handleAppErrorResponse(reply as any, error as AppError);
-    return;
+    ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+
+    // Without it, Fastify still runs the route while the reply is being sent
+    return reply;
   }
 };
