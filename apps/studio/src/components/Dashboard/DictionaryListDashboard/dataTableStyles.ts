@@ -3,9 +3,10 @@
  * records), so that every list reads the same.
  */
 export const DATA_TABLE_CLASS_NAMES = {
-  table: 'w-full border-separate border-spacing-0',
-  headerRow: 'border-b border-neutral-200 dark:border-neutral-700',
-  headerCell: 'px-4 py-3 text-start font-medium whitespace-nowrap text-neutral',
-  row: 'cursor-pointer rounded-xl border-b border-card whitespace-nowrap transition-colors hover:bg-card/30 focus-visible:ring-1 focus-visible:ring-card focus-visible:outline-none',
-  cell: 'px-4 py-3 whitespace-nowrap first:rounded-s-2xl last:rounded-e-2xl',
+  table: 'w-full border-separate border-spacing-0 text-sm',
+  headerRow: '',
+  headerCell:
+    'border-b border-neutral/20 bg-card/30 px-4 py-3 text-start text-xs font-medium whitespace-nowrap text-neutral',
+  row: 'cursor-pointer transition-colors hover:bg-card/40 focus-visible:bg-card/40 focus-visible:outline-none',
+  cell: 'border-b border-neutral/10 px-4 py-3 whitespace-nowrap [tr:last-child_&]:border-b-0',
 } as const;

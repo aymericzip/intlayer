@@ -4,8 +4,8 @@ import {
   App_Admin_Users_Path,
   App_Dashboard_Analytics_Path,
   App_Dashboard_Assets_Path,
-  App_Dashboard_Database_Path,
   App_Dashboard_Collections_Path,
+  App_Dashboard_Database_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
   App_Dashboard_Experiments_Path,
@@ -32,6 +32,7 @@ import { DashboardFooter } from '#components/Dashboard/DashboardFooter';
 import { DashboardNavbar } from '#components/Dashboard/DashboardNavbar/DashboardNavbar';
 import {
   DashboardSidebar,
+  getCleanPath,
   type SidebarNavigationItem,
 } from '#components/Dashboard/DashboardSidebar';
 import { DashboardSkeleton } from '#components/Dashboard/DashboardSkeleton';
@@ -139,6 +140,14 @@ function DashboardLayout() {
   }, [hasProject, revalidateSession]);
 
   const pathWithoutLocale = getPathWithoutLocale(pathname);
+  const { sections: settingsSectionLabels } = useIntlayer(
+    'settings-section-layout'
+  );
+  const isOrganizationRoute =
+    getCleanPath(pathWithoutLocale) ===
+    getCleanPath(App_Dashboard_Organization_Path);
+  const isOrganizationAdmin =
+    session?.roles?.includes('org_admin') || session?.roles?.includes('admin');
 
   const tagDetailMatch = pathWithoutLocale.match(
     new RegExp(`^${App_Dashboard_Tags_Path}/(.+)$`)
@@ -184,6 +193,58 @@ function DashboardLayout() {
     [DashboardRightPanelId.DictionaryEdition]: nodeEditor.value,
     [DashboardRightPanelId.DictionaryList]: dictionaryList.value,
   };
+
+  const organizationSectionItems: SidebarNavigationItem[] =
+    isOrganizationRoute && session?.organization
+      ? [
+          {
+            key: 'organization-general',
+            href: `${App_Dashboard_Organization_Path}#general`,
+            icon: 'Settings',
+            label: settingsSectionLabels.general.value,
+            title: settingsSectionLabels.general.value,
+          },
+          {
+            key: 'organization-members',
+            href: `${App_Dashboard_Organization_Path}#members`,
+            icon: 'Users',
+            label: settingsSectionLabels.members.value,
+            title: settingsSectionLabels.members.value,
+          },
+          {
+            key: 'organization-plan',
+            href: `${App_Dashboard_Organization_Path}#plan`,
+            icon: 'CreditCard',
+            label: settingsSectionLabels.plan.value,
+            title: settingsSectionLabels.plan.value,
+          },
+          {
+            key: 'organization-security',
+            href: `${App_Dashboard_Organization_Path}#security`,
+            icon: 'ShieldCheck',
+            label: settingsSectionLabels.security.value,
+            title: settingsSectionLabels.security.value,
+          },
+          {
+            key: 'organization-email',
+            href: `${App_Dashboard_Organization_Path}#email`,
+            icon: 'Mail',
+            label: settingsSectionLabels.email.value,
+            title: settingsSectionLabels.email.value,
+          },
+          ...(isOrganizationAdmin
+            ? [
+                {
+                  key: 'organization-danger-zone',
+                  href: `${App_Dashboard_Organization_Path}#danger-zone`,
+                  icon: 'TriangleAlert' as const,
+                  label: settingsSectionLabels.dangerZone.value,
+                  title: settingsSectionLabels.dangerZone.value,
+                },
+              ]
+            : []),
+        ]
+      : [];
 
   const navigationItems: SidebarNavigationItem[] = [
     {
@@ -369,6 +430,10 @@ function DashboardLayout() {
       label: navigation.organization.label.value,
       title: navigation.organization.title.value,
       description: navigation.organization.description.value,
+      items:
+        organizationSectionItems.length > 0
+          ? organizationSectionItems
+          : undefined,
     },
     {
       key: 'admin',
@@ -427,10 +492,7 @@ function DashboardLayout() {
 
   return (
     <AuthenticationBarrier accessRule="authenticated" locale={locale}>
-      <div
-        className="flex h-screen max-h-screen flex-col bg-card md:overflow-hidden"
-        style={{ fontSize: '75%' }}
-      >
+      <div className="flex h-screen max-h-screen flex-col bg-background md:overflow-hidden">
         <NavigationProgressBar />
         <DemoBanner />
         <DashboardNavbar items={navigationItems} />
@@ -457,7 +519,7 @@ function DashboardLayout() {
           <main
             id="main-content"
             aria-label={mainContentAriaLabel.value}
-            className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral/40 bg-background"
+            className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background"
           >
             <div className="flex min-h-0 flex-1 flex-col overflow-auto">
               <Outlet />
@@ -469,11 +531,12 @@ function DashboardLayout() {
             defaultOpenWidth={360}
             isOpen={activePanel !== null}
             handlePosition="left"
+            isHandleVisible
             style={false}
             className={cn(
-              'md:min-w-2',
               activePanel !== null &&
-                'max-md:absolute! max-md:inset-y-0 max-md:inset-e-0 max-md:z-50 max-md:w-full! max-md:max-w-none!'
+                'border-s border-neutral/20 max-md:absolute! max-md:inset-y-0 max-md:inset-e-0 max-md:z-50 max-md:w-full! max-md:max-w-none! md:min-w-2',
+              activePanel === null && 'overflow-hidden'
             )}
           >
             <aside
@@ -482,7 +545,7 @@ function DashboardLayout() {
                   ? PANEL_TITLES[activePanel]
                   : sidePanelAriaLabel.value
               }
-              className="ms-3 flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-neutral/40 bg-background md:mx-2"
+              className="flex h-full min-h-0 flex-col overflow-hidden border-s border-neutral/20 bg-background"
             >
               <div className="flex shrink-0 items-center justify-between border-b border-neutral/20 px-3 py-2">
                 <span className="text-sm font-medium" aria-hidden="true">

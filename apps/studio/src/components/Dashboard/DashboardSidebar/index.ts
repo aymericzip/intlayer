@@ -1,10 +1,6 @@
 export {
   DashboardSidebar,
   type DashboardSidebarProps,
+  getCleanPath,
   type SidebarNavigationItem,
 } from './DashboardSidebar';
-
-export {
-  DashboardSidebarProfile,
-  type DashboardSidebarProfileProps,
-} from './DashboardSidebarProfile';

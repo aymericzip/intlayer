@@ -56,6 +56,12 @@ type WithResizerProps = {
    * Logical: 'right' is the inline end, so it mirrors to the left in RTL.
    */
   handlePosition?: 'left' | 'right';
+  /**
+   * Render a large, always-visible resize handle on the edge of the container.
+   * When false (default), only an invisible drag strip is rendered.
+   * @default false
+   */
+  isHandleVisible?: boolean;
   /** Apply base styles */
   style?: boolean;
   /** Additional className */
@@ -180,6 +186,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
   maxWidth,
   minWidth = 0,
   handlePosition = 'right',
+  isHandleVisible = false,
   children,
   style = true,
   className,
@@ -363,10 +370,36 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
     [getIsHandleOnPhysicalLeft, maxWidth, minWidth, width]
   );
 
+  const handle = (
+    <div
+      role="presentation"
+      className={cn(
+        'group relative z-10 flex h-full w-5 shrink-0 items-center justify-center transition-colors',
+        handlePosition === 'right' && 'border-s border-border',
+        isOpen !== false ? 'cursor-ew-resize' : 'cursor-default',
+        isResizing ? 'bg-muted' : 'bg-card'
+      )}
+      onMouseDown={startResizing}
+      onTouchStart={startResizing}
+      onDoubleClick={handleDoubleClick}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none h-8 w-0.5 rounded-full transition-colors',
+          isResizing
+            ? 'bg-muted-foreground'
+            : 'bg-border group-hover:bg-muted-foreground'
+        )}
+      />
+    </div>
+  );
+
   return (
     <div
       className={cn(
         'relative size-full max-w-[80%] shrink-0',
+        isHandleVisible && 'flex',
         style && (handlePosition === 'right' ? 'border-e-2' : 'border-s-2'),
         style &&
           'border-neutral-200 transition active:border-neutral-400 dark:border-neutral-950 dark:active:border-neutral-600',
@@ -386,27 +419,44 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       role="slider"
       tabIndex={0}
     >
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- This div stops event propagation to prevent content clicks from triggering resize */}
-      <div
-        role="presentation"
-        className="absolute inset-s-0 top-0 size-full cursor-default overflow-hidden"
-        onMouseDown={(e) => e.stopPropagation()}
-        onTouchStart={(e) => e.stopPropagation()}
-      >
-        {children}
-      </div>
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Invisible handle strip — owns resize events so content stopPropagation doesn't block them */}
-      <div
-        role="presentation"
-        className={cn(
-          'absolute top-0 z-10 h-full w-3',
-          isOpen !== false ? 'cursor-ew-resize' : 'cursor-default',
-          handlePosition === 'right' ? 'inset-e-0' : 'inset-s-0'
-        )}
-        onMouseDown={startResizing}
-        onTouchStart={startResizing}
-        onDoubleClick={handleDoubleClick}
-      />
+      {isHandleVisible ? (
+        <>
+          {handlePosition === 'left' ? handle : null}
+          <div
+            role="presentation"
+            className="relative min-w-0 flex-1 cursor-default overflow-hidden"
+            onMouseDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+          >
+            {children}
+          </div>
+          {handlePosition === 'right' ? handle : null}
+        </>
+      ) : (
+        <>
+          {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- This div stops event propagation to prevent content clicks from triggering resize */}
+          <div
+            role="presentation"
+            className="absolute inset-s-0 top-0 size-full cursor-default overflow-hidden"
+            onMouseDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+          >
+            {children}
+          </div>
+          {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Invisible handle strip — owns resize events so content stopPropagation doesn't block them */}
+          <div
+            role="presentation"
+            className={cn(
+              'absolute top-0 z-10 h-full w-3',
+              isOpen !== false ? 'cursor-ew-resize' : 'cursor-default',
+              handlePosition === 'right' ? 'inset-e-0' : 'inset-s-0'
+            )}
+            onMouseDown={startResizing}
+            onTouchStart={startResizing}
+            onDoubleClick={handleDoubleClick}
+          />
+        </>
+      )}
     </div>
   );
 };

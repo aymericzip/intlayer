@@ -1,6 +1,12 @@
-import { H3 } from '@intlayer/design-system/headers';
 import { Modal } from '@intlayer/design-system/modal';
-import { type FC, lazy, Suspense, useEffect, useState } from 'react';
+import {
+  type FC,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useState,
+} from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectCreationForm } from './ProjectCreationForm';
 import { REPOSITORY_PROVIDERS } from './RepositoryLink/providers';
@@ -27,7 +33,7 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
   isOpen,
   onClose,
 }) => {
-  const { createProjectButton, createProjectDescription, orSeparator } =
+  const { createProjectButton, orSeparator, startEmptyProject } =
     useIntlayer('project-form');
   const [provider, setProvider] = useState<RepositoryProvider | null>(null);
 
@@ -47,39 +53,42 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
 
   if (!inline && !isOpen && !provider) return null;
 
-  const form = (
-    <div className="mx-auto flex w-full max-w-120 flex-col items-center gap-5">
-      <div className="flex flex-col gap-1 text-center">
-        <H3 className="mb-0">{createProjectButton.text}</H3>
-        {inline && (
-          <p className="text-sm text-balance text-neutral">
-            {createProjectDescription}
-          </p>
-        )}
-      </div>
-      <ProjectCreationForm onProjectCreated={onClose} />
+  const creationForm = (title?: ReactNode) => (
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
+      <Suspense>
+        <GitImportOptions
+          mode="create"
+          layout="tabs"
+          title={title}
+          onSelectProvider={setProvider}
+        />
+      </Suspense>
       <div className="flex w-full items-center gap-3 text-sm text-neutral">
         <span className="h-px flex-1 bg-neutral/20" aria-hidden="true" />
         <span>{orSeparator}</span>
         <span className="h-px flex-1 bg-neutral/20" aria-hidden="true" />
       </div>
-      <Suspense>
-        <GitImportOptions mode="create" onSelectProvider={setProvider} />
-      </Suspense>
+      <div className="flex w-full flex-col gap-3">
+        <p className="text-sm font-medium">{startEmptyProject}</p>
+        <ProjectCreationForm onProjectCreated={onClose} layout="inline" />
+      </div>
     </div>
   );
+
+  const inlineForm = creationForm();
+  const modalForm = creationForm(createProjectButton.text);
 
   return (
     <>
       {inline ? (
-        form
+        inlineForm
       ) : (
         <Modal
           aria-label={createProjectButton.text.value}
           isOpen={Boolean(isOpen && !provider)}
           onClose={onClose}
           size="unset"
-          className="max-w-xl"
+          className="relative max-w-2xl [&>div:first-child]:absolute [&>div:first-child]:end-0 [&>div:first-child]:top-0 [&>div:first-child]:z-10"
           padding="md"
           isScrollable="y"
           hasCloseButton
@@ -87,7 +96,7 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
           borderColor="neutral"
           roundedSize="2xl"
         >
-          {form}
+          {modalForm}
         </Modal>
       )}
       {provider && (

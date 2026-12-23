@@ -20,8 +20,9 @@ type ListPaginationProps = {
 };
 
 /**
- * Footer of a paginated list: results shown, page size and page links.
- * Nothing is rendered for an empty list, which shows its own message.
+ * Footer of a paginated list: results shown on the left, page size and page
+ * links on the right. Nothing is rendered for an empty list, which shows its
+ * own message.
  */
 export const ListPagination: FC<ListPaginationProps> = ({
   page,
@@ -38,29 +39,30 @@ export const ListPagination: FC<ListPaginationProps> = ({
   return (
     <div
       className={cn(
-        'flex w-full flex-wrap items-end justify-between gap-4',
+        'flex w-full flex-wrap items-center justify-between gap-4 border-t border-neutral/20 pt-4',
         className
       )}
     >
-      <div className="flex flex-col gap-4">
-        <ShowingResultsNumberItems
-          currentPage={page}
-          pageSize={pageSize}
-          totalItems={totalItems}
-          firstPageExtraItems={firstPageExtraItems}
-        />
+      <ShowingResultsNumberItems
+        currentPage={page}
+        pageSize={pageSize}
+        totalItems={totalItems}
+        firstPageExtraItems={firstPageExtraItems}
+      />
+      <div className="flex items-center gap-4">
         {onPageSizeChange && (
           <NumberItemsSelector
             value={pageSize.toString()}
             onValueChange={(value) => onPageSizeChange(Number(value))}
           />
         )}
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+          size="sm"
+        />
       </div>
-      <Pagination
-        currentPage={page}
-        totalPages={totalPages}
-        onPageChange={onPageChange}
-      />
     </div>
   );
 };

@@ -8,7 +8,7 @@ import { useFocusUnmergedDictionary } from '@intlayer/design-system/editor';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { Tag } from '@intlayer/design-system/tag';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { ArrowRight, Pencil, Trash2 } from 'lucide-react';
+import { ArrowRight, FileText, Pencil, Trash2 } from 'lucide-react';
 import { type FC, Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useDate } from 'react-intlayer/format';
@@ -99,9 +99,16 @@ export const DictionaryListDashboardContent: FC<
         />
       ),
       cell: ({ row }) => (
-        <CopyToClipboard text={row.original.key} size={9} className="font-mono">
-          {row.original.key}
-        </CopyToClipboard>
+        <div className="flex items-center gap-2">
+          <FileText className="size-4 shrink-0 text-neutral" aria-hidden />
+          <CopyToClipboard
+            text={row.original.key}
+            size={9}
+            className="font-mono font-medium"
+          >
+            {row.original.key}
+          </CopyToClipboard>
+        </div>
       ),
     },
     ...(hasVariantDictionary

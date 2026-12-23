@@ -19,8 +19,8 @@ import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import {
   DangerZoneCard,
-  type SettingsSection,
   SettingsCard,
+  type SettingsSection,
   SettingsSectionLayout,
 } from '../SettingsSectionLayout';
 import { DeleteOrganizationModal } from './DeleteOrganizationModal';
@@ -157,7 +157,7 @@ const OrganizationFormContent: FC = () => {
     return (
       <div className="flex w-full flex-1 flex-col gap-8 self-start">
         <OrganizationBanner organization={organization} />
-        <SettingsSectionLayout sections={sections} />
+        <SettingsSectionLayout sections={sections} hideNavigation />
       </div>
     );
   }

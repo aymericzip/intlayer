@@ -25,7 +25,7 @@ export const DashboardFooter: FC<DashboardFooterProps> = ({ links }) => {
   const { isMobile } = useDevice('md');
 
   return (
-    <footer className="z-90 flex flex-none flex-row items-center gap-4 px-6 pt-1 pb-2 max-md:pb-2">
+    <footer className="z-90 flex flex-none flex-row items-center gap-4 border-t border-neutral/20 bg-background px-4 pt-2 pb-2">
       <div className="flex min-w-fit flex-1 flex-row items-center justify-start gap-x-4 gap-y-2">
         <Link to={github.url.value} label={github.label.value} color="text">
           <TechLogos.GITHUB width={20} />

@@ -1,7 +1,6 @@
 import { cn } from '@utils/cn';
 import type { FC, HTMLAttributes } from 'react';
 import { Button, type ButtonProps } from '../Button';
-import { MaxHeightSmoother } from '../MaxHeightSmoother';
 
 /**
  * Props for the DropDown component
@@ -262,36 +261,36 @@ const Panel: FC<PanelProps> = ({
 }) => (
   <div
     className={cn(
-      'absolute z-100 min-w-full',
+      'absolute z-100 min-w-full origin-top',
+      'transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none',
       /* Horizontal positioning */
       align === 'start' && 'inset-s-0',
       align === 'end' && 'inset-e-0',
       /* Vertical positioning */
       yAlign === 'below' && 'top-[calc(100%+0.5rem)]',
       yAlign === 'above' && 'bottom-[calc(100%+0.5rem)]',
-      className
+      /* Hidden by default */
+      'pointer-events-none invisible scale-95 opacity-0',
+      yAlign === 'below' ? '-translate-y-1' : 'translate-y-1',
+      /* Controlled visibility */
+      isHidden === false &&
+        'pointer-events-auto visible translate-y-0 scale-100 opacity-100',
+      isHidden === true && 'pointer-events-none invisible scale-95 opacity-0',
+      /* Interaction triggers */
+      isOverable &&
+        'group-hover/dropdown:pointer-events-auto group-hover/dropdown:visible group-hover/dropdown:translate-y-0 group-hover/dropdown:scale-100 group-hover/dropdown:opacity-100',
+      isFocusable &&
+        'group-focus-within/dropdown:pointer-events-auto group-focus-within/dropdown:visible group-focus-within/dropdown:translate-y-0 group-focus-within/dropdown:scale-100 group-focus-within/dropdown:opacity-100',
+      className,
+      smootherClassName
     )}
     aria-hidden={isHidden}
     role="region"
     aria-labelledby={`dropdown-trigger-${identifier}`}
     id={`dropdown-panel-${identifier}`}
+    {...props}
   >
-    <MaxHeightSmoother
-      isHidden={isHidden}
-      className={cn(
-        'overflow-x-visible',
-        isHidden === false && 'invisible',
-        isHidden === true && 'visible',
-        isOverable &&
-          'group-hover/dropdown:visible group-hover/dropdown:grid-rows-[1fr]',
-        isFocusable &&
-          'group-focus-within/dropdown:visible group-focus-within/dropdown:grid-rows-[1fr]',
-        smootherClassName
-      )}
-      {...props}
-    >
-      {children}
-    </MaxHeightSmoother>
+    {children}
   </div>
 );
 

@@ -4,23 +4,34 @@ import {
   useGetTags,
 } from '@intlayer/design-system/api';
 import { Command, CommandRoot } from '@intlayer/design-system/command';
-import { Modal } from '@intlayer/design-system/modal';
 import {
   App_Dashboard_Dictionaries_Path,
   getAppDatabaseTableRoute,
 } from '@intlayer/design-system/routes';
-import { ScrollFade } from '@intlayer/design-system/scroll-fade';
+import { cn } from '@intlayer/design-system/utils';
 import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  CornerDownLeft,
   FileText,
-  Table2,
   type LucideIcon,
   Monitor,
   Moon,
   Search,
   Sun,
+  Table2,
   Tag,
 } from 'lucide-react';
-import { type FC, type MouseEvent, useEffect, useMemo, useState } from 'react';
+import {
+  type FC,
+  type MouseEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
 import { Link } from '#components/Link/Link';
@@ -42,6 +53,10 @@ export type GlobalSearchPage = {
 export type GlobalSearchProps = {
   /** Navigation pages available to the user. */
   pages: readonly GlobalSearchPage[];
+  /** Which surface hosts the trigger; changes the trigger sizing. */
+  variant?: 'header' | 'sidebar';
+  /** Collapsed sidebar: renders the trigger as an icon button only. */
+  isCollapsed?: boolean;
 };
 
 /** Whether the event is Ctrl+K (or Cmd+K), the palette shortcut. */
@@ -55,12 +70,17 @@ const isSearchShortcut = (event: KeyboardEvent): boolean =>
  * Global command palette: a header trigger plus a Ctrl/Cmd+K modal searching
  * pages, dictionaries, tags and quick actions of the current project.
  */
-export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
+export const GlobalSearch: FC<GlobalSearchProps> = ({
+  pages,
+  variant = 'header',
+  isCollapsed = false,
+}) => {
   const content = useIntlayer('global-search');
   const navigate = useLocalizedNavigate();
   const { setTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Capture phase: works while an input has focus, and beats page shortcuts.
   useEffect(() => {
@@ -75,10 +95,55 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, []);
 
+  // Focus the search input when the palette opens.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let animationFrame: number | undefined;
+    let remainingAttempts = 10;
+
+    const focusInput = () => {
+      const input = inputRef.current;
+      if (!input) return;
+
+      input.focus();
+      if (document.activeElement !== input && remainingAttempts > 0) {
+        remainingAttempts -= 1;
+        animationFrame = requestAnimationFrame(focusInput);
+      }
+    };
+
+    animationFrame = requestAnimationFrame(focusInput);
+
+    return () => {
+      if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
+    };
+  }, [isOpen]);
+
   const closeSearch = () => {
     setIsOpen(false);
     setSearch('');
   };
+
+  // Escape closes the palette and the page behind it stops scrolling while open.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setIsOpen(false);
+      setSearch('');
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleEscape);
+
+    return () => {
+      window.removeEventListener('keydown', handleEscape);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
 
   // Lists are fetched on first open only.
   const { data: dictionariesResponse } = useGetDictionaries(
@@ -175,8 +240,11 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
     [items, search]
   );
 
-  /** Plain clicks go through the item selection; modified clicks open natively. */
-  const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
+  /** Plain clicks run the item selection; modified clicks open natively. */
+  const handleLinkClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    selectItem: () => void
+  ) => {
     if (
       event.metaKey ||
       event.ctrlKey ||
@@ -186,7 +254,12 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
       event.stopPropagation();
       return;
     }
+
+    // `Command.Item` skips `onSelect` on a prevented default, so run the
+    // selection ourselves instead of relying on the event bubbling up.
     event.preventDefault();
+    event.stopPropagation();
+    selectItem();
   };
 
   const groupHeadings: Record<GlobalSearchGroup, string> = {
@@ -203,80 +276,155 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
         type="button"
         aria-label={content.triggerLabel.value}
         onClick={() => setIsOpen(true)}
-        className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-text/10 bg-text/5 ps-3 pe-1.5 text-sm text-text/60 transition-colors hover:bg-text/10 md:min-w-48"
+        className={cn(
+          'flex cursor-pointer items-center rounded-lg border border-text/10 bg-text/5 text-sm text-text/60 transition-colors hover:bg-text/10',
+          variant === 'sidebar'
+            ? isCollapsed
+              ? 'size-8 justify-center'
+              : 'h-9 w-full justify-start gap-2 ps-3 pe-1.5'
+            : 'h-9 gap-2 ps-3 pe-1.5 md:w-80'
+        )}
       >
         <Search className="size-4 shrink-0" />
-        <span className="hidden flex-1 text-start md:inline">
-          {content.triggerText}
-        </span>
-        <kbd className="hidden rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs md:inline">
-          ⌘ K
-        </kbd>
+        {variant === 'sidebar' ? (
+          !isCollapsed && (
+            <>
+              <span className="min-w-0 flex-1 truncate text-start">
+                {content.triggerText}
+              </span>
+              <kbd className="rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs">
+                ⌘ K
+              </kbd>
+            </>
+          )
+        ) : (
+          <>
+            <span className="hidden min-w-0 flex-1 truncate text-start md:inline">
+              {content.triggerText}
+            </span>
+            <kbd className="hidden rounded-md border border-text/10 px-2 py-0.5 font-sans text-xs md:inline">
+              ⌘ K
+            </kbd>
+          </>
+        )}
       </button>
 
-      <Modal
-        aria-label={content.triggerLabel.value}
-        isOpen={isOpen}
-        onClose={closeSearch}
-        size="lg"
-        roundedSize="2xl"
-        border
-        borderColor="neutral"
-        className="h-[70vh] max-w-2xl border-neutral/30"
-      >
-        {isOpen && (
-          <CommandRoot className="min-h-0 flex-1 gap-2 px-5 pt-6 pb-0">
-            <Command.Input
-              data-autofocus
-              value={search}
-              onValueChange={setSearch}
-              placeholder={content.placeholder.value}
-              className="flex-none"
-            />
-            <ScrollFade className="min-h-0 flex-1 scroll-py-11">
-              <Command.List className="max-h-none overflow-visible pb-10">
-                <Command.Empty className="text-neutral">
-                  {content.empty}
-                </Command.Empty>
-                {GLOBAL_SEARCH_GROUPS.map((group) => (
-                  <Command.Group key={group} heading={groupHeadings[group]}>
-                    {results
-                      .filter((item) => item.group === group)
-                      .map(({ id, label, keywords, Icon, href, onSelect }) => (
-                        <Command.Item
-                          key={id}
-                          value={`${label}\u200b${id}`}
-                          keywords={keywords}
-                          onSelect={onSelect}
-                          className="cursor-pointer rounded-xl p-0"
-                        >
-                          {href ? (
-                            <Link
-                              to={href}
-                              label={label}
-                              color="text"
-                              variant="invisible-link"
-                              className="flex w-full items-center gap-2 px-3 py-2 font-medium"
-                              onClick={handleLinkClick}
-                            >
-                              {Icon && <Icon className="size-4 shrink-0" />}
-                              {label}
-                            </Link>
-                          ) : (
-                            <span className="flex w-full items-center gap-2 px-3 py-2">
-                              {Icon && <Icon className="size-4 shrink-0" />}
-                              {label}
-                            </span>
-                          )}
-                        </Command.Item>
-                      ))}
-                  </Command.Group>
-                ))}
-              </Command.List>
-            </ScrollFade>
-          </CommandRoot>
+      {isOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-100 flex items-start justify-center overflow-y-auto bg-background/60 p-4 pt-[12vh]"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closeSearch();
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={content.triggerLabel.value}
+              className="flex h-[65vh] max-h-[44rem] w-full max-w-[52rem] flex-col overflow-hidden rounded-2xl border border-neutral/20 bg-background text-text shadow-2xl"
+            >
+              <CommandRoot className="flex min-h-0 flex-1 flex-col gap-0 rounded-none px-0 py-0">
+                <div className="relative shrink-0">
+                  <Command.Input
+                    ref={inputRef}
+                    value={search}
+                    onValueChange={setSearch}
+                    placeholder={content.placeholder.value}
+                    className="flex h-16 shrink-0 items-center gap-3 rounded-none! border-b border-neutral/20 bg-transparent! px-4! py-0! pe-16! ring-0! transition-none! focus-within:ring-0! hover:ring-0! [&>input]:text-base [&>input]:text-text [&>input]:placeholder:text-neutral [&>svg]:size-4 [&>svg]:opacity-60"
+                  />
+                  <kbd className="pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2 rounded-md border border-neutral/20 bg-text/5 px-2 py-0.5 font-sans text-xs text-neutral">
+                    Esc
+                  </kbd>
+                </div>
+                <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+                  <Command.List className="max-h-none overflow-visible">
+                    <Command.Empty className="py-10 text-center text-sm text-neutral">
+                      {content.empty}
+                    </Command.Empty>
+                    {GLOBAL_SEARCH_GROUPS.map((group) => (
+                      <Command.Group
+                        key={group}
+                        heading={groupHeadings[group]}
+                        className="mb-3 p-0 [&_[data-command-group-heading]]:px-3 [&_[data-command-group-heading]]:py-2 [&_[data-command-group-heading]]:text-xs [&_[data-command-group-heading]]:font-semibold [&_[data-command-group-heading]]:text-neutral"
+                      >
+                        <div className="flex flex-col gap-0.5">
+                          {results
+                            .filter((item) => item.group === group)
+                            .map(
+                              ({
+                                id,
+                                label,
+                                keywords,
+                                Icon,
+                                href,
+                                onSelect,
+                              }) => (
+                                <Command.Item
+                                  key={id}
+                                  value={`${label}\u200b${id}`}
+                                  keywords={keywords}
+                                  onSelect={onSelect}
+                                  className="group cursor-pointer rounded-lg p-0 text-sm data-[selected=true]:bg-text/5"
+                                >
+                                  {href ? (
+                                    <Link
+                                      to={href}
+                                      label={label}
+                                      color="text"
+                                      variant="invisible-link"
+                                      className="flex w-full items-center gap-3 px-3 py-2.5 font-normal text-text"
+                                      onClick={(event) =>
+                                        handleLinkClick(event, onSelect)
+                                      }
+                                    >
+                                      {Icon && (
+                                        <Icon className="size-4 shrink-0 text-neutral" />
+                                      )}
+                                      <span className="min-w-0 flex-1 truncate">
+                                        {label}
+                                      </span>
+                                      <ArrowRight className="size-4 shrink-0 text-neutral opacity-0 transition-opacity group-data-[selected=true]:opacity-100" />
+                                    </Link>
+                                  ) : (
+                                    <span className="flex w-full items-center gap-3 px-3 py-2.5 text-text">
+                                      {Icon && (
+                                        <Icon className="size-4 shrink-0 text-neutral" />
+                                      )}
+                                      <span className="min-w-0 flex-1 truncate">
+                                        {label}
+                                      </span>
+                                      <ArrowRight className="size-4 shrink-0 text-neutral opacity-0 transition-opacity group-data-[selected=true]:opacity-100" />
+                                    </span>
+                                  )}
+                                </Command.Item>
+                              )
+                            )}
+                        </div>
+                      </Command.Group>
+                    ))}
+                  </Command.List>
+                </div>
+              </CommandRoot>
+              <div className="flex shrink-0 items-center gap-4 border-t border-neutral/20 px-4 py-2.5 text-xs text-neutral">
+                <span className="flex items-center gap-1.5">
+                  <kbd className="flex items-center gap-0.5 rounded-md border border-neutral/20 bg-text/5 px-1.5 py-0.5">
+                    <ArrowUp className="size-3" />
+                    <ArrowDown className="size-3" />
+                  </kbd>
+                  {content.navigate}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <kbd className="flex items-center rounded-md border border-neutral/20 bg-text/5 px-1.5 py-0.5">
+                    <CornerDownLeft className="size-3" />
+                  </kbd>
+                  {content.select}
+                </span>
+              </div>
+            </div>
+          </div>,
+          document.body
         )}
-      </Modal>
     </>
   );
 };

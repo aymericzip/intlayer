@@ -7,6 +7,9 @@ import { Container } from '@intlayer/design-system/container';
 import { Loader } from '@intlayer/design-system/loader';
 import {
   App_Dashboard_Dictionaries_Path,
+  App_Dashboard_Organization_Path,
+  App_Dashboard_Projects_Path,
+  App_Dashboard_Scanner_Path,
   App_Dashboard_Translate_Path,
 } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
@@ -89,25 +92,47 @@ type ConfigRowProps = {
   value: ReactNode;
   /** Whether the setting is active; inactive values read muted. */
   isActive?: boolean;
+  /** Dashboard page the row navigates to, when the setting is editable there. */
+  to?: string;
 };
 
 /** One key/value line of the team and configuration list. */
-const ConfigRow: FC<ConfigRowProps> = ({ icon, label, value, isActive }) => (
-  <li className="flex h-10 items-center gap-3 border-t border-neutral/10 text-sm first:border-t-0">
-    <span className="flex size-4 shrink-0 items-center justify-center text-neutral">
-      {icon}
-    </span>
-    <span className="flex-1 truncate text-neutral">{label}</span>
-    <span
-      className={cn(
-        'shrink-0 tabular-nums',
-        isActive ? 'font-medium text-text' : 'text-neutral'
+const ConfigRow: FC<ConfigRowProps> = ({
+  icon,
+  label,
+  value,
+  isActive,
+  to,
+}) => {
+  const rowContent = (
+    <>
+      <span className="flex size-4 shrink-0 items-center justify-center text-neutral">
+        {icon}
+      </span>
+      <span className="flex-1 truncate text-neutral">{label}</span>
+      <span
+        className={cn(
+          'shrink-0 tabular-nums',
+          isActive ? 'font-medium text-text' : 'text-neutral'
+        )}
+      >
+        {value}
+      </span>
+    </>
+  );
+
+  return (
+    <li className="border-t border-neutral/10 first:border-t-0">
+      {to ? (
+        <Link to={to} label="" className="flex h-10 items-center gap-3 text-sm">
+          {rowContent}
+        </Link>
+      ) : (
+        <div className="flex h-10 items-center gap-3 text-sm">{rowContent}</div>
       )}
-    >
-      {value}
-    </span>
-  </li>
-);
+    </li>
+  );
+};
 
 /**
  * Project overview / insights dashboard. Centralizes the localization health of
@@ -375,24 +400,28 @@ export const DashboardOverview: FC = () => {
           <PanelTitle>{content.teamAndConfig}</PanelTitle>
           <ul className="flex flex-col">
             <ConfigRow
+              to={App_Dashboard_Organization_Path}
               isActive
               icon={<Users className="size-4" />}
               label={content.members}
               value={formatNumber(insights.memberCount)}
             />
             <ConfigRow
+              to={App_Dashboard_Translate_Path}
               isActive
               icon={<Layers className="size-4" />}
               label={content.environments}
               value={formatNumber(insights.environmentCount)}
             />
             <ConfigRow
+              to={App_Dashboard_Projects_Path}
               isActive={insights.autoFill}
               icon={<Languages className="size-4" />}
               label={content.autoFill}
               value={insights.autoFill ? content.enabled : content.disabled}
             />
             <ConfigRow
+              to={App_Dashboard_Projects_Path}
               isActive={insights.aiConfigured}
               icon={<Bot className="size-4" />}
               label={content.aiAssistant}
@@ -408,12 +437,14 @@ export const DashboardOverview: FC = () => {
               />
             )}
             <ConfigRow
+              to={App_Dashboard_Projects_Path}
               isActive={Boolean(insights.repositoryProvider)}
               icon={<GitBranch className="size-4" />}
               label={content.repository}
               value={insights.repositoryProvider ?? content.notConnected}
             />
             <ConfigRow
+              to={App_Dashboard_Scanner_Path}
               isActive={Boolean(insights.applicationURL)}
               icon={<ScanLine className="size-4" />}
               label={content.scanner}

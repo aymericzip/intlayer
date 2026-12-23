@@ -87,93 +87,106 @@ const DataTableComponent = <TData extends RowData>({
           ))}
         </ResponsiveCardGrid>
       ) : (
-        <Table className={cn(DATA_TABLE_CLASS_NAMES.table, 'px-10', className)}>
-          <thead>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr
-                key={headerGroup.id}
-                className={DATA_TABLE_CLASS_NAMES.headerRow}
-              >
-                {headerGroup.headers.map((header) => (
-                  <th
-                    key={header.id}
-                    className={cn(
-                      DATA_TABLE_CLASS_NAMES.headerCell,
-                      ['selection', 'actions'].includes(header.id) &&
-                        'text-center'
-                    )}
+        <div className="mx-10 overflow-hidden rounded-lg border border-neutral/20 bg-card/20">
+          <div className="overflow-x-auto">
+            <Table
+              className={cn(
+                DATA_TABLE_CLASS_NAMES.table,
+                'rounded-lg! [&_tbody_tr:last-child_td:first-child]:rounded-es-lg! [&_tbody_tr:last-child_td:last-child]:rounded-ee-lg! [&_thead_tr:first-child_th:first-child]:rounded-ss-lg! [&_thead_tr:first-child_th:last-child]:rounded-se-lg!',
+                className
+              )}
+            >
+              <thead>
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <tr
+                    key={headerGroup.id}
+                    className={DATA_TABLE_CLASS_NAMES.headerRow}
                   >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {table.getRowModel().rows.map((row) => {
-              const visibleCells = row.getVisibleCells();
-              return (
-                <tr
-                  key={row.id}
-                  className={cn(
-                    DATA_TABLE_CLASS_NAMES.row,
-                    !onRowClick && 'cursor-default'
-                  )}
-                  {...(onRowClick && {
-                    onClick: () => onRowClick(row),
-                    onKeyDown: (e) => {
-                      // The controls of the row keep their own keys
-                      if (e.target !== e.currentTarget) return;
-
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onRowClick(row);
-                      }
-
-                      if (e.key === 'ArrowDown') {
-                        e.preventDefault();
-                        const nextRow = e.currentTarget
-                          .nextElementSibling as HTMLElement | null;
-                        nextRow?.focus();
-                      }
-
-                      if (e.key === 'ArrowUp') {
-                        e.preventDefault();
-                        const prevRow = e.currentTarget
-                          .previousElementSibling as HTMLElement | null;
-                        prevRow?.focus();
-                      }
-                    },
-                    tabIndex: 0,
-                  })}
-                >
-                  {visibleCells.map((cell) => (
-                    <td key={cell.id} className={DATA_TABLE_CLASS_NAMES.cell}>
-                      <div
+                    {headerGroup.headers.map((header) => (
+                      <th
+                        key={header.id}
                         className={cn(
-                          'flex items-center',
-                          ['selection', 'actions'].includes(cell.column.id)
-                            ? 'justify-center'
-                            : 'justify-start'
+                          DATA_TABLE_CLASS_NAMES.headerCell,
+                          ['selection', 'actions'].includes(header.id) &&
+                            'w-px text-center'
                         )}
                       >
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
-                        )}
-                      </div>
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </Table>
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )}
+                      </th>
+                    ))}
+                  </tr>
+                ))}
+              </thead>
+              <tbody>
+                {table.getRowModel().rows.map((row) => {
+                  const visibleCells = row.getVisibleCells();
+                  return (
+                    <tr
+                      key={row.id}
+                      className={cn(
+                        DATA_TABLE_CLASS_NAMES.row,
+                        !onRowClick && 'cursor-default'
+                      )}
+                      {...(onRowClick && {
+                        onClick: () => onRowClick(row),
+                        onKeyDown: (e) => {
+                          // The controls of the row keep their own keys
+                          if (e.target !== e.currentTarget) return;
+
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onRowClick(row);
+                          }
+
+                          if (e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            const nextRow = e.currentTarget
+                              .nextElementSibling as HTMLElement | null;
+                            nextRow?.focus();
+                          }
+
+                          if (e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            const prevRow = e.currentTarget
+                              .previousElementSibling as HTMLElement | null;
+                            prevRow?.focus();
+                          }
+                        },
+                        tabIndex: 0,
+                      })}
+                    >
+                      {visibleCells.map((cell) => (
+                        <td
+                          key={cell.id}
+                          className={DATA_TABLE_CLASS_NAMES.cell}
+                        >
+                          <div
+                            className={cn(
+                              'flex items-center',
+                              ['selection', 'actions'].includes(cell.column.id)
+                                ? 'justify-center'
+                                : 'justify-start'
+                            )}
+                          >
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )}
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </Table>
+          </div>
+        </div>
       )}
     </ScrollFade>
   );

@@ -12,8 +12,8 @@ import {
   App_Admin_Users_Path,
   App_Dashboard_Analytics_Path,
   App_Dashboard_Assets_Path,
-  App_Dashboard_Database_Path,
   App_Dashboard_Collections_Path,
+  App_Dashboard_Database_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
   App_Dashboard_Experiments_Path,
@@ -39,12 +39,12 @@ import {
 } from 'framer-motion';
 import { getPathWithoutLocale } from 'intlayer';
 import {
-  ArrowLeftToLine,
   BarChart3,
   Book,
   Building2,
+  CreditCard,
   Database,
-  Table2,
+  EllipsisVertical,
   FileText,
   Flag,
   FlaskConical,
@@ -55,18 +55,25 @@ import {
   Layers,
   LayoutDashboard,
   type LucideIcon,
+  Mail,
   MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Pencil,
   PenTool,
   Pin,
   PinOff,
-  EllipsisVertical,
-  Pencil,
   ScanLine,
-  Shield,
+  Settings,
   Shapes,
+  Shield,
+  ShieldCheck,
   SquareCode,
+  Table2,
   Tags,
+  TriangleAlert,
   User,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -79,15 +86,17 @@ import {
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
+import { useDashboardSidebar } from '#hooks/useDashboardSidebar';
 import type { UseScopedSidebarEntriesReturn } from '#hooks/useScopedSidebarEntries';
+import { setUrlHash, useUrlHash } from '#hooks/useUrlHash';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import {
   parsePinnedItemKey,
-  type SidebarMove,
   resolveSidebarMove,
+  type SidebarMove,
   type SidebarMoveResult,
 } from '#utils/sidebarLayout';
-import { DashboardSidebarProfile } from './DashboardSidebarProfile';
+import { DashboardNavbarProfile } from '../DashboardNavbar/DashboardNavbarProfile';
 import {
   getNavSectionId,
   getNavSectionRank,
@@ -95,6 +104,7 @@ import {
   type NavSection,
 } from './navItems';
 import { ReviewerMarketplaceBanner } from './ReviewerMarketplaceBanner';
+import { SidebarBackButton } from './SidebarBackButton';
 import { SidebarSettings } from './SidebarSettings';
 
 // Map icon names to components - must be done in client component
@@ -102,6 +112,7 @@ export const iconMap: Record<string, LucideIcon> = {
   LayoutDashboard,
   PenTool,
   Book,
+  Settings,
   FileText,
   Tags,
   Layers,
@@ -120,6 +131,11 @@ export const iconMap: Record<string, LucideIcon> = {
   Database,
   Flag,
   FlaskConical,
+  Users,
+  CreditCard,
+  ShieldCheck,
+  Mail,
+  TriangleAlert,
 };
 
 export const shouldHaveOrganizationRoutes = [
@@ -203,6 +219,13 @@ export type DashboardSidebarProps = {
   /** Called with a pinned item's new title; blank restores the original. */
   onRenameItem?: (itemKey: string, label: string) => void;
 };
+
+const getHrefHash = (href: string): string | null => {
+  const hashIndex = href.indexOf('#');
+  return hashIndex === -1 ? null : href.slice(hashIndex + 1);
+};
+
+const getHrefPath = (href: string): string => href.split('#')[0];
 
 export const getCleanPath = (path: string): string => {
   // Remove leading "/" if present
@@ -351,16 +374,9 @@ export const groupFlatItemsBySection = (
 
 /** Horizontal offset (px) of the level 2+ branch from the level 1 trunk */
 const TREE_NESTED_BRANCH_OFFSET = 24;
-/** Corner radius (px) of the branch elbow */
-const TREE_ELBOW_RADIUS = 8;
-/** Horizontal length (px) of the branch, measured from its trunk */
-const TREE_BRANCH_LENGTH = 12;
-/** Path length (px) long enough to reach the row edge; clipped by the svg */
-const TREE_FULL_EXTENT = 999;
 
 type SidebarTreeConnectorProps = {
   level: number;
-  isLastChild: boolean;
   continuationLevels: number[];
 };
 
@@ -375,39 +391,28 @@ type SidebarTreeConnectorProps = {
  */
 const SidebarTreeConnector: FC<SidebarTreeConnectorProps> = ({
   level,
-  isLastChild,
   continuationLevels,
 }) => {
-  const branchX = (level - 1) * TREE_NESTED_BRANCH_OFFSET + 0.5;
-  const elbowPath = [
-    `M${branchX} ${-TREE_FULL_EXTENT}`,
-    `V${-TREE_ELBOW_RADIUS}`,
-    `A${TREE_ELBOW_RADIUS} ${TREE_ELBOW_RADIUS} 0 0 0 ${branchX + TREE_ELBOW_RADIUS} 0`,
-    `H${branchX + TREE_BRANCH_LENGTH}`,
-  ].join(' ');
+  const branchX = (level - 1) * TREE_NESTED_BRANCH_OFFSET;
 
   return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-s-4 -top-0.5 h-[calc(100%+4px)] text-neutral opacity-70 rtl:-scale-x-100"
-      fill="none"
-      stroke="currentColor"
-      width={branchX + TREE_BRANCH_LENGTH + 1}
-      strokeWidth={1}
-    >
-      <g style={{ transformBox: 'view-box', transform: 'translateY(50%)' }}>
-        {continuationLevels.map((depth) => (
-          <path
-            key={depth}
-            d={`M${(depth - 1) * TREE_NESTED_BRANCH_OFFSET + 0.5} ${-TREE_FULL_EXTENT} V${TREE_FULL_EXTENT}`}
-          />
-        ))}
-        <path d={elbowPath} />
-        {!isLastChild && (
-          <path d={`M${branchX} ${-TREE_ELBOW_RADIUS} V${TREE_FULL_EXTENT}`} />
-        )}
-      </g>
-    </svg>
+    <>
+      {continuationLevels.map((depth) => (
+        <span
+          key={depth}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 w-px bg-neutral/40"
+          style={{
+            insetInlineStart: 16 + (depth - 1) * TREE_NESTED_BRANCH_OFFSET,
+          }}
+        />
+      ))}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 w-px bg-neutral/40"
+        style={{ insetInlineStart: 16 + branchX }}
+      />
+    </>
   );
 };
 
@@ -512,6 +517,9 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
       }
     };
 
+    const [hrefPath, hrefHash] = item.href
+      ? item.href.split('#')
+      : ['#', undefined];
     const isPinnableItem = entry !== null;
     const actions =
       entry &&
@@ -588,7 +596,26 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
           }}
         >
           <Link
-            to={item.href ?? '#'}
+            to={item.href ? hrefPath : '#'}
+            hash={hrefHash}
+            onClick={(event) => {
+              if (!item.href) return;
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              )
+                return;
+              const targetPath = getCleanPath(getPathWithoutLocale(hrefPath));
+              const currentPath = getCleanPath(
+                getPathWithoutLocale(window.location.pathname)
+              );
+              if (targetPath !== currentPath) return;
+              event.preventDefault();
+              setUrlHash(hrefHash ?? '');
+            }}
             label={item.label}
             title={
               Array.from(item.title).length < 17
@@ -620,7 +647,6 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
             {!isCollapsed && isChild && (
               <SidebarTreeConnector
                 level={item.level}
-                isLastChild={Boolean(item.isLastChild)}
                 continuationLevels={item.continuationLevels}
               />
             )}
@@ -818,7 +844,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
     moreActions: moreActionsLabel,
   } = useIntlayer('dashboard-sidebar');
   const shouldReduceMotion = Boolean(useReducedMotion());
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const { isCollapsed, toggle: toggleCollapsed } = useDashboardSidebar();
   const [draggedKey, setDraggedKey] = useState<string | null>(null);
   const [dropIndicator, setDropIndicator] = useState<{
     key: string;
@@ -826,6 +852,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   } | null>(null);
   const { isMobile } = useDevice();
   const { pathname } = useLocation();
+  const urlHash = useUrlHash();
   const { session } = useSession();
 
   const { organization, project, roles } = session ?? {};
@@ -855,16 +882,35 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   const sectionGroups = groupFlatItemsBySection(flatNavItems);
 
   const cleanPath = getCleanPath(getPathWithoutLocale(pathname));
+  const pathMatchedItems = flatNavItems.filter(
+    (item) => item.href && getCleanPath(getHrefPath(item.href)) === cleanPath
+  );
+  const hashedItems = pathMatchedItems.filter(
+    (item) => item.href && getHrefHash(item.href) !== null
+  );
+  const defaultHash = hashedItems[0]?.href
+    ? getHrefHash(hashedItems[0].href)
+    : null;
+  const activeHash =
+    urlHash &&
+    hashedItems.some((item) => item.href && getHrefHash(item.href) === urlHash)
+      ? urlHash
+      : defaultHash;
   let activeKey = cleanPath;
   let maxLevel = -1;
 
   // Optimized active key lookup
-  for (const item of flatNavItems) {
-    if (item.href && getCleanPath(item.href) === cleanPath) {
-      if (item.level > maxLevel) {
-        maxLevel = item.level;
-        activeKey = item.key;
-      }
+  for (const item of pathMatchedItems) {
+    if (!item.href) continue;
+    const itemHash = getHrefHash(item.href);
+    if (hashedItems.length > 0) {
+      if (itemHash !== activeHash) continue;
+    } else if (itemHash) {
+      continue;
+    }
+    if (item.level > maxLevel) {
+      maxLevel = item.level;
+      activeKey = item.key;
     }
   }
 
@@ -962,22 +1008,28 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
     <aside
       aria-label={dashboardNavigation.value}
       className={cn(
-        'sticky top-0 z-40 shrink-0 transition-all duration-300',
-        isCollapsed ? 'max-w-16' : 'max-w-72',
+        'sticky top-0 z-40 flex shrink-0 flex-col border-e border-neutral/20 bg-background transition-all duration-300',
+        isCollapsed ? 'w-16' : 'w-80',
         className
       )}
     >
       <Container
-        className="flex h-full flex-col p-2 pe-0 transition-all duration-300"
+        className={cn(
+          'flex h-full flex-col bg-background p-2 transition-all duration-300',
+          !isCollapsed && 'pe-0'
+        )}
         roundedSize="none"
-        transparency="none"
+        transparency="full"
       >
         <div
           className={cn(
-            'me-2 flex h-10 shrink-0 items-start',
-            isCollapsed ? 'justify-center' : 'justify-end'
+            'flex shrink-0 gap-1',
+            isCollapsed
+              ? 'flex-col items-center py-1'
+              : 'me-2 h-10 items-center'
           )}
         >
+          <SidebarBackButton isCollapsed={isCollapsed} />
           {project && <SidebarSettings />}
         </div>
         <nav
@@ -985,7 +1037,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
           aria-label={sidebarNavigation.value}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <ScrollFade className="flex-1 pe-5">
+          <ScrollFade className={cn('flex-1', !isCollapsed && 'pe-5')}>
             <LazyMotion features={domMax}>
               <TabSelector
                 selectedChoice={activeKey}
@@ -1001,7 +1053,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
                       <div
                         key={`section-${group.id}`}
                         data-tab-skip
-                        className="mx-3 mt-3 w-[calc(100%-1.5rem)] self-stretch border-t border-neutral/20 pt-4"
+                        className="mx-3 mt-4 w-[calc(100%-1.5rem)] self-stretch"
                       >
                         {heading && !isCollapsed && (
                           <h2
@@ -1077,25 +1129,34 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
           <ReviewerMarketplaceBanner />
         )}
 
-        <div className="flex w-full justify-start">
+        <div
+          className={cn(
+            // Matches the paginated list footer (pt-4 + 38px row + 16px bottom,
+            // plus a 1px tweak) so both bottom dividers line up.
+            'flex w-full border-t border-text/10 pt-4 pb-2.25',
+            isCollapsed ? 'justify-center' : 'justify-start'
+          )}
+        >
           <PopoverStatic identifier="dashboard-nav-collapse" className="w-full">
             <Button
-              Icon={() => (
-                <ArrowLeftToLine
-                  className={cn(
-                    'size-4 transition-transform',
-                    isCollapsed && 'rotate-180'
-                  )}
-                />
+              Icon={() =>
+                isCollapsed ? (
+                  <PanelLeftOpen className="size-4" />
+                ) : (
+                  <PanelLeftClose className="size-4" />
+                )
+              }
+              className={cn(
+                'min-h-9.5 w-full text-text/80',
+                isCollapsed && 'justify-center! px-0!'
               )}
-              className="w-full text-text/80"
               size={isCollapsed ? 'icon-lg' : 'md'}
               variant="hoverable"
               color="text"
               label={collapseButton.label.value}
               aria-expanded={!isCollapsed}
               aria-controls="dashboard-sidebar-nav"
-              onClick={() => setIsCollapsed((prev) => !prev)}
+              onClick={toggleCollapsed}
             >
               {!isCollapsed && (
                 <span className="ms-4 block w-full text-start">
@@ -1107,14 +1168,18 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
             <PopoverStatic.Detail identifier="dashboard-nav-collapse">
               <KeyboardShortcut
                 shortcut="Alt + ArrowLeft"
-                onTriggered={() => setIsCollapsed((prev) => !prev)}
+                onTriggered={toggleCollapsed}
                 size="sm"
               />
             </PopoverStatic.Detail>
           </PopoverStatic>
         </div>
 
-        <DashboardSidebarProfile isCollapsed={isCollapsed} />
+        {!isCollapsed && (
+          <div className="flex h-16 w-full shrink-0 items-center border-t border-text/10 px-2">
+            <DashboardNavbarProfile />
+          </div>
+        )}
       </Container>
     </aside>
   );

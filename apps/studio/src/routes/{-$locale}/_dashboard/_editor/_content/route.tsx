@@ -14,18 +14,14 @@ import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data'
 import { cn } from '@intlayer/design-system/utils';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
 import { getIntlayer, getLocalizedUrl, getPathWithoutLocale } from 'intlayer';
-import { Book, Globe, Layers, PenTool, Shapes, Tag } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { EditorConfigurationProvider } from '#components/Dashboard/ContentDashboard/ConfigurationProvider.tsx';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
-import { DashboardTabs } from '#components/Dashboard/DashboardTabs';
 import { Editor } from '#components/Dashboard/Editor';
 import { DictionaryLoaderDashboard } from '#components/Dashboard/Editor/DictionaryLoaderDashboard';
 import { DictionaryLoaderRoute } from '#components/Dashboard/Editor/DictionaryLoaderRoute';
-import { useDynamicDictionarySections } from '#hooks/useDynamicDictionarySections';
-import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { validateAuth } from '#utils/auth';
 
 // Fix: Updated the route ID to match the new file location
@@ -91,19 +87,14 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/_editor/_content')(
 function EditorLayout() {
   const { title, tabItems: tabLabels } = useIntlayer('content-dashboard-page');
   const { title: tagTitle } = useIntlayer('tag-dashboard-page');
-  const navigate = useLocalizedNavigate();
   const { pathname } = useLocation();
   const { locale } = Route.useParams();
-  const { showCollections, showVariants, showTags } =
-    useDynamicDictionarySections();
 
   const pathWithoutLocale = getPathWithoutLocale(pathname);
 
-  /** Whether the current page belongs to the given section. */
-  const isSectionActive = (sectionPath: string) =>
-    pathWithoutLocale.startsWith(sectionPath);
-
-  const isEditorActive = isSectionActive(App_Dashboard_Editor_Path);
+  const isEditorActive = pathWithoutLocale.startsWith(
+    App_Dashboard_Editor_Path
+  );
 
   // We want to keep the editor alive once it has been mounted
   const [isEditorInitialized, setIsEditorInitialized] =
@@ -115,68 +106,26 @@ function EditorLayout() {
     }
   }, [isEditorActive]);
 
-  const tabItems = [
-    {
-      label: tabLabels.editor,
-      value: App_Dashboard_Editor_Path,
-      icon: PenTool,
-    },
-    {
-      label: tabLabels.translate,
-      value: App_Dashboard_Translate_Path,
-      icon: Globe,
-    },
-    {
-      label: tabLabels.dictionaries,
-      value: App_Dashboard_Dictionaries_Path,
-      icon: Book,
-    },
-    ...(showCollections || isSectionActive(App_Dashboard_Collections_Path)
-      ? [
-          {
-            label: tabLabels.collections,
-            value: App_Dashboard_Collections_Path,
-            icon: Layers,
-          },
-        ]
-      : []),
-    ...(showVariants || isSectionActive(App_Dashboard_Variants_Path)
-      ? [
-          {
-            label: tabLabels.variants,
-            value: App_Dashboard_Variants_Path,
-            icon: Shapes,
-          },
-        ]
-      : []),
-    ...(showTags || isSectionActive(App_Dashboard_Tags_Path)
-      ? [
-          {
-            label: tabLabels.tags,
-            value: App_Dashboard_Tags_Path,
-            icon: Tag,
-          },
-        ]
-      : []),
-  ];
-
-  const currentTabValue =
-    tabItems.find((tab) => getPathWithoutLocale(pathname).startsWith(tab.value))
-      ?.value ?? tabItems[0].value;
-
-  const isTagDetailPage = getPathWithoutLocale(pathname).startsWith(
+  const isTagDetailPage = pathWithoutLocale.startsWith(
     `${App_Dashboard_Tags_Path}/`
   );
 
-  const activeTab = tabItems.find((tab) =>
-    getPathWithoutLocale(pathname).startsWith(tab.value)
+  const sectionLabels = [
+    { path: App_Dashboard_Editor_Path, label: title },
+    { path: App_Dashboard_Translate_Path, label: tabLabels.translate },
+    { path: App_Dashboard_Dictionaries_Path, label: tabLabels.dictionaries },
+    { path: App_Dashboard_Collections_Path, label: tabLabels.collections },
+    { path: App_Dashboard_Variants_Path, label: tabLabels.variants },
+    { path: App_Dashboard_Tags_Path, label: tabLabels.tags },
+  ];
+
+  const activeSection = sectionLabels.find(({ path }) =>
+    pathWithoutLocale.startsWith(path)
   );
 
   const dynamicTitle = isTagDetailPage
     ? tagTitle
-    : activeTab?.value === App_Dashboard_Editor_Path
-      ? title
-      : (activeTab?.label ?? title);
+    : (activeSection?.label ?? title);
 
   return (
     <AuthenticationBarrier
@@ -189,11 +138,6 @@ function EditorLayout() {
       locale={locale}
     >
       <DashboardContentLayout title={dynamicTitle}>
-        <DashboardTabs
-          tabs={tabItems}
-          selected={currentTabValue}
-          onSelect={(to) => navigate({ to })}
-        />
         <EditorConfigurationProvider>
           <DictionaryLoaderRoute />
           {isEditorInitialized && (
