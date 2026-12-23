@@ -5,6 +5,11 @@ import {
   stripAccessorSuffix,
 } from '@intlayer/lsp/utils';
 import type { Dictionary } from '@intlayer/types';
+import {
+  getNodeContent,
+  isNodeOfType,
+  TRANSLATION,
+} from '@intlayer/types/nodeType';
 import { Hover, type HoverProvider, MarkdownString, Uri } from 'vscode';
 import { getCmsDictionaryUrl } from '../utils/cmsDictionaryUrl';
 import { findProjectRoot } from '../utils/findProjectRoot';
@@ -14,10 +19,18 @@ import { resolveProjectTarget } from '../utils/resolveDeclaration';
 
 const REACT_NODE_PREVIEW = '`<ReactNode />`';
 
-const isTranslationNode = (node: any): boolean =>
-  typeof node === 'object' &&
-  node?.nodeType === 'translation' &&
-  Boolean(node.translation);
+/** Locale map of a translation node (`{ "$t": { … } }`), `undefined` otherwise. */
+const getTranslations = (
+  node: unknown
+): Record<string, unknown> | undefined => {
+  if (!isNodeOfType(node, TRANSLATION)) return undefined;
+
+  const translations = getNodeContent(node, TRANSLATION);
+
+  return typeof translations === 'object' && translations !== null
+    ? (translations as Record<string, unknown>)
+    : undefined;
+};
 
 /**
  * Type shown for a field. Framework packages wrap translations in
@@ -29,8 +42,10 @@ const describeNodeType = (
   moduleSource: string | null,
   hasAccessor: boolean
 ): string => {
-  if (isTranslationNode(node)) {
-    const firstTranslation = Object.values(node.translation)[0];
+  const translations = getTranslations(node);
+
+  if (translations) {
+    const firstTranslation = Object.values(translations)[0];
     const primitiveType =
       firstTranslation === undefined
         ? 'unknown'
@@ -52,10 +67,12 @@ const describeNodeType = (
 
 /** Markdown preview of a field's value: a locale table for translations. */
 const appendNodePreview = (markdown: MarkdownString, node: any): void => {
-  if (isTranslationNode(node)) {
+  const translations = getTranslations(node);
+
+  if (translations) {
     markdown.appendMarkdown('| Locale | Translation |\n| :--- | :--- |\n');
 
-    for (const [locale, value] of Object.entries(node.translation)) {
+    for (const [locale, value] of Object.entries(translations)) {
       const preview = isReactElementLike(value) ? REACT_NODE_PREVIEW : value;
 
       markdown.appendMarkdown(`| **${locale}** | ${preview} |\n`);

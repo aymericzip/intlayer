@@ -18,7 +18,7 @@ describe('renderRemoteDictionaryDocument', () => {
     {
       key: 'hero-section',
       content: {
-        title: { nodeType: 'translation', translation: { en: 'Hi' } },
+        title: { $t: { en: 'Hi' } },
       },
     },
     'https://studio.intlayer.org'
