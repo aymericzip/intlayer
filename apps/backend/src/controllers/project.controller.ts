@@ -28,6 +28,7 @@ import {
   computeProjectInsights,
   type InsightDictionaryInput,
 } from '@utils/insights/computeProjectInsights';
+import { keepStoredAPIKey } from '@utils/keepStoredAPIKey';
 import { mapDictionaryToAPI } from '@utils/mapper/dictionary';
 import { mapProjectsToAPI, mapProjectToAPI } from '@utils/mapper/project';
 import { getSessionRoles, hasPermission } from '@utils/permissions';
@@ -402,7 +403,15 @@ export const updateProject = async (
 
     const updatedProject = await projectService.updateProjectById(
       project.id,
-      projectData
+      projectData.configuration
+        ? {
+            ...projectData,
+            configuration: keepStoredAPIKey(
+              projectData.configuration,
+              existingProject.configuration
+            ),
+          }
+        : projectData
     );
 
     // A CLI session already selects this project
@@ -624,7 +633,8 @@ export const updateProjectMembers = async (
     const updatedOrganization = await projectService.updateProjectById(
       project.id,
       {
-        ...project,
+        // Only the members: the session project has its secrets masked
+        organizationId: project.organizationId,
         membersIds: formattedMembers,
         adminsIds: formattedAdmin,
         viewersIds: formattedViewers,
@@ -713,21 +723,15 @@ export const pushProjectConfiguration = async (
 
     const projectObject = await projectService.getProjectById(project.id);
 
-    // Preserve existing API key if not provided in the update
-    if (
-      projectConfiguration.ai &&
-      !projectConfiguration.ai.apiKey &&
-      projectObject.configuration?.ai?.apiKey
-    ) {
-      projectConfiguration.ai.apiKey = projectObject.configuration.ai.apiKey;
-    }
-
     const previousApplicationUrl =
       projectObject.configuration?.editor?.applicationURL;
     const newApplicationUrl = projectConfiguration.editor?.applicationURL;
 
     const updatedProject = await projectService.updateProjectById(project.id, {
-      configuration: projectConfiguration,
+      configuration: keepStoredAPIKey(
+        projectConfiguration,
+        projectObject.configuration
+      ),
       ...(sidebarSections && {
         sidebarSections: { ...sidebarSections, pushId: randomUUID() },
       }),

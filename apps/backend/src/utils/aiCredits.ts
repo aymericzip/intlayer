@@ -35,7 +35,8 @@ const LOCAL_PROVIDERS: ReadonlySet<string> = new Set([
   AiProviders.LMSTUDIO,
 ]);
 
-const isMaskedAPIKey = (apiKey: string): boolean => apiKey.includes('*');
+/** Whether a key is the masked one the API returns, not a usable key. */
+export const isMaskedAPIKey = (apiKey: string): boolean => apiKey.includes('*');
 
 /**
  * Returns the `YYYY-MM` (UTC) key of the credit period containing `date`.

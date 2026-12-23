@@ -4,6 +4,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import {
   pushProjectConfiguration,
   type PushProjectConfigurationBody,
+  updateProjectMembers,
 } from './project.controller';
 
 const project = { id: 'project', organizationId: 'organization' };
@@ -22,7 +23,9 @@ vi.mock('@services/ci.service', () => ({}));
 vi.mock('@services/dictionary.service', () => ({}));
 vi.mock('@services/project/projectScreenshot.service', () => ({}));
 vi.mock('@services/session.service', () => ({}));
-vi.mock('@services/user.service', () => ({}));
+vi.mock('@services/user.service', () => ({
+  getUsersByIds: async (userIds: string[]) => userIds.map((id) => ({ id })),
+}));
 vi.mock('@services/webhook.service', () => ({}));
 vi.mock('@schemas/session.schema', () => ({}));
 vi.mock('@logger', () => ({ logger: {} }));
@@ -68,6 +71,36 @@ describe('pushProjectConfiguration', () => {
     await push(configuration);
     expect(updateProjectById).toHaveBeenCalledWith(project.id, {
       configuration,
+    });
+  });
+});
+
+describe('updateProjectMembers', () => {
+  it('writes the members only, never the masked secrets of the session', async () => {
+    updateProjectById.mockClear();
+    const request = {
+      session: {
+        user: { id: 'member' },
+        organization: { id: 'organization', membersIds: ['member'] },
+        project: {
+          ...project,
+          configuration: { ai: { apiKey: 'sk-store******1234' } },
+          repository: { provider: 'github' },
+          environments: [{ id: 'production', isDefault: true }],
+        },
+      },
+      body: { membersIds: [{ userId: 'member', role: 'admin' }] },
+    } as unknown as Parameters<typeof updateProjectMembers>[0];
+
+    await updateProjectMembers(request, {
+      send: vi.fn(),
+    } as unknown as FastifyReply);
+
+    expect(updateProjectById).toHaveBeenCalledExactlyOnceWith(project.id, {
+      organizationId: 'organization',
+      membersIds: ['member'],
+      adminsIds: ['member'],
+      viewersIds: [],
     });
   });
 });
