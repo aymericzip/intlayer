@@ -300,7 +300,7 @@ export const WorldMap: FC<WorldMapProps> = ({
                   <span aria-hidden>{countryToFlag(tooltip.code)}</span>
                   {getCountryName(tooltip.code, locale)}
                 </span>
-                <span className="text-neutral">
+                <span className="text-muted-foreground">
                   {(usersByCountry.get(tooltip.code) ?? 0).toLocaleString(
                     locale
                   )}{' '}
@@ -317,7 +317,7 @@ export const WorldMap: FC<WorldMapProps> = ({
                     ? `${tooltip.place.city}, ${getCountryName(tooltip.place.country, locale)}`
                     : getCountryName(tooltip.place.country, locale)}
                 </span>
-                <span className="text-neutral">
+                <span className="text-muted-foreground">
                   {tooltip.place.visitors.length.toLocaleString(locale)}{' '}
                   {usersLabel}
                 </span>
@@ -329,7 +329,10 @@ export const WorldMap: FC<WorldMapProps> = ({
 
       {/* Scale legend — LTR like the gradient it labels. */}
       {!isLive && (
-        <div className="flex items-center gap-2 text-xs text-neutral" dir="ltr">
+        <div
+          className="flex items-center gap-2 text-xs text-muted-foreground"
+          dir="ltr"
+        >
           <span>0</span>
           <div
             className="h-1.5 w-32 rounded-full text-text"

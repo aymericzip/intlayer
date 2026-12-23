@@ -1,7 +1,5 @@
-import {
-  PAGE_FLOW_ENTRANCE,
-  type PageFlow as PageFlowReport,
-} from '@intlayer/backend-contract/analytics';
+import type { PageFlow as PageFlowReport } from '@intlayer/backend-contract/analytics';
+import { PAGE_FLOW_ENTRANCE } from '@intlayer/backend-contract/pageFlow';
 import { cn } from '@utils/cn';
 import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -132,12 +130,17 @@ export const PageFlow: FC<PageFlowProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col">
           <h3 className="text-sm font-semibold text-text">{content.title}</h3>
-          <span className="text-xs text-neutral">{content.subtitle}</span>
+          <span className="text-xs text-muted-foreground">
+            {content.subtitle}
+          </span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-neutral">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {content.startPageLabel}
           <Select value={startUrl} onValueChange={onStartUrlChange}>
-            <Select.Trigger className="w-56 max-w-[60vw]">
+            <Select.Trigger
+              aria-label={content.startPageLabel.value}
+              className="w-56 max-w-[60vw]"
+            >
               <Select.Value />
             </Select.Trigger>
             <Select.Content>
@@ -162,7 +165,7 @@ export const PageFlow: FC<PageFlowProps> = ({
           style={{ height: CHART_HEIGHT }}
         />
       ) : !layout || !hasFlow ? (
-        <p className="py-10 text-center text-sm text-neutral">
+        <p className="py-10 text-center text-sm text-muted-foreground">
           {content.noData}
         </p>
       ) : (
@@ -179,7 +182,7 @@ export const PageFlow: FC<PageFlowProps> = ({
               className="flex flex-col gap-2"
               style={{ minWidth: Math.max(600, stepCount * 230) }}
             >
-              <div className="relative h-4 text-xs text-neutral">
+              <div className="relative h-4 text-xs text-muted-foreground">
                 {flow?.steps.map((_, step) => (
                   <span
                     // oxlint-disable-next-line react/no-array-index-key -- steps are positional
@@ -274,7 +277,7 @@ export const PageFlow: FC<PageFlowProps> = ({
                       >
                         {getPageLabel(node.url)}
                       </span>
-                      <span className="truncate text-neutral">
+                      <span className="truncate text-muted-foreground">
                         {formatFlowValue(node.value, locale)}{' '}
                         {content.viewsLabel}
                         {node.step > 0 &&
@@ -324,7 +327,10 @@ export const PageFlow: FC<PageFlowProps> = ({
               </div>
             </div>
           </div>
-          <p className="min-h-8 text-xs text-neutral" aria-live="polite">
+          <p
+            className="min-h-8 text-xs text-muted-foreground"
+            aria-live="polite"
+          >
             {highlightedDescription}
           </p>
         </div>

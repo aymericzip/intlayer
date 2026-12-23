@@ -58,6 +58,8 @@ export type MarkdownEditorProps = {
   enableAssetLibrary?: boolean;
   /** Class applied to the editor surface. */
   className?: string;
+  /** Accessible name of the text field. */
+  'aria-label'?: string;
 };
 
 /**
@@ -80,6 +82,7 @@ export const MarkdownEditor: FC<MarkdownEditorProps> = ({
   maxImageSizeMb,
   enableAssetLibrary = true,
   className,
+  'aria-label': ariaLabel,
 }) => {
   const [openAI, setOpenAI] = useState(false);
   const [isAssetLibraryOpen, setIsAssetLibraryOpen] = useState(false);
@@ -172,6 +175,7 @@ export const MarkdownEditor: FC<MarkdownEditorProps> = ({
               // `markdown-editor.css`, scoped to `.ProseMirror` — this project
               // has no Tailwind `prose` plugin.
               class: 'max-w-full ps-6 focus:outline-none',
+              ...(ariaLabel && { 'aria-label': ariaLabel }),
             },
           }}
           onUpdate={handleUpdate}

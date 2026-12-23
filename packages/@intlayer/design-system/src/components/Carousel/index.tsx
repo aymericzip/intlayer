@@ -148,7 +148,7 @@ const CarouselIndicators: FC<CarouselIndicatorsProps> = ({
   return (
     <div
       className={cn(
-        'absolute bottom-0 left-1/2 z-50 flex -translate-x-1/2 flex-row items-center gap-2',
+        'absolute bottom-0 left-1/2 z-50 flex -translate-x-1/2 flex-row items-center',
         className
       )}
       // Slides and ←/→ shortcuts move physically, so the controls must too
@@ -196,11 +196,18 @@ const CarouselIndicators: FC<CarouselIndicatorsProps> = ({
               setSelectedIndex(index);
             }}
             aria-label={goToSlide({ index: index + 1 }).value}
-            className={cn(
-              'size-2.5 rounded-full transition-all duration-300 focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2 focus:outline-none',
-              isActive ? 'size-3.5 bg-text' : 'bg-text/20 hover:bg-text/40'
-            )}
-          />
+            aria-current={isActive ? 'true' : undefined}
+            className="group/dot flex size-6 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+          >
+            <span
+              className={cn(
+                'size-2.5 rounded-full transition-all duration-300',
+                isActive
+                  ? 'size-3.5 bg-text'
+                  : 'bg-text/20 group-hover/dot:bg-text/40'
+              )}
+            />
+          </button>
         );
       })}
 
@@ -464,10 +471,10 @@ const CarouselRoot: FC<CarouselProps> = ({
       >
         {slides.map((child, index) => {
           return (
+            // The arrows and dots do the same from the keyboard
+            // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer shortcut
             <div
               key={index}
-              role="button"
-              tabIndex={0}
               ref={(el) => {
                 itemsRef.current[index] = el;
               }}
@@ -482,9 +489,6 @@ const CarouselRoot: FC<CarouselProps> = ({
                 e.stopPropagation();
                 setSelectedIndex(index);
               }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') setSelectedIndex(index);
-              }}
               style={{
                 transform: `
                   translateX(${getCardPositionX(
@@ -496,7 +500,10 @@ const CarouselRoot: FC<CarouselProps> = ({
                 `,
               }}
             >
-              {child}
+              {/* The links of a slide behind the others are out of reach */}
+              <div className="contents" inert={index !== selectedIndex}>
+                {child}
+              </div>
             </div>
           );
         })}

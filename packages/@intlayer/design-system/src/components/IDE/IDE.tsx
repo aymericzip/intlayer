@@ -86,7 +86,7 @@ export const IDE: FC<IDEProps> = ({
                   'flex h-8 max-w-100 min-w-20 items-center justify-start truncate px-3 py-1 text-nowrap transition',
                   isActive
                     ? 'bg-background font-medium text-foreground'
-                    : 'cursor-pointer opacity-80 hover:text-foreground hover:opacity-100'
+                    : 'cursor-pointer hover:text-foreground'
                 )}
                 key={title}
                 onClick={() => setActiveTab(index)}
