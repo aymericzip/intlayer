@@ -7,6 +7,13 @@ import { ProductAction } from '~/components/ProductLanding/ProductAction';
 import { ProductFinalCTA } from '~/components/ProductLanding/ProductFinalCTA';
 import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
 import { DocumentHero } from './DocumentHero';
+import {
+  BundleSizesSkeleton,
+  EssaySkeleton,
+  LiveSheetSkeleton,
+  RowsSkeleton,
+  ServerFlowSkeleton,
+} from './MarkdownSkeletons';
 
 const LiveSheet = lazy(() =>
   import('./editor/LiveSheet').then((module) => ({ default: module.LiveSheet }))
@@ -38,27 +45,27 @@ export const MarkdownLandingPage: FC = () => {
       <DocumentHero />
       <PageFrame>
         <ProductStrip />
-        <Suspense>
+        <Suspense fallback={<LiveSheetSkeleton />}>
           <LiveSheet />
         </Suspense>
         <FrameworkProvider>
-          <Suspense>
+          <Suspense fallback={<EssaySkeleton />}>
             <Essay />
           </Suspense>
-          <Suspense>
+          <Suspense fallback={<ServerFlowSkeleton />}>
             <ServerFlow />
           </Suspense>
         </FrameworkProvider>
-        <Suspense>
+        <Suspense fallback={<BundleSizesSkeleton />}>
           <BundleSizes />
         </Suspense>
       </PageFrame>
       {/* Over the closing hairline of the frame */}
       <div className="-mt-px border-t border-neutral">
-        <Suspense>
+        <Suspense fallback={<RowsSkeleton rows={9} />}>
           <MarkdownComparison />
         </Suspense>
-        <Suspense>
+        <Suspense fallback={<RowsSkeleton rows={12} />}>
           <FAQSection />
         </Suspense>
         <ProductFinalCTA

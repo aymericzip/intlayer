@@ -1,12 +1,27 @@
 import { Button } from '@intlayer/design-system/button';
-import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { Bot } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import {
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+} from '~/components/Skeleton/Skeleton';
 
 const ChatBot = lazy(() =>
   import('~/components/ChatBot').then((module) => ({ default: module.ChatBot }))
+);
+
+/** First message of the assistant, over the question field. */
+const ChatBotSkeleton: FC = () => (
+  <SkeletonGroup className="flex size-full flex-col justify-between gap-6 p-6">
+    <div className="flex gap-4">
+      <Skeleton className="size-9 shrink-0 rounded-full" />
+      <SkeletonText className="max-w-md" />
+    </div>
+    <Skeleton className="mx-auto h-24 w-full max-w-2xl rounded-2xl" />
+  </SkeletonGroup>
 );
 
 export const ChatBotModal: FC = () => {
@@ -34,7 +49,7 @@ export const ChatBotModal: FC = () => {
         hasCloseButton
       >
         {hasOpenedModal && (
-          <Suspense fallback={<Loader />}>
+          <Suspense fallback={<ChatBotSkeleton />}>
             <ChatBot isActive={isModalOpen} />
           </Suspense>
         )}

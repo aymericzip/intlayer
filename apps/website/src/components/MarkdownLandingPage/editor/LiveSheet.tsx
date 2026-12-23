@@ -2,7 +2,6 @@ import '@intlayer/design-system/markdown-editor.css';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useHasBecomeVisible } from '@intlayer/design-system/hooks';
-import { Loader } from '@intlayer/design-system/loader';
 import {
   SwitchSelector,
   type SwitchSelectorChoices,
@@ -23,6 +22,7 @@ import { useIntlayer } from 'react-intlayer';
 import { MarkdownRenderer } from 'react-intlayer/markdown';
 import { ProductSection } from '~/components/ProductLanding/layout';
 import { Reveal } from '~/components/ProductLanding/motion';
+import { EditorSkeleton } from '../MarkdownSkeletons';
 import { insertBlock } from './insertBlock';
 import { RenderBoundary } from './RenderBoundary';
 import { fromRichSource, toRichSource } from './richSource';
@@ -235,9 +235,9 @@ export const LiveSheet: FC = () => {
                 />
               </>
             ) : !isEditorNeeded ? (
-              <Loader />
+              <EditorSkeleton />
             ) : (
-              <Suspense fallback={<Loader />}>
+              <Suspense fallback={<EditorSkeleton />}>
                 <MarkdownEditor
                   key={`${editorRevision}-${editedPage === null ? initialPage : ''}`}
                   defaultValue={toRichSource(page)}

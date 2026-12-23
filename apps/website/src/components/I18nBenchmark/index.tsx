@@ -1,7 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { H2 } from '@intlayer/design-system/headers';
 import { Checkbox } from '@intlayer/design-system/input';
-import { Loader } from '@intlayer/design-system/loader';
 import {
   External_Github_i18n_benchmark,
   Website_Benchmark_Path,
@@ -38,6 +37,7 @@ import {
 } from './constants';
 import { FrameworkSelector } from './FrameworkSelector';
 import { LibraryChart, type LibraryChartLayout } from './LibraryChart';
+import { LibraryChartSkeleton } from './LibraryChartSkeleton';
 import { type MetricTab, MetricTabs } from './MetricTabs';
 import { useLibraryTimelines } from './useLibraryTimelines';
 
@@ -252,7 +252,7 @@ export const I18nBenchmark: FC<I18nBenchmarkProps> = ({
     });
 
   const renderContent = () => {
-    if (isPending) return <Loader className="min-h-88" />;
+    if (isPending) return <LibraryChartSkeleton layout={layout} />;
 
     if (isError || rows.length === 0) {
       return (

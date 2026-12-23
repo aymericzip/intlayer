@@ -1,5 +1,4 @@
 import { useDevice } from '@intlayer/design-system/hooks';
-import { Loader } from '@intlayer/design-system/loader';
 import {
   type FC,
   lazy,
@@ -15,6 +14,16 @@ import type { BenchmarkComparison } from '~/components/I18nBenchmark/benchmarkCo
 import { BenchmarkComparisonTables } from '~/components/I18nBenchmark/BenchmarkComparisonTables';
 import { CommonQuestionsSection } from '~/components/LandingPage/CommonQuestionsSection/CommonQuestions';
 import { HeroSection } from './HeroSection';
+import {
+  AuditSkeleton,
+  ContributorSkeleton,
+  DemoSkeleton,
+  FeaturesSkeleton,
+  I18nBenchmarkSkeleton,
+  LanguageSkeleton,
+  ProductsSkeleton,
+  WhyToChoseIntlayerSkeleton,
+} from './LandingSkeletons';
 
 const LanguageSection = lazy(() =>
   import('@intlayer/design-system/language-background').then((mod) => ({
@@ -67,9 +76,9 @@ const ProductsSection = lazy(() =>
 );
 
 type InViewSectionProps = PropsWithChildren<{
-  fallback?: ReactNode;
+  /** Skeleton of the section, as tall as the section itself. */
+  fallback: ReactNode;
   rootMargin?: string;
-  minHeight?: string | number;
 }>;
 
 /**
@@ -80,12 +89,9 @@ type InViewSectionProps = PropsWithChildren<{
  */
 const InViewSection: FC<InViewSectionProps> = ({
   children,
-  fallback: fallbackProp,
+  fallback,
   rootMargin = '300px',
-  minHeight = '400px',
 }) => {
-  // Resolved in the body: a JSX default parameter makes the compiler skip this.
-  const fallback = fallbackProp ?? <Loader />;
   const [isInView, setIsInView] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -115,14 +121,13 @@ const InViewSection: FC<InViewSectionProps> = ({
   return (
     <div
       ref={containerRef}
-      style={!isInView && minHeight ? { minHeight } : undefined}
+      // Far from the viewport, a pulse would only cost frames
+      className={isInView ? undefined : '[&_.animate-pulse]:animate-none'}
     >
       {isInView ? (
         <Suspense fallback={fallback}>{children}</Suspense>
       ) : (
-        <div className="flex items-center justify-center" style={{ minHeight }}>
-          {fallback}
-        </div>
+        fallback
       )}
     </div>
   );
@@ -145,38 +150,38 @@ export const LandingPage: FC<LandingPageProps> = ({ benchmarkComparison }) => {
         </section>
 
         <section aria-label={content.keyFeaturesSection.value}>
-          <Suspense fallback={<Loader />}>
+          <Suspense fallback={<FeaturesSkeleton />}>
             <FeaturesSection />
           </Suspense>
         </section>
 
         <section aria-label={content.whyChooseIntlayerSection.value}>
-          <InViewSection minHeight="450px">
+          <InViewSection fallback={<WhyToChoseIntlayerSkeleton />}>
             <WhyToChoseIntlayerSection />
           </InViewSection>
         </section>
 
         <section aria-label={content.benchmarkSection.value}>
-          <InViewSection minHeight="600px">
+          <InViewSection fallback={<I18nBenchmarkSkeleton />}>
             <I18nBenchmarkSection />
           </InViewSection>
           <BenchmarkComparisonTables comparison={benchmarkComparison} />
         </section>
 
         <section aria-label={content.supportedLanguagesSection.value}>
-          <InViewSection minHeight="250px">
+          <InViewSection fallback={<LanguageSkeleton />}>
             <LanguageSection className="border-b border-neutral" />
           </InViewSection>
         </section>
 
         <section aria-label={content.codeAuditSection.value}>
-          <InViewSection minHeight="500px">
+          <InViewSection fallback={<AuditSkeleton />}>
             <AuditSection />
           </InViewSection>
         </section>
 
         <section aria-label={content.productsSection.value}>
-          <InViewSection minHeight="600px">
+          <InViewSection fallback={<ProductsSkeleton />}>
             <ProductsSection />
           </InViewSection>
         </section>
@@ -184,13 +189,13 @@ export const LandingPage: FC<LandingPageProps> = ({ benchmarkComparison }) => {
         {/* The CodeSandbox embed is unusable on narrow screens */}
         {!isMobile && (
           <section aria-label={content.liveDemoSection.value}>
-            <InViewSection minHeight="500px">
+            <InViewSection fallback={<DemoSkeleton />}>
               <DemoSection />
             </InViewSection>
           </section>
         )}
         <section aria-label={content.contributorsSection.value}>
-          <InViewSection minHeight="400px">
+          <InViewSection fallback={<ContributorSkeleton />}>
             <ContributorSection />
           </InViewSection>
         </section>
@@ -199,7 +204,7 @@ export const LandingPage: FC<LandingPageProps> = ({ benchmarkComparison }) => {
         </section>
       </div>
 
-      <InViewSection rootMargin="100px" minHeight={0}>
+      <InViewSection rootMargin="100px" fallback={null}>
         <ChatBotModal />
       </InViewSection>
     </>
