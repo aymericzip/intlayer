@@ -77,7 +77,7 @@ export const Route = createFileRoute('/{-$locale}')({
         {
           property: 'og:url',
           content: getLocalizedUrl(
-            import.meta.env.VITE_URL ?? '',
+            import.meta.env.VITE_WEBSITE_URL ?? '',
             params.locale
           ),
         },

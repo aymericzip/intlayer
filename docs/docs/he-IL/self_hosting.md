@@ -160,7 +160,7 @@ npx intlayer init infra --mode docker
 
 כלי ההתקנה מבקש להזין (לחצו על Enter כדי לקבל את ההצעה, ניתן לשנות כל תשובה בקובץ מאוחר יותר):
 
-- **הדומיין** שבו יופעל Intlayer. השאירו ריק כדי להישאר ב-`localhost`. עם דומיין כגון `example.org`, הוא מציע את `https://studio.example.org` עבור לוח הבקרה ו-`https://back.example.org` עבור ה-API, וכותב את `DOMAIN`, `APP_URL` ו-`BACKEND_URL`. ראו [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29) להמשך.
+- **הדומיין** שבו יופעל Intlayer. השאירו ריק כדי להישאר ב-`localhost`. עם דומיין כגון `example.org`, הוא מציע את `https://studio.example.org` עבור לוח הבקרה ו-`https://back.example.org` עבור ה-API, וכותב את `DOMAIN`, `STUDIO_URL` ו-`BACKEND_URL`. ראו [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29) להמשך.
 - **שירות הדוא"ל (mailer)**: Resend (מפתח API) או ממסר SMTP (שרת, פורט, פרטי הזדהות), בתוספת כתובת השולח. ניתן לדלג על שלב זה ולהגדיר ידנית מאוחר יותר.
 - **מפתח API אופציונלי של OpenAI** עבור תכונות ה-AI.
 
@@ -347,7 +347,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-ללא עותק מקומי של הקוד, כוונו את הקשר הבנייה (build context) ישירות למאגר עצמו על ידי הגדרת `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` בקובץ `.env`. ארגומנטי הבנייה מסוג `VITE_*` של לוח הבקרה עוקבים אחר `DOMAIN`, `APP_URL` ו-`BACKEND_URL` מאותו קובץ, וכך מיושם [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29).
+ללא עותק מקומי של הקוד, כוונו את הקשר הבנייה (build context) ישירות למאגר עצמו על ידי הגדרת `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` בקובץ `.env`. ארגומנטי הבנייה מסוג `VITE_*` של לוח הבקרה עוקבים אחר `DOMAIN`, `STUDIO_URL` ו-`BACKEND_URL` מאותו קובץ, וכך מיושם [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29).
 
 ### גיבוי ושדרוג
 
@@ -420,12 +420,12 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### משתנים קבועים לפי הפריסה
 
-אלה נקבעים על ידי התמונה (במצב הכל-באחד) או על ידי קובץ ה-compose, ודורשים דריסה רק עבור טופולוגיה שאינה סטנדרטית. המשתנים `DOMAIN`, `APP_URL` ו-`BACKEND_URL` הם יוצאי דופן: כאשר הם מוגדרים בקובץ הסביבה, הם קודמים בשני המצבים (ראו [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29)).
+אלה נקבעים על ידי התמונה (במצב הכל-באחד) או על ידי קובץ ה-compose, ודורשים דריסה רק עבור טופולוגיה שאינה סטנדרטית. המשתנים `DOMAIN`, `STUDIO_URL` ו-`BACKEND_URL` הם יוצאי דופן: כאשר הם מוגדרים בקובץ הסביבה, הם קודמים בשני המצבים (ראו [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29)).
 
 | משתנה              | הכל-באחד                                            | Docker Compose            | תיאור                                                                     |
 | ------------------ | --------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | פורט ההאזנה של ה-backend                                                  |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | כתובת ציבורית של לוח הבקרה                                                |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | כתובת ציבורית של לוח הבקרה                                                |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | כתובת ציבורית של ה-API של ה-backend                                       |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | דומיין ה-Cookie                                                           |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | משבית נקודות קצה של ה-API הייעודיות לענן בלבד (חיוב, מנויים, marketplace) |
@@ -445,7 +445,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # דומיין העוגיות, אב של השרתים המפורטים להלן
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -458,7 +458,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    # הכל-באחד
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

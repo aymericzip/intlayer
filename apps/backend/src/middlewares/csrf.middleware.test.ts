@@ -21,18 +21,18 @@ const buildApp = (): FastifyInstance => {
 };
 
 let app: FastifyInstance;
-let savedAppUrl: string | undefined;
+let savedStudioUrl: string | undefined;
 
 beforeEach(() => {
-  savedAppUrl = process.env.APP_URL;
-  process.env.APP_URL = 'https://studio.intlayer.org';
+  savedStudioUrl = process.env.STUDIO_URL;
+  process.env.STUDIO_URL = 'https://studio.intlayer.org';
   app = buildApp();
 });
 
 afterEach(async () => {
   await app.close();
-  if (savedAppUrl === undefined) delete process.env.APP_URL;
-  else process.env.APP_URL = savedAppUrl;
+  if (savedStudioUrl === undefined) delete process.env.STUDIO_URL;
+  else process.env.STUDIO_URL = savedStudioUrl;
 });
 
 describe('csrfMiddleware', () => {

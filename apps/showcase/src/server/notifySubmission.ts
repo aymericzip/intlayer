@@ -34,7 +34,7 @@ export const notifySubmission = async (
 
   if (!apiKey) return;
 
-  const projectLink = `${import.meta.env.VITE_SITE_URL ?? ''}/project/${project._id.toHexString()}`;
+  const projectLink = `${import.meta.env.VITE_SHOWCASE_URL ?? ''}/project/${project._id.toHexString()}`;
   const rows: [string, string | undefined][] = [
     ['Project', project.title],
     ['Website', project.websiteUrl],

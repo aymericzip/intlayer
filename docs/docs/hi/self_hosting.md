@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 इंस्टॉलर निम्नलिखित पूछता है (किसी सुझाव को स्वीकार करने के लिए Enter दबाएँ, हर उत्तर को बाद में फ़ाइल में बदला जा सकता है):
 
-- वह **डोमेन** जिस पर Intlayer सर्व किया जाता है। `localhost` पर बने रहने के लिए इसे खाली छोड़ दें। `example.org` जैसे डोमेन के साथ, यह डैशबोर्ड के लिए `https://studio.example.org` और API के लिए `https://back.example.org` सुझाता है, और `DOMAIN`, `APP_URL` तथा `BACKEND_URL` लिखता है। आगे के चरणों के लिए [कस्टम डोमेन](#कस्टम-डोमेन) देखें।
+- वह **डोमेन** जिस पर Intlayer सर्व किया जाता है। `localhost` पर बने रहने के लिए इसे खाली छोड़ दें। `example.org` जैसे डोमेन के साथ, यह डैशबोर्ड के लिए `https://studio.example.org` और API के लिए `https://back.example.org` सुझाता है, और `DOMAIN`, `STUDIO_URL` तथा `BACKEND_URL` लिखता है। आगे के चरणों के लिए [कस्टम डोमेन](#कस्टम-डोमेन) देखें।
 - **मेलर**: Resend (API कुंजी) या एक SMTP रिले (होस्ट, पोर्ट, क्रेडेंशियल), साथ ही प्रेषक का पता। इसे छोड़ा जा सकता है और बाद में हाथ से किया जा सकता है।
 - AI सुविधाओं के लिए एक वैकल्पिक **OpenAI API कुंजी**।
 
@@ -346,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-क्लोन के बिना, `.env` में `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` सेट करके बिल्ड कॉन्टेक्स्ट को सीधे रिपॉजिटरी पर इंगित करें। डैशबोर्ड के `VITE_*` बिल्ड आर्ग्स उसी फ़ाइल के `DOMAIN`, `APP_URL` और `BACKEND_URL` का अनुसरण करते हैं, और इसी तरह एक [कस्टम डोमेन](#कस्टम-डोमेन) लागू किया जाता है।
+क्लोन के बिना, `.env` में `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` सेट करके बिल्ड कॉन्टेक्स्ट को सीधे रिपॉजिटरी पर इंगित करें। डैशबोर्ड के `VITE_*` बिल्ड आर्ग्स उसी फ़ाइल के `DOMAIN`, `STUDIO_URL` और `BACKEND_URL` का अनुसरण करते हैं, और इसी तरह एक [कस्टम डोमेन](#कस्टम-डोमेन) लागू किया जाता है।
 
 ### बैकअप और अपग्रेड
 
@@ -419,12 +419,12 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### परिनियोजन द्वारा तय
 
-ये इमेज (ऑल-इन-वन) या compose फ़ाइल द्वारा सेट किए जाते हैं, और इन्हें केवल गैर-मानक टोपोलॉजी के लिए ओवरराइड करने की आवश्यकता होती है। `DOMAIN`, `APP_URL` और `BACKEND_URL` इसके अपवाद हैं: env फ़ाइल में सेट होने पर, ये दोनों मोड में प्राथमिकता लेते हैं ([कस्टम डोमेन](#कस्टम-डोमेन) देखें)।
+ये इमेज (ऑल-इन-वन) या compose फ़ाइल द्वारा सेट किए जाते हैं, और इन्हें केवल गैर-मानक टोपोलॉजी के लिए ओवरराइड करने की आवश्यकता होती है। `DOMAIN`, `STUDIO_URL` और `BACKEND_URL` इसके अपवाद हैं: env फ़ाइल में सेट होने पर, ये दोनों मोड में प्राथमिकता लेते हैं ([कस्टम डोमेन](#कस्टम-डोमेन) देखें)।
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
@@ -444,7 +444,7 @@ Compose `app` सेवा `backend` सेवा का नेटवर्क �
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,7 +457,7 @@ Compose `app` सेवा `backend` सेवा का नेटवर्क �
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

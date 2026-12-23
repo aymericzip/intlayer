@@ -261,8 +261,8 @@ const staticPagesPlugin = {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
 
-  const domain = new URL(env.VITE_SITE_URL).hostname;
-  const appUrl = env.VITE_SITE_URL;
+  const domain = new URL(env.VITE_STUDIO_URL).hostname;
+  const appUrl = env.VITE_STUDIO_URL;
   const backendUrl = env.VITE_BACKEND_URL;
   const isSelfHosted = env.VITE_SELF_HOSTED === 'true';
 

@@ -7,7 +7,7 @@ import {
 
 const ENVIRONMENT_KEYS = [
   'WEBSITE_URL',
-  'APP_URL',
+  'STUDIO_URL',
   'SHOWCASE_URL',
   'MARKETPLACE_URL',
   'BACKEND_URL',
@@ -50,7 +50,7 @@ describe('toOrigin', () => {
 
 describe('getConfiguredOrigins', () => {
   it('normalizes and de-duplicates the declared origins', () => {
-    process.env.APP_URL = 'https://app.example.com/';
+    process.env.STUDIO_URL = 'https://app.example.com/';
     process.env.WEBSITE_URL = 'https://app.example.com';
     process.env.TRUSTED_ORIGINS =
       'https://cms.example.com, https://x.example.com';
@@ -63,7 +63,7 @@ describe('getConfiguredOrigins', () => {
   });
 
   it('ignores unset and unparsable entries', () => {
-    process.env.APP_URL = 'https://app.example.com';
+    process.env.STUDIO_URL = 'https://app.example.com';
     process.env.TRUSTED_ORIGINS = ',not-a-url, ';
 
     expect(getConfiguredOrigins()).toEqual(['https://app.example.com']);
@@ -96,7 +96,7 @@ describe('isTrustedOrigin', () => {
   });
 
   it('trusts self-hosted origins declared through the environment', () => {
-    process.env.APP_URL = 'http://localhost:3000';
+    process.env.STUDIO_URL = 'http://localhost:3000';
     process.env.BACKEND_URL = 'http://localhost:3100';
     process.env.TRUSTED_ORIGINS = 'https://cms.acme.com';
 

@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 The installer asks for (press Enter to accept a suggestion, every answer can be changed in the file later):
 
-- **The domain** Intlayer is served on. Leave it empty to stay on `localhost`. With a domain such as `example.org`, it suggests `https://studio.example.org` for the dashboard and `https://back.example.org` for the API, and writes `DOMAIN`, `APP_URL` and `BACKEND_URL`. See [Custom domain](#custom-domain) for what follows.
+- **The domain** Intlayer is served on. Leave it empty to stay on `localhost`. With a domain such as `example.org`, it suggests `https://studio.example.org` for the dashboard and `https://back.example.org` for the API, and writes `DOMAIN`, `STUDIO_URL` and `BACKEND_URL`. See [Custom domain](#custom-domain) for what follows.
 - **The mailer**: Resend (API key) or an SMTP relay (host, port, credentials), plus the sender address. This can be skipped and done by hand later.
 - An optional **OpenAI API key** for the AI features.
 
@@ -346,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Without a checkout, point the build context at the repository itself by setting `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` in `.env`. The dashboard's `VITE_*` build args follow `DOMAIN`, `APP_URL` and `BACKEND_URL` from the same file, which is how a [custom domain](#custom-domain) is applied.
+Without a checkout, point the build context at the repository itself by setting `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` in `.env`. The dashboard's `VITE_*` build args follow `DOMAIN`, `STUDIO_URL` and `BACKEND_URL` from the same file, which is how a [custom domain](#custom-domain) is applied.
 
 ### Backup and upgrade
 
@@ -419,12 +419,12 @@ Both Docker modes read the same file (`intlayer.env` for the container, `.env` f
 
 ### Fixed by the deployment
 
-These are set by the image (all-in-one) or by the compose file, and only need overriding for a non-standard topology. `DOMAIN`, `APP_URL` and `BACKEND_URL` are the exception: set in the env file, they take precedence in both modes (see [Custom domain](#custom-domain)).
+These are set by the image (all-in-one) or by the compose file, and only need overriding for a non-standard topology. `DOMAIN`, `STUDIO_URL` and `BACKEND_URL` are the exception: set in the env file, they take precedence in both modes (see [Custom domain](#custom-domain)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
@@ -444,7 +444,7 @@ The backend reads its public URLs at runtime, but the dashboard has them **compi
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,7 +457,7 @@ The backend reads its public URLs at runtime, but the dashboard has them **compi
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

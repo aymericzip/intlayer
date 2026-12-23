@@ -62,7 +62,7 @@ $CustomImage = if ($env:INTLAYER_CUSTOM_IMAGE) { $env:INTLAYER_CUSTOM_IMAGE } el
 
 # Filled in by the wizard (Set-EnvFileAnswers). Empty means localhost.
 $PublicDomain = ''
-$PublicAppUrl = ''
+$PublicStudioUrl = ''
 $PublicBackendUrl = ''
 $MailerConfigured = $false
 # Compose expands `$VAR` inside .env values (`$$` is a literal `$`);
@@ -216,11 +216,11 @@ function Set-EnvFileAnswers([string] $Target) {
   $script:PublicDomain = Get-NormalizedDomain (Read-Answer 'Domain Intlayer will be served on (empty = localhost only)')
 
   if ($PublicDomain) {
-    $script:PublicAppUrl = Read-Answer 'Studio URL' "https://studio.$PublicDomain"
+    $script:PublicStudioUrl = Read-Answer 'Studio URL' "https://studio.$PublicDomain"
     $script:PublicBackendUrl = Read-Answer 'API URL' "https://back.$PublicDomain"
 
     Set-EnvValue $Target 'DOMAIN' $PublicDomain
-    Set-EnvValue $Target 'APP_URL' $PublicAppUrl
+    Set-EnvValue $Target 'STUDIO_URL' $PublicStudioUrl
     Set-EnvValue $Target 'BACKEND_URL' $PublicBackendUrl
   }
 
@@ -309,7 +309,7 @@ function Write-CustomDomainNotice {
     builds one with your URLs compiled in (takes a while, no checkout needed).
   - Route the hosts to the container through your reverse proxy (with TLS):
 
-       $PublicAppUrl  →  port $AppPort
+       $PublicStudioUrl  →  port $AppPort
        $PublicBackendUrl  →  port $ApiPort
 
 "@
@@ -378,8 +378,8 @@ function Invoke-Docker {
 
        docker build -f docker/selfhost/Dockerfile ``
          --build-arg VITE_DOMAIN=$PublicDomain ``
-         --build-arg VITE_SITE_URL=$PublicAppUrl ``
-         --build-arg VITE_IDE_URL=$PublicAppUrl ``
+         --build-arg VITE_STUDIO_URL=$PublicStudioUrl ``
+         --build-arg VITE_IDE_URL=$PublicStudioUrl ``
          --build-arg VITE_BACKEND_URL=$PublicBackendUrl ``
          -t $Image ``
          $RepositoryBuildContext
@@ -399,7 +399,7 @@ $MailerReminder
     $step++
   }
 
-  $openUrl = if ($PublicAppUrl) { $PublicAppUrl } else { "http://localhost:$AppPort" }
+  $openUrl = if ($PublicStudioUrl) { $PublicStudioUrl } else { "http://localhost:$AppPort" }
   Write-Host @"
   $step. Start Intlayer:
 
@@ -441,7 +441,7 @@ function Invoke-Compose {
   $buildFlag = ''
 
   if ($PublicDomain) {
-    # The build override reads DOMAIN / APP_URL / BACKEND_URL from .env and
+    # The build override reads DOMAIN / STUDIO_URL / BACKEND_URL from .env and
     # passes them as build args; the context points at the repository so no
     # checkout is needed.
     Write-Step 'Fetching docker-compose.build.yml (custom domain: images are built, not pulled)'
@@ -477,7 +477,7 @@ $MailerReminder
   }
 
   $startNote = if ($PublicDomain) { ' (the first run builds the images)' } else { '' }
-  $openUrl = if ($PublicAppUrl) { $PublicAppUrl } else { "http://localhost:$AppPort" }
+  $openUrl = if ($PublicStudioUrl) { $PublicStudioUrl } else { "http://localhost:$AppPort" }
   Write-Host @"
   $step. Start the stack${startNote}:
 

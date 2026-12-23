@@ -12,13 +12,13 @@ export const SITE_DESCRIPTION =
  * Absolute origin (no trailing slash) used to build every outward-facing URL:
  * canonical, `hreflang` alternates, Open Graph and the sitemap.
  *
- * Prefers the deployment-provided `VITE_SITE_URL`, and falls back to the
+ * Prefers the deployment-provided `VITE_SHOWCASE_URL`, and falls back to the
  * canonical showcase domain when the variable is missing *or empty*, so the
  * generated URLs are never relative (search engines ignore relative
  * `hreflang` / canonical values).
  */
 export const SITE_URL: string = (
-  import.meta.env?.VITE_SITE_URL || Showcase_Root
+  import.meta.env?.VITE_SHOWCASE_URL || Showcase_Root
 ).replace(/\/$/, '');
 
 /**

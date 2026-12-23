@@ -125,9 +125,9 @@ export const addNewAccessKey = async (
       username: user.name,
       applicationName: newAccessKey.name ?? newAccessKey.clientId,
       scopes: newAccessKey.grants,
-      tokenDetailsUrl: `${process.env.APP_URL}/oauth2/token`,
-      securityLogUrl: `${process.env.APP_URL}/security-log`,
-      supportUrl: `${process.env.APP_URL}/support`,
+      tokenDetailsUrl: `${process.env.STUDIO_URL}/oauth2/token`,
+      securityLogUrl: `${process.env.STUDIO_URL}/security-log`,
+      supportUrl: `${process.env.STUDIO_URL}/support`,
     });
 
     return reply.send(responseData);

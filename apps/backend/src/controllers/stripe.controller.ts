@@ -418,7 +418,7 @@ export const cancelSubscription = async (
       to: user.email,
       email: user.email,
       cancellationDate: new Date().toLocaleDateString(),
-      reactivateLink: `${process.env.APP_URL}/pricing`,
+      reactivateLink: `${process.env.STUDIO_URL}/pricing`,
       username: user.name,
       organizationName: organization.name,
       planName: plan.type,
@@ -523,7 +523,7 @@ export const createPortalSession = async (
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
     const session = await stripe.billingPortal.sessions.create({
       customer: customerId,
-      return_url: `${process.env.APP_URL ?? 'http://localhost:3000'}/dashboard`,
+      return_url: `${process.env.STUDIO_URL ?? 'http://localhost:3000'}/dashboard`,
     });
 
     return reply.send(
@@ -757,15 +757,15 @@ export const getAffiliateOnboardingLink = async (
       );
     }
 
-    const appUrl = process.env.APP_URL;
-    const fallback = `${appUrl}/affiliation`;
+    const studioUrl = process.env.STUDIO_URL;
+    const fallback = `${studioUrl}/affiliation`;
 
     // Only accept a returnUrl that points back to our own app origin, to avoid
     // being used as an open redirect after Stripe onboarding completes.
     const isSameOrigin = (candidate: string): boolean => {
-      if (!appUrl) return false;
+      if (!studioUrl) return false;
       try {
-        return new URL(candidate).origin === new URL(appUrl).origin;
+        return new URL(candidate).origin === new URL(studioUrl).origin;
       } catch {
         return false;
       }
@@ -898,7 +898,7 @@ export const sendAffiliateInvitation = async (
       { commissionRate, commissionType, country }
     );
 
-    const inviteLink = `${process.env.APP_URL}/affiliation/${invitation.token}`;
+    const inviteLink = `${process.env.STUDIO_URL}/affiliation/${invitation.token}`;
 
     await emailService.sendEmail({
       type: 'affiliateInvitation',
@@ -1028,12 +1028,12 @@ export const acceptAffiliateInvitation = async (
       { country, stripeAccountType, email: user.email }
     );
 
-    const appUrl = process.env.APP_URL;
+    const studioUrl = process.env.STUDIO_URL;
 
     await emailService.sendEmail({
       type: 'affiliateWelcome',
       to: user.email,
-      dashboardLink: `${appUrl}/affiliation`,
+      dashboardLink: `${studioUrl}/affiliation`,
       commissionRate: affiliate.commissionRate,
     });
 

@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 安装程序会询问以下内容（按 Enter 接受建议值，所有答案之后都可以在文件中修改）：
 
-- Intlayer 对外提供服务的**域名**。留空则保持使用 `localhost`。若填写 `example.org` 这样的域名，它会建议控制面板使用 `https://studio.example.org`、API 使用 `https://back.example.org`，并写入 `DOMAIN`、`APP_URL` 和 `BACKEND_URL`。后续步骤参见[自定义域名](#自定义域名)。
+- Intlayer 对外提供服务的**域名**。留空则保持使用 `localhost`。若填写 `example.org` 这样的域名，它会建议控制面板使用 `https://studio.example.org`、API 使用 `https://back.example.org`，并写入 `DOMAIN`、`STUDIO_URL` 和 `BACKEND_URL`。后续步骤参见[自定义域名](#自定义域名)。
 - **邮件服务**：Resend（API 密钥）或 SMTP 中继（主机、端口、凭据），以及发件人地址。此步骤可以跳过，稍后手动配置。
 - 可选的 **OpenAI API 密钥**，用于 AI 功能。
 
@@ -346,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-如果没有检出仓库，可在 `.env` 中设置 `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main`，将构建上下文直接指向仓库本身。控制面板的 `VITE_*` 构建参数取自同一文件中的 `DOMAIN`、`APP_URL` 和 `BACKEND_URL`，[自定义域名](#自定义域名)正是通过这种方式生效的。
+如果没有检出仓库，可在 `.env` 中设置 `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main`，将构建上下文直接指向仓库本身。控制面板的 `VITE_*` 构建参数取自同一文件中的 `DOMAIN`、`STUDIO_URL` 和 `BACKEND_URL`，[自定义域名](#自定义域名)正是通过这种方式生效的。
 
 ### 备份与升级
 
@@ -419,12 +419,12 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### 部署环境固定变量
 
-这些变量由镜像（多合一）或 compose 文件设置，仅在非标准拓扑下才需要覆盖。`DOMAIN`、`APP_URL` 和 `BACKEND_URL` 是例外：在 env 文件中设置后，它们在两种模式下都具有优先权（参见[自定义域名](#自定义域名)）。
+这些变量由镜像（多合一）或 compose 文件设置，仅在非标准拓扑下才需要覆盖。`DOMAIN`、`STUDIO_URL` 和 `BACKEND_URL` 是例外：在 env 文件中设置后，它们在两种模式下都具有优先权（参见[自定义域名](#自定义域名)）。
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
@@ -444,7 +444,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,7 +457,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

@@ -54,7 +54,7 @@ const PRIVATE_PATHS = [
 ];
 
 /** Absolute origin of the dashboard, without a trailing slash. */
-const SITE_URL = (import.meta.env.VITE_SITE_URL || Studio_Origin).replace(
+const SITE_URL = (import.meta.env.VITE_STUDIO_URL || Studio_Origin).replace(
   /\/$/,
   ''
 );

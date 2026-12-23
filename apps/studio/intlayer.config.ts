@@ -3,7 +3,7 @@ import type { CustomIntlayerConfig } from '@intlayer/types/config';
 const config: CustomIntlayerConfig = {
   preset: '@utils/intlayer-config',
   auth: {
-    // process.env.VITE_SITE_URL,
+    // process.env.VITE_STUDIO_URL,
   },
 
   // routing: {

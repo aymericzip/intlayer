@@ -160,7 +160,7 @@ npx intlayer init infra --mode docker
 
 Trình cài đặt sẽ hỏi (nhấn Enter để chấp nhận giá trị gợi ý; mọi câu trả lời đều có thể thay đổi trong tệp sau này):
 
-- **Tên miền** phục vụ Intlayer. Để trống để giữ nguyên `localhost`. Với tên miền như `example.org`, trình cài đặt gợi ý `https://studio.example.org` cho bảng điều khiển và `https://back.example.org` cho API, rồi ghi `DOMAIN`, `APP_URL` và `BACKEND_URL`. Xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh) cho các bước tiếp theo.
+- **Tên miền** phục vụ Intlayer. Để trống để giữ nguyên `localhost`. Với tên miền như `example.org`, trình cài đặt gợi ý `https://studio.example.org` cho bảng điều khiển và `https://back.example.org` cho API, rồi ghi `DOMAIN`, `STUDIO_URL` và `BACKEND_URL`. Xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh) cho các bước tiếp theo.
 - **Trình gửi thư**: Resend (khóa API) hoặc SMTP relay (máy chủ, cổng, thông tin xác thực), cùng với địa chỉ người gửi. Bước này có thể bỏ qua và thực hiện thủ công sau.
 - **Khóa API OpenAI** tùy chọn cho các tính năng AI.
 
@@ -347,7 +347,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Nếu không có bản sao, hãy trỏ ngữ cảnh build trực tiếp đến kho lưu trữ bằng cách đặt `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` trong `.env`. Các đối số build `VITE_*` của bảng điều khiển lấy theo `DOMAIN`, `APP_URL` và `BACKEND_URL` trong cùng tệp, đó là cách áp dụng [tên miền tùy chỉnh](#ten-mien-tuy-chinh).
+Nếu không có bản sao, hãy trỏ ngữ cảnh build trực tiếp đến kho lưu trữ bằng cách đặt `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` trong `.env`. Các đối số build `VITE_*` của bảng điều khiển lấy theo `DOMAIN`, `STUDIO_URL` và `BACKEND_URL` trong cùng tệp, đó là cách áp dụng [tên miền tùy chỉnh](#ten-mien-tuy-chinh).
 
 ### Sao lưu và Nâng cấp
 
@@ -420,12 +420,12 @@ Cả hai chế độ Docker đều đọc cùng một tệp (tệp `intlayer.env
 
 ### Được cố định bởi việc triển khai
 
-Các biến này được đặt bởi hình ảnh (all-in-one) hoặc bởi tệp compose, và chỉ cần ghi đè cho một cấu trúc triển khai không chuẩn. `DOMAIN`, `APP_URL` và `BACKEND_URL` là ngoại lệ: khi được đặt trong tệp env, chúng được ưu tiên ở cả hai chế độ (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)).
+Các biến này được đặt bởi hình ảnh (all-in-one) hoặc bởi tệp compose, và chỉ cần ghi đè cho một cấu trúc triển khai không chuẩn. `DOMAIN`, `STUDIO_URL` và `BACKEND_URL` là ngoại lệ: khi được đặt trong tệp env, chúng được ưu tiên ở cả hai chế độ (xem [Tên miền tùy chỉnh](#ten-mien-tuy-chinh)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
@@ -445,7 +445,7 @@ Backend đọc các URL công khai của nó khi chạy, nhưng bảng điều k
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -458,7 +458,7 @@ Backend đọc các URL công khai của nó khi chạy, nhưng bảng điều k
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

@@ -15,7 +15,7 @@ const FIRST_PARTY_APEX_HOSTS = ['intlayer.org', 'intlayer.cn'] as const;
  */
 const ORIGIN_ENVIRONMENT_VARIABLES = [
   'WEBSITE_URL',
-  'APP_URL',
+  'STUDIO_URL',
   'SHOWCASE_URL',
   'MARKETPLACE_URL',
   'BACKEND_URL',

@@ -33,7 +33,7 @@ function createWindow(): void {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL']);
   } else {
     mainWindow.loadURL(
-      process.env['VITE_SITE_URL'] ?? 'https://studio.intlayer.org'
+      process.env['VITE_STUDIO_URL'] ?? 'https://studio.intlayer.org'
     );
   }
 

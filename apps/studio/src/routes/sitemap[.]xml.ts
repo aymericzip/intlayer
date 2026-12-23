@@ -7,7 +7,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { generateSitemap, type SitemapUrlEntry } from 'intlayer';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 
-const siteUrl = (import.meta.env.VITE_SITE_URL || Studio_Origin).replace(
+const siteUrl = (import.meta.env.VITE_STUDIO_URL || Studio_Origin).replace(
   /\/$/,
   ''
 );

@@ -14152,7 +14152,7 @@ function createWindow() {
 		return { action: "deny" };
 	});
 	if (is.dev && process.env["ELECTRON_RENDERER_URL"]) mainWindow.loadURL(process.env["ELECTRON_RENDERER_URL"]);
-	else mainWindow.loadURL(process.env["VITE_SITE_URL"] ?? "https://studio.intlayer.org");
+	else mainWindow.loadURL(process.env["VITE_STUDIO_URL"] ?? "https://studio.intlayer.org");
 	import_main.autoUpdater.on("update-available", (info) => {
 		mainWindow.webContents.send("update-available", info);
 	});

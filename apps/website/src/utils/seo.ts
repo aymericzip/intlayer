@@ -9,10 +9,10 @@ import {
   localeMap,
 } from 'intlayer';
 
-const baseUrl = (import.meta.env.VITE_URL ?? '').replace(/\/$/, '');
+const baseUrl = (import.meta.env.VITE_WEBSITE_URL ?? '').replace(/\/$/, '');
 
 /**
- * Converts any path to an absolute URL rooted at VITE_URL.
+ * Converts any path to an absolute URL rooted at VITE_WEBSITE_URL.
  * If the path is already absolute (e.g. from @intlayer/docs URL_PREFIX which
  * hardcodes "https://intlayer.org/…"), its origin is replaced with baseUrl so
  * the correct deployment domain is always used.
@@ -25,7 +25,7 @@ export const toAbsoluteUrl = (path: string): string => {
 };
 
 /**
- * Returns an absolute localized URL using VITE_URL as the origin.
+ * Returns an absolute localized URL using VITE_WEBSITE_URL as the origin.
  * Handles paths that are already absolute (e.g. from @intlayer/docs URL_PREFIX).
  */
 export const getAbsoluteUrl = (path: string, locale?: LocalesValues): string =>
@@ -35,7 +35,7 @@ export type HreflangLink = { rel: string; hrefLang: string; href: string };
 
 /**
  * Generates hreflang link entries for all locales, including x-default.
- * Each URL is absolute and uses VITE_URL as the origin.
+ * Each URL is absolute and uses VITE_WEBSITE_URL as the origin.
  *
  * Memoised by path: the table is one entry per declared locale and depends on
  * nothing but the path, yet every route `head` rebuilds it on each navigation.

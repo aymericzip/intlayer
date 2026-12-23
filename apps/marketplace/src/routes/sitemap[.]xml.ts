@@ -7,8 +7,8 @@ import { createFileRoute } from '@tanstack/react-router';
 import { generateSitemap, type SitemapUrlEntry } from 'intlayer';
 
 /**
- * Canonical marketplace origin. Not read from `VITE_SITE_URL`: production
- * builds were baked with a local value (`http://localhost:3300`).
+ * Canonical marketplace origin: `VITE_MARKETPLACE_URL`, else the production
+ * domain.
  */
 const siteUrl = Marketplace_Origin;
 

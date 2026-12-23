@@ -13,7 +13,7 @@ bun install
 bun run turbo build --filter='studio^...'
 ```
 
-Copy `apps/studio/.env.template` to `apps/studio/.env` if you do not already have local settings. Set `VITE_SITE_URL` and `VITE_CMS_URL` to `http://localhost:3000` and point `VITE_BACKEND_URL` at your backend.
+Copy `apps/studio/.env.template` to `apps/studio/.env` if you do not already have local settings. Set `VITE_STUDIO_URL` to `http://localhost:3000` and point `VITE_BACKEND_URL` at your backend.
 
 ```sh
 cd apps/studio

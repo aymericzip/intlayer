@@ -5,8 +5,8 @@ import { findReviewerIdOfUser, parseObjectId } from './reviewers';
 import type { MissionDocument, SessionUser } from './types';
 
 /**
- * Public origin of the marketplace, for the links sent by e-mail. Not read
- * from `VITE_SITE_URL`: production builds were baked with a local value.
+ * Public origin of the marketplace, for the links sent by e-mail:
+ * `VITE_MARKETPLACE_URL`, else the production domain.
  */
 export const getSiteUrl = (): string => Marketplace_Origin.replace(/\/$/, '');
 

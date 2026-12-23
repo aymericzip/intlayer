@@ -4,7 +4,7 @@ import {
 } from '@intlayer/design-system/og-image';
 
 const SITE_URL = (
-  import.meta.env.VITE_SITE_URL ?? 'https://studio.intlayer.org'
+  import.meta.env.VITE_STUDIO_URL ?? 'https://studio.intlayer.org'
 ).replace(/\/$/, '');
 
 /**

@@ -15,8 +15,8 @@ const PRIVATE_PATHS = [
 ];
 
 /**
- * Canonical marketplace origin. Not read from `VITE_SITE_URL`: production
- * builds were baked with a local value (`http://localhost:3300`).
+ * Canonical marketplace origin: `VITE_MARKETPLACE_URL`, else the production
+ * domain.
  */
 const SITE_URL = Marketplace_Origin;
 

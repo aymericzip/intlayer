@@ -25,16 +25,16 @@ const buildRequest = ({
     headers: { cookie, origin, referer, authorization },
   }) as unknown as FastifyRequest;
 
-let savedAppUrl: string | undefined;
+let savedStudioUrl: string | undefined;
 
 beforeEach(() => {
-  savedAppUrl = process.env.APP_URL;
-  process.env.APP_URL = 'https://studio.intlayer.org';
+  savedStudioUrl = process.env.STUDIO_URL;
+  process.env.STUDIO_URL = 'https://studio.intlayer.org';
 });
 
 afterEach(() => {
-  if (savedAppUrl === undefined) delete process.env.APP_URL;
-  else process.env.APP_URL = savedAppUrl;
+  if (savedStudioUrl === undefined) delete process.env.STUDIO_URL;
+  else process.env.STUDIO_URL = savedStudioUrl;
 });
 
 describe('hasSessionCookie', () => {

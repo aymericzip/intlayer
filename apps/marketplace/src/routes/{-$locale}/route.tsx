@@ -60,7 +60,7 @@ export const Route = createFileRoute('/{-$locale}')({
         {
           property: 'og:url',
           content: getLocalizedUrl(
-            import.meta.env.VITE_SITE_URL || Marketplace_Origin,
+            import.meta.env.VITE_MARKETPLACE_URL || Marketplace_Origin,
             params.locale
           ),
         },

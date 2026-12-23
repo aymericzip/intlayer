@@ -147,8 +147,8 @@ export const sendAccessKeyNotification = async ({
     accessKeyName: accessKey.name ?? accessKey.clientId,
     projectName: project.name,
     eventDate,
-    accessKeysUrl: `${process.env.APP_URL}/projects`,
-    supportUrl: `${process.env.APP_URL}/support`,
+    accessKeysUrl: `${process.env.STUDIO_URL}/projects`,
+    supportUrl: `${process.env.STUDIO_URL}/support`,
   });
 };
 

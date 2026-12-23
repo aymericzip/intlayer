@@ -8,9 +8,7 @@ import {
 } from '~/siteRoutes';
 
 const siteUrl = (
-  import.meta.env.VITE_SITE_URL ??
-  import.meta.env.VITE_URL ??
-  'https://intlayer.org'
+  import.meta.env.VITE_WEBSITE_URL ?? 'https://intlayer.org'
 ).replace(/\/$/, '');
 
 const xmlHeaders = {

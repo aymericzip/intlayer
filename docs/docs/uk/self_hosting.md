@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 Інсталятор запитує (натисніть Enter, щоб прийняти запропоноване значення; будь-яку відповідь можна згодом змінити у файлі):
 
-- **Домен**, на якому працює Intlayer. Залиште поле порожнім, щоб залишитися на `localhost`. Для домену на кшталт `example.org` він пропонує `https://studio.example.org` для панелі керування та `https://back.example.org` для API, і записує `DOMAIN`, `APP_URL` та `BACKEND_URL`. Подальші кроки описано в розділі [Власний домен](#власнии-домен).
+- **Домен**, на якому працює Intlayer. Залиште поле порожнім, щоб залишитися на `localhost`. Для домену на кшталт `example.org` він пропонує `https://studio.example.org` для панелі керування та `https://back.example.org` для API, і записує `DOMAIN`, `STUDIO_URL` та `BACKEND_URL`. Подальші кроки описано в розділі [Власний домен](#власнии-домен).
 - **Поштовий сервіс**: Resend (API-ключ) або SMTP-релей (хост, порт, облікові дані), а також адреса відправника. Цей крок можна пропустити та виконати вручну пізніше.
 - Необов'язковий **API-ключ OpenAI** для функцій ШІ.
 
@@ -346,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Без клону вкажіть сам репозиторій як контекст збірки, задавши `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` у `.env`. Аргументи збірки `VITE_*` панелі керування беруться з `DOMAIN`, `APP_URL` та `BACKEND_URL` того самого файлу - саме так застосовується [власний домен](#власнии-домен).
+Без клону вкажіть сам репозиторій як контекст збірки, задавши `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` у `.env`. Аргументи збірки `VITE_*` панелі керування беруться з `DOMAIN`, `STUDIO_URL` та `BACKEND_URL` того самого файлу - саме так застосовується [власний домен](#власнии-домен).
 
 ### Резервне копіювання та оновлення
 
@@ -419,12 +419,12 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### Фіксовані розгортанням
 
-Ці змінні задаються образом (all-in-one) або файлом compose, і перевизначати їх потрібно лише для нестандартної топології. Виняток становлять `DOMAIN`, `APP_URL` та `BACKEND_URL`: задані в env-файлі, вони мають пріоритет в обох режимах (див. [Власний домен](#власнии-домен)).
+Ці змінні задаються образом (all-in-one) або файлом compose, і перевизначати їх потрібно лише для нестандартної топології. Виняток становлять `DOMAIN`, `STUDIO_URL` та `BACKEND_URL`: задані в env-файлі, вони мають пріоритет в обох режимах (див. [Власний домен](#власнии-домен)).
 
 | Змінна             | All-in-one                                          | Docker Compose            | Опис                                                                                        |
 | ------------------ | --------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Порт прослуховування бекенда                                                                |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Публічна URL-адреса панелі керування                                                        |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Публічна URL-адреса панелі керування                                                        |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Публічна URL-адреса REST API бекенда                                                        |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Домен для файлів cookie                                                                     |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Вимикає ендпоінти, доступні лише в хмарі (білінг, підписки, маркетплейс)                    |
@@ -444,7 +444,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,7 +457,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

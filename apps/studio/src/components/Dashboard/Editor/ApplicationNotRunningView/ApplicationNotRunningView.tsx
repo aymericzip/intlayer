@@ -114,7 +114,7 @@ export const ApplicationNotRunningView: FC<ApplicationNotRunningViewProps> = ({
                         (tip as (values: TipValues) => ReactNode)({
                           editorUrl: (
                             <strong>
-                              {editorUrl ?? import.meta.env.VITE_SITE_URL}
+                              {editorUrl ?? import.meta.env.VITE_STUDIO_URL}
                             </strong>
                           ),
                           applicationUrl: (

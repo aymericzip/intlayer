@@ -301,8 +301,8 @@ export const changeSubscriptionStatus = async (
     planName:
       updatedOrganization?.plan?.type ?? organization.plan?.type ?? 'Unknown',
     date: new Date().toLocaleDateString(),
-    link: `${process.env.APP_URL}/dashboard`,
-    billingLink: `${process.env.APP_URL}/organization`,
+    link: `${process.env.STUDIO_URL}/dashboard`,
+    billingLink: `${process.env.STUDIO_URL}/organization`,
   };
 
   switch (status) {

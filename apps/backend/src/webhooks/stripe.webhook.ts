@@ -158,22 +158,22 @@ export const stripeWebhook = async (
         to: user.email,
         email: user.email,
         subscriptionStartDate: new Date().toLocaleDateString(),
-        manageSubscriptionLink: `${process.env.APP_URL}/organization`,
+        manageSubscriptionLink: `${process.env.STUDIO_URL}/organization`,
         username: user.name,
         organizationName: organization.name,
         planName: updatedPlan?.type ?? 'Unknown',
-        billingLink: `${process.env.APP_URL}/organization`,
+        billingLink: `${process.env.STUDIO_URL}/organization`,
       });
       await emailService.sendEmail({
         type: 'subscriptionPaymentSuccess',
         to: 'contact@intlayer.org',
         email: user.email,
         subscriptionStartDate: new Date().toLocaleDateString(),
-        manageSubscriptionLink: `${process.env.APP_URL}/organization`,
+        manageSubscriptionLink: `${process.env.STUDIO_URL}/organization`,
         username: user.name,
         organizationName: organization.name,
         planName: updatedPlan?.type ?? 'Unknown',
-        billingLink: `${process.env.APP_URL}/organization`,
+        billingLink: `${process.env.STUDIO_URL}/organization`,
       });
     }
     if (status === 'canceled' && statusChanged) {
@@ -187,11 +187,11 @@ export const stripeWebhook = async (
         cancellationDate: currentPeriodEnd
           ? new Date(currentPeriodEnd * 1000).toLocaleDateString()
           : new Date().toLocaleDateString(),
-        reactivateLink: `${process.env.APP_URL}/pricing`,
+        reactivateLink: `${process.env.STUDIO_URL}/pricing`,
         username: user.name,
         organizationName: organization.name,
         planName: updatedPlan?.type ?? 'Unknown',
-        billingLink: `${process.env.APP_URL}/organization`,
+        billingLink: `${process.env.STUDIO_URL}/organization`,
       });
     }
   };
@@ -283,7 +283,7 @@ export const stripeWebhook = async (
         if (affiliate) {
           const affiliateUser = await getUserById(String(affiliate.userId));
           if (affiliateUser) {
-            const appUrl = process.env.APP_URL;
+            const studioUrl = process.env.STUDIO_URL;
             // referral.commissionAmount holds the gross amount paid; the
             // affiliate earns commissionRate% of it.
             const earnedCommission = Math.round(
@@ -297,7 +297,7 @@ export const stripeWebhook = async (
               commissionAmount: earnedCommission,
               commissionCurrency: referral.commissionCurrency ?? currency,
               organizationName: organization.name,
-              dashboardLink: `${appUrl}/affiliation`,
+              dashboardLink: `${studioUrl}/affiliation`,
             });
           }
         }
@@ -360,7 +360,7 @@ export const stripeWebhook = async (
         charge.currency
       );
 
-      const appUrl = process.env.APP_URL;
+      const studioUrl = process.env.STUDIO_URL;
 
       if (!alreadyProcessed) {
         await emailService.sendEmail({
@@ -368,11 +368,11 @@ export const stripeWebhook = async (
           to: user.email,
           email: user.email,
           subscriptionStartDate: new Date().toLocaleDateString(),
-          manageSubscriptionLink: `${appUrl}/organization`,
+          manageSubscriptionLink: `${studioUrl}/organization`,
           username: user.name,
           organizationName: organization.name,
           planName: updatedPlan?.type ?? 'Unknown',
-          billingLink: `${appUrl}/organization`,
+          billingLink: `${studioUrl}/organization`,
           locale,
         });
         await emailService.sendEmail({
@@ -380,11 +380,11 @@ export const stripeWebhook = async (
           to: 'contact@intlayer.org',
           email: user.email,
           subscriptionStartDate: new Date().toLocaleDateString(),
-          manageSubscriptionLink: `${appUrl}/organization`,
+          manageSubscriptionLink: `${studioUrl}/organization`,
           username: user.name,
           organizationName: organization.name,
           planName: updatedPlan?.type ?? 'Unknown',
-          billingLink: `${appUrl}/organization`,
+          billingLink: `${studioUrl}/organization`,
           locale,
         });
       }
@@ -408,7 +408,7 @@ export const stripeWebhook = async (
               commissionCurrency:
                 referral.commissionCurrency ?? charge.currency,
               organizationName: organization.name,
-              dashboardLink: `${appUrl}/affiliation`,
+              dashboardLink: `${studioUrl}/affiliation`,
             });
           }
         }
@@ -505,13 +505,13 @@ export const stripeWebhook = async (
           if (affiliate) {
             const user = await getUserById(String(affiliate.userId));
             if (user) {
-              const appUrl =
-                process.env.APP_URL ?? 'https://studio.intlayer.org';
-              const referralLink = `${appUrl}/pricing?ref=${affiliate.referralCode}`;
+              const studioUrl =
+                process.env.STUDIO_URL ?? 'https://studio.intlayer.org';
+              const referralLink = `${studioUrl}/pricing?ref=${affiliate.referralCode}`;
               await emailService.sendEmail({
                 type: 'affiliateActivated',
                 to: user.email,
-                dashboardLink: `${appUrl}/affiliation`,
+                dashboardLink: `${studioUrl}/affiliation`,
                 commissionRate: affiliate.commissionRate,
                 referralLink,
               });

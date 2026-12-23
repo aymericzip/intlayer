@@ -128,14 +128,14 @@ WORKDIR /workspace
 # for a custom host/domain.
 ARG VITE_BACKEND_URL=http://localhost:3100
 ARG VITE_DOMAIN=localhost
-ARG VITE_SITE_URL=http://localhost:3000
+ARG VITE_STUDIO_URL=http://localhost:3000
 ARG VITE_IDE_URL=http://localhost:3000
 # Self-hosted mode: disables cloud-only features (Stripe billing, pricing pages,
 # reviewer marketplace, PostHog/Ahrefs analytics). Vite inlines it into the bundle.
 ARG VITE_SELF_HOSTED=true
 ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
 ENV VITE_DOMAIN=${VITE_DOMAIN}
-ENV VITE_SITE_URL=${VITE_SITE_URL}
+ENV VITE_STUDIO_URL=${VITE_STUDIO_URL}
 ENV VITE_IDE_URL=${VITE_IDE_URL}
 ENV VITE_SELF_HOSTED=${VITE_SELF_HOSTED}
 
@@ -354,7 +354,7 @@ ENV NODE_ENV=production \
     VITE_SELF_HOSTED=true \
     SELF_HOSTED=true \
     DOMAIN=localhost \
-    APP_URL=http://localhost:3000 \
+    STUDIO_URL=http://localhost:3000 \
     BACKEND_URL=http://localhost:3100 \
     MONGODB_URI=mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0 \
     REDIS_URL=redis://127.0.0.1:6379 \

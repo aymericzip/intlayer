@@ -534,9 +534,9 @@ jobs:
           cat << 'EOF' > apps/website/.env.production.local
           IS_CHINA=true
           VITE_DOMAIN=${{ secrets.VITE_DOMAIN || 'intlayer.cn' }}
-          VITE_URL=${{ secrets.VITE_URL || 'https://intlayer.cn' }}
+          VITE_WEBSITE_URL=${{ secrets.VITE_WEBSITE_URL || 'https://intlayer.cn' }}
           VITE_EDITOR_URL=${{ secrets.VITE_EDITOR_URL || 'https://intlayer.cn' }}
-          VITE_CMS_URL=${{ secrets.VITE_CMS_URL || 'https://studio.intlayer.org' }}
+          VITE_STUDIO_URL=${{ secrets.VITE_STUDIO_URL || 'https://studio.intlayer.org' }}
           VITE_BACKEND_DOMAIN=${{ secrets.VITE_BACKEND_DOMAIN || 'back.intlayer.org' }}
           VITE_BACKEND_URL=${{ secrets.VITE_BACKEND_URL || 'https://back.intlayer.org' }}
           VITE_ENABLE_SERVICE_WORKER=true

@@ -33,7 +33,7 @@ const notifyAdminOfNewComment = (
   comment: BlogCommentAPI,
   parentAuthorName?: string
 ): void => {
-  const moderationURL = new URL('/admin/blog-comments', process.env.APP_URL);
+  const moderationURL = new URL('/admin/blog-comments', process.env.STUDIO_URL);
   moderationURL.searchParams.set('status', 'pending');
   moderationURL.searchParams.set('blogSlug', comment.blogSlug);
 

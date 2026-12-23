@@ -274,11 +274,11 @@ export default defineConfig(async ({ mode }) => {
 
   const domain = env.VITE_PUBLIC_DOMAIN;
 
-  const siteUrl = env.VITE_URL;
+  const siteUrl = env.VITE_WEBSITE_URL;
   const backendUrl = env.VITE_BACKEND_URL;
-  const cmsUrl = env.VITE_CMS_URL;
+  const cmsUrl = env.VITE_STUDIO_URL;
   const editorUrl = env.VITE_EDITOR_URL;
-  const publicUrl = env.VITE_URL;
+  const publicUrl = env.VITE_WEBSITE_URL;
 
   const cspNonce = crypto.randomBytes(16).toString('base64');
 

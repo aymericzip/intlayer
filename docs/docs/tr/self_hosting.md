@@ -160,7 +160,7 @@ npx intlayer init infra --mode docker
 
 Yükleyici şunları sorar (bir öneriyi kabul etmek için Enter'a basın; her yanıt daha sonra dosyada değiştirilebilir):
 
-- Intlayer'ın sunulacağı **alan adı**. `localhost` üzerinde kalmak için boş bırakın. `example.org` gibi bir alan adıyla, kontrol paneli için `https://studio.example.org` ve API için `https://back.example.org` önerir ve `DOMAIN`, `APP_URL` ile `BACKEND_URL` değerlerini yazar. Sonraki adımlar için [Özel alan adı](#ozel-alan-adı) bölümüne bakın.
+- Intlayer'ın sunulacağı **alan adı**. `localhost` üzerinde kalmak için boş bırakın. `example.org` gibi bir alan adıyla, kontrol paneli için `https://studio.example.org` ve API için `https://back.example.org` önerir ve `DOMAIN`, `STUDIO_URL` ile `BACKEND_URL` değerlerini yazar. Sonraki adımlar için [Özel alan adı](#ozel-alan-adı) bölümüne bakın.
 - **E-posta göndericisi**: Resend (API anahtarı) veya bir SMTP rölesi (ana bilgisayar, port, kimlik bilgileri) ile gönderen adresi. Bu adım atlanıp daha sonra elle yapılabilir.
 - Yapay zeka özellikleri için isteğe bağlı bir **OpenAI API anahtarı**.
 
@@ -347,7 +347,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Klon olmadan, `.env` içinde `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` ayarlayarak derleme bağlamını doğrudan depoya yönlendirin. Kontrol panelinin `VITE_*` derleme argümanları aynı dosyadaki `DOMAIN`, `APP_URL` ve `BACKEND_URL` değerlerini izler; [özel alan adı](#ozel-alan-adı) bu şekilde uygulanır.
+Klon olmadan, `.env` içinde `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` ayarlayarak derleme bağlamını doğrudan depoya yönlendirin. Kontrol panelinin `VITE_*` derleme argümanları aynı dosyadaki `DOMAIN`, `STUDIO_URL` ve `BACKEND_URL` değerlerini izler; [özel alan adı](#ozel-alan-adı) bu şekilde uygulanır.
 
 ### Yedekleme ve Güncelleme
 
@@ -420,12 +420,12 @@ Her iki Docker modu da [`docker/selfhost/.env.template`](https://github.com/ayme
 
 ### Dağıtım Tarafından Sabitlenmiş
 
-Bunlar imaj (hepsi-bir-arada) veya compose dosyası tarafından ayarlanır ve yalnızca standart dışı bir topoloji için geçersiz kılınmaları gerekir. `DOMAIN`, `APP_URL` ve `BACKEND_URL` istisnadır: env dosyasında ayarlandıklarında her iki modda da önceliklidirler (bkz. [Özel alan adı](#ozel-alan-adı)).
+Bunlar imaj (hepsi-bir-arada) veya compose dosyası tarafından ayarlanır ve yalnızca standart dışı bir topoloji için geçersiz kılınmaları gerekir. `DOMAIN`, `STUDIO_URL` ve `BACKEND_URL` istisnadır: env dosyasında ayarlandıklarında her iki modda da önceliklidirler (bkz. [Özel alan adı](#ozel-alan-adı)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
@@ -445,7 +445,7 @@ Arka uç, genel URL'lerini çalışma zamanında okur, ancak kontrol panelinde b
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -458,7 +458,7 @@ Arka uç, genel URL'lerini çalışma zamanında okur, ancak kontrol panelinde b
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

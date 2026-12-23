@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 يطلب برنامج التثبيت ما يلي (اضغط Enter لقبول الاقتراح، ويمكن تغيير أي إجابة في الملف لاحقًا):
 
-- **النطاق** الذي يُقدَّم عليه Intlayer. اتركه فارغًا للبقاء على `localhost`. مع نطاق مثل `example.org`، يقترح `https://studio.example.org` للوحة التحكم و `https://back.example.org` للواجهة الخلفية، ويكتب `DOMAIN` و `APP_URL` و `BACKEND_URL`. انظر [النطاق المخصص](#النطاق-المخصص) للخطوات التالية.
+- **النطاق** الذي يُقدَّم عليه Intlayer. اتركه فارغًا للبقاء على `localhost`. مع نطاق مثل `example.org`، يقترح `https://studio.example.org` للوحة التحكم و `https://back.example.org` للواجهة الخلفية، ويكتب `DOMAIN` و `STUDIO_URL` و `BACKEND_URL`. انظر [النطاق المخصص](#النطاق-المخصص) للخطوات التالية.
 - **خادم البريد**: Resend (مفتاح API) أو مرحّل SMTP (المضيف، المنفذ، بيانات الاعتماد)، بالإضافة إلى عنوان المرسل. يمكن تخطي هذه الخطوة وإجراؤها يدويًا لاحقًا.
 - **مفتاح OpenAI API** اختياري لميزات الذكاء الاصطناعي.
 
@@ -346,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-بدون استنساخ، وجّه سياق البناء إلى المستودع نفسه بتعيين `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` في `.env`. تتبع وسائط البناء `VITE_*` الخاصة بلوحة التحكم القيم `DOMAIN` و `APP_URL` و `BACKEND_URL` من الملف نفسه، وهكذا يتم تطبيق [النطاق المخصص](#النطاق-المخصص).
+بدون استنساخ، وجّه سياق البناء إلى المستودع نفسه بتعيين `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` في `.env`. تتبع وسائط البناء `VITE_*` الخاصة بلوحة التحكم القيم `DOMAIN` و `STUDIO_URL` و `BACKEND_URL` من الملف نفسه، وهكذا يتم تطبيق [النطاق المخصص](#النطاق-المخصص).
 
 ### النسخ الاحتياطي والترقية
 
@@ -419,12 +419,12 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### محدد بواسطة النشر
 
-يتم تعيين هذه المتغيرات بواسطة الصورة (الشاملة) أو بواسطة ملف compose، ولا تحتاج إلى تجاوز إلا في حالة بنية غير قياسية. تُستثنى من ذلك `DOMAIN` و `APP_URL` و `BACKEND_URL`: عند تعيينها في ملف env، تكون لها الأولوية في كلا الوضعين (انظر [النطاق المخصص](#النطاق-المخصص)).
+يتم تعيين هذه المتغيرات بواسطة الصورة (الشاملة) أو بواسطة ملف compose، ولا تحتاج إلى تجاوز إلا في حالة بنية غير قياسية. تُستثنى من ذلك `DOMAIN` و `STUDIO_URL` و `BACKEND_URL`: عند تعيينها في ملف env، تكون لها الأولوية في كلا الوضعين (انظر [النطاق المخصص](#النطاق-المخصص)).
 
 | المتغير            | الكل في واحد (All-in-one)                           | Docker Compose            | الوصف                                                                       |
 | ------------------ | --------------------------------------------------- | ------------------------- | --------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | منفذ استماع الواجهة الخلفية                                                 |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                 |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                 |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                               |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | نطاق ملفات تعريف الارتباط (Cookie domain)                                    |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace) |
@@ -444,7 +444,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,7 +457,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

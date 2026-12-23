@@ -4,10 +4,9 @@ import {
 } from '@intlayer/design-system/og-image';
 import { Marketplace_Origin } from '@intlayer/design-system/routes';
 
-const SITE_URL = (import.meta.env.VITE_SITE_URL ?? Marketplace_Origin).replace(
-  /\/$/,
-  ''
-);
+const SITE_URL = (
+  import.meta.env.VITE_MARKETPLACE_URL ?? Marketplace_Origin
+).replace(/\/$/, '');
 
 /**
  * Absolute URL of the Open Graph card (/api/og) for a page. `locale` picks

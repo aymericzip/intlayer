@@ -124,10 +124,10 @@ const staticPagesPlugin = {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
 
-  const domain = env.VITE_SITE_URL
-    ? new URL(env.VITE_SITE_URL).hostname
+  const domain = env.VITE_SHOWCASE_URL
+    ? new URL(env.VITE_SHOWCASE_URL).hostname
     : 'localhost';
-  const appUrl = env.VITE_APP_URL;
+  const studioUrl = env.VITE_STUDIO_URL;
   const backendUrl = env.VITE_BACKEND_URL;
 
   const cspDirectives = {
@@ -206,7 +206,7 @@ export default defineConfig(({ mode }) => {
     ],
     'worker-src': [
       "'self'",
-      appUrl,
+      studioUrl,
       'blob:',
       `blob: *.${domain}`,
       '*.intlayer.org',

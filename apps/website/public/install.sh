@@ -56,7 +56,7 @@ CUSTOM_IMAGE="${INTLAYER_CUSTOM_IMAGE:-intlayer/cms-all:custom}"
 
 # Filled in by the wizard (configure_env_file). Empty means localhost.
 PUBLIC_DOMAIN=""
-PUBLIC_APP_URL=""
+PUBLIC_STUDIO_URL=""
 PUBLIC_BACKEND_URL=""
 MAILER_CONFIGURED=0
 # Compose expands `$VAR` inside .env values (`$$` is a literal `$`);
@@ -267,11 +267,11 @@ EOF
   PUBLIC_DOMAIN="$(normalize_domain "$(prompt 'Domain Intlayer will be served on (empty = localhost only)')")"
 
   if [ -n "$PUBLIC_DOMAIN" ]; then
-    PUBLIC_APP_URL="$(prompt 'Studio URL' "https://studio.${PUBLIC_DOMAIN}")"
+    PUBLIC_STUDIO_URL="$(prompt 'Studio URL' "https://studio.${PUBLIC_DOMAIN}")"
     PUBLIC_BACKEND_URL="$(prompt 'API URL' "https://back.${PUBLIC_DOMAIN}")"
 
     set_env "$target" DOMAIN "$PUBLIC_DOMAIN"
-    set_env "$target" APP_URL "$PUBLIC_APP_URL"
+    set_env "$target" STUDIO_URL "$PUBLIC_STUDIO_URL"
     set_env "$target" BACKEND_URL "$PUBLIC_BACKEND_URL"
   fi
 
@@ -364,7 +364,7 @@ print_custom_domain_notice() {
     builds one with your URLs compiled in (takes a while, no checkout needed).
   - Route the hosts to the container through your reverse proxy (with TLS):
 
-       ${PUBLIC_APP_URL}  →  port ${APP_PORT}
+       ${PUBLIC_STUDIO_URL}  →  port ${APP_PORT}
        ${PUBLIC_BACKEND_URL}  →  port ${API_PORT}
 
 EOF
@@ -473,8 +473,8 @@ run_docker() {
 
        docker build -f docker/selfhost/Dockerfile \\
          --build-arg VITE_DOMAIN=${PUBLIC_DOMAIN} \\
-         --build-arg VITE_SITE_URL=${PUBLIC_APP_URL} \\
-         --build-arg VITE_IDE_URL=${PUBLIC_APP_URL} \\
+         --build-arg VITE_STUDIO_URL=${PUBLIC_STUDIO_URL} \\
+         --build-arg VITE_IDE_URL=${PUBLIC_STUDIO_URL} \\
          --build-arg VITE_BACKEND_URL=${PUBLIC_BACKEND_URL} \\
          -t ${IMAGE} \\
          ${REPOSITORY_BUILD_CONTEXT}
@@ -507,7 +507,7 @@ EOF
          --env-file ${ENV_FILE} \\
          ${IMAGE}
 
-  Then open ${PUBLIC_APP_URL:-http://localhost:${APP_PORT}}
+  Then open ${PUBLIC_STUDIO_URL:-http://localhost:${APP_PORT}}
   First boot initialises the datastores, so give it a minute. The first
   account you create becomes the super admin.
 
@@ -535,7 +535,7 @@ run_compose() {
   upgrade_command="docker compose pull && docker compose up -d"
 
   if [ -n "$PUBLIC_DOMAIN" ]; then
-    # The build override reads DOMAIN / APP_URL / BACKEND_URL from .env and
+    # The build override reads DOMAIN / STUDIO_URL / BACKEND_URL from .env and
     # passes them as build args; the context points at the repository so no
     # checkout is needed.
     log "Fetching docker-compose.build.yml (custom domain: images are built, not pulled)"
@@ -569,7 +569,7 @@ EOF
 
        cd ${COMPOSE_DIR} && ${compose_command} up -d${PUBLIC_DOMAIN:+ --build}
 
-  Then open ${PUBLIC_APP_URL:-http://localhost:${APP_PORT}}
+  Then open ${PUBLIC_STUDIO_URL:-http://localhost:${APP_PORT}}
   First boot initialises the datastores, so give it a minute. The first
   account you create becomes the super admin.
 

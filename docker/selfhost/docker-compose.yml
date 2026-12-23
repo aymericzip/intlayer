@@ -64,12 +64,12 @@ services:
       NODE_ENV: production
       PORT: 3100
       SELF_HOSTED: 'true'
-      # Public URLs. Localhost unless .env sets DOMAIN / APP_URL / BACKEND_URL
+      # Public URLs. Localhost unless .env sets DOMAIN / STUDIO_URL / BACKEND_URL
       # (the installer does when asked for a domain). The published app image
       # has localhost compiled in: a custom domain needs the images built with
       # docker-compose.build.yml. Uploaded files are served at BACKEND_URL.
       DOMAIN: ${DOMAIN:-localhost}
-      APP_URL: ${APP_URL:-http://localhost:${INTLAYER_APP_PORT:-3000}}
+      STUDIO_URL: ${STUDIO_URL:-http://localhost:${INTLAYER_APP_PORT:-3000}}
       BACKEND_URL: ${BACKEND_URL:-http://localhost:${INTLAYER_API_PORT:-3100}}
       MONGODB_URI: mongodb://mongo:27017/intlayer?replicaSet=rs0
       REDIS_URL: redis://redis:6379

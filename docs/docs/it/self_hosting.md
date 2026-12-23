@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 Il programma di installazione chiede (premi Invio per accettare un suggerimento; ogni risposta può essere modificata nel file in seguito):
 
-- **Il dominio** su cui viene servito Intlayer. Lascialo vuoto per restare su `localhost`. Con un dominio come `example.org`, suggerisce `https://studio.example.org` per la dashboard e `https://back.example.org` per l'API, e scrive `DOMAIN`, `APP_URL` e `BACKEND_URL`. Vedi [Dominio personalizzato](#dominio-personalizzato) per i passaggi successivi.
+- **Il dominio** su cui viene servito Intlayer. Lascialo vuoto per restare su `localhost`. Con un dominio come `example.org`, suggerisce `https://studio.example.org` per la dashboard e `https://back.example.org` per l'API, e scrive `DOMAIN`, `STUDIO_URL` e `BACKEND_URL`. Vedi [Dominio personalizzato](#dominio-personalizzato) per i passaggi successivi.
 - **Il mailer**: Resend (chiave API) oppure un relay SMTP (host, porta, credenziali), oltre all'indirizzo del mittente. Questo passaggio può essere saltato ed eseguito a mano in seguito.
 - Una **chiave API OpenAI** opzionale per le funzionalità di IA.
 
@@ -346,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Senza un clone, punta il contesto di build direttamente al repository impostando `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` in `.env`. Gli argomenti di build `VITE_*` della dashboard seguono `DOMAIN`, `APP_URL` e `BACKEND_URL` dello stesso file, ed è così che si applica un [dominio personalizzato](#dominio-personalizzato).
+Senza un clone, punta il contesto di build direttamente al repository impostando `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` in `.env`. Gli argomenti di build `VITE_*` della dashboard seguono `DOMAIN`, `STUDIO_URL` e `BACKEND_URL` dello stesso file, ed è così che si applica un [dominio personalizzato](#dominio-personalizzato).
 
 ### Backup e aggiornamento
 
@@ -419,12 +419,12 @@ Entrambe le modalità Docker leggono lo stesso file (`intlayer.env` per il conta
 
 ### Fissate dal deployment
 
-Queste sono impostate dall'immagine (all-in-one) o dal file compose, e vanno sovrascritte solo per una topologia non standard. `DOMAIN`, `APP_URL` e `BACKEND_URL` sono l'eccezione: se impostate nel file env, hanno la precedenza in entrambe le modalità (vedi [Dominio personalizzato](#dominio-personalizzato)).
+Queste sono impostate dall'immagine (all-in-one) o dal file compose, e vanno sovrascritte solo per una topologia non standard. `DOMAIN`, `STUDIO_URL` e `BACKEND_URL` sono l'eccezione: se impostate nel file env, hanno la precedenza in entrambe le modalità (vedi [Dominio personalizzato](#dominio-personalizzato)).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
@@ -444,7 +444,7 @@ Il backend legge i propri URL pubblici a runtime, ma la dashboard li ha **compil
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,7 +457,7 @@ Il backend legge i propri URL pubblici a runtime, ma la dashboard li ha **compil
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

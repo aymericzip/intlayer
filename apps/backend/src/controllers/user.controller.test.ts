@@ -109,7 +109,7 @@ describe('updateUser email changes', () => {
       emailVerified: false,
     });
     expect(sendVerificationEmailMock).toHaveBeenCalledWith({
-      body: { email: 'new@example.org', callbackURL: process.env.APP_URL },
+      body: { email: 'new@example.org', callbackURL: process.env.STUDIO_URL },
     });
     expect(reply.statusCode).toBe(200);
   });

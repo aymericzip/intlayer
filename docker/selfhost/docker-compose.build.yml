@@ -1,6 +1,6 @@
 # Override that builds the images instead of pulling them. The browser-facing
 # VITE_* URLs are compiled into the dashboard, so this is also how a custom
-# domain is applied: the build args follow APP_URL / BACKEND_URL / DOMAIN from
+# domain is applied: the build args follow STUDIO_URL / BACKEND_URL / DOMAIN from
 # .env, the same values the backend receives at runtime.
 #
 # From a checkout of the repository (build context is the repo root):
@@ -19,8 +19,8 @@ services:
       target: app
       args:
         VITE_DOMAIN: ${DOMAIN:-localhost}
-        VITE_SITE_URL: ${APP_URL:-http://localhost:${INTLAYER_APP_PORT:-3000}}
-        VITE_IDE_URL: ${APP_URL:-http://localhost:${INTLAYER_APP_PORT:-3000}}
+        VITE_STUDIO_URL: ${STUDIO_URL:-http://localhost:${INTLAYER_APP_PORT:-3000}}
+        VITE_IDE_URL: ${STUDIO_URL:-http://localhost:${INTLAYER_APP_PORT:-3000}}
         VITE_BACKEND_URL: ${BACKEND_URL:-http://localhost:${INTLAYER_API_PORT:-3100}}
 
   backend:

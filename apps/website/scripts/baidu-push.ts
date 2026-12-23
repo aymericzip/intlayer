@@ -22,7 +22,7 @@ const fetchSitemapUrls = async (sitemapUrl: string): Promise<string[]> => {
 
 const pushToBaidu = async () => {
   const token = import.meta.env.VITE_BAIDU_PUSH_TOKEN;
-  const site = import.meta.env.VITE_URL;
+  const site = import.meta.env.VITE_WEBSITE_URL;
 
   if (!token || !site) {
     console.warn('Baidu push not configured');

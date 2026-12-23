@@ -86,7 +86,7 @@ const config: CustomIntlayerConfig = {
     // },
   },
   auth: {
-    applicationURL: import.meta.env.VITE_URL,
+    applicationURL: import.meta.env.VITE_WEBSITE_URL,
     clientId: import.meta.env.INTLAYER_CLIENT_ID,
     clientSecret: import.meta.env.INTLAYER_CLIENT_SECRET,
   },
@@ -95,7 +95,7 @@ const config: CustomIntlayerConfig = {
     url: import.meta.env.VITE_EDITOR_URL,
   },
   studio: {
-    url: import.meta.env.VITE_CMS_URL,
+    url: import.meta.env.VITE_STUDIO_URL,
     backendURL: import.meta.env.VITE_BACKEND_URL,
   },
   // ai: {

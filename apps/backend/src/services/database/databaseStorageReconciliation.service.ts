@@ -169,8 +169,8 @@ const sendStorageAlert = async (
       organizationName: organization.name,
       usedText: formatBytes(usedBytes, locale),
       limitText: formatBytes(limitBytes, locale),
-      storageUrl: `${process.env.APP_URL}/organization#plan`,
-      supportUrl: `${process.env.APP_URL}/support`,
+      storageUrl: `${process.env.STUDIO_URL}/organization#plan`,
+      supportUrl: `${process.env.STUDIO_URL}/support`,
     });
   }
 };

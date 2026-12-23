@@ -27,7 +27,7 @@ export type LinkProps = Omit<LinkUIProps, 'href'> &
       | (string & {});
   };
 
-const URL = import.meta.env.VITE_SITE_URL;
+const URL = import.meta.env.VITE_MARKETPLACE_URL;
 
 export const Link: FC<LinkProps> = ({
   variant = 'default',

@@ -15,13 +15,13 @@ export const Route = createFileRoute('/api/baidu-push')({
           }
 
           const token = import.meta.env.VITE_BAIDU_PUSH_TOKEN;
-          const site = import.meta.env.VITE_URL;
+          const site = import.meta.env.VITE_WEBSITE_URL;
 
           if (!token || !site) {
             return Response.json(
               {
                 error:
-                  'Missing BAIDU_PUSH_TOKEN or VITE_URL environment variable.',
+                  'Missing BAIDU_PUSH_TOKEN or VITE_WEBSITE_URL environment variable.',
               },
               { status: 500 }
             );

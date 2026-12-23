@@ -74,7 +74,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard')({
 
     const { locale } = params;
     const { content } = loaderData;
-    const siteUrl = import.meta.env.VITE_SITE_URL;
+    const siteUrl = import.meta.env.VITE_STUDIO_URL;
     const pageUrl = locale ? `${siteUrl}/${locale}` : siteUrl;
     const ogImage = getOgImageUrl({ title: content.metadata.title, locale });
 

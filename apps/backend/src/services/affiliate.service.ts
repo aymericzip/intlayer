@@ -331,8 +331,8 @@ export const getAffiliateStats = async (
     ) * commissionShare
   );
 
-  const appUrl = process.env.APP_URL;
-  const referralLink = `${appUrl}/pricing?ref=${affiliate.referralCode}`;
+  const studioUrl = process.env.STUDIO_URL;
+  const referralLink = `${studioUrl}/pricing?ref=${affiliate.referralCode}`;
 
   return {
     affiliate: affiliate.toJSON() as any,

@@ -16,9 +16,7 @@ export const Route = createFileRoute('/robots.txt')({
     handlers: {
       GET: () => {
         const siteUrl = (
-          import.meta.env.VITE_URL ||
-          import.meta.env.VITE_SITE_URL ||
-          Website_Origin
+          import.meta.env.VITE_WEBSITE_URL || Website_Origin
         ).replace(/\/$/, '');
 
         const robotsTxt = buildRobotsTxt({

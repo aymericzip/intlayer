@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 インストーラーは次の項目を尋ねます（Enter を押すと提案値を受け入れます。どの回答も後からファイルで変更できます）:
 
-- Intlayer を提供する**ドメイン**。空のままにすると `localhost` のままになります。`example.org` のようなドメインを指定すると、ダッシュボードに `https://studio.example.org`、API に `https://back.example.org` を提案し、`DOMAIN`、`APP_URL`、`BACKEND_URL` を書き込みます。その後の手順は [カスタムドメイン](#カスタムドメイン) を参照してください。
+- Intlayer を提供する**ドメイン**。空のままにすると `localhost` のままになります。`example.org` のようなドメインを指定すると、ダッシュボードに `https://studio.example.org`、API に `https://back.example.org` を提案し、`DOMAIN`、`STUDIO_URL`、`BACKEND_URL` を書き込みます。その後の手順は [カスタムドメイン](#カスタムドメイン) を参照してください。
 - **メーラー**: Resend（API キー）または SMTP リレー（ホスト、ポート、認証情報）と送信元アドレス。この項目はスキップして後から手動で設定できます。
 - AI 機能用の任意の **OpenAI API キー**。
 
@@ -346,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-クローンがない場合は、`.env` に `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` を設定して、ビルドコンテキストをリポジトリ自体に向けます。ダッシュボードの `VITE_*` ビルド引数は同じファイルの `DOMAIN`、`APP_URL`、`BACKEND_URL` に従います。これが [カスタムドメイン](#カスタムドメイン) を適用する方法です。
+クローンがない場合は、`.env` に `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` を設定して、ビルドコンテキストをリポジトリ自体に向けます。ダッシュボードの `VITE_*` ビルド引数は同じファイルの `DOMAIN`、`STUDIO_URL`、`BACKEND_URL` に従います。これが [カスタムドメイン](#カスタムドメイン) を適用する方法です。
 
 ### バックアップとアップグレード
 
@@ -419,12 +419,12 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### デプロイによって固定
 
-これらはイメージ（オールインワン）または compose ファイルで設定され、標準的でない構成の場合にのみ上書きが必要です。ただし `DOMAIN`、`APP_URL`、`BACKEND_URL` は例外で、env ファイルで設定すると両方のモードで優先されます（[カスタムドメイン](#カスタムドメイン) を参照）。
+これらはイメージ（オールインワン）または compose ファイルで設定され、標準的でない構成の場合にのみ上書きが必要です。ただし `DOMAIN`、`STUDIO_URL`、`BACKEND_URL` は例外で、env ファイルで設定すると両方のモードで優先されます（[カスタムドメイン](#カスタムドメイン) を参照）。
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
@@ -444,7 +444,7 @@ Compose の `app` サービスは `backend` サービスのネットワークを
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,7 +457,7 @@ Compose の `app` サービスは `backend` サービスのネットワークを
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

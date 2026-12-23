@@ -25,7 +25,7 @@ const LocalizedTanStackLink = localize(TanStackLink);
 export type LinkProps = Omit<TanStackLinkProps, 'to'> &
   Omit<LinkUIProps, 'href'> & { to: TanStackLinkProps['to'] | (string & {}) };
 
-const URL = import.meta.env.VITE_URL;
+const URL = import.meta.env.VITE_WEBSITE_URL;
 
 interface LinkInfo {
   isExternalLink: boolean;

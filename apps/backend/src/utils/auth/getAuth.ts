@@ -149,7 +149,7 @@ export const getAuth = (dbClient: MongoClient): Auth => {
               type: 'welcome',
               to: user.email,
               username: user.name ?? user.email.split('@')[0],
-              loginLink: `${process.env.APP_URL}/auth/login`,
+              loginLink: `${process.env.STUDIO_URL}/auth/login`,
               locale: (user as any).lang,
             });
             logger.info('Welcome e‑mail delivered', {
@@ -196,7 +196,7 @@ export const getAuth = (dbClient: MongoClient): Auth => {
             type: 'welcome',
             to: user.email,
             username: user.name ?? user.email.split('@')[0],
-            loginLink: `${process.env.APP_URL}/auth/login`,
+            loginLink: `${process.env.STUDIO_URL}/auth/login`,
             locale: (user as any).lang,
           });
           logger.info('Welcome e‑mail delivered', {
@@ -423,7 +423,7 @@ export const getAuth = (dbClient: MongoClient): Auth => {
           type: 'resetPassword',
           to: user.email,
           username: user.name ?? user.email.split('@')[0],
-          resetLink: `${process.env.APP_URL}/auth/password/reset?token=${token}`,
+          resetLink: `${process.env.STUDIO_URL}/auth/password/reset?token=${token}`,
         });
       },
       resetPasswordTokenExpiresIn: 3600,
@@ -439,7 +439,7 @@ export const getAuth = (dbClient: MongoClient): Auth => {
         const verificationUrl = new URL(url);
         verificationUrl.searchParams.set(
           'callbackURL',
-          process.env.APP_URL ?? '/'
+          process.env.STUDIO_URL ?? '/'
         );
         await sendEmail({
           type: 'validate',
@@ -465,7 +465,7 @@ export const getAuth = (dbClient: MongoClient): Auth => {
     // Failed OAuth callbacks without their own error URL land on the login
     // page (which displays the error) instead of the backend root
     onAPIError: {
-      errorURL: `${process.env.APP_URL}/auth/login`,
+      errorURL: `${process.env.STUDIO_URL}/auth/login`,
     },
 
     socialProviders: {

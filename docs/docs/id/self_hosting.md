@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 Penginstal menanyakan (tekan Enter untuk menerima saran; setiap jawaban dapat diubah di file nanti):
 
-- **Domain** tempat Intlayer disajikan. Biarkan kosong untuk tetap di `localhost`. Dengan domain seperti `example.org`, penginstal menyarankan `https://studio.example.org` untuk dasbor dan `https://back.example.org` untuk API, lalu menulis `DOMAIN`, `APP_URL`, dan `BACKEND_URL`. Lihat [Domain kustom](#domain-kustom) untuk langkah selanjutnya.
+- **Domain** tempat Intlayer disajikan. Biarkan kosong untuk tetap di `localhost`. Dengan domain seperti `example.org`, penginstal menyarankan `https://studio.example.org` untuk dasbor dan `https://back.example.org` untuk API, lalu menulis `DOMAIN`, `STUDIO_URL`, dan `BACKEND_URL`. Lihat [Domain kustom](#domain-kustom) untuk langkah selanjutnya.
 - **Mailer**: Resend (kunci API) atau relay SMTP (host, port, kredensial), serta alamat pengirim. Langkah ini dapat dilewati dan dilakukan secara manual nanti.
 - **Kunci API OpenAI** opsional untuk fitur AI.
 
@@ -346,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Tanpa kloning, arahkan konteks build ke repositori itu sendiri dengan mengatur `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` di `.env`. Argumen build `VITE_*` dasbor mengikuti `DOMAIN`, `APP_URL`, dan `BACKEND_URL` dari file yang sama, dan dengan cara inilah [domain kustom](#domain-kustom) diterapkan.
+Tanpa kloning, arahkan konteks build ke repositori itu sendiri dengan mengatur `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` di `.env`. Argumen build `VITE_*` dasbor mengikuti `DOMAIN`, `STUDIO_URL`, dan `BACKEND_URL` dari file yang sama, dan dengan cara inilah [domain kustom](#domain-kustom) diterapkan.
 
 ### Cadangan dan Peningkatan
 
@@ -419,12 +419,12 @@ Kedua mode Docker membaca file yang sama (berupa `intlayer.env` untuk kontainer 
 
 ### Ditetapkan oleh Penerapan
 
-Variabel ini diatur oleh image (all-in-one) atau oleh file compose, dan hanya perlu ditimpa untuk topologi non-standar. `DOMAIN`, `APP_URL`, dan `BACKEND_URL` adalah pengecualian: jika diatur di file env, variabel ini diutamakan di kedua mode (lihat [Domain kustom](#domain-kustom)).
+Variabel ini diatur oleh image (all-in-one) atau oleh file compose, dan hanya perlu ditimpa untuk topologi non-standar. `DOMAIN`, `STUDIO_URL`, dan `BACKEND_URL` adalah pengecualian: jika diatur di file env, variabel ini diutamakan di kedua mode (lihat [Domain kustom](#domain-kustom)).
 
 | Variabel           | All-in-one                                          | Docker Compose            | Deskripsi                                                                     |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Port listening backend                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | URL publik dasbor                                                             |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | URL publik dasbor                                                             |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | URL publik REST API backend                                                   |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Domain cookie                                                                 |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Menonaktifkan endpoint API khusus cloud (billing, langganan, marketplace)     |
@@ -444,7 +444,7 @@ Backend membaca URL publiknya saat runtime, tetapi dasbor memilikinya **terkompi
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,7 +457,7 @@ Backend membaca URL publiknya saat runtime, tetapi dasbor memilikinya **terkompi
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

@@ -6,7 +6,7 @@ const config: IntlayerConfig = {
   auth: {
     // clientId: process.env.INTLAYER_CLIENT_ID,
     // clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    applicationURL: process.env.VITE_SITE_URL,
+    applicationURL: process.env.VITE_SHOWCASE_URL,
   },
   // routing: {
   //   domains: {

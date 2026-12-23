@@ -37,8 +37,7 @@ export const Route = createFileRoute('/feed.xml')({
               (getPublishedDate(a)?.getTime() ?? 0)
           );
 
-        const siteUrl =
-          import.meta.env.VITE_URL ?? import.meta.env.VITE_SITE_URL ?? '';
+        const siteUrl = import.meta.env.VITE_WEBSITE_URL ?? '';
 
         const feed = new RSS({
           title: 'Intlayer',

@@ -81,7 +81,7 @@ export const createUser = async (
       type: 'welcome',
       to: newUser.email,
       username: newUser.name,
-      loginLink: `${process.env.APP_URL}/auth/login`,
+      loginLink: `${process.env.STUDIO_URL}/auth/login`,
     });
 
     const formattedUser = mapUserToAPI(newUser);
@@ -367,7 +367,7 @@ export const updateUser = async (
     if (isEmailChanged && normalizedEmail && !isNewEmailVerified) {
       await getAuthSingleton()
         .api.sendVerificationEmail({
-          body: { email: normalizedEmail, callbackURL: process.env.APP_URL },
+          body: { email: normalizedEmail, callbackURL: process.env.STUDIO_URL },
         })
         .catch((error: unknown) => {
           // The update stands: the user can request a new link at sign-in

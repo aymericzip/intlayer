@@ -176,8 +176,8 @@ const sendInactivityWarnings = async (
       username: member.name,
       organizationName: organization.name,
       deletionDate,
-      loginUrl: `${process.env.APP_URL}/auth/login`,
-      supportUrl: `${process.env.APP_URL}/support`,
+      loginUrl: `${process.env.STUDIO_URL}/auth/login`,
+      supportUrl: `${process.env.STUDIO_URL}/support`,
     });
   }
 };

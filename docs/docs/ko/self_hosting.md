@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 설치 프로그램은 다음을 묻습니다(Enter를 눌러 제안값을 수락할 수 있으며, 모든 답변은 나중에 파일에서 변경할 수 있습니다):
 
-- Intlayer를 제공할 **도메인**. 비워 두면 `localhost`를 유지합니다. `example.org`와 같은 도메인을 입력하면 대시보드에 `https://studio.example.org`, API에 `https://back.example.org`를 제안하고 `DOMAIN`, `APP_URL`, `BACKEND_URL`을 작성합니다. 이후 단계는 [사용자 지정 도메인](#사용자-지정-도메인)을 참조하세요.
+- Intlayer를 제공할 **도메인**. 비워 두면 `localhost`를 유지합니다. `example.org`와 같은 도메인을 입력하면 대시보드에 `https://studio.example.org`, API에 `https://back.example.org`를 제안하고 `DOMAIN`, `STUDIO_URL`, `BACKEND_URL`을 작성합니다. 이후 단계는 [사용자 지정 도메인](#사용자-지정-도메인)을 참조하세요.
 - **메일러**: Resend(API 키) 또는 SMTP 릴레이(호스트, 포트, 자격 증명)와 발신자 주소. 이 단계는 건너뛰고 나중에 직접 설정할 수 있습니다.
 - AI 기능을 위한 선택 사항인 **OpenAI API 키**.
 
@@ -346,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-클론이 없다면 `.env`에 `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main`을 설정하여 빌드 컨텍스트가 저장소 자체를 가리키도록 합니다. 대시보드의 `VITE_*` 빌드 인수는 같은 파일의 `DOMAIN`, `APP_URL`, `BACKEND_URL`을 따르며, 이것이 [사용자 지정 도메인](#사용자-지정-도메인)을 적용하는 방법입니다.
+클론이 없다면 `.env`에 `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main`을 설정하여 빌드 컨텍스트가 저장소 자체를 가리키도록 합니다. 대시보드의 `VITE_*` 빌드 인수는 같은 파일의 `DOMAIN`, `STUDIO_URL`, `BACKEND_URL`을 따르며, 이것이 [사용자 지정 도메인](#사용자-지정-도메인)을 적용하는 방법입니다.
 
 ### 백업 및 업그레이드
 
@@ -419,12 +419,12 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### 배포에 의해 고정됨
 
-이 변수들은 이미지(올인원) 또는 compose 파일에서 설정되며, 비표준 토폴로지인 경우에만 재정의하면 됩니다. 단, `DOMAIN`, `APP_URL`, `BACKEND_URL`은 예외로, env 파일에 설정하면 두 모드 모두에서 우선 적용됩니다([사용자 지정 도메인](#사용자-지정-도메인) 참조).
+이 변수들은 이미지(올인원) 또는 compose 파일에서 설정되며, 비표준 토폴로지인 경우에만 재정의하면 됩니다. 단, `DOMAIN`, `STUDIO_URL`, `BACKEND_URL`은 예외로, env 파일에 설정하면 두 모드 모두에서 우선 적용됩니다([사용자 지정 도메인](#사용자-지정-도메인) 참조).
 
 | Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
 | ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
@@ -444,7 +444,7 @@ Compose `app` 서비스는 `backend` 서비스의 네트워크를 공유합니�
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,7 +457,7 @@ Compose `app` 서비스는 `backend` 서비스의 네트워크를 공유합니�
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \

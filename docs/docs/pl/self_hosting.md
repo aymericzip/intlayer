@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 Instalator pyta o (naciśnij Enter, aby zaakceptować sugestię; każdą odpowiedź można później zmienić w pliku):
 
-- **Domenę**, pod którą serwowany jest Intlayer. Pozostaw puste, aby zostać przy `localhost`. Dla domeny takiej jak `example.org` proponuje `https://studio.example.org` dla pulpitu nawigacyjnego oraz `https://back.example.org` dla API, a następnie zapisuje `DOMAIN`, `APP_URL` i `BACKEND_URL`. Dalsze kroki opisano w sekcji [Domena niestandardowa](#domena-niestandardowa).
+- **Domenę**, pod którą serwowany jest Intlayer. Pozostaw puste, aby zostać przy `localhost`. Dla domeny takiej jak `example.org` proponuje `https://studio.example.org` dla pulpitu nawigacyjnego oraz `https://back.example.org` dla API, a następnie zapisuje `DOMAIN`, `STUDIO_URL` i `BACKEND_URL`. Dalsze kroki opisano w sekcji [Domena niestandardowa](#domena-niestandardowa).
 - **Mailer**: Resend (klucz API) lub przekaźnik SMTP (host, port, dane uwierzytelniające) oraz adres nadawcy. Ten krok można pominąć i wykonać ręcznie później.
 - Opcjonalny **klucz API OpenAI** dla funkcji AI.
 
@@ -346,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Bez klonu wskaż kontekst budowania bezpośrednio na repozytorium, ustawiając `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` w `.env`. Argumenty budowania `VITE_*` pulpitu nawigacyjnego podążają za `DOMAIN`, `APP_URL` i `BACKEND_URL` z tego samego pliku - w ten sposób stosowana jest [domena niestandardowa](#domena-niestandardowa).
+Bez klonu wskaż kontekst budowania bezpośrednio na repozytorium, ustawiając `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` w `.env`. Argumenty budowania `VITE_*` pulpitu nawigacyjnego podążają za `DOMAIN`, `STUDIO_URL` i `BACKEND_URL` z tego samego pliku - w ten sposób stosowana jest [domena niestandardowa](#domena-niestandardowa).
 
 ### Kopia zapasowa i aktualizacja
 
@@ -419,12 +419,12 @@ Oba tryby Dockera odczytują ten sam plik (`intlayer.env` dla kontenera, `.env` 
 
 ### Ustalane przez wdrożenie
 
-Są one ustawiane przez obraz (all-in-one) lub przez plik compose i wymagają nadpisania tylko w przypadku niestandardowej topologii. Wyjątkiem są `DOMAIN`, `APP_URL` i `BACKEND_URL`: ustawione w pliku env, mają pierwszeństwo w obu trybach (zobacz [Domena niestandardowa](#domena-niestandardowa)).
+Są one ustawiane przez obraz (all-in-one) lub przez plik compose i wymagają nadpisania tylko w przypadku niestandardowej topologii. Wyjątkiem są `DOMAIN`, `STUDIO_URL` i `BACKEND_URL`: ustawione w pliku env, mają pierwszeństwo w obu trybach (zobacz [Domena niestandardowa](#domena-niestandardowa)).
 
 | Zmienna            | All-in-one                                          | Docker Compose            | Opis                                                                               |
 | ------------------ | --------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------- |
 | `PORT`             | `3100`                                              | `3100`                    | Port nasłuchiwania backendu                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Publiczny URL pulpitu nawigacyjnego                                                |
+| `STUDIO_URL`       | `http://localhost:3000`                             | `http://localhost:3000`   | Publiczny URL pulpitu nawigacyjnego                                                |
 | `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Publiczny URL API backendu                                                         |
 | `DOMAIN`           | `localhost`                                         | `localhost`               | Domena ciasteczek                                                                  |
 | `SELF_HOSTED`      | `true`                                              | `true`                    | Wyłącza endpointy API specyficzne dla chmury (płatności, subskrypcje, rynek)       |
@@ -444,7 +444,7 @@ Backend odczytuje swoje publiczne adresy URL w czasie działania, ale pulpit naw
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # domena ciasteczek, nadrzędna dla poniższych hostów
-   APP_URL=https://studio.example.org
+   STUDIO_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,7 +457,7 @@ Backend odczytuje swoje publiczne adresy URL w czasie działania, ale pulpit naw
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_STUDIO_URL=https://studio.example.org \
      --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
