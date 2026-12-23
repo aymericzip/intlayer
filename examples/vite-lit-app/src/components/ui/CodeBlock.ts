@@ -193,7 +193,7 @@ export class CodeBlock extends ShowcaseElement {
       (line, lineIndex) =>
         // No whitespace inside <pre>, and one line of markup per code line
         // prettier-ignore
-        html`<span class=${cn('block', this.getLineClassName?.(lineIndex))}><span class="block min-h-[1lh]" style=${styleMap(this.hasHangingIndent ? getHangingIndentStyle(line) : {})}>${renderTokens(line)}</span></span>`
+        html`<span class=${cn('block', this.getLineClassName?.(lineIndex))}><span class="block min-h-lh" style=${styleMap(this.hasHangingIndent ? getHangingIndentStyle(line) : {})}>${renderTokens(line)}</span></span>`
     )}</code></pre>`;
   }
 }

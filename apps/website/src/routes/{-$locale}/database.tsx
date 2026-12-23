@@ -41,7 +41,7 @@ export const Route = createFileRoute('/{-$locale}/database')({
 
 function DatabasePage() {
   return (
-    <PageLayout mainClassName="relative mx-auto max-w-[1300px] border-neutral xl:border-x">
+    <PageLayout mainClassName="relative mx-auto max-w-325 border-neutral xl:border-x">
       <DatabaseLandingPage />
     </PageLayout>
   );

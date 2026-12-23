@@ -242,7 +242,7 @@ export const MarkDownIframe: FC<
         youtubeVideoId={youtubeVideoId}
         youtubePoster={youtubePoster}
         className={cn(
-          'block max-h-[80vh] min-h-[12rem] w-full border-0',
+          'block max-h-[80vh] min-h-48 w-full border-0',
           youtubeVideoId && 'aspect-video',
           className
         )}

@@ -103,7 +103,7 @@ export const EditableFieldLayout: FC<EditableFieldLayoutProps> = ({
           Icon={Check}
           onClick={handleSave}
           disabled={isDisabled}
-          className="!text-current"
+          className="text-current!"
           role="button"
           tabIndex={0}
           aria-label="Save changes"
@@ -113,7 +113,7 @@ export const EditableFieldLayout: FC<EditableFieldLayoutProps> = ({
           label="Cancel"
           color="text"
           variant="hoverable"
-          className="!text-current"
+          className="text-current!"
           size="icon-sm"
           Icon={X}
           onClick={handleCancel}
@@ -137,7 +137,7 @@ export const EditableFieldLayout: FC<EditableFieldLayoutProps> = ({
           color="text"
           variant="hoverable"
           size="icon-sm"
-          className="invisible !text-current group-hover/editable-field:visible"
+          className="invisible text-current! group-hover/editable-field:visible"
           disabled={isDisabled}
           onClick={(e) => {
             e.stopPropagation();

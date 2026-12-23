@@ -577,7 +577,7 @@ type LineProps = {
 };
 
 const Line: FC<LineProps> = ({ index, text, isLast, ghostText }) => (
-  <span data-line={index} className="block min-h-[1.5rem]">
+  <span data-line={index} className="block min-h-6">
     <span data-editable>{text || '\u200B'}</span>
     {ghostText && (
       <span
@@ -701,7 +701,7 @@ export const ContentEditableTextArea: FC<ContentEditableTextAreaProps> = ({
     <div className="relative w-full">
       {isEmpty && placeholder && (
         <div
-          className="pointer-events-none absolute inset-0 px-2 py-3 text-base leading-[1.5rem] text-neutral-400 select-none md:py-2 md:text-sm"
+          className="pointer-events-none absolute inset-0 px-2 py-3 text-base leading-6 text-neutral-400 select-none md:py-2 md:text-sm"
           aria-hidden="true"
         >
           {placeholder}

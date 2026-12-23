@@ -115,7 +115,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
       if (isGroup) {
         return (
           <div
-            className="self-stretch rounded-lg bg-text/[0.03] [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl"
+            className="self-stretch rounded-lg bg-text/3 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl"
             style={{ gridColumn: `span ${localeKeys.length}` }}
           />
         );
@@ -248,7 +248,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
               )
             }
             className={cn(
-              'min-w-0 cursor-pointer text-start text-sm break-words [font-variant-ligatures:none] hover:underline',
+              'min-w-0 cursor-pointer text-start text-sm wrap-break-word [font-variant-ligatures:none] hover:underline',
               isGroup ? 'font-semibold' : 'text-text'
             )}
           >

@@ -83,7 +83,7 @@ type PostStatus = (typeof POST_STATUSES)[number];
           >
             <span
               class="absolute top-0.5 size-5 rounded-full bg-white shadow transition-[inset-inline-start]"
-              [class]="isOnline() ? 'start-5.5' : 'start-0.5'"
+              [class]="isOnline() ? 'inset-s-5.5' : 'inset-s-0.5'"
             ></span>
           </button>
         </div>

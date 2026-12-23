@@ -63,7 +63,7 @@ export class ShowcaseApp extends ShowcaseElement {
     return html`<div class="min-h-screen">
       <showcase-header></showcase-header>
 
-      <div class="mx-auto max-w-7xl border-border min-[80rem]:border-x">
+      <div class="mx-auto max-w-7xl border-border xl:border-x">
         <showcase-hero .featureCount=${featureCards.length}></showcase-hero>
 
         <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">

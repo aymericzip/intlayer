@@ -498,7 +498,7 @@ export const ViewModeController: Story = {
                     ? 'flex items-center gap-2 p-2'
                     : viewMode === 'grid'
                       ? 'aspect-square p-2'
-                      : 'aspect-[3/2] p-3'
+                      : 'aspect-3/2 p-3'
                 }`}
               >
                 <div

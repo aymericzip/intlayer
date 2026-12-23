@@ -58,7 +58,7 @@ export const LocaleSwitcher: FC = () => {
       </button>
 
       {isOpen && (
-        <ul className="absolute end-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-56 overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
+        <ul className="absolute inset-e-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-56 overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
           {localeMap(({ locale }) => (
             <li key={locale}>
               <button

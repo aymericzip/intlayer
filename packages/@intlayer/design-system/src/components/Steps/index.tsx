@@ -58,7 +58,7 @@ export const Step: FC<StepProps> = ({
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-dotted border-text/30 bg-background text-base font-black text-foreground/70 group-first-of-type:mt-(--step-offset) max-md:hidden">
           {number}
         </span>
-        <div className="ms-4 flex-1 border-s border-dashed border-text/20 group-last-of-type:h-(--step-tail) group-last-of-type:flex-none group-last-of-type:[mask-image:linear-gradient(to_bottom,black,transparent)] group-last-of-type:[-webkit-mask-image:linear-gradient(to_bottom,black,transparent)]" />
+        <div className="ms-4 flex-1 border-s border-dashed border-text/20 group-last-of-type:h-(--step-tail) group-last-of-type:flex-none group-last-of-type:mask-[linear-gradient(to_bottom,black,transparent)] group-last-of-type:[-webkit-mask-image:linear-gradient(to_bottom,black,transparent)]" />
       </div>
 
       <div className="mt-(--step-offset) mb-(--step-end) flex w-full min-w-0 flex-col gap-(--step-gap)">

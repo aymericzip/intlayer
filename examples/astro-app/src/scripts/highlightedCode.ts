@@ -15,7 +15,7 @@ const createLine = (
   const lineContent = document.createElement('span');
 
   line.className = 'block';
-  lineContent.className = 'block min-h-[1lh]';
+  lineContent.className = 'block min-h-lh';
 
   if (hasHangingIndent) {
     const { paddingInlineStart, textIndent } = getHangingIndent(tokens);

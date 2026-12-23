@@ -21,7 +21,7 @@ export const renderPage = (): SafeHtml => {
   return html`<div class="min-h-screen">
     ${header()}
 
-    <div class="mx-auto max-w-7xl border-border min-[80rem]:border-x">
+    <div class="mx-auto max-w-7xl border-border xl:border-x">
       ${hero(featureCards.length)}
 
       <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">

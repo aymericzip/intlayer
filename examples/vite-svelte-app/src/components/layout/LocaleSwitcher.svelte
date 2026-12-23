@@ -47,7 +47,7 @@ const { header } = $derived($dictionary);
           )} />
       </button>
 
-      {#if isOpen}<ul class="absolute end-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-56 overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
+      {#if isOpen}<ul class="absolute inset-e-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-56 overflow-y-auto overscroll-contain rounded-xl border border-border bg-background p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
           {#each localeMap(({locale})=>locale) as locale}
             <li>
               <button

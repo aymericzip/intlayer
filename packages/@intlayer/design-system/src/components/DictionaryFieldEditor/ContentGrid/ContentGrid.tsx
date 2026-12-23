@@ -434,7 +434,7 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
             title={row.id}
             onClick={() => openEditor(row.id, cellKey)}
             className={cn(
-              'min-w-0 cursor-pointer text-start text-sm break-words [font-variant-ligatures:none] hover:underline',
+              'min-w-0 cursor-pointer text-start text-sm wrap-break-word [font-variant-ligatures:none] hover:underline',
               isGroup && 'font-semibold'
             )}
           >
@@ -612,7 +612,7 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
           </div>
 
           {focusedRow && focusedCell && (
-            <div className="flex min-h-0 w-[28rem] max-w-[45%] shrink-0 flex-col overflow-hidden rounded-2xl border border-neutral/20">
+            <div className="flex min-h-0 w-md max-w-[45%] shrink-0 flex-col overflow-hidden rounded-2xl border border-neutral/20">
               <FocusPane
                 row={focusedRow}
                 cellKey={focusedCell.cellKey}

@@ -22,7 +22,7 @@ export const ClickToOpenIframe: FC<ComponentProps<'iframe'>> = ({
       border
       borderColor="neutral"
       gap="none"
-      className="relative flex min-h-[12rem] items-center justify-center overflow-hidden bg-text/10"
+      className="relative flex min-h-48 items-center justify-center overflow-hidden bg-text/10"
     >
       {/*
        * The frame is mounted only once asked for. Rendering it behind the

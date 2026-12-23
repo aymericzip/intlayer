@@ -29,7 +29,7 @@ const RENDER_DELAY = 250;
 const renderLines = (source: string, lines: ThemedToken[][] | undefined) =>
   lines
     ? toCodeLines(lines).map(({ startOffset, tokens }) => (
-        <span key={startOffset} class="block min-h-[1lh]">
+        <span key={startOffset} class="block min-h-lh">
           {tokens.map((token) => (
             <span key={token.offset} class="code-token" style={token.htmlStyle}>
               {token.content}

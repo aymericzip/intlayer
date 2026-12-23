@@ -301,7 +301,7 @@ export const KeyboardShortcut: FC<KeyboardShortcutProps> = ({
         'inline-flex items-center justify-center gap-0.5 p-0.5',
         'rounded-lg [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-xl',
         'font-sans font-medium',
-        'border-1 text-neutral',
+        'border text-neutral',
         size === 'sm' && 'text-xs',
         size === 'md' && 'text-sm',
         size === 'lg' && 'text-base',

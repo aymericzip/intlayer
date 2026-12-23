@@ -32,7 +32,7 @@ export const FieldRow: FC<{
           <span
             dir="ltr"
             title={field.name}
-            className={cn('font-medium break-words', expanded && 'text-xl')}
+            className={cn('font-medium wrap-break-word', expanded && 'text-xl')}
           >
             {formatFieldLabel(field.name)}
             {field.required && (

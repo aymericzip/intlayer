@@ -165,7 +165,7 @@ export const Avatar: FC<AvatarProps> = ({
       isClickable={isClickable}
       className={cn(
         `transition-ring rounded-full border-[1.3px] border-text p-0.5 ring-offset-0 duration-200`,
-        size === 'sm' && 'size-7 border-[1px] p-0.25',
+        size === 'sm' && 'size-7 border p-0.25',
         size === 'md' && 'size-9',
         size === 'lg' && 'size-12',
         size === 'xl' && 'size-16',

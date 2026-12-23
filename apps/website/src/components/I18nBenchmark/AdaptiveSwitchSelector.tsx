@@ -78,7 +78,7 @@ export const AdaptiveSwitchSelector = <Value extends string>({
   return (
     // Inline-size containment keeps the selector from widening its parent,
     // so the available width never depends on the layout chosen here.
-    <div ref={containerRef} className="relative w-full [contain:inline-size]">
+    <div ref={containerRef} className="relative w-full contain-[inline-size]">
       {/*
        * Invisible single-row copy measuring the width the horizontal layout
        * needs. The clipping layer keeps its overflow out of the scrollable area.

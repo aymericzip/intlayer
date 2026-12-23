@@ -156,7 +156,7 @@ const JourneyStep: FC<JourneyStepProps> = ({
       {/* Timeline rail */}
       {!isLast && (
         <span
-          className="absolute start-[5px] top-4 bottom-0 w-px bg-neutral/30"
+          className="absolute inset-s-[5px] top-4 bottom-0 w-px bg-neutral/30"
           aria-hidden
         />
       )}
@@ -370,7 +370,7 @@ export const LiveVisitorMap: FC<LiveVisitorMapProps> = ({
         />
       </div>
 
-      <aside className="flex min-w-0 flex-col gap-3 lg:max-h-[28rem] lg:flex-1">
+      <aside className="flex min-w-0 flex-col gap-3 lg:max-h-112 lg:flex-1">
         <div className="flex items-center gap-2">
           {selectedVisitorId && (
             <button

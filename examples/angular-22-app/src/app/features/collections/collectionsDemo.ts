@@ -79,7 +79,7 @@ export class ChangelogEntry {
               >
                 <span
                   aria-hidden="true"
-                  class="absolute -start-[5px] mt-1.5 size-2.5 rounded-full border-2 border-card"
+                  class="absolute -inset-s-1.25 mt-1.5 size-2.5 rounded-full border-2 border-card"
                   [class]="entry.id === currentId() ? 'bg-accent' : 'bg-border'"
                 ></span>
                 <span class="font-mono text-sm font-medium"

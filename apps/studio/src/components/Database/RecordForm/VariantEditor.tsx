@@ -198,7 +198,7 @@ export const VariantEditor: FC<VariantEditorProps> = ({
               <p
                 className={
                   focusedPath
-                    ? 'break-words whitespace-pre-wrap text-text/70 italic'
+                    ? 'wrap-break-word whitespace-pre-wrap text-text/70 italic'
                     : 'truncate text-sm text-neutral italic'
                 }
               >

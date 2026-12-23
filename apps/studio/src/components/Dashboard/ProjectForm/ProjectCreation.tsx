@@ -88,7 +88,7 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
           isOpen={Boolean(isOpen && !provider)}
           onClose={onClose}
           size="unset"
-          className="relative max-w-2xl [&>div:first-child]:absolute [&>div:first-child]:end-0 [&>div:first-child]:top-0 [&>div:first-child]:z-10"
+          className="relative max-w-2xl [&>div:first-child]:absolute [&>div:first-child]:inset-e-0 [&>div:first-child]:top-0 [&>div:first-child]:z-10"
           padding="md"
           isScrollable="y"
           hasCloseButton

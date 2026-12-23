@@ -143,7 +143,7 @@ export const Terminal: FC<TerminalProps> = ({
       </div>
 
       {/* Terminal content - hide scrollbar */}
-      <pre className="max-w-full min-w-0 [scrollbar-width:none] overflow-x-auto overflow-y-auto border-b border-neutral/30 p-3 [&::-webkit-scrollbar]:hidden">
+      <pre className="max-w-full min-w-0 scrollbar-none overflow-x-auto overflow-y-auto border-b border-neutral/30 p-3 [&::-webkit-scrollbar]:hidden">
         <code>
           {lines.map((line, lineIndex) => {
             const segments = parseAnsiCodes(line, isDarkMode);

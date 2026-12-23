@@ -91,7 +91,7 @@ export const CodeBlock = (handle: Handle<CodeBlockProps>) => () => {
       {toCodeLines(lines).map(({ startOffset, tokens }, lineIndex) => (
         <span key={startOffset} class={cn('block', getLineClass?.(lineIndex))}>
           <span
-            class="block min-h-[1lh]"
+            class="block min-h-lh"
             style={hasHangingIndent ? getHangingIndent(tokens) : undefined}
           >
             {renderTokens(tokens)}

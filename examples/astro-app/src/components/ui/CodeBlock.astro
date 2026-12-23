@@ -81,6 +81,6 @@ const wrapperProps = isHighlightedInBrowser
   inline ? (
     <code dir="ltr" class={cn('font-mono', className)}>{lines.map((tokens, lineIndex) => <span>{lineIndex > 0 && '\n'}{tokens.map((token) => <span class="code-token" style={toStyle(token)}>{token.content}</span>)}</span>)}</code>
   ) : (
-    <Wrapper {...wrapperProps}><pre dir="ltr" class={cn('font-mono text-xs', className)}><code>{lines.map((tokens, lineIndex) => <span class={cn('block', getLineClassName?.(lineIndex))}><span class="block min-h-[1lh]" style={toLineStyle(tokens)}>{tokens.map((token) => (token.htmlStyle ? <span class="code-token" style={toStyle(token)}>{token.content}</span> : token.content))}</span></span>)}</code></pre></Wrapper>
+    <Wrapper {...wrapperProps}><pre dir="ltr" class={cn('font-mono text-xs', className)}><code>{lines.map((tokens, lineIndex) => <span class={cn('block', getLineClassName?.(lineIndex))}><span class="block min-h-lh" style={toLineStyle(tokens)}>{tokens.map((token) => (token.htmlStyle ? <span class="code-token" style={toStyle(token)}>{token.content}</span> : token.content))}</span></span>)}</code></pre></Wrapper>
   )
 }

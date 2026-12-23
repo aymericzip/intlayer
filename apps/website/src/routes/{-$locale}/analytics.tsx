@@ -17,7 +17,7 @@ const AnalyticsPage = () => {
   const content = useIntlayer('analytics-landing');
   const { locale } = useLocale();
   return (
-    <PageLayout mainClassName="relative mx-auto max-w-[1300px] border-neutral xl:border-x">
+    <PageLayout mainClassName="relative mx-auto max-w-325 border-neutral xl:border-x">
       <section className="px-6 pt-24 pb-16 text-center md:pt-36">
         <p className="mb-5 font-mono text-sm tracking-widest text-text/60 uppercase">
           {content.label}

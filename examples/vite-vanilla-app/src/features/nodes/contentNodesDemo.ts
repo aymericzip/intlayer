@@ -227,7 +227,7 @@ export const renderContentNodesDemo = (): SafeHtml => {
           class="group relative h-6 w-11 cursor-pointer rounded-full bg-border transition-colors aria-checked:bg-accent"
         >
           <span
-            class="absolute start-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-[inset-inline-start] group-aria-checked:start-5.5"
+            class="absolute inset-s-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-[inset-inline-start] group-aria-checked:inset-s-5.5"
           ></span>
         </button>`
       )}

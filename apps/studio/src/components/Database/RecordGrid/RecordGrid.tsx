@@ -248,7 +248,7 @@ const FieldCell: FC<FieldCellProps> = ({
             <span
               dir="auto"
               className={cn(
-                'block max-w-80 truncate tabular-nums group-focus-within/cell:break-words group-focus-within/cell:whitespace-normal',
+                'block max-w-80 truncate tabular-nums group-focus-within/cell:wrap-break-word group-focus-within/cell:whitespace-normal',
                 !text && 'text-neutral'
               )}
             >
@@ -522,7 +522,7 @@ export const RecordGrid: FC<RecordGridProps> = ({
                     // Opaque version of the row tint (card at 30 %), so the
                     // sticky cell follows hover and selection without letting
                     // scrolled cells show through
-                    'sticky end-0 z-1 bg-background group-hover/record:z-5 group-hover/record:bg-[color-mix(in_srgb,var(--color-card)_30%,var(--color-background))] focus-within:z-5',
+                    'sticky inset-e-0 z-1 bg-background group-hover/record:z-5 group-hover/record:bg-[color-mix(in_srgb,var(--color-card)_30%,var(--color-background))] focus-within:z-5',
                     selectedIds.includes(record._id) &&
                       'bg-[color-mix(in_srgb,var(--color-card)_30%,var(--color-background))]'
                   )}

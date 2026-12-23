@@ -26,7 +26,7 @@ export const PainPointsSection: FC = () => {
             key={point.id.value}
             className="flex flex-col gap-4 border-t border-text/10 pt-6"
           >
-            <span className="flex text-muted-foreground [&_svg]:size-[18px] [&_svg]:stroke-[1.5]">
+            <span className="flex text-muted-foreground [&_svg]:size-4.5 [&_svg]:stroke-[1.5]">
               {iconMap[point.icon.value]}
             </span>
             <h3 className="text-lg font-medium text-foreground">

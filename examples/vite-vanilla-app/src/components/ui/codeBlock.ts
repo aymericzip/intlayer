@@ -145,7 +145,7 @@ export const codeBlock = ({
       html`<span class="${cn('block', getLineClassName?.(lineIndex))}"
         ><span
           data-code-line
-          class="block min-h-[1lh]"
+          class="block min-h-lh"
           style="${hasHangingIndent ? getHangingIndentStyle(line) : ''}"
           >${renderTokens(line)}</span
         ></span

@@ -30,7 +30,7 @@ export const ContentDeliverySection: FC = () => {
         <ul className="grid grid-cols-1 divide-y divide-text/10 rounded-2xl border border-text/10 bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
           {deliveryModes.map((mode) => (
             <li key={mode.id.value} className="flex flex-col gap-4 p-6">
-              <span className="flex text-muted-foreground [&_svg]:size-[18px] [&_svg]:stroke-[1.5]">
+              <span className="flex text-muted-foreground [&_svg]:size-4.5 [&_svg]:stroke-[1.5]">
                 {iconMap[mode.icon.value] ?? <Zap />}
               </span>
               <h3 className="text-lg font-medium text-foreground">

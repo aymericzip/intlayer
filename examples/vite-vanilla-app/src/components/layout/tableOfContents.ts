@@ -59,10 +59,10 @@ export const tableOfContents = (
             <a
               href="#${cardId}"
               data-toc-link${cardId === currentCardId ? html` aria-current="true"` : ''}
-              class="group flex h-8 items-center gap-3 rounded-lg px-3 text-sm text-neutral transition-colors hover:text-foreground aria-[current=true]:bg-card-hover aria-[current=true]:text-foreground"
+              class="group flex h-8 items-center gap-3 rounded-lg px-3 text-sm text-neutral transition-colors hover:text-foreground aria-current:bg-card-hover aria-current:text-foreground"
             >
               <span
-                class="w-5 font-mono text-xs text-neutral/70 tabular-nums group-aria-[current=true]:text-accent"
+                class="w-5 font-mono text-xs text-neutral/70 tabular-nums group-aria-current:text-accent"
                 >${String(index + 1).padStart(2, '0')}</span
               >
               ${cards[cardId].title}

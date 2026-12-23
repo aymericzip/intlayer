@@ -22,7 +22,7 @@ const ExecutionOption: FC<ExecutionOptionProps> = ({
   features,
 }) => (
   <div className="flex flex-col gap-4 p-6 md:p-8">
-    <span className="flex text-muted-foreground [&_svg]:size-[18px] [&_svg]:stroke-[1.5]">
+    <span className="flex text-muted-foreground [&_svg]:size-4.5 [&_svg]:stroke-[1.5]">
       {icon}
     </span>
     <h3 className="text-lg font-medium text-foreground">{title}</h3>

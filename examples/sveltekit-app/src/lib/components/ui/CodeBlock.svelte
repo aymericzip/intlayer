@@ -127,5 +127,5 @@ const lines=$derived((loaded===language ? readTokens(props.code, language) : und
 {#if props.inline}
 <code bind:this={element} dir="ltr" aria-hidden={props['aria-hidden']} class={cn('font-mono',props.class)}>{#each lines as line,index}<span>{index>0?'\n':''}{@render tokens(line)}</span>{/each}</code>
 {:else}
-<pre bind:this={element} dir="ltr" aria-hidden={props['aria-hidden']} class={cn('font-mono text-xs',props.class)}><code>{#each lines as line,index}<span class={cn('block',props.getLineClassName?.(index))}><span class="block min-h-[1lh]" style={props.hasHangingIndent === false?undefined:getHangingIndentStyle(line)}>{@render tokens(line)}</span></span>{/each}</code></pre>
+<pre bind:this={element} dir="ltr" aria-hidden={props['aria-hidden']} class={cn('font-mono text-xs',props.class)}><code>{#each lines as line,index}<span class={cn('block',props.getLineClassName?.(index))}><span class="block min-h-lh" style={props.hasHangingIndent === false?undefined:getHangingIndentStyle(line)}>{@render tokens(line)}</span></span>{/each}</code></pre>
 {/if}

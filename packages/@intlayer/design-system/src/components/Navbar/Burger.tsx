@@ -82,9 +82,7 @@ export const Burger = ({
     {...props}
   >
     <div>
-      <div
-        className={cn(lineStyle, isActive ? 'rotate-[-45deg]' : 'rotate-0')}
-      />
+      <div className={cn(lineStyle, isActive ? '-rotate-45' : 'rotate-0')} />
       <div
         className={cn(
           lineStyle,
@@ -98,9 +96,7 @@ export const Burger = ({
     </div>
 
     <div>
-      <div
-        className={cn(lineStyle, isActive ? 'rotate-[45deg]' : 'rotate-0')}
-      />
+      <div className={cn(lineStyle, isActive ? 'rotate-45' : 'rotate-0')} />
       <div
         className={cn(
           lineStyle,

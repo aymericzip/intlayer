@@ -76,7 +76,7 @@ const CommandGroup: FC<ComponentProps<typeof CommandPrimitiveGroup>> = ({
 }) => (
   <CommandPrimitiveGroup
     className={cn(
-      'overflow-hidden p-1 text-foreground [&_[data-command-group-heading]]:px-2 [&_[data-command-group-heading]]:py-1.5 [&_[data-command-group-heading]]:text-xs [&_[data-command-group-heading]]:font-medium [&_[data-command-group-heading]]:text-muted-foreground',
+      'overflow-hidden p-1 text-foreground **:data-command-group-heading:px-2 **:data-command-group-heading:py-1.5 **:data-command-group-heading:text-xs **:data-command-group-heading:font-medium **:data-command-group-heading:text-muted-foreground',
       className
     )}
     {...props}

@@ -18,9 +18,9 @@ const { cards, tableOfContents } = useIntlayer('showcase');
           <a
             href={`#${id}`}
             aria-current={cardIndex === 0 ? 'true' : undefined}
-            class="group flex h-8 items-center gap-3 rounded-lg px-3 text-sm text-neutral transition-colors hover:text-foreground aria-[current=true]:bg-card-hover aria-[current=true]:text-foreground"
+            class="group flex h-8 items-center gap-3 rounded-lg px-3 text-sm text-neutral transition-colors hover:text-foreground aria-current:bg-card-hover aria-current:text-foreground"
           >
-            <span class="w-5 font-mono text-xs text-neutral/70 tabular-nums group-aria-[current=true]:text-accent">
+            <span class="w-5 font-mono text-xs text-neutral/70 tabular-nums group-aria-current:text-accent">
               {String(cardIndex + 1).padStart(2, '0')}
             </span>
             {cards[id].title}

@@ -23,7 +23,7 @@ export const checkboxVariants = cva(
     // Crisp SVG checkmark (mask), centered, in the opposite text color
     "checked:before:absolute checked:before:inset-0 checked:before:content-['']",
     'checked:before:bg-text-opposite',
-    'checked:before:[mask-image:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3.5%208.5l3%203%206-7%27/%3E%3C/svg%3E)]',
+    'checked:before:mask-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3.5%208.5l3%203%206-7%27/%3E%3C/svg%3E)]',
     'checked:before:mask-size-[75%] checked:before:mask-center checked:before:mask-no-repeat',
 
     // Corner shape

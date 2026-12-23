@@ -123,7 +123,7 @@ export class ContentNodesDemo extends ShowcaseElement {
           <span
             class=${cn(
               'absolute top-0.5 size-5 rounded-full bg-white shadow transition-[inset-inline-start]',
-              this.isOnline ? 'start-5.5' : 'start-0.5'
+              this.isOnline ? 'inset-s-5.5' : 'inset-s-0.5'
             )}
           ></span>
         </button>`

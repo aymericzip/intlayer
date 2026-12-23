@@ -424,14 +424,14 @@ export const TableDiagram: FC<TableDiagramProps> = ({ tables }) => {
         {/* The drawing keeps its coordinates in right-to-left locales */}
         <div dir="ltr" className="absolute inset-0">
           <div
-            className="absolute start-0 top-0"
+            className="absolute inset-s-0 top-0"
             style={{
               transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.scale})`,
               transformOrigin: '0 0',
             }}
           >
             <svg
-              className="pointer-events-none absolute start-0 top-0 overflow-visible"
+              className="pointer-events-none absolute inset-s-0 top-0 overflow-visible"
               width={1}
               height={1}
               aria-hidden
@@ -465,7 +465,7 @@ export const TableDiagram: FC<TableDiagramProps> = ({ tables }) => {
 
         {/* Controls: the canvas must not pan under them */}
         <div
-          className="absolute end-3 top-3 flex items-center gap-0.5 rounded-lg border border-neutral/20 bg-card/90 p-1 shadow-sm backdrop-blur"
+          className="absolute inset-e-3 top-3 flex items-center gap-0.5 rounded-lg border border-neutral/20 bg-card/90 p-1 shadow-sm backdrop-blur"
           onPointerDown={(event: PointerEvent) => event.stopPropagation()}
         >
           <ToolbarButton
@@ -516,7 +516,7 @@ export const TableDiagram: FC<TableDiagramProps> = ({ tables }) => {
         </div>
 
         <div
-          className="absolute start-3 bottom-3"
+          className="absolute inset-s-3 bottom-3"
           onPointerDown={(event: PointerEvent) => event.stopPropagation()}
         >
           <DiagramLegend />

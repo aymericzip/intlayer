@@ -169,7 +169,7 @@ export const App: FunctionComponent = () => {
           >
             <Settings size={18} aria-hidden="true" />
           </summary>
-          <div className="absolute end-0 z-10 mt-2 flex items-center gap-3 rounded-xl border border-text/10 bg-card p-3 shadow-lg">
+          <div className="absolute inset-e-0 z-10 mt-2 flex items-center gap-3 rounded-xl border border-text/10 bg-card p-3 shadow-lg">
             <SwitchThemeSwitcher />
             <LocaleSwitcher
               locale={locale}

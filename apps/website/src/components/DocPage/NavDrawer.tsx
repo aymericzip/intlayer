@@ -98,7 +98,7 @@ export const NavDrawer: FC<NavDrawerProps> = ({
           'max-md:transition-transform max-md:duration-300 max-md:ease-in-out',
           // The drawer and section states persisted in localStorage are only
           // applied after hydration: switch to them without animating.
-          !areTransitionsReady && 'transition-none! [&_*]:transition-none!',
+          !areTransitionsReady && 'transition-none! **:transition-none!',
           isHidden === false
             ? 'max-md:translate-x-0'
             : 'max-md:pointer-events-none max-md:-translate-x-full max-md:rtl:translate-x-full'

@@ -213,7 +213,7 @@ export const ContentGridCell: FC<ContentGridCellProps> = memo(
         <span
           dir="auto"
           className={cn(
-            'line-clamp-3 min-w-0 flex-1 text-sm break-words whitespace-pre-wrap',
+            'line-clamp-3 min-w-0 flex-1 text-sm wrap-break-word whitespace-pre-wrap',
             preview === '' && 'text-neutral italic',
             isRich && 'line-clamp-1',
             isLocked && 'text-neutral'

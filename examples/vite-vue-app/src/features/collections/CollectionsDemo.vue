@@ -58,7 +58,7 @@ const formatEntryDate = (entryDate: string): string =>
                 aria-hidden="true"
                 :class="
                   cn(
-                    'absolute -start-[5px] mt-1.5 size-2.5 rounded-full border-2 border-card',
+                    'absolute -inset-s-1.25 mt-1.5 size-2.5 rounded-full border-2 border-card',
                     entry.id === selectedId ? 'bg-accent' : 'bg-border'
                   )
                 "

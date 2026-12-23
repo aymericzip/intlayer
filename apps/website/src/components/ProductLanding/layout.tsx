@@ -137,7 +137,7 @@ export const FeatureList: FC<FeatureListProps> = ({ items, className }) => (
     {items.map(({ key, icon, title, description, badge }) => (
       <li key={key} className="flex gap-4">
         {icon && (
-          <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-[18px] [&_svg]:stroke-[1.5]">
+          <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4.5 [&_svg]:stroke-[1.5]">
             {icon}
           </span>
         )}

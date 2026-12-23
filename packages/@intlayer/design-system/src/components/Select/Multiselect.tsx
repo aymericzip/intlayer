@@ -519,7 +519,7 @@ const MultiSelectList: typeof Command.List = ({ className, children }) => (
       // Base layout (mirrors Select.Content)
       'absolute top-1 z-10 flex w-full flex-col',
       'rounded-xl p-1 shadow-md',
-      '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+      'scrollbar-none [&::-webkit-scrollbar]:hidden',
 
       // Background and text
       'bg-white dark:bg-neutral-950',

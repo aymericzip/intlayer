@@ -28,7 +28,7 @@ const ShowcasePage: Component = () => {
       <OpenGraphAlternateLocales />
       <Header />
 
-      <div class="mx-auto max-w-7xl border-border min-[80rem]:border-x">
+      <div class="mx-auto max-w-7xl border-border xl:border-x">
         <Hero featureCount={featureCards.length} />
 
         <div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">

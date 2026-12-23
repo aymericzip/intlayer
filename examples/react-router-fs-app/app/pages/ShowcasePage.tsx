@@ -21,7 +21,7 @@ export const ShowcasePage: FC = () => {
     <div className="min-h-screen">
       <Header />
 
-      <div className="mx-auto max-w-7xl border-border min-[80rem]:border-x">
+      <div className="mx-auto max-w-7xl border-border xl:border-x">
         <Hero featureCount={featureCards.length} />
 
         <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">

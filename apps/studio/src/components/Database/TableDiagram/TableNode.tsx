@@ -172,7 +172,7 @@ const TableNodeComponent: FC<TableNodeProps> = ({
     <div
       data-table={name}
       className={cn(
-        'absolute start-0 top-0 flex cursor-grab touch-none flex-col rounded-xl border bg-card text-text shadow-sm transition-[border-color,opacity] select-none active:cursor-grabbing',
+        'absolute inset-s-0 top-0 flex cursor-grab touch-none flex-col rounded-xl border bg-card text-text shadow-sm transition-[border-color,opacity] select-none active:cursor-grabbing',
         isHighlighted ? 'border-text/60' : 'border-neutral/30',
         isDimmed && 'opacity-40'
       )}

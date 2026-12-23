@@ -86,7 +86,7 @@ const useHighlightedLines = (
     @for (line of lines(); track line.startOffset; let lineIndex = $index) {
       <span class="block" [class]="lineClass()?.(lineIndex) ?? ''"
         ><span
-          class="block min-h-[1lh]"
+          class="block min-h-lh"
           [style]="hasHangingIndent() ? hangingIndentStyle(line) : null"
         >
           @for (token of line.tokens; track token.offset) {

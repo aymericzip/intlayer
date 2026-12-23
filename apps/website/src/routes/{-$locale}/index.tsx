@@ -118,7 +118,7 @@ export const Route = createFileRoute('/{-$locale}/')({
 
 function LandingPage() {
   return (
-    <PageLayout mainClassName="max-w-[1300px] mx-auto border-neutral xl:border-x relative">
+    <PageLayout mainClassName="max-w-325 mx-auto border-neutral xl:border-x relative">
       <LandingPageContent />
     </PageLayout>
   );

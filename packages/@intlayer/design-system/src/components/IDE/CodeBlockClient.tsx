@@ -13,7 +13,7 @@ export type { CodeLanguage } from './shikiLanguages';
 
 export const CodeDefault: FC<{ children: ReactNode }> = ({ children }) => (
   <div className="max-w-full min-w-0 overflow-x-auto">
-    <pre className="max-w-full min-w-0 [scrollbar-width:none] overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+    <pre className="max-w-full min-w-0 scrollbar-none overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
       <code>
         {typeof children === 'string'
           ? children.split('\n').map((line, index) => (
@@ -32,7 +32,7 @@ export const CodeDefault: FC<{ children: ReactNode }> = ({ children }) => (
 
 /** Wrapper styles shared by the pre-highlighted and the runtime Shiki output. */
 export const shikiWrapperClassName =
-  '[&_pre.shiki]:!bg-transparent min-w-0 max-w-full overflow-auto bg-transparent [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_pre.shiki]:max-w-full [&_pre.shiki]:overflow-x-auto [&_pre::-webkit-scrollbar]:hidden [&_pre]:[-ms-overflow-style:none] [&_pre]:[scrollbar-width:none]';
+  '[&_pre.shiki]:bg-transparent! min-w-0 max-w-full overflow-auto bg-transparent [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden [&_pre.shiki]:max-w-full [&_pre.shiki]:overflow-x-auto [&_pre::-webkit-scrollbar]:hidden [&_pre]:[-ms-overflow-style:none] [&_pre]:scrollbar-none';
 
 /**
  * Renders markup produced by Shiki ahead of time (at build/prerender).

@@ -19,7 +19,7 @@ export const AccountMenu = () => {
       >
         <UserRound size={18} aria-hidden="true" />
       </summary>
-      <div className="absolute end-0 z-20 mt-2 flex min-w-52 flex-col gap-2 rounded-xl border border-text/10 bg-card p-3 text-sm shadow-lg">
+      <div className="absolute inset-e-0 z-20 mt-2 flex min-w-52 flex-col gap-2 rounded-xl border border-text/10 bg-card p-3 text-sm shadow-lg">
         {status === 'loading' && <span>{content.loading}</span>}
         {status === 'error' && (
           <>

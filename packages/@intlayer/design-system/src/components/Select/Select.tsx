@@ -646,7 +646,7 @@ const SelectPopup: FC<SelectPopupProps> = ({
       )}
       <div
         ref={viewportRef}
-        className="min-h-0 w-full min-w-(--select-trigger-width) flex-1 [scrollbar-width:none] overflow-y-auto p-1 [&::-webkit-scrollbar]:hidden"
+        className="min-h-0 w-full min-w-(--select-trigger-width) flex-1 scrollbar-none overflow-y-auto p-1 [&::-webkit-scrollbar]:hidden"
         onScroll={updateScrollState}
       >
         {children}

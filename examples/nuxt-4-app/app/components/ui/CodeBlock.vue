@@ -123,7 +123,7 @@ const lines = computed(() =>
     :key="line.startOffset"
     :class="['block', getLineClassName?.(lineIndex)]"
   ><span
-    class="block min-h-[1lh]"
+    class="block min-h-lh"
     :style="hasHangingIndent ? getHangingIndentStyle(line.tokens) : undefined"
   ><span
     v-for="token in line.tokens"

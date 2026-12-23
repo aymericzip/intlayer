@@ -102,7 +102,7 @@ export const ContentNodesDemo: Component = () => {
             <span
               class={cn(
                 'absolute top-0.5 size-5 rounded-full bg-white shadow transition-[inset-inline-start]',
-                isOnline() ? 'start-5.5' : 'start-0.5'
+                isOnline() ? 'inset-s-5.5' : 'inset-s-0.5'
               )}
             />
           </button>

@@ -49,7 +49,7 @@ export const NavigationProgressBar: FC = () => {
           'h-full bg-text ease-out',
           phase === 'idle' && 'w-0 opacity-0 transition-none',
           phase === 'loading' &&
-            'w-4/5 opacity-100 transition-[width] duration-[8000ms]',
+            'w-4/5 opacity-100 transition-[width] duration-8000',
           phase === 'completing' &&
             'w-full opacity-0 transition-[width,opacity] duration-300'
         )}

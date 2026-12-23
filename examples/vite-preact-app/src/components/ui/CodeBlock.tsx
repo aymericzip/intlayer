@@ -244,7 +244,7 @@ export const CodeBlock: FunctionComponent<CodeBlockProps> = ({
             className={cn('block', getLineClassName?.(lineIndex))}
           >
             <span
-              className="block min-h-[1lh]"
+              className="block min-h-lh"
               style={
                 hasHangingIndent ? getHangingIndentStyle(tokens) : undefined
               }

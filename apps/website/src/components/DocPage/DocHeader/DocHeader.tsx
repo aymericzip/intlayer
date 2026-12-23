@@ -164,7 +164,7 @@ export const DocHeader: FC<DocHeaderProps & { children: ReactNode }> = ({
             </div>
           )}
           {(createdAt || updatedAt) && (
-            <div className="order-last flex w-full flex-wrap items-center gap-x-4 gap-y-2 overflow-x-clip @2xl:order-none @2xl:w-auto @2xl:gap-x-6">
+            <div className="order-last flex w-full flex-wrap items-center gap-x-4 gap-y-2 overflow-x-clip @2xl:order-0 @2xl:w-auto @2xl:gap-x-6">
               {createdAt && (
                 <span className="inline-flex items-center gap-2">
                   <CalendarDays

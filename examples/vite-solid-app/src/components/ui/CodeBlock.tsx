@@ -183,7 +183,7 @@ export const CodeBlock: Component<CodeBlockProps> = (props) => {
         {lines().map((tokens, index) => (
           <span class={cn('block', props.getLineClassName?.(index))}>
             <span
-              class="block min-h-[1lh]"
+              class="block min-h-lh"
               style={
                 props.hasHangingIndent === false
                   ? undefined

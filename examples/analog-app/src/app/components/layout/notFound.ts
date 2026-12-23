@@ -28,7 +28,7 @@ import { Header } from './header';
     <app-header />
 
     <main
-      class="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-7xl flex-col items-start justify-center gap-4 border-border px-6 py-24 sm:px-10 min-[80rem]:border-x"
+      class="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-7xl flex-col items-start justify-center gap-4 border-border px-6 py-24 sm:px-10 xl:border-x"
     >
       <p class="font-mono text-sm text-accent">404</p>
       <h1 class="text-3xl font-semibold tracking-tight text-balance">
