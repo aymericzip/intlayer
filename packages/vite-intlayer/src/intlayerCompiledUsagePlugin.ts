@@ -9,7 +9,7 @@ import {
   createPruneContext,
   extractDictionaryKey,
   getModuleScopeDictionaryKey,
-  getNestedRenameEntryAtPath,
+  keepOpaqueFieldNames,
   mergeDictionaryAnalysis,
   type NestedRenameMap,
   type PruneContext,
@@ -17,14 +17,8 @@ import {
   SOURCE_FILE_REGEX,
   sealDictionaryUsage,
 } from '@intlayer/babel';
-import * as ANSIColors from '@intlayer/config/colors';
 import { DYNAMIC_DICTIONARIES_JSON_SUBDIR } from '@intlayer/config/defaultValues';
-import {
-  colorize,
-  colorizeKey,
-  colorizeNumber,
-  getAppLogger,
-} from '@intlayer/config/logger';
+import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
 import { getComponentRule, isCatalogRule } from '@intlayer/engine/contentRules';
 import { buildExtractableFilesList, formatPath } from '@intlayer/engine/utils';
@@ -373,40 +367,14 @@ export const resolveFieldRenameMap = async (
   );
   if (!renameMap || renameMap.size === 0) return null;
 
-  // Children of a value passed on as a whole keep their names.
-  const opaqueFieldMap =
-    pruneContext.dictionaryKeysWithOpaqueFields.get(dictionaryKey);
-  const dangerousOccurrences = [...(opaqueFieldMap?.values() ?? [])].filter(
-    (occurrence) =>
-      (getNestedRenameEntryAtPath(renameMap, occurrence.fieldPath)?.children
-        .size ?? 0) > 0
+  const isPartiallyMinified = keepOpaqueFieldNames(
+    renameMap,
+    dictionaryKey,
+    pruneContext,
+    logger
   );
 
-  if (dangerousOccurrences.length > 0) {
-    logger(
-      [
-        `Dictionary`,
-        colorizeKey(dictionaryKey),
-        `partially minified.`,
-        ...dangerousOccurrences.flatMap((occurrence) => [
-          `\n    Opaque field:`,
-          colorize(`'${occurrence.fieldPath.join('.')}'`, ANSIColors.BLUE),
-          `(nested keys preserved for stability).`,
-          ...occurrence.locations.map(
-            (location) => `\n      at ${formatPath(location)}`
-          ),
-        ]),
-      ],
-      { level: 'warn', isVerbose: true }
-    );
-
-    for (const occurrence of dangerousOccurrences) {
-      const entry = getNestedRenameEntryAtPath(renameMap, occurrence.fieldPath);
-      if (entry) entry.children = new Map();
-    }
-  }
-
-  return { renameMap, isPartiallyMinified: dangerousOccurrences.length > 0 };
+  return { renameMap, isPartiallyMinified };
 };
 
 /** The part of a Rollup / Rolldown plugin context used to force a transform. */
