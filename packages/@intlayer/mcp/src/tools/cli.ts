@@ -102,9 +102,19 @@ const gitOptionsSchema = z
   )
   .register(z.globalRegistry, { description: 'Git options' });
 
+/** Git filter of a tool call. */
+type GitOptions = {
+  gitDiff?: boolean;
+  gitDiffBase?: string;
+  gitDiffCurrent?: string;
+  uncommitted?: boolean;
+  unpushed?: boolean;
+  untracked?: boolean;
+};
+
 /** Git filter of a tool call, in the shape the commands expect. */
 export const toListGitFilesOptions = (
-  gitOptions: z.output<typeof gitOptionsSchema>
+  gitOptions: GitOptions | undefined
 ): ListGitFilesOptions | undefined => {
   if (!gitOptions) return undefined;
 
