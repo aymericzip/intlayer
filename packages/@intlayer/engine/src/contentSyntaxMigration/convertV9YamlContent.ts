@@ -293,8 +293,9 @@ const tryParseYaml = (fileContent: string): unknown => {
  * line, so comments, key order and quoting are kept. The computed attributes
  * (`fields`, `tags`…) are left out.
  *
- * A node written in a flow mapping (`{ nodeType: translation, … }`) is
- * reported in `errors` and left as written.
+ * A node the line rewrite cannot reach, such as one written in a flow mapping
+ * (`{ nodeType: translation, … }`), is converted by printing the file again
+ * from its data (`isReformatted`: comments and layout are lost).
  *
  * @returns `undefined` when the file holds no v9 node.
  */

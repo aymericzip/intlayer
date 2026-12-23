@@ -77,13 +77,17 @@ content:
 `);
   });
 
-  it('reports a node written in a flow mapping', () => {
+  it('prints the file again to convert a node written in a flow mapping', () => {
     const result = convertV9YamlContent(`key: home
 content:
   title: { nodeType: translation, translation: { en: Hi } }
 `)!;
 
-    expect(result.errors).toHaveLength(1);
+    expect(result.errors).toEqual([]);
+    expect(result.isReformatted).toBe(true);
+    expect(result.fileContent).toBe(
+      'key: home\ncontent:\n  title:\n    $t:\n      en: Hi\n'
+    );
   });
 
   it('ignores a file without v9 node', () => {
@@ -92,5 +96,33 @@ content:
         'key: home\ncontent:\n  title:\n    $t:\n      en: Hi\n'
       )
     ).toBeUndefined();
+  });
+  it('keeps a node nested deep in the content in place', () => {
+    const result = convertV9YamlContent(
+      [
+        '# other dictionary',
+        'key: other',
+        'content:',
+        '  a:',
+        '    b:',
+        '      nodeType: markdown',
+        '      markdown: "# Hello" # title',
+        '  $price: "1 €"',
+      ].join('\n')
+    );
+
+    expect(result?.errors).toEqual([]);
+    expect(result?.isReformatted).toBe(false);
+    expect(result?.fileContent).toBe(
+      [
+        '# other dictionary',
+        'key: other',
+        'content:',
+        '  a:',
+        '    b:',
+        '      $md: "# Hello" # title',
+        '  $$price: "1 €"',
+      ].join('\n')
+    );
   });
 });
