@@ -331,6 +331,46 @@ describe('runIntlayerPurgePipeline', () => {
     expect(warnings).toEqual([]);
   });
 
+  it.each([
+    [
+      'static',
+      {
+        $t: {
+          en: { $md: '# About', $metadata: { title: 'About' } },
+          fr: { $md: '# À propos', $metadata: { title: 'À propos' } },
+        },
+      },
+    ],
+    ['per-locale', { $md: '# About', $metadata: { title: 'About' } }],
+  ])(
+    'keeps a %s Markdown root read through its members',
+    (_shape: string, content: Record<string, unknown>) => {
+      const dictionary = { key: 'about', content };
+      writeFileSync(
+        join(fixture.dictionariesDir, 'about.json'),
+        JSON.stringify(dictionary)
+      );
+      writeFileSync(
+        fixture.componentFilePath,
+        `
+          import { useIntlayer } from 'react-intlayer';
+          export const Component = () => {
+            const markdown = useIntlayer('about');
+            return <h1 title={markdown.value}>{markdown.metadata.title}</h1>;
+          };
+        `
+      );
+
+      runIntlayerPurgePipeline(
+        buildOptions(fixture, {
+          dictionaryFieldNames: getDictionaryFieldNames([dictionary]),
+        })
+      );
+
+      expect(readDictionary(fixture.dictionariesDir)).toEqual(dictionary);
+    }
+  );
+
   it('warns about a dictionary whose consumption cannot be tracked', () => {
     writeFileSync(
       fixture.componentFilePath,

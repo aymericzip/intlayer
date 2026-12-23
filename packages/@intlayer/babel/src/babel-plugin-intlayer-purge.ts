@@ -270,12 +270,16 @@ const pruneQualifiedGroupContent = (
 /**
  * Returns a copy of `record` keeping only the fields listed in
  * `usedFieldNames`. An escaped key is matched by the name source code reads
- * (`$$price` is kept when `$price` is used).
+ * (`$$price` is kept when `$price` is used). A content
+ * node (a Markdown file read as `content.metadata.title`) has no user-defined
+ * field: it is kept whole.
  */
 const filterRecordByUsedFields = (
   record: Record<string, unknown>,
   usedFieldNames: Set<string>
 ): Record<string, unknown> => {
+  if (getContentNodeType(record)) return record;
+
   const filteredRecord: Record<string, unknown> = {};
   for (const [fieldKey, fieldValue] of Object.entries(record)) {
     if (usedFieldNames.has(unescapeFieldKey(fieldKey))) {
