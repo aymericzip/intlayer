@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'bun:test';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import { collectMessageUsages } from '@intlayer/lsp/utils';
 import {
   extractAngularTemplateExpressions,
@@ -68,15 +66,27 @@ describe('inlineAngularTemplates', () => {
     expect(await inlineAngularTemplates(source, async () => null)).toBe(source);
   });
 
-  it('traces every field the angular example reads', async () => {
-    const appDirectory = resolve(
-      __dirname,
-      '../../../../examples/angular-22-app/src/app'
-    );
-    const source = await readFile(resolve(appDirectory, 'app.ts'), 'utf-8');
-    const script = await inlineAngularTemplates(source, (templateUrl) =>
-      readFile(resolve(appDirectory, templateUrl), 'utf-8')
-    );
+  it('traces every field an external template reads', async () => {
+    const source = `
+      import { Component } from '@angular/core';
+      import { useIntlayer } from 'angular-intlayer';
+
+      @Component({ selector: 'app-root', templateUrl: './app.html' })
+      export class App {
+        content = useIntlayer('app');
+      }
+    `;
+    const template = `
+      <h1>{{ content().title }}, Angular!</h1>
+      <p [innerHTML]="content().markdownContent"></p>
+      <p>{{ content().cars(5) }}</p>
+      <p>{{ content().nested.deep.text }}</p>
+      @for (item of content().arrayStrings; track $index) {
+        <li>{{ item }}</li>
+      }
+      <li *ngFor="let item of content().arrayObjects">{{ item.label }}</li>
+    `;
+    const script = await inlineAngularTemplates(source, async () => template);
 
     const fieldPaths = collectMessageUsages(script)
       .filter(
@@ -87,7 +97,7 @@ describe('inlineAngularTemplates', () => {
     expect(fieldPaths).toEqual(
       expect.arrayContaining([
         'title',
-        'congratulations',
+        'markdownContent',
         'cars',
         'nested.deep.text',
         'arrayStrings',
