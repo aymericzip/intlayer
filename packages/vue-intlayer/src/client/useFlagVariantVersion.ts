@@ -2,9 +2,9 @@ import { getFlagStore, isDictionaryDrivenByFlag } from '@intlayer/core/flags';
 import {
   getCurrentInstance,
   onMounted,
-  onUnmounted,
   type Ref,
   shallowRef,
+  watch,
 } from 'vue';
 
 /** Version before mount: the reads decide like the server render. */
@@ -18,7 +18,7 @@ export const FLAG_HYDRATION_VERSION = -1;
  *
  * Pass `version !== FLAG_HYDRATION_VERSION` to `readDictionaryFlagVariant`.
  *
- * @param getDictionaryKey - Key of the dictionary read.
+ * @param getDictionaryKey - Reactive getter of the key of the dictionary read.
  */
 export const useFlagVariantVersion = (
   getDictionaryKey: () => string
@@ -32,30 +32,25 @@ export const useFlagVariantVersion = (
     return flagVersion;
   }
 
-  let unsubscribe: (() => void) | undefined;
+  const followKey = () =>
+    watch(
+      getDictionaryKey,
+      (dictionaryKey, _previousKey, onCleanup) => {
+        if (!isDictionaryDrivenByFlag(dictionaryKey)) return;
 
-  const follow = () => {
-    if (!isDictionaryDrivenByFlag(getDictionaryKey())) return;
+        const bumpVersion = () => {
+          flagVersion.value += 1;
+        };
 
-    let version = 0;
-    const bumpVersion = () => {
-      flagVersion.value = version++;
-    };
-
-    unsubscribe = getFlagStore().subscribe(bumpVersion);
-    bumpVersion();
-  };
+        onCleanup(getFlagStore().subscribe(bumpVersion));
+        bumpVersion();
+      },
+      { immediate: true, flush: 'sync' }
+    );
 
   // In a component, the first render hydrates: follow the flags once mounted
-  if (getCurrentInstance()) {
-    onMounted(follow);
-    onUnmounted(() => {
-      unsubscribe?.();
-      unsubscribe = undefined;
-    });
-  } else {
-    follow();
-  }
+  if (getCurrentInstance()) onMounted(followKey);
+  else followKey();
 
   return flagVersion;
 };
