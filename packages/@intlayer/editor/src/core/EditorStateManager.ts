@@ -23,6 +23,7 @@ import {
   createSharedWindowState,
   type SharedWindowState,
 } from './sharedWindowState';
+import { toV10Dictionaries } from './toV10Dictionaries';
 import { UrlStateManager } from './UrlStateManager';
 
 export type DictionaryContent = Record<LocalDictionaryId, Dictionary>;
@@ -132,7 +133,9 @@ export class EditorStateManager {
 
     this.localeDictionaries = new CrossFrameStateManager<DictionaryContent>(
       MessageKey.INTLAYER_LOCALE_DICTIONARIES_CHANGED,
-      this.messenger
+      this.messenger,
+      // The application may still run v9
+      config.mode === 'editor' ? { parseReceived: toV10Dictionaries } : {}
     );
 
     this.editedContent = new CrossFrameStateManager<DictionaryContent>(
