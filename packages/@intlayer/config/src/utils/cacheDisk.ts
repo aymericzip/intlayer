@@ -84,7 +84,11 @@ const cachePath = (cacheDir: string, id: string, ns?: string) =>
 
 /** ------------------------- Local cache facade ------------------------- **/
 
-const cacheMap = new Map<string, any>();
+/**
+ * Values in memory, by the path they persist to: one process can serve several
+ * projects (a monorepo, an editor), whose keys are the same.
+ */
+const cacheMap = new Map<string, unknown>();
 
 /** Clears the in-memory portion of the disk cache without touching disk files. */
 export const clearDiskCacheMemory = (): void => {
@@ -160,7 +164,7 @@ export const cacheDisk = (
       const value = entry.data;
 
       // hydrate memory cache as well
-      cacheMap.set(id, value);
+      cacheMap.set(filePath, value);
       return value;
     } catch {
       return undefined;
@@ -196,7 +200,7 @@ export const cacheDisk = (
   return {
     /** In-memory first, then disk (if enabled), otherwise undefined. */
     get: async <T>(): Promise<T | undefined> => {
-      const mem = cacheMap.get(id);
+      const mem = cacheMap.get(filePath);
 
       if (mem !== undefined) return mem as T;
 
@@ -207,7 +211,7 @@ export const cacheDisk = (
     },
     /** Sets in-memory (always) and persists to disk if enabled. */
     set: async (value: unknown): Promise<void> => {
-      cacheMap.set(id, value);
+      cacheMap.set(filePath, value);
 
       if (persistent && buildCacheEnabled) {
         await writeToDisk(value);
@@ -215,7 +219,7 @@ export const cacheDisk = (
     },
     /** Clears only this entry from memory and disk. */
     clear: async (): Promise<void> => {
-      cacheMap.delete(id);
+      cacheMap.delete(filePath);
 
       try {
         await unlink(filePath);
@@ -239,7 +243,7 @@ export const cacheDisk = (
     },
     /** Expose the computed id (useful if you want to key other structures). */
     isValid: async (): Promise<boolean> => {
-      const cachedValue = cacheMap.get(id);
+      const cachedValue = cacheMap.get(filePath);
       if (cachedValue !== undefined) return true;
 
       // If persistence is disabled or build cache disabled, only memory can be valid
