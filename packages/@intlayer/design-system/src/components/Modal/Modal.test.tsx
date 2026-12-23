@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'bun:test';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { Modal } from './Modal';
 
 // The real packages load the config and dictionaries (and esbuild) at import
@@ -18,7 +18,7 @@ const getScrollArea = () =>
 afterEach(cleanup);
 
 describe('Modal', () => {
-  test('fades the vertical edges of a scrollable modal', () => {
+  test('fades the vertical edges of a scrollable modal', async () => {
     render(
       <Modal isOpen isScrollable padding="md">
         <p>content</p>
@@ -28,21 +28,25 @@ describe('Modal', () => {
     const scrollArea = getScrollArea();
 
     expect(scrollArea.className).toContain('overflow-auto');
-    expect(scrollArea.style.getPropertyValue('--scroll-fade-direction')).toBe(
-      'to bottom'
+    await waitFor(() =>
+      expect(scrollArea.style.getPropertyValue('--scroll-fade-direction')).toBe(
+        'to bottom'
+      )
     );
   });
 
-  test('fades the horizontal edges when only the x axis scrolls', () => {
+  test('fades the horizontal edges when only the x axis scrolls', async () => {
     render(
       <Modal isOpen isScrollable="x">
         <p>content</p>
       </Modal>
     );
 
-    expect(
-      getScrollArea().style.getPropertyValue('--scroll-fade-direction')
-    ).toBe('to right');
+    await waitFor(() =>
+      expect(
+        getScrollArea().style.getPropertyValue('--scroll-fade-direction')
+      ).toBe('to right')
+    );
   });
 
   test('does not mask a modal that does not scroll', () => {

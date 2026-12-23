@@ -14,7 +14,8 @@ import {
   useState,
 } from 'react';
 
-const HANDLE_DOUBLE_CLICK_ZONE_PX = 16;
+/** Height added or removed by one press of an arrow key. */
+const KEYBOARD_STEP_PX = 24;
 
 /**
  * Props for the HeightResizer component
@@ -84,7 +85,7 @@ type HeightResizerProps = {
  * ## Accessibility Features
  * - **ARIA Slider**: Proper slider role for assistive technologies
  * - **Value Announcements**: Current, min, and max values announced to screen readers
- * - **Keyboard Navigation**: Focusable with standard slider keyboard support
+ * - **Keyboard Navigation**: The focused handle moves with the up and down arrows
  * - **Visual Indicators**: Clear visual handle for drag interaction
  *
  * @component
@@ -241,16 +242,8 @@ export const HeightResizer: FC<PropsWithChildren<HeightResizerProps>> = ({
 
   const handleDoubleClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
-      const el = containerRef.current;
-      if (!el) return;
-
-      const { top } = el.getBoundingClientRect();
-      if (event.clientY - top > HANDLE_DOUBLE_CLICK_ZONE_PX) return;
-
       event.preventDefault();
       event.stopPropagation();
-
-      if (isDisabled) return;
 
       if (height > minHeight) {
         setHeight(minHeight);
@@ -266,19 +259,30 @@ export const HeightResizer: FC<PropsWithChildren<HeightResizerProps>> = ({
       setHeight(expandedHeight);
       onHeightChange?.(expandedHeight);
     },
-    [height, maxHeight, minHeight, isDisabled, onHeightChange]
+    [height, maxHeight, minHeight, onHeightChange]
   );
 
+  /** Moves the handle with the arrow keys, as expected from a slider. */
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+
+    event.preventDefault();
+
+    const step = event.key === 'ArrowUp' ? KEYBOARD_STEP_PX : -KEYBOARD_STEP_PX;
+    const nextHeight = Math.min(
+      Math.max(height + step, minHeight),
+      maxHeight ?? Number.POSITIVE_INFINITY
+    );
+
+    setHeight(nextHeight);
+    onHeightChange?.(nextHeight);
+  };
+
   return (
-    // oxlint-disable-next-line jsx-a11y/role-supports-aria-props, jsx-a11y/no-static-element-interactions -- role is "slider" whenever the aria-value* props are set; role is "slider" whenever the handlers are attached
     <div
       className={cn(
         'relative h-full w-full border-dashed transition',
-        !isDisabled && 'max-h-[80%] cursor-ns-resize border-t',
-        !isDisabled &&
-          'before:absolute before:top-0 before:left-1/2 before:z-10 before:block before:h-1 before:w-10 before:-translate-x-1/2 before:-translate-y-1/2 before:transform before:cursor-ns-resize before:rounded-full before:bg-muted-foreground before:transition before:content-[""]',
-        !isDisabled &&
-          'active:border-neutral-400 active:before:bg-neutral-400 dark:active:border-neutral-600 active:dark:before:bg-neutral-600',
+        !isDisabled && 'max-h-[80%] border-t',
         className
       )}
       style={{
@@ -291,28 +295,27 @@ export const HeightResizer: FC<PropsWithChildren<HeightResizerProps>> = ({
         minHeight: isDisabled ? undefined : `${minHeight}px`,
       }}
       ref={containerRef}
-      onMouseDown={isDisabled ? undefined : startResizing}
-      onTouchStart={isDisabled ? undefined : startResizing}
-      onDoubleClick={isDisabled ? undefined : handleDoubleClick}
-      aria-valuemin={isDisabled ? undefined : minHeight}
-      aria-valuemax={isDisabled ? undefined : maxHeight}
-      aria-valuenow={isDisabled ? undefined : height}
-      aria-label={
-        isDisabled
-          ? undefined
-          : 'Resizable component - drag the handle to adjust height'
-      }
-      role={isDisabled ? 'none' : 'slider'}
-      tabIndex={isDisabled ? undefined : 0}
       {...props}
     >
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Stops content clicks from triggering resize on the parent slider */}
-      <div
-        role="presentation"
-        className="absolute inset-s-0 top-0 size-full cursor-default overflow-hidden"
-        onMouseDown={(e) => e.stopPropagation()}
-        onTouchStart={(e) => e.stopPropagation()}
-      >
+      {!isDisabled && (
+        // Only the handle is a slider: assistive technologies ignore whatever
+        // a slider contains, which would hide the resized content from them
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-orientation="vertical"
+          aria-valuemin={minHeight}
+          aria-valuemax={maxHeight}
+          aria-valuenow={height}
+          aria-label="Resizable component - drag the handle to adjust height"
+          className="absolute inset-x-0 top-0 z-10 h-6 -translate-y-1/2 cursor-ns-resize touch-none outline-none before:absolute before:top-1/2 before:left-1/2 before:block before:h-1 before:w-10 before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-full before:bg-muted-foreground before:transition before:content-[''] focus-visible:before:ring-4 focus-visible:before:ring-muted-foreground/30 active:before:bg-neutral-400 dark:active:before:bg-neutral-600"
+          onMouseDown={startResizing}
+          onTouchStart={startResizing}
+          onDoubleClick={handleDoubleClick}
+          onKeyDown={handleKeyDown}
+        />
+      )}
+      <div className="absolute inset-s-0 top-0 size-full overflow-hidden">
         {children}
       </div>
     </div>

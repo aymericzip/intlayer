@@ -3,6 +3,7 @@
 import { cn } from '@utils/cn';
 import { composeRefs } from '@utils/composeRefs';
 import { observeScrollExtent } from '@utils/observeScrollExtent';
+import { scheduleFrameTask } from '@utils/scheduleFrameTask';
 import {
   type FC,
   type HTMLAttributes,
@@ -89,11 +90,13 @@ export const ScrollFade: FC<ScrollFadeProps> = ({
 
     if (!element) return;
 
-    updateFade();
+    // Measuring here would force a layout of the page being committed
+    const cancelMeasurement = scheduleFrameTask(updateFade);
     element.addEventListener('scroll', updateFade, { passive: true });
     const stopObserving = observeScrollExtent(element, updateFade);
 
     return () => {
+      cancelMeasurement();
       element.removeEventListener('scroll', updateFade);
       stopObserving();
     };

@@ -267,7 +267,7 @@ const TabComponent = ({
                   key={value}
                   className={cn(
                     'cursor-pointer rounded-md px-4 py-1 text-sm font-medium whitespace-nowrap transition-colors focus:outline-none',
-                    !isActive && 'text-neutral/70'
+                    !isActive && 'text-muted-foreground'
                   )}
                   data-active={isActive}
                   disabled={disabled}

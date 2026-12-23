@@ -43,4 +43,22 @@ describe('HeightResizer', () => {
     unmount();
     expect(iframe.style.pointerEvents).toBe('');
   });
+
+  it('resizes from the keyboard and keeps the content out of the slider', () => {
+    render(
+      <HeightResizer initialHeight={200} minHeight={190}>
+        <button type="button">inside</button>
+      </HeightResizer>
+    );
+
+    const handle = screen.getByRole('slider');
+    expect(handle.contains(screen.getByText('inside'))).toBe(false);
+
+    fireEvent.keyDown(handle, { key: 'ArrowUp' });
+    expect(handle.getAttribute('aria-valuenow')).toBe('224');
+
+    fireEvent.keyDown(handle, { key: 'ArrowDown' });
+    fireEvent.keyDown(handle, { key: 'ArrowDown' });
+    expect(handle.getAttribute('aria-valuenow')).toBe('190');
+  });
 });
