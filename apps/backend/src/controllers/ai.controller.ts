@@ -693,10 +693,17 @@ export const askDocQuestion = async (
       if (organization?.id) updatePayload.organizationId = organization.id;
 
       await DiscussionModel.findOneAndUpdate(
-        { discussionId: String(discussionId) },
+        // The id comes from the client: never overwrite another user's
+        // discussion. One started signed out is kept after the sign-in.
+        {
+          discussionId: String(discussionId),
+          userId: user?.id ? { $in: [user.id, null] } : null,
+        },
         { $set: updatePayload },
         { upsert: true, returnDocument: 'after' }
-      );
+      ).catch((error) => {
+        logger.error('Discussion not saved', { discussionId, error });
+      });
     }
 
     // Send Completion Event
