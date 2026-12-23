@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'bun:test';
-import { enu, gender, html, insert, plural, select } from '../transpiler';
+import {
+  enu,
+  gender,
+  html,
+  type InsertionContent,
+  insert,
+  plural,
+  select,
+} from '../transpiler';
 import {
   i18nextToIntlayerFormatter,
   intlayerToI18nextFormatter,
@@ -183,7 +191,7 @@ describe('i18next', () => {
     it('should write an exact `=0` branch as `key_zero`', () => {
       expect(
         intlayerToI18nextFormatter({
-          unread: plural({
+          unread: plural<string | InsertionContent>({
             '=0': 'No messages',
             zero: 'Never used: `=0` wins',
             one: insert('{{count}} unread message'),

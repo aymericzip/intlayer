@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import {
+  type ConditionContent,
   cond,
   enu,
   gender,
@@ -49,7 +50,10 @@ describe('findUnsupportedContent', () => {
   it('looks inside the cases of a node', () => {
     expect(
       getTypes(
-        plural({ one: 'One', other: cond({ true: 'a', false: 'b' }) }),
+        plural<string | ConditionContent>({
+          one: 'One',
+          other: cond({ true: 'a', false: 'b' }),
+        }),
         'icu'
       )
     ).toEqual([['other', 'condition']]);

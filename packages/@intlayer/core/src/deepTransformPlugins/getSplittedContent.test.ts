@@ -22,9 +22,11 @@ describe('getSplittedContent', () => {
 
     const result = getSplittedContent(content.content);
 
-    expect(result.common).toEqual({ title: 'Common title' });
-    expect(result.en).toEqual({ description: 'English description' });
-    expect(result.fr).toEqual({ description: 'Description française' });
+    expect<unknown>(result.common).toEqual({ title: 'Common title' });
+    expect<unknown>(result.en).toEqual({ description: 'English description' });
+    expect<unknown>(result.fr).toEqual({
+      description: 'Description française',
+    });
   });
 
   it('handles nested objects and arrays', () => {
@@ -53,15 +55,15 @@ describe('getSplittedContent', () => {
 
     const result = getSplittedContent(content.content);
 
-    expect(result.common).toEqual({
+    expect<unknown>(result.common).toEqual({
       meta: { author: 'Common author' },
       items: [{ value: 1 }, { value: 2 }],
     });
-    expect(result.en).toEqual({
+    expect<unknown>(result.en).toEqual({
       meta: { keywords: ['a', 'b'] },
       items: [{ label: 'Item EN' }, { label: 'Second EN' }],
     });
-    expect(result.fr).toEqual({
+    expect<unknown>(result.fr).toEqual({
       meta: { keywords: ['a_fr', 'b_fr'] },
       items: [{ label: 'Item FR' }, { label: 'Second FR' }],
     });
@@ -80,7 +82,7 @@ describe('getSplittedContent', () => {
     };
 
     const result = getSplittedContent(content.content);
-    expect(result.common).toEqual({
+    expect<unknown>(result.common).toEqual({
       markdown: {
         nodeType: NodeType.MARKDOWN,
         [NodeType.MARKDOWN]: '# Title',

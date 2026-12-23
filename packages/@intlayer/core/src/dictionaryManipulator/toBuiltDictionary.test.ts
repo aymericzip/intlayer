@@ -25,7 +25,7 @@ const authoredDictionary = {
 
 describe('toBuiltDictionary', () => {
   it('drops the authoring metadata of a single-source dictionary', () => {
-    expect(toBuiltDictionary(authoredDictionary)).toEqual({
+    expect<unknown>(toBuiltDictionary(authoredDictionary)).toEqual({
       key: 'home',
       content,
       importMode: 'dynamic',
@@ -67,7 +67,7 @@ describe('toBuiltDictionary', () => {
 
 describe('toBuiltDictionaryChunk', () => {
   it('keeps only the fields read by the runtime', () => {
-    expect(
+    expect<unknown>(
       toBuiltDictionaryChunk({
         ...authoredDictionary,
         content: { title: 'Bonjour' },

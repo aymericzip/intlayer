@@ -22,7 +22,7 @@ describe('getRewriteRules', () => {
         fr: '/produits',
       },
     });
-    expect(rules?.rules[1].canonical).toBe('/products/:id');
+    expect(rules?.rules[1]?.canonical).toBe('/products/:id');
   });
 });
 

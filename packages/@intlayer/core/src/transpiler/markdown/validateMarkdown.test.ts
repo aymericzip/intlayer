@@ -33,9 +33,9 @@ describe('validateMarkdown', () => {
       const result = validateMarkdown(content);
       expect(result.valid).toBe(false);
       expect(result.issues).toHaveLength(1);
-      expect(result.issues[0].type).toBe('error');
-      expect(result.issues[0].message).toContain('Unclosed code block');
-      expect(result.issues[0].message).toContain('line 2');
+      expect(result.issues[0]?.type).toBe('error');
+      expect(result.issues[0]?.message).toContain('Unclosed code block');
+      expect(result.issues[0]?.message).toContain('line 2');
     });
 
     it('should fail when a tilde code block is not closed', () => {
@@ -43,7 +43,7 @@ describe('validateMarkdown', () => {
 
       const result = validateMarkdown(content);
       expect(result.valid).toBe(false);
-      expect(result.issues[0].message).toContain('Unclosed code block');
+      expect(result.issues[0]?.message).toContain('Unclosed code block');
     });
 
     it('should pass for multiple properly closed code blocks', () => {
@@ -103,7 +103,7 @@ describe('validateMarkdown', () => {
 
       const result = validateMarkdown(content);
       expect(result.valid).toBe(false);
-      expect(result.issues[0].message).toContain('Unclosed HTML tag: <div>');
+      expect(result.issues[0]?.message).toContain('Unclosed HTML tag: <div>');
     });
 
     it('should fail for a closing tag with no opening tag', () => {
@@ -111,7 +111,7 @@ describe('validateMarkdown', () => {
 
       const result = validateMarkdown(content);
       expect(result.valid).toBe(false);
-      expect(result.issues[0].message).toContain(
+      expect(result.issues[0]?.message).toContain(
         'Closing tag </div> has no matching opening tag'
       );
     });
@@ -121,9 +121,9 @@ describe('validateMarkdown', () => {
 
       const result = validateMarkdown(content);
       expect(result.valid).toBe(false);
-      expect(result.issues[0].message).toContain('Mismatched closing tag');
-      expect(result.issues[0].message).toContain('</p>');
-      expect(result.issues[0].message).toContain('</div>');
+      expect(result.issues[0]?.message).toContain('Mismatched closing tag');
+      expect(result.issues[0]?.message).toContain('</p>');
+      expect(result.issues[0]?.message).toContain('</div>');
     });
 
     it('should not validate HTML inside fenced code blocks', () => {
@@ -189,7 +189,7 @@ describe('validateMarkdown', () => {
 
       const result = validateMarkdown(content);
       expect(result.valid).toBe(false);
-      expect(result.issues[0].message).toContain(
+      expect(result.issues[0]?.message).toContain(
         'Unclosed HTML tag: <MyComponent>'
       );
     });

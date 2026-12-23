@@ -18,26 +18,28 @@ describe('getPathWithoutLocale', () => {
   });
 
   it('should remove locale from search parameters', () => {
-    expect(getPathWithoutLocale('/dashboard?locale=fr', locales)).toBe(
+    expect<string>(getPathWithoutLocale('/dashboard?locale=fr', locales)).toBe(
       '/dashboard'
     );
-    expect(getPathWithoutLocale('/dashboard?foo=bar&locale=fr', locales)).toBe(
-      '/dashboard?foo=bar'
-    );
+    expect<string>(
+      getPathWithoutLocale('/dashboard?foo=bar&locale=fr', locales)
+    ).toBe('/dashboard?foo=bar');
   });
 
   it('should handle absolute URLs', () => {
     expect(
       getPathWithoutLocale('https://example.com/en/dashboard', locales)
     ).toBe('https://example.com/dashboard');
-    expect(
+    expect<string>(
       getPathWithoutLocale('https://example.com/dashboard?locale=fr', locales)
     ).toBe('https://example.com/dashboard');
   });
 
   it('should handle trailing slashes', () => {
     // Note: the current implementation of getPathWithoutLocale removes trailing slash if it ends with one
-    expect(getPathWithoutLocale('/en/dashboard/', locales)).toBe('/dashboard');
+    expect<string>(getPathWithoutLocale('/en/dashboard/', locales)).toBe(
+      '/dashboard'
+    );
   });
 
   it('should handle root path with locale', () => {

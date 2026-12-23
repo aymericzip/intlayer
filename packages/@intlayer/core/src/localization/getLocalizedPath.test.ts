@@ -25,12 +25,12 @@ describe('getLocalizedPath', () => {
   } satisfies RoutingOptions;
 
   it('should apply the rewrite rule and the locale prefix', () => {
-    expect(getLocalizedPath('/products', Locales.FRENCH, options)).toBe(
+    expect<string>(getLocalizedPath('/products', Locales.FRENCH, options)).toBe(
       '/fr/produits'
     );
-    expect(getLocalizedPath('/products/123', Locales.FRENCH, options)).toBe(
-      '/fr/produits/123'
-    );
+    expect<string>(
+      getLocalizedPath('/products/123', Locales.FRENCH, options)
+    ).toBe('/fr/produits/123');
   });
 
   it('should not prefix the default locale in prefix-no-default mode', () => {
@@ -40,32 +40,32 @@ describe('getLocalizedPath', () => {
   });
 
   it('should collapse the root to a bare prefix', () => {
-    expect(getLocalizedPath('/', Locales.FRENCH, options)).toBe('/fr');
+    expect<string>(getLocalizedPath('/', Locales.FRENCH, options)).toBe('/fr');
     expect(getLocalizedPath('/', Locales.ENGLISH, options)).toBe('/');
   });
 
   it('should prefix a path no rewrite rule matches', () => {
-    expect(getLocalizedPath('/unknown', Locales.FRENCH, options)).toBe(
+    expect<string>(getLocalizedPath('/unknown', Locales.FRENCH, options)).toBe(
       '/fr/unknown'
     );
   });
 
   it('should keep the canonical path when the locale has no pattern', () => {
-    expect(getLocalizedPath('/products', Locales.SPANISH, options)).toBe(
-      '/es/products'
-    );
+    expect<string>(
+      getLocalizedPath('/products', Locales.SPANISH, options)
+    ).toBe('/es/products');
   });
 
   it('should accept the RewriteObject and the normalized formats', () => {
     const normalized = getRewriteRules(rewrite)!;
 
-    expect(
+    expect<string>(
       getLocalizedPath('/products', Locales.FRENCH, {
         ...options,
         rewrite: { url: normalized },
       })
     ).toBe('/fr/produits');
-    expect(
+    expect<string>(
       getLocalizedPath('/products', Locales.FRENCH, {
         ...options,
         rewrite: normalized,
@@ -74,7 +74,7 @@ describe('getLocalizedPath', () => {
   });
 
   it('should prefix every locale in prefix-all mode', () => {
-    expect(
+    expect<string>(
       getLocalizedPath('/products', Locales.ENGLISH, {
         ...options,
         mode: 'prefix-all',
@@ -93,13 +93,13 @@ describe('getLocalizedPath', () => {
   });
 
   it('should preserve the query string and the hash', () => {
-    expect(
+    expect<string>(
       getLocalizedPath('/products?page=1#top', Locales.FRENCH, options)
     ).toBe('/fr/produits?page=1#top');
   });
 
   it('should only rewrite the path in no-prefix mode', () => {
-    expect(
+    expect<string>(
       getLocalizedPath('/products', Locales.FRENCH, {
         ...options,
         mode: 'no-prefix',
@@ -108,7 +108,7 @@ describe('getLocalizedPath', () => {
   });
 
   it('should carry the locale as a search param in search-params mode', () => {
-    expect(
+    expect<string>(
       getLocalizedPath('/products?page=1', Locales.FRENCH, {
         ...options,
         mode: 'search-params',
@@ -117,13 +117,13 @@ describe('getLocalizedPath', () => {
   });
 
   it('should drop the origin of an absolute URL', () => {
-    expect(
+    expect<string>(
       getLocalizedPath('https://intlayer.org/products', Locales.FRENCH, options)
     ).toBe('/fr/produits');
-    expect(
+    expect<string>(
       getLocalizedPath('https://intlayer.org', Locales.FRENCH, options)
     ).toBe('/fr');
-    expect(
+    expect<string>(
       getLocalizedPath(
         'https://intlayer.org/fr/produits?page=1#top',
         Locales.ENGLISH,
@@ -143,8 +143,8 @@ describe('getLocalizedPath', () => {
     expect(getLocalizedPath('/products', Locales.SPANISH, domainOptions)).toBe(
       '/products'
     );
-    expect(getLocalizedUrl('/products', Locales.SPANISH, domainOptions)).toBe(
-      'https://intlayer.es/products'
-    );
+    expect<string>(
+      getLocalizedUrl('/products', Locales.SPANISH, domainOptions)
+    ).toBe('https://intlayer.es/products');
   });
 });

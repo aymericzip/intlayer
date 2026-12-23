@@ -13,7 +13,7 @@ describe('toAwaitableContent', () => {
     expect(awaitable.title).toBe('Hello');
     expect(awaitable.nested).toBe(content.nested);
     expect(Object.keys(awaitable)).toEqual(['title', 'nested']);
-    expect({ ...awaitable }).toEqual(content);
+    expect<unknown>({ ...awaitable }).toEqual(content);
     expect(JSON.stringify(awaitable)).toBe(JSON.stringify(content));
   });
 
@@ -80,7 +80,7 @@ describe('toAwaitableContent', () => {
 
     expect(toAwaitableContent('Hello')).toBe('Hello');
     expect(toAwaitableContent(null)).toBeNull();
-    expect(toAwaitableContent(contentWithThen)).toBe(contentWithThen);
+    expect<unknown>(toAwaitableContent(contentWithThen)).toBe(contentWithThen);
   });
 });
 
@@ -95,9 +95,9 @@ describe('getRequestedLocale', () => {
 
 describe('withRequestedLocale', () => {
   it('sets the locale of a selector or replaces the locale', () => {
-    expect(withRequestedLocale(undefined, 'fr')).toBe('fr');
-    expect(withRequestedLocale('en', 'fr')).toBe('fr');
-    expect(withRequestedLocale({ item: 1 }, 'fr')).toEqual({
+    expect<string>(withRequestedLocale(undefined, 'fr')).toBe('fr');
+    expect<string>(withRequestedLocale('en', 'fr')).toBe('fr');
+    expect<unknown>(withRequestedLocale({ item: 1 }, 'fr')).toEqual({
       item: 1,
       locale: 'fr',
     });

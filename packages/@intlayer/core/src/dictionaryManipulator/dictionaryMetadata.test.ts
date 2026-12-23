@@ -166,7 +166,9 @@ describe('dictionary metadata — static (getDictionary)', () => {
   it('should list every item metadata, ordered, with {} when undeclared', () => {
     const group = createBlogGroup();
 
-    expect(getDictionary(group, { metadataOnly: true, locale: 'fr' })).toEqual([
+    expect<unknown>(
+      getDictionary(group, { metadataOnly: true, locale: 'fr' })
+    ).toEqual([
       { title: 'Mon meta titre', slug: 'bonjour' },
       { title: 'Second post', tags: ['news', 'release'] },
       {},
@@ -181,7 +183,7 @@ describe('dictionary metadata — static (getDictionary)', () => {
       transform: (node: string) => node.toUpperCase(),
     };
 
-    expect(
+    expect<unknown>(
       getDictionary(group, { item: 1, metadataOnly: true, locale: 'en' }, [
         upperCasePlugin,
       ])
@@ -191,10 +193,10 @@ describe('dictionary metadata — static (getDictionary)', () => {
   it('should resolve the metadata of a pinned item, leaving content reads intact', () => {
     const group = createBlogGroup();
 
-    expect(
+    expect<unknown>(
       getDictionary(group, { item: 2, metadataOnly: true, locale: 'en' })
     ).toEqual({ title: 'Second post', tags: ['news', 'release'] });
-    expect(getDictionary(group, { item: 2, locale: 'fr' })).toEqual({
+    expect<unknown>(getDictionary(group, { item: 2, locale: 'fr' })).toEqual({
       body: '# Deuxième',
     });
   });

@@ -42,37 +42,31 @@ describe('getIntlayer — awaitable result', () => {
   });
 
   it('reads the content synchronously', () => {
-    expect(getIntlayer('greeting' as never, 'fr' as never).title).toBe(
-      'Bonjour'
-    );
+    expect(getIntlayer('greeting', 'fr').title).toBe('Bonjour');
   });
 
   it('resolves to plain content when awaited', async () => {
-    const content = await getIntlayer('greeting' as never, 'fr' as never);
+    const content = await getIntlayer('greeting', 'fr');
 
-    expect(content).toEqual({ title: 'Bonjour' });
+    expect<unknown>(content).toEqual({ title: 'Bonjour' });
     expect('then' in content).toBe(false);
   });
 
   it('returns the same object for the same read', () => {
-    expect(getIntlayer('greeting' as never, 'fr' as never)).toBe(
-      getIntlayer('greeting' as never, 'fr' as never)
-    );
+    expect(getIntlayer('greeting', 'fr')).toBe(getIntlayer('greeting', 'fr'));
   });
 
   it('consults the asynchronous resolvers only when awaited', async () => {
     unregisterResolver = registerAsyncAmbientLocaleResolver(async () => 'fr');
 
-    expect(getIntlayer('greeting' as never).title).toBe('Hello');
-    expect((await getIntlayer('greeting' as never)).title).toBe('Bonjour');
+    expect(getIntlayer('greeting').title).toBe('Hello');
+    expect((await getIntlayer('greeting')).title).toBe('Bonjour');
   });
 
   it('keeps an explicit locale over the asynchronous resolvers', async () => {
     unregisterResolver = registerAsyncAmbientLocaleResolver(async () => 'fr');
 
-    expect((await getIntlayer('greeting' as never, 'en' as never)).title).toBe(
-      'Hello'
-    );
+    expect((await getIntlayer('greeting', 'en')).title).toBe('Hello');
   });
 
   it('propagates a resolver error to the await', async () => {
@@ -80,8 +74,6 @@ describe('getIntlayer — awaitable result', () => {
       throw new Error('dynamic usage');
     });
 
-    await expect(getIntlayer('greeting' as never)).rejects.toThrow(
-      'dynamic usage'
-    );
+    await expect(getIntlayer('greeting')).rejects.toThrow('dynamic usage');
   });
 });

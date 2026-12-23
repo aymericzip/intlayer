@@ -100,7 +100,7 @@ describe('ICU Formatter', () => {
         '{count, plural, =0 {No items} =1 {One item} other {# items}}'
       );
 
-      expect(result).toEqual(
+      expect<unknown>(result).toEqual(
         plural({
           '=0': 'No items',
           '=1': 'One item',
@@ -114,7 +114,7 @@ describe('ICU Formatter', () => {
         '{count, plural, =0 {No items} one {One item} two {Two items} few {Few items} many {Many items} other {# items}}'
       );
 
-      expect(result).toEqual(
+      expect<unknown>(result).toEqual(
         plural({
           '=0': 'No items',
           one: 'One item',
@@ -162,7 +162,7 @@ describe('ICU Formatter', () => {
         '{gender, select, male {He has {count, plural, =0 {no cars} other {# cars}}} other {They have {count, plural, =0 {no cars} other {# cars}}}}';
       const result = icuToIntlayerFormatter(input);
 
-      expect(result).toEqual({
+      expect<unknown>(result).toEqual({
         nodeType: NodeTypes.GENDER,
         gender: {
           male: [

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import * as Locales from '@intlayer/types/locales';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { getPrefix } from './getPrefix';
+import { type GetPrefixResult, getPrefix } from './getPrefix';
 
 describe('getPrefix', () => {
   describe('prefix-all mode', () => {
@@ -11,7 +11,7 @@ describe('getPrefix', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-all',
       });
-      expect(result).toEqual({
+      expect<GetPrefixResult>(result).toEqual({
         prefix: `${Locales.ENGLISH}/`,
         localePrefix: Locales.ENGLISH,
       });
@@ -23,7 +23,7 @@ describe('getPrefix', () => {
         defaultLocale: Locales.FRENCH,
         mode: 'prefix-all',
       });
-      expect(result).toEqual({
+      expect<GetPrefixResult>(result).toEqual({
         prefix: `${Locales.FRENCH}/`,
         localePrefix: Locales.FRENCH,
       });
@@ -35,7 +35,7 @@ describe('getPrefix', () => {
         defaultLocale: 'it',
         mode: 'prefix-all',
       });
-      expect(result).toEqual({
+      expect<GetPrefixResult>(result).toEqual({
         prefix: 'it/',
         localePrefix: 'it',
       });
@@ -61,7 +61,7 @@ describe('getPrefix', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toEqual({
+      expect<GetPrefixResult>(result).toEqual({
         prefix: `${Locales.FRENCH}/`,
         localePrefix: Locales.FRENCH,
       });
@@ -164,7 +164,7 @@ describe('getPrefix', () => {
           [Locales.SPANISH]: 'example.org',
         },
       });
-      expect(result).toEqual({
+      expect<GetPrefixResult>(result).toEqual({
         prefix: `${Locales.FRENCH}/`,
         localePrefix: Locales.FRENCH,
       });
@@ -177,7 +177,7 @@ describe('getPrefix', () => {
         mode: 'prefix-no-default',
         domains: { [Locales.FRENCH]: 'example.fr' },
       });
-      expect(result).toEqual({
+      expect<GetPrefixResult>(result).toEqual({
         prefix: `${Locales.SPANISH}/`,
         localePrefix: Locales.SPANISH,
       });
@@ -223,7 +223,7 @@ describe('getPrefix', () => {
         defaultLocale: 'en-US',
         mode: 'prefix-all',
       });
-      expect(result).toEqual({
+      expect<GetPrefixResult>(result).toEqual({
         prefix: 'en-US/',
         localePrefix: 'en-US',
       });
@@ -255,7 +255,7 @@ describe('getPrefix', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toEqual({
+      expect<GetPrefixResult>(result).toEqual({
         prefix: `${Locales.SPANISH}/`,
         localePrefix: Locales.SPANISH,
       });

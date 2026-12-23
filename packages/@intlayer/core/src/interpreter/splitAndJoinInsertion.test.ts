@@ -12,7 +12,7 @@ describe('splitInsertionTemplate', () => {
     const first = { type: 'i' };
     const second = { type: 'b' };
 
-    expect(
+    expect<unknown>(
       splitInsertionTemplate('x {{second}} y {{first}} z {{first}}', {
         first,
         second,
@@ -26,7 +26,9 @@ describe('splitInsertionTemplate', () => {
   it('reads i18next unescaped `{{- name}}` as `-name`', () => {
     const node = { type: 'b' };
 
-    expect(splitInsertionTemplate('{{- name}}!', { '-name': node })).toEqual({
+    expect<unknown>(
+      splitInsertionTemplate('{{- name}}!', { '-name': node })
+    ).toEqual({
       isSimple: false,
       parts: [node, '!'],
     });

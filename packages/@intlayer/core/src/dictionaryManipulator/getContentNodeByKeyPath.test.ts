@@ -96,7 +96,7 @@ describe('getContentNodeByKeyPath', () => {
       'en'
     );
 
-    expect(result).toEqual({
+    expect<unknown>(result).toEqual({
       nodeType: NodeTypes.ENUMERATION,
       enumeration: {
         0: 'No cars',
@@ -128,7 +128,7 @@ describe('getContentNodeByKeyPath', () => {
       keyPath
     );
 
-    expect(result).toEqual({
+    expect<unknown>(result).toEqual({
       nodeType: NodeTypes.ENUMERATION,
       enumeration: {
         0: 'No cars',
@@ -138,11 +138,13 @@ describe('getContentNodeByKeyPath', () => {
   });
 
   it('should return a copy that does not share references with the source', () => {
-    const content = { section: { items: ['first', 'second'] } };
+    const content: Dictionary['content'] = {
+      section: { items: ['first', 'second'] },
+    };
 
-    const result = getContentNodeByKeyPath(content, [
+    const result: Dictionary['content'] = getContentNodeByKeyPath(content, [
       { type: NodeTypes.OBJECT, key: 'section' },
-    ]) as typeof content.section;
+    ]);
 
     expect(result).toEqual(content.section);
     expect(result).not.toBe(content.section);

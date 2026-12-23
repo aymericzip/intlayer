@@ -30,7 +30,7 @@ describe('PO Formatter', () => {
         other: '{{count}} items',
       });
       const result = intlayerToPortableObjectFormatter(input as any);
-      expect(result).toEqual({
+      expect<unknown>(result).toEqual({
         msgctxt: undefined,
         msgid: 'One item',
         msgid_plural: '%(count)s items',

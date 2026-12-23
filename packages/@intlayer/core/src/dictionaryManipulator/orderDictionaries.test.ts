@@ -387,12 +387,12 @@ describe('orderDictionaries', () => {
 
     // First 100 should be local
     for (let i = 0; i < 100; i++) {
-      expect(result[i].location).not.toBe('remote');
+      expect(result[i]?.location).not.toBe('remote');
     }
 
     // Last 50 should be remote
     for (let i = 100; i < 150; i++) {
-      expect(result[i].location).toBe('remote');
+      expect(result[i]?.location).toBe('remote');
     }
   });
 

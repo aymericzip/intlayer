@@ -64,7 +64,7 @@ describe('localeMapper', () => {
         'prefix-all'
       );
 
-      expect(result).toEqual({
+      expect<unknown>(result).toEqual({
         en: '/en',
         fr: '/fr',
       });

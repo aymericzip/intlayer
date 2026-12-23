@@ -19,7 +19,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toBe('/fr/about');
+      expect<string>(result).toBe('/fr/about');
     });
 
     it('should handle URLs with query parameters', () => {
@@ -28,7 +28,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toBe('/fr/about?page=1');
+      expect<string>(result).toBe('/fr/about?page=1');
     });
 
     it('should handle URLs with hash fragments', () => {
@@ -37,7 +37,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toBe('/fr/about#section');
+      expect<string>(result).toBe('/fr/about#section');
     });
 
     it('should handle URLs with both query and hash', () => {
@@ -46,7 +46,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toBe('/fr/about?page=1#section');
+      expect<string>(result).toBe('/fr/about?page=1#section');
     });
 
     it('should remove existing locale prefix before adding new one', () => {
@@ -55,7 +55,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toBe('/fr/about');
+      expect<string>(result).toBe('/fr/about');
     });
 
     it('should handle root path', () => {
@@ -64,7 +64,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toBe('/fr');
+      expect<string>(result).toBe('/fr');
     });
 
     it('should not add trailing slash for non-root paths', () => {
@@ -73,7 +73,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toBe('/fr/about');
+      expect<string>(result).toBe('/fr/about');
     });
 
     it('should handle path that is just a locale', () => {
@@ -82,14 +82,14 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result1).toBe('/fr');
+      expect<string>(result1).toBe('/fr');
 
       const result2 = getLocalizedUrl('/fr', Locales.SPANISH, {
         locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result2).toBe('/es');
+      expect<string>(result2).toBe('/es');
 
       const result3 = getLocalizedUrl('/fr', Locales.ENGLISH, {
         locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -105,21 +105,21 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result1).toBe('/fr');
+      expect<string>(result1).toBe('/fr');
 
       const result2 = getLocalizedUrl('fr', Locales.SPANISH, {
         locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result2).toBe('/es');
+      expect<string>(result2).toBe('/es');
 
       const result3 = getLocalizedUrl('fr', Locales.ENGLISH, {
         locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result3).toBe('/');
+      expect<string>(result3).toBe('/');
     });
   });
 
@@ -130,7 +130,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-all',
       });
-      expect(result).toBe('/en/about');
+      expect<string>(result).toBe('/en/about');
     });
 
     it('should prefix non-default locale URLs', () => {
@@ -139,7 +139,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-all',
       });
-      expect(result).toBe('/fr/about');
+      expect<string>(result).toBe('/fr/about');
     });
 
     it('should handle root path with default locale', () => {
@@ -148,7 +148,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-all',
       });
-      expect(result).toBe('/en');
+      expect<string>(result).toBe('/en');
     });
 
     it('should remove existing locale before adding new one', () => {
@@ -157,7 +157,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-all',
       });
-      expect(result).toBe('/fr/about');
+      expect<string>(result).toBe('/fr/about');
     });
   });
 
@@ -168,7 +168,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'search-params',
       });
-      expect(result).toBe('/about?locale=en');
+      expect<string>(result).toBe('/about?locale=en');
     });
 
     it('should add locale as query parameter for non-default locale', () => {
@@ -177,7 +177,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'search-params',
       });
-      expect(result).toBe('/about?locale=fr');
+      expect<string>(result).toBe('/about?locale=fr');
     });
 
     it('should append locale to existing query parameters', () => {
@@ -186,7 +186,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'search-params',
       });
-      expect(result).toBe('/about?page=1&locale=fr');
+      expect<string>(result).toBe('/about?page=1&locale=fr');
     });
 
     it('should replace existing locale query parameter', () => {
@@ -195,7 +195,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'search-params',
       });
-      expect(result).toBe('/about?locale=fr');
+      expect<string>(result).toBe('/about?locale=fr');
     });
 
     it('should preserve hash fragments', () => {
@@ -204,7 +204,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'search-params',
       });
-      expect(result).toBe('/about?locale=fr#section');
+      expect<string>(result).toBe('/about?locale=fr#section');
     });
 
     it('should handle both query and hash', () => {
@@ -213,7 +213,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'search-params',
       });
-      expect(result).toBe('/about?page=1&locale=fr#section');
+      expect<string>(result).toBe('/about?page=1&locale=fr#section');
     });
   });
 
@@ -275,7 +275,7 @@ describe('getLocalizedUrl', () => {
           mode: 'prefix-no-default',
         }
       );
-      expect(result).toBe('https://example.com/fr/about');
+      expect<string>(result).toBe('https://example.com/fr/about');
     });
 
     it('should handle absolute URLs with prefix-all', () => {
@@ -288,7 +288,9 @@ describe('getLocalizedUrl', () => {
           mode: 'prefix-all',
         }
       );
-      expect(result).toBe(`https://example.com/${Locales.ENGLISH}/about`);
+      expect<string>(result).toBe(
+        `https://example.com/${Locales.ENGLISH}/about`
+      );
     });
 
     it('should handle absolute URLs with search-params', () => {
@@ -301,7 +303,7 @@ describe('getLocalizedUrl', () => {
           mode: 'search-params',
         }
       );
-      expect(result).toBe('https://example.com/about?locale=fr');
+      expect<string>(result).toBe('https://example.com/about?locale=fr');
     });
 
     it('should handle absolute URLs with no-prefix', () => {
@@ -327,7 +329,7 @@ describe('getLocalizedUrl', () => {
           mode: 'prefix-no-default',
         }
       );
-      expect(result).toBe('https://example.com/fr/about?page=1');
+      expect<string>(result).toBe('https://example.com/fr/about?page=1');
     });
 
     it('should handle absolute URLs with hash', () => {
@@ -340,7 +342,7 @@ describe('getLocalizedUrl', () => {
           mode: 'prefix-no-default',
         }
       );
-      expect(result).toBe('https://example.com/fr/about#section');
+      expect<string>(result).toBe('https://example.com/fr/about#section');
     });
 
     it('should handle absolute URLs with port', () => {
@@ -353,7 +355,7 @@ describe('getLocalizedUrl', () => {
           mode: 'prefix-no-default',
         }
       );
-      expect(result).toBe('http://localhost:3000/fr/about');
+      expect<string>(result).toBe('http://localhost:3000/fr/about');
     });
   });
 
@@ -373,13 +375,13 @@ describe('getLocalizedUrl', () => {
 
     it('should return absolute URL for locale on a different domain', () => {
       const result = getLocalizedUrl('/about', Locales.CHINESE, domainOptions);
-      expect(result).toBe('https://intlayer.zh/about');
+      expect<string>(result).toBe('https://intlayer.zh/about');
     });
 
     it('should not add locale prefix for exclusive domain locale', () => {
       // zh maps to intlayer.zh — no /zh/ prefix in path
       const result = getLocalizedUrl('/', Locales.CHINESE, domainOptions);
-      expect(result).toBe('https://intlayer.zh/');
+      expect<string>(result).toBe('https://intlayer.zh/');
     });
 
     it('should preserve query parameters in cross-domain URL', () => {
@@ -388,7 +390,7 @@ describe('getLocalizedUrl', () => {
         Locales.CHINESE,
         domainOptions
       );
-      expect(result).toBe('https://intlayer.zh/about?page=1');
+      expect<string>(result).toBe('https://intlayer.zh/about?page=1');
     });
 
     it('should preserve hash fragments in cross-domain URL', () => {
@@ -397,7 +399,7 @@ describe('getLocalizedUrl', () => {
         Locales.CHINESE,
         domainOptions
       );
-      expect(result).toBe('https://intlayer.zh/about#section');
+      expect<string>(result).toBe('https://intlayer.zh/about#section');
     });
 
     it('should strip existing locale prefix before applying cross-domain', () => {
@@ -406,7 +408,7 @@ describe('getLocalizedUrl', () => {
         Locales.CHINESE,
         domainOptions
       );
-      expect(result).toBe('https://intlayer.zh/about');
+      expect<string>(result).toBe('https://intlayer.zh/about');
     });
 
     it('should replace the origin of an absolute URL when target domain differs', () => {
@@ -415,7 +417,7 @@ describe('getLocalizedUrl', () => {
         Locales.CHINESE,
         domainOptions
       );
-      expect(result).toBe('https://intlayer.zh/about');
+      expect<string>(result).toBe('https://intlayer.zh/about');
     });
 
     it('should use domain with explicit https:// protocol', () => {
@@ -423,7 +425,7 @@ describe('getLocalizedUrl', () => {
         ...domainOptions,
         domains: { [Locales.CHINESE]: 'https://intlayer.zh' },
       });
-      expect(result).toBe('https://intlayer.zh/about');
+      expect<string>(result).toBe('https://intlayer.zh/about');
     });
 
     it('should use domain with explicit http:// protocol', () => {
@@ -431,13 +433,13 @@ describe('getLocalizedUrl', () => {
         ...domainOptions,
         domains: { [Locales.CHINESE]: 'http://intlayer.zh' },
       });
-      expect(result).toBe('http://intlayer.zh/about');
+      expect<string>(result).toBe('http://intlayer.zh/about');
     });
 
     it('should return relative URL for locale sharing the current domain', () => {
       // fr maps to intlayer.org — same as currentDomain → relative
       const result = getLocalizedUrl('/about', Locales.FRENCH, domainOptions);
-      expect(result).toBe('/fr/about');
+      expect<string>(result).toBe('/fr/about');
     });
 
     it('should return relative URL for default locale on current domain', () => {
@@ -463,7 +465,7 @@ describe('getLocalizedUrl', () => {
         Locales.CHINESE,
         optionsWithoutCurrentDomain
       );
-      expect(result).toBe('https://intlayer.zh/about');
+      expect<string>(result).toBe('https://intlayer.zh/about');
     });
 
     it('should return absolute URL when no currentDomain can be detected (SSR)', () => {
@@ -478,7 +480,7 @@ describe('getLocalizedUrl', () => {
         Locales.CHINESE,
         optionsWithoutCurrentDomain
       );
-      expect(result).toBe('https://intlayer.zh/about');
+      expect<string>(result).toBe('https://intlayer.zh/about');
     });
 
     it('should prepend the locale domain in no-prefix mode', () => {
@@ -486,7 +488,7 @@ describe('getLocalizedUrl', () => {
         ...domainOptions,
         mode: 'no-prefix',
       });
-      expect(result).toBe('https://intlayer.zh/about');
+      expect<string>(result).toBe('https://intlayer.zh/about');
     });
 
     it('should not generate domain URL when domains option is absent', () => {
@@ -495,7 +497,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toBe(`/${Locales.CHINESE}/about`);
+      expect<string>(result).toBe(`/${Locales.CHINESE}/about`);
     });
   });
 
@@ -506,7 +508,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toBe('/fr');
+      expect<string>(result).toBe('/fr');
     });
 
     it('should handle nested paths', () => {
@@ -515,7 +517,7 @@ describe('getLocalizedUrl', () => {
         defaultLocale: Locales.ENGLISH,
         mode: 'prefix-no-default',
       });
-      expect(result).toBe('/fr/blog/posts/article');
+      expect<string>(result).toBe('/fr/blog/posts/article');
     });
 
     it('should handle locale codes with regions', () => {
@@ -537,7 +539,7 @@ describe('getLocalizedUrl', () => {
           mode: 'prefix-no-default',
         }
       );
-      expect(result).toBe('/fr/search?q=test&category=all&page=1');
+      expect<string>(result).toBe('/fr/search?q=test&category=all&page=1');
     });
 
     it('should handle URLs with special characters in query', () => {
@@ -550,7 +552,7 @@ describe('getLocalizedUrl', () => {
           mode: 'prefix-no-default',
         }
       );
-      expect(result).toBe('/fr/search?q=hello%20world');
+      expect<string>(result).toBe('/fr/search?q=hello%20world');
     });
   });
 });

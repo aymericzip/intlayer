@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'bun:test';
-import { enu, gender, insert, select } from '../../transpiler';
+import {
+  enu,
+  gender,
+  type InsertionContent,
+  insert,
+  select,
+} from '../../transpiler';
 import { deepTransformNode } from './deepTransform';
 import {
   enumerationPlugin,
@@ -108,7 +114,11 @@ describe('callables read from a message', () => {
 
   it('reads the gender from the values of the message', () => {
     const resolve = transform(
-      gender({ male: 'He', female: insert('She {{name}}'), fallback: 'They' }),
+      gender<string | InsertionContent>({
+        male: 'He',
+        female: insert('She {{name}}'),
+        fallback: 'They',
+      }),
       [genderPlugin, insertionPlugin]
     );
 

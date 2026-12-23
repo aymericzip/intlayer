@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
+import type { RoutingConfig } from '@intlayer/types/config';
 
 const mockRouting = vi.hoisted(() => ({
   mode: 'prefix-no-default' as string,
   basePath: '/app' as string | undefined,
-  rewrite: { '/about': { en: '/about', fr: '/a-propos' } },
+  rewrite: {
+    '/about': { en: '/about', fr: '/a-propos' },
+  } satisfies RoutingConfig['rewrite'],
 }));
 
 vi.mock('@intlayer/config/built', () => ({

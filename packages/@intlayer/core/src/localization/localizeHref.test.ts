@@ -186,7 +186,7 @@ describe('localizeHref', () => {
       };
 
       it('merges the locale into a `query` object (Next.js)', () => {
-        expect(
+        expect<unknown>(
           localizeHref(
             { pathname: '/about', query: { page: '2' } },
             Locales.FRENCH,
@@ -206,7 +206,7 @@ describe('localizeHref', () => {
       });
 
       it('merges the locale into a `search` object (TanStack Router)', () => {
-        expect(
+        expect<unknown>(
           localizeHref(
             { pathname: '/about', search: { page: 2 } },
             Locales.FRENCH,
@@ -216,7 +216,7 @@ describe('localizeHref', () => {
       });
 
       it('adds a `search` field when there is none', () => {
-        expect(
+        expect<unknown>(
           localizeHref({ pathname: '/about' }, Locales.FRENCH, searchParams)
         ).toEqual({ pathname: '/about', search: '?locale=fr' });
       });
