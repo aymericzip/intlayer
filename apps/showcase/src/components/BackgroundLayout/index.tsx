@@ -10,16 +10,10 @@ const GridDistortionPattern = lazy(() =>
 );
 
 export const BackgroundLayout: FC<
-  PropsWithChildren<{ hasSpotlight?: boolean; className?: string }>
-> = ({ children, hasSpotlight = true, className }) => {
+  PropsWithChildren<{ className?: string }>
+> = ({ children, className }) => {
   const isMounted = useIsMounted();
   const { isMobile } = useDevice();
-
-  const patternClassName = cn(
-    'h-[200vw]',
-    hasSpotlight &&
-      'mask-[radial-gradient(ellipse_75%_55%_at_50%_45%,white_50%,transparent_100%)]'
-  );
 
   const showHeavyPattern = isMounted && !isMobile;
 
@@ -28,30 +22,17 @@ export const BackgroundLayout: FC<
       <div className={cn('absolute inset-0 z-[-1] overflow-hidden', className)}>
         {showHeavyPattern ? (
           <Suspense
-            fallback={
-              <GridPattern
-                width={70}
-                height={70}
-                radius={360}
-                className={patternClassName}
-              />
-            }
+            fallback={<GridPattern width={70} height={70} radius={360} />}
           >
             <GridDistortionPattern
               width={70}
               height={70}
               radius={360}
               strength={0.12}
-              className={patternClassName}
             />
           </Suspense>
         ) : (
-          <GridPattern
-            width={70}
-            height={70}
-            radius={360}
-            className={patternClassName}
-          />
+          <GridPattern width={70} height={70} radius={360} />
         )}
       </div>
       {children}
