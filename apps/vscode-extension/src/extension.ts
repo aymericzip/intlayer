@@ -79,7 +79,7 @@ import {
   watchCacheInvalidation,
 } from './utils/cacheInvalidation';
 import { initializeEnvironmentStore } from './utils/envStore';
-import { findProjectRoot } from './utils/findProjectRoot';
+import type { CommandSource } from './utils/findProjectRoot';
 import { isContentDeclarationFile } from './utils/intlayerCache';
 import { REMOTE_DICTIONARY_SCHEME } from './utils/remoteDictionaryDocument';
 import { contentFileSaveWatcher } from './watchers/contentFileSaveWatcher';
@@ -177,7 +177,9 @@ const registerCommands = (context: ExtensionContext): void => {
       pushConfigurationCommand
     ),
     commands.registerCommand('intlayer.startEditor', startEditorCommand),
-    commands.registerCommand('intlayer.upgrade', upgradeCommand),
+    commands.registerCommand('intlayer.upgrade', (source?: CommandSource) =>
+      upgradeCommand(context.extension.packageJSON.version, source)
+    ),
     commands.registerCommand('intlayer.translateDoc', translateDocCommand),
     commands.registerCommand('intlayer.reviewDoc', reviewDocCommand),
     commands.registerCommand('intlayer.scan', scanCommand),

@@ -8,10 +8,8 @@ import {
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { type OutputChannel, window } from 'vscode';
 import { getInstalledIntlayerVersion } from '../utils/getInstalledIntlayerVersion';
-import {
-  getIntlayerCliCommand,
-  runIntlayerCliInTerminal,
-} from '../utils/runIntlayerCli';
+import { getIntlayerCliCommand } from '../utils/runIntlayerCli';
+import { upgradeIntlayer } from '../utils/upgradeIntlayer';
 import { parseEditorServerUrl } from './parseEditorServerUrl';
 
 /** Editor servers started by the extension, per project directory. */
@@ -111,12 +109,7 @@ const warnVersionMismatch = async (
 
   if (selectedAction !== upgradeAction) return;
 
-  runIntlayerCliInTerminal(projectDir, {
-    terminalName: 'Intlayer upgrade',
-    args: ['upgrade'],
-    // `upgrade` takes no configuration options
-    forwardEnvironment: false,
-  });
+  await upgradeIntlayer(projectDir, extensionVersion);
 };
 
 /**

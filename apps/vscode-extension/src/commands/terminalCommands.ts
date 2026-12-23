@@ -7,6 +7,7 @@ import {
   type IntlayerCliCommandOptions,
   runIntlayerCliInTerminal,
 } from '../utils/runIntlayerCli';
+import { upgradeIntlayer } from '../utils/upgradeIntlayer';
 
 type TerminalCommandDefinition = IntlayerCliCommandOptions & {
   /** Quick pick prompt shown when several projects match. */
@@ -49,14 +50,23 @@ export const startEditorCommand = createTerminalCommand({
   args: ['editor', 'start'],
 });
 
-/** `intlayer upgrade`: upgrade every Intlayer package of the project. */
-export const upgradeCommand = createTerminalCommand({
-  placeHolder: 'Select the Intlayer project to upgrade',
-  terminalName: 'Intlayer upgrade',
-  args: ['upgrade'],
-  // `upgrade` takes no configuration options
-  forwardEnvironment: false,
-});
+/**
+ * `intlayer upgrade`: upgrade every Intlayer package of the project and
+ * migrate its configuration and content files.
+ */
+export const upgradeCommand = async (
+  extensionVersion: string,
+  source?: CommandSource
+): Promise<void> => {
+  const projectDir = await resolveProjectDirOrPick(
+    'Select the Intlayer project to upgrade',
+    source
+  );
+
+  if (!projectDir) return;
+
+  await upgradeIntlayer(projectDir, extensionVersion);
+};
 
 /** `intlayer doc translate`: translate the documentation files. */
 export const translateDocCommand = createTerminalCommand({

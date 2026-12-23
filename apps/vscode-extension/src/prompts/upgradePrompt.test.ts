@@ -13,9 +13,6 @@ const installedVersions: Record<string, string | undefined> = {
 
 vi.mock('vscode', () => ({ window: {} }));
 vi.mock('../utils/findProjectRoot', () => ({ findAllProjectRoots: vi.fn() }));
-vi.mock('../utils/runIntlayerCli', () => ({
-  runIntlayerCliInTerminal: vi.fn(),
-}));
 vi.mock('../utils/getInstalledIntlayerVersion', () => ({
   getInstalledIntlayerVersion: (projectDir: string) =>
     installedVersions[projectDir],
@@ -67,6 +64,25 @@ describe('getUpgradePromptMessage', () => {
         ],
         '9.8.0'
       )
-    ).toContain('2 projects use an Intlayer version');
+    ).toContain('2 projects use an Intlayer version (oldest: 9.6.0)');
+  });
+
+  it('warns about the incompatibility across a major version', () => {
+    const message = getUpgradePromptMessage(
+      [{ projectDir: '/workspace/app', installedVersion: '9.10.0' }],
+      '10.0.0'
+    );
+
+    expect(message).toContain('not compatible with the Intlayer extension v10');
+    expect(message).toContain('migrate the configuration and content files');
+  });
+
+  it('points very old projects to the migration guides', () => {
+    expect(
+      getUpgradePromptMessage(
+        [{ projectDir: '/workspace/app', installedVersion: '6.1.0' }],
+        '10.0.0'
+      )
+    ).toContain('follow the migration guides');
   });
 });

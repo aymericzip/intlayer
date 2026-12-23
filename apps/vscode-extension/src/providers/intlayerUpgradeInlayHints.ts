@@ -24,6 +24,7 @@ import {
   upgradeIntlayerDependenciesText,
 } from '../utils/intlayerDependencyUpgrades';
 import { runPackageInstallInTerminal } from '../utils/runIntlayerCli';
+import { countMajorsBehind, upgradeIntlayer } from '../utils/upgradeIntlayer';
 
 /** Setting turning the `package.json` upgrade hints on or off. */
 export const UPGRADE_HINTS_SETTING = 'intlayer.upgradeHints.enabled';
@@ -45,6 +46,9 @@ type UpgradeDependencyReference = {
  * removes the deprecated packages in a single editor edit, saves the file and runs the package manager install to
  * update the lock file. Ranges are recomputed from the current text so edits
  * made since the hint was rendered are respected.
+ *
+ * Across major versions, `intlayer upgrade` runs instead: the configuration and
+ * content files must be migrated along with the packages.
  */
 const upgradeIntlayerDependencies = async ({
   uri,
@@ -59,6 +63,25 @@ const upgradeIntlayerDependencies = async ({
   );
 
   if (upgradedText === packageJsonText) return;
+
+  const majorUpgrade = findOutdatedIntlayerDependencies(
+    packageJsonText,
+    latestVersions
+  ).find(
+    ({ currentRange, nextRange }) =>
+      countMajorsBehind(currentRange, nextRange) > 0
+  );
+
+  if (majorUpgrade) {
+    // The CLI reads the file from disk
+    if (document.isDirty && !(await document.save())) return;
+
+    await upgradeIntlayer(
+      dirname(document.uri.fsPath),
+      majorUpgrade.nextRange.replace(/^[^\d]+/, '')
+    );
+    return;
+  }
 
   const replacement = getMinimalReplacement(packageJsonText, upgradedText);
   const edit = new WorkspaceEdit();
@@ -120,7 +143,7 @@ const createUpgradeHint = (
     outdatedDependencyCount > 1
       ? `upgrade all → ${dependency.nextRange}`
       : `upgrade → ${dependency.nextRange}`,
-    `Upgrade every outdated Intlayer package of this package.json to its latest version (${dependency.packageName}: ${dependency.currentRange} → ${dependency.nextRange}) and remove the deprecated ones, keeping them aligned, then run your package manager's install to update the lock file. Use \`intlayer upgrade\` to upgrade every package.json of the project.`
+    `Upgrade every outdated Intlayer package of this package.json to its latest version (${dependency.packageName}: ${dependency.currentRange} → ${dependency.nextRange}) and remove the deprecated ones, keeping them aligned, then run your package manager's install to update the lock file. A major upgrade runs \`intlayer upgrade\`, which also migrates the configuration and content files. Use \`intlayer upgrade\` to upgrade every package.json of the project.`
   );
 
 const createRemovalHint = (

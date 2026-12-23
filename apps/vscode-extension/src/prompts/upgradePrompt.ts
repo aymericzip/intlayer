@@ -3,7 +3,14 @@ import { compareVersions } from '@intlayer/config/utils';
 import { type ExtensionContext, window } from 'vscode';
 import { findAllProjectRoots } from '../utils/findProjectRoot';
 import { getInstalledIntlayerVersion } from '../utils/getInstalledIntlayerVersion';
-import { runIntlayerCliInTerminal } from '../utils/runIntlayerCli';
+import {
+  countMajorsBehind,
+  getMajorVersion,
+  getUpgradeDirectories,
+  MIGRATION_GUIDE_ACTION,
+  openMigrationGuide,
+  upgradeIntlayer,
+} from '../utils/upgradeIntlayer';
 
 /**
  * Workspace state key holding the extension version the user dismissed the
@@ -45,17 +52,41 @@ export const findOutdatedIntlayerProjects = (
       : [];
   });
 
-/** Builds the notification text for the outdated projects. */
+/** The project with the oldest `intlayer`, which has the most to migrate. */
+export const getOldestProject = (
+  outdatedProjects: OutdatedIntlayerProject[]
+): OutdatedIntlayerProject =>
+  outdatedProjects.reduce((oldest, project) =>
+    isIntlayerVersionOutdated(project.installedVersion, oldest.installedVersion)
+      ? project
+      : oldest
+  );
+
+/**
+ * Builds the notification text for the outdated projects. A project on an
+ * older major version is incompatible with the extension, not just outdated.
+ */
 export const getUpgradePromptMessage = (
   outdatedProjects: OutdatedIntlayerProject[],
   extensionVersion: string
 ): string => {
+  const { installedVersion } = getOldestProject(outdatedProjects);
+  const majorsBehind = countMajorsBehind(installedVersion, extensionVersion);
   const subject =
     outdatedProjects.length === 1
-      ? `"${basename(outdatedProjects[0].projectDir)}" uses Intlayer ${outdatedProjects[0].installedVersion}`
-      : `${outdatedProjects.length} projects use an Intlayer version`;
+      ? `"${basename(outdatedProjects[0].projectDir)}" uses Intlayer ${installedVersion}`
+      : `${outdatedProjects.length} projects use an Intlayer version (oldest: ${installedVersion})`;
 
-  return `${subject}, older than the Intlayer extension (${extensionVersion}). Run \`intlayer upgrade\` to keep the packages and the extension aligned.`;
+  if (majorsBehind === 0) {
+    return `${subject}, older than the Intlayer extension (${extensionVersion}). Run \`intlayer upgrade\` to keep the packages and the extension aligned.`;
+  }
+
+  const extensionMajor = getMajorVersion(extensionVersion);
+  const incompatibility = `${subject}, which is not compatible with the Intlayer extension v${extensionMajor}: the content file format, the configuration and the language server changed, so navigation, diagnostics and commands may not work as expected.`;
+
+  return majorsBehind === 1
+    ? `${incompatibility} Run \`intlayer upgrade\` to upgrade the packages and migrate the configuration and content files.`
+    : `${incompatibility} \`intlayer upgrade\` only migrates files from the previous major version: follow the migration guides for the older changes.`;
 };
 
 /**
@@ -82,24 +113,45 @@ export const promptIntlayerUpgrade = async (
 
   if (outdatedProjects.length === 0) return;
 
+  const { installedVersion } = getOldestProject(outdatedProjects);
+  const majorsBehind = countMajorsBehind(installedVersion, extensionVersion);
+  const message = getUpgradePromptMessage(outdatedProjects, extensionVersion);
   const upgradeAction = 'Run intlayer upgrade';
   const dismissAction = "Don't ask again";
 
-  const selectedAction = await window.showInformationMessage(
-    getUpgradePromptMessage(outdatedProjects, extensionVersion),
-    upgradeAction,
-    dismissAction
-  );
+  const selectedAction =
+    majorsBehind === 0
+      ? await window.showInformationMessage(
+          message,
+          upgradeAction,
+          dismissAction
+        )
+      : await window.showWarningMessage(
+          message,
+          // The guides come first when the command cannot migrate everything
+          ...(majorsBehind === 1
+            ? [upgradeAction, MIGRATION_GUIDE_ACTION]
+            : [MIGRATION_GUIDE_ACTION, upgradeAction]),
+          dismissAction
+        );
 
   if (selectedAction === upgradeAction) {
-    for (const { projectDir } of outdatedProjects) {
-      runIntlayerCliInTerminal(projectDir, {
-        terminalName: `Intlayer upgrade (${basename(projectDir)})`,
-        args: ['upgrade'],
-        // `upgrade` takes no configuration options
-        forwardEnvironment: false,
-      });
-    }
+    await Promise.all(
+      getUpgradeDirectories(
+        outdatedProjects.map(({ projectDir }) => projectDir)
+      ).map((directory) => {
+        const { projectDir } = getOldestProject(
+          outdatedProjects.filter(
+            (project) =>
+              getUpgradeDirectories([project.projectDir])[0] === directory
+          )
+        );
+
+        return upgradeIntlayer(directory, extensionVersion, projectDir);
+      })
+    );
+  } else if (selectedAction === MIGRATION_GUIDE_ACTION) {
+    await openMigrationGuide(installedVersion, extensionVersion);
   } else if (selectedAction === dismissAction) {
     await context.workspaceState.update(
       DISMISSED_VERSION_STATE_KEY,

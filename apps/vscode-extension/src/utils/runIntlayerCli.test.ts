@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { getIntlayerCliCommand } from './runIntlayerCli';
 
 const { detectPackageManager, getSelectedEnvironment } = vi.hoisted(() => ({
@@ -36,6 +39,25 @@ describe('getIntlayerCliCommand', () => {
         remote: true,
       })
     ).toBe('yarn dlx intlayer init --interactive');
+  });
+
+  it('falls back to npx for Yarn 1, which has no dlx', () => {
+    const projectDir = mkdtempSync(join(tmpdir(), 'intlayer-yarn-'));
+
+    writeFileSync(join(projectDir, 'yarn.lock'), '# yarn lockfile v1\n');
+    detectPackageManager.mockReturnValue('yarn');
+
+    try {
+      expect(
+        getIntlayerCliCommand(projectDir, {
+          args: ['upgrade'],
+          remote: true,
+          version: 'latest',
+        })
+      ).toBe('npx intlayer@latest upgrade');
+    } finally {
+      rmSync(projectDir, { recursive: true });
+    }
   });
 
   it('pins the version of a remote binary', () => {

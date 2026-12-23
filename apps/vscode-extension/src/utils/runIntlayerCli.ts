@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   detectPackageManager,
   findLockFileDir,
@@ -22,6 +24,17 @@ const REMOTE_BINARY_RUNNERS: Record<PackageManager, string> = {
   yarn: 'yarn dlx',
 };
 
+/** Whether the lock file of a directory was written by Yarn 1, without `dlx`. */
+const isYarnClassic = (directory: string): boolean => {
+  try {
+    return readFileSync(join(directory, 'yarn.lock'), 'utf8').includes(
+      '# yarn lockfile v1'
+    );
+  } catch {
+    return false;
+  }
+};
+
 export type IntlayerCliCommandOptions = {
   /** CLI arguments, e.g. `['fill', '--mode', 'review']`. */
   args: string[];
@@ -31,7 +44,8 @@ export type IntlayerCliCommandOptions = {
    */
   remote?: boolean;
   /**
-   * Version of the `intlayer` package to run remotely (e.g. `9.6.0`).
+   * Version or dist-tag of the `intlayer` package to run remotely (e.g.
+   * `9.6.0`).
    * Ignored for the installed binary. Defaults to the latest version.
    */
   version?: string;
@@ -63,12 +77,15 @@ export const getIntlayerCliCommand = (
     forwardEnvironment = !remote,
   }: IntlayerCliCommandOptions
 ): string => {
-  const packageManager = detectPackageManager(
-    findLockFileDir(projectDir) ?? projectDir
-  );
-  const runner = (remote ? REMOTE_BINARY_RUNNERS : INSTALLED_BINARY_RUNNERS)[
-    packageManager
-  ];
+  const installDir = findLockFileDir(projectDir) ?? projectDir;
+  const packageManager = detectPackageManager(installDir);
+  const runner = remote
+    ? REMOTE_BINARY_RUNNERS[
+        packageManager === 'yarn' && isYarnClassic(installDir)
+          ? 'npm'
+          : packageManager
+      ]
+    : INSTALLED_BINARY_RUNNERS[packageManager];
   const environment = forwardEnvironment
     ? getSelectedEnvironment(projectDir)
     : undefined;

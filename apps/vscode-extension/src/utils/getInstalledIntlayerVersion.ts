@@ -6,9 +6,10 @@ import { join } from 'node:path';
 const INTLAYER_CLI_PACKAGES = ['intlayer', '@intlayer/cli'] as const;
 
 /**
- * Version of the `intlayer` CLI installed for a project (resolved like Node
- * does from the project, so hoisted monorepo installs are found), or
- * `undefined` when none is installed.
+ * Version of the `intlayer` CLI installed for a project (searched in the
+ * `node_modules` Node reads from the project, so hoisted monorepo installs are
+ * found), or `undefined` when none is installed. `require.resolve` is avoided:
+ * it caches paths, which go stale once the packages are upgraded.
  */
 export const getInstalledIntlayerVersion = (
   projectDir: string
@@ -16,17 +17,16 @@ export const getInstalledIntlayerVersion = (
   const projectRequire = createRequire(join(projectDir, 'package.json'));
 
   for (const packageName of INTLAYER_CLI_PACKAGES) {
-    try {
-      const packageJsonPath = projectRequire.resolve(
-        `${packageName}/package.json`
-      );
-      const { version } = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
-        version?: string;
-      };
+    for (const directory of projectRequire.resolve.paths(packageName) ?? []) {
+      try {
+        const { version } = JSON.parse(
+          readFileSync(join(directory, packageName, 'package.json'), 'utf8')
+        ) as { version?: string };
 
-      if (version) return version;
-    } catch {
-      // Not installed
+        if (version) return version;
+      } catch {
+        // Not installed there
+      }
     }
   }
 
