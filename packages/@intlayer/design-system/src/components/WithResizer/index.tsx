@@ -65,6 +65,12 @@ type WithResizerProps = {
    * @default false
    */
   isHandleVisible?: boolean;
+  /**
+   * Look of the visible handle: 'md' is a filled strip with a grip, 'sm' a
+   * thin line that takes less room.
+   * @default 'md'
+   */
+  handleSize?: 'sm' | 'md';
   /** Apply base styles */
   style?: boolean;
   /** Additional className */
@@ -194,6 +200,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
   minWidth = 0,
   handlePosition = 'right',
   isHandleVisible = false,
+  handleSize = 'md',
   children,
   style = true,
   className,
@@ -418,21 +425,28 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
     onKeyDown: resizeWithKeyboard,
   } as const;
 
+  const isThinHandle = handleSize === 'sm';
+
   const handle = (
     <div
       {...handleProps}
       className={cn(
-        'group relative z-10 flex w-5 shrink-0 touch-none items-center justify-center self-stretch transition-colors',
-        handlePosition === 'right' && 'border-s border-border',
+        'group relative z-10 flex shrink-0 touch-none items-center justify-center self-stretch transition-colors outline-none',
         isOpen !== false ? 'cursor-ew-resize' : 'cursor-default',
-        'outline-none focus-visible:bg-muted',
-        isResizing ? 'bg-muted' : 'bg-card'
+        isThinHandle
+          ? 'w-3'
+          : [
+              'w-5 focus-visible:bg-muted',
+              handlePosition === 'right' && 'border-s border-border',
+              isResizing ? 'bg-muted' : 'bg-card',
+            ]
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none h-8 w-0.5 rounded-full transition-colors',
+          'pointer-events-none rounded-full transition-colors',
+          isThinHandle ? 'h-full w-px' : 'h-8 w-0.5',
           isResizing
             ? 'bg-muted-foreground'
             : 'bg-border group-hover:bg-muted-foreground group-focus-visible:bg-muted-foreground'
