@@ -96,6 +96,36 @@ Charts:
 - Keep the source and the read date in the footer. Never move a point or change a value for the layout
 - Check the image at 700px wide: articles cap it at that width and at 65% of the screen height. Prefer wide formats, with text of at least 1/80 of the width
 
+## Deprecated images (to be deleted soon)
+
+These files are kept only because the READMEs of the 9.x packages on npm link them on the `main` branch (`github.com/aymericzip/intlayer/blob/main/docs/assets/...`): deleting them breaks the images of the npm pages.
+
+Do not add links to them. Delete them, and this section, once:
+
+- the `latest` version of every package on npm has the new README (`readme/*.svg`)
+- `git grep` finds no more link to them (the references in `.claude/skills/` still had some on 2026-12-23)
+
+Files:
+
+- `AI_translation.png`
+- `CMS.webp`
+- `autocompletion.png`
+- `benchmark.png`
+- `compiler.webp`
+- `config_file.png`
+- `content_retrieval.png`
+- `file_tree.png`
+- `frameworks.webp`
+- `interoperability.png`
+- `javascript_content_management.jpg`
+- `markdown.png`
+- `mcp.png`
+- `per_locale_content_declaration_file.png`
+- `server_component.png`
+- `static_rendering.webp`
+- `url_routing.png`
+- `vscode_extension.webp`
+
 ## Screen recordings
 
 Animated WebP plays in the docs, on GitHub and in the VS Code extension page. The Marketplace packaging (`vsce`) only refuses SVG, so the extension README can use it too.
