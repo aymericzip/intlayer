@@ -48,9 +48,10 @@ export const readStudioSnapshot = (
       return undefined;
     }
 
-    return snapshot.savedAt >= statSync(dictionariesDirectory).mtimeMs
-      ? snapshot
-      : undefined;
+    // `mtimeMs` has decimals, unlike `savedAt`: both may be the same millisecond
+    const builtAt = Math.floor(statSync(dictionariesDirectory).mtimeMs);
+
+    return snapshot.savedAt >= builtAt ? snapshot : undefined;
   } catch {
     return undefined;
   }
