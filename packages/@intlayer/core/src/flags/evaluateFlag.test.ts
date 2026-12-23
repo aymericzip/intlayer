@@ -38,6 +38,37 @@ describe('getBucket', () => {
   });
 });
 
+describe('getBucket across experiments', () => {
+  it('keeps the arms of any two salts uncorrelated', () => {
+    const sampleIds = visitorIds.slice(0, 4_000);
+    const arms = Array.from({ length: 150 }, (_, index) =>
+      sampleIds.map((visitorId) =>
+        getBucket(visitorId, `experiment-${index}`) < FLAG_BUCKET_COUNT / 2
+          ? 1
+          : -1
+      )
+    );
+    let highestCorrelation = 0;
+
+    for (const [index, firstArms] of arms.entries()) {
+      for (const secondArms of arms.slice(index + 1)) {
+        const agreement = firstArms.reduce<number>(
+          (sum, arm, visitorIndex) =>
+            sum + arm * (secondArms[visitorIndex] ?? 0),
+          0
+        );
+
+        highestCorrelation = Math.max(
+          highestCorrelation,
+          Math.abs(agreement / sampleIds.length)
+        );
+      }
+    }
+
+    expect(highestCorrelation).toBeLessThan(0.1);
+  });
+});
+
 describe('matchesFlagAudience', () => {
   it('matches every criterion, locales by prefix', () => {
     expect(matchesFlagAudience(undefined, {})).toBe(true);

@@ -35,6 +35,25 @@ export const hashFlagString = (input: string): number => {
 };
 
 /**
+ * Finalizer of MurmurHash3: spreads every input bit over the whole hash.
+ * FNV-1a alone keeps the buckets of some salts correlated, which would tie the
+ * arms of two experiments together.
+ *
+ * @param hash - Unsigned 32-bit integer.
+ * @returns An unsigned 32-bit integer.
+ */
+const mixHash = (hash: number): number => {
+  let mixed = hash ^ (hash >>> 16);
+
+  mixed = Math.imul(mixed, 0x85ebca6b);
+  mixed ^= mixed >>> 13;
+  mixed = Math.imul(mixed, 0xc2b2ae35);
+  mixed ^= mixed >>> 16;
+
+  return mixed >>> 0;
+};
+
+/**
  * Stable bucket of a visitor for a salt, in `[0, FLAG_BUCKET_COUNT)`.
  *
  * @param visitorId - Anonymous id of the visitor.
@@ -44,7 +63,7 @@ export const hashFlagString = (input: string): number => {
  * getBucket('visitor-1', 'new-checkout'); // same number on every call
  */
 export const getBucket = (visitorId: string, salt: string): number =>
-  hashFlagString(`${salt}:${visitorId}`) % FLAG_BUCKET_COUNT;
+  mixHash(hashFlagString(`${salt}:${visitorId}`)) % FLAG_BUCKET_COUNT;
 
 /**
  * Whether `pathname` matches `pattern`, where `*` matches any run of
