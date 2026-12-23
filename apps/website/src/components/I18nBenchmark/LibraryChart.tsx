@@ -61,11 +61,12 @@ const getBars = ({
   };
 };
 
+/** Hides its library; takes the color of its bar. */
 const LibraryCheckbox: FC<{
   id: string;
   row: LibraryRow;
   onToggle: (libraryId: string) => void;
-}> = ({ id, row: { library, isVisible }, onToggle }) => (
+}> = ({ id, row: { library, isVisible, current }, onToggle }) => (
   <Checkbox
     id={id}
     name={library.id}
@@ -75,6 +76,11 @@ const LibraryCheckbox: FC<{
     checked={isVisible}
     onChange={() => onToggle(library.id)}
     className="shrink-0"
+    style={
+      isVisible && current
+        ? { backgroundColor: current.color, borderColor: current.color }
+        : undefined
+    }
   />
 );
 
