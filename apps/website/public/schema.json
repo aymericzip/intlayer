@@ -119,29 +119,31 @@
         { "$ref": "#/definitions/booleanValue" },
         { "$ref": "#/definitions/nullValue" },
         { "$ref": "#/definitions/arrayValue" },
-        {
-          "if": {
-            "properties": { "nodeType": { "type": "string" } },
-            "required": ["nodeType"]
-          },
-          "then": {
-            "anyOf": [
-              { "$ref": "#/definitions/translationContent" },
-              { "$ref": "#/definitions/enumerationContent" },
-              { "$ref": "#/definitions/pluralContent" },
-              { "$ref": "#/definitions/selectContent" },
-              { "$ref": "#/definitions/conditionContent" },
-              { "$ref": "#/definitions/insertionContent" },
-              { "$ref": "#/definitions/markdownContent" },
-              { "$ref": "#/definitions/htmlContent" },
-              { "$ref": "#/definitions/nestedContent" },
-              { "$ref": "#/definitions/fileContent" },
-              { "$ref": "#/definitions/genderContent" }
-            ]
-          },
-          "else": { "$ref": "#/definitions/objectValue" }
-        }
+        { "$ref": "#/definitions/contentNode" },
+        { "$ref": "#/definitions/objectValue" }
       ]
+    },
+
+    "contentNode": {
+      "description": "A content node: an object holding exactly one `$` node key, and only the attributes of that node.",
+      "anyOf": [
+        { "$ref": "#/definitions/translationContent" },
+        { "$ref": "#/definitions/enumerationContent" },
+        { "$ref": "#/definitions/pluralContent" },
+        { "$ref": "#/definitions/selectContent" },
+        { "$ref": "#/definitions/conditionContent" },
+        { "$ref": "#/definitions/insertionContent" },
+        { "$ref": "#/definitions/markdownContent" },
+        { "$ref": "#/definitions/htmlContent" },
+        { "$ref": "#/definitions/nestedContent" },
+        { "$ref": "#/definitions/fileContent" },
+        { "$ref": "#/definitions/genderContent" }
+      ]
+    },
+
+    "stringProducer": {
+      "description": "A string, or a content node producing one.",
+      "anyOf": [{ "type": "string" }, { "$ref": "#/definitions/contentNode" }]
     },
 
     "stringValue": {
@@ -162,7 +164,11 @@
     },
     "objectValue": {
       "type": "object",
-      "description": "Represents an object shape { [key: string]: ContentValue }.",
+      "description": "Represents an object shape { [key: string]: ContentValue }. Keys starting with `$` belong to the node syntax: write `$$price` for a field named `$price`. The v9 `nodeType` key is refused: run `npx intlayer upgrade`.",
+      "propertyNames": {
+        "pattern": "^([^$]|\\$\\$|$)",
+        "not": { "const": "nodeType" }
+      },
       "additionalProperties": {
         "$ref": "#/definitions/contentValue"
       }
@@ -178,13 +184,9 @@
 
     "translationContent": {
       "type": "object",
-      "description": "Represents a translation node.",
+      "description": "Translation node, as t().",
       "properties": {
-        "nodeType": {
-          "type": "string",
-          "const": "translation"
-        },
-        "translation": {
+        "$t": {
           "type": "object",
           "description": "Translation object with arbitrary locale codes as keys.",
           "additionalProperties": {
@@ -192,19 +194,15 @@
           }
         }
       },
-      "required": ["nodeType", "translation"],
+      "required": ["$t"],
       "additionalProperties": false
     },
 
     "enumerationContent": {
       "type": "object",
-      "description": "Represents an enumeration node.",
+      "description": "Enumeration node, as enu().",
       "properties": {
-        "nodeType": {
-          "type": "string",
-          "const": "enumeration"
-        },
-        "enumeration": {
+        "$enu": {
           "type": "object",
           "description": "Enumeration object (keys can be numeric strings, comparison strings, or 'fallback').",
           "additionalProperties": {
@@ -212,19 +210,15 @@
           }
         }
       },
-      "required": ["nodeType", "enumeration"],
+      "required": ["$enu"],
       "additionalProperties": false
     },
 
     "conditionContent": {
       "type": "object",
-      "description": "Represents a condition node.",
+      "description": "Condition node, as cond().",
       "properties": {
-        "nodeType": {
-          "type": "string",
-          "const": "condition"
-        },
-        "condition": {
+        "$cond": {
           "type": "object",
           "description": "Condition object with keys like 'true', 'false', 'fallback'.",
           "properties": {
@@ -235,130 +229,67 @@
           "additionalProperties": false
         }
       },
-      "required": ["nodeType", "condition"],
+      "required": ["$cond"],
       "additionalProperties": false
     },
 
     "insertionContent": {
       "type": "object",
-      "description": "Represents an insertion node with a string that may have placeholders.",
+      "description": "Insertion node, as insert(): a string with {{placeholders}}, or a node producing one.",
       "properties": {
-        "nodeType": {
-          "type": "string",
-          "const": "insertion"
-        },
-        "insertion": {
-          "$ref": "#/definitions/contentValue"
-        },
-        "fields": {
-          "type": "array",
-          "description": "Placeholder names found in the content (e.g. 'name' for '{{name}}').",
-          "items": { "type": "string" }
-        }
+        "$insert": { "$ref": "#/definitions/stringProducer" }
       },
-      "required": ["nodeType", "insertion"],
+      "required": ["$insert"],
       "additionalProperties": false
     },
 
     "markdownContent": {
       "type": "object",
-      "description": "Represents a markdown node (either plain string or another content node).",
+      "description": "Markdown node, as md(): a string, or a node producing one.",
       "properties": {
-        "nodeType": {
-          "type": "string",
-          "const": "markdown"
-        },
-        "markdown": {
-          "$ref": "#/definitions/contentValue"
-        },
-        "metadata": {
-          "type": "object",
-          "description": "Front-matter metadata extracted from the markdown."
-        },
-        "tags": { "$ref": "#/definitions/customComponents" }
+        "$md": { "$ref": "#/definitions/stringProducer" }
       },
-      "required": ["nodeType", "markdown"],
+      "required": ["$md"],
       "additionalProperties": false
     },
 
     "htmlContent": {
       "type": "object",
-      "description": "Represents an HTML node (either plain string or another content node).",
+      "description": "HTML node, as html(): a string, or a node producing one.",
       "properties": {
-        "nodeType": {
-          "type": "string",
-          "const": "html"
-        },
-        "html": {
-          "$ref": "#/definitions/contentValue"
-        },
-        "tags": { "$ref": "#/definitions/customComponents" }
+        "$html": { "$ref": "#/definitions/stringProducer" }
       },
-      "required": ["nodeType", "html"],
+      "required": ["$html"],
       "additionalProperties": false
-    },
-
-    "customComponents": {
-      "description": "Custom tags used in markdown / HTML content: a list of tag names, or a map of component name to prop type.",
-      "anyOf": [
-        {
-          "type": "array",
-          "items": { "type": "string" }
-        },
-        {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string",
-            "enum": ["number", "string", "node"]
-          }
-        }
-      ]
     },
 
     "fileContent": {
       "type": "object",
-      "description": "Represents a file node, referencing an external file path.",
+      "description": "File node, as file(): the path of an external file.",
       "properties": {
-        "nodeType": {
-          "type": "string",
-          "const": "file"
-        },
-        "file": {
+        "$file": {
           "type": "string",
           "description": "Represents a file path."
-        },
-        "content": {
-          "type": "string",
-          "description": "Resolved file content, filled at build time."
-        },
-        "fixedPath": {
-          "type": "string",
-          "description": "File path relative to the project base directory, filled at build time."
         }
       },
-      "required": ["nodeType", "file"],
+      "required": ["$file"],
       "additionalProperties": false
     },
 
     "nestedContent": {
       "type": "object",
-      "description": "Represents a reference to another dictionary node (by dictionaryKey + path).",
+      "description": "Reference to another dictionary, as nest().",
       "properties": {
-        "nodeType": {
+        "$nest": {
           "type": "string",
-          "const": "nested"
+          "description": "Key of the referenced dictionary."
         },
-        "nested": {
-          "type": "object",
-          "properties": {
-            "dictionaryKey": { "type": "string" },
-            "path": { "type": "string" }
-          },
-          "required": ["dictionaryKey"],
-          "additionalProperties": false
+        "$path": {
+          "type": "string",
+          "description": "Optional path of the value in the referenced dictionary (e.g. 'subContent.title')."
         }
       },
-      "required": ["nodeType", "nested"],
+      "required": ["$nest"],
       "additionalProperties": false
     },
 
@@ -407,15 +338,11 @@
 
     "pluralContent": {
       "type": "object",
-      "description": "Represents a plural node using CLDR pluralization rules.",
+      "description": "Plural node using CLDR pluralization rules, as plural().",
       "properties": {
-        "nodeType": {
-          "type": "string",
-          "const": "plural"
-        },
-        "plural": {
+        "$plural": {
           "type": "object",
-          "description": "Plural object with CLDR category keys. 'other' is required as the fallback.",
+          "description": "Plural object with CLDR category keys, or exact counts such as '=0'. 'other' is required as the fallback.",
           "properties": {
             "zero": { "$ref": "#/definitions/contentValue" },
             "one": { "$ref": "#/definitions/contentValue" },
@@ -424,27 +351,26 @@
             "many": { "$ref": "#/definitions/contentValue" },
             "other": { "$ref": "#/definitions/contentValue" }
           },
+          "patternProperties": {
+            "^=[0-9]+$": { "$ref": "#/definitions/contentValue" }
+          },
           "required": ["other"],
           "additionalProperties": false
         },
-        "variable": {
+        "$variable": {
           "type": "string",
           "description": "Name of the variable driving the plural category. Defaults to 'count'."
         }
       },
-      "required": ["nodeType", "plural"],
+      "required": ["$plural"],
       "additionalProperties": false
     },
 
     "selectContent": {
       "type": "object",
-      "description": "Represents a select node, picking a case by string value.",
+      "description": "Select node, picking a case by string value, as select().",
       "properties": {
-        "nodeType": {
-          "type": "string",
-          "const": "select"
-        },
-        "select": {
+        "$select": {
           "type": "object",
           "description": "Select object with arbitrary case keys. 'fallback' (or ICU 'other') is used when no case matches.",
           "properties": {
@@ -454,21 +380,20 @@
             "$ref": "#/definitions/contentValue"
           }
         },
-        "variable": {
+        "$variable": {
           "type": "string",
           "description": "Name of the variable driving the selected case."
         }
       },
-      "required": ["nodeType", "select"],
+      "required": ["$select"],
       "additionalProperties": false
     },
 
     "genderContent": {
       "type": "object",
-      "description": "Represents a gender node.",
+      "description": "Gender node, as gender().",
       "properties": {
-        "nodeType": { "type": "string", "const": "gender" },
-        "gender": {
+        "$gender": {
           "type": "object",
           "description": "Gender object with keys 'male', 'female', 'fallback'.",
           "properties": {
@@ -479,7 +404,7 @@
           "additionalProperties": false
         }
       },
-      "required": ["nodeType", "gender"],
+      "required": ["$gender"],
       "additionalProperties": false
     }
   }

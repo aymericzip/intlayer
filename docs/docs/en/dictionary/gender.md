@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-12-08
+updatedAt: 2026-12-22
 priority: 8
 title: "Gender-Based Content in Intlayer"
 description: "Adapt messages to the reader's gender with Intlayer's gender() node: male, female and fallback variants declared in one place."
@@ -18,6 +18,9 @@ slugs:
   - content
   - gender
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON examples use the `$gender` key, which replaces `nodeType`"
   - version: 5.7.2
     date: 2025-07-27
     changes: "Introduce gender based content"
@@ -57,8 +60,7 @@ export default myGenderContent;
   "key": "my-key",
   "content": {
     "myGender": {
-      "nodeType": "gender",
-      "gender": {
+      "$gender": {
         "male": "my content for male users",
         "female": "my content for female users",
         "fallback": "my content when gender is not specified", // Optional
@@ -67,6 +69,8 @@ export default myGenderContent;
   },
 }
 ```
+
+> In `.content.json` and `.content.yaml` files, the `$gender` key declares a gender node, as `gender()` does in TypeScript. See [Content nodes in JSON and YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#content-nodes-in-json-and-yaml).
 
 > If no fallback is declared, the last key declared will be taken as a fallback if the gender is not specified or doesn't match any defined gender.
 

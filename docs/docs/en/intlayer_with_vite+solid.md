@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Vite and Solid app: reactive translated content, a locale switcher, localized routes and typed dictionaries."
@@ -365,48 +365,42 @@ export default appContent;
   "key": "app",
   "content": {
     "viteLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite logo",
         "fr": "Logo Vite",
         "es": "Logo Vite"
       }
     },
     "solidLogo": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Solid logo",
         "fr": "Logo Solid",
         "es": "Logo Solid"
       }
     },
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite + Solid",
         "fr": "Vite + Solid",
         "es": "Vite + Solid"
       }
     },
     "count": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "count is {{count}}",
         "fr": "le compte est {{count}}",
         "es": "el recuento es {{count}}"
       }
     },
     "edit": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Edit src/App.tsx and save to test HMR",
         "fr": "Éditez src/App.tsx et enregistrez pour tester HMR",
         "es": "Edita src/App.tsx y guarda para probar HMR"
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite and Solid logos to learn more",
         "fr": "Cliquez sur les logos Vite and Solid pour en savoir plus",
         "es": "Haga clic en los logotipos de Vite and Solid para obtener más información"

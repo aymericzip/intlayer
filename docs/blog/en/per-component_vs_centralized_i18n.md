@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-22
 priority: 8
 title: "Per-Component vs Centralized i18n in React"
 description: A deep dive into internationalization strategies in React, comparing centralized, per-key, and per-component approaches, and introducing Intlayer.
@@ -216,8 +216,7 @@ export const MyComponent = () => {
   const content = useDictionary({
     key: "my-key",
     content: {
-      nodeType: "translation",
-      translation: {
+      $t: {
         en: { title: "My title" },
         fr: { title: "Mon titre" },
       },

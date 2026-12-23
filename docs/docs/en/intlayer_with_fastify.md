@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Fastify i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Fastify: detect the locale per request with the plugin, translate API responses and error messages, typed end to end."
@@ -168,8 +168,7 @@ export default indexContent;
   "key": "index",
   "content": {
     "exampleOfContent": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Example of returned content in English",
         "fr": "Exemple de contenu renvoyé en français",
         "es-ES": "Ejemplo de contenido devuelto en español (España)",

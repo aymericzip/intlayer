@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "Solid Start i18n - Complete guide to translate your app"
 description: "Set up Intlayer in SolidStart: server-rendered locale routing, reactive translated content, hreflang and a multilingual sitemap."
@@ -311,8 +311,7 @@ export default homeContent;
   "key": "home-page",
   "content": {
     "title": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Hello world!",
         "fr": "Bonjour le monde !",
         "es": "¡Hola mundo!"
@@ -320,16 +319,14 @@ export default homeContent;
     },
     "metaTitle": "SolidStart + Intlayer",
     "metaDescription": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "A SolidStart application internationalized with Intlayer.",
         "fr": "Une application SolidStart internationalisée avec Intlayer.",
         "es": "Una aplicación SolidStart internacionalizada con Intlayer."
       }
     },
     "documentation": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Visit start.solidjs.com to learn how to build SolidStart apps.",
         "fr": "Visitez start.solidjs.com pour apprendre à créer des applications SolidStart.",
         "es": "Visita start.solidjs.com para aprender a crear aplicaciones SolidStart."

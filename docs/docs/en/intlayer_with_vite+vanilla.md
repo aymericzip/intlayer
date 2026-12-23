@@ -338,18 +338,15 @@ export default appContent;
   "content": {
     "title": "Vite + Vanilla",
     "viteLogoLabel": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Vite Logo",
         "fr": "Logo Vite",
         "es": "Logo Vite"
       }
     },
     "count": {
-      "nodeType": "insertion",
-      "insertion": {
-        "nodeType": "translation",
-        "translation": {
+      "$insert": {
+        "$t": {
           "en": "count is {{count}}",
           "fr": "le compte est {{count}}",
           "es": "el recuento es {{count}}"
@@ -357,8 +354,7 @@ export default appContent;
       }
     },
     "readTheDocs": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "en": "Click on the Vite logo to learn more",
         "fr": "Cliquez sur le logo Vite pour en savoir plus",
         "es": "Haga clic en el logotipo de Vite para obtener más información"

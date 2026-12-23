@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "Auto Fill: Translate Missing Content Automatically"
 description: "Use Intlayer auto fill to generate missing translations from your source locale and write them to the right content files."
@@ -150,8 +150,7 @@ Intlayer will automatically generate the derived declaration file at `src/compon
   "key": "example",
   "content": {
     "contentExample": {
-      "nodeType": "translation",
-      "translation": {
+      "$t": {
         "fr": "Ceci est un exemple de contenu",
         "es": "Este es un ejemplo de contenido",
       },

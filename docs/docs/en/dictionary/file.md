@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 8
 title: "File Content: Embed External Files"
 description: "Embed external files such as markdown or text into your Intlayer dictionaries with the file() function, kept in sync with the source file."
@@ -18,6 +18,9 @@ slugs:
   - content
   - file
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "JSON examples use the `$file` key, which replaces `nodeType`"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Init history"
@@ -54,13 +57,12 @@ export default myFileContent;
   "$schema": "https://intlayer.org/schema.json",
   "key": "my-key",
   "content": {
-    "myFile": {
-      "nodeType": "file",
-      "value": "./path/to/file.txt",
-    },
+    "myFile": { "$file": "./path/to/file.txt" },
   },
 }
 ```
+
+> In `.content.json` and `.content.yaml` files, the `$file` key holds the path of the file, as `file()` does in TypeScript. See [Content nodes in JSON and YAML](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md#content-nodes-in-json-and-yaml).
 
 ## Using File Content
 
