@@ -247,6 +247,9 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
       )}
       mobileBottomChildren={
         <div className="flex w-full flex-col gap-4">
+          <div className="flex justify-center min-[360px]:hidden">
+            <SwitchThemeSwitcher />
+          </div>
           <Link
             label={github.label.value}
             to={github.url.value}
@@ -290,7 +293,10 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
       rightItemsMobile={
         <div className="flex items-center gap-2">
           <LocaleSwitcher />
-          <SwitchThemeSwitcher />
+          {/* Smallest screens, or a 400% zoom: moved into the menu */}
+          <div className="max-[359px]:hidden">
+            <SwitchThemeSwitcher />
+          </div>
           {isAuthenticated && (
             <Avatar
               isLoggedIn={isAuthenticated}

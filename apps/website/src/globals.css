@@ -78,11 +78,30 @@
   animation-timing-function: linear;
 }
 
+/* A moving link is hard to aim at, with a pointer or with the keyboard. */
+:is(.horizontal-loop-1, .horizontal-loop-2, .horizontal-loop-4):is(
+  :hover,
+  :focus-within
+) {
+  animation-play-state: paused;
+}
+
 .animate-float {
   animation-name: float;
   animation-duration: 3s;
   animation-iteration-count: infinite;
   animation-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .horizontal-loop-1,
+  .horizontal-loop-2,
+  .horizontal-loop-4,
+  .animate-float,
+  .animate-pulse,
+  .animate-in {
+    animation: none;
+  }
 }
 
 /**
