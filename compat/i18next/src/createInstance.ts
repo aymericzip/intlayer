@@ -3,10 +3,7 @@ import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { getIntlayer } from '@intlayer/core/interpreter';
 import { getHTMLTextDir } from '@intlayer/core/localization';
-import {
-  navigatePath,
-  resolveMessageNodeToString,
-} from '@intlayer/core/messageFormat';
+import { navigatePath } from '@intlayer/core/messageFormat';
 import type {
   DictionaryKeys,
   LocalesValues,
@@ -17,16 +14,13 @@ import type {
   InitOptions,
   TOptions,
 } from 'i18next';
-import { type SelectorOptions, toTranslationKey } from './keyFromSelector';
-import { type ConcreteLogger, createLogger } from './logger';
 import {
-  getInterpolationValues,
-  getMissingKey,
-  type MissingKeyOptions,
-  type ResolveTranslationParams,
-  resolveTranslation,
-  toNamespaceList,
-} from './resolveTranslation';
+  createTranslate,
+  hasTranslation,
+  type TranslateContext,
+} from './createTranslate';
+import { type ConcreteLogger, createLogger } from './logger';
+import { toNamespaceList } from './resolveTranslation';
 import type { TypedGetFixedT } from './typedTranslation';
 
 type EventHandler = (...args: unknown[]) => void;
@@ -108,73 +102,16 @@ export const createInstance: typeof _createInstance = (
     return DEFAULT_NAMESPACE;
   };
 
-  /** Whether interpolated values are HTML-escaped (i18next default: on). */
-  const getEscapeValue = (): boolean =>
-    currentOptions.interpolation?.escapeValue ?? true;
-
-  /** Options a selector key is read with: the instance's, then the call's. */
-  const getSelectorOptions = (options?: unknown): SelectorOptions => ({
-    ...(currentOptions as SelectorOptions),
-    ...(options as SelectorOptions | undefined),
-  });
-
   /**
-   * `resolveTranslation` params for one lookup, with the instance settings
-   * read as written so no option list is copied on the `t()` hot path.
+   * What `t()` translates with. As in i18next, values are HTML-escaped unless
+   * `interpolation.escapeValue` is `false`.
    */
-  const getResolveParams = (
-    language: string,
-    namespace: string | readonly string[],
-    key: string,
-    options?: TOptions
-  ): ResolveTranslationParams => ({
-    locale: language as LocalesValues,
-    namespace,
-    key,
-    options,
-    keySeparator: (currentOptions.keySeparator as string | false) ?? '.',
-    nsSeparator: (currentOptions.nsSeparator as string | false) ?? ':',
-    fallbackNamespaces: currentOptions.fallbackNS,
-    escapeValue: getEscapeValue(),
+  const getContext = (): TranslateContext => ({
+    locale: currentLanguage as LocalesValues,
+    namespace: getDefaultNamespaces(),
+    instanceOptions: currentOptions,
+    escapeValue: currentOptions.interpolation?.escapeValue ?? true,
   });
-
-  /**
-   * Resolves a key through the full i18next pipeline (namespace prefix,
-   * `ns` option, plural/context suffixes, `$t()` nesting, interpolation).
-   * Falls back to the interpolated `defaultValue`, then to the key itself.
-   */
-  const resolveKey = (
-    lang: string,
-    ns: string | readonly string[],
-    key: string,
-    opts?: TOptions | string
-  ): string => {
-    const options =
-      typeof opts === 'string' ? { defaultValue: opts } : (opts as TOptions);
-
-    const resolved = resolveTranslation(
-      getResolveParams(lang, ns, key, options)
-    );
-
-    if (resolved !== undefined) return resolved as string;
-
-    const defaultValue = (options as Record<string, unknown> | undefined)
-      ?.defaultValue;
-    if (typeof defaultValue === 'string') {
-      // A runtime default gets `{{name}}` / `{{price, number}}` interpolation only;
-      // dialect constructs (`$t()`, plural blocks) belong in dictionaries, where
-      // the build converts them — parsing them here would ship the parser.
-      return resolveMessageNodeToString(
-        defaultValue,
-        getInterpolationValues(options, getEscapeValue()),
-        lang as LocalesValues,
-        undefined,
-        'double-brace'
-      );
-    }
-
-    return getMissingKey(key, currentOptions as MissingKeyOptions);
-  };
 
   const instance = {
     get language() {
@@ -224,63 +161,13 @@ export const createInstance: typeof _createInstance = (
       logger.init(loggerModule, { debug: currentOptions.debug });
       initialized = true;
       emit('initialized', opts);
-      const t = instance.t.bind(instance);
+      const { t } = instance;
       const callback = typeof optionsOrCb === 'function' ? optionsOrCb : cb;
       (callback as ((err: unknown, t: unknown) => void) | undefined)?.(null, t);
       return t as unknown as Promise<I18nInterface['t']>;
     },
 
-    t(
-      key: unknown,
-      optionsOrDefaultValue?: unknown,
-      extraOpts?: unknown
-    ): unknown {
-      const options =
-        typeof optionsOrDefaultValue === 'string'
-          ? {
-              defaultValue: optionsOrDefaultValue,
-              ...((extraOpts ?? {}) as Record<string, unknown>),
-            }
-          : (optionsOrDefaultValue as TOptions | undefined);
-      const selectorOptions = getSelectorOptions(options);
-      const keys: string[] = (Array.isArray(key) ? key : [key]).map(
-        (candidate: unknown) => toTranslationKey(candidate, selectorOptions)
-      );
-      for (const candidateKey of keys) {
-        const result = resolveTranslation(
-          getResolveParams(
-            currentLanguage,
-            getDefaultNamespaces(),
-            candidateKey,
-            options
-          )
-        );
-        if (result !== undefined) return result;
-      }
-
-      const defaultValue = (options as Record<string, unknown> | undefined)
-        ?.defaultValue;
-      if (typeof defaultValue === 'string') {
-        // A runtime default gets `{{name}}` / `{{price, number}}` interpolation only;
-        // dialect constructs (`$t()`, plural blocks) belong in dictionaries, where
-        // the build converts them — parsing them here would ship the parser.
-        return resolveMessageNodeToString(
-          defaultValue,
-          getInterpolationValues(options, getEscapeValue()),
-          currentLanguage as LocalesValues,
-          undefined,
-          'double-brace'
-        );
-      }
-
-      return (
-        defaultValue ??
-        getMissingKey(
-          keys[keys.length - 1] ?? '',
-          currentOptions as MissingKeyOptions
-        )
-      );
-    },
+    t: createTranslate(getContext),
 
     async changeLanguage(language?: string, cb?: unknown) {
       const prev = currentLanguage;
@@ -291,7 +178,7 @@ export const createInstance: typeof _createInstance = (
       }
 
       emit('languageChanged', currentLanguage, prev);
-      const t = instance.t.bind(instance);
+      const { t } = instance;
 
       (cb as ((err: unknown, t: unknown) => void) | undefined)?.(null, t);
 
@@ -329,18 +216,8 @@ export const createInstance: typeof _createInstance = (
       resolvedLanguage = language;
     },
 
-    exists(key: unknown, options?: unknown): boolean {
-      return (
-        resolveTranslation(
-          getResolveParams(
-            currentLanguage,
-            getDefaultNamespaces(),
-            toTranslationKey(key, getSelectorOptions(options)),
-            options as TOptions
-          )
-        ) !== undefined
-      );
-    },
+    exists: (key: unknown, options?: TOptions): boolean =>
+      hasTranslation(getContext(), key, options),
 
     /**
      * Returns a `t()` function bound to a fixed locale and namespace.
@@ -361,30 +238,22 @@ export const createInstance: typeof _createInstance = (
       ns?: string | readonly string[] | null,
       keyPrefix?: unknown
     ) => {
-      const fixedLng = Array.isArray(language)
-        ? ((language[0] as string) ?? currentLanguage)
-        : ((language as string) ?? currentLanguage);
+      const fixedLanguage = Array.isArray(language) ? language[0] : language;
 
-      return (key: unknown, opts?: TOptions): string => {
-        // Selectors (`$ => $.a.b`) are read with the fixed namespaces.
-        const selectorOptions = getSelectorOptions({
-          ...opts,
-          ns: opts?.ns ?? ns ?? undefined,
-        });
-        const prefix =
-          keyPrefix === undefined || keyPrefix === null || keyPrefix === ''
-            ? undefined
-            : toTranslationKey(keyPrefix, selectorOptions);
-        const resolvedKey = toTranslationKey(key, selectorOptions);
-        const fullKey = prefix ? `${prefix}.${resolvedKey}` : resolvedKey;
-        return resolveKey(
-          fixedLng,
-          ns ?? getDefaultNamespaces(),
-          fullKey,
-          opts
-        );
-      };
-    }) as TypedGetFixedT,
+      // Without a language, `t()` follows `changeLanguage()`
+      const translate = createTranslate(() => {
+        const context = getContext();
+
+        return {
+          ...context,
+          locale: (fixedLanguage ?? context.locale) as LocalesValues,
+          namespace: ns ?? context.namespace,
+          keyPrefix,
+        };
+      });
+
+      return Object.assign(translate, { lng: fixedLanguage, ns, keyPrefix });
+    }) as unknown as TypedGetFixedT,
 
     use(module: unknown) {
       if ((module as { type?: string } | undefined)?.type === 'logger') {
@@ -444,17 +313,8 @@ export const createInstance: typeof _createInstance = (
       currentOptions.defaultNS = ns;
     },
 
-    hasLoadedNamespace(ns: string | readonly string[]): boolean {
-      try {
-        getIntlayer(
-          (Array.isArray(ns) ? ns[0] : ns) as DictionaryKeys,
-          currentLanguage as LocalesValues
-        );
-        return true;
-      } catch {
-        return false;
-      }
-    },
+    /** Dictionaries are compiled: there is no namespace to wait for. */
+    hasLoadedNamespace: (_ns: string | readonly string[]): boolean => true,
 
     async loadNamespaces(_ns: unknown) {},
     async loadLanguages(_lngs: unknown) {},

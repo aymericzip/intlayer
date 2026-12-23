@@ -16,6 +16,11 @@ import type {
 import { createInstance } from './createInstance';
 import type { TypedGetFixedT } from './typedTranslation';
 
+export {
+  createTranslate,
+  hasTranslation,
+  type TranslateContext,
+} from './createTranslate';
 export { getDictionary } from './getDictionary';
 export { getDictionaryDynamic } from './getDictionaryDynamic';
 export {

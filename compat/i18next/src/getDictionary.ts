@@ -5,8 +5,7 @@ import type {
   DictionaryKeys,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
-import type { TOptions } from 'i18next';
-import { getMissingKey, resolveTranslation } from './resolveTranslation';
+import { createTranslate } from './createTranslate';
 import type { ScopedTFunction, TypedTFunction } from './typedTranslation';
 
 /**
@@ -51,14 +50,10 @@ export const getDictionary = (<T extends Dictionary>(
     internationalization?.defaultLocale) as LocalesValues;
   const dictionaryContent = getDictionaryCore(dictionary, targetLocale);
 
-  return (key: string, options?: TOptions): unknown => {
-    const resolved = resolveTranslation({
-      locale: targetLocale,
-      namespace: dictionary.key,
-      key: keyPrefix ? `${keyPrefix}.${key}` : key,
-      options,
-      dictionaryContent,
-    });
-    return resolved !== undefined ? resolved : getMissingKey(key);
-  };
-}) as GetDictionary;
+  return createTranslate(() => ({
+    locale: targetLocale,
+    namespace: dictionary.key,
+    keyPrefix,
+    dictionaryContent,
+  }));
+}) as unknown as GetDictionary;

@@ -1,13 +1,9 @@
 import { getHTMLTextDir } from '@intlayer/core/localization';
-import { resolveMessageNodeToString } from '@intlayer/core/messageFormat';
 import {
-  getInterpolationValues,
-  getMissingKey,
-  type MissingKeyOptions,
-  resolveTranslation,
-  type SelectorOptions,
+  createTranslate,
+  hasTranslation,
+  type TranslateContext,
   type TypedTFunction,
-  toTranslationKey,
 } from '@intlayer/i18next';
 import type {
   DictionaryKeys,
@@ -62,8 +58,9 @@ export type I18nFacade = {
   t: TranslateFunction;
   getFixedT: (
     language?: string | null,
-    fixedNamespace?: string | null
-  ) => (key: string, fixedOptions?: TOptions) => string;
+    fixedNamespace?: string | null,
+    fixedKeyPrefix?: unknown
+  ) => TranslateFunction;
 };
 
 export type CreateTranslationApiParams = {
@@ -75,8 +72,7 @@ export type CreateTranslationApiParams = {
   availableLocales: LocalesValues[];
   /** Default namespace (dictionary key) for `t()` lookups. */
   namespace: string;
-  /** Optional prefix prepended to every `t()` key. */
-  /** Key prefix, or a selector designating it (`$ => $.hero`). */
+  /** Key prefix of every `t()` key, or a selector designating it (`$ => $.hero`). */
   keyPrefix?: unknown;
   /**
    * Pre-resolved dictionary content for `namespace` — supplied by the
@@ -110,66 +106,18 @@ export const createTranslationApi = ({
   translate: TranslateFunction;
   i18n: I18nFacade;
 } => {
-  const instanceOptions = getI18n()?.options;
-  const fallbackNamespaces = instanceOptions?.fallbackNS;
+  /** Read at each call: the instance may get its options after the render. */
+  const getContext = (): TranslateContext => ({
+    locale,
+    namespace,
+    instanceOptions: getI18n()?.options,
+    dictionaryContent,
+  });
 
-  /** A key as written, or the key a selector (`$ => $.a.b`) designates. */
-  const toKey = (key: unknown, options?: TOptions): string =>
-    toTranslationKey(key, {
-      ...(instanceOptions as SelectorOptions | undefined),
-      ns: namespace,
-      ...(options as SelectorOptions | undefined),
-    });
-  const toMissingKey = (key: string): string =>
-    getMissingKey(key, instanceOptions as MissingKeyOptions | undefined);
-  const resolvedKeyPrefix =
-    keyPrefix === undefined || keyPrefix === '' ? undefined : toKey(keyPrefix);
-
-  const resolveSingleKey = (
-    key: string,
-    translateOptions?: TOptions
-  ): unknown =>
-    resolveTranslation({
-      locale,
-      namespace,
-      key: resolvedKeyPrefix ? `${resolvedKeyPrefix}.${key}` : key,
-      options: translateOptions,
-      fallbackNamespaces,
-      dictionaryContent,
-    });
-
-  const translate: TranslateFunction = (
-    key,
-    optionsOrDefaultValue,
-    extraOptions
-  ) => {
-    const translateOptions: TOptions =
-      typeof optionsOrDefaultValue === 'string'
-        ? { defaultValue: optionsOrDefaultValue, ...extraOptions }
-        : (optionsOrDefaultValue ?? {});
-
-    const keys = (Array.isArray(key) ? key : [key]).map((candidate: unknown) =>
-      toKey(candidate, translateOptions)
-    );
-
-    for (const candidateKey of keys) {
-      const resolved = resolveSingleKey(candidateKey, translateOptions);
-      if (resolved !== undefined) return resolved as string;
-    }
-
-    const defaultValue = translateOptions.defaultValue;
-    if (typeof defaultValue === 'string') {
-      return resolveMessageNodeToString(
-        defaultValue,
-        getInterpolationValues(translateOptions),
-        locale,
-        undefined,
-        'double-brace'
-      );
-    }
-
-    return toMissingKey(keys[keys.length - 1] as string);
-  };
+  const translate = createTranslate(() => ({
+    ...getContext(),
+    keyPrefix,
+  })) as TranslateFunction;
 
   const i18n: I18nFacade = {
     language: locale as string,
@@ -190,35 +138,23 @@ export const createTranslationApi = ({
       return direction === 'rtl' ? 'rtl' : 'ltr';
     },
     exists: (key: string, existsOptions?: TOptions): boolean =>
-      resolveTranslation({
-        locale,
-        namespace,
-        key: toKey(key, existsOptions),
-        options: existsOptions,
-        fallbackNamespaces,
-        dictionaryContent,
-      }) !== undefined,
+      hasTranslation(getContext(), key, existsOptions),
     t: translate,
-    getFixedT:
-      (language?: string | null, fixedNamespace?: string | null) =>
-      (key: string, fixedOptions?: TOptions): string => {
-        const resolvedKey = toKey(key, fixedOptions);
-        const resolved = resolveTranslation({
+    getFixedT: (language, fixedNamespace, fixedKeyPrefix) =>
+      createTranslate(() => {
+        const context = getContext();
+        const isSameContent =
+          (language ?? locale) === locale &&
+          (fixedNamespace ?? namespace) === namespace;
+
+        return {
+          ...context,
           locale: (language ?? locale) as LocalesValues,
           namespace: fixedNamespace ?? namespace,
-          key: resolvedKey,
-          options: fixedOptions,
-          fallbackNamespaces,
-          dictionaryContent:
-            (language ?? locale) === locale &&
-            (fixedNamespace ?? namespace) === namespace
-              ? dictionaryContent
-              : undefined,
-        });
-        return resolved !== undefined
-          ? (resolved as string)
-          : toMissingKey(resolvedKey);
-      },
+          keyPrefix: fixedKeyPrefix,
+          dictionaryContent: isSameContent ? dictionaryContent : undefined,
+        };
+      }) as TranslateFunction,
   };
 
   return { translate, i18n };

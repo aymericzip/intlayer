@@ -93,6 +93,19 @@ export type TranslationKey<N extends DictionaryKeys> =
 export type ContentAtPath<N extends DictionaryKeys, P> = GetNestingResult<N, P>;
 
 /**
+ * A content subtree as `returnObjects: true` returns it: a message with
+ * values, plural or gender forms (a function in Intlayer content) is already
+ * resolved to its string.
+ */
+export type TranslatedSubtree<Content> = Content extends (
+  ...args: never[]
+) => unknown
+  ? string
+  : Content extends string | number | boolean | null | undefined
+    ? Content
+    : { [Name in keyof Content]: TranslatedSubtree<Content[Name]> };
+
+/**
  * The value returned by `t()` for key `P` of dictionary `N`: string literals
  * declared in the dictionary keep their literal type (matching the strength of
  * `useIntlayer`), every other node, and a plural base key, resolves to
@@ -122,14 +135,16 @@ export type ScopedDotPaths<N extends DictionaryKeys, Prefix extends string> =
  * Keys are validated against the dictionary's dot-paths, plus the declared
  * fallback dictionaries' ones ({@link FallbackNamespaceKeys}); the return type
  * is resolved from the content at that path. With `returnObjects: true` the
- * raw content subtree is returned instead of a string.
+ * translated subtree is returned instead of a string.
  */
 export type TypedTFunction<N extends DictionaryKeys> = {
-  /** Returns the raw content subtree at `key` (i18next `returnObjects`). */
+  /** Returns the translated subtree at `key` (i18next `returnObjects`). */
   <P extends TranslationKey<N>>(
     key: P | P[],
     options: TOptions & { returnObjects: true }
-  ): ContentAtPath<ResolvedNamespace<N, P> & DictionaryKeys, P>;
+  ): TranslatedSubtree<
+    ContentAtPath<ResolvedNamespace<N, P> & DictionaryKeys, P>
+  >;
   /** Translate a key, with optional default value and interpolation options. */
   <P extends TranslationKey<N>>(
     key: P | P[],
@@ -145,13 +160,15 @@ export type TypedTFunction<N extends DictionaryKeys> = {
  * absolute path in the dictionary serving it.
  */
 export type ScopedTFunction<N extends DictionaryKeys, Prefix extends string> = {
-  /** Returns the raw content subtree at `key` (i18next `returnObjects`). */
+  /** Returns the translated subtree at `key` (i18next `returnObjects`). */
   <P extends ScopedDotPaths<N, Prefix> | FallbackScopedDotPaths<Prefix>>(
     key: P | P[],
     options: TOptions & { returnObjects: true }
-  ): ContentAtPath<
-    ResolvedNamespace<N, `${Prefix}.${P}`> & DictionaryKeys,
-    `${Prefix}.${P}`
+  ): TranslatedSubtree<
+    ContentAtPath<
+      ResolvedNamespace<N, `${Prefix}.${P}`> & DictionaryKeys,
+      `${Prefix}.${P}`
+    >
   >;
   /** Translate a scoped key, with optional default value and options. */
   <P extends ScopedDotPaths<N, Prefix> | FallbackScopedDotPaths<Prefix>>(

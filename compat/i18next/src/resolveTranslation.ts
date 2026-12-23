@@ -1,3 +1,4 @@
+import { getCachedIntl } from '@intlayer/core/formatters';
 import { getIntlayer } from '@intlayer/core/interpreter';
 import {
   type MessageValues,
@@ -9,6 +10,7 @@ import type {
   DictionaryKeys,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
+import { isContentNode } from '@intlayer/types/nodeType';
 import type { TOptions } from 'i18next';
 
 /**
@@ -219,9 +221,10 @@ const findKeyCandidate = (
 
 /**
  * Builds the ordered list of key candidates following i18next's resolution
- * order: context + plural → context → plural → exact key.
+ * order: context + plural → context → plural → exact key → `other` form, which
+ * serves the plural categories a language file leaves out.
  */
-const buildKeyCandidates = (
+export const buildKeyCandidates = (
   path: string,
   locale: string,
   count: number | undefined,
@@ -233,7 +236,7 @@ const buildKeyCandidates = (
   const pluralCategory =
     count === undefined
       ? undefined
-      : new Intl.PluralRules(locale, {
+      : getCachedIntl('PluralRules', locale, {
           type: ordinal ? 'ordinal' : 'cardinal',
         }).select(count);
   // i18next reads `key_zero` for a count of 0 in every language, before the
@@ -262,7 +265,88 @@ const buildKeyCandidates = (
 
   candidates.push(path);
 
+  if (pluralCategory && pluralCategory !== 'other') {
+    const otherSuffix = ordinal ? '_ordinal_other' : '_other';
+
+    candidates.push(path + otherSuffix);
+    if (context) candidates.push(`${path}_${context}${otherSuffix}`);
+  }
+
   return candidates;
+};
+
+/**
+ * Whether a value is a list or a group of messages, which `t()` returns only
+ * with `returnObjects`: not a content node, nor a framework node standing for
+ * a string.
+ */
+const isMessageGroup = (value: unknown): value is object =>
+  Array.isArray(value) ||
+  (typeof value === 'object' &&
+    value !== null &&
+    !isContentNode(value) &&
+    !('$$typeof' in value) &&
+    typeof value.valueOf() === 'object');
+
+/** Resolves every message of a list or group, as `returnObjects` does. */
+const resolveMessageGroup = (
+  value: unknown,
+  resolveMessage: (message: unknown) => string
+): unknown => {
+  if (Array.isArray(value)) {
+    return value.map((item) => resolveMessageGroup(item, resolveMessage));
+  }
+
+  if (isMessageGroup(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([name, item]) => [
+        name,
+        resolveMessageGroup(item, resolveMessage),
+      ])
+    );
+  }
+
+  return typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    value === null
+    ? value
+    : resolveMessage(value);
+};
+
+/** Start of an i18next `$t(key)` nesting. */
+const NESTING_PREFIX = '$t(';
+
+/** `$t(key)`, or `$t(key, {"count": 1})` with options as JSON. */
+const NESTING_PATTERN = /\$t\(\s*([^),]+?)\s*(?:,\s*(\{[^}]*\})?[^)]*)?\)/g;
+
+/** Stands for the `$` of a `$t(` held by an interpolated value. */
+const SHIELDED_NESTING_PREFIX = '\uE002t(';
+
+/**
+ * Hides the `$t(` held by interpolated values: only the message nests keys,
+ * never a value.
+ */
+const shieldNesting = (values: MessageValues): MessageValues =>
+  Object.fromEntries(
+    Object.entries(values).map(([name, value]) => [
+      name,
+      typeof value === 'string'
+        ? value.replaceAll(NESTING_PREFIX, SHIELDED_NESTING_PREFIX)
+        : value,
+    ])
+  );
+
+/** Options written in `$t(key, {"count": 1})`; none when they are not JSON. */
+const parseNestingOptions = (source: string | undefined): TOptions => {
+  if (!source) return {};
+
+  try {
+    return JSON.parse(
+      source.includes('"') ? source : source.replaceAll("'", '"')
+    ) as TOptions;
+  } catch {
+    return {};
+  }
 };
 
 /** Whether an interpolation value is absent (`null` or `undefined`). */
@@ -508,51 +592,68 @@ export const resolveTranslation = ({
 
   if (resolvedNamespace === undefined) return undefined;
 
-  // `returnObjects: true` — return the raw subtree
-  if (
-    options?.returnObjects &&
-    typeof resolvedValue === 'object' &&
-    resolvedValue !== null
-  ) {
-    return resolvedValue;
-  }
-
   const values = getInterpolationValues(options, escapeValue);
 
   // Dictionary content was converted to intlayer nodes at build time, so no
   // i18next parser is needed here — which keeps it out of the app bundle.
-  let resolved = resolveMessageNodeToString(
-    resolvedValue,
-    values,
-    resolvedLocale,
-    undefined,
-    'double-brace'
-  );
-
-  // `$t(key)` nesting
-  if (depth < MAX_NESTING_DEPTH && resolved.includes('$t(')) {
-    resolved = resolved.replace(
-      /\$t\(\s*([^),]+?)\s*(?:,[^)]*)?\)/g,
-      (match, nestedKey: string) => {
-        const nestedValue = resolveTranslation({
-          locale,
-          namespace: resolvedNamespace,
-          key: nestedKey.trim(),
-          options,
-          keySeparator,
-          nsSeparator,
-          fallbackNamespaces,
-          escapeValue,
-          depth: depth + 1,
-          dictionaryContent:
-            resolvedNamespace === getNamespaceAt(namespace, 0)
-              ? dictionaryContent
-              : undefined,
-        });
-        return typeof nestedValue === 'string' ? nestedValue : match;
-      }
+  const interpolate = (
+    message: unknown,
+    messageValues: MessageValues = values
+  ): string =>
+    resolveMessageNodeToString(
+      message,
+      messageValues,
+      resolvedLocale,
+      undefined,
+      'double-brace'
     );
+
+  const resolveMessage = (message: unknown): string => {
+    const resolved = interpolate(message);
+
+    if (depth >= MAX_NESTING_DEPTH || !resolved.includes(NESTING_PREFIX)) {
+      return resolved;
+    }
+
+    const { defaultValue: _defaultValue, ...inheritedOptions } = (options ??
+      {}) as TOptions;
+
+    return interpolate(message, shieldNesting(values))
+      .replace(
+        NESTING_PATTERN,
+        (match, nestedKey: string, nestedOptions?: string) => {
+          const nestedValue = resolveTranslation({
+            locale,
+            namespace: resolvedNamespace,
+            key: nestedKey,
+            options: {
+              ...inheritedOptions,
+              ...parseNestingOptions(nestedOptions),
+            },
+            keySeparator,
+            nsSeparator,
+            fallbackNamespaces,
+            escapeValue,
+            depth: depth + 1,
+            dictionaryContent:
+              resolvedNamespace === getNamespaceAt(namespace, 0)
+                ? dictionaryContent
+                : undefined,
+          });
+          return typeof nestedValue === 'string' ? nestedValue : match;
+        }
+      )
+      .replaceAll(SHIELDED_NESTING_PREFIX, NESTING_PREFIX);
+  };
+
+  if (!isMessageGroup(resolvedValue)) return resolveMessage(resolvedValue);
+
+  if (options?.returnObjects) {
+    return resolveMessageGroup(resolvedValue, resolveMessage);
   }
 
-  return resolved;
+  // Like i18next, a list or a group is no translation unless it is asked for
+  return Array.isArray(resolvedValue) && typeof options?.joinArrays === 'string'
+    ? resolvedValue.map(resolveMessage).join(options.joinArrays)
+    : undefined;
 };

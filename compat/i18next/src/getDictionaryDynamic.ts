@@ -6,8 +6,7 @@ import type {
   LocalesValues,
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
-import type { TOptions } from 'i18next';
-import { resolveTranslation } from './resolveTranslation';
+import { createTranslate } from './createTranslate';
 import type { ScopedTFunction, TypedTFunction } from './typedTranslation';
 
 /**
@@ -59,14 +58,10 @@ export const getDictionaryDynamic = (async <
     ? getDictionaryCore(dictionary, targetLocale)
     : undefined;
 
-  return (lookupKey: string, options?: TOptions): unknown => {
-    const resolved = resolveTranslation({
-      locale: targetLocale,
-      namespace: key,
-      key: keyPrefix ? `${keyPrefix}.${lookupKey}` : lookupKey,
-      options,
-      dictionaryContent,
-    });
-    return resolved !== undefined ? resolved : lookupKey;
-  };
-}) as GetDictionaryDynamic;
+  return createTranslate(() => ({
+    locale: targetLocale,
+    namespace: key,
+    keyPrefix,
+    dictionaryContent,
+  }));
+}) as unknown as GetDictionaryDynamic;

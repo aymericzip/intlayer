@@ -75,6 +75,37 @@ describe('createTranslationApi fallbackNS', () => {
   });
 });
 
+describe('createTranslationApi instance settings', () => {
+  afterEach(() => {
+    setI18n(null as unknown as i18n);
+  });
+
+  it('reads the separators of the registered instance', () => {
+    registerInstanceOptions({ keySeparator: '/', nsSeparator: '|' });
+    const { translate } = createAppTranslationApi();
+
+    expect(translate('common|actions/save')).toBe('Save');
+  });
+
+  it('reads the options an instance receives after the render', () => {
+    const { translate } = createAppTranslationApi();
+    registerInstanceOptions({ fallbackNS: 'common' });
+
+    expect(translate('actions.save')).toBe('Save');
+  });
+
+  it('gives getFixedT() the defaults, key lists and prefix of t()', () => {
+    const { i18n: i18nFacade } = createAppTranslationApi();
+    const translate = i18nFacade.getFixedT(null, 'common', 'actions');
+
+    expect(translate('save')).toBe('Save');
+    expect(translate(['missing', 'save'])).toBe('Save');
+    expect(translate('missing')).toBe('actions.missing');
+    expect(translate('missing', 'Hi {{name}}', { name: 'Ada' })).toBe('Hi Ada');
+    expect(translate('missing', { defaultValue: 'Default' })).toBe('Default');
+  });
+});
+
 describe('createTranslationApi selectors', () => {
   type Translate = (key: unknown, options?: object) => string;
 
