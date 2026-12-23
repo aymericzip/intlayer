@@ -17,6 +17,7 @@ import {
   type TableDefinition,
   toCanonicalJson,
 } from '@intlayer/db/core';
+import { DatabaseAuthModel } from '@schemas/databaseAccess.schema';
 import { DatabaseMigrationModel } from '@schemas/databaseJob.schema';
 import { DatabaseTableModel } from '@schemas/databaseTable.schema';
 import {
@@ -41,6 +42,7 @@ import {
   listTableVersions,
   pushTables,
 } from '@services/database/databaseTable.service';
+import { scopeFilter } from '@services/database/scopeFilter';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import {
   type DatabaseRequestContext,
@@ -57,7 +59,11 @@ import {
 import { formatResponse } from '@utils/responseData';
 import type { FastifyReply } from 'fastify';
 import { Types } from 'mongoose';
-import type { DatabaseTableDocument } from '@/types/database.types';
+import type {
+  DatabaseAuthDocument,
+  DatabaseScope,
+  DatabaseTableDocument,
+} from '@/types/database.types';
 
 /**
  * Checks the confirmation of a destructive action (spec §10.2.4 #5): the name
@@ -77,8 +83,11 @@ const assertDestructiveConfirmation = (
   }
 };
 
-/** Pushed tables that change what the public token reads (spec §10.2.2). */
-const changesPublicRead = (
+/**
+ * Pushed tables that change what the public token reads or what an end user
+ * writes: `publicRead` and `owner` (spec §9.7, §10.2.2).
+ */
+const changesPublicAccess = (
   tables: TableDefinition[],
   existingTables: DatabaseTableDocument[]
 ): boolean => {
@@ -87,19 +96,30 @@ const changesPublicRead = (
   );
 
   return tables.some((table) => {
-    const existing = existingByName.get(table.name);
-    const previousPublicRead = existing?.options.publicRead ?? false;
+    const previousOptions = existingByName.get(table.name)?.options;
 
     return (
-      toCanonicalJson(previousPublicRead) !==
-      toCanonicalJson(table.options.publicRead)
+      toCanonicalJson(previousOptions?.publicRead ?? false) !==
+        toCanonicalJson(table.options.publicRead ?? false) ||
+      toCanonicalJson(previousOptions?.owner ?? null) !==
+        toCanonicalJson(table.options.owner ?? null)
     );
   });
 };
 
+/** Whether a push changes the trusted issuers of `database.auth` (spec §9.7). */
+const changesAuthIssuers = async (
+  scope: DatabaseScope,
+  issuers: DatabaseAuthDocument['jwt']
+): Promise<boolean> => {
+  const auth = await DatabaseAuthModel.findOne(scopeFilter(scope)).lean();
+
+  return toCanonicalJson(auth?.jwt ?? []) !== toCanonicalJson(issuers);
+};
+
 /**
  * Pushes the tables of the configuration (spec §5.1). `force` and any change
- * of `publicRead` need `databaseSchema:admin`.
+ * of `publicRead`, `owner` or `database.auth` need `databaseSchema:admin`.
  */
 export const pushSchemas = async (
   request: ContractRequest<DatabaseRoutes['pushSchemas']>,
@@ -114,7 +134,11 @@ export const pushSchemas = async (
 
     if (
       force ||
-      changesPublicRead(definitions, await listTableDocuments(context.scope))
+      changesPublicAccess(
+        definitions,
+        await listTableDocuments(context.scope)
+      ) ||
+      (await changesAuthIssuers(context.scope, request.body.auth?.jwt ?? []))
     ) {
       context.assertPermission('databaseSchema:admin');
     }
