@@ -240,17 +240,22 @@ export const getNestedRenameEntryAtPath = (
 
 export type { SerializedFieldRenameEntry, SerializedFieldRenameMap };
 
-/** Recursively converts a {@link NestedRenameMap} to its serialisable form. */
+/**
+ * Recursively converts a {@link NestedRenameMap} to its serialisable form.
+ * Leaves carry no `children`: SWC parses the tables again for every file.
+ */
 const serializeNestedRenameMap = (
   renameMap: NestedRenameMap
 ): SerializedFieldRenameMap => {
   const serialized: SerializedFieldRenameMap = {};
 
   for (const [fieldName, renameEntry] of renameMap) {
-    serialized[fieldName] = {
-      shortName: renameEntry.shortName,
-      children: serializeNestedRenameMap(renameEntry.children),
-    };
+    const { shortName, children } = renameEntry;
+
+    serialized[fieldName] =
+      children.size > 0
+        ? { shortName, children: serializeNestedRenameMap(children) }
+        : { shortName };
   }
 
   return serialized;

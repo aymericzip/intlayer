@@ -57,6 +57,7 @@ import { defu } from 'defu';
 import type { NextConfig } from 'next';
 import type { NextJsWebpackConfig } from 'next/dist/server/config-shared';
 import nextPackageJSON from 'next/package.json' with { type: 'json' };
+import { getDictionaryModeOverrides } from './getDictionaryModeOverrides';
 import {
   type FieldRenameMapByDictionaryKey,
   getIsPurgePipelineAvailable,
@@ -467,7 +468,6 @@ const getPruneConfig = ({
   const importMode = intlayerConfig.dictionary?.importMode;
   const {
     dictionariesDir,
-    unmergedDictionariesDir,
     dynamicDictionariesDir,
     fetchDictionariesDir,
     mainDir,
@@ -565,18 +565,6 @@ const getPruneConfig = ({
 
   const dictionariesEntryPath = join(mainDir, 'dictionaries.mjs');
 
-  const dynamicDictionariesEntryPath = join(
-    mainDir,
-    'dynamic_dictionaries.mjs'
-  );
-
-  const unmergedDictionariesEntryPath = join(
-    mainDir,
-    'unmerged_dictionaries.mjs'
-  );
-
-  const fetchDictionariesEntryPath = join(mainDir, 'fetch_dictionaries.mjs');
-
   const filesListPattern = buildComponentFilesList(intlayerConfig);
 
   const filesList = [
@@ -585,13 +573,6 @@ const getPruneConfig = ({
   ];
 
   const dictionaries = getDictionaries(intlayerConfig);
-
-  const dictionaryModeMap: Record<string, 'static' | 'dynamic' | 'fetch'> = {};
-
-  (Object.values(dictionaries) as Dictionary[]).forEach((dictionary) => {
-    dictionaryModeMap[dictionary.key] =
-      dictionary.importMode ?? importMode ?? IMPORT_MODE;
-  });
 
   // Dictionaries holding `nest()` references: their static import is re-pointed
   // at the companion module carrying the nest targets.
@@ -611,12 +592,8 @@ const getPruneConfig = ({
           {
             dictionariesDir,
             dictionariesEntryPath,
-            unmergedDictionariesEntryPath,
-            unmergedDictionariesDir,
             dynamicDictionariesDir,
-            dynamicDictionariesEntryPath,
             fetchDictionariesDir,
-            fetchDictionariesEntryPath,
             importMode,
             filesList,
             // Compat call sites the plugin cannot bind (`<Trans>`, `ns:` keys,
@@ -632,7 +609,10 @@ const getPruneConfig = ({
               ? readSwcRegistryDictionaryKeys(intlayerConfig)
               : undefined,
             nestingDictionaryKeys,
-            dictionaryModeMap,
+            dictionaryModeMap: getDictionaryModeOverrides(
+              Object.values(dictionaries) as Dictionary[],
+              importMode ?? IMPORT_MODE
+            ),
             // Compat adapters reach the Wasm plugin as descriptors serialised
             // to its wire format; with none injected the option is empty and
             // the plugin runs the base intlayer rewrite alone.

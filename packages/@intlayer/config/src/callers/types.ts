@@ -197,8 +197,8 @@ export type CallerDescriptor = {
 export type SerializedFieldRenameEntry = {
   /** Short alphabetic alias the field is renamed to (`'a'`, `'b'`, …). */
   shortName: string;
-  /** Rename table of the fields nested inside this one. */
-  children: SerializedFieldRenameMap;
+  /** Rename table of the fields nested inside this one, absent when empty. */
+  children?: SerializedFieldRenameMap;
 };
 
 /** Aliases of the fields of a dictionary, keyed by field name. */

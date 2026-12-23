@@ -913,11 +913,11 @@ describe('serializeFieldRenameMap', () => {
         section: {
           shortName: 'a',
           children: {
-            subtitle: { shortName: 'a', children: {} },
-            title: { shortName: 'b', children: {} },
+            subtitle: { shortName: 'a' },
+            title: { shortName: 'b' },
           },
         },
-        title: { shortName: 'b', children: {} },
+        title: { shortName: 'b' },
       },
     });
   });
