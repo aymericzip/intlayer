@@ -29,12 +29,16 @@ export const useEditor = (): (() => void) => {
 
   let unsubscribeLocale: (() => void) | null = null;
   let unsubscribeLocaleRequest: (() => void) | null = null;
+  // Set once the client started: a cancelled start must not stop the client of
+  // another caller
+  let stopClient: (() => void) | null = null;
   let stopped = false;
 
   import('@intlayer/editor')
-    .then(({ initEditorClient }) => {
+    .then(({ initEditorClient, stopEditorClient }) => {
       if (stopped) return;
       const manager: EditorStateManager = initEditorClient();
+      stopClient = stopEditorClient;
       const client = getIntlayerClient();
 
       manager.currentLocale.set(client.locale as Locale);
@@ -56,10 +60,7 @@ export const useEditor = (): (() => void) => {
     stopped = true;
     unsubscribeLocale?.();
     unsubscribeLocaleRequest?.();
-    import('@intlayer/editor')
-      .then(({ stopEditorClient }) => {
-        stopEditorClient();
-      })
-      .catch(() => {});
+    stopClient?.();
+    stopClient = null;
   };
 };

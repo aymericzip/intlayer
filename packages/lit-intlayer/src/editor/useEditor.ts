@@ -31,45 +31,48 @@ const syncEditorLocale = (manager: EditorStateManager): (() => void) => {
   };
 };
 
-/**
- * ReactiveController that initialises the Intlayer visual editor when enabled.
- * Syncs the current locale into the editor manager so it always reflects the
- * locale the app is displaying.
- *
- * @internal
- */
+/** Loads the editor module, then starts its client. Returns the cleanup. */
+const startEditor = (): (() => void) => {
+  let isStopped = false;
+  // Set once the client started: a cancelled start must not stop the client of
+  // another host
+  let stopClient: (() => void) | undefined;
+
+  import('@intlayer/editor')
+    .then(({ initEditorClient, stopEditorClient }) => {
+      if (isStopped) return;
+
+      const stopLocaleSync = syncEditorLocale(initEditorClient());
+
+      stopClient = () => {
+        stopLocaleSync();
+        stopEditorClient();
+      };
+    })
+    .catch(() => {});
+
+  return () => {
+    isStopped = true;
+    stopClient?.();
+    stopClient = undefined;
+  };
+};
+
+/** Runs the editor client while its host is connected. */
 class EditorController implements ReactiveController {
-  private readonly host: ReactiveControllerHost;
-  private _stopped = false;
-  private _unsubscribeLocale: (() => void) | null = null;
+  private stopEditor: (() => void) | undefined;
 
   constructor(host: ReactiveControllerHost) {
-    this.host = host;
     host.addController(this);
   }
 
   hostConnected(): void {
-    this._stopped = false;
-    if (process.env.INTLAYER_EDITOR_ENABLED === 'false' || !isEnabled) return;
-
-    import('@intlayer/editor')
-      .then(({ initEditorClient }) => {
-        if (this._stopped) return;
-        this._unsubscribeLocale = syncEditorLocale(initEditorClient());
-      })
-      .catch(() => {});
+    this.stopEditor ??= startEditor();
   }
 
   hostDisconnected(): void {
-    this._stopped = true;
-    this._unsubscribeLocale?.();
-    this._unsubscribeLocale = null;
-
-    import('@intlayer/editor')
-      .then(({ stopEditorClient }) => {
-        stopEditorClient();
-      })
-      .catch(() => {});
+    this.stopEditor?.();
+    this.stopEditor = undefined;
   }
 }
 
@@ -111,27 +114,7 @@ export function useEditor(host?: ReactiveControllerHost): void | (() => void) {
     return host ? undefined : () => {};
   }
 
-  if (!host) {
-    let stopped = false;
-    let unsubscribeLocale: (() => void) | null = null;
-
-    import('@intlayer/editor')
-      .then(({ initEditorClient }) => {
-        if (stopped) return;
-        unsubscribeLocale = syncEditorLocale(initEditorClient());
-      })
-      .catch(() => {});
-
-    return () => {
-      stopped = true;
-      unsubscribeLocale?.();
-      import('@intlayer/editor')
-        .then(({ stopEditorClient }) => {
-          stopEditorClient();
-        })
-        .catch(() => {});
-    };
-  }
+  if (!host) return startEditor();
 
   new EditorController(host);
 }

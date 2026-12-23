@@ -16,10 +16,18 @@ export const useEditor = () => {
   const { locale, setLocale } = useIntlayerContext();
   const [manager, setManager] = createSignal<EditorStateManager | null>(null);
 
+  // Set once the client started: a cancelled start must not stop the client of
+  // another provider
+  let stopClient: (() => void) | null = null;
+  let isStopped = false;
+
   onMounted(() => {
     import('@intlayer/editor')
-      .then(({ initEditorClient }) => {
+      .then(({ initEditorClient, stopEditorClient }) => {
+        if (isStopped) return;
+
         const managerInstance = initEditorClient();
+        stopClient = stopEditorClient;
 
         setManager(managerInstance);
       })
@@ -42,10 +50,7 @@ export const useEditor = () => {
   );
 
   onCleanup(() => {
-    import('@intlayer/editor')
-      .then(({ stopEditorClient }) => {
-        stopEditorClient();
-      })
-      .catch(() => {});
+    isStopped = true;
+    stopClient?.();
   });
 };

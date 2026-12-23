@@ -25,12 +25,16 @@ const startEditor = (
   const locale: Ref<Locale> | undefined = client?.locale;
   let stopLocaleWatch: (() => void) | null = null;
   let unsubscribeLocaleRequest: (() => void) | null = null;
+  // Set once the client started: a cancelled start must not stop the client of
+  // another app
+  let stopClient: (() => void) | null = null;
   let stopped = false;
 
   import('@intlayer/editor')
-    .then(({ initEditorClient }) => {
+    .then(({ initEditorClient, stopEditorClient }) => {
       if (stopped) return;
       const manager = initEditorClient();
+      stopClient = stopEditorClient;
 
       if (locale) {
         stopLocaleWatch = watchEffect(() => {
@@ -52,11 +56,7 @@ const startEditor = (
     stopped = true;
     stopLocaleWatch?.();
     unsubscribeLocaleRequest?.();
-    import('@intlayer/editor')
-      .then(({ stopEditorClient }) => {
-        stopEditorClient();
-      })
-      .catch(() => {});
+    stopClient?.();
   };
 };
 

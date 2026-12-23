@@ -44,12 +44,16 @@ export const useEditor = (client?: IntlayerProvider | null): void => {
 
   // Guard: prevents the async callback from acting after the view is destroyed.
   let stopped = false;
+  // Set once the client started: a cancelled start must not stop the client of
+  // another app
+  let stopClient: (() => void) | null = null;
 
   // Initialise the editor client
   import('@intlayer/editor')
-    .then(({ initEditorClient }) => {
+    .then(({ initEditorClient, stopEditorClient }) => {
       if (stopped) return;
       manager.set(initEditorClient());
+      stopClient = stopEditorClient;
     })
     .catch(() => {});
 
@@ -84,11 +88,7 @@ export const useEditor = (client?: IntlayerProvider | null): void => {
     effectRef.destroy();
     localeRequestEffectRef.destroy();
     manager.set(null);
-    import('@intlayer/editor')
-      .then(({ stopEditorClient }) => {
-        stopEditorClient();
-      })
-      .catch(() => {});
+    stopClient?.();
   });
 };
 

@@ -12,24 +12,33 @@ import { IntlayerClientContext } from '../client/IntlayerProvider';
 export const useEditor = () => {
   const { locale, setLocale } = useContext(IntlayerClientContext) ?? {};
   const managerRef = useRef<EditorStateManager | null>(null);
-  // Read through a ref: the subscription outlives the render that created it
+  // Read through refs: the subscription outlives the render that created it,
+  // and the locale can change while the module loads
   const setLocaleRef = useRef(setLocale);
   setLocaleRef.current = setLocale;
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
 
   useEffect(() => {
     if (process.env.INTLAYER_EDITOR_ENABLED === 'false' || !isEnabled) return;
 
     let unsubscribeLocaleRequest: (() => void) | null = null;
+    // Set once the client started: a cancelled start must not stop the client
+    // of another provider
+    let stopClient: (() => void) | null = null;
     let isStopped = false;
 
     import('@intlayer/editor')
-      .then(({ initEditorClient }) => {
+      .then(({ initEditorClient, stopEditorClient }) => {
         if (isStopped) return;
 
         const manager = initEditorClient();
+        stopClient = stopEditorClient;
         managerRef.current = manager;
 
-        if (locale) manager.currentLocale.set(locale as Locale);
+        if (localeRef.current) {
+          manager.currentLocale.set(localeRef.current as Locale);
+        }
 
         unsubscribeLocaleRequest = manager.onLocaleChangeRequested(
           (requestedLocale) => setLocaleRef.current?.(requestedLocale)
@@ -41,11 +50,7 @@ export const useEditor = () => {
       isStopped = true;
       unsubscribeLocaleRequest?.();
       managerRef.current = null;
-      import('@intlayer/editor')
-        .then(({ stopEditorClient }) => {
-          stopEditorClient();
-        })
-        .catch(() => {});
+      stopClient?.();
     };
   }, []);
 
