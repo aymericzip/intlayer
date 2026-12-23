@@ -9,14 +9,14 @@ import {
 export type PluginNodeType = (typeof PLUGIN_NODE_TYPES)[number];
 
 /**
- * Detect whether a plain object looks like a serialized React element.
- * React serializes JSX as: { key, props, _owner, _store }.
- * Preact serializes VNodes similarly with a `_store` field.
+ * Detect whether a plain object looks like a serialized React or Preact
+ * element: `{ key, props, … }`. The development-only `_store` / `_owner`
+ * fields are not required, a production build writes elements without them.
  */
 const isReactLikeElement = (obj: Record<string, unknown>): boolean =>
   typeof obj.props !== 'undefined' &&
   'key' in obj &&
-  typeof obj._store !== 'undefined';
+  typeof obj.nodeType === 'undefined';
 
 /**
  * Detect whether a plain object looks like a serialized Solid element.
@@ -43,7 +43,7 @@ const collectNodeTypes = (value: unknown, result: Set<string>): void => {
   if (typeof obj.nodeType === 'string') {
     result.add(obj.nodeType);
   } else if (isReactLikeElement(obj)) {
-    // Serialized React / Preact JSX element — both use { key, props, _store }
+    // Serialized React / Preact JSX element — both use { key, props }
     result.add(REACT_NODE);
     result.add(PREACT_NODE);
   } else if (isSolidLikeElement(obj)) {
