@@ -10,8 +10,28 @@ import {
 import { useTheme } from '#/providers/ThemeProvider';
 import { DashboardScrollContext } from './DashboardScrollContext';
 
-const CELL = 5;
-const GAP = 1;
+/** Distance between two squares, and space left between them, in pixels. */
+const CELL = 7;
+const GAP = 2;
+
+/** Share of its opacity that a square loses at the lowest of its shimmer. */
+const SHIMMER_DEPTH = 0.35;
+
+/** Shortest and longest shimmer cycles of a square, in ms. */
+const MIN_SHIMMER_DURATION = 3500;
+const MAX_SHIMMER_DURATION = 8000;
+
+/** Time between two frames, in ms: the shimmer is too slow to need more. */
+const FRAME_INTERVAL = 80;
+
+type DitherSquare = {
+  x: number;
+  y: number;
+  opacity: number;
+  /** Start of the shimmer in its cycle, in [0, 1). */
+  phase: number;
+  shimmerDuration: number;
+};
 
 /** Deterministic 2D hash in [0, 1), so the mosaic is stable across redraws. */
 const hash2d = (x: number, y: number, seed: number): number => {
@@ -39,6 +59,39 @@ const valueNoise = (x: number, y: number, seed: number): number => {
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 };
 
+/**
+ * Squares of the band: dense on the right, fading to the left. The top empties
+ * out faster than the bottom, anchoring the density at the bottom edge.
+ */
+const createDitherSquares = (width: number, height: number): DitherSquare[] => {
+  const columnCount = Math.ceil(width / CELL);
+  const rowCount = Math.ceil(height / CELL);
+
+  return Array.from({ length: columnCount * rowCount }, (_, index) => {
+    const column = index % columnCount;
+    const row = Math.floor(index / columnCount);
+    const xRatio = Math.min(1, ((column + 0.5) * CELL) / width);
+    const yRatio = Math.min(1, ((row + 0.5) * CELL) / height);
+
+    const base = 0.72 * xRatio ** 1.15;
+    const mask = yRatio ** (0.35 + 2.5 * (1 - xRatio));
+    const noise = valueNoise(column / 5, row / 2, 1337);
+    const grain = hash2d(column, row, 7331) < 0.86 ? 1 : 0.4;
+
+    return {
+      x: column * CELL,
+      y: row * CELL,
+      opacity: Math.min(1, base * mask * (0.55 + 0.9 * noise) * grain * 1.9),
+      phase: hash2d(column, row, 97),
+      shimmerDuration:
+        MIN_SHIMMER_DURATION +
+        (MAX_SHIMMER_DURATION - MIN_SHIMMER_DURATION) *
+          hash2d(column, row, 193),
+    };
+  }).filter(({ opacity }) => opacity >= 0.05);
+};
+
+/** Mosaic of small squares behind the title, shimmering slowly. */
 const DitherBand: FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { resolvedTheme } = useTheme();
@@ -47,57 +100,65 @@ const DitherBand: FC = () => {
     // Wait until the theme is resolved so `--border` is the right palette.
     if (!resolvedTheme) return;
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) return;
 
-    const draw = () => {
-      const dpr = window.devicePixelRatio || 1;
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      if (width <= 0 || height <= 0) return;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
+    let squares: DitherSquare[] = [];
+    let animationFrame = 0;
+    let previousTime = 0;
 
-      const computedStyle = getComputedStyle(canvas);
-      const borderColor =
-        computedStyle.getPropertyValue('--border').trim() ||
-        computedStyle.getPropertyValue('--neutral').trim();
-      if (!borderColor) return;
-      ctx.fillStyle = borderColor;
-      const cols = Math.ceil(width / CELL);
-      const rows = Math.ceil(height / CELL);
+    const draw = (time: number) => {
+      context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 
-      for (let gy = 0; gy < rows; gy++) {
-        for (let gx = 0; gx < cols; gx++) {
-          const nx = (gx * CELL + CELL / 2) / width;
-          const ny = (gy * CELL + CELL / 2) / height;
+      for (const { x, y, opacity, phase, shimmerDuration } of squares) {
+        const cycle = 2 * Math.PI * (time / shimmerDuration + phase);
+        const dimming = (SHIMMER_DEPTH * (1 + Math.sin(cycle))) / 2;
 
-          // Squares: dense on the right, fading to the left. The top
-          // empties out faster than the bottom, anchoring the density
-          // at the bottom edge.
-          const base = 0.72 * nx ** 1.15;
-          const mask = ny ** (0.35 + 2.5 * (1 - nx));
-          const noise = valueNoise(gx / 5, gy / 2, 1337);
-          const grain = hash2d(gx, gy, 7331);
-          const level =
-            base * mask * (0.55 + 0.9 * noise) * (grain < 0.86 ? 1 : 0.4);
-          const alpha = Math.min(1, level * 1.9);
-          if (alpha < 0.05) continue;
-
-          ctx.globalAlpha = alpha;
-          ctx.fillRect(gx * CELL, gy * CELL, CELL - GAP, CELL - GAP);
-        }
+        context.globalAlpha = opacity * (1 - dimming);
+        context.fillRect(x, y, CELL - GAP, CELL - GAP);
       }
-      ctx.globalAlpha = 1;
     };
 
-    draw();
-    const observer = new ResizeObserver(draw);
-    observer.observe(canvas);
-    return () => observer.disconnect();
+    const resize = () => {
+      const { clientWidth, clientHeight } = canvas;
+      if (clientWidth <= 0 || clientHeight <= 0) return;
+
+      const pixelRatio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(clientWidth * pixelRatio);
+      canvas.height = Math.round(clientHeight * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+      // Resizing resets the context, its color included.
+      const computedStyle = getComputedStyle(canvas);
+      context.fillStyle =
+        computedStyle.getPropertyValue('--border').trim() ||
+        computedStyle.getPropertyValue('--neutral').trim();
+
+      squares = createDitherSquares(clientWidth, clientHeight);
+      draw(previousTime);
+    };
+
+    const animate = (time: number) => {
+      animationFrame = requestAnimationFrame(animate);
+      if (time - previousTime < FRAME_INTERVAL) return;
+
+      previousTime = time;
+      draw(time);
+    };
+
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+
+    const hasReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (!hasReducedMotion) animationFrame = requestAnimationFrame(animate);
+
+    return () => {
+      cancelAnimationFrame(animationFrame);
+      resizeObserver.disconnect();
+    };
   }, [resolvedTheme]);
 
   return (
