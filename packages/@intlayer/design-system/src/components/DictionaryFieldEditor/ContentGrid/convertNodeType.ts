@@ -39,6 +39,9 @@ const PRIMITIVE_TYPES: NodeType[] = [
   NodeTypes.BOOLEAN,
 ];
 
+/** Values a wrapper (`md()`, `html()`, `insert()`) cannot hold. */
+const UNWRAPPABLE_TYPES: NodeType[] = [NodeTypes.OBJECT, NodeTypes.ARRAY];
+
 const castPrimitive = (
   value: ContentNode,
   targetType: NodeType
@@ -102,14 +105,28 @@ export const convertNodeType = (
     };
   }
 
-  if (
-    WRAPPER_TYPES.includes(targetType) &&
-    !WRAPPER_TYPES.includes(currentType)
-  ) {
+  if (WRAPPER_TYPES.includes(targetType)) {
+    // One wrapper replaces another: only the inner value moves
+    const wrappedNode = WRAPPER_TYPES.includes(currentType)
+      ? getTypedContent(node)
+      : node;
+    const wrappedType = getNodeType(wrappedNode);
+
+    // A wrapper holds a string or a node: structures cannot be carried over
+    if (UNWRAPPABLE_TYPES.includes(wrappedType)) {
+      return { node: getDefaultNode(targetType, locales), isLossless: false };
+    }
+
     // Default node of the wrapper, holding the current value with the
     // computed attributes it starts with (`$fields`, `$tags`)
     return {
-      node: getDefaultNode(targetType, locales, node),
+      node: getDefaultNode(
+        targetType,
+        locales,
+        PRIMITIVE_TYPES.includes(wrappedType)
+          ? String(wrappedNode)
+          : wrappedNode
+      ),
       isLossless: true,
     };
   }
@@ -166,4 +183,43 @@ export const convertNodeType = (
   }
 
   return { node: getDefaultNode(targetType, locales), isLossless: false };
+};
+
+/**
+ * Applies a conversion to every branch of a node (each locale, each plural
+ * form, each array item…), so changing the type of its children keeps the
+ * value of each one.
+ */
+export const convertNodeBranches = (
+  node: ContentNode,
+  convertBranch: (branch: ContentNode) => ContentNode,
+  locales: string[]
+): ContentNode => {
+  if (Array.isArray(node)) {
+    const items = node as ContentNode[];
+
+    return (items.length > 0
+      ? items.map(convertBranch)
+      : [convertBranch(undefined)]) as unknown as ContentNode;
+  }
+
+  const nodeType = NodeTypes.getContentNodeType(node);
+
+  if (nodeType === undefined) return convertBranch(node);
+
+  const branches = Object.entries(
+    (getTypedContent(node) ?? {}) as Record<string, ContentNode>
+  );
+
+  if (branches.length === 0) {
+    return getDefaultNode(nodeType, locales, convertBranch(undefined));
+  }
+
+  return NodeTypes.setNodeContent(
+    node as object,
+    nodeType,
+    Object.fromEntries(
+      branches.map(([key, branch]) => [key, convertBranch(branch)])
+    )
+  ) as ContentNode;
 };

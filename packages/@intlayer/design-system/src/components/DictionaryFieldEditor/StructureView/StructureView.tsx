@@ -14,104 +14,98 @@ import {
 } from '@hooks/useDragReorder';
 import { camelCaseToSentence } from '@intlayer/config/client';
 import {
-  getDefaultNode,
   getNodeChildren,
   getNodeType,
 } from '@intlayer/core/dictionaryManipulator';
 import { isSameKeyPath } from '@intlayer/core/utils';
 import type { LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
+import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { cn } from '@utils/cn';
 import type { ContentNode } from 'intlayer';
 import { GripVertical, Plus, Trash } from 'lucide-react';
-import type { FC } from 'react';
+import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { getAvailableKey } from '../ContentEditorView/object';
+import {
+  convertNodeBranches,
+  convertNodeType,
+} from '../ContentGrid/convertNodeType';
 import { NodeTypeSelector } from '../NodeTypeSelector';
 import { reorderChildNodes } from '../reorderChildNodes';
+
+/** Rebuilds a node, e.g. with another type. */
+type NodeConverter = (node: ContentNode) => ContentNode;
 
 type NodeTypeViewProps = {
   dictionaryLocalId: LocalDictionaryId;
   keyPath: KeyPath[];
   section: ContentNode;
-  onNodeTypeChange: (content?: ContentNode) => void;
+  /** Receives the conversion to apply to the node, not its result. */
+  onConvertNode: (convertNode: NodeConverter) => void;
 };
+
+/** Node types whose children are shown by their first branch. */
+const BRANCHED_NODE_TYPES: NodeType[] = [
+  NodeTypes.TRANSLATION,
+  NodeTypes.CONDITION,
+  NodeTypes.GENDER,
+  NodeTypes.SELECT,
+  NodeTypes.ENUMERATION,
+  NodeTypes.PLURAL,
+  NodeTypes.ARRAY,
+];
 
 const NodeTypeView: FC<NodeTypeViewProps> = ({
   section,
   dictionaryLocalId,
   keyPath,
-  onNodeTypeChange: onNodeTypeChangeProp,
+  onConvertNode,
 }) => {
-  const locales = useConfiguration()?.internationalization?.locales ?? [];
+  const internationalization = useConfiguration()?.internationalization;
+  const locales = (internationalization?.locales ?? []).map(String);
+  const sourceLocale = String(
+    internationalization?.defaultLocale ?? locales[0] ?? 'en'
+  );
   const nodeType = getNodeType(section);
-  const children = getNodeChildren(section);
 
-  const onNodeTypeChange = (content?: ContentNode) => {
-    const transformedContent = getDefaultNode(
-      nodeType,
-      locales,
-      content
-    ) as ContentNode;
+  const typeSelector = (
+    <NodeTypeSelector
+      section={section}
+      onValueChange={(nextNodeType) =>
+        onConvertNode(
+          (node) =>
+            convertNodeType(node, nextNodeType, { locales, sourceLocale }).node
+        )
+      }
+    />
+  );
 
-    onNodeTypeChangeProp(transformedContent);
-  };
-
-  if (
-    nodeType === NodeTypes.TRANSLATION ||
-    nodeType === NodeTypes.CONDITION ||
-    nodeType === NodeTypes.GENDER ||
-    nodeType === NodeTypes.SELECT ||
-    nodeType === NodeTypes.ENUMERATION ||
-    nodeType === NodeTypes.PLURAL
-  ) {
-    const firstKey = Object.keys(
-      NodeTypes.getNodeContent(section as object, nodeType) as object
-    )[0];
-    const childrenKeyPath = [
-      ...keyPath,
-      { type: nodeType, key: firstKey },
-    ] as KeyPath[];
+  if (BRANCHED_NODE_TYPES.includes(nodeType)) {
+    const firstKey = Array.isArray(section)
+      ? 0
+      : Object.keys(
+          NodeTypes.getNodeContent(
+            section as object,
+            nodeType as NodeTypes.ContentNodeType
+          ) as object
+        )[0];
 
     return (
       <div className="flex w-full flex-col gap-1">
-        <NodeTypeSelector
-          section={section}
-          onValueChange={(nodeType) =>
-            onNodeTypeChangeProp(
-              getDefaultNode(nodeType, locales) as ContentNode
-            )
-          }
-        />
+        {typeSelector}
 
         <NodeTypeView
-          section={children}
-          keyPath={childrenKeyPath}
+          section={getNodeChildren(section)}
+          keyPath={[...keyPath, { type: nodeType, key: firstKey } as KeyPath]}
           dictionaryLocalId={dictionaryLocalId}
-          onNodeTypeChange={onNodeTypeChange}
-        />
-      </div>
-    );
-  }
-
-  if (nodeType === NodeTypes.ARRAY) {
-    const childrenKeyPath = [...keyPath, { type: nodeType, key: 0 } as KeyPath];
-    return (
-      <div className="flex w-full flex-col gap-1">
-        <NodeTypeSelector
-          section={section}
-          onValueChange={(nodeType) =>
-            onNodeTypeChangeProp(
-              getDefaultNode(nodeType, locales) as ContentNode
+          // The first branch stands for all of them: each one is converted
+          onConvertNode={(convertBranch) =>
+            onConvertNode((node) =>
+              convertNodeBranches(node, convertBranch, locales)
             )
           }
-        />
-
-        <NodeTypeView
-          section={children}
-          keyPath={childrenKeyPath}
-          dictionaryLocalId={dictionaryLocalId}
-          onNodeTypeChange={onNodeTypeChange}
         />
       </div>
     );
@@ -120,14 +114,7 @@ const NodeTypeView: FC<NodeTypeViewProps> = ({
   if (nodeType === NodeTypes.OBJECT) {
     return (
       <>
-        <NodeTypeSelector
-          section={section}
-          onValueChange={(nodeType) =>
-            onNodeTypeChangeProp(
-              getDefaultNode(nodeType, locales) as ContentNode
-            )
-          }
-        />
+        {typeSelector}
         <div className="ms-10 mt-6">
           <StructureView
             keyPath={keyPath}
@@ -139,18 +126,13 @@ const NodeTypeView: FC<NodeTypeViewProps> = ({
     );
   }
 
-  return (
-    <NodeTypeSelector
-      section={section}
-      onValueChange={(nodeType) =>
-        onNodeTypeChangeProp(getDefaultNode(nodeType, locales) as ContentNode)
-      }
-    />
-  );
+  return typeSelector;
 };
 
 type NodeWrapperProps = {
   sectionKey?: string;
+  /** Keys of the parent object, which a renamed key must not overwrite. */
+  siblingKeys?: string[];
   dictionaryLocalId: LocalDictionaryId;
   keyPath: KeyPath[];
   section: ContentNode;
@@ -158,6 +140,7 @@ type NodeWrapperProps = {
 
 export const NodeView: FC<NodeWrapperProps> = ({
   sectionKey,
+  siblingKeys = [],
   section,
   keyPath,
   dictionaryLocalId,
@@ -167,8 +150,22 @@ export const NodeView: FC<NodeWrapperProps> = ({
   const { renameEditedContent, addEditedContent } = useEditedContentActions();
 
   const { titleInput, deleteButton } = useIntlayer('structure-view');
+  const { keyExists, keyRequired } = useIntlayer('content-grid');
+  const [renameError, setRenameError] = useState<ReactNode>();
 
-  const handleRenameNodeKey = (keyName: string) => {
+  const handleRenameNodeKey = (fieldName: string) => {
+    // A field named `$t` is stored as `$$t`: it must not become a content node
+    const keyName = NodeTypes.escapeFieldKey(fieldName.trim());
+
+    if (keyName === '') return setRenameError(keyRequired);
+    if (keyName !== sectionKey && siblingKeys.includes(keyName)) {
+      return setRenameError(keyExists);
+    }
+
+    setRenameError(undefined);
+
+    if (keyName === sectionKey) return;
+
     renameEditedContent(dictionaryLocalId, keyName, keyPath);
     const prevKeyPath: KeyPath[] = keyPath.slice(0, -1);
     const lastKeyPath: KeyPath = keyPath[keyPath.length - 1]!;
@@ -198,7 +195,7 @@ export const NodeView: FC<NodeWrapperProps> = ({
                 name="key"
                 aria-label="Key"
                 placeholder={titleInput.placeholder.value}
-                defaultValue={sectionKey}
+                defaultValue={NodeTypes.unescapeFieldKey(sectionKey)}
                 onSave={(value) => handleRenameNodeKey(value)}
                 variant="invisible"
               />
@@ -219,17 +216,22 @@ export const NodeView: FC<NodeWrapperProps> = ({
             </div>
 
             <span className="ms-3 text-sm text-muted-foreground">
-              ( {camelCaseToSentence(sectionKey)} )
+              ( {camelCaseToSentence(NodeTypes.unescapeFieldKey(sectionKey))} )
             </span>
+            {renameError && (
+              <p role="alert" className="ms-3 text-xs text-error">
+                {renameError}
+              </p>
+            )}
           </div>
         )}
         <NodeTypeView
           keyPath={keyPath}
           dictionaryLocalId={dictionaryLocalId}
           section={section}
-          onNodeTypeChange={(content) => {
-            addEditedContent(dictionaryLocalId, content, keyPath);
-          }}
+          onConvertNode={(convertNode) =>
+            addEditedContent(dictionaryLocalId, convertNode(section), keyPath)
+          }
         />
       </div>
     </Container>
@@ -292,6 +294,7 @@ export const ObjectView: FC<ObjectViewProps> = ({
             />
             <NodeView
               sectionKey={key}
+              siblingKeys={Object.keys(section)}
               section={section?.[key as keyof typeof section]}
               keyPath={[...keyPath, { type: NodeTypes.OBJECT, key }]}
               dictionaryLocalId={dictionaryLocalId}
@@ -307,7 +310,7 @@ export const ObjectView: FC<ObjectViewProps> = ({
         Icon={Plus}
         className="flex-1"
         onClick={() => {
-          const newKey = 'newKey';
+          const newKey = getAvailableKey(section, 'newKey');
           const newKeyPath = [
             ...keyPath,
             { type: NodeTypes.OBJECT, key: newKey },

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import { getCellStatus, indexCells } from './cellStatus';
 import { computeChangeSet } from './changeSet';
-import { convertNodeType } from './convertNodeType';
+import { convertNodeBranches, convertNodeType } from './convertNodeType';
 import {
   flattenContentRows,
   getIsMarkdownDocument,
@@ -242,5 +242,65 @@ describe('convertNodeType', () => {
     expect(node).toEqual({
       $plural: { one: 'n items', other: 'n items' },
     });
+  });
+
+  it('keeps the value when a wrapper replaces another', () => {
+    const source = translation({ en: 'a', fr: 'b' });
+    const { node, isLossless } = convertNodeType(
+      { $md: source } as ContentNode,
+      'html',
+      options
+    );
+
+    expect(node).toEqual({ $html: source, $tags: [] });
+    expect(isLossless).toBe(true);
+  });
+
+  it('writes a number as text inside a wrapper', () => {
+    const { node } = convertNodeType(5, 'markdown', options);
+
+    expect(node).toEqual({ $md: '5' });
+  });
+
+  it('reports data loss when wrapping a structure', () => {
+    const { isLossless } = convertNodeType(
+      ['a', 'b'] as unknown as ContentNode,
+      'markdown',
+      options
+    );
+
+    expect(isLossless).toBe(false);
+  });
+});
+
+describe('convertNodeBranches', () => {
+  const toMarkdown = (branch: ContentNode) =>
+    convertNodeType(branch, 'markdown', options).node;
+
+  it('converts each locale instead of repeating the first one', () => {
+    expect(
+      convertNodeBranches(
+        translation({ en: 'a', fr: 'b' }),
+        toMarkdown,
+        options.locales
+      )
+    ).toEqual(translation({ en: { $md: 'a' }, fr: { $md: 'b' } }));
+  });
+
+  it('keeps every item of an array and the attributes of a node', () => {
+    expect(
+      convertNodeBranches(
+        ['a', 'b'] as unknown as ContentNode,
+        toMarkdown,
+        options.locales
+      )
+    ).toEqual([{ $md: 'a' }, { $md: 'b' }] as unknown as ContentNode);
+    expect(
+      convertNodeBranches(
+        { $plural: { other: 'n' }, $variable: 'n' } as ContentNode,
+        toMarkdown,
+        options.locales
+      )
+    ).toEqual({ $plural: { other: { $md: 'n' } }, $variable: 'n' });
   });
 });

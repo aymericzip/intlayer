@@ -1,32 +1,37 @@
 /**
- * Rename a key in an object by keeping the element order
+ * Renames a key of an object, keeping its position among the entries. The
+ * object is returned unchanged when another entry already holds the new key,
+ * so a rename never overwrites a sibling.
  *
- * @param obj The original object
- * @param oldKey The key in the object that needs to be renamed
- * @param newKey The new key name to replace the old key
- * @returns A new object with the renamed key
+ * @param record - The original object.
+ * @param oldKey - The key to rename.
+ * @param newKey - The name replacing it.
+ * @returns A copy with the renamed key, or `record` itself when nothing changes.
  */
-export const renameKey = <T extends object>(
-  obj: T,
-  oldKey: keyof T,
+export const renameKey = <Value extends object>(
+  record: Value,
+  oldKey: keyof Value,
   newKey: string
-): T => {
-  // Create a shallow copy of the original object to avoid mutating it
-  const newObj: T = { ...obj };
+): Value => {
+  if (newKey === oldKey || Object.hasOwn(record, newKey)) return record;
 
-  // Iterate over all keys of the original object
-  for (const key of Object.keys(obj)) {
-    // Check if the current key is the one that needs to be renamed
-    if (key === (oldKey as string)) {
-      // Assign the value of the old key to the new key in newObj
-      newObj[newKey as keyof T] = obj[oldKey];
-      // Optionally, delete the old key from newObj if you don't want both keys
-      delete newObj[oldKey];
-    } else {
-      // For all other keys, ensure they are copied over correctly
-      newObj[key as keyof T] = obj[key as keyof T];
-    }
+  return Object.fromEntries(
+    Object.entries(record).map(([key, value]) => [
+      key === oldKey ? newKey : key,
+      value,
+    ])
+  ) as Value;
+};
+
+/**
+ * First free key of an object: `baseKey`, else `baseKey (1)`, `baseKey (2)`…
+ */
+export const getAvailableKey = (record: object, baseKey: string): string => {
+  let key = baseKey;
+
+  for (let index = 1; Object.hasOwn(record, key); index++) {
+    key = `${baseKey} (${index})`;
   }
-  // Return the new object with the renamed key
-  return newObj;
+
+  return key;
 };

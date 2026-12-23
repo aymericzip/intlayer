@@ -34,6 +34,26 @@ describe('isDictionaryEdited', () => {
   });
 });
 
+describe('isDictionaryEdited with partial edits', () => {
+  it('ignores an edited content put back to its saved value', () => {
+    expect(
+      isDictionaryEdited(
+        { content: 'x' } as unknown as Dictionary,
+        createDictionary('a', 'x')
+      )
+    ).toBe(false);
+  });
+
+  it('is true when the partial edit changes the content', () => {
+    expect(
+      isDictionaryEdited(
+        { content: 'y' } as unknown as Dictionary,
+        createDictionary('a', 'x')
+      )
+    ).toBe(true);
+  });
+});
+
 describe('mergeDictionaryEdits', () => {
   it('applies the edits over the saved dictionary', () => {
     const original = { ...createDictionary('a', 'x'), id: 'remote-id' };

@@ -19,10 +19,7 @@ import { Button } from '../Button';
 import { LocaleSwitcherContentProvider } from '../LocaleSwitcherContentDropDown';
 import { TabSelector } from '../TabSelector';
 import { ContentGrid } from './ContentGrid/ContentGrid';
-import {
-  ContentGridProvider,
-  useContentGrid,
-} from './ContentGrid/ContentGridContext';
+import { ContentGridProvider } from './ContentGrid/ContentGridContext';
 import { getIsMarkdownDocument } from './ContentGrid/flattenContentRows';
 import { MarkdownDocument } from './ContentGrid/MarkdownDocument';
 import { useIsNarrowContainer } from './ContentGrid/useIsNarrowContainer';
@@ -30,6 +27,7 @@ import { DictionaryDetailsForm } from './DictionaryDetails/DictionaryDetailsForm
 import { DictionaryMetadataForm } from './DictionaryMetadata/DictionaryMetadataForm';
 import { JSONEditor } from './JSONEditor';
 import { NodeEditor } from './NodeEditor';
+import { isDictionaryEdited } from './SaveForm/dictionaryEdits';
 import { SaveForm } from './SaveForm/SaveForm';
 import { DictionarySiblingSwitcher } from './SiblingSwitcher/DictionarySiblingSwitcher';
 import {
@@ -63,21 +61,21 @@ const STORABLE_VIEWS: DictionaryEditorView[] = [
 ];
 
 /**
- * Prompts before unload while the dictionary has unsaved changes, in its
- * content or in its metadata.
+ * Prompts before unload while the dictionary has unsaved changes: values,
+ * but also types, order, metadata and details, which no grid cell shows.
  */
 const UnsavedChangesGuard: FC<{ dictionary: Dictionary }> = ({
   dictionary,
 }) => {
-  const { changeSet } = useContentGrid();
   const { editedContent } = useEditedContent();
-  const editedMetadata =
-    editedContent?.[dictionary.localId as LocalDictionaryId]?.metadata;
-  const hasMetadataChanges =
-    editedMetadata !== undefined &&
-    JSON.stringify(editedMetadata) !== JSON.stringify(dictionary.metadata);
+  const editedDictionary =
+    editedContent?.[dictionary.localId as LocalDictionaryId];
+  const hasUnsavedChanges = useMemo(
+    () => isDictionaryEdited(editedDictionary, dictionary),
+    [editedDictionary, dictionary]
+  );
 
-  useUnsavedChangesGuard(changeSet.length > 0 || hasMetadataChanges);
+  useUnsavedChangesGuard(hasUnsavedChanges);
 
   return null;
 };

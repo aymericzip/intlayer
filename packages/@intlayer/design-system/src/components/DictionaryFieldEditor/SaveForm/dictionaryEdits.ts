@@ -9,14 +9,6 @@ export type ModifiedDictionary = {
   dictionaryToSave: Dictionary;
 };
 
-/** Whether the edited dictionary differs from its saved version. */
-export const isDictionaryEdited = (
-  editedDictionary: Dictionary | undefined,
-  originalDictionary: Dictionary | undefined
-): boolean =>
-  Boolean(editedDictionary) &&
-  JSON.stringify(editedDictionary) !== JSON.stringify(originalDictionary);
-
 /** Saved dictionary with its edits applied. */
 export const mergeDictionaryEdits = (
   originalDictionary: Dictionary | undefined,
@@ -25,6 +17,18 @@ export const mergeDictionaryEdits = (
   originalDictionary
     ? { ...originalDictionary, ...editedDictionary }
     : editedDictionary;
+
+/**
+ * Whether applying the edits changes the saved dictionary. Edits may hold the
+ * edited fields only (`{ content }`), so they are compared once merged.
+ */
+export const isDictionaryEdited = (
+  editedDictionary: Dictionary | undefined,
+  originalDictionary: Dictionary | undefined
+): boolean =>
+  editedDictionary !== undefined &&
+  JSON.stringify(mergeDictionaryEdits(originalDictionary, editedDictionary)) !==
+    JSON.stringify(originalDictionary);
 
 /**
  * Lists the edited dictionaries that differ from their saved version.

@@ -13,6 +13,7 @@ import {
   type ContentEditorTextAreaProps as ContentEditorTextAreaPropsBase,
 } from '@components/ContentEditor/ContentEditorTextArea';
 import { renameKey } from '@components/DictionaryFieldEditor/ContentEditorView/object';
+import type { InputProps } from '@components/Input';
 import { Label } from '@components/Label';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import {
@@ -51,6 +52,7 @@ import { Plus, Trash, WandSparkles } from 'lucide-react';
 import { type FC, Fragment, memo, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { EnumKeyInput } from '../EnumKeyInput';
+import { parseNumberInput } from '../parseNumberInput';
 import { SafeHtmlRenderer } from './SafeHtmlRenderer';
 
 // Renders children only after the accordion is first opened (mount-once pattern).
@@ -164,11 +166,28 @@ const ContentEditorInput: FC<ContentEditorInputProps> = ({
 }) => {
   const { addEditedContent } = useEditedContent();
 
+  /** Saves the value; an input holds strings, so numbers are parsed back. */
+  const handleContentChange = (newValue: InputProps['value']) => {
+    if (props.type !== 'number') {
+      addEditedContent(dictionary.localId!, newValue, keyPath);
+      return;
+    }
+
+    const parsedValue = parseNumberInput(newValue);
+
+    if (parsedValue === undefined) return;
+
+    addEditedContent(dictionary.localId!, parsedValue, keyPath);
+  };
+
   return (
     <ContentEditorInputBase
       variant="default"
-      onContentChange={(newValue) =>
-        addEditedContent(dictionary.localId!, newValue, keyPath)
+      onContentChange={handleContentChange}
+      validate={
+        props.type === 'number'
+          ? (newValue) => parseNumberInput(newValue) !== undefined
+          : undefined
       }
       {...props}
     />
@@ -379,7 +398,8 @@ const EnumerationTextEditor: FC<TextEditorProps> = ({
           addEditedContent(
             dictionary.localId!,
             getEmptyNode(content[firstKey]) ?? '',
-            [...keyPath, { type: NodeTypes.ENUMERATION, key: 'unknown' }]
+            [...keyPath, { type: NodeTypes.ENUMERATION, key: 'unknown' }],
+            false
           )
         }
         Icon={Plus}
@@ -497,7 +517,8 @@ const SelectTextEditor: FC<TextEditorProps> = ({
           addEditedContent(
             dictionary.localId!,
             getEmptyNode(content[firstKey]) ?? '',
-            [...keyPath, { type: NodeTypes.SELECT, key: 'newCase' }]
+            [...keyPath, { type: NodeTypes.SELECT, key: 'newCase' }],
+            false
           )
         }
         Icon={Plus}
@@ -966,10 +987,8 @@ const FileTextEditor: FC<TextEditorProps> = ({
     section as FileContent,
     NodeTypes.FILE
   );
-  const content = NodeTypes.getNodeAttribute<string>(
-    section as FileContent,
-    'content'
-  );
+  const content =
+    NodeTypes.getNodeAttribute<string>(section as FileContent, 'content') ?? '';
 
   return (
     <div className="flex w-full flex-col justify-center gap-6 p-2">

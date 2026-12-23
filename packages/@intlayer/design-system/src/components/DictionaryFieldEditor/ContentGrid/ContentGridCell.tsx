@@ -15,6 +15,7 @@ import {
   useState,
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { parseNumberInput } from '../parseNumberInput';
 import { useContentGrid } from './ContentGridContext';
 import type { ContentRow, LeafKind } from './flattenContentRows';
 import { getCellPreview } from './gridRows';
@@ -188,8 +189,8 @@ export const ContentGridCell: FC<ContentGridCellProps> = memo(
             aria-label={content.editValue.value}
             onKeyDown={(event) => event.stopPropagation()}
             onBlur={(event) => {
-              const parsed = Number(event.currentTarget.value);
-              if (!Number.isNaN(parsed) && parsed !== value) commit(parsed);
+              const parsed = parseNumberInput(event.currentTarget.value);
+              if (parsed !== undefined && parsed !== value) commit(parsed);
             }}
           />
         );

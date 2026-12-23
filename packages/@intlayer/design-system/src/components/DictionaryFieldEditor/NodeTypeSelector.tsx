@@ -4,7 +4,7 @@ import { getNodeType } from '@intlayer/core/dictionaryManipulator';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { type FC, useState } from 'react';
+import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Select } from '../Select';
 
@@ -15,7 +15,7 @@ type NodeTypeSelectorProps = {
 
 export const NodeTypeSelector: FC<NodeTypeSelectorProps> = ({
   section,
-  onValueChange: onValueChangeProp,
+  onValueChange,
 }) => {
   const {
     multilingual,
@@ -36,16 +36,9 @@ export const NodeTypeSelector: FC<NodeTypeSelectorProps> = ({
     reactNode,
     file,
   } = useIntlayer('node-type-selector');
-  const nodeType = getNodeType(section);
-  const [keyType, setKeyType] = useState<NodeType>(nodeType);
-
-  const onValueChange = (keyType: NodeType) => {
-    setKeyType(keyType);
-    onValueChangeProp(keyType);
-  };
 
   return (
-    <Select value={keyType} onValueChange={onValueChange}>
+    <Select value={getNodeType(section)} onValueChange={onValueChange}>
       <Select.Trigger>
         <Select.Value placeholder={triggerPlaceHolder} />
       </Select.Trigger>

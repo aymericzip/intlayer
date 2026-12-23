@@ -252,7 +252,7 @@ export const ContentGridRow: FC<ContentGridRowProps> = memo(
               isGroup ? 'font-semibold' : 'text-text'
             )}
           >
-            {formatFieldLabel(row.label)}
+            {formatFieldLabel(NodeTypes.unescapeFieldKey(row.label))}
           </button>
           <TypeBadge row={row} className="mt-0.5" />
           {missingTargets.length > 0 && (
@@ -336,16 +336,17 @@ export const ContentGridAddLine: FC<ContentGridAddLineProps> = ({
 
   const submitField = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const trimmedKey = fieldKey.trim();
+    // A field named `$t` is stored as `$$t`: it must not become a content node
+    const contentKey = NodeTypes.escapeFieldKey(fieldKey.trim());
 
-    if (trimmedKey === '') return setError(content.keyRequired.value);
-    if (existingKeys.includes(trimmedKey)) {
+    if (contentKey === '') return setError(content.keyRequired.value);
+    if (existingKeys.includes(contentKey)) {
       return setError(content.keyExists.value);
     }
 
     addEditedContent(localId, '', [
       ...parentKeyPath,
-      { type: NodeTypes.OBJECT, key: trimmedKey },
+      { type: NodeTypes.OBJECT, key: contentKey },
     ]);
     reset();
   };

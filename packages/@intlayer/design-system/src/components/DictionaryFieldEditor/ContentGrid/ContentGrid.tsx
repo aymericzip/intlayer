@@ -332,9 +332,14 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
     if (gridRef.current) moveGridFocus(gridRef.current, event);
   };
 
-  /** Tabbing into the grid lands on its first cell (roving focus entry). */
+  /**
+   * Tabbing into the grid lands on its first cell (roving focus entry). Focus
+   * coming from inside stays on the grid, so Shift+Tab can leave it.
+   */
   const handleGridFocus = (event: FocusEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+
     event.currentTarget
       .querySelector<HTMLElement>('[data-grid-position]')
       ?.focus();
@@ -433,7 +438,7 @@ export const ContentGrid: FC<ContentGridProps> = ({ className }) => {
               isGroup && 'font-semibold'
             )}
           >
-            {formatFieldLabel(row.label)}
+            {formatFieldLabel(NodeTypes.unescapeFieldKey(row.label))}
           </button>
           <TypeBadge row={row} />
         </div>
