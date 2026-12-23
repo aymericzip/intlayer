@@ -121,4 +121,16 @@ describe('getTranslation', () => {
       getTranslation(localeMap({ en: 'Hello' }), asLocale('fr'))
     ).toBeUndefined();
   });
+
+  it('never merges two node types, nor the path of another nested node', () => {
+    const content = localeMap<unknown>({
+      en: { body: { $html: '<b>Hi</b>' }, link: { $nest: 'b', $path: 'x' } },
+      fr: { body: { $md: '**Salut**' }, link: { $nest: 'a' } },
+    });
+
+    expect(getTranslation(content, asLocale('fr'), asLocale('en'))).toEqual({
+      body: { $md: '**Salut**' },
+      link: { $nest: 'a' },
+    });
+  });
 });

@@ -3,6 +3,7 @@ import type {
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
+import { canMergeContent } from '../utils/canMergeContent';
 
 /**
  * Nodes whose keys are alternatives picked at runtime (plural forms,
@@ -48,6 +49,7 @@ const deepMerge = (target: any, source: any): any => {
   if (source === undefined) return target;
   if (Array.isArray(target)) return target;
   if (!isPlainObject(target) || !isPlainObject(source)) return target;
+  if (!canMergeContent(target, source)) return target;
   if (CHOICE_NODE_TYPES.has(NodeTypes.getContentNodeType(target))) {
     return target;
   }

@@ -415,4 +415,24 @@ describe('mergeDictionaries', () => {
       localIds: [`${key}::local::first`, `${key}::local::second`],
     });
   });
+
+  it('keeps the node of the first dictionary when the types differ', () => {
+    const createDictionary = (content: Dictionary['content']): Dictionary => ({
+      key: 'node-types',
+      content,
+    });
+
+    const merged = mergeDictionaries([
+      createDictionary({ body: { $md: '**Hi**' }, link: { $nest: 'a' } }),
+      createDictionary({
+        body: t({ en: 'Hi' }),
+        link: { $nest: 'b', $path: 'title' },
+      }),
+    ]);
+
+    expect(merged.content).toEqual({
+      body: { $md: '**Hi**' },
+      link: { $nest: 'a' },
+    });
+  });
 });

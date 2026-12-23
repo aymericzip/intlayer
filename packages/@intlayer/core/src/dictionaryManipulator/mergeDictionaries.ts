@@ -6,6 +6,7 @@ import type {
   LocalDictionaryId,
 } from '@intlayer/types/dictionary';
 import { getMultilingualDictionary } from '../deepTransformPlugins';
+import { canMergeContent } from '../utils/canMergeContent';
 import { getNodeType } from './getNodeType';
 
 // Extended type that includes arrays for internal merge operations
@@ -66,6 +67,11 @@ const customMerge = (
 
   // For primitive values, prefer destination (first dictionary)
   if (typeof destination !== 'object' || typeof source !== 'object') {
+    return destination;
+  }
+
+  // Nodes of different types: the first dictionary wins
+  if (!canMergeContent(destination, source)) {
     return destination;
   }
 
