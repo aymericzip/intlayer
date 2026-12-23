@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: Чи застарів i18next у 2026 році?
+title: Чи застарів i18next у 2027 році?
 description: i18next використовується на мільйонах сайтів, але його runtime-архітектура 2011 року показує свій вік. Аналіз розміру бандла, обмежень tree-shaking та сповільнення інновацій.
 keywords:
   - i18next
@@ -20,7 +20,7 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 ---
 
-# Чи застарів i18next у 2026 році?
+# Чи застарів i18next у 2027 році?
 
 <iframe title="Усе про i18n: повний посібник з інтернаціоналізації вебу" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1465&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -340,5 +340,5 @@ bunx intlayer init --interactive
 
 - [Бенчмарк Next.js i18n: детальний аналіз продуктивності](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/nextjs.md)
 - [react-i18next проти react-intl та Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/react-i18next_vs_react-intl_vs_intlayer.md)
-- [Чи застарів next-intl у 2026 році?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/is_next-intl_outdated.md)
+- [Чи застарів next-intl у 2027 році?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/is_next-intl_outdated.md)
 - [Компіляція проти декларативної інтернаціоналізації](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/compiler_vs_declarative_i18n.md)

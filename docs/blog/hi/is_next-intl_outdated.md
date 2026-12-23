@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: क्या 2026 में next-intl पुराना हो चुका है?
+title: क्या 2027 में next-intl पुराना हो चुका है?
 description: next-intl, Next.js App Router का डिफ़ॉल्ट समाधान बन चुका है। लेकिन यह अभी भी रनटाइम बंडल ओवरहेड और मैन्युअल नेमस्पेस प्रबंधन का बोझ उठाता है।
 keywords:
   - next-intl
@@ -20,7 +20,7 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1617s
 ---
 
-# क्या 2026 में next-intl पुराना हो चुका है?
+# क्या 2027 में next-intl पुराना हो चुका है?
 
 <iframe title="i18n के बारे में सब कुछ: वेब अंतर्राष्ट्रीयकरण की पूरी गाइड" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1617&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -391,5 +391,5 @@ bunx intlayer init --interactive
 
 - [Next.js i18n बेंचमार्क: विस्तृत परफॉर्मेंस रिपोर्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/nextjs.md)
 - [next-i18next बनाम next-intl बनाम Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/next-i18next_vs_next-intl_vs_intlayer.md)
-- [क्या 2026 में i18next पुराना हो चुका है?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/is_i18next_outdated.md)
+- [क्या 2027 में i18next पुराना हो चुका है?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/is_i18next_outdated.md)
 - [कंपाइलर-आधारित अंतर्राष्ट्रीयकरण के लाभ](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/compiler_vs_declarative_i18n.md)

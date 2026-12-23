@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: vue-i18n est-il obsolète en 2026 ?
+title: vue-i18n est-il obsolète en 2027 ?
 description: vue-i18n est la référence des applications Vue et Nuxt depuis dix ans. Pourtant, nos benchmarks révèlent qu'il s'agit du runtime i18n le plus lourd du web. Explications.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# vue-i18n est-il obsolète en 2026 ?
+# vue-i18n est-il obsolète en 2027 ?
 
 Dans l'écosystème Vue, peu de projets sont aussi populaires que `vue-i18n`. Maintenu par Kazupon depuis Vue 2, il équipe `@nuxtjs/i18n` et sert d'outil par défaut pour la quasi-totalité des projets Vue multilingues.
 
@@ -364,5 +364,5 @@ Pour des instructions détaillées étape par étape, consultez nos guides dédi
 
 - [Benchmark i18n Vue & Vite : analyse complète des performances](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/benchmark/vue.md)
 - [vue-i18n vs Intlayer : comparatif point par point](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/vue-i18n_vs_intlayer.md)
-- [next-intl est-il obsolète en 2026 ?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/is_next-intl_outdated.md)
+- [next-intl est-il obsolète en 2027 ?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/is_next-intl_outdated.md)
 - [Internationalisation par compilation vs déclarative](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/compiler_vs_declarative_i18n.md)

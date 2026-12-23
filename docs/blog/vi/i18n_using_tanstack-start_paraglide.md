@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "TanStack Start i18n với Paraglide JS: Hướng dẫn thiết lập 2026"
+title: "TanStack Start i18n với Paraglide JS: Hướng dẫn thiết lập 2027"
 description: "Dịch ứng dụng TanStack Start của bạn với Paraglide JS: chiến lược URL, router rewrite, SSR middleware, hreflang, sitemap và robots.txt, cùng dữ liệu benchmark thực tế."
 keywords:
   - Paraglide
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Cách quốc tế hóa ứng dụng TanStack Start của bạn bằng Paraglide JS trong năm 2026
+# Cách quốc tế hóa ứng dụng TanStack Start của bạn bằng Paraglide JS trong năm 2027
 
 ## Mục lục
 

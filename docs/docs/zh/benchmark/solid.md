@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-23
 priority: 8
-title: 2026 年 Solid 最佳 i18n 解决方案 - 基准报告
+title: 2027 年 Solid 最佳 i18n 解决方案 - 基准报告
 description: 比较 Solid 国际化（i18n）库，如 solid-primitives、solid-i18next、Tolgee 和 Intlayer。关于Bundle 大小、泄漏和反应性的详细性能报告。
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "初始化基准"
 ---
 
-# Solid i18n 库 - 2026 基准报告
+# Solid i18n 库 - 2027 基准报告
 
 此页面是 Solid 上 i18n 解决方案的基准报告。
 

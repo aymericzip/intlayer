@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: Liệu vue-i18n Đã Lỗi Thời Vào Năm 2026?
+title: Liệu vue-i18n Đã Lỗi Thời Vào Năm 2027?
 description: vue-i18n là chuẩn mực cho Vue và Nuxt suốt cả thập kỷ. Nhưng trong các bài kiểm tra benchmark, nó lại là runtime i18n nặng nhất trên web. Tìm hiểu nguyên nhân tại đây.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# Liệu vue-i18n Đã Lỗi Thời Vào Năm 2026?
+# Liệu vue-i18n Đã Lỗi Thời Vào Năm 2027?
 
 Trong hệ sinh thái Vue, hiếm có thư viện nào đạt được mức độ phổ biến như `vue-i18n`. Được Kazupon chăm sóc từ thời Vue 2, đây là nền tảng cho `@nuxtjs/i18n` và là lựa chọn gần như mặc định cho các ứng dụng Vue đa ngôn ngữ.
 
@@ -364,5 +364,5 @@ Công cụ CLI tương tác này sẽ tự động:
 
 - [Vue & Vite i18n Benchmark: Đánh Giá Chi Tiết Hiệu Năng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)
 - [So Sánh vue-i18n và Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/vue-i18n_vs_intlayer.md)
-- [Liệu next-intl Đã Lỗi Thời Vào Năm 2026?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/is_next-intl_outdated.md)
+- [Liệu next-intl Đã Lỗi Thời Vào Năm 2027?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/is_next-intl_outdated.md)
 - [Quốc Tế Hóa Dựa Trên Trình Biên Dịch vs Khai Báo](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md)

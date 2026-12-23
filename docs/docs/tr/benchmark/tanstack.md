@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "TanStack Start için en iyi i18n çözümü: 2026 benchmark"
+title: "TanStack Start için en iyi i18n çözümü: 2027 benchmark"
 description: react-i18next, use-intl ve Intlayer gibi TanStack Start uluslararasılaştırma kütüphanelerini karşılaştırın. Bundle boyutu, sızıntı ve reaktivite üzerine ayrıntılı performans raporu.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Benchmark başlatıldı"
 ---
 
-# TanStack Start i18n Kütüphaneleri - 2026 Benchmark Raporu
+# TanStack Start i18n Kütüphaneleri - 2027 Benchmark Raporu
 
 Bu sayfa, TanStack Start üzerindeki i18n çözümleri için hazırlanan bir kıyaslama (benchmark) raporudur.
 

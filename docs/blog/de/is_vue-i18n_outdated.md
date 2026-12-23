@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: Ist vue-i18n im Jahr 2026 veraltet?
+title: Ist vue-i18n im Jahr 2027 veraltet?
 description: vue-i18n war ein Jahrzehnt lang der Standard für Vue- und Nuxt-Anwendungen. Doch in unseren Benchmarks erwies es sich als die schwerste i18n-Runtime im Web. Warum das so ist.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# Ist vue-i18n im Jahr 2026 veraltet?
+# Ist vue-i18n im Jahr 2027 veraltet?
 
 In der Vue-Community ist kaum eine Bibliothek so verbreitet wie `vue-i18n`. Seit Vue 2 von Kazupon gepflegt, treibt sie `@nuxtjs/i18n` an und gilt als Standard für mehrsprachige Vue-Apps.
 
@@ -364,5 +364,5 @@ Prüfen Sie Ihre Website mit dem kostenlosen [i18n SEO Scanner](https://intlayer
 
 - [Vue & Vite i18n Benchmark: Detaillierte Analyse](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/vue.md)
 - [vue-i18n vs Intlayer im direkten Vergleich](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/vue-i18n_vs_intlayer.md)
-- [Ist next-intl im Jahr 2026 veraltet?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/is_next-intl_outdated.md)
+- [Ist next-intl im Jahr 2027 veraltet?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/is_next-intl_outdated.md)
 - [Compiler-gestützte vs. deklarative Internationalisierung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/compiler_vs_declarative_i18n.md)

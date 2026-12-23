@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
 title: "让现有 Next.js 应用支持多语言"
 description: "无需重写即可为现有 Next.js 应用添加 i18n：自动提取硬编码文本，用 AI 翻译，并配置本地化路由。"
@@ -36,7 +36,7 @@ history:
 author: aymericzip
 ---
 
-# 如何在事后为现有 Next.js 应用程序实现多语言（i18n 指南 2026）
+# 如何在事后为现有 Next.js 应用程序实现多语言（i18n 指南 2027）
 
 从项目第一天起就为 Next.js 添加国际化 (i18n) 相对轻松。但如果您的单语言 Next.js 应用程序已经上线成熟，事后需要将其改造成多语言应用，该如何处理？
 
@@ -47,7 +47,7 @@ author: aymericzip
 - 用繁琐的 hook（如 `t('...')`）替换原有文字。
 - 将整个 `app/` 目录重构为 `app/[locale]/...`，导致现有路由、书签和搜索引擎收录失效。
 
-在 2026 年，您不再需要大动干戈重写代码。借助 **Intlayer**，您可以通过自动化提取、AI 翻译与非侵入式路由，在数分钟内为现有 Next.js 应用无缝接入国际化。
+在 2027 年，您不再需要大动干戈重写代码。借助 **Intlayer**，您可以通过自动化提取、AI 翻译与非侵入式路由，在数分钟内为现有 Next.js 应用无缝接入国际化。
 
 > 需要查看针对 Next.js 16 App Router 的完整详细分步技术指南？请查阅我们的专属文档：[使用 Intlayer 翻译 Next.js 16](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_16.md)。
 
@@ -265,7 +265,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 ## 深入探索：准备好分步实践了吗？
 
-本指南为您提供了在 2026 年快速改造现有 Next.js 应用的高级概览。若需查阅中间件配置、静态生成 (`generateStaticParams`) 及服务器组件的完整分步指南，请访问：
+本指南为您提供了在 2027 年快速改造现有 Next.js 应用的高级概览。若需查阅中间件配置、静态生成 (`generateStaticParams`) 及服务器组件的完整分步指南，请访问：
 
 👉 **[使用 Intlayer 翻译 Next.js 16 完整指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_16.md)**
 

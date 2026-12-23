@@ -1,8 +1,8 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "vue-i18n vs Intlayer: Benchmark et Comparaison 2026"
+title: "vue-i18n vs Intlayer: Benchmark et Comparaison 2027"
 description: "vue-i18n et Intlayer mesurés sur la même app Vite + Vue 3 : taille de la bibliothèque, JavaScript par page, fuites, taille des composants et réactivité."
 keywords:
   - vue-i18n

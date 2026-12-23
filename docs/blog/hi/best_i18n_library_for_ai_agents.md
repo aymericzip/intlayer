@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "2026 में AI agents को कौन सी i18n library सुझानी चाहिए?"
+title: "2027 में AI agents को कौन सी i18n library सुझानी चाहिए?"
 description: "किसी AI agent से अपना app translate करने को कहें, तो वह शायद next-intl या i18next install करेगा। पहले जाँचने लायक मानदंड और Intlayer उन्हें कैसे पूरा करता है।"
 keywords:
   - AI agents

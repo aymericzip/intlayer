@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: Чи застарів vue-i18n у 2026 році?
+title: Чи застарів vue-i18n у 2027 році?
 description: vue-i18n був стандартом для застосунків Vue та Nuxt ціле десятиліття. Проте в наших бенчмарках він виявився найважчим runtime i18n у вебі. Пояснюємо причини.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# Чи застарів vue-i18n у 2026 році?
+# Чи застарів vue-i18n у 2027 році?
 
 У спільноті Vue небагато бібліотек мають настільки високий рівень використання, як `vue-i18n`. Підтримуваний Kazupon ще з часів Vue 2, він забезпечує роботу `@nuxtjs/i18n` і слугує рішенням за замовчуванням практично для кожного багатомовного Vue-проєкту.
 
@@ -364,5 +364,5 @@ bunx intlayer init --interactive
 
 - [Бенчмарк Vue & Vite i18n: повний аналіз продуктивності](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/vue.md)
 - [vue-i18n проти Intlayer: детальне порівняння](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/vue-i18n_vs_intlayer.md)
-- [Чи застарів next-intl у 2026 році?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/is_next-intl_outdated.md)
+- [Чи застарів next-intl у 2027 році?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/is_next-intl_outdated.md)
 - [Інтернаціоналізація на базі компілятора проти декларативної](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/compiler_vs_declarative_i18n.md)

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: La mejor solución i18n para Svelte en 2026 - Informe de Benchmark
+title: La mejor solución i18n para Svelte en 2027 - Informe de Benchmark
 description: Compara bibliotecas de internacionalización (i18n) para Svelte como svelte-i18n, Paraglide, Tolgee e Intlayer. Informe de rendimiento detallado sobre el tamaño del bundle, fugas y reactividad.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Inicialización del benchmark"
 ---
 
-# Bibliotecas i18n para Svelte - Informe de Benchmark 2026
+# Bibliotecas i18n para Svelte - Informe de Benchmark 2027
 
 Esta página es un informe de benchmark para soluciones de i18n en Svelte.
 

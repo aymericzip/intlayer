@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "Lịch sử i18n trong JavaScript: Từ 2011 đến 2026"
-description: "Sự phát triển của i18n frontend từ 2011 đến 2026: thời điểm phát hành, vấn đề kiến trúc và đổi mới quan trọng trong React, Vue, Next.js, Angular, Svelte và Solid."
+title: "Lịch sử i18n trong JavaScript: Từ 2011 đến 2027"
+description: "Sự phát triển của i18n frontend từ 2011 đến 2027: thời điểm phát hành, vấn đề kiến trúc và đổi mới quan trọng trong React, Vue, Next.js, Angular, Svelte và Solid."
 keywords:
   - lịch sử i18n
   - quốc tế hóa JavaScript
@@ -51,7 +51,7 @@ Câu hỏi đó đã định hình sự phát triển của JavaScript i18n tron
 
 Các giải pháp đã thay đổi đáng kể. Chúng ta đã đi từ các đối tượng JavaScript toàn cục và các lệnh gọi `t('some.key')`, đến các thư viện chuyên biệt cho từng framework, trích xuất lúc biên dịch (compile-time), các kiểu dữ liệu do TypeScript tạo ra, React Server Components, kỹ thuật loại bỏ mã thừa (tree-shaking), và cuối cùng là các cách tiếp cận dựa trên trình biên dịch (compiler-based) nơi các bản dịch được chuyển đổi thành mã JavaScript ngay trong quá trình build.
 
-Bài viết này xem xét quá trình phát triển đó từ khoảng năm 2011 đến năm 2026: những gì mỗi thế hệ công cụ đã cố gắng giải quyết, những gì hiệu quả, những gì thất bại, và cách kiến trúc ứng dụng frontend đã định hình cách chúng ta xử lý i18n ngày nay.
+Bài viết này xem xét quá trình phát triển đó từ khoảng năm 2011 đến năm 2027: những gì mỗi thế hệ công cụ đã cố gắng giải quyết, những gì hiệu quả, những gì thất bại, và cách kiến trúc ứng dụng frontend đã định hình cách chúng ta xử lý i18n ngày nay.
 
 ## Mục lục
 

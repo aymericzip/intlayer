@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: "GT רכשה את Paraglide: האם כדאי לעבור ל-Intlayer ב-2027?"
 description: "Paraglide JS היא כעת חלק מ-General Translation. אם בחרתם בה בזכות הבאנדלים הקטנים, כך תחזירו את הטקסט לקומפוננטות, תחלצו אותו באמצעות הקומפיילר של Intlayer ותטענו רק את השפה הפעילה."
@@ -39,7 +39,7 @@ Paraglide JS הייתה אחת מספריות ה-i18n שעליהן המליצה 
 
 Paraglide מקמפלת כל הודעה לפונקציית JavaScript נפרדת, למשל `m.hero_title()`. כל עמוד מייבא רק את הפונקציות שהוא מפעיל, ולכן הבאנדלר יכול להשמיט הודעות של עמודים אחרים. [בבנצ'מרק של TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md) שיעור התוכן מעמודים אחרים ש-Paraglide שולחת הוא 0%. רוב הספריות שולחות קובץ JSON גדול אחד לכל שפה.
 
-- [ספריות i18n עבור TanStack Start, דוח בנצ'מרק 2026](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)
+- [ספריות i18n עבור TanStack Start, דוח בנצ'מרק 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)
 
 ## מה המחיר?
 
@@ -103,8 +103,8 @@ TanStack Start, עשרה עמודים, אחרי דחיסת gzip:
 
 > הנתונים המלאים בבנצ'מרקים של [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md) ושל [Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md).
 
-- [ספריות i18n עבור TanStack Start, דוח בנצ'מרק 2026](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)
-- [ספריות i18n עבור Next.js, דוח בנצ'מרק 2026](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md)
+- [ספריות i18n עבור TanStack Start, דוח בנצ'מרק 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)
+- [ספריות i18n עבור Next.js, דוח בנצ'מרק 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md)
 
 ## השוואת תכונות
 
@@ -129,7 +129,7 @@ TanStack Start, עשרה עמודים, אחרי דחיסת gzip:
 
 > נתוני גודל ה-runtime לקוחים [מהבנצ'מרק של TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md) ומ[ניתוח T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/t3code_i18n_reverse_engineered.md). ראו גם את [התוסף ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md), את [שרת ה-LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md) ואת [הגדרות ספקי ה-AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
-- [ספריות i18n עבור TanStack Start, דוח בנצ'מרק 2026](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)
+- [ספריות i18n עבור TanStack Start, דוח בנצ'מרק 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)
 - [עשינו הנדסה לאחור ל-i18n של T3 Code: איכות היא כבר לא הבטחה](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/t3code_i18n_reverse_engineered.md)
 - [הרחבה רשמית ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
 - [שרת השפה Intlayer LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
@@ -437,7 +437,7 @@ export const Hero = ({ name }: { name: string }) => {
 ## לקריאה נוספת
 
 - [האם Intlayer קלה יותר מ-Paraglide?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/is_intlayer_lighter_than_paraglide.md)
-- [כיצד לבצע בינאום לאפליקציית TanStack Start באמצעות Paraglide JS בשנת 2026](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/i18n_using_tanstack-start_paraglide.md)
+- [כיצד לבצע בינאום לאפליקציית TanStack Start באמצעות Paraglide JS בשנת 2027](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/i18n_using_tanstack-start_paraglide.md)
 - [עשינו הנדסה לאחור ל-i18n של T3 Code: איכות היא כבר לא הבטחה](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/t3code_i18n_reverse_engineered.md)
 - [מהדר Intlayer: חילוץ תוכן אוטומטי עבור i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [אופטימיזציית גודל ה-Bundle וביצועי i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)

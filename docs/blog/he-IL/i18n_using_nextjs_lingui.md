@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
 title: "Next.js 16 i18n עם Lingui: מדריך הגדרת App Router"
 description: "הגדירו את Lingui ב-Next.js 16 App Router: קומפוננטות שרת, מאקרואים של SWC, ניתוב שפות בעזרת proxy, metadata, hreflang, sitemap ו-robots.txt, כולל נתוני ביצועים (benchmark)."
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# כיצד לבצע בינאום לאפליקציית Next.js באמצעות Lingui בשנת 2026
+# כיצד לבצע בינאום לאפליקציית Next.js באמצעות Lingui בשנת 2027
 
 ## תוכן עניינים
 

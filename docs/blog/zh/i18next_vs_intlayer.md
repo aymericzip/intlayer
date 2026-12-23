@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "i18next vs Intlayer: 2026年基准测试与深度对比"
+title: "i18next vs Intlayer: 2027年基准测试与深度对比"
 description: "在 Next.js 和 TanStack Start 上对比评测 react-i18next、next-i18next 与 Intlayer。涵盖打包体积、多余内容泄露、语言切换响应速度及开发体验。"
 keywords:
   - i18next

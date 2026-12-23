@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "i18next vs Intlayer: Benchmark e confronto 2026"
+title: "i18next vs Intlayer: Benchmark e confronto 2027"
 description: "react-i18next e next-i18next misurati rispetto a Intlayer su Next.js e TanStack Start. Dimensioni del bundle, dispersione dei contenuti, reattività al cambio lingua ed esperienza di sviluppo."
 keywords:
   - i18next

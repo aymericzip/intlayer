@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-10
+updatedAt: 2026-12-23
 priority: 9
-title: "next-intl vs next-i18next vs Intlayer (2026 비교)"
+title: "next-intl vs next-i18next vs Intlayer (2027 비교)"
 description: "Next.js 16 App Router에서 next-intl, next-i18next 16, Intlayer 비교: 서버 컴포넌트, proxy.ts, 번들 크기, 콘텐츠 누출, 타입이 지정된 키."
 keywords:
   - next-intl vs i18next
@@ -23,7 +23,7 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 ---
 
-# next-intl vs next-i18next vs Intlayer: 2026년 Next.js i18n 라이브러리, 무엇을 고를까?
+# next-intl vs next-i18next vs Intlayer: 2027년 Next.js i18n 라이브러리, 무엇을 고를까?
 
 ![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 

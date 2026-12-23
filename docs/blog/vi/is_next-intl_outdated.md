@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: Liệu next-intl Đã Lỗi Thời Vào Năm 2026?
+title: Liệu next-intl Đã Lỗi Thời Vào Năm 2027?
 description: next-intl đã trở thành lựa chọn phổ biến cho Next.js App Router. Nhưng nó vẫn mang gánh nặng bundle lúc runtime và yêu cầu quản lý namespace thủ công.
 keywords:
   - next-intl
@@ -20,7 +20,7 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1617s
 ---
 
-# Liệu next-intl Đã Lỗi Thời Vào Năm 2026?
+# Liệu next-intl Đã Lỗi Thời Vào Năm 2027?
 
 <iframe title="Tất cả về i18n: Hướng dẫn đầy đủ về quốc tế hóa web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1617&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -391,5 +391,5 @@ Công cụ CLI tương tác này sẽ tự động:
 
 - [Next.js i18n Benchmark: Đánh Giá Hiệu Năng Chi Tiết](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)
 - [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/next-i18next_vs_next-intl_vs_intlayer.md)
-- [Liệu i18next Đã Lỗi Thời Vào Năm 2026?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/is_i18next_outdated.md)
+- [Liệu i18next Đã Lỗi Thời Vào Năm 2027?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/is_i18next_outdated.md)
 - [Lợi Thế Của Quốc Tế Hóa Dựa Trên Trình Biên Dịch](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/compiler_vs_declarative_i18n.md)

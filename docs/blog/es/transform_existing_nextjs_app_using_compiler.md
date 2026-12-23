@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
 title: "Hacer multilingüe una app Next.js existente"
 description: "Añade i18n a una app Next.js existente sin reescribirla: extrae automáticamente los textos fijos, tradúcelos con IA y configura el enrutamiento localizado."
@@ -36,7 +36,7 @@ history:
 author: aymericzip
 ---
 
-# Cómo hacer multilingüe (i18n) una aplicación Next.js existente después (Guía i18n 2026)
+# Cómo hacer multilingüe (i18n) una aplicación Next.js existente después (Guía i18n 2027)
 
 Añadir internacionalización (i18n) a un proyecto Next.js desde el primer día es relativamente sencillo. Pero, ¿qué ocurre cuando ya tienes una aplicación Next.js madura y en producción construida en un solo idioma y necesitas hacerla multilingüe **después**?
 
@@ -47,7 +47,7 @@ Si alguna vez has intentado esto con bibliotecas tradicionales como `next-intl` 
 - Reemplazar el texto JSX con llamadas a hooks de traducción (`t('...')`).
 - Reestructurar toda tu carpeta `app/` en `app/[locale]/...`, rompiendo rutas existentes, marcadores e indexación en motores de búsqueda.
 
-En 2026, no necesitas reescribir tu base de código para hacer multilingüe tu aplicación Next.js. Con **Intlayer**, puedes adaptar la internacionalización a una aplicación Next.js existente en minutos, mediante extracción automatizada, traducción asistida por IA y enrutamiento no invasivo.
+En 2027, no necesitas reescribir tu base de código para hacer multilingüe tu aplicación Next.js. Con **Intlayer**, puedes adaptar la internacionalización a una aplicación Next.js existente en minutos, mediante extracción automatizada, traducción asistida por IA y enrutamiento no invasivo.
 
 > ¿Buscas la guía técnica completa paso a paso para Next.js 16 App Router? Consulta nuestra documentación dedicada: [Traducir Next.js 16 con Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_nextjs_16.md).
 
@@ -266,7 +266,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 ## En detalle: ¿Listo para la implementación paso a paso?
 
-Esta guía proporciona una visión general de cómo añadir internacionalización a una aplicación Next.js existente en 2026 sin complicaciones arquitectónicas. Para seguir la guía técnica detallada paso a paso, incluyendo middleware, generación estática (`generateStaticParams`), sitemaps y Server Components, visita nuestra documentación oficial:
+Esta guía proporciona una visión general de cómo añadir internacionalización a una aplicación Next.js existente en 2027 sin complicaciones arquitectónicas. Para seguir la guía técnica detallada paso a paso, incluyendo middleware, generación estática (`generateStaticParams`), sitemaps y Server Components, visita nuestra documentación oficial:
 
 👉 **[Guía completa para traducir Next.js 16 con Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_nextjs_16.md)**
 

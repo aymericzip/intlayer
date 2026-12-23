@@ -1,8 +1,8 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "vue-i18n مقابل Intlayer: معيار ومقارنة 2026"
+title: "vue-i18n مقابل Intlayer: معيار ومقارنة 2027"
 description: "قياس vue-i18n وIntlayer على تطبيق Vite + Vue 3 نفسه: حجم المكتبة وJavaScript لكل صفحة والتسرّب وحجم المكوّنات والتفاعلية."
 keywords:
   - vue-i18n

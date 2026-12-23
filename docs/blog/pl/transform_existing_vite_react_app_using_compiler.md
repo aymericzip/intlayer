@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: "Jak uczynić aplikację Vite + React wielojęzyczną"
 description: "Dodaj i18n do istniejącej aplikacji Vite i React bez przepisywania: automatycznie wyodrębnij zakodowane teksty, przetłumacz je z AI i zachowaj małe bundle."
@@ -34,7 +34,7 @@ history:
 author: aymericzip
 ---
 
-# Jak uczynić istniejącą aplikację Vite i React wielojęzyczną (i18n) po fakcie (Przewodnik i18n 2026)
+# Jak uczynić istniejącą aplikację Vite i React wielojęzyczną (i18n) po fakcie (Przewodnik i18n 2027)
 
 Dodanie internacjonalizacji (i18n) do projektu Vite i React od samego początku jest stosunkowo proste. Ale co zrobić, gdy masz już dojrzałą aplikację wdrożoną w jednym języku i musisz uczynić ją wielojęzyczną **po fakcie**?
 
@@ -45,7 +45,7 @@ Z tradycyjnymi bibliotekami, takimi jak `react-i18next` czy `react-intl`, proces
 - Zastępowanie tekstów w kodzie skomplikowanymi wywołaniami hooków (`t('...')`).
 - Przebudowa routingu po stronie klienta, zarządzania stanem oraz logiki przełączania języków.
 
-W 2026 roku nie musisz przepisywać bazy kodu. Z **Intlayer** wdrożysz internacjonalizację w kilka minut dzięki automatycznej ekstrakcji, tłumaczeniom AI i bezproblemowej integracji z Vite.
+W 2027 roku nie musisz przepisywać bazy kodu. Z **Intlayer** wdrożysz internacjonalizację w kilka minut dzięki automatycznej ekstrakcji, tłumaczeniom AI i bezproblemowej integracji z Vite.
 
 > Szukasz pełnego przewodnika technicznego krok po kroku dla Vite i React? Sprawdź naszą dokumentację: [Tłumaczenie Vite i React z Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_vite+react.md).
 
@@ -324,7 +324,7 @@ Dodaj skrypt `prebuild` w `package.json`, aby uruchamiał się przed `vite build
 
 ## Dowiedz się więcej: Gotowy na pełną konfigurację krok po kroku?
 
-Ten przewodnik przedstawił koncepcyjne podejście do wdrożenia internacjonalizacji w istniejącej aplikacji Vite i React w 2026 roku bez konieczności kosztownego przepisywania kodu.
+Ten przewodnik przedstawił koncepcyjne podejście do wdrożenia internacjonalizacji w istniejącej aplikacji Vite i React w 2027 roku bez konieczności kosztownego przepisywania kodu.
 
 Jeśli chcesz skonfigurować wszystkie szczegóły (w tym pełne wsparcie TypeScript, dynamiczne słowniki i edytor wizualny), przejdź do naszej kompletnej dokumentacji:
 

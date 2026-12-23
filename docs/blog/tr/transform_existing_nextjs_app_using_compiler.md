@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
 title: "Mevcut bir Next.js uygulamasını çok dilli yapmak"
 description: "Mevcut bir Next.js uygulamasına yeniden yazmadan i18n ekleyin: sabit metinleri otomatik çıkarın, yapay zekayla çevirin ve yerelleştirilmiş yönlendirmeyi kurun."
@@ -36,7 +36,7 @@ history:
 author: aymericzip
 ---
 
-# Mevcut Bir Next.js Uygulamasını Sonradan Çok Dilli (i18n) Yapma Rehberi (2026)
+# Mevcut Bir Next.js Uygulamasını Sonradan Çok Dilli (i18n) Yapma Rehberi (2027)
 
 Bir Next.js projesine ilk günden i18n eklemek nispeten kolaydır. Ancak tek bir dilde geliştirilmiş olgun bir Next.js uygulamasını **sonradan** çok dilli hale getirmeniz gerektiğinde ne yapmalısınız?
 
@@ -47,7 +47,7 @@ Bir Next.js projesine ilk günden i18n eklemek nispeten kolaydır. Ancak tek bir
 - Metinleri `t('...')` gibi kancalarla değiştirmek.
 - Tüm `app/` dizinini `app/[locale]/...` yapısına taşımak ve mevcut bağlantıları bozmak.
 
-2026 yılında kodunuzu baştan yazmak zorunda değilsiniz. **Intlayer** ile otomatik çıkarma, yapay zeka çevirisi ve esnek yönlendirme sayesinde dakikalar içinde mevcut uygulamanıza çok dillilik kazandırabilirsiniz.
+2027 yılında kodunuzu baştan yazmak zorunda değilsiniz. **Intlayer** ile otomatik çıkarma, yapay zeka çevirisi ve esnek yönlendirme sayesinde dakikalar içinde mevcut uygulamanıza çok dillilik kazandırabilirsiniz.
 
 > Next.js 16 App Router için adım adım kapsamlı teknik kılavuz mu arıyorsunuz? Belgelerimize göz atın: [Intlayer ile Next.js 16 Çevirisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md).
 
@@ -265,7 +265,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 ## Daha Fazlası: Adım Adım Kurulum Rehberi
 
-Mevcut Next.js uygulamanızı 2026'da dönüştürmenin temellerini öğrendiniz. Middleware, SSG (`generateStaticParams`) ve sunucu bileşenleri hakkında detaylar için tam kılavuza bakın:
+Mevcut Next.js uygulamanızı 2027'de dönüştürmenin temellerini öğrendiniz. Middleware, SSG (`generateStaticParams`) ve sunucu bileşenleri hakkında detaylar için tam kılavuza bakın:
 
 👉 **[Next.js 16 Çevirisi Tam Rehberi (Intlayer)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md)**
 

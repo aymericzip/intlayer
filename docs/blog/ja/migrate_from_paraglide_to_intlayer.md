@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: "GT が Paraglide を引き継いだ今、2027 年に移行すべきか？"
 description: "Paraglide JS は General Translation に加わりました。バンドルサイズを重視して選んだ方に向けて、メッセージをコンポーネントに戻し、Intlayer のコンパイラで抽出して現在のロケールだけを配信する方法を紹介します。"
@@ -39,7 +39,7 @@ GT には普及を図りたい自社 SDK もあり、2026 年 12 月時点では
 
 Paraglide は各メッセージを `m.hero_title()` のような個別の JavaScript 関数にコンパイルします。ページは呼び出す関数だけをインポートするため、バンドラーは他のページのメッセージを除去できます。[TanStack Start のベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)では他ページのコンテンツの混入は 0% でした。多くのライブラリでは、ロケールごとに大きな JSON を一つ配信します。
 
-- [TanStack Start i18nライブラリ - 2026年ベンチマークレポート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)
+- [TanStack Start i18nライブラリ - 2027年ベンチマークレポート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)
 
 ## その代償
 
@@ -103,8 +103,8 @@ TanStack Start の 10 ページを対象とした gzip 圧縮後の測定値で�
 
 > 全データは [TanStack Start ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)と [Next.js ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/nextjs.md)で確認できます。
 
-- [TanStack Start i18nライブラリ - 2026年ベンチマークレポート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)
-- [Next.js i18nライブラリ - 2026年ベンチマークレポート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/nextjs.md)
+- [TanStack Start i18nライブラリ - 2027年ベンチマークレポート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)
+- [Next.js i18nライブラリ - 2027年ベンチマークレポート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/nextjs.md)
 
 ## 機能比較
 
@@ -129,7 +129,7 @@ TanStack Start の 10 ページを対象とした gzip 圧縮後の測定値で�
 
 > ランタイムサイズの出典は [TanStack Start ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)と [T3 Code の分析](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/t3code_i18n_reverse_engineered.md)です。[VS Code 拡張](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)、[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)、[AI プロバイダー設定](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)も参照してください。
 
-- [TanStack Start i18nライブラリ - 2026年ベンチマークレポート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)
+- [TanStack Start i18nライブラリ - 2027年ベンチマークレポート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/tanstack.md)
 - [T3 Code の i18n をリバースエンジニアリングした:品質はもはや約束ではない](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/t3code_i18n_reverse_engineered.md)
 - [公式 VS Code 拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 - [Intlayer LSP サーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)
@@ -431,7 +431,7 @@ export const Hero = ({ name }: { name: string }) => {
 ## 関連記事
 
 - [Intlayer は Paraglide より軽い？](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/is_intlayer_lighter_than_paraglide.md)
-- [2026年に Paraglide JS を使用して TanStack Start アプリケーションを国際化する方法](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/i18n_using_tanstack-start_paraglide.md)
+- [2027年に Paraglide JS を使用して TanStack Start アプリケーションを国際化する方法](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/i18n_using_tanstack-start_paraglide.md)
 - [T3 Code の i18n をリバースエンジニアリングした:品質はもはや約束ではない](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/t3code_i18n_reverse_engineered.md)
 - [Intlayer コンパイラー：i18n のための自動コンテンツ抽出](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
 - [i18nバンドルサイズとパフォーマンスの最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)

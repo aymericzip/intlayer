@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Cách chọn đúng thư viện Solid i18n năm 2026"
+title: "Cách chọn đúng thư viện Solid i18n năm 2027"
 description: "Hướng dẫn chọn i18n cho SolidJS và SolidStart: những câu hỏi trước khi so sánh @solid-primitives/i18n, solid-i18next, Paraglide, Lingui và Intlayer."
 keywords:
   - solidjs i18n
@@ -415,7 +415,7 @@ Số lượng commit, thời gian phản hồi issue, và liệu bản minor rel
 
 **Đừng chọn chỉ dựa vào lượt tải trên npm.**
 
-Thư viện được cài đặt nhiều nhất là thư viện xuất hiện đầu tiên, chứ không phải thư viện phù hợp nhất với một codebase Solid năm 2026. Lượt tải đo lường lịch sử, không đo lường độ tương thích.
+Thư viện được cài đặt nhiều nhất là thư viện xuất hiện đầu tiên, chứ không phải thư viện phù hợp nhất với một codebase Solid năm 2027. Lượt tải đo lường lịch sử, không đo lường độ tương thích.
 
 ![Bảng xếp hạng các thư viện JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 

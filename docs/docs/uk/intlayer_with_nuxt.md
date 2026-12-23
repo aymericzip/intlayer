@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Nuxt i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у Nuxt: типізований контент за компонентами, маршрутизація та визначення локалі, локалізовані SEO-метатеги й багатомовна карта сайту."
@@ -800,7 +800,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 Див. [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md).
 
 - [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md)
-- [Найкраще i18n рішення для Vue у 2026 році - Звіт про бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/vue.md)
+- [Найкраще i18n рішення для Vue у 2027 році - Звіт про бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/vue.md)
 
 </Question>
 <Question title="Скільки i18n додає до розміру бандла Nuxt?">
@@ -809,7 +809,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 
 - [динамічні словники](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md)
 - [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md)
-- [Найкраще i18n рішення для Vue у 2026 році - Звіт про бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/vue.md)
+- [Найкраще i18n рішення для Vue у 2027 році - Звіт про бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/vue.md)
 
 </Question>
 <Question title="Чи можу я мігрувати з @nuxtjs/i18n або vue-i18n без переписування компонентів?">

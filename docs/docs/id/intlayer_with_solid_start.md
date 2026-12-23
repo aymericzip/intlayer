@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Solid Start i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di SolidStart: routing locale yang dirender di server, konten terjemahan reaktif, hreflang, dan sitemap multibahasa."
@@ -1197,7 +1197,7 @@ Ya. `solid-intlayer` bekerja dengan Solid 1.9 dan Solid 2 dari package yang sama
 Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
-- [Solusi i18n Terbaik untuk Solid di Tahun 2026 - Laporan Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/solid.md)
+- [Solusi i18n Terbaik untuk Solid di Tahun 2027 - Laporan Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/solid.md)
 
 </Question>
 <Question title="Berapa banyak i18n menambah ukuran bundle Solid Start saya?">
@@ -1206,7 +1206,7 @@ Jauh lebih sedikit daripada solusi berbasis namespace, karena halaman tidak pern
 
 - [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
 - [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
-- [Solusi i18n Terbaik untuk Solid di Tahun 2026 - Laporan Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/solid.md)
+- [Solusi i18n Terbaik untuk Solid di Tahun 2027 - Laporan Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/solid.md)
 
 </Question>
 <Question title="Bisakah saya bermigrasi dari @solid-primitives/i18n atau i18next tanpa menulis ulang komponen?">

@@ -1,9 +1,9 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Hono i18n - اپنی ایپ کو ترجمہ کرنے کا مکمل گائیڈ"
-description: "اب i18next کی ضرورت نہیں۔ 2026 میں Hono ایپ کو کثیر لسانی (i18n) بنانے کا گائیڈ۔ AI ایجنٹس سے ترجمہ کریں اور بنڈل سائز، SEO اور پرفارمنس بہتر بنائیں۔"
+description: "اب i18next کی ضرورت نہیں۔ 2027 میں Hono ایپ کو کثیر لسانی (i18n) بنانے کا گائیڈ۔ AI ایجنٹس سے ترجمہ کریں اور بنڈل سائز، SEO اور پرفارمنس بہتر بنائیں۔"
 keywords:
   - Internationalization
   - Documentation

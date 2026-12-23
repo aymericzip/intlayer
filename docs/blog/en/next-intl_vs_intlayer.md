@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "next-intl vs Intlayer: 2026 Benchmark & Comparison"
-description: Bundle size, content leakage, locale-switch reactivity and developer experience measured on Next.js and TanStack Start. Which i18n library should you pick in 2026?
+title: "next-intl vs Intlayer: 2027 Benchmark & Comparison"
+description: Bundle size, content leakage, locale-switch reactivity and developer experience measured on Next.js and TanStack Start. Which i18n library should you pick in 2027?
 keywords:
   - next-intl
   - use-intl

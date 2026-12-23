@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
-title: "i18n TanStack Start avec use-intl : Guide de configuration complet 2026"
+title: "i18n TanStack Start avec use-intl : Guide de configuration complet 2027"
 description: "Traduisez votre application TanStack Start avec use-intl : routage par locale, messages typés, SSR, hreflang, sitemap et robots.txt, ainsi que de véritables données de benchmark de taille de bundle."
 keywords:
   - use-intl
@@ -24,7 +24,7 @@ history:
 author: aymericzip
 ---
 
-# Comment internationaliser votre application TanStack Start avec use-intl en 2026
+# Comment internationaliser votre application TanStack Start avec use-intl en 2027
 
 ## Table des matières
 

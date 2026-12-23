@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-23
 priority: 9
-title: "react-i18next vs react-intl vs Intlayer: 2026 React i18n 비교"
+title: "react-i18next vs react-intl vs Intlayer: 2027 React i18n 비교"
 description: "React 애플리케이션에 적합한 i18n 라이브러리는 무엇일까요? react-i18next, react-intl, Intlayer를 아키텍처, TypeScript 지원, 번들 크기, DX 관점에서 심층 비교합니다."
 keywords:
   - react-intl

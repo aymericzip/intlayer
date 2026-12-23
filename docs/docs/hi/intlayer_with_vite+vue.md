@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vite + Vue i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite और Vue ऐप में Intlayer सेट करें: composable से प्रति कंपोनेंट टाइप्ड कंटेंट, भाषा स्विचर और स्थानीयकृत रूट।"
@@ -1232,7 +1232,7 @@ Extension के उपयोग के बारे में अधिक व�
 
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
-- [2026 में Vue के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/vue.md)
+- [2027 में Vue के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/vue.md)
 
 </Question>
 <Question title="क्या मैं अपने घटकों को फिर से लिखे बिना vue-i18n से माइग्रेट कर सकता हूँ?">

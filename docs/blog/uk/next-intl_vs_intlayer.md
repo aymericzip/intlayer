@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "next-intl проти Intlayer: Бенчмарк та порівняння 2026"
+title: "next-intl проти Intlayer: Бенчмарк та порівняння 2027"
 description: "Детальне порівняння next-intl та Intlayer у Next.js App Router і TanStack Start. Розмір бандла, витік контенту, розмір компонентів, гідратація та досвід розробника."
 keywords:
   - next-intl

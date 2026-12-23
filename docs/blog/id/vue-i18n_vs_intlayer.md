@@ -1,8 +1,8 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "vue-i18n vs Intlayer: Tolok Ukur & Perbandingan 2026"
+title: "vue-i18n vs Intlayer: Tolok Ukur & Perbandingan 2027"
 description: "vue-i18n dan Intlayer diukur pada aplikasi Vite + Vue 3 yang sama: ukuran library, JavaScript per halaman, kebocoran, ukuran komponen, dan reaktivitas."
 keywords:
   - vue-i18n

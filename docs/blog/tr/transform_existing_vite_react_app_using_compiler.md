@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: "Mevcut bir Vite + React uygulamasını çok dilli yapmak"
 description: "Mevcut bir Vite ve React uygulamasına yeniden yazmadan i18n ekleyin: sabit metinleri otomatik çıkarın, yapay zekayla çevirin ve bundle'ları küçük tutun."
@@ -34,7 +34,7 @@ history:
 author: aymericzip
 ---
 
-# Mevcut Bir Vite ve React Uygulamasını Sonradan Çok Dilli (i18n) Yapma Rehberi (2026)
+# Mevcut Bir Vite ve React Uygulamasını Sonradan Çok Dilli (i18n) Yapma Rehberi (2027)
 
 Bir Vite ve React projesine ilk günden i18n eklemek nispeten kolaydır. Ancak tek bir dilde geliştirilmiş olgun bir uygulamayı **sonradan** çok dilli hale getirmeniz gerektiğinde ne yapmalısınız?
 
@@ -45,7 +45,7 @@ Bir Vite ve React projesine ilk günden i18n eklemek nispeten kolaydır. Ancak t
 - Metinleri karmaşık `t('...')` gibi kancalarla değiştirmek.
 - İstemci tarafı yönlendirmeyi, durum yönetimini ve dil değiştirme mantığını baştan tasarlamak.
 
-2026 yılında kodunuzu baştan yazmak zorunda değilsiniz. **Intlayer** ile otomatik çıkarma, yapay zeka çevirisi ve sorunsuz Vite entegrasyonu sayesinde dakikalar içinde mevcut Vite ve React uygulamanıza çok dillilik kazandırabilirsiniz.
+2027 yılında kodunuzu baştan yazmak zorunda değilsiniz. **Intlayer** ile otomatik çıkarma, yapay zeka çevirisi ve sorunsuz Vite entegrasyonu sayesinde dakikalar içinde mevcut Vite ve React uygulamanıza çok dillilik kazandırabilirsiniz.
 
 > Vite ve React için adım adım kapsamlı teknik kılavuz mu arıyorsunuz? Belgelerimize göz atın: [Intlayer ile Vite ve React Çevirisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md).
 
@@ -329,7 +329,7 @@ Bu betiği `vite build` işleminden önce çalıştırmak için `package.json` d
 
 ## Derinlemesine İnceleme: Adım Adım Kuruluma Hazır mısınız?
 
-Bu rehber, 2026 yılında mimari zorluklar yaşamadan mevcut bir Vite ve React uygulamasına çok dillilik ekleme yaklaşımına genel bir bakış sundu.
+Bu rehber, 2027 yılında mimari zorluklar yaşamadan mevcut bir Vite ve React uygulamasına çok dillilik ekleme yaklaşımına genel bir bakış sundu.
 
 Eksiksiz TypeScript tip güvenliği, dinamik sözlükler ve görsel editör dahil olmak üzere tüm yapılandırma ayrıntılarını adım adım öğrenmek için ayrıntılı kılavuzumuza göz atın:
 

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Lingui vs Intlayer: Điểm chuẩn & So sánh 2026"
+title: "Lingui vs Intlayer: Điểm chuẩn & So sánh 2027"
 description: "Hai thư viện i18n dựa trên trình biên dịch được đo trên Next.js và TanStack Start: bundle, rò rỉ nội dung, kích thước component, hydration và chuyển ngôn ngữ."
 keywords:
   - Lingui

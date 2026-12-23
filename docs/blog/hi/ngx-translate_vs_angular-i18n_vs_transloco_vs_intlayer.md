@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
-title: "ngx-translate बनाम Angular i18n बनाम Transloco बनाम Intlayer (2026)"
+title: "ngx-translate बनाम Angular i18n बनाम Transloco बनाम Intlayer (2027)"
 description: "Angular i18n के लिए ngx-translate, @angular/localize, Transloco या Intlayer? रनटाइम भाषा परिवर्तन, टाइप सुरक्षा, लेज़ी लोडिंग, बहुवचन और SSR की तुलना करें।"
 keywords:
   - ngx-translate

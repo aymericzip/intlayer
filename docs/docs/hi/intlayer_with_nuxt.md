@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Nuxt i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Nuxt में Intlayer सेट करें: प्रति कंपोनेंट टाइप्ड कंटेंट, लोकेल रूटिंग और पहचान, स्थानीयकृत SEO मेटा टैग और बहुभाषी साइटमैप।"
@@ -785,7 +785,7 @@ Intlayer के साथ अपने विकास अनुभव को �
 [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
 
 - [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)
-- [2026 में Vue के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/vue.md)
+- [2027 में Vue के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/vue.md)
 
 </Question>
 <Question title="i18n मेरे Nuxt बंडल आकार को कितना बढ़ाता है?">
@@ -794,7 +794,7 @@ Intlayer के साथ अपने विकास अनुभव को �
 
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
-- [2026 में Vue के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/vue.md)
+- [2027 में Vue के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/vue.md)
 
 </Question>
 <Question title="क्या मैं अपने घटकों को फिर से लिखे बिना @nuxtjs/i18n या vue-i18n से माइग्रेट कर सकता हूँ?">

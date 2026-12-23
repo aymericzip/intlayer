@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: 2026년에도 vue-i18n을 계속 써야 할까요?
+title: 2027년에도 vue-i18n을 계속 써야 할까요?
 description: vue-i18n은 지난 10년간 Vue 및 Nuxt 생태계의 표준이었습니다. 하지만 벤치마크 결과 웹에서 가장 무거운 i18n 런타임으로 나타났습니다. 그 원인을 분석합니다.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# 2026년에도 vue-i18n을 계속 써야 할까요?
+# 2027년에도 vue-i18n을 계속 써야 할까요?
 
 Vue 생태계에서 `vue-i18n`만큼 압도적인 점유율을 기록한 라이브러리는 드뭅니다. Vue 2 시절부터 Kazupon의 주도하에 성장해 왔으며, `@nuxtjs/i18n`의 기반이자 다국어 지원 Vue 프로젝트의 사실상 표준이었습니다.
 
@@ -364,5 +364,5 @@ bunx intlayer init --interactive
 
 - [Vue & Vite i18n 벤치마크: 성능 세부 분석](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/vue.md)
 - [vue-i18n vs Intlayer 비교 분석](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/vue-i18n_vs_intlayer.md)
-- [2026년에도 next-intl을 계속 써야 할까요?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/is_next-intl_outdated.md)
+- [2027년에도 next-intl을 계속 써야 할까요?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/is_next-intl_outdated.md)
 - [컴파일러 기반 i18n과 선언적 접근법의 차이](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/compiler_vs_declarative_i18n.md)

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: האם i18next מיושנת ב-2026?
+title: האם i18next מיושנת ב-2027?
 description: i18next מפעילה מיליוני אתרים, אך ארכיטקטורת זמן הריצה שלה מ-2011 מראה את אותות הזמן. מבט על ניפוח ה-bundle, מגבלות tree-shaking ועצירת החדשנות.
 keywords:
   - i18next
@@ -20,7 +20,7 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 ---
 
-# האם i18next מיושנת ב-2026?
+# האם i18next מיושנת ב-2027?
 
 <iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1465&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -340,5 +340,5 @@ CLI אינטראקטיבי זה:
 
 - [השוואת ביצועי i18n ב-Next.js לעומק](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md)
 - [react-i18next לעומת react-intl לעומת Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/react-i18next_vs_react-intl_vs_intlayer.md)
-- [האם next-intl מיושנת ב-2026?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/is_next-intl_outdated.md)
+- [האם next-intl מיושנת ב-2027?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/is_next-intl_outdated.md)
 - [קומפיילר לעומת ארכיטקטורות i18n דקלרטיביות](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/compiler_vs_declarative_i18n.md)

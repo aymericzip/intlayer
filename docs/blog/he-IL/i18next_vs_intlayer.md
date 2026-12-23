@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "i18next מול Intlayer: מבחן ביצועים והשוואה לשנת 2026"
+title: "i18next מול Intlayer: מבחן ביצועים והשוואה לשנת 2027"
 description: "react-i18next ו-next-i18next נמדדות מול Intlayer ב-Next.js וב-TanStack Start. גודל bundle, זליגת תוכן, מהירות החלפת שפה וחוויית מפתח."
 keywords:
   - i18next

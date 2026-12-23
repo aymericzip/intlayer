@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
 title: "Biến ứng dụng Next.js hiện có thành đa ngôn ngữ"
 description: "Thêm i18n vào ứng dụng Next.js hiện có mà không viết lại: tự động trích xuất văn bản cố định, dịch bằng AI và thiết lập định tuyến bản địa hóa."
@@ -36,7 +36,7 @@ history:
 author: aymericzip
 ---
 
-# Cách làm đa ngôn ngữ (i18n) cho ứng dụng Next.js hiện có sau này (Hướng dẫn i18n 2026)
+# Cách làm đa ngôn ngữ (i18n) cho ứng dụng Next.js hiện có sau này (Hướng dẫn i18n 2027)
 
 Thêm quốc tế hóa (i18n) vào dự án Next.js ngay từ đầu khá đơn giản. Nhưng điều gì sẽ xảy ra khi bạn đã có một ứng dụng Next.js hoàn thiện đang hoạt động chỉ với một ngôn ngữ và cần hỗ trợ đa ngôn ngữ **sau đó**?
 
@@ -47,7 +47,7 @@ Với các thư viện truyền thống như `next-intl` hoặc `next-i18next`, 
 - Thay thế văn bản bằng các hook dịch thuật (`t('...')`).
 - Tái cấu trúc toàn bộ thư mục `app/` thành `app/[locale]/...`, làm hỏng các URL hiện tại và chỉ mục tìm kiếm.
 
-Vào năm 2026, bạn không cần phải viết lại mã nguồn của mình. Với **Intlayer**, bạn có thể bổ sung đa ngôn ngữ cho ứng dụng Next.js hiện có chỉ trong vài phút nhờ trích xuất tự động, dịch thuật AI và định tuyến linh hoạt.
+Vào năm 2027, bạn không cần phải viết lại mã nguồn của mình. Với **Intlayer**, bạn có thể bổ sung đa ngôn ngữ cho ứng dụng Next.js hiện có chỉ trong vài phút nhờ trích xuất tự động, dịch thuật AI và định tuyến linh hoạt.
 
 > Bạn đang tìm kiếm hướng dẫn kỹ thuật chi tiết từng bước cho Next.js 16 App Router? Xem tài liệu của chúng tôi: [Dịch Next.js 16 với Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_16.md).
 

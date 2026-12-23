@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: vue-i18n è obsoleto nel 2026?
+title: vue-i18n è obsoleto nel 2027?
 description: vue-i18n è stato lo standard per Vue e Nuxt per oltre un decennio. Tuttavia, nei nostri benchmark si è dimostrato il runtime i18n più pesante del web. Scopri i dettagli.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# vue-i18n è obsoleto nel 2026?
+# vue-i18n è obsoleto nel 2027?
 
 Nell'ecosistema Vue, poche librerie hanno raggiunto la diffusione di `vue-i18n`. Curata da Kazupon fin dai tempi di Vue 2, costituisce la base di `@nuxtjs/i18n` e la prima scelta per i progetti multilingua in Vue.
 
@@ -364,5 +364,5 @@ Analizza il carico di trasferimento del tuo sito con l'[analizzatore SEO i18n gr
 
 - [Benchmark Vue & Vite i18n: analisi approfondita delle prestazioni](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/benchmark/vue.md)
 - [vue-i18n vs Intlayer: confronto punto per punto](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/vue-i18n_vs_intlayer.md)
-- [next-intl è obsoleto nel 2026?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/is_next-intl_outdated.md)
+- [next-intl è obsoleto nel 2027?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/is_next-intl_outdated.md)
 - [Internazionalizzazione a compilazione vs dichiarativa](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/compiler_vs_declarative_i18n.md)

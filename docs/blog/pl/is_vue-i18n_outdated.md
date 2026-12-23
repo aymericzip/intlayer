@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: Czy vue-i18n jest przestarzały w 2026 roku?
+title: Czy vue-i18n jest przestarzały w 2027 roku?
 description: vue-i18n był standardem dla ekosystemu Vue i Nuxt przez dekadę. Jednak w naszych testach okazał się najcięższym runtime i18n w sieci. Wyjaśniamy dlaczego.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# Czy vue-i18n jest przestarzały w 2026 roku?
+# Czy vue-i18n jest przestarzały w 2027 roku?
 
 W świecie Vue niewiele bibliotek cieszy się taką popularnością jak `vue-i18n`. Rozwijany przez Kazupona od czasów Vue 2, zasila `@nuxtjs/i18n` i stanowi domyślny wybór w niemal każdym wielojęzycznym projekcie Vue.
 
@@ -364,5 +364,5 @@ Sprawdź swoją aplikację darmowym [skanerem SEO i18n](https://intlayer.org/i18
 
 - [Benchmark Vue & Vite i18n: pełna analiza](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/vue.md)
 - [vue-i18n vs Intlayer: dokładne porównanie](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/vue-i18n_vs_intlayer.md)
-- [Czy next-intl jest przestarzały w 2026 roku?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/is_next-intl_outdated.md)
+- [Czy next-intl jest przestarzały w 2027 roku?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/is_next-intl_outdated.md)
 - [Kompilacja a deklaratywna internacjonalizacja](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/compiler_vs_declarative_i18n.md)

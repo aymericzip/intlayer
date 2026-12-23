@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: "Biến ứng dụng Vite + React hiện có thành đa ngôn ngữ"
 description: "Thêm i18n vào ứng dụng Vite và React hiện có mà không viết lại: tự động trích xuất văn bản cố định, dịch bằng AI và giữ bundle nhỏ gọn."
@@ -34,7 +34,7 @@ history:
 author: aymericzip
 ---
 
-# Cách làm đa ngôn ngữ (i18n) cho ứng dụng Vite và React hiện có sau này (Hướng dẫn i18n 2026)
+# Cách làm đa ngôn ngữ (i18n) cho ứng dụng Vite và React hiện có sau này (Hướng dẫn i18n 2027)
 
 Thêm quốc tế hóa (i18n) vào dự án Vite và React ngay từ đầu khá đơn giản. Nhưng điều gì sẽ xảy ra khi bạn đã có một ứng dụng hoàn thiện đang hoạt động chỉ với một ngôn ngữ và cần hỗ trợ đa ngôn ngữ **sau đó**?
 
@@ -45,7 +45,7 @@ Với các thư viện truyền thống như `react-i18next` hoặc `react-intl`
 - Thay thế văn bản giao diện bằng các lệnh gọi hook rườm rà (`t('...')`).
 - Tái cấu trúc định tuyến phía client, quản lý trạng thái và logic chuyển đổi ngôn ngữ.
 
-Vào năm 2026, bạn không cần phải viết lại mã nguồn của mình. Với **Intlayer**, bạn có thể tích hợp quốc tế hóa vào ứng dụng Vite và React hiện có chỉ trong vài phút nhờ khả năng trích xuất tự động, dịch thuật bằng AI và tích hợp mượt mà vào Vite.
+Vào năm 2027, bạn không cần phải viết lại mã nguồn của mình. Với **Intlayer**, bạn có thể tích hợp quốc tế hóa vào ứng dụng Vite và React hiện có chỉ trong vài phút nhờ khả năng trích xuất tự động, dịch thuật bằng AI và tích hợp mượt mà vào Vite.
 
 > Bạn đang tìm kiếm hướng dẫn kỹ thuật chi tiết từng bước cho Vite và React? Xem tài liệu chuyên sâu của chúng tôi: [Dịch Vite và React với Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md).
 
@@ -329,7 +329,7 @@ Thêm hook `prebuild` vào `package.json` của bạn để chạy script này t
 
 ## Tìm hiểu sâu hơn: Sẵn sàng cho hướng dẫn từng bước đầy đủ?
 
-Hướng dẫn này đã cung cấp cái nhìn tổng quan về cách bổ sung quốc tế hóa vào ứng dụng Vite và React hiện có vào năm 2026 mà không gặp rắc rối về mặt kiến trúc.
+Hướng dẫn này đã cung cấp cái nhìn tổng quan về cách bổ sung quốc tế hóa vào ứng dụng Vite và React hiện có vào năm 2027 mà không gặp rắc rối về mặt kiến trúc.
 
 Nếu bạn muốn cấu hình từng phần chi tiết, bao gồm hỗ trợ kiểu TypeScript hoàn chỉnh, từ điển động và trình chỉnh sửa trực quan, vui lòng tham khảo tài liệu hướng dẫn đầy đủ:
 

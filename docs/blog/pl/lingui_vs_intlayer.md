@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Lingui vs Intlayer: Benchmark i Porównanie 2026"
+title: "Lingui vs Intlayer: Benchmark i Porównanie 2027"
 description: "Dwie biblioteki i18n oparte na kompilatorze zmierzone na Next.js i TanStack Start: bundle, wycieki treści, rozmiar komponentów, hydratacja i zmiana języka."
 keywords:
   - Lingui

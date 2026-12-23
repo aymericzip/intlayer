@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "כיצד לבחור את ספריית ה-i18n הנכונה ל-Solid ב-2026"
+title: "כיצד לבחור את ספריית ה-i18n הנכונה ל-Solid ב-2027"
 description: "מדריך החלטה ל-i18n ב-SolidJS ו-SolidStart: השאלות שיש לענות עליהן לפני שמשווים בין @solid-primitives/i18n, solid-i18next, Paraglide, Lingui ו-Intlayer."
 keywords:
   - solidjs i18n
@@ -419,7 +419,7 @@ export const CartSummary: Component<{ count: number }> = (props) => {
 
 **אל תבחרו לפי כמות ההורדות ב-npm.**
 
-הספרייה המותקנת ביותר היא זו ששוחררה ראשונה, לא זו שהכי מתאימה לבסיס קוד של Solid ב-2026. הורדות מודדות היסטוריה, לא התאמה.
+הספרייה המותקנת ביותר היא זו ששוחררה ראשונה, לא זו שהכי מתאימה לבסיס קוד של Solid ב-2027. הורדות מודדות היסטוריה, לא התאמה.
 
 ![דירוג ספריות i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 

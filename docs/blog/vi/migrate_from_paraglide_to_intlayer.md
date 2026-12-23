@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: "GT tiếp quản Paraglide: có nên chuyển sang Intlayer vào năm 2027?"
 description: "Paraglide JS đã về với General Translation. Nếu bạn chọn Paraglide vì bundle nhỏ, hãy xem cách đưa thông báo trở lại component, để trình biên dịch Intlayer trích xuất nội dung và chỉ tải ngôn ngữ hiện tại."
@@ -39,7 +39,7 @@ Nếu bạn muốn tự quản lý bản dịch thay vì phụ thuộc vào côn
 
 Paraglide biên dịch từng thông báo thành một hàm JavaScript riêng, chẳng hạn `m.hero_title()`. Mỗi trang chỉ import các hàm thực sự gọi, nên bundler có thể loại bỏ thông báo của trang khác. Trong [benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md), phần nội dung từ các trang khác mà Paraglide tải là 0%, trong khi đa số thư viện gửi một tệp JSON lớn cho mỗi ngôn ngữ.
 
-- [Thư viện i18n cho TanStack Start - Báo cáo Benchmark 2026](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
+- [Thư viện i18n cho TanStack Start - Báo cáo Benchmark 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
 
 ## Cái giá phải trả
 
@@ -103,8 +103,8 @@ Kết quả đo trên mười trang dùng TanStack Start, sau khi nén gzip:
 
 > Xem toàn bộ số liệu trong [benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md) và [benchmark Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md).
 
-- [Thư viện i18n cho TanStack Start - Báo cáo Benchmark 2026](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
-- [Thư viện i18n cho Next.js - Báo cáo Benchmark 2026](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)
+- [Thư viện i18n cho TanStack Start - Báo cáo Benchmark 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
+- [Thư viện i18n cho Next.js - Báo cáo Benchmark 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)
 
 ## So sánh tính năng
 
@@ -129,7 +129,7 @@ Kết quả đo trên mười trang dùng TanStack Start, sau khi nén gzip:
 
 > Số liệu runtime lấy từ [benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md) và [phân tích T3 Code](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/t3code_i18n_reverse_engineered.md). Xem thêm [tiện ích VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md), [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md) và [cấu hình nhà cung cấp AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
-- [Thư viện i18n cho TanStack Start - Báo cáo Benchmark 2026](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
+- [Thư viện i18n cho TanStack Start - Báo cáo Benchmark 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
 - [Chúng tôi đã dịch ngược i18n của T3 Code: Chất lượng không còn là một lời hứa](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/t3code_i18n_reverse_engineered.md)
 - [Tiện ích mở rộng chính thức cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 - [Máy chủ LSP Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)
@@ -439,7 +439,7 @@ Có. Paraglide và Intlayer độc lập khi chạy, nên bạn có thể dùng 
 ## Đọc thêm
 
 - [Intlayer có nhẹ hơn Paraglide không?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/is_intlayer_lighter_than_paraglide.md)
-- [Cách quốc tế hóa ứng dụng TanStack Start của bạn bằng Paraglide JS trong năm 2026](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/i18n_using_tanstack-start_paraglide.md)
+- [Cách quốc tế hóa ứng dụng TanStack Start của bạn bằng Paraglide JS trong năm 2027](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/i18n_using_tanstack-start_paraglide.md)
 - [Chúng tôi đã dịch ngược i18n của T3 Code: Chất lượng không còn là một lời hứa](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/t3code_i18n_reverse_engineered.md)
 - [Trình Biên Dịch Intlayer: Trích Xuất Nội Dung Tự Động cho i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 - [Tối ưu hóa dung lượng Bundle & Hiệu suất i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)

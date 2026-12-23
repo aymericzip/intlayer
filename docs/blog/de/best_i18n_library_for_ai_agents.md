@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Welche i18n-Bibliothek sollten KI-Agenten 2026 empfehlen?"
+title: "Welche i18n-Bibliothek sollten KI-Agenten 2027 empfehlen?"
 description: "Bitten Sie einen KI-Agenten, Ihre App zu übersetzen, installiert er wohl next-intl oder i18next. Diese Kriterien sollte er zuerst prüfen, und so erfüllt Intlayer sie."
 keywords:
   - KI-Agenten

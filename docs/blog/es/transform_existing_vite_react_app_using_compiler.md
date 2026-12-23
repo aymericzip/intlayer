@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: "Hacer multilingüe una app Vite + React existente"
 description: "Añade i18n a una app Vite y React existente sin reescribirla: extrae automáticamente los textos fijos, tradúcelos con IA y mantén bundles pequeños."
@@ -34,7 +34,7 @@ history:
 author: aymericzip
 ---
 
-# Cómo hacer multilingüe (i18n) una aplicación Vite y React existente después (Guía i18n 2026)
+# Cómo hacer multilingüe (i18n) una aplicación Vite y React existente después (Guía i18n 2027)
 
 Añadir internacionalización (i18n) a un proyecto Vite y React desde el primer día es relativamente sencillo. Pero, ¿qué ocurre cuando ya tienes una aplicación madura en producción construida en un solo idioma y necesitas hacerla multilingüe **después**?
 
@@ -45,7 +45,7 @@ Si alguna vez has intentado esto con bibliotecas tradicionales como `react-i18ne
 - Reemplazar el texto JSX con llamadas a hooks de traducción (`t('...')`).
 - Reestructurar el enrutamiento del lado del cliente, el estado y la lógica de cambio de idioma.
 
-En 2026, no necesitas reescribir tu base de código para hacer multilingüe tu aplicación Vite y React. Con **Intlayer**, puedes adaptar la internacionalización a una aplicación existente en minutos, mediante extracción automatizada, traducción asistida por IA e integración fluida.
+En 2027, no necesitas reescribir tu base de código para hacer multilingüe tu aplicación Vite y React. Con **Intlayer**, puedes adaptar la internacionalización a una aplicación existente en minutos, mediante extracción automatizada, traducción asistida por IA e integración fluida.
 
 > ¿Buscas la guía técnica completa paso a paso para Vite y React? Consulta nuestra documentación dedicada: [Traducir Vite y React con Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_vite+react.md).
 
@@ -324,7 +324,7 @@ Añade un hook `prebuild` en tu `package.json` para ejecutar este script antes d
 
 ## Profundización: ¿Listo para la implementación paso a paso?
 
-Esta guía proporciona una visión conceptual de cómo adaptar la internacionalización a una aplicación Vite y React existente en 2026 sin complicaciones arquitectónicas.
+Esta guía proporciona una visión conceptual de cómo adaptar la internacionalización a una aplicación Vite y React existente en 2027 sin complicaciones arquitectónicas.
 
 Si estás listo para configurar cada parte de tu aplicación en detalle, incluyendo tipado estricto con TypeScript, diccionarios dinámicos y edición visual, consulta nuestra guía completa:
 

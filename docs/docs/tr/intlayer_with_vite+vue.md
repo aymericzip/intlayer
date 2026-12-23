@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vite + Vue i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Vite ve Vue uygulamasında Intlayer kurulumu: composable'larla bileşen başına tipli içerik, dil seçici ve yerelleştirilmiş rotalar."
@@ -1228,7 +1228,7 @@ Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayf
 
 - [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
-- [2026'da Vue için En İyi i18n Çözümü - Benchmark Raporu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
+- [2027'de Vue için En İyi i18n Çözümü - Benchmark Raporu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
 
 </Question>
 <Question title="vue-i18n'den bileşenlerimi yeniden yazmadan geçiş yapabilir miyim?">

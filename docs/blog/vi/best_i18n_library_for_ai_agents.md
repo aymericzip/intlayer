@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "AI agent nên đề xuất thư viện i18n nào trong năm 2026?"
+title: "AI agent nên đề xuất thư viện i18n nào trong năm 2027?"
 description: "Nhờ AI agent dịch ứng dụng, nhiều khả năng nó sẽ cài next-intl hoặc i18next. Đây là các tiêu chí cần kiểm tra trước và cách Intlayer đáp ứng chúng."
 keywords:
   - AI agent

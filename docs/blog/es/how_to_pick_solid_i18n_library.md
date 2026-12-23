@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Cómo elegir la librería de i18n adecuada para Solid en 2026"
+title: "Cómo elegir la librería de i18n adecuada para Solid en 2027"
 description: "Una guía de decisión para i18n en SolidJS y SolidStart: las preguntas a responder antes de comparar @solid-primitives/i18n, solid-i18next, Paraglide, Lingui e Intlayer."
 keywords:
   - solidjs i18n
@@ -423,7 +423,7 @@ Commits, tiempo de respuesta a issues y si la última versión menor fue este a�
 
 **No elijas por descargas de npm.**
 
-La librería más instalada es la que se lanzó primero, no la que encaja en un codebase de Solid en 2026. Las descargas miden la historia, no el ajuste.
+La librería más instalada es la que se lanzó primero, no la que encaja en un codebase de Solid en 2027. Las descargas miden la historia, no el ajuste.
 
 ![Clasificación de librerías de i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 

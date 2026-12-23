@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 10
 title: "TanStack Start i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "TanStack Start में Intlayer सेट करें: रूट में लोकेल पैरामीटर, SSR-सुरक्षित अनुवादित कंटेंट, स्थानीयकृत head मेटाडेटा, hreflang और साइटमैप।"
@@ -1279,7 +1279,7 @@ TanStack Start की अपनी कोई i18n परत नहीं है:
 [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
 
 - [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)
-- [TanStack Start के लिए सबसे अच्छा i18n: 2026 बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/tanstack.md)
+- [TanStack Start के लिए सबसे अच्छा i18n: 2027 बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/tanstack.md)
 
 </Question>
 <Question title="i18n मेरे TanStack Start बंडल आकार को कितना बढ़ाता है?">
@@ -1288,7 +1288,7 @@ TanStack Start की अपनी कोई i18n परत नहीं है:
 
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
-- [TanStack Start के लिए सबसे अच्छा i18n: 2026 बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/tanstack.md)
+- [TanStack Start के लिए सबसे अच्छा i18n: 2027 बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/tanstack.md)
 
 </Question>
 <Question title="क्या मैं अपने घटकों को फिर से लिखे बिना react-i18next या react-intl से माइग्रेट कर सकता हूँ?">

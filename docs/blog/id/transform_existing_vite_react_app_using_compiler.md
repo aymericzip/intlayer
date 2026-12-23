@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: "Membuat aplikasi Vite + React yang ada menjadi multibahasa"
 description: "Tambahkan i18n ke aplikasi Vite dan React yang ada tanpa menulis ulang: ekstrak teks hardcoded secara otomatis, terjemahkan dengan AI, dan jaga bundle tetap kecil."
@@ -34,7 +34,7 @@ history:
 author: aymericzip
 ---
 
-# Cara Membuat Multibahasa (i18n) Aplikasi Vite dan React yang Sudah Ada Setelahnya (Panduan i18n 2026)
+# Cara Membuat Multibahasa (i18n) Aplikasi Vite dan React yang Sudah Ada Setelahnya (Panduan i18n 2027)
 
 Menambahkan internasionalisasi (i18n) ke proyek Vite dan React sejak hari pertama relatif mudah. Namun bagaimana jika Anda sudah memiliki aplikasi produksi yang matang dalam satu bahasa dan harus menjadikannya multibahasa **setelahnya**?
 
@@ -45,7 +45,7 @@ Dengan pustaka tradisional seperti `react-i18next` atau `react-intl`, proses ini
 - Mengganti teks antarmuka dengan pemanggilan hook yang rumit (`t('...')`).
 - Menata ulang perutean di sisi klien, manajemen state, dan logika pergantian bahasa.
 
-Di tahun 2026, Anda tidak perlu menulis ulang kode Anda. Bersama **Intlayer**, Anda dapat mengintegrasikan internasionalisasi ke dalam aplikasi Vite dan React yang sudah ada dalam hitungan menit menggunakan ekstraksi otomatis, terjemahan AI, dan integrasi mulus dengan Vite.
+Di tahun 2027, Anda tidak perlu menulis ulang kode Anda. Bersama **Intlayer**, Anda dapat mengintegrasikan internasionalisasi ke dalam aplikasi Vite dan React yang sudah ada dalam hitungan menit menggunakan ekstraksi otomatis, terjemahan AI, dan integrasi mulus dengan Vite.
 
 > Mencari panduan teknis langkah demi langkah untuk Vite dan React? Lihat dokumentasi kami: [Terjemahkan Vite dan React dengan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md).
 
@@ -329,7 +329,7 @@ Tambahkan hook `prebuild` ke `package.json` Anda untuk menjalankan skrip ini seb
 
 ## Pembahasan Mendalam: Siap untuk Penerapan Langkah demi Langkah?
 
-Panduan ini memberikan gambaran konseptual tentang cara menambahkan internasionalisasi ke aplikasi Vite dan React yang ada di tahun 2026 tanpa kendala arsitektur.
+Panduan ini memberikan gambaran konseptual tentang cara menambahkan internasionalisasi ke aplikasi Vite dan React yang ada di tahun 2027 tanpa kendala arsitektur.
 
 Jika Anda siap mengonfigurasi setiap bagian aplikasi secara mendalam, termasuk keamanan tipe TypeScript yang ketat, kamus dinamis, dan editor visual, kunjungi panduan dokumentasi lengkap kami:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
 title: "Membuat aplikasi Next.js yang ada menjadi multibahasa"
 description: "Tambahkan i18n ke aplikasi Next.js yang ada tanpa menulis ulang: ekstrak teks hardcoded secara otomatis, terjemahkan dengan AI, dan atur routing terlokalisasi."
@@ -36,7 +36,7 @@ history:
 author: aymericzip
 ---
 
-# Cara Membuat Multibahasa (i18n) Aplikasi Next.js yang Sudah Ada Setelahnya (Panduan i18n 2026)
+# Cara Membuat Multibahasa (i18n) Aplikasi Next.js yang Sudah Ada Setelahnya (Panduan i18n 2027)
 
 Menambahkan internasionalisasi (i18n) ke proyek Next.js sejak awal relatif mudah. Namun bagaimana jika Anda sudah memiliki aplikasi Next.js produksi yang matang dalam satu bahasa dan harus menjadikannya multibahasa **setelahnya**?
 
@@ -47,7 +47,7 @@ Dengan pustaka tradisional seperti `next-intl` atau `next-i18next`, ini adalah m
 - Mengganti teks dengan pemanggilan hook (`t('...')`).
 - Mengubah struktur `app/` menjadi `app/[locale]/...`, yang merusak URL yang sudah ada dan SEO.
 
-Di tahun 2026, Anda tidak perlu menulis ulang kode Anda. Bersama **Intlayer**, Anda dapat mengintegrasikan i18n dalam hitungan menit menggunakan ekstraksi otomatis, terjemahan AI, dan perutean non-invasif.
+Di tahun 2027, Anda tidak perlu menulis ulang kode Anda. Bersama **Intlayer**, Anda dapat mengintegrasikan i18n dalam hitungan menit menggunakan ekstraksi otomatis, terjemahan AI, dan perutean non-invasif.
 
 > Mencari panduan teknis langkah demi langkah untuk Next.js 16 App Router? Lihat dokumentasi kami: [Terjemahkan Next.js 16 dengan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_16.md).
 

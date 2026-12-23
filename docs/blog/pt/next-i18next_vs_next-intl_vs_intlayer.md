@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-10
+updatedAt: 2026-12-23
 priority: 9
-title: "next-intl vs next-i18next vs Intlayer (comparação 2026)"
+title: "next-intl vs next-i18next vs Intlayer (comparação 2027)"
 description: "next-intl, next-i18next 16 e Intlayer no App Router do Next.js 16: Server Components, proxy.ts, tamanho do bundle, vazamento de conteúdo e chaves tipadas."
 keywords:
   - next-intl vs i18next
@@ -23,7 +23,7 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 ---
 
-# next-intl vs next-i18next vs Intlayer: qual biblioteca i18n para Next.js em 2026?
+# next-intl vs next-i18next vs Intlayer: qual biblioteca i18n para Next.js em 2027?
 
 ![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 

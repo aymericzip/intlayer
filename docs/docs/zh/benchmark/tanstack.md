@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-23
 priority: 8
-title: "TanStack Start 最佳 i18n 方案：2026 基准测试"
+title: "TanStack Start 最佳 i18n 方案：2027 基准测试"
 description: 对比 react-i18next、use-intl 和 Intlayer 等 TanStack Start 国际化库。关于打包体积、泄漏和响应性的详细性能报告。
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "初始化基准测试"
 ---
 
-# TanStack Start i18n 库 - 2026 年基准测试报告
+# TanStack Start i18n 库 - 2027 年基准测试报告
 
 本页面是关于 TanStack Start i18n 解决方案的基准测试报告。
 

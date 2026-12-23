@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: vue-i18n 2026'da Güncelliğini Yitirdi mi?
+title: vue-i18n 2027'de Güncelliğini Yitirdi mi?
 description: vue-i18n on yıl boyunca Vue ve Nuxt uygulamalarının standardı oldu. Fakat benchmarklarımızda web üzerindeki en ağır i18n çalışma zamanı çıktı. İşte nedenleri.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# vue-i18n 2026'da Güncelliğini Yitirdi mi?
+# vue-i18n 2027'de Güncelliğini Yitirdi mi?
 
 Vue topluluğunda `vue-i18n` kadar geniş kabul görmüş çok az kütüphane vardır. Vue 2 döneminden bu yana Kazupon tarafından sürdürülen bu araç, `@nuxtjs/i18n` paketine altyapı sağlar ve çok dilli Vue projelerinin varsayılan seçeneğidir.
 
@@ -364,5 +364,5 @@ Uygulamanızı ücretsiz [i18n SEO Tarayıcısı](https://intlayer.org/i18n-seo-
 
 - [Vue & Vite i18n Benchmark: Kapsamlı Değerlendirme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
 - [vue-i18n vs Intlayer Karşılaştırması](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/vue-i18n_vs_intlayer.md)
-- [next-intl 2026'da Güncelliğini Yitirdi mi?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/is_next-intl_outdated.md)
+- [next-intl 2027'de Güncelliğini Yitirdi mi?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/is_next-intl_outdated.md)
 - [Derleyici Odaklı vs Bildirime Dayalı i18n Mimarisi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/compiler_vs_declarative_i18n.md)

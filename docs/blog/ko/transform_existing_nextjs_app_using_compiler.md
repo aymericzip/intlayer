@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
 title: "기존 Next.js 앱을 다국어로 만들기"
 description: "기존 Next.js 앱을 다시 작성하지 않고 i18n 추가: 하드코딩된 문자열을 자동 추출하고, AI로 번역하고, 현지화된 라우팅을 설정합니다."
@@ -36,7 +36,7 @@ history:
 author: aymericzip
 ---
 
-# 기존 Next.js 애플리케이션을 사후에 다국어(i18n)화하는 방법 (2026 가이드)
+# 기존 Next.js 애플리케이션을 사후에 다국어(i18n)화하는 방법 (2027 가이드)
 
 처음부터 Next.js 프로젝트에 국제화(i18n)를 적용하는 것은 비교적 간단합니다. 하지만 이미 단일 언어로 구축되어 배포 중인 Next.js 앱에 **사후에** 다국어를 적용해야 한다면 어떻게 해야 할까요?
 
@@ -47,7 +47,7 @@ author: aymericzip
 - 텍스트를 복잡한 훅(`t('...')`)으로 교체하기.
 - `app/` 디렉터리 전체를 `app/[locale]/...`로 재구성하여 기존 URL과 검색 엔진 색인을 손상시키기.
 
-2026년에는 코드를 처음부터 다시 짤 필요가 없습니다. **Intlayer**를 사용하면 자동 텍스트 추출, AI 번역, 비침습적 라우팅을 통해 단 몇 분 만에 기존 Next.js 앱에 다국어를 도입할 수 있습니다.
+2027년에는 코드를 처음부터 다시 짤 필요가 없습니다. **Intlayer**를 사용하면 자동 텍스트 추출, AI 번역, 비침습적 라우팅을 통해 단 몇 분 만에 기존 Next.js 앱에 다국어를 도입할 수 있습니다.
 
 > Next.js 16 App Router에 대한 단계별 전체 기술 가이드를 찾고 계신가요? 전용 문서를 확인하세요: [Intlayer로 Next.js 16 번역하기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md).
 

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
-title: "ngx-translate、Angular i18n、Transloco 与 Intlayer 对比（2026）"
+title: "ngx-translate、Angular i18n、Transloco 与 Intlayer 对比（2027）"
 description: "Angular 国际化该选 ngx-translate、@angular/localize、Transloco 还是 Intlayer？比较运行时语言切换、类型安全、懒加载、复数和 SSR。"
 keywords:
   - ngx-translate

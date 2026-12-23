@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-23
 priority: 8
-title: "פתרון ה-i18n הטוב ביותר עבור Solid בשנת 2026, דוח בנצ'מרק"
+title: "פתרון ה-i18n הטוב ביותר עבור Solid בשנת 2027, דוח בנצ'מרק"
 description: "השוו בין ספריות בינאום עבור Solid כגון solid-primitives, solid-i18next, Tolgee ו-Intlayer. דוח ביצועים מפורט על גודל חבילה, זליגת תוכן ותגובתיות."
 keywords:
   - בנצ'מרק
@@ -35,7 +35,7 @@ history:
     changes: "אתחול בנצ'מרק"
 ---
 
-# ספריות i18n עבור Solid, דוח בנצ'מרק 2026
+# ספריות i18n עבור Solid, דוח בנצ'מרק 2027
 
 דף זה הוא דוח בנצ'מרק עבור פתרונות i18n ב-Solid.
 

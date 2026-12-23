@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "i18n no TanStack Start com Lingui: Guia Completo de Configuração 2026"
+title: "i18n no TanStack Start com Lingui: Guia Completo de Configuração 2027"
 description: "Traduza sua aplicação TanStack Start com Lingui: macros, catálogos PO, SSR, roteamento de localidades, hreflang, sitemap e robots.txt, além de dados reais de benchmark de tamanho de bundle."
 keywords:
   - Lingui
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Como internacionalizar sua aplicação TanStack Start usando Lingui em 2026
+# Como internacionalizar sua aplicação TanStack Start usando Lingui em 2027
 
 ## Sumário
 

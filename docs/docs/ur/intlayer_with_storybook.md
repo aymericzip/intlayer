@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-05-06
+updatedAt: 2026-12-23
 priority: 6
 title: "Storybook i18n - اپنی ایپ کو ترجمہ کرنے کا مکمل گائیڈ"
-description: "اب i18next کی ضرورت نہیں۔ 2026 میں Storybook ایپ کو کثیر لسانی (i18n) بنانے کا گائیڈ۔ AI ایجنٹس سے ترجمہ کریں اور بنڈل سائز، SEO اور پرفارمنس بہتر بنائیں۔"
+description: "اب i18next کی ضرورت نہیں۔ 2027 میں Storybook ایپ کو کثیر لسانی (i18n) بنانے کا گائیڈ۔ AI ایجنٹس سے ترجمہ کریں اور بنڈل سائز، SEO اور پرفارمنس بہتر بنائیں۔"
 keywords:
   - Internationalization
   - Documentation

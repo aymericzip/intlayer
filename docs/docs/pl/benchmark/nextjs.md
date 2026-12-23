@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: Najlepsze rozwiązanie i18n dla Next.js w 2026 r. - Raport Benchmark
+title: Najlepsze rozwiązanie i18n dla Next.js w 2027 r. - Raport Benchmark
 description: Porównaj biblioteki internacjonalizacji (i18n) dla Next.js, takie jak next-intl, next-i18next i Intlayer. Szczegółowy raport wydajności dotyczący rozmiaru pakietu, wycieków i reaktywności.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Inicjalizacja benchmarka"
 ---
 
-# Biblioteki i18n dla Next.js - Raport Benchmark 2026
+# Biblioteki i18n dla Next.js - Raport Benchmark 2027
 
 Ta strona to raport z benchmarku rozwiązań i18n w Next.js.
 

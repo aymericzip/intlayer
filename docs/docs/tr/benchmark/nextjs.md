@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: 2026'da Next.js için En İyi i18n Çözümü - Benchmark Raporu
+title: 2027'de Next.js için En İyi i18n Çözümü - Benchmark Raporu
 description: next-intl, next-i18next ve Intlayer gibi Next.js uluslararasılaştırma (i18n) kütüphanelerini karşılaştırın. Bundle boyutu, sızıntı ve reaktivite üzerine ayrıntılı performans raporu.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Benchmark başlatıldı"
 ---
 
-# Next.js i18n Kütüphaneleri - 2026 Benchmark Raporu
+# Next.js i18n Kütüphaneleri - 2027 Benchmark Raporu
 
 Bu sayfa, Next.js üzerindeki i18n çözümleri için hazırlanan bir kıyaslama (benchmark) raporudur.
 

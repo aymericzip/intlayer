@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "تدويل TanStack Start مع Lingui: دليل الإعداد الكامل لعام 2026"
+title: "تدويل TanStack Start مع Lingui: دليل الإعداد الكامل لعام 2027"
 description: "ترجم تطبيق TanStack Start الخاص بك باستخدام Lingui: وحدات الماكرو، كتالوجات PO، العرض من جانب الخادم (SSR)، توجيه اللغات، hreflang، ملف sitemap و robots.txt، بالإضافة إلى بيانات مقارنة أداء حجم الحزمة الحقيقية."
 keywords:
   - Lingui
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# كيفية تدويل تطبيق TanStack Start الخاص بك باستخدام Lingui في عام 2026
+# كيفية تدويل تطبيق TanStack Start الخاص بك باستخدام Lingui في عام 2027
 
 ## جدول المحتويات
 

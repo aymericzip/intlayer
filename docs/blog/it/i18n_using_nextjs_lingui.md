@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
 title: "i18n in Next.js 16 con Lingui: Guida alla configurazione con App Router"
 description: "Configura Lingui in Next.js 16 App Router: Server Components, macro SWC, routing proxy, generateMetadata, hreflang, sitemap e robots.txt, con dati di benchmark."
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Come internazionalizzare la tua applicazione Next.js usando Lingui nel 2026
+# Come internazionalizzare la tua applicazione Next.js usando Lingui nel 2027
 
 ## Indice
 

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "TanStack Start i18n עם Lingui: מדריך הגדרה מלא לשנת 2026"
+title: "TanStack Start i18n עם Lingui: מדריך הגדרה מלא לשנת 2027"
 description: "תרגמו את אפליקציית ה-TanStack Start שלכם עם Lingui: מאקרואים, קטלוגי PO, SSR, ניתוב שפות, hreflang, sitemap ו-robots.txt, כולל נתוני ביצועים (benchmark) של גודל ה-bundle."
 keywords:
   - Lingui
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# כיצד לבצע בינאום לאפליקציית TanStack Start באמצעות Lingui בשנת 2026
+# כיצד לבצע בינאום לאפליקציית TanStack Start באמצעות Lingui בשנת 2027
 
 ## תוכן עניינים
 

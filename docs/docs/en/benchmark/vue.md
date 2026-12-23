@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: Best i18n solution for Vue in 2026 - Benchmark Report
+title: Best i18n solution for Vue in 2027 - Benchmark Report
 description: Compare Vue internationalization libraries like vue-i18n, fluent-vue, Tolgee, and Intlayer. Detailed performance report on bundle size, leakage, and reactivity.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Init benchmark"
 ---
 
-# Vue i18n Libraries - 2026 Benchmark Report
+# Vue i18n Libraries - 2027 Benchmark Report
 
 This page is a benchmark report for i18n solutions on Vue.
 

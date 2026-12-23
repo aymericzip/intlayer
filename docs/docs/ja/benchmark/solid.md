@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: 2026年 Solid向けの最高のi18nソリューション - ベンチマークレポート
+title: 2027年 Solid向けの最高のi18nソリューション - ベンチマークレポート
 description: solid-primitives、solid-i18next、Tolgee、IntlayerなどのSolid国際化（i18n）ライブラリを比較します。バンドルサイズ、リーク、反応性に関する詳細なパフォーマンスレポート。
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "ベンチマークの初期化"
 ---
 
-# Solid i18nライブラリ - 2026年ベンチマークレポート
+# Solid i18nライブラリ - 2027年ベンチマークレポート
 
 このページは、Solidにおけるi18nソリューションのベンチマークレポートです。
 

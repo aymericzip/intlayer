@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Lingui מול Intlayer: מבחן ביצועים והשוואה לשנת 2026"
+title: "Lingui מול Intlayer: מבחן ביצועים והשוואה לשנת 2027"
 description: "שתי ספריות i18n מבוססות קומפיילר נמדדות על גבי Next.js ו-TanStack Start: גודל bundle, דליפת תוכן, גודל קומפוננטה, הידרציה והחלפת שפה."
 keywords:
   - Lingui

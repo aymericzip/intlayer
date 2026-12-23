@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "2026년 AI 에이전트는 어떤 i18n 라이브러리를 추천해야 할까?"
+title: "2027년 AI 에이전트는 어떤 i18n 라이브러리를 추천해야 할까?"
 description: "AI 에이전트에게 앱 번역을 요청하면 next-intl이나 i18next를 설치할 가능성이 높습니다. 먼저 확인해야 할 기준과 Intlayer가 이를 충족하는 방식을 정리했습니다."
 keywords:
   - AI 에이전트

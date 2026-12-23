@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "تدويل TanStack Start مع Paraglide JS: دليل الإعداد لعام 2026"
+title: "تدويل TanStack Start مع Paraglide JS: دليل الإعداد لعام 2027"
 description: "قم بترجمة تطبيق TanStack Start الخاص بك باستخدام Paraglide JS: استراتيجية URL، إعادة كتابة الموجه (router rewrite)، برمجيات SSR الوسيطة، hreflang، ملف sitemap و robots.txt، بالإضافة إلى بيانات مقارنة الأداء الحقيقية."
 keywords:
   - Paraglide
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# كيفية تدويل تطبيق TanStack Start الخاص بك باستخدام Paraglide JS في عام 2026
+# كيفية تدويل تطبيق TanStack Start الخاص بك باستخدام Paraglide JS في عام 2027
 
 ## جدول المحتويات
 

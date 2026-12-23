@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
-title: "use-intl ile TanStack Start i18n: Kapsamlı 2026 Kurulum Rehberi"
+title: "use-intl ile TanStack Start i18n: Kapsamlı 2027 Kurulum Rehberi"
 description: "TanStack Start uygulamanızı use-intl ile yerelleştirin: dil yönlendirmesi, tipli mesajlar, SSR, hreflang, site haritası ve robots.txt, ayrıca gerçek paket boyutu kıyaslama verileri."
 keywords:
   - use-intl
@@ -24,7 +24,7 @@ history:
 author: aymericzip
 ---
 
-# 2026 Yılında use-intl Kullanarak TanStack Start Uygulamanızı Nasıl Uluslararasılaştırırsınız?
+# 2027 Yılında use-intl Kullanarak TanStack Start Uygulamanızı Nasıl Uluslararasılaştırırsınız?
 
 ## İçindekiler
 

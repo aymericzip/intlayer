@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: أفضل حل i18n لـ Next.js في 2026 - تقرير المقارنة
+title: أفضل حل i18n لـ Next.js في 2027 - تقرير المقارنة
 description: قارن بين مكتبات تدويل (i18n) Next.js مثل next-intl و next-i18next و Intlayer. تقرير مفصل للأداء حول حجم الحزمة، التسرب، والتفاعلية.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "بدء المقارنة"
 ---
 
-# مكتبات i18n لـ Next.js - تقرير مقارنة 2026
+# مكتبات i18n لـ Next.js - تقرير مقارنة 2027
 
 هذه الصفحة عبارة عن تقرير مقارنة لحلول i18n على Next.js.
 

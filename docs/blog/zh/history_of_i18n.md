@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-10-08
+updatedAt: 2026-12-23
 priority: 8
-title: "JavaScript 国际化 (i18n) 发展史：从 2011 到 2026 年"
-description: "2011 至 2026 年前端 i18n 的演变：React、Vue、Next.js、Angular、Svelte 和 Solid 的发布时间、架构问题与关键创新。"
+title: "JavaScript 国际化 (i18n) 发展史：从 2011 到 2027 年"
+description: "2011 至 2027 年前端 i18n 的演变：React、Vue、Next.js、Angular、Svelte 和 Solid 的发布时间、架构问题与关键创新。"
 keywords:
   - i18n 发展史
   - JavaScript 国际化
@@ -51,7 +51,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=716s
 
 解决思路经历了多次跨越：从全局变量与 `t('key')` 查表，到面向特定框架的生态库、编译期文本提取、基于 TypeScript 的强类型推导、Server Components 服务端渲染、Tree-shaking 剪枝，再到如今在构建阶段直接将内容转换为优化代码的编译型方案。
 
-本文梳理了 2011 至 2026 年间的技术变迁：剖析每一代工具所试图攻克的问题、各自的得失，以及前端整体架构演进对当今国际化实现的深远影响。
+本文梳理了 2011 至 2027 年间的技术变迁：剖析每一代工具所试图攻克的问题、各自的得失，以及前端整体架构演进对当今国际化实现的深远影响。
 
 ## 目录
 

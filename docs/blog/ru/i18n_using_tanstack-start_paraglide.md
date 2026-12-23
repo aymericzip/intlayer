@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "Интернационализация TanStack Start с помощью Paraglide JS: руководство по настройке 2026 года"
+title: "Интернационализация TanStack Start с помощью Paraglide JS: руководство по настройке 2027 года"
 description: "Переведите ваше приложение TanStack Start с помощью Paraglide JS: стратегия URL, переписывание маршрутизатора, middleware для SSR, hreflang, sitemap и robots.txt, а также реальные данные бенчмарков."
 keywords:
   - Paraglide
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Как интернационализировать приложение TanStack Start с помощью Paraglide JS в 2026 году
+# Как интернационализировать приложение TanStack Start с помощью Paraglide JS в 2027 году
 
 ## Содержание
 

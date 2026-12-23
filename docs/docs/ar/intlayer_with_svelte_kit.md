@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "تدويل SvelteKit - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في SvelteKit: توجيه اللغات عبر hooks، ومحتوى مترجم في دوال load والمكوّنات، وhreflang وخريطة موقع."
@@ -900,7 +900,7 @@ bun run build # Or bun run dev
 انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
 
 - [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md)
-- [أفضل حل i18n لـ Svelte في عام 2026 - تقرير قياسي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/svelte.md)
+- [أفضل حل i18n لـ Svelte في عام 2027 - تقرير قياسي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/svelte.md)
 
 </Question>
 <Question title="كم يضيف i18n إلى حجم حزمة SvelteKit لدي؟">
@@ -909,7 +909,7 @@ bun run build # Or bun run dev
 
 - [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md)
 - [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
-- [أفضل حل i18n لـ Svelte في عام 2026 - تقرير قياسي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/svelte.md)
+- [أفضل حل i18n لـ Svelte في عام 2027 - تقرير قياسي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/svelte.md)
 
 </Question>
 <Question title="هل يمكنني الترحيل من svelte-i18n أو typesafe-i18n دون إعادة كتابة المكونات؟">

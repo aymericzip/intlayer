@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
 title: "Lingui를 활용한 Next.js 16 i18n: App Router 설정 가이드"
 description: "Next.js 16 App Router에서 Lingui 설정하기: Server Components, SWC 매크로, 프록시 라우팅, generateMetadata, hreflang, sitemap 및 robots.txt, 벤치마크 데이터 포함."
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# 2026년에 Lingui를 사용하여 Next.js 애플리케이션 국제화하는 방법
+# 2027년에 Lingui를 사용하여 Next.js 애플리케이션 국제화하는 방법
 
 ## 목차
 

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: Is next-intl Outdated in 2026?
+title: Is next-intl Outdated in 2027?
 description: next-intl became the go-to choice for Next.js App Router. But beneath the surface, it still carries runtime bundle bloat and manual namespace overhead.
 keywords:
   - next-intl
@@ -20,7 +20,7 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1617s
 ---
 
-# Is next-intl Outdated in 2026?
+# Is next-intl Outdated in 2027?
 
 <iframe title="All About i18n: The Complete Guide to Web Internationalization" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1617&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -391,5 +391,5 @@ Check your live Next.js application's payload and leakage with the free [i18n SE
 
 - [Next.js i18n Benchmark: Complete Performance Analysis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/nextjs.md)
 - [next-i18next vs next-intl vs Intlayer: Full Comparison](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/next-i18next_vs_next-intl_vs_intlayer.md)
-- [Is i18next Outdated in 2026?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/is_i18next_outdated.md)
+- [Is i18next Outdated in 2027?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/is_i18next_outdated.md)
 - [The Case for Compiler-Driven Internationalization](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/compiler_vs_declarative_i18n.md)

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
-title: "השוואת ngx-translate, Angular i18n, Transloco ו-Intlayer ‏(2026)"
+title: "השוואת ngx-translate, Angular i18n, Transloco ו-Intlayer ‏(2027)"
 description: "באיזו ספריית i18n ל-Angular לבחור? השוואת ngx-translate, @angular/localize, Transloco ו-Intlayer בהחלפת שפה בזמן ריצה, בטיחות טיפוסים, טעינה עצלה, רבים ו-SSR."
 keywords:
   - ngx-translate

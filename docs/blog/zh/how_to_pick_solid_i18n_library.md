@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "如何在 2026 年选择合适的 Solid i18n 库"
+title: "如何在 2027 年选择合适的 Solid i18n 库"
 description: "SolidJS 与 SolidStart i18n 选型指南：在比较 @solid-primitives/i18n、solid-i18next、Paraglide、Lingui 和 Intlayer 之前需要回答的问题。"
 keywords:
   - solidjs i18n
@@ -428,7 +428,7 @@ export const CartSummary: Component<{ count: number }> = (props) => {
 
 **不要单纯依据 npm 下载量选型。**
 
-安装量最多的库往往只是最早发布的库，而不一定是契合 2026 年 Solid 代码库的库。下载量衡量的是历史，而不是契合度。
+安装量最多的库往往只是最早发布的库，而不一定是契合 2027 年 Solid 代码库的库。下载量衡量的是历史，而不是契合度。
 
 ![JavaScript i18n 库天梯图](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 

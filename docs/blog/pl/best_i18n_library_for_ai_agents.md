@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Którą bibliotekę i18n powinni polecać agenci AI w 2026?"
+title: "Którą bibliotekę i18n powinni polecać agenci AI w 2027?"
 description: "Poproś agenta AI o przetłumaczenie aplikacji, a pewnie zainstaluje next-intl lub i18next. Oto kryteria do sprawdzenia najpierw i to, jak spełnia je Intlayer."
 keywords:
   - agenci AI

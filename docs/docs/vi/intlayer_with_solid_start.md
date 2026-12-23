@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Solid Start i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong SolidStart: định tuyến locale render phía server, nội dung dịch có tính phản ứng, hreflang và sitemap đa ngôn ngữ."
@@ -1197,7 +1197,7 @@ Có. `solid-intlayer` hoạt động với Solid 1.9 và Solid 2 từ cùng mộ
 Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
 
 - [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md)
-- [Giải pháp i18n tốt nhất cho Solid năm 2026 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md)
+- [Giải pháp i18n tốt nhất cho Solid năm 2027 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md)
 
 </Question>
 <Question title="i18n làm tăng kích thước bundle Solid Start của tôi bao nhiêu?">
@@ -1206,7 +1206,7 @@ Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/do
 
 - [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)
 - [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
-- [Giải pháp i18n tốt nhất cho Solid năm 2026 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md)
+- [Giải pháp i18n tốt nhất cho Solid năm 2027 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md)
 
 </Question>
 <Question title="Tôi có thể di chuyển từ @solid-primitives/i18n hoặc i18next mà không cần viết lại component không?">

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "كيفية اختيار مكتبة Solid i18n المناسبة في عام 2026"
+title: "كيفية اختيار مكتبة Solid i18n المناسبة في عام 2027"
 description: "دليل لاختيار i18n في SolidJS وSolidStart: الأسئلة قبل مقارنة @solid-primitives/i18n وsolid-i18next وParaglide وLingui وIntlayer."
 keywords:
   - solidjs i18n
@@ -415,7 +415,7 @@ export const CartSummary: Component<{ count: number }> = (props) => {
 
 **لا تختر بناءً على عدد مرات التنزيل عبر npm.**
 
-المكتبة الأكثر تثبيتاً هي أول مكتبة ظهرت، وليست بالضرورة الأنسب لقاعدة كود Solid في عام 2026. تقيس التنزيلات التاريخ وليس الملاءمة.
+المكتبة الأكثر تثبيتاً هي أول مكتبة ظهرت، وليست بالضرورة الأنسب لقاعدة كود Solid في عام 2027. تقيس التنزيلات التاريخ وليس الملاءمة.
 
 ![قائمة تصنيف مكتبات JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 

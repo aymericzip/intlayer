@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
 title: "Rendre multilingue une app Vite + React existante"
 description: "Ajoutez l'i18n à une app Vite et React existante sans la réécrire : extraction automatique des textes en dur, traduction par IA et bundles légers."
@@ -34,7 +34,7 @@ history:
 author: aymericzip
 ---
 
-# Comment rendre multilingue (i18n) une application Vite et React existante après coup (Guide i18n 2026)
+# Comment rendre multilingue (i18n) une application Vite et React existante après coup (Guide i18n 2027)
 
 Ajouter l'internationalisation (i18n) à un projet Vite et React dès le premier jour est relativement simple. Mais que se passe-t-il lorsque vous disposez déjà d'une application mature en production, conçue dans une seule langue, et que vous devez la rendre multilingue **après coup** ?
 
@@ -45,7 +45,7 @@ Si vous avez déjà tenté l'expérience avec des bibliothèques traditionnelles
 - Remplacer le texte JSX par des appels de hooks verbeux (`t('...')`).
 - Restructurer le routage côté client, la gestion d'état et la logique de changement de langue.
 
-En 2026, vous n'avez plus besoin de réécrire votre base de code pour internationaliser votre application Vite et React. Avec **Intlayer**, vous pouvez intégrer l'internationalisation dans une application existante en quelques minutes grâce à l'extraction automatisée, la traduction assistée par IA et une intégration fluide.
+En 2027, vous n'avez plus besoin de réécrire votre base de code pour internationaliser votre application Vite et React. Avec **Intlayer**, vous pouvez intégrer l'internationalisation dans une application existante en quelques minutes grâce à l'extraction automatisée, la traduction assistée par IA et une intégration fluide.
 
 > Vous recherchez le guide technique pas-à-pas complet pour Vite et React ? Consultez notre documentation dédiée : [Traduire Vite et React avec Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_vite+react.md).
 
@@ -322,7 +322,7 @@ Ajoutez un hook `prebuild` dans votre `package.json` pour exécuter ce script av
 
 ## En savoir plus : Prêt pour la mise en place pas-à-pas ?
 
-Ce guide présente une vue d'ensemble conceptuelle pour moderniser et internationaliser une application Vite et React existante en 2026 sans refactorisation complexe.
+Ce guide présente une vue d'ensemble conceptuelle pour moderniser et internationaliser une application Vite et React existante en 2027 sans refactorisation complexe.
 
 Si vous souhaitez configurer chaque partie de votre application en détail, y compris le typage strict TypeScript, les dictionnaires dynamiques et l'éditeur visuel, consultez notre guide complet :
 

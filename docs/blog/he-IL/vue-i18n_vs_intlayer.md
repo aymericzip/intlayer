@@ -1,8 +1,8 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-23
 priority: 8
-title: "vue-i18n מול Intlayer: מבחן ביצועים והשוואה לשנת 2026"
+title: "vue-i18n מול Intlayer: מבחן ביצועים והשוואה לשנת 2027"
 description: "מדידת vue-i18n ו-Intlayer באותה אפליקציית Vite + Vue 3: גודל ספרייה, JavaScript לכל דף, דליפת נתונים, גודל רכיבים ותגובתיות בהחלפת שפה."
 keywords:
   - vue-i18n

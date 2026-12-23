@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "JavaScript i18n の歴史：2011 年から 2026 年までの歩み"
-description: "2011年から2026年までのフロントエンド i18n の変遷：React、Vue、Next.js、Angular、Svelte、Solid のリリース時期、設計上の課題、主要な革新。"
+title: "JavaScript i18n の歴史：2011 年から 2027 年までの歩み"
+description: "2011年から2027年までのフロントエンド i18n の変遷：React、Vue、Next.js、Angular、Svelte、Solid のリリース時期、設計上の課題、主要な革新。"
 keywords:
   - i18n 歴史
   - JavaScript 国際化
@@ -51,7 +51,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=716s
 
 アプローチは劇的に変貌を遂げました。グローバル変数や `t('key')` の文字列検索から始まり、フレームワーク特化型ライブラリ、コンパイル時抽出、TypeScript による厳密な型付け、Server Components、Tree-shaking、そしてビルド時にコンテンツ自体を最適化されたコードへ変換するコンパイラ指向のアプローチへと到達しています。
 
-本記事では、2011 年から 2026 年までの技術進化を総括します。各世代のツールが何を解決しようとし、何が成功し、どこで壁にぶつかったのか、そしてフロントエンドアーキテクチャの変遷が現代の i18n にどう結実しているのかを紐解きます。
+本記事では、2011 年から 2027 年までの技術進化を総括します。各世代のツールが何を解決しようとし、何が成功し、どこで壁にぶつかったのか、そしてフロントエンドアーキテクチャの変遷が現代の i18n にどう結実しているのかを紐解きます。
 
 ## 目次
 

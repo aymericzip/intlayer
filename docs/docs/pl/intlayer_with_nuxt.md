@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Nuxt i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w Nuxt: typowana treść per komponent, routing i wykrywanie locale, zlokalizowane meta tagi SEO i wielojęzyczna mapa witryny."
@@ -786,7 +786,7 @@ Dwie realistyczne opcje:
 Główną różnicą jest tree-shaking i typowanie: Intlayer usuwa nieużywaną treść i generuje precyzyjne typy TypeScript dla każdego komponentu Nuxt. Zobacz [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/interest_of_intlayer.md).
 
 - [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/interest_of_intlayer.md)
-- [Najlepsze rozwiązanie i18n dla Vue w 2026 r. - raport z benchmarku](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/vue.md)
+- [Najlepsze rozwiązanie i18n dla Vue w 2027 r. - raport z benchmarku](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/vue.md)
 
 </Question>
 <Question title="O ile i18n zwiększa rozmiar mojego bundle'a w Nuxt?">
@@ -795,7 +795,7 @@ Znacznie mniej niż rozwiązania oparte na przestrzeniach nazw, ponieważ strona
 
 - [słowniki dynamiczne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md)
 - [optymalizację bundle'a](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md)
-- [Najlepsze rozwiązanie i18n dla Vue w 2026 r. - raport z benchmarku](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/vue.md)
+- [Najlepsze rozwiązanie i18n dla Vue w 2027 r. - raport z benchmarku](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/vue.md)
 
 </Question>
 <Question title="Czy mogę zmigrować z @nuxtjs/i18n lub vue-i18n bez przepisywania moich komponentów?">

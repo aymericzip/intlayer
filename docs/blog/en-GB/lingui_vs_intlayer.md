@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Lingui vs Intlayer: 2026 Benchmark & Comparison"
+title: "Lingui vs Intlayer: 2027 Benchmark & Comparison"
 description: "Two compiler-based i18n libraries measured on Next.js and TanStack Start: bundle size, content leakage, component size, hydration and locale switching."
 keywords:
   - Lingui

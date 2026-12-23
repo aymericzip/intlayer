@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "أفضل حل i18n لـ TanStack Start: اختبار أداء 2026"
+title: "أفضل حل i18n لـ TanStack Start: اختبار أداء 2027"
 description: قارن بين مكتبات تدويل TanStack Start مثل react-i18next و use-intl و Intlayer. تقرير مفصل للأداء حول حجم الحزمة، التسرب، والتفاعلية.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "بدء المقارنة"
 ---
 
-# مكتبات i18n لـ TanStack Start - تقرير مقارنة 2026
+# مكتبات i18n لـ TanStack Start - تقرير مقارنة 2027
 
 هذه الصفحة عبارة عن تقرير مقارنة لحلول i18n على TanStack Start.
 

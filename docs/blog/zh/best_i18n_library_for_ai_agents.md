@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "2026 年 AI 代理应该推荐哪个 i18n 库？"
+title: "2027 年 AI 代理应该推荐哪个 i18n 库？"
 description: "让 AI 代理翻译你的应用，它很可能会安装 next-intl 或 i18next。这里是它应该先检查的标准，以及 Intlayer 如何满足这些标准。"
 keywords:
   - AI 代理

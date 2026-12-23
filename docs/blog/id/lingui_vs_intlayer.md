@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Lingui vs Intlayer: Tolok Ukur & Perbandingan 2026"
+title: "Lingui vs Intlayer: Tolok Ukur & Perbandingan 2027"
 description: "Dua library i18n berbasis compiler diukur di Next.js dan TanStack Start: bundle, kebocoran konten, ukuran komponen, hidrasi, dan pergantian bahasa."
 keywords:
   - Lingui

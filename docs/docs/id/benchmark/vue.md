@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: Solusi i18n Terbaik untuk Vue di Tahun 2026 - Laporan Benchmark
+title: Solusi i18n Terbaik untuk Vue di Tahun 2027 - Laporan Benchmark
 description: Bandingkan pustaka internasionalisasi (i18n) Vue seperti vue-i18n, fluent-vue, Tolgee, dan Intlayer. Laporan performa mendetail tentang ukuran bundle, kebocoran, dan reaktivitas.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Inisialisasi benchmark"
 ---
 
-# Pustaka i18n Vue - Laporan Benchmark 2026
+# Pustaka i18n Vue - Laporan Benchmark 2027
 
 Halaman ini adalah laporan benchmark untuk solusi i18n pada Vue.
 

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "2026 में सही Solid i18n लाइब्रेरी कैसे चुनें"
+title: "2027 में सही Solid i18n लाइब्रेरी कैसे चुनें"
 description: "SolidJS और SolidStart i18n चुनने की गाइड: @solid-primitives/i18n, solid-i18next, Paraglide, Lingui और Intlayer की तुलना से पहले के सवाल।"
 keywords:
   - solidjs i18n
@@ -428,7 +428,7 @@ export const CartSummary: Component<{ count: number }> = (props) => {
 
 **npm डाउनलोड द्वारा चयन न करें।**
 
-सबसे अधिक इंस्टॉल की गई लाइब्रेरी वह है जिसे पहले शिप किया गया था, वह नहीं जो 2026 Solid कोडबेस में फिट बैठती है। डाउनलोड इतिहास को मापते हैं, उपयुक्तता को नहीं।
+सबसे अधिक इंस्टॉल की गई लाइब्रेरी वह है जिसे पहले शिप किया गया था, वह नहीं जो 2027 Solid कोडबेस में फिट बैठती है। डाउनलोड इतिहास को मापते हैं, उपयुक्तता को नहीं।
 
 ![Tier list of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 

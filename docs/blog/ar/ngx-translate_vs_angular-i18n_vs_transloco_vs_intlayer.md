@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
-title: "مقارنة ngx-translate وAngular i18n وTransloco وIntlayer ‏(2026)"
+title: "مقارنة ngx-translate وAngular i18n وTransloco وIntlayer ‏(2027)"
 description: "أي مكتبة تختار لتدويل Angular؟ مقارنة ngx-translate و@angular/localize وTransloco وIntlayer في تبديل اللغة وقت التشغيل وأمان الأنواع والتحميل الكسول والجمع وSSR."
 keywords:
   - ngx-translate

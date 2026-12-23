@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "Paraglide JS を使用した TanStack Start の i18n：2026年セットアップガイド"
+title: "Paraglide JS を使用した TanStack Start の i18n：2027年セットアップガイド"
 description: "Paraglide JS を使用して TanStack Start アプリを多言語化：URL 戦略、ルーターリライト、SSR ミドルウェア、hreflang、サイトマップ、robots.txt、さらに実際のベンチマークデータ。"
 keywords:
   - Paraglide
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# 2026年に Paraglide JS を使用して TanStack Start アプリケーションを国際化する方法
+# 2027年に Paraglide JS を使用して TanStack Start アプリケーションを国際化する方法
 
 ## 目次
 

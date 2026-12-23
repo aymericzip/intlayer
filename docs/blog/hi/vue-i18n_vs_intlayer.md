@@ -1,8 +1,8 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "vue-i18n बनाम Intlayer: 2026 बेंचमार्क और तुलना"
+title: "vue-i18n बनाम Intlayer: 2027 बेंचमार्क और तुलना"
 description: "एक ही Vite + Vue 3 ऐप पर vue-i18n और Intlayer मापे गए: लाइब्रेरी आकार, प्रति पेज JavaScript, लीकेज, कंपोनेंट आकार और रिएक्टिविटी।"
 keywords:
   - vue-i18n

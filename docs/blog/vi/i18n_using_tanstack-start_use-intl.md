@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
-title: "TanStack Start i18n với use-intl: Hướng Dẫn Thiết Lập Đầy Đủ 2026"
+title: "TanStack Start i18n với use-intl: Hướng Dẫn Thiết Lập Đầy Đủ 2027"
 description: "Bản địa hóa ứng dụng TanStack Start của bạn với use-intl: định tuyến ngôn ngữ, thông điệp định kiểu, SSR, hreflang, sitemap và robots.txt, cùng dữ liệu đo điểm chuẩn dung lượng bundle thực tế."
 keywords:
   - use-intl
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Cách quốc tế hóa ứng dụng TanStack Start của bạn bằng use-intl vào năm 2026
+# Cách quốc tế hóa ứng dụng TanStack Start của bạn bằng use-intl vào năm 2027
 
 ## Mục lục
 

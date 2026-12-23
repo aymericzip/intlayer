@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "Historia i18n w JavaScript: od 2011 do 2026 roku"
-description: "Jak ewoluowała i18n we frontendzie w latach 2011–2026: daty wydań, problemy architektoniczne i kluczowe innowacje w React, Vue, Next.js, Angular, Svelte i Solid."
+title: "Historia i18n w JavaScript: od 2011 do 2027 roku"
+description: "Jak ewoluowała i18n we frontendzie w latach 2011–2027: daty wydań, problemy architektoniczne i kluczowe innowacje w React, Vue, Next.js, Angular, Svelte i Solid."
 keywords:
   - historia i18n
   - internacjonalizacja JavaScript
@@ -51,7 +51,7 @@ To pytanie wyznaczało kierunek rozwoju i18n w JavaScripcie przez ponad dekadę.
 
 Odpowiedzi ulegały znacznym zmianom: od obiektów globalnych i wywołań `t('klucz')`, przez biblioteki dedykowane konkretnym frameworkom, ekstrakcję w czasie kompilacji, statyczne typowanie w TypeScript, Server Components i tree-shaking, aż po nowoczesne podejścia oparte na kompilatorach, które przekształcają treści w zoptymalizowany kod JavaScript już podczas budowania projektu.
 
-Ten artykuł przedstawia tę ewolucję w latach 2011-2026: co próbowała rozwiązać każda generacja narzędzi, co okazało się sukcesem, gdzie napotkano ograniczenia oraz jak współczesna architektura frontendu wpływa na dzisiejszą obsługę i18n.
+Ten artykuł przedstawia tę ewolucję w latach 2011-2027: co próbowała rozwiązać każda generacja narzędzi, co okazało się sukcesem, gdzie napotkano ograniczenia oraz jak współczesna architektura frontendu wpływa na dzisiejszą obsługę i18n.
 
 ## Spis treści
 

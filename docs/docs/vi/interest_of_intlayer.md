@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-14
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "Vì sao chọn Intlayer? Ưu điểm so với các thư viện i18n khác"
 description: Khám phá những lợi ích và ưu điểm của việc sử dụng Intlayer trong các dự án của bạn. Hiểu tại sao Intlayer nổi bật giữa các khung khác.
@@ -407,10 +407,10 @@ Năm công cụ, tất cả đều là tùy chọn:
 Về kích thước bundle và trang, có: việc không tải các catalog mà trang không render giúp giảm kích thước bundle tới 50%. Về hiệu năng runtime, việc biên dịch trước loại bỏ chi phí phân tích chuỗi tại thời điểm chạy. Xem [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
 
 - [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md)
-- [Giải pháp i18n tốt nhất cho Next.js năm 2026 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)
-- [Giải pháp i18n tốt nhất cho TanStack Start: benchmark 2026](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
-- [Giải pháp i18n tốt nhất cho Vue năm 2026 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)
-- [Giải pháp i18n tốt nhất cho Svelte năm 2026 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/svelte.md)
+- [Giải pháp i18n tốt nhất cho Next.js năm 2027 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/nextjs.md)
+- [Giải pháp i18n tốt nhất cho TanStack Start: benchmark 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
+- [Giải pháp i18n tốt nhất cho Vue năm 2027 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)
+- [Giải pháp i18n tốt nhất cho Svelte năm 2027 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/svelte.md)
 
 </Question>
 <Question title="Có đáng để di chuyển một ứng dụng hiện có không?">

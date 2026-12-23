@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: هل أصبحت مكتبة vue-i18n قديمة في عام 2026؟
+title: هل أصبحت مكتبة vue-i18n قديمة في عام 2027؟
 description: ظلت vue-i18n المعيار الأساسي لـ Vue وNuxt لعقد كامل. لكن في اختباراتنا الميدانية، تبين أنها أثقل بيئة تشغيل للتدويل على الويب. نوضح الأسباب هنا.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# هل أصبحت مكتبة vue-i18n قديمة في عام 2026؟
+# هل أصبحت مكتبة vue-i18n قديمة في عام 2027؟
 
 في مجتمع Vue، قلما تجد مكتبة تحظى بانتشار مماثل لـ `vue-i18n`. قاد تطويرها Kazupon منذ أيام Vue 2، وهي تشكل ركيزة `@nuxtjs/i18n` وتعتبر الخيار الطبيعي لكل من يريد بناء تطبيق Vue متعدد اللغات.
 
@@ -364,5 +364,5 @@ bunx intlayer init --interactive
 
 - [مقارنة أداء تدويل Vue وVite: دراسة معمقة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/vue.md)
 - [مقارنة تفصيلية بين vue-i18n و Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/vue-i18n_vs_intlayer.md)
-- [هل أصبحت مكتبة next-intl قديمة في 2026؟](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/is_next-intl_outdated.md)
+- [هل أصبحت مكتبة next-intl قديمة في 2027؟](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/is_next-intl_outdated.md)
 - [التدويل المعتمد على المترجم في مقابل النموذج الإعلاني](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/compiler_vs_declarative_i18n.md)

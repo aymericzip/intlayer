@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "Sejarah i18n JavaScript: Dari 2011 hingga 2026"
-description: "Evolusi i18n frontend dari 2011 hingga 2026: tanggal rilis, masalah arsitektur, dan inovasi penting di React, Vue, Next.js, Angular, Svelte, dan Solid."
+title: "Sejarah i18n JavaScript: Dari 2011 hingga 2027"
+description: "Evolusi i18n frontend dari 2011 hingga 2027: tanggal rilis, masalah arsitektur, dan inovasi penting di React, Vue, Next.js, Angular, Svelte, dan Solid."
 keywords:
   - sejarah i18n
   - internasionalisasi JavaScript
@@ -51,7 +51,7 @@ Pertanyaan tersebut telah membentuk arah pengembangan JavaScript i18n selama leb
 
 Solusinya telah banyak berubah. Kita beralih dari objek global JavaScript dan pemanggilan `t('some.key')`, ke pustaka khusus framework, ekstraksi waktu kompilasi (compile-time), tipe yang dibuat oleh TypeScript, komponen server, tree-shaking, hingga pendekatan berbasis compiler di mana terjemahan diubah menjadi kode JavaScript selama proses build.
 
-Artikel ini mengulas evolusi tersebut dari sekitar tahun 2011 hingga 2026: apa yang dicoba diselesaikan oleh setiap generasi alat, apa yang berhasil, apa yang tidak, dan bagaimana arsitektur aplikasi frontend memengaruhi cara kita menangani i18n saat ini.
+Artikel ini mengulas evolusi tersebut dari sekitar tahun 2011 hingga 2027: apa yang dicoba diselesaikan oleh setiap generasi alat, apa yang berhasil, apa yang tidak, dan bagaimana arsitektur aplikasi frontend memengaruhi cara kita menangani i18n saat ini.
 
 ## Daftar Isi
 

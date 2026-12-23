@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
-title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer 비교 (2026)"
+title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer 비교 (2027)"
 description: "Angular i18n 라이브러리 ngx-translate, @angular/localize, Transloco, Intlayer의 런타임 언어 전환, 타입 안전성, 지연 로딩, 복수형, SSR을 비교합니다."
 keywords:
   - ngx-translate

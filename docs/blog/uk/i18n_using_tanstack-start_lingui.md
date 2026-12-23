@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "Інтернаціоналізація TanStack Start за допомогою Lingui: повний посібник з налаштування у 2026 році"
+title: "Інтернаціоналізація TanStack Start за допомогою Lingui: повний посібник з налаштування у 2027 році"
 description: "Перекладайте свій застосунок TanStack Start за допомогою Lingui: макроси, каталоги PO, SSR, маршрутизація локалей, hreflang, sitemap і robots.txt, а також реальні дані бенчмарків розміру бандла."
 keywords:
   - Lingui
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Як інтернаціоналізувати ваш застосунок TanStack Start за допомогою Lingui у 2026 році
+# Як інтернаціоналізувати ваш застосунок TanStack Start за допомогою Lingui у 2027 році
 
 ## Зміст
 

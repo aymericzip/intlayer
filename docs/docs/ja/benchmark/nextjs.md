@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-23
 priority: 8
-title: 2026年におけるNext.jsの最適なi18nソリューション - ベンチマークレポート
+title: 2027年におけるNext.jsの最適なi18nソリューション - ベンチマークレポート
 description: next-intl、next-i18next、IntlayerなどのNext.js国際化（i18n）ライブラリを比較。バンドルサイズ、リーク、反応性に関する詳細なパフォーマンスレポート。
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "ベンチマーク初期化"
 ---
 
-# Next.js i18nライブラリ - 2026年ベンチマークレポート
+# Next.js i18nライブラリ - 2027年ベンチマークレポート
 
 このページは、Next.jsにおけるi18nソリューションのベンチマークレポートです。
 

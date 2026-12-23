@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "Paraglide JS ile TanStack Start i18n: 2026 Kurulum Rehberi"
+title: "Paraglide JS ile TanStack Start i18n: 2027 Kurulum Rehberi"
 description: "TanStack Start uygulamanızı Paraglide JS ile yerelleştirin: URL stratejisi, router rewrite, SSR middleware, hreflang, sitemap ve robots.txt, ayrıca gerçek karşılaştırma verileri."
 keywords:
   - Paraglide
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# 2026 Yılında Paraglide JS Kullanarak TanStack Start Uygulamanızı Nasıl Uluslararasılaştırırsınız?
+# 2027 Yılında Paraglide JS Kullanarak TanStack Start Uygulamanızı Nasıl Uluslararasılaştırırsınız?
 
 ## İçindekiler Tablosu
 

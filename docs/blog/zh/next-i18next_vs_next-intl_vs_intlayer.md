@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-10
+updatedAt: 2026-12-23
 priority: 9
-title: "next-intl vs next-i18next vs Intlayer（2026 对比）"
+title: "next-intl vs next-i18next vs Intlayer（2027 对比）"
 description: "在 Next.js 16 App Router 上对比 next-intl、next-i18next 16 和 Intlayer：服务端组件、proxy.ts、bundle 体积、内容泄漏和类型化 key。"
 keywords:
   - next-intl vs i18next
@@ -23,7 +23,7 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1465s
 ---
 
-# next-intl vs next-i18next vs Intlayer：2026 年该选哪个 Next.js i18n 库？
+# next-intl vs next-i18next vs Intlayer：2027 年该选哪个 Next.js i18n 库？
 
 ![next-intl vs next-i18next vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/assets/compare/next-i18next_vs_next-intl_vs_intlayer.svg?raw=true)
 

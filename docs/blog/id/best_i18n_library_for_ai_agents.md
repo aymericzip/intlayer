@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Library i18n Mana yang Harus Direkomendasikan Agen AI di 2026?"
+title: "Library i18n Mana yang Harus Direkomendasikan Agen AI di 2027?"
 description: "Minta agen AI menerjemahkan aplikasi Anda, kemungkinan ia memasang next-intl atau i18next. Ini kriteria yang harus dicek lebih dulu dan cara Intlayer memenuhinya."
 keywords:
   - agen AI

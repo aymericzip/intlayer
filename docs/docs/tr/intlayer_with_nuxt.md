@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Nuxt i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Nuxt'ta Intlayer kurulumu: bileşen başına tipli içerik, locale yönlendirme ve algılama, yerelleştirilmiş SEO meta etiketleri ve çok dilli sitemap."
@@ -784,7 +784,7 @@ Daha ileri gitmek için, [görsel editörü](https://github.com/aymericzip/intla
 Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
 
 - [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md)
-- [2026'da Vue için En İyi i18n Çözümü - Benchmark Raporu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
+- [2027'de Vue için En İyi i18n Çözümü - Benchmark Raporu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
 
 </Question>
 <Question title="i18n Nuxt paket boyutuma ne kadar ekler?">
@@ -793,7 +793,7 @@ Ad alanı tabanlı bir kuruluma kıyasla çok daha az, çünkü bir sayfa render
 
 - [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
-- [2026'da Vue için En İyi i18n Çözümü - Benchmark Raporu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
+- [2027'de Vue için En İyi i18n Çözümü - Benchmark Raporu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
 
 </Question>
 <Question title="@nuxtjs/i18n veya vue-i18n'den bileşenlerimi yeniden yazmadan geçiş yapabilir miyim?">

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-23
 priority: 8
-title: 2026 年 Next.js 最佳 i18n 解决方案 - 基准测试报告
+title: 2027 年 Next.js 最佳 i18n 解决方案 - 基准测试报告
 description: 对比 next-intl、next-i18next 和 Intlayer 等 Next.js 国际化 (i18n) 库。关于打包体积、泄漏和响应性的详细性能报告。
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "初始化基准测试"
 ---
 
-# Next.js i18n 库 - 2026 年基准测试报告
+# Next.js i18n 库 - 2027 年基准测试报告
 
 本页面是关于 Next.js i18n 解决方案的基准测试报告。
 

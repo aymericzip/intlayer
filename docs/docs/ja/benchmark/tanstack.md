@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-23
 priority: 8
-title: "TanStack Start に最適な i18n：2026年ベンチマーク"
+title: "TanStack Start に最適な i18n：2027年ベンチマーク"
 description: react-i18next、use-intl、IntlayerなどのTanStack Start国際化ライブラリを比較。バンドルサイズ、リーク、反応性に関する詳細なパフォーマンスレポート。
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "ベンチマーク初期化"
 ---
 
-# TanStack Start i18nライブラリ - 2026年ベンチマークレポート
+# TanStack Start i18nライブラリ - 2027年ベンチマークレポート
 
 このページは、TanStack Startにおけるi18nソリューションのベンチマークレポートです。
 

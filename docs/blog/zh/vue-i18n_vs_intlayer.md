@@ -1,8 +1,8 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "vue-i18n vs Intlayer: 2026 基准测试与对比"
+title: "vue-i18n vs Intlayer: 2027 基准测试与对比"
 description: "在同一个 Vite + Vue 3 应用中测量 vue-i18n 与 Intlayer：库体积、每页 JavaScript、内容泄漏、组件大小与响应性。"
 keywords:
   - vue-i18n

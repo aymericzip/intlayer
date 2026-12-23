@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Lingui बनाम Intlayer: 2026 बेंचमार्क और तुलना"
+title: "Lingui बनाम Intlayer: 2027 बेंचमार्क और तुलना"
 description: "कंपाइलर आधारित दो i18n लाइब्रेरी Next.js और TanStack Start पर मापी गईं: बंडल, कंटेंट लीकेज, कंपोनेंट आकार, हाइड्रेशन और भाषा बदलना।"
 keywords:
   - Lingui

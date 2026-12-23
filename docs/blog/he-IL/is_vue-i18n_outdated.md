@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: האם vue-i18n מיושנת ב-2026?
+title: האם vue-i18n מיושנת ב-2027?
 description: vue-i18n הייתה התקן עבור יישומי Vue ו-Nuxt במשך עשור. אך במבחני הביצועים שלנו, היא התגלתה כספריית ה-i18n הכבדה ביותר ברשת בזמן ריצה. הנה הסיבה.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# האם vue-i18n מיושנת ב-2026?
+# האם vue-i18n מיושנת ב-2027?
 
 בקהילת Vue, מעטות הספריות שזכו לאימוץ רחב כל כך כמו `vue-i18n`. מתוחזקת על ידי Kazupon עוד מימי Vue 2, היא מניעה את `@nuxtjs/i18n` ומשמשת כבחירת ברירת המחדל עבור כמעט כל יישום Vue רב-לשוני.
 
@@ -365,5 +365,5 @@ bunx intlayer init --interactive
 
 - [Vue & Vite i18n Benchmark: ניתוח ביצועים מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md)
 - [vue-i18n מול Intlayer: השוואה תכונה אחר תכונה](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/vue-i18n_vs_intlayer.md)
-- [האם next-intl מיושנת ב-2026?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/is_next-intl_outdated.md)
+- [האם next-intl מיושנת ב-2027?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/is_next-intl_outdated.md)
 - [בינאום מונחה קומפיילר מול בינאום הצהרתי](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/compiler_vs_declarative_i18n.md)

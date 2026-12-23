@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: أفضل حل i18n لـ Solid في عام 2026 - تقرير قياسي
+title: أفضل حل i18n لـ Solid في عام 2027 - تقرير قياسي
 description: قارن بين مكتبات تدويل Solid (i18n) مثل solid-primitives وsolid-i18next وTolgee وIntlayer. تقرير أداء مفصل حول حجم الحزمة والتسرب والتفاعل.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "بدء التقييم القياسي"
 ---
 
-# مكتبات i18n لـ Solid - تقرير التقييم القياسي 2026
+# مكتبات i18n لـ Solid - تقرير التقييم القياسي 2027
 
 هذه الصفحة هي تقرير تقييم قياسي لحلول i18n على Solid.
 

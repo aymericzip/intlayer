@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: क्या 2026 में vue-i18n पुराना हो चुका है?
+title: क्या 2027 में vue-i18n पुराना हो चुका है?
 description: vue-i18n एक दशक से Vue और Nuxt का मानक रहा है। लेकिन हमारे बेंचमार्क में यह वेब पर सबसे भारी i18n रनटाइम साबित हुआ। इसके कारणों का विश्लेषण।
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# क्या 2026 में vue-i18n पुराना हो चुका है?
+# क्या 2027 में vue-i18n पुराना हो चुका है?
 
 Vue कम्युनिटी में `vue-i18n` जितनी व्यापक स्वीकृति शायद ही किसी अन्य लाइब्रेरी को मिली हो। Vue 2 के दौर से Kazupon द्वारा संवर्धित, यह `@nuxtjs/i18n` का आधार है और बहुभाषी Vue एप्लिकेशन्स का स्वाभाविक विकल्प रहा है।
 
@@ -364,5 +364,5 @@ bunx intlayer init --interactive
 
 - [Vue & Vite i18n बेंचमार्क: विस्तृत विश्लेषण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/vue.md)
 - [vue-i18n बनाम Intlayer तुलनात्मक समीक्षा](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/vue-i18n_vs_intlayer.md)
-- [क्या 2026 में next-intl पुराना हो चुका है?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/is_next-intl_outdated.md)
+- [क्या 2027 में next-intl पुराना हो चुका है?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/is_next-intl_outdated.md)
 - [कंपाइलर-आधारित बनाम डिक्लेरेटिव अंतर्राष्ट्रीयकरण](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/compiler_vs_declarative_i18n.md)

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-23
 priority: 8
-title: "פתרון ה-i18n הטוב ביותר עבור TanStack Start: בנצ'מרק 2026"
+title: "פתרון ה-i18n הטוב ביותר עבור TanStack Start: בנצ'מרק 2027"
 description: "השוו בין ספריות בינאום עבור TanStack Start כגון react-i18next, use-intl ו-Intlayer. דוח ביצועים מפורט על גודל חבילה, זליגת תוכן ותגובתיות."
 keywords:
   - בנצ'מרק
@@ -35,7 +35,7 @@ history:
     changes: "אתחול בנצ'מרק"
 ---
 
-# ספריות i18n עבור TanStack Start, דוח בנצ'מרק 2026
+# ספריות i18n עבור TanStack Start, דוח בנצ'מרק 2027
 
 דף זה הוא דוח בנצ'מרק עבור פתרונות i18n ב-TanStack Start.
 

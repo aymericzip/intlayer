@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
-title: "use-intl을 활용한 TanStack Start i18n: 2026 완벽 설정 가이드"
+title: "use-intl을 활용한 TanStack Start i18n: 2027 완벽 설정 가이드"
 description: "use-intl로 TanStack Start 앱 번역하기: 로케일 라우팅, 타입 안전한 메시지, SSR, hreflang, sitemap 및 robots.txt, 실제 번들 크기 벤치마크 데이터 포함."
 keywords:
   - use-intl
@@ -24,7 +24,7 @@ history:
 author: aymericzip
 ---
 
-# 2026년에 use-intl을 사용하여 TanStack Start 애플리케이션 국제화하는 방법
+# 2027년에 use-intl을 사용하여 TanStack Start 애플리케이션 국제화하는 방법
 
 ## 목차
 

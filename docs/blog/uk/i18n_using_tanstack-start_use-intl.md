@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
-title: "Інтернаціоналізація TanStack Start за допомогою use-intl: повний посібник з налаштування у 2026 році"
+title: "Інтернаціоналізація TanStack Start за допомогою use-intl: повний посібник з налаштування у 2027 році"
 description: "Перекладіть ваш застосунок TanStack Start за допомогою use-intl: локалізована маршрутизація, типізовані повідомлення, SSR, hreflang, sitemap та robots.txt, а також реальні дані бенчмарку розміру бандла."
 keywords:
   - use-intl
@@ -24,7 +24,7 @@ history:
 author: aymericzip
 ---
 
-# Як інтернаціоналізувати ваш застосунок TanStack Start за допомогою use-intl у 2026 році
+# Як інтернаціоналізувати ваш застосунок TanStack Start за допомогою use-intl у 2027 році
 
 ## Зміст
 

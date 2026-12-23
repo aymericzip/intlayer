@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "Найкраще i18n-рішення для TanStack Start: бенчмарк 2026"
+title: "Найкраще i18n-рішення для TanStack Start: бенчмарк 2027"
 description: Порівняйте бібліотеки інтернаціоналізації для TanStack Start, такі як react-i18next, use-intl та Intlayer. Детальний звіт про продуктивність за розміром бандла, витоком та реактивністю.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Ініціалізація бенчмарку"
 ---
 
-# Бібліотеки i18n для TanStack Start - Звіт бенчмарку 2026
+# Бібліотеки i18n для TanStack Start - Звіт бенчмарку 2027
 
 Ця сторінка є звітом бенчмарку i18n рішень на TanStack Start.
 

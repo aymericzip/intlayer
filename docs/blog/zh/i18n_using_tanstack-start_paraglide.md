@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "TanStack Start 使用 Paraglide JS 实现 i18n：2026 完整配置指南"
+title: "TanStack Start 使用 Paraglide JS 实现 i18n：2027 完整配置指南"
 description: "使用 Paraglide JS 为你的 TanStack Start 应用实现国际化：URL 策略、路由重写、SSR 中间件、hreflang、sitemap 和 robots.txt，以及真实的基准测试数据。"
 keywords:
   - Paraglide
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# 如何在 2026 年使用 Paraglide JS 实现 TanStack Start 应用的国际化
+# 如何在 2027 年使用 Paraglide JS 实现 TanStack Start 应用的国际化
 
 ## 目录
 

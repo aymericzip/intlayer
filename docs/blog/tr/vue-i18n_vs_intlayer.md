@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "vue-i18n ve Intlayer Karşılaştırması: 2026 Kıyaslama Testi"
+title: "vue-i18n ve Intlayer Karşılaştırması: 2027 Kıyaslama Testi"
 description: "vue-i18n ve Intlayer aynı Vite + Vue 3 uygulamasında ölçüldü: kütüphane boyutu, sayfa başına JavaScript, sızıntı, bileşen boyutu ve reaktivite."
 keywords:
   - vue-i18n

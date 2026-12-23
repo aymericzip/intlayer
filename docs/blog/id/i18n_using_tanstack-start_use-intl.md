@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
-title: "i18n TanStack Start dengan use-intl: Panduan Penyiapan Lengkap 2026"
+title: "i18n TanStack Start dengan use-intl: Panduan Penyiapan Lengkap 2027"
 description: "Terjemahkan aplikasi TanStack Start Anda dengan use-intl: perutean lokal, pesan bertipe, SSR, hreflang, sitemap dan robots.txt, serta data benchmark ukuran bundle nyata."
 keywords:
   - use-intl
@@ -24,7 +24,7 @@ history:
 author: aymericzip
 ---
 
-# Cara menginternasionalkan aplikasi TanStack Start Anda menggunakan use-intl pada tahun 2026
+# Cara menginternasionalkan aplikasi TanStack Start Anda menggunakan use-intl pada tahun 2027
 
 ## Daftar Isi
 

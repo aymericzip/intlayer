@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "TanStack Start के लिए सबसे अच्छा i18n: 2026 बेंचमार्क"
+title: "TanStack Start के लिए सबसे अच्छा i18n: 2027 बेंचमार्क"
 description: react-i18next, use-intl और Intlayer जैसे TanStack Start अंतर्राष्ट्रीयकरण लाइब्रेरीज़ की तुलना करें। बंडल आकार, लीकेज और रिएक्टिविटी पर विस्तृत परफॉरमेंस रिपोर्ट।
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "बेंचमार्क इनिशियलाइज़ेशन"
 ---
 
-# TanStack Start i18n लाइब्रेरीज़ - 2026 बेंचमार्क रिपोर्ट
+# TanStack Start i18n लाइब्रेरीज़ - 2027 बेंचमार्क रिपोर्ट
 
 यह पेज TanStack Start पर i18n समाधानों के लिए एक बेंचमार्क रिपोर्ट है।
 

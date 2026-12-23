@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Lingui مقابل Intlayer: اختبار الأداء والمقارنة لعام 2026"
+title: "Lingui مقابل Intlayer: اختبار الأداء والمقارنة لعام 2027"
 description: "مكتبتا i18n قائمتان على المترجم البرمجي، مقاستان على Next.js وTanStack Start: الحزمة وتسرّب المحتوى وحجم المكوّنات والإماهة وتبديل اللغة."
 keywords:
   - Lingui

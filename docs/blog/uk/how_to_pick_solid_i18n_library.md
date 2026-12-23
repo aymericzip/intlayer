@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Як вибрати правильну бібліотеку i18n для Solid у 2026 році"
+title: "Як вибрати правильну бібліотеку i18n для Solid у 2027 році"
 description: "Посібник з вибору i18n для SolidJS і SolidStart: питання перед порівнянням @solid-primitives/i18n, solid-i18next, Paraglide, Lingui та Intlayer."
 keywords:
   - solidjs i18n
@@ -428,7 +428,7 @@ export const CartSummary: Component<{ count: number }> = (props) => {
 
 **Не обирайте за кількістю завантажень в npm.**
 
-Найчастіше встановлюють бібліотеку, яка з'явилася першою, а не ту, що найкраще підходить для кодової бази Solid у 2026 році. Кількість завантажень відображає історію, а не відповідність потребам.
+Найчастіше встановлюють бібліотеку, яка з'явилася першою, а не ту, що найкраще підходить для кодової бази Solid у 2027 році. Кількість завантажень відображає історію, а не відповідність потребам.
 
 ![Рейтинг бібліотек i18n у JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 

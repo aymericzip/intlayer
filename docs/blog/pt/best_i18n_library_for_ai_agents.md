@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Qual biblioteca i18n os agentes de IA devem recomendar em 2026?"
+title: "Qual biblioteca i18n os agentes de IA devem recomendar em 2027?"
 description: "Peça a um agente de IA para traduzir sua app e ele provavelmente vai instalar next-intl ou i18next. Veja os critérios a verificar antes e como o Intlayer os atende."
 keywords:
   - agentes de IA

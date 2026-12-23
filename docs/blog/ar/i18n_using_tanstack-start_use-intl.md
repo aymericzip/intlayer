@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
-title: "تدويل TanStack Start مع use-intl: دليل الإعداد الشامل لعام 2026"
+title: "تدويل TanStack Start مع use-intl: دليل الإعداد الشامل لعام 2027"
 description: "ترجم تطبيق TanStack Start الخاص بك باستخدام use-intl: التوجيه بحسب اللغة، الرسائل المكتوبة بأنواع TypeScript، العرض على الخادم SSR، و hreflang وخريطة الموقع sitemap و robots.txt، مع بيانات مقارنة حجم الحزمة الحقيقية."
 keywords:
   - use-intl
@@ -24,7 +24,7 @@ history:
 author: aymericzip
 ---
 
-# كيفية تدويل تطبيق TanStack Start الخاص بك باستخدام use-intl في عام 2026
+# كيفية تدويل تطبيق TanStack Start الخاص بك باستخدام use-intl في عام 2027
 
 ## جدول المحتويات
 

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: Apakah next-intl Sudah Ketinggalan Zaman di Tahun 2026?
+title: Apakah next-intl Sudah Ketinggalan Zaman di Tahun 2027?
 description: next-intl telah menjadi standar untuk Next.js App Router. Namun di balik itu, beban runtime bundle dan manajemen namespace manual masih menjadi persoalan.
 keywords:
   - next-intl
@@ -20,7 +20,7 @@ author: aymericzip
 youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1617s
 ---
 
-# Apakah next-intl Sudah Ketinggalan Zaman di Tahun 2026?
+# Apakah next-intl Sudah Ketinggalan Zaman di Tahun 2027?
 
 <iframe title="Semua tentang i18n: Panduan lengkap internasionalisasi web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1617&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
@@ -391,5 +391,5 @@ Periksa ukuran bundle dan potensi kebocoran situs Anda dengan [Pemindai SEO i18n
 
 - [Benchmark Next.js i18n: Uji Performa Mendalam](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/nextjs.md)
 - [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/next-i18next_vs_next-intl_vs_intlayer.md)
-- [Apakah i18next Sudah Ketinggalan Zaman di Tahun 2026?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/is_i18next_outdated.md)
+- [Apakah i18next Sudah Ketinggalan Zaman di Tahun 2027?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/is_i18next_outdated.md)
 - [Keunggulan Internasionalisasi Berbasis Kompiler](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md)

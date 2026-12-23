@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "Lingui ile TanStack Start i18n: Kapsamlı 2026 Kurulum Rehberi"
+title: "Lingui ile TanStack Start i18n: Kapsamlı 2027 Kurulum Rehberi"
 description: "TanStack Start uygulamanızı Lingui ile yerelleştirin: makrolar, PO katalogları, SSR, yerel tabanlı yönlendirme, hreflang, sitemap, robots.txt ve gerçek paket boyutu karşılaştırma verileri."
 keywords:
   - Lingui
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# 2026 Yılında Lingui Kullanarak TanStack Start Uygulamanızı Nasıl Uluslararasılaştırırsınız?
+# 2027 Yılında Lingui Kullanarak TanStack Start Uygulamanızı Nasıl Uluslararasılaştırırsınız?
 
 ## İçindekiler
 

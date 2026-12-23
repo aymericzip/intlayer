@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
 title: "Make an Existing Next.js App Multilingual"
 description: "Add i18n to an existing Next.js app without rewriting it: extract hardcoded strings automatically, translate them with AI and set up localized routing."
@@ -36,7 +36,7 @@ history:
 author: aymericzip
 ---
 
-# How to make multilingual (i18n) an existing Next.js application afterward (i18n guide 2026)
+# How to make multilingual (i18n) an existing Next.js application afterward (i18n guide 2027)
 
 Adding internationalization (i18n) to a Next.js project from day one is relatively straightforward. But what happens when you already have a mature, production-ready Next.js application built in a single language, and you need to make it multilingual **afterward**?
 
@@ -47,7 +47,7 @@ If you have ever attempted this with traditional libraries like `next-intl` or `
 - Replacing JSX text with cumbersome translation hook calls (`t('...')`).
 - Re-architecting your entire `app/` folder into `app/[locale]/...`, breaking existing routes, bookmarks, and search indexing.
 
-In 2026, you don't have to rewrite your codebase to make your Next.js application multilingual. With **Intlayer**, you can retrofit internationalization onto an existing Next.js app in minutes, using automated extraction, AI-powered translation, and non-invasive routing.
+In 2027, you don't have to rewrite your codebase to make your Next.js application multilingual. With **Intlayer**, you can retrofit internationalization onto an existing Next.js app in minutes, using automated extraction, AI-powered translation, and non-invasive routing.
 
 > Looking for the complete, step-by-step technical guide for Next.js 16 App Router? Check out our dedicated documentation: [Translate Next.js 16 with Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md).
 
@@ -268,7 +268,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 ## Deep-Dive: Ready for the Step-by-Step Implementation?
 
-This guide provided a high-level overview of how to retrofit internationalization into an existing Next.js app in 2026 without architectural headaches.
+This guide provided a high-level overview of how to retrofit internationalization into an existing Next.js app in 2027 without architectural headaches.
 
 If you are ready to configure every part of your Next.js application step-by-step, including detailed middleware setups, static site generation (`generateStaticParams`), localized sitemaps, and advanced Server Component patterns, head over to our comprehensive documentation guide:
 

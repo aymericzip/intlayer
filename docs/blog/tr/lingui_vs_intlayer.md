@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Lingui ve Intlayer Karşılaştırması: 2026 Kıyaslama Testi"
+title: "Lingui ve Intlayer Karşılaştırması: 2027 Kıyaslama Testi"
 description: "Derleyici tabanlı iki i18n kütüphanesi Next.js ve TanStack Start üzerinde ölçüldü: bundle, içerik sızıntısı, bileşen boyutu, hydration ve dil değişimi."
 keywords:
   - Lingui

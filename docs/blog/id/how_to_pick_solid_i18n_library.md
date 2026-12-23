@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Cara Memilih Library Solid i18n yang Tepat di Tahun 2026"
+title: "Cara Memilih Library Solid i18n yang Tepat di Tahun 2027"
 description: "Panduan memilih i18n untuk SolidJS dan SolidStart: pertanyaan sebelum membandingkan @solid-primitives/i18n, solid-i18next, Paraglide, Lingui, dan Intlayer."
 keywords:
   - solidjs i18n
@@ -428,7 +428,7 @@ Commit, waktu respons issue, dan apakah rilis minor terakhir dilakukan tahun ini
 
 **Jangan memilih berdasarkan unduhan npm.**
 
-Library yang paling banyak diunduh adalah yang pertama kali dirilis, bukan yang paling cocok untuk codebase Solid di tahun 2026. Jumlah unduhan mengukur riwayat, bukan kecocokan.
+Library yang paling banyak diunduh adalah yang pertama kali dirilis, bukan yang paling cocok untuk codebase Solid di tahun 2027. Jumlah unduhan mengukur riwayat, bukan kecocokan.
 
 ![Daftar peringkat library JavaScript i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 

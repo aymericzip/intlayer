@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: 2026年においてvue-i18nは時代遅れなのか？
+title: 2027年においてvue-i18nは時代遅れなのか？
 description: vue-i18nは10年以上にわたりVueとNuxtの標準として親しまれてきました。しかしベンチマークではWebで最も重いi18nランタイムという結果に。その理由を紐解きます。
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# 2026年においてvue-i18nは時代遅れなのか？
+# 2027年においてvue-i18nは時代遅れなのか？
 
 Vueエコシステムにおいて、`vue-i18n`ほど広く定着したライブラリは他にありません。Vue 2時代からKazupon氏を中心に開発が続けられ、`@nuxtjs/i18n`の基盤としても採用されており、多言語対応Vueプロジェクトの第一候補となってきました。
 
@@ -364,5 +364,5 @@ bunx intlayer init --interactive
 
 - [Vue & Vite i18nベンチマーク: パフォーマンス詳細比較](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/vue.md)
 - [vue-i18n vs Intlayer: 項目別比較](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/vue-i18n_vs_intlayer.md)
-- [2026年においてnext-intlは時代遅れなのか？](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/is_next-intl_outdated.md)
+- [2027年においてnext-intlは時代遅れなのか？](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/is_next-intl_outdated.md)
 - [コンパイラ主導型国際化と宣言的i18nの比較](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/compiler_vs_declarative_i18n.md)

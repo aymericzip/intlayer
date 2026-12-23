@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 8
-title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2026)"
+title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2027)"
 description: "ngx-translate, @angular/localize, Transloco o Intlayer? Confronta le librerie i18n per Angular: cambio lingua a runtime, tipizzazione, lazy loading, plurali e SSR."
 keywords:
   - ngx-translate

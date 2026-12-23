@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: 2026'da Svelte için En İyi i18n Çözümü - Benchmark Raporu
+title: 2027'de Svelte için En İyi i18n Çözümü - Benchmark Raporu
 description: svelte-i18n, Paraglide, Tolgee ve Intlayer gibi Svelte uluslararasılaştırma (i18n) kütüphanelerini karşılaştırın. Bundle boyutu, sızıntı ve reaktivite üzerine ayrıntılı performans raporu.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Benchmark başlatıldı"
 ---
 
-# Svelte i18n Kütüphaneleri - 2026 Benchmark Raporu
+# Svelte i18n Kütüphaneleri - 2027 Benchmark Raporu
 
 Bu sayfa, Svelte üzerindeki i18n çözümleri için bir benchmark raporudur.
 

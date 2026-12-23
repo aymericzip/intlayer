@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
 title: "Lingui ile Next.js 16 i18n: App Router Kurulum Kılavuzu"
 description: "Next.js 16 App Router'da Lingui kurulumu: Server Components, SWC makroları, proxy yönlendirme, generateMetadata, hreflang, sitemap ve robots.txt, benchmark verileriyle."
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# 2026'da Lingui Kullanarak Next.js Uygulamanızı Uluslararasılaştırma (i18n)
+# 2027'de Lingui Kullanarak Next.js Uygulamanızı Uluslararasılaştırma (i18n)
 
 ## İçindekiler
 

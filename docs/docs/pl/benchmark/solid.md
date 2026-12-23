@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: Najlepsze rozwiązanie i18n dla Solid w 2026 r. - raport z benchmarku
+title: Najlepsze rozwiązanie i18n dla Solid w 2027 r. - raport z benchmarku
 description: Porównaj biblioteki internacjonalizacji (i18n) dla Solid, takie jak solid-primitives, solid-i18next, Tolgee i Intlayer. Szczegółowy raport wydajności dotyczący rozmiaru paczki, wycieków i reaktywności.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Inicjalizacja benchmarku"
 ---
 
-# Biblioteki i18n dla Solid - raport z benchmarku 2026
+# Biblioteki i18n dla Solid - raport z benchmarku 2027
 
 Ta strona zawiera raport z benchmarku rozwiązań i18n dla Solid.
 

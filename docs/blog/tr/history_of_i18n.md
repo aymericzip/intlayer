@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "JavaScript i18n Tarihi: 2011'den 2026'ya"
-description: "Frontend i18n'in 2011'den 2026'ya evrimi: React, Vue, Next.js, Angular, Svelte ve Solid'deki sürüm tarihleri, mimari sorunlar ve önemli yenilikler."
+title: "JavaScript i18n Tarihi: 2011'den 2027'ye"
+description: "Frontend i18n'in 2011'den 2027'ye evrimi: React, Vue, Next.js, Angular, Svelte ve Solid'deki sürüm tarihleri, mimari sorunlar ve önemli yenilikler."
 keywords:
   - i18n tarihi
   - JavaScript uluslararasılaştırma
@@ -51,7 +51,7 @@ Bu soru, JavaScript i18n ekosistemini on yılı aşkın bir süre boyunca şekil
 
 Çözümler köklü biçimde dönüştü: küresel JavaScript nesneleri ve `t('anahtar')` çağrılarından çerçeveye özgü kütüphanelere, derleme zamanı metin çıkarımına, TypeScript ile üretilen katı türlere, Server Components mimarisine, tree-shaking'e ve nihayetinde çevirilerin doğrudan build aşamasında optimize JavaScript koduna dönüştürüldüğü derleyici tabanlı yaklaşımlara ulaştık.
 
-Bu makale, 2011'den 2026'ya uzanan bu süreci ele almaktadır: her araç neslinin çözmeye çalıştığı sorunlar, nelerin işe yaradığı, nelerin yetersiz kaldığı ve modern frontend mimarilerinin günümüz i18n çözümlerini nasıl etkilediği.
+Bu makale, 2011'den 2027'ye uzanan bu süreci ele almaktadır: her araç neslinin çözmeye çalıştığı sorunlar, nelerin işe yaradığı, nelerin yetersiz kaldığı ve modern frontend mimarilerinin günümüz i18n çözümlerini nasıl etkilediği.
 
 ## İçindekiler
 

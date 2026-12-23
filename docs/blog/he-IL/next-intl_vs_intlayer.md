@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "next-intl מול Intlayer: השוואה ומבחן ביצועים לשנת 2026"
-description: גודל bundle, דליפת תוכן, מהירות החלפת שפה וחוויית מפתח שנמדדו על Next.js ו-TanStack Start. באיזו ספריית i18n כדאי לבחור ב-2026?
+title: "next-intl מול Intlayer: השוואה ומבחן ביצועים לשנת 2027"
+description: גודל bundle, דליפת תוכן, מהירות החלפת שפה וחוויית מפתח שנמדדו על Next.js ו-TanStack Start. באיזו ספריית i18n כדאי לבחור ב-2027?
 keywords:
   - next-intl
   - use-intl
@@ -523,7 +523,7 @@ export default withIntlayer(nextConfig);
 להעמקה נוספת ב-next-intl:
 
 - [next-intl מול @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/next-intl_vs_intlayer-next-intl.md)
-- [האם next-intl מיושנת ב-2026?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/is_next-intl_outdated.md)
+- [האם next-intl מיושנת ב-2027?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/is_next-intl_outdated.md)
 - [שימוש ב-Intlayer לצד next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/intlayer_with_next-intl.md)
 - [כיצד לבצע בינאום באפליקציית Next.js עם next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/i18n_using_next-intl.md)
 

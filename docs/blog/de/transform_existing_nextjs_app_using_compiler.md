@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
 title: "Eine bestehende Next.js-App mehrsprachig machen"
 description: "i18n in eine bestehende Next.js-App bringen, ohne sie umzuschreiben: fest codierte Texte automatisch extrahieren, mit KI übersetzen und lokalisiertes Routing einrichten."
@@ -36,7 +36,7 @@ history:
 author: aymericzip
 ---
 
-# So machen Sie eine bestehende Next.js-Anwendung nachträglich mehrsprachig (i18n-Leitfaden 2026)
+# So machen Sie eine bestehende Next.js-Anwendung nachträglich mehrsprachig (i18n-Leitfaden 2027)
 
 Internationalisierung (i18n) vom ersten Tag an in ein Next.js-Projekt zu integrieren, ist relativ einfach. Doch was passiert, wenn Sie bereits eine ausgereifte, produktive Next.js-Anwendung in einer einzigen Sprache haben und diese **nachträglich** mehrsprachig machen müssen?
 
@@ -47,7 +47,7 @@ Wer dies schon einmal mit traditionellen Bibliotheken wie `next-intl` oder `next
 - Ersetzen von Text durch Hook-Aufrufe (`t('...')`).
 - Umstrukturieren des gesamten `app/`-Ordners in `app/[locale]/...`, was bestehende Routen, Lesezeichen und Suchmaschinen-Indexierungen beschädigt.
 
-Im Jahr 2026 müssen Sie Ihre Codebasis nicht neu schreiben. Mit **Intlayer** rüsten Sie eine bestehende Next.js-App in wenigen Minuten mit automatisierter Extraktion, KI-Übersetzung und flexiblem Routing nach.
+Im Jahr 2027 müssen Sie Ihre Codebasis nicht neu schreiben. Mit **Intlayer** rüsten Sie eine bestehende Next.js-App in wenigen Minuten mit automatisierter Extraktion, KI-Übersetzung und flexiblem Routing nach.
 
 > Suchen Sie die vollständige, schrittweise technische Anleitung für Next.js 16 App Router? Besuchen Sie unsere Dokumentation: [Next.js 16 mit Intlayer übersetzen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_nextjs_16.md).
 
@@ -266,7 +266,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 ## Vertiefung: Bereit für die schrittweise Implementierung?
 
-Dieser Leitfaden gibt einen Überblick über die nachträgliche Internationalisierung einer Next.js-App im Jahr 2026. Für die vollständige schrittweise Anleitung besuchen Sie unsere Dokumentation:
+Dieser Leitfaden gibt einen Überblick über die nachträgliche Internationalisierung einer Next.js-App im Jahr 2027. Für die vollständige schrittweise Anleitung besuchen Sie unsere Dokumentation:
 
 👉 **[Vollständiger Leitfaden zur Übersetzung von Next.js 16 mit Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_nextjs_16.md)**
 

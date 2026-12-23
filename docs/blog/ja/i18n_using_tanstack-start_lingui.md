@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "Lingui を使用した TanStack Start の i18n：2026年完全セットアップガイド"
+title: "Lingui を使用した TanStack Start の i18n：2027年完全セットアップガイド"
 description: "Lingui を使用して TanStack Start アプリを多言語化：マクロ、PO カタログ、SSR、ロケールルーティング、hreflang、サイトマップ、robots.txt、さらに実際のバンドルサイズベンチマークデータ。"
 keywords:
   - Lingui
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# 2026年に Lingui を使用して TanStack Start アプリケーションを国際化する方法
+# 2027年に Lingui を使用して TanStack Start アプリケーションを国際化する方法
 
 ## 目次
 

@@ -1,8 +1,8 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "vue-i18n vs Intlayer: Điểm chuẩn & So sánh 2026"
+title: "vue-i18n vs Intlayer: Điểm chuẩn & So sánh 2027"
 description: "vue-i18n và Intlayer được đo trên cùng một ứng dụng Vite + Vue 3: kích thước thư viện, JavaScript mỗi trang, rò rỉ, kích thước component và tính phản ứng."
 keywords:
   - vue-i18n

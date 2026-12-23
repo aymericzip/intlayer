@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
-title: "TanStack Start i18n mit use-intl: Vollständiger Leitfaden 2026"
+title: "TanStack Start i18n mit use-intl: Vollständiger Leitfaden 2027"
 description: "Übersetzen Sie Ihre TanStack Start-App mit use-intl: Locale-Routing, typisierte Nachrichten, SSR, hreflang, Sitemap und robots.txt sowie echte Benchmark-Daten zur Bundle-Größe."
 keywords:
   - use-intl
@@ -24,7 +24,7 @@ history:
 author: aymericzip
 ---
 
-# Wie Sie Ihre TanStack Start-Anwendung im Jahr 2026 mit use-intl internationalisieren
+# Wie Sie Ihre TanStack Start-Anwendung im Jahr 2027 mit use-intl internationalisieren
 
 ## Inhaltsverzeichnis
 

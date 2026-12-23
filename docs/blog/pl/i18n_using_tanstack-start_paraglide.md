@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "TanStack Start i18n z Paraglide JS: Przewodnik konfiguracji na 2026 rok"
+title: "TanStack Start i18n z Paraglide JS: Przewodnik konfiguracji na 2027 rok"
 description: "Przetłumacz swoją aplikację TanStack Start za pomocą Paraglide JS: strategia URL, przepisywanie routera, middleware SSR, hreflang, sitemap i robots.txt, a także rzeczywiste dane z benchmarku."
 keywords:
   - Paraglide
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Jak zinternacjonalizować aplikację TanStack Start za pomocą Paraglide JS w 2026 roku
+# Jak zinternacjonalizować aplikację TanStack Start za pomocą Paraglide JS w 2027 roku
 
 ## Spis treści
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
 title: "i18n Next.js 16 dengan Lingui: Panduan Pengaturan App Router"
 description: "Siapkan Lingui di App Router Next.js 16: Server Components, makro SWC, perutean proxy, generateMetadata, hreflang, sitemap, dan robots.txt, lengkap dengan data tolok ukur (benchmark)."
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Cara Menginternasionalisasi Aplikasi Next.js Anda Menggunakan Lingui pada Tahun 2026
+# Cara Menginternasionalisasi Aplikasi Next.js Anda Menggunakan Lingui pada Tahun 2027
 
 ## Daftar Isi
 

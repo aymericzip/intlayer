@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: 2026 年，vue-i18n 已经过时了吗？
+title: 2027 年，vue-i18n 已经过时了吗？
 description: vue-i18n 在过去十年中一直是 Vue 和 Nuxt 的标准配置。但在我们的基准测试中，它却是主流框架中最庞大的 i18n 运行时。本文将探讨其深层原因。
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# 2026 年，vue-i18n 已经过时了吗？
+# 2027 年，vue-i18n 已经过时了吗？
 
 在 Vue 生态系统中，鲜有库能达到 `vue-i18n` 的普及度。自 Vue 2 时代起由 Kazupon 持续维护，它支撑着 `@nuxtjs/i18n`，几乎是多语言 Vue 应用的默认首选。
 
@@ -364,5 +364,5 @@ bunx intlayer init --interactive
 
 - [Vue & Vite i18n 性能评测：深度对比报告](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/vue.md)
 - [vue-i18n 与 Intlayer 全方位对比](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/vue-i18n_vs_intlayer.md)
-- [2026 年，next-intl 已经过时了吗？](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/is_next-intl_outdated.md)
+- [2027 年，next-intl 已经过时了吗？](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/is_next-intl_outdated.md)
 - [编译型国际化与声明式架构优势剖析](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/compiler_vs_declarative_i18n.md)

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "TanStack Start 使用 Lingui 实现 i18n：2026 完整配置指南"
+title: "TanStack Start 使用 Lingui 实现 i18n：2027 完整配置指南"
 description: "使用 Lingui 为你的 TanStack Start 应用实现国际化：宏、PO 语言包、SSR、语言路由、hreflang、sitemap 和 robots.txt，以及真实的打包体积基准测试数据。"
 keywords:
   - Lingui
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# 如何在 2026 年使用 Lingui 实现 TanStack Start 应用的国际化
+# 如何在 2027 年使用 Lingui 实现 TanStack Start 应用的国际化
 
 ## 目录
 

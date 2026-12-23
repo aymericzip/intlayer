@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
 title: "i18n في Next.js 16 باستخدام Lingui: دليل إعداد App Router"
 description: "إعداد Lingui في Next.js 16 App Router: مكونات الخادم، ماكرو SWC، توجيه الوكيل، generateMetadata، hreflang، sitemap و robots.txt، مع بيانات القياس المعياري."
@@ -27,7 +27,7 @@ history:
 author: aymericzip
 ---
 
-# كيفية تعريب تطبيق Next.js الخاص بك باستخدام Lingui في عام 2026
+# كيفية تعريب تطبيق Next.js الخاص بك باستخدام Lingui في عام 2027
 
 ## جدول المحتويات
 

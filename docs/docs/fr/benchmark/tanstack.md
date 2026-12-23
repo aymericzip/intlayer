@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "Meilleure solution i18n pour TanStack Start : benchmark 2026"
+title: "Meilleure solution i18n pour TanStack Start : benchmark 2027"
 description: Comparez les bibliothèques d'internationalisation pour TanStack Start comme react-i18next, next-intl et Intlayer. Rapport de performance détaillé sur la taille du bundle, les fuites et la réactivité.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Initialisation du benchmark"
 ---
 
-# Bibliothèques i18n TanStack Start - Rapport de Benchmark 2026
+# Bibliothèques i18n TanStack Start - Rapport de Benchmark 2027
 
 Cette page est un rapport de benchmark pour les solutions i18n sur TanStack Start.
 

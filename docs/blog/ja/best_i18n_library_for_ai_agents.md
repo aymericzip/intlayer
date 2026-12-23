@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "2026年、AIエージェントはどのi18nライブラリを推奨すべきか"
+title: "2027年、AIエージェントはどのi18nライブラリを推奨すべきか"
 description: "AIエージェントにアプリの翻訳を頼むと、next-intlかi18nextが入ることが多いでしょう。先に確認すべき基準と、Intlayerがそれをどう満たすかを解説します。"
 keywords:
   - AIエージェント

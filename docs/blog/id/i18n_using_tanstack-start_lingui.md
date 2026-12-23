@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-23
 priority: 9
-title: "i18n TanStack Start dengan Lingui: Panduan Pengaturan Lengkap 2026"
+title: "i18n TanStack Start dengan Lingui: Panduan Pengaturan Lengkap 2027"
 description: "Terjemahkan aplikasi TanStack Start Anda dengan Lingui: makro, katalog PO, SSR, perutean lokal, hreflang, sitemap dan robots.txt, serta data benchmark ukuran bundle nyata."
 keywords:
   - Lingui
@@ -25,7 +25,7 @@ history:
 author: aymericzip
 ---
 
-# Cara menginternasionalisasi aplikasi TanStack Start Anda menggunakan Lingui pada tahun 2026
+# Cara menginternasionalisasi aplikasi TanStack Start Anda menggunakan Lingui pada tahun 2027
 
 ## Daftar Isi
 

@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: Giải pháp i18n tốt nhất cho Svelte năm 2026 - Báo cáo Benchmark
+title: Giải pháp i18n tốt nhất cho Svelte năm 2027 - Báo cáo Benchmark
 description: So sánh các thư viện quốc tế hóa (i18n) Svelte như svelte-i18n, Paraglide, Tolgee và Intlayer. Báo cáo hiệu suất chi tiết về kích thước bundle, rò rỉ và tính phản ứng.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "Khởi tạo benchmark"
 ---
 
-# Thư viện i18n cho Svelte - Báo cáo Benchmark 2026
+# Thư viện i18n cho Svelte - Báo cáo Benchmark 2027
 
 Trang này là báo cáo benchmark cho các giải pháp i18n trên Svelte.
 

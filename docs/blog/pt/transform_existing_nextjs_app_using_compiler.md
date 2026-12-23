@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
 title: "Tornar multilíngue um app Next.js existente"
 description: "Adicione i18n a um app Next.js existente sem reescrevê-lo: extraia textos fixos automaticamente, traduza com IA e configure o roteamento localizado."
@@ -36,7 +36,7 @@ history:
 author: aymericzip
 ---
 
-# Como tornar multilíngue (i18n) uma aplicação Next.js existente a posteriori (Guia i18n 2026)
+# Como tornar multilíngue (i18n) uma aplicação Next.js existente a posteriori (Guia i18n 2027)
 
 Adicionar internacionalização (i18n) a um projeto Next.js desde o primeiro dia é relativamente simples. Mas o que acontece quando você já tem uma aplicação Next.js madura e em produção em um único idioma e precisa torná-la multilíngue **a posteriori**?
 
@@ -47,7 +47,7 @@ Com bibliotecas tradicionais como `next-intl` ou `next-i18next`, a tarefa é exa
 - Substituir textos por hooks de tradução (`t('...')`).
 - Reestruturar toda a pasta `app/` em `app/[locale]/...`, quebrando URLs existentes e SEO.
 
-Em 2026, você não precisa reescrever sua aplicação. Com o **Intlayer**, você adiciona internacionalização em minutos através de extração automatizada, tradução assistida por IA e roteamento flexível.
+Em 2027, você não precisa reescrever sua aplicação. Com o **Intlayer**, você adiciona internacionalização em minutos através de extração automatizada, tradução assistida por IA e roteamento flexível.
 
 > Procurando o guia técnico passo a passo para o Next.js 16 App Router? Veja a nossa documentação: [Traduzir Next.js 16 com Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_nextjs_16.md).
 

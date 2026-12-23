@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "Jak wybrać odpowiednią bibliotekę i18n dla Solid w 2026 roku"
+title: "Jak wybrać odpowiednią bibliotekę i18n dla Solid w 2027 roku"
 description: "Przewodnik wyboru i18n dla SolidJS i SolidStart: pytania przed porównaniem @solid-primitives/i18n, solid-i18next, Paraglide, Lingui i Intlayer."
 keywords:
   - solidjs i18n
@@ -415,7 +415,7 @@ Commit'y, czas odpowiedzi na issues oraz to, czy ostatni minor release ukazał s
 
 **Nie wybieraj na podstawie liczby pobrań z npm.**
 
-Najczęściej instalowana biblioteka to ta, która pojawiła się jako pierwsza, a nie ta, która najlepiej pasuje do codebase Solid w 2026 roku. Liczba pobrań mierzy historię, a nie dopasowanie do potrzeb.
+Najczęściej instalowana biblioteka to ta, która pojawiła się jako pierwsza, a nie ta, która najlepiej pasuje do codebase Solid w 2027 roku. Liczba pobrań mierzy historię, a nie dopasowanie do potrzeb.
 
 ![Tier lista bibliotek i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 

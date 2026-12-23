@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: 2026年 Svelte向けの最高のi18nソリューション - ベンチマークレポート
+title: 2027年 Svelte向けの最高のi18nソリューション - ベンチマークレポート
 description: svelte-i18n、Paraglide、Tolgee、IntlayerなどのSvelte国際化（i18n）ライブラリを比較します。バンドルサイズ、リーク、反応性に関する詳細なパフォーマンスレポート。
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "ベンチマークの初期化"
 ---
 
-# Svelte i18nライブラリ - 2026年ベンチマークレポート
+# Svelte i18nライブラリ - 2027年ベンチマークレポート
 
 このページは、Svelteにおけるi18nソリューションのベンチマークレポートです。
 

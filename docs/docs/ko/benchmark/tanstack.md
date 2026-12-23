@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-23
 priority: 8
-title: "TanStack Start를 위한 최고의 i18n: 2026 벤치마크"
+title: "TanStack Start를 위한 최고의 i18n: 2027 벤치마크"
 description: react-i18next, use-intl, Intlayer와 같은 TanStack Start 국제화 라이브러리를 비교합니다. 번들 크기, 누수, 반응성에 관한 상세 성능 리포트.
 keywords:
   - benchmark
@@ -35,7 +35,7 @@ history:
     changes: "벤치마크 초기화"
 ---
 
-# TanStack Start i18n 라이브러리 - 2026 벤치마크 리포트
+# TanStack Start i18n 라이브러리 - 2027 벤치마크 리포트
 
 이 페이지는 TanStack Start i18n 솔루션에 대한 벤치마크 리포트입니다.
 

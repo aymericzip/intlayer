@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: Apakah vue-i18n Sudah Ketinggalan Zaman di Tahun 2026?
+title: Apakah vue-i18n Sudah Ketinggalan Zaman di Tahun 2027?
 description: vue-i18n telah menjadi standar untuk Vue dan Nuxt selama satu dekade. Namun dalam pengujian tolok ukur kami, pustaka ini menjadi runtime i18n terberat di web. Simak ulasannya.
 keywords:
   - vue-i18n
@@ -19,7 +19,7 @@ slugs:
 author: aymericzip
 ---
 
-# Apakah vue-i18n Sudah Ketinggalan Zaman di Tahun 2026?
+# Apakah vue-i18n Sudah Ketinggalan Zaman di Tahun 2027?
 
 Dalam ekosistem Vue, hampir tidak ada pustaka yang memiliki tingkat adopsi setinggi `vue-i18n`. Dikelola oleh Kazupon sejak masa Vue 2, pustaka ini menjadi fondasi bagi `@nuxtjs/i18n` dan pilihan alami untuk proyek multibahasa di Vue.
 
@@ -364,5 +364,5 @@ Periksa ukuran bundle dan kebocoran data situs Anda dengan [Pemindai SEO i18n gr
 
 - [Benchmark Vue & Vite i18n: Evaluasi Mendalam](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md)
 - [Perbandingan vue-i18n vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/vue-i18n_vs_intlayer.md)
-- [Apakah next-intl Sudah Ketinggalan Zaman di Tahun 2026?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/is_next-intl_outdated.md)
+- [Apakah next-intl Sudah Ketinggalan Zaman di Tahun 2027?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/is_next-intl_outdated.md)
 - [Internasionalisasi Berbasis Kompiler vs Deklaratif](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/compiler_vs_declarative_i18n.md)

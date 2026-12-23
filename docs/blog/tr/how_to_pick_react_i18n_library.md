@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
 title: "2027'de React İçin En İyi i18n Kütüphanesi: Nasıl Seçilir"
 description: "react-i18next, react-intl, use-intl, Lingui, Paraglide, Tolgee ve Intlayer; bundle boyutu, içerik sızıntısı, tip güvenliği ve RSC açısından benchmark verileriyle karşılaştırıldı."
@@ -619,7 +619,7 @@ Kataloglar sadece büyür. Intlayer'ın derleme adımı kullanılmayan alanları
 
 <FAQ>
 
-<Question title="react-i18next 2027'da hâlâ iyi bir varsayılan seçenek mi?">
+<Question title="react-i18next 2027'de hâlâ iyi bir varsayılan seçenek mi?">
 
 Çoğu ekip için evet. En büyük ekosisteme ve internette en fazla yanıta sahiptir. Maliyetleri gerçektir ancak öngörülebilirdir: en ağır runtime, özel bir çoğul formatı, kendiniz kurup korumanız gereken type güvenliği ve scoping.
 

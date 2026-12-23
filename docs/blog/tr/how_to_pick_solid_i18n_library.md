@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 8
-title: "2026'da Doğru Solid i18n Kütüphanesini Seçme Rehberi"
+title: "2027'de Doğru Solid i18n Kütüphanesini Seçme Rehberi"
 description: "SolidJS ve SolidStart i18n için karar rehberi: @solid-primitives/i18n, solid-i18next, Paraglide, Lingui ve Intlayer'ı karşılaştırmadan önceki sorular."
 keywords:
   - solidjs i18n
@@ -426,7 +426,7 @@ Commit'ler, issue yanıtlama süreleri ve son minör sürümün bu yıl çıkıp
 
 **npm indirme sayılarına göre seçim yapmayın.**
 
-En çok indirilen kütüphane ilk çıkan kütüphanedir, 2026 yılındaki bir Solid projesine en uygun olanı değil. İndirmeler uygunluğu değil, tarihi ölçer.
+En çok indirilen kütüphane ilk çıkan kütüphanedir, 2027 yılındaki bir Solid projesine en uygun olanı değil. İndirmeler uygunluğu değil, tarihi ölçer.
 
 ![JavaScript i18n kütüphaneleri tier listesi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
