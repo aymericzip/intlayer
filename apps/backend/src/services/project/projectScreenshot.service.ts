@@ -3,26 +3,9 @@ import {
   deleteScreenshot,
   uploadScreenshot,
 } from '@services/project/screenshotStorage.service';
+import { isPublicHttpUrl } from '@utils/isPublicUrl';
+import { guardPageRequests } from '@utils/puppeteer/guardPageRequests';
 import { launchBrowser } from '@utils/puppeteer/launchBrowser';
-
-const PRIVATE_HOSTNAMES =
-  /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|::1)$/i;
-
-/**
- * Returns true if the URL is a publicly reachable domain suitable for screenshotting.
- */
-const isPublicUrl = (url: string): boolean => {
-  try {
-    const { hostname, protocol } = new URL(url);
-    if (protocol !== 'http:' && protocol !== 'https:') return false;
-    if (PRIVATE_HOSTNAMES.test(hostname)) return false;
-    // Must contain at least one dot (e.g. "example.com") and no bare hostnames
-    if (!hostname.includes('.')) return false;
-    return true;
-  } catch {
-    return false;
-  }
-};
 
 /**
  * Takes a screenshot of the given URL and uploads it to R2.
@@ -36,6 +19,8 @@ export const takeAndUploadProjectScreenshot = async (
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 720 });
+    // Redirects and subresources must not reach the internal network either
+    await guardPageRequests(page);
     await page.goto(applicationUrl, {
       waitUntil: 'domcontentloaded',
       timeout: 45000,
@@ -80,7 +65,7 @@ export const refreshProjectScreenshotIfChanged = async ({
 }): Promise<string | undefined> => {
   if (!newApplicationUrl) return existingImageUrl;
   if (newApplicationUrl === previousApplicationUrl) return existingImageUrl;
-  if (!isPublicUrl(newApplicationUrl)) return existingImageUrl;
+  if (!(await isPublicHttpUrl(newApplicationUrl))) return existingImageUrl;
 
   const imageUrl = await takeAndUploadProjectScreenshot(
     newApplicationUrl,
@@ -108,7 +93,7 @@ export const regenerateProjectScreenshot = async (
   applicationUrl: string,
   projectId: string
 ): Promise<string | null> => {
-  if (!isPublicUrl(applicationUrl)) return null;
+  if (!(await isPublicHttpUrl(applicationUrl))) return null;
 
   const imageUrl = await takeAndUploadProjectScreenshot(
     applicationUrl,
