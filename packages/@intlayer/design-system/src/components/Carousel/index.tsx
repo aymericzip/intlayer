@@ -62,15 +62,14 @@ const useCarousel = () => {
 // ------------------------------------------------------------------
 // Helper Functions
 // ------------------------------------------------------------------
-const getCardStyle = (index: number, displayedIndex: number) => {
-  const diff = Math.abs(index - displayedIndex);
-  switch (diff) {
+const getCardStyle = (distance: number, isFaded: boolean) => {
+  switch (distance) {
     case 0:
       return 'opacity-100 z-40';
     case 1:
-      return 'opacity-75 z-30 cursor-pointer';
+      return cn('z-30 cursor-pointer', isFaded && 'opacity-75');
     case 2:
-      return 'opacity-50 z-20 pointer-events-none';
+      return cn('pointer-events-none z-20', isFaded && 'opacity-50');
     default:
       return 'opacity-0 z-10 pointer-events-none';
   }
@@ -197,14 +196,14 @@ const CarouselIndicators: FC<CarouselIndicatorsProps> = ({
             }}
             aria-label={goToSlide({ index: index + 1 }).value}
             aria-current={isActive ? 'true' : undefined}
-            className="group/dot flex size-6 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+            className="group/dot flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
           >
             <span
               className={cn(
-                'size-2.5 rounded-full transition-all duration-300',
+                'h-2 rounded-full transition-all duration-300 motion-reduce:transition-none',
                 isActive
-                  ? 'size-3.5 bg-text'
-                  : 'bg-text/20 group-hover/dot:bg-text/40'
+                  ? 'w-6 bg-text'
+                  : 'w-2 bg-text/20 group-hover/dot:bg-text/40'
               )}
             />
           </button>
@@ -251,6 +250,12 @@ type CarouselProps = HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
   initialIndex?: number;
   onIndexChange?: (index: number) => void;
+  /**
+   * Whether the slides behind are translucent. Otherwise they stay opaque, and
+   * style their content from `data-distance` with the `slide` group.
+   * @default true
+   */
+  isFaded?: boolean;
 };
 
 const partitionCarouselChildren = (
@@ -279,6 +284,7 @@ const CarouselRoot: FC<CarouselProps> = ({
   className,
   initialIndex = 0,
   onIndexChange,
+  isFaded = true,
   ...props
 }) => {
   const allChildren = Children.toArray(children);
@@ -470,6 +476,8 @@ const CarouselRoot: FC<CarouselProps> = ({
         {...props}
       >
         {slides.map((child, index) => {
+          const distance = Math.abs(index - displayedIndex);
+
           return (
             // The arrows and dots do the same from the keyboard
             // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer shortcut
@@ -478,12 +486,13 @@ const CarouselRoot: FC<CarouselProps> = ({
               ref={(el) => {
                 itemsRef.current[index] = el;
               }}
+              data-distance={distance}
               // FIX 2: Removed isMounted checks and invisible classes.
               // CSS units allow correct SSR rendering.
               className={cn(
-                'absolute left-1/2 -translate-x-1/2 transition-all duration-300 ease-in-out',
+                'group/slide absolute left-1/2 -translate-x-1/2 transition-all duration-300 ease-in-out motion-reduce:transition-none',
                 'ring-0 outline-none focus:ring-0 focus:ring-offset-0 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none',
-                getCardStyle(index, displayedIndex)
+                getCardStyle(distance, isFaded)
               )}
               onClick={(e) => {
                 e.stopPropagation();
