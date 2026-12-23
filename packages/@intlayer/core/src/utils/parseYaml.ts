@@ -12,6 +12,26 @@ const PRESERVED_LITERALS = new Set([
   '-Infinity',
 ]);
 
+/** Characters of the escape sequences of a double-quoted string. */
+const ESCAPED_CHARACTERS: Record<string, string> = {
+  n: '\n',
+  t: '\t',
+  r: '\r',
+  b: '\b',
+  f: '\f',
+  '0': '\0',
+};
+
+/** `\xe9`, `\u00e9` or `\U0001f600`, from the character after the `\`. */
+const CODE_POINT_PATTERN =
+  /x([\da-f]{2})|u([\da-f]{4})|U(0010[\da-f]{4}|000[\da-f]{5})/iy;
+
+/** Header of a block scalar: `|`, `>-`, `|2+`, then an optional comment. */
+const BLOCK_SCALAR_PATTERN = /([|>])([-+\d]*)[ \t]*(?:#[^\n]*)?(?=\n|$)/y;
+
+/** Whether a line holds a `key:`: `http://…` and `12:30` are values. */
+const isMappingLine = (line: string): boolean => /:(?:\s|$)/.test(line);
+
 export interface YamlRecord {
   [key: string]: YamlValue;
 }
@@ -19,7 +39,8 @@ export type YamlValue = string | number | YamlValue[] | YamlRecord;
 
 /**
  * Parses a YAML/JSON-like string into a typed value.
- * Supports scalars, quoted strings, inline arrays/objects, and indented YAML syntax.
+ * Supports scalars, quoted strings, block scalars (`|`, `>`), inline
+ * arrays/objects, and indented YAML syntax.
  * Boolean/null literals (true, false, null, yes, no, etc.) are preserved as strings,
  * not coerced to their native JS equivalents.
  */
@@ -48,6 +69,11 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
     while (!eof() && peek() !== '\n') index++;
   };
 
+  /** Whether a list item starts here: `- a`, and not the key `-x`. */
+  const isListMarker = () =>
+    peek() === '-' &&
+    (index + 1 >= text.length || ' \t\n'.includes(text.charAt(index + 1)));
+
   /** Skips blank lines and `# comment` lines, from the start of a line. */
   const skipBlankAndCommentLines = () => {
     while (!eof()) {
@@ -75,12 +101,83 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
     while (!eof()) {
       const ch = next();
 
-      if (ch === quote) return result;
+      if (ch === quote) {
+        // `''` is an apostrophe of a single-quoted string
+        if (quote === '"' || peek() !== "'") return result;
 
-      if (ch === '\\' && !eof()) result += next();
-      else result += ch;
+        result += next();
+      } else if (ch === '\\' && !eof()) {
+        result += quote === '"' ? parseEscapeSequence() : next();
+      } else {
+        result += ch;
+      }
     }
     throw new SyntaxError('Unterminated string');
+  };
+
+  /** Character of an escape sequence, from the one after its `\`. */
+  const parseEscapeSequence = (): string => {
+    CODE_POINT_PATTERN.lastIndex = index;
+    const codePoint = CODE_POINT_PATTERN.exec(text);
+
+    if (codePoint) {
+      index += codePoint[0].length;
+      return String.fromCodePoint(Number.parseInt(codePoint[0].slice(1), 16));
+    }
+
+    const character = next();
+
+    return ESCAPED_CHARACTERS[character] ?? character;
+  };
+
+  /**
+   * Block scalar (`|` keeps the line breaks, `>` folds them) starting at the
+   * current position, or `undefined` when there is none. Its lines are the
+   * ones indented more than `parentIndent`.
+   */
+  const parseBlockScalar = (parentIndent: number): string | undefined => {
+    BLOCK_SCALAR_PATTERN.lastIndex = index;
+    const header = BLOCK_SCALAR_PATTERN.exec(text);
+
+    if (!header) return undefined;
+
+    const [source, style, indicators = ''] = header;
+    const lines: string[] = [];
+
+    index += source.length + 1;
+
+    while (!eof()) {
+      const lineEnd = text.indexOf('\n', index);
+      const line = text.slice(index, lineEnd === -1 ? text.length : lineEnd);
+
+      if (line.trim() && line.search(/[^ ]/) <= parentIndent) break;
+
+      lines.push(line);
+      index += line.length + 1;
+    }
+
+    const explicitIndent = Number(indicators.replace(/\D/g, ''));
+    const blockIndent = explicitIndent
+      ? Math.max(parentIndent, 0) + explicitIndent
+      : (lines.find((line) => line.trim())?.search(/[^ ]/) ?? 0);
+    const content = lines.map((line) => line.slice(blockIndent)).join('\n');
+    const body = content.replace(/\n+$/, '');
+    // The end of the document was trimmed with its line break
+    const isLineBroken = !eof() || /\n\s*$/.test(input);
+
+    const value =
+      style === '>'
+        ? body.replace(/([^\n])\n(\n*)(?=[^\s])/g, (_, last, breaks) =>
+            breaks ? `${last}${breaks}` : `${last} `
+          )
+        : body;
+
+    if (indicators.includes('-') || !body) return value;
+    if (indicators.includes('+')) {
+      return `${value}${content.slice(body.length)}${isLineBroken ? '\n' : ''}`;
+    }
+
+    return isLineBroken ? `${value}\n` : value;
   };
 
   const parseUnquotedToken = (stops: string): string => {
@@ -117,7 +214,7 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
 
     if (ch === '{') return parseObject();
 
-    if (ch === '"' || ch === "'") return parseQuotedString(ch as '"' | "'");
+    if (ch === '"' || ch === "'") return parseQuotedString(ch);
 
     const token = parseUnquotedToken(stops);
 
@@ -162,12 +259,25 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
 
     if (ch === '{') return parseObject();
 
-    if (ch === '"' || ch === "'") return parseQuotedString(ch as '"' | "'");
+    if (ch === '"' || ch === "'") {
+      const itemStart = index;
+      const value = parseQuotedString(ch);
+
+      // `- "key": value` is an object
+      if (peek() !== ':') return value;
+
+      index = itemStart;
+      return parseIndentedObject(listIndent);
+    }
+
+    const blockScalar = parseBlockScalar(listIndent);
+
+    if (blockScalar !== undefined) return blockScalar;
 
     const lineEnd = text.indexOf('\n', index);
     const line = text.slice(index, lineEnd === -1 ? text.length : lineEnd);
 
-    if (/:/.test(line)) {
+    if (isMappingLine(line)) {
       return parseIndentedObject(listIndent);
     }
 
@@ -183,13 +293,16 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
 
   /**
    * Value written after `key:` on the same line of a block mapping: quoted
-   * string, flow array / object, or plain scalar (a ` # comment` dropped).
+   * string, flow array / object, block scalar, or plain scalar (a
+   * ` # comment` dropped).
+   *
+   * @param keyIndent - Column of the key.
    */
-  const parseInlineMappingValue = (): YamlValue => {
+  const parseInlineMappingValue = (keyIndent: number): YamlValue => {
     const ch = peek();
 
     if (ch === '"' || ch === "'") {
-      const value = parseQuotedString(ch as '"' | "'");
+      const value = parseQuotedString(ch);
 
       skipToLineEnd();
       return value;
@@ -198,6 +311,14 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
     if (ch === '[') return parseArray();
 
     if (ch === '{') return parseObject();
+
+    const blockScalar = parseBlockScalar(keyIndent);
+
+    if (blockScalar !== undefined) {
+      // Leaves the line break before the next key, as the other values do
+      if (!eof()) index--;
+      return blockScalar;
+    }
 
     return toTypedValue(
       parseUnquotedToken('\n')
@@ -223,18 +344,21 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
         break;
       }
 
-      if (peek() === '-' || eof()) {
+      if (isListMarker() || eof()) {
         index = lineStart;
         break;
       }
 
       const char = peek();
+      // Differs from the indentation of the line in `- key: value`
+      const keyColumn = index - (text.lastIndexOf('\n', index - 1) + 1);
       const key =
         char === '"' || char === "'"
-          ? parseQuotedString(char as '"' | "'")
-          : parseUnquotedToken(':');
+          ? parseQuotedString(char)
+          : parseUnquotedToken(':\n');
 
-      if (eof() || next() !== ':') break;
+      // Never dropped silently: the file is written back from what was read
+      if (next() !== ':') throw new SyntaxError("Expected ':' after key");
       skipInlineWhitespace();
 
       // `key: # comment` holds its value on the next lines
@@ -254,7 +378,7 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
 
         const childIndent = getCurrentIndent();
 
-        if (peek() === '-') {
+        if (isListMarker()) {
           obj[key] = parseYamlList();
           continue;
         } else if (childIndent > currentIndent) {
@@ -274,7 +398,7 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
         continue;
       }
 
-      obj[key] = parseInlineMappingValue();
+      obj[key] = parseInlineMappingValue(keyColumn);
 
       skipInlineWhitespace();
 
@@ -303,115 +427,40 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
     return arr;
   };
 
-  const parseObjectBody = (stops: string): YamlRecord => {
+  /** Flow mapping: `{ key: value, "other": 1 }`, on one or more lines. */
+  const parseObject = (): YamlRecord => {
     const obj: YamlRecord = {};
+
+    next();
     skipWhitespace();
 
-    while (!eof() && !stops.includes(peek())) {
-      // `# comment` lines of a block document
-      if (stops === '' && peek() === '#') {
-        skipToLineEnd();
-        skipWhitespace();
-        continue;
-      }
-
+    while (!eof() && peek() !== '}') {
       const char = peek();
       const key =
         char === '"' || char === "'"
-          ? parseQuotedString(char as '"' | "'")
-          : parseUnquotedToken(`:\n${stops}`);
+          ? parseQuotedString(char)
+          : parseUnquotedToken(':\n}');
 
-      if (!key) return obj;
+      if (!key) break;
 
-      if (eof() || next() !== ':')
-        throw new SyntaxError("Expected ':' after key");
+      if (next() !== ':') throw new SyntaxError("Expected ':' after key");
 
-      if (peek() === ' ') next();
-      while (!eof() && ' \t'.includes(peek())) next();
+      skipInlineWhitespace();
 
-      if (eof()) {
+      if (peek() === '\n' || peek() === ',' || peek() === '}') {
         obj[key] = '';
-        return obj;
+      } else {
+        obj[key] = parseValue(',\n}');
       }
 
-      // `key: # comment` holds its value on the next lines
-      if (stops === '' && peek() === '#') skipToLineEnd();
-
-      if (peek() === '\n') {
-        next();
-        const afterNewlinePos = index;
-        skipBlankAndCommentLines();
-        skipInlineWhitespace();
-
-        const childIndent = getCurrentIndent();
-
-        if (peek() === '-') {
-          obj[key] = parseYamlList();
-          skipWhitespace();
-          continue;
-        } else if (stops === '' && childIndent > 0) {
-          const lineEnd = text.indexOf('\n', index);
-          const line = text.slice(
-            index,
-            lineEnd === -1 ? text.length : lineEnd
-          );
-          if (/:/.test(line)) {
-            obj[key] = parseIndentedObject(0);
-            skipWhitespace();
-            continue;
-          }
-        }
-
-        index = afterNewlinePos;
-        skipWhitespace();
-        const nextChar = peek();
-        obj[key] = '';
-        if (nextChar && !stops.includes(nextChar) && nextChar !== '-') continue;
-        return obj;
-      }
-
-      obj[key] = parseValue(stops.includes('}') ? `,\n${stops}` : `\n${stops}`);
-
-      if (eof()) return obj;
-
-      const sep = peek();
-
-      if (sep === ',' || sep === '\n') {
-        next();
-        skipWhitespace();
-        continue;
-      }
-
-      if (' \t'.includes(sep)) {
-        while (!eof() && ' \t'.includes(peek())) next();
-
-        if (peek() === '\n') {
-          next();
-          skipWhitespace();
-          continue;
-        }
-
-        if (eof() || stops.includes(peek())) return obj;
-        continue;
-      }
-
-      if (stops.includes(sep)) return obj;
+      skipWhitespace();
+      if (peek() === ',') next();
+      skipWhitespace();
     }
-    return obj;
-  };
-
-  const parseObject = (): YamlRecord => {
-    next();
-    skipWhitespace();
-
-    if (peek() === '}') {
-      next();
-      return {};
-    }
-    const obj = parseObjectBody('}');
 
     if (peek() !== '}') throw new SyntaxError("Expected '}' at end of object");
     next();
+
     return obj;
   };
 
@@ -447,9 +496,11 @@ export const parseYaml = <T = YamlValue>(input: string): T | null => {
     ? parseArray()
     : text.startsWith('{')
       ? parseObject()
-      : hasTopLevelKeyColonSpace(text)
-        ? parseObjectBody('')
-        : parseValue('');
+      : isListMarker()
+        ? parseYamlList()
+        : hasTopLevelKeyColonSpace(text)
+          ? parseIndentedObject(-1)
+          : parseValue('');
 
   skipWhitespace();
 

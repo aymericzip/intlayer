@@ -820,6 +820,56 @@ history:
       );
     });
 
+    it('reads block scalars', () => {
+      expect(
+        parseYaml(
+          [
+            'literal: |',
+            '  Hi: you',
+            '    # indented',
+            'folded: >-',
+            '  one',
+            '  two',
+            '',
+            '  three',
+            'list:',
+            '  - text: |-',
+            '      a',
+            '      b',
+            '    next: 1',
+          ].join('\n')
+        )
+      ).toEqual({
+        literal: 'Hi: you\n  # indented\n',
+        folded: 'one two\nthree',
+        list: [{ text: 'a\nb', next: 1 }],
+      });
+    });
+
+    it('decodes the escapes of quoted strings', () => {
+      expect(
+        parseYaml(['a: "x\\ny\\t\\u00e9\\\\n"', "b: 'it''s'"].join('\n'))
+      ).toEqual({ a: 'x\ny\té\\n', b: "it's" });
+    });
+
+    it('reads a URL of a list as a value, and quoted keys as keys', () => {
+      expect(parseYaml('a:\n  - http://x.y/z\n  - "b c": 1\n    d: 2')).toEqual(
+        { a: ['http://x.y/z', { 'b c': 1, d: 2 }] }
+      );
+    });
+
+    it('drops the comment of a top-level value', () => {
+      expect(parseYaml('a: x # comment\nb: C# rocks')).toEqual({
+        a: 'x',
+        b: 'C# rocks',
+      });
+    });
+
+    it('refuses a line it cannot read, instead of dropping it', () => {
+      expect(() => parseYaml('a:\n  b: 1\n  broken')).toThrow(SyntaxError);
+      expect(() => parseYaml('a: 1\nbroken')).toThrow(SyntaxError);
+    });
+
     it('reads back what stringifyYaml writes', () => {
       const dictionary = {
         key: 'app',
