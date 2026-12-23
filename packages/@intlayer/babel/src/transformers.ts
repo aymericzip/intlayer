@@ -1,10 +1,4 @@
 import { transformAsync } from '@babel/core';
-// Typed from `@babel/parser` rather than `@babel/core`'s
-// `InputOptions['parserOpts']` (Babel 8's rename of `TransformOptions`): the
-// two describe the same shape, but naming `@babel/core` in an exported type
-// pulls its declaration file into every consumer's type-check, and that file
-// needs `@types/convert-source-map` to resolve.
-import type { ParserOptions } from '@babel/parser';
 import type { CallerDescriptor } from '@intlayer/config/callers';
 import { makeFieldRenameBabelPlugin } from './babel-plugin-intlayer-field-rename';
 import {
@@ -16,44 +10,13 @@ import {
   makeUsageAnalyzerBabelPlugin,
   type PruneContext,
 } from './babel-plugin-intlayer-usage-analyzer';
-import { getParserPlugins } from './extractContent/utils/getParserPlugins';
 import { extractScriptBlocks, injectScriptBlocks } from './extractScriptBlocks';
+import { getInternalTransformOptions } from './internalTransform';
 
-// ── Shared Babel parser configuration ─────────────────────────────────────────
-
-/**
- * Babel parser options covering the superset of syntaxes used across all
- * supported frameworks (React / Vue / Svelte / Angular / …).
- */
-export const BABEL_PARSER_OPTIONS: ParserOptions = {
-  sourceType: 'module',
-  allowImportExportEverywhere: true,
-  // Astro frontmatter may `return new Response(...)` at the top level.
-  allowReturnOutsideFunction: true,
-  plugins: [
-    'typescript',
-    'jsx',
-    'decorators-legacy',
-    'functionBind',
-    'exportDefaultFrom',
-  ],
-};
-
-/**
- * {@link BABEL_PARSER_OPTIONS} for one source file: `.ts` files are parsed
- * without `jsx`, which reads a generic arrow (`<T>(value: T) => value`) as
- * an unclosed element.
- */
-export const getBabelParserOptions = (
-  sourceFilePath?: string
-): ParserOptions => ({
-  ...BABEL_PARSER_OPTIONS,
-  plugins: [
-    ...getParserPlugins(sourceFilePath),
-    'functionBind',
-    'exportDefaultFrom',
-  ],
-});
+export {
+  BABEL_PARSER_OPTIONS,
+  getBabelParserOptions,
+} from './internalTransform';
 
 /**
  * Builds a fast pre-check regex that matches files potentially containing
@@ -123,21 +86,6 @@ export const getUsageCheckRegex = (
 export const SOURCE_FILE_REGEX = /\.(tsx?|[mc]?jsx?|vue|svelte|astro)$/;
 
 /**
- * Transform options shared by every internal Babel pass.
- *
- * Project Babel configs are never loaded: these passes only analyse or rewrite
- * intlayer calls, so applying user presets here would transform the code a
- * second time — and looking the config files up costs a filesystem walk per
- * file (about two thirds of each pass's time).
- */
-const getInternalTransformOptions = (sourceFilePath: string) =>
-  ({
-    parserOpts: getBabelParserOptions(sourceFilePath),
-    babelrc: false,
-    configFile: false,
-  }) as const;
-
-/**
  * Returns `true` when `code` is a raw SFC (Vue / Svelte / Astro source with
  * script-block delimiters) rather than plain or already-compiled JS.
  */
@@ -164,11 +112,9 @@ const analyzeScriptContent = async (
   sfcSource?: string
 ): Promise<void> => {
   await transformAsync(scriptContent, {
-    filename: sourceFilePath,
-    plugins: [
+    ...getInternalTransformOptions(sourceFilePath, [
       makeUsageAnalyzerBabelPlugin(pruneContext, { compatCallers, sfcSource }),
-    ],
-    ...getInternalTransformOptions(sourceFilePath),
+    ]),
     ast: false,
     code: false, // analysis only – no output needed
   });
@@ -225,9 +171,9 @@ export const renameFieldsInCode = async (
 ): Promise<string | null> => {
   try {
     const result = await transformAsync(code, {
-      filename: sourceFilePath,
-      plugins: [makeFieldRenameBabelPlugin(pruneContext)],
-      ...getInternalTransformOptions(sourceFilePath),
+      ...getInternalTransformOptions(sourceFilePath, [
+        makeFieldRenameBabelPlugin(pruneContext),
+      ]),
       ast: false,
     });
     return result?.code ?? null;
@@ -309,16 +255,15 @@ export const optimizeSourceFile = async (
     fieldRenamePruneContext !== undefined &&
     fieldRenamePruneContext.dictionaryKeyToFieldRenameMap.size > 0;
 
-  const result = await transformAsync(code, {
-    filename: sourceFilePath,
-    plugins: [
+  const result = await transformAsync(
+    code,
+    getInternalTransformOptions(sourceFilePath, [
       ...(isRenaming
         ? [makeFieldRenameBabelPlugin(fieldRenamePruneContext)]
         : []),
       [intlayerOptimizeBabelPlugin, options],
-    ],
-    ...getInternalTransformOptions(sourceFilePath),
-  });
+    ])
+  );
 
   if (!result?.code) return null;
 

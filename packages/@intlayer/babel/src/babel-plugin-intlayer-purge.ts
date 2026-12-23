@@ -32,11 +32,8 @@ import {
   recordFieldUsage,
 } from './babel-plugin-intlayer-usage-analyzer';
 import { extractScriptBlocks } from './extractScriptBlocks';
-import {
-  getBabelParserOptions,
-  getUsageCheckRegex,
-  SOURCE_FILE_REGEX,
-} from './transformers';
+import { getInternalTransformOptions } from './internalTransform';
+import { getUsageCheckRegex, SOURCE_FILE_REGEX } from './transformers';
 
 // ── Plugin options ────────────────────────────────────────────────────────────
 
@@ -461,16 +458,12 @@ const analyzeCodeBlockSync = (
 ): void => {
   try {
     transformSync(code, {
-      filename: sourceFilePath,
-      plugins: [
+      ...getInternalTransformOptions(sourceFilePath, [
         makeUsageAnalyzerBabelPlugin(pruneContext, {
           compatCallers,
           sfcSource,
         }),
-      ],
-      parserOpts: getBabelParserOptions(sourceFilePath),
-      babelrc: false,
-      configFile: false,
+      ]),
       ast: false,
       code: false,
     });

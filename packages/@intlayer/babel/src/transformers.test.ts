@@ -167,4 +167,19 @@ describe('optimizeSourceFile with field renaming', () => {
     expect(onePassResult?.code).toContain('useDictionary');
     expect(onePassResult?.code).not.toContain("useIntlayer('about')");
   });
+
+  it('binds a dictionary key written with a TypeScript cast', async () => {
+    const filePath = '/app/src/readTitle.ts';
+    const result = await optimizeSourceFile(
+      `import { getIntlayer } from 'intlayer';
+       export const readTitle = () => getIntlayer('about' as any).title;`,
+      filePath,
+      makeOptions(filePath)
+    );
+
+    // The import is renamed for the whole file: a call left with its string
+    // key would hand that string to `getDictionary`.
+    expect(result?.code).toContain('getDictionary as getIntlayer');
+    expect(result?.code).toContain('getIntlayer(_dicHash_about).title');
+  });
 });
