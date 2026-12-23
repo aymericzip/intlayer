@@ -4,7 +4,18 @@ import { Popover } from '@intlayer/design-system/popover';
 import { Settings } from 'lucide-react';
 import { useId } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { useSidebarSections } from '#hooks/useSidebarSections';
+import {
+  type SidebarSection,
+  useSidebarSections,
+} from '#hooks/useSidebarSections';
+
+const SIDEBAR_SECTIONS = [
+  'editor',
+  'database',
+  'variants',
+  'flags',
+  'ide',
+] as const satisfies SidebarSection[];
 
 /** Controls the optional navigation links available to this project member. */
 export const SidebarSettings = () => {
@@ -12,6 +23,8 @@ export const SidebarSettings = () => {
   const { visibleSections, navigation } = useIntlayer('dashboard-sidebar');
   const { sections, setSection } = useSidebarSections();
   const labels = {
+    editor: navigation.editor.title,
+    ide: navigation.ide.title,
     database: navigation.database.title,
     variants: (
       <span>
@@ -45,7 +58,7 @@ export const SidebarSettings = () => {
         <p className="px-2 py-1 text-xs font-semibold text-text/70">
           {visibleSections}
         </p>
-        {(['database', 'variants', 'flags'] as const).map((section) =>
+        {SIDEBAR_SECTIONS.map((section) =>
           sections[section] === undefined ? null : (
             <Checkbox
               key={section}

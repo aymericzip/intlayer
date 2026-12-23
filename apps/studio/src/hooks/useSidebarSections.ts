@@ -4,8 +4,10 @@ import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { useSessionScopeId } from './useScopedSidebarEntries';
 
 type SidebarDefaults = NonNullable<ProjectAPI['sidebarSections']>;
-type SidebarSection = Exclude<keyof SidebarDefaults, 'pushId'>;
-type SidebarPreferences = Partial<SidebarDefaults>;
+/** Sections whose default depends on the project setup, not on a push. */
+type ProjectSetupSections = { editor: boolean; ide: boolean };
+type SidebarPreferences = Partial<SidebarDefaults & ProjectSetupSections>;
+export type SidebarSection = Exclude<keyof SidebarPreferences, 'pushId'>;
 
 /** A new configuration push replaces the user's previous visibility choices. */
 export const useSidebarSections = () => {
@@ -15,7 +17,8 @@ export const useSidebarSections = () => {
     `intlayer:sidebar-sections:${scopeId}`,
     {}
   );
-  const defaults = session?.project?.sidebarSections;
+  const project = session?.project;
+  const defaults = project?.sidebarSections;
   const overrides = preferences.pushId === defaults?.pushId ? preferences : {};
 
   const setSection = (section: SidebarSection, visible: boolean) => {
@@ -29,6 +32,11 @@ export const useSidebarSections = () => {
 
   // Unavailable sections have no control in the settings panel.
   const sections = {
+    // Hidden until usable. Enabled by hand, their page explains what is missing
+    editor:
+      overrides.editor ??
+      Boolean(project?.configuration?.editor?.applicationURL),
+    ide: overrides.ide ?? project?.repository?.provider === 'github',
     database: session?.permissions?.includes('databaseSchema:read')
       ? (overrides.database ?? defaults?.database ?? false)
       : undefined,

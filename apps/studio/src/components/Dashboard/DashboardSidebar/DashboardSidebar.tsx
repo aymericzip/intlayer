@@ -271,7 +271,6 @@ export const filterItems = (
     hasOrganization: boolean;
     hasProject: boolean;
     isSuperAdmin: boolean;
-    isGithub?: boolean;
   }
 ): SidebarNavigationItem[] =>
   nodes
@@ -292,7 +291,6 @@ export const filterItems = (
           (IS_SELF_HOSTED || !context.isSuperAdmin)
         )
           return false;
-        if (href === App_Dashboard_IDE_Path && !context.isGithub) return false;
       }
 
       return true;
@@ -871,7 +869,6 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
     hasOrganization: !!organization,
     hasProject: !!project,
     isSuperAdmin,
-    isGithub: project?.repository?.provider === 'github',
   });
 
   // Content children are promoted to top level, then ordered by section

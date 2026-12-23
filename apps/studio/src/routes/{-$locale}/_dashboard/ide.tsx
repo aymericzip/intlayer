@@ -4,6 +4,7 @@ import {
   App_Dashboard,
   App_Dashboard_IDE,
   App_Dashboard_IDE_Path,
+  App_Dashboard_Projects_Path,
   Website_Domain,
 } from '@intlayer/design-system/routes';
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
@@ -21,6 +22,7 @@ import { useTheme } from '#/providers/ThemeProvider';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { EmptyState } from '#components/EmptyState/EmptyState';
+import { Link } from '#components/Link/Link';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/ide')({
   component: IDEPage,
@@ -87,8 +89,14 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/ide')({
 });
 
 function IDEPage() {
-  const { title, noProject, noGithubRepo, iframeTitle } =
-    useIntlayer('ide-dashboard-page');
+  const {
+    title,
+    noProject,
+    noGithubRepo,
+    noGithubRepoDescription,
+    connectRepositoryLink,
+    iframeTitle,
+  } = useIntlayer('ide-dashboard-page');
   const { locale } = useLocale();
   const { resolvedTheme } = useTheme();
   const { session } = useSession();
@@ -135,8 +143,18 @@ function IDEPage() {
             <EmptyState
               Icon={GitBranch}
               title={noGithubRepo}
+              description={noGithubRepoDescription}
               className="size-full justify-center"
-            />
+            >
+              <Link
+                to={`${App_Dashboard_Projects_Path}#repository`}
+                label={connectRepositoryLink.label.value}
+                variant="button"
+                color="text"
+              >
+                {connectRepositoryLink.text}
+              </Link>
+            </EmptyState>
           ) : (
             <Container
               roundedSize="2xl"

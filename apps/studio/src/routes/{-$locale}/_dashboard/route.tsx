@@ -220,20 +220,24 @@ function DashboardLayout() {
       title: navigation.overview.title.value,
       description: navigation.overview.description.value,
     },
-    {
-      key: 'editor',
-      href: App_Dashboard_Editor_Path,
-      icon: 'PenTool',
-      label: navigation.editor.label.value,
-      title: navigation.editor.title.value,
-      description: navigation.editor.description.value,
-      items: editorPageSidebarKeys.map((path) => ({
-        key: `editor-page-${path}`,
-        href: `${App_Dashboard_Editor_Path}?path=${encodeURIComponent(path)}`,
-        label: path,
-        title: path,
-      })),
-    },
+    ...(sections.editor
+      ? [
+          {
+            key: 'editor',
+            href: App_Dashboard_Editor_Path,
+            icon: 'PenTool',
+            label: navigation.editor.label.value,
+            title: navigation.editor.title.value,
+            description: navigation.editor.description.value,
+            items: editorPageSidebarKeys.map((path) => ({
+              key: `editor-page-${path}`,
+              href: `${App_Dashboard_Editor_Path}?path=${encodeURIComponent(path)}`,
+              label: path,
+              title: path,
+            })),
+          },
+        ]
+      : []),
     {
       key: 'content-group',
       href: App_Dashboard_Dictionaries_Path,
@@ -370,14 +374,18 @@ function DashboardLayout() {
       title: navigation.analytics.title.value,
       description: navigation.analytics.description.value,
     },
-    {
-      key: 'ide',
-      href: App_Dashboard_IDE_Path,
-      icon: 'SquareCode',
-      label: navigation.ide.label.value,
-      title: navigation.ide.title.value,
-      description: navigation.ide.description.value,
-    },
+    ...(sections.ide
+      ? [
+          {
+            key: 'ide',
+            href: App_Dashboard_IDE_Path,
+            icon: 'SquareCode',
+            label: navigation.ide.label.value,
+            title: navigation.ide.title.value,
+            description: navigation.ide.description.value,
+          },
+        ]
+      : []),
     {
       key: 'projects',
       href: App_Dashboard_Projects_Path,
