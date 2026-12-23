@@ -1,6 +1,7 @@
 import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
 import { removeObjectKeys } from '@utils/removeObjectKeys';
 import type {
+  Environment,
   EnvironmentAPI,
   Project,
   ProjectAPI,
@@ -59,6 +60,29 @@ const sanitizeProjectConfiguration = (
     ...configuration,
     ai: sanitizeAIConfig(configuration.ai),
   };
+};
+
+/**
+ * Maps an environment, plain or subdocument, to an API response. Its AI key
+ * is masked.
+ *
+ * @param environment - The environment to map.
+ */
+export const mapEnvironmentToAPI = (
+  environment: Environment | EnvironmentAPI
+): EnvironmentAPI => {
+  const environmentObject = ensureMongoDocumentToObject(
+    environment
+  ) as unknown as EnvironmentAPI & { _id?: unknown };
+
+  return {
+    ...environmentObject,
+    // Subdocuments expose _id before the toJSON transform; normalise to id
+    id: String(environmentObject._id ?? environmentObject.id),
+    configuration: sanitizeProjectConfiguration(
+      environmentObject.configuration
+    ),
+  } as EnvironmentAPI;
 };
 
 /** Options of {@link mapProjectToAPI}. */
@@ -148,16 +172,10 @@ export const mapProjectToAPI = <T extends Project | ProjectAPI | null>(
   }
 
   // Sanitize per-environment AI keys
-  const rawEnvironments: any[] = projectObject.environments ?? [];
+  const rawEnvironments = projectObject.environments ?? [];
 
-  const mappedEnvironments: EnvironmentAPI[] = rawEnvironments.map(
-    (environment) => ({
-      ...environment,
-      // Subdocuments expose _id before the toJSON transform; normalise to id
-      id: String(environment._id ?? environment.id),
-      configuration: sanitizeProjectConfiguration(environment.configuration),
-    })
-  );
+  const mappedEnvironments: EnvironmentAPI[] =
+    rawEnvironments.map(mapEnvironmentToAPI);
 
   const hasDefaultEnvironment = mappedEnvironments.some(
     (environment) => environment.isDefault
