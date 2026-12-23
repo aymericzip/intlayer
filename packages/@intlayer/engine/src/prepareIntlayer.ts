@@ -29,6 +29,7 @@ import {
 import { listDictionariesWithStats } from './listDictionariesPath';
 import { loadDictionaries } from './loadDictionaries/loadDictionaries';
 import { loadRemoteFlags } from './remoteFlags/remoteFlags';
+import { readOutputVersion, writeOutputVersion } from './utils/outputVersion';
 import { runOnce } from './utils/runOnce';
 import {
   isCachedConfigurationUpToDate,
@@ -83,12 +84,9 @@ export const prepareIntlayer = async (
     'intlayer-prepared.lock'
   );
   // Clean output dir if the intlayer version has changed
-  const versionCache = cacheDisk(configuration, ['intlayer-version']);
-  const intlayerCacheVersion = await versionCache.get();
-  const isCorrectVersion = Boolean(
-    intlayerCacheVersion === undefined ||
-    intlayerCacheVersion === packageJson.version
-  );
+  const outputVersion = await readOutputVersion(configuration);
+  const isCorrectVersion =
+    outputVersion === undefined || outputVersion === packageJson.version;
 
   const isConfigSimilar = await isCachedConfigurationUpToDate(configuration);
   // A table added to `database.tables`, or a field made `translatable()`,
@@ -162,7 +160,7 @@ export const prepareIntlayer = async (
       // may have upgraded the output directory while this call was queued, in
       // which case cleaning it would throw away a build that just completed.
       const isCorrectVersionUnderLock =
-        (await versionCache.get()) === packageJson.version;
+        (await readOutputVersion(configuration)) === packageJson.version;
 
       if (clean || !isCorrectVersionUnderLock) {
         await cleanOutputDir(configuration);
@@ -173,7 +171,7 @@ export const prepareIntlayer = async (
         await renewLock();
       }
 
-      await versionCache.set(packageJson.version);
+      await writeOutputVersion(configuration, packageJson.version);
       await contentRulesCache.set(contentRulesFingerprint);
 
       const preparationStartMs = Date.now();
