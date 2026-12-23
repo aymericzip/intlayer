@@ -142,7 +142,7 @@ const buildUrlEntry = (
  */
 export const generateSitemapUrl = (
   path: string,
-  options: SitemapUrlEntry & GenerateSitemapOptions
+  options: Partial<SitemapUrlEntry> & GenerateSitemapOptions
 ): string => {
   const {
     siteUrl,
