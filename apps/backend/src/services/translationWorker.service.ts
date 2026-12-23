@@ -438,7 +438,10 @@ export const processTranslationJob = async (job: Job<TranslationJobData>) => {
     // Fetch fresh DB content before writing to avoid overwriting concurrent edits.
     const currentDictionary =
       await dictionaryService.getDictionaryById(dictionaryId);
-    const currentContentNode = currentDictionary.content.get(lastVersion)!;
+    // The last version may be newer than the translated one
+    const currentVersion =
+      [...currentDictionary.content.keys()].at(-1) ?? lastVersion;
+    const currentContentNode = currentDictionary.content.get(currentVersion)!;
 
     let updatedDict: { key: string; content: any } = {
       key: dictionary.key,

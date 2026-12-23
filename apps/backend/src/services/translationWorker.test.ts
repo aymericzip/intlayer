@@ -91,7 +91,10 @@ vi.mock('bullmq', () => ({
 // ─── imports after mocks ──────────────────────────────────────────────────────
 
 import { mergeDictionaries } from '@intlayer/core/dictionaryManipulator';
-import { getPerLocaleDictionary } from '@intlayer/core/plugins';
+import {
+  getPerLocaleDictionary,
+  insertContentInDictionary,
+} from '@intlayer/core/plugins';
 import * as aiCreditService from '@services/aiCredit.service';
 import * as dictionaryService from '@services/dictionary.service';
 import * as projectService from '@services/project.service';
@@ -126,6 +129,8 @@ const mockIsCancelled = isTranslationJobCancelled as ReturnType<typeof vi.fn>;
 const mockGetPerLocaleDictionary = getPerLocaleDictionary as ReturnType<
   typeof vi.fn
 >;
+const mockInsertContentInDictionary =
+  insertContentInDictionary as unknown as ReturnType<typeof vi.fn>;
 const mockMergeDictionaries = mergeDictionaries as ReturnType<typeof vi.fn>;
 const mockHasRemainingAICredits =
   aiCreditService.hasRemainingAICredits as ReturnType<typeof vi.fn>;
@@ -203,6 +208,31 @@ describe('processTranslationJob', () => {
   });
 
   // ── basic processing ───────────────────────────────────────────────────
+
+  it('keeps the version saved while the dictionary was translated', async () => {
+    const translated = makeFakeDict('d1', 'common');
+    const editedMeanwhile = makeFakeDict('d1', 'common');
+    const editedContent = { label: { $t: { en: 'Edited' } } };
+    editedMeanwhile.content.set('v2', { content: editedContent });
+    mockIncrementVersion.mockReturnValue('v3');
+    mockInsertContentInDictionary.mockImplementationOnce(
+      (dictionary: unknown) => dictionary
+    );
+    mockGetDictionaryById
+      .mockResolvedValueOnce(translated)
+      .mockResolvedValue(editedMeanwhile);
+
+    await processTranslationJob(
+      makeJob('job-concurrent-edit', {
+        dictionaryTargets: [{ dictionaryId: 'd1', locales: ['fr'] }],
+        projectId: 'proj-1',
+        userId: 'user-1',
+      })
+    );
+
+    const update = mockUpdateDictionaryById.mock.calls.at(-1)?.[1];
+    expect(update?.content.get('v3').content).toEqual(editedContent);
+  });
 
   it('completes a single dictionary with all target locales', async () => {
     registerDictionaries(makeFakeDict('d1', 'common'));
