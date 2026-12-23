@@ -13,7 +13,7 @@ vi.mock('@intlayer/engine/cli', async (importOriginal) => ({
   ...engine,
 }));
 
-const { upgrade } = await import('./upgrade');
+const { upgrade, V10_MANUAL_CHANGES_DOC_URL } = await import('./upgrade');
 
 const projectRoot = process.cwd();
 
@@ -57,5 +57,55 @@ describe('upgrade', () => {
     );
     expect(engine.initIntlayer).not.toHaveBeenCalled();
     expect(engine.upgradeMCPConfigs).not.toHaveBeenCalled();
+  });
+  describe('v10 migration guide', () => {
+    /** Every line the upgrade logged, colors left in. */
+    const runAndCollectLogs = async (dryRun?: boolean): Promise<string> => {
+      const logSpy = vi.spyOn(console, 'info').mockImplementation(() => {});
+
+      try {
+        await upgrade(projectRoot, { dryRun });
+        return logSpy.mock.calls.flat().join('\n');
+      } finally {
+        logSpy.mockRestore();
+      }
+    };
+
+    it('points to the changes to make by hand after a v9 → v10 upgrade', async () => {
+      engine.upgradeIntlayerPackages.mockResolvedValueOnce({
+        packageJsonDependencies: [],
+        upgrades: [{ currentRange: '^9.5.6', nextRange: '^10.0.0' }],
+        removals: [],
+      });
+
+      expect(await runAndCollectLogs()).toContain(V10_MANUAL_CHANGES_DOC_URL);
+    });
+
+    it('points to them when content files were converted, dry run included', async () => {
+      engine.migrateContentDeclarations.mockResolvedValueOnce({
+        convertedFilePaths: ['/project/app.content.json'],
+        reformattedFilePaths: [],
+        scriptNodes: [],
+      });
+
+      expect(await runAndCollectLogs(true)).toContain(
+        V10_MANUAL_CHANGES_DOC_URL
+      );
+    });
+
+    it('stays silent when the project was already on v10', async () => {
+      engine.upgradeIntlayerPackages.mockResolvedValueOnce({
+        packageJsonDependencies: [],
+        upgrades: [{ currentRange: '^10.0.0', nextRange: '^10.1.0' }],
+        removals: [],
+      });
+      engine.migrateConfigFiles.mockResolvedValueOnce([
+        { movedKeys: [], skippedKeys: [], notes: [], removedPackages: [] },
+      ]);
+
+      expect(await runAndCollectLogs()).not.toContain(
+        V10_MANUAL_CHANGES_DOC_URL
+      );
+    });
   });
 });

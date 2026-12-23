@@ -1,12 +1,15 @@
 import { resolve } from 'node:path';
 import * as ANSIColors from '@intlayer/config/colors';
-import { colorizePath, logger, v } from '@intlayer/config/logger';
+import { colorize, colorizePath, logger, v } from '@intlayer/config/logger';
 import { pauseConfigurationValidation } from '@intlayer/config/node';
 import {
   initIntlayer,
+  type MigrateConfigFileResult,
+  type MigrateContentDeclarationsResult,
   migrateConfigFiles,
   migrateContentDeclarations,
   type UpgradeIntlayerPackagesOptions,
+  type UpgradeIntlayerPackagesResult,
   upgradeIntlayerPackages,
   upgradeMCPConfigs,
 } from '@intlayer/engine/cli';
@@ -17,6 +20,38 @@ export type UpgradeOptions = UpgradeIntlayerPackagesOptions & {
   noEslint?: boolean;
   /** Skip installing / wiring `prettier-plugin-intlayer`. */
   noPrettier?: boolean;
+};
+
+/** Changes of the v9 → v10 migration that the command cannot make. */
+export const V10_MANUAL_CHANGES_DOC_URL =
+  'https://intlayer.org/doc/releases/v10#changes-to-make-by-hand';
+
+/** Major of a range or version (`^9.5.0` → `9`), `NaN` when unreadable. */
+const getMajorVersion = (range: string): number =>
+  Number.parseInt(range.replace(/^[^\d]*/, ''), 10);
+
+/**
+ * Whether the run moved the project from v9 to v10: a package upgraded across
+ * the major, a configuration file migrated or content files converted.
+ */
+const isV10Migration = (
+  packagesResult: UpgradeIntlayerPackagesResult | undefined,
+  configResults: MigrateConfigFileResult[] | undefined,
+  contentResult: MigrateContentDeclarationsResult | undefined
+): boolean =>
+  (packagesResult?.upgrades ?? []).some(
+    ({ currentRange, nextRange }) =>
+      getMajorVersion(currentRange) < 10 && getMajorVersion(nextRange) >= 10
+  ) ||
+  (configResults ?? []).some(({ movedKeys }) => movedKeys.length > 0) ||
+  (contentResult?.convertedFilePaths.length ?? 0) > 0 ||
+  (contentResult?.scriptNodes.length ?? 0) > 0;
+
+/** Points to the changes of the v10 migration left to the user. */
+const logMigrationGuide = (): void => {
+  logger(
+    `Upgraded to Intlayer v10. Read ${colorize(V10_MANUAL_CHANGES_DOC_URL, ANSIColors.BLUE)} for the changes to make by hand`
+  );
 };
 
 /**
@@ -37,17 +72,30 @@ export const upgrade = async (
   );
   const distTag = options?.distTag ?? 'latest';
 
-  await upgradeIntlayerPackages(root, options);
+  const packagesResult = await upgradeIntlayerPackages(root, options);
 
-  await migrateConfigFiles(root, { dryRun: options?.dryRun });
+  const configResults = await migrateConfigFiles(root, {
+    dryRun: options?.dryRun,
+  });
 
   // The issues left after the migration are reported by the next steps
   pauseConfigurationValidation(false);
 
   // v9 content nodes (`nodeType`) → `$` syntax, in every workspace
-  await migrateContentDeclarations(root, { dryRun: options?.dryRun });
+  const contentResult = await migrateContentDeclarations(root, {
+    dryRun: options?.dryRun,
+  });
 
-  if (options?.dryRun) return;
+  const shouldReadMigrationGuide = isV10Migration(
+    packagesResult,
+    configResults,
+    contentResult
+  );
+
+  if (options?.dryRun) {
+    if (shouldReadMigrationGuide) logMigrationGuide();
+    return;
+  }
 
   const toolingSteps: InitStep[] = [
     ...(options?.noEslint ? [] : (['eslint'] as const)),
@@ -72,4 +120,6 @@ export const upgrade = async (
       `${v} Pointed the Intlayer MCP server of ${colorizePath(configPath)} at ${colorizePath(`@intlayer/mcp@${distTag}`, ANSIColors.MAGENTA)}`
     );
   }
+
+  if (shouldReadMigrationGuide) logMigrationGuide();
 };
