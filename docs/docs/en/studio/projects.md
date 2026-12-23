@@ -24,7 +24,7 @@ author: aymericzip
 
 A project holds the content, access keys and configuration of one application.
 
-**Where:** [https://studio.intlayer.org/projects](https://studio.intlayer.org/projects). The page shows the settings of the selected project, or the list of projects if none is selected. Click **Go back to all projects** in the sidebar to return to the list.
+**Where:** [https://studio.intlayer.org/projects](https://studio.intlayer.org/projects). The page shows the settings of the selected project, or the list of projects if none is selected. The sections of the settings appear in the sidebar when you open the page. Click **Go back to all projects** in the sidebar to return to the list.
 
 ## Table of Contents
 

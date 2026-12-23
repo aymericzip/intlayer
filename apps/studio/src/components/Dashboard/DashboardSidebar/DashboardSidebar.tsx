@@ -49,9 +49,11 @@ import {
   Flag,
   FlaskConical,
   FolderKanban,
+  GitBranch,
   Globe,
   HandCoins,
   Image,
+  KeyRound,
   Layers,
   LayoutDashboard,
   type LucideIcon,
@@ -68,6 +70,8 @@ import {
   Shapes,
   Shield,
   ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
   SquareCode,
   Table2,
   Tags,
@@ -136,6 +140,10 @@ export const iconMap: Record<string, LucideIcon> = {
   ShieldCheck,
   Mail,
   TriangleAlert,
+  KeyRound,
+  SlidersHorizontal,
+  Sparkles,
+  GitBranch,
 };
 
 export const shouldHaveOrganizationRoutes = [

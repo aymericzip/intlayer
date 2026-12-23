@@ -1,20 +1,12 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
-import {
-  GitBranch,
-  KeyRound,
-  Settings,
-  SlidersHorizontal,
-  Sparkles,
-  TriangleAlert,
-  Users,
-} from 'lucide-react';
+import { GitBranch } from 'lucide-react';
 import { type FC, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { MemberAvatars } from '../Members/MemberAvatars';
 import {
   DangerZoneCard,
-  type SettingsSection,
+  isSettingsAdmin,
   SettingsCard,
   SettingsSectionLayout,
 } from '../SettingsSectionLayout';
@@ -33,24 +25,13 @@ import { ProjectList } from './ProjectList';
 import { ProjectScreenshot } from './ProjectScreenshot';
 import { RepositoryLink } from './RepositoryLink';
 
-type ProjectSettingsSectionId =
-  | 'general'
-  | 'members'
-  | 'access-keys'
-  | 'configuration'
-  | 'ai'
-  | 'repository'
-  | 'danger-zone';
-
 export const ProjectFormContent: FC = () => {
   const { session } = useSession();
 
   const isProjectMember =
     session?.roles?.includes('project_user') ||
     session?.roles?.includes('admin');
-  const isProjectAdmin =
-    session?.roles?.includes('project_admin') ||
-    session?.roles?.includes('admin');
+  const isProjectAdmin = isSettingsAdmin('project', session?.roles);
 
   const { project } = session ?? {};
   const [isDeletionModalOpen, setIsDeletionModalOpen] = useState(false);
@@ -60,7 +41,6 @@ export const ProjectFormContent: FC = () => {
     dangerZoneDescription,
     deleteProjectButton,
   } = useIntlayer('project-form');
-  const { sections: sectionLabels } = useIntlayer('settings-section-layout');
 
   if (project) {
     const nameAndUsers = (
@@ -107,112 +87,73 @@ export const ProjectFormContent: FC = () => {
       />
     );
 
-    const sections: SettingsSection<ProjectSettingsSectionId>[] = [
-      {
-        id: 'general',
-        label: sectionLabels.general.value,
-        icon: Settings,
-        content: (
+    const contents = {
+      general: (
+        <SettingsCard>
+          <ProjectEditionForm />
+        </SettingsCard>
+      ),
+      members: (
+        <SettingsCard>
+          <MembersForm />
+        </SettingsCard>
+      ),
+      'access-keys': (
+        <SettingsCard>
+          <AccessKeyForm />
+        </SettingsCard>
+      ),
+      configuration: (
+        <>
           <SettingsCard>
-            <ProjectEditionForm />
+            <ConfigDetails projectConfig={project.configuration} />
           </SettingsCard>
-        ),
-      },
-      {
-        id: 'members',
-        label: sectionLabels.members.value,
-        icon: Users,
-        content: (
           <SettingsCard>
-            <MembersForm />
+            <EnvironmentsForm />
           </SettingsCard>
-        ),
-      },
-      {
-        id: 'access-keys',
-        label: sectionLabels.accessKeys.value,
-        icon: KeyRound,
-        content: (
+        </>
+      ),
+      ai: (
+        <>
           <SettingsCard>
-            <AccessKeyForm />
+            <OpenRouterSettings />
           </SettingsCard>
-        ),
-      },
-      {
-        id: 'configuration',
-        label: sectionLabels.configuration.value,
-        icon: SlidersHorizontal,
-        content: (
-          <>
+          <SettingsCard>
+            <AutoFillSettings />
+          </SettingsCard>
+        </>
+      ),
+      repository: (
+        <>
+          {isProjectAdmin && !project.repository && (
             <SettingsCard>
-              <ConfigDetails projectConfig={project.configuration} />
+              <GitImportPrompt />
             </SettingsCard>
-            <SettingsCard>
-              <EnvironmentsForm />
-            </SettingsCard>
-          </>
-        ),
-      },
-      {
-        id: 'ai',
-        label: sectionLabels.ai.value,
-        icon: Sparkles,
-        content: (
-          <>
-            <SettingsCard>
-              <OpenRouterSettings />
-            </SettingsCard>
-            <SettingsCard>
-              <AutoFillSettings />
-            </SettingsCard>
-          </>
-        ),
-      },
-      {
-        id: 'repository',
-        label: sectionLabels.repository.value,
-        icon: GitBranch,
-        content: (
-          <>
-            {isProjectAdmin && !project.repository && (
-              <SettingsCard>
-                <GitImportPrompt />
-              </SettingsCard>
-            )}
-            <SettingsCard>
-              <RepositoryLink />
-            </SettingsCard>
-            <SettingsCard>
-              <BuildSettings />
-            </SettingsCard>
-          </>
-        ),
-      },
-    ];
-
-    if (isProjectAdmin) {
-      sections.push({
-        id: 'danger-zone',
-        label: sectionLabels.dangerZone.value,
-        icon: TriangleAlert,
-        tone: 'danger',
-        content: (
-          <DangerZoneCard
-            title={dangerZoneTitle}
-            description={dangerZoneDescription}
-            buttonLabel={deleteProjectButton.ariaLabel.value}
-            buttonText={deleteProjectButton.text}
-            onDelete={() => setIsDeletionModalOpen(true)}
-          >
-            <DeleteProjectModal
-              isOpen={isDeletionModalOpen}
-              onClose={() => setIsDeletionModalOpen(false)}
-              onDelete={() => setIsDeletionModalOpen(false)}
-            />
-          </DangerZoneCard>
-        ),
-      });
-    }
+          )}
+          <SettingsCard>
+            <RepositoryLink />
+          </SettingsCard>
+          <SettingsCard>
+            <BuildSettings />
+          </SettingsCard>
+        </>
+      ),
+      'danger-zone': (
+        <DangerZoneCard
+          title={dangerZoneTitle}
+          description={dangerZoneDescription}
+          buttonLabel={deleteProjectButton.ariaLabel.value}
+          buttonText={deleteProjectButton.text}
+          onDelete={() => setIsDeletionModalOpen(true)}
+        >
+          <DeleteProjectModal
+            isOpen={isDeletionModalOpen}
+            onClose={() => setIsDeletionModalOpen(false)}
+            onDelete={() => setIsDeletionModalOpen(false)}
+          />
+        </DangerZoneCard>
+      ),
+    };
 
     return (
       <div className="flex w-full flex-1 flex-col gap-8 self-start">
@@ -251,7 +192,7 @@ export const ProjectFormContent: FC = () => {
           )}
         </Container>
 
-        <SettingsSectionLayout sections={sections} />
+        <SettingsSectionLayout scope="project" contents={contents} />
       </div>
     );
   }
