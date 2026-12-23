@@ -5,12 +5,12 @@ import type {
   getPurgePluginOptions as GetPurgePluginOptions,
   resolveDictionaryRegistryKeys as ResolveDictionaryRegistryKeys,
   runIntlayerPurgePipeline as RunIntlayerPurgePipeline,
-  SerializedFieldRenameMap,
   serializeFieldRenameMap as SerializeFieldRenameMap,
 } from '@intlayer/babel';
 import {
   type CallerDescriptor,
   requiresDictionaryRegistry,
+  type SerializedFieldRenameMap,
 } from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';

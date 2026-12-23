@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@intlayer/i18next": "workspace:*",
+    "@intlayer/next-i18next": "workspace:*",
     "@intlayer/react-i18next": "workspace:*",
     "@intlayer/swc": "workspace:*",
     "@intlayer/types": "workspace:*",

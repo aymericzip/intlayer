@@ -1024,6 +1024,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@intlayer/i18next": "workspace:*",
+        "@intlayer/next-i18next": "workspace:*",
         "@intlayer/react-i18next": "workspace:*",
         "@intlayer/swc": "workspace:*",
         "@intlayer/types": "workspace:*",
@@ -1190,6 +1191,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@intlayer/vue-i18n": "workspace:*",
+        "intlayer": "workspace:*",
         "lucide-vue-next": "^0.479.0",
         "vue": "^3.5.32",
         "vue-i18n": "^11.4.0",
@@ -3036,12 +3038,14 @@
         "typescript": "7.1.2",
       },
       "peerDependencies": {
+        "@intlayer/babel": "workspace:*",
         "next": ">=14.0.0",
         "react": ">=18.2.0",
         "react-dom": ">=18.2.0",
         "webpack": ">=5.0.0",
       },
       "optionalPeers": [
+        "@intlayer/babel",
         "webpack",
       ],
     },

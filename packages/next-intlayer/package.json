@@ -226,12 +226,16 @@
     "typescript": "7.1.2"
   },
   "peerDependencies": {
+    "@intlayer/babel": "workspace:*",
     "next": ">=14.0.0",
     "react": ">=18.2.0",
     "react-dom": ">=18.2.0",
     "webpack": ">=5.0.0"
   },
   "peerDependenciesMeta": {
+    "@intlayer/babel": {
+      "optional": true
+    },
     "webpack": {
       "optional": true
     }
