@@ -27,7 +27,7 @@ export const resolveBrowserLocale = (
 
   // A domain mapped to exactly one locale identifies it on its own, and no URL
   // prefix is emitted for it — so it has to be consulted before the path.
-  if (domains) {
+  if (process.env.INTLAYER_ROUTING_DOMAINS !== 'false' && domains) {
     const localeFromDomain = getLocaleFromDomain(
       window.location.hostname,
       domains
@@ -45,7 +45,7 @@ export const resolveBrowserLocale = (
     (mode === 'search-params' &&
       new URLSearchParams(window.location.search).has('locale'));
 
-  if (urlCarriesLocale) {
+  if (process.env.INTLAYER_ROUTING_MODE !== 'no-prefix' && urlCarriesLocale) {
     const localeFromPath = getLocaleFromPath(
       window.location.pathname + window.location.search,
       options

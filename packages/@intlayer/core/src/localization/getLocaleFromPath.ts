@@ -41,7 +41,11 @@ export const getLocaleFromPath = (
     : new URL(fixedInputUrl, 'http://e.com');
 
   // Handle 'search-params' mode — locale is in query string
-  if (mode === 'search-params') {
+  if (
+    (!process.env.INTLAYER_ROUTING_MODE ||
+      process.env.INTLAYER_ROUTING_MODE === 'search-params') &&
+    mode === 'search-params'
+  ) {
     const localeParam = url.searchParams.get('locale');
     if (isDeclaredLocale(localeParam, locales)) {
       return localeParam;

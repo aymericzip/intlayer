@@ -24,6 +24,9 @@ export const readForRender = <T>(
   liveVersion: number,
   onLiveDictionaryRead?: (dictionary: Dictionary) => void
 ): T => {
+  // Live sync off (build-time flag): drops the live store from the bundle
+  if (process.env.INTLAYER_LIVE_SYNC === 'false') return read();
+
   if (isServerEnvironment()) {
     return onLiveDictionaryRead
       ? readWithLiveMode('live', read, onLiveDictionaryRead)
