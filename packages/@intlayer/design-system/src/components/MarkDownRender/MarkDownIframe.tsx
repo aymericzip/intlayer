@@ -4,15 +4,10 @@ import { Button } from '@components/Button';
 import { Container } from '@components/Container';
 import { Link } from '@components/Link';
 import { Modal } from '@components/Modal';
+import { useHasBecomeVisible } from '@hooks/useHasBecomeVisible';
 import { cn } from '@utils/cn';
 import { MoveDiagonal, Play } from 'lucide-react';
-import {
-  type ComponentProps,
-  type FC,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ComponentProps, type FC, useState } from 'react';
 import {
   getYoutubeEmbedUrl,
   getYoutubeStartTime,
@@ -91,50 +86,6 @@ const getEmbedLinkMeta = (
   }
 
   return { href: src, label: src };
-};
-
-/**
- * Tracks whether an element has come close enough to the viewport to be worth
- * loading.
- *
- * `loading="lazy"` is not enough for embeds inside tabs or carousels: the
- * browser only defers frames that are far down the page, so a frame parked
- * off-screen by a transform — an inactive tab panel — still loads immediately.
- * A live-app embed costs upwards of a megabyte and seconds of main thread,
- * which is the whole page's performance budget spent on something nobody is
- * looking at.
- *
- * @returns A ref to attach to the placeholder, and whether it became visible.
- */
-const useHasBecomeVisible = <ElementType extends HTMLElement>() => {
-  const elementRef = useRef<ElementType>(null);
-  const [hasBecomeVisible, setHasBecomeVisible] = useState(false);
-
-  useEffect(() => {
-    const element = elementRef.current;
-    if (!element || hasBecomeVisible) return;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      setHasBecomeVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setHasBecomeVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '200px' }
-    );
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, [hasBecomeVisible]);
-
-  return { elementRef, hasBecomeVisible };
 };
 
 type YoutubePosterProps = {

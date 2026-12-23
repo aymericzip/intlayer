@@ -1,3 +1,4 @@
+import { useHasBecomeVisible } from '@intlayer/design-system/hooks';
 import { type FC, lazy, type MouseEvent, Suspense } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import type { BoardRow } from './sampleAudience';
@@ -14,6 +15,9 @@ type BoardMapProps = {
   onSelect: (country: string) => void;
 };
 
+/** Holds the place of the map, whose outlines weigh more than the page. */
+const MapPlaceholder: FC = () => <div className="aspect-960/470 bg-text/4" />;
+
 /** World map of Studio, where a country with visitors filters the board. */
 export const BoardMap: FC<BoardMapProps> = ({
   countries,
@@ -22,6 +26,8 @@ export const BoardMap: FC<BoardMapProps> = ({
 }) => {
   const { mapLabel, visitors } = useIntlayer('analytics-audience-board');
   const { locale } = useLocale();
+  const { elementRef, hasBecomeVisible } =
+    useHasBecomeVisible<HTMLDivElement>('600px');
   const shownCountries = selectedCountry
     ? countries.filter(({ key }) => key === selectedCountry)
     : countries;
@@ -37,15 +43,22 @@ export const BoardMap: FC<BoardMapProps> = ({
 
   return (
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer shortcut: the same countries are buttons in the list
-    <div className="cursor-pointer" onClick={selectCountry}>
-      <Suspense fallback={<div className="aspect-960/470 bg-text/4" />}>
-        <WorldMap
-          rows={shownCountries.map(({ key, value }) => ({ key, users: value }))}
-          locale={locale}
-          usersLabel={visitors.value.toLocaleLowerCase(locale)}
-          chartLabel={mapLabel.value}
-        />
-      </Suspense>
+    <div ref={elementRef} className="cursor-pointer" onClick={selectCountry}>
+      {hasBecomeVisible ? (
+        <Suspense fallback={<MapPlaceholder />}>
+          <WorldMap
+            rows={shownCountries.map(({ key, value }) => ({
+              key,
+              users: value,
+            }))}
+            locale={locale}
+            usersLabel={visitors.value.toLocaleLowerCase(locale)}
+            chartLabel={mapLabel.value}
+          />
+        </Suspense>
+      ) : (
+        <MapPlaceholder />
+      )}
     </div>
   );
 };
