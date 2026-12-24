@@ -261,9 +261,15 @@ export default async (event: H3EventLike): Promise<Response | void> => {
     // response on Cookie / Accept-Language, and dropping that would let a CDN
     // hand one visitor's locale to everyone.
     headers.append('Vary', 'Accept-Encoding');
-    if (!headers.has('Cache-Control')) {
-      headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
-    }
+    const cacheControl =
+      headers.get('Cache-Control') ?? 'public, max-age=0, must-revalidate';
+    headers.set(
+      'Cache-Control',
+      // `no-transform` stops Cloudflare from recompressing the page at a lower
+      // level. Only on a compressed variant: it also disables Cloudflare's own
+      // compression.
+      negotiated ? `${cacheControl}, no-transform` : cacheControl
+    );
     if (negotiated) headers.set('Content-Encoding', negotiated.encoding.token);
 
     if (event.req.headers.get('if-none-match') === entityTag) {
