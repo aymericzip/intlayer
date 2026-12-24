@@ -5,6 +5,7 @@ import { createServerFn } from '@tanstack/react-start';
 import type { Plugin } from 'esbuild';
 import { z } from 'zod/mini';
 import { safeParseJS } from '#utils/safeParseJS';
+import { toProjectConfiguration } from './toProjectConfiguration';
 
 // Reject configs larger than 256 KB — a real intlayer.config.ts is never this big.
 const MAX_CONTENT_BYTES = 256 * 1024;
@@ -76,5 +77,5 @@ export const parseConfigContent = createServerFn({ method: 'POST' })
     const customConfig = await safeParseJS<CustomIntlayerConfig>(cjsCode);
 
     const config = buildConfigurationFields(customConfig);
-    return JSON.parse(JSON.stringify(config));
+    return JSON.parse(JSON.stringify(toProjectConfiguration(config)));
   });
