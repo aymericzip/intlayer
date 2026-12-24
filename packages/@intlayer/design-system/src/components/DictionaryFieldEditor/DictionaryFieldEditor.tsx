@@ -18,6 +18,7 @@ import { useIntlayer } from 'react-intlayer';
 import { Button } from '../Button';
 import { preloadMonaco } from '../IDE/MonacoCode';
 import { LocaleSwitcherContentProvider } from '../LocaleSwitcherContentDropDown';
+import { ScrollFade } from '../ScrollFade';
 import { TabSelector } from '../TabSelector';
 import { ContentGrid } from './ContentGrid/ContentGrid';
 import { ContentGridProvider } from './ContentGrid/ContentGridContext';
@@ -342,9 +343,9 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
               />
 
               {activeTab === 'content' && (
-                <div
+                <ScrollFade
+                  orientation="horizontal"
                   title={viewSwitcherLabel.value}
-                  className="overflow-x-auto"
                 >
                   <TabSelector
                     selectedChoice={activeView}
@@ -367,7 +368,7 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                     color="text"
                     className="w-auto"
                   />
-                </div>
+                </ScrollFade>
               )}
 
               <div className="ms-auto flex items-center justify-end">
@@ -376,12 +377,12 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
             </div>
 
             {/* Tab content — only the active panel is mounted */}
-            <div
+            <ScrollFade
               className={cn(
                 'min-h-0 flex-1 p-6',
-                activeTab === 'content' && activeView === 'grid'
-                  ? 'flex min-h-0 flex-col overflow-hidden'
-                  : 'overflow-y-auto'
+                activeTab === 'content' &&
+                  activeView === 'grid' &&
+                  'flex min-h-0 flex-col overflow-hidden'
               )}
             >
               <div
@@ -429,7 +430,7 @@ export const DictionaryFieldEditor: FC<DictionaryFieldEditorProps> = ({
                   </>
                 )}
               </div>
-            </div>
+            </ScrollFade>
           </div>
 
           <div className="absolute bottom-3 z-20 w-full p-2">
