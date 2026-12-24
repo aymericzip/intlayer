@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "تدويل Astro + Lit - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Astro مع جزر Lit: مكوّنات ويب مترجمة، ومسارات مترجمة وhreflang، ومحتوى مُنمَّط لكل مكوّن."
@@ -82,12 +82,12 @@ author: aymericzip
 </Accordion>
 <Accordion header="حجم الحزمة">
 
-بدلاً من تحميل ملفات JSON ضخمة إلى صفحاتك، قم بتحميل المحتوى الضروري فقط. يساعد Intlayer في **تقليل حجم حزمة JavaScript (bundle size) وصفحاتك بنسبة تصل إلى 50%**.
+تحمّل الصفحات المحتوى الذي تستخدمه فقط، لا ملفات JSON بأكملها. يساعدك Intlayer على **تقليل حجم الـ bundle والصفحات بنسبة تصل إلى 50%**.
 
 </Accordion>
 <Accordion header="قابلية الصيانة">
 
-تحديد نطاق المحتوى لكل مكوّن على حدة **يُسهّل صيانة التطبيقات الكبيرة**. يمكنك نسخ مجلد ميزة بالكامل أو حذفه دون القلق بشأن مراجعة قاعدة بيانات المحتوى بأكملها. بالإضافة إلى ذلك، فإن Intlayer **مكتوب بنظام أنواع قوي (Fully Typed)** لضمان الدقة الكاملة لمحتواك.
+المحتوى المرتبط بمكوّنه **أسهل صيانة**: انسخ مجلد ميزة أو احذفه دون مراجعة قاعدة المحتوى كلها. كما أنه **مكتوب الأنواع بالكامل**. ويظهر ذلك خصوصًا في التطبيقات الكبيرة.
 
 </Accordion>
 <Accordion header="وكلاء الذكاء الاصطناعي (AI Agents)">
@@ -214,6 +214,8 @@ bun add intlayer astro-intlayer lit lit-intlayer @astrojs/lit
 │   │   └── lit
 │   │       ├── app.content.ts        # App content declaration
 │   │       └── LitDemo.ts            # Lit custom element (content + locale switcher)
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # Localized page mounting the custom element
@@ -266,11 +268,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), lit()],
 });
 ```
 
-> تُستخدم إضافة `intlayer()` لدمج Intlayer مع Astro. وهي تضمن إنشاء ملفات تعريف المحتوى ومراقبتها في وضع التطوير. وتعرّف متغيرات بيئة Intlayer داخل تطبيق Astro وتوفر أسماء مستعارة لتحسين الأداء.
+> تُستخدم إضافة `intlayer()` لدمج Intlayer مع Astro. وهي تضمن إنشاء ملفات تعريف المحتوى ومراقبتها في وضع التطوير. وتعرّف متغيرات بيئة Intlayer داخل تطبيق Astro وتوفر أسماء مستعارة لتحسين الأداء. يحدد `site` قيمة `Astro.site` التي تحتاجها روابط canonical و hreflang أدناه.
 
 > يتيح تكامل `lit()` استخدام العناصر المخصصة (custom elements) لـ Lit داخل صفحات Astro.
 
@@ -330,8 +333,8 @@ import {
 } from "intlayer";
 
 export const getStaticPaths = () => {
-  return defaultLocale.map((locale) => ({
-    params: { locale },
+  return localeMap(({ locale }) => ({
+    params: { locale: getPrefix(locale).localePrefix },
   }));
 };
 
@@ -343,7 +346,7 @@ const { greeting } = useIntlayer("lit-demo");
 ---
 
 <!doctype html>
-<html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+<html lang={locale} dir={getHTMLTextDir(locale)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -390,7 +393,7 @@ const { greeting } = useIntlayer("lit-demo");
 </script>
 ```
 
-> إذا كنت ترغب في استخدام محتواك في سمة `سلسلة` (string)، مثل `alt` و `title` و `href` و `aria-label` وما إلى ذلك، يمكنك استخدام قيمة الدالة، مثل:
+> لاستخدام المحتوى في سمة من نوع `string` (مثل `alt` و `title` و `href` و `aria-label` وغيرها)، استخدم قيمة العقدة:
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -401,11 +404,11 @@ const { greeting } = useIntlayer("lit-demo");
 > يعرض `Astro.locals.intlayer` أيضاً `locale` و `defaultLocale` و `availableLocales` للوسطاء البرمجيين ونقاط النهاية الخاصة بك. مرر لغة أو محدداً كوسيط ثانٍ (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) لتجاوز لغة الطلب لاستدعاء واحد.
 
 > **ملاحظة حول إعداد التوجيه:**
-> تعتمد بنية الدليل التي تستخدمها على إعداد `middleware.routing` في `intlayer.config.ts`:
+> تعتمد بنية المجلدات على الإعداد `routing.mode` في ملف `intlayer.config.ts`:
 >
-> - **`prefix-no-default` (افتراضي):** يحافظ على اللغة الافتراضية في الجذر (بدون بادئة) ويضيف بادئات للغات الأخرى. استخدم `[...locale]` لتغطية جميع الحالات.
-> - **`prefix-all`:** تحصل جميع الروابط على بادئة لغة. يمكنك استخدام `[locale]` القياسي إذا كنت لا تحتاج إلى معالجة الجذر بشكل منفصل.
-> - **`search-param` أو `no-prefix`:** لا يلزم وجود أدلة لغة. يتم التعامل مع اللغة عبر معلمات الاستعلام أو ملفات تعريف الارتباط.
+> - **`prefix-no-default` (الافتراضي):** اللغة الافتراضية بلا بادئة، والبقية لها بادئة. استخدم `[...locale]`.
+> - **`prefix-all`:** لكل رابط بادئة لغة. يكفي مجلد `[locale]` عادي إذا لم تكن تعالج الجذر بشكل منفصل.
+> - **`search-params` أو `no-prefix`:** لا حاجة إلى مجلد للغة. تأتي اللغة من معاملات البحث أو من ملفات cookie.
 
 </Step>
 <Step number={7} title="إنشاء عنصر Lit مخصص">
@@ -485,7 +488,7 @@ customElements.define("lit-demo", LitDemo);
 
 > يتم تمرير خاصية `locale` من صفحة Astro (اكتشاف الخادم) وتستخدم لتهيئة `installIntlayer` في `connectedCallback` ، مما يحدد اللغة الأولية لجميع خطافات `ReactiveController` داخل العنصر.
 
-> يتم تسجيل `useIntlayer` كـ `ReactiveController`. ويطلب تلقائيًا إعادة رندر العنصر عند تغيير اللغة، لذلك لا توجد حاجة لمنطق اشتراك (subscription logic) إضافي.
+> يسجّل `useIntlayer(key).observe(this)` كائن `ReactiveController`، فيُعاد رندر العنصر عند تغيير اللغة.
 
 ### الروابط الدولية
 
@@ -549,6 +552,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), lit()],
 });
 ```
@@ -603,7 +607,7 @@ override render() {
 > تقوم `useLocale` بإرجاع `ReactiveController`. عند استدعاء `setLocale` ، يطلب المتحكم تلقائيًا إعادة رندر، مما يؤدي إلى تحديث حالة الزر النشط دون معالجة DOM يدويًا.
 
 > **ملاحظة حول الاستمرارية:**
-> يضمن استخدام `onLocaleChange` لإعادة التوجيه عبر `window.location.href` زيارة الرابط الجديد للغة، مما يسمح لوسيط Intlayer بتعيين كوكيز اللغة وتذكر تفضيلات المستخدم في الزيارات المستقبلية.
+> يحفظ `setLocale` التفضيل في cookie، ثم يحمّل `onLocaleChange` عنوان URL المترجم عبر `window.location.href`، فيُتذكَّر الاختيار في الزيارات القادمة.
 
 </Step>
 <Step number={9} title="خريطة الموقع وRobots.txt">
@@ -614,7 +618,7 @@ override render() {
 
 يأتي Intlayer مع مولد خريطة موقع مدمج لمساعدتك في إنشاء خريطة موقع لتطبيقك بسهولة. يتعامل مع المسارات المترجمة ويضيف البيانات الوصفية اللازمة لمحركات البحث.
 
-> تدعم خريطة الموقع المُنشأة من قِبل Intlayer مساحة الأسماء `xhtml:link` (Hreflang XML Extensions). على عكس مولدات خرائط الموقع الافتراضية التي تُدرج عناوين URL الخام فقط، ينشئ Intlayer تلقائياً الروابط ثنائية الاتجاه المطلوبة بين جميع إصدارات الصفحة باللغات المختلفة (على سبيل المثال، `/about` و `/about?lang=fr` و `/about?lang=es`). هذا يضمن أن محركات البحث تفهرس بشكل صحيح وتقدم النسخة الصحيحة من اللغة للجمهور المناسب.
+> تدعم خريطة الموقع المُنشأة من قِبل Intlayer مساحة الأسماء `xhtml:link` (Hreflang XML Extensions). على عكس مولدات خرائط الموقع الافتراضية التي تُدرج عناوين URL الخام فقط، ينشئ Intlayer تلقائياً الروابط ثنائية الاتجاه المطلوبة بين جميع إصدارات الصفحة باللغات المختلفة (على سبيل المثال، `/about` و `/fr/about` و `/es/about`). هذا يضمن أن محركات البحث تفهرس بشكل صحيح وتقدم النسخة الصحيحة من اللغة للجمهور المناسب.
 
 أنشئ `src/pages/sitemap.xml.ts` لإنشاء خريطة موقع تتضمن جميع مساراتك المترجمة.
 
@@ -627,7 +631,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -817,6 +821,8 @@ bun run build # Or bun run dev
 
 إذا كنت تريد معرفة المزيد، يمكنك أيضًا تنفيذ [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) أو استخدام [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) لإخراج محتواك خارجيًا.
 
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
@@ -838,7 +844,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="كم يضيف i18n إلى حجم حزمة Astro لدي؟">
 
-أقل بكثير من الحلول المعتمدة على فضاءات الأسماء، لأن الصفحة لا تُحمل أبدًا كتالوجًا لا تعرضه. تُعرض صفحات Astro في وقت البناء، لذلك يتم إرسال كود HTML المترجم فقط دون أي قواميس إضافية؛ تتلقى مكونات الجزر التفاعلية فقط القواميس. تقسم [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md) المحتوى حسب اللغة، مما يقلل الحزمة بنسبة تصل إلى 50%. انظر [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و [المقارنة المعيارية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
+أقل بكثير من الإعداد القائم على namespaces، لأن الصفحة لا تنزّل أبدًا ملف ترجمة لا تعرضه. صفحات Astro المعروضة وقت البناء ترسل HTML مترجمًا دون أي قاموس، والجزر وحدها تستلم قاموسًا. يحوّل المترجم البرمجي كل استدعاء للمحتوى إلى المدخلات التي يستخدمها المكوّن، وتقسم [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md) الباقي حسب اللغة. مقارنة بالبدائل المعتادة، يقلل Intlayer حجم الـ bundle والصفحات بنسبة تصل إلى 50%. راجع [تحسين الـ bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و[المعايير](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
 
 - [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md)
 - [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
@@ -864,13 +870,13 @@ bun run build # Or bun run dev
 </Question>
 <Question title="هل يجب أن أنقل المحتوى الخاص بي مفتاحًا تلو الآخر؟">
 
-لا. قم بتشغيل `npx intlayer extract` وسيقرأ Intlayer ملفاتك، ويسحب السلاسل النصية الموجهة للمستخدم، ويكتب ملف `.content` بجانب كل منها، حتى تراجع diff بدلاً من نسخ السلاسل إلى كتالوج يدويًا. تشرح الخطوة 10 من هذا الدليل ذلك بالتفصيل.
+لا. يستخرج `npx intlayer extract` النصوص الموجهة للمستخدم من مكوناتك إلى ملف `.content` بجوار كل منها، فتراجع diff فقط. راجع الخطوة 10 من هذا الدليل. لا تنسخ النصوص إلى فهرس واحدًا تلو الآخر.
 
-لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح الكود عند كل تغيير، وينشئ القواميس ويزامنها مع HMR.
+لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح ملفات JSX و TSX و Vue و Svelte عند كل تغيير، وينشئ القواميس ويبقيها متزامنة عبر hot module replacement، فلا تبقى أي مفاتيح تُدار يدوياً.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)
 
-هناك حدان يجدر معرفتهما قبل تشغيل المترجم. إنه يعمل عن طريق التحليل الثابت، وبالتالي فإن السلاسل التي تظهر فقط في وقت التشغيل، مثل رموز أخطاء API أو حقول نظام إدارة المحتوى، تظل بعيدة عن متناوله. كما يتعين عليه التمييز بين النصوص الموجهة للمستخدم ومنطق التطبيق مثل `className="active"` أو رمز الحالة، الأمر الذي يتطلب بعض الملاحظات التوضيحية في قاعدة التعليمات البرمجية الكبيرة. يتجنب [أمر الاستخراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md) كلا الأمرين من خلال إبقائك متحكمًا في العملية.
+للمترجم البرمجي حدّان. فهو يعتمد على التحليل الساكن، لذا لا يصل إلى النصوص التي لا توجد إلا وقت التشغيل (رموز أخطاء API وحقول CMS). كما عليه أن يميز نص المستخدم عن المنطق مثل `className="active"` أو رمز الحالة، وهذا يتطلب بعض التعليقات التوضيحية في قاعدة شيفرة كبيرة. [أمر extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md) يتجنب الأمرين لأنه يبقيك متحكمًا.
 
 - [أمر الاستخراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md)
 
@@ -879,11 +885,11 @@ bun run build # Or bun run dev
 
 خمس أدوات، كلها اختيارية:
 
-- **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى المصرح به، استخراج المحتوى من المكون، وتشغيل build و fill و test و push و pull من لوحة الأوامر أو علامة تبويب Intlayer.
-- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: نفس التجربة في أي محرر يدعم LSP، مع الانتقال إلى التعريف وعروض القيمة المترجمة عند التمرير والإكمال التلقائي للمفاتيح. يدعم أيضًا استدعاءات `i18next` و `react-i18next` و `next-intl` و `use-intl`.
-- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يكشف وثائق Intlayer و CLI إلى Cursor و VS Code و Claude Desktop و Claude Code و ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و `intlayer-cli` و `intlayer-content`.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة بدون تدويل.
+- **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى الذي يصرح به، واستخراج المحتوى من المكون، وتشغيل build و fill و test و push و pull من لوحة الأوامر أو من علامة تبويب Intlayer المخصصة.
+- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: التجربة نفسها في أي محرر يدعم LSP، مع الانتقال إلى التعريف، والعثور على جميع المراجع، ومعاينة القيمة المترجمة عند التمرير، والإكمال التلقائي للمفاتيح والحقول، وتحذير عند عدم التصريح بمفتاح في أي مكان. كما يحلل استدعاءات `i18next` و `react-i18next` و `next-intl` و `use-intl`، مما يساعد أثناء الترحيل.
+- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يتيح وثائق Intlayer و CLI لـ Cursor و VS Code و Claude Desktop و Claude Code و ChatGPT، فيجيب المساعد من الوثائق الحالية بدلاً من التخمين، ويمكنه تشغيل أوامر مثل `intlayer fill` بنفسه.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و `intlayer-cli` و `intlayer-content`، إضافة إلى واحدة لكل إطار عمل، تعلّم الوكيل إعداد التوجيه لديك وأنواع عقد المحتوى.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة، مع قواعد إضافية لمفاتيح القواميس الثابتة والمحتوى غير المستخدم.
 
 </Question>
 <Question title="هل أحتاج إلى مكتبة i18n منفصلة داخل جزر Lit الخاصة بي؟">
@@ -893,24 +899,24 @@ bun run build # Or bun run dev
 </Question>
 <Question title="كيف تعرف الجزيرة اللغة التي تعرضها الصفحة؟">
 
-تمرر صفحة Astro اللغة كخاصية (prop)، ويلتقطها موفر Intlayer داخل الجزيرة، مما يضمن ترطيب الجزيرة بنفس اللغة التي عرضها الخادم. هذا يتجنب وميض اللغة الافتراضية (flash of default language).
+تمرر صفحة Astro اللغة كـ prop ويلتقطها `installIntlayer` داخل الجزيرة، فتُعرض الجزيرة بلغة الصفحة نفسها. أما الجزيرة التي تكتشف اللغة بنفسها في المتصفح فقد تُظهر اللغة الافتراضية للحظة أولاً.
 
 </Question>
 <Question title="هل يتم تسليم المحتوى المترجم كـ HTML ثابت؟">
 
-نعم. يتم عرض صفحات Astro افتراضيًا في وقت البناء ويحل Intlayer المحتوى أثناء ذلك العرض، لذلك تكون الصفحات المترجمة عبارة عن كود HTML ثابت خالص. تتلقى فقط الجزر التي تبدل اللغات في وقت التشغيل القواميس الخاصة باللغة النشطة.
+نعم بالنسبة إلى أجزاء Astro: فهي تُعرض في وقت البناء، لذلك تقرأ برامج الزحف الصفحات المترجمة كـ HTML ثابت دون تنفيذ JavaScript. الجزر وحدها تتلقى قاموساً، وللغة التي تعرضها فقط.
 
 </Question>
 <Question title="كيف أقوم بإعداد التوجيه المترجم ومبدل اللغة؟">
 
-تغطي الخطوة 8 مبدّل اللغة. يتحكم `routing.mode` فيما إذا كانت اللغة الافتراضية تحصل على بادئة (`"prefix-no-default"`)، أو تحصل جميع اللغات عليها (`"prefix-all"`)، أو تكون اللغة مستقلة عن المسار (`"no-prefix"`). يترجم `getLocalizedUrl` المسار الحالي إلى اللغة المستهدفة مع إبقاء الزائر في نفس الصفحة. راجع [توثيق التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+تغطي الخطوة 8 مبدّل اللغة. يحدد `routing.mode` شكل عناوين URL: `"prefix-no-default"` (الافتراضي، `/about` و `/fr/about`) أو `"prefix-all"` أو `"no-prefix"` أو `"search-params"`، ويربط `routing.domains` لغةً بنطاق خاص بها. يعيد `getLocalizedUrl` كتابة المسار الحالي بحيث يبقى القارئ في الصفحة نفسها عند تبديل اللغة. راجع [توثيق التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
 - [توثيق التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 </Question>
 <Question title="كيف أنشئ خريطة موقع مترجمة ووسوم hreflang؟">
 
-تغطي الخطوة 9 إعداد `sitemap.xml` و `robots.txt`. تُنشئ الدالة `getMultilingualUrls` بدائل لكل لغة معلنة، بما في ذلك `x-default`، لتتمكن محركات البحث من الفهرسة بشكل صحيح.
+تتناول الخطوة 9 ملفي `sitemap.xml` و`robots.txt`. يبني `getMultilingualUrls` الرابط البديل لكل لغة مصرح بها. أضف `x-default` باستخدام `getLocalizedUrl` و`defaultLocale`، كما في الخطوة 6. تستخدم محركات البحث هذه الروابط، بما فيها `x-default`، لتقديم النسخة اللغوية الصحيحة من الصفحة.
 
 </Question>
 <Question title="كيف أترجم موقع الويب تلقائياً باستخدام الذكاء الاصطناعي؟">
@@ -923,7 +929,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="هل يدعم Intlayer صيغ الجمع والجنس والنصوص المنسقة؟">
 
-نعم: [صيغ الجمع (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)، [المحتوى القائم على النوع الاجتماعي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)، الشروط، [الإدراجات (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)، والمنسقات للأرقام والتواريخ والعملات.
+نعم: [صيغ الجمع (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)، [المحتوى القائم على النوع الاجتماعي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)، الشروط، [الإدراجات (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)، [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md) للنصوص الطويلة، و[المنسّقات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/formatters.md) للأرقام والتواريخ والعملات.
 
 - [صيغ الجمع (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)
 - [المحتوى القائم على النوع الاجتماعي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)

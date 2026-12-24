@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Express i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w Express: wykrywanie locale dla każdego żądania przez middleware, tłumaczenie odpowiedzi API i błędów, typowanie end-to-end."
@@ -34,21 +34,21 @@ author: aymericzip
 
 # Tłumaczenie backendu Express za pomocą Intlayer
 
-`express-intlayer` to potężne middleware do internacjonalizacji (i18n) dla aplikacji Express, zaprojektowane, aby uczynić Twoje usługi backendowe globalnie dostępnymi poprzez dostarczanie zlokalizowanych odpowiedzi na podstawie preferencji klienta.
+`express-intlayer` to middleware internacjonalizacji (i18n) dla Express. Lokalizuje odpowiedzi backendu zgodnie z preferencjami klienta.
 
 ## Praktyczne zastosowania
 
-- **Wyświetlanie błędów backendu w języku użytkownika**: Gdy wystąpi błąd, wyświetlanie komunikatów w ojczystym języku użytkownika poprawia zrozumienie i zmniejsza frustrację. Jest to szczególnie przydatne dla dynamicznych komunikatów o błędach, które mogą być wyświetlane w komponentach front-end, takich jak toasty czy modale.
+- **Wyświetlanie błędów backendu w języku użytkownika**: Komunikaty o błędach w ojczystym języku użytkownika są bardziej zrozumiałe i mniej frustrujące, zwłaszcza dynamiczne, wyświetlane w toastach lub modalach po stronie front-endu.
 
-- **Pobieranie treści wielojęzycznych**: W przypadku aplikacji pobierających treści z bazy danych, internacjonalizacja zapewnia możliwość serwowania tych treści w wielu językach. Jest to kluczowe dla platform takich jak sklepy internetowe czy systemy zarządzania treścią, które muszą wyświetlać opisy produktów, artykuły i inne treści w preferowanym przez użytkownika języku.
+- **Pobieranie treści wielojęzycznych**: Udostępniaj treści z bazy danych w wielu językach, na przykład opisy produktów i artykuły w sklepie e-commerce lub CMS.
 
-- **Wysyłanie wielojęzycznych e-maili**: Niezależnie od tego, czy są to e-maile transakcyjne, kampanie marketingowe, czy powiadomienia, wysyłanie wiadomości w języku odbiorcy może znacznie zwiększyć zaangażowanie i skuteczność.
+- **Wysyłanie wielojęzycznych e-maili**: E-maile transakcyjne, kampanie marketingowe i powiadomienia w języku odbiorcy zwiększają zaangażowanie i skuteczność.
 
-- **Wielojęzyczne powiadomienia push**: W przypadku aplikacji mobilnych, wysyłanie powiadomień push w preferowanym przez użytkownika języku może poprawić interakcję i retencję. Ten osobisty akcent sprawia, że powiadomienia wydają się bardziej istotne i angażujące.
+- **Wielojęzyczne powiadomienia push**: Na urządzeniach mobilnych powiadomienia push w preferowanym języku są trafniejsze i bardziej skłaniają do działania, co poprawia interakcję i retencję.
 
-- **Inne formy komunikacji**: Każda forma komunikacji z backendu, taka jak wiadomości SMS, alerty systemowe czy aktualizacje interfejsu użytkownika, zyskuje na tym, że jest w języku użytkownika, co zapewnia jasność i poprawia ogólne doświadczenie użytkownika.
+- **Inne formy komunikacji**: SMS-y, alerty systemowe i aktualizacje interfejsu są czytelniejsze w języku użytkownika.
 
-Poprzez internacjonalizację backendu, Twoja aplikacja nie tylko szanuje różnice kulturowe, ale także lepiej dostosowuje się do potrzeb globalnego rynku, co stanowi kluczowy krok w skalowaniu usług na całym świecie.
+Internacjonalizacja backendu szanuje różnice kulturowe i pomaga skalować usługi na rynki globalne.
 
 ## Pierwsze kroki
 
@@ -94,7 +94,7 @@ Z flagą `--interactive` pyta też, jak deklarujesz treści, a potem pozwala dod
 
 > Agenci AI i joby CI nie mogą odpowiadać na pytania w terminalu: uruchom `npx intlayer init` bez `--interactive`.
 
-Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie uruchomić ponownie. Wszystkie opcje i podpolecenia znajdziesz w [dokumentacji polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md).
+Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie uruchomić ponownie.
 
 - [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
 
@@ -122,7 +122,7 @@ bun add intlayer express-intlayer
 
 ### Konfiguracja
 
-Skonfiguruj ustawienia internacjonalizacji, tworząc plik `intlayer.config.ts` w katalogu głównym projektu:
+Utwórz plik `intlayer.config.ts` w katalogu głównym projektu:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -144,7 +144,7 @@ export default config;
 
 ### Zadeklaruj swoją zawartość
 
-Twórz i zarządzaj deklaracjami zawartości, aby przechowywać tłumaczenia:
+Zadeklaruj treści, aby przechowywać tłumaczenia:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -183,8 +183,6 @@ export default indexContent;
 ```
 
 > Deklaracje treści można definiować w dowolnym miejscu aplikacji: odczytywane są wszystkie pliki `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` projektu. Aby ograniczyć miejsca wyszukiwania, użyj [reguł treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
-
-> Aby uzyskać więcej szczegółów, zapoznaj się z [dokumentacją deklaracji zawartości](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md).
 
 - [dokumentacją deklaracji zawartości](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md)
 
@@ -240,7 +238,7 @@ Middleware buduje słowniki przy starcie serwera, a jeśli żadne jeszcze nie is
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/vite-intlayer/exports.md)
 
-Działa również bezproblemowo z dowolnym rozwiązaniem do internacjonalizacji w różnych środowiskach, w tym w przeglądarkach i zapytaniach API. Możesz dostosować middleware, aby wykrywać lokalizację za pomocą nagłówków lub ciasteczek:
+Działa też z dowolnym rozwiązaniem internacjonalizacji, w przeglądarkach i żądaniach API. Możesz dostosować nagłówki lub ciasteczka, z których middleware wykrywa język:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -258,30 +256,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Domyślnie `express-intlayer` będzie interpretować nagłówek `Accept-Language`, aby określić preferowany język klienta.
-
-> Aby uzyskać więcej informacji na temat konfiguracji i zaawansowanych zagadnień, odwiedź naszą [dokumentację](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+Domyślnie `express-intlayer` odczytuje ciasteczko `INTLAYER_LOCALE`, następnie nagłówek `x-intlayer-locale`, a potem negocjuje nagłówek `Accept-Language`.
 
 - [Konfiguracja Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
 ### Konfiguracja TypeScript
 
-`express-intlayer` wykorzystuje zaawansowane możliwości TypeScript, aby usprawnić proces internacjonalizacji. Statyczne typowanie w TypeScript zapewnia, że każdy klucz tłumaczenia jest uwzględniony, co zmniejsza ryzyko brakujących tłumaczeń i poprawia utrzymanie kodu.
+Statyczne typowanie TypeScript gwarantuje, że każdy klucz tłumaczenia jest uwzględniony, co ogranicza brakujące tłumaczenia i ułatwia utrzymanie.
 
 <Columns>
   <Column>
 
-![Autouzupełnianie](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![Autouzupełnianie treści słownika w edytorze](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Błąd tłumaczenia](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![Błąd TypeScript w home.content.ts: brakuje tłumaczenia en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-Upewnij się, że automatycznie generowane typy (domyślnie w ./types/intlayer.d.ts) są uwzględnione w Twoim pliku tsconfig.json.
+Upewnij się, że automatycznie generowane typy (domyślnie w `.intlayer/types/`) są uwzględnione w `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -295,7 +291,7 @@ Upewnij się, że automatycznie generowane typy (domyślnie w ./types/intlayer.d
 
 ### Rozszerzenie VS Code
 
-Aby poprawić doświadczenie programistyczne z Intlayer, możesz zainstalować oficjalne **rozszerzenie Intlayer dla VS Code**.
+Zainstaluj oficjalne **rozszerzenie Intlayer VS Code**:
 
 - [Zainstaluj z VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -306,15 +302,11 @@ To rozszerzenie oferuje:
 - **Podglądy w linii** przetłumaczonej zawartości.
 - **Szybkie akcje** do łatwego tworzenia i aktualizowania tłumaczeń.
 
-Aby uzyskać więcej informacji na temat korzystania z rozszerzenia, zapoznaj się z [dokumentacją rozszerzenia Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md).
-
 - [dokumentacją rozszerzenia Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md)
 
 ### Konfiguracja Git
 
-Zaleca się ignorowanie plików generowanych przez Intlayer. Pozwala to uniknąć ich zatwierdzania do repozytorium Git.
-
-Aby to zrobić, możesz dodać następujące instrukcje do pliku `.gitignore`:
+Nie commituj plików generowanych przez Intlayer. Dodaj to do pliku `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Ignoruj pliki generowane przez Intlayer
@@ -330,8 +322,6 @@ Aby to zrobić, możesz dodać następujące instrukcje do pliku `.gitignore`:
 Klasyczną opcją jest `i18next` z middleware HTTP, który ładuje katalogi JSON dla przestrzeni nazw i przechowuje lokalizację w żądaniu. Alternatywą jest `Intlayer` poprzez `express-intlayer`, który deklaruje treść w typowanych plikach współdzielonych z frontendem, określa lokalizację na poziomie żądania oraz dodaje tłumaczenia AI i Intlayer Studio.
 
 Powodem internacjonalizacji backendu jest fakt, że duża część tekstu czytanego przez użytkownika nigdy nie przechodzi przez frontend: komunikaty błędów API, transakcyjne e-maile, powiadomienia push, SMS-y i eksporty PDF. Wymagają one języka odbiorcy, rozwiązywanego per żądanie, a nie per sesja.
-
-Zobacz [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/interest_of_intlayer.md).
 
 - [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/interest_of_intlayer.md)
 
@@ -384,7 +374,7 @@ Pięć narzędzi, wszystkie opcjonalne:
 </Question>
 <Question title="Skąd Intlayer wie, w jakim języku odpowiedzieć?">
 
-Domyślnie `express-intlayer` odczytuje nagłówek `Accept-Language` przychodzącego żądania i wybiera najbliższy zadeklarowany język, powracając do domyślnego języka. Źródło można zmienić za pomocą `routing.storage`, na przykład na niestandardowy nagłówek lub ciasteczko ustawione przez frontend, aby API odpowiadało w języku faktycznie wybranym przez użytkownika. Zobacz [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+`express-intlayer` najpierw odczytuje ciasteczko `INTLAYER_LOCALE` lub nagłówek `x-intlayer-locale`, a następnie negocjuje `Accept-Language` z zadeklarowanymi językami, powracając do domyślnego języka. Nazwy ciasteczka i nagłówka można zmienić za pomocą `routing.storage`, aby API odpowiadało w języku wybranym przez użytkownika, a nie ogłaszanym przez jego przeglądarkę. Zobacz [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
 
 - [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
@@ -442,7 +432,7 @@ Tak, i jest to typowa konfiguracja. Pakiet `express-intlayer` działa obok `reac
 </Question>
 <Question title="Czy Intlayer jest darmowy i open source?">
 
-Tak, na licencji Apache 2.0, włączając zastosowania komercyjne. Hostowany CMS to opcjonalna płatna usługa, którą można również [hostować samodzielnie (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
+Tak, na licencji Apache 2.0, włączając zastosowania komercyjne. Hostowane [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) to opcjonalna płatna usługa, którą można również [hostować samodzielnie (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 - [hostować samodzielnie (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md)

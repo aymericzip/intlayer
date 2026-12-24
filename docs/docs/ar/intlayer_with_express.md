@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "تدويل Express - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Express: اكتشاف اللغة لكل طلب عبر وسيط، وترجمة استجابات API ورسائل الأخطاء، مع أنواع من البداية إلى النهاية."
@@ -34,23 +34,21 @@ author: aymericzip
 
 # ترجم Express backend باستخدام Intlayer
 
-`express-intlayer` هو وسيط قوي للتدويل (i18n) لتطبيقات Express، مصمم لجعل خدماتك الخلفية متاحة عالميًا من خلال توفير استجابات محلية بناءً على تفضيلات العميل.
+`express-intlayer` هو middleware للتدويل (i18n) لـ Express. يقوم بتوطين استجابات backend حسب تفضيلات العميل.
 
 ## حالات استخدام عملية
 
-- **عرض أخطاء الخلفية بلغة المستخدم**: عند حدوث خطأ، عرض الرسائل بلغة المستخدم الأصلية يحسن الفهم ويقلل من الإحباط. هذا مفيد بشكل خاص للرسائل الديناميكية التي قد تظهر في مكونات الواجهة الأمامية مثل التوست أو النوافذ المنبثقة.
+- **عرض أخطاء الخلفية بلغة المستخدم**: رسائل الخطأ بلغة المستخدم الأم أسهل فهماً وأقل إحباطاً، خاصة الرسائل الديناميكية المعروضة في toasts أو modals في front-end.
 
-- **استرجاع المحتوى متعدد اللغات**: بالنسبة للتطبيقات التي تسحب المحتوى من قاعدة بيانات، يضمن التدويل أنه يمكنك تقديم هذا المحتوى بلغات متعددة. هذا أمر حيوي للمنصات مثل مواقع التجارة الإلكترونية أو أنظمة إدارة المحتوى التي تحتاج إلى عرض أوصاف المنتجات والمقالات والمحتويات الأخرى باللغة المفضلة للمستخدم.
-- **إرسال رسائل بريد إلكتروني متعددة اللغات**: سواء كانت رسائل بريد إلكتروني معاملاتية، حملات تسويقية، أو إشعارات، فإن إرسال رسائل البريد الإلكتروني بلغة المستلم يمكن أن يزيد بشكل كبير من التفاعل والفعالية.
+- **استرجاع المحتوى متعدد اللغات**: قدّم محتوى قاعدة البيانات بعدة لغات، مثل أوصاف المنتجات والمقالات في موقع تجارة إلكترونية أو CMS.
 
-- **إرسال رسائل بريد إلكترونية متعددة اللغات**: سواء كانت رسائل بريد إلكترونية معاملات أو حملات تسويقية أو إشعارات، يمكن لإرسال رسائل البريد الإلكترونية بلغة المستقبل أن يزيد بشكل كبير من الانخراط والفعالية.
+- **إرسال رسائل بريد إلكترونية متعددة اللغات**: رسائل المعاملات والحملات التسويقية والإشعارات بلغة المستلم تزيد التفاعل والفعالية.
 
-- **إشعارات دفع متعددة اللغات**: بالنسبة لتطبيقات الهاتف المحمول، إرسال إشعارات الدفع بلغة المستخدم المفضلة يمكن أن يعزز التفاعل والاحتفاظ. هذه اللمسة الشخصية يمكن أن تجعل الإشعارات تبدو أكثر ملاءمة وقابلة للتنفيذ.
+- **إشعارات دفع متعددة اللغات**: على الهاتف المحمول، تبدو إشعارات push بلغة المستخدم المفضلة أكثر صلة وأدعى للتصرف، مما يحسن التفاعل والاحتفاظ.
 
-- **اتصالات أخرى**: أي شكل من أشكال الاتصال من الخلفية، مثل رسائل SMS، تنبيهات النظام، أو تحديثات واجهة المستخدم، يستفيد من أن يكون بلغة المستخدم، مما يضمن الوضوح ويعزز تجربة المستخدم بشكل عام.
-  من خلال تدويل الخلفية، لا يحترم تطبيقك الاختلافات الثقافية فحسب، بل يتماشى أيضًا بشكل أفضل مع احتياجات السوق العالمية، مما يجعله خطوة رئيسية في توسيع خدماتك عالميًا.
+- **اتصالات أخرى**: رسائل SMS وتنبيهات النظام وتحديثات الواجهة أوضح بلغة المستخدم.
 
-من خلال جعل الخادم الخاص بك متعدد اللغات، لا تحترم تطبيقك الفروقات الثقافية فحسب، بل يتوافق أيضاً بشكل أفضل مع احتياجات السوق العالمي، مما يجعله خطوة أساسية في توسيع نطاق خدماتك عالمياً.
+تدويل backend يحترم الفروق الثقافية ويساعد خدماتك على التوسع في الأسواق العالمية.
 
 ## البدء
 
@@ -96,7 +94,7 @@ bunx intlayer init --interactive
 
 > لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
 
-يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان.
 
 - [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
 
@@ -124,7 +122,7 @@ bun add intlayer express-intlayer
 
 ### الإعداد
 
-قم بتكوين إعدادات التدويل عن طريق إنشاء ملف `intlayer.config.ts` في جذر مشروعك:
+أنشئ ملف `intlayer.config.ts` في جذر مشروعك:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -146,7 +144,7 @@ export default config;
 
 ### إعلان المحتوى الخاص بك
 
-قم بإنشاء وإدارة إعلانات المحتوى الخاصة بك لتخزين الترجمات:
+صرّح عن المحتوى لتخزين الترجمات:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -185,8 +183,6 @@ export default indexContent;
 ```
 
 > يمكن تعريف إعلانات المحتوى في أي مكان في تطبيقك: تُقرأ كل ملفات `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` في المشروع. لتقييد أماكن البحث عنها، استخدم [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
-
-> لمزيد من التفاصيل، راجع [توثيق إعلان المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md).
 
 - [توثيق إعلان المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md)
 
@@ -242,11 +238,10 @@ app.listen(3000, () => console.log(`Listening on port 3000`));
 - [`react-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/exports.md)
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/exports.md)
-  يعمل أيضًا بسلاسة مع أي حل للتدويل عبر بيئات مختلفة، بما في ذلك المتصفحات وطلبات API. يمكنك تخصيص الوسيط لاكتشاف اللغة من خلال الرؤوس أو ملفات تعريف الارتباط:
 
-كما أنها تعمل بسلاسة مع أي حل دولي عبر بيئات مختلفة، بما في ذلك المتصفحات وطلبات API. يمكنك تخصيص middleware للكشف عن locale من خلال الرؤوس أو cookies:
+ويعمل أيضاً مع أي حل للتدويل، في المتصفحات وطلبات API. يمكنك تخصيص الترويسات أو ملفات الكوكيز التي يكتشف منها الـ middleware اللغة:
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm"]}
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -262,30 +257,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-بشكل افتراضي، سيقوم `express-intlayer` بتفسير رأس `Accept-Language` لتحديد اللغة المفضلة للعميل.
-
-> لمزيد من المعلومات حول التهيئة والمواضيع المتقدمة، قم بزيارة [التوثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+بشكل افتراضي، يقرأ `express-intlayer` كوكي `INTLAYER_LOCALE`، ثم ترويسة `x-intlayer-locale`، ثم يتفاوض على ترويسة `Accept-Language`.
 
 - [إعدادات Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 ### تهيئة TypeScript
 
-يستفيد `express-intlayer` من القدرات القوية لـ TypeScript لتعزيز عملية التدويل. يضمن النوع الثابت في TypeScript أن يتم تضمين كل مفتاح ترجمة، مما يقلل من خطر فقدان الترجمات ويحسن من سهولة الصيانة.
+يضمن النوع الثابت في TypeScript أخذ كل مفتاح ترجمة بالحسبان، مما يقلل الترجمات المفقودة ويسهل الصيانة.
 
 <Columns>
   <Column>
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![الإكمال التلقائي لمحتوى القاموس في المحرر](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![خطأ TypeScript في home.content.ts: ترجمة en مفقودة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-تأكد من تضمين الأنواع التي تم إنشاؤها تلقائيًا (افتراضيًا في ./types/intlayer.d.ts) في ملف tsconfig.json الخاص بك.
+تأكد من تضمين الأنواع المُنشأة تلقائياً (افتراضياً في `.intlayer/types/`) في ملف `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -299,7 +292,7 @@ export default config;
 
 ### امتداد VS Code
 
-لتحسين تجربة التطوير الخاصة بك مع Intlayer، يمكنك تثبيت **امتداد Intlayer الرسمي لـ VS Code**.
+ثبّت **إضافة Intlayer VS Code** الرسمية:
 
 - [التثبيت من سوق VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -310,15 +303,11 @@ export default config;
 - **معاينات داخلية** للمحتوى المترجم.
 - **إجراءات سريعة** لإنشاء الترجمات وتحديثها بسهولة.
 
-لمزيد من التفاصيل حول كيفية استخدام الامتداد، راجع [توثيق امتداد Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md).
-
 - [توثيق امتداد Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
 
 ### إعدادات Git
 
-يوصى بتجاهل الملفات التي يتم إنشاؤها بواسطة Intlayer. هذا يسمح لك بتجنب إضافتها إلى مستودع Git الخاص بك.
-
-للقيام بذلك، يمكنك إضافة التعليمات التالية إلى ملف `.gitignore` الخاص بك:
+لا تضف الملفات التي ينشئها Intlayer إلى Git. أضف ما يلي إلى ملف `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # تجاهل الملفات التي يتم إنشاؤها بواسطة Intlayer
@@ -334,8 +323,6 @@ export default config;
 الخيار التاريخي هو `i18next` مع `i18next-http-middleware`، والذي يحمل كتالوجات JSON لكل مساحة اسم ويخزن اللغة في الطلب. البديل هو `Intlayer` عبر `express-intlayer`، والذي يعلن عن المحتوى في ملفات ذات أنواع محددة ومشتركة مع واجهتك الأمامية، ويحدد اللغة لكل طلب، ويضيف ترجمة بالذكاء الاصطناعي وIntlayer Studio.
 
 السبب في تدويل الواجهة الخلفية بالأساس هو أن جزءًا كبيرًا من النص الذي يقرأه المستخدم لا يمر أبدًا عبر الواجهة الأمامية: رسائل خطأ واجهة برمجة التطبيقات (API)، ورسائل البريد الإلكتروني الخاصة بالمعاملات، والإشعارات الفورية (push notifications)، والرسائل القصيرة (SMS)، وصادرات ملفات PDF. وتحتاج هذه النصوص إلى لغة المستلم، والتي تُحدد لكل طلب بدلاً من كل جلسة.
-
-انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
 
 - [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md)
 
@@ -388,7 +375,7 @@ export default config;
 </Question>
 <Question title="كيف يعرف Intlayer اللغة التي يجب أن يجيب بها؟">
 
-افتراضيًا، يقرأ `express-intlayer` ترويسة `Accept-Language` للطلب الوارد ويختار أقرب لغة معلنة، مع الرجوع إلى لغتك الافتراضية. يمكنك تغيير المصدر عبر `routing.storage`، مثل ترويسة مخصصة أو ملف تعريف ارتباط (cookie) تضبطه الواجهة الأمامية، بحيث تجيب واجهة API باللغة التي اختارها المستخدم فعليًا بدلًا من اللغة التي يعلنها متصفحه. انظر [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+يقرأ `express-intlayer` أولًا كوكي `INTLAYER_LOCALE` أو ترويسة `x-intlayer-locale`، ثم يتفاوض على `Accept-Language` مقابل لغاتك المعلنة، مع الرجوع إلى لغتك الافتراضية. غيّر اسم الكوكي والترويسة عبر `routing.storage`، بحيث تجيب واجهة API باللغة التي اختارها المستخدم بدلًا من اللغة التي يعلنها متصفحه. انظر [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
 - [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
@@ -434,7 +421,7 @@ export default config;
 </Question>
 <Question title="هل أحصل على الإكمال التلقائي لـ TypeScript على الخادم؟">
 
-نعم. يُنشئ Intlayer أنواع قواميسك في `./types/intlayer.d.ts`، لذا يصبح المفتاح غير الموجود خطأ تجميع بدلًا من سلسلة فارغة في وقت التشغيل. شغّل `npx intlayer test` في CI لإفشال البناء عندما ينقص محتوى إحدى اللغات المعلنة.
+نعم. يُنشئ Intlayer أنواع قواميسك في `.intlayer/types/intlayer.d.ts`، لذا يصبح المفتاح غير الموجود خطأ تجميع بدلًا من سلسلة فارغة في وقت التشغيل. شغّل `npx intlayer test` في CI لإفشال البناء عندما ينقص محتوى إحدى اللغات المعلنة.
 
 </Question>
 <Question title="هل يمكن للواجهة الأمامية والواجهة الخلفية مشاركة المحتوى نفسه؟">

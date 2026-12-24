@@ -51,12 +51,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="تغطية كاملة لـ Vite و React">
 
-تم تحسين Intlayer للعمل بشكل مثالي مع Vite وReact من خلال تقديم **نطاق المحتوى على مستوى المكونات** و**الترجمات المحملة البطيئة** وجميع الميزات اللازمة لتوسيع نطاق التدويل (i18n).
+صُمِّم Intlayer لـ Vite وReact: **محتوى على مستوى المكوّن**، و**ترجمات تُحمَّل بشكل كسول (lazy-loading)**، وكل ما يلزم لتوسيع التدويل (i18n).
 
 </Accordion>
 <Accordion header="حجم الحزمة">
 
-بدلاً من تحميل ملفات JSON ضخمة إلى صفحاتك، قم بتحميل المحتوى الضروري فقط. يساعد Intlayer في **تقليل حجم حزمة JavaScript (bundle size) وصفحاتك بنسبة تصل إلى 50%**.
+حمّل فقط المحتوى الذي تحتاجه الصفحة، لا ملفات JSON ضخمة.
+
+![حجم المكتبة على TanStack Start (React) بضغط gzip: ‏4.8 KiB لـ react-intlayer، و3.7 لـ lingui، و13.0 لـ use-intl، و20.0 لـ react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-react.svg?raw=true)
 
 </Accordion>
 <Accordion header="قابلية الصيانة">
@@ -66,7 +68,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="وكلاء الذكاء الاصطناعي (AI Agents)">
 
-يؤدي وضع المحتوى إلى جانب المكونات (Co-location) إلى **تقليل السياق المطلوب** بواسطة نماذج اللغات الكبيرة (LLMs). كما يوفر Intlayer مجموعة أدوات متكاملة مثل **واجهة سطر الأوامر (CLI)** لفحص الترجمات المفقودة، و**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**، و**[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**، و**[مهارات الوكلاء (Agent Skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**، لتوفير أفضل تجربة تطوير لوكلاء الذكاء الاصطناعي.
+وضع المحتوى بجوار المكوّنات **يقلل السياق** الذي تحتاجه النماذج اللغوية الكبيرة (LLM). يوفر Intlayer أيضاً أدوات لوكلاء الذكاء الاصطناعي: **CLI** لفحص الترجمات الناقصة، و**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**، و**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**، و**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)
@@ -87,7 +89,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="تمكين الفرق غير التقنية (Non-Developers)">
 
-أكثر من مجرد حل i18n، يوفر Intlayer **[محررًا مرئيًا مستضافًا ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)** و**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)** لإدارة المحتوى متعدد اللغات في **الوقت الفعلي**، مما يجعل التعاون مع المترجمين وكتاب المحتوى وأعضاء الفريق الآخرين سلسًا للغاية. يمكن تخزين المحتوى محليًا و/أو عن بعد.
+يمكن للمترجمين وكتّاب المحتوى وأعضاء الفريق إدارة المحتوى متعدد اللغات في **الوقت الفعلي** عبر **[المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) ذاتي الاستضافة** و**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)**. يمكن تخزين المحتوى محلياً أو عن بُعد أو كليهما.
 
 - [المحرّر المرئي في Intlayer: عدّل المحتوى في سياقه](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
@@ -216,8 +218,12 @@ bun add vite-intlayer --dev
 │   ├── App.css
 │   ├── App.tsx                       # Main application component
 │   ├── components
-│   │   ├── LocaleSwitcher.content.ts
+│   │   ├── Link.tsx
+│   │   ├── LocaleRouter.tsx
 │   │   └── LocaleSwitcher.tsx
+│   ├── hooks
+│   │   ├── useI18nHTMLAttributes.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── index.css
 │   ├── main.tsx                      # Entry point with IntlayerProvider
 │   └── vite-env.d.ts
@@ -479,11 +485,13 @@ const LocaleSwitcher: FC = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>
       تغيير اللغة إلى الإنجليزية
     </button>
   );
 };
+
+export default LocaleSwitcher;
 ```
 
 > لمعرفة المزيد عن الخطاف `useLocale`، راجع [التوثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/react-intlayer/useLocale.md).
@@ -502,7 +510,7 @@ const LocaleSwitcher: FC = () => {
 - https://example.com/fr/about
 ```
 
-> بشكل افتراضي، لا يتم إضافة بادئة للمسارات للغة الافتراضية. إذا كنت ترغب في إضافة بادئة للغة الافتراضية، يمكنك تعيين الخيار `middleware.prefixDefault` إلى `true` في إعداداتك. راجع [توثيق الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) لمزيد من المعلومات.
+> بشكل افتراضي، لا تحمل اللغة الافتراضية بادئة. لإضافة بادئة لها أيضاً، اضبط `routing.mode` على `'prefix-all'` في إعداداتك. راجع [توثيق الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) لمزيد من المعلومات.
 
 - [توثيق الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
@@ -551,13 +559,15 @@ const App: FC = () => (
     <AppContent />
   </LocaleRouter>
 );
+
+export default App;
 ```
 
-بالتوازي، يمكنك أيضًا استخدام `intlayerProxy` لإضافة التوجيه من جانب الخادم إلى تطبيقك. سيقوم هذا المكون الإضافي بالكشف تلقائيًا عن اللغة الحالية بناءً على عنوان URL وتعيين ملف تعريف الارتباط المناسب للغة. إذا لم يتم تحديد لغة، فسيحدد المكون الإضافي اللغة الأنسب بناءً على تفضيلات لغة متصفح المستخدم. إذا لم يتم الكشف عن أي لغة، فسيتم إعادة التوجيه إلى اللغة الافتراضية.
+يضيف `intlayerProxy` التوجيه من جهة الخادم: يكتشف اللغة من الرابط ويضبط cookie اللغة. إذا لم يحدد الرابط لغة، يختارها من تفضيلات اللغة في المتصفح، وإلا يعيد التوجيه إلى اللغة الافتراضية.
 
 > يرجى ملاحظة أنه لاستخدام `intlayerProxy` في بيئة الإنتاج، تحتاج إلى نقل حزمة `vite-intlayer` من `devDependencies` إلى `dependencies`.
 
-> منذ Intlayer v9، يتم دمج `intlayerProxy()` مباشرة في مكون `intlayer()` ويتم تفعيله افتراضياً من خلال خيار `routing.enableProxy` (`true` بشكل افتراضي). تسجيله بشكل منفصل كما هو موضح أدناه أصبح اختياري الآن، يتم الاحتفاظ به للتوافق مع الإصدارات السابقة والإعدادات التي تحتاج إلى التحكم في ترتيب المكونات. عيّن `routing.enableProxy: false` للإلغاء. راجع [ملاحظات الإصدار v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v9.md).
+> منذ Intlayer v9، يتضمن `intlayer()` الـ `intlayerProxy()`، ويتحكم فيه `routing.enableProxy`. عند تركه دون ضبط (الافتراضي) يعمل في وضع auto: يحدد الرابط التوجيه على خوادم dev وpreview، ويتصرف مثل `true` في الإنتاج. اضبطه على `false` لتعطيله. تسجيل الـ proxy بشكل منفصل اختياري، للتوافق مع الإصدارات السابقة وترتيب الإضافات. المثال أدناه يمرر له خيارات فقط، لتجاوز مسارات `/api`. راجع [ملاحظات الإصدار v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v9.md).
 
 - [ملاحظات الإصدار v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v9.md)
 
@@ -630,11 +640,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* اللغة بلغتها الأصلية - مثلاً Français */}
+              {/* اللغة باللغة الحالية - مثلاً Francés مع تعيين اللغة الحالية إلى Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* اللغة باللغة الحالية - مثلاً Francés مع تعيين اللغة الحالية إلى Locales.SPANISH */}
+              {/* اللغة بلغتها الأصلية - مثلاً Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -647,6 +657,8 @@ const LocaleSwitcher: FC = () => {
     </div>
   );
 };
+
+export default LocaleSwitcher;
 ```
 
 > مراجع التوثيق:
@@ -663,13 +675,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="تبديل سمات اللغة والاتجاه في وسم HTML" isOptional={true}>
 
-عندما يدعم تطبيقك لغات متعددة، من الضروري تحديث سمات `lang` و `dir` في وسم `<html>` لتتوافق مع اللغة الحالية. يضمن ذلك:
+مع تعدد اللغات، يجب أن تطابق السمتان `lang` و`dir` في وسم `<html>` اللغة الحالية:
 
-- **سهولة الوصول**: تعتمد برامج قراءة الشاشة وتقنيات المساعدة على سمة `lang` الصحيحة لنطق المحتوى وتفسيره بدقة.
-- **عرض النص**: تضمن سمة `dir` (الاتجاه) عرض النص بالترتيب الصحيح (مثلًا من اليسار إلى اليمين للإنجليزية، ومن اليمين إلى اليسار للعربية أو العبرية)، وهو أمر أساسي لسهولة القراءة.
-- **تحسين محركات البحث (SEO)**: تستخدم محركات البحث سمة `lang` لتحديد لغة الصفحة، مما يساعد في تقديم المحتوى المحلي المناسب في نتائج البحث.
-
-من خلال تحديث هذه السمات ديناميكيًا عند تغيير اللغة، تضمن تجربة متسقة وسهلة الوصول للمستخدمين عبر جميع اللغات المدعومة.
+- **إمكانية الوصول**: تعتمد قارئات الشاشة على `lang` لنطق المحتوى بشكل صحيح.
+- **عرض النص**: تحدد `dir` ترتيب القراءة (من اليسار إلى اليمين للإنجليزية، ومن اليمين إلى اليسار للعربية أو العبرية).
+- **SEO**: تستخدم محركات البحث `lang` لعرض الصفحة المترجمة الصحيحة في النتائج.
 
 #### تنفيذ الـ Hook
 
@@ -728,9 +738,9 @@ export default App;
 
 بتطبيق هذه التغييرات، سيقوم تطبيقك بـ:
 
-- ضمان أن خاصية **اللغة** (`lang`) تعكس اللغة المحلية الحالية بشكل صحيح، وهو أمر مهم لتحسين محركات البحث وسلوك المتصفح.
-- ضبط **اتجاه النص** (`dir`) وفقًا للغة المحلية، مما يعزز من قابلية القراءة وسهولة الاستخدام للغات ذات اتجاهات قراءة مختلفة.
-- توفير تجربة أكثر **سهولة في الوصول**، حيث تعتمد تقنيات المساعدة على هذه الخصائص لتعمل بشكل مثالي.
+- يبقي سمة **اللغة** (`lang`) متوافقة مع اللغة الحالية، لأجل SEO وسلوك المتصفح.
+- يضبط **اتجاه النص** (`dir`) حسب ترتيب القراءة في اللغة.
+- يبقى **متاحاً للجميع**، لأن التقنيات المساعدة تعتمد على هاتين السمتين.
 
 </Step>
 <Step number={11} title="إنشاء مكون رابط محلي" isOptional={true}>
@@ -886,10 +896,12 @@ bun x intlayer extract
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react-swc";
 import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
+    react(),
     intlayer(),
     intlayerCompiler(), // Adds the compiler plugin
   ],
@@ -931,7 +943,7 @@ bun run build # أو bun run dev
 
 يولّد مولّد خرائط المواقع إعدادات اللغات ويضيف البيانات الوصفية المناسبة.
 
-> تدعم الخريطة مساحة الاسم `xhtml:link` (hreflang). بدلاً من قائمة عناوين مسطحة، يربط Intlayer بين جميع النسخ اللغوية لكل صفحة في الاتجاهين (مثل `/about` و`/fr/about` أو `/about?lang=fr` وفقًا لوضع التوجيه).
+> تدعم الخريطة مساحة الاسم `xhtml:link` (hreflang). بدلاً من قائمة عناوين مسطحة، يربط Intlayer بين جميع النسخ اللغوية لكل صفحة في الاتجاهين (مثل `/about` و`/fr/about` أو `/about?locale=fr` وفقًا لوضع التوجيه).
 
 #### Robots.txt
 
@@ -958,7 +970,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -972,7 +984,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1052,6 +1064,8 @@ console.log("SEO files generated successfully.");
 - **معاينات داخلية** للمحتوى المترجم.
 - **إجراءات سريعة** لإنشاء الترجمات وتحديثها بسهولة.
 
+![الضغط على F12 فوق useIntlayer في Home.tsx يفتح ملف المحتوى home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 لمزيد من التفاصيل حول كيفية استخدام الإضافة، راجع [توثيق إضافة Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md).
 
 - [توثيق إضافة Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
@@ -1063,6 +1077,8 @@ console.log("SEO files generated successfully.");
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 ## الأسئلة الشائعة
 
 <FAQ>
@@ -1071,11 +1087,11 @@ console.log("SEO files generated successfully.");
 
 لا يفرض Vite أي رأي بشأن تدويل التطبيقات (i18n)، لذا فإن الخيارات المتاحة هي تلك الخاصة بمنظومة React:
 
-- **`react-i18next`**: تحميل JSON في وقت التشغيل.
-- **`react-intl`**: تنسيق ICU.
-- **`Intlayer`**: إعلان بجانب المكون، ترجمة عبر مكون Vite الإضافي، دعم HMR، ترجمة بالذكاء الاصطناعي، ومحرر مرئي.
+- **`react-i18next` / `i18next`**: الأكثر انتشاراً، مع namespaces بصيغة JSON تُحمَّل أثناء التشغيل.
+- **`react-intl`** و**`Lingui`**: صيغة رسائل ICU، وتعتمد على الاستخراج.
+- **`Intlayer`**: الحل الأكثر تقدماً. محتوى يُعلَن في أي مكان من قاعدة الكود ([بجوار كل مكوّن أو مركزياً](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/per-component_vs_centralized_i18n.md))، يُجمَّع بإضافة Vite وقت البناء، بأنواع كاملة، مع ترجمة بالذكاء الاصطناعي ومحرر مرئي وIntlayer Studio.
 
-انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
+في Vite، يندمج Intlayer مع عملية البناء: تُحل الترجمات ويُطبق عليها tree shaking أثناء التجميع بدلاً من جلبها كملفات JSON أثناء التشغيل. راجع [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md) و[اختبارات الأداء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
 
 - [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md)
 - [اختبار أداء مكتبات i18n: الحزمة والأداء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md)
@@ -1083,7 +1099,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="كم يضيف i18n إلى حجم حزمة Vite لدي؟">
 
-أقل بكثير بفضل تصفية المفاتيح غير المستخدمة والقواميس الديناميكية، مما يقلل حجم الحزمة بنسبة تصل إلى 50%. انظر [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md).
+أقل بكثير من الإعداد المعتمد على namespaces: لا تنزّل الصفحة أبداً كتالوجاً لا تعرضه. أثناء البناء، تُربط استدعاءات `useIntlayer` بالقواميس التي يستخدمها المكوّن، ويمكن لـ [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md) تقسيمها حسب اللغة. في بناء ثابت على TanStack Start، يبلغ حجم `react-intlayer` بضغط gzip ‏4.8 KiB مقابل 20.0 KiB لـ `react-i18next`. راجع [تحسين الحزمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و[اختبارات الأداء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
 
 - [القواميس الديناميكية: المجموعات والمتغيرات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md)
 - [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
@@ -1116,7 +1132,7 @@ console.log("SEO files generated successfully.");
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)
 
-هناك حدان يجدر معرفتهما قبل تشغيل المترجم. إنه يعمل عن طريق التحليل الثابت، وبالتالي فإن السلاسل التي تظهر فقط في وقت التشغيل، مثل رموز أخطاء API أو حقول نظام إدارة المحتوى، تظل بعيدة عن متناوله. كما يتعين عليه التمييز بين النصوص الموجهة للمستخدم ومنطق التطبيق مثل `className="active"` أو رمز الحالة، الأمر الذي يتطلب بعض الملاحظات التوضيحية في قاعدة التعليمات البرمجية الكبيرة. يتجنب [أمر الاستخراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md) كلا الأمرين من خلال إبقائك متحكمًا في العملية.
+للمُجمِّع حدّان. فهو يعتمد على التحليل الساكن، لذا تبقى السلاسل الموجودة أثناء التشغيل فقط (رموز أخطاء API، حقول CMS) خارج متناوله. كما تحتاج قاعدة الكود الكبيرة إلى بعض التعليقات التوضيحية للتمييز بين النص الموجه للمستخدم والمنطق مثل `className="active"` أو رمز الحالة. يتجنب [أمر extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md) الأمرين لأنك تبقى متحكماً في العملية.
 
 - [أمر الاستخراج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md)
 
@@ -1125,21 +1141,21 @@ console.log("SEO files generated successfully.");
 
 خمس أدوات، كلها اختيارية:
 
-- **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى المصرح به، استخراج المحتوى من المكون، وتشغيل build و fill و test و push و pull من لوحة الأوامر أو علامة تبويب Intlayer.
-- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: نفس التجربة في أي محرر يدعم LSP، مع الانتقال إلى التعريف وعروض القيمة المترجمة عند التمرير والإكمال التلقائي للمفاتيح. يدعم أيضًا استدعاءات `i18next` و `react-i18next` و `next-intl` و `use-intl`.
-- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يكشف وثائق Intlayer و CLI إلى Cursor و VS Code و Claude Desktop و Claude Code و ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و `intlayer-cli` و `intlayer-content`.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة بدون تدويل.
+- **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى الذي يعلنه، واستخراج المحتوى من مكوّن، وتشغيل build وfill وtest وpush وpull من لوحة الأوامر أو من علامة تبويب Intlayer المخصصة.
+- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: نفس الإمكانات في أي محرر يدعم LSP، مع الانتقال إلى التعريف، والعثور على كل المراجع، ومعاينة القيمة المترجمة عند التمرير، والإكمال التلقائي للمفاتيح والحقول، وتحذير عند عدم إعلان مفتاح في أي مكان. كما يفهم استدعاءات `i18next` و`react-i18next` و`next-intl` و`use-intl`، وهذا يساعد أثناء الترحيل.
+- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يتيح وثائق Intlayer وCLI لـ Cursor وVS Code وClaude Desktop وClaude Code وChatGPT، فيجيب المساعد من الوثائق الحالية بدلاً من التخمين، ويمكنه تشغيل أوامر مثل `intlayer fill` بنفسه.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مركزة مثل `intlayer-config` و`intlayer-cli` و`intlayer-content`، إضافة إلى واحدة لكل إطار عمل، تعلّم الوكيل إعداد التوجيه لديك وأنواع عقد المحتوى.
+- **[إضافة ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: ترصد قاعدة `no-raw-text` النصوص المكتوبة مباشرة، مع قواعد أخرى لمفاتيح القواميس الثابتة والمحتوى غير المستخدم.
 
 </Question>
 <Question title="هل يعمل Intlayer مع خادم تطوير Vite و HMR؟">
 
-نعم. يراقب مكون Vite الإضافي ملفات `.content.ts` ويحدث القواميس وأنواع TypeScript فورًا عند الحفظ.
+نعم. تراقب إضافة Vite `intlayer()` ملفات `.content.ts` وتعيد بناء القواميس وأنواعها عند الحفظ، دون إعادة تشغيل خادم التطوير.
 
 </Question>
 <Question title="كيف أقوم بإعداد التوجيه مع اللغة في تطبيق Vite React SPA؟">
 
-بالنسبة إلى React Router، راجع [دليل React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_react_router_v7.md). بالنسبة لتطبيقات SPA بدون موجه، يمكنك ضبط `routing.mode` على `"no-prefix"` أو `"search-params"`.
+يحدد Intlayer اللغة ويترك التوجيه لموجّهك. مع React Router، اتبع [دليل React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_react_router_v7.md). وبدون موجّه، اضبط `routing.mode` على `"no-prefix"` أو `"search-params"` لحفظ اللغة في cookie أو معامل استعلام بدلاً من المسار. راجع [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
 - [دليل React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_react_router_v7.md)
 - [إعدادات Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)

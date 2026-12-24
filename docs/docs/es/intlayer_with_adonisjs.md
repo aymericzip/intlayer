@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "AdonisJS i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en AdonisJS: detección de la locale por petición con middleware, traducción de respuestas API y vistas, y contenido tipado."
@@ -31,21 +31,21 @@ author: aymericzip
 
 # Traduce tu backend de AdonisJS usando Intlayer
 
-`adonis-intlayer` es un potente paquete de internacionalización (i18n) para aplicaciones AdonisJS, diseñado para hacer que tus servicios de backend sean accesibles globalmente proporcionando respuestas localizadas basadas en las preferencias del cliente.
+`adonis-intlayer` es un middleware de internacionalización (i18n) para AdonisJS. Localiza las respuestas de tu backend según las preferencias del cliente.
 
 ## Casos de Uso Prácticos
 
-- **Mostrar Errores de Backend en el Idioma del Usuario**: Cuando ocurre un error, mostrar los mensajes en el idioma nativo del usuario mejora la comprensión y reduce la frustración. Esto es especialmente útil para mensajes de error dinámicos que podrían mostrarse en componentes front-end como avisos (toasts) o modales.
+- **Mostrar Errores de Backend en el Idioma del Usuario**: Los mensajes de error en el idioma nativo del usuario se entienden mejor y frustran menos, sobre todo los dinámicos que se muestran en toasts o modals del front-end.
 
-- **Recuperar Contenido Multilingüe**: Para aplicaciones que extraen contenido de una base de datos, la internacionalización garantiza que puedas servir este contenido en varios idiomas. Esto es crucial para plataformas como sitios de comercio electrónico o sistemas de gestión de contenido que necesitan mostrar descripciones de productos, artículos y otros contenidos en el idioma preferido por el usuario.
+- **Recuperar Contenido Multilingüe**: Sirve el contenido de tu base de datos en varios idiomas, como las descripciones de productos y los artículos de un e-commerce o un CMS.
 
-- **Enviar Correos Electrónicos Multilingües**: Ya sean correos transaccionales, campañas de marketing o NOTIFICACIONES, enviar correos electrónicos en el idioma del destinatario puede aumentar significativamente el compromiso y la efectividad.
+- **Enviar Correos Electrónicos Multilingües**: Los correos transaccionales, campañas de marketing y notificaciones en el idioma del destinatario aumentan el engagement y la efectividad.
 
-- **Notificaciones Push Multilingües**: Para aplicaciones móviles, enviar notificaciones push en el idioma preferido del usuario puede mejorar la interacción y la retención. Este toque personal puede hacer que las notificaciones se sientan más relevantes y procesables.
+- **Notificaciones Push Multilingües**: En móvil, las notificaciones push en el idioma preferido del usuario resultan más relevantes y accionables, lo que mejora la interacción y la retención.
 
-- **Otras Comunicaciones**: Cualquier forma de comunicación desde el backend, como mensajes SMS, alertas del sistema o actualizaciones de la interfaz de usuario, se beneficia de estar en el idioma del usuario, garantizando la claridad y mejorando la experiencia general del usuario.
+- **Otras Comunicaciones**: Los SMS, alertas del sistema y actualizaciones de interfaz son más claros en el idioma del usuario.
 
-Al internacionalizar el backend, tu aplicación no solo respeta las diferencias culturales, sino que también se alinea mejor con las necesidades del mercado global, lo que lo convierte en un paso clave para escalar tus servicios en todo el mundo.
+Internacionalizar el backend respeta las diferencias culturales y ayuda a escalar tus servicios a mercados globales.
 
 ## Primeros Pasos
 
@@ -90,7 +90,7 @@ Con `--interactive`, también pregunta cómo declaras tu contenido, y luego te d
 
 > Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
 
-El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo.
 
 - [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
 
@@ -118,7 +118,7 @@ bun add intlayer adonis-intlayer
 
 ### Configuración
 
-Configura los ajustes de internacionalización creando un archivo `intlayer.config.ts` en la raíz de tu proyecto:
+Crea un archivo `intlayer.config.ts` en la raíz de tu proyecto:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,7 +154,7 @@ export default config;
 
 ### Declara Tu Contenido
 
-Crea y gestiona tus declaraciones de contenido para almacenar traducciones:
+Declara tu contenido para almacenar las traducciones:
 
 ```typescript fileName="app/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -193,8 +193,6 @@ export default indexContent;
 
 > Tus declaraciones de contenido pueden definirse en cualquier lugar de tu aplicación: se leen todos los archivos `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` del proyecto. Para restringir dónde se buscan, usa las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md).
 
-> Para más detalles, consulta la [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md).
-
 - [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
 ### Configuración de la Aplicación AdonisJS
@@ -203,9 +201,11 @@ Configura tu aplicación AdonisJS para usar `adonis-intlayer`.
 
 #### Registrar el middleware
 
-Primero, necesitas registrar el middleware `intlayer` en tu aplicación.
+Registra el middleware `intlayer`:
 
 ```typescript fileName="start/kernel.ts"
+import router from "@adonisjs/core/services/router";
+
 router.use([() => import("adonis-intlayer/middleware")]);
 ```
 
@@ -214,7 +214,7 @@ router.use([() => import("adonis-intlayer/middleware")]);
 ```typescript fileName="start/routes.ts"
 import router from "@adonisjs/core/services/router";
 import { t, getIntlayer, getDictionary } from "adonis-intlayer";
-import indexContent from "../app/index.content";
+import indexContent from "../app/index.content.js";
 
 router.get("/t_example", async () => {
   return t({
@@ -236,7 +236,7 @@ router.get("/getDictionary_example", async () => {
 
 #### Funciones
 
-`adonis-intlayer` exporta varias funciones para manejar la internacionalización en tu aplicación:
+`adonis-intlayer` exporta estas funciones:
 
 - `t(content, locale?)`: Función de traducción básica.
 - `getIntlayer(key, locale?)`: Recupera contenido por clave de tus diccionarios.
@@ -275,7 +275,7 @@ El middleware compila los diccionarios cuando arranca el servidor y, si todavía
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/vite-intlayer/exports.md)
 
-También funciona a la perfección con cualquier solución de internacionalización en diversos entornos, incluidos navegadores y solicitudes de API. Puedes personalizar el middleware para detectar el idioma a través de encabezados o cookies:
+También funciona con cualquier solución de internacionalización, en navegadores y solicitudes de API. Puedes personalizar las cabeceras o cookies de las que el middleware detecta el idioma:
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -293,30 +293,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Por defecto, `adonis-intlayer` interpretará el encabezado `Accept-Language` para determinar el idioma preferido del cliente.
-
-> Para más información sobre configuración y temas avanzados, visita nuestra [documentación](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+Por defecto, `adonis-intlayer` lee la cookie `INTLAYER_LOCALE`, luego la cabecera `x-intlayer-locale` y después negocia la cabecera `Accept-Language`.
 
 - [Configuración de Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 ### Configurar TypeScript
 
-`adonis-intlayer` aprovecha las potentes capacidades de TypeScript para mejorar el proceso de internacionalización. El tipado estático de TypeScript garantiza que se tenga en cuenta cada clave de traducción, reduciendo el riesgo de traducciones faltantes y mejorando la mantenibilidad.
+El tipado estático de TypeScript garantiza que cada clave de traducción se tenga en cuenta, lo que reduce las traducciones faltantes y facilita el mantenimiento.
 
 <Columns>
   <Column>
 
-![Autocompletado](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![Autocompletado del contenido de un diccionario en el editor](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Error de traducción](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![Error de TypeScript en home.content.ts: falta la traducción en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-Asegúrate de que los tipos autogenerados (por defecto en ./types/intlayer.d.ts) estén incluidos en tu archivo tsconfig.json.
+Asegúrate de que los tipos autogenerados (por defecto en `.intlayer/types/`) estén incluidos en tu `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -330,7 +328,7 @@ Asegúrate de que los tipos autogenerados (por defecto en ./types/intlayer.d.ts)
 
 ### Extensión de VS Code
 
-Para mejorar tu experiencia de desarrollo con Intlayer, puedes instalar la **Extensión oficial de Intlayer para VS Code**.
+Instala la **extensión oficial de Intlayer para VS Code**:
 
 - [Instalar desde el Marketplace de VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -341,15 +339,11 @@ Esta extensión proporciona:
 - **Vistas previas en línea** del contenido traducido.
 - **Acciones rápidas** para crear y actualizar traducciones fácilmente.
 
-Para más detalles sobre cómo usar la extensión, consulta la [documentación de la Extensión de Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md).
-
 - [documentación de la Extensión de Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)
 
 ### Configuración de Git
 
-Se recomienda ignorar los archivos generados por Intlayer. Esto te permite evitar subirlos a tu repositorio de Git.
-
-Para hacer esto, puedes agregar las siguientes instrucciones a tu archivo `.gitignore`:
+No subas a Git los archivos generados por Intlayer. Añade esto a tu archivo `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Ignorar los archivos generados por Intlayer
@@ -365,8 +359,6 @@ Para hacer esto, puedes agregar las siguientes instrucciones a tu archivo `.giti
 AdonisJS incluye `@adonisjs/i18n`, que cubre mensajes ICU en archivos `resources/lang` con un servicio con alcance de solicitud. La alternativa es `Intlayer` mediante `adonis-intlayer`, que declara el contenido en archivos tipados compartidos con tu frontend, resuelve el idioma por solicitud y añade traducción con IA, comprobaciones de traducciones que faltan e Intlayer Studio.
 
 El motivo para internacionalizar el backend en primer lugar es que una gran parte del texto que lee un usuario nunca pasa por el frontend: mensajes de error de la API, correos transaccionales, notificaciones push, SMS y exportaciones a PDF. Estos necesitan el idioma del destinatario, resuelto por solicitud y no por sesión.
-
-Consulta [por qué Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/interest_of_intlayer.md).
 
 - [por qué Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/interest_of_intlayer.md)
 
@@ -419,7 +411,7 @@ Cinco piezas, todas opcionales:
 </Question>
 <Question title="¿Cómo sabe Intlayer en qué idioma responder?">
 
-Por defecto, `adonis-intlayer` lee la cabecera `Accept-Language` de la solicitud entrante y elige el idioma declarado más cercano, recurriendo a tu idioma por defecto. Puedes cambiar la fuente con `routing.storage`, por ejemplo una cabecera personalizada o una cookie establecida por tu frontend, de modo que la API responda en el idioma que el usuario seleccionó realmente en lugar del que anuncia su navegador. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+`adonis-intlayer` lee primero la cookie `INTLAYER_LOCALE` o la cabecera `x-intlayer-locale` y luego negocia `Accept-Language` con tus idiomas declarados, recurriendo a tu idioma por defecto. Cambia el nombre de la cookie y de la cabecera con `routing.storage`, de modo que la API responda en el idioma que el usuario seleccionó en lugar del que anuncia su navegador. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
 
 - [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
@@ -470,7 +462,7 @@ Sí: [formas plurales](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 </Question>
 <Question title="¿Obtengo autocompletado de TypeScript en el servidor?">
 
-Sí. Intlayer genera los tipos de tus diccionarios en `./types/intlayer.d.ts`, así que una clave que no existe es un error de compilación en lugar de una cadena vacía en tiempo de ejecución. Ejecuta `npx intlayer test` en CI para hacer fallar la build cuando a un idioma declarado le falta contenido.
+Sí. Intlayer genera los tipos de tus diccionarios en `.intlayer/types/intlayer.d.ts`, así que una clave que no existe es un error de compilación en lugar de una cadena vacía en tiempo de ejecución. Ejecuta `npx intlayer test` en CI para hacer fallar la build cuando a un idioma declarado le falta contenido.
 
 </Question>
 <Question title="¿Pueden el frontend y el backend compartir el mismo contenido?">

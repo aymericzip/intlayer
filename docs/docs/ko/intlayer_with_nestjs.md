@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "NestJS i18n - 앱을 번역하는 완전 가이드"
 description: "NestJS에 Intlayer 설정: 요청마다 로케일을 감지하고, 컨트롤러 응답과 검증 메시지를 번역하며, 타입을 보장합니다."
@@ -35,21 +35,21 @@ history:
 
 # Intlayer로 Nest backend 번역하기
 
-`express-intlayer`는 Express 애플리케이션을 위한 강력한 국제화(i18n) 미들웨어로, 클라이언트의 선호도에 따라 현지화된 응답을 제공하여 백엔드 서비스를 전 세계적으로 접근 가능하게 만듭니다. NestJS는 Express 위에 구축되었기 때문에, `express-intlayer`를 NestJS 애플리케이션에 원활하게 통합하여 다국어 콘텐츠를 효과적으로 처리할 수 있습니다.
+`express-intlayer`는 Express용 국제화(i18n) 미들웨어입니다. 클라이언트의 선호에 따라 백엔드 응답을 현지화합니다. NestJS는 Express를 기반으로 하므로 NestJS 애플리케이션에서 사용할 수 있습니다.
 
-tical Use Cases
+실제 사용 사례
 
-- **사용자의 언어로 백엔드 오류 표시**: 오류가 발생하면 사용자의 모국어로 메시지를 표시하면 이해도가 높아지고 좌절감이 줄어듭니다. 이는 toasts 또는 modals과 같은 front-end 컴포넌트에 표시될 수 있는 동적 오류 메시지에 특히 유용합니다.
+- **사용자의 언어로 백엔드 오류 표시**: 사용자의 모국어로 된 오류 메시지는 이해하기 쉽고 덜 답답합니다. 특히 프런트엔드의 토스트나 모달에 표시되는 동적 메시지에 유용합니다.
 
-- **다국어 콘텐츠 검색**: 데이터베이스에서 콘텐츠를 가져오는 애플리케이션의 경우, 국제화를 통해 여러 언어로 콘텐츠를 제공할 수 있습니다. 이는 사용자가 선호하는 언어로 제품 설명, 기사 및 기타 콘텐츠를 표시해야 하는 e-commerce 사이트나 콘텐츠 관리 시스템과 같은 플랫폼에서 매우 중요합니다.
+- **다국어 콘텐츠 검색**: 이커머스 사이트나 CMS의 상품 설명과 글처럼 데이터베이스 콘텐츠를 여러 언어로 제공하세요.
 
-- **다국어 이메일 전송**: 거래 이메일, 마케팅 캠페인 또는 알림이든 관계없이 수신자의 언어로 이메일을 전송하면 참여도와 효과를 크게 높일 수 있습니다.
+- **다국어 이메일 전송**: 트랜잭션 이메일, 마케팅 캠페인, 알림을 수신자의 언어로 보내면 참여도와 효과가 높아집니다.
 
-- **다국어 푸시 알림**: 모바일 애플리케이션의 경우, 사용자가 선호하는 언어로 푸시 알림을 전송하면 상호작용과 사용자 유지율을 높일 수 있습니다. 이러한 개인화된 접근 방식은 알림을 더욱 관련성 있고 실행 가능하게 만들 수 있습니다.
+- **다국어 푸시 알림**: 모바일에서 사용자가 선호하는 언어의 푸시 알림은 더 관련성 있고 행동을 유도하기 쉬워 상호작용과 리텐션에 도움이 됩니다.
 
-- **기타 통신**: SMS 메시지, 시스템 알림 또는 사용자 인터페이스 업데이트와 같은 백엔드의 모든 형태의 통신은 사용자의 언어로 제공될 때 이점이 있으며, 명확성을 보장하고 전반적인 사용자 경험을 향상시킵니다.
+- **기타 통신**: SMS, 시스템 알림, UI 업데이트는 사용자의 언어로 전달할 때 더 명확합니다.
 
-백엔드를 국제화함으로써, 당신의 애플리케이션은 문화적 차이를 존중할 뿐만 아니라 글로벌 시장 요구에 더 잘 부합하게 되어, 전 세계적으로 서비스를 확장하는 핵심 단계가 됩니다.
+백엔드 국제화는 문화적 차이를 존중하고 서비스를 글로벌 시장으로 확장하는 데 도움이 됩니다.
 
 ## 시작하기
 
@@ -85,7 +85,7 @@ NestJS와 패키지 매니저를 감지한 뒤 다음 작업을 수행합니다:
 
 > AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
 
-이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다.
 
 - [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
 
@@ -113,7 +113,7 @@ bun add intlayer express-intlayer
 
 ### tsconfig.json 구성
 
-TypeScript와 함께 Intlayer를 사용하려면 `tsconfig.json`이 ES 모듈을 지원하도록 설정되어 있는지 확인하세요. `module`과 `moduleResolution` 옵션을 `nodenext`로 설정하면 됩니다.
+TypeScript에서 Intlayer를 사용하려면 `tsconfig.json`에서 `module`과 `moduleResolution`을 `nodenext`로 설정해 ES 모듈을 활성화하세요:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -127,7 +127,7 @@ TypeScript와 함께 Intlayer를 사용하려면 `tsconfig.json`이 ES 모듈을
 
 ### 설정
 
-프로젝트 루트에 `intlayer.config.ts` 파일을 생성하여 국제화 설정을 구성하세요:
+프로젝트 루트에 `intlayer.config.ts`를 생성합니다:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -144,7 +144,7 @@ export default config;
 
 ### 콘텐츠 선언하기
 
-번역을 저장하기 위해 콘텐츠 선언을 생성하고 관리하세요:
+번역을 저장할 콘텐츠를 선언합니다:
 
 ```typescript fileName="src/app.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
 import { t, type Dictionary } from "intlayer";
@@ -219,7 +219,7 @@ export class AppService {
 - [`next-intlayer`](/doc/packages/next-intlayer)
 - [`vite-intlayer`](/doc/packages/vite-intlayer)
 
-또한 브라우저와 API 요청을 포함한 다양한 환경에서 모든 국제화 솔루션과 원활하게 작동합니다. 미들웨어를 사용자 정의하여 헤더나 쿠키를 통해 로케일을 감지할 수 있습니다:
+브라우저와 API 요청에서 모든 국제화 솔루션과도 함께 작동합니다. 미들웨어가 로케일을 감지하는 헤더나 쿠키를 사용자 지정할 수 있습니다:
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -237,28 +237,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-기본적으로 `express-intlayer`는 `Accept-Language` 헤더를 해석하여 클라이언트가 선호하는 언어를 결정합니다.
+기본적으로 `express-intlayer`는 `INTLAYER_LOCALE` 쿠키, `x-intlayer-locale` 헤더 순으로 읽은 다음 `Accept-Language` 헤더를 협상합니다.
 
 > 구성 및 고급 주제에 대한 자세한 내용은 [문서](/doc/concept/configuration)를 참조하세요.
 
 ### TypeScript 구성
 
-`express-intlayer`는 국제화 프로세스를 향상시키기 위해 TypeScript의 강력한 기능을 활용합니다. TypeScript의 정적 타이핑은 모든 번역 키가 포함되도록 보장하여 누락된 번역의 위험을 줄이고 유지보수성을 향상시킵니다.
+TypeScript의 정적 타이핑은 모든 번역 키가 빠짐없이 처리되도록 보장하여 번역 누락을 줄이고 유지보수를 쉽게 합니다.
 
 <Columns>
   <Column>
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![에디터의 딕셔너리 콘텐츠 자동 완성](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![home.content.ts의 TypeScript 오류: en 번역이 없음](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-자동 생성된 타입들(기본적으로 ./types/intlayer.d.ts 위치)이 tsconfig.json 파일에 포함되어 있는지 확인하세요.
+자동 생성된 타입(기본 위치 `.intlayer/types/`)이 `tsconfig.json`에 포함되어 있는지 확인하세요:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -272,7 +272,7 @@ export default config;
 
 ### VS Code 확장
 
-Intlayer 개발 경험을 향상시키기 위해 공식 **Intlayer VS Code 확장**을 설치할 수 있습니다.
+공식 **Intlayer VS Code Extension**을 설치합니다:
 
 - [VS Code 마켓플레이스에서 설치하기](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -283,15 +283,11 @@ Intlayer 개발 경험을 향상시키기 위해 공식 **Intlayer VS Code 확�
 - 번역된 콘텐츠의 **인라인 미리보기**.
 - 번역을 쉽게 생성하고 업데이트할 수 있는 **빠른 작업**.
 
-확장 사용 방법에 대한 자세한 내용은 [Intlayer VS Code 확장 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)를 참조하세요.
-
 - [Intlayer VS Code 확장 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
 
 ### Git 구성
 
-Intlayer에서 생성된 파일은 무시하는 것이 권장됩니다. 이렇게 하면 Git 저장소에 해당 파일을 커밋하는 것을 방지할 수 있습니다.
-
-이를 위해, 다음 지침을 `.gitignore` 파일에 추가할 수 있습니다:
+Intlayer가 생성한 파일은 Git에 커밋하지 마세요. `.gitignore` 파일에 다음을 추가합니다:
 
 ```plaintext fileName=".gitignore"
 # Intlayer에서 생성된 파일 무시
@@ -307,8 +303,6 @@ Intlayer에서 생성된 파일은 무시하는 것이 권장됩니다. 이렇�
 NestJS에는 요청 범위(request-scoped) 서비스와 함께 JSON 또는 YAML 카탈로그를 지원하는 일반적인 선택지인 `nestjs-i18n`이 있습니다. 대안은 `express-intlayer`를 통한 `Intlayer`로, 프론트엔드와 동일하게 선언된 콘텐츠를 공유하고 사전에 대해 타입 안전성을 제공하며 AI 번역과 Intlayer Studio를 포함합니다.
 
 백엔드를 국제화해야 하는 이유는 사용자가 읽는 텍스트의 상당 부분이 프론트엔드를 거치지 않기 때문입니다: API 오류 메시지, 트랜잭션 이메일, 푸시 알림, SMS 및 PDF 내보내기 등이 여기에 해당합니다. 이러한 텍스트는 세션이 아닌 요청별로 수신자의 언어가 확인되어야 합니다.
-
-[왜 Intlayer인가](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/interest_of_intlayer.md)를 참조하세요.
 
 - [왜 Intlayer인가](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/interest_of_intlayer.md)
 
@@ -361,7 +355,7 @@ NestJS에는 요청 범위(request-scoped) 서비스와 함께 JSON 또는 YAML 
 </Question>
 <Question title="Intlayer는 응답할 언어를 어떻게 파악하나요?">
 
-기본적으로 `express-intlayer`는 들어오는 요청의 `Accept-Language` 헤더를 읽고 선언된 가장 가까운 로케일을 선택하며, 기본 로케일로 폴백합니다. `routing.storage`를 통해 소스를 사용자 지정 헤더나 프론트엔드가 설정한 쿠키 등으로 변경할 수 있으므로 브라우저 광고 언어가 아닌 사용자가 실제로 선택한 언어로 API가 응답하도록 만들 수 있습니다. [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
+`express-intlayer`는 먼저 `INTLAYER_LOCALE` 쿠키 또는 `x-intlayer-locale` 헤더를 읽고, 그다음 `Accept-Language`를 선언된 로케일과 협상하며, 기본 로케일로 폴백합니다. `routing.storage`로 쿠키와 헤더 이름을 바꾸면 API가 브라우저 광고 언어가 아닌 사용자가 선택한 언어로 응답합니다. [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
 
 - [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
@@ -407,7 +401,7 @@ NestJS에는 요청 범위(request-scoped) 서비스와 함께 JSON 또는 YAML 
 </Question>
 <Question title="서버에서 TypeScript 자동 완성이 지원되나요?">
 
-네. Intlayer는 사전의 타입을 `./types/intlayer.d.ts`에 생성하므로 존재하지 않는 키는 런타임 빈 문자열이 아니라 컴파일 오류가 됩니다. CI에서 `npx intlayer test`를 실행하면 선언된 로케일에 콘텐츠가 누락된 경우 빌드가 실패합니다.
+네. Intlayer는 사전의 타입을 `.intlayer/types/intlayer.d.ts`에 생성하므로 존재하지 않는 키는 런타임 빈 문자열이 아니라 컴파일 오류가 됩니다. CI에서 `npx intlayer test`를 실행하면 선언된 로케일에 콘텐츠가 누락된 경우 빌드가 실패합니다.
 
 </Question>
 <Question title="프론트엔드와 백엔드가 동일한 콘텐츠를 공유할 수 있나요?">

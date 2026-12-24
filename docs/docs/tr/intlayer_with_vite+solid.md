@@ -49,7 +49,8 @@ author: aymericzip
 <iframe title="The best i18n solution for Vite and Solid? Discover Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/dS9L7uJeak4?si=VaKmrYMmXjo3xpk2"/>
 
   </Tab>
-  <Tab label="Code" value="code">
+
+  <Tab label="Kod" value="code">
 
 <iframe
   src="https://ide.intlayer.org/aymericzip/intlayer-vite-solid-template?file=intlayer.config.ts"
@@ -60,7 +61,8 @@ author: aymericzip
 />
 
   </Tab>
-  <Tab label="Demo" value="demo">
+
+<Tab label="Demo" value="demo">
 
 <iframe
   src="https://vite-solid.intlayer.org"
@@ -79,7 +81,7 @@ author: aymericzip
 
 ## Neden alternatifler yerine Intlayer?
 
-'@solid-primitives/i18n' veya 'i18next' gibi ana çözümlerle karşılaştırıldığında Intlayer, aşağıdaki gibi entegre optimizasyonlarla gelen bir çözümdür:
+Intlayer'ın `@solid-primitives/i18n` ve `i18next`'ten farkı:
 
 <AccordionGroup>
 <Accordion header="Tam Düz kapsama alanı">
@@ -89,7 +91,7 @@ Intlayer, **bileşen düzeyinde içerik kapsamı**, **reaktif çeviriler** ve ul
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
+Bir sayfa, koca bir JSON dosyasını değil, yalnızca bileşenlerinin kullandığı içeriği yükler. Böylece bundle ve sayfa boyutunuz küçülür. [Solid benchmark'ında](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/solid.md) `solid-i18next`, `solid-intlayer`'dan yaklaşık 3,5× daha ağır, `@tolgee/web` ise yaklaşık 3,0× daha ağırdır.
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
@@ -108,7 +110,7 @@ Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamal
 </Accordion>
 <Accordion header="Otomasyon">
 
-Maliyeti AI sağlayıcınıza ait olmak üzere seçtiğiniz LLM'yi kullanarak CI/CD işlem hattınızda çeviri yapmak için otomasyonu kullanın. Intlayer ayrıca içerik çıkarmayı otomatikleştirmek için bir **derleyici** ve **arka planda çeviri yapmaya** yardımcı olacak bir [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sunar.
+`intlayer fill`, eksik içeriği CI/CD'niz dahil seçtiğiniz LLM ile çevirir: yalnızca yapay zeka sağlayıcınıza ödeme yaparsınız. Derleyici bileşenlerinizin metnini çıkarır, Intlayer Studio ise arka planda çevirir:
 
 - [web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
@@ -216,7 +218,7 @@ Bu mimaride, `solid-intlayer`, Solid ağacını sarmak için `index.tsx` içine 
 ```bash
 .
 ├── src
-│   ├── app.content.ts
+│   ├── app.content.tsx
 │   ├── App.css
 │   ├── App.tsx                       # Main Solid component
 │   ├── index.css
@@ -321,11 +323,40 @@ export default defineConfig({
 Çevirileri depolamak için içerik bildiriminizi oluşturun ve yönetin:
 
 ```tsx fileName="src/app.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
+import { insert, t, type Dictionary } from "intlayer";
 
 const appContent = {
   key: "app",
-  content: {},
+  content: {
+    viteLogo: t({
+      en: "Vite logo",
+      fr: "Logo Vite",
+      es: "Logo Vite",
+    }),
+    solidLogo: t({
+      en: "Solid logo",
+      fr: "Logo Solid",
+      es: "Logo Solid",
+    }),
+    title: "Vite + Solid",
+    count: insert(
+      t({
+        en: "count is {{count}}",
+        fr: "le compte est {{count}}",
+        es: "el recuento es {{count}}",
+      })
+    ),
+    edit: t({
+      en: "Edit src/App.tsx and save to test HMR",
+      fr: "Éditez src/App.tsx et enregistrez pour tester HMR",
+      es: "Edita src/App.tsx y guarda para probar HMR",
+    }),
+    readTheDocs: t({
+      en: "Click on the Vite and Solid logos to learn more",
+      fr: "Cliquez sur les logos Vite et Solid pour en savoir plus",
+      es: "Haga clic en los logotipos de Vite y Solid para obtener más información",
+    }),
+  },
 } satisfies Dictionary;
 
 export default appContent;
@@ -335,7 +366,52 @@ export default appContent;
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "app",
-  "content": {}
+  "content": {
+    "viteLogo": {
+      "$t": {
+        "en": "Vite logo",
+        "fr": "Logo Vite",
+        "es": "Logo Vite"
+      }
+    },
+    "solidLogo": {
+      "$t": {
+        "en": "Solid logo",
+        "fr": "Logo Solid",
+        "es": "Logo Solid"
+      }
+    },
+    "title": {
+      "$t": {
+        "en": "Vite + Solid",
+        "fr": "Vite + Solid",
+        "es": "Vite + Solid"
+      }
+    },
+    "count": {
+      "$insert": {
+        "$t": {
+          "en": "count is {{count}}",
+          "fr": "le compte est {{count}}",
+          "es": "el recuento es {{count}}"
+        }
+      }
+    },
+    "edit": {
+      "$t": {
+        "en": "Edit src/App.tsx and save to test HMR",
+        "fr": "Éditez src/App.tsx et enregistrez pour tester HMR",
+        "es": "Edita src/App.tsx y guarda para probar HMR"
+      }
+    },
+    "readTheDocs": {
+      "$t": {
+        "en": "Click on the Vite and Solid logos to learn more",
+        "fr": "Cliquez sur les logos Vite et Solid pour en savoir plus",
+        "es": "Haga clic en los logotipos de Vite y Solid para obtener más información"
+      }
+    }
+  }
 }
 ```
 
@@ -350,7 +426,7 @@ export default appContent;
 
 Uygulamanız genelinde içerik sözlüklerinize erişin:
 
-```tsx {1,11} fileName="src/App.tsx" codeFormat="typescript"
+```tsx {5,9} fileName="src/App.tsx" codeFormat="typescript"
 import { createSignal, type Component } from "solid-js";
 import solidLogo from "./assets/solid.svg";
 import viteLogo from "/vite.svg";
@@ -396,9 +472,9 @@ const App: Component = () => (
 export default App;
 ```
 
-> Solid'de, `useIntlayer` bir **accessor** fonksiyonu döndürür (ör. `content.). Reaktif içeriğe erişmek için bu fonksiyonu çağırmanız gerekir.
+> Solid'de `useIntlayer` reaktif içerik döndürür (örneğin, `content`). Özelliklerine doğrudan erişebilirsiniz.
 
-> İçeriğinizi `alt`, `title`, `href`, `aria-label` gibi bir `string` özniteliğinde kullanmak istiyorsanız, fonksiyonun değerini şu şekilde çağırmanız gerekir:
+> İçerğinizi `alt`, `title`, `href`, `aria-label` vb. gibi bir `string` özniteliğinde kullanmak istiyorsanız, fonksiyonun değerini şu şekilde kullanabilirsiniz:
 >
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -611,9 +687,7 @@ const AppContent: Component = () => {
     }
   );
 
-  return (
-    // ... Uygulama içeriğiniz
-  );
+  return <>{/* ... Uygulama içeriğiniz */}</>;
 };
 ```
 
@@ -633,9 +707,7 @@ const AppContent: Component = () => {
     document.documentElement.dir = getHTMLTextDir(locale());
   });
 
-  return (
-    // ... Uygulama içeriğiniz
-  );
+  return <>{/* ... Uygulama içeriğiniz */}</>;
 };
 ```
 
@@ -748,20 +820,20 @@ export default defineConfig({
 });
 ```
 
-Plugin ile linkler mevcut dili izler. Başka bir dile giden link için, örneğin bir dil değiştiricide, `localize()` ve onun `locale` prop'unu kullanın (önceki sekme).
+Plugin ile `useNavigate` geçerli locale'i takip eder, Solid 1'de `A` ve `Navigate` de öyle. Düz `<a>` öğeleri, yani Solid 2'deki linkler yeniden yazılmaz: onları `localize()` ile sarın (önceki sekme). `locale` prop'u, dil değiştiricide olduğu gibi başka bir dile link vermeyi de sağlar.
 
   </Tab>
 </Tabs>
 
-Buna paralel olarak, uygulamanıza sunucu tarafı yönlendirme eklemek için `intlayerProxy` kullanabilirsiniz. Bu eklenti, URL'ye göre mevcut locale'i otomatik olarak algılar ve uygun locale çerezini ayarlar. Herhangi bir locale belirtilmemişse, eklenti kullanıcının tarayıcı dil tercihlerine göre en uygun locale'i belirler. Hiçbir locale algılanmazsa, varsayılan locale'e yönlendirir.
+`intlayerProxy` sunucu tarafı routing ekler: locale'i URL'den algılar ve locale cookie'sini ayarlar. URL'de locale yoksa tarayıcının dil tercihlerine göre birini seçer, aksi halde varsayılan locale'e yönlendirir.
 
 > `intlayerProxy`'yi production ortamında kullanmak için `vite-intlayer` paketini `devDependencies`'den `dependencies`'e taşımanız gerektiğini unutmayın.
 
-> Intlayer v9'dan itibaren `intlayerProxy()`, doğrudan `intlayer()` eklentisine dahil edilmiştir ve `routing.enableProxy` seçeneği (varsayılan olarak `true`) aracılığıyla varsayılan olarak etkindir. Aşağıda gösterildiği gibi ayrıca kaydetmek artık isteğe bağlıdır. Geriye dönük uyumluluk ve eklenti sırasını kontrol etmesi gereken kurulumlar için korunmaktadır. Devre dışı bırakmak için `routing.enableProxy: false` ayarlayın. Bkz. [v9 sürüm notları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md).
+> Intlayer v9'dan beri `intlayer()`, `routing.enableProxy` ile kontrol edilen `intlayerProxy()`'yi içerir. Ayarlanmadığında (varsayılan) auto modda çalışır: dev ve preview sunucularında routing'i URL belirler, production'da ise `true` gibi davranır. Kapatmak için `false` yapın. Proxy'yi ayrıca kaydetmek isteğe bağlıdır; geriye dönük uyumluluk ve plugin sırası içindir. Aşağıdaki örnek yalnızca `/api` rotalarını atlamak için ona seçenek geçirir. [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md) bakın.
 
 - [v9 sürüm notları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md)
 
-```typescript {3,7} fileName="vite.config.ts"
+```typescript {3,9} fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { intlayer } from "vite-intlayer";
@@ -839,7 +911,7 @@ bun x intlayer extract
  <Tabs>
  <Tab value='intlayer >= 9'>
 
-> Since v9, the `intlayerCompiler` is included in the `intlayer` plugin. So you don't need to add it manually.
+> v9 sürümünden itibaren `intlayerCompiler`, `intlayer` eklentisine dahil edilmiştir. Bu nedenle manuel olarak eklemenize gerek yoktur.
 
  </Tab>
  <Tab value='intlayer < 9'>
@@ -893,7 +965,7 @@ Intlayer, `generateSitemap` ve `getMultilingualUrls` ile tarayıcılar için ço
 
 Intlayer sitemap oluşturucusu yerel ayarlarınıza uyar ve tarayıcılar için metadata ekler.
 
-> Üretilen sitemap `xhtml:link` (hreflang) ad alanını destekler. Düz URL listesi yerine, her sayfanın tüm dil sürümleri çift yönlü bağlanır (ör. `/about`, `/fr/about` veya `/about?lang=fr` - yönlendirme moduna bağlı).
+> Üretilen sitemap `xhtml:link` (hreflang) ad alanını destekler. Düz URL listesi yerine, her sayfanın tüm dil sürümleri çift yönlü bağlanır (ör. `/about`, `/fr/about` veya `/about?locale=fr` - yönlendirme moduna bağlı). Bu, arama motorlarının yerelleştirilmiş URL'leri ilişkilendirmesine yardımcı olur.
 
 #### Robots.txt
 
@@ -920,7 +992,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -934,7 +1006,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -965,6 +1037,19 @@ pnpm veya yarn kullanıyorsanız komutları uyarlayın. CI’dan da çağrılabi
 
 TypeScript yapılandırmanızın otomatik olarak oluşturulan türleri içerdiğinden emin olun.
 
+<Columns>
+  <Column>
+
+![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+
+  </Column>
+  <Column>
+
+![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
+
 ```json5 fileName="tsconfig.json"
 {
   "compilerOptions": {
@@ -987,7 +1072,7 @@ Bunu yapmak için, `.gitignore` dosyanıza aşağıdaki talimatları ekleyebilir
 .intlayer
 ```
 
-### VS Code Extension
+### VS Code Uzantısı
 
 Intlayer ile geliştirme deneyiminizi iyileştirmek için resmi **Intlayer VS Code Extension**'ı yükleyebilirsiniz.
 
@@ -1004,12 +1089,16 @@ Uzantının nasıl kullanılacağı hakkında daha fazla ayrıntı için [Intlay
 
 - [Intlayer VS Code Uzantısı belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
 
+![Home.tsx içindeki useIntlayer üzerinde F12, home.content.ts içerik dosyasını açar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Daha Fazla İlerle
 
 Daha fazla ilerlemek için [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) veya içeriğinizi [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) kullanarak dışa aktarmayı uygulayabilirsiniz.
 
 - [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
+
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Sıkça Sorulan Sorular
 
@@ -1026,10 +1115,11 @@ Evet. `solid-intlayer`, aynı paketten ve aynı API ile (`IntlayerProvider`, `us
 
 Vite'ın i18n konusunda özel bir tercihi yoktur, bu nedenle seçenekler Solid ekosistemindekilerdir:
 
-- **`@solid-primitives/i18n`**: Solid için temel i18n primitifleri.
-- **`Intlayer`**: Solid'in ince taneli (fine-grained) reaktivitesine tam entegre, derleme zamanında derlenen, AI çeviri, görsel düzenleyici ve Intlayer Studio sunan modern çözüm.
+- **`@solid-primitives/i18n`**: topluluğun primitive'i, kendiniz oluşturup yüklediğiniz düz bir sözlük.
+- Solid wrapper'lı **`i18next`**: olgun kataloglar, ancak kendi reaktivite mekanizması yok.
+- **`Intlayer`**: en gelişmiş çözüm. İçerik codebase'in herhangi bir yerinde tanımlanır ([her component'in yanında veya merkezi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)) ve Vite plugin'i tarafından build sırasında derlenir; tam tipli, AI çeviri, görsel editör ve Intlayer Studio ile.
 
-Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
+Vite'a özgü kazanç, çevirilerin çalışma zamanında JSON olarak çekilmek yerine derleme sırasında çözümlenip tree shake edilmesidir; böylece sayfa yalnızca render ettiği girdileri gönderir. Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md) ve [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
 
 - [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md)
 - [i18n kütüphaneleri benchmark'ı: bundle ve performans](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md)
@@ -1037,7 +1127,7 @@ Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 </Question>
 <Question title="i18n Solid paket boyutuma ne kadar ekler?">
 
-Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayfa render etmediği bir kataloğu asla indirmez. Derleme zamanı derleyicisi `useIntlayer` çağrılarını bileşenin kullandığı kesin sözlük girişleriyle değiştirir ve [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını yerel başına böler. Intlayer paket boyutunu %50'ye kadar azaltır. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
+Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayfa render etmediği bir kataloğu asla indirmez. Derleme zamanı derleyicisi `useIntlayer` çağrılarını bileşenin kullandığı kesin sözlük girişleriyle değiştirir ve [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını yerel başına böler. [Solid benchmark'ının](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/solid.md) statik kurulumlarında sayfa bundle'ı ortalama Intlayer ile ~35,4 KB, Tolgee ile ~91,8 KB'dir. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/solid.md).
 
 - [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
@@ -1046,7 +1136,7 @@ Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayf
 </Question>
 <Question title="@solid-primitives/i18n veya i18next'ten bileşenlerimi yeniden yazmadan geçiş yapabilir miyim?">
 
-Büyük ölçüde evet. [i18next geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md) izleyin.
+Büyük ölçüde. İçeriği taşımak için [i18next geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md) izleyin. Kademeli olarak da geçebilirsiniz: [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) mevcut JSON kataloglarınızı doğruluk kaynağı olarak tutar ve onlardan Intlayer sözlükleri üretir; böylece bileşenleri tek tek taşırken iki katman senkron kalır.
 
 - [i18next geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md)
 - [Sync JSON eklentisi: i18n JSON dosyalarınızı koruyun](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
@@ -1063,7 +1153,7 @@ Evet. [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="İçeriğimi anahtar anahtar taşımak zorunda mıyım?">
 
-Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer bileşenlerinizi okur, kullanıcıya dönük dizeleri çıkarır ve her birinin yanına bir `.content` dosyası yazar, böylece dizeleri tek tek kopyalamak yerine bir diff incelersiniz.
+Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer bileşenlerinizi okur, kullanıcıya dönük dizeleri çıkarır ve her birinin yanına bir `.content` dosyası yazar, böylece dizeleri tek tek kopyalamak yerine bir diff incelersiniz. Bu kılavuzun 12. adımı bunu anlatır.
 
 Tam otomatik bir süreç için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar: her değişiklikte kaynak kodunu tarar, sözlükleri üretir ve HMR ile senkronize tutar.
 
@@ -1079,15 +1169,15 @@ Derleyiciyi açmadan önce bilmeye değer iki sınır vardır. Statik analiz ile
 Beş araç, hepsi isteğe bağlı:
 
 - **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bileşenden içerik çıkarın ve komut paletinden build, fill, test, push ve pull komutlarını çalıştırın.
-- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen tüm editörlerde tanıma gitme, tüm referansları bulma, çevrilmiş değerlerin fareyle üzerine gelindiğinde önizlemesi ve otomatik tamamlama. `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözer.
-- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar.
-- **[Ajan becerileri (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklanmış beceriler.
-- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` kuralı doğrudan kodlanmış metinleri işaretler.
+- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen tüm editörlerde tanıma gitme, tüm referansları bulma, çevrilmiş değerlerin fareyle üzerine gelindiğinde önizlemesi ve otomatik tamamlama. `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözer. Ayrıca tüm referansları bulma ve bir key hiçbir yerde tanımlanmamışsa uyarı da sunar; bu, geçiş sırasında işe yarar.
+- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar. Böylece asistan tahmin yürütmek yerine güncel dokümana göre yanıt verir ve `intlayer fill` gibi komutları kendisi çalıştırabilir.
+- **[Ajan becerileri (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklanmış beceriler. Ayrıca her framework için bir skill vardır; bunlar agent'a routing kurulumunuzu ve içerik node tiplerini öğretir.
+- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` kuralı doğrudan kodlanmış metinleri işaretler. Diğer kurallar statik sözlük key'lerini ve kullanılmayan içeriği denetler.
 
 </Question>
 <Question title="Solid bileşeninde çevrilmiş içeriği nasıl kullanırım?">
 
-Bileşeninizde `useIntlayer` çağırın ve değerlere doğrudan erişin. İçerik bir Solid sinyali (signal) ile desteklenir, bu nedenle yereli değiştirmek bileşeni yeniden render etmeden yalnızca onu okuyan DOM düğümlerini günceller.
+Component'inizde `useIntlayer` çağırın ve değerlere doğrudan erişin. İçerik bir Solid sinyaline dayanır; locale değiştiğinde component yeniden render edilmeden yalnızca onu okuyan DOM parçaları güncellenir. Kullanım 6. adımda gösterilir.
 
 </Question>
 <Question title="Intlayer, Vite geliştirme sunucusu ve HMR ile çalışır mı?">
@@ -1097,7 +1187,7 @@ Evet. Vite eklentisi `.content.ts` dosyalarınızı izler ve kaydettiğinizde s�
 </Question>
 <Question title="Yerelleştirilmiş yönlendirmeyi nasıl kurarım?">
 
-Bu kılavuzdaki adımlar yerelleştirilmiş rotaları ve dil değiştiğinde URL'nin yeniden yazılmasını kapsar. `routing.mode` ayarı URL şemasını belirler: `"prefix-no-default"` (varsayılan: `/about` ve `/tr/about`), `"prefix-all"`, `"no-prefix"` veya `"search-params"`. Bkz. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
+8. ve 9. adımlar yerelleştirilmiş route'ları ve locale değiştiğinde URL'nin yeniden yazılmasını kapsar, 11. adım ise yerelleştirilmiş bir link component'i ekler. `routing.mode` URL şemasını belirler: `"prefix-no-default"` (varsayılan, `/about` ve `/fr/about`), `"prefix-all"`, `"no-prefix"` (cookie, header veya domain'den belirlenir) ya da `"search-params"` (`/about?locale=fr`). Bkz. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
 
 - [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
@@ -1109,7 +1199,7 @@ Bu kılavuzdaki adımlar yerelleştirilmiş rotaları ve dil değiştiğinde URL
 </Question>
 <Question title="İstemci tarafında render edilen Vite uygulamasında SEO meta verilerini nasıl yönetirim?">
 
-Aktif yerelden `html` öğesinde `lang` ve `dir` ayarlayın ve `getMultilingualUrls` ile her bildirilen yerel için `hreflang` alternatifleri yayınlayın. Güvenilir şekilde taranması gereken sayfalar için önceden render edilmiş veya SSR kurulumunu tercih edin.
+Aktif locale'e göre `html` öğesinde `lang` ve `dir` ayarlayın ve `getMultilingualUrls` ile tanımlı her locale için, `x-default` dahil, `hreflang` alternatifleri yayınlayın. Güvenilir biçimde taranması gereken sayfalar için önceden render edilmiş veya sunucuda render edilen bir kurulumu tercih edin.
 
 </Question>
 <Question title="Uygulamayı AI ile otomatik olarak nasıl çevirebilirim?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Astro + Solid (1 & 2) i18n - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Astro עם islands של Solid: רכיבים מתורגמים, נתיבים מותאמי שפה ו-hreflang, עם תוכן בעל טיפוסיות לכל רכיב."
@@ -90,12 +90,12 @@ Intlayer מותאם לעבוד בצורה מושלמת עם Astro ומציע **�
 </Accordion>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON מסיביים לתוך הדפים שלכם, טענו רק את התוכן הנדרש. Intlayer מסייע **להקטין את גודל החבילה ודפי האתר בעד 50%**.
+הדפים טוענים רק את התוכן שהם משתמשים בו, לא קבצי JSON שלמים. Intlayer עוזר **להקטין את גודל ה-bundle והדפים בעד 50%**.
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-תיחום (scoping) התוכן באפליקציה **מקל על התחזוקה** באפליקציות בקנה מידה גדול. ניתן לשכפל או למחוק תיקיית תכונה (feature) בודדת ללא הנטל של בדיקת כל בסיס הקוד של התוכן. בנוסף, Intlayer מספק **טיפוסיות מלאה (fully typed)** כדי להבטיח את דיוק התוכן שלכם.
+תוכן שמשויך לקומפוננטה שלו **קל יותר לתחזוקה**: אפשר לשכפל או למחוק תיקיית פיצ'ר בלי לעבור על כל ה-codebase של התוכן. הוא גם **מוקלד (typed) במלואו**. זה חשוב בעיקר ביישומים גדולים.
 
 </Accordion>
 <Accordion header="סוכני AI">
@@ -232,7 +232,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
   חבילת הליבה של Solid.
 
 - **solid-intlayer**
-  החבילה המשלבת את Intlayer עם אפליקציות Solid. היא מספקת את `IntlayerProvider` ואת הפרימיטיבים `useIntlayer` ו-`useLocale` עבור בינאום ב-Solid.
+  Intlayer ליישומי Solid: מספק את `IntlayerProvider` ואת ה-primitives `useIntlayer` / `useLocale`.
 
 > `solid-intlayer` תומך גם ב-Solid 1.9 וגם ב-Solid 2 עם אותה חבילה ואותו API. הוא מזהה את גרסת `solid-js` המותקנת בזמן ריצה, והתוסף של Solid ל-Vite מקמפל את הקומפוננטות שלו עם ה-runtime של Solid באפליקציה שלכם (דרך תנאי הייצוא `solid`). אין צורך בשום הגדרה.
 
@@ -244,7 +244,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
 
 ### ארכיטקטורה
 
-בארכיטקטורה זו, אינטגרציית `intlayer()` הרשומה ב-`astro.config.ts` בונה את המילונים שלכם ומוסיפה middleware שמפענח את ה-locale של כל בקשה וחושף אותו ב-`Astro.locals.intlayer`. הדפים ממוקמים תחת מקטע rest של `src/pages/[...locale]/`, כך ששפת ברירת המחדל מוגשת ללא קידומת וכל שפה אחרת מקבלת כתובת URL ייעודית משלה. קובצי `.astro` קוראים את התוכן באמצעות ההוקים `useIntlayer` / `useLocale` של `astro-intlayer` עבור רינדור השרת, ו-Solid island (`src/components/solid/SolidIsland.tsx`) מקבל את ה-locale שזוהה בשרת כ-prop ומעביר אותו ל-`solid-intlayer` עבור החלק האינטראקטיבי. הצהרות התוכן ממוקמות לצד הרכיבים שלכם ב-`src/`.
+האינטגרציה `intlayer()`, הרשומה ב-`astro.config.ts`, בונה את המילונים ומוסיפה middleware ששם את ה-locale של כל בקשה ב-`Astro.locals.intlayer`. הדפים נמצאים תחת מקטע rest מסוג `src/pages/[...locale]/`: ל-locale ברירת המחדל אין קידומת, ולכל locale אחר יש URL משלו. קובצי `.astro` קוראים תוכן עם `useIntlayer` / `useLocale`, והצהרות התוכן נמצאות ליד הקומפוננטות ב-`src/`. אי ה-Solid (`src/components/solid/SolidIsland.tsx`) מקבל כ-prop את השפה שזוהתה בשרת ומעביר אותה ל-`solid-intlayer` עבור החלק האינטראקטיבי.
 
 ```bash
 .
@@ -253,7 +253,10 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
 │   ├── components
 │   │   └── solid
 │   │       ├── LocaleSwitcher.tsx    # בורר שפות המרונדר בתוך ה-island
-│   │       └── SolidIsland.tsx       # Solid island העוטף את העץ ב-IntlayerProvider
+│   │       ├── SolidIsland.tsx       # Solid island העוטף את העץ ב-IntlayerProvider
+│   │       └── LocalizedLink.tsx
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # דף מותאם שפה הטוען את ה-island
@@ -305,11 +308,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), solid()],
 });
 ```
 
-> תוסף האינטגרציה `intlayer()` ל-Astro משמש לשילוב Intlayer עם Astro. הוא מבטיח את בניית קובצי הצהרת התוכן ומנטר אותם במצב פיתוח (development). הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Astro. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים.
+> תוסף האינטגרציה `intlayer()` ל-Astro משמש לשילוב Intlayer עם Astro. הוא מבטיח את בניית קובצי הצהרת התוכן ומנטר אותם במצב פיתוח (development). הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Astro. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים. `site` מגדיר את `Astro.site`, שנדרש לקישורי ה-canonical וה-hreflang שבהמשך.
 
 > אינטגרציית `solid()` מאפשרת שימוש ב-component islands של Solid באמצעות `client:only="solid-js"`.
 
@@ -320,7 +324,6 @@ export default defineConfig({
 
 ```tsx fileName="src/app.content.tsx"
 import { t, type Dictionary } from "intlayer";
-import type { ReactNode } from "react";
 
 const appContent = {
   key: "app",
@@ -422,7 +425,7 @@ const { title } = useIntlayer("app");
 </html>
 ```
 
-> אם ברצונכם להשתמש בתוכן שלכם במאפיין מסוג `string`, כגון `alt`, `title`, `href`, `aria-label`, וכו', תוכלו להשתמש בערך הפונקציה, לדוגמה:
+> כדי להשתמש בתוכן בתוך מאפיין מסוג `string` (`alt`, `title`, `href`, `aria-label` וכו'), השתמשו ב-value של ה-node:
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -433,11 +436,11 @@ const { title } = useIntlayer("app");
 > `Astro.locals.intlayer` חושף גם את `locale`, `defaultLocale` ו-`availableLocales` ל-middleware ולנקודות הקצה שלכם. העבירו locale או בורר כארגומנט שני (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) כדי לדרוס את ה-locale של הבקשה עבור קריאה ספציפית.
 
 > **הערה על הגדרת ניתוב:**
-> מבנה הספריות שבו תשתמשו תלוי בהגדרת `middleware.routing` בקובץ `intlayer.config.ts` שלכם:
+> מבנה הספריות שבו תשתמשו תלוי בהגדרת `routing.mode` בקובץ `intlayer.config.ts` שלכם:
 >
 > - **`prefix-no-default` (ברירת מחדל):** שומר את שפת ברירת המחדל בנתיב השורש (ללא קידומת) ומוסיף קידומת לאחרות. השתמשו ב-`[...locale]` כדי לתפוס את כל המקרים.
 > - **`prefix-all`:** לכל כתובות ה-URL מתווספת קידומת שפה. ניתן להשתמש ב-`[locale]` רגיל אם אינכם צריכים לטפל בשורש בנפרד.
-> - **`search-param` או `no-prefix`:** אין צורך בתיקיית locale. ה-locale מנוהל באמצעות פרמטרי חיפוש (search parameters) או עוגיות.
+> - **`search-params` או `no-prefix`:** אין צורך בתיקיית locale. ה-locale מנוהל באמצעות פרמטרי חיפוש (search parameters) או עוגיות.
 
 </Step>
 <Step number={7} title="יצירת רכיב ה-Solid Island">
@@ -539,6 +542,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), solid()],
 });
 ```
@@ -596,7 +600,7 @@ export function LocaleSwitcher() {
 > ב-Solid, `locale` הוא accessor של סיגנל תגובתי, קראו לו תמיד כ-`locale()` בעת קריאת הערך הנוכחי שלו.
 
 > **הערה על שמירת העדפה (Persistence):**
-> שימוש ב-`onLocaleChange` לביצוע הפניה מחדש באמצעות `window.location.href` מבטיח מעבר ל-URL של השפה החדשה, ומאפשר ל-middleware של Intlayer לקבוע את עוגיית ה-locale ולזכור את העדפת המשתמש בביקורים עתידיים.
+> `setLocale` שומר את ההעדפה ב-cookie, ואז `onLocaleChange` טוען את ה-URL המקומי דרך `window.location.href`, כך שהבחירה נזכרת בביקורים הבאים.
 
 > רכיב ה-`LocaleSwitcher` חייב להיות מרונדר בתוך `IntlayerProvider`, השתמשו בו בתוך רכיב ה-island שלכם (כפי שמוצג בשלב 7).
 
@@ -609,7 +613,7 @@ Intlayer מספק כלי עזר ליצירת מפות אתר וקובצי robots
 
 Intlayer מגיע עם מחולל מפת אתר מובנה שיעזור לכם ליצור בקלות מפת אתר עבור האפליקציה שלכם. הוא מטפל בנתיבים מותאמים לשפות ומוסיף את המטא-דאטה הנדרש למנועי חיפוש.
 
-> מפת האתר שנוצרת על ידי Intlayer תומכת במרחב השמות `xhtml:link` (הרחבות XML עבור Hreflang). בניגוד למחוללי מפות אתר רגילים שרק מפרטים כתובות URL גולמיות, Intlayer יוצר אוטומטית את הקישורים הדו-כיווניים הנדרשים בין כל גרסאות השפה של דף (לדוגמה, `/about`, `/about?lang=fr`, ו-`/about?lang=es`). הדבר מבטיח שמנועי חיפוש יאנדקסו ויגישו בצורה נכונה את גרסת השפה המתאימה לקהל היעד הנכון.
+> מפת האתר שנוצרת על ידי Intlayer תומכת במרחב השמות `xhtml:link` (הרחבות XML עבור Hreflang). בניגוד למחוללי מפות אתר רגילים שרק מפרטים כתובות URL גולמיות, Intlayer יוצר אוטומטית את הקישורים הדו-כיווניים הנדרשים בין כל גרסאות השפה של דף (לדוגמה, `/about`, `/fr/about`, ו-`/es/about`). הדבר מבטיח שמנועי חיפוש יאנדקסו ויגישו בצורה נכונה את גרסת השפה המתאימה לקהל היעד הנכון.
 
 צרו את `src/pages/sitemap.xml.ts` כדי ליצור מפת אתר הכוללת את כל הנתיבים מותאמי השפה שלכם.
 
@@ -622,7 +626,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -808,6 +812,8 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 
 להמשך, תוכלו להטמיע את [העורך החזותי (visual editor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלכם לניהול חיצוני באמצעות [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
@@ -836,7 +842,7 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="בכמה מגדיל ה-i18n את גודל החבילה (bundle size) של Astro שלי?">
 
-הרבה פחות מהגדרה מבוססת מרחבי שמות (namespaces), מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. דפי Astro מרונדרים בזמן הבנייה, ולכן הם שולחים HTML מתורגם וללא מילון כלל; רק ה-islands מקבלים מילון. המהדר בזמן הבנייה מפענח את קריאות התוכן לערכים המדויקים שבהם הרכיב משתמש, ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות הנפוצות, Intlayer מקטין את גודל החבילה והדפים בעד 50%. ראו [אופטימיזציית חבילה (bundle optimization)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [מבחן הביצועים (benchmark)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
+הרבה פחות מאשר בהגדרה מבוססת namespaces, כי דף אף פעם לא מוריד קטלוג שהוא לא מציג. דפי Astro שנוצרים בזמן ה-build שולחים HTML מתורגם בלי שום מילון, ורק איים מקבלים מילון. הקומפיילר ממפה כל קריאה לתוכן לרשומות שהקומפוננטה משתמשת בהן, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי locale. לעומת החלופות הרגילות, Intlayer מקטין את גודל ה-bundle והדפים בעד 50%. ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [ה-benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
@@ -845,7 +851,7 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="האם ניתן להגר מ-`@solid-primitives/i18n` או `i18next` מבלי לשכתב את הרכיבים שלי?">
 
-במידה רבה, כן. פעלו לפי [מדריך ההגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md) כדי להעביר את התוכן. ניתן גם להגר באופן הדרגתי: [תוסף סנכרון JSON (sync JSON plugin)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) שומר על קטלוגי ה-JSON הקיימים שלכם כמקור האמת ומייצר מהם מילוני Intlayer, כך ששתי השכבות נשארות מסונכרנות בזמן שאתם מעבירים רכיבים בזה אחר זה.
+במידה רבה. העבירו את התוכן בעזרת [מדריך ההגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md). להגירה הדרגתית, [תוסף סנכרון ה-JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) משאיר את קטלוגי ה-JSON שלכם כמקור האמת ומייצר מהם מילונים בזמן שאתם מעבירים קומפוננטות אחת אחת. שתי השכבות נשארות מסונכרנות לאורך ההגירה.
 
 - [מדריך הגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md)
 - [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
@@ -862,13 +868,13 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הריצו את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלכם, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל רכיב, כך שתבדקו diff במקום להעתיק מחרוזות לקטלוג באופן ידני. שלב 10 במדריך זה מפרט את התהליך.
+לא. `npx intlayer extract` שולף את הסטרינגים שמוצגים למשתמש מהקומפוננטות אל קובץ `.content` ליד כל אחת, ואתם עוברים על diff. ראו את שלב 10 במדריך זה. אינכם מעתיקים מחרוזות לקטלוג אחת אחת.
 
 עבור צינור עבודה (pipeline) אוטומטי לחלוטין, [המהדר של Intlayer (Intlayer Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותה פעולה בזמן הבנייה: הוא סורק את קוד המקור של ה-JSX, TSX, Vue ו-Svelte שלכם בכל שינוי, מייצר את המילונים ושומר אותם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין שום מפתחות לתחזק ידנית.
 
 - [המהדר של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 
-ישנן שתי מגבלות שכדאי להכיר לפני הפעלת המהדר. הוא פועל באמצעות ניתוח סטטי (static analysis), ולכן מחרוזות שקיימות רק בזמן ריצה, כמו קודי שגיאה מ-API או שדות CMS, אינן נגישות עבורו. בנוסף, עליו להבדיל בין טקסט המוצג למשתמש לבין לוגיקת אפליקציה כגון `className="active"` או קוד סטטוס, מה שדורש מספר ביאורים (annotations) בבסיס קוד גדול. [פקודת החילוץ (extract command)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) נמנעת משתיהן בכך שהיא משאירה אתכם בתהליך הבקרה.
+לקומפיילר יש שתי מגבלות. הוא משתמש בניתוח סטטי, ולכן סטרינגים שקיימים רק בזמן ריצה (קודי שגיאה של API, שדות CMS) מחוץ להישג ידו. בנוסף, עליו להבדיל בין טקסט למשתמש לבין לוגיקה כמו `className="active"` או קוד סטטוס, מה שדורש כמה הערות (annotations) ב-codebase גדול. [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) עוקפת את שתיהן כי אתם נשארים בשליטה.
 
 - [פקודת חילוץ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
@@ -891,12 +897,12 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="כיצד ה-island יודע איזה locale הדף מרנדר?">
 
-דף ה-Astro מעביר אותו מטה כ-prop וה-provider של Intlayer ב-island קולט אותו, כך שה-island עובר הידרציה (hydration) באותה שפה שרונדרה בשרת. זה מונע את ההבזק (flash) של שפת ברירת המחדל המתרחש כאשר island מזהה את ה-locale בעצמו בדפדפן.
+דף ה-Astro מעביר אותה כ-prop, ו-`IntlayerProvider` קולט אותה באי, כך שהאי מוצג באותה שפה כמו הדף. אי שמזהה את השפה בעצמו בדפדפן עלול להבהב קודם בשפת ברירת המחדל.
 
 </Question>
 <Question title="האם התוכן המתורגם נשלח כ-HTML סטטי?">
 
-כן עבור חלקי ה-Astro, המרונדרים בזמן הבנייה, כך שדפים מותאמים לשפה הם HTML סטטי רגיל שסורקי רשת קוראים ללא הרצת JavaScript. רק ה-islands מקבלים מילון, ורק עבור השפה שהם מרנדרים.
+כן לגבי חלקי ה-Astro: הם מרונדרים בזמן ה-build, ולכן סורקים קוראים את הדפים המקומיים כ-HTML סטטי ללא הרצת JavaScript. רק האיים מקבלים מילון, ורק עבור השפה שהם מציגים.
 
 </Question>
 <Question title="כיצד להגדיר ניתוב מותאם שפה ובורר שפות?">
@@ -908,7 +914,7 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="כיצד ליצור מפת אתר מותאמת שפה ותגיות hreflang?">
 
-שלב 9 מכסה את `sitemap.xml` ואת `robots.txt`. הפונקציה `getMultilingualUrls` בונה את החלופות (alternates) עבור כל שפה מוצהרת, כולל `x-default`, שבו משתמשים מנועי חיפוש כדי להגיש את גרסת השפה הנכונה.
+שלב 9 מכסה את `sitemap.xml` ואת `robots.txt`. `getMultilingualUrls` בונה את ה-URL החלופי לכל locale מוצהר. הוסיפו `x-default` בעזרת `getLocalizedUrl` ו-`defaultLocale`, כמו בשלב 6. מנועי חיפוש משתמשים בקישורים האלה, כולל `x-default`, כדי להגיש את גרסת השפה הנכונה של עמוד.
 
 </Question>
 <Question title="כיצד לתרגם את האתר באופן אוטומטי באמצעות AI?">

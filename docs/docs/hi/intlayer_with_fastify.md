@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Fastify i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Fastify में Intlayer सेट करें: प्लगइन से हर रिक्वेस्ट पर लोकेल पहचानें, API रिस्पॉन्स और त्रुटि संदेशों का अनुवाद करें, पूरी तरह टाइप्ड।"
@@ -31,19 +31,19 @@ author: aymericzip
 
 # Intlayer का उपयोग करके अपने Fastify बैकएंड वेबसाइट का अनुवाद करें
 
-`fastify-intlayer` Fastify अनुप्रयोगों के लिए एक शक्तिशाली अंतर्राष्ट्रीयकरण (i18n) प्लगइन है, जिसे क्लाइंट की प्राथमिकताओं के आधार पर स्थानीयकृत प्रतिक्रियाएं प्रदान करके आपकी बैकएंड सेवाओं को विश्व स्तर पर सुलभ बनाने के लिए डिज़ाइन किया गया है।
+`fastify-intlayer`, Fastify के लिए एक अंतर्राष्ट्रीयकरण (i18n) plugin है। यह क्लाइंट की प्राथमिकताओं के अनुसार आपके backend के responses को localize करता है।
 
 > GitHub पर [पैकेज कार्यान्वयन देखें](https://github.com/aymericzip/intlayer/tree/main/packages/fastify-intlayer)।
 
 ## व्यावहारिक उपयोग के मामले
 
-- **उपयोगकर्ता की भाषा में बैकएंड त्रुटियां प्रदर्शित करना**: जब कोई त्रुटि होती है, तो उपयोगकर्ता की मातृभाषा में संदेश प्रदर्शित करने से समझ में सुधार होता है और हताशा कम होती है। यह विशेष रूप से गतिशील त्रुटि संदेशों के लिए उपयोगी है जो टोस्ट या मोडल जैसे फ्रंट-एंड घटकों में दिखाए जा सकते हैं।
-- **बहुभाषी सामग्री प्राप्त करना**: डेटाबेस से सामग्री प्राप्त करने वाले अनुप्रयोगों के लिए, अंतर्राष्ट्रीयकरण यह सुनिश्चित करता है कि आप इस सामग्री को कई भाषाओं में परोस सकें। यह ई-कॉमर्स साइटों या सामग्री प्रबंधन प्रणालियों जैसे प्लेटफार्मों के लिए महत्वपूर्ण है जिन्हें उपयोगकर्ता द्वारा पसंदीदा भाषा में उत्पाद विवरण, लेख और अन्य सामग्री प्रदर्शित करने की आवश्यकता होती है।
-- **बहुभाषी ईमेल भेजना**: चाहे वह ट्रांजेक्शनल ईमेल हों, मार्केटिंग अभियान हों या सूचनाएं, प्राप्तकर्ता की भाषा में ईमेल भेजना जुड़ाव और प्रभावशीलता को काफी बढ़ा सकता है।
-- **बहुभाषी पुश सूचनाएं**: मोबाइल अनुप्रयोगों के लिए, उपयोगकर्ता की पसंदीदा भाषा में पुश सूचनाएं भेजना बातचीत और प्रतिधारण में सुधार कर सकता है। यह व्यक्तिगत स्पर्श सूचनाओं को अधिक प्रासंगिक और कार्रवाई योग्य महसूस करा सकता है।
-- **अन्य संचार**: बैकएंड से संचार का कोई भी रूप, जैसे एसएमएस संदेश, सिस्टम अलर्ट या यूजर इंटरफेस अपडेट, उपयोगकर्ता की भाषा में होने से लाभान्वित होता है, स्पष्टता सुनिश्चित करता है और समग्र उपयोगकर्ता अनुभव को बढ़ाता है।
+- **उपयोगकर्ता की भाषा में बैकएंड त्रुटियां प्रदर्शित करना**: उपयोगकर्ता की मातृभाषा में त्रुटि संदेश समझने में आसान और कम निराशाजनक होते हैं, खासकर front-end के toasts या modals में दिखने वाले डायनामिक संदेश।
+- **बहुभाषी सामग्री प्राप्त करना**: डेटाबेस की सामग्री कई भाषाओं में दें, जैसे ई-कॉमर्स साइट या CMS के उत्पाद विवरण और लेख।
+- **बहुभाषी ईमेल भेजना**: प्राप्तकर्ता की भाषा में लेन-देन ईमेल, मार्केटिंग अभियान और सूचनाएं engagement और प्रभावशीलता बढ़ाती हैं।
+- **बहुभाषी पुश सूचनाएं**: मोबाइल पर उपयोगकर्ता की पसंदीदा भाषा में push सूचनाएं अधिक प्रासंगिक लगती हैं और कार्रवाई के लिए प्रेरित करती हैं, जिससे interaction और retention बेहतर होता है।
+- **अन्य संचार**: SMS, सिस्टम अलर्ट और UI अपडेट उपयोगकर्ता की भाषा में अधिक स्पष्ट होते हैं।
 
-बैकएंड को अंतर्राष्ट्रीय बनाकर, आपका अनुप्रयोग न केवल सांस्कृतिक मतभेदों का सम्मान करता है बल्कि वैश्विक बाजार की जरूरतों के साथ बेहतर रूप से मेल खाता है, जिससे यह आपकी सेवाओं को दुनिया भर में विस्तारित करने के लिए एक महत्वपूर्ण कदम बन जाता् है।
+Backend का अंतर्राष्ट्रीयकरण सांस्कृतिक भिन्नताओं का सम्मान करता है और आपकी सेवाओं को वैश्विक बाज़ारों तक बढ़ाने में मदद करता है।
 
 ## शुरुआत करना
 
@@ -89,7 +89,7 @@ bunx intlayer init --interactive
 
 > AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
 
-जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है।
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 
@@ -117,7 +117,7 @@ bun add intlayer fastify-intlayer
 
 ### सेटअप
 
-अपने प्रोजेक्ट रूट में `intlayer.config.ts` बनाकर अंतर्राष्ट्रीयकरण सेटिंग्स कॉन्फ़िगर करें:
+अपने प्रोजेक्ट रूट में `intlayer.config.ts` बनाएं:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -139,7 +139,7 @@ export default config;
 
 ### अपनी सामग्री घोषित करें
 
-अनुवादों को संग्रहीत करने के लिए अपनी सामग्री घोषणाएं बनाएं और प्रबंधित करें:
+अनुवाद रखने के लिए अपनी सामग्री घोषित करें:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -177,8 +177,6 @@ export default indexContent;
 ```
 
 > आपके content declarations आपके एप्लिकेशन में कहीं भी परिभाषित हो सकते हैं: प्रोजेक्ट की सभी `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` फ़ाइलें पढ़ी जाती हैं। उन्हें कहाँ खोजा जाए यह सीमित करने के लिए, [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) का उपयोग करें।
-
-> अधिक विवरण के लिए, [सामग्री घोषणा दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md) देखें।
 
 - [सामग्री घोषणा दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
@@ -241,7 +239,7 @@ start();
 - Next.js अनुप्रयोगों के लिए [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/next-intlayer/exports.md)
 - Vite अनुप्रयोगों के लिए [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vite-intlayer/exports.md)
 
-यह ब्राउज़र और एपीआई अनुरोधों सहित विभिन्न वातावरणों में किसी भी अंतर्राष्ट्रीयकरण समाधान के साथ निर्बाध रूप से काम करता है। आप हेडर्स या कुकीज़ के माध्यम से लोकेल का पता लगाने के लिए मिडलवेयर को कस्टमाइज़ कर सकते हैं:
+यह किसी भी अंतर्राष्ट्रीयकरण समाधान के साथ भी काम करता है, browsers और API requests में। आप उन headers या cookies को कस्टमाइज़ कर सकते हैं जिनसे plugin लोकेल पहचानता है:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -259,17 +257,15 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-डिफ़ॉल्ट रूप से, `fastify-intlayer` क्लाइंट की पसंदीदा भाषा निर्धारित करने के लिए `Accept-Language` हेडर की व्याख्या करेगा।
-
-> कॉन्फ़िगरेशन और उन्नत विषयों पर अधिक जानकारी के लिए, हमारे [दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) पर जाएँ।
+डिफ़ॉल्ट रूप से `fastify-intlayer` पहले `INTLAYER_LOCALE` कुकी, फिर `x-intlayer-locale` हेडर पढ़ता है, और उसके बाद `Accept-Language` हेडर से लोकेल तय करता है।
 
 - [Intlayer कॉन्फ़िगरेशन (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 ### TypeScript कॉन्फ़िगर करें
 
-`fastify-intlayer` अंतर्राष्ट्रीयकरण प्रक्रिया को बढ़ाने के लिए TypeScript की मजबूत क्षमताओं का लाभ उठाता है। TypeScript की स्थिर टाइपिंग यह सुनिश्चित करती है कि हर अनुवाद कुंजी का ध्यान रखा गया है, जिससे लापता अनुवादों का जोखिम कम हो जाता है और रखरखाव में सुधार होता है।
+TypeScript की static typing सुनिश्चित करती है कि हर translation key का हिसाब रहे, जिससे छूटे हुए अनुवाद घटते हैं और रखरखाव आसान होता है।
 
-सुनिश्चित करें कि ऑटो-जेनरेटेड टाइप (डिफ़ॉल्ट रूप से ./types/intlayer.d.ts पर) आपकी tsconfig.json फ़ाइल में शामिल हैं।
+सुनिश्चित करें कि स्वतः बने types (डिफ़ॉल्ट रूप से `.intlayer/types/` में) आपके `tsconfig.json` में शामिल हैं:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -281,9 +277,11 @@ export default config;
 }
 ```
 
+![home.content.ts में TypeScript त्रुटि: en अनुवाद गायब है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### VS Code एक्सटेंशन
 
-Intlayer के साथ अपने विकास के अनुभव को बेहतर बनाने के लिए, आप आधिकारिक **Intlayer VS Code Extension** इंस्टॉल कर सकते हैं।
+आधिकारिक **Intlayer VS Code Extension** इंस्टॉल करें:
 
 - [VS Code Marketplace से इंस्टॉल करें](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -294,15 +292,11 @@ Intlayer के साथ अपने विकास के अनुभव �
 - अनुवादित सामग्री का **Inline previews**।
 - आसानी से अनुवाद बनाने और अपडेट करने के लिए **Quick actions**।
 
-एक्सटेंशन का उपयोग करने के तरीके के बारे में अधिक विवरण के लिए, [Intlayer VS Code Extension दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) देखें।
-
 - [Intlayer VS Code Extension दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
 
 ### Git कॉन्फ़िगरेशन
 
-Intlayer द्वारा उत्पन्न फ़ाइलों को अनदेखा करने की अनुशंसा की जाती है। यह आपको उन्हें अपने Git रिपॉजिटरी में प्रतिबद्ध करने से बचने की अनुमति देता है।
-
-ऐसा करने के लिए, आप अपनी `.gitignore` फ़ाइल में निम्नलिखित निर्देश जोड़ सकते हैं:
+Intlayer द्वारा बनाई गई फ़ाइलें Git में commit न करें। अपनी `.gitignore` फ़ाइल में यह जोड़ें:
 
 ```plaintext fileName=".gitignore"
 # Intlayer द्वारा उत्पन्न फ़ाइलों को अनदेखा करें
@@ -320,8 +314,6 @@ Intlayer द्वारा उत्पन्न फ़ाइलों को �
 - **`Intlayer`**: Fastify जीवनचक्र के लिए अनुकूलित `fastify-intlayer` प्लगइन, पूर्ण TypeScript प्रकार, AI अनुवाद और फ़्रंटएंड के साथ एकीकृत शब्दकोश।
 
 बैकएंड का अंतर्राष्ट्रीयकरण करने का मुख्य कारण यह है कि उपयोगकर्ता द्वारा पढ़े जाने वाले टेक्स्ट का एक बड़ा हिस्सा कभी भी फ्रंटएंड से होकर नहीं गुजरता: API त्रुटि संदेश, लेन-देन संबंधी ईमेल, पुश सूचनाएं, SMS और PDF निर्यात। इन्हें प्रति सत्र के बजाय प्रति अनुरोध हल की गई प्राप्तकर्ता की भाषा की आवश्यकता होती है।
-
-[Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
 
 - [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)
 
@@ -374,7 +366,7 @@ Intlayer द्वारा उत्पन्न फ़ाइलों को �
 </Question>
 <Question title="Intlayer को कैसे पता चलता है कि किस भाषा में उत्तर देना है?">
 
-डिफ़ॉल्ट रूप से `fastify-intlayer` आने वाले अनुरोध का `Accept-Language` हेडर पढ़ता है और सबसे निकटतम घोषित लोकेल चुनता है, और आवश्यकता होने पर आपके डिफ़ॉल्ट लोकेल पर लौट आता है। आप `routing.storage` के साथ स्रोत बदल सकते हैं, उदाहरण के लिए एक कस्टम हेडर या आपके फ्रंटएंड द्वारा सेट की गई कुकी, ताकि API उस भाषा में उत्तर दे जिसे उपयोगकर्ता ने वास्तव में चुना है, न कि वह जो उनका ब्राउज़र बताता है। [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
+`fastify-intlayer` पहले `INTLAYER_LOCALE` कुकी या `x-intlayer-locale` हेडर पढ़ता है, फिर `Accept-Language` को आपके घोषित लोकेल से मिलाता है, और आवश्यकता होने पर आपके डिफ़ॉल्ट लोकेल पर लौट आता है। `routing.storage` से कुकी और हेडर के नाम बदलें, ताकि API उस भाषा में उत्तर दे जिसे उपयोगकर्ता ने चुना है, न कि वह जो उनका ब्राउज़र बताता है। [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
 - [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
@@ -396,7 +388,7 @@ Intlayer द्वारा उत्पन्न फ़ाइलों को �
 </Question>
 <Question title="क्या यह Fastify प्लगइन लाइफ़साइकल और एनकैप्सुलेशन के साथ काम करता है?">
 
-हाँ। `fastify-intlayer` एक मानक Fastify प्लगइन के रूप में पंजीकृत होता है, इसलिए यह सामान्य एनकैप्सुलेशन नियमों का पालन करता है। इसे रूट स्तर पर, या उस स्कोप के अंदर जिसे इसकी आवश्यकता है, उन रूट्स से पहले पंजीकृत करें जो सामग्री पढ़ते हैं।
+हाँ। `fastify-intlayer` को `fastify-plugin` से wrap किया गया है, इसलिए यह encapsulation को छोड़ देता है: यह उस scope पर लागू होता है जहाँ आप इसे register करते हैं और उसके child scopes पर भी। इसे root पर, या जिस scope को इसकी ज़रूरत है उसके अंदर, सामग्री पढ़ने वाले routes से पहले register करें।
 
 </Question>
 <Question title="मैं बैकएंड सामग्री का AI के साथ स्वचालित रूप से अनुवाद कैसे करूँ?">
@@ -420,7 +412,7 @@ Intlayer द्वारा उत्पन्न फ़ाइलों को �
 </Question>
 <Question title="क्या मुझे सर्वर पर TypeScript ऑटो-कम्प्लीशन मिलता है?">
 
-हाँ। Intlayer आपके शब्दकोशों के types को `./types/intlayer.d.ts` में उत्पन्न करता है, इसलिए कोई मौजूद न होने वाली key रनटाइम पर खाली स्ट्रिंग के बजाय कंपाइल त्रुटि बन जाती है। जब किसी घोषित लोकेल में सामग्री गायब हो तो बिल्ड विफल करने के लिए CI में `npx intlayer test` चलाएं।
+हाँ। Intlayer आपके शब्दकोशों के types को `.intlayer/types/intlayer.d.ts` में उत्पन्न करता है, इसलिए कोई मौजूद न होने वाली key रनटाइम पर खाली स्ट्रिंग के बजाय कंपाइल त्रुटि बन जाती है। जब किसी घोषित लोकेल में सामग्री गायब हो तो बिल्ड विफल करने के लिए CI में `npx intlayer test` चलाएं।
 
 </Question>
 <Question title="क्या फ्रंटएंड और बैकएंड एक ही सामग्री साझा कर सकते हैं?">

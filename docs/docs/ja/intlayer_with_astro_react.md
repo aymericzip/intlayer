@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Astro + React i18n - あなたのアプリを翻訳する完全ガイド"
 description: "React アイランドを使う Astro に Intlayer を導入：翻訳済みコンポーネント、ローカライズされたルートと hreflang、コンポーネント単位の型付きコンテンツ。"
@@ -84,12 +84,12 @@ Intlayer は、**多言語ルーティング**、**サイトマップ**、およ
 </Accordion>
 <Accordion header="バンドルサイズ">
 
-巨大な JSON ファイルをページ全体に読み込む代わりに、必要なコンテンツのみをロードします。Intlayer は**バンドルサイズとページ容量を最大 50% 削減**します。
+ページは JSON ファイル全体ではなく、使用するコンテンツだけを読み込みます。Intlayer は**bundle とページのサイズを最大 50% 削減**するのに役立ちます。
 
 </Accordion>
 <Accordion header="保守性">
 
-アプリケーションのコンテンツのスコープを設定すると、大規模なアプリケーションの **メンテナンスが容易になります**。コンテンツコードベース全体を確認するという認知的負荷を負うことなく、単一の機能フォルダーを複製または削除できます。さらに、Intlayer は**完全な型安全性（TypeScript 型定義）**を提供し、コンテンツの正確性を保証します。
+コンポーネント単位でまとめたコンテンツは**保守しやすく**、コンテンツの codebase 全体を見直さずに機能フォルダを複製・削除できます。さらに**完全に型付け**されています。特に大規模なアプリケーションで効果があります。
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -197,7 +197,7 @@ bun add intlayer astro-intlayer react react-dom react-intlayer @astrojs/react
   ブラウザでReactコンポーネントをレンダリングするために必要なコアReactパッケージ。
 
 - **react-intlayer**
-  IntlayerをReactアプリケーションと統合するパッケージ。Reactにおける国際化のための `IntlayerProvider`、`useIntlayer` および `useLocale` フックを提供します。
+  React アプリケーション向けの Intlayer です。`IntlayerProvider` と `useIntlayer` / `useLocale` hooks を提供します。
 
 - **@astrojs/react**
   Reactコンポーネントアイランドの使用を可能にする公式のAstro統合。
@@ -207,7 +207,7 @@ bun add intlayer astro-intlayer react react-dom react-intlayer @astrojs/react
 
 ### アーキテクチャ
 
-このアーキテクチャでは、`astro.config.ts` に登録された `intlayer()` 統合が辞書をビルドし、各リクエストのロケールを解決して `Astro.locals.intlayer` に公開するミドルウェアを追加します。ページは `src/pages/[...locale]/` レストセグメントの下に配置されるため、デフォルトロケールはプレフィックスなしで提供され、他のすべてのロケールには専用の URL が割り当てられます。`.astro` ファイルはサーバーレンダリング用に `astro-intlayer` の `useIntlayer` / `useLocale` フックを使用してコンテンツを読み取り、React アイランド (`src/components/react/ReactIsland.tsx`) はサーバーで検出されたロケールを prop として受け取り、インタラクティブ部分のために `react-intlayer` に渡します。コンテンツ宣言は `src/` 内のコンポーネントと一緒に配置されます。
+`astro.config.ts` に登録した `intlayer()` インテグレーションは、辞書をビルドし、各リクエストの locale を `Astro.locals.intlayer` に設定するミドルウェアを追加します。ページは rest セグメント `src/pages/[...locale]/` の下に置きます。デフォルト locale はプレフィックスなし、その他の locale はそれぞれ独自の URL を持ちます。`.astro` ファイルは `useIntlayer` / `useLocale` でコンテンツを読み、コンテンツ宣言は `src/` 内のコンポーネントの隣に置きます。React アイランド（`src/components/react/ReactIsland.tsx`）は、サーバーで検出されたロケールを prop として受け取り、インタラクティブな部分のために `react-intlayer` へ渡します。
 
 ```bash
 .
@@ -216,7 +216,10 @@ bun add intlayer astro-intlayer react react-dom react-intlayer @astrojs/react
 │   ├── components
 │   │   └── react
 │   │       ├── LocaleSwitcher.tsx    # Locale switcher rendered inside the island
-│   │       └── ReactIsland.tsx       # React island wrapping the tree in IntlayerProvider
+│   │       ├── ReactIsland.tsx       # React island wrapping the tree in IntlayerProvider
+│   │       └── LocalizedLink.tsx
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # Localized page mounting the island
@@ -268,11 +271,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), react()],
 });
 ```
 
-> Astro統合プラグイン `intlayer()` は、IntlayerをAstroと統合するために使用されます。コンテンツ宣言ファイルの構築を確実にし、開発モードで監視します。Astroアプリケーション内でIntlayerの環境変数を定義し、パフォーマンス最適化のためのエイリアスを提供します。
+> Astro統合プラグイン `intlayer()` は、IntlayerをAstroと統合するために使用されます。コンテンツ宣言ファイルの構築を確実にし、開発モードで監視します。Astroアプリケーション内でIntlayerの環境変数を定義し、パフォーマンス最適化のためのエイリアスを提供します。`site` は `Astro.site` を設定します。以下の canonical と hreflang のリンクに必要です。
 
 > `react()` 統合により、`client:only="react"` を通じてReactコンポーネントアイランドを使用できるようになります。
 
@@ -283,7 +287,6 @@ export default defineConfig({
 
 ```tsx fileName="src/app.content.tsx"
 import { t, type Dictionary } from "intlayer";
-import type { ReactNode } from "react";
 
 const appContent = {
   key: "app",
@@ -385,7 +388,7 @@ const { title } = useIntlayer("app");
 </html>
 ```
 
-> `alt`、`title`、`href`、`aria-label` などの `文字列` 属性でコンテンツを使用したい場合は、次のように関数の値を使用できます。
+> コンテンツを `string` 型の属性（`alt`、`title`、`href`、`aria-label` など）で使うには、ノードの value を使います。
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -396,11 +399,11 @@ const { title } = useIntlayer("app");
 > `Astro.locals.intlayer` は、独自のミドルウェアやエンドポイントにも `locale`、`defaultLocale`、`availableLocales` を公開します。第2引数としてロケールまたはセレクターを渡すことで（`useIntlayer("app", "fr")`、`useIntlayer("faq", { item: 2 })`）、1回の呼び出しに対してリクエストロケールを上書きできます。
 
 > **ルーティング設定に関する注意:**
-> 使用するディレクトリ構造は、`intlayer.config.ts` の `middleware.routing` 設定によります：
+> フォルダ構成は `intlayer.config.ts` の `routing.mode` 設定によって決まります。
 >
-> - **`prefix-no-default`（デフォルト）:** ルート（プレフィックスなし）にデフォルト言語を保持し、他の言語にはプレフィックスを付けます。すべてのケースをキャッチするために `[...locale]` を使用します。
-> - **`prefix-all`:** すべてのURLに言語プレフィックスが付きます。ルートを個別に処理する必要がない場合は、標準の `[locale]` を使用できます。
-> - **`search-param` または `no-prefix`:** ロケールフォルダは不要です。ロケールは検索パラメータまたはクッキーを通じて処理されます。
+> - **`prefix-no-default`（デフォルト）:** デフォルト locale にはプレフィックスがなく、他の locale には付きます。`[...locale]` を使います。
+> - **`prefix-all`:** すべての URL に locale プレフィックスが付きます。ルートを別途扱わないなら、通常の `[locale]` フォルダで十分です。
+> - **`search-params` または `no-prefix`:** locale フォルダは不要です。locale は検索パラメータや cookie から取得します。
 
 </Step>
 <Step number={7} title="Reactアイランドコンポーネントの作成">
@@ -500,6 +503,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), react()],
 });
 ```
@@ -545,7 +549,7 @@ export function LocaleSwitcher() {
             <span className="ls-current-name">
               {getLocaleName(localeItem, locale)}
             </span>
-            <span class="ls-code">{localeItem.toUpperCase()}</span>
+            <span className="ls-code">{localeItem.toUpperCase()}</span>
           </button>
         ))}
       </div>
@@ -555,7 +559,7 @@ export function LocaleSwitcher() {
 ```
 
 > **固定の維持に関する注意:**
-> `window.location.href` を介したリダイレクトのために `onLocaleChange` を使用することで、新しい言語のURLが確実に訪問され、Intlayerミドルウェアが言語クッキーを設定して、将来の訪問時にユーザーの好みが記憶されるようになります。
+> `setLocale` は設定を cookie に保存し、続いて `onLocaleChange` が `window.location.href` でローカライズされた URL を読み込むため、次回以降の訪問でも選択が記憶されます。
 
 > `LocaleSwitcher` は `IntlayerProvider` 内でレンダリングされる必要があります。アイランドコンポーネント内で使用してください（ステップ7参照）。
 
@@ -568,7 +572,7 @@ Intlayerは、動的にローカライズされたサイトマップとrobots.tx
 
 Intlayer には、アプリケーションのサイトマップを簡単に作成できるサイトマップ ジェネレーターが組み込まれています。ローカライズされたルートを処理し、検索エンジンに必要なメタデータを追加します。
 
-> Intlayer によって生成されたサイトマップは、`xhtml:link` 名前空間 (Hreflang XML Extensions) をサポートしています。生の URL のみを表示するデフォルトのサイトマップ ジェネレーターとは異なり、Intlayer はページのすべての言語バージョン (例: `/about`、`/about?lang=fr`、`/about?lang=es`) 間に必要な双方向リンクを自動的に作成します。これにより、検索エンジンが正しい言語バージョンを正しい対象者に正しくインデックス付けして提供できるようになります。
+> Intlayer によって生成されたサイトマップは、`xhtml:link` 名前空間 (Hreflang XML Extensions) をサポートしています。生の URL のみを表示するデフォルトのサイトマップ ジェネレーターとは異なり、Intlayer はページのすべての言語バージョン (例: `/about`、`/fr/about`、`/es/about`) 間に必要な双方向リンクを自動的に作成します。これにより、検索エンジンが正しい言語バージョンを正しい対象者に正しくインデックス付けして提供できるようになります。
 
 すべてのローカライズされたルートを含むサイトマップを生成するために、`src/pages/sitemap.xml.ts` を作成します。
 
@@ -581,7 +585,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -708,7 +712,7 @@ bun run build # Or bun run dev
 
 ### TypeScriptの設定
 
-Intlayerはモジュール拡張を使用してTypeScriptの利点を活かし、コードベースをより堅牢にします。
+Intlayerはモジュール拡張（module augmentation）を使用してTypeScriptの利点を活かし、コードベースをより堅牢にします。
 
 <Columns>
   <Column>
@@ -767,6 +771,8 @@ Intlayerを使用した開発体験を向上させるために、**公式のIntl
 
 さらに詳しく知りたい場合は、[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を実装したり、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を使用してコンテンツを外部化したりすることもできます。
 
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
@@ -788,7 +794,7 @@ Astro の組み込み `i18n` オプションはロケールプレフィックス
 </Question>
 <Question title="i18n は Astro の bundle サイズにどれくらい影響しますか？">
 
-名前空間ベースのセットアップよりもはるかに少ないです。なぜなら、ページはレンダリングしないカタログをダウンロードしないからです。Astro ページはビルド時にレンダリングされるため、翻訳された HTML を出力し、辞書は一切含まれません。island のみが辞書を受け取ります。ビルド時コンパイラは、コンポーネントが使用する正確なエントリにコンテンツ呼び出しを解決し、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md) は残りをロケールごとに分割します。通常の代替手段と比較して、Intlayer は bundle とページサイズを最大50%削減します。[bundle 最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md) と [ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md) を参照してください。
+名前空間ベースの構成よりずっと小さくなります。ページはレンダリングしないカタログをダウンロードしないためです。ビルド時にレンダリングされる Astro ページは翻訳済みの HTML だけを配信し、辞書は含みません。辞書を受け取るのはアイランドだけです。コンパイラは各コンテンツ呼び出しをコンポーネントが使うエントリに解決し、残りは[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)が locale ごとに分割します。一般的な代替手段と比べ、Intlayer は bundle とページのサイズを最大 50% 削減します。[bundle の最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/index.md)を参照してください。
 
 - [動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
 - [bundle 最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
@@ -797,7 +803,7 @@ Astro の組み込み `i18n` オプションはロケールプレフィックス
 </Question>
 <Question title="コンポーネントを書き直さずに `react-i18next` から移行できますか？">
 
-ほとんど可能です。コンテンツを移行するには、[react-i18next 移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_react-i18next_to_intlayer.md) に従ってください。段階的に移行することもできます。[sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md) は、既存の JSON カタログを信頼できる情報源として保持し、それらから Intlayer 辞書を生成するため、コンポーネントを一つずつ移行する間も両方のレイヤーが同期を保ちます。
+ほぼ可能です。[react-i18next からの移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_react-i18next_to_intlayer.md)でコンテンツを移します。段階的に進める場合は、[JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)が JSON カタログを信頼できる唯一の情報源として保ち、そこから辞書を生成するので、コンポーネントを一つずつ移行できます。移行中も2つの層は同期されたままです。
 
 - [react-i18next 移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_react-i18next_to_intlayer.md)
 - [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
@@ -814,13 +820,13 @@ Astro の組み込み `i18n` オプションはロケールプレフィックス
 </Question>
 <Question title="コンテンツをキーごとに移動する必要がありますか？">
 
-いいえ。`npx intlayer extract` を実行すると、Intlayer はコンポーネントを読み込み、ユーザー向けの文字列を抽出し、それぞれの隣に `.content` ファイルを書き込みます。これにより、文字列をカタログに一つずつコピーする代わりに、差分を確認できます。このガイドのステップ10で詳しく説明しています。
+いいえ。`npx intlayer extract` がコンポーネントからユーザー向けの文字列を抜き出し、各コンポーネントの隣の `.content` ファイルに書き出すので、diff を確認するだけです。このガイドのステップ 10 を参照してください。文字列を1つずつカタログにコピーすることはありません。
 
 完全自動化されたパイプラインの場合、[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md) はビルド時に同じことを行います。変更があるたびに JSX, TSX, Vue, Svelte のソースをスキャンし、辞書を生成し、ホットモジュールリプレイスメントを通じてそれらを同期させます。そのため、手動でキーを管理する必要は一切ありません。
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
 
-コンパイラをオンにする前に、2つの制限を知っておく価値があります。静的解析によって動作するため、API エラーコードや CMS フィールドなど、実行時にのみ存在する文字列は対象外となります。また、`className="active"` やステータスコードのようなアプリケーションロジックと、ユーザー向けのテキストを区別する必要があり、大規模なコードベースではいくつかの注釈が必要になります。[extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md) は、あなたをループに含めることで、これら両方を回避します。
+コンパイラには二つの制限があります。静的解析を使うため、実行時にしか存在しない文字列（API のエラーコードや CMS のフィールド）は扱えません。また、ユーザー向けテキストと `className="active"` やステータスコードのようなロジックを区別する必要があり、大きな codebase ではいくつかのアノテーションが必要です。[extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)はあなたが確認する形なので、どちらも避けられます。
 
 - [extract コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)
 
@@ -843,12 +849,12 @@ Astro の組み込み `i18n` オプションはロケールプレフィックス
 </Question>
 <Question title="island はページがどのロケールをレンダリングしているかをどのように知るのですか？">
 
-Astro ページがそれを prop として渡し、island 内の Intlayer プロバイダがそれを受け取るため、island はサーバーがレンダリングしたのと同じ言語でハイドレートされます。これにより、island がブラウザで独自にロケールを検出したときに発生するデフォルト言語のちらつきを防ぎます。
+Astro ページがロケールを prop として渡し、アイランド内の `IntlayerProvider` がそれを受け取るため、アイランドはページと同じ言語で表示されます。ブラウザでロケールを独自に検出するアイランドは、最初にデフォルト言語が一瞬表示されることがあります。
 
 </Question>
 <Question title="翻訳されたコンテンツは静的 HTML として提供されますか？">
 
-はい、Astro の部分についてはビルド時にレンダリングされるため、ローカライズされたページはクローラーが JavaScript を実行せずに読み取れる純粋な静的 HTML です。island のみが辞書を受け取り、それはレンダリングするロケールのみに限定されます。
+Astro の部分については、はい。ビルド時にレンダリングされるため、クローラーは JavaScript を実行せずに、ローカライズされたページを純粋な静的 HTML として読み取れます。辞書を受け取るのはアイランドだけで、表示するロケールの分のみです。
 
 </Question>
 <Question title="ローカライズされたルーティングとロケールスイッチャーはどのように設定しますか？">
@@ -860,7 +866,7 @@ Astro ページがそれを prop として渡し、island 内の Intlayer プロ
 </Question>
 <Question title="ローカライズされた sitemap と hreflang タグはどのように生成しますか？">
 
-ステップ9で `sitemap.xml` と `robots.txt` について説明しています。`getMultilingualUrls` は、宣言されたすべてのロケール（検索エンジンが適切な言語バージョンを提供するために使用する `x-default` を含む）の代替 URL を構築します。
+ステップ 9 で `sitemap.xml` と `robots.txt` を扱います。`getMultilingualUrls` は宣言された各 locale の代替 URL を生成します。ステップ 6 と同じように、`getLocalizedUrl` と `defaultLocale` で `x-default` を追加してください。検索エンジンは `x-default` を含むこれらのリンクを使って、ページの正しい言語版を表示します。
 
 </Question>
 <Question title="AI を使ってサイトを自動的に翻訳するにはどうすればよいですか？">

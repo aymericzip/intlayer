@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Elysia i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Elysia'da Intlayer kurulumu: eklentiyle her istekte locale algılama, API yanıtlarını çevirme ve Bun üzerinde tipli içerik."
@@ -28,19 +28,19 @@ author: aymericzip
 
 # Intlayer Kullanarak Elysia Backend Web Sitenizi Çevirme
 
-`elysia-intlayer` Elysia uygulamaları için güçlü bir uluslararasılaştırma (i18n) eklentisidir ve istemcinin tercihlerine dayalı olarak yerelleştirilmiş yanıtlar sağlayarak backend hizmetlerinizi küresel olarak erişilebilir hale getirmeye yönelik tasarlanmıştır.
+`elysia-intlayer`, Elysia için bir uluslararasılaştırma (i18n) plugin'idir. Backend yanıtlarınızı istemcinin tercihlerine göre yerelleştirir.
 
 > GitHub'da [paket uygulamasını görüntüleyin](https://github.com/aymericzip/intlayer/tree/main/packages/elysia-intlayer).
 
 ## Pratik Kullanım Senaryoları
 
-- **Backend Hatalarını Kullanıcının Dilinde Görüntüleme**: Bir hata oluştuğunda, mesajları kullanıcının ana dilinde görüntülemek anlayışı iyileştirir ve hayal kırıklığını azaltır. Bu, toast veya modal gibi ön-uç bileşenlerinde gösterilebilecek dinamik hata mesajları için özellikle faydalıdır.
-- **Çok Dilli İçerik Alma**: Bir veritabanından içerik çeken uygulamalar için uluslararasılaştırma, bu içeriği birden fazla dilde sunabileceğinizi sağlar. Bu, ürün açıklamaları, makaleler ve diğer içeriği kullanıcı tarafından tercih edilen dilde görüntülemesi gereken e-ticaret siteleri veya içerik yönetim sistemleri gibi platformlar için çok önemlidir.
-- **Çok Dilli E-posta Gönderme**: İşlemsel e-postalar, pazarlama kampanyaları veya bildirimler olsun, alıcının dilinde e-posta göndermek katılımı ve etkinliği önemli ölçüde artırabilir.
-- **Çok Dilli Push Bildirimleri**: Mobil uygulamalar için, push bildirimlerini kullanıcının tercih ettiği dilde göndermek etkileşimi ve tutunduğunu artırabilir. Bu kişisel dokunuş, bildirimleri daha ilgili ve işlem yapılabilir hissettirebilir.
-- **Diğer İletişimler**: Backend'den gelen SMS mesajları, sistem uyarıları veya kullanıcı arayüzü güncellemeleri gibi her türlü iletişim, kullanıcının dilinde olmasından fayda sağlar, netliği sağlar ve genel kullanıcı deneyimini iyileştirir.
+- **Backend Hatalarını Kullanıcının Dilinde Görüntüleme**: Kullanıcının ana dilindeki hata mesajları daha kolay anlaşılır ve daha az sinir bozucudur; özellikle front-end toast veya modal'larında gösterilen dinamik mesajlar.
+- **Çok Dilli İçerik Alma**: Bir e-ticaret sitesinin veya CMS'in ürün açıklamaları ve makaleleri gibi veritabanı içeriklerini birden fazla dilde sunun.
+- **Çok Dilli E-posta Gönderme**: Alıcının dilinde gönderilen işlemsel e-postalar, pazarlama kampanyaları ve bildirimler etkileşimi ve etkinliği artırır.
+- **Çok Dilli Push Bildirimleri**: Mobilde, kullanıcının tercih ettiği dildeki push bildirimleri daha alakalı ve harekete geçirici olur; bu da etkileşime ve elde tutmaya yardımcı olur.
+- **Diğer İletişimler**: SMS'ler, sistem uyarıları ve arayüz güncellemeleri kullanıcının dilinde daha anlaşılırdır.
 
-Backend'i uluslararasılaştırarak, uygulamanız yalnızca kültürel farklılıklara saygı göstermekle kalmaz, aynı zamanda global pazar ihtiyaçlarıyla daha iyi uyumlanır ve bu, hizmetlerinizi dünya çapında ölçeklendirmenin önemli bir adımıdır.
+Backend'i uluslararasılaştırmak kültürel farklılıklara saygı gösterir ve hizmetlerinizin küresel pazarlara ölçeklenmesine yardımcı olur.
 
 ## Başlangıç
 
@@ -86,7 +86,7 @@ Komut Elysia ve paket yöneticinizi algılar, ardından:
 
 > AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
 
-Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz.
 
 - [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
 
@@ -114,7 +114,7 @@ bun add intlayer elysia-intlayer
 
 ### Kurulum
 
-Proje kök dizininde `intlayer.config.ts` dosyası oluşturarak uluslararasılaştırma ayarlarını yapılandırın:
+Proje kök dizininde bir `intlayer.config.ts` oluşturun:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ export default config;
 
 ### İçeriğinizi Bildirin
 
-Çevirileri depolamak için içerik bildirimlerini oluşturun ve yönetin:
+Çevirileri saklamak için içeriğinizi bildirin:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -173,13 +173,11 @@ export default indexContent;
 
 > İçerik bildirimleriniz uygulamanızın herhangi bir yerinde tanımlanabilir: projedeki tüm `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` dosyaları okunur. Nerede aranacaklarını sınırlamak için [içerik kurallarını](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) kullanın.
 
-> Daha fazla ayrıntı için [içerik bildirimi belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) bakın.
-
 - [içerik bildirimi belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 ### Elysia Uygulaması Kurulumu
 
-Elysia uygulamanızı `elysia-intlayer` kullanacak şekilde kurun:
+Plugin'i `.use(intlayer())` ile kaydedin. Her route context'ine, belirlenen locale'i ve çeviri yardımcılarını sunan bir `intlayer` nesnesi ekler:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -191,14 +189,14 @@ const app = new Elysia()
   // Rotalar
   .get("/", ({ intlayer }) => ({
     // Bu istek için kullanılan locale, `Accept-Language` üzerinden anlaşıldı veya depolamadan okundu
-    locale: intlayer!.locale,
-    greeting: intlayer!.t({
+    locale: intlayer.locale,
+    greeting: intlayer.t({
       tr: "Merhaba",
       en: "Hello",
       fr: "Bonjour",
       es: "Hola",
     }),
-    content: intlayer!.getIntlayer("index").exampleOfContent,
+    content: intlayer.getIntlayer("index").exampleOfContent,
   }))
   .listen(3000);
 
@@ -207,7 +205,7 @@ console.log(
 );
 ```
 
-> Plugin, context'ini **global** bir `derive` üzerinden kaydeder ve Elysia bunu `Partial<{ intlayer: IntlayerContext }>` olarak tipler. `.use(intlayer())` sonrasında kaydedilen route'larda değer çalışma zamanında her zaman mevcuttur; bu yüzden `strict` modda TypeScript'i memnun etmek için non-null assertion (`intlayer!.locale`) veya optional chaining kullanın.
+> Plugin context'ini **global** bir `derive` ile kaydeder, bu nedenle `.use(intlayer())` sonrasında kaydedilen her route tipli bir `intlayer` nesnesi alır.
 
 Route context şunları sunar:
 
@@ -221,7 +219,7 @@ Route context şunları sunar:
 | `getIntlayer`     | Sözlükleri anahtarına göre almak için bir fonksiyon.                                        |
 | `getDictionary`   | Sözlük nesnelerini işlemek için bir fonksiyon.                                              |
 
-Aynı helper'lar standalone export olarak da sunulur. Mevcut isteği `AsyncLocalStorage` üzerinden çözdükleri için context'i destructure etmeden çağırabilirsiniz:
+Aynı yardımcılar bağımsız olarak da dışa aktarılır. Geçerli isteği `AsyncLocalStorage` üzerinden çözerler, dolayısıyla context'e gerek yoktur:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -246,7 +244,7 @@ const app = new Elysia()
   .listen(3000);
 ```
 
-> İstek bağlamı, yanıt map'lendiği anda serbest bırakılır; böylece bağımsız helper'lar hiçbir zaman sonlanmış bir isteğe karşı çözümlenmez. Eklentinin işlediği bir isteğin dışında çağrıldıklarında, yapılandırılmış varsayılan locale'e geri dönerler.
+> İstek context'i, hook'lar ve stream edilen body dahil tüm isteği kapsar ve asla dışarı sızmaz. Plugin'in işlediği bir isteğin dışında bağımsız yardımcılar yapılandırılmış varsayılan locale'e döner.
 
 ### Uygulamanızı Çalıştırın
 
@@ -280,7 +278,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 # {"locale":"es","greeting":"Hola","content":"Ejemplo de contenido devuelto en español"}
 ```
 
-> `bun run src/index.ts` öncesinde `intlayer build` kesinlikle zorunlu değildir: plugin, Elysia uygulaması açılırken de sözlükleri hazırlar. Önceden çalıştırmak, üretilen tipleri editörünüz için güncel tutar ve ilk istekteki build maliyetinden kaçınmanızı sağlar.
+> `bun run src/index.ts` öncesinde `intlayer build` atlanabilir: plugin, Elysia uygulaması açılırken de sözlükleri hazırlar. Önceden çalıştırmak editörünüzdeki tipleri senkron tutar ve ilk isteği build maliyetinden kurtarır.
 
 ### Uyumluluk
 
@@ -290,7 +288,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/exports.md)
 
-Ayrıca, tarayıcılar ve API istekleri dahil olmak üzere çeşitli ortamlarda herhangi bir uluslararasılaştırma çözümüyle sorunsuz bir şekilde çalışır.
+Tarayıcılarda ve API isteklerinde herhangi bir uluslararasılaştırma çözümüyle de çalışır.
 
 Varsayılan olarak plugin, locale'i şu sırayla çözer:
 
@@ -316,15 +314,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> Yapılandırma ve ileri konular hakkında daha fazla bilgi için lütfen [dokumentasyonumuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) ziyaret edin.
-
 - [Intlayer yapılandırması (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 ### TypeScript'i Yapılandırma
 
-`elysia-intlayer`, uluslararasılaştırma sürecini geliştirmek için TypeScript'in güçlü yeteneklerinden yararlanır. TypeScript'in statik yazı sistemi, her çeviri anahtarının dikkate alınmasını sağlayarak eksik çevirilerin riskini azaltır ve bakımlanabilirliği artırır.
+TypeScript'in statik tiplemesi her çeviri anahtarının hesaba katılmasını sağlar; bu da eksik çevirileri azaltır ve bakımı kolaylaştırır.
 
-Otomatik olarak oluşturulan türlerin (varsayılan olarak ./types/intlayer.d.ts konumunda) tsconfig.json dosyanıza dahil edildiğinden emin olun.
+Otomatik oluşturulan tiplerin (varsayılan olarak `.intlayer/types/` içinde) `tsconfig.json` dosyanıza dahil edildiğinden emin olun:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -336,9 +332,11 @@ Otomatik olarak oluşturulan türlerin (varsayılan olarak ./types/intlayer.d.ts
 }
 ```
 
+![home.content.ts içinde TypeScript hatası: en çevirisi eksik](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### VS Code Extension
 
-Intlayer ile geliştirme deneyiminizi iyileştirmek için, resmi **Intlayer VS Code Extension**'ı yükleyebilirsiniz.
+Resmi **Intlayer VS Code Extension**'ı yükleyin:
 
 - [VS Code Marketplace'ten Yükle](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -349,15 +347,11 @@ Bu extension şunları sağlar:
 - **Inline previews** çevrilen içeriğin.
 - **Quick actions** çevirileri kolayca oluşturmak ve güncellemek için.
 
-Extension'ın nasıl kullanılacağı hakkında daha fazla bilgi için, [Intlayer VS Code Extension dokumentasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bakınız.
-
 - [Intlayer VS Code Extension dokumentasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
 
 ### Git Yapılandırması
 
-Intlayer tarafından oluşturulan dosyaları yoksaymak önerilir. Bu, bunları Git deponuza işlemekten kaçınmanızı sağlar.
-
-Bunu yapmak için, `.gitignore` dosyanıza aşağıdaki yönergeleri ekleyebilirsiniz:
+Intlayer'ın oluşturduğu dosyaları Git'e commit etmeyin. `.gitignore` dosyanıza şunu ekleyin:
 
 ```plaintext fileName=".gitignore"
 # Intlayer tarafından oluşturulan dosyaları yoksay
@@ -370,12 +364,12 @@ Bunu yapmak için, `.gitignore` dosyanıza aşağıdaki yönergeleri ekleyebilir
 
 <Question title="Elysia uygulamasını uluslararasılaştırmak için hangi farklı çözümler mevcuttur?">
 
+Elysia'nın kendine ait bir i18n katmanı yoktur; seçenekler, bir hook'a elle bağlanan `i18next` gibi genel bir kütüphane ya da `elysia-intlayer` üzerinden `Intlayer`'dır. `elysia-intlayer` plugin'i sizin için kaydeder, her istek için locale'i belirler ve frontend'inizle aynı tipli içeriği paylaşır.
+
 - **Temel sözlük nesneleri**: statik analiz ve araç desteğinden yoksundur.
 - **`Intlayer`**: Bun ve Elysia için özel olarak optimize edilmiş, derleme zamanı derlemesi, katı TypeScript tipleri ve sıfır gecikme sunan modern çözüm.
 
 Arka ucu uluslararasılaştırmanın temel nedeni, bir kullanıcının okuduğu metinlerin büyük bir kısmının hiçbir zaman ön yüzden geçmemesidir: API hata mesajları, işlemsel e-postalar, anlık bildirimler, SMS ve PDF dışa aktarımları. Bunlar, oturum başına değil istek başına çözümlenen alıcının diline ihtiyaç duyar.
-
-Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
 
 - [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md)
 
@@ -428,14 +422,14 @@ Beş araç, hepsi isteğe bağlı:
 </Question>
 <Question title="Intlayer hangi dilde yanıt vereceğini nasıl bilir?">
 
-Varsayılan olarak `elysia-intlayer`, gelen isteğin `Accept-Language` başlığını okur ve bildirilen en yakın dili seçer; bulamazsa varsayılan dilinize geri döner. Kaynağı `routing.storage` ile değiştirebilirsiniz; örneğin özel bir başlık veya frontend'inizin ayarladığı bir cookie. Böylece API, tarayıcının bildirdiği dil yerine kullanıcının gerçekten seçtiği dilde yanıt verir. Bkz. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
+`elysia-intlayer` önce `INTLAYER_LOCALE` çerezini veya `x-intlayer-locale` başlığını okur, ardından `Accept-Language` başlığını bildirdiğiniz yerel ayarlarla eşleştirir, gerekirse varsayılan yerel ayarınıza geri döner. Çerez ve başlık adlarını `routing.storage` ile değiştirebilirsiniz; böylece API, tarayıcının bildirdiği dil yerine kullanıcının seçtiği dilde yanıt verir. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
 
 - [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Question>
 <Question title="Intlayer istek işlemeyi yavaşlatır mı?">
 
-Hayır. Dil algılama hafif bir middleware içinde gerçekleştirilir (çerez, sorgu veya Accept-Language başlığı taranır). Sözlükler derleme zamanında derlenip bellekte hazır tutulduğundan, istek anında disk okuması veya şablon ayrıştırması yapılmaz.
+Hayır. Dil algılama hafif bir middleware içinde gerçekleştirilir (çerez veya Accept-Language başlığı taranır). Sözlükler derleme zamanında derlenip bellekte hazır tutulduğundan, istek anında disk okuması veya şablon ayrıştırması yapılmaz.
 
 </Question>
 <Question title="Hata yanıtlarını, e-postaları ve push bildirimlerini nasıl yerelleştiririm?">
@@ -468,7 +462,7 @@ Rotalarınızda `/:locale/` yol parametresi kullanarak ve bilinmeyen diller içi
 </Question>
 <Question title="Intlayer çoğulları, cinsiyeti ve zengin metni (rich text) destekliyor mu?">
 
-Evet: [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md), [cinsiyete dayalı içerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md), koşullar, [eklemeler (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md) ve [biçimlendiriciler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/formatters.md).
+Evet: [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md), [cinsiyete dayalı içerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md), koşullar, [eklemeler (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md), e-posta gövdeleri için [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/markdown.md) ve sayılar, tarihler ve para birimleri için [biçimlendiriciler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/formatters.md).
 
 - [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md)
 - [cinsiyete dayalı içerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md)
@@ -479,7 +473,7 @@ Evet: [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs
 </Question>
 <Question title="Sunucuda TypeScript otomatik tamamlama alır mıyım?">
 
-Evet. Intlayer sözlüklerinizin tiplerini `./types/intlayer.d.ts` içine üretir, bu nedenle var olmayan bir anahtar çalışma zamanında boş bir string yerine derleme hatası olur. Bildirilen bir dilde içerik eksik olduğunda build'i başarısız kılmak için CI'da `npx intlayer test` çalıştırın.
+Evet. Intlayer sözlüklerinizin tiplerini `.intlayer/types/intlayer.d.ts` içine üretir, bu nedenle var olmayan bir anahtar çalışma zamanında boş bir string yerine derleme hatası olur. Bildirilen bir dilde içerik eksik olduğunda build'i başarısız kılmak için CI'da `npx intlayer test` çalıştırın.
 
 </Question>
 <Question title="Frontend ve backend aynı içeriği paylaşabilir mi?">

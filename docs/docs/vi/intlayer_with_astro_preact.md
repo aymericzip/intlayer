@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Astro + Preact i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Astro với island Preact: component đã dịch, route bản địa hóa và hreflang, nội dung có kiểu theo component."
@@ -81,12 +81,12 @@ Intlayer được tối ưu hóa để hoạt động hoàn hảo với Astro b�
 </Accordion>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các tệp JSON lớn vào trang của bạn, hãy chỉ tải nội dung cần thiết. Intlayer giúp **giảm tới 50% kích thước bundle và kích thước trang**.
+Trang chỉ tải nội dung mà nó dùng, không tải cả file JSON. Intlayer giúp **giảm kích thước bundle và trang tới 50%**.
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Xác định phạm vi nội dung ứng dụng của bạn **tạo điều kiện bảo trì** cho các ứng dụng quy mô lớn. Bạn có thể sao chép hoặc xóa một thư mục tính năng mà không phải lo lắng về việc xem lại toàn bộ cơ sở mã nội dung của mình. Ngoài ra, Intlayer **được nhập đầy đủ** để đảm bảo tính chính xác cho nội dung của bạn.
+Nội dung gắn với component của nó **dễ bảo trì hơn**: nhân bản hoặc xóa thư mục tính năng mà không cần rà soát toàn bộ codebase nội dung. Nội dung cũng được **định kiểu đầy đủ**. Điều này đặc biệt quan trọng với ứng dụng lớn.
 
 </Accordion>
 <Accordion header="Đại lý AI">
@@ -194,7 +194,7 @@ bun add intlayer astro-intlayer preact preact-intlayer @astrojs/preact
   Gói Preact cốt lõi - một thay thế nhanh và nhẹ cho React.
 
 - **preact-intlayer**
-  Gói để tích hợp Intlayer vào các ứng dụng Preact. Nó cung cấp `IntlayerProvider` cùng với các hook `useIntlayer` và `useLocale` cho đa ngôn ngữ trong Preact.
+  Intlayer cho ứng dụng Preact: cung cấp `IntlayerProvider` cùng các hook `useIntlayer` / `useLocale`.
 
 - **@astrojs/preact**
   Tích hợp chính thức của Astro cho phép sử dụng các Preact component islands.
@@ -204,7 +204,7 @@ bun add intlayer astro-intlayer preact preact-intlayer @astrojs/preact
 
 ### Kiến trúc
 
-Trong kiến trúc này, tích hợp `intlayer()` được đăng ký trong `astro.config.ts` sẽ xây dựng các từ điển của bạn và thêm một middleware giúp xử lý locale của mỗi yêu cầu và hiển thị nó trên `Astro.locals.intlayer`. Các trang nằm dưới phân đoạn rest `src/pages/[...locale]/`, do đó locale mặc định được phân phối mà không có tiền tố và mọi locale khác đều có URL riêng biệt. Các tệp `.astro` đọc nội dung bằng các hook `useIntlayer` / `useLocale` của `astro-intlayer` để render phía máy chủ, và đảo Preact (`src/components/preact/PreactIsland.tsx`) nhận locale do máy chủ phát hiện dưới dạng prop và chuyển nó tới `preact-intlayer` cho phần tương tác. Các khai báo nội dung được đặt cùng với các component của bạn trong `src/`.
+Integration `intlayer()`, đăng ký trong `astro.config.ts`, build các từ điển của bạn và thêm một middleware đặt locale của mỗi request vào `Astro.locals.intlayer`. Các trang nằm trong rest segment `src/pages/[...locale]/`: locale mặc định không có tiền tố, mỗi locale khác có URL riêng. File `.astro` đọc nội dung bằng `useIntlayer` / `useLocale`, còn khai báo nội dung nằm cạnh các component trong `src/`. Island Preact (`src/components/preact/PreactIsland.tsx`) nhận locale do máy chủ phát hiện dưới dạng prop và chuyển cho `preact-intlayer` để xử lý phần tương tác.
 
 ```bash
 .
@@ -213,7 +213,10 @@ Trong kiến trúc này, tích hợp `intlayer()` được đăng ký trong `ast
 │   ├── components
 │   │   └── preact
 │   │       ├── LocaleSwitcher.tsx    # Locale switcher rendered inside the island
-│   │       └── PreactIsland.tsx      # Preact island wrapping the tree in IntlayerProvider
+│   │       ├── PreactIsland.tsx      # Preact island wrapping the tree in IntlayerProvider
+│   │       └── LocalizedLink.tsx
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # Localized page mounting the island
@@ -266,11 +269,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), preact()],
 });
 ```
 
-> Plugin tích hợp `intlayer()` được sử dụng để tích hợp Intlayer với Astro. Nó đảm bảo việc tạo các file khai báo nội dung và theo dõi chúng trong chế độ phát triển. Nó xác định các biến môi trường Intlayer bên trong ứng dụng Astro và cung cấp các alias để tối ưu hóa hiệu suất.
+> Plugin tích hợp `intlayer()` được sử dụng để tích hợp Intlayer với Astro. Nó đảm bảo việc tạo các file khai báo nội dung và theo dõi chúng trong chế độ phát triển. Nó xác định các biến môi trường Intlayer bên trong ứng dụng Astro và cung cấp các alias để tối ưu hóa hiệu suất. `site` thiết lập `Astro.site`, thứ mà các liên kết canonical và hreflang bên dưới cần.
 
 > Tích hợp `preact()` cho phép sử dụng các Preact component islands thông qua `client:only="preact"`.
 
@@ -280,9 +284,7 @@ export default defineConfig({
 Tạo và quản lý các khai báo nội dung của bạn để lưu trữ các bản dịch:
 
 ```tsx fileName="src/app.content.tsx"
-import { h } from "preact";
 import { t, type Dictionary } from "intlayer";
-import type { ComponentChildren } from "preact";
 
 const appContent = {
   key: "app",
@@ -310,7 +312,7 @@ export default appContent;
 </Step>
 <Step number={6} title="Sử dụng nội dung trong Astro">
 
-Sử dụng từ điển của bạn trong các tệp `.astro` với các hook được xuất bởi `astro-intlayer`. Chúng chia sẻ chữ ký của `react-intlayer`: `useIntlayer("key")` trả về nội dung của từ điển và `useLocale()` trả về ngôn ngữ hiện tại mà không cần truyền tham số.
+Sử dụng từ điển của bạn trong các tệp `.astro` với các hook được xuất bởi `astro-intlayer`. Chúng chia sẻ chữ ký của `preact-intlayer`: `useIntlayer("key")` trả về nội dung của từ điển và `useLocale()` trả về ngôn ngữ hiện tại mà không cần truyền tham số.
 
 Ngôn ngữ đến từ middleware `astro-intlayer`, mà tích hợp tự động đăng ký trước `src/middleware.ts` của riêng bạn. Nó phân giải ngôn ngữ cho mỗi yêu cầu, từ tiền tố URL, sau đó đến ngôn ngữ được lưu trữ bởi máy khách (cookie hoặc tiêu đề), sau đó đến `Accept-Language`, và lưu trữ trong `Astro.locals.intlayer`. Các trang được kết xuất trước chỉ sử dụng URL vì chúng được kết xuất một lần cho mọi khách truy cập.
 
@@ -326,7 +328,7 @@ import {
   defaultLocale,
   getHTMLTextDir,
 } from "intlayer";
-import { PreactIsland } from "../../components/preact/ReactIsland";
+import { PreactIsland } from "../../components/preact/PreactIsland";
 
 export const getStaticPaths = () => {
   return localeMap(({ locale }) => ({
@@ -386,7 +388,7 @@ const { title } = useIntlayer("app");
 </html>
 ```
 
-> Nếu bạn muốn sử dụng nội dung của mình trong một thuộc tính `chuỗi`, chẳng hạn như `alt`, `title`, `href`, `aria-label`, v. b., bạn có thể sử dụng giá trị của hàm, như:
+> Để dùng nội dung trong một thuộc tính kiểu `string` (`alt`, `title`, `href`, `aria-label`, v.v.), hãy dùng value của node:
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -396,12 +398,12 @@ const { title } = useIntlayer("app");
 
 > `Astro.locals.intlayer` cũng hiển thị `locale`, `defaultLocale` và `availableLocales` cho middleware và điểm cuối của riêng bạn. Truyền ngôn ngữ hoặc bộ chọn làm đối số thứ hai (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) để ghi đè ngôn ngữ yêu cầu cho một lệnh gọi.
 
-> **Lưu ý về thiết lập định tuyến:**
-> Cấu trúc thư mục bạn sử dụng phụ thuộc vào cài đặt `middleware.routing` trong `intlayer.config.ts`:
+> **Lưu ý về cấu hình định tuyến:**
+> Cấu trúc thư mục phụ thuộc vào thiết lập `routing.mode` trong `intlayer.config.ts`:
 >
-> - **`prefix-no-default` (mặc định):** Giữ ngôn ngữ mặc định ở root (không có tiền tố) và thêm tiền tố cho các ngôn ngữ khác. Sử dụng `[...locale]` để bao gồm tất cả các trường hợp.
-> - **`prefix-all`:** Tất cả các URL đều có tiền tố ngôn ngữ. Bạn có thể sử dụng `[locale]` tiêu chuẩn nếu không cần xử lý root riêng biệt.
-> - **`search-param` hoặc `no-prefix`:** Không yêu cầu các thư mục ngôn ngữ. Ngôn ngữ được quản lý qua tham số truy vấn hoặc cookie.
+> - **`prefix-no-default` (mặc định):** Locale mặc định không có tiền tố, các locale khác có. Dùng `[...locale]`.
+> - **`prefix-all`:** Mọi URL đều có tiền tố locale. Một thư mục `[locale]` thông thường là đủ nếu bạn không xử lý riêng trang gốc.
+> - **`search-params` hoặc `no-prefix`:** Không cần thư mục locale. Locale lấy từ tham số truy vấn hoặc cookie.
 
 </Step>
 <Step number={7} title="Tạo một Preact Island Component">
@@ -504,6 +506,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), preact()],
 });
 ```
@@ -560,7 +563,7 @@ export const LocaleSwitcher: FunctionalComponent = () => {
 ```
 
 > **Lưu ý về tính bền vững:**
-> Việc sử dụng `onLocaleChange` để chuyển hướng qua `window.location.href` đảm bảo rằng một URL ngôn ngữ mới sẽ được truy cập. Điều này cho phép middleware Intlayer thiết lập cookie ngôn ngữ và ghi nhớ lựa chọn của người dùng cho các lần truy cập sau.
+> `setLocale` lưu lựa chọn vào cookie, sau đó `onLocaleChange` tải URL đã bản địa hóa qua `window.location.href`, nên lựa chọn được ghi nhớ cho những lần truy cập sau.
 
 > `LocaleSwitcher` phải được render bên trong `IntlayerProvider` - sử dụng nó trong thành phần island của bạn (như được hiển thị ở Bước 7).
 
@@ -573,7 +576,7 @@ Intlayer cung cấp các tiện ích để tự động tạo sơ đồ trang we
 
 Intlayer comes with a built-in sitemap generator to help you create a sitemap for your application easily. It handles localized routes and adds the necessary metadata for search engines.
 
-> The Intlayer generated sitemap supports the `xhtml:link` namespace (Hreflang XML Extensions). Unlike the default sitemap generators that only list raw URLs, Intlayer automatically creates the required bidirectional links between all language versions of a page (e.g., `/about`, `/about?lang=fr`, and `/about?lang=es`). This ensures search engines correctly index and serve the right language version to the right audience.
+> The Intlayer generated sitemap supports the `xhtml:link` namespace (Hreflang XML Extensions). Unlike the default sitemap generators that only list raw URLs, Intlayer automatically creates the required bidirectional links between all language versions of a page (e.g., `/about`, `/fr/about`, and `/es/about`). This ensures search engines correctly index and serve the right language version to the right audience.
 
 Tạo `src/pages/sitemap.xml.ts` để tạo sơ đồ trang web bao gồm tất cả các route bản địa hóa của bạn.
 
@@ -586,7 +589,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -709,7 +712,7 @@ bun run build # Or bun run dev
 
 ### Cấu hình TypeScript
 
-Intlayer sử dụng module augmentation để tận dụng lợi ích của TypeScript và làm cho codebase của bạn mạnh mẽ hơn.
+Intlayer sử dụng cơ chế mở rộng module (module augmentation) để tận dụng TypeScript, làm cho cơ sở mã của bạn mạnh mẽ hơn.
 
 <Columns>
   <Column>
@@ -772,6 +775,8 @@ Tiện ích này sẽ cung cấp:
 
 Nếu bạn muốn tìm hiểu thêm, bạn cũng có thể triển khai [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để quản lý nội dung bên ngoài.
 
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
@@ -793,7 +798,7 @@ Khả năng khai báo chuỗi một lần và sử dụng nó trên cả trang t
 </Question>
 <Question title="i18n làm tăng kích thước bundle Astro của tôi bao nhiêu?">
 
-Ít hơn đáng kể so với các giải pháp dựa trên namespace, vì trang không bao giờ tải catalog mà nó không hiển thị. Các trang Astro được hiển thị tại thời điểm build, do đó chỉ có HTML đã dịch được gửi đi mà không kèm theo từ điển; chỉ các đảo (island) tương tác mới nhận từ điển. [Từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) chia nội dung theo từng locale, giảm kích thước bundle tới 50%. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
+Ít hơn nhiều so với thiết lập dựa trên namespace, vì trang không bao giờ tải một catalog mà nó không render. Trang Astro render lúc build trả về HTML đã dịch và không kèm từ điển, chỉ các island nhận từ điển. Compiler phân giải mỗi lần gọi nội dung thành các mục mà component dùng, còn [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) chia phần còn lại theo locale. So với các lựa chọn thông thường, Intlayer giảm kích thước bundle và trang tới 50%. Xem [tối ưu bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
 
 - [Từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)
 - [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
@@ -802,7 +807,7 @@ Khả năng khai báo chuỗi một lần và sử dụng nó trên cả trang t
 </Question>
 <Question title="Tôi có thể di chuyển từ `preact-i18n` hoặc `react-i18next` mà không cần viết lại component không?">
 
-Phần lớn là có. Làm theo [hướng dẫn di chuyển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_react-i18next_to_intlayer.md). Bạn cũng có thể di chuyển dần dần: [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) giữ cho các tệp JSON của bạn là nguồn sự thật và tạo các từ điển Intlayer.
+Phần lớn là được. Chuyển nội dung theo [hướng dẫn migrate từ react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_react-i18next_to_intlayer.md). Nếu muốn làm dần, [plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) giữ các catalog JSON của bạn làm nguồn chuẩn và sinh từ điển từ đó trong khi bạn chuyển từng component. Hai lớp vẫn đồng bộ trong suốt quá trình chuyển đổi.
 
 - [hướng dẫn di chuyển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_react-i18next_to_intlayer.md)
 - [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
@@ -819,13 +824,13 @@ Có. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/do
 </Question>
 <Question title="Tôi có phải di chuyển nội dung từng khóa một không?">
 
-Không. Chạy `npx intlayer extract` và Intlayer sẽ đọc các tệp của bạn, trích xuất các chuỗi dành cho người dùng và tạo tệp `.content` bên cạnh mỗi tệp, nhờ đó bạn xem lại diff thay vì sao chép chuỗi vào catalog thủ công. Bước 10 của hướng dẫn này mô tả chi tiết.
+Không. `npx intlayer extract` rút các chuỗi hiển thị cho người dùng khỏi component vào file `.content` cạnh mỗi component, và bạn chỉ cần review diff. Xem bước 10 của hướng dẫn này. Bạn không phải chép từng chuỗi vào catalog.
 
-Để tự động hóa hoàn toàn, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) thực hiện việc tương tự trong quá trình build: quét mã nguồn trên mỗi thay đổi, tạo từ điển và đồng bộ hóa với HMR.
+Để tự động hóa hoàn toàn, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) thực hiện việc tương tự lúc build: quét mã nguồn JSX, TSX, Vue và Svelte trên mỗi thay đổi, tạo từ điển và giữ chúng đồng bộ qua hot module replacement, nên không còn key nào phải quản lý thủ công.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 
-Hai giới hạn đáng lưu ý trước khi bạn bật compiler. Nó hoạt động bằng phân tích tĩnh, do đó các chuỗi chỉ tồn tại khi runtime, chẳng hạn như mã lỗi API hoặc các trường CMS, nằm ngoài phạm vi tiếp cận. Và nó phải phân biệt văn bản hiển thị cho người dùng với logic ứng dụng như `className="active"` hoặc mã trạng thái, điều này cần một vài chú thích trong một codebase lớn. [Lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) tránh cả hai điều này bằng cách giữ bạn luôn kiểm soát.
+Compiler có hai giới hạn. Nó dùng phân tích tĩnh, nên các chuỗi chỉ tồn tại lúc runtime (mã lỗi API, trường CMS) nằm ngoài tầm. Nó cũng phải phân biệt văn bản cho người dùng với logic như `className="active"` hay mã trạng thái, việc này cần vài annotation trong codebase lớn. [Lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) tránh được cả hai vì bạn vẫn là người kiểm soát.
 
 - [Lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
 
@@ -834,11 +839,11 @@ Hai giới hạn đáng lưu ý trước khi bạn bật compiler. Nó hoạt đ
 
 Năm công cụ, tất cả đều là tùy chọn:
 
-- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)**: nhảy từ khóa `useIntlayer` đến tệp nội dung khai báo nó, trích xuất nội dung từ component, và chạy build, fill, test, push và pull từ command palette hoặc tab Intlayer.
-- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**: trải nghiệm tương tự trong bất kỳ trình soạn thảo nào hỗ trợ LSP, với go to definition, xem trước giá trị bản dịch khi hover, tự động hoàn thành khóa, và cảnh báo khi khóa chưa được khai báo. Hỗ trợ cả các lệnh gọi `i18next`, `react-i18next`, `next-intl` và `use-intl`.
-- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)**: cung cấp tài liệu và CLI Intlayer cho Cursor, VS Code, Claude Desktop, Claude Code và ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**: các kỹ năng chuyên biệt như `intlayer-config`, `intlayer-cli` và `intlayer-content`.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/eslint.md)**: quy tắc `no-raw-text` phát hiện các chuỗi chưa được bản địa hóa.
+- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)**: nhảy từ khóa `useIntlayer` đến tệp nội dung khai báo nó, trích xuất nội dung từ component, và chạy build, fill, test, push và pull từ command palette hoặc tab Intlayer riêng.
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**: hỗ trợ tương tự trong mọi trình soạn thảo dùng được LSP, với go to definition, find all references, xem trước giá trị bản dịch khi hover, tự động hoàn thành khóa và trường, và cảnh báo khi một khóa không được khai báo ở đâu cả. Nó cũng nhận diện các lệnh gọi `i18next`, `react-i18next`, `next-intl` và `use-intl`, giúp ích khi bạn đang migrate.
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)**: cung cấp tài liệu và CLI Intlayer cho Cursor, VS Code, Claude Desktop, Claude Code và ChatGPT, để trợ lý trả lời theo tài liệu hiện hành thay vì đoán, và có thể tự chạy các lệnh như `intlayer fill`.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**: các kỹ năng chuyên biệt như `intlayer-config`, `intlayer-cli` và `intlayer-content`, cùng một kỹ năng cho mỗi framework, dạy agent cấu hình routing của bạn và các loại node nội dung.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/eslint.md)**: quy tắc `no-raw-text` phát hiện các chuỗi viết cứng, kèm thêm các quy tắc cho khóa từ điển tĩnh và nội dung không dùng đến.
 
 </Question>
 <Question title="Tôi có cần một thư viện i18n riêng bên trong các đảo Preact của mình không?">
@@ -848,24 +853,24 @@ Không. Gói `preact-intlayer` đọc cùng các từ điển như Astro, vì v�
 </Question>
 <Question title="Làm thế nào đảo biết trang đang hiển thị ngôn ngữ nào?">
 
-Trang Astro truyền locale dưới dạng prop và provider Intlayer bên trong đảo sẽ tiếp nhận nó, đảm bảo đảo hydrat hóa cùng ngôn ngữ mà server đã render. Điều này tránh hiện tượng chớp ngôn ngữ mặc định (flash of default language).
+Trang Astro truyền locale dưới dạng prop và `IntlayerProvider` nhận nó trong island, nên island hiển thị cùng ngôn ngữ với trang. Một island tự phát hiện locale trong trình duyệt có thể chớp hiện ngôn ngữ mặc định trước.
 
 </Question>
 <Question title="Nội dung đã dịch có được gửi dưới dạng HTML tĩnh không?">
 
-Có. Các trang Astro mặc định được render tại thời điểm build và Intlayer giải quyết nội dung trong quá trình render đó, do đó các trang được bản địa hóa là HTML tĩnh thuần túy. Chỉ những đảo tương tác chuyển đổi ngôn ngữ ở runtime mới nhận từ điển cho ngôn ngữ hoạt động.
+Có, với các phần Astro: chúng được render lúc build, nên crawler đọc các trang đã bản địa hóa dưới dạng HTML tĩnh thuần mà không cần chạy JavaScript. Chỉ các island nhận dictionary, và chỉ cho locale mà chúng hiển thị.
 
 </Question>
 <Question title="Làm cách nào để thiết lập định tuyến được bản địa hóa và bộ chuyển đổi ngôn ngữ?">
 
-Bước 8 hướng dẫn tạo bộ chuyển đổi ngôn ngữ. `routing.mode` kiểm soát xem ngôn ngữ mặc định có tiền tố (`"prefix-no-default"`), tất cả ngôn ngữ đều có tiền tố (`"prefix-all"`), hay ngôn ngữ độc lập với đường dẫn (`"no-prefix"`). `getLocalizedUrl` chuyển đổi đường dẫn hiện tại sang ngôn ngữ đích mà vẫn giữ người truy cập ở nguyên trang đó. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
+Bước 8 hướng dẫn tạo bộ chuyển đổi ngôn ngữ. `routing.mode` quyết định cấu trúc URL: `"prefix-no-default"` (mặc định, `/about` và `/fr/about`), `"prefix-all"`, `"no-prefix"` hoặc `"search-params"`, và `routing.domains` gắn một locale với tên miền riêng. `getLocalizedUrl` viết lại đường dẫn hiện tại để người đọc vẫn ở nguyên trang khi đổi ngôn ngữ. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 - [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 </Question>
 <Question title="Làm cách nào để tạo sitemap được bản địa hóa và thẻ hreflang?">
 
-Bước 9 hướng dẫn cấu hình `sitemap.xml` và `robots.txt`. Hàm `getMultilingualUrls` tạo các liên kết thay thế cho mỗi locale đã khai báo, bao gồm cả `x-default`, giúp công cụ tìm kiếm lập chỉ mục chính xác.
+Bước 9 nói về `sitemap.xml` và `robots.txt`. `getMultilingualUrls` tạo URL thay thế cho mỗi locale đã khai báo. Thêm `x-default` bằng `getLocalizedUrl` và `defaultLocale`, như ở bước 6. Công cụ tìm kiếm dùng các liên kết này, gồm cả `x-default`, để phục vụ đúng phiên bản ngôn ngữ của trang.
 
 </Question>
 <Question title="Làm cách nào tôi có thể dịch trang web tự động bằng AI?">
@@ -878,7 +883,7 @@ Chạy `npx intlayer fill`. Lệnh này điền các bản dịch còn thiếu b
 </Question>
 <Question title="Intlayer có hỗ trợ dạng số nhiều, giới tính và rich text không?">
 
-Có: [dạng số nhiều (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md), [nội dung dựa trên giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md), điều kiện, [chèn (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md), và [định dạng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/formatters.md) cho số, ngày tháng và tiền tệ.
+Có: [dạng số nhiều (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md), [nội dung dựa trên giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md), điều kiện, [chèn (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md) cho văn bản dài, và [định dạng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/formatters.md) cho số, ngày tháng và tiền tệ.
 
 - [dạng số nhiều (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md)
 - [nội dung dựa trên giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md)

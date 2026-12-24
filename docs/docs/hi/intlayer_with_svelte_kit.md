@@ -47,7 +47,7 @@ author: aymericzip
 <iframe
   src="https://ide.intlayer.org/aymericzip/intlayer-sveltekit-template?file=intlayer.config.ts"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
-  title="Demo CodeSandbox - Cách quốc tế hóa ứng dụng của bạn bằng Intlayer"
+  title="Demo CodeSandbox - Intlayer"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
   loading="lazy"
 />
@@ -77,22 +77,24 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="पूर्ण SvelteKit कवरेज">
 
-Intlayer को **बहुभाषी रूटिंग**, **SSR समर्थन**, और स्केलिंग अंतर्राष्ट्रीयकरण (i18n) के लिए आवश्यक सभी सुविधाओं की पेशकश करके SvelteKit के साथ पूरी तरह से काम करने के लिए अनुकूलित किया गया है।
+**बहुभाषी routing**, **SSR support** और SvelteKit में internationalization (i18n) को scale करने के लिए ज़रूरी सब कुछ।
 
 </Accordion>
 <Accordion header="Bundle size">
 
-अपने पृष्ठों में विशाल JSON फ़ाइलें लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें। इंटलेयर आपके बंडल और पृष्ठ आकार को 50% तक कम करने में मदद करता है।
+पेज सिर्फ़ वही content लोड करता है जो उसके components इस्तेमाल करते हैं, पूरी JSON फ़ाइल नहीं। Svelte पर मापा गया लाइब्रेरी आकार, gzip ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/svelte.md)): `svelte-intlayer` के लिए 3.8 KiB, `svelte-i18n` के लिए 16.6 KiB, `paraglide-js` के लिए 1.8 KiB।
+
+![Svelte पर मापा गया लाइब्रेरी आकार, gzip: svelte-intlayer के लिए 3.8 KiB, svelte-i18n के लिए 16.6 KiB, paraglide-js के लिए 1.8 KiB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="रखरखाव">
 
-आपके एप्लिकेशन की सामग्री का दायरा बड़े पैमाने के अनुप्रयोगों के लिए **रखरखाव की सुविधा प्रदान करता है**। आप अपने संपूर्ण सामग्री कोडबेस की समीक्षा करने के मानसिक बोझ के बिना किसी एक फीचर फ़ोल्डर की नकल कर सकते हैं या उसे हटा सकते हैं। इसके अतिरिक्त, आपकी सामग्री की सटीकता सुनिश्चित करने के लिए Intlayer **पूरी तरह से टाइप किया गया** है।
+हर फ़ीचर अपना content अपने ही फ़ोल्डर में रखता है। फ़ोल्डर को duplicate या delete करें, अनुवाद भी साथ जाते हैं। Content typed है: गलत key type error के रूप में दिखती है।
 
 </Accordion>
 <Accordion header="AI Agent">
 
-सामग्री का सह-स्थानीकरण **बड़े भाषा मॉडल (एलएलएम) द्वारा आवश्यक संदर्भ को कम करता है**। इंटलेयर टूल के एक सूट के साथ भी आता है, जैसे **CLI** ताकि लापता अनुवादों का परीक्षण किया जा सके,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**, और **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**, AI एजेंटों के लिए डेवलपर अनुभव (DX) को और भी आसान बनाने के लिए।
+आपके agent को component और उसका टेक्स्ट साथ-साथ मिलते हैं, इसलिए उसे कम context चाहिए। CLI छूटे हुए अनुवाद जाँचता है, और ये टूल agent को docs और commands देते हैं:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)
@@ -101,19 +103,19 @@ Intlayer को **बहुभाषी रूटिंग**, **SSR समर्
 </Accordion>
 <Accordion header="Automation">
 
-अपने एआई प्रदाता की कीमत पर अपनी पसंद के एलएलएम का उपयोग करके अपने सीआई/सीडी पाइपलाइन में अनुवाद करने के लिए स्वचालन का उपयोग करें। इंटलेयर सामग्री निष्कर्षण को स्वचालित करने के लिए एक **कंपाइलर** के साथ-साथ **पृष्ठभूमि में अनुवाद** में मदद करने के लिए एक [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) भी प्रदान करता है।
+`intlayer fill` छूटे हुए content का अनुवाद आपके चुने हुए LLM से करता है, आपके CI/CD में भी: आप सिर्फ़ अपने AI provider को भुगतान करते हैं। Compiler आपके components का टेक्स्ट निकालता है, और Intlayer Studio background में अनुवाद करता है:
 
 - [वेब प्लेटफ़ॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="प्रदर्शन">
 
-बड़े पैमाने पर JSON फ़ाइलों को घटकों से जोड़ने से प्रदर्शन और प्रतिक्रियाशीलता संबंधी समस्याएं हो सकती हैं। इंटलेयर बिल्ड समय पर आपकी सामग्री लोडिंग को अनुकूलित करता है।
+Components से जुड़ी बड़ी JSON फ़ाइलें loading और re-render को धीमा कर सकती हैं। Intlayer content को build के समय तैयार करता है।
 
 </Accordion>
 <Accordion header="किसी भी देव के साथ स्केलिंग">
 
-सिर्फ एक i18n समाधान से अधिक, Intlayer एक **स्व-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और एक **[पूर्ण] प्रदान करता है सीएमएस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** आपकी बहुभाषी सामग्री को **वास्तविक समय** में प्रबंधित करने में मदद करता है, जिससे अनुवादकों, कॉपीराइटरों और टीम के अन्य सदस्यों के साथ सहयोग सहज हो जाता है। सामग्री को स्थानीय और/या दूरस्थ रूप से संग्रहीत किया जा सकता है।
+अनुवादक और copywriters टेक्स्ट को विज़ुअल एडिटर में बदलते हैं, जिसे आप खुद host कर सकते हैं, या Intlayer Studio में। Content आपके repository में, remote, या दोनों जगह रखा जा सकता है।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -136,8 +138,9 @@ Intlayer को **बहुभाषी रूटिंग**, **SSR समर्
 │   ├── app.html
 │   ├── hooks.server.ts
 │   ├── lib
-│   │   ├── LocaleSwitcher.svelte
-│   │   └── LocalizedLink.svelte
+│   │   └── components
+│   │       ├── LanguageSwitcher.svelte
+│   │       └── LocalizedLink.svelte
 │   ├── params.ts                 # SvelteKit 2: params/locale.ts
 │   └── routes
 │       ├── [[locale=locale]]
@@ -149,8 +152,6 @@ Intlayer को **बहुभाषी रूटिंग**, **SSR समर्
 │       │   │   ├── +page.svelte
 │       │   │   ├── +page.ts
 │       │   │   └── page.content.ts
-│       │   ├── Counter.content.ts
-│       │   ├── Counter.svelte
 │       │   ├── Header.content.ts
 │       │   ├── Header.svelte
 │       │   ├── home.content.ts
@@ -253,7 +254,7 @@ export default config;
 </Step>
 <Step number={4} title="अपने Vite कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
 
-अपने `vite.config.ts` को अपडेट करें ताकि इसमें Intlayer प्लगइन शामिल हो। यह प्लगइन आपकी content फ़ाइलों के transpilation को संभालता है।
+`vite.config.ts` में Intlayer plugin जोड़ें। यह आपकी content फ़ाइलों को transpile करता है।
 
 ```typescript fileName="vite.config.ts"
 import adapter from "@sveltejs/adapter-node";
@@ -274,7 +275,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="अपनी सामग्री घोषित करें">
 
-अपने `src` फ़ोल्डर में कहीं भी अपनी सामग्री घोषणा फ़ाइलें बनाएं (जैसे, `src/lib/content` या अपने components के साथ)। ये फ़ाइलें आपके एप्लिकेशन के लिए अनुवाद योग्य सामग्री को परिभाषित करती हैं, प्रत्येक locale के लिए `t()` फ़ंक्शन का उपयोग करके।
+`src` में कहीं भी content फ़ाइलें बनाएँ (जैसे `src/lib/content`, या अपने components के पास)। `t()` function हर locale के लिए एक value रखता है:
 
 ```ts fileName="src/features/hero/hero.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
 import { t, type Dictionary } from "intlayer";
@@ -296,9 +297,9 @@ export default heroContent;
 </Step>
 <Step number={6} title="अपने Components में Intlayer का उपयोग करें">
 
-अब आप किसी भी Svelte कंपोनेंट में `useIntlayer` फ़ंक्शन का उपयोग कर सकते हैं। यह एक रिएक्टिव स्टोर रिटर्न करता है जो जब लोकेल बदलता है तो स्वचालित रूप से अपडेट हो जाता है। फ़ंक्शन स्वचालित रूप से वर्तमान लोकेल को सम्मानित करता है (SSR और क्लाइंट-साइड नेविगेशन दोनों के दौरान)।
+`useIntlayer` एक reactive store लौटाता है जो SSR और client-side navigation दोनों में मौजूदा locale का अनुसरण करता है।
 
-प्रीफिक्स का उपयोग करना होगा (जैसे, `$content.title`)।
+> **नोट:** `useIntlayer` एक Svelte store लौटाता है: उसकी value पढ़ने के लिए आगे `$` लगाएँ (जैसे `$content.title`)।
 
 ```svelte fileName="src/lib/components/Component.svelte"
 <script lang="ts">
@@ -322,7 +323,7 @@ export default heroContent;
 </Step>
 <Step number={7} title="रूटिंग सेट करें" isOptional={true}>
 
-निम्नलिखित चरण दिखाते हैं कि SvelteKit में locale-आधारित रूटिंग कैसे सेट करें। यह आपके URLs को locale प्रीफिक्स (जैसे, `/en/about`, `/fr/about`) शामिल करने की अनुमति देता है, जिससे SEO और उपयोगकर्ता अनुभव बेहतर होता है।
+Locale-आधारित routing locale को URL में रखती है (`/en/about`, `/fr/about`), जिससे SEO और user experience बेहतर होता है।
 
 ```bash
 .
@@ -345,7 +346,7 @@ export default heroContent;
 </Step>
 <Step number={8} title="सर्वर-साइड लोकल डिटेक्शन (हुक्स) को संभालें">
 
-SSR के दौरान सही कंटेंट रेंडर करने के लिए सर्वर को लोकल जानना ज़रूरी है। इसे URL का प्रीफ़िक्स तय करता है: `/fr/about` विज़िटर और crawler दोनों के लिए फ़्रेंच में दिखता है। बिना प्रीफ़िक्स वाले URL के लिए, Intlayer प्रॉक्सी सेव किया गया लोकल (cookie) या `Accept-Language` header पढ़ता है और redirect करता है, उदाहरण के लिए फ़्रेंच विज़िटर को `/about` से `/fr/about` पर।
+SSR को server पर locale चाहिए। इसे URL prefix तय करता है: `/fr/about` visitors और crawlers दोनों के लिए French में render होता है। बिना prefix वाले URL पर Intlayer proxy सहेजा हुआ locale (cookie) या `Accept-Language` header पढ़कर redirect करता है: कोई French visitor `/about` से `/fr/about` पर पहुँचता है।
 
 Vite plugin `intlayer()` इस प्रॉक्सी को dev सर्वर पर चलाता है। प्रोडक्शन सर्वर पर, इसे `src/hooks.server.ts` में `createIntlayerWebProxyHandler` के साथ चलाएँ:
 
@@ -490,7 +491,7 @@ export const match = (param: string): param is Locale =>
 </style>
 ```
 
-फिर, `[[locale=locale]]` समूह के अंतर्गत एक नया पेज और लेआउट बनाएं:
+फिर `[[locale=locale]]` group के अंतर्गत एक page और layout बनाएँ। वे जिन `layout` और `home` keys को पढ़ते हैं, उन्हें चरण 5 की तरह `layout.content.ts` और `home.content.ts` में declare किया जाता है:
 
 ```ts fileName="src/routes/[[locale=locale]]/+layout.ts"
 import { defaultLocale } from "intlayer";
@@ -710,7 +711,7 @@ export default defineConfig({
 
 `intlayer()` plugin Vite के dev और preview सर्वर पर लोकल प्रॉक्सी चलाता है, और प्रोडक्शन में `hooks.server.ts` इसे चलाता है (चरण 8)। कुछ requests को बिना बदले छोड़ने के लिए, जैसे आपके API routes, दोनों को एक `ignore` फ़ंक्शन दें:
 
-> Intlayer v9 के बाद से, `intlayerProxy()` को सीधे `intlayer()` प्लगइन में बंडल किया गया है और `routing.enableProxy` विकल्प (`true` डिफ़ॉल्ट रूप से) के माध्यम से डिफ़ॉल्ट रूप से सक्षम किया गया है। इसे नीचे दिखाए गए अनुसार अलग से रजिस्टर करना अब वैकल्पिक है, यह पिछड़ी संगतता के लिए और उन सेटअप के लिए रखा गया है जिन्हें प्लगइन क्रम को नियंत्रित करने की आवश्यकता है। ऑप्ट आउट करने के लिए `routing.enableProxy: false` सेट करें। [v9 रिलीज़ नोट्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v9.md) देखें।
+> Intlayer v9 से `intlayerProxy()` `intlayer()` plugin में शामिल है और डिफ़ॉल्ट रूप से सक्षम है (`routing.enableProxy: true`)। इसे अलग से register करना अब वैकल्पिक है: यह backward compatibility और plugins का क्रम नियंत्रित करने के लिए रखा गया है। इसे बंद करने के लिए `routing.enableProxy: false` सेट करें। [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v9.md) देखें।
 
 - [v9 रिलीज़ नोट्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v9.md)
 
@@ -728,7 +729,7 @@ export default defineConfig({
       },
     }),
     sveltekit(),
-  ],],
+  ],
 });
 ```
 
@@ -767,9 +768,9 @@ intlayer संपादक चयनकर्ता को विज़ुअ�
 </Step>
 <Step number={13} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
 
-यदि आपके पास मौजूदा कोडबेस है, तो हजारों फ़ाइलों को बदलना समय लेने वाला हो सकता है।
+हज़ारों मौजूदा files को हाथ से बदलने में समय लगता है।
 
-इस प्रक्रिया को आसान बनाने के लिए, Intlayer आपके घटकों को बदलने और सामग्री निकालने के लिए एक [कंपाइलर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) / [एक्सट्रैक्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md) का प्रस्ताव करता है।
+Intlayer का [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md) आपके components को बदलकर उनका content निकालता है।
 
 - [कंपाइलर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 - [एक्सट्रैक्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md)
@@ -890,11 +891,11 @@ bun run build # या bun run dev
 
 <Question title="SvelteKit अनुप्रयोगों के अंतर्राष्ट्रीयकरण के लिए कौन से विभिन्न समाधान उपलब्ध हैं?">
 
-- **`svelte-i18n`** और **`typesafe-i18n`**: स्टोर-आधारित कैटलॉग।
-- **`Paraglide`**: संदेश कंपाइलर।
-- **`Intlayer`**: घटक के बगल में घोषणा, SSR और SSG समर्थन, पूर्ण Svelte प्रतिक्रियाशीलता और AI अनुवाद।
+- **`svelte-i18n`** और **`typesafe-i18n`**: store-आधारित message catalogs, जिन्हें load functions में हाथ से जोड़ा जाता है।
+- **`Paraglide`**: मज़बूत typing वाले compiled messages, जो केवल message layer पर केंद्रित हैं।
+- **`Intlayer`**: सबसे उन्नत समाधान। Content आपके codebase में कहीं भी declare होता है ([हर component के पास या centralized](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/per-component_vs_centralized_i18n.md)) और build time पर compile होता है, साथ में locale-aware routing, server-side locale detection, AI translation, visual editor और Intlayer Studio।
 
-[Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
+SvelteKit में अंतर server-side हिस्सों में दिखता है: hooks में locale detection, localized links और editor integration हर project में अलग से जोड़ने के बजाय library के साथ आते हैं। [Intlayer क्यों](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) और [Svelte i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/svelte.md) देखें।
 
 - [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)
 - [2027 में Svelte के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/svelte.md)
@@ -902,7 +903,7 @@ bun run build # या bun run dev
 </Question>
 <Question title="i18n मेरे SvelteKit बंडल आकार को कितना बढ़ाता है?">
 
-नेमस्पेस-आधारित समाधानों की तुलना में बहुत कम, क्योंकि एक पृष्ठ कभी भी उस कैटलॉग को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। बिल्ड-टाइम कंपाइलर `useIntlayer` कॉल को घटक द्वारा उपयोग की जाने वाली सटीक प्रविष्टियों से बदल देता है, और [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) शेष को प्रति लोकेल विभाजित करते हैं, जिससे बंडल 50% तक कम हो जाता है। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
+नेमस्पेस-आधारित समाधानों की तुलना में बहुत कम, क्योंकि एक पृष्ठ कभी भी उस कैटलॉग को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। Server पर render हुआ markup अपना content server पर ही resolve करता है। Svelte पर मापा गया लाइब्रेरी आकार, gzip: `svelte-intlayer` के लिए 3.8 KiB, `svelte-i18n` के लिए 16.6 KiB, `paraglide-js` के लिए 1.8 KiB। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/svelte.md) देखें।
 
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
@@ -911,7 +912,7 @@ bun run build # या bun run dev
 </Question>
 <Question title="क्या मैं अपने घटकों को फिर से लिखे बिना svelte-i18n या typesafe-i18n से माइग्रेट कर सकता हूँ?">
 
-काफी हद तक हाँ। [Svelte I18n माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/svelte-i18n.md) का पालन करें।
+काफ़ी हद तक हाँ। Content को ले जाने के लिए [Svelte I18n migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/svelte-i18n.md) का पालन करें। आप धीरे-धीरे भी migrate कर सकते हैं: [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) आपके मौजूदा JSON catalogs को source of truth रखता है और उनसे Intlayer dictionaries बनाता है, इसलिए एक-एक component बदलते समय दोनों layers sync में रहती हैं।
 
 - [Svelte I18n माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/svelte-i18n.md)
 - [Sync JSON प्लगइन: अपनी i18n JSON फ़ाइलें रखें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
@@ -943,16 +944,16 @@ bun run build # या bun run dev
 
 पाँच उपकरण, सभी वैकल्पिक:
 
-- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)**: `useIntlayer` कुंजी से उसे घोषित करने वाली सामग्री फ़ाइल पर जाएं, घटकों से सामग्री निकालें, और कमांड पैलेट या Intlayer टैब से build, fill, test, push और pull चलाएं।
-- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**: LSP का समर्थन करने वाले किसी भी संपादक में समान सुविधा, परिभाषा पर जाएं, अनुवादित मान का पूर्वावलोकन देखें, और कुंजी पूर्णता प्राप्त करें। `i18next`, `react-i18next`, `next-intl` और `use-intl` कॉल का भी समर्थन करता है।
-- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT के लिए Intlayer दस्तावेज़ और CLI प्रदान करता है।
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: केंद्रित कौशल जैसे `intlayer-config`, `intlayer-cli` और `intlayer-content`।
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` नियम हार्डकोडेड स्ट्रिंग्स को चिह्नित करता है।
+- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)**: किसी `useIntlayer` key से उसे declare करने वाली content फ़ाइल पर जाएँ, component से content extract करें, और command palette या Intlayer tab से build, fill, test, push और pull चलाएँ।
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**: LSP बोलने वाले किसी भी editor में वही सुविधा: go to definition, find all references, अनुवादित value का hover preview, keys और fields का autocompletion, और कहीं भी declare न हुई key पर warning। यह `i18next`, `react-i18next`, `next-intl` और `use-intl` calls भी resolve करता है, जो migration में मदद करता है।
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Intlayer documentation और CLI को Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT के लिए उपलब्ध कराता है, ताकि assistant अनुमान के बजाय मौजूदा docs से जवाब दे और `intlayer fill` जैसे commands खुद चला सके।
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: `intlayer-config`, `intlayer-cli` और `intlayer-content` जैसी skills, और हर framework के लिए एक, जो agent को आपका routing setup और content node types सिखाती हैं।
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` hardcoded strings पकड़ता है; static dictionary keys और unused content के लिए और rules हैं।
 
 </Question>
 <Question title="क्या Intlayer SvelteKit में सर्वर साइड रेंडरिंग और प्रीरेंडर के साथ काम करता है?">
 
-हाँ। चरण 8 `hooks.server.ts` में सर्वर-साइड भाषा का पता लगाने को कवर करता है, इसलिए क्लाइंट को भेजा जाने वाला पहला HTML पहले से ही पूरी तरह से अनुवादित होता है।
+हाँ। चरण 8 `hooks.server.ts` में server-side locale detection समझाता है, इसलिए पहले HTML response में ही सही भाषा होती है, जिसे search engines और social crawlers पढ़ते हैं। Prerendered routes अपना content build time पर resolve करते हैं।
 
 </Question>
 <Question title="स्थानीयकृत रूट और लिंक कैसे सेट करें?">
@@ -964,12 +965,12 @@ bun run build # या bun run dev
 </Question>
 <Question title="Svelte में भाषा स्विचर कैसे बनाएं?">
 
-चरण 10 घटक को प्रदर्शित करता है। `useLocale` सक्रिय भाषा, भाषाओं की सूची और वरीयता को सहेजते हुए स्विच करने के लिए सेटर फ़ंक्शन प्रदान करता है।
+चरण 10 component दिखाता है। `useLocale` सक्रिय locale, declared locales और एक setter देता है जो चुनाव को cookie में सहेजता है, जबकि `getLocalizedUrl` मौजूदा path को फिर से लिखता है ताकि भाषा बदलने के बाद पाठक उसी page पर रहे।
 
 </Question>
 <Question title="AI के साथ SvelteKit ऐप का स्वचालित अनुवाद कैसे करें?">
 
-`npx intlayer fill` चलाएं। टूल छूटी हुई स्ट्रिंग्स का पता लगाता है और आपके चुने हुए LLM का उपयोग करके उन्हें भरता है। [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/fill.md) देखें।
+`npx intlayer fill` चलाएं। यह कमांड आपके चुने हुए LLM का उपयोग करके आपके अपने प्रदाता और API कुंजी के साथ लापता अनुवादों को भरता है, और `--git-diff` बदली गई फ़ाइलों तक संचालन को सीमित करता है। [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/fill.md) और [CI/CD integration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/CI_CD.md) देखें।
 
 - [fill command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/fill.md)
 - [अनुवाद के लिए Intlayer CI/CD इंटीग्रेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/CI_CD.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Elysia i18n - Повний посібник щодо перекладу вашого додатка"
 description: "Налаштування Intlayer в Elysia: визначення локалі для кожного запиту через плагін, переклад відповідей API та типізований контент на Bun."
@@ -28,19 +28,19 @@ author: aymericzip
 
 # Перекладіть свій Elysia backend веб-сайт за допомогою Intlayer
 
-`elysia-intlayer` – це потужний плагін інтернаціоналізації (i18n) для Elysia додатків, розроблений для того, щоб зробити ваші backend сервіси глобально доступними, надаючи локалізовані відповіді на основі переваг клієнта.
+`elysia-intlayer` — це плагін інтернаціоналізації (i18n) для Elysia. Він локалізує відповіді вашого backend з урахуванням уподобань клієнта.
 
 > Див. [реалізацію пакету на GitHub](https://github.com/aymericzip/intlayer/tree/main/packages/elysia-intlayer).
 
 ## Практичні casos використання
 
-- **Відображення помилок Backend мовою користувача**: Коли виникає помилка, відображення повідомлень рідною мовою користувача покращує розуміння та зменшує розчарування. Це особливо корисно для динамічних повідомлень про помилки, які можуть відображатися в компонентах front-end, таких як toast-сповіщення або модальні вікна.
-- **Отримання багатомовного контенту**: Для додатків, які завантажують контент з бази даних, інтернаціоналізація забезпечує можливість подавати цей контент кількома мовами. Це критично важливо для платформ, таких як сайти електронної комерції або системи управління контентом, які повинні відображати описи продуктів, статті та інший контент мовою, яку переважає користувач.
-- **Надсилання багатомовних електронних листів**: Чи то трансакційні листи, маркетингові кампанії чи сповіщення, надсилання листів мовою одержувача може значно підвищити залучення та ефективність.
-- **Багатомовні push-сповіщення**: Для мобільних додатків надсилання push-сповіщень мовою, яку переважає користувач, може підвищити взаємодію та утримання користувачів. Цей особистісний підхід може зробити сповіщення більш релевантними та практичними.
-- **Інші комунікації**: Будь-яка форма комунікації з backend, така як SMS-повідомлення, системні сповіщення або оновлення користувацького інтерфейсу, виграють від того, що вони мовою користувача, забезпечуючи ясність та покращуючи загальний досвід користувача.
+- **Відображення помилок Backend мовою користувача**: Повідомлення про помилки рідною мовою користувача зрозуміліші й менше дратують, особливо динамічні, що показуються у toasts або модальних вікнах front-end.
+- **Отримання багатомовного контенту**: Віддавайте контент із бази даних кількома мовами, наприклад описи товарів і статті інтернет-магазину чи CMS.
+- **Надсилання багатомовних електронних листів**: Транзакційні листи, маркетингові кампанії та сповіщення мовою одержувача підвищують залученість і ефективність.
+- **Багатомовні push-сповіщення**: На мобільних пристроях push-сповіщення бажаною мовою користувача здаються доречнішими та спонукають до дії, що покращує взаємодію та утримання.
+- **Інші комунікації**: SMS, системні сповіщення та оновлення інтерфейсу зрозуміліші мовою користувача.
 
-Інтернаціоналізуючи backend, ваш додаток не лише поважає культурні відмінності, а й краще узгоджується з глобальними потребами ринку, що робить це ключовим кроком у масштабуванні ваших послуг по всьому світу.
+Інтернаціоналізація backend враховує культурні відмінності та допомагає вашим сервісам масштабуватися на глобальні ринки.
 
 ## Початок роботи
 
@@ -86,7 +86,7 @@ bunx intlayer init --interactive
 
 > ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
 
-Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно.
 
 - [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
 
@@ -114,7 +114,7 @@ bun add intlayer elysia-intlayer
 
 ### Налаштування
 
-Налаштуйте параметри інтернаціоналізації, створивши `intlayer.config.ts` у корені вашого проекту:
+Створіть `intlayer.config.ts` у корені проєкту:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ export default config;
 
 ### Оголосіть Ваш Контент
 
-Створюйте та керуйте своїми оголошеннями контенту для зберігання перекладів:
+Оголосіть контент, щоб зберігати переклади:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -173,13 +173,11 @@ export default indexContent;
 
 > Ваші декларації контенту можна визначати в будь-якому місці застосунку: читаються всі файли `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` проєкту. Щоб обмежити, де вони шукаються, використовуйте [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md).
 
-> Для отримання додаткових інформацій зверніться до [документації оголошення контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md).
-
 - [документації оголошення контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md)
 
 ### Налаштування додатка Elysia
 
-Налаштуйте ваш додаток Elysia для використання `elysia-intlayer`:
+Зареєструйте плагін через `.use(intlayer())`. Він додає в контекст кожного маршруту об’єкт `intlayer` з узгодженою локаллю та хелперами перекладу:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -191,14 +189,14 @@ const app = new Elysia()
   // Маршрути
   .get("/", ({ intlayer }) => ({
     // Мова, яка використовується для цього запиту, узгоджена `Accept-Language` або прочитана з сховища
-    locale: intlayer!.locale,
-    greeting: intlayer!.t({
+    locale: intlayer.locale,
+    greeting: intlayer.t({
       uk: "Привіт",
       en: "Hello",
       fr: "Bonjour",
       es: "Hola",
     }),
-    content: intlayer!.getIntlayer("index").exampleOfContent,
+    content: intlayer.getIntlayer("index").exampleOfContent,
   }))
   .listen(3000);
 
@@ -207,7 +205,7 @@ console.log(
 );
 ```
 
-> Плагін реєструє свій контекст через **глобальний** `derive`, який Elysia типізує як `Partial<{ intlayer: IntlayerContext }>`. Під час виконання значення завжди присутнє для маршрутів, зареєстрованих після `.use(intlayer())`, тож використовуйте non-null assertion (`intlayer!.locale`), або optional chaining, щоб задовольнити TypeScript у режимі `strict`.
+> Плагін реєструє свій контекст через **глобальний** `derive`, тож кожен маршрут, зареєстрований після `.use(intlayer())`, отримує типізований об’єкт `intlayer`.
 
 Контекст маршруту надає:
 
@@ -221,7 +219,7 @@ console.log(
 | `getIntlayer`     | Функція для отримання словників за ключем.                                                           |
 | `getDictionary`   | Функція для обробки об'єктів словників.                                                              |
 
-Ті самі helpers також експортуються як standalone. Вони отримують поточний запит через `AsyncLocalStorage`, тож ви можете викликати їх без деструктуризації контексту:
+Ті самі хелпери експортуються й окремо. Вони визначають поточний запит через `AsyncLocalStorage`, тому контекст не потрібен:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -246,7 +244,7 @@ const app = new Elysia()
   .listen(3000);
 ```
 
-> Контекст запиту звільняється одразу після мапінгу відповіді, тож окремі хелпери ніколи не розв'язуються щодо вже завершеного запиту. Якщо їх викликати поза запитом, який обробляє плагін, вони повертаються до налаштованої локалі за замовчуванням.
+> Контекст охоплює весь запит, включно з хуками та потоковим тілом відповіді, і ніколи не виходить за його межі. Поза запитом, обробленим плагіном, окремі хелпери використовують налаштовану локаль за замовчуванням.
 
 ### Запуск вашого застосунку
 
@@ -280,7 +278,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 # {"locale":"es","greeting":"Hola","content":"Ejemplo de contenido devuelto en español"}
 ```
 
-> `intlayer build` не є суворо обов'язковим перед `bun run src/index.ts`: плагін також готує словники під час старту застосунку Elysia. Запуск наперед тримає згенеровані типи актуальними для вашого редактора та усуває вартість збірки під час першого запиту.
+> `intlayer build` перед `bun run src/index.ts` можна не запускати: плагін також готує словники під час запуску застосунку Elysia. Запуск наперед тримає типи в редакторі актуальними та позбавляє перший запит витрат на збірку.
 
 ### Сумісність
 
@@ -290,7 +288,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/vite-intlayer/exports.md)
 
-Вона також безперебійно працює з будь-яким рішенням для інтернаціоналізації в різних середовищах, включаючи браузери та API запити.
+Вона також працює з будь-яким рішенням для інтернаціоналізації, у браузерах та API-запитах.
 
 За замовчуванням плагін визначає локаль у такому порядку:
 
@@ -316,15 +314,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> Для отримання додаткової інформації про конфігурацію та розширені теми відвідайте нашу [документацію](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
-
 - [Конфігурація Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
 ### Налаштування TypeScript
 
-`elysia-intlayer` використовує надійні можливості TypeScript для покращення процесу локалізації. Статична типізація TypeScript забезпечує, що кожен ключ перекладу враховується, зменшуючи ризик пропущених перекладів і покращуючи maintainability.
+Статична типізація TypeScript гарантує, що враховано кожен ключ перекладу: це зменшує пропущені переклади та спрощує підтримку.
 
-Переконайтеся, що автоматично створені типи (за замовчуванням у ./types/intlayer.d.ts) включені у ваш файл tsconfig.json.
+Переконайтеся, що автоматично згенеровані типи (за замовчуванням у `.intlayer/types/`) включені у ваш `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -336,9 +332,11 @@ export default config;
 }
 ```
 
+![Помилка TypeScript у home.content.ts: відсутній переклад en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### VS Code Extension
 
-Щоб покращити ваш досвід розробки з Intlayer, ви можете встановити офіційне **розширення Intlayer для VS Code**.
+Встановіть офіційне **розширення Intlayer для VS Code**:
 
 - [Встановити з VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -349,15 +347,11 @@ export default config;
 - **Вбудовані попередні перегляди** перекладеного вмісту.
 - **Швидкі дії** для легкого створення та оновлення перекладів.
 
-Для більш детальної інформації про використання розширення звертайтесь до [документації розширення Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md).
-
 - [документації розширення Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md)
 
 ### Конфігурація Git
 
-Рекомендується ігнорувати файли, згенеровані Intlayer. Це дозволяє уникнути їх комітування в ваш Git-репозиторій.
-
-Щоб це зробити, ви можете додати наступні інструкції до вашого файлу `.gitignore`:
+Не комітьте файли, згенеровані Intlayer. Додайте у файл `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Ігнорувати файли, згенеровані Intlayer
@@ -370,12 +364,12 @@ export default config;
 
 <Question title="Які є різні рішення для інтернаціоналізації додатків Elysia?">
 
+Elysia не має власного шару i18n, тож варіанти такі: універсальна бібліотека на кшталт `i18next`, вручну підключена в хук, або `Intlayer` через `elysia-intlayer`, який реєструє плагін за вас, визначає локаль для кожного запиту та використовує той самий типізований контент, що й ваш фронтенд.
+
 - **Базові словники**: без типізації та інструментів.
 - **`Intlayer`**: оптимізовано спеціально для Bun та Elysia, компіляція під час збирання, суворі типи TypeScript та максимальна швидкодія.
 
 Головна причина інтернаціоналізації бекенду полягає в тому, що значна частина тексту, який бачить користувач, ніколи не проходить через фронтенд: повідомлення про помилки API, транзакційні електронні листи, push-сповіщення, SMS та експорт у PDF. Вони потребують мови одержувача, яка визначається для кожного запиту, а не для всієї сесії.
-
-Див. [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md).
 
 - [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md)
 
@@ -428,14 +422,14 @@ export default config;
 </Question>
 <Question title="Як Intlayer визначає, якою мовою відповідати?">
 
-За замовчуванням `elysia-intlayer` читає заголовок `Accept-Language` вхідного запиту й обирає найближчу оголошену локаль, повертаючись до локалі за замовчуванням. Ви можете змінити джерело через `routing.storage`, наприклад на власний заголовок або cookie, встановлений вашим фронтендом, щоб API відповідав мовою, яку користувач дійсно обрав, а не тією, яку повідомляє його браузер. Дивіться [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
+`elysia-intlayer` спочатку читає cookie `INTLAYER_LOCALE` або заголовок `x-intlayer-locale`, потім узгоджує `Accept-Language` з оголошеними локалями, повертаючись до локалі за замовчуванням. Перейменуйте cookie та заголовок через `routing.storage`, щоб API відповідав мовою, яку обрав користувач, а не тією, яку повідомляє його браузер. Дивіться [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
 
 - [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
 </Question>
 <Question title="Чи сповільнює Intlayer обробку запитів?">
 
-Ні. Визначення локалі відбувається у швидкому middleware (читаються cookie, параметри або заголовок Accept-Language). Словники скомпільовані під час збирання та знаходяться в пам'яті, тому під час запиту немає читання з диска чи парсингу рядків.
+Ні. Визначення локалі відбувається у швидкому middleware (читаються cookie або заголовок Accept-Language). Словники скомпільовані під час збирання та знаходяться в пам'яті, тому під час запиту немає читання з диска чи парсингу рядків.
 
 </Question>
 <Question title="Як локалізувати повідомлення про помилки, електронні листи та push-сповіщення?">
@@ -468,7 +462,7 @@ export default config;
 </Question>
 <Question title="Чи підтримує Intlayer форми множини, стать та форматований текст (rich text)?">
 
-Так: [форми множини](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/plurial.md), [контент з урахуванням статі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/gender.md), умови, [вставки (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/insertion.md) та [форматування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/formatters.md).
+Так: [форми множини](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/plurial.md), [контент з урахуванням статі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/gender.md), умови, [вставки (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/markdown.md) для тексту листів та [форматування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/formatters.md) чисел, дат і валют.
 
 - [форми множини](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/plurial.md)
 - [контент з урахуванням статі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/gender.md)
@@ -479,7 +473,7 @@ export default config;
 </Question>
 <Question title="Чи отримую я автодоповнення TypeScript на сервері?">
 
-Так. Intlayer генерує типи ваших словників у `./types/intlayer.d.ts`, тож неіснуючий ключ стає помилкою компіляції, а не порожнім рядком під час виконання. Запускайте `npx intlayer test` у CI, щоб збірка падала, коли для оголошеної локалі бракує вмісту.
+Так. Intlayer генерує типи ваших словників у `.intlayer/types/intlayer.d.ts`, тож неіснуючий ключ стає помилкою компіляції, а не порожнім рядком під час виконання. Запускайте `npx intlayer test` у CI, щоб збірка падала, коли для оголошеної локалі бракує вмісту.
 
 </Question>
 <Question title="Чи можуть фронтенд і бекенд використовувати той самий вміст?">

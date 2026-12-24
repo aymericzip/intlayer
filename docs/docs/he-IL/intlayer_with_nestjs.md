@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "NestJS i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדירו את Intlayer ב-NestJS: זהו את השפה (locale) לכל בקשה, תרגמו תגובות controllers והודעות אימות, עם טיפוסיות מלאה מקצה לקצה."
@@ -33,21 +33,21 @@ author: aymericzip
 
 # תרגום אתר צד-שרת מבוסס Nest באמצעות Intlayer
 
-`express-intlayer` הוא תוסף תווך (middleware) עוצמתי לבינאום (i18n) עבור אפליקציות Express, שנועד להפוך את שירותי צד-השרת שלכם לנגישים גלובלית על ידי מתן מענה מקומי המבוסס על העדפות הלקוח. מכיוון ש-NestJS בנויה על גבי Express, תוכלו לשלב בצורה חלקה את `express-intlayer` באפליקציות ה-NestJS שלכם כדי לנהל תוכן רב-לשוני ביעילות.
+`express-intlayer` הוא middleware לבינאום (i18n) עבור Express. הוא מתאים את תגובות הבקאנד להעדפות הלקוח. NestJS בנוי מעל Express, כך שתוכלו להשתמש בו באפליקציית NestJS שלכם.
 
 ## מקרי שימוש מעשיים
 
-- **הצגת שגיאות צד-שרת בשפת המשתמש**: כאשר מתרחשת שגיאה, הצגת הודעות בשפת האם של המשתמש משפרת את ההבנה ומפחיתה תסכול. הדבר שימושי במיוחד עבור הודעות שגיאה דינמיות שעשויות להופיע ברכיבי צד-לקוח כמו הודעות קופצות (toasts) או חלונות מודאליים.
+- **הצגת שגיאות צד-שרת בשפת המשתמש**: הודעות שגיאה בשפת האם של המשתמש קלות יותר להבנה ומתסכלות פחות, במיוחד הודעות דינמיות המוצגות ב-toasts או במודלים בצד הלקוח.
 
-- **שליפת תוכן רב-לשוני**: עבור אפליקציות שמושכות תוכן ממסד נתונים, בינאום מבטיח שתוכלו להגיש תוכן זה במספר שפות. הדבר חיוני עבור פלטפורמות כגון אתרי מסחר אלקטרוני (e-commerce) או מערכות ניהול תוכן (CMS) שצריכות להציג תיאורי מוצרים, מאמרים ותוכן נוסף בשפה המועדפת על המשתמש.
+- **שליפת תוכן רב-לשוני**: הגישו תוכן ממסד הנתונים במספר שפות, כמו תיאורי מוצרים ומאמרים באתר מסחר אלקטרוני או ב-CMS.
 
-- **שליחת הודעות דוא"ל רב-לשוניות**: בין אם מדובר בהודעות דוא"ל תפעוליות (transactional), קמפיינים שיווקיים או התראות, שליחת הודעות דוא"ל בשפת הנמען יכולה לשפר משמעותית את המעורבות והאפקטיביות.
+- **שליחת הודעות דוא"ל רב-לשוניות**: מיילים טרנזקציוניים, קמפיינים שיווקיים והתראות בשפת הנמען מגדילים את המעורבות והאפקטיביות.
 
-- **התראות Push רב-לשוניות**: עבור אפליקציות מובייל, שליחת התראות push בשפה המועדפת על המשתמש יכולה להעצים את האינטראקציה ושימור המשתמשים. מגע אישי זה הופך את ההתראות לרלוונטיות יותר.
+- **התראות Push רב-לשוניות**: במובייל, התראות Push בשפה המועדפת על המשתמש נתפסות כרלוונטיות יותר ומניעות לפעולה, מה שמשפר אינטראקציה ושימור.
 
-- **תקשורות אחרות**: כל צורת תקשורת מצד השרת, כגון הודעות SMS, התראות מערכת או עדכוני ממשק משתמש, מרוויחה מהיותה בשפת המשתמש, מה שמבטיח בהירות ומשפר את חוויית המשתמש הכוללת.
+- **תקשורות אחרות**: הודעות SMS, התראות מערכת ועדכוני ממשק ברורים יותר בשפת המשתמש.
 
-על ידי בינאום צד השרת, האפליקציה שלכם לא רק מכבדת הבדלים תרבותיים אלא גם מתאימה את עצמה טוב יותר לצורכי השוק הגלובלי, מה שמהווה שלב מפתח בהרחבת השירותים שלכם ברחבי העולם.
+בינאום הבקאנד מכבד הבדלים תרבותיים ועוזר לשירותים שלכם להתרחב לשווקים גלובליים.
 
 ## תחילת העבודה
 
@@ -83,7 +83,7 @@ bunx intlayer init --interactive
 
 > סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
 
-הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה.
 
 - [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
 
@@ -111,7 +111,7 @@ bun add intlayer express-intlayer
 
 ### הגדרת tsconfig.json
 
-כדי להשתמש ב-Intlayer עם TypeScript, ודאו ש-`tsconfig.json` מוגדר לתמיכה במודולי ES. תוכלו לעשות זאת על ידי הגדרת האפשרויות `module` ו-`moduleResolution` ל-`nodenext`.
+כדי להשתמש ב-Intlayer עם TypeScript, הפעילו מודולי ES ב-`tsconfig.json` על ידי הגדרת `module` ו-`moduleResolution` ל-`nodenext`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -125,7 +125,7 @@ bun add intlayer express-intlayer
 
 ### הגדרת תצורה
 
-הגדירו את תצורת הבינאום על ידי יצירת קובץ `intlayer.config.ts` בתיקיית השורש של הפרויקט:
+צרו קובץ `intlayer.config.ts` בתיקיית השורש של הפרויקט:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -142,7 +142,7 @@ export default config;
 
 ### הצהרת התוכן שלכם
 
-צרו ונהלו את הצהרות התוכן שלכם כדי לאחסן תרגומים:
+הצהירו על התוכן כדי לאחסן תרגומים:
 
 ```typescript fileName="src/app.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
 import { t, type Dictionary } from "intlayer";
@@ -217,7 +217,7 @@ export class AppService {
 - [`next-intlayer`](/doc/packages/next-intlayer)
 - [`vite-intlayer`](/doc/packages/vite-intlayer)
 
-הוא פועל בצורה חלקה גם עם כל פתרון בינאום במגוון סביבות, כולל דפדפנים ובקשות API. תוכלו להתאים אישית את ה-middleware לזיהוי שפה (locale) דרך כותרות (headers) או עוגיות (cookies):
+הוא פועל גם עם כל פתרון בינאום, בדפדפנים ובבקשות API. תוכלו להתאים אישית את הכותרות או העוגיות שמהן ה-middleware מזהה את השפה:
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -235,28 +235,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-כברירת מחדל, `express-intlayer` יפרש את הכותרת `Accept-Language` כדי לקבוע את השפה המועדפת על הלקוח.
+כברירת מחדל `express-intlayer` קורא את העוגייה `INTLAYER_LOCALE`, אחר כך את הכותרת `x-intlayer-locale`, ואז מתאים את השפה לפי הכותרת `Accept-Language`.
 
 > למידע נוסף על תצורה ונושאים מתקדמים, בקרו ב[תיעוד התצורה](/doc/concept/configuration).
 
 ### הגדרת TypeScript
 
-`express-intlayer` ממנף את היכולות החזקות של TypeScript כדי להעצים את תהליך הבינאום. מערכת הטיפוסים הסטטית של TypeScript מבטיחה שכל מפתח תרגום נלקח בחשבון, מפחיתה את הסיכון לתרגומים חסרים ומשפרת את יכולת התחזוקה.
+הטיפוסים הסטטיים של TypeScript מבטיחים שכל מפתח תרגום נלקח בחשבון, מה שמצמצם תרגומים חסרים ומקל על התחזוקה.
 
 <Columns>
   <Column>
 
-![השלמה אוטומטית](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![השלמה אוטומטית של תוכן מילון בעורך](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![שגיאת תרגום](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![שגיאת TypeScript ב-home.content.ts: חסר תרגום en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-ודאו שהטיפוסים שנוצרו אוטומטית (כברירת מחדל ב-`./types/intlayer.d.ts`) כלולים בקובץ ה-`tsconfig.json` שלכם.
+ודאו שהטיפוסים שנוצרים אוטומטית (כברירת מחדל ב-`.intlayer/types/`) נכללים ב-`tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -270,7 +270,7 @@ export default config;
 
 ### תוסף ל-VS Code
 
-כדי לשפר את חוויית הפיתוח שלכם עם Intlayer, תוכלו להתקין את **התוסף הרשמי של Intlayer ל-VS Code**.
+התקינו את **התוסף הרשמי של Intlayer ל-VS Code**:
 
 - [התקנה מ-VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -281,15 +281,11 @@ export default config;
 - **תצוגה מקדימה מוטבעת (Inline previews)** של תוכן מתורגם.
 - **פעולות מהירות (Quick actions)** ליצירה ועדכון קלים של תרגומים.
 
-לפרטים נוספים על אופן השימוש בתוסף, עיינו ב[תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
-
 - [תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
 
 ### הגדרת Git
 
-מומלץ להתעלם מהקבצים שנוצרים על ידי Intlayer כדי למנוע את העלאתם למאגר ה-Git שלכם.
-
-לשם כך, תוכלו להוסיף את ההוראה הבאה לקובץ ה-`.gitignore` שלכם:
+אל תעלו ל-Git את הקבצים ש-Intlayer מייצר. הוסיפו לקובץ `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # התעלמות מקבצים שנוצרו על ידי Intlayer
@@ -305,8 +301,6 @@ export default config;
 ל-NestJS יש את `nestjs-i18n`, שהוא הבחירה הנפוצה ומכסה קטלוגים של JSON או YAML באמצעות שירות בטווח הבקשה (request scoped service). החלופה היא `Intlayer` דרך `express-intlayer`, אשר משתמש באותן הצהרות תוכן כמו בצד-הלקוח שלכם, בעל טיפוסיות חזקה מול המילונים שלכם, ומגיע עם תרגום מבוסס AI ו-Intlayer Studio.
 
 הסיבה העיקרית לבינאום צד-השרת היא שחלק ניכר מהטקסט שהמשתמש קורא אינו עובר כלל דרך צד-הלקוח: הודעות שגיאה של ה-API, הודעות דוא"ל תפעוליות, התראות push, הודעות SMS וקובצי PDF מיוצאים. כל אלה דורשים את שפת הנמען, הנקבעת לכל בקשה ולא לכל הפעלה (session).
-
-ראו [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md).
 
 - [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md)
 
@@ -359,7 +353,7 @@ export default config;
 </Question>
 <Question title="כיצד Intlayer יודע באיזו שפה לענות?">
 
-כברירת מחדל, `express-intlayer` קורא את הכותרת `Accept-Language` של הבקשה הנכנסת ובוחר את השפה המוצהרת הקרובה ביותר, תוך חזרה לשפת ברירת המחדל שלכם בעת הצורך. תוכלו לשנות את המקור באמצעות `routing.storage`, לדוגמה כותרת מותאמת אישית או עוגייה (cookie) שנקבעה על ידי צד הלקוח, כך שה-API יענה בשפה שהמשתמש בחר בפועל ולא בזו שהדפדפן שלו מציג. ראו את [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+`express-intlayer` קורא תחילה את העוגייה `INTLAYER_LOCALE` או את הכותרת `x-intlayer-locale`, ואז מתאים את `Accept-Language` לשפות המוצהרות שלכם, תוך חזרה לשפת ברירת המחדל במידת הצורך. שנו את שם העוגייה והכותרת באמצעות `routing.storage`, כך שה-API יענה בשפה שהמשתמש בחר ולא בזו שהדפדפן שלו מפרסם. ראו את [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
@@ -405,7 +399,7 @@ export default config;
 </Question>
 <Question title="האם מקבלים השלמה אוטומטית של TypeScript בשרת?">
 
-כן. Intlayer מייצר את הטיפוסים של המילונים שלכם לתוך `./types/intlayer.d.ts`, כך שמפתח שאינו קיים מהווה שגיאת קומפילציה במקום מחרוזת ריקה בזמן ריצה. הריצו `npx intlayer test` ב-CI כדי להכשיל את תהליך הבנייה כאשר שפה מוצהרת חסרה תוכן.
+כן. Intlayer מייצר את הטיפוסים של המילונים שלכם לתוך `.intlayer/types/intlayer.d.ts`, כך שמפתח שאינו קיים מהווה שגיאת קומפילציה במקום מחרוזת ריקה בזמן ריצה. הריצו `npx intlayer test` ב-CI כדי להכשיל את תהליך הבנייה כאשר שפה מוצהרת חסרה תוכן.
 
 </Question>
 <Question title="האם צד-הלקוח וצד-השרת יכולים לחלוק את אותו התוכן?">

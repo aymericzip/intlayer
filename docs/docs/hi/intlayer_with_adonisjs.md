@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "AdonisJS i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "AdonisJS में Intlayer सेट करें: मिडलवेयर से हर रिक्वेस्ट पर लोकेल पहचानें, API रिस्पॉन्स और व्यू का अनुवाद करें, कंटेंट टाइप्ड रखें।"
@@ -31,21 +31,21 @@ author: aymericzip
 
 # Intlayer का उपयोग करके अपनी AdonisJS बैकएंड वेबसाइट का अनुवाद करें
 
-`adonis-intlayer` AdonisJS अनुप्रयोगों के लिए एक शक्तिशाली अंतर्राष्ट्रीयकरण (i18n) पैकेज है, जिसे क्लाइंट की प्राथमिकताओं के आधार पर स्थानीयकृत प्रतिक्रियाएं प्रदान करके आपकी बैकएंड सेवाओं को विश्व स्तर पर सुलभ बनाने के लिए डिज़ाइन किया गया है।
+`adonis-intlayer`, AdonisJS के लिए एक अंतर्राष्ट्रीयकरण (i18n) middleware है। यह क्लाइंट की प्राथमिकताओं के अनुसार आपके backend के responses को localize करता है।
 
 ## व्यावहारिक उपयोग के मामले
 
-- **उपयोगकर्ता की भाषा में बैकएंड त्रुटियां प्रदर्शित करना**: जब कोई त्रुटि होती है, तो संदेशों को उपयोगकर्ता की मूल भाषा में प्रदर्शित करने से समझ में सुधार होता है और हताशा कम होती है। यह गतिशील त्रुटि संदेशों के लिए विशेष रूप से उपयोगी है जो टोस्ट या मोडल जैसे फ्रंट-एंड घटकों में दिखाए जा सकते हैं।
+- **उपयोगकर्ता की भाषा में बैकएंड त्रुटियां प्रदर्शित करना**: उपयोगकर्ता की मातृभाषा में त्रुटि संदेश समझने में आसान और कम निराशाजनक होते हैं, खासकर front-end के toasts या modals में दिखने वाले डायनामिक संदेश।
 
-- **बहुभाषी सामग्री प्राप्त करना**: डेटाबेस से सामग्री खींचने वाले अनुप्रयोगों के लिए, अंतर्राष्ट्रीयकरण यह सुनिश्चित करता है कि आप इस सामग्री को कई भाषाओं में परोस सकें। यह ई-कॉमर्स साइटों या सामग्री प्रबंधन प्रणालियों जैसे प्लेटफार्मों के लिए महत्वपूर्ण है जिन्हें उत्पाद विवरण, लेख और अन्य सामग्री उपयोगकर्ता द्वारा पसंद की जाने वाली भाषा में प्रदर्शित करने की आवश्यकता होती है।
+- **बहुभाषी सामग्री प्राप्त करना**: डेटाबेस की सामग्री कई भाषाओं में दें, जैसे ई-कॉमर्स साइट या CMS के उत्पाद विवरण और लेख।
 
-- **बहुभाषी ईमेल भेजना**: चाहे वह ट्रांसेक्शनल ईमेल हो, मार्केटिंग अभियान हो, या सूचनाएं हों, प्राप्तकर्ता की भाषा में ईमेल भेजने से जुड़ाव और प्रभावशीलता में काफी वृद्धि हो सकती है।
+- **बहुभाषी ईमेल भेजना**: प्राप्तकर्ता की भाषा में लेन-देन ईमेल, मार्केटिंग अभियान और सूचनाएं engagement और प्रभावशीलता बढ़ाती हैं।
 
-- **बहुभाषी पुश सूचनाएं**: मोबाइल अनुप्रयोगों के लिए, उपयोगकर्ता की पसंदीदा भाषा में पुश सूचनाएं भेजने से बातचीत और प्रतिधारण बढ़ सकता है। यह व्यक्तिगत स्पर्श सूचनाओं को अधिक प्रासंगिक और कार्रवाई योग्य महसूस करा सकता है।
+- **बहुभाषी पुश सूचनाएं**: मोबाइल पर उपयोगकर्ता की पसंदीदा भाषा में push सूचनाएं अधिक प्रासंगिक लगती हैं और कार्रवाई के लिए प्रेरित करती हैं, जिससे interaction और retention बेहतर होता है।
 
-- **अन्य संचार**: बैकएंड से संचार का कोई भी रूप, जैसे एसएमएस संदेश, सिस्टम अलर्ट, या उपयोगकर्ता इंटरफ़ेस अपडेट, उपयोगकर्ता की भाषा में होने से लाभान्वित होता है, स्पष्टता सुनिश्चित करता है और समग्र उपयोगकर्ता अनुभव को बढ़ाता है।
+- **अन्य संचार**: SMS, सिस्टम अलर्ट और UI अपडेट उपयोगकर्ता की भाषा में अधिक स्पष्ट होते हैं।
 
-बैकएंड का अंतर्राष्ट्रीयकरण करके, आपका एप्लिकेशन न केवल सांस्कृतिक अंतरों का सम्मान करता है बल्कि वैश्विक बाजार की जरूरतों के साथ बेहतर तालमेल बिठाता है, जिससे यह आपकी सेवाओं को दुनिया भर में स्केल करने का एक महत्वपूर्ण कदम बन जाता है।
+Backend का अंतर्राष्ट्रीयकरण सांस्कृतिक भिन्नताओं का सम्मान करता है और आपकी सेवाओं को वैश्विक बाज़ारों तक बढ़ाने में मदद करता है।
 
 ## शुरू करना
 
@@ -90,7 +90,7 @@ bunx intlayer init --interactive
 
 > AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
 
-जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है।
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 
@@ -118,7 +118,7 @@ bun add intlayer adonis-intlayer
 
 ### सेटअप
 
-अपने प्रोजेक्ट रूट में `intlayer.config.ts` बनाकर अंतर्राष्ट्रीयकरण सेटिंग्स कॉन्फ़िगर करें:
+अपने प्रोजेक्ट रूट में `intlayer.config.ts` बनाएं:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,7 +154,7 @@ export default config;
 
 ### अपनी सामग्री घोषित करें
 
-अनुवादों को संग्रहीत करने के लिए अपनी सामग्री घोषणाएं बनाएं और प्रबंधित करें:
+अनुवाद रखने के लिए अपनी सामग्री घोषित करें:
 
 ```typescript fileName="app/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -195,8 +195,6 @@ export default indexContent;
 
 > आपके content declarations आपके एप्लिकेशन में कहीं भी परिभाषित हो सकते हैं: प्रोजेक्ट की सभी `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` फ़ाइलें पढ़ी जाती हैं। उन्हें कहाँ खोजा जाए यह सीमित करने के लिए, [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) का उपयोग करें।
 
-> अधिक विवरण के लिए, [सामग्री घोषणा दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md) देखें।
-
 - [सामग्री घोषणा दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
 ### AdonisJS अनुप्रयोग सेटअप
@@ -205,9 +203,11 @@ export default indexContent;
 
 #### मिडलवेयर पंजीकृत करें
 
-सबसे पहले, आपको अपने एप्लिकेशन में `intlayer` मिडलवेयर पंजीकृत करना होगा।
+`intlayer` middleware रजिस्टर करें:
 
 ```typescript fileName="start/kernel.ts"
+import router from "@adonisjs/core/services/router";
+
 router.use([() => import("adonis-intlayer/middleware")]);
 ```
 
@@ -216,7 +216,7 @@ router.use([() => import("adonis-intlayer/middleware")]);
 ```typescript fileName="start/routes.ts"
 import router from "@adonisjs/core/services/router";
 import { t, getIntlayer, getDictionary } from "adonis-intlayer";
-import indexContent from "../app/index.content";
+import indexContent from "../app/index.content.js";
 
 router.get("/t_example", async () => {
   return t({
@@ -239,7 +239,7 @@ router.get("/getDictionary_example", async () => {
 
 #### कार्य (Functions)
 
-`adonis-intlayer` आपके एप्लिकेशन में अंतर्राष्ट्रीयकरण को संभालने के लिए कई कार्यों को निर्यात करता है:
+`adonis-intlayer` ये functions export करता है:
 
 - `t(content, locale?)`: मूल अनुवाद कार्य।
 - `getIntlayer(key, locale?)`: अपने शब्दकोशों से कुंजी द्वारा सामग्री प्राप्त करें।
@@ -279,7 +279,7 @@ export default class ExampleController {
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vite-intlayer/exports.md)
 
-यह ब्राउज़र और एपीआई अनुरोधों सहित विभिन्न वातावरणों में किसी भी अंतर्राष्ट्रीयकरण समाधान के साथ सहजता से काम करता है। आप हेडर या कुकीज़ के माध्यम से लोकेल का पता लगाने के लिए मिडलवेयर को अनुकूलित कर सकते हैं:
+यह किसी भी अंतर्राष्ट्रीयकरण समाधान के साथ भी काम करता है, browsers और API requests में। आप उन headers या cookies को कस्टमाइज़ कर सकते हैं जिनसे middleware लोकेल पहचानता है:
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -297,30 +297,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-डिफ़ॉल्ट रूप से, `adonis-intlayer` क्लाइंट की पसंदीदा भाषा निर्धारित करने के लिए `Accept-Language` हेडर की व्याख्या करेगा।
-
-> कॉन्फ़िगरेशन और उन्नत विषयों पर अधिक जानकारी के लिए, हमारे [दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) पर जाएँ।
+डिफ़ॉल्ट रूप से `adonis-intlayer` पहले `INTLAYER_LOCALE` कुकी, फिर `x-intlayer-locale` हेडर पढ़ता है, और उसके बाद `Accept-Language` हेडर से लोकेल तय करता है।
 
 - [Intlayer कॉन्फ़िगरेशन (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 ### TypeScript कॉन्फ़िगर करें
 
-`adonis-intlayer` अंतर्राष्ट्रीयकरण प्रक्रिया को बढ़ाने के लिए TypeScript की मजबूत क्षमताओं का लाभ उठाता है। TypeScript की स्थिर टाइपिंग यह सुनिश्चित करती है कि प्रत्येक अनुवाद कुंजी का हिसाब रखा जाए, जिससे अनुवाद गायब होने का जोखिम कम हो जाता है और रखरखाव में सुधार होता है।
+TypeScript की static typing सुनिश्चित करती है कि हर translation key का हिसाब रहे, जिससे छूटे हुए अनुवाद घटते हैं और रखरखाव आसान होता है।
 
 <Columns>
   <Column>
 
-![ऑटो-पूर्णता](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![editor में dictionary सामग्री का autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![अनुवाद त्रुटि](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![home.content.ts में TypeScript त्रुटि: en अनुवाद गायब है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-सुनिश्चित करें कि स्वतः उत्पन्न प्रकार (डिफ़ॉल्ट रूप से ./types/intlayer.d.ts पर) आपकी tsconfig.json फ़ाइल में शामिल हैं।
+सुनिश्चित करें कि स्वतः बने types (डिफ़ॉल्ट रूप से `.intlayer/types/` में) आपके `tsconfig.json` में शामिल हैं:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -334,7 +332,7 @@ export default config;
 
 ### VS Code एक्सटेंशन
 
-Intlayer के साथ अपने विकास अनुभव को बेहतर बनाने के लिए, आप आधिकारिक **Intlayer VS Code एक्सटेंशन** स्थापित कर सकते हैं।
+आधिकारिक **Intlayer VS Code Extension** इंस्टॉल करें:
 
 - [VS Code मार्केटप्लेस से इंस्टॉल करें](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -345,15 +343,11 @@ Intlayer के साथ अपने विकास अनुभव को �
 - अनुवादित सामग्री का **इनलाइन पूर्वावलोकन**।
 - आसानी से अनुवाद बनाने और अपडेट करने के लिए **त्वरित कार्रवाई**।
 
-एक्सटेंशन का उपयोग करने के तरीके के बारे में अधिक विवरण के लिए, [Intlayer VS Code एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) देखें।
-
 - [Intlayer VS Code एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
 
 ### Git कॉन्फ़िगरेशन
 
-Intlayer द्वारा उत्पन्न फ़ाइलों को अनदेखा करने की अनुशंसा की जाती है। यह आपको उन्हें अपने Git रिपॉजिटरी में कमिट करने से बचने की अनुमति देता है।
-
-ऐसा करने के लिए, आप अपनी `.gitignore` फ़ाइल में निम्नलिखित निर्देश जोड़ सकते हैं:
+Intlayer द्वारा बनाई गई फ़ाइलें Git में commit न करें। अपनी `.gitignore` फ़ाइल में यह जोड़ें:
 
 ```plaintext fileName=".gitignore"
 # Intlayer द्वारा उत्पन्न फ़ाइलों को अनदेखा करें
@@ -370,8 +364,6 @@ Intlayer द्वारा उत्पन्न फ़ाइलों को �
 - **`Intlayer`**: बैकएंड और आधुनिक फ़्रंटएंड दोनों के लिए एकीकरण, पूर्ण TypeScript प्रकार, AI अनुवाद और Intlayer Studio।
 
 बैकएंड का अंतर्राष्ट्रीयकरण करने का मुख्य कारण यह है कि उपयोगकर्ता द्वारा पढ़े जाने वाले टेक्स्ट का एक बड़ा हिस्सा कभी भी फ्रंटएंड से होकर नहीं गुजरता: API त्रुटि संदेश, लेन-देन संबंधी ईमेल, पुश सूचनाएं, SMS और PDF निर्यात। इन्हें प्रति सत्र के बजाय प्रति अनुरोध हल की गई प्राप्तकर्ता की भाषा की आवश्यकता होती है।
-
-[Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
 
 - [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)
 
@@ -424,7 +416,7 @@ Intlayer द्वारा उत्पन्न फ़ाइलों को �
 </Question>
 <Question title="Intlayer को कैसे पता चलता है कि किस भाषा में जवाब देना है?">
 
-डिफ़ॉल्ट रूप से `adonis-intlayer` आने वाले request के `Accept-Language` header को पढ़ता है और सबसे नज़दीकी घोषित locale चुनता है, अन्यथा आपके default locale पर लौट आता है। आप `routing.storage` के साथ स्रोत बदल सकते हैं, उदाहरण के लिए एक custom header या आपके frontend द्वारा सेट की गई cookie, ताकि API उस भाषा में जवाब दे जिसे उपयोगकर्ता ने वास्तव में चुना है, न कि उसमें जो उसका browser बताता है। देखें [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)।
+`adonis-intlayer` पहले `INTLAYER_LOCALE` कुकी या `x-intlayer-locale` हेडर पढ़ता है, फिर `Accept-Language` को आपके घोषित लोकेल से मिलाता है, और आवश्यकता होने पर आपके डिफ़ॉल्ट लोकेल पर लौट आता है। `routing.storage` से कुकी और हेडर के नाम बदलें, ताकि API उस भाषा में उत्तर दे जिसे उपयोगकर्ता ने चुना है, न कि वह जो उनका ब्राउज़र बताता है। देखें [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)।
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
@@ -475,7 +467,7 @@ VineJS नियमों में, आप उपयोगकर्ता क�
 </Question>
 <Question title="क्या मुझे सर्वर पर TypeScript autocompletion मिलता है?">
 
-हाँ। Intlayer आपकी dictionaries के types को `./types/intlayer.d.ts` में generate करता है, इसलिए जो key मौजूद नहीं है वह runtime पर खाली string के बजाय एक compile error बन जाती है। CI में `npx intlayer test` चलाएँ ताकि किसी घोषित locale में content गायब होने पर build fail हो जाए।
+हाँ। Intlayer आपकी dictionaries के types को `.intlayer/types/intlayer.d.ts` में generate करता है, इसलिए जो key मौजूद नहीं है वह runtime पर खाली string के बजाय एक compile error बन जाती है। CI में `npx intlayer test` चलाएँ ताकि किसी घोषित locale में content गायब होने पर build fail हो जाए।
 
 </Question>
 <Question title="क्या frontend और backend एक ही content साझा कर सकते हैं?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Hono i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Hono に Intlayer を導入：ミドルウェアでリクエストごとにロケールを検出し、API レスポンスを翻訳。Node、Bun、エッジランタイムで動作。"
@@ -34,21 +34,21 @@ author: aymericzip
 
 # Intlayer を使用して Hono バックエンド Web サイトを翻訳する
 
-`hono-intlayer` は、Hono アプリケーション向けの強力な国際化 (i18n) ミドルウェアです。クライアントの好みに基づいてローカライズされたレスポンスを提供することで、バックエンド サービスをグローバルにアクセス可能にするように設計されています。
+`hono-intlayer` は Hono 向けの国際化 (i18n) ミドルウェアです。クライアントの設定に応じてバックエンドのレスポンスをローカライズします。
 
 ## 実用的なユースケース
 
-- **バックエンド エラーをユーザーの言語で表示する**: エラーが発生した際、ユーザーの母国語でメッセージを表示することで、理解が深まり、ストレスが軽減されます。これは、トーストやモーダルなどのフロントエンド コンポーネントに表示される可能性のある動的なエラー メッセージに特に役立ちます。
+- **バックエンド エラーをユーザーの言語で表示する**: ユーザーの母国語で表示されるエラーメッセージは理解しやすく、ストレスも軽減されます。特にフロントエンドのトーストやモーダルに表示する動的なメッセージで効果的です。
 
-- **多言語コンテンツの取得**: データベースからコンテンツを取得するアプリケーションの場合、国際化によってこのコンテンツを複数の言語で提供できます。これは、製品の説明、記事、その他のコンテンツをユーザーが好む言語で表示する必要がある e コマース サイトやコンテンツ管理システムなどのプラットフォームにとって不可欠です。
+- **多言語コンテンツの取得**: EC サイトや CMS の商品説明や記事など、データベースのコンテンツを複数の言語で提供できます。
 
-- **多言語メールの送信**: トランザクション メール、マーケティング キャンペーン、通知のいずれであっても、受信者の言語でメールを送信することで、エンゲージメントと効果を大幅に高めることができます。
+- **多言語メールの送信**: トランザクションメール、マーケティングキャンペーン、通知を受信者の言語で送ると、エンゲージメントと効果が高まります。
 
-- **多言語プッシュ通知**: モバイル アプリケーションの場合、ユーザーの優先言語でプッシュ通知を送信することで、インタラクションと継続率を向上させることができます。この個人的なタッチにより、通知がより関連性が高く、行動を促すものに感じられます。
+- **多言語プッシュ通知**: モバイルでは、ユーザーの希望する言語のプッシュ通知はより関連性が高く行動につながりやすく、インタラクションと継続率に役立ちます。
 
-- **その他のコミュニケーション**: SMS メッセージ、システム アラート、ユーザー インターフェースの更新など、バックエンドからのあらゆる形式のコミュニケーションは、ユーザーの言語であることでメリットが得られ、明確さが確保され、全体的なユーザー エクスペリエンスが向上します。
+- **その他のコミュニケーション**: SMS、システムアラート、UI の更新は、ユーザーの言語のほうが明確に伝わります。
 
-バックエンドを国際化することで、アプリケーションは文化的な違いを尊重するだけでなく、グローバルな市場のニーズにもより適合するようになり、サービスを世界規模で拡大するための重要なステップとなります。
+バックエンドの国際化は文化の違いを尊重し、サービスをグローバル市場へ拡大する助けになります。
 
 ## はじめに
 
@@ -94,7 +94,7 @@ Hono とパッケージマネージャーを検出したうえで、次の処理
 
 > AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
 
-設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+設定済みの項目はスキップされるため、何度実行しても安全です。
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
@@ -122,9 +122,9 @@ bun add intlayer hono-intlayer
 
 ### 設定
 
-プロジェクトのルートに `intlayer.config.ts` を作成して、国際化設定を構成します。
+プロジェクトルートに `intlayer.config.ts` を作成します:
 
-```typescript fileName="intlayer.config.ts"  codeFormat="typescript"
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -145,9 +145,9 @@ export default config;
 
 ### コンテンツの宣言
 
-翻訳を保存するためのコンテンツ宣言を作成および管理します。
+翻訳を保存するコンテンツを宣言します:
 
-```typescript fileName="src/index.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
 
 const indexContent = {
@@ -204,15 +204,13 @@ module.exports = indexContent;
 
 > コンテンツ宣言はアプリケーションのどこにでも定義できます：プロジェクト内のすべての `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` ファイルが読み込まれます。検索する場所を制限するには、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を使ってください。
 
-> 詳細については、[コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
-
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 ### Hono アプリケーションの設定
 
 `hono-intlayer` を使用するように Hono アプリケーションを設定します。
 
-```typescript fileName="src/index.ts" codeFormat="typescript"
+```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
 import { intlayer, t, getDictionary, getIntlayer } from "hono-intlayer";
 import dictionaryExample from "./index.content";
@@ -258,9 +256,9 @@ export default app;
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/exports.md)
 
-また、ブラウザや API リクエストを含むさまざまな環境のあらゆる国際化ソリューションとシームレスに連携します。ヘッダーやクッキーを介してロケールを検出するようにミドルウェアをカスタマイズできます。
+ブラウザや API リクエストで、あらゆる国際化ソリューションとも連携します。ミドルウェアがロケールを検出するヘッダーや cookie はカスタマイズできます。
 
-```typescript fileName="intlayer.config.ts" codeFormat="typescript"
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -276,30 +274,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-デフォルトでは、`hono-intlayer` は `Accept-Language` ヘッダーを解釈して、クライアントの優先言語を決定します。
-
-> 構成や高度なトピックの詳細については、[ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
+デフォルトでは、`hono-intlayer` は `INTLAYER_LOCALE` cookie、次に `x-intlayer-locale` ヘッダーを読み込み、その後 `Accept-Language` ヘッダーをネゴシエーションします。
 
 - [Intlayer の設定（intlayer.config.ts）](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 ### TypeScript の設定
 
-`hono-intlayer` は TypeScript の堅牢な機能を活用して、国際化プロセスを強化します。TypeScript の静的型付けにより、すべての翻訳キーが考慮され、翻訳漏れのリスクが軽減され、保守性が向上します。
+TypeScript の静的型付けによりすべての翻訳キーが確認されるため、翻訳漏れが減り保守が容易になります。
 
 <Columns>
   <Column>
 
-![オートコンプリート](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![エディターでの辞書コンテンツの自動補完](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![翻訳エラー](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![home.content.ts の TypeScript エラー: en の翻訳がありません](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-自動生成された型 (デフォルトは `./types/intlayer.d.ts`) が `tsconfig.json` ファイルに含まれていることを確認してください。
+自動生成された型 (デフォルトは `.intlayer/types/`) が `tsconfig.json` に含まれていることを確認します:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -313,7 +309,7 @@ export default config;
 
 ### VS Code 拡張機能
 
-Intlayer の開発体験を向上させるために、公式の **Intlayer VS Code 拡張機能** をインストールできます。
+公式の **Intlayer VS Code Extension** をインストールします:
 
 - [VS Code Marketplace からインストール](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -324,15 +320,11 @@ Intlayer の開発体験を向上させるために、公式の **Intlayer VS Co
 - 翻訳されたコンテンツの**インライン プレビュー**。
 - 翻訳を簡単に作成および更新するための**クイック アクション**。
 
-拡張機能の使用方法の詳細については、[Intlayer VS Code 拡張機能のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照してください。
-
 - [Intlayer VS Code 拡張機能のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 
 ### Git の設定
 
-Intlayer によって生成されたファイルを無視することをお勧めします。これにより、それらを Git リポジトリにコミットすることを避けることができます。
-
-これを行うには、`.gitignore` ファイルに次の手順を追加します。
+Intlayer が生成するファイルは Git にコミットしないでください。`.gitignore` ファイルに次を追加します:
 
 ```plaintext fileName=".gitignore"
 # Intlayer によって生成されたファイルを無視する
@@ -348,8 +340,6 @@ Intlayer によって生成されたファイルを無視することをお勧�
 Honoには独自のi18nレイヤーがないため、選択肢としては、`i18next`のような汎用ライブラリを`middleware`に手動で組み込むか、`hono-intlayer`を介して`Intlayer`を使用する方法があります。`hono-intlayer`は`middleware`を自動で登録し、リクエストごとにロケールを解決し、フロントエンドと同じ宣言済みコンテンツを共有します。
 
 バックエンドを国際化する理由は、ユーザーが読むテキストの大部分がフロントエンドを通過しないためです。例えば、APIのエラーメッセージ、トランザクションメール、プッシュ通知、SMS、PDFエクスポートなどです。これらは受信者の言語を必要とし、セッションごとではなくリクエストごとに解決される必要があります。
-
-[Intlayerの利点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)をご覧ください。
 
 - [Intlayerの利点](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)
 
@@ -402,7 +392,7 @@ Honoには独自のi18nレイヤーがないため、選択肢としては、`i1
 </Question>
 <Question title="Intlayerはどの言語で応答すべきかをどのように判断しますか？">
 
-デフォルトでは、`hono-intlayer`は受信リクエストの`Accept-Language header`を読み取り、最も近い宣言済みロケールを選択し、それがなければデフォルトのロケールにフォールバックします。`routing.storage`を使用してソースを変更できます。例えば、カスタム`header`やフロントエンドによって設定された`cookie`を使用することで、APIはブラウザが通知する言語ではなく、ユーザーが実際に選択した言語で応答するようになります。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
+`hono-intlayer` はまず `INTLAYER_LOCALE` cookie または `x-intlayer-locale` ヘッダーを読み込み、次に `Accept-Language` を宣言されたロケールとネゴシエーションし、該当がなければデフォルトロケールにフォールバックします。`routing.storage` で cookie とヘッダーの名前を変更すれば、API はブラウザーが宣伝する言語ではなく、ユーザーが選択した言語で応答します。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
 
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
@@ -448,7 +438,7 @@ Honoには独自のi18nレイヤーがないため、選択肢としては、`i1
 </Question>
 <Question title="サーバー上でTypeScriptのオートコンプリートは利用できますか？">
 
-はい、利用できます。`Intlayer`は辞書の型を`./types/intlayer.d.ts`に生成するため、存在しないキーはランタイム時の空文字列ではなく、コンパイルエラーとなります。`CI`で`npx intlayer test`を実行すると、宣言されたロケールにコンテンツが不足している場合にビルドを失敗させることができます。
+はい、利用できます。`Intlayer`は辞書の型を`.intlayer/types/intlayer.d.ts`に生成するため、存在しないキーはランタイム時の空文字列ではなく、コンパイルエラーとなります。`CI`で`npx intlayer test`を実行すると、宣言されたロケールにコンテンツが不足している場合にビルドを失敗させることができます。
 
 </Question>
 <Question title="フロントエンドとバックエンドで同じコンテンツを共有できますか？">

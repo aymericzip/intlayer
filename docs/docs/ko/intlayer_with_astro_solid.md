@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Astro + Solid (1 & 2) i18n - 앱을 번역하는 완전 가이드"
 description: "Solid 아일랜드를 사용하는 Astro에 Intlayer 설정: 번역된 컴포넌트, 현지화된 라우트와 hreflang, 컴포넌트별 타입 콘텐츠."
@@ -87,12 +87,12 @@ Intlayer는 **다국어 라우팅**, **사이트맵** 및 국제화 확장(i18n)
 </Accordion>
 <Accordion header="번들 크기">
 
-대용량 JSON 파일을 페이지에 로드하는 대신 필요한 콘텐츠만 로드하세요. Intlayer는 **번들 및 페이지 크기를 최대 50%** 줄이는 데 도움이 됩니다.
+페이지는 전체 JSON 파일이 아니라 사용하는 콘텐츠만 로드합니다. Intlayer는 **bundle과 페이지 크기를 최대 50%까지 줄이는** 데 도움을 줍니다.
 
 </Accordion>
 <Accordion header="유지관리성">
 
-애플리케이션 콘텐츠의 범위를 지정하면 대규모 애플리케이션의 **유지 관리가 용이해집니다**. 전체 콘텐츠 코드베이스를 검토해야 하는 인지적 부담 없이 단일 기능 폴더를 복제하거나 삭제할 수 있습니다. 또한 Intlayer는 **완전한 TypeScript 타입 지원**되어 콘텐츠의 정확성을 보장합니다.
+컴포넌트별로 묶인 콘텐츠는 **유지보수가 쉽습니다**. 전체 콘텐츠 codebase를 검토하지 않고도 기능 폴더를 복제하거나 삭제할 수 있습니다. 또한 **완전히 타입이 지정**됩니다. 특히 대규모 애플리케이션에서 중요합니다.
 
 </Accordion>
 <Accordion header="AI 에이전트">
@@ -229,7 +229,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
   핵심 Solid 패키지입니다.
 
 - **solid-intlayer**
-  Intlayer를 Solid 애플리케이션과 통합하는 패키지입니다. Solid의 국제화를 위한 `IntlayerProvider`, `useIntlayer` 및 `useLocale` 프리미티브를 제공합니다.
+  Solid 애플리케이션용 Intlayer입니다. `IntlayerProvider`와 `useIntlayer` / `useLocale` 프리미티브를 제공합니다.
 
 > `solid-intlayer`는 동일한 패키지와 동일한 API로 Solid 1.9와 Solid 2를 모두 지원합니다. 설치된 `solid-js` 버전을 런타임에 감지하며, Solid의 Vite 플러그인이 앱의 Solid 런타임으로 컴포넌트를 컴파일합니다(`solid` export 조건 사용). 별도의 설정은 필요 없습니다.
 
@@ -241,7 +241,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
 
 ### 아키텍처
 
-이 아키텍처에서 `astro.config.ts`에 등록된 `intlayer()` 통합은 사전을 빌드하고 모든 요청의 로케일을 확인하여 `Astro.locals.intlayer`에 노출하는 미들웨어를 추가합니다. 페이지는 `src/pages/[...locale]/` 나머지(rest) 세그먼트 아래에 위치하므로 기본 로케일은 접두사 없이 제공되고 다른 모든 로케일은 전용 URL을 갖습니다. `.astro` 파일은 서버 렌더링을 위해 `astro-intlayer`의 `useIntlayer` / `useLocale` 훅을 사용하여 콘텐츠를 읽고, Solid 아일랜드(`src/components/solid/SolidIsland.tsx`)는 서버에서 감지된 로케일을 prop으로 받아 대화형 처리를 위해 `solid-intlayer`에 전달합니다. 콘텐츠 선언은 `src/`의 컴포넌트와 함께 배치됩니다.
+`astro.config.ts`에 등록한 `intlayer()` 통합은 사전을 빌드하고, 각 요청의 locale을 `Astro.locals.intlayer`에 넣는 미들웨어를 추가합니다. 페이지는 rest 세그먼트 `src/pages/[...locale]/` 아래에 둡니다. 기본 locale은 접두사가 없고, 다른 locale은 각각 고유한 URL을 가집니다. `.astro` 파일은 `useIntlayer` / `useLocale`로 콘텐츠를 읽으며, 콘텐츠 선언은 `src/`의 컴포넌트 옆에 둡니다. Solid 아일랜드(`src/components/solid/SolidIsland.tsx`)는 서버에서 감지한 로케일을 prop으로 받아 인터랙티브한 부분을 위해 `solid-intlayer`에 전달합니다.
 
 ```bash
 .
@@ -250,7 +250,10 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
 │   ├── components
 │   │   └── solid
 │   │       ├── LocaleSwitcher.tsx    # Locale switcher rendered inside the island
-│   │       └── SolidIsland.tsx       # Solid island wrapping the tree in IntlayerProvider
+│   │       ├── SolidIsland.tsx       # Solid island wrapping the tree in IntlayerProvider
+│   │       └── LocalizedLink.tsx
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # Localized page mounting the island
@@ -302,11 +305,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), solid()],
 });
 ```
 
-> `intlayer()` 통합 플러그인은 Intlayer를 Astro와 통합하는 데 사용됩니다. 콘텐츠 선언 파일의 빌드를 보장하고 개발 모드에서 이를 감시합니다. Astro 애플리케이션 내에서 Intlayer 환경 변수를 정의하며, 성능 최적화를 위한 에일리어스(alias)를 제공합니다.
+> `intlayer()` 통합 플러그인은 Intlayer를 Astro와 통합하는 데 사용됩니다. 콘텐츠 선언 파일의 빌드를 보장하고 개발 모드에서 이를 감시합니다. Astro 애플리케이션 내에서 Intlayer 환경 변수를 정의하며, 성능 최적화를 위한 에일리어스(alias)를 제공합니다. `site`는 `Astro.site`를 설정하며, 아래의 canonical 및 hreflang 링크에 필요합니다.
 
 > `solid()` 통합은 `client:only="solid-js"`를 통해 Solid 컴포넌트 아일랜드를 사용할 수 있게 합니다.
 
@@ -418,7 +422,7 @@ const { title } = useIntlayer("app");
 </html>
 ```
 
-> `alt`, `title`, `href`, `aria-label` 등의 `string` 속성에서 콘텐츠를 사용하려면 함수의 값을 다음과 같이 사용할 수 있습니다:
+> 콘텐츠를 `string` 속성(`alt`, `title`, `href`, `aria-label` 등)에 사용하려면 노드의 value를 사용하세요:
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -428,12 +432,12 @@ const { title } = useIntlayer("app");
 
 > `Astro.locals.intlayer`는 자체 미들웨어 및 엔드포인트에 `locale`, `defaultLocale`, `availableLocales`도 노출합니다. 단일 호출에 대해 요청 로케일을 재정의하려면 로케일이나 선택기를 두 번째 인수로 전달하세요(`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`).
 
-> **라우팅 설정에 관한 참고 사항:**
-> 사용하는 디렉토리 구조는 `intlayer.config.ts`의 `middleware.routing` 설정에 따라 달라집니다:
+> **라우팅 설정 참고:**
+> 폴더 구조는 `intlayer.config.ts`의 `routing.mode` 설정에 따라 달라집니다.
 >
-> - **`prefix-no-default` (기본값):** 루트(프레픽스 없음)에 기본 언어를 유지하고 나머지에 프레픽스를 붙입니다. 모든 케이스를 처리하려면 `[...locale]`을 사용하세요.
-> - **`prefix-all`:** 모든 URL에 언어 프레픽스가 붙습니다. 루트를 분리해서 처리할 필요가 없다면 표준 `[locale]`을 사용할 수 있습니다.
-> - **`search-param` 또는 `no-prefix`:** 로케일 폴더가 필요 없습니다. 로케일은 검색 파라미터나 쿠키를 통해 처리됩니다.
+> - **`prefix-no-default`(기본값):** 기본 locale에는 접두사가 없고 다른 locale에는 있습니다. `[...locale]`을 사용하세요.
+> - **`prefix-all`:** 모든 URL에 locale 접두사가 붙습니다. 루트를 따로 처리하지 않는다면 일반 `[locale]` 폴더로 충분합니다.
+> - **`search-params` 또는 `no-prefix`:** locale 폴더가 필요 없습니다. locale은 검색 매개변수나 cookie에서 가져옵니다.
 
 </Step>
 <Step number={7} title="Solid 아일랜드 컴포넌트 생성">
@@ -535,6 +539,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), solid()],
 });
 ```
@@ -592,7 +597,7 @@ export function LocaleSwitcher() {
 > Solid에서 `locale`은 반응형 signal accessor입니다. 현재 값을 얻으려면 항상 `locale()`과 같이 호출하세요.
 
 > **영속성에 관한 참고 사항:**
-> `window.location.href`를 통한 리디렉션을 위해 `onLocaleChange`를 사용하면 새 언어 URL이 확실히 방문되도록 보장합니다. 이를 통해 Intlayer 미들웨어가 언어 쿠키를 설정하고 향후 방문 시 사용자의 선호도를 기억할 수 있습니다.
+> `setLocale`이 선택한 값을 cookie에 저장한 다음 `onLocaleChange`가 `window.location.href`로 현지화된 URL을 로드하므로, 다음 방문에도 선택이 유지됩니다.
 
 > `LocaleSwitcher`는 `IntlayerProvider` 내부에서 렌더링되어야 합니다. 아일랜드 컴포넌트 내에서 사용하세요(7단계 참조).
 
@@ -605,7 +610,7 @@ Intlayer는 동적으로 로컬라이즈된 사이트맵과 robots.txt 파일을
 
 Intlayer는 애플리케이션의 사이트맵을 쉽게 만들 수 있는 내장 사이트맵 생성기를 제공합니다. 로컬라이즈된 경로를 처리하고 검색 엔진에 필요한 메타데이터를 추가합니다.
 
-> Intlayer에서 생성한 사이트맵은 `xhtml:link` 네임스페이스(Hreflang XML 확장)를 지원합니다. 원시 URL만 나열하는 기본 사이트맵 생성기와 달리, Intlayer는 페이지의 모든 언어 버전(예: `/about`, `/about?lang=fr`, `/about?lang=es`) 간에 필요한 양항향 링크를 자동으로 생성합니다. 이를 통해 검색 엔진이 올바른 언어 버전을 올바른 사용자에게 색인화하고 제공할 수 있도록 보장합니다.
+> Intlayer에서 생성한 사이트맵은 `xhtml:link` 네임스페이스(Hreflang XML 확장)를 지원합니다. 원시 URL만 나열하는 기본 사이트맵 생성기와 달리, Intlayer는 페이지의 모든 언어 버전(예: `/about`, `/fr/about`, `/es/about`) 간에 필요한 양항향 링크를 자동으로 생성합니다. 이를 통해 검색 엔진이 올바른 언어 버전을 올바른 사용자에게 색인화하고 제공할 수 있도록 보장합니다.
 
 모든 로컬라이즈된 경로를 포함하는 사이트맵을 생성하기 위해 `src/pages/sitemap.xml.ts`를 생성합니다.
 
@@ -618,7 +623,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -660,9 +665,9 @@ export const GET: APIRoute = ({ site }) => {
 </Step>
 <Step number={10} title="컴포넌트에서 콘텐츠 추출하기" isOptional={true}>
 
-기존 codebase가 있다면 수천 개의 파일을 변환하는 데 시간이 걸릴 수 있습니다.
+기존 codebase가 있다면 수천 개의 파일을 변환하는 것은 시간이 오래 걸릴 수 있습니다.
 
-이 과정을 쉽게 하기 위해 Intlayer는 컴포넌트를 변환하고 콘텐츠를 추출하는 [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md) / [추출기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)를 제안합니다.
+이 프로세스를 쉽게 하기 위해 Intlayer는 [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)를 제안하여 컴포넌트를 변환하고 콘텐츠를 추출할 수 있습니다.
 
 - [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)
 - [추출기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)
@@ -804,6 +809,8 @@ Intlayer 개발 환경을 개선하기 위해 **공식 Intlayer VS Code 확장 �
 
 더 자세히 알고 싶다면 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)를 구현하거나 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)를 사용하여 콘텐츠를 외부화할 수 있습니다.
 
+![비주얼 에디터: 앱에서 선택한 텍스트와 사이드 패널에 표시된 영어, 프랑스어, 스페인어 값](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
@@ -832,7 +839,7 @@ Astro의 내장 `i18n` 옵션은 로케일 접두사와 리디렉션만 처리�
 </Question>
 <Question title="i18n이 Astro 번들 크기에 얼마나 영향을 미치나요?">
 
-네임스페이스 기반 설정보다 훨씬 적습니다. 페이지는 렌더링하지 않는 언어의 카탈로그를 절대 다운로드하지 않기 때문입니다. Astro 페이지는 빌드 타임에 렌더링되므로 번역된 HTML만 전송하고 사전은 전혀 전송하지 않으며, 오직 아일랜드만 사전을 전달받습니다. 빌드 타임 컴파일러는 콘텐츠 호출을 컴포넌트가 사용하는 정확한 항목으로 확인하고, [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)을 통해 로케일별로 분할합니다. 일반적인 대안들과 비교했을 때 Intlayer는 번들 및 페이지 크기를 최대 50%까지 줄여줍니다. [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)와 [벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/index.md)를 참조하세요.
+네임스페이스 기반 구성보다 훨씬 적습니다. 페이지는 렌더링하지 않는 카탈로그를 내려받지 않기 때문입니다. 빌드 시 렌더링되는 Astro 페이지는 번역된 HTML만 제공하고 사전은 보내지 않으며, 아일랜드만 사전을 받습니다. 컴파일러는 각 콘텐츠 호출을 컴포넌트가 사용하는 항목으로 해석하고, [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)은 나머지를 locale별로 나눕니다. 일반적인 대안과 비교해 Intlayer는 bundle과 페이지 크기를 최대 50%까지 줄입니다. [bundle 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)와 [벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/index.md)를 참고하세요.
 
 - [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)
 - [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
@@ -841,7 +848,7 @@ Astro의 내장 `i18n` 옵션은 로케일 접두사와 리디렉션만 처리�
 </Question>
 <Question title="컴포넌트를 다시 작성하지 않고 @solid-primitives/i18n 또는 i18next에서 마이그레이션할 수 있나요?">
 
-대부분 가능합니다. 콘텐츠를 이전하려면 [i18next 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_i18next_to_intlayer.md)를 따르세요. 점진적으로 마이그레이션할 수도 있습니다: [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)은 기존 JSON 카탈로그를 단일 진실 공급원(source of truth)으로 유지하면서 Intlayer 사전을 생성하므로 컴포넌트를 하나씩 이전하는 동안 두 계층의 동기화가 유지됩니다.
+대부분 가능합니다. [i18next 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_i18next_to_intlayer.md)로 콘텐츠를 옮기세요. 점진적으로 진행하려면 [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)이 JSON 카탈로그를 신뢰할 수 있는 원본으로 유지하면서 사전을 생성하므로, 컴포넌트를 하나씩 옮길 수 있습니다. 마이그레이션하는 동안 두 계층은 동기화 상태를 유지합니다.
 
 - [i18next 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_i18next_to_intlayer.md)
 - [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
@@ -858,13 +865,13 @@ Astro의 내장 `i18n` 옵션은 로케일 접두사와 리디렉션만 처리�
 </Question>
 <Question title="콘텐츠를 키 단위로 하나씩 옮겨야 하나요?">
 
-아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 10단계를 확인하세요.
+아니요. `npx intlayer extract`가 컴포넌트에서 사용자에게 보이는 문자열을 뽑아 각 컴포넌트 옆의 `.content` 파일에 작성하므로, diff만 검토하면 됩니다. 이 가이드의 10단계를 참고하세요. 문자열을 카탈로그에 하나씩 복사하지 않습니다.
 
 완전 자동화된 파이프라인을 위해 [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)는 빌드 타임에 JSX, TSX, Vue 및 Svelte 소스에서 동일한 작업을 수행하여 변경될 때마다 사전을 생성하고 HMR을 통해 동기화하므로 수동으로 키를 관리할 필요가 없습니다.
 
 - [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)
 
-컴파일러를 켜기 전에 알아두어야 할 두 가지 제한 사항이 있습니다. 정적 분석으로 작동하므로 API 오류 코드나 CMS 필드와 같이 런타임에만 존재하는 문자열은 처리할 수 없습니다. 또한 큰 코드베이스에서 몇 가지 어노테이션이 필요한 `className="active"` 또는 상태 코드와 같은 애플리케이션 로직과 사용자 대면 텍스트를 구분해야 합니다. [extract 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)은 사용자가 직접 제어할 수 있도록 하여 두 가지 문제를 모두 방지합니다.
+컴파일러에는 두 가지 한계가 있습니다. 정적 분석을 사용하므로 런타임에만 존재하는 문자열(API 오류 코드, CMS 필드)은 처리할 수 없습니다. 또한 사용자용 텍스트를 `className="active"`나 상태 코드 같은 로직과 구분해야 하며, 큰 codebase에서는 몇 가지 주석이 필요합니다. [extract 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)은 사용자가 직접 검토하므로 두 문제를 모두 피합니다.
 
 - [extract 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)
 
@@ -887,24 +894,24 @@ Astro의 내장 `i18n` 옵션은 로케일 접두사와 리디렉션만 처리�
 </Question>
 <Question title="아일랜드는 페이지가 어떤 로케일을 렌더링하는지 어떻게 아나요?">
 
-Astro 페이지가 이를 prop으로 전달하고 아일랜드의 Intlayer 프로바이더가 이를 수신하므로, 아일랜드는 서버가 렌더링한 것과 동일한 언어로 하이드레이션(hydrate)됩니다. 이는 아일랜드가 브라우저에서 자체적으로 로케일을 감지할 때 발생하는 기본 언어 깜빡임 현상을 방지합니다.
+Astro 페이지가 로케일을 prop으로 전달하고 아일랜드의 `IntlayerProvider`가 이를 받으므로, 아일랜드는 페이지와 같은 언어로 렌더링됩니다. 브라우저에서 로케일을 스스로 감지하는 아일랜드는 처음에 기본 언어가 잠깐 보일 수 있습니다.
 
 </Question>
 <Question title="번역된 콘텐츠가 정적 HTML로 제공되나요?">
 
-네, 빌드 타임에 렌더링되는 Astro 파트의 경우 지역화된 페이지가 일반 정적 HTML이므로 크롤러가 JavaScript를 실행하지 않고도 바로 읽을 수 있습니다. 오직 아일랜드만 사전을 전달받으며, 자신이 렌더링하는 로케일에 대한 사전에 한정됩니다.
+Astro 부분은 그렇습니다. 빌드 시점에 렌더링되므로 크롤러는 JavaScript를 실행하지 않고도 현지화된 페이지를 순수한 정적 HTML로 읽습니다. 딕셔너리는 아일랜드만 받으며, 렌더링하는 로케일에 대한 것만 받습니다.
 
 </Question>
 <Question title="지역화된 라우팅 및 로케일 전환기는 어떻게 설정하나요?">
 
-8단계에서 전환기를 다룹니다. `routing.mode`는 URL 체계를 결정합니다: `"prefix-no-default"`(기본값: `/about`, `/ko/about`), `"prefix-all"`, `"no-prefix"` 또는 `"search-params"`이며, `routing.domains`를 통해 로케일을 자체 도메인에 매핑할 수도 있습니다. `getLocalizedUrl`은 언어를 전환할 때 독자가 동일한 페이지에 머무를 수 있도록 현재 경로를 다시 작성합니다. [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
+8단계에서 언어 전환기를 다룹니다. `routing.mode`는 URL 방식을 결정합니다: `"prefix-no-default"`(기본값, `/about`과 `/fr/about`), `"prefix-all"`, `"no-prefix"` 또는 `"search-params"`. `routing.domains`는 로케일을 자체 도메인에 연결합니다. `getLocalizedUrl`은 현재 경로를 다시 작성하므로 언어를 바꿔도 사용자는 같은 페이지에 머뭅니다. [설정 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
 
 - [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Question>
 <Question title="지역화된 사이트맵과 hreflang 태그는 어떻게 생성하나요?">
 
-9단계에서 `sitemap.xml`과 `robots.txt`를 다룹니다. `getMultilingualUrls`는 검색 엔진이 올바른 언어 버전을 제공할 수 있도록 `x-default`를 포함한 모든 선언 로케일에 대한 대체를 구축합니다.
+9단계에서 `sitemap.xml`과 `robots.txt`를 다룹니다. `getMultilingualUrls`는 선언된 각 locale의 대체 URL을 생성합니다. 6단계처럼 `getLocalizedUrl`과 `defaultLocale`로 `x-default`를 추가하세요. 검색 엔진은 `x-default`를 포함한 이 링크를 사용해 페이지의 올바른 언어 버전을 제공합니다.
 
 </Question>
 <Question title="AI를 사용하여 사이트를 자동으로 번역하려면 어떻게 하나요?">

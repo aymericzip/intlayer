@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - Complete guide to translate your app"
 description: "Set up Intlayer in a Vite and Solid app: reactive translated content, a locale switcher, localised routes and typed dictionaries."
@@ -79,7 +79,7 @@ author: aymericzip
 
 ## Why Intlayer over alternatives?
 
-Compared to main solutions like `@solid-primitives/i18n` or `i18next`, Intlayer is a solution that comes with integrated optimizations such as:
+What Intlayer does differently from `@solid-primitives/i18n` and `i18next`:
 
 <AccordionGroup>
 <Accordion header="Full Solid coverage">
@@ -89,7 +89,7 @@ Intlayer is optimized to work perfectly with Solid by offering **component-level
 </Accordion>
 <Accordion header="Bundle size">
 
-Instead of loading massive JSON files into your pages, load only the necessary content. Intlayer helps **reduce your bundle and page sizes by up to 50%**.
+A page loads only the content its components use, not a whole JSON file. This reduces the size of your bundle and pages. In the [Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/solid.md), `solid-i18next` is about 3.5× heavier than `solid-intlayer`, and `@tolgee/web` about 3.0× heavier.
 
 </Accordion>
 <Accordion header="Maintainability">
@@ -99,7 +99,7 @@ Scoping your application's content **facilitates maintenance** for large-scale a
 </Accordion>
 <Accordion header="AI Agent">
 
-Co-locating content **reduces the context needed** by Large Language Models (LLMs). Intlayer also comes with a suite of tools, such as a **CLI** to test for missing translations,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/mcp_server.md)**, and **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/agent_skills.md)**, to make the developer experience (DX) even smoother for AI agents.
+Co-locating content **reduces the context needed** by Large Language Models (LLMs). Intlayer also comes with a suite of tools, such as a **CLI** to test for missing translations, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/mcp_server.md)**, and **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/agent_skills.md)**, to make the developer experience (DX) even smoother for AI agents.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/mcp_server.md)
@@ -108,7 +108,7 @@ Co-locating content **reduces the context needed** by Large Language Models (LLM
 </Accordion>
 <Accordion header="Automation">
 
-Use automation to translate in your CI/CD pipeline using the LLM of your choice at the cost of your AI provider. Intlayer also offers a **compiler** to automate content extraction, as well as [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) to help **translate in the background**.
+`intlayer fill` translates the missing content, in your CI/CD too, with the LLM of your choice: you only pay your AI provider. The compiler extracts the text of your components, and Intlayer Studio translates in the background:
 
 - [web platform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
@@ -216,7 +216,7 @@ In this architecture, `solid-intlayer` provides the `IntlayerProvider` mounted i
 ```bash
 .
 ├── src
-│   ├── app.content.ts
+│   ├── app.content.tsx
 │   ├── App.css
 │   ├── App.tsx                       # Main Solid component
 │   ├── index.css
@@ -321,11 +321,40 @@ export default defineConfig({
 Create and manage your content declarations to store translations:
 
 ```tsx fileName="src/app.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
+import { insert, t, type Dictionary } from "intlayer";
 
 const appContent = {
   key: "app",
-  content: {},
+  content: {
+    viteLogo: t({
+      en: "Vite logo",
+      fr: "Logo Vite",
+      es: "Logo Vite",
+    }),
+    solidLogo: t({
+      en: "Solid logo",
+      fr: "Logo Solid",
+      es: "Logo Solid",
+    }),
+    title: "Vite + Solid",
+    count: insert(
+      t({
+        en: "count is {{count}}",
+        fr: "le compte est {{count}}",
+        es: "el recuento es {{count}}",
+      })
+    ),
+    edit: t({
+      en: "Edit src/App.tsx and save to test HMR",
+      fr: "Éditez src/App.tsx et enregistrez pour tester HMR",
+      es: "Edita src/App.tsx y guarda para probar HMR",
+    }),
+    readTheDocs: t({
+      en: "Click on the Vite and Solid logos to learn more",
+      fr: "Cliquez sur les logos Vite et Solid pour en savoir plus",
+      es: "Haga clic en los logotipos de Vite y Solid para obtener más información",
+    }),
+  },
 } satisfies Dictionary;
 
 export default appContent;
@@ -335,7 +364,52 @@ export default appContent;
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "app",
-  "content": {}
+  "content": {
+    "viteLogo": {
+      "$t": {
+        "en": "Vite logo",
+        "fr": "Logo Vite",
+        "es": "Logo Vite"
+      }
+    },
+    "solidLogo": {
+      "$t": {
+        "en": "Solid logo",
+        "fr": "Logo Solid",
+        "es": "Logo Solid"
+      }
+    },
+    "title": {
+      "$t": {
+        "en": "Vite + Solid",
+        "fr": "Vite + Solid",
+        "es": "Vite + Solid"
+      }
+    },
+    "count": {
+      "$insert": {
+        "$t": {
+          "en": "count is {{count}}",
+          "fr": "le compte est {{count}}",
+          "es": "el recuento es {{count}}"
+        }
+      }
+    },
+    "edit": {
+      "$t": {
+        "en": "Edit src/App.tsx and save to test HMR",
+        "fr": "Éditez src/App.tsx et enregistrez pour tester HMR",
+        "es": "Edita src/App.tsx y guarda para probar HMR"
+      }
+    },
+    "readTheDocs": {
+      "$t": {
+        "en": "Click on the Vite and Solid logos to learn more",
+        "fr": "Cliquez sur les logos Vite et Solid pour en savoir plus",
+        "es": "Haga clic en los logotipos de Vite y Solid para obtener más información"
+      }
+    }
+  }
 }
 ```
 
@@ -350,7 +424,7 @@ export default appContent;
 
 Access your content dictionaries throughout your application:
 
-```tsx {1,11} fileName="src/App.tsx" codeFormat="typescript"
+```tsx {5,9} fileName="src/App.tsx" codeFormat="typescript"
 import { createSignal, type Component } from "solid-js";
 import solidLogo from "./assets/solid.svg";
 import viteLogo from "/vite.svg";
@@ -396,7 +470,7 @@ const App: Component = () => (
 export default App;
 ```
 
-> In Solid, `useIntlayer` returns an **accessor** function (e.g., `content.). You must call this function to access the reactive content.
+> In Solid, `useIntlayer` returns reactive content (e.g., `content`). You can access its properties directly.
 
 > If you want to use your content in a `string` attribute, such as `alt`, `title`, `href`, `aria-label`, etc., you can use the value of the function, like:
 >
@@ -611,9 +685,7 @@ const AppContent: Component = () => {
     }
   );
 
-  return (
-    // ... Your application content
-  );
+  return <>{/* ... Your application content */}</>;
 };
 ```
 
@@ -633,9 +705,7 @@ const AppContent: Component = () => {
     document.documentElement.dir = getHTMLTextDir(locale());
   });
 
-  return (
-    // ... Your application content
-  );
+  return <>{/* ... Your application content */}</>;
 };
 ```
 
@@ -748,20 +818,20 @@ export default defineConfig({
 });
 ```
 
-With the plugin, links follow the current locale. For a link to another locale, as in a locale switcher, use `localize()` and its `locale` prop (previous tab).
+With the plugin, `useNavigate` follows the current locale, and so do `A` and `Navigate` on Solid 1. Plain `<a>` elements, the links of Solid 2, are not rewritten: wrap them with `localize()` (previous tab). Its `locale` prop also links to another locale, as in a locale switcher.
 
   </Tab>
 </Tabs>
 
-In parallel, you can also use the `intlayerProxy` to add server-side routing to your application. This plugin will automatically detect the current locale based on the URL and set the appropriate locale cookie. If no locale is specified, the plugin will determine the most appropriate locale based on the user's browser language preferences. If no locale is detected, it will redirect to the default locale.
+`intlayerProxy` adds server-side routing: it detects the locale from the URL and sets the locale cookie. Without a locale in the URL, it picks one from the browser's language preferences, and otherwise redirects to the default locale.
 
 > Note that to use the `intlayerProxy` in production, you need to switch the `vite-intlayer` package from `devDependencies` to `dependencies`.
 
-> Since Intlayer v9, `intlayerProxy()` is bundled directly into the `intlayer()` plugin and enabled by default through the `routing.enableProxy` option (`true` by default). Registering it separately as shown below is now optional. It is kept for backward compatibility and for setups that need to control plugin order. Set `routing.enableProxy: false` to opt out. See the [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/releases/v9.md).
+> Since Intlayer v9, `intlayer()` includes `intlayerProxy()`, controlled by `routing.enableProxy`. Left unset (the default), it runs in auto mode: routing is driven by the URL on dev and preview servers, and behaves like `true` in production. Set `false` to opt out. Registering the proxy separately is optional, for backward compatibility and plugin ordering. The example below only passes it options, to skip `/api` routes. See the [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/releases/v9.md).
 
 - [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/releases/v9.md)
 
-```typescript {3,7} fileName="vite.config.ts"
+```typescript {3,9} fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { intlayer } from "vite-intlayer";
@@ -883,7 +953,7 @@ Intlayer includes formatters such as `generateSitemap` and `getMultilingualUrls`
 
 Intlayer’s sitemap generator respects your locale setup and includes the usual metadata for crawlers.
 
-> The generated sitemap supports the `xhtml:link` namespace (hreflang XML extensions). Unlike basic generators that only emit flat URLs, Intlayer wires bidirectional links between every localized variant of each page (for example `/about`, `/fr/about`, or `/about?lang=fr`, depending on your routing mode), which helps search engines relate localized URLs.
+> The generated sitemap supports the `xhtml:link` namespace (hreflang XML extensions). Unlike basic generators that only emit flat URLs, Intlayer wires bidirectional links between every localized variant of each page (for example `/about`, `/fr/about`, or `/about?locale=fr`, depending on your routing mode), which helps search engines relate localized URLs.
 
 #### Robots.txt
 
@@ -910,7 +980,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -924,7 +994,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -954,6 +1024,19 @@ Adjust if you use pnpm or yarn. You can also invoke the same script from CI or a
 ### Configure TypeScript
 
 Ensure your TypeScript configuration includes the autogenerated types.
+
+<Columns>
+  <Column>
+
+![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+
+  </Column>
+  <Column>
+
+![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 ```json5 fileName="tsconfig.json"
 {
@@ -994,12 +1077,16 @@ For more details on how to use the extension, refer to the [Intlayer VS Code Ext
 
 - [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md)
 
+![F12 on useIntlayer in Home.tsx opens the content file home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### Go Further
 
 To go further, you can implement the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md) or externalise your content using [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md).
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
+
+![Visual editor: a text selected in the app, with its English, French and Spanish values in a side panel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## Frequently Asked Questions
 
@@ -1028,7 +1115,7 @@ The Vite specific gain is that translations are resolved and tree shaken at comp
 </Question>
 <Question title="How much does i18n add to my Solid bundle size?">
 
-Much less than a namespace based setup, because a page never downloads a catalogue it does not render. The build time compiler replaces `useIntlayer` calls with the exact dictionary entries a component uses, so unused keys and unused languages are dropped, and [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/index.md) split the rest per locale. Measured against the usual alternatives, Intlayer reduces bundle and page size by up to 50%. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/bundle_optimization.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/solid.md).
+Much less than a namespace based setup, because a page never downloads a catalogue it does not render. The build time compiler replaces `useIntlayer` calls with the exact dictionary entries a component uses, so unused keys and unused languages are dropped, and [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/index.md) split the rest per locale. In the static setups of the [Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/solid.md), a page bundle averages ~35.4 KB with Intlayer, against ~91.8 KB with Tolgee. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/bundle_optimization.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/solid.md).
 
 - [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/index.md)
 - [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/bundle_optimization.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Hono i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w Hono: wykrywanie locale dla każdego żądania przez middleware, tłumaczenie odpowiedzi API na Node, Bun lub runtime'ach edge."
@@ -34,21 +34,21 @@ author: aymericzip
 
 # Przetłumacz swój backend Hono używając Intlayer
 
-`hono-intlayer` to potężne oprogramowanie pośredniczące (middleware) do internacjonalizacji (i18n) dla aplikacji Hono, zaprojektowane w celu udostępnienia usług backendowych globalnie poprzez dostarczanie zlokalizowanych odpowiedzi opartych na preferencjach klienta.
+`hono-intlayer` to middleware internacjonalizacji (i18n) dla Hono. Lokalizuje odpowiedzi backendu zgodnie z preferencjami klienta.
 
 ## Praktyczne Przypadki Użycia
 
-- **Wyświetlanie Błędów Backendowych w Języku Użytkownika**: Gdy wystąpi błąd, wyświetlanie komunikatów w ojczystym języku użytkownika poprawia zrozumienie i zmniejsza frustrację. Jest to szczególnie przydatne w przypadku dynamicznych komunikatów o błędach, które mogą być wyświetlane w komponentach front-endowych, takich jak toasty czy modale.
+- **Wyświetlanie Błędów Backendowych w Języku Użytkownika**: Komunikaty o błędach w ojczystym języku użytkownika są bardziej zrozumiałe i mniej frustrujące, zwłaszcza dynamiczne, wyświetlane w toastach lub modalach po stronie front-endu.
 
-- **Pobieranie Wielojęzycznej Treści**: W przypadku aplikacji pobierających treść z bazy danych, internacjonalizacja zapewnia możliwość serwowania tej treści w wielu językach. Jest to kluczowe dla platform takich jak witryny e-commerce czy systemy zarządzania treścią, które muszą wyświetlać opisy produktów, artykuły i inne treści w języku preferowanym przez użytkownika.
+- **Pobieranie Wielojęzycznej Treści**: Udostępniaj treści z bazy danych w wielu językach, na przykład opisy produktów i artykuły w sklepie e-commerce lub CMS.
 
-- **Wysyłanie Wielojęzycznych Wiadomości E-mail**: Niezależnie od tego, czy są to wiadomości transakcyjne, kampanie marketingowe czy powiadomienia, wysyłanie e-maili w języku odbiorcy może znacznie zwiększyć zaangażowanie i skuteczność.
+- **Wysyłanie Wielojęzycznych Wiadomości E-mail**: E-maile transakcyjne, kampanie marketingowe i powiadomienia w języku odbiorcy zwiększają zaangażowanie i skuteczność.
 
-- **Wielojęzyczne Powiadomienia Push**: W przypadku aplikacji mobilnych wysyłanie powiadomień push w preferowanym języku użytkownika może poprawić interakcję i retencję. Ten osobisty akcent sprawia, że powiadomienia wydają się bardziej istotne i skłaniające do działania.
+- **Wielojęzyczne Powiadomienia Push**: Na urządzeniach mobilnych powiadomienia push w preferowanym języku są trafniejsze i bardziej skłaniają do działania, co poprawia interakcję i retencję.
 
-- **Inna Komunikacja**: Każda forma komunikacji z backendu, taka jak wiadomości SMS, alerty systemowe czy aktualizacje interfejsu użytkownika, zyskuje na byciu w języku użytkownika, zapewniając jasność i poprawiając ogólne wrażenia użytkownika.
+- **Inna Komunikacja**: SMS-y, alerty systemowe i aktualizacje interfejsu są czytelniejsze w języku użytkownika.
 
-Poprzez internacjonalizację backendu, Twoja aplikacja nie tylko szanuje różnice kulturowe, ale także lepiej dopasowuje się do potrzeb rynku globalnego, co jest kluczowym krokiem w skalowaniu usług na całym świecie.
+Internacjonalizacja backendu szanuje różnice kulturowe i pomaga skalować usługi na rynki globalne.
 
 ## Pierwsze Kroki
 
@@ -94,7 +94,7 @@ Z flagą `--interactive` pyta też, jak deklarujesz treści, a potem pozwala dod
 
 > Agenci AI i joby CI nie mogą odpowiadać na pytania w terminalu: uruchom `npx intlayer init` bez `--interactive`.
 
-Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie uruchomić ponownie. Wszystkie opcje i podpolecenia znajdziesz w [dokumentacji polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md).
+Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie uruchomić ponownie.
 
 - [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
 
@@ -122,9 +122,9 @@ bun add intlayer hono-intlayer
 
 ### Konfiguracja
 
-Skonfiguruj ustawienia internacjonalizacji, tworząc plik `intlayer.config.ts` w katalogu głównym projektu:
+Utwórz plik `intlayer.config.ts` w katalogu głównym projektu:
 
-```typescript fileName="intlayer.config.ts"  codeFormat="typescript"
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -145,9 +145,9 @@ export default config;
 
 ### Deklarowanie Treści
 
-Twórz i zarządzaj deklaracjami treści, aby przechowywać tłumaczenia:
+Zadeklaruj treści, aby przechowywać tłumaczenia:
 
-```typescript fileName="src/index.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
 
 const indexContent = {
@@ -204,15 +204,13 @@ module.exports = indexContent;
 
 > Deklaracje treści można definiować w dowolnym miejscu aplikacji: odczytywane są wszystkie pliki `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` projektu. Aby ograniczyć miejsca wyszukiwania, użyj [reguł treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
 
-> Więcej szczegółów znajdziesz w [dokumentacji deklaracji treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md).
-
 - [dokumentacji deklaracji treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md)
 
 ### Konfiguracja Aplikacji Hono
 
 Skonfiguruj aplikację Hono do korzystania z `hono-intlayer`:
 
-```typescript fileName="src/index.ts" codeFormat="typescript"
+```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
 import { intlayer, t, getDictionary, getIntlayer } from "hono-intlayer";
 import dictionaryExample from "./index.content";
@@ -258,9 +256,9 @@ Middleware buduje słowniki przy starcie serwera, a jeśli żadne jeszcze nie is
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/vite-intlayer/exports.md)
 
-Działa również bezproblemowo z dowolnym rozwiązaniem do internacjonalizacji w różnych środowiskach, w tym w przeglądarkach i żądaniach API. Możesz dostosować middleware, aby wykrywał język poprzez nagłówki lub pliki cookie:
+Działa też z dowolnym rozwiązaniem internacjonalizacji, w przeglądarkach i żądaniach API. Możesz dostosować nagłówki lub ciasteczka, z których middleware wykrywa język:
 
-```typescript fileName="intlayer.config.ts" codeFormat="typescript"
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -276,30 +274,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Domyślnie `hono-intlayer` będzie interpretować nagłówek `Accept-Language` w celu określenia preferowanego języka klienta.
-
-> Więcej informacji na temat konfiguracji i zaawansowanych tematów znajdziesz w naszej [dokumentacji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+Domyślnie `hono-intlayer` odczytuje ciasteczko `INTLAYER_LOCALE`, następnie nagłówek `x-intlayer-locale`, a potem negocjuje nagłówek `Accept-Language`.
 
 - [Konfiguracja Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
 ### Konfiguracja TypeScript
 
-`hono-intlayer` wykorzystuje potężne możliwości TypeScript, aby usprawnić proces internacjonalizacji. Statyczne typowanie TypeScript zapewnia uwzględnienie każdego klucza tłumaczenia, zmniejszając ryzyko brakujących tłumaczeń i poprawiając łatwość utrzymania.
+Statyczne typowanie TypeScript gwarantuje, że każdy klucz tłumaczenia jest uwzględniony, co ogranicza brakujące tłumaczenia i ułatwia utrzymanie.
 
 <Columns>
   <Column>
 
-![Autouzupełnianie](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![Autouzupełnianie treści słownika w edytorze](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Błąd tłumaczenia](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![Błąd TypeScript w home.content.ts: brakuje tłumaczenia en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-Upewnij się, że automatycznie wygenerowane typy (domyślnie w ./types/intlayer.d.ts) są uwzględnione w pliku tsconfig.json.
+Upewnij się, że automatycznie generowane typy (domyślnie w `.intlayer/types/`) są uwzględnione w `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -313,7 +309,7 @@ Upewnij się, że automatycznie wygenerowane typy (domyślnie w ./types/intlayer
 
 ### Rozszerzenie VS Code
 
-Aby poprawić wrażenia z programowania z Intlayer, możesz zainstalować oficjalne **rozszerzenie Intlayer VS Code**.
+Zainstaluj oficjalne **rozszerzenie Intlayer VS Code**:
 
 - [Zainstaluj z VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -324,15 +320,11 @@ To rozszerzenie zapewnia:
 - **Podglądy inline** przetłumaczonej treści.
 - **Szybkie akcje** ułatwiające tworzenie i aktualizowanie tłumaczeń.
 
-Więcej szczegółów na temat korzystania z rozszerzenia znajdziesz w [dokumentacji rozszerzenia Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md).
-
 - [dokumentacji rozszerzenia Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md)
 
 ### Konfiguracja Git
 
-Zaleca się ignorowanie plików generowanych przez Intlayer. Pozwala to uniknąć zatwierdzania ich do repozytorium Git.
-
-Aby to zrobić, możesz dodać następujące instrukcje do pliku `.gitignore`:
+Nie commituj plików generowanych przez Intlayer. Dodaj to do pliku `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Ignoruj pliki generowane przez Intlayer
@@ -348,8 +340,6 @@ Aby to zrobić, możesz dodać następujące instrukcje do pliku `.gitignore`:
 Klasyczną opcją jest `i18next` z middleware HTTP, który ładuje katalogi JSON dla przestrzeni nazw i przechowuje lokalizację w żądaniu. Alternatywą jest `Intlayer` poprzez `hono-intlayer`, który deklaruje treść w typowanych plikach współdzielonych z frontendem, określa lokalizację na poziomie żądania oraz dodaje tłumaczenia AI i CMS.
 
 Powodem internacjonalizacji backendu jest fakt, że duża część tekstu czytanego przez użytkownika nigdy nie przechodzi przez frontend: komunikaty błędów API, transakcyjne e-maile, powiadomienia push, SMS-y i eksporty PDF. Wymagają one języka odbiorcy, rozwiązywanego per żądanie, a nie per sesja.
-
-Zobacz [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/interest_of_intlayer.md).
 
 - [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/interest_of_intlayer.md)
 
@@ -402,7 +392,7 @@ Pięć narzędzi, wszystkie opcjonalne:
 </Question>
 <Question title="Skąd Intlayer wie, w jakim języku odpowiedzieć?">
 
-Domyślnie `hono-intlayer` odczytuje nagłówek `Accept-Language` przychodzącego żądania i wybiera najbliższy zadeklarowany język, powracając do domyślnego języka. Źródło można zmienić za pomocą `routing.storage`, na przykład na niestandardowy nagłówek lub ciasteczko ustawione przez frontend, aby API odpowiadało w języku faktycznie wybranym przez użytkownika. Zobacz [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+`hono-intlayer` najpierw odczytuje ciasteczko `INTLAYER_LOCALE` lub nagłówek `x-intlayer-locale`, a następnie negocjuje `Accept-Language` z zadeklarowanymi językami, powracając do domyślnego języka. Nazwy ciasteczka i nagłówka można zmienić za pomocą `routing.storage`, aby API odpowiadało w języku wybranym przez użytkownika, a nie ogłaszanym przez jego przeglądarkę. Zobacz [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
 
 - [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
@@ -448,7 +438,7 @@ Tak: [formy mnogie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/p
 </Question>
 <Question title="Czy otrzymuję autouzupełnianie TypeScript na serwerze?">
 
-Tak. Intlayer generuje definicje typów słowników w katalogu `./types` lub `.intlayer`, więc nieistniejący klucz powoduje błąd kompilacji, a nie pusty ciąg w czasie działania. Uruchom `npx intlayer test` w CI, aby przerwać proces budowania, gdy brakuje tłumaczeń w zadeklarowanym języku.
+Tak. Intlayer generuje definicje typów słowników w katalogu `.intlayer/types/`, więc nieistniejący klucz powoduje błąd kompilacji, a nie pusty ciąg w czasie działania. Uruchom `npx intlayer test` w CI, aby przerwać proces budowania, gdy brakuje tłumaczeń w zadeklarowanym języku.
 
 </Question>
 <Question title="Czy frontend i backend mogą współdzielić tę samą treść?">
@@ -460,7 +450,7 @@ Tak, i jest to typowa konfiguracja. Pakiet `hono-intlayer` działa obok `react-i
 </Question>
 <Question title="Czy Intlayer jest darmowy i open source?">
 
-Tak, na licencji Apache 2.0, włączając zastosowania komercyjne. Hostowany CMS to opcjonalna płatna usługa, którą można również [hostować samodzielnie (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
+Tak, na licencji Apache 2.0, włączając zastosowania komercyjne. Hostowany [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) to opcjonalna płatna usługa, którą można również [hostować samodzielnie (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 - [hostować samodzielnie (self-host)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md)

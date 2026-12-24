@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Astro + Solid (1 & 2) i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Solid आइलैंड वाले Astro में Intlayer सेट करें: अनुवादित कंपोनेंट, स्थानीयकृत रूट और hreflang, प्रति कंपोनेंट टाइप्ड कंटेंट।"
@@ -87,12 +87,12 @@ author: aymericzip
 </Accordion>
 <Accordion header="Bundle size">
 
-अपने पृष्ठों में विशाल JSON फ़ाइलें लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें। इंटलेयर आपके बंडल और पृष्ठ आकार को 50% तक कम करने में मदद करता है।
+पेज पूरी JSON फ़ाइलें नहीं, केवल वही सामग्री लोड करते हैं जिसका वे उपयोग करते हैं। Intlayer आपके **bundle और पेज का आकार 50% तक घटाने** में मदद करता है।
 
 </Accordion>
 <Accordion header="रखरखाव">
 
-आपके एप्लिकेशन की सामग्री का दायरा बड़े पैमाने के अनुप्रयोगों के लिए **रखरखाव की सुविधा प्रदान करता है**। आप अपने संपूर्ण सामग्री कोडबेस की समीक्षा करने के मानसिक बोझ के बिना किसी एक फीचर फ़ोल्डर की नकल कर सकते हैं या उसे हटा सकते हैं। इसके अतिरिक्त, आपकी सामग्री की सटीकता सुनिश्चित करने के लिए Intlayer **पूरी तरह से टाइप किया गया** है।
+अपने component से जुड़ी सामग्री **को बनाए रखना आसान है**: पूरे content codebase की समीक्षा किए बिना किसी feature फ़ोल्डर को duplicate या delete करें। यह **पूरी तरह typed** भी है। यह बड़े applications में सबसे ज़्यादा मायने रखता है।
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -229,7 +229,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
   मुख्य Solid पैकेज।
 
 - **solid-intlayer**
-  Solid अनुप्रयोगों में Intlayer को एकीकृत करने के लिए पैकेज। यह Solid में अंतर्राष्ट्रीयकरण के लिए `IntlayerProvider` के साथ-साथ `useIntlayer` और `useLocale` प्रिमिटिव्स (primitives) प्रदान करता है।
+  Solid applications के लिए Intlayer: यह `IntlayerProvider` और `useIntlayer` / `useLocale` primitives प्रदान करता है।
 
 > `solid-intlayer` एक ही package और एक ही API के साथ Solid 1.9 और Solid 2 दोनों को सपोर्ट करता है। यह runtime पर इंस्टॉल किए गए `solid-js` वर्ज़न का पता लगाता है, और Solid का Vite plugin इसके components को आपके ऐप के अपने Solid runtime के साथ compile करता है (`solid` export condition के ज़रिए)। कुछ भी configure करने की ज़रूरत नहीं है।
 
@@ -241,7 +241,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
 
 ### आर्किटेक्चर
 
-इस आर्किटेक्चर में, `astro.config.ts` में पंजीकृत `intlayer()` इंटीग्रेशन आपकी डिक्शनरी बनाता है और एक मिडलवेयर जोड़ता है जो प्रत्येक अनुरोध के लोकेल को हल करता है और इसे `Astro.locals.intlayer` पर प्रदर्शित करता है। पेज `src/pages/[...locale]/` रेस्ट सेगमेंट के तहत रहते हैं, इसलिए डिफ़ॉल्ट लोकेल बिना किसी प्रीफ़िक्स के सर्व किया जाता है और अन्य प्रत्येक लोकेल को अपना समर्पित URL मिलता है। `.astro` फ़ाइलें सर्वर रेंडर के लिए `astro-intlayer` के `useIntlayer` / `useLocale` हुक्स के साथ कंटेंट को पढ़ती हैं, और Solid आइलैंड (`src/components/solid/SolidIsland.tsx`) सर्वर द्वारा पहचाने गए लोकेल को एक prop के रूप में प्राप्त करता है और इंटरैक्टिव भाग के लिए इसे `solid-intlayer` को सौंपता है। कंटेंट घोषणाएं `src/` में आपके कंपोनेंट्स के साथ रखी जाती हैं।
+`astro.config.ts` में रजिस्टर किया गया `intlayer()` integration आपकी dictionaries बिल्ड करता है और एक middleware जोड़ता है जो हर request का locale `Astro.locals.intlayer` पर रखता है। पेज `src/pages/[...locale]/` rest segment के नीचे रहते हैं: default locale का कोई prefix नहीं होता, बाकी हर locale का अपना URL होता है। `.astro` फ़ाइलें `useIntlayer` / `useLocale` से सामग्री पढ़ती हैं, और content declarations `src/` में आपके components के पास रहते हैं। Solid आइलैंड (`src/components/solid/SolidIsland.tsx`) सर्वर द्वारा पहचाने गए locale को prop के रूप में लेता है और इंटरैक्टिव भाग के लिए उसे `solid-intlayer` को सौंपता है।
 
 ```bash
 .
@@ -250,7 +250,10 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
 │   ├── components
 │   │   └── solid
 │   │       ├── LocaleSwitcher.tsx    # Locale switcher rendered inside the island
-│   │       └── SolidIsland.tsx       # Solid island wrapping the tree in IntlayerProvider
+│   │       ├── SolidIsland.tsx       # Solid island wrapping the tree in IntlayerProvider
+│   │       └── LocalizedLink.tsx
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # Localized page mounting the island
@@ -303,11 +306,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), solid()],
 });
 ```
 
-> `intlayer()` एकीकरण प्लगइन का उपयोग Intlayer को Astro के साथ एकीकृत करने के लिए किया जाता है। यह सामग्री घोषणा फ़ाइलों के उत्पादन को सुनिश्चित करता है और विकास मोड में उनकी निगरानी करता है। यह Astro एप्लिकेशन के भीतर Intlayer पर्यावरण चर को परिभाषित करता है और प्रदर्शन को अनुकूलित करने के लिए उपनाम (aliases) प्रदान करता है।
+> `intlayer()` एकीकरण प्लगइन का उपयोग Intlayer को Astro के साथ एकीकृत करने के लिए किया जाता है। यह सामग्री घोषणा फ़ाइलों के उत्पादन को सुनिश्चित करता है और विकास मोड में उनकी निगरानी करता है। यह Astro एप्लिकेशन के भीतर Intlayer पर्यावरण चर को परिभाषित करता है और प्रदर्शन को अनुकूलित करने के लिए उपनाम (aliases) प्रदान करता है। `site` से `Astro.site` सेट होता है, जिसकी नीचे के canonical और hreflang लिंक को ज़रूरत है।
 
 > `solid()` एकीकरण `client:only="solid-js"` के माध्यम से Solid घटक islands के उपयोग की अनुमति देता है।
 
@@ -419,7 +423,7 @@ const { title } = useIntlayer("app");
 </html>
 ```
 
-> यदि आप अपनी content को एक `string` attribute में उपयोग करना चाहते हैं, जैसे `alt`, `title`, `href`, `aria-label`, आदि, तो आप function के मान का उपयोग कर सकते हैं, जैसे:
+> अपने content को `string` attribute (`alt`, `title`, `href`, `aria-label` आदि) में इस्तेमाल करने के लिए, node की value का उपयोग करें:
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -429,12 +433,12 @@ const { title } = useIntlayer("app");
 
 > `Astro.locals.intlayer` आपके अपने मिडलवेयर और एंडपॉइंट्स के लिए `locale`, `defaultLocale` और `availableLocales` भी प्रदर्शित करता है। एक कॉल के लिए अनुरोध लोकेल को ओवरराइड करने के लिए दूसरे तर्क के रूप में एक लोकेल या चयनकर्ता पास करें (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`)।
 
-> **रूटिंग सेटअप पर नोट:**
-> आपके द्वारा उपयोग की जाने वाली निर्देशिका संरचना `intlayer.config.ts` में `middleware.routing` सेटिंग पर निर्भर करती है:
+> **Routing कॉन्फ़िगरेशन पर नोट:**
+> फ़ोल्डर संरचना आपके `intlayer.config.ts` की `routing.mode` सेटिंग पर निर्भर करती है:
 >
-> - **`prefix-no-default` (डिफ़ॉल्ट):** डिफ़ॉल्ट भाषा को रूट पर रखता है (कोई उपसर्ग नहीं) और अन्य को उपसर्ग देता है। सभी मामलों को पकड़ने के लिए `[...locale]` का उपयोग करें।
-> - **`prefix-all`:** सभी URL को भाषा उपसर्ग प्राप्त होता है। यदि आपको रूट को अलग से संभालने की आवश्यकता नहीं है तो आप मानक `[locale]` का उपयोग कर सकते हैं।
-> - **`search-param` या `no-prefix`:** किसी भाषा निर्देशिका की आवश्यकता नहीं है। भाषा को क्वेरी पैरामीटर या कुकीज़ के माध्यम से संभाला जाता है।
+> - **`prefix-no-default` (default):** Default locale का कोई prefix नहीं होता, बाकी का होता है। `[...locale]` का उपयोग करें।
+> - **`prefix-all`:** हर URL में locale prefix होता है। अगर आप root को अलग से handle नहीं करते, तो सामान्य `[locale]` फ़ोल्डर काफ़ी है।
+> - **`search-params` या `no-prefix`:** Locale फ़ोल्डर की ज़रूरत नहीं। Locale search parameters या cookies से आता है।
 
 </Step>
 <Step number={7} title="एक Solid Island घटक बनाएँ">
@@ -536,6 +540,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), solid()],
 });
 ```
@@ -593,7 +598,7 @@ export function LocaleSwitcher() {
 > Solid में, `locale` एक प्रतिक्रियाशील सिग्नल एक्सेसर है - वर्तमान मान प्राप्त करने के लिए इसे हमेशा `locale()` के रूप में बुलाएं।
 
 > **निरंतरता पर नोट:**
-> `window.location.href` के माध्यम से रीडायरेक्ट करने के लिए `onLocaleChange` का उपयोग यह सुनिश्चित करता है कि नया भाषाई URL देखा जाए, जिससे Intlayer मिडलवेयर भाषा कुकी सेट कर सके और भविष्य की यात्राओं में उपयोगकर्ता की वरीयता को याद रख सके।
+> `setLocale` पसंद को cookie में सहेजता है, फिर `onLocaleChange` `window.location.href` के ज़रिए localized URL लोड करता है, इसलिए अगली बार आने पर भी चुनाव याद रहता है।
 
 > `LocaleSwitcher` को `IntlayerProvider` के भीतर रेंडर किया जाना चाहिए - इसे अपने island घटक में उपयोग करें (जैसा कि चरण 7 में दिखाया गया है)।
 
@@ -606,7 +611,7 @@ Intlayer आपकी स्थानीयकृत साइटमैप औ�
 
 Intlayer comes with a built-in sitemap generator to help you create a sitemap for your application easily. It handles localized routes and adds the necessary metadata for search engines.
 
-> The Intlayer generated sitemap supports the `xhtml:link` namespace (Hreflang XML Extensions). Unlike the default sitemap generators that only list raw URLs, Intlayer automatically creates the required bidirectional links between all language versions of a page (e.g., `/about`, `/about?lang=fr`, and `/about?lang=es`). This ensures search engines correctly index and serve the right language version to the right audience.
+> The Intlayer generated sitemap supports the `xhtml:link` namespace (Hreflang XML Extensions). Unlike the default sitemap generators that only list raw URLs, Intlayer automatically creates the required bidirectional links between all language versions of a page (e.g., `/about`, `/fr/about`, and `/es/about`). This ensures search engines correctly index and serve the right language version to the right audience.
 
 अपने सभी स्थानीयकृत रूट सहित साइटमैप उत्पन्न करने के लिए `src/pages/sitemap.xml.ts` बनाएँ।
 
@@ -619,7 +624,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -799,7 +804,9 @@ Intlayer के साथ अपने विकास अनुभव को �
 
 ### अपने ज्ञान को और गहरा करें
 
-यदि आप और अधिक सीखना चाहते हैं, तो आप [विजुुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) को भी लागू कर सकते हैं या अपनी सामग्री को बाहरी बनाने के लिए [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) का उपयोग कर सकते हैं।
+यदि आप और अधिक सीखना चाहते हैं, तो आप [विजुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) को भी लागू कर सकते हैं या अपनी सामग्री को बाहरी बनाने के लिए [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) का उपयोग कर सकते हैं।
+
+![विज़ुअल एडिटर: ऐप में चुना गया टेक्स्ट और साइड पैनल में उसके अंग्रेज़ी, फ़्रेंच और स्पेनिश मान](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [विजुुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -829,7 +836,7 @@ Astro का अंतर्निहित `i18n` विकल्प उपस�
 </Question>
 <Question title="i18n मेरे Astro बंडल आकार को कितना बढ़ाता है?">
 
-नेमस्पेस-आधारित समाधानों की तुलना में बहुत कम, क्योंकि एक पृष्ठ कभी भी उस कैटलॉग को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। Astro पृष्ठ बिल्ड समय पर रेंडर होते हैं, इसलिए केवल अनुवादित HTML भेजा जाता है बिना किसी अतिरिक्त शब्दकोश के; केवल इंटरैक्टिव आइलैंड घटक ही शब्दकोश प्राप्त करते हैं। [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) सामग्री को प्रति लोकेल विभाजित करते हैं, जिससे बंडल 50% तक कम हो जाता है। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
+Namespace आधारित setup से बहुत कम, क्योंकि कोई पेज ऐसा catalog कभी डाउनलोड नहीं करता जिसे वह render नहीं करता। Build के समय render होने वाले Astro पेज अनुवादित HTML भेजते हैं, कोई dictionary नहीं; dictionary केवल islands को मिलती है। Compiler हर content call को component द्वारा उपयोग की जाने वाली entries तक सीमित करता है, और [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) बाकी को locale के अनुसार बाँटती हैं। आम विकल्पों की तुलना में Intlayer bundle और पेज का आकार 50% तक घटाता है। [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
 
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
@@ -838,7 +845,7 @@ Astro का अंतर्निहित `i18n` विकल्प उपस�
 </Question>
 <Question title="क्या मैं अपने घटकों को फिर से लिखे बिना `@solid-primitives/i18n` या `i18next` से माइग्रेट कर सकता हूँ?">
 
-काफी हद तक हाँ। [माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md) का पालन करें। आप धीरे-धीरे भी माइग्रेट कर सकते हैं: [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) आपके JSON कैटलॉग को सत्य का स्रोत बनाए रखता है और Intlayer शब्दकोश उत्पन्न करता है।
+काफ़ी हद तक। [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md) से सामग्री ले आएँ। धीरे-धीरे करने के लिए, [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) आपके JSON catalogs को source of truth बनाए रखता है और उनसे dictionaries बनाता है, जबकि आप components एक-एक करके migrate करते हैं। migration के दौरान दोनों layers sync में रहती हैं।
 
 - [माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md)
 - [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
@@ -855,13 +862,13 @@ Astro का अंतर्निहित `i18n` विकल्प उपस�
 </Question>
 <Question title="क्या मुझे अपनी content को key by key move करना होगा?">
 
-नहीं। `npx intlayer extract` चलाएं और Intlayer आपकी फ़ाइलों को पढ़ता है, उपयोगकर्ता के अनुकूल स्ट्रिंग्स निकालता है, और प्रत्येक के बगल में एक `.content` फ़ाइल लिखता है, जिससे आप कैटलॉग में मैन्युअल रूप से कॉपी करने के बजाय एक diff की समीक्षा करते हैं। इस गाइड का चरण 10 इसे समझाता है।
+नहीं। `npx intlayer extract` आपके components से user को दिखने वाली strings निकालकर हर एक के पास एक `.content` फ़ाइल में लिखता है, और आप बस diff की समीक्षा करते हैं। इस guide का चरण 10 देखें। आप strings को एक-एक करके catalog में कॉपी नहीं करते।
 
-पूर्ण स्वचालन के लिए, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) बिल्ड समय पर यही काम करता है: प्रत्येक परिवर्तन पर कोड स्कैन करता है, शब्दकोश उत्पन्न करता है और HMR के साथ सिंक करता है।
+पूर्ण स्वचालन के लिए, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) बिल्ड समय पर यही काम करता है: हर बदलाव पर आपके JSX, TSX, Vue और Svelte सोर्स को स्कैन करता है, शब्दकोश बनाता है और उन्हें hot module replacement के ज़रिए सिंक में रखता है, इसलिए हाथ से कोई भी कुंजी संभालनी नहीं पड़ती।
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 
-कंपाइलर को चालू करने से पहले दो सीमाएं जानने योग्य हैं। यह स्थिर विश्लेषण द्वारा काम करता है, इसलिए जो स्ट्रिंग्स केवल रनटाइम पर मौजूद होती हैं, जैसे कि API त्रुटि कोड या CMS फ़ील्ड, वे पहुंच से बाहर रहती हैं। और इसे `className="active"` या स्थिति कोड जैसे एप्लिकेशन लॉजिक से उपयोगकर्ता के सामने आने वाले टेक्स्ट को अलग करना होगा, जिसके लिए एक बड़े कोडबेस में कुछ एनोटेशन की आवश्यकता होती है। [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md) आपको लूप में रखकर दोनों से बचाता है।
+Compiler की दो सीमाएँ हैं। यह static analysis का उपयोग करता है, इसलिए केवल runtime पर मौजूद strings (API error codes, CMS fields) इसकी पहुँच से बाहर हैं। इसे user text को `className="active"` या status code जैसी logic से अलग भी पहचानना पड़ता है, जिसके लिए बड़े codebase में कुछ annotations चाहिए। [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md) नियंत्रण आपके हाथ में रखकर दोनों से बचाता है।
 
 - [extract command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md)
 
@@ -870,11 +877,11 @@ Astro का अंतर्निहित `i18n` विकल्प उपस�
 
 पाँच उपकरण, सभी वैकल्पिक:
 
-- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)**: `useIntlayer` कुंजी से उसे घोषित करने वाली सामग्री फ़ाइल पर जाएं, घटकों से सामग्री निकालें, और कमांड पैलेट या Intlayer टैब से build, fill, test, push और pull चलाएं।
-- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**: LSP का समर्थन करने वाले किसी भी संपादक में समान सुविधा, परिभाषा पर जाएं, अनुवादित मान का पूर्वावलोकन देखें, और कुंजी पूर्णता प्राप्त करें। `i18next`, `react-i18next`, `next-intl` और `use-intl` कॉल का भी समर्थन करता है।
-- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT के लिए Intlayer दस्तावेज़ और CLI प्रदान करता है।
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: केंद्रित कौशल जैसे `intlayer-config`, `intlayer-cli` और `intlayer-content`।
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` नियम हार्डकोडेड स्ट्रिंग्स को चिह्नित करता है।
+- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)**: `useIntlayer` कुंजी से उसे घोषित करने वाली सामग्री फ़ाइल पर जाएं, घटकों से सामग्री निकालें, और कमांड पैलेट या समर्पित Intlayer टैब से build, fill, test, push और pull चलाएं।
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**: LSP का समर्थन करने वाले किसी भी संपादक में वही सुविधा: परिभाषा पर जाना, सभी संदर्भ खोजना, hover पर अनुवादित मान का पूर्वावलोकन, कुंजियों और फ़ील्ड का autocompletion, और कहीं घोषित न की गई कुंजी पर चेतावनी। यह `i18next`, `react-i18next`, `next-intl` और `use-intl` कॉल को भी समझता है, जो माइग्रेशन के दौरान मदद करता है।
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT को Intlayer दस्तावेज़ और CLI उपलब्ध कराता है, ताकि सहायक अनुमान लगाने के बजाय मौजूदा दस्तावेज़ों से उत्तर दे, और `intlayer fill` जैसी कमांड खुद चला सके।
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: `intlayer-config`, `intlayer-cli` और `intlayer-content` जैसे केंद्रित कौशल, साथ ही हर framework के लिए एक, जो एजेंट को आपका routing सेटअप और content node types सिखाते हैं।
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` नियम हार्डकोडेड स्ट्रिंग्स को चिह्नित करता है, साथ में static dictionary keys और अप्रयुक्त content के लिए और नियम हैं।
 
 </Question>
 <Question title="क्या मुझे अपने Solid आइलैंड के अंदर एक अलग i18n लाइब्रेरी की आवश्यकता है?">
@@ -884,24 +891,24 @@ Astro का अंतर्निहित `i18n` विकल्प उपस�
 </Question>
 <Question title="आइलैंड को कैसे पता चलता है कि पृष्ठ किस भाषा में रेंडर हो रहा है?">
 
-Astro पृष्ठ लोकेल को एक prop के रूप में पास करता है और आइलैंड के अंदर Intlayer प्रदाता इसे ग्रहण करता है, यह सुनिश्चित करते हुए कि आइलैंड उसी भाषा में हाइड्रेट हो जो सर्वर ने प्रस्तुत की है। यह डिफ़ॉल्ट भाषा के चमकने (flash of default language) से बचाता है।
+Astro पेज उसे prop के रूप में पास करता है और आइलैंड में `IntlayerProvider` उसे ग्रहण करता है, इसलिए आइलैंड पेज की ही भाषा में रेंडर होता है। ब्राउज़र में खुद locale पहचानने वाला आइलैंड पहले थोड़ी देर के लिए डिफ़ॉल्ट भाषा दिखा सकता है।
 
 </Question>
 <Question title="क्या अनुवादित सामग्री स्थिर HTML के रूप में वितरित की जाती है?">
 
-हाँ। Astro पृष्ठ डिफ़ॉल्ट रूप से बिल्ड समय पर प्रस्तुत होते हैं और Intlayer उस रेंडर के दौरान सामग्री को हल करता है, इसलिए स्थानीयकृत पृष्ठ शुद्ध स्थिर HTML होते हैं। केवल वे आइलैंड जो रनटाइम पर भाषा बदलते हैं, सक्रिय भाषा के लिए शब्दकोश प्राप्त करते हैं।
+Astro वाले हिस्सों के लिए हाँ: वे build के समय रेंडर होते हैं, इसलिए crawlers स्थानीयकृत पेजों को बिना JavaScript चलाए सादे static HTML के रूप में पढ़ते हैं। केवल आइलैंड को dictionary मिलती है, और केवल उस locale के लिए जिसे वे दिखाते हैं।
 
 </Question>
 <Question title="स्थानीयकृत रूटिंग और भाषा स्विचर कैसे सेट करें?">
 
-चरण 8 में भाषा स्विचर दिया गया है। `routing.mode` यह नियंत्रित करता है कि डिफ़ॉल्ट भाषा को उपसर्ग मिले (`"prefix-no-default"`), सभी भाषाओं को उपसर्ग मिले (`"prefix-all"`), या भाषा पथ से स्वतंत्र हो (`"no-prefix"`)। `getLocalizedUrl` आगंतुकों को उसी पृष्ठ पर रखते हुए वर्तमान पथ को लक्षित भाषा में अनुवादित करता है। [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
+चरण 8 में भाषा स्विचर दिया गया है। `routing.mode` URL संरचना तय करता है: `"prefix-no-default"` (डिफ़ॉल्ट, `/about` और `/fr/about`), `"prefix-all"`, `"no-prefix"` या `"search-params"`, और `routing.domains` किसी locale को उसके अपने डोमेन से जोड़ता है। `getLocalizedUrl` मौजूदा पथ को बदलता है ताकि भाषा बदलने पर पाठक उसी पृष्ठ पर रहे। [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
 - [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 </Question>
 <Question title="स्थानीयकृत साइटमैप और hreflang टैग कैसे बनाएं?">
 
-चरण 9 `sitemap.xml` और `robots.txt` कॉन्फ़िगरेशन को कवर करता है। फ़ंक्शन `getMultilingualUrls` प्रत्येक घोषित लोकेल के लिए विकल्प उत्पन्न करता है, जिसमें `x-default` शामिल है, ताकि सर्च इंजन ठीक से अनुक्रमित कर सकें।
+चरण 9 में `sitemap.xml` और `robots.txt` शामिल हैं। `getMultilingualUrls` हर declared locale का वैकल्पिक URL बनाता है। चरण 6 की तरह `getLocalizedUrl` और `defaultLocale` से `x-default` जोड़ें। search engines किसी पेज का सही भाषा संस्करण दिखाने के लिए इन links का उपयोग करते हैं, `x-default` सहित।
 
 </Question>
 <Question title="मैं वेबसाइट को AI के साथ स्वचालित रूप से कैसे अनुवाद करूँ?">
@@ -914,7 +921,7 @@ Astro पृष्ठ लोकेल को एक prop के रूप मे
 </Question>
 <Question title="क्या Intlayer बहुवचन, लिंग और समृद्ध पाठ (rich text) का समर्थन करता है?">
 
-हाँ: [बहुवचन (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md), [लिंग-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md), शर्तें, [सम्मिलन (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md), और संख्याओं, तिथियों और मुद्राओं के लिए [प्रारूपक (formatters)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/formatters.md)।
+हाँ: [बहुवचन (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md), [लिंग-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md), शर्तें, [सम्मिलन (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md), लंबे टेक्स्ट के लिए [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/markdown.md), और संख्याओं, तिथियों और मुद्राओं के लिए [प्रारूपक (formatters)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/formatters.md)।
 
 - [बहुवचन (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md)
 - [लिंग-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md)

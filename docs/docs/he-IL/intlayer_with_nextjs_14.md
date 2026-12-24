@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Next.js 14 i18n, מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Next.js 14 App Router: middleware לניתוב שפות, Server ו-Client Components, ומטא-דאטה ו-sitemap מותאמים לשפות."
@@ -60,12 +60,12 @@ author: aymericzip
 
 ## למה לבחור ב-Intlayer על פני חלופות?
 
-בהשוואה לפתרונות מובילים כמו `next-intl` או `i18next`, Intlayer הוא פתרון המגיע עם אופטימיזציות מובנות כגון:
+מה Intlayer עושה אחרת מ-`next-intl` ומ-`i18next`:
 
 <AccordionGroup>
 <Accordion header="כיסוי מלא של Next.js">
 
-Intlayer מותאם לעבודה עם **Server Components** לרינדור יעיל ותואם באופן מלא ל-[**Turbopack**](https://nextjs.org/docs/architecture/turbopack). הוא אינו חוסם רינדור סטטי ומציע middleware לצד כל התכונות הנדרשות לבינאום (i18n) בהיקף נרחב.
+Intlayer עובד עם **Server Components** ו-[**Turbopack**](https://nextjs.org/docs/architecture/turbopack), לא חוסם רינדור סטטי, וכולל middleware לניתוב לפי locale.
 
 > Intlayer תואם ל-Next.js 12, 13, 14, 15 ו-16. אם אתם משתמשים ב-Next.js Pages Router, תוכלו לעיין ב[מדריך זה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_page_router.md).
 > ניתוב לפי שפה (Locale routing) שימושי עבור SEO, גודל ה-bundle וביצועים. אם אינכם זקוקים לו, תוכלו לעיין ב[מדריך זה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md).
@@ -78,7 +78,9 @@ Intlayer מותאם לעבודה עם **Server Components** לרינדור יע�
 </Accordion>
 <Accordion header="גודל ה-Bundle">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלכם, טענו אך ורק את התוכן הנחוץ. Intlayer מסייע **להפחית את גודל ה-bundle והדפים שלכם בעד 50%**.
+דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם.
+
+![גודל הספרייה ב-Next.js, ב-gzip: ‏5.2 KiB ל-next-intlayer, ‏12.2 ל-lingui, ‏13.2 ל-next-intl ו-21.3 ל-next-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="תחזוקתיות">
@@ -88,7 +90,7 @@ Intlayer מותאם לעבודה עם **Server Components** לרינדור יע�
 </Accordion>
 <Accordion header="סוכן AI">
 
-הצמדת התוכן (co-location) **מפחיתה את ההקשר (context) הדרוש** למודלי שפה גדולים (LLMs). בנוסף, Intlayer מגיע עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[כישורי סוכן (agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה אף יותר עבור סוכני AI.
+הסוכן מוצא את הרכיב ואת הטקסט שלו זה לצד זה, ולכן צריך פחות הקשר. ה-CLI בודק אילו תרגומים חסרים, והכלים האלה נותנים לסוכן את התיעוד ואת הפקודות:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -97,14 +99,14 @@ Intlayer מותאם לעבודה עם **Server Components** לרינדור יע�
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמשו באוטומציה כדי לתרגם בצינור ה-CI/CD שלכם באמצעות ה-LLM לבחירתכם, בעלות ספק ה-AI שלכם. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, וכן [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המסייעת **לתרגם ברקע**.
+`intlayer fill` מתרגם את התוכן החסר, גם ב-CI/CD, עם ה-LLM שתבחרו: משלמים רק לספק ה-AI שלכם. המהדר מחלץ את הטקסט מהרכיבים, ו-Intlayer Studio מתרגם ברקע:
 
 - [פלטפורמת אינטרנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
 
-חיבור קובצי JSON ענקיים לרכיבים עלול להוביל לבעיות ביצועים ותגובתיות. Intlayer ממטב את טעינת התוכן שלכם בזמן הבנייה (build time).
+קובצי JSON גדולים שמחוברים לרכיבים עלולים להאט את הטעינה ואת הרינדור מחדש. Intlayer מכינה את התוכן בזמן ה-build.
 
 </Accordion>
 <Accordion header="הרחבת היקף העבודה עם צוותים שאינם מפתחים">
@@ -213,7 +215,7 @@ bun add intlayer next-intlayer
 
 - **next-intlayer**
 
-  החבילה המשלבת את Intlayer עם Next.js. היא מספקת context providers ו-hooks עבור בינאום ב-Next.js. בנוסף, היא כוללת את הפלאגין של Next.js לשילוב Intlayer עם [Webpack](https://webpack.js.org/) או [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), כמו גם middleware לזיהוי השפה המועדפת על המשתמש, ניהול עוגיות וטיפול בהפניות URL.
+  האינטגרציה עם Next.js: providers, hooks, ה-plugin ל-[Webpack](https://webpack.js.org/) או ל-[Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), וה-middleware שמזהה את ה-locale, מנהל cookies ומבצע הפניות.
 
 </Step>
 <Step number={3} title="הגדרת הפרויקט שלכם">
@@ -232,9 +234,7 @@ bun add intlayer next-intlayer
 │   ├── components
 │   │   ├── client-component-example.content.ts
 │   │   ├── ClientComponentExample.tsx
-│   │   ├── LocaleSwitcher
-│   │   │   ├── localeSwitcher.content.ts
-│   │   │   └── LocaleSwitcher.tsx
+│   │   ├── LocaleSwitcher.tsx
 │   │   ├── server-component-example.content.ts
 │   │   └── ServerComponentExample.tsx
 │   └── middleware.ts
@@ -353,7 +353,7 @@ const RootLayout: FC<PropsWithChildren> = ({ children }) => (
 export default RootLayout;
 ```
 
-> השארת רכיב ה-`RootLayout` ריק מאפשרת להגדיר את המאפיינים [`lang`](https://developer.mozilla.org/fr/docs/Web/HTML/Global_attributes/lang) ו-[`dir`](https://developer.mozilla.org/fr/docs/Web/HTML/Global_attributes/dir) בתגית ה-`<html>`.
+> השארת רכיב ה-`RootLayout` ריק מאפשרת להגדיר את המאפיינים [`lang`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang) ו-[`dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir) בתגית ה-`<html>`.
 
 כדי ליישם ניתוב דינמי, ספקו את הנתיב עבור השפה על ידי הוספת layout חדש בתוך תיקיית `[locale]`:
 
@@ -413,7 +413,7 @@ export default LocaleLayout;
 
 > מקטע הנתיב `[locale]` משמש להגדרת השפה. דוגמה: `/en-US/about` יתייחס ל-`en-US` ו-`/fr/about` ל-`fr`.
 
-> בשלב זה, תיתקלו בשגיאה: `Error: Missing <html> and <body> tags in the root layout.`. דבר זה צפוי מכיוון שהקובץ `/app/page.tsx` אינו בשימוש עוד וניתן להסירו. במקומו, מקטע הנתיב `[locale]` יפעיל את הדף `/app/[locale]/page.tsx`. כתוצאה מכך, הדפים יהיו נגישים דרך נתיבים כמו `/en`, `/fr`, `/es` בדפדפן שלכם. כדי להגדיר את שפת ברירת המחדל כדף השורש, עיינו בהגדרת ה-`middleware` בשלב 5.
+> עד שתמחקו את `app/page.tsx` תקבלו `Error: Missing <html> and <body> tags in the root layout.`. הדפים נמצאים כעת ב-`/app/[locale]/page.tsx` ומוגשים בכתובות `/en`, `/fr`, `/es`. כדי להגיש את ה-locale של ברירת המחדל ב-`/`, הגדירו את ה-middleware (שלב 5).
 
 לאחר מכן, יישמו את הפונקציה `generateStaticParams` ב-Layout של האפליקציה שלכם.
 
@@ -464,20 +464,15 @@ export default pageContent;
   "key": "page",
   "content": {
     "getStarted": {
-      "$t": {
-        "he": "התחילו על ידי עריכת",
-        "en": "Get started by editing",
-        "fr": "Commencez par éditer",
-        "es": "Comience por editar"
-      }
-    },
-    "pageLink": {
-      "$t": {
-        "he": "src/app/page.tsx",
-        "en": "src/app/page.tsx",
-        "fr": "src/app/page.tsx",
-        "es": "src/app/page.tsx"
-      }
+      "main": {
+        "$t": {
+          "he": "התחילו על ידי עריכת",
+          "en": "Get started by editing",
+          "fr": "Commencez par éditer",
+          "es": "Comience por editar"
+        }
+      },
+      "pageLink": "src/app/page.tsx"
     }
   }
 }
@@ -569,7 +564,7 @@ export default Page;
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
-const ClientComponentExample: FC = () => {
+export const ClientComponentExample: FC = () => {
   const content = useIntlayer("client-component-example"); // צרו הצהרת תוכן מתאימה
 
   return (
@@ -588,7 +583,7 @@ const ClientComponentExample: FC = () => {
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
-const ServerComponentExample: FC = () => {
+export const ServerComponentExample: FC = () => {
   const content = useIntlayer("server-component-example"); // צרו הצהרת תוכן מתאימה
 
   return (
@@ -609,7 +604,7 @@ const ServerComponentExample: FC = () => {
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer/server";
 
-const ServerComponentExample: FC = () => {
+export const ServerComponentExample: FC = () => {
   const content = useIntlayer("server-component-example"); // צרו הצהרת תוכן מתאימה
 
   return (
@@ -639,7 +634,7 @@ const ServerComponentExample: FC = () => {
 </Step>
 <Step number={9} title="בינאום המטא-דאטה שלכם" isOptional={true}>
 
-במקרה שבו ברצונכם לבצע בינאום למטא-דאטה שלכם, כגון כותרת הדף, תוכלו להשתמש בפונקציה `generateMetadata` המסופקת על ידי Next.js. בתוכה, תוכלו לשלוף את התוכן באמצעות הפונקציה `getIntlayer` כדי לתרגם את המטא-דאטה.
+כדי לתרגם metadata כמו כותרת הדף, קראו את התוכן עם `getIntlayer` בתוך הפונקציה `generateMetadata` של Next.js.
 
 ```typescript fileName="src/app/[locale]/metadata.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary, t } from "intlayer";
@@ -672,10 +667,10 @@ export default metadataContent;
   "content": {
     "title": {
       "$t": {
-        "he": "לוגו Preact",
-        "en": "Preact logo",
-        "fr": "Logo Preact",
-        "es": "Logo Preact"
+        "he": "יצירת אפליקציית Next",
+        "en": "Create Next App",
+        "fr": "Créer une application Next.js",
+        "es": "Crear una aplicación Next.js"
       }
     },
     "description": {
@@ -741,7 +736,7 @@ export const generateMetadata = ({
 </Step>
 <Step number={10} title="בינאום ה-sitemap.xml ו-robots.txt שלכם" isOptional={true}>
 
-כדי לבצע בינאום עבור `sitemap.xml` ו-`robots.txt`, תוכלו להשתמש בפונקציה `getMultilingualUrls` המסופקת על ידי Intlayer. פונקציה זו מאפשרת ליצור כתובות URL רב-לשוניות עבור מפת האתר שלכם.
+`getMultilingualUrls` מייצר את ה-URLs המותאמים לשפה עבור `sitemap.xml` ו-`robots.txt`.
 
 ```tsx fileName="src/app/sitemap.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { getMultilingualUrls } from "intlayer";
@@ -842,11 +837,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* שם השפה בשפה שלה, למשל Français */}
+              {/* שם השפה בשפה הנוכחית, למשל ספרדית כאשר השפה הנוכחית מוגדרת ל-Locales.SPANISH */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* שם השפה בשפה הנוכחית, למשל ספרדית כאשר השפה הנוכחית מוגדרת ל-Locales.SPANISH */}
+              {/* שם השפה בשפה שלה, למשל Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1047,7 +1042,7 @@ bun add @intlayer/swc --dev
 
 > הערה: חבילה זו אינה מותקנת כברירת מחדל מכיוון שפלאגיני SWC עדיין נחשבים ניסיוניים ב-Next.js. הדבר עשוי להשתנות בעתיד.
 
-> הערה: אם תגדירו את האפשרות כ-`importMode: 'dynamic'` או `importMode: 'fetch'` (בתצורת `dictionary`), היא תסתמך על Suspense, כך שתצטרכו לעטוף את קריאות ה-`useIntlayer` שלכם בגבול `Suspense`. משמעות הדבר היא שלא תוכלו להשתמש ב-`useIntlayer` ישירות ברמה העליונה של רכיב הדף / ה-Layout שלכם.
+> הערה: עם `importMode: 'dynamic'` או `'fetch'` (בתצורת `dictionary`), `useIntlayer` מסתמך על Suspense. עטפו את הרכיבים שקוראים לו בגבול `Suspense`. אי אפשר לקרוא לו ברמה העליונה של Page או Layout.
 
 </Step>
 
@@ -1070,7 +1065,7 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
   </Column>
 </Columns>
 
-ודאו שתצורת ה-TypeScript שלכם כוללת את הטיפוסים שנוצרו אוטומטית.
+כללו את הטיפוסים שנוצרו כדי לקבל השלמה אוטומטית ושגיאות טיפוס על התוכן. `intlayer init` עושה זאת בשבילכם:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -1084,9 +1079,9 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 
 ### הגדרת Git
 
-מומלץ להתעלם מהקבצים שנוצרו על ידי Intlayer. הדבר מאפשר לכם להימנע מהעלאתם למאגר ה-Git שלכם.
+התיקייה `.intlayer` נוצרת מקובצי התוכן, לכן השאירו אותה מחוץ ל-Git.
 
-לשם כך, תוכלו להוסיף את ההוראה הבאה לקובץ ה-`.gitignore` שלכם:
+`intlayer init` עושה זאת בשבילכם:
 
 ```plaintext fileName=".gitignore"
 # התעלמות מקבצים שנוצרו על ידי Intlayer
@@ -1095,9 +1090,11 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 
 ### הרחבה ל-VS Code
 
-כדי לשפר את חוויית הפיתוח שלכם עם Intlayer, תוכלו להתקין את **הרחבת VS Code הרשמית של Intlayer**.
+התקינו את התוסף של Intlayer ל-VS Code:
 
 - [התקנה מ-VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 הרחבה זו מספקת:
 
@@ -1112,7 +1109,9 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 
 ### להעמיק עוד
 
-כדי להעמיק עוד, תוכלו ליישם את ה[עורך הויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלכם לניהול חיצוני באמצעות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
+מתרגמים יכולים לערוך את הטקסט באפליקציה עצמה, או מחוץ לקוד ב-Intlayer Studio:
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -1129,7 +1128,7 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 - **`Lingui`**: מונחה חילוץ (extraction driven), עם הודעות ICU המהודרות בזמן בנייה.
 - **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלכם ([לצד כל רכיב או באופן מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)), מהודר בזמן בנייה למילונים נפרדים לכל רכיב, בעל טיפוסיות מלאה, עם תרגום מבוסס AI, עורך ויזואלי ו-Intlayer Studio כלולים.
 
-ההבדל המעשי הוא מה שמגיע לדפדפן. ספריות מבוססות namespace שולחות קטלוגי JSON שלמים לדף, בעוד ש-Intlayer שולח רק את התוכן שהרכיבים המרונדרים צורכים בפועל, מה שמפחית את גודל ה-bundle והדף בעד 50%. ראו [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) ואת [מבחן הביצועים של i18n ב-Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md).
+ספריות מבוססות namespaces שולחות לדף קטלוגי JSON שלמים. Intlayer שולח רק את התוכן של הרכיבים המרונדרים. ראו [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) ואת [ה-benchmark של i18n ב-Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md).
 
 - [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md)
 - [מבחן ביצועים של i18n ב-Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md)
@@ -1137,7 +1136,7 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 </Question>
 <Question title="כמה נפח מוסיף בינאום (i18n) לגודל ה-bundle שלי ב-Next.js?">
 
-הרבה פחות מהגדרה מבוססת namespace, מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. Server Components פותרים את התוכן שלהם בשרת, ומהדר זמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שהרכיב משתמש בהן, כך שמפתחות שאינם בשימוש ושפות שאינן נחוצות מושמטים, ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות המקובלות, Intlayer מפחית את גודל ה-bundle והדף בעד 50%. ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md).
+הרבה פחות מהגדרה מבוססת namespace, מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. Server Components פותרים את התוכן שלהם בשרת, ומהדר זמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שהרכיב משתמש בהן, כך שמפתחות שאינם בשימוש ושפות שאינן נחוצות מושמטים, ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. ב-Next.js הספרייה שוקלת 5.2 KB ב-gzip, לעומת 13.2 KB של `next-intl` ו-21.3 KB של `next-i18next` ‏([בנצ'מרק Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md)). ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/nextjs.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)

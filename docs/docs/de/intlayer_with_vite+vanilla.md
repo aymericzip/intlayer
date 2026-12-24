@@ -912,7 +912,7 @@ Vite hat keine Meinung zu i18n, sodass die Wahl aus dem Vanilla-JS-Ökosystem ko
 
 - **Ein handgeschriebenes Wörterbuchobjekt**, in Ihren Einstiegspunkt importiert: keine Abhängigkeit, aber keine Typisierung, keine Pluralregeln und nichts, was Ihnen sagt, dass eine Übersetzung fehlt.
 - **`i18next`**: ausgereift und Framework-unabhängig, aber es fügt eine Laufzeit hinzu und lädt Kataloge als JSON.
-- **`Intlayer`**: Inhalte werden neben jeder Komponente deklariert und vom Vite-Plugin zur Build-Zeit kompiliert, vollständig typisiert, mit KI-Übersetzung, visuellem Editor und Intlayer Studio.
+- **`Intlayer`**: die fortschrittlichste Lösung. Inhalte werden an beliebiger Stelle in Ihrer Codebasis deklariert ([neben jeder Komponente oder zentralisiert](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) und vom Vite-Plugin zur Build-Zeit kompiliert, vollständig typisiert, mit KI-Übersetzung, visuellem Editor und Intlayer Studio.
 
 Der Vite-spezifische Gewinn ist, dass Übersetzungen zur Compile-Zeit aufgelöst und tree-shaken werden, statt zur Laufzeit als JSON abgerufen zu werden, sodass eine Seite nur die Einträge ausliefert, die sie rendert. Siehe [warum Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/interest_of_intlayer.md) und den [Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/index.md).
 

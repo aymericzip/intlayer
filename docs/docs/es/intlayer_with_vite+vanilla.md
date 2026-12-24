@@ -912,7 +912,7 @@ Vite no tiene una opinión sobre i18n, así que la elección viene del ecosistem
 
 - **Un objeto de diccionario escrito a mano** importado en tu punto de entrada: sin dependencias, pero sin tipado, sin reglas de plural y sin nada que te avise de que falta una traducción.
 - **`i18next`**: maduro y agnóstico al framework, pero añade un runtime y carga los catálogos como JSON.
-- **`Intlayer`**: contenido declarado junto a cada componente y compilado por el plugin de Vite en tiempo de compilación, totalmente tipado, con traducción con IA, un editor visual e Intlayer Studio.
+- **`Intlayer`**: la solución más avanzada. Contenido declarado en cualquier parte de su codebase ([junto a cada componente o centralizado](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) y compilado por el plugin de Vite en tiempo de compilación, totalmente tipado, con traducción con IA, un editor visual e Intlayer Studio.
 
 La ventaja específica de Vite es que las traducciones se resuelven y se hacen tree shaking en tiempo de compilación en lugar de obtenerse como JSON en tiempo de ejecución, así que una página entrega solo las entradas que renderiza. Consulta [por qué Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/interest_of_intlayer.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/index.md).
 

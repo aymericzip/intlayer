@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Next.js 14 i18n - 앱을 번역하는 완전 가이드"
 description: "Next.js 14 App Router에 Intlayer 설정: 로케일 라우팅 미들웨어, Server 및 Client Components, 현지화된 메타데이터와 사이트맵."
@@ -45,12 +45,12 @@ author: aymericzip
 
 ## 왜 다른 대안 대신 Intlayer인가요?
 
-'next-intl' 또는 'i18next'와 같은 주요 솔루션과 비교할 때 Intlayer는 다음과 같은 통합 최적화 기능을 제공하는 솔루션입니다.
+Intlayer가 `next-intl`, `i18next`와 다른 점:
 
 <AccordionGroup>
 <Accordion header="완벽한 Next.js 지원">
 
-Intlayer는 효율적인 렌더링을 위해 **서버 구성요소**와 작동하도록 최적화되어 있으며 [**Turbopack**](https://nextjs.org/docs/architecture/turbopack)과 완벽하게 호환됩니다. 정적 렌더링을 차단하지 않으며 미들웨어는 물론 국제화 확장(i18n)에 필요한 모든 기능을 제공합니다.
+Intlayer는 **Server Components** 및 [**Turbopack**](https://nextjs.org/docs/architecture/turbopack)과 함께 동작하고, 정적 렌더링을 막지 않으며, 로케일 라우팅용 middleware를 제공합니다.
 
 > Intlayer는 Next.js 12, 13, 14, 15, 16과 호환됩니다. Next.js Pages Router를 사용하는 경우 이 [가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_page_router.md)를 참조하세요.
 > 로케일 라우팅은 SEO, 번들 크기 및 성능에 유용합니다. 필요하지 않은 경우에는 이 [가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md)를 참고하시면 됩니다.
@@ -63,7 +63,9 @@ Intlayer는 효율적인 렌더링을 위해 **서버 구성요소**와 작동�
 </Accordion>
 <Accordion header="번들 크기">
 
-대용량 JSON 파일을 페이지에 로드하는 대신 필요한 콘텐츠만 로드하세요. Intlayer는 **번들 및 페이지 크기를 최대 50%** 줄이는 데 도움이 됩니다.
+페이지는 JSON 파일 전체가 아니라 컴포넌트가 사용하는 콘텐츠만 로드합니다.
+
+![Next.js의 라이브러리 크기(gzip): next-intlayer 5.2 KiB, lingui 12.2, next-intl 13.2, next-i18next 21.3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="유지관리성">
@@ -73,7 +75,7 @@ Intlayer는 효율적인 렌더링을 위해 **서버 구성요소**와 작동�
 </Accordion>
 <Accordion header="AI 에이전트">
 
-콘텐츠를 같은 위치에 배치하면 LLM(대형 언어 모델)에 **필요한 컨텍스트가 줄어듭니다**. Intlayer에는 누락된 번역을 테스트하기 위한 **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)** 및 **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/agent_skills.md)**, AI 에이전트를 위한 개발자 경험(DX)을 더욱 원활하게 만듭니다.
+에이전트가 컴포넌트와 텍스트를 나란히 찾을 수 있어 필요한 컨텍스트가 줄어듭니다. CLI는 누락된 번역을 검사하고, 다음 도구는 에이전트에게 문서와 명령어를 제공합니다:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)
@@ -82,14 +84,14 @@ Intlayer는 효율적인 렌더링을 위해 **서버 구성요소**와 작동�
 </Accordion>
 <Accordion header="자동화">
 
-자체 AI 제공업체의 API 비용만으로 선택한 LLM을 사용하여 CI/CD 파이프라인을 번역하려면 자동화를 사용하세요. Intlayer는 또한 콘텐츠 추출을 자동화하는 **컴파일러**와 **백그라운드에서 번역**을 돕는 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)을 제공합니다.
+`intlayer fill`은 원하는 LLM으로 누락된 콘텐츠를 번역하며 CI/CD에서도 작동합니다. 비용은 AI 제공업체에만 지불합니다. 컴파일러는 컴포넌트의 텍스트를 추출하고, Intlayer Studio는 백그라운드에서 번역합니다:
 
 - [웹 플랫폼](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="성능">
 
-대규모 JSON 파일을 구성 요소에 연결하면 성능 및 반응성 문제가 발생할 수 있습니다. Intlayer는 빌드 시 콘텐츠 로딩을 최적화합니다.
+컴포넌트에 연결된 큰 JSON 파일은 로딩과 리렌더링을 느리게 할 수 있습니다. Intlayer는 콘텐츠를 빌드 시점에 준비합니다.
 
 </Accordion>
 <Accordion header="비개발자와의 협업 및 확장 (Scaling with non-dev)">
@@ -199,12 +201,12 @@ yarn add intlayer next-intlayer
 
 - **next-intlayer**
 
-Intlayer를 Next.js와 통합하는 패키지입니다. Next.js 국제화를 위한 컨텍스트 프로바이더와 훅을 제공합니다. 또한, Intlayer를 [Webpack](https://webpack.js.org/) 또는 [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack)과 통합하기 위한 Next.js 플러그인과 사용자의 선호 로케일 감지, 쿠키 관리, URL 리디렉션 처리를 위한 미들웨어도 포함하고 있습니다.
+  Next.js 통합 패키지입니다. provider, hook, [Webpack](https://webpack.js.org/) 또는 [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack)용 플러그인, 그리고 로케일을 감지하고 cookie를 관리하며 리디렉션하는 middleware를 제공합니다.
 
 </Step>
 <Step number={3} title="프로젝트 구성">
 
-Here is the final structure that we will make:
+최종 구조는 다음과 같습니다:
 
 ```bash
 .
@@ -218,9 +220,7 @@ Here is the final structure that we will make:
 │   ├── components
 │   │   ├── client-component-example.content.ts
 │   │   ├── ClientComponentExample.tsx
-│   │   ├── LocaleSwitcher
-│   │   │   ├── localeSwitcher.content.ts
-│   │   │   └── LocaleSwitcher.tsx
+│   │   ├── LocaleSwitcher.tsx
 │   │   ├── server-component-example.content.ts
 │   │   └── ServerComponentExample.tsx
 │   └── middleware.ts
@@ -336,7 +336,7 @@ const RootLayout: FC<PropsWithChildren> = ({ children }) => children;
 export default RootLayout;
 ```
 
-> `RootLayout` 컴포넌트를 비워두면 `<html>` 태그에 [`lang`](https://developer.mozilla.org/fr/docs/Web/HTML/Global_attributes/lang) 및 [`dir`](https://developer.mozilla.org/fr/docs/Web/HTML/Global_attributes/dir) 속성을 설정할 수 있습니다.
+> `RootLayout` 컴포넌트를 비워두면 `<html>` 태그에 [`lang`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang) 및 [`dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir) 속성을 설정할 수 있습니다.
 
 동적 라우팅을 구현하려면 `[locale]` 디렉토리에 새 레이아웃을 추가하여 로케일 경로를 제공하세요:
 
@@ -396,7 +396,7 @@ export default LocaleLayout;
 
 > `[locale]` 경로 세그먼트는 로케일을 정의하는 데 사용됩니다. 예: `/en-US/about`는 `en-US`를, `/fr/about`는 `fr`를 가리킵니다.
 
-> 이 단계에서 `Error: Missing <html> and <body> tags in the root layout.` 오류가 발생할 수 있습니다. 이는 `/app/page.tsx` 파일이 더 이상 사용되지 않으며 제거할 수 있기 때문에 예상되는 현상입니다. 대신 `[locale]` 경로 세그먼트가 `/app/[locale]/page.tsx` 페이지를 활성화합니다. 따라서 브라우저에서 `/en`, `/fr`, `/es`와 같은 경로를 통해 페이지에 접근할 수 있습니다. 기본 로케일을 루트 페이지로 설정하려면 5단계의 `middleware` 설정을 참고하세요.
+> `app/page.tsx`를 삭제하기 전까지는 `Error: Missing <html> and <body> tags in the root layout.` 오류가 발생합니다. 이제 페이지는 `/app/[locale]/page.tsx`에 있으며 `/en`, `/fr`, `/es`에서 제공됩니다. 기본 로케일을 `/`에서 제공하려면 middleware를 설정하세요(5단계).
 
 그 다음, 애플리케이션 Layout에서 `generateStaticParams` 함수를 구현합니다.
 
@@ -446,18 +446,14 @@ export default pageContent;
   "key": "page",
   "content": {
     "getStarted": {
-      "$t": {
-        "en": "Get started by editing",
-        "fr": "Commencez par éditer",
-        "es": "Comience por editar"
-      }
-    },
-    "pageLink": {
-      "$t": {
-        "en": "src/app/page.tsx",
-        "fr": "src/app/page.tsx",
-        "es": "src/app/page.tsx"
-      }
+      "main": {
+        "$t": {
+          "en": "Get started by editing",
+          "fr": "Commencez par éditer",
+          "es": "Comience por editar"
+        }
+      },
+      "pageLink": "src/app/page.tsx"
     }
   }
 }
@@ -549,7 +545,7 @@ export default Page;
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
-const ClientComponentExample: FC = () => {
+export const ClientComponentExample: FC = () => {
   const content = useIntlayer("client-component-example"); // 관련 콘텐츠 선언 생성
 
   return (
@@ -568,7 +564,7 @@ const ClientComponentExample: FC = () => {
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
-const ServerComponentExample: FC = () => {
+export const ServerComponentExample: FC = () => {
   const content = useIntlayer("server-component-example"); // 관련 콘텐츠 선언 생성
 
   return (
@@ -589,7 +585,7 @@ const ServerComponentExample: FC = () => {
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer/server";
 
-const ServerComponentExample: FC = () => {
+export const ServerComponentExample: FC = () => {
   const content = useIntlayer("server-component-example"); // 관련 콘텐츠 선언 생성
 
   return (
@@ -619,7 +615,7 @@ const ServerComponentExample: FC = () => {
 </Step>
 <Step number={9} title="메타데이터의 국제화" isOptional={true}>
 
-페이지 제목과 같은 메타데이터를 국제화하려는 경우, Next.js에서 제공하는 `generateMetadata` 함수를 사용할 수 있습니다. 이 함수 내부에서 `getIntlayer` 함수를 통해 콘텐츠를 가져와 메타데이터를 번역할 수 있습니다.
+페이지 제목 같은 metadata를 번역하려면 Next.js의 `generateMetadata` 함수 안에서 `getIntlayer`로 콘텐츠를 읽으세요.
 
 ```typescript fileName="src/app/[locale]/metadata.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { type Dictionary, t } from "intlayer";
@@ -650,15 +646,13 @@ export default metadataContent;
   "content": {
     "title": {
       "$t": {
-        "ko": "프리액트 로고",
-        "en": "Preact logo",
-        "fr": "Logo Preact",
-        "es": "Logo Preact"
+        "en": "Create Next App",
+        "fr": "Créer une application Next.js",
+        "es": "Crear una aplicación Next.js"
       }
     },
     "description": {
       "$t": {
-        "ko": "create next app에 의해 생성됨",
         "en": "Generated by create next app",
         "fr": "Généré par create next app",
         "es": "Generado por create next app"
@@ -708,45 +702,6 @@ export const generateMetadata = ({
     },
   };
 };
-
-javascript fileName="src/app/[locale]/layout.mjs or src/app/[locale]/page.mjs" codeFormat="esm"
-import { getIntlayer, getMultilingualUrls } from "intlayer";
-
-export const generateMetadata = ({ params: { locale } }) => {
-  const metadata = getIntlayer("page-metadata", locale);
-
-  /**
-   * 각 로케일에 대한 모든 URL을 포함하는 객체를 생성합니다.
-   *
-   * 예시:
-   * ```ts
-   *  getMultilingualUrls('/about');
-   *
-   *  // 반환값
-   *  // {
-   *  //   en: '/about',
-   *  //   fr: '/fr/about',
-   *  //   es: '/es/about'
-   *  // }
-   * ```
-   */
-  const multilingualUrls = getMultilingualUrls("/");
-  const localizedUrl =
-    multilingualUrls[locale];
-
-  return {
-    ...metadata,
-    alternates: {
-      canonical: localizedUrl,
-      languages: { ...multilingualUrls, "x-default": "/" },
-    },
-    openGraph: {
-      url: localizedUrl,
-    },
-  };
-};
-
-// ... 나머지 코드
 ````
 
 > `next-intlayer`에서 가져온 `getIntlayer` 함수는 콘텐츠를 `IntlayerNode`로 감싸서 반환하므로 시각적 편집기와의 통합이 가능합니다. 반면, `intlayer`에서 가져온 `getIntlayer` 함수는 추가 속성 없이 콘텐츠를 직접 반환합니다.
@@ -756,7 +711,7 @@ export const generateMetadata = ({ params: { locale } }) => {
 </Step>
 <Step number={10} title="sitemap.xml 및 robots.txt의 다국어 지원" isOptional={true}>
 
-`sitemap.xml`과 `robots.txt`를 다국어로 지원하려면 Intlayer에서 제공하는 `getMultilingualUrls` 함수를 사용할 수 있습니다. 이 함수는 사이트맵에 다국어 URL을 생성할 수 있게 해줍니다.
+`getMultilingualUrls`는 `sitemap.xml`과 `robots.txt`의 현지화된 URL을 생성합니다.
 
 ```tsx fileName="src/app/sitemap.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { getMultilingualUrls } from "intlayer";
@@ -804,8 +759,6 @@ const robots = (): MetadataRoute.Robots => ({
 });
 
 export default robots;
-
-export default robots;
 ```
 
 > 사이트맵 최적화에 대해 더 알아보려면 [공식 Next.js 문서](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap)를 참고하세요. robots.txt 최적화에 대해서는 [공식 Next.js 문서](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/robots)를 참고하세요.
@@ -849,11 +802,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* 해당 로케일의 언어 - 예: Français */}
+              {/* 현재 로케일의 언어 - 예: 현재 로케일이 Locales.SPANISH로 설정된 경우 Francés */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* 현재 로케일의 언어 - 예: 현재 로케일이 Locales.SPANISH로 설정된 경우 Francés */}
+              {/* 해당 로케일의 언어 - 예: Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -1054,7 +1007,7 @@ bun add @intlayer/swc --dev
 
 > 참고: 이 패키지는 SWC 플러그인이 Next.js에서 아직 실험 단계이기 때문에 기본적으로 설치되지 않습니다. 향후 변경될 수 있습니다.
 
-> 참고: `dictionary` 설정에서 옵션을 `importMode: 'dynamic'` 또는 `importMode: 'fetch'`로 설정하면 Suspense에 의존하게 되므로, `useIntlayer` 호출을 `Suspense` 경계로 감싸야 합니다. 즉, Page / Layout 컴포넌트의 최상위 레벨에서 `useIntlayer`를 직접 사용할 수 없습니다.
+> 참고: `importMode: 'dynamic'` 또는 `'fetch'`(`dictionary` 설정)를 사용하면 `useIntlayer`가 Suspense에 의존합니다. 이를 호출하는 컴포넌트를 `Suspense` 경계로 감싸세요. Page나 Layout의 최상위에서는 호출할 수 없습니다.
 
 </Step>
 
@@ -1077,7 +1030,7 @@ Intlayer는 모듈 증강(module augmentation)을 사용하여 TypeScript의 이
   </Column>
 </Columns>
 
-TypeScript 구성에 자동 생성된 타입이 포함되어 있는지 확인하세요.
+생성된 타입을 포함하면 콘텐츠에 자동 완성과 타입 오류가 적용됩니다. `intlayer init`이 대신 처리해 줍니다:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -1091,9 +1044,9 @@ TypeScript 구성에 자동 생성된 타입이 포함되어 있는지 확인하
 
 ### Git 설정
 
-Intlayer가 생성한 파일들은 Git 저장소에 커밋하지 않도록 무시하는 것이 권장됩니다.
+`.intlayer` 폴더는 콘텐츠 파일에서 생성되므로 Git에서 제외하세요.
 
-이를 위해 `.gitignore` 파일에 다음 지시문을 추가할 수 있습니다:
+`intlayer init`이 대신 처리해 줍니다:
 
 ```plaintext fileName=".gitignore"
 # Intlayer가 생성한 파일 무시
@@ -1102,9 +1055,11 @@ Intlayer가 생성한 파일들은 Git 저장소에 커밋하지 않도록 무�
 
 ### VS Code 확장
 
-Intlayer와 함께 개발 경험을 향상시키기 위해 공식 **Intlayer VS Code 확장**을 설치할 수 있습니다.
+VS Code용 Intlayer 확장 프로그램을 설치하세요:
 
 - [VS Code 마켓플레이스에서 설치하기](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![Home.tsx의 useIntlayer에서 F12를 누르면 콘텐츠 파일 home.content.ts가 열림](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 이 확장은 다음 기능을 제공합니다:
 
@@ -1119,7 +1074,9 @@ Intlayer와 함께 개발 경험을 향상시키기 위해 공식 **Intlayer VS 
 
 ### 더 나아가기
 
-더 나아가려면 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)를 구현하거나 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)를 사용하여 콘텐츠를 외부화할 수 있습니다.
+번역가는 실행 중인 앱에서 바로, 또는 코드 밖의 Intlayer Studio에서 텍스트를 수정할 수 있습니다:
+
+![비주얼 에디터: 앱에서 선택한 텍스트와 사이드 패널에 표시된 영어, 프랑스어, 스페인어 값](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
@@ -1136,7 +1093,7 @@ Intlayer와 함께 개발 경험을 향상시키기 위해 공식 **Intlayer VS 
 - **`Lingui`**: 빌드 타임에 컴파일되는 ICU 메시지를 사용하는 추출 기반 솔루션입니다.
 - **`Intlayer`**: 가장 진보된 솔루션입니다. 코드베이스 어디에나 콘텐츠를 선언할 수 있으며([각 컴포넌트 옆 또는 중앙 집중식](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/per-component_vs_centralized_i18n.md)), 빌드 타임에 컴포넌트별 사전으로 컴파일되고, 완전한 타입 안전성을 제공하며 AI 번역, 비주얼 에디터 및 Intlayer Studio를 포함합니다.
 
-실제적인 차이는 브라우저에 전송되는 데이터 양입니다. 네임스페이스 기반 라이브러리는 페이지에 전체 JSON 카탈로그를 전송하지만, Intlayer는 렌더링된 컴포넌트가 사용하는 콘텐츠만 전송하므로 번들 및 페이지 크기를 최대 50% 줄여줍니다. [왜 Intlayer인가](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/interest_of_intlayer.md)와 [Next.js i18n 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)를 참조하세요.
+namespace 기반 라이브러리는 JSON 카탈로그 전체를 페이지에 보냅니다. Intlayer는 렌더링되는 컴포넌트의 콘텐츠만 보냅니다. [Intlayer를 선택하는 이유](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/interest_of_intlayer.md)와 [Next.js i18n 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)를 참고하세요.
 
 - [왜 Intlayer인가](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/interest_of_intlayer.md)
 - [Next.js i18n 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)
@@ -1144,7 +1101,7 @@ Intlayer와 함께 개발 경험을 향상시키기 위해 공식 **Intlayer VS 
 </Question>
 <Question title="i18n이 Next.js 번들 크기에 얼마나 영향을 미치나요?">
 
-네임스페이스 기반 설정보다 훨씬 적습니다. 페이지는 렌더링하지 않는 언어의 카탈로그를 절대 다운로드하지 않기 때문입니다. Server Components는 서버에서 직접 콘텐츠를 확인하며, 빌드 타임 컴파일러는 `useIntlayer` 호출을 컴포넌트가 사용하는 정확한 사전 항목으로 대체하므로 사용되지 않는 키와 언어는 제거되며, [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)을 통해 로케일별로 분할됩니다. 일반적인 대안들과 비교했을 때 Intlayer는 번들 및 페이지 크기를 최대 50%까지 줄여줍니다. [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)와 [벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)를 참조하세요.
+네임스페이스 기반 설정보다 훨씬 적습니다. 페이지는 렌더링하지 않는 언어의 카탈로그를 절대 다운로드하지 않기 때문입니다. Server Components는 서버에서 직접 콘텐츠를 확인하며, 빌드 타임 컴파일러는 `useIntlayer` 호출을 컴포넌트가 사용하는 정확한 사전 항목으로 대체하므로 사용되지 않는 키와 언어는 제거되며, [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)을 통해 로케일별로 분할됩니다. Next.js에서 라이브러리 크기는 gzip 기준 5.2 KB이며, `next-intl`은 13.2 KB, `next-i18next`는 21.3 KB입니다([Next.js 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)). [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)와 [벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)를 참조하세요.
 
 - [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)
 - [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)

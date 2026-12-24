@@ -850,7 +850,7 @@ Paket `intlayer` harus terpasang. Setel `SITE_URL` di lingkungan produksi (misal
 }
 ```
 
-Sesuaikan perintah jika memakai pnpm atau yarn. Skrip juga bisa dipanggil dari CI. Anda juga bisa menjalankan skrip yang sama dari CI atau tahap lain jika itu sesuai dengan alur kerja Anda.
+Sesuaikan perintah jika memakai pnpm atau yarn. Anda juga bisa menjalankan skrip yang sama dari CI atau tahap lain jika itu sesuai dengan alur kerja Anda.
 
 ### Konfigurasi TypeScript
 

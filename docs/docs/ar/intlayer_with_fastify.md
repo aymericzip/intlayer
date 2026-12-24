@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "تدويل Fastify - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Fastify: اكتشاف اللغة لكل طلب عبر الإضافة، وترجمة استجابات API ورسائل الأخطاء، مع أنواع من البداية إلى النهاية."
@@ -31,19 +31,19 @@ author: aymericzip
 
 # ترجمة موقع الويب الخاص بخادم Fastify باستخدام Intlayer
 
-`fastify-intlayer` هو ملحق (plugin) قوي للتدويل (i18n) لتطبيقات Fastify، مصمم لجعل خدمات الـ backend الخاصة بك متاحة عالميًا من خلال تقديم استجابات محلية حسب تفضيلات العميل.
+`fastify-intlayer` هو plugin للتدويل (i18n) لـ Fastify. يقوم بتوطين استجابات backend حسب تفضيلات العميل.
 
 > شاهد [تنفيذ الحزمة على GitHub](https://github.com/aymericzip/intlayer/tree/main/packages/fastify-intlayer).
 
 ## حالات استخدام عملية
 
-- **عرض أخطاء الـ backend بلغة المستخدم**: عند حدوث خطأ، عرض الرسائل بلغة المستخدم الأم يُحسّن الفهم ويقلل الإحباط. هذا مفيد بشكل خاص للرسائل الديناميكية للأخطاء التي قد تُعرض في مكونات الواجهة الأمامية مثل toasts أو modals.
-- **استرجاع محتوى متعدد اللغات**: بالنسبة للتطبيقات التي تجلب المحتوى من قاعدة بيانات، يضمن التدويل أنه يمكنك تقديم هذا المحتوى بعدة لغات. هذا أمر حاسم لمنصات مثل مواقع التجارة الإلكترونية أو أنظمة إدارة المحتوى التي تحتاج إلى عرض أوصاف المنتجات والمقالات ومحتويات أخرى باللغة التي يفضلها المستخدم.
-- **إرسال رسائل بريد إلكتروني متعددة اللغات**: سواء كانت رسائل بريد إلكتروني للمعاملات أو حملات تسويقية أو إشعارات، فإن إرسال الرسائل البريدية بلغة المستلم يمكن أن يزيد بشكل كبير من التفاعل والفعالية.
-- **الإشعارات المتعددة اللغات**: بالنسبة لتطبيقات الجوال، إرسال إشعارات الدفع بلغة مفضلة لدى المستخدم يمكن أن يعزز التفاعل والاحتفاظ بالمستخدمين. تضيف هذه اللمسة الشخصية شعورًا بأن الإشعارات ذات صلة وقابلة للتنفيذ.
-- **وسائل اتصال أخرى**: أي شكل من أشكال الاتصال من الـ backend، مثل رسائل SMS أو تنبيهات النظام أو تحديثات واجهة المستخدم، يستفيد من تقديمه بلغة المستخدم، مما يضمن الوضوح ويعزز تجربة المستخدم العامة.
+- **عرض أخطاء الـ backend بلغة المستخدم**: رسائل الخطأ بلغة المستخدم الأم أسهل فهماً وأقل إحباطاً، خاصة الرسائل الديناميكية المعروضة في toasts أو modals في front-end.
+- **استرجاع محتوى متعدد اللغات**: قدّم محتوى قاعدة البيانات بعدة لغات، مثل أوصاف المنتجات والمقالات في موقع تجارة إلكترونية أو CMS.
+- **إرسال رسائل بريد إلكتروني متعددة اللغات**: رسائل المعاملات والحملات التسويقية والإشعارات بلغة المستلم تزيد التفاعل والفعالية.
+- **الإشعارات المتعددة اللغات**: على الهاتف المحمول، تبدو إشعارات push بلغة المستخدم المفضلة أكثر صلة وأدعى للتصرف، مما يحسن التفاعل والاحتفاظ.
+- **وسائل اتصال أخرى**: رسائل SMS وتنبيهات النظام وتحديثات الواجهة أوضح بلغة المستخدم.
 
-من خلال تدويل الـ backend، لا يحترم تطبيقك الفروق الثقافية فحسب، بل يتماشى أيضًا بشكل أفضل مع احتياجات السوق العالمية، مما يجعله خطوة أساسية لتوسيع نطاق خدماتك عالميًا.
+تدويل backend يحترم الفروق الثقافية ويساعد خدماتك على التوسع في الأسواق العالمية.
 
 ## البدء
 
@@ -89,7 +89,7 @@ bunx intlayer init --interactive
 
 > لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
 
-يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان.
 
 - [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
 
@@ -117,7 +117,7 @@ bun add intlayer fastify-intlayer
 
 ### الإعداد
 
-قم بتكوين إعدادات التدويل بإنشاء ملف `intlayer.config.ts` في جذر مشروعك:
+أنشئ ملف `intlayer.config.ts` في جذر مشروعك:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -139,7 +139,7 @@ export default config;
 
 ### إعلان المحتوى
 
-أنشئ وأدِر تعريفات المحتوى الخاصة بك لتخزين الترجمات:
+صرّح عن المحتوى لتخزين الترجمات:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -177,8 +177,6 @@ export default indexContent;
 ```
 
 > يمكن تعريف إعلانات المحتوى في أي مكان في تطبيقك: تُقرأ كل ملفات `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` في المشروع. لتقييد أماكن البحث عنها، استخدم [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
-
-> لمزيد من التفاصيل، راجع [توثيق إعلان المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md).
 
 - [توثيق إعلان المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md)
 
@@ -241,7 +239,7 @@ start();
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/next-intlayer/exports.md) لتطبيقات Next.js
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/exports.md) لتطبيقات Vite
 
-كما يعمل بسلاسة مع أي حل للتدويل عبر بيئات متعددة، بما في ذلك المتصفحات وطلبات API. يمكنك تخصيص الـ middleware لاكتشاف اللغة عبر الرؤوس أو الكوكيز:
+ويعمل أيضاً مع أي حل للتدويل، في المتصفحات وطلبات API. يمكنك تخصيص الترويسات أو ملفات الكوكيز التي تكتشف منها الإضافة اللغة:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -259,17 +257,15 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-بشكل افتراضي، سيقوم `fastify-intlayer` بتفسير رأس `Accept-Language` لتحديد اللغة المفضلة لدى العميل.
-
-> لمزيد من المعلومات حول التكوين والمواضيع المتقدمة، قم بزيارة [التوثيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+بشكل افتراضي، يقرأ `fastify-intlayer` كوكي `INTLAYER_LOCALE`، ثم ترويسة `x-intlayer-locale`، ثم يتفاوض على ترويسة `Accept-Language`.
 
 - [إعدادات Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 ### تكوين TypeScript
 
-`fastify-intlayer` يستفيد من القدرات القوية لـ TypeScript لتحسين عملية التدويل. يضمن نظام الكتابة الثابتة في TypeScript أن كل مفتاح ترجمة مغطى، مما يقلل من خطر فقدان الترجمات ويحسن قابلية الصيانة.
+يضمن النوع الثابت في TypeScript أخذ كل مفتاح ترجمة بالحسبان، مما يقلل الترجمات المفقودة ويسهل الصيانة.
 
-تأكد من تضمين الأنواع المولدة تلقائيًا (بشكل افتراضي في ./types/intlayer.d.ts) في ملف tsconfig.json الخاص بك.
+تأكد من تضمين الأنواع المُنشأة تلقائياً (افتراضياً في `.intlayer/types/`) في ملف `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -281,9 +277,11 @@ export default config;
 }
 ```
 
+![خطأ TypeScript في home.content.ts: ترجمة en مفقودة](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### امتداد VS Code
 
-لتحسين تجربة التطوير مع Intlayer، يمكنك تثبيت الامتداد الرسمي **Intlayer VS Code Extension**.
+ثبّت **إضافة Intlayer VS Code** الرسمية:
 
 - [التثبيت من سوق إضافات VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -294,15 +292,11 @@ export default config;
 - **معاينات مُضمّنة** للمحتوى المترجم.
 - **إجراءات سريعة** لإنشاء وتحديث الترجمات بسهولة.
 
-لمزيد من التفاصيل حول كيفية استخدام الامتداد، راجع [وثائق امتداد Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md).
-
 - [وثائق امتداد Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
 
 ### تكوين Git
 
-يوصى بتجاهل الملفات التي يولّدها Intlayer. يتيح ذلك تجنّب إضافتها في مستودع Git الخاص بك.
-
-لتحقيق ذلك، يمكنك إضافة التعليمات التالية إلى ملف `.gitignore` الخاص بك:
+لا تضف الملفات التي ينشئها Intlayer إلى Git. أضف ما يلي إلى ملف `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # تجاهل الملفات التي تم إنشاؤها بواسطة Intlayer
@@ -320,8 +314,6 @@ export default config;
 - **`Intlayer`**: مكون `fastify-intlayer` الإضافي المحسن لدورة حياة Fastify، أنواع TypeScript كاملة، ترجمة بالذكاء الاصطناعي، وقواميس مدمجة مع الواجهة الأمامية.
 
 السبب وراء تدويل النهاية الخلفية (backend) في المقام الأول هو أن جزءًا كبيرًا من النصوص التي يقرأها المستخدم لا يمر أبدًا عبر الواجهة الأمامية (frontend): رسائل خطأ API، ورسائل البريد الإلكتروني الخاصة بالمعاملات، والإشعارات اللحظية، والرسائل القصيرة، وصادرات PDF. تحتاج هذه النصوص إلى لغة المستلم، والتي يتم تحديدها لكل طلب بدلاً من كل جلسة.
-
-انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
 
 - [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md)
 
@@ -374,7 +366,7 @@ export default config;
 </Question>
 <Question title="كيف يعرف Intlayer اللغة التي يجب أن يجيب بها؟">
 
-افتراضيًا، يقرأ `fastify-intlayer` ترويسة `Accept-Language` للطلب الوارد ويختار أقرب لغة معلنة، مع الرجوع إلى لغتك الافتراضية. يمكنك تغيير المصدر عبر `routing.storage`، مثل ترويسة مخصصة أو ملف تعريف ارتباط (cookie) تضبطه الواجهة الأمامية، بحيث تجيب واجهة API باللغة التي اختارها المستخدم فعليًا بدلًا من اللغة التي يعلنها متصفحه. انظر [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+يقرأ `fastify-intlayer` أولًا كوكي `INTLAYER_LOCALE` أو ترويسة `x-intlayer-locale`، ثم يتفاوض على `Accept-Language` مقابل لغاتك المعلنة، مع الرجوع إلى لغتك الافتراضية. غيّر اسم الكوكي والترويسة عبر `routing.storage`، بحيث تجيب واجهة API باللغة التي اختارها المستخدم بدلًا من اللغة التي يعلنها متصفحه. انظر [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
 - [مرجع الإعدادات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
@@ -396,7 +388,7 @@ export default config;
 </Question>
 <Question title="هل يعمل مع دورة حياة إضافات Fastify والتغليف (encapsulation)؟">
 
-نعم. يُسجَّل `fastify-intlayer` كإضافة Fastify قياسية، لذا يتبع قواعد التغليف المعتادة. سجّله على مستوى الجذر، أو داخل النطاق الذي يحتاجه، قبل المسارات التي تقرأ المحتوى.
+نعم. `fastify-intlayer` مغلَّف بـ `fastify-plugin`، لذا يتجاوز التغليف (encapsulation): يُطبَّق على النطاق الذي تسجّله فيه وعلى النطاقات الفرعية له. سجّله على مستوى الجذر، أو داخل النطاق الذي يحتاجه، قبل المسارات التي تقرأ المحتوى.
 
 </Question>
 <Question title="كيف أترجم محتوى الواجهة الخلفية تلقائيًا باستخدام الذكاء الاصطناعي؟">
@@ -420,7 +412,7 @@ export default config;
 </Question>
 <Question title="هل أحصل على الإكمال التلقائي لـ TypeScript على الخادم؟">
 
-نعم. يُنشئ Intlayer أنواع قواميسك في `./types/intlayer.d.ts`، لذا يصبح المفتاح غير الموجود خطأ تجميع بدلًا من سلسلة فارغة في وقت التشغيل. شغّل `npx intlayer test` في CI لإفشال البناء عندما ينقص محتوى إحدى اللغات المعلنة.
+نعم. يُنشئ Intlayer أنواع قواميسك في `.intlayer/types/intlayer.d.ts`، لذا يصبح المفتاح غير الموجود خطأ تجميع بدلًا من سلسلة فارغة في وقت التشغيل. شغّل `npx intlayer test` في CI لإفشال البناء عندما ينقص محتوى إحدى اللغات المعلنة.
 
 </Question>
 <Question title="هل يمكن للواجهة الأمامية والواجهة الخلفية مشاركة المحتوى نفسه؟">

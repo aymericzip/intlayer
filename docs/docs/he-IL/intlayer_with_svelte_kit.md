@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "SvelteKit i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-SvelteKit: ניתוב שפות באמצעות hooks, תוכן מתורגם בפונקציות load וברכיבים, hreflang ומפת אתר."
@@ -47,7 +47,7 @@ author: aymericzip
 <iframe
   src="https://ide.intlayer.org/aymericzip/intlayer-sveltekit-template?file=intlayer.config.ts"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
-  title="הדגמת CodeSandbox - כיצד לבצע בינאום באפליקציה שלך באמצעות Intlayer"
+  title="Demo CodeSandbox - Intlayer"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
   loading="lazy"
 />
@@ -77,22 +77,24 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="כיסוי מלא ל-SvelteKit">
 
-Intlayer מותאם לפעול בצורה מושלמת עם SvelteKit על ידי מתן **ניתוב רב-לשוני**, **תמיכה ב-SSR**, וכל התכונות הדרושות להרחבת בינאום (i18n).
+**ניתוב רב-לשוני**, **תמיכה ב-SSR** וכל מה שנדרש כדי להרחיב את הבינאום (i18n) ב-SvelteKit.
 
 </Accordion>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלך, טען רק את התוכן הדרוש. Intlayer מסייע **להפחית את גודל ה-bundle והדפים שלך בעד 50%**.
+דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם. גודל הספרייה כפי שנמדד על Svelte, ב-gzip ([בנצ'מרק](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/svelte.md)): ‏3.8 KiB עבור `svelte-intlayer`, ‏16.6 KiB עבור `svelte-i18n`, ‏1.8 KiB עבור `paraglide-js`.
+
+![גודל הספרייה כפי שנמדד על Svelte, ב-gzip: ‏3.8 KiB עבור svelte-intlayer, ‏16.6 KiB עבור svelte-i18n, ‏1.8 KiB עבור paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-תיחום התוכן של האפליקציה שלך **מקל על התחזוקה** של אפליקציות בקנה מידה גדול. באפשרותך לשכפל או למחוק תיקיית פיצ'ר בודדת ללא הנטל המנטלי של סקירת כל קוד התוכן שלך. בנוסף, Intlayer הוא **בעל טיפוסיות מלאה (fully typed)** כדי להבטיח את דיוק התוכן שלך.
+כל פיצ'ר שומר את התוכן שלו בתיקייה שלו. שכפלו או מחקו את התיקייה, והתרגומים הולכים איתה. לתוכן יש טיפוסים: מפתח שגוי מופיע כשגיאת טיפוס.
 
 </Accordion>
 <Accordion header="סוכני AI (AI Agents)">
 
-מיקום משותף של תוכן (Co-locating) **מפחית את ההקשר הדרוש** למודלי שפה גדולים (LLMs). Intlayer מגיע גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו**[כישורי סוכן (agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה אף יותר עבור סוכני AI.
+הסוכן מוצא את הרכיב ואת הטקסט שלו זה לצד זה, ולכן צריך פחות הקשר. ה-CLI בודק אילו תרגומים חסרים, והכלים האלה נותנים לסוכן את התיעוד ואת הפקודות:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -101,19 +103,19 @@ Intlayer מותאם לפעול בצורה מושלמת עם SvelteKit על יד�
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמש באוטומציה כדי לתרגם בצינור ה-CI/CD שלך בעזרת ה-LLM לבחירתך בעלות ספק ה-AI שלך. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, כמו גם [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) כדי לסייע **בתרגום ברקע**.
+`intlayer fill` מתרגם את התוכן החסר, גם ב-CI/CD, עם ה-LLM שתבחרו: משלמים רק לספק ה-AI שלכם. המהדר מחלץ את הטקסט מהרכיבים, ו-Intlayer Studio מתרגם ברקע:
 
 - [פלטפורמת אינטרנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
 
-חיבור קובצי JSON ענקיים לרכיבים עלול לגרום לבעיות ביצועים וריאקטיביות. Intlayer מבצע אופטימיזציה לטעינת התוכן בזמן הבנייה.
+קובצי JSON גדולים שמחוברים לרכיבים עלולים להאט את הטעינה ואת הרינדור מחדש. Intlayer מכינה את התוכן בזמן ה-build.
 
 </Accordion>
 <Accordion header="הרחבה עם אנשי צוות שאינם מפתחים">
 
-יותר מסתם פתרון i18n, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+מתרגמים וקופירייטרים עורכים את הטקסט בעורך החזותי, שאפשר לארח בעצמכם, או ב-Intlayer Studio. אפשר לשמור את התוכן במאגר, מרחוק או בשניהם.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -136,8 +138,9 @@ Intlayer מותאם לפעול בצורה מושלמת עם SvelteKit על יד�
 │   ├── app.html
 │   ├── hooks.server.ts
 │   ├── lib
-│   │   ├── LocaleSwitcher.svelte
-│   │   └── LocalizedLink.svelte
+│   │   └── components
+│   │       ├── LanguageSwitcher.svelte
+│   │       └── LocalizedLink.svelte
 │   ├── params.ts                 # SvelteKit 2: params/locale.ts
 │   └── routes
 │       ├── [[locale=locale]]
@@ -149,8 +152,6 @@ Intlayer מותאם לפעול בצורה מושלמת עם SvelteKit על יד�
 │       │   │   ├── +page.svelte
 │       │   │   ├── +page.ts
 │       │   │   └── page.content.ts
-│       │   ├── Counter.content.ts
-│       │   ├── Counter.svelte
 │       │   ├── Header.content.ts
 │       │   ├── Header.svelte
 │       │   ├── home.content.ts
@@ -253,7 +254,7 @@ export default config;
 </Step>
 <Step number={4} title="שילוב Intlayer בתצורת ה-Vite שלך">
 
-עדכן את `vite.config.ts` שלך כדי לכלול את תוסף Intlayer. תוסף זה מטפל בטרנספילציה של קובצי התוכן שלך.
+הוסיפו את תוסף Intlayer ל-`vite.config.ts`. הוא מבצע טרנספילציה לקובצי התוכן שלכם.
 
 ```typescript fileName="vite.config.ts"
 import adapter from "@sveltejs/adapter-node";
@@ -274,7 +275,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="הצהרה על התוכן שלך">
 
-צור את קובצי הצהרת התוכן שלך בכל מקום בתיקיית `src` (למשל, `src/lib/content` או לצד הרכיבים שלך). קבצים אלה מגדירים את התוכן הניתן לתרגום באפליקציה שלך באמצעות הפונקציה `t()` עבור כל שפה.
+צרו קובצי תוכן בכל מקום ב-`src` (למשל `src/lib/content`, או לצד הרכיבים). הפונקציה `t()` מחזיקה ערך אחד לכל שפה:
 
 ```ts fileName="src/features/hero/hero.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
 import { t, type Dictionary } from "intlayer";
@@ -297,9 +298,9 @@ export default heroContent;
 </Step>
 <Step number={6} title="שימוש ב-Intlayer ברכיבים שלך">
 
-כעת תוכל להשתמש בפונקציה `useIntlayer` בכל רכיב Svelte. היא מחזירה store ריאקטיבי המתעדכן אוטומטית כאשר השפה משתנה. הפונקציה תכבד אוטומטית את השפה הנוכחית (הן במהלך SSR והן במהלך ניווט בצד הלקוח).
+`useIntlayer` מחזיר store ריאקטיבי שעוקב אחר השפה הנוכחית, גם ב-SSR וגם בניווט בצד הלקוח.
 
-> **הערה:** `useIntlayer` מחזירה Svelte store, לכן עליך להשתמש בקידומת `$` כדי לגשת לערכו הריאקטיבי (למשל, `$content.title`).
+> **הערה:** `useIntlayer` מחזיר store של Svelte: הוסיפו את הקידומת `$` כדי לקרוא את ערכו (למשל `$content.title`).
 
 ```svelte fileName="src/lib/components/Component.svelte"
 <script lang="ts">
@@ -323,7 +324,7 @@ export default heroContent;
 </Step>
 <Step number={7} title="הגדרת ניתוב" isOptional={true}>
 
-השלבים הבאים מציגים כיצד להגדיר ניתוב מבוסס שפה ב-SvelteKit. הדבר מאפשר לכתובות ה-URL שלך לכלול קידומת שפה (למשל, `/en/about`, `/fr/about`) לשיפור ה-SEO וחוויית המשתמש.
+ניתוב לפי שפה שם את השפה ב-URL (`/en/about`, `/fr/about`), לטובת SEO וחוויית המשתמש.
 
 ```bash
 .
@@ -346,7 +347,7 @@ export default heroContent;
 </Step>
 <Step number={8} title="טיפול בזיהוי שפה בצד השרת">
 
-השרת צריך את השפה כדי לרנדר את התוכן הנכון במהלך SSR. הקידומת של ה-URL קובעת אותה: `/fr/about` מוצג בצרפתית, גם למבקרים וגם לסורקים. עבור URL בלי קידומת, הפרוקסי של Intlayer קורא את השפה השמורה (cookie) או את ה-header `Accept-Language` ומבצע הפניה, למשל מ-`/about` ל-`/fr/about` עבור מבקר דובר צרפתית.
+SSR זקוק לשפה בצד השרת. קידומת ה-URL קובעת אותה: `/fr/about` מרונדר בצרפתית, למבקרים ול-crawlers כאחד. ב-URL ללא קידומת, ה-proxy של Intlayer קורא את השפה השמורה (cookie) או את הכותרת `Accept-Language` ומפנה מחדש: מבקר צרפתי עובר מ-`/about` ל-`/fr/about`.
 
 ה-plugin של Vite `intlayer()` מריץ את הפרוקסי הזה בשרת הפיתוח. בשרת הייצור, הריצו אותו ב-`src/hooks.server.ts` עם `createIntlayerWebProxyHandler`:
 
@@ -491,7 +492,7 @@ export const match = (param: string): param is Locale =>
 </style>
 ```
 
-לאחר מכן, צור דף ופריסה חדשים תחת הקבוצה `[[locale=locale]]`:
+לאחר מכן צרו דף ו-layout תחת הקבוצה `[[locale=locale]]`. המפתחות `layout` ו-`home` שהם קוראים מוצהרים כמו בשלב 5, ב-`layout.content.ts` וב-`home.content.ts`:
 
 ```ts fileName="src/routes/[[locale=locale]]/+layout.ts"
 import { defaultLocale } from "intlayer";
@@ -711,7 +712,7 @@ export default defineConfig({
 
 ה-plugin `intlayer()` מריץ את פרוקסי השפה בשרתי הפיתוח וה-preview של Vite, ו-`hooks.server.ts` מריץ אותו בייצור (שלב 8). כדי להשאיר בקשות מסוימות ללא שינוי, כמו נתיבי ה-API, העבירו פונקציית `ignore` לשניהם:
 
-> החל מ-Intlayer v9, `intlayerProxy()` מצורף ישירות לתוסף `intlayer()` ומופעל כברירת מחדל דרך האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הוא כעת אופציונלי. הוא נשמר עבור תאימות לאחור ועבור הגדרות הזקוקות לשליטה על סדר התוספים. הגדר `routing.enableProxy: false` כדי לבטל זאת. עיין ב[הערות גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
+> החל מ-Intlayer v9,‏ `intlayerProxy()` כלול בתוסף `intlayer()` ומופעל כברירת מחדל (`routing.enableProxy: true`). רישום נפרד שלו הוא כעת אופציונלי: הוא נשמר לתאימות לאחור ולשליטה בסדר התוספים. הגדירו `routing.enableProxy: false` כדי להשבית אותו. ראו את [הערות הגרסה של v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
 
 - [הערות גרסה v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md)
 
@@ -768,9 +769,9 @@ export default defineConfig({
 </Step>
 <Step number={13} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
 
-אם יש לך בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
+המרה ידנית של אלפי קבצים קיימים אורכת זמן.
 
-כדי להקל על תהליך זה, Intlayer מציע [מהדר (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) / [מחלץ (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) כדי להמיר את הרכיבים שלך ולחלץ את התוכן.
+ה[קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) / [המחלץ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) של Intlayer ממיר את הרכיבים ומחלץ מהם את התוכן.
 
 - [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
@@ -897,7 +898,7 @@ bun run build # או bun run dev
 
 - **`svelte-i18n`** ו-**`typesafe-i18n`**: קטלוגי הודעות מבוססי store, המחוברים לפונקציות ה-load באופן ידני.
 - **`Paraglide`**: הודעות מהודרות עם טיפוסיות חזקה, המתמקדות בשכבת ההודעות בלבד.
-- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומעובד בזמן הבנייה, עם ניתוב מודע לשפה, זיהוי שפה בצד השרת, תרגום AI, עורך חזותי ו-Intlayer Studio.
+- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md)) ומעובד בזמן הבנייה, עם ניתוב מודע לשפה, זיהוי שפה בצד השרת, תרגום AI, עורך חזותי ו-Intlayer Studio.
 
 ב-SvelteKit ההבדל ניכר בחלקים של צד השרת: זיהוי שפה ב-hooks, קישורים מותאמים לשפה ושילוב העורך מגיעים מובנים עם הספרייה במקום להיבנות מחדש בכל פרויקט. עיין ב[למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) וב[השוואת ביצועים עבור Svelte i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/svelte.md).
 
@@ -907,7 +908,7 @@ bun run build # או bun run dev
 </Question>
 <Question title="כמה תוספת בינאום מוסיפה לגודל ה-bundle שלי ב-SvelteKit?">
 
-הרבה פחות מהגדרה מבוססת מרחב שמות, מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. תוכן המרונדר בשרת נפתר בשרת, והמהדר בזמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שבהן הרכיב משתמש, כך שמפתחות ושפות שאינם בשימוש מושמטים, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות הרגילות, Intlayer מפחית את גודל ה-bundle והדפים בעד 50%. עיין ב[אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) וב[השוואת ביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/svelte.md).
+הרבה פחות מהגדרה מבוססת מרחב שמות, מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. תוכן המרונדר בשרת נפתר בשרת, והמהדר בזמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שבהן הרכיב משתמש, כך שמפתחות ושפות שאינם בשימוש מושמטים, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. גודל הספרייה כפי שנמדד על Svelte, ב-gzip: ‏3.8 KiB עבור `svelte-intlayer`, ‏16.6 KiB עבור `svelte-i18n`, ‏1.8 KiB עבור `paraglide-js`. עיין ב[אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) וב[השוואת ביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/svelte.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)

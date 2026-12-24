@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "SvelteKit i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en SvelteKit: enrutamiento por locale con hooks, contenido traducido en funciones load y componentes, hreflang y sitemap."
@@ -47,7 +47,7 @@ author: aymericzip
 <iframe
   src="https://ide.intlayer.org/aymericzip/intlayer-sveltekit-template?file=intlayer.config.ts"
   className="m-auto overflow-hidden rounded-lg border-0 max-md:size-full max-md:h-[700px] md:aspect-16/9 md:w-full"
-  title="Demo CodeSandbox - Cách quốc tế hóa ứng dụng của bạn bằng Intlayer"
+  title="Demo CodeSandbox - Intlayer"
   sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
   loading="lazy"
 />
@@ -77,22 +77,24 @@ En comparación con soluciones principales como `svelte-i18n` o `i18next`, Intla
 <AccordionGroup>
 <Accordion header="Soporte completo de SvelteKit">
 
-Intlayer está optimizado para funcionar perfectamente con SvelteKit al ofrecer **enrutamiento multilingüe**, **soporte SSR** y todas las funciones necesarias para escalar la internacionalización (i18n).
+**Enrutamiento multilingüe**, **soporte SSR** y todo lo necesario para escalar la internacionalización (i18n) en SvelteKit.
 
 </Accordion>
 <Accordion header="Tamaño del bundle">
 
-En lugar de cargar archivos JSON masivos en sus páginas, cargue solo el contenido necesario. Intlayer ayuda a **reducir el tamaño de su bundle y de sus páginas hasta en un 50%**.
+Una página carga solo el contenido que usan sus componentes, no un archivo JSON entero. Tamaño de la biblioteca medido en Svelte, con gzip ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/svelte.md)): 3,8 KiB para `svelte-intlayer`, 16,6 KiB para `svelte-i18n`, 1,8 KiB para `paraglide-js`.
+
+![Tamaño de la biblioteca medido en Svelte, con gzip: 3,8 KiB para svelte-intlayer, 16,6 KiB para svelte-i18n, 1,8 KiB para paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="Mantenibilidad">
 
-Determinar el alcance del contenido de su aplicación **facilita el mantenimiento** para aplicaciones a gran escala. Puede duplicar o eliminar una sola carpeta de funciones sin la carga mental de revisar todo el código base de contenido. Además, Intlayer está **completamente escrito** para garantizar la precisión de su contenido.
+Cada funcionalidad guarda su contenido en su propia carpeta. Duplica o elimina la carpeta, y las traducciones van con ella. El contenido está tipado: una clave incorrecta aparece como error de tipo.
 
 </Accordion>
 <Accordion header="Agente de IA">
 
-La ubicación conjunta de contenido **reduce el contexto necesario** para los modelos de lenguajes grandes (LLM). Intlayer también viene con un conjunto de herramientas, como una **CLI** para comprobar si faltan traducciones,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md)** y **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/agent_skills.md)**, para que la experiencia del desarrollador (DX) sea aún más fluida para los agentes de IA.
+Tu agente encuentra un componente y su texto uno al lado del otro, así que necesita menos contexto. La CLI detecta las traducciones que faltan, y estas herramientas dan al agente la documentación y los comandos:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md)
@@ -101,19 +103,19 @@ La ubicación conjunta de contenido **reduce el contexto necesario** para los mo
 </Accordion>
 <Accordion header="Automatización">
 
-Utilice la automatización para traducir su canal de CI/CD utilizando el LLM de su elección al costo de su proveedor de IA. Intlayer también ofrece un **compilador** para automatizar la extracción de contenido, así como un[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) para ayudar a **traducir en segundo plano**.
+`intlayer fill` traduce el contenido que falta, también en tu CI/CD, con el LLM que elijas: solo pagas a tu proveedor de IA. El compilador extrae el texto de tus componentes, e Intlayer Studio traduce en segundo plano:
 
 - [plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Actuación">
 
-La conexión de archivos JSON masivos a componentes puede provocar problemas de rendimiento y reactividad. Intlayer optimiza la carga de su contenido en el momento de la compilación.
+Los archivos JSON grandes conectados a los componentes pueden ralentizar la carga y los re-renders. Intlayer prepara el contenido en el build.
 
 </Accordion>
 <Accordion header="Escalando sin ningún desarrollador">
 
-Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
+Los traductores y redactores editan el texto en el editor visual, que puedes alojar tú mismo, o en Intlayer Studio. El contenido puede guardarse en tu repositorio, en remoto o en ambos.
 
 - [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
@@ -136,8 +138,9 @@ Para comenzar, crea un nuevo proyecto SvelteKit. Aquí está la estructura final
 │   ├── app.html
 │   ├── hooks.server.ts
 │   ├── lib
-│   │   ├── LocaleSwitcher.svelte
-│   │   └── LocalizedLink.svelte
+│   │   └── components
+│   │       ├── LanguageSwitcher.svelte
+│   │       └── LocalizedLink.svelte
 │   ├── params.ts                 # SvelteKit 2: params/locale.ts
 │   └── routes
 │       ├── [[locale=locale]]
@@ -149,8 +152,6 @@ Para comenzar, crea un nuevo proyecto SvelteKit. Aquí está la estructura final
 │       │   │   ├── +page.svelte
 │       │   │   ├── +page.ts
 │       │   │   └── page.content.ts
-│       │   ├── Counter.content.ts
-│       │   ├── Counter.svelte
 │       │   ├── Header.content.ts
 │       │   ├── Header.svelte
 │       │   ├── home.content.ts
@@ -253,7 +254,7 @@ export default config;
 </Step>
 <Step number={4} title="Integra Intlayer en tu configuración de Vite">
 
-Actualiza tu `vite.config.ts` para incluir el plugin de Intlayer. Este plugin se encarga de la transpilación de tus archivos de contenido.
+Añade el plugin de Intlayer a `vite.config.ts`. Transpila tus archivos de contenido.
 
 ```typescript fileName="vite.config.ts"
 import adapter from "@sveltejs/adapter-node";
@@ -274,7 +275,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="Declara Tu Contenido">
 
-Crea tus archivos de declaración de contenido en cualquier lugar dentro de tu carpeta `src` (por ejemplo, `src/lib/content` o junto a tus componentes). Estos archivos definen el contenido traducible para tu aplicación usando la función `t()` para cada locale.
+Crea tus archivos de contenido en cualquier lugar de `src` (p. ej. `src/lib/content`, o junto a tus componentes). La función `t()` contiene un valor por idioma:
 
 ```ts fileName="src/features/hero/hero.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
 import { t, type Dictionary } from "intlayer";
@@ -296,9 +297,9 @@ export default heroContent;
 </Step>
 <Step number={6} title="Utiliza Intlayer en Tus Componentes">
 
-Ahora puedes usar la función `useIntlayer` en cualquier componente de Svelte. Devuelve un store reactivo que se actualiza automáticamente cuando cambia la configuración regional. La función respetará automáticamente la configuración regional actual (tanto durante SSR como durante la navegación del lado del cliente).
+`useIntlayer` devuelve un store reactivo que sigue el idioma actual, durante el SSR y la navegación del lado del cliente.
 
-para acceder a su valor reactivo (por ejemplo, `$content.title`).
+> **Nota:** `useIntlayer` devuelve un store de Svelte: antepón `$` para leer su valor (p. ej. `$content.title`).
 
 ```svelte fileName="src/lib/components/Component.svelte"
 <script lang="ts">
@@ -322,7 +323,7 @@ para acceder a su valor reactivo (por ejemplo, `$content.title`).
 </Step>
 <Step number={7} title="Configurar el enrutamiento" isOptional={true}>
 
-Los siguientes pasos muestran cómo configurar el enrutamiento basado en el locale en SvelteKit. Esto permite que tus URLs incluyan el prefijo del locale (por ejemplo, `/en/about`, `/fr/about`) para mejorar el SEO y la experiencia del usuario.
+El enrutamiento por idioma pone el idioma en la URL (`/en/about`, `/fr/about`), lo que mejora el SEO y la experiencia de usuario.
 
 ```bash
 .
@@ -345,7 +346,7 @@ Los siguientes pasos muestran cómo configurar el enrutamiento basado en el loca
 </Step>
 <Step number={8} title="Manejar la detección del locale en el servidor">
 
-El servidor necesita el locale para renderizar el contenido correcto durante el SSR. El prefijo de la URL lo decide: `/fr/about` se muestra en francés, tanto para los visitantes como para los crawlers. Para una URL sin prefijo, el proxy de Intlayer lee el locale guardado (cookie) o el header `Accept-Language` y redirige, por ejemplo de `/about` a `/fr/about` para un visitante francés.
+El SSR necesita el idioma en el servidor. Lo decide el prefijo de la URL: `/fr/about` se renderiza en francés, tanto para visitantes como para crawlers. En una URL sin prefijo, el proxy de Intlayer lee el idioma guardado (cookie) o la cabecera `Accept-Language` y redirige: un visitante francés pasa de `/about` a `/fr/about`.
 
 El plugin de Vite `intlayer()` ejecuta este proxy en el servidor de desarrollo. En el servidor de producción, ejecútalo en `src/hooks.server.ts` con `createIntlayerWebProxyHandler`:
 
@@ -490,7 +491,7 @@ Para el archivo `+layout.svelte`, podemos eliminar todo, para mantener solo cont
 </style>
 ```
 
-Luego, crea una nueva página y layout bajo el grupo `[[locale=locale]]`:
+Después, crea una página y un layout bajo el grupo `[[locale=locale]]`. Las claves `layout` y `home` que leen se declaran como en el paso 5, en `layout.content.ts` y `home.content.ts`:
 
 ```ts fileName="src/routes/[[locale=locale]]/+layout.ts"
 import { defaultLocale } from "intlayer";
@@ -710,7 +711,7 @@ Para permitir a los usuarios cambiar de idioma, actualiza la URL.
 
 El plugin `intlayer()` ejecuta el proxy de locale en los servidores de desarrollo y de preview de Vite, y `hooks.server.ts` lo ejecuta en producción (paso 8). Para dejar intactas algunas peticiones, como tus rutas de API, pasa una función `ignore` a ambos:
 
-> Desde Intlayer v9, `intlayerProxy()` está incluido directamente en el plugin `intlayer()` y habilitado por defecto a través de la opción `routing.enableProxy` (`true` por defecto). Registrarlo por separado como se muestra a continuación es ahora opcional, se mantiene para compatibilidad hacia atrás y para configuraciones que necesitan controlar el orden de los plugins. Establece `routing.enableProxy: false` para optar por no usarlo. Consulta las [notas de la versión v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v9.md).
+> Desde Intlayer v9, `intlayerProxy()` viene integrado en el plugin `intlayer()` y activado por defecto (`routing.enableProxy: true`). Registrarlo por separado ahora es opcional: se mantiene por compatibilidad hacia atrás y para controlar el orden de los plugins. Pon `routing.enableProxy: false` para desactivarlo. Consulta las [notas de la versión v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v9.md).
 
 - [notas de la versión v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/releases/v9.md)
 
@@ -728,7 +729,7 @@ export default defineConfig({
       },
     }),
     sveltekit(),
-  ],],
+  ],
 });
 ```
 
@@ -767,9 +768,9 @@ Para poder visualizar el selector del editor intlayer, deberás usar la sintaxis
 </Step>
 <Step number={13} title="Extraer el contenido de tus componentes" isOptional={true}>
 
-Si tienes una base de código existente, transformar miles de archivos puede llevar mucho tiempo.
+Transformar a mano miles de archivos existentes lleva tiempo.
 
-Para facilitar este proceso, Intlayer propone un [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md) para transformar tus componentes y extraer el contenido.
+El [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md) de Intlayer transforma tus componentes y extrae su contenido.
 
 - [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md)
 - [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md)
@@ -902,7 +903,7 @@ En SvelteKit la diferencia se nota en las piezas del lado del servidor: la detec
 </Question>
 <Question title="¿Cuánto añade la i18n al tamaño del bundle de mi aplicación SvelteKit?">
 
-Mucho menos que una configuración basada en espacios de nombres, porque una página nunca descarga un catálogo que no renderiza. El marcado renderizado en el servidor resuelve su contenido en el servidor, y el compilador de tiempo de compilación reemplaza las llamadas a `useIntlayer` por las entradas de diccionario exactas que usa un componente, de modo que se descartan las claves sin usar y los idiomas sin usar, y los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md) reparten el resto por idioma. Frente a las alternativas habituales, Intlayer reduce el tamaño del bundle y de la página hasta en un 50%. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/svelte.md).
+Mucho menos que una configuración basada en espacios de nombres, porque una página nunca descarga un catálogo que no renderiza. El marcado renderizado en el servidor resuelve su contenido en el servidor, y el compilador de tiempo de compilación reemplaza las llamadas a `useIntlayer` por las entradas de diccionario exactas que usa un componente, de modo que se descartan las claves sin usar y los idiomas sin usar, y los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md) reparten el resto por idioma. Tamaño de la biblioteca medido en Svelte, con gzip: 3,8 KiB para `svelte-intlayer`, 16,6 KiB para `svelte-i18n`, 1,8 KiB para `paraglide-js`. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/svelte.md).
 
 - [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md)
 - [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md)

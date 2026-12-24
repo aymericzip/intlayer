@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Fastify i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Fastify: deteksi locale per request dengan plugin, terjemahkan respons API dan pesan error, bertipe dari ujung ke ujung."
@@ -31,19 +31,19 @@ author: aymericzip
 
 # Terjemahkan backend Fastify Anda menggunakan Intlayer
 
-`fastify-intlayer` adalah plugin internasionalisasi (i18n) yang kuat untuk aplikasi Fastify, dirancang untuk membuat layanan backend Anda dapat diakses secara global dengan memberikan respons yang dilokalkan berdasarkan preferensi klien.
+`fastify-intlayer` adalah plugin internasionalisasi (i18n) untuk Fastify. Plugin ini melokalkan respons backend sesuai preferensi klien.
 
 > Lihat [implementasi paket di GitHub](https://github.com/aymericzip/intlayer/tree/main/packages/fastify-intlayer).
 
 ## Kasus Penggunaan Praktis
 
-- **Menampilkan Kesalahan Backend dalam Bahasa Pengguna**: Ketika terjadi kesalahan, menampilkan pesan dalam bahasa asli pengguna meningkatkan pemahaman dan mengurangi frustrasi. Ini sangat berguna untuk pesan kesalahan dinamis yang mungkin ditampilkan di komponen front-end seperti toast atau modal.
-- **Mengambil Konten Multibahasa**: Untuk aplikasi yang mengambil konten dari database, internasionalisasi memastikan bahwa Anda dapat menyajikan konten ini dalam berbagai bahasa. Ini sangat penting untuk platform seperti situs e-commerce atau sistem manajemen konten yang perlu menampilkan deskripsi produk, artikel, dan konten lainnya dalam bahasa yang disukai oleh pengguna.
-- **Mengirim Email Multibahasa**: Baik itu email transaksional, kampanye pemasaran, atau pemberitahuan, mengirim email dalam bahasa penerima dapat secara signifikan meningkatkan keterlibatan dan efektivitas.
-- **Pemberitahuan Push Multibahasa**: Untuk aplikasi seluler, mengirim pemberitahuan push dalam bahasa pilihan pengguna dapat meningkatkan interaksi dan retensi. Sentuhan pribadi ini dapat membuat pemberitahuan terasa lebih relevan dan dapat ditindaklanjuti.
-- **Komunikasi Lainnya**: Segala bentuk komunikasi dari backend, seperti pesan SMS, peringatan sistem, atau pembaruan antarmuka pengguna, mendapat manfaat dari penggunaan bahasa pengguna, memastikan kejelasan dan meningkatkan pengalaman pengguna secara keseluruhan.
+- **Menampilkan Kesalahan Backend dalam Bahasa Pengguna**: Pesan error dalam bahasa ibu pengguna lebih mudah dipahami dan tidak terlalu membuat frustrasi, terutama pesan dinamis yang tampil di toast atau modal front-end.
+- **Mengambil Konten Multibahasa**: Sajikan konten database dalam beberapa bahasa, seperti deskripsi produk dan artikel pada situs e-commerce atau CMS.
+- **Mengirim Email Multibahasa**: Email transaksional, kampanye pemasaran, dan notifikasi dalam bahasa penerima meningkatkan engagement dan efektivitas.
+- **Pemberitahuan Push Multibahasa**: Di mobile, notifikasi push dalam bahasa pilihan pengguna terasa lebih relevan dan mendorong tindakan, sehingga membantu interaksi dan retensi.
+- **Komunikasi Lainnya**: SMS, peringatan sistem, dan pembaruan antarmuka lebih jelas dalam bahasa pengguna.
 
-Dengan menginternasionalisasi backend, aplikasi Anda tidak hanya menghormati perbedaan budaya tetapi juga menyelaraskan lebih baik dengan kebutuhan pasar global, menjadikannya langkah kunci dalam menskalakan layanan Anda ke seluruh dunia.
+Internasionalisasi backend menghargai perbedaan budaya dan membantu layanan Anda berkembang ke pasar global.
 
 ## Memulai
 
@@ -89,7 +89,7 @@ Dengan `--interactive`, perintah ini juga menanyakan bagaimana Anda mendeklarasi
 
 > Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
 
-Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang.
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
@@ -117,7 +117,7 @@ bun add intlayer fastify-intlayer
 
 ### Penyiapan
 
-Konfigurasikan pengaturan internasionalisasi dengan membuat `intlayer.config.ts` di akar proyek Anda:
+Buat `intlayer.config.ts` di root proyek Anda:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -139,7 +139,7 @@ export default config;
 
 ### Deklarasikan Konten Anda
 
-Buat dan kelola deklarasi konten Anda untuk menyimpan terjemahan:
+Deklarasikan konten Anda untuk menyimpan terjemahan:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -177,8 +177,6 @@ export default indexContent;
 ```
 
 > Deklarasi konten Anda dapat didefinisikan di mana saja dalam aplikasi: semua file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` proyek dibaca. Untuk membatasi di mana file tersebut dicari, gunakan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
-
-> Untuk detail lebih lanjut, lihat [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md).
 
 - [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
@@ -241,7 +239,7 @@ Plugin membangun kamus saat server dimulai, dan permintaan pertama akan menunggu
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/next-intlayer/exports.md) untuk aplikasi Next.js
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/exports.md) untuk aplikasi Vite
 
-Ini juga bekerja secara mulus dengan solusi internasionalisasi apa pun di berbagai lingkungan, termasuk browser dan permintaan API. Anda dapat menyesuaikan middleware untuk mendeteksi locale melalui header atau cookie:
+Plugin ini juga bekerja dengan solusi internasionalisasi apa pun, di browser dan permintaan API. Anda dapat menyesuaikan header atau cookie yang dipakai plugin untuk mendeteksi locale:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -259,17 +257,15 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Secara default, `fastify-intlayer` akan menginterpretasikan header `Accept-Language` untuk menentukan bahasa yang disukai klien.
-
-> Untuk informasi lebih lanjut tentang konfigurasi dan topik lanjutan, kunjungi [dokumentasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) kami.
+Secara default, `fastify-intlayer` membaca cookie `INTLAYER_LOCALE`, lalu header `x-intlayer-locale`, kemudian menegosiasikan header `Accept-Language`.
 
 - [Konfigurasi Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 ### Konfigurasi TypeScript
 
-`fastify-intlayer` memanfaatkan kemampuan TypeScript yang tangguh untuk meningkatkan proses internasionalisasi. Pengetikan statis TypeScript memastikan bahwa setiap kunci terjemahan diperhitungkan, mengurangi risiko kehilangan terjemahan dan meningkatkan pemeliharaan.
+Static typing TypeScript memastikan setiap kunci terjemahan diperhitungkan, sehingga mengurangi terjemahan yang hilang dan mempermudah pemeliharaan.
 
-Pastikan tipe yang dihasilkan secara otomatis (secara default di ./types/intlayer.d.ts) disertakan dalam file tsconfig.json Anda.
+Pastikan tipe yang dibuat otomatis (secara default di `.intlayer/types/`) disertakan dalam `tsconfig.json` Anda:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -281,9 +277,11 @@ Pastikan tipe yang dihasilkan secara otomatis (secara default di ./types/intlaye
 }
 ```
 
+![Error TypeScript di home.content.ts: terjemahan en hilang](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### Ekstensi VS Code
 
-Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Intlayer VS Code Extension** resmi.
+Instal **Intlayer VS Code Extension** resmi:
 
 - [Instal dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -294,15 +292,11 @@ Ekstensi ini menyediakan:
 - **Pratinjau inline** dari konten yang diterjemahkan.
 - **Tindakan cepat** untuk membuat dan memperbarui terjemahan dengan mudah.
 
-Untuk detail lebih lanjut tentang cara menggunakan ekstensi, lihat [dokumentasi Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
-
 - [dokumentasi Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
 ### Konfigurasi Git
 
-Disarankan untuk mengabaikan file yang dihasilkan oleh Intlayer. Ini memungkinkan Anda untuk menghindari memasukkannya ke repositori Git Anda.
-
-Untuk melakukannya, Anda dapat menambahkan instruksi berikut ke file `.gitignore` Anda:
+Jangan commit file yang dihasilkan Intlayer ke Git. Tambahkan ini ke file `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Abaikan file yang dihasilkan oleh Intlayer
@@ -320,8 +314,6 @@ Untuk melakukannya, Anda dapat menambahkan instruksi berikut ke file `.gitignore
 - **`Intlayer`**: plugin `fastify-intlayer` yang dioptimalkan untuk siklus hidup Fastify, typing TypeScript lengkap, terjemahan AI, dan kamus terpadu dengan frontend.
 
 Alasan utama untuk menginternasionalkan backend adalah karena sebagian besar teks yang dibaca pengguna tidak pernah melewati frontend: pesan kesalahan API, email transaksional, push notification, SMS, dan ekspor PDF. Hal-hal tersebut memerlukan bahasa penerima, yang diselesaikan per permintaan dan bukan per sesi.
-
-Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
 
@@ -374,7 +366,7 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Bagaimana Intlayer mengetahui bahasa yang digunakan untuk menjawab?">
 
-Secara default `fastify-intlayer` membaca header `Accept-Language` dari request yang masuk dan memilih locale terdekat yang dideklarasikan, dengan fallback ke locale default Anda. Anda dapat mengubah sumbernya dengan `routing.storage`, misalnya header kustom atau cookie yang diatur oleh frontend Anda, sehingga API menjawab dalam bahasa yang benar-benar dipilih pengguna, bukan bahasa yang diiklankan oleh browsernya. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+`fastify-intlayer` lebih dulu membaca cookie `INTLAYER_LOCALE` atau header `x-intlayer-locale`, lalu menegosiasikan `Accept-Language` dengan locale yang Anda deklarasikan, dengan fallback ke locale default Anda. Ganti nama cookie dan header dengan `routing.storage`, sehingga API menjawab dalam bahasa yang dipilih pengguna, bukan bahasa yang diiklankan oleh browsernya. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
@@ -396,7 +388,7 @@ Bungkus pesan dengan `t()` di titik tempat error dibuat. Locale request yang akt
 </Question>
 <Question title="Apakah ini berfungsi dengan lifecycle plugin dan enkapsulasi Fastify?">
 
-Ya. `fastify-intlayer` didaftarkan sebagai plugin Fastify standar, sehingga mengikuti aturan enkapsulasi yang biasa. Daftarkan di root, atau di dalam scope yang membutuhkannya, sebelum route yang membaca konten.
+Ya. `fastify-intlayer` dibungkus dengan `fastify-plugin`, sehingga melewati enkapsulasi: ia berlaku pada scope tempat Anda mendaftarkannya dan pada scope anaknya. Daftarkan di root, atau di dalam scope yang membutuhkannya, sebelum route yang membaca konten.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan konten backend secara otomatis dengan AI?">
@@ -420,7 +412,7 @@ Ya: [bentuk jamak](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id
 </Question>
 <Question title="Apakah saya mendapatkan autocompletion TypeScript di server?">
 
-Ya. Intlayer menghasilkan tipe kamus Anda ke `./types/intlayer.d.ts`, sehingga kunci yang tidak ada menjadi error kompilasi, bukan string kosong saat runtime. Jalankan `npx intlayer test` di CI untuk menggagalkan build ketika sebuah locale yang dideklarasikan kekurangan konten.
+Ya. Intlayer menghasilkan tipe kamus Anda ke `.intlayer/types/intlayer.d.ts`, sehingga kunci yang tidak ada menjadi error kompilasi, bukan string kosong saat runtime. Jalankan `npx intlayer test` di CI untuk menggagalkan build ketika sebuah locale yang dideklarasikan kekurangan konten.
 
 </Question>
 <Question title="Bisakah frontend dan backend berbagi konten yang sama?">

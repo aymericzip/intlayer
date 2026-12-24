@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Astro + Solid (1 & 2) i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Astro с островами Solid: переведённые компоненты, локализованные маршруты и hreflang, типизированный контент по компонентам."
@@ -87,12 +87,12 @@ Intlayer оптимизирован для идеальной работы с As
 </Accordion>
 <Accordion header="Размер бандла">
 
-Вместо загрузки огромных файлов JSON на свои страницы загружайте только необходимый контент. Intlayer помогает **уменьшить размер бандла и страниц до 50 %**.
+Страницы загружают только тот контент, который используют, а не целые JSON-файлы. Intlayer помогает **уменьшить размер бандла и страниц до 50%**.
 
 </Accordion>
 <Accordion header="Удобство обслуживания">
 
-Определение области содержимого вашего приложения **облегчает обслуживание** крупномасштабных приложений. Вы можете дублировать или удалить отдельную папку функций, не утруждав себя мысленным бременем проверки всей кодовой базы контента. Кроме того, Intlayer **полностью типизирован**, что обеспечивает точность вашего контента.
+Контент, привязанный к своему компоненту, **проще поддерживать**: можно скопировать или удалить папку функции, не просматривая всю кодовую базу контента. К тому же он **полностью типизирован**. Это особенно важно в больших приложениях.
 
 </Accordion>
 <Accordion header="Агент ИИ">
@@ -229,7 +229,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
   Основной пакет Solid.
 
 - **solid-intlayer**
-  Пакет, который интегрирует Intlayer с приложениями Solid. Он предоставляет `IntlayerProvider`, а также примитивы `useIntlayer` и `useLocale` для интернационализации в Solid.
+  Intlayer для приложений Solid: предоставляет `IntlayerProvider` и примитивы `useIntlayer` / `useLocale`.
 
 > `solid-intlayer` поддерживает Solid 1.9 и Solid 2 в одном пакете и с одним API. Он определяет установленную версию `solid-js` во время выполнения, а Vite-плагин Solid компилирует его компоненты с runtime Solid вашего приложения (через условие экспорта `solid`). Настраивать ничего не нужно.
 
@@ -241,7 +241,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
 
 ### Архитектура
 
-В этой архитектуре интеграция `intlayer()`, зарегистрированная в `astro.config.ts`, собирает ваши словари и добавляет middleware, который определяет локаль каждого запроса и предоставляет её в `Astro.locals.intlayer`. Страницы располагаются в сегменте rest `src/pages/[...locale]/`, благодаря чему локаль по умолчанию отдается без префикса, а каждая другая локаль получает собственный выделенный URL. Файлы `.astro` читают контент с помощью хуков `useIntlayer` / `useLocale` из `astro-intlayer` для серверного рендеринга, а остров Solid (`src/components/solid/SolidIsland.tsx`) получает определённую сервером локаль в качестве пропа и передаёт её в `solid-intlayer` для интерактивной части. Объявления контента размещаются рядом с вашими компонентами в `src/`.
+Интеграция `intlayer()`, зарегистрированная в `astro.config.ts`, собирает ваши словари и добавляет middleware, который записывает локаль каждого запроса в `Astro.locals.intlayer`. Страницы лежат в rest-сегменте `src/pages/[...locale]/`: локаль по умолчанию не имеет префикса, у каждой другой свой URL. Файлы `.astro` читают контент через `useIntlayer` / `useLocale`, а объявления контента лежат рядом с компонентами в `src/`. Остров Solid (`src/components/solid/SolidIsland.tsx`) получает определённую сервером локаль как prop и передаёт её в `solid-intlayer` для интерактивной части.
 
 ```bash
 .
@@ -250,7 +250,10 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
 │   ├── components
 │   │   └── solid
 │   │       ├── LocaleSwitcher.tsx    # Locale switcher rendered inside the island
-│   │       └── SolidIsland.tsx       # Solid island wrapping the tree in IntlayerProvider
+│   │       ├── SolidIsland.tsx       # Solid island wrapping the tree in IntlayerProvider
+│   │       └── LocalizedLink.tsx
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # Localized page mounting the island
@@ -302,11 +305,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), solid()],
 });
 ```
 
-> Плагин интеграции `intlayer()` используется для интеграции Intlayer с Astro. Он обеспечивает сборку файлов объявления контента и отслеживает их изменения в режиме разработки. Он определяет переменные окружения Intlayer внутри приложения Astro. Кроме того, он предоставляет псевдонимы для оптимизации производительности.
+> Плагин интеграции `intlayer()` используется для интеграции Intlayer с Astro. Он обеспечивает сборку файлов объявления контента и отслеживает их изменения в режиме разработки. Он определяет переменные окружения Intlayer внутри приложения Astro. Кроме того, он предоставляет псевдонимы (aliases) для оптимизации производительности. `site` задаёт `Astro.site`, который нужен ссылкам canonical и hreflang ниже.
 
 > Интеграция `solid()` позволяет использовать острова компонентов Solid через `client:only="solid-js"`.
 
@@ -418,7 +422,7 @@ const { title } = useIntlayer("app");
 </html>
 ```
 
-> Если вы хотите использовать ваш контент в атрибуте `string`, таком как `alt`, `title`, `href`, `aria-label` и т. д., вы можете использовать значение функции, например:
+> Чтобы использовать контент в атрибуте типа `string` (`alt`, `title`, `href`, `aria-label` и т. д.), берите значение узла:
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -428,12 +432,12 @@ const { title } = useIntlayer("app");
 
 > `Astro.locals.intlayer` также предоставляет доступ к `locale`, `defaultLocale` и `availableLocales` в ваших собственных middleware и эндпоинтах. Передайте локаль или селектор вторым аргументом (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`), чтобы переопределить локаль запроса для одного вызова.
 
-> **Примечание по конфигурации маршрутизации:**
-> Структура каталогов, которую вы используете, зависит от настройки `middleware.routing` в вашем `intlayer.config.ts`:
+> **Примечание о настройке маршрутизации:**
+> Структура папок зависит от параметра `routing.mode` в вашем `intlayer.config.ts`:
 >
-> - **`prefix-no-default` (по умолчанию):** Сохраняет локаль по умолчанию в корне (без префикса) и добавляет префиксы к остальным. Используйте `[...locale]` для обработки всех случаев.
-> - **`prefix-all`:** Все URL имеют префикс языка. Вы можете использовать стандартный `[locale]`, если вам не нужно обрабатывать корень отдельно.
-> - **`search-param` или `no-prefix`:** Папка локали не нужна. Локаль обрабатывается через параметры поиска или куки.
+> - **`prefix-no-default` (по умолчанию):** у локали по умолчанию нет префикса, у остальных есть. Используйте `[...locale]`.
+> - **`prefix-all`:** у каждого URL есть префикс локали. Обычной папки `[locale]` достаточно, если корень не обрабатывается отдельно.
+> - **`search-params` или `no-prefix`:** папка локали не нужна. Локаль берётся из параметров поиска или cookie.
 
 </Step>
 <Step number={7} title="Создание компонента Острова Solid">
@@ -535,6 +539,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), solid()],
 });
 ```
@@ -592,7 +597,7 @@ export function LocaleSwitcher() {
 > В Solid `locale` является реактивным сигналом-аксессором - всегда вызывайте его как `locale()`, чтобы получить текущее значение.
 
 > **Примечание по сохранению состояния:**
-> Использование `onLocaleChange` для перенаправления через `window.location.href` гарантирует посещение нового языкового URL, позволяя middleware Intlayer установить куки языка и запомнить предпочтение пользователя для будущих посещений.
+> `setLocale` сохраняет выбор в cookie, затем `onLocaleChange` загружает локализованный URL через `window.location.href`, поэтому выбор запоминается при следующих визитах.
 
 > `LocaleSwitcher` должен отрисовываться внутри `IntlayerProvider` - используйте его внутри вашего компонента острова (как показано в Шаге 7).
 
@@ -605,7 +610,7 @@ Intlayer предоставляет утилиты для динамическо
 
 Intlayer поставляется со встроенным генератором карты сайта, который поможет вам легко создать карту сайта для вашего приложения. Он учитывает локализованные маршруты и добавляет необходимые метаданные для поисковых систем.
 
-> Создаваемая Intlayer карта сайта поддерживает пространство имен `xhtml:link` (Hreflang XML Extensions). В отличие от стандартных генераторов карт сайта, которые просто перечисляют прямые URL-адреса, Intlayer автоматически создает необходимые двусторонние связи между всеми языковыми версиями страницы (например, `/about`, `/about?lang=fr` и `/about?lang=es`). Это гарантирует, что поисковые системы будут правильно индексировать и показывать нужную языковую версию соответствующей аудитории.
+> Создаваемая Intlayer карта сайта поддерживает пространство имен `xhtml:link` (Hreflang XML Extensions). В отличие от стандартных генераторов карт сайта, которые просто перечисляют прямые URL-адреса, Intlayer автоматически создает необходимые двусторонние связи между всеми языковыми версиями страницы (например, `/about`, `/fr/about` и `/es/about`). Это гарантирует, что поисковые системы будут правильно индексировать и показывать нужную языковую версию соответствующей аудитории.
 
 Создайте `src/pages/sitemap.xml.ts` для генерации карты сайта, включающей все ваши локализованные маршруты.
 
@@ -618,7 +623,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -741,7 +746,7 @@ bun run build # Or bun run dev
 
 ### Настройка TypeScript
 
-Intlayer использует расширение модулей, чтобы воспользоваться преимуществами TypeScript и сделать вашу кодовую базу более надежной.
+Intlayer использует расширение модулей (module augmentation), чтобы воспользоваться преимуществами TypeScript и сделать вашу кодовую базу более надежной.
 
 <Columns>
   <Column>
@@ -800,6 +805,8 @@ Intlayer использует расширение модулей, чтобы в
 
 Вы также можете внедрить [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) или вынести ваш контент во внешнюю [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md).
 
+![Визуальный редактор: выбранный в приложении текст и его значения на английском, французском и испанском в боковой панели](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
@@ -828,7 +835,7 @@ Intlayer использует расширение модулей, чтобы в
 </Question>
 <Question title="Насколько i18n увеличивает размер бандла моего Astro?">
 
-Гораздо меньше, чем при подходе на основе пространств имён, потому что страница никогда не загружает каталог, который не отображает. Страницы Astro рендерятся во время сборки, поэтому они поставляют переведённый HTML и вообще никакого словаря; словарь получают только острова. Компилятор во время сборки разрешает вызовы контента в точные записи, которые использует компонент, а [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md) разделяют остальное по локалям. По сравнению с обычными альтернативами Intlayer сокращает размер бандла и страницы до 50%. См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
+Намного меньше, чем при настройке на неймспейсах: страница никогда не загружает каталог, который не отображает. Страницы Astro, отрендеренные на этапе сборки, отдают переведённый HTML без словарей, словарь получают только островки. Компилятор сводит каждый вызов контента к записям, которые использует компонент, а [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md) разделяют остальное по локалям. По сравнению с обычными альтернативами Intlayer уменьшает размер бандла и страниц до 50%. См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) и [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/index.md).
 
 - [динамические словари](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md)
 - [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md)
@@ -837,7 +844,7 @@ Intlayer использует расширение модулей, чтобы в
 </Question>
 <Question title="Могу ли я мигрировать с `@solid-primitives/i18n` или `i18next`, не переписывая свои компоненты?">
 
-В значительной степени. Следуйте [руководству по миграции с i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/migration_from_i18next_to_intlayer.md), чтобы перенести контент. Вы также можете мигрировать постепенно: [плагин синхронизации JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md) сохраняет ваши существующие каталоги JSON как источник истины и генерирует из них словари Intlayer, поэтому оба слоя остаются синхронизированными, пока вы переносите компоненты по одному.
+По большей части. Перенесите контент по [руководству по миграции с i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/migration_from_i18next_to_intlayer.md). Чтобы переходить постепенно, [плагин синхронизации JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md) сохраняет ваши JSON-каталоги как источник истины и генерирует из них словари, пока вы переносите компоненты по одному. Оба слоя остаются синхронизированными во время миграции.
 
 - [руководству по миграции с i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/migration_from_i18next_to_intlayer.md)
 - [плагин синхронизации JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md)
@@ -854,13 +861,13 @@ Intlayer использует расширение модулей, чтобы в
 </Question>
 <Question title="Должен ли я переносить свой контент ключ за ключом?">
 
-Нет. Запустите `npx intlayer extract`, и Intlayer прочитает ваши компоненты, извлечёт строки, видимые пользователю, и запишет файл `.content` рядом с каждым из них, так что вы просматриваете diff вместо копирования строк в каталог по одной. Шаг 10 этого руководства проводит вас через это.
+Нет. `npx intlayer extract` выносит пользовательские строки из компонентов в файл `.content` рядом с каждым из них, а вы просматриваете diff. См. шаг 10 этого руководства. Вам не нужно копировать строки в каталог по одной.
 
 Для полностью автоматизированного конвейера [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) делает то же самое во время сборки: он сканирует исходный код JSX, TSX, Vue и Svelte при каждом изменении, генерирует словари и поддерживает их синхронизацию через горячую замену модулей, поэтому вручную поддерживать ключи вообще не нужно.
 
 - [Компилятор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md)
 
-Стоит знать о двух ограничениях, прежде чем включать компилятор. Он работает через статический анализ, поэтому строки, существующие только во время выполнения, такие как коды ошибок API или поля CMS, остаются недоступными. И ему нужно отличать текст, видимый пользователю, от логики приложения вроде `className="active"` или кода статуса, что требует нескольких аннотаций в большой кодовой базе. [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md) избегает обоих ограничений, оставляя вас в процессе.
+У компилятора есть два ограничения. Он использует статический анализ, поэтому строки, существующие только во время выполнения (коды ошибок API, поля CMS), ему недоступны. И он должен отличать пользовательский текст от логики вроде `className="active"` или кода статуса, что в большой кодовой базе требует нескольких аннотаций. [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md) избегает обоих, оставляя контроль за вами.
 
 - [Команда extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/extract.md)
 
@@ -883,12 +890,12 @@ Intlayer использует расширение модулей, чтобы в
 </Question>
 <Question title="Как остров узнаёт, в какой локали отображается страница?">
 
-Страница Astro передаёт её вниз как проп, а провайдер Intlayer в острове её подхватывает, поэтому остров гидратируется на том же языке, что отрендерил сервер. Именно это предотвращает вспышку языка по умолчанию, которую вы получаете, когда остров определяет локаль сам в браузере.
+Страница Astro передаёт её как prop, а `IntlayerProvider` принимает её в острове, поэтому остров отображается на том же языке, что и страница. Остров, который сам определяет локаль в браузере, может сначала на мгновение показать язык по умолчанию.
 
 </Question>
 <Question title="Поставляется ли переведённый контент как статический HTML?">
 
-Да для частей Astro, которые рендерятся во время сборки, поэтому локализованные страницы - это обычный статический HTML, который краулеры читают без выполнения JavaScript. Только острова получают словарь, и только для той локали, которую они отображают.
+Да, для частей Astro: они рендерятся во время build, поэтому краулеры читают локализованные страницы как обычный статический HTML без выполнения JavaScript. Словарь получают только острова, и только для той локали, которую отображают.
 
 </Question>
 <Question title="Как настроить локализованную маршрутизацию и переключатель локали?">
@@ -900,7 +907,7 @@ Intlayer использует расширение модулей, чтобы в
 </Question>
 <Question title="Как сгенерировать локализованную карту сайта и теги hreflang?">
 
-Шаг 9 охватывает `sitemap.xml` и `robots.txt`. `getMultilingualUrls` строит альтернативы для каждой объявленной локали, включая `x-default`, что и используют поисковые системы для обслуживания правильной языковой версии.
+Шаг 9 описывает `sitemap.xml` и `robots.txt`. `getMultilingualUrls` строит альтернативный URL для каждой объявленной локали. Добавьте `x-default` с помощью `getLocalizedUrl` и `defaultLocale`, как в шаге 6. Поисковики используют эти ссылки, включая `x-default`, чтобы показывать нужную языковую версию страницы.
 
 </Question>
 <Question title="Как автоматически перевести сайт с помощью ИИ?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Solid 应用中配置 Intlayer：响应式翻译内容、语言切换器、本地化路由和类型化字典。"
@@ -79,7 +79,7 @@ author: aymericzip
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与 `@solid-primitives/i18n` 或 `i18next` 等主要解决方案相比，Intlayer 是一个集成了优化功能的解决方案，例如：
+Intlayer 与 `@solid-primitives/i18n` 和 `i18next` 的不同之处：
 
 <AccordionGroup>
 <Accordion header="完整的 Solid 支持">
@@ -89,7 +89,7 @@ Intlayer 针对 Solid 进行了优化，提供 **组件级内容作用域**、**
 </Accordion>
 <Accordion header="Bundle 大小">
 
-不再将庞大的 JSON 文件加载到页面中，只加载必要的内容。Intlayer 帮助 **将 bundle 和页面大小减少高达 50%**。
+页面只加载其组件用到的内容，而不是整个 JSON 文件。这样可以减小打包体积和页面大小。在 [Solid 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)中，`solid-i18next` 的体积约为 `solid-intlayer` 的 3.5 倍，`@tolgee/web` 约为 3.0 倍。
 
 </Accordion>
 <Accordion header="可维护性">
@@ -108,7 +108,7 @@ Intlayer 针对 Solid 进行了优化，提供 **组件级内容作用域**、**
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中使用自动化翻译，选择您的 LLM，按照 AI 提供商的成本计费。Intlayer 还提供 **编译器** 来自动提取内容，以及一个 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 来帮助 **后台翻译**。
+`intlayer fill` 使用您选择的 LLM 翻译缺失的内容，也可在 CI/CD 中运行：您只需向 AI 服务商付费。编译器会提取组件中的文本，Intlayer Studio 则在后台翻译：
 
 - [web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
@@ -216,7 +216,7 @@ bun add vite-intlayer --dev
 ```bash
 .
 ├── src
-│   ├── app.content.ts
+│   ├── app.content.tsx
 │   ├── App.css
 │   ├── App.tsx                       # Main Solid component
 │   ├── index.css
@@ -321,7 +321,7 @@ export default defineConfig({
 创建和管理您的内容声明来存储翻译：
 
 ```tsx fileName="src/app.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
+import { insert, t, type Dictionary } from "intlayer";
 
 const appContent = {
   key: "app",
@@ -339,12 +339,14 @@ const appContent = {
       es: "Logo Solid",
     }),
     title: "Vite + Solid",
-    count: t({
-      zh: "计数为 {{count}}",
-      en: "count is {{count}}",
-      fr: "le compte est {{count}}",
-      es: "el recuento es {{count}}",
-    }),
+    count: insert(
+      t({
+        zh: "计数为 {{count}}",
+        en: "count is {{count}}",
+        fr: "le compte est {{count}}",
+        es: "el recuento es {{count}}",
+      })
+    ),
     edit: t({
       zh: "编辑 src/App.tsx 并保存以测试 HMR",
       en: "Edit src/App.tsx and save to test HMR",
@@ -355,7 +357,7 @@ const appContent = {
       zh: "点击 Vite 和 Solid logo 以了解更多",
       en: "Click on the Vite and Solid logos to learn more",
       fr: "Cliquez sur les logos Vite et Solid pour en savoir plus",
-      es: "Haga clic en los logotipos de Vite and Solid para obtener más información",
+      es: "Haga clic en los logotipos de Vite y Solid para obtener más información",
     }),
   },
 } satisfies Dictionary;
@@ -393,11 +395,13 @@ export default appContent;
       }
     },
     "count": {
-      "$t": {
-        "zh": "计数为 {{count}}",
-        "en": "count is {{count}}",
-        "fr": "le compte est {{count}}",
-        "es": "el recuento es {{count}}"
+      "$insert": {
+        "$t": {
+          "zh": "计数为 {{count}}",
+          "en": "count is {{count}}",
+          "fr": "le compte est {{count}}",
+          "es": "el recuento es {{count}}"
+        }
       }
     },
     "edit": {
@@ -413,7 +417,7 @@ export default appContent;
         "zh": "点击 Vite 和 Solid logo 以了解更多",
         "en": "Click on the Vite and Solid logos to learn more",
         "fr": "Cliquez sur les logos Vite et Solid pour en savoir plus",
-        "es": "Haga clic en los logotipos de Vite and Solid para obtener más información"
+        "es": "Haga clic en los logotipos de Vite y Solid para obtener más información"
       }
     }
   }
@@ -431,7 +435,7 @@ export default appContent;
 
 在整个应用程序中访问您的内容字典：
 
-```tsx {1,11} fileName="src/App.tsx" codeFormat="typescript"
+```tsx {5,9} fileName="src/App.tsx" codeFormat="typescript"
 import { createSignal, type Component } from "solid-js";
 import solidLogo from "./assets/solid.svg";
 import viteLogo from "/vite.svg";
@@ -477,9 +481,9 @@ const App: Component = () => (
 export default App;
 ```
 
-> 在 Solid 中，`useIntlayer` 返回响应式内容（例如 `content`）。您可以直接访问其属性。
+> 在 Solid 中，`useIntlayer` 返回响应式内容（例如 `content`）。你可以直接访问其属性。
 
-> 如果您想在 `string` 属性中使用您的内容，例如 `alt`、`title`、`href`、`aria-label` 等，您可以使用函数的值，如：
+> 如果你想在 `string` 属性中使用内容，例如 `alt`、`title`、`href`、`aria-label` 等，可以使用该函数的值，如下所示：
 >
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -692,9 +696,7 @@ const AppContent: Component = () => {
     }
   );
 
-  return (
-    // ... 您的应用程序内容
-  );
+  return <>{/* ... 您的应用程序内容 */}</>;
 };
 ```
 
@@ -714,9 +716,7 @@ const AppContent: Component = () => {
     document.documentElement.dir = getHTMLTextDir(locale());
   });
 
-  return (
-    // ... 您的应用程序内容
-  );
+  return <>{/* ... 您的应用程序内容 */}</>;
 };
 ```
 
@@ -829,20 +829,20 @@ export default defineConfig({
 });
 ```
 
-使用插件时，链接会跟随当前语言。指向其他语言的链接（例如语言切换器中的链接）请使用 `localize()` 及其 `locale` prop（上一个标签页）。
+启用该插件后，`useNavigate` 会跟随当前语言区域，Solid 1 中的 `A` 和 `Navigate` 也一样。普通的 `<a>` 元素（即 Solid 2 中的链接）不会被改写：请用 `localize()` 包装它们（上一个标签页）。其 `locale` prop 还可以链接到其他语言，例如在语言切换器中。
 
   </Tab>
 </Tabs>
 
-同时，您也可以使用 `intlayerProxy` 为您的应用程序添加服务器端路由。此插件将根据 URL 自动检测当前语言环境并设置相应的语言环境 cookie。如果未指定语言环境，该插件将根据用户的浏览器语言偏好确定最合适的语言环境。如果未检测到语言环境，它将重定向到默认语言环境。
+`intlayerProxy` 添加服务端路由：从 URL 识别语言并设置语言 cookie。URL 中没有语言时，按浏览器的语言偏好选择，否则重定向到默认语言。
 
 > 注意：要在生产中使用 `intlayerProxy`，您需要将 `vite-intlayer` 包从 `devDependencies` 切换到 `dependencies`。
 
-> 自从 Intlayer v9 以来，`intlayerProxy()` 直接内置集成到 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项（默认为 `true`）默认启用。如下所示单独注册它现在是可选的，保留它是为了向后兼容性以及需要控制插件顺序的设置。设置 `routing.enableProxy: false` 以退出。请参阅 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
+> 自 Intlayer v9 起，`intlayer()` 内置 `intlayerProxy()`，由 `routing.enableProxy` 控制。未设置（默认）时为 auto 模式：dev 和 preview 服务器上由 URL 决定路由，生产环境中等同于 `true`。设为 `false` 可关闭。单独注册代理是可选的，用于向后兼容和控制插件顺序。下面的示例只是向它传入选项，以跳过 `/api` 路由。参见 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
 
 - [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)
 
-```typescript {3,7} fileName="vite.config.ts"
+```typescript {3,9} fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { intlayer } from "vite-intlayer";
@@ -919,7 +919,7 @@ bun x intlayer extract
 ```
 
  </Tab>
- <Tab value='Babel compiler'>
+ <Tab value='Babel 编译器'>
 
  <Tabs>
  <Tab value='intlayer >= 9'>
@@ -978,7 +978,7 @@ Intlayer 提供 `generateSitemap` 和 `getMultilingualUrls` 等格式化函数�
 
 Intlayer 的网站地图生成器尊重您的语言环境设置，并包含爬虫程序的常见元数据。
 
-> 生成的网站地图支持 `xhtml:link` 命名空间（hreflang XML 扩展）。与仅发出平面 URL 的基本生成器不同，Intlayer 在每个页面的每个本地化变体之间建立双向链接（例如 `/about`、`/fr/about` 或 `/about?lang=fr`，具体取决于您的路由模式），这有助于搜索引擎关联本地化 URL。
+> 生成的网站地图支持 `xhtml:link` 命名空间（hreflang XML 扩展）。与仅发出平面 URL 的基本生成器不同，Intlayer 在每个页面的每个本地化变体之间建立双向链接（例如 `/about`、`/fr/about` 或 `/about?locale=fr`，具体取决于您的路由模式），这有助于搜索引擎关联本地化 URL。
 
 #### Robots.txt
 
@@ -1006,7 +1006,7 @@ const pathList = [
 
 // 生成网站地图
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -1022,7 +1022,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1052,6 +1052,19 @@ console.log("SEO files generated successfully.");
 ### 配置 TypeScript
 
 确保您的 TypeScript 配置包含自动生成的类型。
+
+<Columns>
+  <Column>
+
+![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+
+  </Column>
+  <Column>
+
+![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
+  </Column>
+</Columns>
 
 ```json5 fileName="tsconfig.json"
 {
@@ -1092,12 +1105,16 @@ console.log("SEO files generated successfully.");
 
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 ### 深入了解
 
 要进一步使用，您可以实现[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)或使用[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)将内容外部化。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## 常见问题
 
@@ -1126,7 +1143,7 @@ Vite 本身对 i18n 没有特定偏好，因此选择主要来自 Solid 生态�
 </Question>
 <Question title="i18n 会给我的 Solid bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)。
+远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。在 [Solid 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)的静态配置中，页面包平均大小使用 Intlayer 时约为 35.4 KB，使用 Tolgee 时约为 91.8 KB。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Elysia i18n - 完整指南翻译你的应用"
 description: "在 Elysia 中配置 Intlayer：通过插件按请求检测语言，翻译 API 响应，并在 Bun 上保持内容类型安全。"
@@ -28,19 +28,19 @@ author: aymericzip
 
 # 使用 Intlayer 翻译您的 Elysia 后端网站
 
-`elysia-intlayer` 是一个强大的国际化 (i18n) 插件，为 Elysia 应用程序设计，旨在通过根据客户端偏好提供本地化响应，使您的后端服务全球可访问。
+`elysia-intlayer` 是一款用于 Elysia 的国际化 (i18n) 插件。它根据客户端的偏好返回本地化的后端响应。
 
 > 在 GitHub 上[查看包实现](https://github.com/aymericzip/intlayer/tree/main/packages/elysia-intlayer)。
 
 ## 实际应用场景
 
-- **用用户语言显示后端错误**：当发生错误时，用用户的母语显示消息可以提高理解度并减少沮丧感。这对于可能在前端组件（如 toast 或模态框）中显示的动态错误消息特别有用。
-- **检索多语言内容**：对于从数据库中提取内容的应用程序，国际化可确保您能够以多种语言提供此内容。这对于需要以用户偏好的语言显示产品描述、文章和其他内容的电子商务网站或内容管理系统等平台至关重要。
-- **发送多语言电子邮件**：无论是交易电子邮件、营销活动还是通知，用收件人的语言发送电子邮件可以显著增加参与度和有效性。
-- **多语言推送通知**：对于移动应用程序，用用户偏好的语言发送推送通知可以增强交互和保留。这种个人化的接触可以使通知感觉更相关和可操作。
-- **其他通信**：来自后端的任何形式的通信（如短信消息、系统警报或用户界面更新）都受益于使用用户的语言，确保清晰性并增强整体用户体验。
+- **用用户语言显示后端错误**：用用户母语显示的错误信息更易理解、更少令人沮丧，尤其是在前端 toast 或模态框中显示的动态消息。
+- **检索多语言内容**：以多种语言提供数据库内容，例如电商网站或 CMS 的产品描述和文章。
+- **发送多语言电子邮件**：用收件人语言发送事务邮件、营销活动和通知，可提升参与度和效果。
+- **多语言推送通知**：在移动端，用用户偏好语言发送的推送通知更相关、更能促使行动，有助于互动和留存。
+- **其他通信**：短信、系统警报和界面更新使用用户的语言会更清晰。
 
-通过国际化后端，您的应用程序不仅尊重文化差异，而且更好地与全球市场需求相结合，这是在全球范围内扩展服务的关键步骤。
+后端国际化尊重文化差异，并帮助你的服务拓展到全球市场。
 
 ## 快速开始
 
@@ -86,7 +86,7 @@ bunx intlayer init --interactive
 
 > AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
 
-该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+该命令会跳过已经设置好的部分，因此可以放心重复运行。
 
 - [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
 
@@ -114,7 +114,7 @@ bun add intlayer elysia-intlayer
 
 ### 设置
 
-通过在项目根目录创建 `intlayer.config.ts` 来配置国际化设置：
+在项目根目录创建 `intlayer.config.ts`：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ export default config;
 
 ### 声明您的内容
 
-创建和管理您的内容声明以存储翻译：
+声明内容以存储翻译：
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -173,13 +173,11 @@ export default indexContent;
 
 > 你的内容声明可以定义在应用的任何位置：项目中所有 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 文件都会被读取。如需限制搜索范围，请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 
-> 有关更多详情，请参考 [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
-
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 ### Elysia 应用设置
 
-设置您的 Elysia 应用以使用 `elysia-intlayer`：
+使用 `.use(intlayer())` 注册插件。它会向每个路由上下文注入一个 `intlayer` 对象，提供协商出的语言环境和翻译辅助函数：
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -191,14 +189,14 @@ const app = new Elysia()
   // 路由
   .get("/", ({ intlayer }) => ({
     // 用于此请求的语言环境，通过 `Accept-Language` 协商或从存储中读取
-    locale: intlayer!.locale,
-    greeting: intlayer!.t({
+    locale: intlayer.locale,
+    greeting: intlayer.t({
       zh: "你好",
       en: "Hello",
       fr: "Bonjour",
       es: "Hola",
     }),
-    content: intlayer!.getIntlayer("index").exampleOfContent,
+    content: intlayer.getIntlayer("index").exampleOfContent,
   }))
   .listen(3000);
 
@@ -207,7 +205,7 @@ console.log(
 );
 ```
 
-> 该插件通过 **全局** `derive` 注册其上下文，Elysia 会将其类型标注为 `Partial<{ intlayer: IntlayerContext }>`。对于在 `.use(intlayer())` 之后注册的路由，该值在运行时始终存在，因此请使用非空断言（`intlayer!.locale`）或可选链，以满足 `strict` 模式下的 TypeScript。
+> 插件通过**全局** `derive` 注册其上下文，因此在 `.use(intlayer())` 之后注册的每个路由都会获得带类型的 `intlayer` 对象。
 
 路由上下文暴露以下内容：
 
@@ -221,7 +219,7 @@ console.log(
 | `getIntlayer`     | 按 key 获取字典的函数。                                              |
 | `getDictionary`   | 处理字典对象的函数。                                                 |
 
-相同的辅助函数也以独立导出的形式提供。它们通过 `AsyncLocalStorage` 解析当前请求，因此你无需解构上下文即可调用：
+同样的辅助函数也可独立导入。它们通过 `AsyncLocalStorage` 解析当前请求，因此无需上下文：
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -246,7 +244,7 @@ const app = new Elysia()
   .listen(3000);
 ```
 
-> 请求上下文会在响应被映射后释放，因此独立的 helper 永远不会针对已经结束的请求进行解析。当在插件处理的请求之外调用时，它们会回退到配置的默认 locale。
+> 请求上下文覆盖整个请求，包括钩子和流式响应体，并且绝不会泄漏到请求之外。在插件处理的请求之外调用时，独立辅助函数会回退到配置的默认语言环境。
 
 ### 运行你的应用
 
@@ -280,7 +278,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 # {"locale":"es","greeting":"Hola","content":"Ejemplo de contenido devuelto en español"}
 ```
 
-> 在 `bun run src/index.ts` 之前并非严格需要执行 `intlayer build`：插件在 Elysia 应用启动时也会准备字典。提前运行可以让生成的类型与你的编辑器保持同步，并避免首次请求时的构建开销。
+> 在 `bun run src/index.ts` 之前可以省略 `intlayer build`：插件也会在 Elysia 应用启动时准备字典。提前运行可让编辑器中的类型保持同步，并避免首个请求承担构建开销。
 
 ### 兼容性
 
@@ -290,7 +288,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/exports.md)
 
-它也能与各种环境中的任何国际化解决方案无缝协作，包括浏览器和 API 请求。
+它也能与任何国际化解决方案协作，适用于浏览器和 API 请求。
 
 默认情况下，插件按以下顺序解析语言环境：
 
@@ -316,15 +314,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> 有关配置和高级主题的更多信息，请访问我们的[文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
-
 - [Intlayer 配置（intlayer.config.ts）](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 ### 配置 TypeScript
 
-`elysia-intlayer` 利用 TypeScript 的强大功能来增强国际化流程。TypeScript 的静态类型确保每个翻译键都被考虑到，降低了缺失翻译的风险，并提高了可维护性。
+TypeScript 的静态类型确保每个翻译键都被考虑到，从而减少缺失的翻译并简化维护。
 
-确保自动生成的类型（默认位于 ./types/intlayer.d.ts）包含在你的 tsconfig.json 文件中。
+确保自动生成的类型（默认位于 `.intlayer/types/`）包含在你的 `tsconfig.json` 中：
 
 ```json5 fileName="tsconfig.json"
 {
@@ -336,9 +332,11 @@ export default config;
 }
 ```
 
+![home.content.ts 中的 TypeScript 错误：缺少 en 翻译](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### VS Code 扩展
 
-为了改进您使用 Intlayer 的开发体验，您可以安装官方的 **Intlayer VS Code 扩展**。
+安装官方的 **Intlayer VS Code 扩展**：
 
 - [从 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -349,15 +347,11 @@ export default config;
 - **内联预览**翻译内容。
 - **快速操作**轻松创建和更新翻译。
 
-有关如何使用该扩展的更多详细信息，请参考 [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
-
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
 ### Git 配置
 
-建议忽略 Intlayer 生成的文件。这样可以避免将它们提交到 Git 仓库。
-
-为此，你可以在 `.gitignore` 文件中添加以下说明：
+不要将 Intlayer 生成的文件提交到 Git。将以下内容添加到 `.gitignore` 文件：
 
 ```plaintext fileName=".gitignore"
 # 忽略 Intlayer 生成的文件
@@ -373,8 +367,6 @@ export default config;
 Elysia 本身没有内置的 i18n 层，因此选择通常是：手动将诸如 `i18next` 之类的通用库接入Hook中，或者通过 `elysia-intlayer` 使用 `Intlayer`。`elysia-intlayer` 会自动为您注册插件，按请求解析语言环境，并与前端共享相同的类型化内容。
 
 后端国际化的核心原因在于，用户阅读的大量文本并不经过前端：API 错误消息、事务性邮件、推送通知、短信以及导出的 PDF 文件。这些内容都需要根据接收者的语言进行解析，且应针对每个请求独立解析，而非按会话存储。
-
-请参阅 [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)。
 
 - [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)
 
@@ -427,7 +419,7 @@ Elysia 本身没有内置的 i18n 层，因此选择通常是：手动将诸如 
 </Question>
 <Question title="Intlayer 如何知道用哪种语言响应？">
 
-默认情况下，`elysia-intlayer` 读取传入请求的 `Accept-Language` 请求头，并选择最匹配的已声明语言环境，若无匹配则回退到默认语言环境。您可以通过 `routing.storage` 自定义来源，例如自定义标头或由前端设置的 Cookie，从而使 API 按照用户实际选择的语言响应，而非浏览器默认宣称的语言。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+`elysia-intlayer` 首先读取 `INTLAYER_LOCALE` Cookie 或 `x-intlayer-locale` 请求头，然后将 `Accept-Language` 与您声明的语言环境进行协商，若无匹配则回退到默认语言环境。您可以通过 `routing.storage` 重命名该 Cookie 和请求头，使 API 按照用户选择的语言响应，而非浏览器宣称的语言。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
@@ -454,7 +446,7 @@ Elysia 原生首要面向 Bun，并且 Intlayer 是通过构建时编译好的�
 </Question>
 <Question title="该插件是否保留 Elysia 的端到端类型推导？">
 
-是的。该插件像任何其他 Elysia 插件一样使用 `.use()` 进行注册，因此链式推导的类型完全得以保留流转，并且您的字典键由生成的 `types/intlayer.d.ts` 单独提供强类型保障。
+是的。该插件像任何其他 Elysia 插件一样使用 `.use()` 进行注册，因此链式推导的类型完全得以保留流转，并且您的字典键由生成的 `.intlayer/types/intlayer.d.ts` 单独提供强类型保障。
 
 </Question>
 <Question title="如何使用 AI 自动翻译后端内容？">
@@ -478,7 +470,7 @@ Elysia 原生首要面向 Bun，并且 Intlayer 是通过构建时编译好的�
 </Question>
 <Question title="我在服务端能获得 TypeScript 自动补全吗？">
 
-是的。Intlayer 会在 `./types/intlayer.d.ts` 中为您的字典生成类型定义，因此访问不存在的键会在编译期直接报错，而不会在运行时返回空字符串。在 CI 中运行 `npx intlayer test` 可在声明的语言环境缺失内容时使构建失败。
+是的。Intlayer 会在 `.intlayer/types/intlayer.d.ts` 中为您的字典生成类型定义，因此访问不存在的键会在编译期直接报错，而不会在运行时返回空字符串。在 CI 中运行 `npx intlayer test` 可在声明的语言环境缺失内容时使构建失败。
 
 </Question>
 <Question title="前端和后端可以共享相同的内容吗？">

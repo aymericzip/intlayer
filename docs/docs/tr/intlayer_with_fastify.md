@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Fastify i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Fastify'da Intlayer kurulumu: eklentiyle her istekte locale algılama, API yanıtlarını ve hata mesajlarını çevirme, uçtan uca tip güvenliği."
@@ -31,19 +31,19 @@ author: aymericzip
 
 # Intlayer Kullanarak Fastify Backend Web Sitenizi Çevirin
 
-`fastify-intlayer`, Fastify uygulamaları için güçlü bir uluslararasılaştırma (i18n) eklentisidir ve istemcinin tercihlerine göre yerelleştirilmiş yanıtlar sağlayarak backend hizmetlerinizi küresel olarak erişilebilir kılmak için tasarlanmıştır.
+`fastify-intlayer`, Fastify için bir uluslararasılaştırma (i18n) plugin'idir. Backend yanıtlarınızı istemcinin tercihlerine göre yerelleştirir.
 
 > GitHub'daki [paket uygulamasını inceleyin](https://github.com/aymericzip/intlayer/tree/main/packages/fastify-intlayer).
 
 ## Pratik Kullanım Durumları
 
-- **Backend Hatalarını Kullanıcının Dilinde Görüntüleme**: Bir hata oluştuğunda, mesajların kullanıcının ana dilinde görüntülenmesi anlayışı artırır ve hayal kırıklığını azaltır. Bu, özellikle toast'lar veya modal'lar gibi front-end bileşenlerinde gösterilebilecek dinamik hata mesajları için yararlıdır.
-- **Çok Dilli İçeriği Alma**: Bir veritabanından içerik çeken uygulamalar için uluslararasılaştırma, bu içeriği birden fazla dilde sunabilmenizi sağlar. Bu, ürün açıklamalarını, makaleleri ve diğer içerikleri kullanıcının tercih ettiği dilde görüntülemesi gereken e-ticaret siteleri veya içerik yönetim sistemleri gibi platformlar için çok önemlidir.
-- **Çok Dilli E-postalar Gönderme**: İster işlemsel e-postalar, ister pazarlama kampanyaları veya bildirimler olsun, e-postaları alıcının dilinde göndermek etkileşimi ve etkinliği önemli ölçüde artırabilir.
-- **Çok Dilli Push Bildirimleri**: Mobil uygulamalar için, bir kullanıcının tercih ettiği dilde push bildirimleri göndermek etkileşimi ve elde tutmayı artırabilir. Bu kişisel dokunuş, bildirimlerin daha alakalı ve uygulanabilir hissettirmesini sağlayabilir.
-- **Diğer İletişimler**: SMS mesajları, sistem uyarıları veya kullanıcı arayüzü güncellemeleri gibi backend'den gelen her türlü iletişim, kullanıcının dilinde olmaktan yararlanır, netlik sağlar ve genel kullanıcı deneyimini iyileştirir.
+- **Backend Hatalarını Kullanıcının Dilinde Görüntüleme**: Kullanıcının ana dilindeki hata mesajları daha kolay anlaşılır ve daha az sinir bozucudur; özellikle front-end toast veya modal'larında gösterilen dinamik mesajlar.
+- **Çok Dilli İçeriği Alma**: Bir e-ticaret sitesinin veya CMS'in ürün açıklamaları ve makaleleri gibi veritabanı içeriklerini birden fazla dilde sunun.
+- **Çok Dilli E-postalar Gönderme**: Alıcının dilinde gönderilen işlemsel e-postalar, pazarlama kampanyaları ve bildirimler etkileşimi ve etkinliği artırır.
+- **Çok Dilli Push Bildirimleri**: Mobilde, kullanıcının tercih ettiği dildeki push bildirimleri daha alakalı ve harekete geçirici olur; bu da etkileşime ve elde tutmaya yardımcı olur.
+- **Diğer İletişimler**: SMS'ler, sistem uyarıları ve arayüz güncellemeleri kullanıcının dilinde daha anlaşılırdır.
 
-Backend'i uluslararasılaştırarak, uygulamanız yalnızca kültürel farklılıklara saygı duymakla kalmaz, aynı zamanda küresel pazar ihtiyaçlarıyla daha iyi uyum sağlar ve bu da hizmetlerinizi dünya çapında ölçeklendirmede kilit bir adım haline getirir.
+Backend'i uluslararasılaştırmak kültürel farklılıklara saygı gösterir ve hizmetlerinizin küresel pazarlara ölçeklenmesine yardımcı olur.
 
 ## Başlarken
 
@@ -89,7 +89,7 @@ Komut Fastify ve paket yöneticinizi algılar, ardından:
 
 > AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
 
-Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz.
 
 - [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
 
@@ -117,7 +117,7 @@ bun add intlayer fastify-intlayer
 
 ### Kurulum
 
-Proje kök dizininizde bir `intlayer.config.ts` oluşturarak uluslararasılaştırma ayarlarını yapılandırın:
+Proje kök dizininde bir `intlayer.config.ts` oluşturun:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -139,7 +139,7 @@ export default config;
 
 ### İçeriğinizi Tanımlayın
 
-Çevirileri saklamak için içerik bildirimlerinizi oluşturun ve yönetin:
+Çevirileri saklamak için içeriğinizi bildirin:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -177,8 +177,6 @@ export default indexContent;
 ```
 
 > İçerik bildirimleriniz uygulamanızın herhangi bir yerinde tanımlanabilir: projedeki tüm `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` dosyaları okunur. Nerede aranacaklarını sınırlamak için [içerik kurallarını](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) kullanın.
-
-> Daha fazla ayrıntı için [içerik bildirim belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)ne bakın.
 
 - [içerik bildirim belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
@@ -241,7 +239,7 @@ Plugin, sunucu başlarken sözlükleri derler; henüz hiç sözlük yoksa ilk is
 - Next.js uygulamaları için [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/next-intlayer/exports.md)
 - Vite uygulamaları için [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/exports.md)
 
-Ayrıca tarayıcılar ve API istekleri dahil olmak üzere çeşitli ortamlardaki her türlü uluslararasılaştırma çözümüyle sorunsuz bir şekilde çalışır. Middleware'i üstbilgiler veya tanımlama bilgileri aracılığıyla yerel ayarı algılayacak şekilde özelleştirebilirsiniz:
+Tarayıcılarda ve API isteklerinde herhangi bir uluslararasılaştırma çözümüyle de çalışır. Eklentinin yerel ayarı algıladığı başlıkları veya çerezleri özelleştirebilirsiniz:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -259,17 +257,15 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Varsayılan olarak `fastify-intlayer`, istemcinin tercih ettiği dili belirlemek için `Accept-Language` üstbilgisini yorumlayacaktır.
-
-> Yapılandırma ve gelişmiş konular hakkında daha fazla bilgi için [belgelerimiz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)i ziyaret edin.
+Varsayılan olarak `fastify-intlayer`, önce `INTLAYER_LOCALE` çerezini, sonra `x-intlayer-locale` başlığını okur, ardından `Accept-Language` başlığına göre seçim yapar.
 
 - [Intlayer yapılandırması (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 ### TypeScript'i Yapılandırma
 
-`fastify-intlayer`, uluslararasılaştırma sürecini iyileştirmek için TypeScript'in güçlü yeteneklerinden yararlanır. TypeScript'in statik tiplemesi, her çeviri anahtarının hesaba katılmasını sağlar, eksik çeviri riskini azaltır ve bakımı iyileştirir.
+TypeScript'in statik tiplemesi her çeviri anahtarının hesaba katılmasını sağlar; bu da eksik çevirileri azaltır ve bakımı kolaylaştırır.
 
-Otomatik olarak oluşturulan türlerin (varsayılan olarak ./types/intlayer.d.ts konumunda) tsconfig.json dosyanıza dahil edildiğinden emin olun.
+Otomatik oluşturulan tiplerin (varsayılan olarak `.intlayer/types/` içinde) `tsconfig.json` dosyanıza dahil edildiğinden emin olun:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -281,9 +277,11 @@ Otomatik olarak oluşturulan türlerin (varsayılan olarak ./types/intlayer.d.ts
 }
 ```
 
+![home.content.ts içinde TypeScript hatası: en çevirisi eksik](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### VS Code Eklentisi
 
-Intlayer ile geliştirme deneyiminizi geliştirmek için resmi **Intlayer VS Code Extension**'ı yükleyebilirsiniz.
+Resmi **Intlayer VS Code Extension**'ı yükleyin:
 
 - [VS Code Marketplace'ten yükleyin](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -294,15 +292,11 @@ Bu eklenti şunları sağlar:
 - Çevrilmiş içeriğin **satır içi önizlemeleri**.
 - Çevirileri kolayca oluşturmak ve güncellemek için **hızlı eylemler**.
 
-Eklentinin kullanımı hakkında daha fazla ayrıntı için [Intlayer VS Code Extension belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)ne bakın.
-
 - [Intlayer VS Code Extension belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
 
 ### Git Yapılandırması
 
-Intlayer tarafından oluşturulan dosyaların yoksayılması önerilir. Bu, onları Git deponuza göndermenizi önlemenizi sağlar.
-
-Bunu yapmak için `.gitignore` dosyanıza aşağıdaki talimatları ekleyebilirsiniz:
+Intlayer'ın oluşturduğu dosyaları Git'e commit etmeyin. `.gitignore` dosyanıza şunu ekleyin:
 
 ```plaintext fileName=".gitignore"
 # Intlayer tarafından oluşturulan dosyaları yoksay
@@ -320,8 +314,6 @@ Bunu yapmak için `.gitignore` dosyanıza aşağıdaki talimatları ekleyebilirs
 - **`Intlayer`**: Fastify yaşam döngüsü ile optimize edilmiş `fastify-intlayer` eklentisi, tam TypeScript tipleri, AI çeviri ve ön yüzle tek sözlük paylaşımı.
 
 Arka ucu uluslararasılaştırmanın temel nedeni, bir kullanıcının okuduğu metinlerin büyük bir kısmının hiçbir zaman ön yüzden geçmemesidir: API hata mesajları, işlemsel e-postalar, anlık bildirimler, SMS ve PDF dışa aktarımları. Bunlar, oturum başına değil istek başına çözümlenen alıcının diline ihtiyaç duyar.
-
-Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
 
 - [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md)
 
@@ -374,7 +366,7 @@ Beş araç, hepsi isteğe bağlı:
 </Question>
 <Question title="Intlayer hangi dilde yanıt vereceğini nasıl bilir?">
 
-Varsayılan olarak `fastify-intlayer`, gelen isteğin `Accept-Language` başlığını okur ve bildirilen en yakın yerel ayarı seçer, gerekirse varsayılan yerel ayarınıza geri döner. Kaynağı `routing.storage` ile değiştirebilirsiniz; örneğin özel bir başlık veya ön ucunuzun ayarladığı bir çerez kullanarak API'nin, tarayıcının bildirdiği dil yerine kullanıcının gerçekten seçtiği dilde yanıt vermesini sağlayabilirsiniz. Bkz. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
+`fastify-intlayer` önce `INTLAYER_LOCALE` çerezini veya `x-intlayer-locale` başlığını okur, ardından `Accept-Language` başlığını bildirdiğiniz yerel ayarlarla eşleştirir, gerekirse varsayılan yerel ayarınıza geri döner. Çerez ve başlık adlarını `routing.storage` ile değiştirebilirsiniz; böylece API, tarayıcının bildirdiği dil yerine kullanıcının seçtiği dilde yanıt verir. [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md).
 
 - [yapılandırma referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
@@ -396,7 +388,7 @@ Mesajı, hatanın oluşturulduğu noktada `t()` ile sarın. Etkin istek yerel ay
 </Question>
 <Question title="Fastify eklenti yaşam döngüsü ve kapsülleme (encapsulation) ile çalışır mı?">
 
-Evet. `fastify-intlayer` standart bir Fastify eklentisi olarak kaydedilir, bu nedenle olağan kapsülleme kurallarına uyar. Onu kök düzeyde veya ihtiyaç duyan kapsamın içinde, içerik okuyan rotalardan önce kaydedin.
+Evet. `fastify-intlayer`, `fastify-plugin` ile sarmalanmıştır, bu nedenle kapsüllemeyi atlar: kaydettiğiniz kapsama ve onun alt kapsamlarına uygulanır. Kök dizinde veya ihtiyaç duyan kapsam içinde, içeriği okuyan rotalardan önce kaydedin.
 
 </Question>
 <Question title="Arka uç içeriğini AI ile otomatik olarak nasıl çevirebilirim?">
@@ -420,7 +412,7 @@ Evet: [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs
 </Question>
 <Question title="Sunucu tarafında TypeScript otomatik tamamlama alır mıyım?">
 
-Evet. Intlayer sözlüklerinizin tiplerini `./types/intlayer.d.ts` içine üretir; bu nedenle var olmayan bir anahtar çalışma zamanında boş bir dize değil, bir derleme hatası olur. Bildirilen bir yerel ayarda içerik eksik olduğunda derlemeyi başarısız kılmak için CI'da `npx intlayer test` çalıştırın.
+Evet. Intlayer sözlüklerinizin tiplerini `.intlayer/types/intlayer.d.ts` içine üretir; bu nedenle var olmayan bir anahtar çalışma zamanında boş bir dize değil, bir derleme hatası olur. Bildirilen bir yerel ayarda içerik eksik olduğunda derlemeyi başarısız kılmak için CI'da `npx intlayer test` çalıştırın.
 
 </Question>
 <Question title="Ön uç ve arka uç aynı içeriği paylaşabilir mi?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "AdonisJS i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di AdonisJS: deteksi locale per request dengan middleware, terjemahkan respons API dan view, serta jaga konten tetap bertipe."
@@ -31,21 +31,21 @@ author: aymericzip
 
 # Terjemahkan backend AdonisJS Anda menggunakan Intlayer
 
-`adonis-intlayer` adalah paket internasionalisasi (i18n) yang kuat untuk aplikasi AdonisJS, yang dirancang untuk membuat layanan backend Anda dapat diakses secara global dengan memberikan respons yang dilokalkan berdasarkan preferensi klien.
+`adonis-intlayer` adalah middleware internasionalisasi (i18n) untuk AdonisJS. Middleware ini melokalkan respons backend sesuai preferensi klien.
 
 ## Kasus Penggunaan Praktis
 
-- **Menampilkan Kesalahan Backend dalam Bahasa Pengguna**: Saat terjadi kesalahan, menampilkan pesan dalam bahasa asli pengguna akan meningkatkan pemahaman dan mengurangi rasa frustrasi. Ini sangat berguna untuk pesan kesalahan dinamis yang mungkin ditampilkan dalam komponen front-end seperti toast atau modal.
+- **Menampilkan Kesalahan Backend dalam Bahasa Pengguna**: Pesan error dalam bahasa ibu pengguna lebih mudah dipahami dan tidak terlalu membuat frustrasi, terutama pesan dinamis yang tampil di toast atau modal front-end.
 
-- **Mengambil Konten Multibahasa**: Untuk aplikasi yang menarik konten dari database, internasionalisasi memastikan bahwa Anda dapat menyajikan konten ini dalam berbagai bahasa. Ini sangat penting untuk platform seperti situs e-commerce atau sistem manajemen konten yang perlu menampilkan deskripsi produk, artikel, dan konten lainnya dalam bahasa yang disukai oleh pengguna.
+- **Mengambil Konten Multibahasa**: Sajikan konten database dalam beberapa bahasa, seperti deskripsi produk dan artikel pada situs e-commerce atau CMS.
 
-- **Mengirim Email Multibahasa**: Baik itu email transaksional, kampanye pemasaran, atau pemberitahuan, mengirim email dalam bahasa penerima dapat secara signifikan meningkatkan keterlibatan dan efektivitas.
+- **Mengirim Email Multibahasa**: Email transaksional, kampanye pemasaran, dan notifikasi dalam bahasa penerima meningkatkan engagement dan efektivitas.
 
-- **Pemberitahuan Push Multibahasa**: Untuk aplikasi seluler, mengirim pemberitahuan push dalam bahasa pilihan pengguna dapat meningkatkan interaksi dan retensi. Sentuhan pribadi ini dapat membuat pemberitahuan terasa lebih relevan dan dapat ditindaklanjuti.
+- **Pemberitahuan Push Multibahasa**: Di mobile, notifikasi push dalam bahasa pilihan pengguna terasa lebih relevan dan mendorong tindakan, sehingga membantu interaksi dan retensi.
 
-- **Komunikasi Lainnya**: Segala bentuk komunikasi dari backend, seperti pesan SMS, peringatan sistem, atau pembaruan antarmuka pengguna, mendapat manfaat dari penggunaan bahasa pengguna, memastikan kejelasan dan meningkatkan pengalaman pengguna secara keseluruhan.
+- **Komunikasi Lainnya**: SMS, peringatan sistem, dan pembaruan antarmuka lebih jelas dalam bahasa pengguna.
 
-Dengan menginternasionalkan backend, aplikasi Anda tidak hanya menghormati perbedaan budaya tetapi juga selaras dengan kebutuhan pasar global, menjadikannya langkah kunci dalam menskalakan layanan Anda ke seluruh dunia.
+Internasionalisasi backend menghargai perbedaan budaya dan membantu layanan Anda berkembang ke pasar global.
 
 ## Memulai
 
@@ -90,7 +90,7 @@ Dengan `--interactive`, perintah ini juga menanyakan bagaimana Anda mendeklarasi
 
 > Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
 
-Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang.
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
@@ -118,7 +118,7 @@ bun add intlayer adonis-intlayer
 
 ### Penyiapan
 
-Konfigurasikan pengaturan internasionalisasi dengan membuat `intlayer.config.ts` di root proyek Anda:
+Buat `intlayer.config.ts` di root proyek Anda:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,7 +154,7 @@ export default config;
 
 ### Deklarasikan Konten Anda
 
-Buat dan kelola deklarasi konten Anda untuk menyimpan terjemahan:
+Deklarasikan konten Anda untuk menyimpan terjemahan:
 
 ```typescript fileName="app/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -195,8 +195,6 @@ export default indexContent;
 
 > Deklarasi konten Anda dapat didefinisikan di mana saja dalam aplikasi: semua file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` proyek dibaca. Untuk membatasi di mana file tersebut dicari, gunakan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 
-> Untuk detail lebih lanjut, lihat [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md).
-
 - [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
 ### Penyiapan Aplikasi AdonisJS
@@ -205,9 +203,11 @@ Siapkan aplikasi AdonisJS Anda untuk menggunakan `adonis-intlayer`.
 
 #### Daftarkan middleware
 
-Pertama, Anda perlu mendaftarkan middleware `intlayer` di aplikasi Anda.
+Daftarkan middleware `intlayer`:
 
 ```typescript fileName="start/kernel.ts"
+import router from "@adonisjs/core/services/router";
+
 router.use([() => import("adonis-intlayer/middleware")]);
 ```
 
@@ -216,7 +216,7 @@ router.use([() => import("adonis-intlayer/middleware")]);
 ```typescript fileName="start/routes.ts"
 import router from "@adonisjs/core/services/router";
 import { t, getIntlayer, getDictionary } from "adonis-intlayer";
-import indexContent from "../app/index.content";
+import indexContent from "../app/index.content.js";
 
 router.get("/t_example", async () => {
   return t({
@@ -239,7 +239,7 @@ router.get("/getDictionary_example", async () => {
 
 #### Fungsi
 
-`adonis-intlayer` mengekspor beberapa fungsi untuk menangani internasionalisasi dalam aplikasi Anda:
+`adonis-intlayer` mengekspor fungsi berikut:
 
 - `t(content, locale?)`: Fungsi terjemahan dasar.
 - `getIntlayer(key, locale?)`: Ambil konten berdasarkan kunci dari kamus Anda.
@@ -279,7 +279,7 @@ Middleware membangun kamus saat server dimulai, dan permintaan pertama akan menu
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/exports.md)
 
-Ini juga bekerja dengan mulus dengan solusi internasionalisasi apa pun di berbagai lingkungan, termasuk browser dan permintaan API. Anda dapat menyesuaikan middleware untuk mendeteksi locale melalui header atau cookie:
+Plugin ini juga bekerja dengan solusi internasionalisasi apa pun, di browser dan permintaan API. Anda dapat menyesuaikan header atau cookie yang dipakai middleware untuk mendeteksi locale:
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -297,30 +297,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Secara default, `adonis-intlayer` akan menginterpretasikan header `Accept-Language` untuk menentukan bahasa pilihan klien.
-
-> Untuk informasi lebih lanjut tentang konfigurasi dan topik lanjutan, kunjungi [dokumentasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) kami.
+Secara default, `adonis-intlayer` membaca cookie `INTLAYER_LOCALE`, lalu header `x-intlayer-locale`, kemudian menegosiasikan header `Accept-Language`.
 
 - [Konfigurasi Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 ### Konfigurasi TypeScript
 
-`adonis-intlayer` memanfaatkan kemampuan TypeScript yang kuat untuk meningkatkan proses internasionalisasi. Pengetikan statis TypeScript memastikan bahwa setiap kunci terjemahan diperhitungkan, mengurangi risiko terjemahan yang hilang dan meningkatkan pemeliharaan.
+Static typing TypeScript memastikan setiap kunci terjemahan diperhitungkan, sehingga mengurangi terjemahan yang hilang dan mempermudah pemeliharaan.
 
 <Columns>
   <Column>
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![Pelengkapan otomatis konten kamus di editor](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Kesalahan terjemahan](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![Error TypeScript di home.content.ts: terjemahan en hilang](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-Pastikan tipe yang dibuat secara otomatis (secara default di ./types/intlayer.d.ts) disertakan dalam file tsconfig.json Anda.
+Pastikan tipe yang dibuat otomatis (secara default di `.intlayer/types/`) disertakan dalam `tsconfig.json` Anda:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -334,7 +332,7 @@ Pastikan tipe yang dibuat secara otomatis (secara default di ./types/intlayer.d.
 
 ### Ekstensi VS Code
 
-Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Ekstensi VS Code Intlayer** resmi.
+Instal **Intlayer VS Code Extension** resmi:
 
 - [Instal dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -345,15 +343,11 @@ Ekstensi ini menyediakan:
 - **Pratinjau sebaris** dari konten yang diterjemahkan.
 - **Tindakan cepat** untuk membuat dan memperbarui terjemahan dengan mudah.
 
-Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, lihat [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
-
 - [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
 ### Konfigurasi Git
 
-Disarankan untuk mengabaikan file yang dihasilkan oleh Intlayer. Ini memungkinkan Anda untuk menghindari memasukkannya ke dalam repositori Git Anda.
-
-Untuk melakukannya, Anda dapat menambahkan instruksi berikut ke file `.gitignore` Anda:
+Jangan commit file yang dihasilkan Intlayer ke Git. Tambahkan ini ke file `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Abaikan file yang dihasilkan oleh Intlayer
@@ -370,8 +364,6 @@ Untuk melakukannya, Anda dapat menambahkan instruksi berikut ke file `.gitignore
 - **`Intlayer`**: integrasi baik untuk backend maupun frontend modern, typing TypeScript lengkap, terjemahan AI, dan Intlayer Studio.
 
 Alasan utama untuk menginternasionalkan backend adalah karena sebagian besar teks yang dibaca pengguna tidak pernah melewati frontend: pesan kesalahan API, email transaksional, push notification, SMS, dan ekspor PDF. Hal-hal tersebut memerlukan bahasa penerima, yang diselesaikan per permintaan dan bukan per sesi.
-
-Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
 
@@ -424,7 +416,7 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Bagaimana Intlayer mengetahui bahasa apa yang harus digunakan untuk menjawab?">
 
-Secara default `adonis-intlayer` membaca header `Accept-Language` dari request yang masuk dan memilih locale terdeklarasi yang paling dekat, dengan fallback ke locale default Anda. Anda dapat mengubah sumbernya dengan `routing.storage`, misalnya header kustom atau cookie yang diatur oleh frontend Anda, sehingga API menjawab dalam bahasa yang benar-benar dipilih pengguna, bukan bahasa yang diiklankan browser mereka. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+`adonis-intlayer` lebih dulu membaca cookie `INTLAYER_LOCALE` atau header `x-intlayer-locale`, lalu menegosiasikan `Accept-Language` dengan locale yang Anda deklarasikan, dengan fallback ke locale default Anda. Ganti nama cookie dan header dengan `routing.storage`, sehingga API menjawab dalam bahasa yang dipilih pengguna, bukan bahasa yang diiklankan oleh browsernya. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
@@ -475,7 +467,7 @@ Ya: [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="Apakah saya mendapatkan autocompletion TypeScript di server?">
 
-Ya. Intlayer menghasilkan tipe kamus Anda ke dalam `./types/intlayer.d.ts`, sehingga key yang tidak ada menjadi error kompilasi, bukan string kosong saat runtime. Jalankan `npx intlayer test` di CI agar build gagal ketika locale yang dideklarasikan kekurangan konten.
+Ya. Intlayer menghasilkan tipe kamus Anda ke dalam `.intlayer/types/intlayer.d.ts`, sehingga key yang tidak ada menjadi error kompilasi, bukan string kosong saat runtime. Jalankan `npx intlayer test` di CI agar build gagal ketika locale yang dideklarasikan kekurangan konten.
 
 </Question>
 <Question title="Bisakah frontend dan backend berbagi konten yang sama?">

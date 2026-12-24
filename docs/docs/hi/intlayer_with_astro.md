@@ -831,13 +831,13 @@ Intlayer के साथ अपने विकास अनुभव को �
 
 <Question title="Astro साइट के अंतर्राष्ट्रीयकरण के लिए कौन से विभिन्न समाधान उपलब्ध हैं?">
 
-Astro URL उपसर्गों के लिए `i18n` रूटिंग प्रदान करता है, लेकिन सामग्री प्रबंधन आप पर छोड़ देता है:
+Astro में routing स्तर का `i18n` विकल्प आता है जो locale prefixes और redirects संभालता है, लेकिन वह content का प्रबंधन नहीं करता, इसलिए आपको फिर भी एक message layer चाहिए:
 
 - **Astro का अंतर्निहित `i18n`** प्लस मैन्युअल JSON/TS फ़ाइलें: कोई प्रकार सुरक्षा, बहुवचन नियम या लापता अनुवाद उपकरण नहीं।
 - **`i18next`** या अलग-अलग आइलैंड लाइब्रेरी (`vue-i18n`, `svelte-i18n`): प्रत्येक आइलैंड प्रकार के लिए अपने स्वयं के कैटलॉग के साथ एक पूर्ण लाइब्रेरी।
 - **`Intlayer`**: Astro पृष्ठों और प्रत्येक आइलैंड फ्रेमवर्क दोनों के लिए एक साझा सामग्री परत, बिल्ड समय पर संकलित, पूर्ण प्रकारों, AI अनुवाद, विज़ुअल एडिटर और Intlayer Studio के साथ।
 
-प्रमुख लाभ यह है कि वही शब्दकोश `.astro` पृष्ठों और React, Vue, Svelte, Solid, Preact या Lit आइलैंड को सेवा प्रदान करता है। [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
+Astro में खास फ़ायदा यह है कि वही शब्दकोश एक `.astro` पेज और React, Vue, Svelte, Solid, Preact या Lit आइलैंड दोनों के काम आता है, हर आइलैंड runtime के लिए अलग i18n लाइब्रेरी की ज़रूरत नहीं पड़ती। देखें [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)।
 
 - [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)
 
@@ -872,7 +872,7 @@ Namespace आधारित setup से बहुत कम, क्यों�
 
 नहीं। `npx intlayer extract` आपके components से user को दिखने वाली strings निकालकर हर एक के पास एक `.content` फ़ाइल में लिखता है, और आप बस diff की समीक्षा करते हैं। इस guide का चरण 11 देखें। आप strings को एक-एक करके catalog में कॉपी नहीं करते।
 
-पूर्ण स्वचालन के लिए, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) बिल्ड समय पर यही काम करता है: प्रत्येक परिवर्तन पर कोड स्कैन करता है, शब्दकोश उत्पन्न करता है और HMR के साथ सिंक करता है।
+पूर्ण स्वचालन के लिए, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) बिल्ड समय पर यही काम करता है: हर बदलाव पर आपके JSX, TSX, Vue और Svelte सोर्स को स्कैन करता है, शब्दकोश बनाता है और उन्हें hot module replacement के ज़रिए सिंक में रखता है, इसलिए हाथ से कोई भी कुंजी संभालनी नहीं पड़ती।
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 
@@ -885,11 +885,11 @@ Compiler की दो सीमाएँ हैं। यह static analysis �
 
 पाँच उपकरण, सभी वैकल्पिक:
 
-- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)**: `useIntlayer` कुंजी से उसे घोषित करने वाली सामग्री फ़ाइल पर जाएं, घटकों से सामग्री निकालें, और कमांड पैलेट या Intlayer टैब से build, fill, test, push और pull चलाएं।
-- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**: LSP का समर्थन करने वाले किसी भी संपादक में समान सुविधा, परिभाषा पर जाएं, अनुवादित मान का पूर्वावलोकन देखें, और कुंजी पूर्णता प्राप्त करें। `i18next`, `react-i18next`, `next-intl` और `use-intl` कॉल का भी समर्थन करता है।
-- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT के लिए Intlayer दस्तावेज़ और CLI प्रदान करता है।
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: केंद्रित कौशल जैसे `intlayer-config`, `intlayer-cli` और `intlayer-content`।
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` नियम हार्डकोडेड स्ट्रिंग्स को चिह्नित करता है।
+- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)**: `useIntlayer` कुंजी से उसे घोषित करने वाली सामग्री फ़ाइल पर जाएं, घटकों से सामग्री निकालें, और कमांड पैलेट या समर्पित Intlayer टैब से build, fill, test, push और pull चलाएं।
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**: LSP का समर्थन करने वाले किसी भी संपादक में वही सुविधा: परिभाषा पर जाना, सभी संदर्भ खोजना, hover पर अनुवादित मान का पूर्वावलोकन, कुंजियों और फ़ील्ड का autocompletion, और कहीं घोषित न की गई कुंजी पर चेतावनी। यह `i18next`, `react-i18next`, `next-intl` और `use-intl` कॉल को भी समझता है, जो माइग्रेशन के दौरान मदद करता है।
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT को Intlayer दस्तावेज़ और CLI उपलब्ध कराता है, ताकि सहायक अनुमान लगाने के बजाय मौजूदा दस्तावेज़ों से उत्तर दे, और `intlayer fill` जैसी कमांड खुद चला सके।
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: `intlayer-config`, `intlayer-cli` और `intlayer-content` जैसे केंद्रित कौशल, साथ ही हर framework के लिए एक, जो एजेंट को आपका routing सेटअप और content node types सिखाते हैं।
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` नियम हार्डकोडेड स्ट्रिंग्स को चिह्नित करता है, साथ में static dictionary keys और अप्रयुक्त content के लिए और नियम हैं।
 
 </Question>
 <Question title="क्या Intlayer Astro के आइलैंड (islands) के अंदर काम करता है?">
@@ -926,7 +926,7 @@ Compiler की दो सीमाएँ हैं। यह static analysis �
 </Question>
 <Question title="क्या Intlayer बहुवचन, लिंग और Markdown सामग्री का समर्थन करता है?">
 
-हाँ: [बहुवचन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md), [लिंग-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md), शर्तें, [सम्मिलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md), और लंबे पाठ के लिए [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/markdown.md)।
+हाँ: [बहुवचन (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md), [लिंग-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md), शर्तें, [सम्मिलन (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/insertion.md), और [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/markdown.md), जो Astro में लंबे पृष्ठों के लिए सुविधाजनक है। [प्रारूपक (formatters)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/formatters.md) संख्याओं, तिथियों और मुद्राओं को संभालते हैं।
 
 - [बहुवचन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md)
 - [लिंग-आधारित सामग्री](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/gender.md)

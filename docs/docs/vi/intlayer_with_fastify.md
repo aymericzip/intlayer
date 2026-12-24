@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Fastify i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Fastify: nhận diện locale theo từng request bằng plugin, dịch phản hồi API và thông báo lỗi, có kiểu từ đầu đến cuối."
@@ -31,19 +31,19 @@ author: aymericzip
 
 # Dịch trang web backend Fastify của bạn bằng Intlayer
 
-`fastify-intlayer` là một plugin quốc tế hóa (i18n) mạnh mẽ cho các ứng dụng Fastify, được thiết kế để làm cho dịch vụ backend của bạn có thể truy cập toàn cầu bằng cách cung cấp các phản hồi được địa phương hóa dựa trên sở thích của khách hàng.
+`fastify-intlayer` là plugin quốc tế hóa (i18n) cho Fastify. Plugin bản địa hóa phản hồi backend theo tùy chọn của client.
 
 > Xem [triển khai gói trên GitHub](https://github.com/aymericzip/intlayer/tree/main/packages/fastify-intlayer).
 
 ## Các trường hợp sử dụng thực tế
 
-- **Hiển thị lỗi Backend bằng ngôn ngữ của người dùng**: Khi xảy ra lỗi, việc hiển thị thông báo bằng ngôn ngữ mẹ đẻ của người dùng sẽ cải thiện sự hiểu biết và giảm bớt sự khó chịu. Điều này đặc biệt hữu ích cho các thông báo lỗi động có thể được hiển thị trong các thành phần giao diện người dùng như toast hoặc modal.
-- **Truy xuất nội dung đa ngôn ngữ**: Đối với các ứng dụng lấy nội dung từ cơ sở dữ liệu, việc quốc tế hóa đảm bảo rằng bạn có thể phục vụ nội dung này bằng nhiều ngôn ngữ. Điều này rất quan trọng đối với các nền tảng như trang web thương mại điện tử hoặc hệ thống quản lý nội dung cần hiển thị mô tả sản phẩm, bài viết và nội dung khác bằng ngôn ngữ ưa thích của người dùng.
-- **Gửi Email đa ngôn ngữ**: Cho dù đó là email giao dịch, chiến dịch tiếp thị hay thông báo, việc gửi email bằng ngôn ngữ của người nhận có thể tăng đáng kể sự tương tác và hiệu quả.
-- **Thông báo đẩy đa ngôn ngữ**: Đối với ứng dụng di động, việc gửi thông báo đẩy bằng ngôn ngữ ưa thích của người dùng có thể tăng cường sự tương tác và giữ chân người dùng. Sự cá nhân hóa này có thể làm cho các thông báo cảm thấy phù hợp và có thể hành động hơn.
-- **Các giao tiếp khác**: Bất kỳ hình thức giao tiếp nào từ backend, chẳng hạn như tin nhắn SMS, cảnh báo hệ thống hoặc cập nhật giao diện người dùng, đều có lợi khi sử dụng ngôn ngữ của người dùng, đảm bảo sự rõ ràng và nâng cao trải nghiệm người dùng tổng thể.
+- **Hiển thị lỗi Backend bằng ngôn ngữ của người dùng**: Thông báo lỗi bằng tiếng mẹ đẻ của người dùng dễ hiểu hơn và bớt gây khó chịu, nhất là các thông báo động hiển thị trong toast hoặc modal ở front-end.
+- **Truy xuất nội dung đa ngôn ngữ**: Cung cấp nội dung cơ sở dữ liệu bằng nhiều ngôn ngữ, chẳng hạn mô tả sản phẩm và bài viết của trang thương mại điện tử hoặc CMS.
+- **Gửi Email đa ngôn ngữ**: Email giao dịch, chiến dịch marketing và thông báo bằng ngôn ngữ của người nhận giúp tăng mức độ tương tác và hiệu quả.
+- **Thông báo đẩy đa ngôn ngữ**: Trên di động, thông báo đẩy bằng ngôn ngữ người dùng ưa thích phù hợp hơn và dễ thúc đẩy hành động, giúp tăng tương tác và giữ chân người dùng.
+- **Các giao tiếp khác**: Tin nhắn SMS, cảnh báo hệ thống và cập nhật giao diện rõ ràng hơn bằng ngôn ngữ của người dùng.
 
-Bằng cách quốc tế hóa backend, ứng dụng của bạn không chỉ tôn trọng sự khác biệt văn hóa mà còn phù hợp hơn với nhu cầu thị trường toàn cầu, khiến nó trở thành một bước quan trọng trong việc mở rộng quy mô dịch vụ của bạn trên toàn thế giới.
+Quốc tế hóa backend tôn trọng khác biệt văn hóa và giúp dịch vụ của bạn mở rộng ra thị trường toàn cầu.
 
 ## Bắt đầu
 
@@ -89,7 +89,7 @@ Với `--interactive`, lệnh còn hỏi bạn khai báo nội dung ra sao, sau 
 
 > AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
 
-Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn.
 
 - [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
 
@@ -117,7 +117,7 @@ bun add intlayer fastify-intlayer
 
 ### Thiết lập
 
-Cấu hình các cài đặt quốc tế hóa bằng cách tạo tệp `intlayer.config.ts` trong thư mục gốc của dự án:
+Tạo `intlayer.config.ts` ở thư mục gốc của dự án:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -139,7 +139,7 @@ export default config;
 
 ### Khai báo Nội dung của Bạn
 
-Tạo và quản lý các khai báo nội dung để lưu trữ các bản dịch:
+Khai báo nội dung để lưu các bản dịch:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -177,8 +177,6 @@ export default indexContent;
 ```
 
 > Khai báo nội dung có thể được định nghĩa ở bất kỳ đâu trong ứng dụng: tất cả file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` của dự án đều được đọc. Để giới hạn nơi tìm kiếm, hãy dùng [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
-
-> Để biết thêm chi tiết, hãy tham khảo [tài liệu khai báo nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md).
 
 - [tài liệu khai báo nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
@@ -241,7 +239,7 @@ Plugin sẽ build các từ điển khi server khởi động, và những reque
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/next-intlayer/exports.md) cho ứng dụng Next.js
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/exports.md) cho ứng dụng Vite
 
-Nó cũng hoạt động trơn tru với bất kỳ giải pháp quốc tế hóa nào trong các môi trường khác nhau, bao gồm trình duyệt và yêu cầu API. Bạn có thể tùy chỉnh middleware để phát hiện locale thông qua header hoặc cookie:
+Plugin cũng hoạt động với mọi giải pháp quốc tế hóa, trên trình duyệt và request API. Bạn có thể tùy chỉnh header hoặc cookie mà plugin dùng để phát hiện locale:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -259,17 +257,15 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Theo mặc định, `fastify-intlayer` sẽ diễn giải tiêu đề `Accept-Language` để xác định ngôn ngữ ưa thích của ứng dụng khách.
-
-> Để biết thêm thông tin về cấu hình và các chủ đề nâng cao, hãy truy cập [tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) của chúng tôi.
+Mặc định, `fastify-intlayer` đọc cookie `INTLAYER_LOCALE`, sau đó đến header `x-intlayer-locale`, rồi thương lượng header `Accept-Language`.
 
 - [Cấu hình Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 ### Cấu hình TypeScript
 
-`fastify-intlayer` tận dụng khả năng mạnh mẽ của TypeScript để cải thiện quá trình quốc tế hóa. Việc nhập tĩnh của TypeScript đảm bảo rằng mọi khóa dịch đều được tính đến, giảm rủi ro thiếu bản dịch và cải thiện khả năng bảo trì.
+Kiểu tĩnh của TypeScript đảm bảo mọi khóa dịch đều được tính đến, giúp giảm bản dịch bị thiếu và dễ bảo trì.
 
-Đảm bảo các loại được tạo tự động (mặc định tại ./types/intlayer.d.ts) được bao gồm trong tệp tsconfig.json của bạn.
+Đảm bảo các kiểu được tạo tự động (mặc định trong `.intlayer/types/`) được đưa vào `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -281,9 +277,11 @@ Theo mặc định, `fastify-intlayer` sẽ diễn giải tiêu đề `Accept-La
 }
 ```
 
+![Lỗi TypeScript trong home.content.ts: thiếu bản dịch en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### Tiện ích mở rộng VS Code
 
-Để cải thiện trải nghiệm phát triển của bạn với Intlayer, bạn có thể cài đặt **Intlayer VS Code Extension** chính thức.
+Cài đặt **Intlayer VS Code Extension** chính thức:
 
 - [Cài đặt từ VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -294,15 +292,11 @@ Tiện ích mở rộng này cung cấp:
 - **Xem trước nội tuyến** nội dung đã dịch.
 - **Hành động nhanh** để dễ dàng tạo và cập nhật các bản dịch.
 
-Để biết thêm chi tiết về cách sử dụng tiện ích mở rộng, hãy tham khảo [tài liệu Tiện ích mở rộng Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md).
-
 - [tài liệu Tiện ích mở rộng Intlayer VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 
 ### Cấu hình Git
 
-Nên bỏ qua các tệp được tạo bởi Intlayer. Điều này cho phép bạn tránh việc commit chúng vào kho lưu trữ Git của mình.
-
-Để làm điều này, bạn có thể thêm các hướng dẫn sau vào tệp `.gitignore` của mình:
+Đừng commit các file do Intlayer tạo ra vào Git. Thêm nội dung sau vào file `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Bỏ qua các tệp được tạo bởi Intlayer
@@ -320,8 +314,6 @@ Nên bỏ qua các tệp được tạo bởi Intlayer. Điều này cho phép b
 - **`Intlayer`**: plugin `fastify-intlayer` được tối ưu hóa cho vòng đời Fastify, kiểu dữ liệu TypeScript đầy đủ, dịch thuật AI và từ điển hợp nhất với frontend.
 
 Lý do chính để quốc tế hóa backend là vì một phần lớn văn bản mà người dùng đọc không bao giờ đi qua frontend: thông báo lỗi API, email giao dịch, thông báo đẩy, SMS và xuất file PDF. Những nội dung này cần ngôn ngữ của người nhận, được phân giải theo từng yêu cầu thay vì theo phiên.
-
-Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
 
 - [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md)
 
@@ -374,7 +366,7 @@ Năm công cụ, tất cả đều là tùy chọn:
 </Question>
 <Question title="Làm thế nào Intlayer biết phải trả lời bằng ngôn ngữ nào?">
 
-Mặc định, `fastify-intlayer` đọc tiêu đề `Accept-Language` của request gửi đến và chọn locale đã khai báo gần nhất, nếu không có thì dùng locale mặc định của bạn. Bạn có thể thay đổi nguồn bằng `routing.storage`, ví dụ một header tùy chỉnh hoặc cookie do frontend đặt, để API trả lời bằng ngôn ngữ người dùng thực sự đã chọn thay vì ngôn ngữ mà trình duyệt của họ thông báo. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
+`fastify-intlayer` đọc cookie `INTLAYER_LOCALE` hoặc header `x-intlayer-locale` trước, sau đó đối chiếu `Accept-Language` với các locale bạn đã khai báo, nếu không có thì dùng locale mặc định. Đổi tên cookie và header bằng `routing.storage`, để API trả lời bằng ngôn ngữ người dùng đã chọn thay vì ngôn ngữ mà trình duyệt của họ thông báo. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 - [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
@@ -396,7 +388,7 @@ Bọc thông báo trong `t()` tại nơi lỗi được tạo ra. Locale của r
 </Question>
 <Question title="Nó có hoạt động với vòng đời plugin và cơ chế đóng gói (encapsulation) của Fastify không?">
 
-Có. `fastify-intlayer` được đăng ký như một plugin Fastify tiêu chuẩn, vì vậy nó tuân theo các quy tắc encapsulation thông thường. Hãy đăng ký nó ở cấp root, hoặc bên trong scope cần đến nó, trước các route đọc nội dung.
+Có. `fastify-intlayer` được bọc bằng `fastify-plugin`, nên bỏ qua cơ chế đóng gói (encapsulation): nó áp dụng cho scope nơi bạn đăng ký và các scope con. Hãy đăng ký ở root, hoặc bên trong scope cần nó, trước các route đọc nội dung.
 
 </Question>
 <Question title="Làm cách nào để dịch nội dung backend tự động bằng AI?">
@@ -420,7 +412,7 @@ Có: [dạng số nhiều](https://github.com/aymericzip/intlayer/blob/main/docs
 </Question>
 <Question title="Tôi có được tự động hoàn thành TypeScript phía server không?">
 
-Có. Intlayer tạo các kiểu của từ điển vào `./types/intlayer.d.ts`, vì vậy một khóa không tồn tại sẽ là lỗi biên dịch thay vì một chuỗi rỗng khi chạy. Chạy `npx intlayer test` trong CI để làm build thất bại khi một locale đã khai báo bị thiếu nội dung.
+Có. Intlayer tạo các kiểu của từ điển vào `.intlayer/types/intlayer.d.ts`, vì vậy một khóa không tồn tại sẽ là lỗi biên dịch thay vì một chuỗi rỗng khi chạy. Chạy `npx intlayer test` trong CI để làm build thất bại khi một locale đã khai báo bị thiếu nội dung.
 
 </Question>
 <Question title="Frontend và backend có thể dùng chung nội dung không?">

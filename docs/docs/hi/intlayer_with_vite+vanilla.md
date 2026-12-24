@@ -850,7 +850,7 @@ console.log("SEO files generated successfully.");
 }
 ```
 
-pnpm या yarn हो तो कमांड अनुकूलित करें। CI से भी कॉल कर सकते हैं। अगर आपके workflow में ठीक बैठे तो यही script CI या किसी अन्य step से भी चला सकते हैं।
+pnpm या yarn हो तो कमांड अनुकूलित करें। अगर आपके workflow में ठीक बैठे तो यही script CI या किसी अन्य step से भी चला सकते हैं।
 
 ### TypeScript कॉन्फ़िगर करें
 

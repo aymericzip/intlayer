@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Elysia i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדירו את Intlayer ב-Elysia: זהו את השפה (locale) לכל בקשה באמצעות התוסף, תרגמו תגובות API ושמרו על טיפוסיות מלאה ב-Bun."
@@ -28,19 +28,19 @@ author: aymericzip
 
 # תרגום אתר צד-שרת מבוסס Elysia באמצעות Intlayer
 
-`elysia-intlayer` הוא תוסף בינאום (i18n) עוצמתי לאפליקציות Elysia, שנועד להפוך את שירותי צד-השרת שלכם לנגישים גלובלית על ידי מתן תגובות מותאמות לשפה על בסיס העדפות הלקוח.
+`elysia-intlayer` הוא plugin לבינאום (i18n) עבור Elysia. הוא מתאים את תגובות הבקאנד להעדפות הלקוח.
 
 > ראו את [יישום החבילה ב-GitHub](https://github.com/aymericzip/intlayer/tree/main/packages/elysia-intlayer).
 
 ## מקרי שימוש מעשיים
 
-- **הצגת שגיאות צד-שרת בשפת המשתמש**: כאשר מתרחשת שגיאה, הצגת הודעות בשפת האם של המשתמש משפרת את ההבנה ומפחיתה תסכול. הדבר שימושי במיוחד עבור הודעות שגיאה דינמיות שעשויות להופיע ברכיבי צד-לקוח כמו הודעות קופצות (toasts) או חלונות מודאליים.
-- **שליפת תוכן רב-לשוני**: עבור אפליקציות שמושכות תוכן ממסד נתונים, בינאום מבטיח שתוכלו להגיש תוכן זה במספר שפות. הדבר חיוני עבור פלטפורמות כגון אתרי מסחר אלקטרוני (e-commerce) או מערכות ניהול תוכן (CMS) שצריכות להציג תיאורי מוצרים, מאמרים ותוכן נוסף בשפה המועדפת על המשתמש.
-- **שליחת הודעות דוא"ל רב-לשוניות**: בין אם מדובר בהודעות דוא"ל תפעוליות (transactional), קמפיינים שיווקיים או התראות, שליחת הודעות דוא"ל בשפת הנמען יכולה לשפר משמעותית את המעורבות והאפקטיביות.
-- **התראות Push רב-לשוניות**: עבור אפליקציות מובייל, שליחת התראות push בשפה המועדפת על המשתמש יכולה להעצים את האינטראקציה ושימור המשתמשים. מגע אישי זה הופך את ההתראות לרלוונטיות יותר.
-- **תקשורות אחרות**: כל צורת תקשורת מצד השרת, כגון הודעות SMS, התראות מערכת או עדכוני ממשק משתמש, מרוויחה מהיותה בשפת המשתמש, מה שמבטיח בהירות ומשפר את חוויית המשתמש הכוללת.
+- **הצגת שגיאות צד-שרת בשפת המשתמש**: הודעות שגיאה בשפת האם של המשתמש קלות יותר להבנה ומתסכלות פחות, במיוחד הודעות דינמיות המוצגות ב-toasts או במודלים בצד הלקוח.
+- **שליפת תוכן רב-לשוני**: הגישו תוכן ממסד הנתונים במספר שפות, כמו תיאורי מוצרים ומאמרים באתר מסחר אלקטרוני או ב-CMS.
+- **שליחת הודעות דוא"ל רב-לשוניות**: מיילים טרנזקציוניים, קמפיינים שיווקיים והתראות בשפת הנמען מגדילים את המעורבות והאפקטיביות.
+- **התראות Push רב-לשוניות**: במובייל, התראות Push בשפה המועדפת על המשתמש נתפסות כרלוונטיות יותר ומניעות לפעולה, מה שמשפר אינטראקציה ושימור.
+- **תקשורות אחרות**: הודעות SMS, התראות מערכת ועדכוני ממשק ברורים יותר בשפת המשתמש.
 
-על ידי בינאום צד השרת, האפליקציה שלכם לא רק מכבדת הבדלים תרבותיים אלא גם מתאימה את עצמה טוב יותר לצורכי השוק הגלובלי, מה שמהווה שלב מפתח בהרחבת השירותים שלכם ברחבי העולם.
+בינאום הבקאנד מכבד הבדלים תרבותיים ועוזר לשירותים שלכם להתרחב לשווקים גלובליים.
 
 ## תחילת העבודה
 
@@ -86,7 +86,7 @@ bunx intlayer init --interactive
 
 > סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
 
-הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה.
 
 - [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
 
@@ -114,7 +114,7 @@ bun add intlayer elysia-intlayer
 
 ### הגדרת תצורה
 
-הגדירו את תצורת הבינאום על ידי יצירת קובץ `intlayer.config.ts` בתיקיית השורש של הפרויקט:
+צרו קובץ `intlayer.config.ts` בתיקיית השורש של הפרויקט:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ export default config;
 
 ### הצהרת התוכן שלכם
 
-צרו ונהלו את הצהרות התוכן שלכם כדי לאחסן תרגומים:
+הצהירו על התוכן כדי לאחסן תרגומים:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -171,13 +171,11 @@ export default indexContent;
 
 > ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
-> לפרטים נוספים, עיינו ב[תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
-
 - [תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 ### הגדרת אפליקציית Elysia
 
-רשמו את התוסף באמצעות `.use(intlayer())`. הוא מזריק אובייקט `intlayer` לתוך ההקשר (context) של כל נתיב, וחושף את השפה שנקבעה ואת כלי העזר לתרגום:
+רשמו את ה-plugin באמצעות `.use(intlayer())`. הוא מזריק אובייקט `intlayer` לקונטקסט של כל route, עם ה-locale שנבחר ופונקציות העזר לתרגום:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -189,13 +187,13 @@ const app = new Elysia()
   // נתיבים
   .get("/", ({ intlayer }) => ({
     // השפה המשמשת לבקשה זו, נקבעה לפי Accept-Language או נקראה מתוך האחסון
-    locale: intlayer!.locale,
-    greeting: intlayer!.t({
+    locale: intlayer.locale,
+    greeting: intlayer.t({
       en: "Hello",
       fr: "Bonjour",
       es: "Hola",
     }),
-    content: intlayer!.getIntlayer("index").exampleOfContent,
+    content: intlayer.getIntlayer("index").exampleOfContent,
   }))
   .listen(3000);
 
@@ -204,7 +202,7 @@ console.log(
 );
 ```
 
-> התוסף רושם את ההקשר שלו דרך `derive` **גלובלי**, אשר Elysia מגדירה את הטיפוס שלו כ-`Partial<{ intlayer: IntlayerContext }>`. הערך תמיד קיים בזמן ריצה עבור נתיבים שנרשמו לאחר `.use(intlayer())`, לכן השתמשו בסימן קריאה (`intlayer!.locale`), או בשרשור אופציונלי (optional chaining), כדי לספק את TypeScript במצב `strict`.
+> ה-plugin רושם את הקונטקסט שלו באמצעות `derive` **גלובלי**, כך שכל route שנרשם אחרי `.use(intlayer())` מקבל אובייקט `intlayer` עם טיפוסים.
 
 הקשר הנתיב חושף:
 
@@ -218,7 +216,7 @@ console.log(
 | `getIntlayer`     | קורא מילון לפי מפתח, כברירת מחדל לפי שפת הבקשה.                                                       |
 | `getDictionary`   | קורא מילון מיובא, כברירת מחדל לפי שפת הבקשה.                                                          |
 
-אותם כלי עזר מיוצאים גם כפונקציות עצמאיות (standalone). הם מפענחים את הבקשה הנוכחית באמצעות `AsyncLocalStorage`, כך שתוכלו לקרוא להם מבלי לחלץ (destructure) את ההקשר:
+אותן פונקציות עזר מיוצאות גם באופן עצמאי. הן מזהות את הבקשה הנוכחית דרך `AsyncLocalStorage`, ולכן אין צורך בקונטקסט:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -242,7 +240,7 @@ const app = new Elysia()
   .listen(3000);
 ```
 
-> הקשר הבקשה משוחרר ברגע שהתגובה ממופה, כך שהפונקציות העצמאיות לעולם אינן מפענחות ערכים מול בקשה שכבר הסתיימה. אם קוראים להן מחוץ לבקשה המטופלת על ידי התוסף, הן חוזרות לשפת ברירת המחדל שהוגדרה.
+> קונטקסט הבקשה מכסה את כל הבקשה, כולל hooks וגוף תגובה בסטרימינג, ולעולם לא דולף מחוצה לה. מחוץ לבקשה שה-plugin מטפל בה, הפונקציות העצמאיות חוזרות ל-locale ברירת המחדל שהוגדר.
 
 ### הרצת האפליקציה שלכם
 
@@ -276,7 +274,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 # {"locale":"es","greeting":"Hola","content":"Ejemplo de contenido devuelto en español"}
 ```
 
-> `intlayer build` אינו נדרש בהכרח לפני `bun run src/index.ts`: התוסף מכין את המילונים גם בעת עליית אפליקציית ה-Elysia. הרצתו מראש שומרת על הטיפוסים שנוצרו מסונכרנים עבור עורך הקוד שלכם ומונעת את עלות הבנייה בבקשה הראשונה.
+> אפשר לדלג על `intlayer build` לפני `bun run src/index.ts`: ה-plugin מכין את המילונים גם כשאפליקציית Elysia עולה. הרצה מראש שומרת את הטיפוסים מסונכרנים בעורך וחוסכת מהבקשה הראשונה את עלות ה-build.
 
 ### תאימות
 
@@ -286,7 +284,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/exports.md)
 
-הוא פועל בצורה חלקה גם עם כל פתרון בינאום במגוון סביבות, כולל דפדפנים ובקשות API.
+הוא פועל גם עם כל פתרון בינאום, בדפדפנים ובבקשות API.
 
 כברירת מחדל, התוסף קובע את השפה בסדר הבא:
 
@@ -312,15 +310,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> למידע נוסף על תצורה ונושאים מתקדמים, בקרו ב[תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
-
 - [תצורת Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 ### הגדרת TypeScript
 
-`elysia-intlayer` ממנף את היכולות החזקות של TypeScript כדי להעצים את תהליך הבינאום. מערכת הטיפוסים הסטטית של TypeScript מבטיחה שכל מפתח תרגום נלקח בחשבון, מפחיתה את הסיכון לתרגומים חסרים ומשפרת את יכולת התחזוקה.
+הטיפוסים הסטטיים של TypeScript מבטיחים שכל מפתח תרגום נלקח בחשבון, מה שמצמצם תרגומים חסרים ומקל על התחזוקה.
 
-ודאו שהטיפוסים שנוצרו אוטומטית (כברירת מחדל ב-`./types/intlayer.d.ts`) כלולים בקובץ ה-`tsconfig.json` שלכם.
+ודאו שהטיפוסים שנוצרים אוטומטית (כברירת מחדל ב-`.intlayer/types/`) נכללים ב-`tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -332,9 +328,11 @@ export default config;
 }
 ```
 
+![שגיאת TypeScript ב-home.content.ts: חסר תרגום en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### תוסף ל-VS Code
 
-כדי לשפר את חוויית הפיתוח שלכם עם Intlayer, תוכלו להתקין את **התוסף הרשמי של Intlayer ל-VS Code**.
+התקינו את **התוסף הרשמי של Intlayer ל-VS Code**:
 
 - [התקנה מ-VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -345,15 +343,11 @@ export default config;
 - **תצוגה מקדימה מוטבעת (Inline previews)** של תוכן מתורגם.
 - **פעולות מהירות (Quick actions)** ליצירה ועדכון קלים של תרגומים.
 
-לפרטים נוספים על אופן השימוש בתוסף, עיינו ב[תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
-
 - [תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
 
 ### הגדרת Git
 
-מומלץ להתעלם מהקבצים שנוצרים על ידי Intlayer כדי למנוע את העלאתם למאגר ה-Git שלכם.
-
-לשם כך, תוכלו להוסיף את ההוראה הבאה לקובץ ה-`.gitignore` שלכם:
+אל תעלו ל-Git את הקבצים ש-Intlayer מייצר. הוסיפו לקובץ `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # התעלמות מקבצים שנוצרו על ידי Intlayer
@@ -369,8 +363,6 @@ export default config;
 ל-Elysia אין שכבת i18n מובנית משלה, ולכן האפשרויות הן ספרייה כללית כגון `i18next` המחוברת ידנית לתוך hook, או `Intlayer` דרך `elysia-intlayer`, אשר רושם את התוסף עבורכם, מפענח את השפה לכל בקשה וחולק את אותו תוכן בעל טיפוסיות חזקה עם צד-הלקוח שלכם.
 
 הסיבה העיקרית לבינאום צד-השרת היא שחלק ניכר מהטקסט שהמשתמש קורא אינו עובר כלל דרך צד-הלקוח: הודעות שגיאה של ה-API, הודעות דוא"ל תפעוליות, התראות push, הודעות SMS וקובצי PDF מיוצאים. כל אלה דורשים את שפת הנמען, הנקבעת לכל בקשה ולא לכל הפעלה (session).
-
-ראו [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md).
 
 - [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md)
 
@@ -423,7 +415,7 @@ export default config;
 </Question>
 <Question title="כיצד Intlayer יודע באיזו שפה לענות?">
 
-כברירת מחדל, `elysia-intlayer` קורא את הכותרת `Accept-Language` של הבקשה הנכנסת ובוחר את השפה המוצהרת הקרובה ביותר, תוך חזרה לשפת ברירת המחדל שלכם בעת הצורך. תוכלו לשנות את המקור באמצעות `routing.storage`, לדוגמה כותרת מותאמת אישית או עוגייה (cookie) שנקבעה על ידי צד הלקוח, כך שה-API יענה בשפה שהמשתמש בחר בפועל ולא בזו שהדפדפן שלו מציג. ראו את [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+`elysia-intlayer` קורא תחילה את העוגייה `INTLAYER_LOCALE` או את הכותרת `x-intlayer-locale`, ואז מתאים את `Accept-Language` לשפות המוצהרות שלכם, תוך חזרה לשפת ברירת המחדל במידת הצורך. שנו את שם העוגייה והכותרת באמצעות `routing.storage`, כך שה-API יענה בשפה שהמשתמש בחר ולא בזו שהדפדפן שלו מפרסם. ראו את [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
@@ -450,7 +442,7 @@ Elysia מיועדת בראש ובראשונה ל-Bun, ו-Intlayer מפענח ת�
 </Question>
 <Question title="האם התוסף שומר על הסקת הטיפוסים מקצה לקצה של Elysia?">
 
-כן. התוסף נרשם באמצעות `.use()` בדיוק כמו כל תוסף Elysia אחר, כך שהטיפוסים המשורשרים ממשיכים לזרום, ומפתחות המילון שלכם מוגדרים טיפוסית בנפרד מתוך קובץ ה-`types/intlayer.d.ts` שנוצר.
+כן. התוסף נרשם באמצעות `.use()` בדיוק כמו כל תוסף Elysia אחר, כך שהטיפוסים המשורשרים ממשיכים לזרום, ומפתחות המילון שלכם מוגדרים טיפוסית בנפרד מתוך קובץ ה-`.intlayer/types/intlayer.d.ts` שנוצר.
 
 </Question>
 <Question title="כיצד מתרגמים את תוכן צד-השרת באופן אוטומטי באמצעות AI?">
@@ -474,7 +466,7 @@ Elysia מיועדת בראש ובראשונה ל-Bun, ו-Intlayer מפענח ת�
 </Question>
 <Question title="האם מקבלים השלמה אוטומטית של TypeScript בשרת?">
 
-כן. Intlayer מייצר את הטיפוסים של המילונים שלכם לתוך `./types/intlayer.d.ts`, כך שמפתח שאינו קיים מהווה שגיאת קומפילציה במקום מחרוזת ריקה בזמן ריצה. הריצו `npx intlayer test` ב-CI כדי להכשיל את תהליך הבנייה כאשר שפה מוצהרת חסרה תוכן.
+כן. Intlayer מייצר את הטיפוסים של המילונים שלכם לתוך `.intlayer/types/intlayer.d.ts`, כך שמפתח שאינו קיים מהווה שגיאת קומפילציה במקום מחרוזת ריקה בזמן ריצה. הריצו `npx intlayer test` ב-CI כדי להכשיל את תהליך הבנייה כאשר שפה מוצהרת חסרה תוכן.
 
 </Question>
 <Question title="האם צד-הלקוח וצד-השרת יכולים לחלוק את אותו התוכן?">

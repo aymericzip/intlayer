@@ -850,7 +850,7 @@ Pakiet `intlayer` musi być zainstalowany. W produkcji ustaw `SITE_URL` w środo
 }
 ```
 
-Dostosuj polecenia dla pnpm lub yarn. Możesz też wywołać skrypt z CI. Ten sam skrypt możesz uruchamiać z CI lub na innym etapie, jeśli lepiej pasuje to do Twojego workflow.
+Dostosuj polecenia dla pnpm lub yarn. Ten sam skrypt możesz uruchamiać z CI lub na innym etapie, jeśli lepiej pasuje to do Twojego workflow.
 
 ### Konfiguracja TypeScript
 

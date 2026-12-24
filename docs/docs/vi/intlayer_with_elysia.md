@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Elysia i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Elysia: nhận diện locale theo từng request bằng plugin, dịch phản hồi API và giữ nội dung có kiểu trên Bun."
@@ -28,19 +28,19 @@ author: aymericzip
 
 # Dịch trang web backend Elysia của bạn bằng Intlayer
 
-`elysia-intlayer` là một plugin quốc tế hóa (i18n) mạnh mẽ cho các ứng dụng Elysia, được thiết kế để làm cho các dịch vụ backend của bạn có thể truy cập được trên toàn cầu bằng cách cung cấp các phản hồi được bản địa hóa dựa trên tùy chọn của máy khách.
+`elysia-intlayer` là plugin quốc tế hóa (i18n) cho Elysia. Plugin bản địa hóa phản hồi backend theo tùy chọn của client.
 
 > Xem [triển khai package trên GitHub](https://github.com/aymericzip/intlayer/tree/main/packages/elysia-intlayer).
 
 ## Các Trường Hợp Sử Dụng Thực Tế
 
-- **Hiển Thị Lỗi Backend Theo Ngôn Ngữ của Người Dùng**: Khi một lỗi xảy ra, hiển thị thông báo bằng ngôn ngữ mẹ đẻ của người dùng sẽ cải thiện sự hiểu biết và giảm bớt sự thất vọng. Điều này đặc biệt hữu ích cho các thông báo lỗi động có thể được hiển thị trong các thành phần giao diện như toasts hoặc modals.
-- **Truy Xuất Nội Dung Đa Ngôn Ngữ**: Đối với các ứng dụng lấy nội dung từ cơ sở dữ liệu, quốc tế hóa đảm bảo rằng bạn có thể phục vụ nội dung này bằng nhiều ngôn ngữ. Điều này rất quan trọng đối với các nền tảng như các trang web thương mại điện tử hoặc hệ thống quản lý nội dung cần hiển thị mô tả sản phẩm, bài viết và nội dung khác bằng ngôn ngữ mà người dùng ưa thích.
-- **Gửi Email Đa Ngôn Ngữ**: Cho dù đó là email giao dịch, chiến dịch marketing hay thông báo, gửi email bằng ngôn ngữ của người nhận có thể tăng đáng kể mức độ tương tác và hiệu quả.
-- **Thông Báo Push Đa Ngôn Ngữ**: Đối với các ứng dụng di động, gửi thông báo push bằng ngôn ngữ ưa thích của người dùng có thể nâng cao sự tương tác và giữ chân người dùng. Điều này tạo ra sự gần gũi và khiến các thông báo cảm thấy liên quan hơn và có thể hành động được.
-- **Các Loại Giao Tiếp Khác**: Bất kỳ hình thức giao tiếp nào từ backend, chẳng hạn như tin nhắn SMS, cảnh báo hệ thống hoặc cập nhật giao diện người dùng, đều được hưởng lợi từ việc sử dụng ngôn ngữ của người dùng, đảm bảo sự rõ ràng và nâng cao trải nghiệm người dùng tổng thể.
+- **Hiển Thị Lỗi Backend Theo Ngôn Ngữ của Người Dùng**: Thông báo lỗi bằng tiếng mẹ đẻ của người dùng dễ hiểu hơn và bớt gây khó chịu, nhất là các thông báo động hiển thị trong toast hoặc modal ở front-end.
+- **Truy Xuất Nội Dung Đa Ngôn Ngữ**: Cung cấp nội dung cơ sở dữ liệu bằng nhiều ngôn ngữ, chẳng hạn mô tả sản phẩm và bài viết của trang thương mại điện tử hoặc CMS.
+- **Gửi Email Đa Ngôn Ngữ**: Email giao dịch, chiến dịch marketing và thông báo bằng ngôn ngữ của người nhận giúp tăng mức độ tương tác và hiệu quả.
+- **Thông Báo Push Đa Ngôn Ngữ**: Trên di động, thông báo đẩy bằng ngôn ngữ người dùng ưa thích phù hợp hơn và dễ thúc đẩy hành động, giúp tăng tương tác và giữ chân người dùng.
+- **Các Loại Giao Tiếp Khác**: Tin nhắn SMS, cảnh báo hệ thống và cập nhật giao diện rõ ràng hơn bằng ngôn ngữ của người dùng.
 
-Bằng cách quốc tế hóa backend, ứng dụng của bạn không chỉ tôn trọng các khác biệt văn hóa mà còn phù hợp hơn với nhu cầu thị trường toàn cầu, khiến nó trở thành một bước quan trọng trong việc mở rộng dịch vụ của bạn trên toàn thế giới.
+Quốc tế hóa backend tôn trọng khác biệt văn hóa và giúp dịch vụ của bạn mở rộng ra thị trường toàn cầu.
 
 ## Bắt Đầu
 
@@ -86,7 +86,7 @@ Với `--interactive`, lệnh còn hỏi bạn khai báo nội dung ra sao, sau 
 
 > AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
 
-Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn.
 
 - [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
 
@@ -114,7 +114,7 @@ bun add intlayer elysia-intlayer
 
 ### Thiết lập
 
-Cấu hình các cài đặt quốc tế hóa bằng cách tạo một `intlayer.config.ts` ở thư mục gốc của dự án:
+Tạo `intlayer.config.ts` ở thư mục gốc của dự án:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ export default config;
 
 ### Khai báo Nội dung của bạn
 
-Tạo và quản lý các khai báo nội dung của bạn để lưu trữ các bản dịch:
+Khai báo nội dung để lưu các bản dịch:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -173,13 +173,11 @@ export default indexContent;
 
 > Khai báo nội dung có thể được định nghĩa ở bất kỳ đâu trong ứng dụng: tất cả file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` của dự án đều được đọc. Để giới hạn nơi tìm kiếm, hãy dùng [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
 
-> Để biết thêm chi tiết, hãy tham khảo [tài liệu khai báo nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md).
-
 - [tài liệu khai báo nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
 ### Thiết lập Elysia Application
 
-Thiết lập ứng dụng Elysia của bạn để sử dụng `elysia-intlayer`:
+Đăng ký plugin bằng `.use(intlayer())`. Plugin chèn một đối tượng `intlayer` vào context của mọi route, gồm locale đã thương lượng và các helper dịch:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -191,14 +189,14 @@ const app = new Elysia()
   // Routes
   .get("/", ({ intlayer }) => ({
     // Locale được sử dụng cho request này, được thương lượng từ `Accept-Language` hoặc đọc từ storage
-    locale: intlayer!.locale,
-    greeting: intlayer!.t({
+    locale: intlayer.locale,
+    greeting: intlayer.t({
       vi: "Xin chào",
       en: "Hello",
       fr: "Bonjour",
       es: "Hola",
     }),
-    content: intlayer!.getIntlayer("index").exampleOfContent,
+    content: intlayer.getIntlayer("index").exampleOfContent,
   }))
   .listen(3000);
 
@@ -207,7 +205,7 @@ console.log(
 );
 ```
 
-> Plugin đăng ký context của nó thông qua một `derive` **global**, được Elysia định kiểu là `Partial<{ intlayer: IntlayerContext }>`. Giá trị luôn tồn tại lúc runtime với các route được đăng ký sau `.use(intlayer())`, vì vậy hãy dùng non-null assertion (`intlayer!.locale`), hoặc optional chaining, để thỏa mãn TypeScript ở chế độ `strict`.
+> Plugin đăng ký context qua một `derive` **global**, nên mọi route đăng ký sau `.use(intlayer())` đều nhận được đối tượng `intlayer` có kiểu.
 
 Context của route cung cấp:
 
@@ -221,7 +219,7 @@ Context của route cung cấp:
 | `getIntlayer`     | Hàm để lấy dictionary theo key.                                                   |
 | `getDictionary`   | Hàm để xử lý các đối tượng dictionary.                                            |
 
-Cùng các helper đó cũng được export dưới dạng standalone. Chúng phân giải request hiện tại thông qua `AsyncLocalStorage`, nên bạn có thể gọi chúng mà không cần destructure context:
+Các helper này cũng được export độc lập. Chúng xác định request hiện tại qua `AsyncLocalStorage`, nên bạn không cần context:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -246,7 +244,7 @@ const app = new Elysia()
   .listen(3000);
 ```
 
-> Ngữ cảnh của request được giải phóng ngay khi response được map, nên các helper độc lập không bao giờ phân giải dựa trên một request đã kết thúc. Khi được gọi bên ngoài một request do plugin xử lý, chúng quay về locale mặc định đã được cấu hình.
+> Context của request bao trùm toàn bộ request, kể cả hook và body được stream, và không bao giờ rò rỉ ra ngoài. Ngoài request do plugin xử lý, các helper độc lập quay về locale mặc định đã cấu hình.
 
 ### Chạy ứng dụng của bạn
 
@@ -280,7 +278,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 # {"locale":"es","greeting":"Hola","content":"Ejemplo de contenido devuelto en español"}
 ```
 
-> `intlayer build` không bắt buộc phải chạy trước `bun run src/index.ts`: plugin cũng chuẩn bị dictionary khi ứng dụng Elysia khởi động. Chạy trước giúp các kiểu được sinh ra luôn đồng bộ cho editor của bạn và tránh chi phí build ở request đầu tiên.
+> Bạn có thể bỏ qua `intlayer build` trước `bun run src/index.ts`: plugin cũng chuẩn bị từ điển khi ứng dụng Elysia khởi động. Chạy trước giúp kiểu trong editor luôn đồng bộ và request đầu tiên không phải chịu chi phí build.
 
 ### Tương thích
 
@@ -290,7 +288,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/exports.md)
 
-Nó cũng hoạt động liền mạch với bất kỳ giải pháp quốc tế hóa nào trong các môi trường khác nhau, bao gồm trình duyệt và các yêu cầu API.
+Plugin cũng hoạt động với mọi giải pháp quốc tế hóa, trên trình duyệt và request API.
 
 Theo mặc định, plugin phân giải locale theo thứ tự sau:
 
@@ -316,15 +314,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> Để biết thêm thông tin về cấu hình và các chủ đề nâng cao, hãy truy cập [tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) của chúng tôi.
-
 - [Cấu hình Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 ### Cấu hình TypeScript
 
-`elysia-intlayer` tận dụng các khả năng mạnh mẽ của TypeScript để nâng cao quá trình quốc tế hóa. Kiểu tĩnh của TypeScript đảm bảo rằng mọi khóa dịch được tính đến, giảm nguy hiểm bỏ sót bản dịch và cải thiện khả năng bảo trì.
+Kiểu tĩnh của TypeScript đảm bảo mọi khóa dịch đều được tính đến, giúp giảm bản dịch bị thiếu và dễ bảo trì.
 
-Đảm bảo các loại tự động tạo (theo mặc định tại ./types/intlayer.d.ts) được bao gồm trong tệp tsconfig.json của bạn.
+Đảm bảo các kiểu được tạo tự động (mặc định trong `.intlayer/types/`) được đưa vào `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -336,9 +332,11 @@ export default config;
 }
 ```
 
+![Lỗi TypeScript trong home.content.ts: thiếu bản dịch en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### Tiện ích VS Code
 
-Để cải thiện trải nghiệm phát triển của bạn với Intlayer, bạn có thể cài đặt **Tiện ích VS Code Intlayer** chính thức.
+Cài đặt **Intlayer VS Code Extension** chính thức:
 
 - [Cài đặt từ VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -349,15 +347,11 @@ Tiện ích này cung cấp:
 - **Xem trước nội dung** dịch.
 - **Hành động nhanh** để dễ dàng tạo và cập nhật bản dịch.
 
-Để biết thêm chi tiết về cách sử dụng tiện ích này, hãy tham khảo [tài liệu Tiện ích VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md).
-
 - [tài liệu Tiện ích VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
 
 ### Cấu hình Git
 
-Khuyến nghị bỏ qua các tệp được tạo bởi Intlayer. Điều này cho phép bạn tránh commit chúng vào kho lưu trữ Git của mình.
-
-Để làm điều này, bạn có thể thêm các hướng dẫn sau vào tệp `.gitignore` của mình:
+Đừng commit các file do Intlayer tạo ra vào Git. Thêm nội dung sau vào file `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Bỏ qua các tệp được tạo bởi Intlayer
@@ -370,12 +364,12 @@ Khuyến nghị bỏ qua các tệp được tạo bởi Intlayer. Điều này 
 
 <Question title="Những giải pháp khác nhau nào có sẵn để quốc tế hóa ứng dụng Elysia?">
 
+Elysia không có lớp i18n riêng, nên các lựa chọn là một thư viện chung như `i18next` được nối thủ công vào hook, hoặc `Intlayer` qua `elysia-intlayer`, plugin này được đăng ký giúp bạn, xác định locale theo từng request và dùng chung nội dung có kiểu với frontend của bạn.
+
 - **Từ điển cơ bản**: không có kiểm tra kiểu hay công cụ hỗ trợ.
 - **`Intlayer`**: được tối ưu hóa đặc biệt cho Bun và Elysia, biên dịch build time, kiểu dữ liệu TypeScript nghiêm ngặt và hiệu năng cao.
 
 Lý do chính để quốc tế hóa backend là vì một phần lớn văn bản mà người dùng đọc không bao giờ đi qua frontend: thông báo lỗi API, email giao dịch, thông báo đẩy, SMS và xuất file PDF. Những nội dung này cần ngôn ngữ của người nhận, được phân giải theo từng yêu cầu thay vì theo phiên.
-
-Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
 
 - [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md)
 
@@ -428,14 +422,14 @@ Năm công cụ, tất cả đều là tùy chọn:
 </Question>
 <Question title="Làm thế nào Intlayer biết cần trả lời bằng ngôn ngữ nào?">
 
-Mặc định `elysia-intlayer` đọc header `Accept-Language` của request đến và chọn locale đã khai báo gần nhất, nếu không sẽ quay về locale mặc định của bạn. Bạn có thể thay đổi nguồn bằng `routing.storage`, ví dụ một header tùy chỉnh hoặc một cookie do frontend đặt, để API trả lời bằng ngôn ngữ người dùng thực sự đã chọn thay vì ngôn ngữ mà trình duyệt của họ khai báo. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
+`elysia-intlayer` đọc cookie `INTLAYER_LOCALE` hoặc header `x-intlayer-locale` trước, sau đó đối chiếu `Accept-Language` với các locale bạn đã khai báo, nếu không có thì dùng locale mặc định. Đổi tên cookie và header bằng `routing.storage`, để API trả lời bằng ngôn ngữ người dùng đã chọn thay vì ngôn ngữ mà trình duyệt của họ thông báo. Xem [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
 - [tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 </Question>
 <Question title="Intlayer có làm chậm quá trình xử lý request không?">
 
-Không. Việc phát hiện ngôn ngữ được thực hiện trong middleware cực kỳ nhẹ (đọc cookie, query param hoặc header Accept-Language). Các từ điển đã được biên dịch sẵn tại thời điểm build và nằm trong bộ nhớ, do đó không có thao tác đọc đĩa hay phân tích chuỗi khi có request đến.
+Không. Việc phát hiện ngôn ngữ được thực hiện trong middleware cực kỳ nhẹ (đọc cookie hoặc header Accept-Language). Các từ điển đã được biên dịch sẵn tại thời điểm build và nằm trong bộ nhớ, do đó không có thao tác đọc đĩa hay phân tích chuỗi khi có request đến.
 
 </Question>
 <Question title="Làm cách nào để bản địa hóa thông báo lỗi, email và thông báo đẩy (push notifications)?">
@@ -448,7 +442,7 @@ Bằng cách gọi hàm `getIntlayer` hoặc `t()` dựa trên locale của requ
 Có. Intlayer chạy nguyên bản trên Bun, tận dụng tốc độ tải module nhanh và khả năng thực thi TypeScript trực tiếp.
 
 </Question>
-<Question title="Tôi có thể sử dụng thông báo lỗi được bản địa hóa trong schema TypeBox của Elysia không?">
+<Question title="Tôi có thể sử dụng thông báo lỗi được bản địa hóa trong schema TypeBox củan Elysia không?">
 
 Có. Tại hook `onError`, bạn có thể bắt lỗi xác thực schema và trả về phản hồi đã bản địa hóa qua Intlayer.
 
@@ -468,7 +462,7 @@ Chạy `npx intlayer fill`. Lệnh này điền các bản dịch còn thiếu b
 </Question>
 <Question title="Intlayer có hỗ trợ dạng số nhiều, giới tính và rich text không?">
 
-Có: [dạng số nhiều (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md), [nội dung dựa trên giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md), điều kiện, [chèn (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md), và [định dạng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/formatters.md).
+Có: [dạng số nhiều (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md), [nội dung dựa trên giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md), điều kiện, [chèn (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md) cho nội dung email, và [định dạng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/formatters.md) cho số, ngày tháng và tiền tệ.
 
 - [dạng số nhiều (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md)
 - [nội dung dựa trên giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md)
@@ -479,7 +473,7 @@ Có: [dạng số nhiều (plurals)](https://github.com/aymericzip/intlayer/blob
 </Question>
 <Question title="Tôi có được tự động hoàn thành TypeScript trên server không?">
 
-Có. Intlayer sinh các type của dictionary vào `./types/intlayer.d.ts`, vì vậy một key không tồn tại sẽ là lỗi biên dịch thay vì một chuỗi rỗng khi chạy. Chạy `npx intlayer test` trong CI để làm build thất bại khi một locale đã khai báo bị thiếu nội dung.
+Có. Intlayer sinh các type của dictionary vào `.intlayer/types/intlayer.d.ts`, vì vậy một key không tồn tại sẽ là lỗi biên dịch thay vì một chuỗi rỗng khi chạy. Chạy `npx intlayer test` trong CI để làm build thất bại khi một locale đã khai báo bị thiếu nội dung.
 
 </Question>
 <Question title="Frontend và backend có thể chia sẻ cùng một nội dung không?">

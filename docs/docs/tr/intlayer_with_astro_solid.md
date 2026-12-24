@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Astro + Solid (1 & 2) i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Solid adaları kullanan Astro'da Intlayer kurulumu: çevrilmiş bileşenler, yerelleştirilmiş rotalar ve hreflang, bileşen başına tipli içerik."
@@ -87,12 +87,12 @@ Intlayer, **çok dilli yönlendirme**, **site haritası** ve uluslararasılaşt�
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
+Sayfalar tüm JSON dosyalarını değil, yalnızca kullandıkları içeriği yükler. Intlayer, **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamalar için **bakımı kolaylaştırır**. İçerik kod tabanınızın tamamını gözden geçirmenin zihinsel yükü olmadan, tek bir özellik klasörünü çoğaltabilir veya silebilirsiniz. Ayrıca Intlayer, içeriğinizin doğruluğunu sağlamak için **tamamen tiplendirilmiş (fully typed)tır**.
+Bileşenine bağlı içeriğin **bakımı daha kolaydır**: tüm içerik codebase'ini incelemeden bir özellik klasörünü kopyalayabilir veya silebilirsiniz. Ayrıca **tamamen tiplidir**. Bu en çok büyük uygulamalarda önemlidir.
 
 </Accordion>
 <Accordion header="Yapay Zeka Temsilcisi">
@@ -229,7 +229,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
   Temel Solid paketi.
 
 - **solid-intlayer**
-  Solid uygulamalarına Intlayer entegre etmek için paket. Solid'de uluslararasılaştırma için `IntlayerProvider`'ın yanı sıra `useIntlayer` ve `useLocale` temel öğelerini (primitives) sağlar.
+  Solid uygulamaları için Intlayer: `IntlayerProvider` ile `useIntlayer` / `useLocale` primitive'lerini sağlar.
 
 > `solid-intlayer`, aynı paket ve aynı API ile hem Solid 1.9'u hem Solid 2'yi destekler. Kurulu `solid-js` sürümünü çalışma zamanında algılar ve Solid'in Vite eklentisi bileşenlerini uygulamanızın kendi Solid runtime'ı ile derler (`solid` export koşulu aracılığıyla). Herhangi bir yapılandırma gerekmez.
 
@@ -241,7 +241,7 @@ bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
 
 ### Mimari
 
-Bu mimaride, `astro.config.ts` içinde tanımlanan `intlayer()` entegrasyonu sözlüklerinizi derler ve her isteğin yerel ayarını (locale) çözümleyip `Astro.locals.intlayer` üzerinde sunan bir ara yazılım (middleware) ekler. Sayfalar `src/pages/[...locale]/` rest segmenti altında yer alır, bu sayede varsayılan yerel ayar ön ek olmadan sunulurken diğer tüm yerel ayarlar kendilerine ait özel bir URL alır. `.astro` dosyaları sunucu tarafı render için içeriği `astro-intlayer` kütüphanesinin `useIntlayer` / `useLocale` kancalarıyla okur ve Solid adası (`src/components/solid/SolidIsland.tsx`) sunucu tarafından algılanan yerel ayarı bir prop olarak alıp etkileşimli kısım için `solid-intlayer` kütüphanesine iletir. İçerik bildirimleri `src/` içinde bileşenlerinizin yanında yer alır.
+`astro.config.ts` içinde kaydedilen `intlayer()` entegrasyonu sözlüklerinizi derler ve her isteğin locale değerini `Astro.locals.intlayer` üzerine koyan bir middleware ekler. Sayfalar bir `src/pages/[...locale]/` rest segmenti altında bulunur: varsayılan locale'in öneki yoktur, diğer her locale'in kendi URL'si vardır. `.astro` dosyaları içeriği `useIntlayer` / `useLocale` ile okur ve içerik tanımları `src/` içinde bileşenlerinizin yanında durur. Solid adası (`src/components/solid/SolidIsland.tsx`), sunucunun algıladığı locale'i prop olarak alır ve etkileşimli kısım için `solid-intlayer`'a aktarır.
 
 ```bash
 .
@@ -250,7 +250,10 @@ Bu mimaride, `astro.config.ts` içinde tanımlanan `intlayer()` entegrasyonu sö
 │   ├── components
 │   │   └── solid
 │   │       ├── LocaleSwitcher.tsx    # Locale switcher rendered inside the island
-│   │       └── SolidIsland.tsx       # Solid island wrapping the tree in IntlayerProvider
+│   │       ├── SolidIsland.tsx       # Solid island wrapping the tree in IntlayerProvider
+│   │       └── LocalizedLink.tsx
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # Localized page mounting the island
@@ -303,11 +306,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), solid()],
 });
 ```
 
-> `intlayer()` entegrasyon eklentisi, Intlayer'ı Astro ile entegre etmek için kullanılır. İçerik deklarasyon dosyalarının oluşturulmasını sağlar ve bunları geliştirme modunda izler. Astro uygulaması içinde Intlayer ortam değişkenlerini tanımlar ve performansı optimize etmek için takma adalar (aliases) sağlar.
+> `intlayer()` entegrasyon eklentisi, Intlayer'ı Astro ile entegre etmek için kullanılır. İçerik deklarasyon dosyalarının oluşturulmasını sağlar ve bunları geliştirme modunda izler. Astro uygulaması içinde Intlayer ortam değişkenlerini tanımlar ve performansı optimize etmek için takma adlar (aliases) sağlar. `site`, aşağıdaki canonical ve hreflang bağlantılarının ihtiyaç duyduğu `Astro.site` değerini ayarlar.
 
 > `solid()` entegrasyonu, `client:only="solid-js"` aracılığıyla Solid bileşen islands kullanımına olanak tanır.
 
@@ -419,7 +423,7 @@ const { title } = useIntlayer("app");
 </html>
 ```
 
-> İçeriğinizi `alt`, `title`, `href`, `aria-label` gibi bir `string` özniteliğinde kullanmak istiyorsanız, işlevin değerini şöyle kullanabilirsiniz:
+> İçeriğinizi bir `string` özniteliğinde (`alt`, `title`, `href`, `aria-label` vb.) kullanmak için düğümün değerini kullanın:
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -429,12 +433,12 @@ const { title } = useIntlayer("app");
 
 > `Astro.locals.intlayer` ayrıca `locale`, `defaultLocale` ve `availableLocales` değerlerini kendi ara yazılımlarınıza ve uç noktalarınıza sunar. İstek yerel ayarını tek bir çağrı için geçersiz kılmak üzere ikinci argüman olarak bir yerel ayar veya seçici iletin (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`).
 
-> **Yönlendirme Kurulumu Hakkında Not:**
-> Kullandığınız dizin yapısı, `intlayer.config.ts` dosyasındaki `middleware.routing` ayarına bağlıdır:
+> **Routing yapılandırması hakkında not:**
+> Klasör yapısı, `intlayer.config.ts` dosyanızdaki `routing.mode` ayarına bağlıdır:
 >
-> - **`prefix-no-default` (varsayılan):** Varsayılan dili kök dizinde tutar (önek yok) ve diğerlerine önek ekler. Tüm durumları yakalamak için `[...locale]` kullanın.
-> - **`prefix-all`:** Tüm URL'ler bir dil öneki alır. Kök dizini ayrı işlemek gerekmiyorsa standart `[locale]` kullanabilirsiniz.
-> - **`search-param` veya `no-prefix`:** Dil dizinlerine gerek yoktur. Dil, sorgu parametreleri veya çerezler aracılığıyla yönetilir.
+> - **`prefix-no-default` (varsayılan):** Varsayılan locale'in öneki yoktur, diğerlerinin vardır. `[...locale]` kullanın.
+> - **`prefix-all`:** Her URL'de locale öneki bulunur. Kök dizini ayrıca ele almıyorsanız standart bir `[locale]` klasörü yeterlidir.
+> - **`search-params` veya `no-prefix`:** Locale klasörü gerekmez. Locale, arama parametrelerinden veya cookie'lerden gelir.
 
 </Step>
 <Step number={7} title="Bir Solid Island Bileşeni Oluşturun">
@@ -536,6 +540,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), solid()],
 });
 ```
@@ -593,7 +598,7 @@ export function LocaleSwitcher() {
 > Solid'de `locale` reaktif bir sinyal accessor'ıdır - geçerli değeri almak için her zaman `locale()` olarak çağırın.
 
 > **Kalıcılık Hakkında Not:**
-> `window.location.href` aracılığıyla yönlendirmek için `onLocaleChange` kullanmak, yeni dil URL'sinin ziyaret edilmesini sağlar. Bu da Intlayer ara yazılımının dil çerezini ayarlamasına ve gelecekteki ziyaretlerde kullanıcının tercihini hatırlamasına olanak tanır.
+> `setLocale` tercihi bir çereze kaydeder, ardından `onLocaleChange` yerelleştirilmiş URL'yi `window.location.href` ile yükler; böylece seçim sonraki ziyaretlerde hatırlanır.
 
 > `LocaleSwitcher`, `IntlayerProvider` içinde oluşturulmalıdır - bunu island bileşeninizde kullanın (Adım 7'da gösterildiği gibi).
 
@@ -606,7 +611,7 @@ Intlayer, yerelleştirilmiş site haritanızı ve robots.txt dosyalarınızı di
 
 Intlayer comes with a built-in sitemap generator to help you create a sitemap for your application easily. It handles localized routes and adds the necessary metadata for search engines.
 
-> The Intlayer generated sitemap supports the `xhtml:link` namespace (Hreflang XML Extensions). Unlike the default sitemap generators that only list raw URLs, Intlayer automatically creates the required bidirectional links between all language versions of a page (e.g., `/about`, `/about?lang=fr`, and `/about?lang=es`). This ensures search engines correctly index and serve the right language version to the right audience.
+> The Intlayer generated sitemap supports the `xhtml:link` namespace (Hreflang XML Extensions). Unlike the default sitemap generators that only list raw URLs, Intlayer automatically creates the required bidirectional links between all language versions of a page (e.g., `/about`, `/fr/about`, and `/es/about`). This ensures search engines correctly index and serve the right language version to the right audience.
 
 Tüm yerelleştirilmiş rotalarınızı içeren bir site haritası oluşturmak için `src/pages/sitemap.xml.ts` dosyasını oluşturun.
 
@@ -619,7 +624,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -661,9 +666,9 @@ export const GET: APIRoute = ({ site }) => {
 </Step>
 <Step number={10} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
 
-Mevcut bir kod tabanınız varsa, binlerce dosyayı dönüştürmek zaman alıcı olabilir.
+Mevcut bir codebase'iniz varsa, binlerce dosyayı dönüştürmek zaman alıcı olabilir.
 
-Bu süreci kolaylaştırmak için Intlayer, bileşenlerinizi dönüştürmek ve içeriği çıkarmak için bir [derleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) / [çıkarıcı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md) sunar.
+Bu süreci kolaylaştırmak için Intlayer, bileşenlerinizi dönüştürmek ve içeriği çıkarmak için bir [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md) sunmaktadır.
 
 - [derleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 - [çıkarıcı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
@@ -801,6 +806,8 @@ Uzantı kullanımı hakkında daha fazla bilgi için [VS Code Uzantısı doküma
 
 Daha fazlasını öğrenmek isterseniz, içeriğinizi dış kaynaklara aktarmak için [Görsel Editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)'ü uygulayabilir vey[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) kullanabilirsiniz.
 
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [Görsel Editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
@@ -829,7 +836,7 @@ Bir etiketi bir kez bildirip hem statik sayfada hem de etkileşimli adada kullan
 </Question>
 <Question title="i18n Astro paket boyutuma ne kadar ekler?">
 
-Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayfa render etmediği bir kataloğu asla indirmez. Astro sayfaları derleme zamanında render edilir, bu nedenle yalnızca çevrilmiş HTML gönderilir ve sayfaya hiçbir sözlük eklenmez; yalnızca ada (island) bileşenleri sözlük alır. [Dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını yerel başına böler. Intlayer paket ve sayfa boyutunu %50'ye kadar azaltır. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
+Namespace tabanlı bir kurulumdan çok daha az, çünkü bir sayfa render etmediği bir kataloğu asla indirmez. Build sırasında render edilen Astro sayfaları çevrilmiş HTML sunar, sözlük göndermez; yalnızca adalar sözlük alır. Derleyici her içerik çağrısını bileşenin kullandığı girdilere indirger, [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) ise kalanını locale'e göre böler. Alışılmış alternatiflere kıyasla Intlayer bundle ve sayfa boyutunu %50'ye kadar azaltır. [Bundle optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md) sayfalarına bakın.
 
 - [Dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
@@ -838,7 +845,7 @@ Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayf
 </Question>
 <Question title="`@solid-primitives/i18n` veya `i18next`'den bileşenlerimi yeniden yazmadan geçiş yapabilir miyim?">
 
-Büyük ölçüde evet. İçeriği taşımak için [geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md) izleyin. Kademeli olarak da geçiş yapabilirsiniz: [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) mevcut JSON kataloglarınızı doğruluk kaynağı olarak tutar ve bunlardan Intlayer sözlükleri üretir.
+Büyük ölçüde evet. İçeriği [i18next geçiş rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md) ile taşıyın. Kademeli ilerlemek için [JSON senkronizasyon plugin'i](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) JSON kataloglarınızı doğruluk kaynağı olarak korur ve siz bileşenleri tek tek taşırken onlardan sözlükler üretir. Geçiş boyunca iki katman da senkron kalır.
 
 - [geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md)
 - [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
@@ -855,13 +862,13 @@ Evet. [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="İçeriğimi anahtar anahtar taşımak zorunda mıyım?">
 
-Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer bileşenlerinizi okur, kullanıcıya dönük dizeleri çıkarır ve her birinin yanına bir `.content` dosyası yazar, böylece dizeleri tek tek kopyalamak yerine bir diff incelersiniz. Bu kılavuzun 10. adımı bunu açıklar.
+Hayır. `npx intlayer extract`, kullanıcıya görünen string'leri bileşenlerinizden çıkarıp her birinin yanındaki bir `.content` dosyasına yazar; siz de bir diff incelersiniz. Bu rehberin 10. adımına bakın. Metinleri tek tek bir kataloğa kopyalamazsınız.
 
-Tam otomatik bir süreç için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar: her değişiklikte JSX, TSX, Vue ve Svelte kodunu tarar, sözlükleri üretir ve HMR ile senkronize tutar.
+Tam otomatik bir süreç için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar: her değişiklikte JSX, TSX, Vue ve Svelte kodunu tarar, sözlükleri üretir ve hot module replacement ile senkronize tutar; böylece elle yönetilecek hiçbir anahtar kalmaz.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 
-Derleyiciyi açmadan önce bilmeye değer iki sınır vardır. Statik analiz ile çalışır, bu nedenle API hata kodları veya CMS alanları gibi yalnızca çalışma zamanında var olan dizeler ulaşılamaz kalır. Ayrıca, `className="active"` veya durum kodu gibi uygulama mantığından kullanıcıya yönelik metinleri ayırt etmesi gerekir; bu da büyük bir kod tabanında birkaç ek açıklama gerektirir. [Extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md) sizi döngüde tutarak her ikisinden de kaçınır.
+Derleyicinin iki sınırı vardır. Statik analiz kullanır, bu yüzden yalnızca çalışma zamanında var olan string'lere (API hata kodları, CMS alanları) erişemez. Ayrıca kullanıcı metnini `className="active"` veya bir durum kodu gibi mantıktan ayırt etmesi gerekir; bu da büyük bir codebase'de birkaç açıklama (annotation) gerektirir. [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md), kontrolü sizde tutarak ikisinden de kaçınır.
 
 - [Extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
 
@@ -870,11 +877,11 @@ Derleyiciyi açmadan önce bilmeye değer iki sınır vardır. Statik analiz ile
 
 Beş araç, hepsi isteğe bağlı:
 
-- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bileşenden içerik çıkarın ve komut paletinden build, fill, test, push ve pull komutlarını çalıştırın.
-- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen tüm editörlerde tanıma gitme, tüm referansları bulma, çevrilmiş değerlerin fareyle üzerine gelindiğinde önizlemesi ve otomatik tamamlama. `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözer.
-- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar.
-- **[Ajan becerileri (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklanmış beceriler.
-- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` kuralı doğrudan kodlanmış metinleri işaretler.
+- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bileşenden içerik çıkarın ve komut paletinden veya özel Intlayer sekmesinden build, fill, test, push ve pull komutlarını çalıştırın.
+- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen tüm editörlerde aynı destek: tanıma gitme, tüm referansları bulma, çevrilmiş değerin hover önizlemesi, anahtar ve alan otomatik tamamlama ve hiçbir yerde tanımlanmamış anahtar için uyarı. `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözer; bu, geçiş sırasında işe yarar.
+- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar; böylece asistan tahmin yürütmek yerine güncel dokümanlardan yanıt verir ve `intlayer fill` gibi komutları kendisi çalıştırabilir.
+- **[Ajan becerileri (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklanmış beceriler ve her framework için birer tane; ajana routing kurulumunuzu ve içerik node türlerini öğretir.
+- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` kuralı doğrudan kodlanmış metinleri işaretler; statik sözlük anahtarları ve kullanılmayan içerik için ek kurallar da vardır.
 
 </Question>
 <Question title="Solid adamın içinde ayrı bir i18n kütüphanesine ihtiyacım var mı?">
@@ -884,24 +891,24 @@ Hayır. `solid-intlayer` Astro tarafıyla aynı sözlükleri okur, bu nedenle ya
 </Question>
 <Question title="Ada, sayfanın hangi dilde render edildiğini nasıl anlar?">
 
-Astro sayfası yereli bir prop olarak iletir ve adadaki Intlayer sağlayıcısı bunu yakalar, böylece ada sunucunun render ettiği aynı dilde hidrate olur. Bu, bir adanın tarayıcıda yereli kendi başına algılaması durumunda oluşan varsayılan dil parlamasını (flash of default language) önler.
+Astro sayfası onu prop olarak geçirir ve adadaki `IntlayerProvider` onu alır, böylece ada sayfayla aynı dilde görüntülenir. Locale'i tarayıcıda kendisi algılayan bir ada, önce kısa süreliğine varsayılan dili gösterebilir.
 
 </Question>
 <Question title="Çevrilmiş içerik statik HTML olarak mı gönderilir?">
 
-Evet. Astro sayfaları varsayılan olarak derleme zamanında render eder ve Intlayer içeriği bu render sırasında çözer, bu nedenle yerelleştirilmiş sayfalar saf statik HTML'dir. Yalnızca çalışma zamanında yerel değiştirmesi gereken adalar sözlük alır ve yalnızca render ettikleri dil için sözlük yüklenir.
+Astro kısımları için evet: build sırasında render edilirler, bu yüzden crawler'lar yerelleştirilmiş sayfaları JavaScript çalıştırmadan düz statik HTML olarak okur. Yalnızca adalar sözlük alır, o da yalnızca gösterdikleri locale için.
 
 </Question>
 <Question title="Yerelleştirilmiş yönlendirmeyi ve dil değiştiriciyi nasıl kurarım?">
 
-Dil değiştiriciyi 8. adım kapsar. `routing.mode`, varsayılan dilin ön ek alıp almayacağını (`"prefix-no-default"`), her dilin alıp almayacağını (`"prefix-all"`) veya dilin yoldan bağımsız olup olmadığını (`"no-prefix"` veya `"search-params"`) belirler. `getLocalizedUrl` geçerli yolu hedef dile dönüştürür, böylece ziyaretçi aynı sayfada kalır. Ayrıntılar için [konfigürasyon referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
+Dil değiştiriciyi 8. adım kapsar. `routing.mode` URL şemasını belirler: `"prefix-no-default"` (varsayılan, `/about` ve `/fr/about`), `"prefix-all"`, `"no-prefix"` veya `"search-params"`; `routing.domains` ise bir locale'i kendi alan adına eşler. `getLocalizedUrl` geçerli yolu yeniden yazar, böylece dil değiştiren okuyucu aynı sayfada kalır. [Konfigürasyon referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
 
 - [konfigürasyon referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Question>
 <Question title="Yerelleştirilmiş site haritasını ve hreflang etiketlerini nasıl oluştururum?">
 
-9. adım `sitemap.xml` ve `robots.txt` yapılandırmasını kapsar. `getMultilingualUrls`, `x-default` dahil bildirilen her yerel için alternatifleri oluşturur, böylece arama motorları doğru dil sürümünü sunar.
+9. adım `sitemap.xml` ve `robots.txt` konusunu kapsar. `getMultilingualUrls`, tanımlanan her locale'in alternatif URL'sini oluşturur. `x-default` değerini, 6. adımdaki gibi `getLocalizedUrl` ve `defaultLocale` ile ekleyin. Arama motorları, `x-default` dahil bu bağlantıları bir sayfanın doğru dil sürümünü sunmak için kullanır.
 
 </Question>
 <Question title="Siteyi AI ile otomatik olarak nasıl çeviririm?">
@@ -914,7 +921,7 @@ Dil değiştiriciyi 8. adım kapsar. `routing.mode`, varsayılan dilin ön ek al
 </Question>
 <Question title="Intlayer çoğulları, cinsiyeti ve zengin metni (rich text) destekliyor mu?">
 
-Evet: [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md), [cinsiyete dayalı içerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md), koşullar, [eklemeler (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md) ve zengin metin. [Biçimlendiriciler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/formatters.md) sayıları, tarihleri ve para birimlerini yönetir.
+Evet: [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md), [cinsiyete dayalı içerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md), koşullar, [eklemeler (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md), uzun metinler için [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/markdown.md) ve sayılar, tarihler, para birimleri için [biçimlendiriciler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/formatters.md).
 
 - [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md)
 - [cinsiyete dayalı içerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md)

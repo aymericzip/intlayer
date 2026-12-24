@@ -831,13 +831,13 @@ Jika Anda ingin mempelajari lebih lanjut, Anda juga dapat menerapkan [Editor Vis
 
 <Question title="Apa saja solusi berbeda yang tersedia untuk menginternasionalkan situs Astro?">
 
-Astro menyediakan routing `i18n` untuk prefix URL, tetapi menyerahkan pengelolaan konten kepada Anda:
+Astro menyediakan opsi `i18n` di tingkat routing yang menangani prefix locale dan redirect, tetapi tidak mengelola kontennya sendiri, sehingga Anda tetap membutuhkan lapisan pesan:
 
 - **Bawaan `i18n` Astro** plus file JSON/TS manual: tanpa typing, aturan jamak, atau alat deteksi terjemahan hilang.
 - **`i18next`** atau library pulau terpisah (`vue-i18n`, `svelte-i18n`): satu library lengkap per jenis pulau dengan katalog masing-masing.
 - **`Intlayer`**: satu lapisan konten bersama untuk halaman Astro dan setiap framework pulau, dikompilasi saat build time, dengan typing lengkap, AI terjemahan, visual editor, dan Intlayer Studio.
 
-Keunggulan utamanya adalah kamus yang sama melayani halaman `.astro` dan pulau React, Vue, Svelte, Solid, Preact, atau Lit. Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
+Keuntungan khusus di Astro adalah dictionary yang sama melayani halaman `.astro` dan island React, Vue, Svelte, Solid, Preact, atau Lit, alih-alih satu library i18n untuk setiap runtime island. Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
 
@@ -872,7 +872,7 @@ Ya. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 Tidak. `npx intlayer extract` menarik string yang dilihat pengguna dari komponen Anda ke file `.content` di samping masing-masing, lalu Anda meninjau diff-nya. Lihat langkah 11 panduan ini. Anda tidak menyalin string satu per satu ke katalog.
 
-Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build time: memindai kode pada setiap perubahan, menghasilkan kamus, dan menyinkronkannya dengan HMR.
+Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build: memindai source JSX, TSX, Vue, dan Svelte Anda pada setiap perubahan, menghasilkan dictionary, dan menjaganya tetap sinkron melalui hot module replacement, sehingga tidak ada key yang perlu dikelola manual.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 
@@ -885,11 +885,11 @@ Compiler memiliki dua batasan. Ia memakai analisis statis, sehingga string yang 
 
 Lima bagian, semuanya opsional:
 
-- **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: lompat dari kunci `useIntlayer` ke file konten yang mendeklarasikannya, ekstrak konten dari komponen, dan jalankan build, fill, test, push dan pull dari command palette atau tab Intlayer.
-- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: pengalaman yang sama di editor mana pun yang mendukung LSP, dengan go to definition, hover preview dari nilai terjemahan, autocompletion kunci, dan peringatan ketika kunci tidak dideklarasikan. Ini juga menyelesaikan panggilan `i18next`, `react-i18next`, `next-intl` dan `use-intl`.
-- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: mengekspos dokumentasi Intlayer dan CLI ke Cursor, VS Code, Claude Desktop, Claude Code dan ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: keahlian terfokus seperti `intlayer-config`, `intlayer-cli` dan `intlayer-content`.
-- **[Plugin ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: aturan `no-raw-text` menandai string hardcoded.
+- **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: lompat dari key `useIntlayer` ke file konten yang mendeklarasikannya, ekstrak konten dari komponen, dan jalankan build, fill, test, push, dan pull dari command palette atau tab khusus Intlayer.
+- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: kemampuan yang sama di editor mana pun yang mendukung LSP, dengan go to definition, find all references, hover preview nilai terjemahan, autocompletion key dan field, serta peringatan saat sebuah key tidak dideklarasikan di mana pun. Ia juga mengenali panggilan `i18next`, `react-i18next`, `next-intl`, dan `use-intl`, yang membantu selama migrasi.
+- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: mengekspos dokumentasi dan CLI Intlayer ke Cursor, VS Code, Claude Desktop, Claude Code, dan ChatGPT, sehingga asisten menjawab dari dokumentasi terkini alih-alih menebak, dan bisa menjalankan perintah seperti `intlayer fill` sendiri.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: skill terfokus seperti `intlayer-config`, `intlayer-cli`, dan `intlayer-content`, ditambah satu per framework, yang mengajarkan agen pengaturan routing Anda dan tipe node konten.
+- **[Plugin ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: aturan `no-raw-text` menandai string hardcoded, dengan aturan tambahan untuk key dictionary statis dan konten yang tidak terpakai.
 
 </Question>
 <Question title="Apakah Intlayer bekerja di dalam pulau (islands) Astro?">
@@ -926,7 +926,7 @@ Jalankan `npx intlayer fill`. Perintah ini mengisi terjemahan yang hilang menggu
 </Question>
 <Question title="Apakah Intlayer mendukung bentuk jamak, gender dan konten Markdown?">
 
-Ya: [bentuk jamak](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md), [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md), kondisi, [penyisipan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md), dan [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md) untuk teks panjang.
+Ya: [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md), [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md), kondisi, [penyisipan (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md), dan [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md), yang praktis di Astro untuk halaman panjang. [Formatter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/formatters.md) menangani angka, tanggal, dan mata uang.
 
 - [bentuk jamak](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md)
 - [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md)

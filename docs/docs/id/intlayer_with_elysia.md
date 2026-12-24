@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Elysia i18n - Panduan lengkap untuk menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Elysia: deteksi locale per request dengan plugin, terjemahkan respons API, dan jaga konten tetap bertipe di Bun."
@@ -28,19 +28,19 @@ author: aymericzip
 
 # Terjemahkan website backend Elysia Anda menggunakan Intlayer
 
-`elysia-intlayer` adalah plugin internationalization (i18n) yang powerful untuk aplikasi Elysia, dirancang untuk membuat layanan backend Anda dapat diakses secara global dengan menyediakan respons yang terlokalisasi berdasarkan preferensi klien.
+`elysia-intlayer` adalah plugin internasionalisasi (i18n) untuk Elysia. Plugin ini melokalkan respons backend sesuai preferensi klien.
 
 > Lihat [implementasi package di GitHub](https://github.com/aymericzip/intlayer/tree/main/packages/elysia-intlayer).
 
 ## Kasus Penggunaan Praktis
 
-- **Menampilkan Error Backend dalam Bahasa Pengguna**: Ketika terjadi kesalahan, menampilkan pesan dalam bahasa asli pengguna meningkatkan pemahaman dan mengurangi frustrasi. Ini sangat berguna untuk pesan error dinamis yang mungkin ditampilkan dalam komponen front-end seperti toasts atau modals.
-- **Mengambil Konten Multibahasa**: Untuk aplikasi yang menarik konten dari database, internasionalisasi memastikan bahwa Anda dapat menyajikan konten ini dalam berbagai bahasa. Ini sangat penting untuk platform seperti situs e-commerce atau sistem manajemen konten yang perlu menampilkan deskripsi produk, artikel, dan konten lainnya dalam bahasa yang disukai pengguna.
-- **Mengirim Email Multibahasa**: Baik itu email transaksional, kampanye pemasaran, atau notifikasi, mengirim email dalam bahasa penerima dapat meningkatkan engagement dan efektivitas secara signifikan.
-- **Notifikasi Push Multibahasa**: Untuk aplikasi mobile, mengirim notifikasi push dalam bahasa pilihan pengguna dapat meningkatkan interaksi dan retensi. Sentuhan personal ini dapat membuat notifikasi terasa lebih relevan dan dapat ditindaklanjuti.
-- **Komunikasi Lainnya**: Segala bentuk komunikasi dari backend, seperti pesan SMS, alert sistem, atau pembaruan antarmuka pengguna, mendapat manfaat dari penggunaan bahasa pengguna, memastikan kejelasan dan meningkatkan pengalaman pengguna secara keseluruhan.
+- **Menampilkan Error Backend dalam Bahasa Pengguna**: Pesan error dalam bahasa ibu pengguna lebih mudah dipahami dan tidak terlalu membuat frustrasi, terutama pesan dinamis yang tampil di toast atau modal front-end.
+- **Mengambil Konten Multibahasa**: Sajikan konten database dalam beberapa bahasa, seperti deskripsi produk dan artikel pada situs e-commerce atau CMS.
+- **Mengirim Email Multibahasa**: Email transaksional, kampanye pemasaran, dan notifikasi dalam bahasa penerima meningkatkan engagement dan efektivitas.
+- **Notifikasi Push Multibahasa**: Di mobile, notifikasi push dalam bahasa pilihan pengguna terasa lebih relevan dan mendorong tindakan, sehingga membantu interaksi dan retensi.
+- **Komunikasi Lainnya**: SMS, peringatan sistem, dan pembaruan antarmuka lebih jelas dalam bahasa pengguna.
 
-Dengan menginternasionalisasi backend, aplikasi Anda tidak hanya menghormati perbedaan budaya tetapi juga selaras lebih baik dengan kebutuhan pasar global, menjadikannya langkah kunci dalam menskalakan layanan Anda di seluruh dunia.
+Internasionalisasi backend menghargai perbedaan budaya dan membantu layanan Anda berkembang ke pasar global.
 
 ## Memulai
 
@@ -86,7 +86,7 @@ Dengan `--interactive`, perintah ini juga menanyakan bagaimana Anda mendeklarasi
 
 > Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
 
-Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang.
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
@@ -114,7 +114,7 @@ bun add intlayer elysia-intlayer
 
 ### Penyiapan
 
-Konfigurasikan pengaturan internasionalisasi dengan membuat `intlayer.config.ts` di root proyek Anda:
+Buat `intlayer.config.ts` di root proyek Anda:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ export default config;
 
 ### Deklarasikan Konten Anda
 
-Buat dan kelola deklarasi konten Anda untuk menyimpan terjemahan:
+Deklarasikan konten Anda untuk menyimpan terjemahan:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -173,13 +173,11 @@ export default indexContent;
 
 > Deklarasi konten Anda dapat didefinisikan di mana saja dalam aplikasi: semua file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` proyek dibaca. Untuk membatasi di mana file tersebut dicari, gunakan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 
-> Untuk detail lebih lanjut, lihat [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md).
-
 - [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
 ### Pengaturan Aplikasi Elysia
 
-Atur aplikasi Elysia Anda untuk menggunakan `elysia-intlayer`:
+Daftarkan plugin dengan `.use(intlayer())`. Plugin menyuntikkan objek `intlayer` ke setiap konteks route, berisi locale hasil negosiasi dan helper terjemahan:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -191,14 +189,14 @@ const app = new Elysia()
   // Routes
   .get("/", ({ intlayer }) => ({
     // Locale yang digunakan untuk permintaan ini, `Accept-Language` dinegosiasikan atau dibaca dari penyimpanan
-    locale: intlayer!.locale,
-    greeting: intlayer!.t({
+    locale: intlayer.locale,
+    greeting: intlayer.t({
       id: "Halo",
       en: "Hello",
       fr: "Bonjour",
       es: "Hola",
     }),
-    content: intlayer!.getIntlayer("index").exampleOfContent,
+    content: intlayer.getIntlayer("index").exampleOfContent,
   }))
   .listen(3000);
 
@@ -207,7 +205,7 @@ console.log(
 );
 ```
 
-> Plugin mendaftarkan context-nya melalui `derive` **global**, yang oleh Elysia diberi tipe `Partial<{ intlayer: IntlayerContext }>`. Nilainya selalu ada saat runtime untuk route yang didaftarkan setelah `.use(intlayer())`, jadi gunakan non-null assertion (`intlayer!.locale`), atau optional chaining, agar TypeScript pada mode `strict` puas.
+> Plugin mendaftarkan konteksnya melalui `derive` **global**, sehingga setiap route yang didaftarkan setelah `.use(intlayer())` menerima objek `intlayer` bertipe.
 
 Context route menyediakan:
 
@@ -221,7 +219,7 @@ Context route menyediakan:
 | `getIntlayer`     | Fungsi untuk mengambil dictionary berdasarkan key.                                                                |
 | `getDictionary`   | Fungsi untuk memproses objek dictionary.                                                                          |
 
-Helper yang sama juga diekspor secara standalone. Mereka menyelesaikan request saat ini melalui `AsyncLocalStorage`, sehingga Anda bisa memanggilnya tanpa melakukan destructuring pada context:
+Helper yang sama juga diekspor secara standalone. Helper ini mengenali request saat ini lewat `AsyncLocalStorage`, jadi konteks tidak diperlukan:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -246,7 +244,7 @@ const app = new Elysia()
   .listen(3000);
 ```
 
-> Konteks request dilepaskan setelah response dipetakan, sehingga helper mandiri tidak pernah diselesaikan terhadap request yang sudah berakhir. Ketika dipanggil di luar request yang ditangani plugin, keduanya beralih ke locale default yang dikonfigurasi.
+> Konteks request mencakup seluruh request, termasuk hook dan body yang di-stream, dan tidak pernah bocor ke luar. Di luar request yang ditangani plugin, helper standalone kembali ke locale default yang dikonfigurasi.
 
 ### Menjalankan Aplikasi Anda
 
@@ -280,7 +278,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 # {"locale":"es","greeting":"Hola","content":"Ejemplo de contenido devuelto en español"}
 ```
 
-> `intlayer build` tidak wajib dijalankan sebelum `bun run src/index.ts`: plugin juga menyiapkan dictionary saat aplikasi Elysia melakukan boot. Menjalankannya lebih dulu membuat tipe yang dihasilkan tetap sinkron untuk editor Anda dan menghindari biaya build pada request pertama.
+> Anda bisa melewati `intlayer build` sebelum `bun run src/index.ts`: plugin juga menyiapkan kamus saat aplikasi Elysia boot. Menjalankannya lebih dulu menjaga tipe tetap sinkron di editor dan membebaskan request pertama dari biaya build.
 
 ### Kompatibilitas
 
@@ -290,7 +288,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/exports.md)
 
-Ini juga bekerja dengan mulus dengan solusi internasionalisasi apa pun di berbagai lingkungan, termasuk browser dan permintaan API.
+Plugin ini juga bekerja dengan solusi internasionalisasi apa pun, di browser dan permintaan API.
 
 Secara default, plugin menyelesaikan locale dengan urutan berikut:
 
@@ -316,15 +314,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> Untuk informasi lebih lanjut tentang konfigurasi dan topik lanjutan, kunjungi [dokumentasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) kami.
-
 - [Konfigurasi Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 ### Konfigurasi TypeScript
 
-`elysia-intlayer` memanfaatkan kemampuan robust TypeScript untuk meningkatkan proses internasionalisasi. Pengetikan statis TypeScript memastikan bahwa setiap kunci terjemahan diperhitungkan, mengurangi risiko terjemahan yang hilang dan meningkatkan maintainability.
+Static typing TypeScript memastikan setiap kunci terjemahan diperhitungkan, sehingga mengurangi terjemahan yang hilang dan mempermudah pemeliharaan.
 
-Pastikan tipe yang dihasilkan secara otomatis (secara default di ./types/intlayer.d.ts) disertakan dalam file tsconfig.json Anda.
+Pastikan tipe yang dibuat otomatis (secara default di `.intlayer/types/`) disertakan dalam `tsconfig.json` Anda:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -336,9 +332,11 @@ Pastikan tipe yang dihasilkan secara otomatis (secara default di ./types/intlaye
 }
 ```
 
+![Error TypeScript di home.content.ts: terjemahan en hilang](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### Ekstensi VS Code
 
-Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Intlayer VS Code Extension** resmi.
+Instal **Intlayer VS Code Extension** resmi:
 
 - [Instal dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -349,15 +347,11 @@ Ekstensi ini menyediakan:
 - **Pratinjau inline** dari konten yang diterjemahkan.
 - **Tindakan cepat** untuk dengan mudah membuat dan memperbarui terjemahan.
 
-Untuk detail lebih lanjut tentang cara menggunakan ekstensi, lihat [dokumentasi Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
-
 - [dokumentasi Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
 ### Konfigurasi Git
 
-Disarankan untuk mengabaikan file yang dihasilkan oleh Intlayer. Ini memungkinkan Anda menghindari commit mereka ke repositori Git Anda.
-
-Untuk melakukan ini, Anda dapat menambahkan instruksi berikut ke file `.gitignore` Anda:
+Jangan commit file yang dihasilkan Intlayer ke Git. Tambahkan ini ke file `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Abaikan file yang dihasilkan oleh Intlayer
@@ -370,12 +364,12 @@ Untuk melakukan ini, Anda dapat menambahkan instruksi berikut ke file `.gitignor
 
 <Question title="Apa saja solusi berbeda yang tersedia untuk menginternasionalkan aplikasi Elysia?">
 
+Elysia tidak memiliki lapisan i18n sendiri, jadi pilihannya adalah library generik seperti `i18next` yang dihubungkan manual ke hook, atau `Intlayer` melalui `elysia-intlayer`, yang mendaftarkan plugin untuk Anda, menentukan locale per request, dan berbagi konten bertipe yang sama dengan frontend Anda.
+
 - **Kamus dasar**: tanpa typing atau tooling.
 - **`Intlayer`**: dioptimalkan khusus untuk Bun dan Elysia, kompilasi build time, tipe TypeScript ketat, dan performa tinggi.
 
 Alasan utama untuk menginternasionalkan backend adalah karena sebagian besar teks yang dibaca pengguna tidak pernah melewati frontend: pesan kesalahan API, email transaksional, push notification, SMS, dan ekspor PDF. Hal-hal tersebut memerlukan bahasa penerima, yang diselesaikan per permintaan dan bukan per sesi.
-
-Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
 
@@ -428,14 +422,14 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Bagaimana Intlayer mengetahui bahasa apa yang harus digunakan untuk menjawab?">
 
-Secara default `elysia-intlayer` membaca header `Accept-Language` dari request yang masuk dan memilih locale terdeklarasi yang paling dekat, dengan fallback ke locale default Anda. Anda dapat mengubah sumbernya dengan `routing.storage`, misalnya header kustom atau cookie yang diatur oleh frontend Anda, sehingga API menjawab dalam bahasa yang benar-benar dipilih pengguna, bukan bahasa yang diiklankan browser mereka. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+`elysia-intlayer` lebih dulu membaca cookie `INTLAYER_LOCALE` atau header `x-intlayer-locale`, lalu menegosiasikan `Accept-Language` dengan locale yang Anda deklarasikan, dengan fallback ke locale default Anda. Ganti nama cookie dan header dengan `routing.storage`, sehingga API menjawab dalam bahasa yang dipilih pengguna, bukan bahasa yang diiklankan oleh browsernya. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 </Question>
 <Question title="Apakah Intlayer memperlambat penanganan request?">
 
-Tidak. Deteksi bahasa dilakukan dalam middleware yang sangat ringan (membaca cookie, query, atau Accept-Language). Kamus telah dikompilasi saat build time dan berada di memori, sehingga tidak ada pembacaan disk atau penguraian template saat request masuk.
+Tidak. Deteksi bahasa dilakukan dalam middleware yang sangat ringan (membaca cookie atau Accept-Language). Kamus telah dikompilasi saat build time dan berada di memori, sehingga tidak ada pembacaan disk atau penguraian template saat request masuk.
 
 </Question>
 <Question title="Bagaimana cara melokalisasi respons kesalahan, email, dan push notification?">
@@ -468,7 +462,7 @@ Jalankan `npx intlayer fill`. Perintah ini mengisi terjemahan yang hilang menggu
 </Question>
 <Question title="Apakah Intlayer mendukung bentuk jamak, gender dan rich text?">
 
-Ya: [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md), [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md), kondisi, [penyisipan (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md), dan [formatter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/formatters.md).
+Ya: [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md), [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md), kondisi, [penyisipan (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md) untuk isi email, dan [formatter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/formatters.md) untuk angka, tanggal, dan mata uang.
 
 - [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md)
 - [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md)
@@ -479,7 +473,7 @@ Ya: [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="Apakah saya mendapatkan autocompletion TypeScript di server?">
 
-Ya. Intlayer menghasilkan tipe kamus Anda ke dalam `./types/intlayer.d.ts`, sehingga key yang tidak ada menjadi error kompilasi, bukan string kosong saat runtime. Jalankan `npx intlayer test` di CI agar build gagal ketika locale yang dideklarasikan kekurangan konten.
+Ya. Intlayer menghasilkan tipe kamus Anda ke dalam `.intlayer/types/intlayer.d.ts`, sehingga key yang tidak ada menjadi error kompilasi, bukan string kosong saat runtime. Jalankan `npx intlayer test` di CI agar build gagal ketika locale yang dideklarasikan kekurangan konten.
 
 </Question>
 <Question title="Bisakah frontend dan backend berbagi konten yang sama?">

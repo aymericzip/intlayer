@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "AdonisJS i18n - あなたのアプリを翻訳する完全ガイド"
 description: "AdonisJS に Intlayer を導入：ミドルウェアでリクエストごとにロケールを検出し、API レスポンスとビューを翻訳、コンテンツを型付きで管理。"
@@ -31,21 +31,21 @@ author: aymericzip
 
 # Intlayer を使用して AdonisJS バックエンドウェブサイトを翻訳する
 
-`adonis-intlayer` は、AdonisJS アプリケーション向けの強力な国際化 (i18n) パッケージであり、クライアントの好みに基づいてローカライズされたレスポンスを提供することで、バックエンドサービスをグローバルにアクセス可能にするように設計されています。
+`adonis-intlayer` は AdonisJS 向けの国際化 (i18n) ミドルウェアです。クライアントの設定に応じてバックエンドのレスポンスをローカライズします。
 
 ## 実用的なユースケース
 
-- **ユーザーの言語でのバックエンドエラーの表示**: エラーが発生した際、ユーザーの母国語でメッセージを表示することで、理解が深まり、フラストレーションを軽減できます。これは、トーストやモーダルなどのフロントエンドコンポーネントに表示される可能性のある動的なエラーメッセージに特に役立ちます。
+- **ユーザーの言語でのバックエンドエラーの表示**: ユーザーの母国語で表示されるエラーメッセージは理解しやすく、ストレスも軽減されます。特にフロントエンドのトーストやモーダルに表示する動的なメッセージで効果的です。
 
-- **多言語コンテンツの取得**: データベースからコンテンツを取得するアプリケーションの場合、国際化によって、このコンテンツを複数の言語で提供できるようになります。これは、製品説明や記事、その他のコンテンツをユーザーが好む言語で表示する必要がある e コマースサイトやコンテンツ管理システムなどのプラットフォームにとって非常に重要です。
+- **多言語コンテンツの取得**: EC サイトや CMS の商品説明や記事など、データベースのコンテンツを複数の言語で提供できます。
 
-- **多言語メールの送信**: トランザクションメール、マーケティングキャンペーン、通知など、受信者の言語でメールを送信することで、エンゲージメントと効果を大幅に高めることができます。
+- **多言語メールの送信**: トランザクションメール、マーケティングキャンペーン、通知を受信者の言語で送ると、エンゲージメントと効果が高まります。
 
-- **多言語プッシュ通知**: モバイルアプリケーションの場合、ユーザーの好みの言語でプッシュ通知を送信することで、インタラクションと継続率を高めることができます。このパーソナライズされたアプローチにより、通知がより関連性が高く、実行しやすいものに感じられます。
+- **多言語プッシュ通知**: モバイルでは、ユーザーの希望する言語のプッシュ通知はより関連性が高く行動につながりやすく、インタラクションと継続率に役立ちます。
 
-- **その他のコミュニケーション**: SMS メッセージ、システムアラート、ユーザーインターフェースの更新など、バックエンドからのあらゆる形式のコミュニケーションは、ユーザーの言語であることでメリットを得られ、明快さを確保し、全体的なユーザーエクスペリエンスを向上させます。
+- **その他のコミュニケーション**: SMS、システムアラート、UI の更新は、ユーザーの言語のほうが明確に伝わります。
 
-バックエンドを国際化することで、アプリケーションは文化的な違いを尊重するだけでなく、グローバル市場のニーズにより適合し、サービスを世界規模で拡大するための重要なステップとなります。
+バックエンドの国際化は文化の違いを尊重し、サービスをグローバル市場へ拡大する助けになります。
 
 ## はじめる
 
@@ -90,7 +90,7 @@ AdonisJS とパッケージマネージャーを検出したうえで、次の�
 
 > AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
 
-設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+設定済みの項目はスキップされるため、何度実行しても安全です。
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
@@ -118,7 +118,7 @@ bun add intlayer adonis-intlayer
 
 ### 設定
 
-プロジェクトのルートに `intlayer.config.ts` を作成して、国際化設定を構成します。
+プロジェクトルートに `intlayer.config.ts` を作成します:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,7 +154,7 @@ export default config;
 
 ### コンテンツの宣言
 
-翻訳を保存するためのコンテンツ宣言を作成および管理します。
+翻訳を保存するコンテンツを宣言します:
 
 ```typescript fileName="app/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -195,8 +195,6 @@ export default indexContent;
 
 > コンテンツ宣言はアプリケーションのどこにでも定義できます：プロジェクト内のすべての `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` ファイルが読み込まれます。検索する場所を制限するには、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を使ってください。
 
-> 詳細については、[コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
-
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 ### AdonisJS アプリケーションの設定
@@ -205,9 +203,11 @@ export default indexContent;
 
 #### ミドルウェアの登録
 
-まず、アプリケーションに `intlayer` ミドルウェアを登録する必要があります。
+`intlayer` ミドルウェアを登録します。
 
 ```typescript fileName="start/kernel.ts"
+import router from "@adonisjs/core/services/router";
+
 router.use([() => import("adonis-intlayer/middleware")]);
 ```
 
@@ -216,7 +216,7 @@ router.use([() => import("adonis-intlayer/middleware")]);
 ```typescript fileName="start/routes.ts"
 import router from "@adonisjs/core/services/router";
 import { t, getIntlayer, getDictionary } from "adonis-intlayer";
-import indexContent from "../app/index.content";
+import indexContent from "../app/index.content.js";
 
 router.get("/t_example", async () => {
   return t({
@@ -239,7 +239,7 @@ router.get("/getDictionary_example", async () => {
 
 #### 関数
 
-`adonis-intlayer` は、アプリケーションでの国際化を処理するためにいくつかの関数をエクスポートします。
+`adonis-intlayer` は次の関数をエクスポートします。
 
 - `t(content, locale?)`: 基本的な翻訳関数。
 - `getIntlayer(key, locale?)`: 辞書からキーによってコンテンツを取得します。
@@ -279,7 +279,7 @@ export default class ExampleController {
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/exports.md)
 
-また、ブラウザや API リクエストを含む、さまざまな環境にわたるあらゆる国際化ソリューションとシームレスに連携します。ヘッダーやクッキーを介してロケールを検出するようにミドルウェアをカスタマイズできます。
+ブラウザや API リクエストで、あらゆる国際化ソリューションとも連携します。ミドルウェアがロケールを検出するヘッダーや cookie はカスタマイズできます。
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -297,30 +297,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-デフォルトでは、`adonis-intlayer` は `Accept-Language` ヘッダーを解釈して、クライアントの優先言語を決定します。
-
-> 設定や高度なトピックの詳細については、[ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
+デフォルトでは、`adonis-intlayer` は `INTLAYER_LOCALE` cookie、次に `x-intlayer-locale` ヘッダーを読み込み、その後 `Accept-Language` ヘッダーをネゴシエーションします。
 
 - [Intlayer の設定（intlayer.config.ts）](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 ### TypeScript の設定
 
-`adonis-intlayer` は、TypeScript の強力な機能を活用して国際化プロセスを強化します。TypeScript の静的型付けにより、すべての翻訳キーが考慮され、翻訳の漏れのリスクが軽減され、保守性が向上します。
+TypeScript の静的型付けによりすべての翻訳キーが確認されるため、翻訳漏れが減り保守が容易になります。
 
 <Columns>
   <Column>
 
-![補完](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![エディターでの辞書コンテンツの自動補完](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![翻訳エラー](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![home.content.ts の TypeScript エラー: en の翻訳がありません](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-自動生成された型（デフォルトでは ./types/intlayer.d.ts）が tsconfig.json ファイルに含まれていることを確認してください。
+自動生成された型 (デフォルトは `.intlayer/types/`) が `tsconfig.json` に含まれていることを確認します:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -334,7 +332,7 @@ export default config;
 
 ### VS Code 拡張機能
 
-Intlayer での開発体験を向上させるために、公式の **Intlayer VS Code 拡張機能**をインストールできます。
+公式の **Intlayer VS Code Extension** をインストールします:
 
 - [VS Code Marketplace からインストール](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -345,15 +343,11 @@ Intlayer での開発体験を向上させるために、公式の **Intlayer VS
 - 翻訳されたコンテンツの**インラインプレビュー**。
 - 翻訳を簡単に作成・更新するための**クイックアクション**。
 
-拡張機能の使用方法の詳細については、[Intlayer VS Code 拡張機能のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照してください。
-
 - [Intlayer VS Code 拡張機能のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 
 ### Git の設定
 
-Intlayer によって生成されたファイルを無視することをお勧めします。これにより、それらを Git リポジトリにコミットすることを避けることができます。
-
-これを行うには、`.gitignore` ファイルに以下の指示を追加します。
+Intlayer が生成するファイルは Git にコミットしないでください。`.gitignore` ファイルに次を追加します:
 
 ```plaintext fileName=".gitignore"
 # Intlayer によって生成されたファイルを無視する
@@ -369,8 +363,6 @@ Intlayer によって生成されたファイルを無視することをお勧�
 AdonisJSには、リクエストスコープのサービスで`resources/lang`ファイル内のICUメッセージをカバーする`@adonisjs/i18n`が付属しています。もう一つの選択肢は、`adonis-intlayer`を介した`Intlayer`です。これは、フロントエンドと共有される型付きファイルでコンテンツを宣言し、リクエストごとにロケールを解決し、AI翻訳、不足している翻訳のチェック、およびIntlayer Studioを追加します。
 
 バックエンドを国際化する理由は、ユーザーが読むテキストの大部分がフロントエンドを通過しないためです。APIエラーメッセージ、トランザクションメール、プッシュ通知、SMS、PDFエクスポートなどがこれに該当します。これらは、セッションごとではなく、リクエストごとに解決される受信者の言語を必要とします。
-
-[Intlayerを選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)をご覧ください。
 
 - [Intlayerを選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)
 
@@ -423,7 +415,7 @@ AdonisJSには、リクエストスコープのサービスで`resources/lang`�
 </Question>
 <Question title="Intlayerはどの言語で応答すべきかをどのように判断しますか？">
 
-デフォルトでは、`adonis-intlayer`は受信リクエストの`Accept-Language` headerを読み取り、最も近い宣言されたロケールを選択し、デフォルトのロケールにフォールバックします。`routing.storage`を使用してソースを変更できます。例えば、カスタムheaderやフロントエンドによって設定されたcookieを使用することで、APIはブラウザが通知する言語ではなく、ユーザーが実際に選択した言語で応答できます。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
+`adonis-intlayer` はまず `INTLAYER_LOCALE` cookie または `x-intlayer-locale` ヘッダーを読み込み、次に `Accept-Language` を宣言されたロケールとネゴシエーションし、該当がなければデフォルトロケールにフォールバックします。`routing.storage` で cookie とヘッダーの名前を変更すれば、API はブラウザーが宣伝する言語ではなく、ユーザーが選択した言語で応答します。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
 
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
@@ -474,7 +466,7 @@ AdonisJSには、リクエストスコープのサービスで`resources/lang`�
 </Question>
 <Question title="サーバー上でTypeScriptのオートコンプリートは利用できますか？">
 
-はい、利用できます。Intlayerは辞書の型を`./types/intlayer.d.ts`に生成するため、存在しないキーは実行時の空文字列ではなく、コンパイルエラーとなります。宣言されたロケールにコンテンツが不足している場合にビルドを失敗させるには、CIで`npx intlayer test`を実行してください。
+はい、利用できます。Intlayerは辞書の型を`.intlayer/types/intlayer.d.ts`に生成するため、存在しないキーは実行時の空文字列ではなく、コンパイルエラーとなります。宣言されたロケールにコンテンツが不足している場合にビルドを失敗させるには、CIで`npx intlayer test`を実行してください。
 
 </Question>
 <Question title="フロントエンドとバックエンドで同じコンテンツを共有できますか？">

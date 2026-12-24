@@ -850,7 +850,7 @@ Cần cài `intlayer` để script import. Môi trường production đặt `SIT
 }
 ```
 
-Chỉnh lệnh nếu dùng pnpm hoặc yarn. Có thể gọi từ CI hoặc bước pipeline khác. Bạn cũng có thể chạy cùng script này từ CI hoặc một bước khác nếu phù hợp với quy trình của bạn.
+Chỉnh lệnh nếu dùng pnpm hoặc yarn. Bạn cũng có thể chạy cùng script này từ CI hoặc một bước khác nếu phù hợp với quy trình của bạn.
 
 ### Cấu hình TypeScript
 

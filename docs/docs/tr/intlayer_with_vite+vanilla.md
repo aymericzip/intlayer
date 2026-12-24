@@ -850,7 +850,7 @@ Betik `intlayer` içe aktarabilmeli; paket kurulu olmalı. Üretimde ortam deği
 }
 ```
 
-pnpm veya yarn kullanıyorsanız komutları uyarlayın. CI’dan da çağrılabilir. İş akışınıza uyuyorsa aynı betiği CI'dan veya başka bir adımdan da çalıştırabilirsiniz.
+pnpm veya yarn kullanıyorsanız komutları uyarlayın. İş akışınıza uyuyorsa aynı betiği CI'dan veya başka bir adımdan da çalıştırabilirsiniz.
 
 ### TypeScript'i Yapılandırın
 

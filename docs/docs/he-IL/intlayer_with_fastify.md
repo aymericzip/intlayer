@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "בינאום Fastify (i18n), מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Fastify: זיהוי השפה לפי בקשה באמצעות הפלאגין, תרגום תגובות API והודעות שגיאה, עם טיפוסיות מקצה לקצה."
@@ -31,19 +31,19 @@ author: aymericzip
 
 # תרגום אתר צד שרת ב-Fastify באמצעות Intlayer
 
-`fastify-intlayer` הוא פלאגין בינאום (i18n) רב-עוצמה עבור אפליקציות Fastify, שנועד להפוך את שירותי ה-backend שלכם לנגישים גלובלית על ידי מתן תגובות מותאמות אישית בהתאם להעדפות הלקוח.
+`fastify-intlayer` הוא plugin לבינאום (i18n) עבור Fastify. הוא מתאים את תגובות הבקאנד להעדפות הלקוח.
 
 > ראו את [יישום החבילה ב-GitHub](https://github.com/aymericzip/intlayer/tree/main/packages/fastify-intlayer).
 
 ## מקרי שימוש מעשיים
 
-- **הצגת שגיאות צד שרת בשפת המשתמש**: כאשר מתרחשת שגיאה, הצגת הודעות בשפת האם של המשתמש משפרת את ההבנה ומפחיתה תסכול. הדבר שימושי במיוחד עבור הודעות שגיאה דינמיות שעשויות להיות מוצגות ברכיבי front-end כגון toasts או modals.
-- **אחזור תוכן רב-לשוני**: עבור אפליקציות שמושכות תוכן ממסד נתונים, בינאום מבטיח שתוכלו להגיש תוכן זה במספר שפות. הדבר חיוני עבור פלטפורמות כגון אתרי מסחר אלקטרוני (e-commerce) או מערכות ניהול תוכן (CMS) שצריכות להציג תיאורי מוצרים, מאמרים ותוכן אחר בשפה המועדפת על המשתמש.
-- **שליחת הודעות דוא"ל רב-לשוניות**: בין אם מדובר בהודעות דוא"ל עסקתיות (transactional emails), קמפיינים שיווקיים או התראות, שליחת הודעות דוא"ל בשפת הנמען יכולה להגדיל משמעותית את המעורבות והיעילות.
-- **התראות Push רב-לשוניות**: עבור אפליקציות לנייד, שליחת התראות push בשפה המועדפת על המשתמש יכולה לשפר את האינטראקציה ושימור המשתמשים. מגע אישי זה הופך את ההתראות לרלוונטיות יותר ומעודדות לפעולה.
-- **תקשורות נוספות**: כל סוג של תקשורת מצד השרת, כגון הודעות SMS, התראות מערכת או עדכוני ממשק משתמש, מרוויח מנוכחותו בשפת המשתמש, מה שמבטיח בהירות ומשפר את חוויית המשתמש הכוללת.
+- **הצגת שגיאות צד שרת בשפת המשתמש**: הודעות שגיאה בשפת האם של המשתמש קלות יותר להבנה ומתסכלות פחות, במיוחד הודעות דינמיות המוצגות ב-toasts או במודלים בצד הלקוח.
+- **אחזור תוכן רב-לשוני**: הגישו תוכן ממסד הנתונים במספר שפות, כמו תיאורי מוצרים ומאמרים באתר מסחר אלקטרוני או ב-CMS.
+- **שליחת הודעות דוא"ל רב-לשוניות**: מיילים טרנזקציוניים, קמפיינים שיווקיים והתראות בשפת הנמען מגדילים את המעורבות והאפקטיביות.
+- **התראות Push רב-לשוניות**: במובייל, התראות Push בשפה המועדפת על המשתמש נתפסות כרלוונטיות יותר ומניעות לפעולה, מה שמשפר אינטראקציה ושימור.
+- **תקשורות נוספות**: הודעות SMS, התראות מערכת ועדכוני ממשק ברורים יותר בשפת המשתמש.
 
-על ידי בינאום ה-backend, האפליקציה שלכם לא רק מכבדת הבדלים תרבותיים אלא גם מתיישרת טוב יותר עם צורכי השוק העולמי, מה שהופך זאת לשלב מפתח בהרחבת השירותים שלכם ברחבי העולם.
+בינאום הבקאנד מכבד הבדלים תרבותיים ועוזר לשירותים שלכם להתרחב לשווקים גלובליים.
 
 ## תחילת עבודה
 
@@ -89,7 +89,7 @@ bunx intlayer init --interactive
 
 > סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
 
-הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה.
 
 - [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
 
@@ -117,7 +117,7 @@ bun add intlayer fastify-intlayer
 
 ### הגדרת תצורה
 
-הגדירו את מאפייני הבינאום על ידי יצירת הקובץ `intlayer.config.ts` בשורש הפרויקט:
+צרו קובץ `intlayer.config.ts` בתיקיית השורש של הפרויקט:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -139,7 +139,7 @@ export default config;
 
 ### הצהרת התוכן שלכם
 
-צרו ונהלו את הצהרות התוכן שלכם כדי לאחסן תרגומים:
+הצהירו על התוכן כדי לאחסן תרגומים:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -177,8 +177,6 @@ export default indexContent;
 ```
 
 > ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
-
-> לפרטים נוספים, עיינו ב-[תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
 
 - [תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
@@ -241,7 +239,7 @@ start();
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/next-intlayer/exports.md) עבור אפליקציות Next.js
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/exports.md) עבור אפליקציות Vite
 
-הוא גם עובד בצורה חלקה עם כל פתרון בינאום במגוון סביבות, כולל דפדפנים ובקשות API. תוכלו להתאים אישית את ה-middleware לזיהוי השפה באמצעות כותרות (headers) או עוגיות (cookies):
+הוא פועל גם עם כל פתרון בינאום, בדפדפנים ובבקשות API. תוכלו להתאים אישית את הכותרות או העוגיות שמהן התוסף מזהה את השפה:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -259,17 +257,15 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-כברירת מחדל, `fastify-intlayer` יפרש את כותרת ה-`Accept-Language` כדי לקבוע את השפה המועדפת על הלקוח.
-
-> למידע נוסף על תצורה ונושאים מתקדמים, בקרו ב-[תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+כברירת מחדל `fastify-intlayer` קורא את העוגייה `INTLAYER_LOCALE`, אחר כך את הכותרת `x-intlayer-locale`, ואז מתאים את השפה לפי הכותרת `Accept-Language`.
 
 - [תצורת Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 ### הגדרת TypeScript
 
-`fastify-intlayer` מנצל את היכולות החזקות של TypeScript כדי לשפר את תהליך הבינאום. הטיפוסיות הסטטית של TypeScript מבטיחה שכל מפתח תרגום נלקח בחשבון, מה שמפחית את הסיכון לתרגומים חסרים ומשפר את התחזוקתיות.
+הטיפוסים הסטטיים של TypeScript מבטיחים שכל מפתח תרגום נלקח בחשבון, מה שמצמצם תרגומים חסרים ומקל על התחזוקה.
 
-וודאו שהטיפוסים שנוצרו אוטומטית (כברירת מחדל ב-`./types/intlayer.d.ts`) נכללים בקובץ ה-`tsconfig.json` שלכם.
+ודאו שהטיפוסים שנוצרים אוטומטית (כברירת מחדל ב-`.intlayer/types/`) נכללים ב-`tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -281,9 +277,11 @@ export default config;
 }
 ```
 
+![שגיאת TypeScript ב-home.content.ts: חסר תרגום en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### תוסף ל-VS Code
 
-כדי לשפר את חוויית הפיתוח שלכם עם Intlayer, תוכלו להתקין את **תוסף Intlayer הרשמי ל-VS Code**.
+התקינו את **התוסף הרשמי של Intlayer ל-VS Code**:
 
 - [התקנה מ-VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -294,15 +292,11 @@ export default config;
 - **תצוגה מקדימה מוטמעת (Inline previews)** של תוכן מתורגם.
 - **פעולות מהירות (Quick actions)** ליצירה ועדכון קלים של תרגומים.
 
-לפרטים נוספים על אופן השימוש בתוסף, עיינו ב-[תיעוד תוסף Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
-
 - [תיעוד תוסף Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
 
 ### הגדרת Git
 
-מומלץ להתעלם מהקבצים שנוצרים על ידי Intlayer. זה מאפשר לכם להימנע מביצוע commit שלהם למאגר ה-Git שלכם.
-
-לשם כך, תוכלו להוסיף את ההוראה הבאה לקובץ ה-`.gitignore` שלכם:
+אל תעלו ל-Git את הקבצים ש-Intlayer מייצר. הוסיפו לקובץ `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # התעלמות מקבצים שנוצרו על ידי Intlayer
@@ -318,8 +312,6 @@ export default config;
 האפשרות הגנרית היא `i18next` עם `fastify-i18next` או hook מותאם אישית, שטוענת קטלוגי JSON לכל namespace ושומרת את השפה על הבקשה. החלופה היא `Intlayer` דרך `fastify-intlayer`, שרושמת את הפלאגין עבורכם, מפענחת את השפה לכל בקשה, וחולקת את אותו תוכן בעל טיפוסיות עם ה-frontend שלכם.
 
 הסיבה לביצוע בינאום ב-backend היא שחלק ניכר מהטקסט שמשתמש קורא אינו עובר כלל דרך ה-frontend: הודעות שגיאה של ה-API, הודעות דוא"ל עסקתיות, התראות push, הודעות SMS וייצוא קובצי PDF. אלו דורשים את שפת הנמען, המפוענחת לכל בקשה ולא לכל סשן.
-
-ראו [למה כדאי להשתמש ב-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md).
 
 - [למה כדאי להשתמש ב-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md)
 
@@ -372,7 +364,7 @@ export default config;
 </Question>
 <Question title="כיצד Intlayer יודע באיזו שפה לענות?">
 
-כברירת מחדל `fastify-intlayer` קורא את כותרת ה-`Accept-Language` של הבקשה הנכנסת ובוחר את השפה המוצהרת הקרובה ביותר, תוך חזרה לשפת ברירת המחדל שלכם במידת הצורך. תוכלו לשנות את המקור באמצעות `routing.storage`, למשל כותרת מותאמת אישית או עוגייה שהוגדרה על ידי ה-frontend שלכם, כך שה-API יענה בשפה שהמשתמש באמת בחר ולא בזו שהדפדפן שלו מפרסם. ראו את [הפניית התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+`fastify-intlayer` קורא תחילה את העוגייה `INTLAYER_LOCALE` או את הכותרת `x-intlayer-locale`, ואז מתאים את `Accept-Language` לשפות המוצהרות שלכם, תוך חזרה לשפת ברירת המחדל במידת הצורך. שנו את שם העוגייה והכותרת באמצעות `routing.storage`, כך שה-API יענה בשפה שהמשתמש בחר ולא בזו שהדפדפן שלו מפרסם. ראו את [הפניית התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [הפניית התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
@@ -394,7 +386,7 @@ export default config;
 </Question>
 <Question title="האם זה עובד עם מחזור החיים והאנקפסולציה של פלאגינים ב-Fastify?">
 
-כן. `fastify-intlayer` נרשם כפלאגין סטנדרטי של Fastify, ולכן הוא מציית לכללי האנקפסולציה הרגילים. רשמו אותו בשורש האפליקציה, או בתוך ה-scope שזקוק לו, לפני הנתיבים שקוראים תוכן.
+כן. `fastify-intlayer` עטוף ב-`fastify-plugin`, ולכן הוא מדלג על האנקפסולציה: הוא חל על ה-scope שבו רשמתם אותו ועל ה-scopes הבנים שלו. רשמו אותו ברמה הראשית, או בתוך ה-scope שזקוק לו, לפני הנתיבים הקוראים תוכן.
 
 </Question>
 <Question title="כיצד אוכל לתרגם את תוכן ה-backend באופן אוטומטי באמצעות AI?">
@@ -418,7 +410,7 @@ export default config;
 </Question>
 <Question title="האם אקבל השלמה אוטומטית של TypeScript בשרת?">
 
-כן. Intlayer מייצר את הטיפוסים של המילונים שלכם לתוך `./types/intlayer.d.ts`, כך שמפתח שאינו קיים גורם לשגיאת הידור (compile error) במקום למחרוזת ריקה בזמן ריצה. הריצו `npx intlayer test` ב-CI כדי להכשיל את הבנייה כאשר חסר תוכן בשפה מוצהרת כלשהי.
+כן. Intlayer מייצר את הטיפוסים של המילונים שלכם לתוך `.intlayer/types/intlayer.d.ts`, כך שמפתח שאינו קיים גורם לשגיאת הידור (compile error) במקום למחרוזת ריקה בזמן ריצה. הריצו `npx intlayer test` ב-CI כדי להכשיל את הבנייה כאשר חסר תוכן בשפה מוצהרת כלשהי.
 
 </Question>
 <Question title="האם ה-frontend וה-backend יכולים לחלוק את אותו התוכן?">

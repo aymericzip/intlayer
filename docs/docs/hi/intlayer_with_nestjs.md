@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "NestJS i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "NestJS में Intlayer सेट करें: हर रिक्वेस्ट पर लोकेल पहचानें, कंट्रोलर रिस्पॉन्स और वैलिडेशन संदेशों का अनुवाद करें, टाइप सुरक्षा के साथ।"
@@ -35,21 +35,21 @@ history:
 
 # Intlayer का उपयोग करके अपनी Nest बैकएंड वेबसाइट का अनुवाद करें
 
-`express-intlayer` Express applications के लिए एक शक्तिशाली अंतर्राष्ट्रीयकरण (i18n) middleware है, जो आपकी बैकएंड सेवाओं को विश्व स्तर पर सुलभ बनाने के लिए डिज़ाइन किया गया है, जो क्लाइंट की प्राथमिकताओं के आधार पर स्थानीयकृत प्रतिक्रियाएं प्रदान करता है। चूंकि NestJS Express के शीर्ष पर बनाया गया है, आप `express-intlayer` को अपने NestJS applications में निर्बाध रूप से एकीकृत कर सकते हैं ताकि बहुभाषी सामग्री को प्रभावी ढंग से संभाल सकें।
+`express-intlayer`, Express के लिए एक अंतर्राष्ट्रीयकरण (i18n) middleware है। यह क्लाइंट की प्राथमिकताओं के अनुसार आपके backend के responses को localize करता है। NestJS, Express पर बना है, इसलिए आप इसे अपने NestJS एप्लिकेशन में उपयोग कर सकते हैं।
 
 व्यावहारिक उपयोग के मामले
 
-- **उपयोगकर्ता की भाषा में बैकएंड त्रुटियां प्रदर्शित करना**: जब कोई त्रुटि होती है, तो संदेशों को उपयोगकर्ता की मूल भाषा में प्रदर्शित करना समझ में सुधार करता है और निराशा को कम करता है। यह विशेष रूप से गतिशील त्रुटि संदेशों के लिए उपयोगी है जो front-end components जैसे toasts या modals में दिखाए जा सकते हैं।
+- **उपयोगकर्ता की भाषा में बैकएंड त्रुटियां प्रदर्शित करना**: उपयोगकर्ता की मातृभाषा में त्रुटि संदेश समझने में आसान और कम निराशाजनक होते हैं, खासकर front-end के toasts या modals में दिखने वाले डायनामिक संदेश।
 
-- **बहुभाषी सामग्री प्राप्त करना**: डेटाबेस से सामग्री खींचने वाले applications के लिए, अंतर्राष्ट्रीयकरण यह सुनिश्चित करता है कि आप इस सामग्री को कई भाषाओं में प्रदान कर सकते हैं। यह e-commerce साइटों या content management systems जैसे प्लेटफॉर्म के लिए महत्वपूर्ण है जिन्हें product descriptions, articles और अन्य सामग्री को उपयोगकर्ता द्वारा पसंदीदा भाषा में प्रदर्शित करने की आवश्यकता है।
+- **बहुभाषी सामग्री प्राप्त करना**: डेटाबेस की सामग्री कई भाषाओं में दें, जैसे ई-कॉमर्स साइट या CMS के उत्पाद विवरण और लेख।
 
-- **बहुभाषी ईमेल भेजना**: चाहे वह transactional emails, marketing campaigns, या notifications हों, प्राप्तकर्ता की भाषा में ईमेल भेजना engagement और प्रभावशीलता को काफी हद तक बढ़ा सकता है।
+- **बहुभाषी ईमेल भेजना**: प्राप्तकर्ता की भाषा में लेन-देन ईमेल, मार्केटिंग अभियान और सूचनाएं engagement और प्रभावशीलता बढ़ाती हैं।
 
-- **बहुभाषी Push Notifications**: मोबाइल applications के लिए, उपयोगकर्ता की पसंदीदा भाषा में push notifications भेजना इंटरैक्शन और retention को बढ़ा सकता है। यह व्यक्तिगत स्पर्श notifications को अधिक प्रासंगिक और कार्यान्वयन योग्य बना सकता है।
+- **बहुभाषी Push Notifications**: मोबाइल पर उपयोगकर्ता की पसंदीदा भाषा में push सूचनाएं अधिक प्रासंगिक लगती हैं और कार्रवाई के लिए प्रेरित करती हैं, जिससे interaction और retention बेहतर होता है।
 
-- **अन्य संचार**: बैकएंड से किसी भी प्रकार का संचार, जैसे SMS messages, system alerts, या user interface updates, उपयोगकर्ता की भाषा में होने से लाभान्वित होता है, जिससे स्पष्टता सुनिश्चित होती है और समग्र user experience में वृद्धि होती है।
+- **अन्य संचार**: SMS, सिस्टम अलर्ट और UI अपडेट उपयोगकर्ता की भाषा में अधिक स्पष्ट होते हैं।
 
-बैकएंड का अंतर्राष्ट्रीयकरण करके, आपका application न केवल सांस्कृतिक अंतरों का सम्मान करता है बल्कि global market की जरूरतों के साथ बेहतर तरीके से संरेखित होता है, जो विश्व व्यापी आपकी सेवाओं को scale करने में एक महत्वपूर्ण कदम है।
+Backend का अंतर्राष्ट्रीयकरण सांस्कृतिक भिन्नताओं का सम्मान करता है और आपकी सेवाओं को वैश्विक बाज़ारों तक बढ़ाने में मदद करता है।
 
 ## शुरुआत कैसे करें
 
@@ -85,7 +85,7 @@ bunx intlayer init --interactive
 
 > AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
 
-जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है।
 
 - [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
 
@@ -113,7 +113,7 @@ bun add intlayer express-intlayer
 
 ### tsconfig.json कॉन्फ़िगर करें
 
-TypeScript के साथ Intlayer का उपयोग करने के लिए, सुनिश्चित करें कि आपका `tsconfig.json` ES मॉड्यूल्स का समर्थन करने के लिए सेटअप किया गया है। आप यह `module` और `moduleResolution` विकल्पों को `nodenext` पर सेट करके कर सकते हैं।
+TypeScript के साथ Intlayer का उपयोग करने के लिए, अपने `tsconfig.json` में `module` और `moduleResolution` को `nodenext` पर सेट करके ES मॉड्यूल्स सक्षम करें:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -127,7 +127,7 @@ TypeScript के साथ Intlayer का उपयोग करने के 
 
 ### सेटअप
 
-अपने प्रोजेक्ट रूट में `intlayer.config.ts` बनाकर अंतरराष्ट्रीयकरण सेटिंग्स कॉन्फ़िगर करें:
+अपने प्रोजेक्ट रूट में `intlayer.config.ts` बनाएं:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -144,7 +144,7 @@ export default config;
 
 ### अपनी सामग्री घोषित करें
 
-अनुवाद संग्रहीत करने के लिए अपनी सामग्री घोषणाएँ बनाएं और प्रबंधित करें:
+अनुवाद रखने के लिए अपनी सामग्री घोषित करें:
 
 ```typescript fileName="src/app.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
 import { t, type Dictionary } from "intlayer";
@@ -220,44 +220,46 @@ export class AppService {
 - [`next-intlayer`](/doc/packages/next-intlayer)
 - [`vite-intlayer`](/doc/packages/vite-intlayer)
 
-यह विभिन्न वातावरणों में किसी भी अंतरराष्ट्रीयकरण समाधान के साथ सहजता से काम करता है, जिसमें ब्राउज़र और API अनुरोध शामिल हैं। आप मिडलवेयर को हेडर या कुकीज़ के माध्यम से लोकल का पता लगाने के लिए अनुकूलित कर सकते हैं:
+यह किसी भी अंतर्राष्ट्रीयकरण समाधान के साथ भी काम करता है, browsers और API requests में। आप उन headers या cookies को कस्टमाइज़ कर सकते हैं जिनसे middleware लोकेल पहचानता है:
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... अन्य कॉन्फ़िगरेशन विकल्प
-  middleware: {
-    headerName: "my-locale-header", // हेडर नाम
-    cookieName: "my-locale-cookie", // कुकी नाम
+  routing: {
+    storage: [
+      { type: "header", name: "my-locale-header" }, // हेडर नाम
+      { type: "cookie", name: "my-locale-cookie" }, // कुकी नाम
+    ],
   },
 };
 
 export default config;
 ```
 
-डिफ़ॉल्ट रूप से, `express-intlayer` क्लाइंट की पसंदीदा भाषा निर्धारित करने के लिए `Accept-Language` हेडर की व्याख्या करेगा।
+डिफ़ॉल्ट रूप से `express-intlayer` पहले `INTLAYER_LOCALE` कुकी, फिर `x-intlayer-locale` हेडर पढ़ता है, और उसके बाद `Accept-Language` हेडर से लोकेल तय करता है।
 
 > कॉन्फ़िगरेशन और उन्नत विषयों पर अधिक जानकारी के लिए, हमारी [दस्तावेज़ीकरण](/doc/concept/configuration) देखें।
 
 ### TypeScript कॉन्फ़िगर करें
 
-`express-intlayer` अंतर्राष्ट्रीयकरण प्रक्रिया को बेहतर बनाने के लिए TypeScript की मजबूत क्षमताओं का उपयोग करता है। TypeScript की स्थैतिक टाइपिंग यह सुनिश्चित करती है कि हर अनुवाद कुंजी का ध्यान रखा जाए, जिससे अनुवादों के छूटने का जोखिम कम होता है और रखरखाव में सुधार होता है।
+TypeScript की static typing सुनिश्चित करती है कि हर translation key का हिसाब रहे, जिससे छूटे हुए अनुवाद घटते हैं और रखरखाव आसान होता है।
 
 <Columns>
   <Column>
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![editor में dictionary सामग्री का autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![home.content.ts में TypeScript त्रुटि: en अनुवाद गायब है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-सुनिश्चित करें कि स्वचालित रूप से उत्पन्न प्रकार (डिफ़ॉल्ट रूप से ./types/intlayer.d.ts में) आपके tsconfig.json फ़ाइल में शामिल हैं।
+सुनिश्चित करें कि स्वतः बने types (डिफ़ॉल्ट रूप से `.intlayer/types/` में) आपके `tsconfig.json` में शामिल हैं:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -271,7 +273,7 @@ export default config;
 
 ### VS कोड एक्सटेंशन
 
-Intlayer के साथ अपने विकास अनुभव को बेहतर बनाने के लिए, आप आधिकारिक **Intlayer VS कोड एक्सटेंशन** इंस्टॉल कर सकते हैं।
+आधिकारिक **Intlayer VS Code Extension** इंस्टॉल करें:
 
 - [VS कोड मार्केटप्लेस से इंस्टॉल करें](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -282,15 +284,11 @@ Intlayer के साथ अपने विकास अनुभव को �
 - अनुवादित सामग्री के **इनलाइन पूर्वावलोकन**।
 - अनुवादों को आसानी से बनाने और अपडेट करने के लिए **त्वरित क्रियाएं**।
 
-एक्सटेंशन का उपयोग कैसे करें, इसके लिए अधिक विवरण के लिए देखें [Intlayer VS कोड एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)।
-
 - [Intlayer VS कोड एक्सटेंशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
 
 ### गिट कॉन्फ़िगरेशन
 
-यह अनुशंसित है कि Intlayer द्वारा उत्पन्न फ़ाइलों को अनदेखा किया जाए। इससे आप उन्हें अपने Git रिपॉजिटरी में कमिट करने से बच सकते हैं।
-
-इसे करने के लिए, आप अपनी `.gitignore` फ़ाइल में निम्नलिखित निर्देश जोड़ सकते हैं:
+Intlayer द्वारा बनाई गई फ़ाइलें Git में commit न करें। अपनी `.gitignore` फ़ाइल में यह जोड़ें:
 
 ```plaintext fileName=".gitignore"
 # Intlayer द्वारा उत्पन्न फ़ाइलों को अनदेखा करें
@@ -307,8 +305,6 @@ Intlayer के साथ अपने विकास अनुभव को �
 - **`Intlayer`**: Dependency Injection और इंटरसेप्टर्स के साथ पूर्ण संगतता, बिल्ड समय पर प्रकार जांच, AI अनुवाद और फ़्रंटएंड के साथ साझा शब्दकोश।
 
 बैकएंड का अंतर्राष्ट्रीयकरण करने का मुख्य कारण यह है कि उपयोगकर्ता द्वारा पढ़े जाने वाले टेक्स्ट का एक बड़ा हिस्सा कभी भी फ्रंटएंड से होकर नहीं गुजरता: API त्रुटि संदेश, लेन-देन संबंधी ईमेल, पुश सूचनाएं, SMS और PDF निर्यात। इन्हें प्रति सत्र के बजाय प्रति अनुरोध हल की गई प्राप्तकर्ता की भाषा की आवश्यकता होती है।
-
-[Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
 
 - [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)
 
@@ -361,7 +357,7 @@ Intlayer के साथ अपने विकास अनुभव को �
 </Question>
 <Question title="Intlayer को कैसे पता चलता है कि किस भाषा में जवाब देना है?">
 
-डिफ़ॉल्ट रूप से `express-intlayer` आने वाले request के `Accept-Language` header को पढ़ता है और सबसे नज़दीकी घोषित locale चुनता है, अन्यथा आपके default locale पर लौट आता है। आप `routing.storage` के साथ स्रोत बदल सकते हैं, उदाहरण के लिए एक custom header या आपके frontend द्वारा सेट की गई cookie, ताकि API उस भाषा में जवाब दे जिसे उपयोगकर्ता ने वास्तव में चुना है, न कि उसमें जो उसका browser बताता है। देखें [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)।
+`express-intlayer` पहले `INTLAYER_LOCALE` कुकी या `x-intlayer-locale` हेडर पढ़ता है, फिर `Accept-Language` को आपके घोषित लोकेल से मिलाता है, और आवश्यकता होने पर आपके डिफ़ॉल्ट लोकेल पर लौट आता है। `routing.storage` से कुकी और हेडर के नाम बदलें, ताकि API उस भाषा में उत्तर दे जिसे उपयोगकर्ता ने चुना है, न कि वह जो उनका ब्राउज़र बताता है। देखें [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)।
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
@@ -407,7 +403,7 @@ Intlayer सेवाओं और इंटरसेप्टर्स को N
 </Question>
 <Question title="क्या मुझे सर्वर पर TypeScript autocompletion मिलता है?">
 
-हाँ। Intlayer आपकी dictionaries के types को `./types/intlayer.d.ts` में generate करता है, इसलिए जो key मौजूद नहीं है वह runtime पर खाली string के बजाय एक compile error बन जाती है। CI में `npx intlayer test` चलाएँ ताकि किसी घोषित locale में content गायब होने पर build fail हो जाए।
+हाँ। Intlayer आपकी dictionaries के types को `.intlayer/types/intlayer.d.ts` में generate करता है, इसलिए जो key मौजूद नहीं है वह runtime पर खाली string के बजाय एक compile error बन जाती है। CI में `npx intlayer test` चलाएँ ताकि किसी घोषित locale में content गायब होने पर build fail हो जाए।
 
 </Question>
 <Question title="क्या frontend और backend एक ही content साझा कर सकते हैं?">

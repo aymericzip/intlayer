@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "NestJS i18n - 翻译你的应用的完整指南"
 description: "在 NestJS 中配置 Intlayer：按请求检测语言，翻译控制器响应和校验消息，保持类型安全。"
@@ -35,21 +35,21 @@ history:
 
 # 使用Intlayer翻译您的Nest backend
 
-`express-intlayer` 是一个强大的国际化 (i18n) 中间件，专为 Express 应用程序设计，旨在通过基于客户端偏好提供本地化响应来使您的后端服务在全球范围内可访问。由于 NestJS 是构建在 Express 之上的，您可以将 `express-intlayer` 无缝集成到您的 NestJS 应用程序中，以有效处理多语言内容。
+`express-intlayer` 是一款用于 Express 的国际化 (i18n) 中间件。它根据客户端的偏好返回本地化的后端响应。NestJS 构建于 Express 之上，因此您可以在 NestJS 应用中使用它。
 
-技术用例
+实际用例
 
-- **以用户语言显示后端错误**: 当发生错误时，用用户的母语显示消息可以改善理解并减少挫折感。这对于可能在前端组件（如 toasts 或 modals）中显示的动态错误消息特别有用。
+- **以用户语言显示后端错误**: 用用户母语显示的错误信息更易理解、更少令人沮丧，尤其是在前端 toast 或模态框中显示的动态消息。
 
-- **检索多语言内容**：对于从数据库中提取内容的应用程序，国际化确保您可以以多种语言提供此内容。这对于电子商务网站或内容管理系统等平台至关重要，这些平台需要以用户首选的语言显示产品描述、文章和其他内容。
+- **检索多语言内容**：以多种语言提供数据库内容，例如电商网站或 CMS 的产品描述和文章。
 
-- **发送多语言电子邮件**：无论是事务性电子邮件、营销活动还是通知，用收件人的语言发送电子邮件可以显著提高参与度和有效性。
+- **发送多语言电子邮件**：用收件人语言发送事务邮件、营销活动和通知，可提升参与度和效果。
 
-- **多语言推送通知**：对于移动应用程序，以用户偏好的语言发送推送通知可以增强交互和留存率。这种个人化的方式可以使通知感觉更加相关和可操作。
+- **多语言推送通知**：在移动端，用用户偏好语言发送的推送通知更相关、更能促使行动，有助于互动和留存。
 
-- **其他通信**：任何形式的后端通信，例如短信消息、系统警报或用户界面更新，都受益于使用用户的语言，确保清晰度并增强整体用户体验。
+- **其他通信**：短信、系统警报和界面更新使用用户的语言会更清晰。
 
-`express-intlayer` 是一个功能强大的国际化（i18n）中间件，适用于 Express 应用程序，旨在通过根据客户端的偏好提供本地化响应，使您的后端服务能够面向全球用户。由于 NestJS 构建在 Express 之上，您可以将 `express-intlayer` 无缝集成到您的 NestJS 应用中，有效处理多语言内容。
+后端国际化尊重文化差异，并帮助你的服务拓展到全球市场。
 
 ## 入门指南
 
@@ -85,7 +85,7 @@ bunx intlayer init --interactive
 
 > AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
 
-该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+该命令会跳过已经设置好的部分，因此可以放心重复运行。
 
 - [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
 
@@ -113,7 +113,7 @@ bun add intlayer express-intlayer
 
 ### 配置 tsconfig.json
 
-为了在 TypeScript 中使用 Intlayer，请确保您的 `tsconfig.json` 已设置为支持 ES 模块。您可以通过将 `module` 和 `moduleResolution` 选项设置为 `nodenext` 来实现此目的。
+要在 TypeScript 中使用 Intlayer，请在 `tsconfig.json` 中将 `module` 和 `moduleResolution` 设置为 `nodenext` 以启用 ES 模块：
 
 ```json5 fileName="tsconfig.json"
 {
@@ -127,7 +127,7 @@ bun add intlayer express-intlayer
 
 ### 设置
 
-通过在项目根目录创建 `intlayer.config.ts` 来配置国际化设置：
+在项目根目录创建 `intlayer.config.ts`：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -144,7 +144,7 @@ export default config;
 
 ### 声明您的内容
 
-创建并管理您的内容声明以存储翻译：
+声明内容以存储翻译：
 
 ```typescript fileName="src/app.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
 import { t, type Dictionary } from "intlayer";
@@ -219,7 +219,7 @@ export class AppService {
 - [`next-intlayer`](/doc/packages/next-intlayer)
 - [`vite-intlayer`](/doc/packages/vite-intlayer)
 
-它还可以无缝配合各种环境中的任何国际化解决方案，包括浏览器和 API 请求。您可以自定义中间件，通过请求头或 Cookie 来检测语言环境：
+它也能与任何国际化解决方案协作，适用于浏览器和 API 请求。您可以自定义中间件用于检测语言环境的请求头或 Cookie：
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -237,28 +237,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-默认情况下，`express-intlayer` 会解析 `Accept-Language` 头来确定客户端的首选语言。
+默认情况下，`express-intlayer` 依次读取 `INTLAYER_LOCALE` Cookie 和 `x-intlayer-locale` 请求头，然后再协商 `Accept-Language` 请求头。
 
 > 有关配置和高级主题的更多信息，请访问我们的[文档](/doc/concept/configuration)。
 
 ### 配置 TypeScript
 
-`express-intlayer` 利用 TypeScript 强大的功能来增强国际化过程。TypeScript 的静态类型确保每个翻译键都被考虑到，减少了缺失翻译的风险，并提升了可维护性。
+TypeScript 的静态类型确保每个翻译键都被考虑到，从而减少缺失的翻译并简化维护。
 
 <Columns>
   <Column>
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![编辑器中的字典内容自动补全](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![home.content.ts 中的 TypeScript 错误：缺少 en 翻译](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-确保自动生成的类型（默认位于 ./types/intlayer.d.ts）已包含在你的 tsconfig.json 文件中。
+确保自动生成的类型（默认位于 `.intlayer/types/`）包含在你的 `tsconfig.json` 中：
 
 ```json5 fileName="tsconfig.json"
 {
@@ -272,7 +272,7 @@ export default config;
 
 ### VS Code 扩展
 
-为了提升您使用 Intlayer 的开发体验，您可以安装官方的 **Intlayer VS Code 扩展**。
+安装官方的 **Intlayer VS Code 扩展**：
 
 - [从 VS Code 市场安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -283,15 +283,11 @@ export default config;
 - 翻译内容的 **内联预览**。
 - 轻松创建和更新翻译的 **快速操作**。
 
-有关如何使用该扩展的更多详细信息，请参阅 [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
-
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
 ### Git 配置
 
-建议忽略 Intlayer 生成的文件，这样可以避免将它们提交到您的 Git 仓库中。
-
-要做到这一点，您可以将以下指令添加到您的 `.gitignore` 文件中：
+不要将 Intlayer 生成的文件提交到 Git。将以下内容添加到 `.gitignore` 文件：
 
 ```plaintext fileName=".gitignore"
 # 忽略 Intlayer 生成的文件
@@ -307,8 +303,6 @@ export default config;
 NestJS 拥有 `nestjs-i18n`，这是常见的选择，涵盖了具有请求作用域服务的 JSON 或 YAML 目录。另一种替代方案是通过 `express-intlayer` 使用 `Intlayer`，它使用与前端相同的声明内容，基于您的字典进行强类型校验，并自带 AI 翻译和 Intlayer Studio。
 
 后端国际化的核心原因在于，用户阅读的大量文本并不经过前端：API 错误消息、事务性邮件、推送通知、短信以及导出的 PDF 文件。这些内容都需要根据接收者的语言进行解析，且应针对每个请求独立解析，而非按会话存储。
-
-请参阅 [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)。
 
 - [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)
 
@@ -361,7 +355,7 @@ NestJS 拥有 `nestjs-i18n`，这是常见的选择，涵盖了具有请求作�
 </Question>
 <Question title="Intlayer 如何知道用哪种语言响应？">
 
-默认情况下，`express-intlayer` 读取传入请求的 `Accept-Language` 请求头，并选择最匹配的已声明语言环境，若无匹配则回退到默认语言环境。您可以通过 `routing.storage` 自定义来源，例如自定义标头或由前端设置的 Cookie，从而使 API 按照用户实际选择的语言响应，而非浏览器默认宣称的语言。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+`express-intlayer` 首先读取 `INTLAYER_LOCALE` Cookie 或 `x-intlayer-locale` 请求头，然后将 `Accept-Language` 与您声明的语言环境进行协商，若无匹配则回退到默认语言环境。您可以通过 `routing.storage` 重命名该 Cookie 和请求头，使 API 按照用户选择的语言响应，而非浏览器宣称的语言。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
@@ -407,7 +401,7 @@ NestJS 拥有 `nestjs-i18n`，这是常见的选择，涵盖了具有请求作�
 </Question>
 <Question title="我在服务端能获得 TypeScript 自动补全吗？">
 
-是的。Intlayer 会在 `./types/intlayer.d.ts` 中为您的字典生成类型定义，因此访问不存在的键会在编译期直接报错，而不会在运行时返回空字符串。在 CI 中运行 `npx intlayer test` 可在声明的语言环境缺失内容时使构建失败。
+是的。Intlayer 会在 `.intlayer/types/intlayer.d.ts` 中为您的字典生成类型定义，因此访问不存在的键会在编译期直接报错，而不会在运行时返回空字符串。在 CI 中运行 `npx intlayer test` 可在声明的语言环境缺失内容时使构建失败。
 
 </Question>
 <Question title="前端和后端可以共享相同的内容吗？">

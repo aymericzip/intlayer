@@ -834,13 +834,13 @@ bun run build # Or bun run dev
 
 <Question title="ما هي الحلول المختلفة المتاحة لتدويل موقع Astro؟">
 
-يوفر Astro توجيه `i18n` لبادئات URL، ولكنه يترك إدارة المحتوى لك:
+يأتي Astro بخيار `i18n` على مستوى التوجيه يتعامل مع بادئات اللغة وعمليات إعادة التوجيه، لكنه لا يدير المحتوى نفسه، لذا ما زلت بحاجة إلى طبقة رسائل:
 
 - **خيار `i18n` المدمج في Astro** مع ملفات JSON/TS اليدوية: لا يوجد فحص للأنواع، أو قواعد للجمع، أو أدوات للكشف عن الترجمات المفقودة.
 - **`i18next`** أو مكتبات جزر منفصلة (`vue-i18n`, `svelte-i18n`): مكتبة كاملة لكل نوع جزيرة مع كتالوجاتها الخاصة.
 - **`Intlayer`**: طبقة محتوى مشتركة واحدة لكل من صفحات Astro وكل أطر عمل الجزر، مترجمة في وقت البناء، مع فحص كامل للأنواع، ترجمة بالذكاء الاصطناعي، محرر مرئي، وIntlayer Studio.
 
-الميزة الرئيسية هي أن نفس القاموس يخدم صفحات `.astro` وجزر React أو Vue أو Svelte أو Solid أو Preact أو Lit. انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
+المكسب الخاص بـ Astro هو أن القاموس نفسه يخدم صفحة `.astro` وجزيرة React أو Vue أو Svelte أو Solid أو Preact أو Lit، بدلاً من مكتبة i18n لكل بيئة تشغيل جزيرة. انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
 
 - [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md)
 
@@ -875,7 +875,7 @@ bun run build # Or bun run dev
 
 لا. يستخرج `npx intlayer extract` النصوص الموجهة للمستخدم من مكوناتك إلى ملف `.content` بجوار كل منها، فتراجع diff فقط. راجع الخطوة 11 من هذا الدليل. لا تنسخ النصوص إلى فهرس واحدًا تلو الآخر.
 
-لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح الكود عند كل تغيير، وينشئ القواميس ويزامنها مع HMR.
+لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح ملفات JSX و TSX و Vue و Svelte عند كل تغيير، وينشئ القواميس ويبقيها متزامنة عبر hot module replacement، فلا تبقى أي مفاتيح تُدار يدوياً.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)
 
@@ -888,11 +888,11 @@ bun run build # Or bun run dev
 
 خمس أدوات، كلها اختيارية:
 
-- **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى المصرح به، استخراج المحتوى من المكون، وتشغيل build و fill و test و push و pull من لوحة الأوامر أو علامة تبويب Intlayer.
-- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: نفس التجربة في أي محرر يدعم LSP، مع الانتقال إلى التعريف وعروض القيمة المترجمة عند التمرير والإكمال التلقائي للمفاتيح. يدعم أيضًا استدعاءات `i18next` و `react-i18next` و `next-intl` و `use-intl`.
-- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يكشف وثائق Intlayer و CLI إلى Cursor و VS Code و Claude Desktop و Claude Code و ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و `intlayer-cli` و `intlayer-content`.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة بدون تدويل.
+- **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى الذي يصرح به، واستخراج المحتوى من المكون، وتشغيل build و fill و test و push و pull من لوحة الأوامر أو من علامة تبويب Intlayer المخصصة.
+- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: التجربة نفسها في أي محرر يدعم LSP، مع الانتقال إلى التعريف، والعثور على جميع المراجع، ومعاينة القيمة المترجمة عند التمرير، والإكمال التلقائي للمفاتيح والحقول، وتحذير عند عدم التصريح بمفتاح في أي مكان. كما يحلل استدعاءات `i18next` و `react-i18next` و `next-intl` و `use-intl`، مما يساعد أثناء الترحيل.
+- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يتيح وثائق Intlayer و CLI لـ Cursor و VS Code و Claude Desktop و Claude Code و ChatGPT، فيجيب المساعد من الوثائق الحالية بدلاً من التخمين، ويمكنه تشغيل أوامر مثل `intlayer fill` بنفسه.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و `intlayer-cli` و `intlayer-content`، إضافة إلى واحدة لكل إطار عمل، تعلّم الوكيل إعداد التوجيه لديك وأنواع عقد المحتوى.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة، مع قواعد إضافية لمفاتيح القواميس الثابتة والمحتوى غير المستخدم.
 
 </Question>
 <Question title="هل يعمل Intlayer داخل جزر (islands) Astro؟">
@@ -929,7 +929,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="هل يدعم Intlayer صيغ الجمع والجنس ومحتوى Markdown؟">
 
-نعم: [صيغ الجمع](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)، [المحتوى القائم على النوع الاجتماعي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)، الشروط، [الإدراجات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)، و [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md) للنصوص الطويلة.
+نعم: [صيغ الجمع (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)، [المحتوى القائم على النوع الاجتماعي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)، الشروط، [الإدراجات (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)، و [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md)، وهو مناسب في Astro للصفحات الطويلة. تتولى [المنسّقات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/formatters.md) الأرقام والتواريخ والعملات.
 
 - [صيغ الجمع](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)
 - [المحتوى القائم على النوع الاجتماعي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)

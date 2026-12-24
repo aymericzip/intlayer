@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Fastify i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Fastify: detección de la locale por petición con el plugin, traducción de respuestas API y errores, tipado de extremo a extremo."
@@ -31,19 +31,19 @@ author: aymericzip
 
 # Traduce tu backend de Fastify usando Intlayer
 
-`fastify-intlayer` es un potente plugin de internacionalización (i18n) para aplicaciones Fastify, diseñado para hacer que tus servicios backend sean accesibles globalmente proporcionando respuestas localizadas basadas en las preferencias del cliente.
+`fastify-intlayer` es un plugin de internacionalización (i18n) para Fastify. Localiza las respuestas de tu backend según las preferencias del cliente.
 
 > Ver [la implementación del paquete en GitHub](https://github.com/aymericzip/intlayer/tree/main/packages/fastify-intlayer).
 
 ## Casos de uso prácticos
 
-- **Mostrar errores del backend en el idioma del usuario**: Cuando ocurre un error, mostrar mensajes en la lengua nativa del usuario mejora la comprensión y reduce la frustración. Esto es especialmente útil para mensajes de error dinámicos que podrían mostrarse en componentes frontend como toasts o modales.
-- **Recuperar contenido multilingüe**: Para aplicaciones que obtienen contenido de una base de datos, la internacionalización garantiza que puedas servir ese contenido en varios idiomas. Esto es crucial para plataformas como sitios de comercio electrónico o sistemas de gestión de contenido que necesitan mostrar descripciones de productos, artículos y otros contenidos en el idioma preferido por el usuario.
-- **Enviar correos electrónicos multilingües**: Ya sean correos transaccionales, campañas de marketing o notificaciones, enviar correos en el idioma del destinatario puede aumentar significativamente el compromiso y la efectividad.
-- **Notificaciones push multilingües**: Para aplicaciones móviles, enviar notificaciones push en el idioma preferido del usuario puede mejorar la interacción y la retención. Este toque personal puede hacer que las notificaciones se sientan más relevantes y accionables.
-- **Otras comunicaciones**: Cualquier forma de comunicación desde el backend, como mensajes SMS, alertas del sistema o actualizaciones de la interfaz de usuario, se beneficia de estar en el idioma del usuario, garantizando claridad y mejorando la experiencia de usuario en general.
+- **Mostrar errores del backend en el idioma del usuario**: Los mensajes de error en el idioma nativo del usuario se entienden mejor y frustran menos, sobre todo los dinámicos que se muestran en toasts o modals del front-end.
+- **Recuperar contenido multilingüe**: Sirve el contenido de tu base de datos en varios idiomas, como las descripciones de productos y los artículos de un e-commerce o un CMS.
+- **Enviar correos electrónicos multilingües**: Los correos transaccionales, campañas de marketing y notificaciones en el idioma del destinatario aumentan el engagement y la efectividad.
+- **Notificaciones push multilingües**: En móvil, las notificaciones push en el idioma preferido del usuario resultan más relevantes y accionables, lo que mejora la interacción y la retención.
+- **Otras comunicaciones**: Los SMS, alertas del sistema y actualizaciones de interfaz son más claros en el idioma del usuario.
 
-Al internacionalizar el backend, tu aplicación no solo respeta las diferencias culturales, sino que también se alinea mejor con las necesidades del mercado global, convirtiéndolo en un paso clave para escalar tus servicios a nivel mundial.
+Internacionalizar el backend respeta las diferencias culturales y ayuda a escalar tus servicios a mercados globales.
 
 ## Primeros pasos
 
@@ -89,7 +89,7 @@ Con `--interactive`, también pregunta cómo declaras tu contenido, y luego te d
 
 > Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
 
-El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo.
 
 - [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
 
@@ -117,7 +117,7 @@ bun add intlayer fastify-intlayer
 
 ### Configuración
 
-Configura los ajustes de internacionalización creando un archivo `intlayer.config.ts` en la raíz de tu proyecto:
+Crea un archivo `intlayer.config.ts` en la raíz de tu proyecto:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -139,7 +139,7 @@ export default config;
 
 ### Declara tu contenido
 
-Crea y gestiona tus declaraciones de contenido para almacenar traducciones:
+Declara tu contenido para almacenar las traducciones:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -177,8 +177,6 @@ export default indexContent;
 ```
 
 > Tus declaraciones de contenido pueden definirse en cualquier lugar de tu aplicación: se leen todos los archivos `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` del proyecto. Para restringir dónde se buscan, usa las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md).
-
-> Para más detalles, consulta la [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md).
 
 - [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
@@ -241,7 +239,7 @@ El plugin compila los diccionarios cuando arranca el servidor y, si todavía no 
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/next-intlayer/exports.md) para aplicaciones Next.js
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/vite-intlayer/exports.md) para aplicaciones Vite
 
-También funciona sin problemas con cualquier solución de internacionalización en diversos entornos, incluidos navegadores y solicitudes API. Puedes personalizar el middleware para detectar la locale a través de headers o cookies:
+También funciona con cualquier solución de internacionalización, en navegadores y solicitudes de API. Puedes personalizar las cabeceras o cookies de las que el plugin detecta el idioma:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -259,17 +257,15 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Por defecto, `fastify-intlayer` interpretará la cabecera `Accept-Language` para determinar el idioma preferido del cliente.
-
-> Para más información sobre la configuración y temas avanzados, visita nuestra [documentación](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+Por defecto, `fastify-intlayer` lee la cookie `INTLAYER_LOCALE`, luego la cabecera `x-intlayer-locale` y después negocia la cabecera `Accept-Language`.
 
 - [Configuración de Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 ### Configurar TypeScript
 
-`fastify-intlayer` aprovecha las robustas capacidades de TypeScript para mejorar el proceso de internacionalización. El tipado estático de TypeScript garantiza que cada clave de traducción esté incluida, reduciendo el riesgo de traducciones faltantes y mejorando la mantenibilidad.
+El tipado estático de TypeScript garantiza que cada clave de traducción se tenga en cuenta, lo que reduce las traducciones faltantes y facilita el mantenimiento.
 
-Asegúrate de que los tipos autogenerados (por defecto en ./types/intlayer.d.ts) estén incluidos en tu archivo tsconfig.json.
+Asegúrate de que los tipos autogenerados (por defecto en `.intlayer/types/`) estén incluidos en tu `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -281,9 +277,11 @@ Asegúrate de que los tipos autogenerados (por defecto en ./types/intlayer.d.ts)
 }
 ```
 
+![Error de TypeScript en home.content.ts: falta la traducción en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### Extensión de VS Code
 
-Para mejorar tu experiencia de desarrollo con Intlayer, puedes instalar la extensión oficial **Intlayer VS Code Extension**.
+Instala la **extensión oficial de Intlayer para VS Code**:
 
 - [Instalar desde el Marketplace de VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -294,15 +292,11 @@ Esta extensión proporciona:
 - **Vistas previas en línea** del contenido traducido.
 - **Acciones rápidas** para crear y actualizar traducciones fácilmente.
 
-Para más detalles sobre cómo usar la extensión, consulta la [documentación de la Extensión de VS Code de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md).
-
 - [documentación de la Extensión de VS Code de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)
 
 ### Configuración de Git
 
-Se recomienda ignorar los archivos generados por Intlayer. Esto te permite evitar confirmarlos en tu repositorio Git.
-
-Para ello, puedes agregar las siguientes instrucciones a tu archivo `.gitignore`:
+No subas a Git los archivos generados por Intlayer. Añade esto a tu archivo `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Ignorar los archivos generados por Intlayer
@@ -319,8 +313,6 @@ Para ello, puedes agregar las siguientes instrucciones a tu archivo `.gitignore`
 La opción genérica es `i18next` con `fastify-i18next` o un hook escrito a mano, que carga catálogos JSON por espacio de nombres y almacena el idioma en la solicitud. La alternativa es `Intlayer` mediante `fastify-intlayer`, que registra el plugin por ti, resuelve el idioma por solicitud y comparte el mismo contenido tipado que tu frontend.
 
 El motivo para internacionalizar el backend en primer lugar es que una gran parte del texto que lee un usuario nunca pasa por el frontend: mensajes de error de la API, correos transaccionales, notificaciones push, SMS y exportaciones a PDF. Estos necesitan el idioma del destinatario, resuelto por solicitud y no por sesión.
-
-Consulta [por qué Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/interest_of_intlayer.md).
 
 - [por qué Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/interest_of_intlayer.md)
 
@@ -373,7 +365,7 @@ Cinco piezas, todas opcionales:
 </Question>
 <Question title="¿Cómo sabe Intlayer en qué idioma responder?">
 
-Por defecto, `fastify-intlayer` lee la cabecera `Accept-Language` de la solicitud entrante y elige el idioma declarado más cercano, recurriendo a tu idioma por defecto. Puedes cambiar la fuente con `routing.storage`, por ejemplo una cabecera personalizada o una cookie establecida por tu frontend, de modo que la API responda en el idioma que el usuario seleccionó realmente en lugar del que anuncia su navegador. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+`fastify-intlayer` lee primero la cookie `INTLAYER_LOCALE` o la cabecera `x-intlayer-locale` y luego negocia `Accept-Language` con tus idiomas declarados, recurriendo a tu idioma por defecto. Cambia el nombre de la cookie y de la cabecera con `routing.storage`, de modo que la API responda en el idioma que el usuario seleccionó en lugar del que anuncia su navegador. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
 
 - [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
@@ -395,7 +387,7 @@ Envuelve el mensaje en `t()` en el punto donde se construye el error. El idioma 
 </Question>
 <Question title="¿Funciona con el ciclo de vida y la encapsulación de plugins de Fastify?">
 
-Sí. `fastify-intlayer` se registra como un plugin estándar de Fastify, así que sigue las reglas de encapsulación habituales. Regístralo en la raíz, o dentro del alcance que lo necesite, antes de las rutas que leen contenido.
+Sí. `fastify-intlayer` está envuelto con `fastify-plugin`, por lo que omite la encapsulación: se aplica al scope donde lo registras y a sus scopes hijos. Regístralo en la raíz, o dentro del scope que lo necesite, antes de las rutas que leen contenido.
 
 </Question>
 <Question title="¿Cómo traduzco el contenido del backend automáticamente con IA?">
@@ -419,7 +411,7 @@ Sí: [formas plurales](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 </Question>
 <Question title="¿Obtengo autocompletado de TypeScript en el servidor?">
 
-Sí. Intlayer genera los tipos de tus diccionarios en `./types/intlayer.d.ts`, así que una clave que no existe es un error de compilación en lugar de una cadena vacía en tiempo de ejecución. Ejecuta `npx intlayer test` en CI para hacer fallar la build cuando a un idioma declarado le falta contenido.
+Sí. Intlayer genera los tipos de tus diccionarios en `.intlayer/types/intlayer.d.ts`, así que una clave que no existe es un error de compilación en lugar de una cadena vacía en tiempo de ejecución. Ejecuta `npx intlayer test` en CI para hacer fallar la build cuando a un idioma declarado le falta contenido.
 
 </Question>
 <Question title="¿Pueden el frontend y el backend compartir el mismo contenido?">

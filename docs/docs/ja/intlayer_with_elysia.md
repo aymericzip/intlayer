@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Elysia i18n - アプリを翻訳するための完全ガイド"
 description: "Elysia に Intlayer を導入：プラグインでリクエストごとにロケールを検出し、API レスポンスを翻訳、Bun 上でコンテンツを型付きで管理。"
@@ -28,19 +28,19 @@ author: aymericzip
 
 # Intlayerを使用してElysiaバックエンドWebサイトを多言語化する
 
-`elysia-intlayer`は、Elysiaアプリケーション向けの強力な国際化（i18n）プラグインで、クライアントの設定に基づいてローカライズされたレスポンスを提供することで、バックエンドサービスをグローバルにアクセス可能にするように設計されています。
+`elysia-intlayer` は Elysia 向けの国際化 (i18n) プラグインです。クライアントの設定に応じてバックエンドのレスポンスをローカライズします。
 
 > GitHubで[パッケージの実装を確認してください](https://github.com/aymericzip/intlayer/tree/main/packages/elysia-intlayer)。
 
 ## 実践的なユースケース
 
-- **ユーザーの言語でバックエンドエラーを表示**: エラーが発生した場合、ユーザーの母語でメッセージを表示することで、理解が向上し、フラストレーションが軽減されます。これは、トーストやモーダルのようなフロントエンドコンポーネントに表示される可能性がある動的なエラーメッセージに特に有用です。
-- **多言語コンテンツの取得**: データベースからコンテンツを取得するアプリケーションの場合、internationalizationにより、複数の言語でこのコンテンツを提供できることが保証されます。これは、ユーザーが好む言語で商品説明、記事、その他のコンテンツを表示する必要があるeコマースサイトやコンテンツ管理システムのようなプラットフォームにとって非常に重要です。
-- **多言語メールの送信**: トランザクションメール、マーケティングキャンペーン、または通知のいずれであっても、受信者の言語でメールを送信することで、エンゲージメントと効果を大幅に向上させることができます。
-- **多言語プッシュ通知**: モバイルアプリケーションの場合、ユーザーが好む言語でプッシュ通知を送信することで、インタラクションと保持を向上させることができます。このパーソナルなタッチにより、通知がより関連性が高く、実行可能なものに感じられます。
-- **その他のコミュニケーション**: SMS メッセージ、システムアラート、ユーザーインターフェイスの更新など、バックエンドからのあらゆる形式のコミュニケーションは、ユーザーの言語で行われることで、明確性を確保し、全体的なユーザーエクスペリエンスを向上させることができます。
+- **ユーザーの言語でバックエンドエラーを表示**: ユーザーの母国語で表示されるエラーメッセージは理解しやすく、ストレスも軽減されます。特にフロントエンドのトーストやモーダルに表示する動的なメッセージで効果的です。
+- **多言語コンテンツの取得**: EC サイトや CMS の商品説明や記事など、データベースのコンテンツを複数の言語で提供できます。
+- **多言語メールの送信**: トランザクションメール、マーケティングキャンペーン、通知を受信者の言語で送ると、エンゲージメントと効果が高まります。
+- **多言語プッシュ通知**: モバイルでは、ユーザーの希望する言語のプッシュ通知はより関連性が高く行動につながりやすく、インタラクションと継続率に役立ちます。
+- **その他のコミュニケーション**: SMS、システムアラート、UI の更新は、ユーザーの言語のほうが明確に伝わります。
 
-バックエンドをinternationalizationすることで、アプリケーションは文化的な違いを尊重するだけでなく、グローバルな市場ニーズにより適切に対応でき、サービスを世界規模で拡張するための重要なステップとなります。
+バックエンドの国際化は文化の違いを尊重し、サービスをグローバル市場へ拡大する助けになります。
 
 ## はじめに
 
@@ -86,7 +86,7 @@ Elysia とパッケージマネージャーを検出したうえで、次の処�
 
 > AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
 
-設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+設定済みの項目はスキップされるため、何度実行しても安全です。
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
@@ -114,7 +114,7 @@ bun add intlayer elysia-intlayer
 
 ### セットアップ
 
-プロジェクトルートに `intlayer.config.ts` を作成して、国際化設定を構成します:
+プロジェクトルートに `intlayer.config.ts` を作成します:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ export default config;
 
 ### コンテンツの宣言
 
-翻訳を保存するためのコンテンツ宣言を作成および管理します：
+翻訳を保存するコンテンツを宣言します:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -173,13 +173,11 @@ export default indexContent;
 
 > コンテンツ宣言はアプリケーションのどこにでも定義できます：プロジェクト内のすべての `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` ファイルが読み込まれます。検索する場所を制限するには、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を使ってください。
 
-> 詳細については、[コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
-
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 ### Elysia アプリケーションのセットアップ
 
-`elysia-intlayer` を使用するように Elysia アプリケーションをセットアップします:
+`.use(intlayer())` でプラグインを登録します。すべてのルートコンテキストに `intlayer` オブジェクトが注入され、ネゴシエートされたロケールと翻訳ヘルパーが使えます:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -191,14 +189,14 @@ const app = new Elysia()
   // ルート
   .get("/", ({ intlayer }) => ({
     // このリクエストに使用されるロケール。`Accept-Language` がネゴシエーションされるか、ストレージから読み取られます
-    locale: intlayer!.locale,
-    greeting: intlayer!.t({
+    locale: intlayer.locale,
+    greeting: intlayer.t({
       ja: "こんにちは",
       en: "Hello",
       fr: "Bonjour",
       es: "Hola",
     }),
-    content: intlayer!.getIntlayer("index").exampleOfContent,
+    content: intlayer.getIntlayer("index").exampleOfContent,
   }))
   .listen(3000);
 
@@ -207,7 +205,7 @@ console.log(
 );
 ```
 
-> プラグインは **グローバル** な `derive` を通じてコンテキストを登録し、Elysia はそれを `Partial<{ intlayer: IntlayerContext }>` として型付けします。`.use(intlayer())` の後に登録されたルートでは実行時に値が必ず存在するため、`strict` モードの TypeScript を満たすには非 null アサーション（`intlayer!.locale`）またはオプショナルチェーンを使用してください。
+> プラグインは**グローバル**な `derive` でコンテキストを登録するため、`.use(intlayer())` の後に登録したすべてのルートで型付きの `intlayer` オブジェクトを受け取れます。
 
 ルートコンテキストは以下を公開します:
 
@@ -221,7 +219,7 @@ console.log(
 | `getIntlayer`     | キーで辞書を取得する関数。                                                                 |
 | `getDictionary`   | 辞書オブジェクトを処理する関数。                                                           |
 
-同じヘルパーはスタンドアロンとしてもエクスポートされています。`AsyncLocalStorage` を通じて現在のリクエストを解決するため、コンテキストを分割代入せずに呼び出せます:
+同じヘルパーはスタンドアロンでもエクスポートされています。`AsyncLocalStorage` で現在のリクエストを解決するので、コンテキストは不要です:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -246,7 +244,7 @@ const app = new Elysia()
   .listen(3000);
 ```
 
-> リクエストコンテキストはレスポンスがマップされた時点で解放されるため、スタンドアロンのヘルパーが既に終了したリクエストに対して解決されることはありません。プラグインが処理するリクエストの外部で呼び出された場合は、設定されたデフォルトロケールにフォールバックします。
+> リクエストコンテキストはフックやストリーミングされるボディを含むリクエスト全体をカバーし、外に漏れることはありません。プラグインが処理するリクエストの外では、スタンドアロンヘルパーは設定されたデフォルトロケールにフォールバックします。
 
 ### アプリケーションを実行する
 
@@ -280,7 +278,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 # {"locale":"es","greeting":"Hola","content":"Ejemplo de contenido devuelto en español"}
 ```
 
-> `bun run src/index.ts` の前に `intlayer build` は必須ではありません。プラグインは Elysia アプリの起動時にも辞書を準備します。事前に実行しておくと、エディタ用の生成型が同期された状態に保たれ、最初のリクエストでのビルドコストを避けられます。
+> `bun run src/index.ts` の前の `intlayer build` は省略できます。プラグインは Elysia アプリの起動時にも辞書を準備します。事前に実行しておくとエディタの型が同期され、最初のリクエストがビルドコストを負わずに済みます。
 
 ### 互換性
 
@@ -290,7 +288,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/exports.md)
 
-また、ブラウザや API リクエストを含むさまざまな環境で、あらゆる国際化ソリューションとシームレスに連携します。
+ブラウザや API リクエストで、あらゆる国際化ソリューションとも連携します。
 
 デフォルトでは、プラグインは次の順序でロケールを解決します:
 
@@ -316,15 +314,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> 設定と高度なトピックについて詳しく知るには、当社の[ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
-
 - [Intlayer の設定（intlayer.config.ts）](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 ### TypeScript を設定する
 
-`elysia-intlayer` は、国際化プロセスを強化するための TypeScript の堅牢な機能を活用しています。TypeScript の静的型付けにより、すべての翻訳キーが考慮され、欠落した翻訳のリスクが軽減され、保守性が向上します。
+TypeScript の静的型付けによりすべての翻訳キーが確認されるため、翻訳漏れが減り保守が容易になります。
 
-自動生成されたタイプ（デフォルトでは ./types/intlayer.d.ts）が tsconfig.json ファイルに含まれていることを確認してください。
+自動生成された型 (デフォルトは `.intlayer/types/`) が `tsconfig.json` に含まれていることを確認します:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -336,9 +332,11 @@ export default config;
 }
 ```
 
+![home.content.ts の TypeScript エラー: en の翻訳がありません](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### VS Code 拡張機能
 
-Intlayer の開発体験を向上させるために、公式の **Intlayer VS Code Extension** をインストールできます。
+公式の **Intlayer VS Code Extension** をインストールします:
 
 - [VS Code Marketplace からインストール](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -349,15 +347,11 @@ Intlayer の開発体験を向上させるために、公式の **Intlayer VS Co
 - **翻訳されたコンテンツのインライン プレビュー**。
 - **翻訳を簡単に作成および更新するためのクイック アクション**。
 
-拡張機能の使用方法の詳細については、[Intlayer VS Code Extension ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照してください。
-
 - [Intlayer VS Code Extension ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 
 ### Git の設定
 
-Intlayerが生成するファイルを無視することをお勧めします。これにより、それらをGitリポジトリにコミットすることを回避できます。
-
-これを行うには、`.gitignore`ファイルに以下の指示を追加できます：
+Intlayer が生成するファイルは Git にコミットしないでください。`.gitignore` ファイルに次を追加します:
 
 ```plaintext fileName=".gitignore"
 # Intlayerが生成するファイルを無視
@@ -373,8 +367,6 @@ Intlayerが生成するファイルを無視することをお勧めします。
 Elysiaには独自のi18nレイヤーがないため、手動でhookに組み込む`i18next`のような汎用ライブラリを使用するか、`elysia-intlayer`を介して`Intlayer`を使用するかの選択肢があります。`elysia-intlayer`はプラグインを登録し、リクエストごとにロケールを解決し、フロントエンドと同じ型付きコンテンツを共有します。
 
 バックエンドを国際化する理由は、ユーザーが読むテキストの大部分がフロントエンドを通過しないためです。例えば、APIエラーメッセージ、トランザクションメール、プッシュ通知、SMS、PDFエクスポートなどです。これらはセッションごとではなく、リクエストごとに解決される受信者の言語を必要とします。
-
-[Intlayerを選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)をご覧ください。
 
 - [Intlayerを選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)
 
@@ -427,7 +419,7 @@ Elysiaには独自のi18nレイヤーがないため、手動でhookに組み込
 </Question>
 <Question title="Intlayerはどの言語で応答すべきかをどのように判断しますか？">
 
-デフォルトでは、`elysia-intlayer`は受信リクエストの`Accept-Language` headerを読み取り、最も近い宣言されたロケールを選択し、デフォルトのロケールにフォールバックします。`routing.storage`を使用してソースを変更できます。例えば、フロントエンドによって設定されたカスタムheaderやcookieを使用することで、APIはブラウザが宣伝する言語ではなく、ユーザーが実際に選択した言語で応答できます。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
+`elysia-intlayer` はまず `INTLAYER_LOCALE` cookie または `x-intlayer-locale` ヘッダーを読み込み、次に `Accept-Language` を宣言されたロケールとネゴシエーションし、該当がなければデフォルトロケールにフォールバックします。`routing.storage` で cookie とヘッダーの名前を変更すれば、API はブラウザーが宣伝する言語ではなく、ユーザーが選択した言語で応答します。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
 
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
@@ -454,7 +446,7 @@ ElysiaはまずBunをターゲットとしており、Intlayerは実行時にデ
 </Question>
 <Question title="このプラグインはElysiaのエンドツーエンドの型推論を維持しますか？">
 
-はい。このプラグインは他のElysia pluginと同様に`.use()`で登録されるため、チェーンされた型は流れ続け、辞書キーは生成された`types/intlayer.d.ts`とは別に型付けされます。
+はい。このプラグインは他のElysia pluginと同様に`.use()`で登録されるため、チェーンされた型は流れ続け、辞書キーは生成された`.intlayer/types/intlayer.d.ts`とは別に型付けされます。
 
 </Question>
 <Question title="AIを使用してバックエンドコンテンツを自動的に翻訳するにはどうすればよいですか？">
@@ -478,7 +470,7 @@ ElysiaはまずBunをターゲットとしており、Intlayerは実行時にデ
 </Question>
 <Question title="サーバー上でTypeScriptのオートコンプリートは利用できますか？">
 
-はい。Intlayerは辞書の型を`./types/intlayer.d.ts`に生成するため、存在しないキーは実行時の空文字列ではなく、コンパイルエラーになります。宣言されたロケールにコンテンツが不足している場合にビルドを失敗させるには、CIで`npx intlayer test`を実行してください。
+はい。Intlayerは辞書の型を`.intlayer/types/intlayer.d.ts`に生成するため、存在しないキーは実行時の空文字列ではなく、コンパイルエラーになります。宣言されたロケールにコンテンツが不足している場合にビルドを失敗させるには、CIで`npx intlayer test`を実行してください。
 
 </Question>
 <Question title="フロントエンドとバックエンドで同じコンテンツを共有できますか？">

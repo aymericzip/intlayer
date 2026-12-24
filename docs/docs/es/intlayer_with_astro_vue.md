@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Astro + Vue i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Astro con islas Vue: componentes traducidos, rutas localizadas y hreflang, con contenido tipado por componente."
@@ -81,12 +81,12 @@ Intlayer está optimizado para funcionar perfectamente con Astro al ofrecer **en
 </Accordion>
 <Accordion header="Tamaño del bundle">
 
-En lugar de cargar archivos JSON masivos en sus páginas, cargue solo el contenido necesario. Intlayer ayuda a **reducir el tamaño de su bundle y de sus páginas hasta en un 50%**.
+Las páginas cargan solo el contenido que usan, no archivos JSON enteros. Intlayer ayuda a **reducir el tamaño de tu bundle y de tus páginas hasta en un 50%**.
 
 </Accordion>
 <Accordion header="Mantenibilidad">
 
-Determinar el alcance del contenido de su aplicación **facilita el mantenimiento** para aplicaciones a gran escala. Puede duplicar o eliminar una sola carpeta de funciones sin la carga mental de revisar todo el código base de contenido. Además, Intlayer está **completamente escrito** para garantizar la precisión de su contenido.
+El contenido asociado a su componente es **más fácil de mantener**: duplica o elimina la carpeta de una funcionalidad sin revisar toda la codebase de contenido. Además, está **totalmente tipado**. Esto importa sobre todo en aplicaciones grandes.
 
 </Accordion>
 <Accordion header="Agente de IA">
@@ -112,7 +112,7 @@ La conexión de archivos JSON masivos a componentes puede provocar problemas de 
 </Accordion>
 <Accordion header="Escalando sin ningún desarrollador">
 
-Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
+Más que una simple solución i18n, Intlayer proporciona un **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) autohospedado** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
 
 - [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
@@ -194,7 +194,7 @@ bun add intlayer astro-intlayer vue vue-intlayer @astrojs/vue
   El paquete core de Vue.
 
 - **vue-intlayer**
-  Paquete para integrar Intlayer con aplicaciones de Vue. Proporciona `installIntlayer`, así como los composables `useIntlayer` y `useLocale` para la internacionalización en Vue.
+  Intlayer para aplicaciones Vue: proporciona `installIntlayer` y los composables `useIntlayer` / `useLocale`.
 
 - **@astrojs/vue**
   Integración oficial de Astro que permite el uso de islas (islands) de componentes Vue.
@@ -204,7 +204,7 @@ bun add intlayer astro-intlayer vue vue-intlayer @astrojs/vue
 
 ### Arquitectura
 
-En esta arquitectura, la integración `intlayer()` registrada en `astro.config.ts` compila tus diccionarios y agrega un middleware que resuelve la locale de cada solicitud y la expone en `Astro.locals.intlayer`. Las páginas residen bajo un segmento rest `src/pages/[...locale]/`, de modo que la locale predeterminada se sirve sin prefijo y cada otra locale obtiene su propia URL dedicada. Los archivos `.astro` leen el contenido con los hooks `useIntlayer` / `useLocale` de `astro-intlayer` para el renderizado en el servidor, y la isla de Vue (`src/components/vue/VueIsland.vue`) recibe la locale detectada por el servidor como prop y la pasa a `vue-intlayer` para la parte interactiva. Las declaraciones de contenido se ubican junto a tus componentes en `src/`.
+La integración `intlayer()`, registrada en `astro.config.ts`, compila tus diccionarios y añade un middleware que coloca la locale de cada solicitud en `Astro.locals.intlayer`. Las páginas viven bajo un segmento rest `src/pages/[...locale]/`: la locale predeterminada no lleva prefijo y cada una de las demás tiene su propia URL. Los archivos `.astro` leen el contenido con `useIntlayer` / `useLocale`, y las declaraciones de contenido están junto a tus componentes en `src/`. La isla Vue (`src/components/vue/VueIsland.vue`) recibe como prop la locale detectada por el servidor y la pasa a `vue-intlayer` para la parte interactiva.
 
 ```bash
 .
@@ -212,7 +212,10 @@ En esta arquitectura, la integración `intlayer()` registrada en `astro.config.t
 │   ├── app.content.ts                # App content declaration
 │   ├── components
 │   │   └── vue
-│   │       └── VueIsland.vue         # Vue island (content + locale switcher)
+│   │       ├── VueIsland.vue         # Vue island (content + locale switcher)
+│   │       └── LocalizedLink.vue
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # Localized page mounting the island
@@ -264,11 +267,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), vue()],
 });
 ```
 
-> El plugin de integración `intlayer()` se utiliza para integrar Intlayer con Astro. Asegura la generación de los archivos de declaración de contenido y los vigila en modo desarrollo. Define las variables de entorno de Intlayer dentro de la aplicación Astro y proporciona alias para optimizar el rendimiento.
+> El plugin de integración `intlayer()` se utiliza para integrar Intlayer con Astro. Asegura la generación de los archivos de declaración de contenido y los vigila en modo desarrollo. Define las variables de entorno de Intlayer dentro de la aplicación Astro y proporciona alias para optimizar el rendimiento. `site` define `Astro.site`, que necesitan los enlaces canonical y hreflang de abajo.
 
 > La integración `vue()` permite usar islas de componentes Vue a través de `client:only="vue"`.
 
@@ -381,12 +385,12 @@ const { title } = useIntlayer("app");
 
 > `Astro.locals.intlayer` también expone `locale`, `defaultLocale` y `availableLocales` a tus propios middlewares y endpoints. Pasa un idioma o un selector como segundo argumento (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`) para anular el idioma de la solicitud en una llamada.
 
-> **Nota sobre la configuración de rutas:**
-> La estructura de directorios que utilices depende del ajuste `middleware.routing` en `intlayer.config.ts`:
+> **Nota sobre la configuración del enrutamiento:**
+> La estructura de carpetas depende del ajuste `routing.mode` de tu `intlayer.config.ts`:
 >
-> - **`prefix-no-default` (por defecto):** mantiene el idioma por defecto en la raíz (sin prefijo) y añade prefijos a los demás. Usa `[...locale]` para capturar todos los casos.
-> - **`prefix-all`:** todos los URLs tienen prefijo de idioma. Puedes usar el estándar `[locale]` si no necesitas manejar la raíz por separado.
-> - **`search-param` o `no-prefix`:** no se necesitan directorios de idioma. El idioma se maneja a través de parámetros de consulta o cookies.
+> - **`prefix-no-default` (predeterminado):** la locale predeterminada no lleva prefijo, las demás sí. Usa `[...locale]`.
+> - **`prefix-all`:** todas las URL llevan el prefijo de la locale. Basta con una carpeta `[locale]` estándar si no gestionas la raíz por separado.
+> - **`search-params` o `no-prefix`:** no hace falta carpeta de locale. La locale viene de los parámetros de búsqueda o de las cookies.
 
 </Step>
 <Step number={7} title="Crear un componente de isla de Vue">
@@ -395,7 +399,7 @@ Crea un componente de isla que envuelva tu aplicación Vue y reciba el idioma de
 
 ```vue fileName="src/components/vue/VueIsland.vue"
 <script setup lang="ts">
-import { ref, getCurrentInstance } from "vue";
+import { getCurrentInstance } from "vue";
 import { useIntlayer, useLocale, installIntlayer } from "vue-intlayer";
 import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
@@ -416,7 +420,6 @@ const {
   },
 });
 
-const count = ref(0);
 const { title } = useIntlayer("app");
 </script>
 
@@ -512,6 +515,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), vue()],
 });
 ```
@@ -568,7 +572,7 @@ const {
 ```
 
 > **Nota sobre la persistencia:**
-> Usar `onLocaleChange` para redirigir mediante `window.location.href` asegura que se visite la nueva URL del idioma, lo que permite al middleware de Intlayer establecer la cookie de idioma e informar la preferencia del usuario en futuras visitas.
+> `setLocale` guarda la preferencia en una cookie y después `onLocaleChange` carga la URL localizada mediante `window.location.href`, de modo que la elección se recuerda en futuras visitas.
 
 </Step>
 <Step number={9} title="Sitemap y Robots.txt">
@@ -579,7 +583,7 @@ Intlayer ofrece utilidades para crear dinámicamente tu sitemap localizado y tus
 
 Intlayer viene con un generador de sitemap integrado para ayudarte a crear fácilmente un sitemap para tu aplicación. Maneja las rutas localizadas y agrega los metadatos necesarios para los motores de búsqueda.
 
-> El sitemap generado por Intlayer admite el espacio de nombres `xhtml:link` (Hreflang XML Extensions). A diferencia de los generadores de sitemap predeterminados que solo enumeran URL sin procesar, Intlayer crea automáticamente los enlaces bidireccionales necesarios entre todas las versiones de idioma de una página (por ejemplo, `/about`, `/about?lang=fr` y `/about?lang=es`). Esto garantiza que los motores de búsqueda indexen y sirvan correctamente la versión de idioma adecuada a la audiencia adecuada.
+> El sitemap generado por Intlayer admite el espacio de nombres `xhtml:link` (Hreflang XML Extensions). A diferencia de los generadores de sitemap predeterminados que solo enumeran URL sin procesar, Intlayer crea automáticamente los enlaces bidireccionales necesarios entre todas las versiones de idioma de una página (por ejemplo, `/about`, `/fr/about` y `/es/about`). Esto garantiza que los motores de búsqueda indexen y sirvan correctamente la versión de idioma adecuada a la audiencia adecuada.
 
 Crea `src/pages/sitemap.xml.ts` para generar un sitemap que incluya todas tus rutas localizadas.
 
@@ -592,7 +596,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -774,6 +778,8 @@ Para más información sobre el uso de la extensión, consulta la [documentació
 
 Si quieres saber más, también puedes implementar el [Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) o usar [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) para externalizar tus contenidos.
 
+![Editor visual: un texto seleccionado en la aplicación, con sus valores en inglés, francés y español en un panel lateral](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
@@ -795,7 +801,7 @@ Declarar una etiqueta una sola vez y usarla tanto en una página estática como 
 </Question>
 <Question title="¿Cuánto añade la i18n al tamaño del bundle de mi sitio Astro?">
 
-Mucho menos que una configuración basada en espacios de nombres, porque una página nunca descarga un catálogo que no renderiza. Las páginas de Astro se renderizan en tiempo de compilación, así que entregan HTML traducido y ningún diccionario; solo las islas reciben uno. El compilador de tiempo de compilación resuelve las llamadas de contenido a las entradas exactas que usa un componente, y los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md) reparten el resto por idioma. Frente a las alternativas habituales, Intlayer reduce el tamaño del bundle y de la página hasta en un 50%. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/index.md).
+Mucho menos que una configuración basada en namespaces, porque una página nunca descarga un catálogo que no muestra. Las páginas de Astro renderizadas en el build entregan HTML traducido y ningún diccionario; solo las islas reciben uno. El compilador resuelve cada llamada de contenido a las entradas que usa el componente, y los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md) dividen el resto por locale. Frente a las alternativas habituales, Intlayer reduce el tamaño del bundle y de las páginas hasta en un 50 %. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/index.md).
 
 - [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md)
 - [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md)
@@ -804,7 +810,7 @@ Mucho menos que una configuración basada en espacios de nombres, porque una pá
 </Question>
 <Question title="¿Puedo migrar desde `vue-i18n` sin reescribir mis componentes?">
 
-En gran medida. Sigue la [guía de migración de vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_vue-i18n_to_intlayer.md) para trasladar el contenido. También puedes migrar de forma gradual: el [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) mantiene tus catálogos JSON existentes como fuente de verdad y genera diccionarios de Intlayer a partir de ellos, de modo que ambas capas se mantienen sincronizadas mientras trasladas los componentes uno a uno.
+En gran parte. Traslada el contenido con la [guía de migración de vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_vue-i18n_to_intlayer.md). Para hacerlo de forma gradual, el [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) mantiene tus catálogos JSON como fuente de verdad y genera los diccionarios a partir de ellos mientras migras los componentes uno a uno. Las dos capas siguen sincronizadas durante la migración.
 
 - [guía de migración de vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_vue-i18n_to_intlayer.md)
 - [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
@@ -821,13 +827,13 @@ Sí. El [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="¿Tengo que trasladar mi contenido clave por clave?">
 
-No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 10 de esta guía lo explica paso a paso.
+No. `npx intlayer extract` saca los strings visibles para el usuario de tus componentes a un archivo `.content` junto a cada uno, y tú revisas un diff. Consulta el paso 10 de esta guía. No copias las cadenas una a una en un catálogo.
 
 Para una canalización totalmente automatizada, el [compilador de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) hace lo mismo en tiempo de compilación: escanea tu código JSX, TSX, Vue y Svelte en cada cambio, genera los diccionarios y los mantiene sincronizados mediante el reemplazo de módulos en caliente, así que no hay ninguna clave que mantener a mano.
 
 - [compilador de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md)
 
-Conviene conocer dos límites antes de activar el compilador. Funciona por análisis estático, así que las cadenas que solo existen en tiempo de ejecución, como los códigos de error de la API o los campos del CMS, quedan fuera de su alcance. Y tiene que distinguir el texto visible para el usuario de la lógica de la aplicación, como `className="active"` o un código de estado, lo que requiere unas pocas anotaciones en una base de código grande. El [comando extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md) evita ambos manteniéndote en el proceso.
+El compilador tiene dos límites. Usa análisis estático, así que los strings que solo existen en tiempo de ejecución (códigos de error de API, campos de un CMS) quedan fuera. Y tiene que distinguir el texto para el usuario de la lógica, como `className="active"` o un código de estado, lo que requiere algunas anotaciones en una codebase grande. El [comando extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md) evita ambos porque te mantiene al mando.
 
 - [comando extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md)
 
@@ -850,12 +856,12 @@ No. `vue-intlayer` lee los mismos diccionarios que el lado de Astro, así que no
 </Question>
 <Question title="¿Cómo sabe la isla qué idioma está renderizando la página?">
 
-La página de Astro lo pasa hacia abajo como una prop y el proveedor de Intlayer de la isla lo recoge, así que la isla se hidrata en el mismo idioma que renderizó el servidor. Esto es lo que evita el parpadeo del idioma por defecto que se produce cuando una isla detecta el idioma por su cuenta en el navegador.
+La página Astro la pasa como prop e `installIntlayer` la recoge en la isla, que se muestra así en el mismo idioma que la página. Una isla que detecta la locale por su cuenta en el navegador puede mostrar antes el idioma por defecto durante un instante.
 
 </Question>
 <Question title="¿El contenido traducido se entrega como HTML estático?">
 
-Sí para las partes de Astro, que se renderizan en tiempo de compilación, así que las páginas localizadas son HTML estático simple que los rastreadores leen sin ejecutar JavaScript. Solo las islas reciben un diccionario, y solo para el idioma que renderizan.
+Sí en las partes Astro: se renderizan en el build, así que los rastreadores leen las páginas localizadas como HTML estático, sin ejecutar JavaScript. Solo las islas reciben un diccionario, y solo para la locale que muestran.
 
 </Question>
 <Question title="¿Cómo configuro el enrutamiento localizado y un selector de idioma?">
@@ -867,7 +873,7 @@ El paso 8 cubre el selector. `routing.mode` decide el esquema de URL: `"prefix-n
 </Question>
 <Question title="¿Cómo genero un sitemap localizado y etiquetas hreflang?">
 
-El paso 9 cubre `sitemap.xml` y `robots.txt`. `getMultilingualUrls` construye las alternativas para cada idioma declarado, incluida `x-default`, que es lo que usan los motores de búsqueda para servir la versión de idioma correcta.
+El paso 9 cubre `sitemap.xml` y `robots.txt`. `getMultilingualUrls` construye la URL alternativa de cada locale declarada. Añade `x-default` con `getLocalizedUrl` y `defaultLocale`, como en el paso 6. Los buscadores usan estos enlaces, `x-default` incluido, para servir la versión de idioma correcta de una página.
 
 </Question>
 <Question title="¿Cómo traduzco el sitio automáticamente con IA?">

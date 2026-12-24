@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "NestJS i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di NestJS: deteksi locale per request, terjemahkan respons controller dan pesan validasi, dengan tipe yang aman."
@@ -35,21 +35,21 @@ history:
 
 # Terjemahkan website backend Nest Anda menggunakan Intlayer
 
-`express-intlayer` adalah middleware internasionalisasi (i18n) yang kuat untuk aplikasi Express, dirancang untuk membuat layanan backend Anda dapat diakses secara global dengan menyediakan respons yang dilokalisasi berdasarkan preferensi klien. Karena NestJS dibangun di atas Express, Anda dapat dengan mudah mengintegrasikan `express-intlayer` ke dalam aplikasi NestJS Anda untuk menangani konten multibahasa secara efektif.
+`express-intlayer` adalah middleware internasionalisasi (i18n) untuk Express. Middleware ini melokalkan respons backend sesuai preferensi klien. NestJS dibangun di atas Express, sehingga Anda dapat menggunakannya di aplikasi NestJS Anda.
 
 Kasus Penggunaan Praktis
 
-- **Menampilkan Error Backend dalam Bahasa Pengguna**: Ketika terjadi kesalahan, menampilkan pesan dalam bahasa asli pengguna meningkatkan pemahaman dan mengurangi frustrasi. Ini sangat berguna untuk pesan kesalahan dinamis yang mungkin ditampilkan di komponen front-end seperti toast atau modal.
+- **Menampilkan Error Backend dalam Bahasa Pengguna**: Pesan error dalam bahasa ibu pengguna lebih mudah dipahami dan tidak terlalu membuat frustrasi, terutama pesan dinamis yang tampil di toast atau modal front-end.
 
-- **Mengambil Konten Multibahasa**: Untuk aplikasi yang mengambil konten dari database, internasionalisasi memastikan bahwa Anda dapat menyajikan konten ini dalam berbagai bahasa. Ini sangat penting untuk platform seperti situs e-commerce atau sistem manajemen konten yang perlu menampilkan deskripsi produk, artikel, dan konten lainnya dalam bahasa yang dipilih oleh pengguna.
+- **Mengambil Konten Multibahasa**: Sajikan konten database dalam beberapa bahasa, seperti deskripsi produk dan artikel pada situs e-commerce atau CMS.
 
-- **Mengirim Email Multibahasa**: Baik itu email transaksional, kampanye pemasaran, atau notifikasi, mengirim email dalam bahasa penerima dapat secara signifikan meningkatkan keterlibatan dan efektivitas.
+- **Mengirim Email Multibahasa**: Email transaksional, kampanye pemasaran, dan notifikasi dalam bahasa penerima meningkatkan engagement dan efektivitas.
 
-- **Notifikasi Push Multibahasa**: Untuk aplikasi mobile, mengirim notifikasi push dalam bahasa yang dipilih pengguna dapat meningkatkan interaksi dan retensi. Sentuhan personal ini dapat membuat notifikasi terasa lebih relevan dan dapat ditindaklanjuti.
+- **Notifikasi Push Multibahasa**: Di mobile, notifikasi push dalam bahasa pilihan pengguna terasa lebih relevan dan mendorong tindakan, sehingga membantu interaksi dan retensi.
 
-- **Komunikasi Lainnya**: Bentuk komunikasi apapun dari backend, seperti pesan SMS, peringatan sistem, atau pembaruan antarmuka pengguna, akan mendapat manfaat jika disampaikan dalam bahasa pengguna, memastikan kejelasan dan meningkatkan pengalaman pengguna secara keseluruhan.
+- **Komunikasi Lainnya**: SMS, peringatan sistem, dan pembaruan antarmuka lebih jelas dalam bahasa pengguna.
 
-Dengan melakukan internasionalisasi pada backend, aplikasi Anda tidak hanya menghormati perbedaan budaya tetapi juga lebih selaras dengan kebutuhan pasar global, menjadikannya langkah penting dalam memperluas layanan Anda secara internasional.
+Internasionalisasi backend menghargai perbedaan budaya dan membantu layanan Anda berkembang ke pasar global.
 
 ## Memulai
 
@@ -85,7 +85,7 @@ Dengan `--interactive`, perintah ini juga menanyakan bagaimana Anda mendeklarasi
 
 > Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
 
-Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang.
 
 - [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
 
@@ -113,7 +113,7 @@ bun add intlayer express-intlayer
 
 ### Konfigurasi tsconfig.json
 
-Untuk menggunakan Intlayer dengan TypeScript, pastikan `tsconfig.json` Anda disiapkan untuk mendukung modul ES. Anda dapat melakukannya dengan mengatur opsi `module` dan `moduleResolution` ke `nodenext`.
+Untuk menggunakan Intlayer dengan TypeScript, aktifkan modul ES di `tsconfig.json` dengan mengatur `module` dan `moduleResolution` ke `nodenext`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -127,7 +127,7 @@ Untuk menggunakan Intlayer dengan TypeScript, pastikan `tsconfig.json` Anda disi
 
 ### Pengaturan
 
-Konfigurasikan pengaturan internasionalisasi dengan membuat file `intlayer.config.ts` di root proyek Anda:
+Buat `intlayer.config.ts` di root proyek Anda:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -144,7 +144,7 @@ export default config;
 
 ### Deklarasikan Konten Anda
 
-Buat dan kelola deklarasi konten Anda untuk menyimpan terjemahan:
+Deklarasikan konten Anda untuk menyimpan terjemahan:
 
 ```typescript fileName="src/app.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
 import { t, type Dictionary } from "intlayer";
@@ -219,7 +219,7 @@ Middleware membangun kamus saat server dimulai, dan permintaan pertama akan menu
 - [`next-intlayer`](/doc/packages/next-intlayer)
 - [`vite-intlayer`](/doc/packages/vite-intlayer)
 
-Ini juga bekerja dengan mulus dengan solusi internasionalisasi apa pun di berbagai lingkungan, termasuk browser dan permintaan API. Anda dapat menyesuaikan middleware untuk mendeteksi locale melalui header atau cookie:
+Plugin ini juga bekerja dengan solusi internasionalisasi apa pun, di browser dan permintaan API. Anda dapat menyesuaikan header atau cookie yang dipakai middleware untuk mendeteksi locale:
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -237,42 +237,42 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Secara default, `express-intlayer` akan menginterpretasikan header `Accept-Language` untuk menentukan bahasa yang dipilih oleh klien.
+Secara default, `express-intlayer` membaca cookie `INTLAYER_LOCALE`, lalu header `x-intlayer-locale`, kemudian menegosiasikan header `Accept-Language`.
 
 > Untuk informasi lebih lanjut tentang konfigurasi dan topik lanjutan, kunjungi [dokumentasi kami](/doc/concept/configuration).
 
 ### Konfigurasi TypeScript
 
-`express-intlayer` memanfaatkan kemampuan kuat dari TypeScript untuk meningkatkan proses internasionalisasi. Pengetikan statis TypeScript memastikan bahwa setiap kunci terjemahan diperhitungkan, mengurangi risiko terjemahan yang hilang dan meningkatkan pemeliharaan.
+Static typing TypeScript memastikan setiap kunci terjemahan diperhitungkan, sehingga mengurangi terjemahan yang hilang dan mempermudah pemeliharaan.
 
 <Columns>
   <Column>
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![Pelengkapan otomatis konten kamus di editor](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![Error TypeScript di home.content.ts: terjemahan en hilang](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-Pastikan tipe yang dihasilkan secara otomatis (secara default di ./types/intlayer.d.ts) disertakan dalam file tsconfig.json Anda.
+Pastikan tipe yang dibuat otomatis (secara default di `.intlayer/types/`) disertakan dalam `tsconfig.json` Anda:
 
 ```json5 fileName="tsconfig.json"
 {
   // ... Konfigurasi TypeScript Anda yang sudah ada
   include: [
     // ... Konfigurasi TypeScript Anda yang sudah ada
-    `.intlayer/**/*.ts`, // Sertakan tipe yang dihasilkan secara otomatis
+    ".intlayer/**/*.ts", // Sertakan tipe yang dihasilkan secara otomatis
   ],
 }
 ```
 
 ### Ekstensi VS Code
 
-Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Ekstensi VS Code Intlayer** resmi.
+Instal **Intlayer VS Code Extension** resmi:
 
 - [Pasang dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -283,15 +283,11 @@ Ekstensi ini menyediakan:
 - **Pratinjau inline** dari konten terjemahan.
 - **Tindakan cepat** untuk dengan mudah membuat dan memperbarui terjemahan.
 
-Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, lihat [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
-
 - [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
 ### Konfigurasi Git
 
-Disarankan untuk mengabaikan file-file yang dihasilkan oleh Intlayer. Ini memungkinkan Anda untuk menghindari meng-commit file-file tersebut ke repositori Git Anda.
-
-Untuk melakukan ini, Anda dapat menambahkan instruksi berikut ke file `.gitignore` Anda:
+Jangan commit file yang dihasilkan Intlayer ke Git. Tambahkan ini ke file `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Abaikan file-file yang dihasilkan oleh Intlayer
@@ -308,8 +304,6 @@ Untuk melakukan ini, Anda dapat menambahkan instruksi berikut ke file `.gitignor
 - **`Intlayer`**: kompatibilitas penuh dengan Dependency Injection dan interceptor, typing build time, terjemahan AI, dan kamus bersama dengan frontend.
 
 Alasan utama untuk menginternasionalkan backend adalah karena sebagian besar teks yang dibaca pengguna tidak pernah melewati frontend: pesan kesalahan API, email transaksional, push notification, SMS, dan ekspor PDF. Hal-hal tersebut memerlukan bahasa penerima, yang diselesaikan per permintaan dan bukan per sesi.
-
-Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
 
@@ -362,7 +356,7 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Bagaimana Intlayer mengetahui bahasa apa yang harus digunakan untuk menjawab?">
 
-Secara default `express-intlayer` membaca header `Accept-Language` dari request yang masuk dan memilih locale terdeklarasi yang paling dekat, dengan fallback ke locale default Anda. Anda dapat mengubah sumbernya dengan `routing.storage`, misalnya header kustom atau cookie yang diatur oleh frontend Anda, sehingga API menjawab dalam bahasa yang benar-benar dipilih pengguna, bukan bahasa yang diiklankan browser mereka. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+`express-intlayer` lebih dulu membaca cookie `INTLAYER_LOCALE` atau header `x-intlayer-locale`, lalu menegosiasikan `Accept-Language` dengan locale yang Anda deklarasikan, dengan fallback ke locale default Anda. Ganti nama cookie dan header dengan `routing.storage`, sehingga API menjawab dalam bahasa yang dipilih pengguna, bukan bahasa yang diiklankan oleh browsernya. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
@@ -408,7 +402,7 @@ Ya: [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="Apakah saya mendapatkan autocompletion TypeScript di server?">
 
-Ya. Intlayer menghasilkan tipe kamus Anda ke dalam `./types/intlayer.d.ts`, sehingga key yang tidak ada menjadi error kompilasi, bukan string kosong saat runtime. Jalankan `npx intlayer test` di CI agar build gagal ketika locale yang dideklarasikan kekurangan konten.
+Ya. Intlayer menghasilkan tipe kamus Anda ke dalam `.intlayer/types/intlayer.d.ts`, sehingga key yang tidak ada menjadi error kompilasi, bukan string kosong saat runtime. Jalankan `npx intlayer test` di CI agar build gagal ketika locale yang dideklarasikan kekurangan konten.
 
 </Question>
 <Question title="Bisakah frontend dan backend berbagi konten yang sama?">

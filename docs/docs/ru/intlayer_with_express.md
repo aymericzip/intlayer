@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Express i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Express: определение локали для каждого запроса через middleware, перевод ответов API и ошибок, сквозная типизация."
@@ -34,22 +34,21 @@ author: aymericzip
 
 # Переведите ваш Express backend с Intlayer
 
-`express-intlayer` , это мощное промежуточное программное обеспечение для интернационализации (i18n) приложений Express, разработанное для того, чтобы сделать ваши серверные службы доступными по всему миру, предоставляя локализованные ответы на основе предпочтений клиента.
+`express-intlayer` — это middleware интернационализации (i18n) для Express. Он локализует ответы вашего backend с учётом предпочтений клиента.
 
 ## Практические случаи использования
 
-- **Отображение ошибок сервера на языке пользователя**: Когда происходит ошибка, отображение сообщений на родном языке пользователя улучшает понимание и снижает уровень разочарования. Это особенно полезно для динамических сообщений об ошибках, которые могут отображаться в компонентах интерфейса, таких как всплывающие уведомления или модальные окна.
+- **Отображение ошибок сервера на языке пользователя**: Сообщения об ошибках на родном языке пользователя понятнее и меньше раздражают, особенно динамические, которые показываются во всплывающих уведомлениях или модальных окнах front-end.
 
-- **Получение многоязычного контента**: Для приложений, извлекающих контент из базы данных, интернационализация обеспечивает возможность предоставления этого контента на нескольких языках. Это важно для платформ, таких как сайты электронной коммерции или системы управления контентом, которые должны отображать описания товаров, статьи и другой контент на языке, предпочтительном для пользователя.
-- **Отправка многоязычных писем**: Будь то транзакционные письма, маркетинговые кампании или уведомления, отправка писем на языке получателя может значительно повысить вовлеченность и эффективность.
+- **Получение многоязычного контента**: Отдавайте контент из базы данных на нескольких языках, например описания товаров и статьи интернет-магазина или CMS.
 
-- **Отправка многоязычных писем**: Независимо от того, это транзакционные письма, маркетинговые кампании или уведомления, отправка писем на языке получателя может значительно повысить вовлеченность и эффективность.
+- **Отправка многоязычных писем**: Транзакционные письма, маркетинговые кампании и уведомления на языке получателя повышают вовлечённость и эффективность.
 
-- **Многоязычные push-уведомления**: Для мобильных приложений отправка push-уведомлений на предпочтительном языке пользователя может улучшить взаимодействие и удержание. Этот персонализированный подход делает уведомления более актуальными и действенными.
+- **Многоязычные push-уведомления**: На мобильных устройствах push-уведомления на предпочтительном языке пользователя воспринимаются как более релевантные и побуждают к действию, что улучшает взаимодействие и удержание.
 
-- **Другие виды коммуникации**: Любая форма коммуникации с сервера, такая как SMS-сообщения, системные оповещения или обновления интерфейса пользователя, выигрывает от использования языка пользователя, обеспечивая ясность и улучшая общий пользовательский опыт.
+- **Другие виды коммуникации**: SMS, системные оповещения и обновления интерфейса понятнее на языке пользователя.
 
-Интернационализируя сервер, ваше приложение не только уважает культурные различия, но и лучше соответствует потребностям глобального рынка, что делает это ключевым шагом в масштабировании ваших услуг по всему миру.
+Интернационализация backend учитывает культурные различия и помогает вашим сервисам масштабироваться на глобальные рынки.
 
 ## Начало работы
 
@@ -95,7 +94,7 @@ bunx intlayer init --interactive
 
 > ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
 
-Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно.
 
 - [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
 
@@ -123,7 +122,7 @@ bun add intlayer express-intlayer
 
 ### Настройка
 
-Настройте параметры интернационализации, создав файл `intlayer.config.ts` в корневом каталоге вашего проекта:
+Создайте `intlayer.config.ts` в корне проекта:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -145,7 +144,7 @@ export default config;
 
 ### Объявление вашего контента
 
-Создайте и управляйте объявлениями контента для хранения переводов:
+Объявите контент, чтобы хранить переводы:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -185,15 +184,13 @@ export default indexContent;
 
 > Ваши декларации контента можно определять в любом месте приложения: читаются все файлы `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` проекта. Чтобы ограничить, где они ищутся, используйте [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 
-> Для получения дополнительной информации обратитесь к [документации по декларации контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md).
-
 - [документации по декларации контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
 
 ### Настройка приложения Express
 
 Настройте ваше приложение Express для использования `express-intlayer`:
 
-```typescript fileName="src/index.ts" codeFormat="typescript"
+```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import express, { type Express } from "express";
 import { intlayer, t, getDictionary, getIntlayer } from "express-intlayer";
 import dictionaryExample from "./index.content";
@@ -241,7 +238,7 @@ Middleware собирает словари при запуске сервера,
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/vite-intlayer/exports.md)
 
-Он также безупречно работает с любыми решениями для интернационализации в различных средах, включая браузеры и API-запросы. Вы можете настроить middleware для определения локали через заголовки или cookies:
+Он также работает с любым решением для интернационализации, в браузерах и API-запросах. Можно настроить заголовки или cookie, по которым middleware определяет локаль:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -259,30 +256,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-По умолчанию `express-intlayer` будет интерпретировать заголовок `Accept-Language` для определения предпочтительного языка клиента.
-
-> Для получения дополнительной информации о настройке и продвинутых темах посетите нашу [документацию](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+По умолчанию `express-intlayer` читает cookie `INTLAYER_LOCALE`, затем заголовок `x-intlayer-locale`, а затем согласует заголовок `Accept-Language`.
 
 - [Конфигурация Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 ### Настройка TypeScript
 
-`express-intlayer` использует мощные возможности TypeScript для улучшения процесса интернационализации. Статическая типизация TypeScript гарантирует, что каждый ключ перевода учтён, что снижает риск отсутствия переводов и повышает удобство сопровождения.
+Статическая типизация TypeScript гарантирует, что учтён каждый ключ перевода: это сокращает пропущенные переводы и упрощает поддержку.
 
 <Columns>
   <Column>
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![Автодополнение содержимого словаря в редакторе](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![Ошибка TypeScript в home.content.ts: отсутствует перевод en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-Убедитесь, что автогенерируемые типы (по умолчанию в ./types/intlayer.d.ts) включены в ваш файл tsconfig.json.
+Убедитесь, что автоматически сгенерированные типы (по умолчанию в `.intlayer/types/`) включены в ваш `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -296,7 +291,7 @@ export default config;
 
 ### Расширение для VS Code
 
-Для улучшения вашего опыта разработки с Intlayer вы можете установить официальное **расширение Intlayer для VS Code**.
+Установите официальное **расширение Intlayer для VS Code**:
 
 - [Установить из VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -307,15 +302,11 @@ export default config;
 - **Встроенный просмотр** переведённого контента.
 - **Быстрые действия** для лёгкого создания и обновления переводов.
 
-Для получения дополнительной информации о том, как использовать расширение, обратитесь к [документации расширения Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md).
-
 - [документации расширения Intlayer для VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md)
 
 ### Конфигурация Git
 
-Рекомендуется игнорировать файлы, сгенерированные Intlayer. Это позволит избежать их коммита в ваш репозиторий Git.
-
-Для этого вы можете добавить следующие инструкции в ваш файл `.gitignore`:
+Не коммитьте файлы, созданные Intlayer. Добавьте в файл `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Игнорировать файлы, сгенерированные Intlayer
@@ -331,8 +322,6 @@ export default config;
 Исторический вариант - это `i18next` с `i18next-http-middleware`, который загружает каталоги JSON для каждого пространства имён и хранит локаль на запросе. Альтернатива - `Intlayer` через `express-intlayer`, который объявляет контент в типизированных файлах, общих с вашим фронтендом, разрешает локаль для каждого запроса и добавляет ИИ-перевод и Intlayer Studio.
 
 Причина интернационализировать бэкенд вообще в том, что большая часть текста, который читает пользователь, никогда не проходит через фронтенд: сообщения об ошибках API, транзакционные письма, push-уведомления, SMS и экспорт в PDF. Для них нужен язык получателя, разрешаемый для каждого запроса, а не для каждой сессии.
-
-См. [почему Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/interest_of_intlayer.md).
 
 - [почему Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/interest_of_intlayer.md)
 
@@ -385,7 +374,7 @@ export default config;
 </Question>
 <Question title="Как Intlayer узнаёт, на каком языке отвечать?">
 
-По умолчанию `express-intlayer` читает заголовок `Accept-Language` входящего запроса и выбирает ближайшую объявленную локаль, откатываясь к вашей локали по умолчанию. Вы можете изменить источник с помощью `routing.storage`, например пользовательский заголовок или cookie, установленный вашим фронтендом, чтобы API отвечал на языке, который пользователь действительно выбрал, а не на том, который рекламирует его браузер. См. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+`express-intlayer` сначала читает cookie `INTLAYER_LOCALE` или заголовок `x-intlayer-locale`, затем согласует `Accept-Language` с объявленными локалями, откатываясь к локали по умолчанию. Переименуйте cookie и заголовок через `routing.storage`, чтобы API отвечал на языке, который выбрал пользователь, а не на том, который рекламирует его браузер. [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 - [справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
@@ -431,7 +420,7 @@ export default config;
 </Question>
 <Question title="Получаю ли я автодополнение TypeScript на сервере?">
 
-Да. Intlayer генерирует типы ваших словарей в `./types/intlayer.d.ts`, поэтому несуществующий ключ - это ошибка компиляции, а не пустая строка во время выполнения. Запустите `npx intlayer test` в CI, чтобы провалить сборку, когда объявленной локали не хватает контента.
+Да. Intlayer генерирует типы ваших словарей в `.intlayer/types/intlayer.d.ts`, поэтому несуществующий ключ - это ошибка компиляции, а не пустая строка во время выполнения. Запустите `npx intlayer test` в CI, чтобы провалить сборку, когда объявленной локали не хватает контента.
 
 </Question>
 <Question title="Могут ли фронтенд и бэкенд использовать один и тот же контент?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Hono i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no Hono: detecte o locale por requisição com middleware, traduza respostas de API, em Node, Bun ou runtimes edge."
@@ -34,21 +34,21 @@ author: aymericzip
 
 # Traduza seu site back-end Hono usando Intlayer
 
-`hono-intlayer` é um poderoso middleware de internacionalização (i18n) para aplicações Hono, projetado para tornar seus serviços de back-end acessíveis globalmente, fornecendo respostas localizadas com base nas preferências do cliente.
+`hono-intlayer` é um middleware de internacionalização (i18n) para Hono. Ele localiza as respostas do seu backend de acordo com as preferências do cliente.
 
 ## Casos de Uso Práticos
 
-- **Exibindo Erros de Back-end no Idioma do Usuário**: Quando ocorre um erro, a exibição de mensagens no idioma nativo do usuário melhora a compreensão e reduz a frustração. Isso é especialmente útil para mensagens de erro dinâmicas que podem ser mostradas em componentes front-end como toasts ou modais.
+- **Exibindo Erros de Back-end no Idioma do Usuário**: Mensagens de erro no idioma nativo do usuário são mais fáceis de entender e menos frustrantes, sobretudo as dinâmicas exibidas em toasts ou modals no front-end.
 
-- **Recuperando Conteúdo Multilíngue**: Para aplicações que extraem conteúdo de um banco de dados, a internacionalização garante que você possa servir esse conteúdo em vários idiomas. Isso é crucial para plataformas como sites de comércio eletrônico ou sistemas de gerenciamento de conteúdo que precisam exibir descrições de produtos, artigos e outros conteúdos no idioma de preferência do usuário.
+- **Recuperando Conteúdo Multilíngue**: Sirva o conteúdo do banco de dados em vários idiomas, como as descrições de produtos e os artigos de um e-commerce ou CMS.
 
-- **Enviando E-mails Multilíngues**: Sejam e-mails transacionais, campanhas de marketing ou notificações, enviar e-mails no idioma do destinatário pode aumentar significativamente o engajamento e a eficácia.
+- **Enviando E-mails Multilíngues**: Emails transacionais, campanhas de marketing e notificações no idioma do destinatário aumentam o engajamento e a eficácia.
 
-- **Notificações Push Multilíngues**: Para aplicações móveis, enviar notificações push no idioma de preferência de um usuário pode melhorar a interação e a retenção. Esse toque pessoal pode fazer com que as notificações pareçam mais relevantes e acionáveis.
+- **Notificações Push Multilíngues**: No mobile, notificações push no idioma preferido do usuário são mais relevantes e acionáveis, o que ajuda a interação e a retenção.
 
-- **Outras Comunicações**: Qualquer forma de comunicação do back-end, como mensagens SMS, alertas do sistema ou atualizações da interface do usuário, beneficia-se de estar no idioma do usuário, garantindo clareza e aprimorando a experiência geral do usuário.
+- **Outras Comunicações**: SMS, alertas do sistema e atualizações de interface ficam mais claros no idioma do usuário.
 
-Ao internacionalizar o back-end, sua aplicação não apenas respeita as diferenças culturais, mas também se alinha melhor com as necessidades do mercado global, tornando-se um passo fundamental na expansão de seus serviços em todo o mundo.
+Internacionalizar o backend respeita as diferenças culturais e ajuda seus serviços a escalar para mercados globais.
 
 ## Primeiros Passos
 
@@ -94,7 +94,7 @@ Com `--interactive`, ele também pergunta como você declara seu conteúdo, e de
 
 > Agentes de IA e jobs de CI não conseguem responder a prompts: execute `npx intlayer init` sem `--interactive`.
 
-O comando pula o que já está configurado, então você pode executá-lo novamente sem risco. Veja a [referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md) para todas as opções e subcomandos.
+O comando pula o que já está configurado, então você pode executá-lo novamente sem risco.
 
 - [Referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md)
 
@@ -122,9 +122,9 @@ bun add intlayer hono-intlayer
 
 ### Configuração
 
-Configure as definições de internacionalização criando um `intlayer.config.ts` na raiz do seu projeto:
+Crie um arquivo `intlayer.config.ts` na raiz do seu projeto:
 
-```typescript fileName="intlayer.config.ts"  codeFormat="typescript"
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -145,9 +145,9 @@ export default config;
 
 ### Declare Seu Conteúdo
 
-Crie e gerencie suas declarações de conteúdo para armazenar traduções:
+Declare seu conteúdo para armazenar as traduções:
 
-```typescript fileName="src/index.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
+```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
 
 const indexContent = {
@@ -204,15 +204,13 @@ module.exports = indexContent;
 
 > Suas declarações de conteúdo podem ser definidas em qualquer lugar da sua aplicação: todos os arquivos `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` do projeto são lidos. Para restringir onde eles são procurados, use as [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md).
 
-> Para mais detalhes, consulte a [documentação de declaração de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md).
-
 - [documentação de declaração de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md)
 
 ### Configuração da Aplicação Hono
 
 Configure sua aplicação Hono para usar o `hono-intlayer`:
 
-```typescript fileName="src/index.ts" codeFormat="typescript"
+```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Hono } from "hono";
 import { intlayer, t, getDictionary, getIntlayer } from "hono-intlayer";
 import dictionaryExample from "./index.content";
@@ -258,9 +256,9 @@ O `hono-intlayer` é totalmente compatível com:
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/vite-intlayer/exports.md)
 
-Ele também funciona perfeitamente com qualquer solução de internacionalização em vários ambientes, incluindo navegadores e solicitações de API. Você pode personalizar o middleware para detectar a localidade por meio de cabeçalhos ou cookies:
+Também funciona com qualquer solução de internacionalização, em navegadores e requisições de API. Você pode personalizar os cabeçalhos ou cookies usados pelo middleware para detectar o locale:
 
-```typescript fileName="intlayer.config.ts" codeFormat="typescript"
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -276,30 +274,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Por padrão, o `hono-intlayer` interpretará o cabeçalho `Accept-Language` para determinar o idioma de preferência do cliente.
-
-> Para mais informações sobre configuração e tópicos avançados, visite nossa [documentação](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
+Por padrão, o `hono-intlayer` lê o cookie `INTLAYER_LOCALE`, depois o cabeçalho `x-intlayer-locale` e então negocia o cabeçalho `Accept-Language`.
 
 - [Configuração do Intlayer (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
 ### Configurar TypeScript
 
-O `hono-intlayer` aproveita as capacidades robustas do TypeScript para aprimorar o processo de internacionalização. A tipagem estática do TypeScript garante que cada chave de tradução seja considerada, reduzindo o risco de traduções ausentes e melhorando a manutenibilidade.
+A tipagem estática do TypeScript garante que cada chave de tradução seja contabilizada, o que reduz traduções ausentes e facilita a manutenção.
 
 <Columns>
   <Column>
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![Autocompletar do conteúdo de um dicionário no editor](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![Erro de TypeScript em home.content.ts: falta a tradução en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-Certifique-se de que os tipos gerados automaticamente (por padrão em ./types/intlayer.d.ts) estejam incluídos no seu arquivo tsconfig.json.
+Certifique-se de que os tipos gerados automaticamente (por padrão em `.intlayer/types/`) estejam incluídos no seu `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -313,7 +309,7 @@ Certifique-se de que os tipos gerados automaticamente (por padrão em ./types/in
 
 ### Extensão do VS Code
 
-Para melhorar sua experiência de desenvolvimento com o Intlayer, você pode instalar a **Extensão oficial do Intlayer para VS Code**.
+Instale a **Extensão Oficial Intlayer VS Code**:
 
 - [Instalar a partir do VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -324,15 +320,11 @@ Esta extensão fornece:
 - **Pré-visualizações in-line** de conteúdo traduzido.
 - **Ações rápidas** para criar e atualizar traduções facilmente.
 
-Para mais detalhes sobre como usar a extensão, consulte a [documentação da Extensão Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/vs_code_extension.md).
-
 - [documentação da Extensão Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/vs_code_extension.md)
 
 ### Configuração do Git
 
-É recomendado ignorar os arquivos gerados pelo Intlayer. Isso permite evitar o commit deles no seu repositório Git.
-
-Para fazer isso, você pode adicionar as seguintes instruções ao seu arquivo `.gitignore`:
+Não faça commit dos arquivos gerados pelo Intlayer. Adicione isto ao seu arquivo `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Ignorar os arquivos gerados pelo Intlayer
@@ -348,8 +340,6 @@ Para fazer isso, você pode adicionar as seguintes instruções ao seu arquivo `
 O Hono não possui uma camada de i18n nativa própria; portanto, as opções são uma biblioteca genérica como `i18next` integrada manualmente em um middleware, ou o `Intlayer` através do `hono-intlayer`, que registra o middleware automaticamente, resolve o locale por requisição e compartilha o mesmo conteúdo tipado do seu frontend.
 
 A principal razão para internacionalizar o backend é que grande parte do texto lido pelo usuário nunca passa pelo frontend: mensagens de erro da API, e-mails transacionais, notificações push, SMS e geração de PDFs. Todos esses casos exigem o idioma do destinatário, resolvido por requisição em vez de por sessão.
-
-Consulte [por que Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/interest_of_intlayer.md).
 
 - [por que Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/interest_of_intlayer.md)
 
@@ -402,7 +392,7 @@ Cinco ferramentas, todas opcionais:
 </Question>
 <Question title="Como o Intlayer sabe em qual idioma responder?">
 
-Por padrão, o `hono-intlayer` lê o cabeçalho `Accept-Language` da requisição e seleciona o locale declarado mais próximo, recorrendo ao locale padrão caso não haja correspondência. É possível personalizar essa fonte em `routing.storage`, usando por exemplo um cabeçalho customizado ou um cookie definido pelo frontend, garantindo que a API responda no idioma que o usuário realmente selecionou na interface. Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
+O `hono-intlayer` lê primeiro o cookie `INTLAYER_LOCALE` ou o cabeçalho `x-intlayer-locale` e depois negocia o `Accept-Language` com os locales declarados, recorrendo ao locale padrão caso não haja correspondência. Renomeie o cookie e o cabeçalho em `routing.storage`, para que a API responda no idioma que o usuário selecionou em vez do anunciado pelo navegador. Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
 
 - [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
@@ -448,7 +438,7 @@ Sim: [formas plurais](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 </Question>
 <Question title="Tenho autocompletar com TypeScript no servidor?">
 
-Sim. O Intlayer gera os tipos dos seus dicionários em `./types/intlayer.d.ts`, transformando chaves inexistentes em erros de compilação em vez de retornar strings vazias em runtime. Execute `npx intlayer test` no CI para falhar a build quando faltar conteúdo em algum locale declarado.
+Sim. O Intlayer gera os tipos dos seus dicionários em `.intlayer/types/intlayer.d.ts`, transformando chaves inexistentes em erros de compilação em vez de retornar strings vazias em runtime. Execute `npx intlayer test` no CI para falhar a build quando faltar conteúdo em algum locale declarado.
 
 </Question>
 <Question title="O frontend e o backend podem compartilhar o mesmo conteúdo?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Elysia i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Elysia: detect the locale per request with the plugin, translate API responses and keep content typed on Bun."
@@ -28,19 +28,19 @@ author: aymericzip
 
 # Translate your Elysia backend website using Intlayer
 
-`elysia-intlayer` is a powerful internationalization (i18n) plugin for Elysia applications, designed to make your backend services globally accessible by providing localised responses based on the client's preferences.
+`elysia-intlayer` is an internationalisation (i18n) plugin for Elysia. It localises your backend responses based on the client's preferences.
 
 > See package [implementation on GitHub](https://github.com/aymericzip/intlayer/tree/main/packages/elysia-intlayer).
 
 ## Practical Use Cases
 
-- **Displaying Backend Errors in User's Language**: When an error occurs, displaying messages in the user's native language improves understanding and reduces frustration. This is especially useful for dynamic error messages that might be shown in front-end components like toasts or modals.
-- **Retrieving Multilingual Content**: For applications pulling content from a database, internationalisation ensures that you can serve this content in multiple languages. This is crucial for platforms like e-commerce sites or content management systems that need to display product descriptions, articles, and other content in the language preferred by the user.
-- **Sending Multilingual Emails**: Whether it's transactional emails, marketing campaigns, or notifications, sending emails in the recipient's language can significantly increase engagement and effectiveness.
-- **Multilingual Push Notifications**: For mobile applications, sending push notifications in a user's preferred language can enhance interaction and retention. This personal touch can make notifications feel more relevant and actionable.
-- **Other Communications**: Any form of communication from the backend, such as SMS messages, system alerts, or user interface updates, benefits from being in the user's language, ensuring clarity and enhancing the overall user experience.
+- **Displaying Backend Errors in User's Language**: Error messages in the user's native language are easier to understand and less frustrating, especially dynamic ones shown in front-end toasts or modals.
+- **Retrieving Multilingual Content**: Serve database content in several languages, such as the product descriptions and articles of an e-commerce site or a CMS.
+- **Sending Multilingual Emails**: Transactional emails, marketing campaigns and notifications in the recipient's language increase engagement and effectiveness.
+- **Multilingual Push Notifications**: On mobile, push notifications in the user's preferred language feel more relevant and actionable, which helps interaction and retention.
+- **Other Communications**: SMS messages, system alerts and user interface updates are clearer in the user's language.
 
-By internationalising the backend, your application not only respects cultural differences but also aligns better with global market needs, making it a key step in scaling your services worldwide.
+Internationalising the backend respects cultural differences and helps your services scale to global markets.
 
 ## Getting Started
 
@@ -86,7 +86,7 @@ With `--interactive`, it also asks how you declare your content, then lets you a
 
 > AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
 
-The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md) for every option and sub-command.
+The command skips what is already set up, so it is safe to run again.
 
 - [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md)
 
@@ -114,7 +114,7 @@ bun add intlayer elysia-intlayer
 
 ### Setup
 
-Configure the internationalisation settings by creating an `intlayer.config.ts` in your project root:
+Create an `intlayer.config.ts` in your project root:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ export default config;
 
 ### Declare Your Content
 
-Create and manage your content declarations to store translations:
+Declare your content to store translations:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -171,13 +171,11 @@ export default indexContent;
 
 > Your content declarations can be defined anywhere in your application: every `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` file of the project is read. To restrict where they are searched, use [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md).
 
-> For more details, refer to the [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md).
-
 - [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md)
 
 ### Elysia Application Setup
 
-Setup your Elysia application to use `elysia-intlayer`:
+Register the plugin with `.use(intlayer())`. It injects an `intlayer` object into every route context, exposing the negotiated locale and the translation helpers:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -189,13 +187,13 @@ const app = new Elysia()
   // Routes
   .get("/", ({ intlayer }) => ({
     // Locale used for this request, `Accept-Language` negotiated or read from storage
-    locale: intlayer!.locale,
-    greeting: intlayer!.t({
+    locale: intlayer.locale,
+    greeting: intlayer.t({
       en: "Hello",
       fr: "Bonjour",
       es: "Hola",
     }),
-    content: intlayer!.getIntlayer("index").exampleOfContent,
+    content: intlayer.getIntlayer("index").exampleOfContent,
   }))
   .listen(3000);
 
@@ -204,7 +202,7 @@ console.log(
 );
 ```
 
-> The plugin registers its context through a **global** `derive`, which Elysia types as `Partial<{ intlayer: IntlayerContext }>`. The value is always present at runtime for routes registered after `.use(intlayer())`, so use the non-null assertion (`intlayer!.locale`), or optional chaining, to satisfy TypeScript in `strict` mode.
+> The plugin registers its context through a **global** `derive`, so every route registered after `.use(intlayer())` receives a typed `intlayer` object.
 
 The route context exposes:
 
@@ -218,7 +216,7 @@ The route context exposes:
 | `getIntlayer`     | A function to retrieve dictionaries by key.                                                    |
 | `getDictionary`   | A function to process dictionary objects.                                                      |
 
-The same helpers are also exported standalone. They resolve the current request through `AsyncLocalStorage`, so you can call them without destructuring the context:
+The same helpers are also exported standalone. They resolve the current request through `AsyncLocalStorage`, so you don't need the context:
 
 ```typescript fileName="src/index.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Elysia } from "elysia";
@@ -242,7 +240,7 @@ const app = new Elysia()
   .listen(3000);
 ```
 
-> The request context is released once the response is mapped, so the standalone helpers never resolve against an already terminated request. When called outside of a request handled by the plugin, they fall back to the configured default locale.
+> The request context covers the whole request, hooks and streamed body included, and never leaks outside it. Outside a request handled by the plugin, the standalone helpers fall back to the configured default locale.
 
 ### Run Your Application
 
@@ -276,7 +274,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 # {"locale":"es","greeting":"Hola","content":"Ejemplo de contenido devuelto en español"}
 ```
 
-> `intlayer build` is not strictly required before `bun run src/index.ts`: the plugin also prepares the dictionaries when the Elysia app boots. Running it upfront keeps the generated types in sync for your editor and avoids the build cost on the first request.
+> You can skip `intlayer build` before `bun run src/index.ts`: the plugin also prepares the dictionaries when the Elysia app boots. Running it upfront keeps the types in sync in your editor and spares the first request the build cost.
 
 ### Compatibility
 
@@ -286,7 +284,7 @@ curl -H "Accept-Language: es" http://localhost:3000/
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/vite-intlayer/exports.md)
 
-It also works seamlessly with any internationalisation solution across various environments, including browsers and API requests.
+It also works with any internationalisation solution, in browsers and API requests.
 
 By default, the plugin resolves the locale in this order:
 
@@ -312,15 +310,13 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> For more information on configuration and advanced topics, visit our [documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
-
 - [Intlayer Configuration (intlayer.config.ts)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 
 ### Configure TypeScript
 
-`elysia-intlayer` leverages the robust capabilities of TypeScript to enhance the internationalisation process. TypeScript's static typing ensures that every translation key is accounted for, reducing the risk of missing translations and improving maintainability.
+TypeScript's static typing ensures every translation key is accounted for, which reduces missing translations and eases maintenance.
 
-Ensure the autogenerated types (by default at ./types/intlayer.d.ts) are included in your tsconfig.json file.
+Ensure the autogenerated types (by default in `.intlayer/types/`) are included in your `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -332,9 +328,11 @@ Ensure the autogenerated types (by default at ./types/intlayer.d.ts) are include
 }
 ```
 
+![TypeScript error in home.content.ts: the en translation is missing](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### VS Code Extension
 
-To improve your development experience with Intlayer, you can install the official **Intlayer VS Code Extension**.
+Install the official **Intlayer VS Code Extension**:
 
 - [Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -345,15 +343,11 @@ This extension provides:
 - **Inline previews** of translated content.
 - **Quick actions** to easily create and update translations.
 
-For more details on how to use the extension, refer to the [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md).
-
 - [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md)
 
 ### Git Configuration
 
-It is recommended to ignore the files generated by Intlayer. This allows you to avoid committing them to your Git repository.
-
-To do this, you can add the following instructions to your `.gitignore` file:
+Keep the files generated by Intlayer out of Git. Add this to your `.gitignore` file:
 
 ```plaintext fileName=".gitignore"
 # Ignore the files generated by Intlayer
@@ -364,13 +358,11 @@ To do this, you can add the following instructions to your `.gitignore` file:
 
 <FAQ>
 
-<Question title="What are the different solutions available to internationalize a Elysia backend?">
+<Question title="What are the different solutions available to internationalize an Elysia backend?">
 
 Elysia has no i18n layer of its own, so the options are a generic library such as `i18next` wired manually into a hook, or `Intlayer` through `elysia-intlayer`, which registers the plugin for you, resolves the locale per request, and shares the same typed content as your frontend.
 
 The reason to internationalize the backend at all is that a large part of the text a user reads never passes through the frontend: API error messages, transactional emails, push notifications, SMS and PDF exports. Those need the recipient's language, resolved per request rather than per session.
-
-See [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/interest_of_intlayer.md).
 
 - [why Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/interest_of_intlayer.md)
 
@@ -423,7 +415,7 @@ Five pieces, all optional:
 </Question>
 <Question title="How does Intlayer know which language to answer in?">
 
-By default `elysia-intlayer` reads the `Accept-Language` header of the incoming request and picks the closest declared locale, falling back to your default locale. You can change the source with `routing.storage`, for example a custom header or a cookie set by your frontend, so the API answers in the language the user actually selected rather than the one their browser advertises. See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
+`elysia-intlayer` reads the `INTLAYER_LOCALE` cookie or the `x-intlayer-locale` header first, then negotiates `Accept-Language` against your declared locales, falling back to your default locale. Rename the cookie and header with `routing.storage`, so the API answers in the language the user selected rather than the one their browser advertises. See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 
@@ -450,7 +442,7 @@ Elysia targets Bun first, and Intlayer resolves content from dictionaries compil
 </Question>
 <Question title="Does the plugin keep Elysia's end to end type inference?">
 
-Yes. The plugin is registered with `.use()` like any other Elysia plugin, so the chained types keep flowing, and your dictionary keys are typed separately from the generated `types/intlayer.d.ts`.
+Yes. The plugin is registered with `.use()` like any other Elysia plugin, so the chained types keep flowing, and your dictionary keys are typed separately from the generated `.intlayer/types/intlayer.d.ts`.
 
 </Question>
 <Question title="How do I translate the backend content automatically with AI?">
@@ -474,7 +466,7 @@ Yes: [plural forms](https://github.com/aymericzip/intlayer/blob/main/docs/docs/e
 </Question>
 <Question title="Do I get TypeScript autocompletion on the server?">
 
-Yes. Intlayer generates the types of your dictionaries into `./types/intlayer.d.ts`, so a key that does not exist is a compile error rather than an empty string at runtime. Run `npx intlayer test` in CI to fail the build when a declared locale is missing content.
+Yes. Intlayer generates the types of your dictionaries into `.intlayer/types/intlayer.d.ts`, so a key that does not exist is a compile error rather than an empty string at runtime. Run `npx intlayer test` in CI to fail the build when a declared locale is missing content.
 
 </Question>
 <Question title="Can the frontend and the backend share the same content?">

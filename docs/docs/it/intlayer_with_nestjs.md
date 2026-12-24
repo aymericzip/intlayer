@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "NestJS i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in NestJS: rileva la locale per richiesta, traduci le risposte dei controller e i messaggi di validazione, tipizzato end-to-end."
@@ -35,21 +35,21 @@ history:
 
 # Traduci il tuo sito backend Nest usando Intlayer
 
-`express-intlayer` è un potente middleware di internazionalizzazione (i18n) per applicazioni Express, progettato per rendere i tuoi servizi backend accessibili a livello globale fornendo risposte localizzate in base alle preferenze del client. Poiché NestJS è costruito su Express, puoi integrare perfettamente `express-intlayer` nelle tue applicazioni NestJS per gestire efficacemente contenuti multilingue.
+`express-intlayer` è un middleware di internazionalizzazione (i18n) per Express. Localizza le risposte del tuo backend in base alle preferenze del client. NestJS è costruito sopra Express, quindi puoi usarlo nella tua applicazione NestJS.
 
 Casi d'uso pratici
 
-- **Visualizzazione degli errori del backend nella lingua dell'utente**: Quando si verifica un errore, visualizzare i messaggi nella lingua nativa dell'utente migliora la comprensione e riduce la frustrazione. Questo è particolarmente utile per i messaggi di errore dinamici che potrebbero essere visualizzati in componenti front-end come toast o modali.
+- **Visualizzazione degli errori del backend nella lingua dell'utente**: I messaggi di errore nella lingua madre dell'utente sono più comprensibili e meno frustranti, soprattutto quelli dinamici mostrati in toast o modal del front-end.
 
-- **Recupero di contenuti multilingue**: Per le applicazioni che estraggono contenuti da un database, l'internazionalizzazione garantisce che tu possa servire questo contenuto in più lingue. Questo è fondamentale per piattaforme come siti di e-commerce o sistemi di gestione dei contenuti che devono visualizzare descrizioni di prodotti, articoli e altri contenuti nella lingua preferita dall'utente.
+- **Recupero di contenuti multilingue**: Servi i contenuti del database in più lingue, come le descrizioni dei prodotti e gli articoli di un e-commerce o di un CMS.
 
-- **Invio di email multilingue**: Che si tratti di email transazionali, campagne di marketing o notifiche, inviare email nella lingua del destinatario può aumentare significativamente il coinvolgimento e l'efficacia.
+- **Invio di email multilingue**: Email transazionali, campagne di marketing e notifiche nella lingua del destinatario aumentano engagement ed efficacia.
 
-- **Notifiche push multilingue**: Per le applicazioni mobili, inviare notifiche push nella lingua preferita dall'utente può migliorare l'interazione e la fidelizzazione. Questo tocco personale può rendere le notifiche più rilevanti e attuabili.
+- **Notifiche push multilingue**: Su mobile, le notifiche push nella lingua preferita dall'utente risultano più rilevanti e azionabili, a vantaggio di interazione e retention.
 
-- **Altre comunicazioni**: Qualsiasi forma di comunicazione dal backend, come messaggi SMS, avvisi di sistema o aggiornamenti dell'interfaccia utente, beneficia dall'essere nella lingua dell'utente, garantendo chiarezza e migliorando l'esperienza utente complessiva.
+- **Altre comunicazioni**: SMS, avvisi di sistema e aggiornamenti dell'interfaccia sono più chiari nella lingua dell'utente.
 
-Internazionalizzando il backend, la tua applicazione non solo rispetta le differenze culturali ma si allinea anche meglio alle esigenze del mercato globale, rendendola un passo chiave nel ridimensionamento dei tuoi servizi a livello mondiale.
+Internazionalizzare il backend rispetta le differenze culturali e aiuta i tuoi servizi a scalare sui mercati globali.
 
 ## Iniziare
 
@@ -85,7 +85,7 @@ Con `--interactive`, chiede anche come dichiari i tuoi contenuti, poi ti permett
 
 > Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
 
-Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza rischi. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md) per tutte le opzioni e i sottocomandi.
+Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza rischi.
 
 - [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
 
@@ -113,7 +113,7 @@ bun add intlayer express-intlayer
 
 ### Configurare tsconfig.json
 
-Per utilizzare Intlayer con TypeScript, assicurati che il tuo `tsconfig.json` sia configurato per supportare i moduli ES. Puoi farlo impostando le opzioni `module` e `moduleResolution` su `nodenext`.
+Per usare Intlayer con TypeScript, abilita i moduli ES nel tuo `tsconfig.json` impostando `module` e `moduleResolution` su `nodenext`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -127,7 +127,7 @@ Per utilizzare Intlayer con TypeScript, assicurati che il tuo `tsconfig.json` si
 
 ### Configurazione
 
-Configura le impostazioni di internazionalizzazione creando un file `intlayer.config.ts` nella radice del tuo progetto:
+Crea un file `intlayer.config.ts` nella radice del tuo progetto:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -144,7 +144,7 @@ export default config;
 
 ### Dichiara il tuo contenuto
 
-Crea e gestisci le tue dichiarazioni di contenuto per memorizzare le traduzioni:
+Dichiara i tuoi contenuti per archiviare le traduzioni:
 
 ```typescript fileName="src/app.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
 import { t, type Dictionary } from "intlayer";
@@ -219,7 +219,7 @@ Il middleware compila i dizionari all’avvio del server e, se non ne esiste anc
 - [`next-intlayer`](/doc/packages/next-intlayer)
 - [`vite-intlayer`](/doc/packages/vite-intlayer)
 
-Funziona inoltre perfettamente con qualsiasi soluzione di internazionalizzazione in diversi ambienti, inclusi browser e richieste API. Puoi personalizzare il middleware per rilevare la locale tramite header o cookie:
+Funziona anche con qualsiasi soluzione di internazionalizzazione, in browser e richieste API. Puoi personalizzare gli header o i cookie da cui il middleware rileva la locale:
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -237,28 +237,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Per impostazione predefinita, `express-intlayer` interpreterà l'intestazione `Accept-Language` per determinare la lingua preferita del client.
+Per impostazione predefinita, `express-intlayer` legge il cookie `INTLAYER_LOCALE`, poi l'header `x-intlayer-locale`, quindi negozia l'header `Accept-Language`.
 
 > Per maggiori informazioni sulla configurazione e argomenti avanzati, visita la nostra [documentazione](/doc/concept/configuration).
 
 ### Configurare TypeScript
 
-`express-intlayer` sfrutta le potenti capacità di TypeScript per migliorare il processo di internazionalizzazione. Il typing statico di TypeScript garantisce che ogni chiave di traduzione sia considerata, riducendo il rischio di traduzioni mancanti e migliorando la manutenibilità.
+La tipizzazione statica di TypeScript garantisce che ogni chiave di traduzione sia considerata, riducendo le traduzioni mancanti e semplificando la manutenzione.
 
 <Columns>
   <Column>
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![Autocompletamento del contenuto di un dizionario nell'editor](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![Errore TypeScript in home.content.ts: manca la traduzione en](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-Assicurati che i tipi generati automaticamente (di default in ./types/intlayer.d.ts) siano inclusi nel tuo file tsconfig.json.
+Assicurati che i tipi generati automaticamente (per impostazione predefinita in `.intlayer/types/`) siano inclusi nel tuo `tsconfig.json`:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -272,7 +272,7 @@ Assicurati che i tipi generati automaticamente (di default in ./types/intlayer.d
 
 ### Estensione VS Code
 
-Per migliorare la tua esperienza di sviluppo con Intlayer, puoi installare la **Estensione ufficiale Intlayer per VS Code**.
+Installa l'**estensione Intlayer per VS Code** ufficiale:
 
 - [Installa dal Marketplace di VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -283,15 +283,11 @@ Questa estensione offre:
 - **Anteprime inline** dei contenuti tradotti.
 - **Azioni rapide** per creare e aggiornare facilmente le traduzioni.
 
-Per maggiori dettagli su come utilizzare l'estensione, consulta la [documentazione dell'Estensione Intlayer per VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md).
-
 - [documentazione dell'Estensione Intlayer per VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md)
 
 ### Configurazione Git
 
-Si consiglia di ignorare i file generati da Intlayer. Questo ti permette di evitare di committarli nel tuo repository Git.
-
-Per fare ciò, puoi aggiungere le seguenti istruzioni al tuo file `.gitignore`:
+Non versionare i file generati da Intlayer. Aggiungi questo al tuo file `.gitignore`:
 
 ```plaintext fileName=".gitignore"
 # Ignora i file generati da Intlayer
@@ -307,8 +303,6 @@ Per fare ciò, puoi aggiungere le seguenti istruzioni al tuo file `.gitignore`:
 NestJS ha `nestjs-i18n`, che è la scelta comune e copre cataloghi JSON o YAML con un servizio con ambito di richiesta. L'alternativa è `Intlayer` tramite `express-intlayer`, che usa lo stesso contenuto dichiarato del tuo frontend, è tipizzato contro i tuoi dizionari e viene con la traduzione AI e Intlayer Studio.
 
 Il motivo per cui internazionalizzare il backend è che gran parte del testo che un utente legge non passa mai per il frontend: messaggi di errore delle API, email transazionali, notifiche push, SMS ed esportazioni PDF. Questi hanno bisogno della lingua del destinatario, risolta per richiesta invece che per sessione.
-
-Vedi [perché Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/interest_of_intlayer.md).
 
 - [perché Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/interest_of_intlayer.md)
 
@@ -361,7 +355,7 @@ Cinque componenti, tutti opzionali:
 </Question>
 <Question title="Come fa Intlayer a sapere in quale lingua rispondere?">
 
-Per impostazione predefinita `express-intlayer` legge l'header `Accept-Language` della richiesta in arrivo e sceglie la locale dichiarata più vicina, ricadendo sulla tua locale predefinita. Puoi cambiare la fonte con `routing.storage`, per esempio un header personalizzato o un cookie impostato dal tuo frontend, così l'API risponde nella lingua che l'utente ha effettivamente selezionato invece di quella che il suo browser dichiara. Vedi il [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
+`express-intlayer` legge prima il cookie `INTLAYER_LOCALE` o l'header `x-intlayer-locale`, poi negozia `Accept-Language` con le locale dichiarate, ricadendo sulla tua locale predefinita. Rinomina il cookie e l'header con `routing.storage`, così l'API risponde nella lingua che l'utente ha selezionato invece di quella che il suo browser dichiara. Vedi il [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
 
 - [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md)
 
@@ -407,7 +401,7 @@ Sì: [forme plurali](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 </Question>
 <Question title="Ottengo l'autocompletamento TypeScript sul server?">
 
-Sì. Intlayer genera i tipi dei tuoi dizionari in `./types/intlayer.d.ts`, così una chiave che non esiste è un errore di compilazione invece di una stringa vuota a runtime. Esegui `npx intlayer test` in CI per far fallire la build quando a una locale dichiarata manca del contenuto.
+Sì. Intlayer genera i tipi dei tuoi dizionari in `.intlayer/types/intlayer.d.ts`, così una chiave che non esiste è un errore di compilazione invece di una stringa vuota a runtime. Esegui `npx intlayer test` in CI per far fallire la build quando a una locale dichiarata manca del contenuto.
 
 </Question>
 <Question title="Il frontend e il backend possono condividere lo stesso contenuto?">

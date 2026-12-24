@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Astro + React i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w Astro z wyspami React: przetłumaczone komponenty, zlokalizowane trasy i hreflang, typowana treść per komponent."
@@ -84,12 +84,12 @@ Intlayer jest zoptymalizowany do doskonałej współpracy z Astro, oferując **w
 </Accordion>
 <Accordion header="Rozmiar bundle'a">
 
-Zamiast ładować ogromne pliki JSON na swoje strony, ładuj tylko niezbędną treść. Intlayer pomaga **zmniejszyć rozmiary bundle'a i stron nawet o 50%**.
+Strony ładują tylko tę treść, której używają, a nie całe pliki JSON. Intlayer pomaga **zmniejszyć rozmiar bundle'a i stron nawet o 50%**.
 
 </Accordion>
 <Accordion header="Łatwość konserwacji">
 
-Określanie zakresu zawartości aplikacji **ułatwia konserwację** aplikacji na dużą skalę. Możesz powielić lub usunąć pojedynczy folder funkcji bez obciążania psychicznego koniecznością przeglądania całej bazy kodu zawartości. Dodatkowo Inlayer jest **w pełni napisany**, aby zapewnić dokładność treści.
+Treść przypisaną do komponentu **łatwiej utrzymać**: możesz zduplikować lub usunąć folder funkcji bez przeglądania całej codebase z treścią. Jest też **w pełni typowana**. Ma to największe znaczenie w dużych aplikacjach.
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -197,7 +197,7 @@ bun add intlayer astro-intlayer react react-dom react-intlayer @astrojs/react
   Podstawowe pakiety React używane do renderowania komponentów React w przeglądarce.
 
 - **react-intlayer**
-  Pakiet do integracji Intlayer z aplikacjami React. Zapewnia `IntlayerProvider` oraz hooki `useIntlayer` i `useLocale` dla międzynarodowości w React.
+  Intlayer dla aplikacji React: udostępnia `IntlayerProvider` oraz hooki `useIntlayer` / `useLocale`.
 
 - **@astrojs/react**
   Oficjalna integracja Astro pozwalająca na używanie islandów komponentów React.
@@ -207,7 +207,7 @@ bun add intlayer astro-intlayer react react-dom react-intlayer @astrojs/react
 
 ### Architektura
 
-W tej architekturze integracja `intlayer()` zarejestrowana w `astro.config.ts` buduje Twoje słowniki i dodaje middleware, który rozwiązuje locale każdego żądania i udostępnia je w `Astro.locals.intlayer`. Strony znajdują się w segmencie rest `src/pages/[...locale]/`, dzięki czemu domyślne locale jest serwowane bez prefiksu, a każde inne locale otrzymuje własny dedykowany adres URL. Pliki `.astro` odczytują zawartość za pomocą hooków `useIntlayer` / `useLocale` z `astro-intlayer` do renderowania po stronie serwera, a wyspa React (`src/components/react/ReactIsland.tsx`) otrzymuje wykryte przez serwer locale jako prop i przekazuje je do `react-intlayer` dla części interaktywnej. Deklaracje zawartości są umieszczane obok Twoich komponentów w `src/`.
+Integracja `intlayer()`, zarejestrowana w `astro.config.ts`, buduje słowniki i dodaje middleware, który zapisuje locale każdego żądania w `Astro.locals.intlayer`. Strony znajdują się w segmencie rest `src/pages/[...locale]/`: domyślne locale nie ma prefiksu, a każde inne ma własny URL. Pliki `.astro` odczytują treść przez `useIntlayer` / `useLocale`, a deklaracje treści leżą obok komponentów w `src/`. Wyspa React (`src/components/react/ReactIsland.tsx`) otrzymuje jako prop locale wykryte przez serwer i przekazuje je do `react-intlayer` dla części interaktywnej.
 
 ```bash
 .
@@ -216,7 +216,10 @@ W tej architekturze integracja `intlayer()` zarejestrowana w `astro.config.ts` b
 │   ├── components
 │   │   └── react
 │   │       ├── LocaleSwitcher.tsx    # Locale switcher rendered inside the island
-│   │       └── ReactIsland.tsx       # React island wrapping the tree in IntlayerProvider
+│   │       ├── ReactIsland.tsx       # React island wrapping the tree in IntlayerProvider
+│   │       └── LocalizedLink.tsx
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # Localized page mounting the island
@@ -269,11 +272,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), react()],
 });
 ```
 
-> Wtyczka integracyjna `intlayer()` służy do integracji Intlayer z Astro. Zapewnia ona generowanie plików deklaracji treści i monitoruje je w trybie deweloperskim. Definiuje zmienne środowiskowe Intlayer w aplikacji Astro i udostępnia aliasy w celu optymalizacji wydajności.
+> Wtyczka integracyjna `intlayer()` służy do integracji Intlayer z Astro. Zapewnia ona generowanie plików deklaracji treści i monitoruje je w trybie deweloperskim. Definiuje zmienne środowiskowe Intlayer w aplikacji Astro i udostępnia aliasy w celu optymalizacji wydajności. `site` ustawia `Astro.site`, którego wymagają poniższe linki canonical i hreflang.
 
 > Integracja `react()` pozwala na używanie islandów komponentów React poprzez `client:only="react"`.
 
@@ -284,7 +288,6 @@ Twórz i zarządzaj swoimi deklaracjami treści, aby przechowywać tłumaczenia:
 
 ```tsx fileName="src/app.content.tsx"
 import { t, type Dictionary } from "intlayer";
-import type { ReactNode } from "react";
 
 const appContent = {
   key: "app",
@@ -386,7 +389,7 @@ const { title } = useIntlayer("app");
 </html>
 ```
 
-> Jeśli chcesz użyć swojej treści w atrybucie `string`, takim jak `alt`, `title`, `href`, `aria-label` itp., możesz użyć wartości funkcji, np.:
+> Aby użyć treści w atrybucie typu `string` (`alt`, `title`, `href`, `aria-label` itp.), użyj wartości węzła:
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -396,12 +399,12 @@ const { title } = useIntlayer("app");
 
 > `Astro.locals.intlayer` udostępnia również `locale`, `defaultLocale` i `availableLocales` dla Twoich własnych middleware i endpointów. Przekaż ustawienia regionalne lub selektor jako drugi argument (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`), aby nadpisać ustawienia regionalne żądania dla jednego wywołania.
 
-> **Uwaga na temat konfiguracji routingu:**
-> Używana przez Ciebie struktura katalogów zależy od ustawienia `middleware.routing` w `intlayer.config.ts`:
+> **Uwaga dotycząca konfiguracji routingu:**
+> Struktura katalogów, której używasz, zależy od ustawienia `routing.mode` w Twoim pliku `intlayer.config.ts`:
 >
-> - **`prefix-no-default` (domyślnie):** Zachowuje domyślny język w katalogu głównym (bez prefiksu) i dodaje prefiksy do pozostałych. Użyj `[...locale]`, aby obsłużyć wszystkie przypadki.
-> - **`prefix-all`:** Wszystkie adresy URL otrzymują prefiks języka. Możesz użyć standardowego `[locale]`, jeśli nie musisz traktować katalogu głównego oddzielnie.
-> - **`search-param` o `no-prefix`:** Katalogi językowe nie są wymagane. Język jest zarządzany za pomocą parametrów zapytania lub plików cookie.
+> - **`prefix-no-default` (domyślnie):** Zachowuje domyślne locale w katalogu głównym (bez prefiksu) i dodaje prefiks dla pozostałych. Użyj `[...locale]`, aby obsłużyć wszystkie przypadki.
+> - **`prefix-all`:** Wszystkie adresy URL mają prefiks locale. Możesz użyć standardowego `[locale]`, jeśli nie musisz obsługiwać katalogu głównego osobno.
+> - **`search-params` lub `no-prefix`:** Folder locale nie jest potrzebny. Język jest obsługiwany za pośrednictwem parametrów wyszukiwania lub ciasteczek.
 
 </Step>
 <Step number={7} title="Utworzenie komponentu React Island">
@@ -501,6 +504,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), react()],
 });
 ```
@@ -546,7 +550,7 @@ export function LocaleSwitcher() {
             <span className="ls-current-name">
               {getLocaleName(localeItem, locale)}
             </span>
-            <span class="ls-code">{localeItem.toUpperCase()}</span>
+            <span className="ls-code">{localeItem.toUpperCase()}</span>
           </button>
         ))}
       </div>
@@ -556,7 +560,7 @@ export function LocaleSwitcher() {
 ```
 
 > **Uwaga na temat trwałości:**
-> Użycie `onLocaleChange` do przekierowania przez `window.location.href` zapewnia, że nowy adres URL z prefiksem językowym zostanie odwiedzony. Pozwala to oprogramowaniu pośredniczącemu Intlayer ustawić plik cookie języka i zapamiętać preferencje użytkownika przy przyszłych wizytach.
+> `setLocale` zapisuje preferencję w ciasteczku, a następnie `onLocaleChange` ładuje zlokalizowany adres URL przez `window.location.href`, dzięki czemu wybór jest pamiętany przy kolejnych wizytach.
 
 > `LocaleSwitcher` musi być renderowany wewnątrz `IntlayerProvider` - użyj go w swoim komponencie island (jak pokazano w kroku 7).
 
@@ -569,7 +573,7 @@ Intlayer oferuje narzędzia do dynamicznego generowania zlokalizowanej mapy witr
 
 Intlayer zawiera wbudowany generator sitemapy, który ułatwia tworzenie mapy witryny dla Twojej aplikacji. Obsługuje zlokalizowane trasy i dodaje niezbędne metadane dla wyszukiwarek.
 
-> Mapa witryny generowana przez Intlayer obsługuje przestrzeń nazw `xhtml:link` (rozszerzenia XML Hreflang). W przeciwieństwie do domyślnych generatorów map witryn, które wyświetlają jedynie surowe adresy URL, Intlayer automatycznie tworzy wymagane dwukierunkowe powiązania między wszystkimi wersjami językowymi strony (np. `/about`, `/about?lang=fr` i `/about?lang=es`). Zapewnia to, że wyszukiwarki poprawnie indeksują i wyświetlają właściwą wersję językową odpowiednim odbiorcom.
+> Mapa witryny generowana przez Intlayer obsługuje przestrzeń nazw `xhtml:link` (Hreflang XML Extensions). W przeciwieństwie do domyślnych generatorów map witryny, które wymieniają tylko surowe adresy URL, Intlayer automatycznie tworzy wymagane dwukierunkowe linki między wszystkimi wersjami językowych strony (np. `/about`, `/fr/about` i `/es/about`). Zapewnia to, że wyszukiwarki prawidłowo indeksują i serwują odpowiednią wersję językową właściwej grupie odbiorców.
 
 Utwórz plik `src/pages/sitemap.xml.ts`, aby wygenerować mapę witryny obejmującą wszystkie Twoje zlokalizowane trasy.
 
@@ -582,7 +586,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -624,9 +628,9 @@ export const GET: APIRoute = ({ site }) => {
 </Step>
 <Step number={10} title="Wyodrębnij zawartość swoich komponentów" isOptional={true}>
 
-Jeśli masz istniejącą bazę kodu, transformacja tysięcy plików może być czasochłonna.
+Jeśli posiadasz istniejącą bazę kodu, transformacja tysięcy plików może być czasochłonna.
 
-Aby ułatwić ten proces, Intlayer proponuje [kompilator](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md) / [ekstraktor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md), aby przetransformować komponenty i wyodrębnić zawartość.
+Aby ułatwić ten proces, Intlayer proponuje [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md) do transformacji komponentów i wyodrębnienia treści.
 
 - [kompilator](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md)
 - [ekstraktor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md)
@@ -764,6 +768,8 @@ Więcej informacji na temat korzystania z rozszerzenia znajdziesz w [dokumentacj
 
 Jeśli chcesz dowiedzieć się więcej, możesz również wdrożyć [Edytor Wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) lub użyć [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md), aby wyeksternalizować swoją treść.
 
+![Edytor wizualny: tekst zaznaczony w aplikacji i jego wartości po angielsku, francusku i hiszpańsku w panelu bocznym](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [Edytor Wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
@@ -785,7 +791,7 @@ Zadeklarowanie etykiety raz i używanie jej zarówno w statycznej stronie, jak i
 </Question>
 <Question title="O ile i18n zwiększa rozmiar mojego bundle'a w Astro?">
 
-Znacznie mniej niż rozwiązania oparte na przestrzeniach nazw, ponieważ strona nigdy nie pobiera katalogu, którego nie renderuje. Strony Astro są renderowane w czasie budowania, więc dostarczają przetłumaczony HTML bez żadnego słownika; tylko wyspy go otrzymują. Kompilator czasu budowy rozwiązuje odwołania do treści do dokładnych wpisów używanych przez komponent, a [słowniki dynamiczne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md) dzielą resztę na poszczególne języki. W porównaniu z typowymi alternatywami, Intlayer zmniejsza rozmiar bundle'a i strony nawet o 50%. Zobacz [optymalizację bundle'a](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md) oraz [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/index.md).
+Znacznie mniej niż konfiguracja oparta na przestrzeniach nazw, ponieważ strona nigdy nie pobiera katalogu, którego nie renderuje. Strony Astro renderowane podczas builda dostarczają przetłumaczony HTML i żadnego słownika, otrzymują go tylko wyspy. Kompilator sprowadza każde wywołanie treści do wpisów używanych przez komponent, a [słowniki dynamiczne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md) dzielą resztę według locale. W porównaniu ze zwykłymi alternatywami Intlayer zmniejsza rozmiar bundle'a i stron nawet o 50%. Zobacz [optymalizację bundle'a](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md) i [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/index.md).
 
 - [słowniki dynamiczne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md)
 - [optymalizację bundle'a](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md)
@@ -794,7 +800,7 @@ Znacznie mniej niż rozwiązania oparte na przestrzeniach nazw, ponieważ strona
 </Question>
 <Question title="Czy mogę zmigrować z `react-i18next` bez przepisywania moich komponentów?">
 
-W znacznej mierze tak. Postępuj zgodnie z [przewodnikiem migracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_react-i18next_to_intlayer.md), aby przenieść treść. Możesz także migrować stopniowo: [wtyczka synchronizacji JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) utrzymuje Twoje istniejące katalogi JSON jako źródło prawdy i generuje z nich słowniki Intlayer, dzięki czemu obie warstwy pozostają zsynchronizowane podczas przenoszenia komponentów pojedynczo.
+W dużej mierze tak. Przenieś treść, korzystając z [przewodnika migracji z react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_react-i18next_to_intlayer.md). Jeśli wolisz robić to stopniowo, [plugin synchronizacji JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) zachowuje Twoje katalogi JSON jako źródło prawdy i generuje z nich słowniki, gdy migrujesz komponenty jeden po drugim. Obie warstwy pozostają zsynchronizowane w trakcie migracji.
 
 - [przewodnikiem migracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_react-i18next_to_intlayer.md)
 - [wtyczka synchronizacji JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md)
@@ -811,13 +817,13 @@ Tak. [Wtyczka synchronizacji JSON](https://github.com/aymericzip/intlayer/blob/m
 </Question>
 <Question title="Czy muszę przenosić moją zawartość klucz po kluczu?">
 
-Nie. Uruchom `npx intlayer extract`, a Intlayer odczyta Twoje komponenty, wyodrębni ciągi widoczne dla użytkownika i utworzy plik `.content` obok każdego z nich, dzięki czemu przeglądasz diff zamiast ręcznie kopiować ciągi do katalogu pojedynczo. Krok 10 tego przewodnika to opisuje.
+Nie. `npx intlayer extract` wyciąga stringi widoczne dla użytkownika z komponentów do pliku `.content` obok każdego z nich, a Ty przeglądasz diff. Zobacz krok 10 tego przewodnika. Nie kopiujesz tekstów do katalogu jeden po drugim.
 
 W przypadku w pełni zautomatyzowanego procesu [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md) robi to samo w czasie budowania: skanuje kod źródłowy JSX, TSX, Vue i Svelte przy każdej zmianie, generuje słowniki i utrzymuje je zsynchronizowane przez HMR, dzięki czemu nie trzeba ręcznie zarządzać kluczami.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md)
 
-Warto znać dwa ograniczenia przed włączeniem kompilatora. Działa on przez analizę statyczną, więc ciągi istniejące tylko w czasie wykonywania, takie jak kody błędów API czy pola z CMS, pozostają poza zasięgiem. Ponadto musi odróżniać tekst użytkownika od logiki aplikacji (np. `className="active"` czy kod statusu), co wymaga pewnych adnotacji w dużych bazach kodu. Polecenie [extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md) unika obu tych problemów, pozostawiając Ci pełną kontrolę.
+Kompilator ma dwa ograniczenia. Korzysta z analizy statycznej, więc stringi istniejące tylko w runtime (kody błędów API, pola CMS) są poza jego zasięgiem. Musi też odróżniać tekst dla użytkownika od logiki, takiej jak `className="active"` czy kod statusu, co w dużej codebase wymaga kilku adnotacji. [Komenda extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md) unika obu problemów, bo to Ty zachowujesz kontrolę.
 
 - [extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md)
 
@@ -840,24 +846,24 @@ Nie. Pakiet `react-intlayer` czyta te same słowniki co strona Astro, więc nie 
 </Question>
 <Question title="Skąd wyspa (island) wie, który język jest renderowany na stronie?">
 
-Strona Astro przekazuje go w dół jako właściwość (prop), a provider Intlayer wewnątrz wyspy go przechwytuje, dzięki czemu wyspa hydratuje się w tym samym języku, który wyrenderował serwer. Zapobiega to mignięciu domyślnego języka (flash of default language), które występuje, gdy wyspa wykrywa język samodzielnie w przeglądarce.
+Strona Astro przekazuje je jako prop, a `IntlayerProvider` odbiera je w wyspie, więc wyspa wyświetla się w tym samym języku co strona. Wyspa, która sama wykrywa locale w przeglądarce, może najpierw na chwilę pokazać język domyślny.
 
 </Question>
 <Question title="Czy przetłumaczona treść jest dostarczana jako statyczny HTML?">
 
-Tak. Astro domyślnie renderuje strony w czasie budowy, a Intlayer rozwiązuje treść podczas tego renderowania, więc zlokalizowane strony są czystym statycznym HTML-em. Tylko wyspy, które muszą przełączać język w czasie wykonywania, otrzymują słownik i tylko dla języka, który renderują.
+Tak, w częściach Astro: są renderowane podczas buildu, więc crawlery czytają zlokalizowane strony jako zwykły statyczny HTML bez wykonywania JavaScriptu. Słownik dostają tylko wyspy, i tylko dla locale, które wyświetlają.
 
 </Question>
 <Question title="Jak skonfigurować zlokalizowany routing i przełącznik języka?">
 
-Przełącznik języka opisuje krok 8. `routing.mode` kontroluje, czy domyślny język ma prefiks (`"prefix-no-default"`), czy każdy język go posiada (`"prefix-all"`), czy też język znajduje się poza ścieżką (`"no-prefix"` lub `"search-params"`). Funkcja `getLocalizedUrl` przekształca bieżącą ścieżkę na język docelowy, dzięki czemu przełącznik zatrzymuje czytelnika na tej samej stronie. Zobacz [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+Przełącznik języka opisuje krok 8. `routing.mode` określa schemat URL: `"prefix-no-default"` (domyślny, `/about` i `/fr/about`), `"prefix-all"`, `"no-prefix"` lub `"search-params"`, a `routing.domains` przypisuje locale do własnej domeny. `getLocalizedUrl` przepisuje bieżącą ścieżkę, więc po zmianie języka czytelnik zostaje na tej samej stronie. Zobacz [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
 
 - [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
 </Question>
 <Question title="Jak wygenerować zlokalizowaną mapę witryny (sitemap) i tagi hreflang?">
 
-Krok 9 obejmuje `sitemap.xml` i `robots.txt`. Funkcja `getMultilingualUrls` tworzy alternatywy dla każdego zadeklarowanego języka, w tym `x-default`, którego wyszukiwarki używają do serwowania właściwej wersji językowej strony.
+Krok 9 opisuje `sitemap.xml` i `robots.txt`. `getMultilingualUrls` tworzy alternatywny URL dla każdego zadeklarowanego locale. Dodaj `x-default` za pomocą `getLocalizedUrl` i `defaultLocale`, jak w kroku 6. Wyszukiwarki korzystają z tych linków, w tym `x-default`, aby podać właściwą wersję językową strony.
 
 </Question>
 <Question title="Jak automatycznie przetłumaczyć witrynę za pomocą AI?">
@@ -870,7 +876,7 @@ Uruchom `npx intlayer fill`. Uzupełnia brakujące tłumaczenia za pomocą wybra
 </Question>
 <Question title="Czy Intlayer obsługuje formy mnogie, płeć i sformatowany tekst (rich text)?">
 
-Tak: [formy mnogie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/plurial.md), [treści zależne od płci](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/gender.md), warunki, [wstawki (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/insertion.md) oraz sformatowany tekst (rich text). [Formatowania](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/formatters.md) obsługują liczby, daty i waluty.
+Tak: [formy mnogie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/plurial.md), [treści zależne od płci](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/gender.md), warunki, [wstawki (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/markdown.md) dla długich tekstów oraz [formatowania](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/formatters.md) liczb, dat i walut.
 
 - [formy mnogie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/plurial.md)
 - [treści zależne od płci](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/gender.md)

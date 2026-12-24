@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Fastify i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Fastify に Intlayer を導入：プラグインでリクエストごとにロケールを検出し、API レスポンスとエラーメッセージを翻訳、エンドツーエンドで型付け。"
@@ -31,19 +31,19 @@ author: aymericzip
 
 # Intlayerを使用したFastifyバックエンドウェブサイトの翻訳
 
-`fastify-intlayer`は、Fastifyアプリケーション向けの強力な国際化(i18n)プラグインです。クライアントの好みに基づいてローカライズされたレスポンスを提供することで、バックエンドサービスをグローバルにアクセス可能にするよう設計されています。
+`fastify-intlayer` は Fastify 向けの国際化 (i18n) プラグインです。クライアントの設定に応じてバックエンドのレスポンスをローカライズします。
 
 > GitHubで[パッケージの実装を確認する](https://github.com/aymericzip/intlayer/tree/main/packages/fastify-intlayer)。
 
 ## 実用的なユースケース
 
-- **ユーザーの言語でバックエンドエラーを表示する**: エラーが発生した際、ユーザーの母国語でメッセージを表示することで、理解を深め、フラストレーションを軽減します。これは、トーストやモーダルなどのフロントエンドコンポーネントに表示される動的なエラーメッセージに特に有用です。
-- **多言語コンテンツの取得**: データベースからコンテンツを取得するアプリケーションの場合、国際化によって複数の言語でコンテンツを提供できるようになります。これは、ユーザーの好みの言語で商品説明や記事などを表示する必要があるECサイトやコンテンツ管理システムなどのプラットフォームにとって極めて重要です。
-- **多言語メールの送信**: トランザクションメール、マーケティングキャンペーン、通知など、受信者の言語でメールを送信することで、エンゲージメントと効果を大幅に高めることができます。
-- **多言語プッシュ通知**: モバイルアプリケーションの場合、ユーザーの好みの言語でプッシュ通知を送信することで、インタラクションと継続率を向上させることができます。このパーソナライズされたアプローチにより、通知がより関連性が高く、実行可能なものと感じられるようになります。
-- **その他のコミュニケーション**: SMSメッセージ、システムアラート、ユーザーインターフェースの更新など、バックエンドからのあらゆる形式のコミュニケーションは、ユーザーの言語に対応することで、明快さを確保し、全体的なユーザーエクスペリエンスを向上させることができます。
+- **ユーザーの言語でバックエンドエラーを表示する**: ユーザーの母国語で表示されるエラーメッセージは理解しやすく、ストレスも軽減されます。特にフロントエンドのトーストやモーダルに表示する動的なメッセージで効果的です。
+- **多言語コンテンツの取得**: EC サイトや CMS の商品説明や記事など、データベースのコンテンツを複数の言語で提供できます。
+- **多言語メールの送信**: トランザクションメール、マーケティングキャンペーン、通知を受信者の言語で送ると、エンゲージメントと効果が高まります。
+- **多言語プッシュ通知**: モバイルでは、ユーザーの希望する言語のプッシュ通知はより関連性が高く行動につながりやすく、インタラクションと継続率に役立ちます。
+- **その他のコミュニケーション**: SMS、システムアラート、UI の更新は、ユーザーの言語のほうが明確に伝わります。
 
-バックエンドを国際化することで、アプリケーションは文化的な違いを尊重するだけでなく、グローバル市場のニーズにより適合するようになり、サービスを世界規模で拡張するための重要なステップとなります。
+バックエンドの国際化は文化の違いを尊重し、サービスをグローバル市場へ拡大する助けになります。
 
 ## はじめに
 
@@ -89,7 +89,7 @@ Fastify とパッケージマネージャーを検出したうえで、次の処
 
 > AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
 
-設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+設定済みの項目はスキップされるため、何度実行しても安全です。
 
 - [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
 
@@ -117,7 +117,7 @@ bun add intlayer fastify-intlayer
 
 ### 設定
 
-プロジェクトのルートに`intlayer.config.ts`を作成して、国際化設定を構成します。
+プロジェクトルートに `intlayer.config.ts` を作成します:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -139,7 +139,7 @@ export default config;
 
 ### コンテンツの宣言
 
-翻訳を保存するためのコンテンツ宣言を作成および管理します。
+翻訳を保存するコンテンツを宣言します:
 
 ```typescript fileName="src/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -177,8 +177,6 @@ export default indexContent;
 ```
 
 > コンテンツ宣言はアプリケーションのどこにでも定義できます：プロジェクト内のすべての `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` ファイルが読み込まれます。検索する場所を制限するには、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を使ってください。
-
-> 詳細については、[コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
 
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
@@ -241,7 +239,7 @@ start();
 - Next.jsアプリケーション用 [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/next-intlayer/exports.md)
 - Viteアプリケーション用 [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/exports.md)
 
-また、ブラウザやAPIリクエストなど、さまざまな環境におけるあらゆる国際化ソリューションとシームレスに連携します。ミドルウェアをカスタマイズして、ヘッダーまたはCookieを介してロケールを検出することもできます。
+ブラウザや API リクエストで、あらゆる国際化ソリューションとも連携します。プラグインがロケールを検出するヘッダーや cookie はカスタマイズできます。
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -259,17 +257,15 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-デフォルトでは、`fastify-intlayer`は`Accept-Language`ヘッダーを解釈して、クライアントの優先言語を決定します。
-
-> 設定および詳細なトピックについては、[ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+デフォルトでは、`fastify-intlayer` は `INTLAYER_LOCALE` cookie、次に `x-intlayer-locale` ヘッダーを読み込み、その後 `Accept-Language` ヘッダーをネゴシエーションします。
 
 - [Intlayer の設定（intlayer.config.ts）](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 ### TypeScriptの設定
 
-`fastify-intlayer`は、国際化プロセスを改善するためにTypeScriptの強力な機能を活用しています。TypeScriptの静的型付けにより、すべての翻訳キーが考慮されていることが保証され、翻訳漏れのリスクが軽減され、保守性が向上します。
+TypeScript の静的型付けによりすべての翻訳キーが確認されるため、翻訳漏れが減り保守が容易になります。
 
-自動生成された型（デフォルトでは./types/intlayer.d.ts）がtsconfig.jsonファイルに含まれていることを確認してください。
+自動生成された型 (デフォルトは `.intlayer/types/`) が `tsconfig.json` に含まれていることを確認します:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -281,9 +277,11 @@ export default config;
 }
 ```
 
+![home.content.ts の TypeScript エラー: en の翻訳がありません](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+
 ### VS Code拡張機能
 
-Intlayerでの開発体験を向上させるために、公式の**Intlayer VS Code Extension**をインストールできます。
+公式の **Intlayer VS Code Extension** をインストールします:
 
 - [VS Code Marketplaceからインストール](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -294,15 +292,11 @@ Intlayerでの開発体験を向上させるために、公式の**Intlayer VS C
 - 翻訳されたコンテンツの**インラインプレビュー**。
 - 翻訳を簡単に作成・更新できる**クイックアクション**。
 
-拡張機能の使用方法の詳細については、[Intlayer VS Code Extensionドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)を参照してください。
-
 - [Intlayer VS Code Extensionドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 
 ### Gitの設定
 
-Intlayerによって生成されたファイルは無視することをお勧めします。これにより、それらをGitリポジトリにコミットすることを避けることができます。
-
-そのためには、`.gitignore`ファイルに以下の指示を追加します。
+Intlayer が生成するファイルは Git にコミットしないでください。`.gitignore` ファイルに次を追加します:
 
 ```plaintext fileName=".gitignore"
 # Intlayerによって生成されたファイルを無視する
@@ -319,8 +313,6 @@ Intlayerによって生成されたファイルは無視することをお勧め
 一般的なオプションは `i18next` と `fastify-i18next` またはカスタムで書かれた hook で、名前空間ごとに JSON カタログを読み込み、ロケールをリクエストに保存します。別のオプションは `fastify-intlayer` を通じた `Intlayer` で、プラグインを自動的に登録し、リクエストごとにロケールを解決し、フロントエンドと同じ型付きコンテンツを共有します。
 
 バックエンドを国際化する理由は、ユーザーが読むテキストの大部分がフロントエンドを通過しないためです。API エラーメッセージ、トランザクションメール、プッシュ通知、SMS、PDF エクスポートなどです。これらは受信者の言語が必要で、セッションごとではなくリクエストごとに解決される必要があります。
-
-[Intlayer を選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)を参照してください。
 
 - [Intlayer を選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)
 
@@ -373,7 +365,7 @@ Intlayerによって生成されたファイルは無視することをお勧め
 </Question>
 <Question title="Intlayer はどの言語で応答するかをどのように知っていますか？">
 
-デフォルトでは `fastify-intlayer` は受信リクエストの `Accept-Language` ヘッダーを読み込み、最も近い宣言されたロケールを選択し、デフォルトロケールにフォールバックします。`routing.storage` でソースを変更できます。例えば、カスタムヘッダーまたはフロントエンドで設定された cookie を使用して、API がブラウザーが宣伝する言語ではなく、ユーザーが実際に選択した言語で応答するようにできます。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+`fastify-intlayer` はまず `INTLAYER_LOCALE` cookie または `x-intlayer-locale` ヘッダーを読み込み、次に `Accept-Language` を宣言されたロケールとネゴシエーションし、該当がなければデフォルトロケールにフォールバックします。`routing.storage` で cookie とヘッダーの名前を変更すれば、API はブラウザーが宣伝する言語ではなく、ユーザーが選択した言語で応答します。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
@@ -395,7 +387,7 @@ Intlayerによって生成されたファイルは無視することをお勧め
 </Question>
 <Question title="Fastify プラグインのライフサイクルとカプセル化で機能しますか？">
 
-はい。`fastify-intlayer` は標準 Fastify プラグインとして登録されるため、通常のカプセル化ルールに従います。ルートで登録するか、それを必要とするスコープ内で、コンテンツを読み込むルートの前に登録します。
+はい。`fastify-intlayer` は `fastify-plugin` でラップされているためカプセル化されず、登録したスコープとその子スコープに適用されます。ルート、またはそれを必要とするスコープ内で、コンテンツを読み込むルートの前に登録してください。
 
 </Question>
 <Question title="バックエンドコンテンツを AI で自動的に翻訳するにはどうすればよいですか？">
@@ -419,7 +411,7 @@ Intlayerによって生成されたファイルは無視することをお勧め
 </Question>
 <Question title="サーバーで TypeScript オートコンプリートを取得できますか？">
 
-はい。Intlayer は辞書の型を `./types/intlayer.d.ts` に生成するため、存在しないキーはランタイムの空の文字列ではなくコンパイルエラーになります。CI で `npx intlayer test` を実行して、宣言されたロケールがコンテンツを欠いている場合にビルドを失敗させます。
+はい。Intlayer は辞書の型を `.intlayer/types/intlayer.d.ts` に生成するため、存在しないキーはランタイムの空の文字列ではなくコンパイルエラーになります。CI で `npx intlayer test` を実行して、宣言されたロケールがコンテンツを欠いている場合にビルドを失敗させます。
 
 </Question>
 <Question title="フロントエンドとバックエンドが同じコンテンツを共有できますか？">

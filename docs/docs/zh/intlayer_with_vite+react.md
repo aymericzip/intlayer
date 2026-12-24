@@ -51,12 +51,14 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="完整的 Vite 和 React 覆盖">
 
-Intlayer 经过深度优化，可与 Vite 和 React 完美配合，提供**组件级作用域**、**按需延迟加载翻译**以及扩展国际化 (i18n) 所需的全部功能。
+Intlayer 专为 Vite 和 React 打造：**组件级内容管理**、**翻译懒加载**，以及扩展国际化 (i18n) 所需的一切。
 
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。Intlayer 可以帮助 **将您的打包产物和页面体积减少多达 50%**。
+只加载页面需要的内容，而不是庞大的 JSON 文件。
+
+![TanStack Start（React）上 gzip 后的库体积：react-intlayer 为 4.8 KiB，lingui 为 3.7，use-intl 为 13.0，react-i18next 为 20.0](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-react.svg?raw=true)
 
 </Accordion>
 <Accordion header="可维护性">
@@ -66,7 +68,7 @@ Intlayer 经过深度优化，可与 Vite 和 React 完美配合，提供**组�
 </Accordion>
 <Accordion header="AI Agent 支持">
 
-内容就近组织 (Co-location) **显著减少了大型语言模型 (LLM) 所需的上下文**。Intlayer 还配备了一套完整工具链，例如用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 以及 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，让 AI 智能体的开发体验 (DX) 更加流畅丝滑。
+内容与组件放在一起，可**减少大语言模型 (LLM) 所需的上下文**。Intlayer 还提供面向 AI 代理的工具：检查缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 和 **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -87,7 +89,7 @@ Intlayer 经过深度优化，可与 Vite 和 React 完美配合，提供**组�
 </Accordion>
 <Accordion header="赋能非技术人员协同扩展 (Scaling with non-dev)">
 
-Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支持自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 以及 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**。借此，您可以 **实时** 管理多语言内容，让译者、文案及团队其他成员实现无缝协作。内容可存储在本地和/或远程服务器上。
+译员、文案和团队成员可以通过**自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)**和 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)** **实时**管理多语言内容。内容可存储在本地、远程或两者兼有。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -216,8 +218,12 @@ bun add vite-intlayer --dev
 │   ├── App.css
 │   ├── App.tsx                       # Main application component
 │   ├── components
-│   │   ├── LocaleSwitcher.content.ts
+│   │   ├── Link.tsx
+│   │   ├── LocaleRouter.tsx
 │   │   └── LocaleSwitcher.tsx
+│   ├── hooks
+│   │   ├── useI18nHTMLAttributes.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── index.css
 │   ├── main.tsx                      # Entry point with IntlayerProvider
 │   └── vite-env.d.ts
@@ -489,11 +495,13 @@ const LocaleSwitcher: FC = () => {
   const { setLocale } = useLocale();
 
   return (
-    <button onClick={() => setLocale(Locales.English)}>
+    <button onClick={() => setLocale(Locales.ENGLISH)}>
       Change Language to English
     </button>
   );
 };
+
+export default LocaleSwitcher;
 ```
 
 > 要了解更多关于 `useLocale` Hook的信息，请参阅 [文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/react-intlayer/useLocale.md)。
@@ -512,7 +520,7 @@ const LocaleSwitcher: FC = () => {
 - https://example.com/fr/about
 ```
 
-> 默认情况下，默认语言区域的路由没有前缀。如果你想为默认语言区域加前缀，你可以在配置中设置 `middleware.prefixDefault` 选项为 `true`。有关更多信息，请参阅 [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+> 默认情况下，默认语言没有前缀。如需为它也添加前缀，请在配置中将 `routing.mode` 设为 `'prefix-all'`。更多信息见[配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
@@ -561,13 +569,15 @@ const App: FC = () => (
     <AppContent />
   </LocaleRouter>
 );
+
+export default App;
 ```
 
-同时，你还可以使用 `intlayerProxy` 为你的应用添加服务端路由。此插件将根据 URL 自动检测当前语言区域并设置适当的语言区域 cookie。如果未指定语言区域，该插件将根据用户的浏览器语言偏好确定最合适的语言区域。如果未检测到语言区域，它将重定向到默认语言区域。
+`intlayerProxy` 添加服务端路由：从 URL 识别语言并设置语言 cookie。URL 中没有语言时，按浏览器的语言偏好选择，否则重定向到默认语言。
 
 > 注意，要在生产环境中使用 `intlayerProxy`，你需要将 `vite-intlayer` 包从 `devDependencies` 转移到 `dependencies`。
 
-> 从 Intlayer v9 开始，`intlayerProxy()` 被直接内置集成到 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项（默认为 `true`）启用。如下所示单独注册现在是可选的，为了向后兼容和需要控制插件顺序的设置而保留。设置 `routing.enableProxy: false` 以选择退出。请参阅 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
+> 自 Intlayer v9 起，`intlayer()` 内置 `intlayerProxy()`，由 `routing.enableProxy` 控制。未设置（默认）时为 auto 模式：dev 和 preview 服务器上由 URL 决定路由，生产环境中等同于 `true`。设为 `false` 可关闭。单独注册代理是可选的，用于向后兼容和控制插件顺序。下面的示例只是向它传入选项，以跳过 `/api` 路由。参见 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
 
 - [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)
 
@@ -640,11 +650,11 @@ const LocaleSwitcher: FC = () => {
               {localeItem}
             </span>
             <span>
-              {/* 使用其自己的语言区域的语言 - 例如 Français */}
+              {/* 使用当前语言区域的语言 - 例如当前语言区域设置为 Locales.SPANISH 时的 Francés */}
               {getLocaleName(localeItem, locale)}
             </span>
             <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
-              {/* 使用当前语言区域的语言 - 例如当前语言区域设置为 Locales.SPANISH 时的 Francés */}
+              {/* 使用其自己的语言区域的语言 - 例如 Français */}
               {getLocaleName(localeItem)}
             </span>
             <span dir="ltr" lang={Locales.ENGLISH}>
@@ -657,6 +667,8 @@ const LocaleSwitcher: FC = () => {
     </div>
   );
 };
+
+export default LocaleSwitcher;
 ```
 
 > 文档参考：
@@ -673,13 +685,11 @@ const LocaleSwitcher: FC = () => {
 </Step>
 <Step number={10} title="切换 HTML 语言和方向属性" isOptional={true}>
 
-当你的应用支持多种语言时，至关重要的是更新 `<html>` 标签的 `lang` 和 `dir` 属性以匹配当前语言区域。这样做可以确保：
+支持多种语言时，`<html>` 标签的 `lang` 和 `dir` 属性必须与当前语言一致：
 
-- **可访问性**：屏幕阅读器和辅助技术依赖于正确的 `lang` 属性来准确发音和解释内容。
-- **文本渲染**：`dir`（方向）属性确保文本以适当的顺序呈现（例如，英文为从左到右，阿拉伯文或希伯来文为从右到左），这对于可读性至关重要。
-- **SEO**：搜索引擎使用 `lang` 属性来确定你的页面的语言，帮助在搜索结果中提供正确的本地化内容。
-
-通过在语言区域改变时动态更新这些属性，你可以为所有支持的语言的用户保证一致和可访问的体验。
+- **无障碍**：屏幕阅读器依靠 `lang` 正确朗读内容。
+- **文本渲染**：`dir` 决定阅读顺序（英语从左到右，阿拉伯语或希伯来语从右到左）。
+- **SEO**：搜索引擎依据 `lang` 在结果中呈现正确的本地化页面。
 
 #### 实现该 Hook
 
@@ -738,9 +748,9 @@ export default App;
 
 通过应用这些更改，您的应用将能够：
 
-- 确保 **语言** (`lang`) 属性正确反映当前的语言环境，这对于 SEO 和浏览器行为非常重要。
-- 根据语言环境调整 **文本方向** (`dir`)，提升不同阅读顺序语言的可读性和可用性。
-- 提供更好的 **无障碍** 体验，因为辅助技术依赖这些属性来实现最佳功能。
+- 让**语言**（`lang`）属性与当前语言保持一致，有利于 SEO 和浏览器行为。
+- 按该语言的阅读顺序调整**文本方向**（`dir`）。
+- 保持**无障碍**，因为辅助技术依赖这些属性。
 
 </Step>
 <Step number={11} title="创建本地化链接组件">
@@ -896,10 +906,12 @@ bun x intlayer extract
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react-swc";
 import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
+    react(),
     intlayer(),
     intlayerCompiler(), // Adds the compiler plugin
   ],
@@ -941,7 +953,7 @@ Intlayer 提供 `generateSitemap` 与 `getMultilingualUrls`，可将面向爬虫
 
 Intlayer 的站点地图生成会尊重你的语言配置，并包含爬虫所需的元数据。
 
-> 生成的站点地图支持 `xhtml:link`（hreflang）。与只列出扁平 URL 不同，Intlayer 会在各语言版本之间建立双向关联（例如 `/about`、`/fr/about` 或 `/about?lang=fr`，取决于路由模式）。
+> 生成的站点地图支持 `xhtml:link`（hreflang）。与只列出扁平 URL 不同，Intlayer 会在各语言版本之间建立双向关联（例如 `/about`、`/fr/about` 或 `/about?locale=fr`，取决于路由模式）。
 
 #### Robots.txt
 
@@ -968,7 +980,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -982,7 +994,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1062,6 +1074,8 @@ Intlayer 使用模块扩展 (module augmentation) 来利用 TypeScript 的优势
 - 已翻译内容的**行内预览**。
 - 轻松创建和更新翻译的**快速操作**。
 
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 有关如何使用该扩展的更多详细信息，请参阅 [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
 
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
@@ -1072,6 +1086,8 @@ Intlayer 使用模块扩展 (module augmentation) 来利用 TypeScript 的优势
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 ## 常见问题
 
@@ -1085,7 +1101,7 @@ Vite 本身对 i18n 没有特定偏好，因此选项主要是 React 生态中�
 - **`react-intl`** 和 **`Lingui`**：基于 ICU 消息格式和内容提取。
 - **`Intlayer`**：最先进的解决方案。内容可以在代码库中的任何位置声明（[靠近每个组件或集中管理](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/per-component_vs_centralized_i18n.md)），在构建时由 Vite 插件编译，完全类型安全，并配有 AI 翻译、可视化编辑器和 Intlayer Studio。
 
-特别是对于 Vite，Intlayer 深度集成到构建流程中，在编译时解析翻译并进行 tree-shaking，而不是在运行时通过 JSON 获取。请参阅 [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
+在 Vite 上，Intlayer 接入构建流程：翻译在编译时解析并 tree shaking，而不是在运行时以 JSON 形式获取。参见[为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md) 和[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
 
 - [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)
 - [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)
@@ -1093,7 +1109,7 @@ Vite 本身对 i18n 没有特定偏好，因此选项主要是 React 生态中�
 </Question>
 <Question title="i18n 会给我的 Vite bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
+比基于 namespace 的方案小得多：页面不会下载它不渲染的词条。构建时，`useIntlayer` 调用会连接到组件使用的字典，[动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)可按语言拆分。在 TanStack Start 静态构建中，gzip 后 `react-intlayer` 为 4.8 KiB，`react-i18next` 为 20.0 KiB。参见 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)和[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
@@ -1126,7 +1142,7 @@ Vite 本身对 i18n 没有特定偏好，因此选项主要是 React 生态中�
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 
-开启编译器前有两个限制值得了解：它通过静态分析工作，因此仅在运行时存在的字符串（如 API 错误代码或 CMS 字段）无法被捕获；此外它需要区分用户文本和应用程序逻辑（如 `className="active"` 或状态代码），在大型代码库中需要少量注解。而 [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 则通过让您参与审查避免了这两个问题。
+编译器有两个限制。它依赖静态分析，因此只在运行时存在的字符串（API 错误码、CMS 字段）无法处理。另外，大型 codebase 需要少量注解，以区分面向用户的文本和 `className="active"` 或状态码这类逻辑。[extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)让你全程参与，可避开这两个问题。
 
 - [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 
@@ -1144,12 +1160,12 @@ Vite 本身对 i18n 没有特定偏好，因此选项主要是 React 生态中�
 </Question>
 <Question title="Intlayer 是否支持 Vite 开发服务器和 HMR？">
 
-是的。`intlayer()` Vite 插件会监听您的 `.content.ts` 文件，并在保存时重新构建受影响的字典，因此修改会立即生效，无需重启开发服务器。类型定义也会同步重新生成，保持自动补全随时最新。
+支持。`intlayer()` Vite 插件会监听 `.content.ts` 文件，保存时重新构建字典及其类型，无需重启 dev 服务器。
 
 </Question>
 <Question title="如何在 Vite + React SPA 中设置支持语言环境的路由？">
 
-Intlayer 处理语言环境解析，并将路由交由您的路由库处理。对于 React Router，请参阅专门的 [React Router v7 指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_react_router_v7.md)。对于无路由库的应用，可将 `routing.mode` 设置为 `"no-prefix"` 或 `"search-params"`，将语言环境存储在 Cookie 或查询参数中而非路径中。详情请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+Intlayer 负责解析语言，路由交给你的路由器。使用 React Router 时，请参照 [React Router v7 指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_react_router_v7.md)。没有路由器时，将 `routing.mode` 设为 `"no-prefix"` 或 `"search-params"`，即可把语言保存在 cookie 或查询参数中，而不是路径里。参见[配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [React Router v7 指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_react_router_v7.md)
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)

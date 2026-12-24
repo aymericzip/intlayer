@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-20
+updatedAt: 2026-12-23
 priority: 9
 title: "Astro + Preact i18n - 翻译你的应用的完整指南"
 description: "在使用 Preact 岛屿的 Astro 中配置 Intlayer：翻译后的组件、本地化路由和 hreflang，以及按组件的类型化内容。"
@@ -81,12 +81,12 @@ Intlayer 经过优化，可与 Astro 完美配合，提供**多语言路由**、
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。Intlayer 可以帮助 **将您的打包产物和页面体积减少多达 50%**。
+页面只加载自己用到的内容，而不是整个 JSON 文件。Intlayer 可帮助您**将 bundle 和页面体积减少多达 50%**。
 
 </Accordion>
 <Accordion header="可维护性">
 
-将应用程序内容与组件就近维护在相应作用域内，**极大提升了大体量应用的可维护性**。您可以直接复制或删除单个功能目录，而无需承担检查整个全局内容代码库的认知负担。此外，Intlayer 提供 **完整的 TypeScript 类型支持**，确保内容的准确性与安全性。
+按组件划分的内容**更易维护**：复制或删除某个功能文件夹时，无需检查整个内容代码库。内容还是**完全类型化**的。这在大型应用中尤为重要。
 
 </Accordion>
 <Accordion header="AI Agent 支持">
@@ -194,7 +194,7 @@ bun add intlayer astro-intlayer preact preact-intlayer @astrojs/preact
   核心 Preact 软件包 - React 的快速且轻量级的替代方案。
 
 - **preact-intlayer**
-  将 Intlayer 与 Preact 应用程序集成的软件包。它提供了 `IntlayerProvider`，以及用于 Preact 国际化的 `useIntlayer` 和 `useLocale` Hook。
+  面向 Preact 应用的 Intlayer：提供 `IntlayerProvider` 以及 `useIntlayer` / `useLocale` hooks。
 
 - **@astrojs/preact**
   官方 Astro 集成，允许使用 Preact 组件岛 (islands)。
@@ -204,7 +204,7 @@ bun add intlayer astro-intlayer preact preact-intlayer @astrojs/preact
 
 ### 架构
 
-在此架构中，注册在 `astro.config.ts` 中的 `intlayer()` 集成会构建你的字典，并添加一个中间件来解析每个请求的语言环境，并将其暴露在 `Astro.locals.intlayer` 上。页面位于 `src/pages/[...locale]/` rest 参数段下，因此默认语言环境不带前缀提供服务，而其他每个语言环境都拥有其专用的 URL。`.astro` 文件使用 `astro-intlayer` 的 `useIntlayer` / `useLocale` Hook进行服务端渲染，Preact 孤岛 (`src/components/preact/PreactIsland.tsx`) 接收服务端检测到的语言环境作为 prop，并将其传递给 `preact-intlayer` 用于交互部分。内容声明文件与你的组件一起放置在 `src/` 中。
+在 `astro.config.ts` 中注册的 `intlayer()` 集成会构建您的字典，并添加一个中间件，把每个请求的 locale 放到 `Astro.locals.intlayer` 上。页面位于 rest 段 `src/pages/[...locale]/` 下：默认 locale 没有前缀，其他每个 locale 都有自己的 URL。`.astro` 文件通过 `useIntlayer` / `useLocale` 读取内容，内容声明与组件一起放在 `src/` 中。Preact 岛屿（`src/components/preact/PreactIsland.tsx`）以 prop 形式接收服务器检测到的语言环境，并将其交给 `preact-intlayer` 处理交互部分。
 
 ```bash
 .
@@ -213,7 +213,10 @@ bun add intlayer astro-intlayer preact preact-intlayer @astrojs/preact
 │   ├── components
 │   │   └── preact
 │   │       ├── LocaleSwitcher.tsx    # Locale switcher rendered inside the island
-│   │       └── PreactIsland.tsx      # Preact island wrapping the tree in IntlayerProvider
+│   │       ├── PreactIsland.tsx      # Preact island wrapping the tree in IntlayerProvider
+│   │       └── LocalizedLink.tsx
+│   ├── lib
+│   │   └── localizedNavigate.ts
 │   └── pages
 │       ├── [...locale]
 │       │   └── index.astro           # Localized page mounting the island
@@ -265,11 +268,12 @@ import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer(), preact()],
 });
 ```
 
-> `intlayer()` 集成插件用于将 Intlayer 与 Astro 集成。它确保内容声明文件的构建并在开发模式下进行监视。它在 Astro 应用程序中定义 Intlayer 环境变量，并提供别名以优化性能。
+> `intlayer()` 集成插件用于将 Intlayer 与 Astro 集成。它确保内容声明文件的构建并在开发模式下进行监视。它在 Astro 应用程序中定义 Intlayer 环境变量，并提供别名以优化性能。`site` 用于设置 `Astro.site`，下面的 canonical 和 hreflang 链接需要它。
 
 > `preact()` 集成允许通过 `client:only="preact"` 使用 Preact 组件岛。
 
@@ -279,9 +283,7 @@ export default defineConfig({
 创建并管理您的内容声明以存储翻译：
 
 ```tsx fileName="src/app.content.tsx"
-import { h } from "preact";
 import { t, type Dictionary } from "intlayer";
-import type { ComponentChildren } from "preact";
 
 const appContent = {
   key: "app",
@@ -309,7 +311,7 @@ export default appContent;
 </Step>
 <Step number={6} title="在 Astro 中使用内容">
 
-使用 `astro-intlayer` 导出的 Hook在 `.astro` 文件中使用你的字典。它们与 `react-intlayer` 具有相同的签名：`useIntlayer("key")` 返回字典内容，`useLocale()` 返回当前语言环境，无需传递参数。
+使用 `astro-intlayer` 导出的 Hook在 `.astro` 文件中使用你的字典。它们与 `preact-intlayer` 具有相同的签名：`useIntlayer("key")` 返回字典内容，`useLocale()` 返回当前语言环境，无需传递参数。
 
 语言环境来自 `astro-intlayer` 中间件，集成会自动在你的 `src/middleware.ts` 之前注册该中间件。它会依次从 URL 前缀、客户端持久化的语言环境（Cookie 或标头）、`Accept-Language` 解析每个请求的语言环境，并将其存储在 `Astro.locals.intlayer` 中。预渲染页面仅使用 URL，因为它们只为每个访客渲染一次。
 
@@ -385,7 +387,7 @@ const { title } = useIntlayer("app");
 </html>
 ```
 
-> 如果你想在 `string` 属性中使用你的内容，例如 `alt`、`title`、`href`、`aria-label` 等，你可以使用函数的值，如下所示：
+> 如果要在 `string` 属性（`alt`、`title`、`href`、`aria-label` 等）中使用内容，请使用节点的 value：
 
 > ```tsx
 > <img src={content.image.src.value} alt={content.image.value} />
@@ -395,12 +397,12 @@ const { title } = useIntlayer("app");
 
 > `Astro.locals.intlayer` 还向你自己的中间件和端点公开 `locale`、`defaultLocale` 和 `availableLocales`。将语言环境或选择器作为第二个参数传递（`useIntlayer("app", "fr")`、`useIntlayer("faq", { item: 2 })`）可在单次调用中覆盖请求语言环境。
 
-> **关于路由设置的说明：**
-> 您使用的目录结构取决于 `intlayer.config.ts` 中的 `middleware.routing` 设置：
+> **关于路由配置的说明：**
+> 目录结构取决于 `intlayer.config.ts` 中的 `routing.mode` 设置：
 >
-> - **`prefix-no-default`（默认）**：在根目录下保留默认语言（无前缀），并为其他语言添加前缀。使用 `[...locale]` 来捕获所有情况。
-> - **`prefix-all`**：所有 URL 都有语言前缀。如果您不需要单独处理根目录，可以使用标准的 `[locale]`。
-> - **`search-param` 或 `no-prefix`**：不需要语言文件夹名。语言通过查询参数或 Cookie 处理。
+> - **`prefix-no-default`（默认）：** 默认 locale 没有前缀，其他 locale 有。使用 `[...locale]`。
+> - **`prefix-all`：** 所有 URL 都带 locale 前缀。如果不需要单独处理根路径，使用标准的 `[locale]` 文件夹即可。
+> - **`search-params` 或 `no-prefix`：** 不需要 locale 文件夹。locale 来自查询参数或 cookie。
 
 </Step>
 <Step number={7} title="创建 Preact 岛组件">
@@ -503,6 +505,7 @@ import { intlayer } from "astro-intlayer";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://example.com",
   integrations: [intlayer({ navigation: true }), preact()],
 });
 ```
@@ -559,7 +562,7 @@ export const LocaleSwitcher: FunctionalComponent = () => {
 ```
 
 > **关于持久性的说明：**
-> 使用 `onLocaleChange` 通过 `window.location.href` 重定向，确保访问了新的语言 URL，允许 Intlayer 中间件设置语言 Cookie 并记住用户在未来访问时的首选语言。
+> `setLocale` 会把偏好保存到 cookie 中，然后 `onLocaleChange` 通过 `window.location.href` 加载本地化 URL，因此下次访问时仍会记住该选择。
 
 > `LocaleSwitcher` 必须在 `IntlayerProvider` 内部渲染--在您的岛组件中使用它（如第六步所示）。
 
@@ -572,7 +575,7 @@ Intlayer 提供了实用工具来动态创建您的本地化站点地图和 robo
 
 Intlayer 附带一个内置的站点地图生成器，可帮助您轻松为应用程序创建站点地图。它能够处理本地化路由，并为搜索引擎添加必要的元数据。
 
-> Intlayer 生成的站点地图支持 `xhtml:link` 命名空间（Hreflang XML 扩展）。与仅列出原始 URL 的默认站点地图生成器不同，Intlayer 会自动在页面的所有语言版本（例如 `/about`、`/about?lang=fr` 和 `/about?lang=es`）之间创建所需的双向链接。这确保了搜索引擎能够正确索引并向合适的受众提供正确的语言版本。
+> Intlayer 生成的站点地图支持 `xhtml:link` 命名空间（Hreflang XML 扩展）。与仅列出原始 URL 的默认站点地图生成器不同，Intlayer 会自动在页面的所有语言版本（例如 `/about`、`/fr/about` 和 `/es/about`）之间创建所需的双向链接。这确保了搜索引擎能够正确索引并向合适的受众提供正确的语言版本。
 
 创建 `src/pages/sitemap.xml.ts` 以生成包含所有本地化路由的站点地图。
 
@@ -585,7 +588,7 @@ const pathList: SitemapUrlEntry[] = [
   { path: "/about", changefreq: "monthly", priority: 0.7 },
 ];
 
-export const GET: APIRoute = async ({ site }) => {
+export const GET: APIRoute = () => {
   const xmlOutput = generateSitemap(pathList, {
     siteUrl: "https://example.com",
   });
@@ -636,7 +639,7 @@ export const GET: APIRoute = ({ site }) => {
 
 要进行设置，您可以在 `intlayer.config.ts` 文件中添加 `compiler` 部分：
 
-```typescript fileName="intlayer.config.ts" codeFormat="typescript"
+```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -708,7 +711,7 @@ bun run build # 或 bun run dev
 
 ### TypeScript 配置
 
-Intlayer 使用模块扩展来获得 TypeScript 的优势并使您的 codebase 更强大。
+Intlayer 使用模块扩展来利用 TypeScript，使您的代码库更加健壮。
 
 <Columns>
   <Column>
@@ -771,6 +774,8 @@ Intlayer 使用模块扩展来利用 TypeScript，使您的代码库更加健壮
 
 如果您想了解更多，还可以实现[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)或使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 将您的内容外部化。
 
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
@@ -792,7 +797,7 @@ Astro 内置的 `i18n` 选项仅处理语言前缀和重定向，并不包含内
 </Question>
 <Question title="i18n 会给我的 Astro bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。Astro 页面是在构建时渲染的，因此它们输出的是纯 HTML，完全不包含字典；只有孤岛才会接收字典。构建时编译器将内容调用解析为组件使用的确切条目，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
+远少于基于命名空间的方案，因为页面从不下载它不渲染的目录。构建时渲染的 Astro 页面只输出翻译好的 HTML，不带任何字典，只有群岛会收到字典。编译器把每次内容调用解析为组件实际使用的条目，[动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)再按 locale 拆分其余部分。与常见替代方案相比，Intlayer 可将 bundle 和页面体积减少多达 50%。参见 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)和[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/index.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
@@ -801,7 +806,7 @@ Astro 内置的 `i18n` 选项仅处理语言前缀和重定向，并不包含内
 </Question>
 <Question title="我可以从 preact-i18n 或 react-i18next 迁移而无需重写组件吗？">
 
-基本可以。请按照 [react-i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_react-i18next_to_intlayer.md) 迁移内容。您也可以逐步迁移：[JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 将现有的 JSON 目录作为单一真实来源（source of truth），并生成 Intlayer 字典，使两个层在逐个组件迁移时保持同步。
+大部分可以。按照 [react-i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_react-i18next_to_intlayer.md)迁移内容。如需逐步迁移，[JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)会保留您的 JSON 目录作为单一事实来源，并据此生成字典，您可以逐个迁移组件。迁移期间两层保持同步。
 
 - [react-i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_react-i18next_to_intlayer.md)
 - [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
@@ -818,13 +823,13 @@ Astro 内置的 `i18n` 选项仅处理语言前缀和重定向，并不包含内
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 10 步详细介绍了此过程。
+不需要。`npx intlayer extract` 会把组件中面向用户的字符串提取到各组件旁的 `.content` 文件中，您只需审查 diff。参见本指南第 10 步。您无需逐条把字符串复制到目录中。
 
 如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 
-开启编译器前有两个限制值得了解：它通过静态分析工作，因此仅在运行时存在的字符串（如 API 错误代码或 CMS 字段）无法被捕获；此外它需要区分用户文本和应用程序逻辑（如 `className="active"` 或状态代码），在大型代码库中需要少量注解。而 [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 则通过让您参与审查避免了这两个问题。
+编译器有两个限制。它依靠静态分析，因此无法处理仅在运行时存在的字符串（API 错误码、CMS 字段）。它还必须区分面向用户的文本和 `className="active"` 或状态码这类逻辑，在大型代码库中需要少量标注。[extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)让您参与审查，从而避开这两个问题。
 
 - [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 
@@ -847,12 +852,12 @@ Astro 内置的 `i18n` 选项仅处理语言前缀和重定向，并不包含内
 </Question>
 <Question title="孤岛如何知道页面正在渲染哪种语言？">
 
-Astro 页面将语言环境作为 prop 向下传递，孤岛中的 Intlayer Provider 接收该值，因此孤岛会以与服务端渲染相同的语言进行水合 (hydration)。这有效防止了孤岛在浏览器中自行检测语言环境时出现的默认语言闪烁现象。
+Astro 页面将语言环境作为 prop 传入，岛屿中的 `IntlayerProvider` 接收它，因此岛屿以与页面相同的语言渲染。自行在浏览器中检测语言环境的岛屿，可能会先闪现默认语言。
 
 </Question>
 <Question title="翻译内容是否会以静态 HTML 输出？">
 
-对于 Astro 部分是的，它们在构建时渲染，因此本地化页面是搜索引擎爬虫无需执行 JavaScript 即可读取的纯静态 HTML。只有孤岛才会接收字典，并且仅接收其渲染的语言环境字典。
+对 Astro 部分来说是的：它们在构建时渲染，爬虫无需执行 JavaScript 即可将本地化页面读取为纯静态 HTML。只有岛屿会收到词典，且仅限其渲染的语言环境。
 
 </Question>
 <Question title="如何设置支持语言环境的路由和语言切换器？">
@@ -864,7 +869,7 @@ Astro 页面将语言环境作为 prop 向下传递，孤岛中的 Intlayer Prov
 </Question>
 <Question title="如何生成本地化站点地图和 hreflang 标签？">
 
-第 9 步涵盖了 `sitemap.xml` 和 `robots.txt`。`getMultilingualUrls` 为每个声明的语言环境构建备用链接（包括 `x-default`），搜索引擎以此为不同受众提供对应语言版本。
+第 9 步介绍 `sitemap.xml` 和 `robots.txt`。`getMultilingualUrls` 为每个已声明的 locale 生成备用 URL。请像第 6 步那样，用 `getLocalizedUrl` 和 `defaultLocale` 添加 `x-default`。搜索引擎利用这些链接（包括 `x-default`）提供页面的正确语言版本。
 
 </Question>
 <Question title="如何使用 AI 自动翻译站点？">

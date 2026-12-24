@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "AdonisJS i18n - 翻译你的应用的完整指南"
 description: "在 AdonisJS 中配置 Intlayer：通过中间件按请求检测语言，翻译 API 响应和视图，并保持内容类型安全。"
@@ -31,21 +31,21 @@ author: aymericzip
 
 # 使用 Intlayer 翻译您的 AdonisJS 后端网站
 
-`adonis-intlayer` 是一个专为 AdonisJS 应用程序设计的强大国际化 (i18n) 包，旨在通过根据客户端首选项提供本地化响应，使您的后端服务全球化。
+`adonis-intlayer` 是一款用于 AdonisJS 的国际化 (i18n) 中间件。它根据客户端的偏好返回本地化的后端响应。
 
 ## 实际用例
 
-- **以用户语言显示后端错误**：当发生错误时，以用户的母语显示消息可以提高理解力并减少挫败感。这对于可能显示在前端组件（如 toast 或模态框）中的动态错误消息特别有用。
+- **以用户语言显示后端错误**：用用户母语显示的错误信息更易理解、更少令人沮丧，尤其是在前端 toast 或模态框中显示的动态消息。
 
-- **检索多语言内容**：对于从数据库中提取内容的应用程序，国际化确保您可以提供多种语言的内容。这对于电子商务网站或内容管理系统等需要以用户首选语言显示产品描述、文章和其他内容的平台至关重要。
+- **检索多语言内容**：以多种语言提供数据库内容，例如电商网站或 CMS 的产品描述和文章。
 
-- **发送多语言电子邮件**：无论是交易电子邮件、营销活动还是通知，以收件人的语言发送电子邮件都可以显著提高参与度和效率。
+- **发送多语言电子邮件**：用收件人语言发送事务邮件、营销活动和通知，可提升参与度和效果。
 
-- **多语言推送通知**：对于移动应用程序，以用户首选语言发送推送通知可以增强互动和留存。这种个性化的触达可以使通知感觉更相关且更具操作性。
+- **多语言推送通知**：在移动端，用用户偏好语言发送的推送通知更相关、更能促使行动，有助于互动和留存。
 
-- **其他通信**：后端发出的任何形式的通信，如短信、系统警报或用户界面更新，都受益于使用用户的语言，确保清晰度并增强整体用户体验。
+- **其他通信**：短信、系统警报和界面更新使用用户的语言会更清晰。
 
-通过对后端进行国际化，您的应用程序不仅尊重文化差异，而且更好地符合全球市场需求，这是在全球范围内扩展服务的关键一步。
+后端国际化尊重文化差异，并帮助你的服务拓展到全球市场。
 
 ## 入门
 
@@ -90,7 +90,7 @@ bunx intlayer init --interactive
 
 > AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
 
-该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+该命令会跳过已经设置好的部分，因此可以放心重复运行。
 
 - [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
 
@@ -118,7 +118,7 @@ bun add intlayer adonis-intlayer
 
 ### 设置
 
-在项目根目录创建 `intlayer.config.ts` 来配置国际化设置：
+在项目根目录创建 `intlayer.config.ts`：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -154,7 +154,7 @@ export default config;
 
 ### 声明内容
 
-创建并管理您的内容声明以存储翻译：
+声明内容以存储翻译：
 
 ```typescript fileName="app/index.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -195,8 +195,6 @@ export default indexContent;
 
 > 你的内容声明可以定义在应用的任何位置：项目中所有 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 文件都会被读取。如需限制搜索范围，请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 
-> 有关更多详细信息，请参阅 [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
-
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 ### AdonisJS 应用程序设置
@@ -205,9 +203,11 @@ export default indexContent;
 
 #### 注册中间件
 
-首先，您需要在应用程序中注册 `intlayer` 中间件。
+注册 `intlayer` 中间件：
 
 ```typescript fileName="start/kernel.ts"
+import router from "@adonisjs/core/services/router";
+
 router.use([() => import("adonis-intlayer/middleware")]);
 ```
 
@@ -216,7 +216,7 @@ router.use([() => import("adonis-intlayer/middleware")]);
 ```typescript fileName="start/routes.ts"
 import router from "@adonisjs/core/services/router";
 import { t, getIntlayer, getDictionary } from "adonis-intlayer";
-import indexContent from "../app/index.content";
+import indexContent from "../app/index.content.js";
 
 router.get("/t_example", async () => {
   return t({
@@ -239,7 +239,7 @@ router.get("/getDictionary_example", async () => {
 
 #### 函数
 
-`adonis-intlayer` 导出了几个函数来处理应用程序中的国际化：
+`adonis-intlayer` 导出以下函数：
 
 - `t(content, locale?)`：基础翻译函数。
 - `getIntlayer(key, locale?)`：通过键从字典中检索内容。
@@ -278,7 +278,7 @@ export default class ExampleController {
 - [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/next-intlayer/exports.md)
 - [`vite-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/exports.md)
 
-它还可以无缝地与跨各种环境（包括浏览器和 API 请求）的任何国际化解决方案配合使用。您可以自定义中间件通过标头或 cookie 检测语言区域：
+它也能与任何国际化解决方案协作，适用于浏览器和 API 请求。您可以自定义中间件用于检测语言环境的请求头或 Cookie：
 
 ```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -296,30 +296,28 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-默认情况下，`adonis-intlayer` 将解释 `Accept-Language` 标头以确定客户端的首选语言。
-
-> 有关配置和高级主题的更多信息，请访问我们的 [文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+默认情况下，`adonis-intlayer` 依次读取 `INTLAYER_LOCALE` Cookie 和 `x-intlayer-locale` 请求头，然后再协商 `Accept-Language` 请求头。
 
 - [Intlayer 配置（intlayer.config.ts）](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 ### 配置 TypeScript
 
-`adonis-intlayer` 利用 TypeScript 的强大功能来增强国际化过程。TypeScript 的静态类型确保每个翻译键都被考虑到，从而降低丢失翻译的风险并提高可维护性。
+TypeScript 的静态类型确保每个翻译键都被考虑到，从而减少缺失的翻译并简化维护。
 
 <Columns>
   <Column>
 
-![Autocompletion](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
+![编辑器中的字典内容自动补全](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/autocomplete.svg?raw=true)
 
   </Column>
   <Column>
 
-![Translation error](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
+![home.content.ts 中的 TypeScript 错误：缺少 en 翻译](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/translation-error.svg?raw=true)
 
   </Column>
 </Columns>
 
-确保在 tsconfig.json 文件中包含自动生成的类型（默认为 ./types/intlayer.d.ts）。
+确保自动生成的类型（默认位于 `.intlayer/types/`）包含在你的 `tsconfig.json` 中：
 
 ```json5 fileName="tsconfig.json"
 {
@@ -333,7 +331,7 @@ export default config;
 
 ### VS Code 扩展
 
-为了改善您使用 Intlayer 的开发体验，您可以安装官方的 **Intlayer VS Code 扩展**。
+安装官方的 **Intlayer VS Code 扩展**：
 
 - [从 VS Code 市场安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -344,15 +342,11 @@ export default config;
 - 翻译内容的**内联预览**。
 - 轻松创建和更新翻译的**快速操作**。
 
-有关如何使用该扩展的更多详细信息，请参阅 [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)。
-
 - [Intlayer VS Code 扩展文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)
 
 ### Git 配置
 
-建议忽略 Intlayer 生成的文件。这可以避免将它们提交到您的 Git 仓库。
-
-为此，您可以将以下指令添加到您的 `.gitignore` 文件中：
+不要将 Intlayer 生成的文件提交到 Git。将以下内容添加到 `.gitignore` 文件：
 
 ```plaintext fileName=".gitignore"
 # 忽略 Intlayer 生成的文件
@@ -368,8 +362,6 @@ export default config;
 AdonisJS 提供了 `@adonisjs/i18n`，它涵盖了 `resources/lang` 文件中的 ICU 消息，并带有请求作用域的服务。另一种替代方案是通过 `adonis-intlayer` 使用 `Intlayer`，它在与前端共享的类型化文件中声明内容，按请求解析语言环境，并提供 AI 翻译、缺失翻译检查和 Intlayer Studio。
 
 后端国际化的核心原因在于，用户阅读的大量文本并不经过前端：API 错误消息、事务性邮件、推送通知、短信以及导出的 PDF 文件。这些内容都需要根据接收者的语言进行解析，且应针对每个请求独立解析，而非按会话存储。
-
-请参阅 [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)。
 
 - [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)
 
@@ -422,7 +414,7 @@ AdonisJS 提供了 `@adonisjs/i18n`，它涵盖了 `resources/lang` 文件中的
 </Question>
 <Question title="Intlayer 如何知道用哪种语言响应？">
 
-默认情况下，`adonis-intlayer` 读取传入请求的 `Accept-Language` 请求头，并选择最匹配的已声明语言环境，若无匹配则回退到默认语言环境。您可以通过 `routing.storage` 自定义来源，例如自定义标头或由前端设置的 Cookie，从而使 API 按照用户实际选择的语言响应，而非浏览器默认宣称的语言。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+`adonis-intlayer` 首先读取 `INTLAYER_LOCALE` Cookie 或 `x-intlayer-locale` 请求头，然后将 `Accept-Language` 与您声明的语言环境进行协商，若无匹配则回退到默认语言环境。您可以通过 `routing.storage` 重命名该 Cookie 和请求头，使 API 按照用户选择的语言响应，而非浏览器宣称的语言。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
@@ -473,7 +465,7 @@ AdonisJS 提供了 `@adonisjs/i18n`，它涵盖了 `resources/lang` 文件中的
 </Question>
 <Question title="我在服务端能获得 TypeScript 自动补全吗？">
 
-是的。Intlayer 会在 `./types/intlayer.d.ts` 中为您的字典生成类型定义，因此访问不存在的键会在编译期直接报错，而不会在运行时返回空字符串。在 CI 中运行 `npx intlayer test` 可在声明的语言环境缺失内容时使构建失败。
+是的。Intlayer 会在 `.intlayer/types/intlayer.d.ts` 中为您的字典生成类型定义，因此访问不存在的键会在编译期直接报错，而不会在运行时返回空字符串。在 CI 中运行 `npx intlayer test` 可在声明的语言环境缺失内容时使构建失败。
 
 </Question>
 <Question title="前端和后端可以共享相同的内容吗？">

@@ -47,12 +47,12 @@ author: aymericzip
 
 ## Neden alternatifler yerine Intlayer?
 
-'Next-intl' veya 'i18next' gibi ana çözümlerle karşılaştırıldığında Intlayer, aşağıdaki gibi entegre optimizasyonlarla gelen bir çözümdür:
+Intlayer'ın `next-intl` ve `i18next`'ten farkı:
 
 <AccordionGroup>
 <Accordion header="Tam Next.js kapsamı">
 
-Intlayer, verimli işleme için **Sunucu Bileşenleri** ile çalışacak şekilde optimize edilmiştir ve [**Turbopack**](https://nextjs.org/docs/architecture/turbopack) ile tamamen uyumludur. Statik oluşturmayı engellemez ve ara yazılımların yanı sıra uluslararasılaştırmayı (i18n) ölçeklendirmek için gereken tüm özellikleri sunar.
+Intlayer **Server Components** ve [**Turbopack**](https://nextjs.org/docs/architecture/turbopack) ile çalışır, statik render'ı engellemez ve locale yönlendirmesi için bir middleware içerir.
 
 > Intlayer, Next.js 12, 13, 14, 15 ve 16 ile uyumludur. Next.js Pages Router kullanıyorsanız bu [rehbere](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_page_router.md) başvurabilirsiniz.
 > Yerel yönlendirme SEO, bundle boyutu ve performans açısından faydalıdır. İhtiyacınız yoksa bu [rehbere](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md) başvurabilirsiniz.
@@ -65,7 +65,9 @@ Intlayer, verimli işleme için **Sunucu Bileşenleri** ile çalışacak şekild
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
+Bir sayfa, koca bir JSON dosyasını değil, yalnızca bileşenlerinin kullandığı içeriği yükler.
+
+![Next.js üzerinde gzip ile kütüphane boyutu: next-intlayer 5,2 KiB, lingui 12,2, next-intl 13,2 ve next-i18next 21,3](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle.svg?raw=true)
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
@@ -75,7 +77,7 @@ Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamal
 </Accordion>
 <Accordion header="Yapay Zeka Temsilcisi">
 
-İçeriğin bir arada konumlandırılması **Büyük Dil Modellerinin (LLM'ler) ihtiyaç duyduğu bağlamı azaltır**. Intlayer ayrıca eksik çevirileri test etmek için **CLI** gibi bir araç paketiyle birlikte gelir**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)** ve **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**, geliştirici deneyimini (DX) yapay zeka için daha da sorunsuz hale getirmek için ajanlar.
+Ajanınız bileşeni ve metnini yan yana bulur, bu yüzden daha az bağlama ihtiyaç duyar. CLI eksik çevirileri denetler, şu araçlar da ajana dokümanları ve komutları verir:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)
@@ -84,14 +86,14 @@ Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamal
 </Accordion>
 <Accordion header="Otomasyon">
 
-Maliyeti AI sağlayıcınıza ait olmak üzere seçtiğiniz LLM'yi kullanarak CI/CD işlem hattınızda çeviri yapmak için otomasyonu kullanın. Intlayer ayrıca içerik çıkarmayı otomatikleştirmek için bir **derleyici** ve **arka planda çeviri yapmaya** yardımcı olacak bir [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sunar.
+`intlayer fill`, eksik içeriği CI/CD'niz dahil seçtiğiniz LLM ile çevirir: yalnızca yapay zeka sağlayıcınıza ödeme yaparsınız. Derleyici bileşenlerinizin metnini çıkarır, Intlayer Studio ise arka planda çevirir:
 
 - [web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performans">
 
-Büyük JSON dosyalarını bileşenlere bağlamak performans ve tepkime sorunlarına yol açabilir. Intlayer, içerik yüklemenizi derleme sırasında optimize eder.
+Bileşenlere bağlanan büyük JSON dosyaları yüklemeyi ve yeniden render'ları yavaşlatabilir. Intlayer içeriği build sırasında hazırlar.
 
 </Accordion>
 <Accordion header="Non-dev ile ölçeklendirme">
@@ -200,12 +202,12 @@ Internationalization araçlarını sağlayan core package'ı, konfigürasyon yö
 
 - **next-intlayer**
 
-Intlayer'ı Next.js ile entegre eden paket. Next.js uluslararasılaştırması için context providers ve hooks'ları sağlar. Ayrıca, Intlayer'ı [Webpack](https://webpack.js.org/) veya [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) ile entegre etmek için Next.js plugin'ini, ayrıca kullanıcının tercih ettiği dili algılamak, çerezleri yönetmek ve URL yeniden yönlendirmesini işlemek için middleware'i içerir.
+  Next.js entegrasyonu: provider'lar, hook'lar, [Webpack](https://webpack.js.org/) veya [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack) plugin'i ve locale'i algılayan, cookie'leri yöneten ve yönlendiren middleware.
 
 </Step>
 <Step number={3} title="Intlayer Yapılandırma Dosyası Oluşturma">
 
-Here is the final structure that we will make:
+Oluşturacağımız nihai yapı şu:
 
 ```bash
 .
@@ -219,9 +221,7 @@ Here is the final structure that we will make:
 │   ├── components
 │   │   ├── client-component-example.content.ts
 │   │   ├── ClientComponentExample.tsx
-│   │   ├── LocaleSwitcher
-│   │   │   ├── localeSwitcher.content.ts
-│   │   │   └── LocaleSwitcher.tsx
+│   │   ├── LocaleSwitcher.tsx
 │   │   ├── server-component-example.content.ts
 │   │   └── ServerComponentExample.tsx
 │   └── middleware.ts
@@ -231,15 +231,14 @@ Here is the final structure that we will make:
 └── tsconfig.json
 ```
 
-> If you don't want locale routing, intlayer can be used as a simple provider / hook. See [this guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md) for more details.
+> Locale routing istemiyorsanız Intlayer basit bir provider / hook olarak kullanılabilir. Ayrıntılar için [bu kılavuza](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md) bakın.
 
-- [this guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md)
+- [bu kılavuz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md)
 
 Proje kök dizininizde `intlayer.config.ts` dosyasını oluşturun:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales } from "intlayer";
-import { type IntlayerConfig } from "intlayer";
+import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -248,19 +247,9 @@ const config: IntlayerConfig = {
       Locales.FRENCH,
       Locales.SPANISH,
       Locales.TURKISH,
+      // Diğer locale'leriniz
     ],
     defaultLocale: Locales.ENGLISH,
-  },
-  content: {
-    // İçerik dosyalarınızın bulunduğu dizin
-    fileExtensions: [".content.ts", ".content.js", ".content.json"],
-    baseDir: "./src",
-    contentDirName: "content",
-    // İçerik dosyalarınızın türlerini belirtin
-    types: {
-      filePath: "./types/intlayer.d.ts",
-      moduleAugmentation: true,
-    },
   },
 };
 
@@ -297,30 +286,17 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={5} title="İçerik Bildirimi">
+<Step number={5} title="Locale Algılama için Middleware'i Yapılandırın">
 
-İçerik dosyalarınızı oluşturun. Bu dosyalar, uygulamanızdaki çok dilli içeriği tanımlar.
+Kullanıcının tercih ettiği dili algılamak için middleware'i kurun:
 
-```typescript fileName="src/content/home.content.ts" codeFormat={["typescript", "esm"]}
-import { t } from "intlayer";
-import { type ILocaleContent } from "intlayer";
+```typescript fileName="src/middleware.ts" codeFormat={["typescript", "esm", "commonjs"]}
+export { intlayerMiddleware as middleware } from "next-intlayer/middleware";
 
-const homeContent = {
-  title: t({
-    en: "Welcome to My App",
-    fr: "Bienvenue dans mon application",
-    es: "Bienvenido a mi aplicación",
-    tr: "Uygulamama Hoş Geldiniz",
-  }),
-  description: t({
-    en: "This is a sample Next.js application with Intlayer",
-    fr: "Ceci est un exemple d'application Next.js avec Intlayer",
-    es: "Esta es una aplicación de ejemplo de Next.js con Intlayer",
-    tr: "Bu, Intlayer ile örnek bir Next.js uygulamasıdır",
-  }),
-} satisfies ILocaleContent;
-
-export default homeContent;
+export const config = {
+  matcher:
+    "/((?!api|static|assets|robots|sitemap|sw|service-worker|manifest|.*\\..*|_next).*)",
+};
 ```
 
 > `intlayerMiddleware`, kullanıcının tercih ettiği dili algılamak ve onları [yapılandırmada](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) belirtilen uygun URL'ye yönlendirmek için kullanılır. Ayrıca, kullanıcının tercih ettiği dili bir çerezde kaydetmeyi sağlar.
@@ -335,45 +311,37 @@ export default homeContent;
 
 > Birden fazla middleware'i bir araya getirmeniz gerekiyorsa (örneğin, `intlayerMiddleware`'i kimlik doğrulama veya özel middleware'lerle), Intlayer artık `multipleMiddlewares` adında bir yardımcı sağlıyor.
 
-```json fileName="src/content/home.content.json"
-{
-  "title": {
-    "en": "Welcome to My App",
-    "fr": "Bienvenue dans mon application",
-    "es": "Bienvenido a mi aplicación",
-    "tr": "Uygulamama Hoş Geldiniz"
-  },
-  "description": {
-    "en": "This is a sample Next.js application with Intlayer",
-    "fr": "Ceci est un exemple d'application Next.js avec Intlayer",
-    "es": "Esta es una aplicación de ejemplo de Next.js con Intlayer",
-    "tr": "Bu, Intlayer ile örnek bir Next.js uygulamasıdır"
-  }
-}
+```ts
+import {
+  multipleMiddlewares,
+  intlayerMiddleware,
+} from "next-intlayer/middleware";
+import { customMiddleware } from "@utils/customMiddleware";
+
+export const middleware = multipleMiddlewares([
+  intlayerMiddleware,
+  customMiddleware,
+]);
 ```
 
 </Step>
-<Step number={6} title="İçerik Kullanımı">
+<Step number={6} title="Dinamik Locale Route'larını Tanımlayın">
 
-İçeriğinizi bileşenlerinizde kullanın:
+`RootLayout` içindeki her şeyi kaldırıp aşağıdaki kodla değiştirin:
 
-```tsx fileName="src/app/page.tsx" codeFormat={["typescript", "esm"]}
-import { useIntlayer } from "next-intlayer";
-import { Locales } from "intlayer";
+```tsx fileName="src/app/layout.tsx" codeFormat={["typescript", "esm"]}
+import type { PropsWithChildren, FC } from "react";
+import "./globals.css";
 
-export default function HomePage() {
-  const content = useIntlayer("home");
+const RootLayout: FC<PropsWithChildren> = ({ children }) => (
+  // You can still wrap the children with other providers, Like `next-themes`, `react-query`, `framer-motion`, etc.
+  <>{children}</>
+);
 
-  return (
-    <div>
-      <h1>{content.title}</h1>
-      <p>{content.description}</p>
-    </div>
-  );
-}
+export default RootLayout;
 ```
 
-> `RootLayout` bileşenini boş tutmak, [`lang`](https://developer.mozilla.org/fr/docs/Web/HTML/Global_attributes/lang) ve [`dir`](https://developer.mozilla.org/fr/docs/Web/HTML/Global_attributes/dir) özniteliklerini `<html>` etiketine ayarlamaya izin verir.
+> `RootLayout` bileşenini boş tutmak, [`lang`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang) ve [`dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir) özniteliklerini `<html>` etiketine ayarlamaya izin verir.
 
 Dinamik yönlendirmeyi uygulamak için, `[locale]` dizininizde yeni bir düzen ekleyerek yerel ayar için yolu sağlayın:
 
@@ -433,87 +401,49 @@ export default LocaleLayout;
 
 > `[locale]` yol segmenti, dili tanımlamak için kullanılır. Örneğin: `/en-US/about` `en-US` dilini ve `/fr/about` ise `fr` dilini ifade eder.
 
-> Bu aşamada şu hatayı alacaksınız: `Error: Missing <html> and <body> tags in the root layout.`. Bu beklenen bir durumdur çünkü `/app/page.tsx` dosyası artık kullanılmamaktadır ve kaldırılabilir. Bunun yerine, `[locale]` path segment `/app/[locale]/page.tsx` sayfasını etkinleştirecektir. Sonuç olarak, sayfalar tarayıcınızda `/en`, `/fr`, `/es` gibi yollar aracılığıyla erişilebilir olacaktır. Varsayılan locale'i kök sayfa olarak ayarlamak için, 5. adımdaki `middleware` kurulumuna başvurun.
+> `app/page.tsx` dosyasını silene kadar `Error: Missing <html> and <body> tags in the root layout.` hatasını alırsınız. Sayfalar artık `/app/[locale]/page.tsx` içinde yer alır ve `/en`, `/fr`, `/es` adreslerinden sunulur. Varsayılan locale'i `/` adresinde sunmak için middleware'yi kurun (5. adım).
 
 Ardından, uygulamanızın Layout'unda `generateStaticParams` fonksiyonunu uygulayın.
 
-```typescript fileName="src/middleware.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { createMiddleware } from "next-intlayer/middleware";
-import { type NextRequest } from "next/server";
+```tsx {1} fileName="src/app/[locale]/layout.tsx" codeFormat={["typescript", "esm"]}
+export { generateStaticParams } from "next-intlayer"; // Line to insert
 
-export default createMiddleware({
-  // Alternatif olarak, middleware seçeneklerini özelleştirebilirsiniz
-  // locales: ['en', 'fr', 'es'],
-  // defaultLocale: 'en',
-});
-
-export const config = {
-  matcher: ["/((?!api|_next|_vercel|.*\\..*).*)"],
+const LocaleLayout: Next14LayoutIntlayer = ({
+  children,
+  params: { locale },
+}) => {
+  /*... Rest of the code*/
 };
+
+export default LocaleLayout;
 ```
 
 > `generateStaticParams`, uygulamanızın tüm locales için gerekli sayfaları önceden oluşturmasını sağlayarak runtime hesaplamasını azaltır ve kullanıcı deneyimini iyileştirir. Daha fazla bilgi için [Next.js generateStaticParams belgesine](https://nextjs.org/docs/app/building-your-application/rendering/static-and-dynamic-rendering#generate-static-params) bakın.
 
 </Step>
-<Step number={7} title="Düzen Dosyası (Layout)">
+<Step number={7} title="İçeriğinizi Bildirin">
 
-Kök düzen dosyanızı çok dilli hale getirin:
+Çevirileri saklamak için içerik bildirimlerinizi oluşturun ve yönetin:
 
-```tsx fileName="src/app/layout.tsx" codeFormat={["typescript", "esm"]}
-import {} from "next-intlayer";
-import { getHTMLTextDir } from "intlayer";
-import { getLocaleName } from "intlayer";
-import { Inter } from "next/font/google";
-import { type Metadata } from "next/types";
-import { getIntlayer } from "next-intlayer/server";
-import { type Locales } from "intlayer";
+```typescript fileName="src/app/[locale]/page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+import { t, type Dictionary } from "intlayer";
 
-const inter = Inter({ subsets: ["latin"] });
+const pageContent = {
+  key: "page",
+  content: {
+    getStarted: {
+      main: t({
+        en: "Get started by editing",
+        fr: "Commencez par éditer",
+        es: "Comience por editar",
+        tr: "Düzenleyerek başlayın",
+      }),
+      pageLink: "src/app/page.tsx",
+    },
+  },
+} satisfies Dictionary;
 
-export const generateMetadata = (params: {
-  params: { locale: Locales };
-}): Metadata => {
-  const { locale } = params.params;
-  const t = getIntlayer(locale);
-
-  return {
-    title: t({
-      en: "My App",
-      fr: "Mon Application",
-      es: "Mi Aplicación",
-      tr: "Uygulamam",
-    }),
-    description: t({
-      en: "This is my Next.js app with Intlayer",
-      fr: "Ceci est mon application Next.js avec Intlayer",
-      es: "Esta es mi aplicación Next.js con Intlayer",
-      tr: "Bu, Intlayer ile Next.js uygulamamdır",
-    }),
-  };
-};
-
-export default function RootLayout({
-  children,
-  params,
-}: {
-  children: React.ReactNode;
-  params: { locale: Locales };
-}) {
-  const { locale } = params;
-  const localeName = getLocaleName(locale);
-  const textDirection = getHTMLTextDir(locale);
-
-  return (
-    <html lang={locale} dir={textDirection}>
-      <body className={inter.className}>
-        <header>
-          <h1>{localeName}</h1>
-        </header>
-        {children}
-      </body>
-    </html>
-  );
-}
+export default pageContent;
 ```
 
 ```json fileName="src/app/[locale]/page.content.json" contentDeclarationFormat="json"
@@ -522,20 +452,15 @@ export default function RootLayout({
   "key": "page",
   "content": {
     "getStarted": {
-      "$t": {
-        "tr": "Düzenleyerek başlayın",
-        "en": "Get started by editing",
-        "fr": "Commencez par éditer",
-        "es": "Comience por editar"
-      }
-    },
-    "pageLink": {
-      "$t": {
-        "tr": "src/app/page.tsx",
-        "en": "src/app/page.tsx",
-        "fr": "src/app/page.tsx",
-        "es": "src/app/page.tsx"
-      }
+      "main": {
+        "$t": {
+          "en": "Get started by editing",
+          "fr": "Commencez par éditer",
+          "es": "Comience por editar",
+          "tr": "Düzenleyerek başlayın"
+        }
+      },
+      "pageLink": "src/app/page.tsx"
     }
   }
 }
@@ -548,27 +473,36 @@ export default function RootLayout({
 - [içerik bildirimi belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 </Step>
-<Step number={8} title="Sayfa Yönlendirme">
+<Step number={8} title="İçeriği Kodunuzda Kullanın">
 
-Sayfa yönlendirmelerini çok dilli hale getirin:
+İçerik sözlüklerinize uygulamanızın her yerinden erişin:
 
 <Tabs>
  <Tab label='Intlayer >=9.4' value='>=9.4'>
 
 ```tsx fileName="src/app/[locale]/page.tsx" codeFormat={["typescript", "esm"]}
+import { ClientComponentExample } from "@components/ClientComponentExample";
+import { ServerComponentExample } from "@components/ServerComponentExample";
+import { type Next14PageIntlayer } from "next-intlayer";
 import { useIntlayer } from "next-intlayer";
-import { Locales } from "intlayer";
 
-export default function HomePage() {
-  const content = useIntlayer("home");
+const Page: Next14PageIntlayer = ({ params: { locale } }) => {
+  const content = useIntlayer("page", locale);
 
   return (
-    <div>
-      <h1>{content.title}</h1>
-      <p>{content.description}</p>
-    </div>
+    <>
+      <p>
+        {content.getStarted.main}
+        <code>{content.getStarted.pageLink}</code>
+      </p>
+
+      <ServerComponentExample />
+      <ClientComponentExample />
+    </>
   );
-}
+};
+
+export default Page;
 ```
 
 - **`IntlayerProvider`** yerel düzen içinde bir kez monte edilir. Sunucu ve istemci bileşenlerine yerel ayarları sağlar, bu nedenle sayfalar artık kendilerini sarmalamaz.
@@ -618,7 +552,7 @@ export default Page;
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
-const ClientComponentExample: FC = () => {
+export const ClientComponentExample: FC = () => {
   const content = useIntlayer("client-component-example"); // İlgili içerik bildirimini oluştur
 
   return (
@@ -637,7 +571,7 @@ const ClientComponentExample: FC = () => {
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
-const ServerComponentExample: FC = () => {
+export const ServerComponentExample: FC = () => {
   const content = useIntlayer("server-component-example"); // İlgili içerik bildirimini oluştur
 
   return (
@@ -658,7 +592,7 @@ const ServerComponentExample: FC = () => {
 import type { FC } from "react";
 import { useIntlayer } from "next-intlayer/server";
 
-const ServerComponentExample: FC = () => {
+export const ServerComponentExample: FC = () => {
   const content = useIntlayer("server-component-example"); // İlgili içerik bildirimini oluştur
 
   return (
@@ -686,57 +620,56 @@ const ServerComponentExample: FC = () => {
 - [useIntlayer Hook Dokümantasyonu | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={9} title="Site Haritası ve Robots.txt Kurulumu">
+<Step number={9} title="Metadata'nızı Uluslararasılaştırın" isOptional={true}>
 
-Site haritanızı ve robots.txt dosyanızı çok dilli hale getirin:
+Sayfa başlığı gibi metadata'yı çevirmek için içeriğinizi Next.js `generateMetadata` fonksiyonu içinde `getIntlayer` ile okuyun.
 
-```typescript fileName="src/app/[locale]/sitemap.ts" codeFormat={["typescript", "esm"]}
-import { getLocalizedUrl } from "intlayer";
-import { Locales } from "intlayer";
-import { type MetadataRoute } from "next";
+```typescript fileName="src/app/[locale]/metadata.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+import { type Dictionary, t } from "intlayer";
+import { Metadata } from "next";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const locales = [
-    Locales.ENGLISH,
-    Locales.FRENCH,
-    Locales.SPANISH,
-    Locales.TURKISH,
-  ];
+const metadataContent = {
+  key: "page-metadata",
+  content: {
+    title: t({
+      en: "Create Next App",
+      tr: "Next.js Uygulaması Oluştur",
+      fr: "Créer une application Next.js",
+      es: "Crear una aplicación Next.js",
+    }),
+    description: t({
+      en: "Generated by create next app",
+      tr: "create next app tarafından oluşturuldu",
+      fr: "Généré par create next app",
+      es: "Generado por create next app",
+    }),
+  },
+} satisfies Dictionary<Metadata>;
 
-  return [
-    {
-      url: getLocalizedUrl("/", Locales.ENGLISH),
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 1,
-      alternates: {
-        languages: locales.reduce(
-          (acc, locale) => ({
-            ...acc,
-            [locale]: getLocalizedUrl("/", locale),
-          }),
-          {}
-        ),
-      },
-    },
-  ];
-}
+export default metadataContent;
 ```
 
-```typescript fileName="src/app/[locale]/robots.ts" codeFormat={["typescript", "esm"]}
-import { getLocalizedUrl } from "intlayer";
-import { Locales } from "intlayer";
-import { type MetadataRoute } from "next";
-
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: "/private/",
+```json fileName="src/app/[locale]/metadata.content.json" contentDeclarationFormat="json"
+{
+  "key": "page-metadata",
+  "content": {
+    "title": {
+      "$t": {
+        "en": "Create Next App",
+        "tr": "Next.js Uygulaması Oluştur",
+        "fr": "Créer une application Next.js",
+        "es": "Crear una aplicación Next.js"
+      }
     },
-    sitemap: getLocalizedUrl("/sitemap.xml", Locales.ENGLISH),
-  };
+    "description": {
+      "$t": {
+        "en": "Generated by create next app",
+        "tr": "create next app tarafından oluşturuldu",
+        "fr": "Généré par create next app",
+        "es": "Generado por create next app"
+      }
+    }
+  }
 }
 ```
 
@@ -789,9 +722,9 @@ export const generateMetadata = ({
 > Metadata optimizasyonu hakkında daha fazla bilgi için [resmi Next.js dokumentasyonuna](https://nextjs.org/docs/app/building-your-application/optimizing/metadata) bakın.
 
 </Step>
-<Step number={10} title="Yerel Anahtarlayıcı Bileşeni Oluşturma">
+<Step number={10} title="sitemap.xml ve robots.txt Dosyalarınızı Uluslararasılaştırın" isOptional={true}>
 
-`sitemap.xml` ve `robots.txt` dosyalarınızı uluslararasılaştırmak için Intlayer tarafından sağlanan `getMultilingualUrls` fonksiyonunu kullanabilirsiniz. Bu fonksiyon, sitemap'iniz için çok dilli URL'ler oluşturmanıza olanak tanır.
+`getMultilingualUrls`, `sitemap.xml` ve `robots.txt` için yerelleştirilmiş URL'leri üretir.
 
 ```tsx fileName="src/app/sitemap.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { getMultilingualUrls } from "intlayer";
@@ -860,41 +793,55 @@ Next.js'te içeriğinizin dilini değiştirmek için, kullanıcıları uygun yer
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat={["typescript", "esm"]}
 "use client";
 
-import { useRouter } from "next/navigation";
-import { getLocalizedUrl } from "intlayer";
-import { Locales } from "intlayer";
+import {
+  Locales,
+  getHTMLTextDir,
+  getLocaleName,
+  getLocalizedUrl,
+} from "intlayer";
+import { useLocale } from "next-intlayer";
+import { type FC } from "react";
+import Link from "next/link";
 
-const LocaleSwitcher = () => {
-  const router = useRouter();
-  const { locale } = useLocale();
-
-  const handleLocaleChange = (newLocale: Locales) => {
-    const pathWithoutLocale = window.location.pathname.replace(
-      /^\/[a-z]{2}/,
-      ""
-    );
-    router.push(getLocalizedUrl(pathWithoutLocale, newLocale));
-  };
+const LocaleSwitcher: FC = () => {
+  const { locale, pathWithoutLocale, availableLocales, setLocale } =
+    useLocale();
 
   return (
     <div>
-      <h2>Dil Seçin</h2>
-      <div>
-        {Object.values(Locales).map((localeItem) => (
-          <button
+      <button popoverTarget="localePopover">{getLocaleName(locale)}</button>
+      <div id="localePopover" popover="auto">
+        {availableLocales.map((localeItem) => (
+          <Link
+            href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+            hrefLang={localeItem}
             key={localeItem}
-            onClick={() => handleLocaleChange(localeItem)}
-            disabled={locale === localeItem}
+            aria-current={locale === localeItem ? "page" : undefined}
+            onClick={() => setLocale(localeItem)}
+            replace // Will ensure that the "go back" browser button will redirect to the previous page
           >
-            {localeItem.toUpperCase()}
-          </button>
+            <span>
+              {/* Locale - e.g. FR */}
+              {localeItem}
+            </span>
+            <span>
+              {/* Language in current Locale - e.g. Francés with current locale set to Locales.SPANISH */}
+              {getLocaleName(localeItem, locale)}
+            </span>
+            <span dir={getHTMLTextDir(localeItem)} lang={localeItem}>
+              {/* Language in its own Locale - e.g. Français */}
+              {getLocaleName(localeItem)}
+            </span>
+            <span dir="ltr" lang={Locales.ENGLISH}>
+              {/* Language in English - e.g. French */}
+              {getLocaleName(localeItem, Locales.ENGLISH)}
+            </span>
+          </Link>
         ))}
       </div>
     </div>
   );
 };
-
-export default LocaleSwitcher;
 ```
 
 > Alternatif bir yol, `useLocale` kancası tarafından sağlanan `setLocale` fonksiyonunu kullanmaktır. Bu fonksiyon, sayfa ön yüklemesine izin vermez. Daha fazla ayrıntı için [`useLocale` kancası dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/next-intlayer/useLocale.md) bakın.
@@ -1083,7 +1030,7 @@ bun add @intlayer/swc --dev
 
 > Not: Bu paket varsayı alan olarak kurulmaz çünkü SWC eklentileri Next.js'te hala deneyseldir. Gelecekte değişebilir.
 
-> Not: Eğer seçeneği `importMode: 'dynamic'` veya `importMode: 'fetch'` olarak ayarlarsanız (sözlük yapılandırmasında), Suspense'e dayanacaktır, bu nedenle `useIntlayer` çağrılarınızı bir `Suspense` sınırıyla sarmalamanız gerekecektir. Bu, `useIntlayer`'ı doğrudan Sayfa / Düzen bileşeninizin en üst düzeyinde kullanamayacağınız anlamına gelir.
+> Not: `importMode: 'dynamic'` veya `'fetch'` (`dictionary` yapılandırmasında) kullanıldığında `useIntlayer` Suspense'e dayanır. Onu çağıran component'leri bir `Suspense` sınırıyla sarın. Bir Page veya Layout'un en üst seviyesinde çağıramazsınız.
 
 </Step>
 
@@ -1106,7 +1053,7 @@ Intlayer, TypeScript'ten faydalanmak ve kod tabanınızı daha güçlü hale get
   </Column>
 </Columns>
 
-TypeScript yapılandırmanızın otomatik olarak oluşturulan türleri içerdiğinden emin olun.
+İçeriğinizde otomatik tamamlama ve tip hataları için oluşturulan tipleri dahil edin. `intlayer init` bunu sizin için yapar:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -1120,9 +1067,9 @@ TypeScript yapılandırmanızın otomatik olarak oluşturulan türleri içerdiğ
 
 ### Git Yapılandırma
 
-Intlayer tarafından oluşturulan dosyaları yok saymanız önerilir. Bu, onları Git deposuna göndermemenizi sağlar.
+`.intlayer` klasörü içerik dosyalarınızdan oluşturulur, bu yüzden onu Git'in dışında tutun.
 
-Bunu yapmak için, `.gitignore` dosyanıza aşağıdaki talimatları ekleyebilirsiniz:
+`intlayer init` bunu sizin için yapar:
 
 ```plaintext fileName=".gitignore"
 # Intlayer tarafından oluşturulan dosyaları yok say
@@ -1131,9 +1078,11 @@ Bunu yapmak için, `.gitignore` dosyanıza aşağıdaki talimatları ekleyebilir
 
 ### VS Code Uzantısı
 
-Intlayer ile geliştirme deneyiminizi geliştirmek için, resmi **Intlayer VS Code Uzantısı**'nı kurabilirsiniz.
+VS Code için Intlayer eklentisini yükleyin:
 
 - [VS Code Marketplace'ten Kurun](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![Home.tsx içindeki useIntlayer üzerinde F12, home.content.ts içerik dosyasını açar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Bu uzantı şunları sağlar:
 
@@ -1148,7 +1097,9 @@ Uzantının nasıl kullanılacağı hakkında daha fazla detay için, [Intlayer 
 
 ### Daha Fazla Bilgi Edinin
 
-Daha fazla ilerlemek için, [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)yi uygulayabilir veya içeriğinizi [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) kullanarak harici hale getirebilirsiniz.
+Çevirmenler metni çalışan uygulamada veya kodun dışında, Intlayer Studio'da düzenleyebilir:
+
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
@@ -1161,11 +1112,11 @@ Daha fazla ilerlemek için, [görsel düzenleyici](https://github.com/aymericzip
 
 `next.config.js` dosyasındaki `i18n` alanı App Router için geçerli değildir, bu nedenle yerelleştirme katmanı her zaman bir kütüphane seçimidir:
 
-- **`next-intl`**: App Router için popüler mesaj tabanlı kütüphane, çalışma zamanında JSON dosyaları yükler.
-- **`next-i18next`**: Pages Router için standart çözüm.
-- **`Intlayer`**: en gelişmiş çözüm. İçerik bileşenin yanında bildirilir, derleme zamanında derlenir, tam TypeScript tip desteğine sahiptir, AI çeviri, görsel düzenleyici ve Intlayer Studio sunar.
+- **`next-intl`**, **`next-i18next` / `i18next`** ve **`react-intl`**: namespace başına yüklenen JSON veya ICU mesaj kataloglarına dayanan köklü seçenekler.
+- **`Lingui`**: extraction odaklıdır, ICU mesajları build sırasında derlenir.
+- **`Intlayer`**: en gelişmiş çözüm. İçerik codebase'inizin herhangi bir yerinde bildirilir ([her bileşenin yanında veya merkezi olarak](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)), build sırasında bileşen başına sözlüklere derlenir, tamamen tiplidir ve AI çeviri, görsel düzenleyici ile Intlayer Studio içerir.
 
-Bileşen başına bildirim sayesinde sayfalar tüm kataloğu indirmek yerine yalnızca ihtiyaç duydukları çevirileri alır. Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
+Namespace tabanlı kütüphaneler bir sayfaya JSON kataloglarının tamamını gönderir. Intlayer yalnızca render edilen component'lerin içeriğini gönderir. [Neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md) ve [Next.js i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/nextjs.md) sayfalarına bakın.
 
 - [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md)
 - [2027'de Next.js için En İyi i18n Çözümü - Benchmark Raporu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/nextjs.md)
@@ -1173,7 +1124,7 @@ Bileşen başına bildirim sayesinde sayfalar tüm kataloğu indirmek yerine yal
 </Question>
 <Question title="i18n Next.js paket (bundle) boyutuma ne kadar ekler?">
 
-Ad alanı (namespace) tabanlı çözümlere kıyasla çok daha az, çünkü bir sayfa render etmediği bir sözlüğü asla indirmez. Sunucu bileşenleri içeriği sunucuda çözümler, derleme zamanı derleyicisi ise `useIntlayer` çağrılarını yalnızca kullanılan kayıtlarla değiştirir. [Dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını yerel başına böler, paket boyutunu %50'ye kadar azaltır. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
+Ad alanı (namespace) tabanlı çözümlere kıyasla çok daha az, çünkü bir sayfa render etmediği bir sözlüğü asla indirmez. Sunucu bileşenleri içeriği sunucuda çözümler, derleme zamanı derleyicisi ise `useIntlayer` çağrılarını yalnızca kullanılan kayıtlarla değiştirir. [Dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını yerel başına böler. Next.js'te kütüphane gzip ile 5,2 KB'dir; `next-intl` 13,2 KB, `next-i18next` ise 21,3 KB'dir ([Next.js benchmark'ı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/nextjs.md)). Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
 
 - [Dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
@@ -1182,7 +1133,7 @@ Ad alanı (namespace) tabanlı çözümlere kıyasla çok daha az, çünkü bir 
 </Question>
 <Question title="next-intl, next-i18next veya i18next'ten bileşenlerimi yeniden yazmadan geçiş yapabilir miyim?">
 
-Evet, iki yol vardır. [i18next geçiş kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md) veya [next-intl geçiş kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_next-intl_to_intlayer.md) ile içeriği aşamalı taşıyabilirsiniz. Ya da mevcut API'nizi koruyabilirsiniz: [uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md), `next-intl` ve `i18next` ile birebir aynı API'yi Intlayer sözlükleri üzerinden sunar.
+Evet, iki yol vardır. İçeriği [next-intl geçiş kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_next-intl_to_intlayer.md) veya [i18next geçiş kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md) ile aşamalı olarak taşıyabilirsiniz. Ya da mevcut API'nizi tamamen koruyabilirsiniz: [uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md), `next-intl`, `react-i18next` ve `react-intl` ile birebir aynı API'yi Intlayer sözlükleri üzerinden sunar; import'lar değişir, bileşen kodu değişmez.
 
 - [next-intl geçiş kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_next-intl_to_intlayer.md)
 - [i18next geçiş kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md)
@@ -1204,7 +1155,7 @@ Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer kaynak dosyala
 
 - [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
 
-Tam otomatik bir akış için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında JSX, TSX, Vue ve Svelte kodunda aynı işlemi yapar ve sözlükleri her değişiklikte otomatik üretir, böylece elle anahtar yönetimi gerekmez. Statik analizle çalıştığından, yalnızca çalışma zamanında var olan dizeler kapsam dışı kalır.
+Tam otomatik bir akış için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) aynı işlemi build sırasında JSX, TSX, Vue ve Svelte kodunda yapar ve sözlükleri her değişiklikte üretir, böylece elle anahtar yönetimi gerekmez. Statik analizle çalıştığından yalnızca çalışma zamanında var olan dizeler kapsam dışı kalır ve kullanıcıya gösterilen metni uygulama mantığından ayırmak için birkaç annotation gerekir.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 
@@ -1213,11 +1164,13 @@ Tam otomatik bir akış için [Intlayer Compiler](https://github.com/aymericzip/
 
 Beş araç, hepsi isteğe bağlı:
 
-- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bileşenden içerik çıkarın ve komut paletinden build, fill, test, push ve pull komutlarını çalıştırın.
-- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: tanıma gitme, tüm referansları bulma, çevrilmiş değerlerin fareyle üzerine gelindiğinde önizlemesi ve otomatik tamamlama ile LSP destekleyen tüm editörlerde aynı deneyim. `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözümler.
-- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar.
-- **[Ajan becerileri (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklanmış beceriler.
-- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` kuralı doğrudan kodlanmış metinleri işaretler.
+Hepsi isteğe bağlı beş araç:
+
+- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu bildiren içerik dosyasına atlayın, bileşenden içerik çıkarın ve build, fill, test, push ve pull komutlarını komut paletinden veya özel Intlayer sekmesinden çalıştırın.
+- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen her editörde aynı deneyim: tanıma gitme, tüm referansları bulma, çevrilmiş değerin hover önizlemesi, anahtar ve alan otomatik tamamlama ve hiçbir yerde bildirilmemiş anahtarlar için uyarı. Geçiş sırasında işe yarayan `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözümler.
+- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar; böylece asistan tahmin yürütmek yerine güncel dokümanlardan yanıt verir ve `intlayer fill` gibi komutları kendisi çalıştırabilir.
+- **[Ajan becerileri (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklanmış beceriler ve ajana routing kurulumunuzu ve içerik node tiplerini öğreten, framework başına birer beceri.
+- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` doğrudan kodlanmış metinleri işaretler; statik sözlük anahtarları ve kullanılmayan içerik için başka kurallar da vardır.
 
 </Question>
 <Question title="Intlayer hangi Next.js sürümlerini destekler?">
@@ -1231,12 +1184,12 @@ Next.js 12, 13, 14, 15 ve 16. Bu rehber Next.js 14 sürümünü kapsar. Next.js 
 </Question>
 <Question title="Intlayer React Server Components ile çalışır mı?">
 
-Evet. İçerik sunucuda Server Components içinde çözümlenir, böylece sunucuda render edilen metinler için istemciye hiçbir sözlük gönderilmez. Client Components ise sağlayıcı üzerinden aynı sözlükleri okur.
+Evet. Next.js 14'te App Router `params` değeri hâlâ senkrondur, bu nedenle locale doğrudan route segmentinden okunup provider'a aktarılır. İçerik sunucuda Server Components içinde çözümlenir, böylece sunucuda render edilen metinler için istemciye hiçbir sözlük gönderilmez; Client Components ise aynı sözlükleri provider üzerinden okur.
 
 </Question>
 <Question title="URL'ye /tr/about gibi yerel koymak zorunda mıyım?">
 
-Hayır. `routing.mode` ayarı `"prefix-no-default"` (varsayılan: varsayılan dilde `/about`, diğerlerinde `/tr/about`), `"prefix-all"`, `"no-prefix"` ve `"search-params"` değerlerini kabul eder. `routing.domains` ise her dili kendi alan adına eşler. Bkz. [yapılandırma belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) ve [yerel yolu olmayan kılavuz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md).
+Hayır. `routing.mode` ayarı `"prefix-no-default"` (varsayılan: varsayılan locale için `/about`, diğerleri için `/tr/about`), `"prefix-all"`, `"no-prefix"` (cookie, header veya alan adından çözümlenir) ve `"search-params"` (`/about?locale=tr`) değerlerini kabul eder. `routing.domains` her locale'i kendi alan adına eşler. Bkz. [yapılandırma belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) ve [locale yolu olmayan kılavuz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md).
 
 - [yapılandırma belgeleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 - [yerel yolu olmayan kılavuz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md)
@@ -1244,12 +1197,12 @@ Hayır. `routing.mode` ayarı `"prefix-no-default"` (varsayılan: varsayılan di
 </Question>
 <Question title="SEO için hreflang etiketlerini ve yerelleştirilmiş meta verileri nasıl eklerim?">
 
-`generateMetadata` ve `sitemap.xml` adımları bunu kapsar. `getMultilingualUrls` işlevi, `x-default` dahil bildirilen her yerel için `alternates.languages` eşlemesini oluşturur, böylece arama motorları doğru sürümü dizine ekler.
+9. adım `generateMetadata`'yı, 10. adım `sitemap.xml` ve `robots.txt` dosyalarını anlatır. `getMultilingualUrls`, `x-default` girdisi dahil bildirilen her locale için `alternates.languages` eşlemesini oluşturur, böylece arama motorları doğru dil sürümünü sunar.
 
 </Question>
 <Question title="Middleware'e ihtiyacım var mı?">
 
-Middleware ziyaretçinin dilini algılar ve uygun ön eke yönlendirir, bu nedenle yerel yönlendirmesini kendiniz yönetmiyorsanız önerilir. API rotaları ve statik varlıklar kural dışı bırakılır.
+Ziyaretçinin locale'ini algılayıp eşleşen ön eke yönlendiren odur, bu yüzden locale yönlendirmesini kendiniz yönetmiyorsanız ona ihtiyacınız vardır. 5. adım, API rotalarını, statik varlıkları ve `_next`'i dışarıda tutan matcher dahil yapılandırmayı gösterir.
 
 </Question>
 <Question title="Yerelleştirilmiş bir Link bileşeni nasıl oluşturulur?">
