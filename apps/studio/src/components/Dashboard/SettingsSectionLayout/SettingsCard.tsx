@@ -54,24 +54,24 @@ export const DangerZoneCard: FC<DangerZoneCardProps> = ({
     className="w-full"
   >
     {children}
-    <div className="flex items-start gap-6 px-4">
+    <div className="flex items-center gap-6 px-4 max-sm:flex-col max-sm:items-start">
       <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-error/10">
         <TriangleAlert className="size-5 text-error" />
       </div>
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <h3 className="text-base font-medium text-error">{title}</h3>
         <p className="mt-1 text-sm text-neutral">{description}</p>
-        <Button
-          color="error"
-          label={buttonLabel}
-          variant="outline"
-          onClick={onDelete}
-          Icon={Trash}
-          className="mt-4"
-        >
-          {buttonText}
-        </Button>
       </div>
+      <Button
+        color="error"
+        label={buttonLabel}
+        variant="outline"
+        onClick={onDelete}
+        Icon={Trash}
+        className="shrink-0 max-sm:self-end"
+      >
+        {buttonText}
+      </Button>
     </div>
   </Container>
 );

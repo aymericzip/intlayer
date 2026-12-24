@@ -22,20 +22,25 @@ export const DangerZone: FC<DangerZoneProps> = ({
 
   return (
     <>
-      <GuideCard title={title} description={description} isDangerous>
-        <Highlighted id="delete" className="w-fit">
-          <Button
-            label={deleteLabel}
-            Icon={Trash}
-            variant="outline"
-            color="error"
-            size="sm"
-            onClick={() => setIsConfirming(true)}
-          >
-            {deleteLabel}
-          </Button>
-        </Highlighted>
-      </GuideCard>
+      <GuideCard
+        title={title}
+        description={description}
+        isDangerous
+        aside={
+          <Highlighted id="delete" className="w-fit shrink-0">
+            <Button
+              label={deleteLabel}
+              Icon={Trash}
+              variant="outline"
+              color="error"
+              size="sm"
+              onClick={() => setIsConfirming(true)}
+            >
+              {deleteLabel}
+            </Button>
+          </Highlighted>
+        }
+      />
       <ConfirmationDialog
         isOpen={isConfirming}
         title={deleteLabel}
