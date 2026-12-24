@@ -1,40 +1,55 @@
 import { Button } from '@intlayer/design-system/button';
 import { App_Home_Path } from '@intlayer/design-system/routes';
+import { cn } from '@intlayer/design-system/utils';
 import type { ErrorComponentProps } from '@tanstack/react-router';
-import { TriangleAlert } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { UPPER_THIRD_CLASS_NAME } from '#components/EmptyState/upperThird';
 import { Link } from '#components/Link/Link';
 
-/** Recover from a route error without displaying technical details. */
-export const ErrorComponent = ({
-  reset,
-  title,
-}: ErrorComponentProps & { title?: ReactNode }) => {
-  const content = useIntlayer('error-component');
+type RouteErrorProps = ErrorComponentProps & { title?: ReactNode };
+
+/**
+ * Recover from a route error without displaying technical details. Both actions
+ * load a new document: rendering again would fail on a module that did not load.
+ */
+export const ErrorComponent = ({ title }: RouteErrorProps) => {
+  const { somethingWentWrong, description, reloadPage, backToHome } =
+    useIntlayer('error-component');
 
   return (
-    <main className="flex min-h-[60vh] flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
-      <TriangleAlert className="size-9 text-error" aria-hidden />
-      <h1 className="text-2xl font-semibold text-text" role="alert">
-        {title ?? content.somethingWentWrong}
-      </h1>
-      <div className="flex flex-wrap justify-center gap-3">
+    <main
+      className={cn(
+        UPPER_THIRD_CLASS_NAME,
+        'min-h-[60vh] items-center px-6 py-12 text-center'
+      )}
+    >
+      <div role="alert" className="flex flex-col items-center gap-3">
+        <h1 className="text-3xl font-semibold text-balance text-text">
+          {title ?? somethingWentWrong}
+        </h1>
+        <p className="max-w-md text-base text-pretty text-neutral">
+          {description}
+        </p>
+      </div>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Button
-          onClick={reset}
-          type="button"
+          onClick={() => window.location.reload()}
           color="text"
-          label={content.tryAgainLabel.value}
+          Icon={RotateCw}
+          label={reloadPage.value}
         >
-          {content.tryAgain}
+          {reloadPage}
         </Button>
         <Link
           to={App_Home_Path}
-          label={content.backToHome.value}
-          variant="button"
+          reloadDocument
+          label={backToHome.value}
+          variant="button-outlined"
           color="text"
         >
-          {content.backToHome}
+          {backToHome}
         </Link>
       </div>
     </main>

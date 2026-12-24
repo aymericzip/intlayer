@@ -1,5 +1,6 @@
 import { cn } from '@intlayer/design-system/utils';
 import type { ComponentType, FC, ReactNode } from 'react';
+import { UPPER_THIRD_CLASS_NAME } from './upperThird';
 
 type EmptyStateProps = {
   /** Icon or logo shown above the title. */
@@ -8,7 +9,10 @@ type EmptyStateProps = {
   description?: ReactNode;
   /** Actions shown under the description: buttons, commands. */
   children?: ReactNode;
-  /** `sm` fits a section, a panel or a modal; `md` fills a page or a list. */
+  /**
+   * `sm` fits a section, a panel or a modal; `md` fills a page or a list, and
+   * sits a third of the way down the height left by its flex parent.
+   */
   size?: 'sm' | 'md';
   className?: string;
 };
@@ -28,7 +32,9 @@ export const EmptyState: FC<EmptyStateProps> = ({
   <div
     className={cn(
       'flex w-full min-w-0 flex-col items-center px-4 text-center',
-      size === 'sm' ? 'gap-2 py-8' : 'gap-4 py-16',
+      size === 'sm'
+        ? 'gap-2 py-8'
+        : [UPPER_THIRD_CLASS_NAME, 'gap-4 self-stretch py-12'],
       className
     )}
   >

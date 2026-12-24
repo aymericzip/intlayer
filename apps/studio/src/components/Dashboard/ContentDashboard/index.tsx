@@ -130,7 +130,6 @@ export const ContentDashboard: FC<ContentDashboardContentProps> = ({
               Icon={Lock}
               title={notAccessible.title}
               description={notAccessible.description}
-              className="flex-1 justify-center"
             >
               <Button
                 type="button"

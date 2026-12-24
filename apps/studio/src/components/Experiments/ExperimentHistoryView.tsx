@@ -91,7 +91,7 @@ export const ExperimentHistoryView: FC<{ experiment: ExperimentAPI }> = ({
 
   if (historyQuery.isError) {
     return (
-      <div className="px-4 md:px-10">
+      <div className="flex flex-1 flex-col px-4 md:px-10">
         <PageError onRetry={() => historyQuery.refetch()} />
       </div>
     );

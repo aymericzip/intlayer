@@ -71,7 +71,7 @@ function ExperimentsPage() {
 
     if (experimentsQuery.isError) {
       return (
-        <div className="px-10">
+        <div className="flex flex-1 flex-col px-10">
           <PageError onRetry={() => experimentsQuery.refetch()} />
         </div>
       );
@@ -79,7 +79,7 @@ function ExperimentsPage() {
 
     if (experiments.length === 0) {
       return (
-        <div className="px-10">
+        <div className="flex flex-1 flex-col px-10">
           <EmptyExperiments canWrite={canWrite} onCreate={openCreation} />
         </div>
       );

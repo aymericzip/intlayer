@@ -134,17 +134,12 @@ function IDEPage() {
       <DashboardContentLayout title={title}>
         <div className="flex w-full flex-1 flex-col items-center p-2">
           {!project ? (
-            <EmptyState
-              Icon={FolderOpen}
-              title={noProject}
-              className="size-full justify-center"
-            />
+            <EmptyState Icon={FolderOpen} title={noProject} />
           ) : !isGithub || !connectedRepository ? (
             <EmptyState
               Icon={GitBranch}
               title={noGithubRepo}
               description={noGithubRepoDescription}
-              className="size-full justify-center"
             >
               <Link
                 to={`${App_Dashboard_Projects_Path}#repository`}

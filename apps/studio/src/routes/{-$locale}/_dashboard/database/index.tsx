@@ -69,7 +69,7 @@ function DatabaseTablesPage() {
     if (tablesQuery.isPending) return <TableListSkeleton />;
     if (tablesQuery.isError) {
       return (
-        <div className="px-10">
+        <div className="flex flex-1 flex-col px-10">
           <PageError
             title={states.tablesErrorTitle}
             onRetry={() => tablesQuery.refetch()}
@@ -79,7 +79,7 @@ function DatabaseTablesPage() {
     }
     if (tables.length === 0) {
       return (
-        <div className="px-10">
+        <div className="flex flex-1 flex-col px-10">
           <EmptyTables />
         </div>
       );
