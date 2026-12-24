@@ -37,18 +37,18 @@ export const ProductSectionLayout: FC<ProductSectionLayoutProps> = ({
     roundedSize="4xl"
     transparency="none"
     border
-    className="w-[min(58rem,88vw)] border-text/10 p-2.5 shadow-lg shadow-black/5"
+    className="w-[min(52rem,86vw)] border-text/10 p-2.5 shadow-lg shadow-black/5"
   >
-    <div className="grid min-h-178 grid-rows-[auto_1fr] gap-2.5 transition-opacity duration-300 group-data-[distance=1]/slide:opacity-50 group-data-[distance=2]/slide:opacity-25 motion-reduce:transition-none md:min-h-108 md:grid-cols-2 md:grid-rows-1">
-      <div className="flex min-w-0 flex-col items-start gap-4 p-4 md:p-7">
+    <div className="grid min-h-168 grid-rows-[auto_1fr] gap-2.5 transition-opacity duration-300 group-data-[distance=1]/slide:opacity-50 group-data-[distance=2]/slide:opacity-25 motion-reduce:transition-none md:min-h-96 md:grid-cols-2 md:grid-rows-1">
+      <div className="flex min-w-0 flex-col items-start gap-4 p-4 md:p-6">
         <p className="flex items-center gap-2 text-base text-muted-foreground">
           <Icon aria-hidden className="size-4 shrink-0 stroke-[1.5]" />
           {name}
         </p>
-        <h2 className="text-2xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-3xl">
+        <h2 className="text-2xl leading-tight font-medium text-balance [word-break:auto-phrase] text-foreground md:text-[1.75rem]">
           {title}
         </h2>
-        <div className="text-sm leading-relaxed text-muted-foreground md:text-base">
+        <div className="text-sm leading-relaxed text-muted-foreground md:text-[0.9375rem]">
           {description}
         </div>
         <ProductAction to={cta.href} label={cta.label} className="mt-auto">

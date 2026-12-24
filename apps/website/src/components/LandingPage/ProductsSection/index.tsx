@@ -2,8 +2,12 @@ import { Carousel } from '@intlayer/design-system/carousel';
 import type { FC } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { AIABTestingSection } from './AIABTestingSection';
+import { AnalyticsSection } from './AnalyticsSection';
+import { CMSSection } from './CMSSection';
+import { DatabaseSection } from './DatabaseSection';
 import { FeatureFlagsSection } from './FeatureFlagsSection';
 import { I18nCodebaseSection } from './I18nCodebaseSection';
+import { MarkdownSection } from './MarkdownSection';
 import { StudioSection } from './StudioSection';
 import { TMSSection } from './TMSSection';
 import { TranslateSection } from './TranslateSection';
@@ -12,9 +16,13 @@ const PRODUCTS = [
   { Component: I18nCodebaseSection, key: 'i18n' },
   { Component: TranslateSection, key: 'translate' },
   { Component: TMSSection, key: 'tms' },
+  { Component: CMSSection, key: 'cms' },
   { Component: StudioSection, key: 'studio' },
   { Component: FeatureFlagsSection, key: 'feature-flags' },
   { Component: AIABTestingSection, key: 'ab-testing' },
+  { Component: AnalyticsSection, key: 'analytics' },
+  { Component: DatabaseSection, key: 'database' },
+  { Component: MarkdownSection, key: 'markdown' },
 ];
 
 export const ProductsSection: FC = () => {

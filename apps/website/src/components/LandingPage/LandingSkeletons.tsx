@@ -151,16 +151,16 @@ export const AuditSkeleton: FC = () => (
   </div>
 );
 
-const PRODUCT_SLIDES = 6;
+const PRODUCT_SLIDES = 10;
 
 /** Front card of the carousel, between the edges of its neighbors. */
 export const ProductsSkeleton: FC = () => (
   <div className="flex min-h-[75vh] items-center justify-center overflow-hidden border-b border-neutral py-12">
     <SkeletonGroup className="flex w-full flex-col items-center gap-6">
       <div className="flex w-full items-center justify-center">
-        <Skeleton className="-me-4 h-100 flex-1 rounded-4xl opacity-40 max-md:hidden" />
-        <div className="relative grid min-h-184 w-[min(58rem,88vw)] shrink-0 grid-rows-[auto_1fr] gap-2.5 rounded-4xl border border-text/10 bg-card p-2.5 md:min-h-113 md:grid-cols-2 md:grid-rows-1">
-          <div className="flex flex-col items-start gap-4 p-4 md:p-7">
+        <Skeleton className="-me-4 h-90 flex-1 rounded-4xl opacity-40 max-md:hidden" />
+        <div className="relative grid min-h-174 w-[min(52rem,86vw)] shrink-0 grid-rows-[auto_1fr] gap-2.5 rounded-4xl border border-text/10 bg-card p-2.5 md:min-h-101 md:grid-cols-2 md:grid-rows-1">
+          <div className="flex flex-col items-start gap-4 p-4 md:p-6">
             <Skeleton className="h-5 w-28" />
             <Skeleton className="h-8 w-4/5" />
             <SkeletonText lines={4} lineClassName="my-1.5 h-3.5" />
@@ -168,7 +168,7 @@ export const ProductsSkeleton: FC = () => (
           </div>
           <Skeleton className="min-h-60 rounded-3xl" />
         </div>
-        <Skeleton className="-ms-4 h-100 flex-1 rounded-4xl opacity-40 max-md:hidden" />
+        <Skeleton className="-ms-4 h-90 flex-1 rounded-4xl opacity-40 max-md:hidden" />
       </div>
       <div className="flex gap-4">
         {Array.from({ length: PRODUCT_SLIDES }, (_, slideIndex) => (
