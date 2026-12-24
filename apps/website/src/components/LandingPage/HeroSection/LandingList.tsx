@@ -1,4 +1,5 @@
 import { getPathWithoutLocale } from '@intlayer/core/localization';
+import { useEasedLoopPause } from '@intlayer/design-system/hooks';
 import {
   Website_ABTesting_Path,
   Website_Analytics_Path,
@@ -42,6 +43,7 @@ export const LandingList: FC = () => {
   const content = useIntlayer('landing-list');
   const { availableLocales } = useLocale();
   const { pathname } = useLocation();
+  const loopRef = useEasedLoopPause<HTMLDivElement>();
 
   const currentPath = normalizePath(
     getPathWithoutLocale(pathname, availableLocales)
@@ -84,7 +86,10 @@ export const LandingList: FC = () => {
       className="w-full overflow-hidden mask-[linear-gradient(to_right,transparent_0,black_170px,black_calc(100%-170px),transparent_100%)] motion-reduce:overflow-x-auto"
     >
       {/* Slower than the shared loop: the strip lists ten products */}
-      <div className="horizontal-loop-4 inline-flex items-center whitespace-nowrap [animation-duration:65s]">
+      <div
+        ref={loopRef}
+        className="horizontal-loop-4 inline-flex items-center whitespace-nowrap [animation-duration:65s]"
+      >
         {renderProducts(1)}
         {renderProducts(2)}
       </div>

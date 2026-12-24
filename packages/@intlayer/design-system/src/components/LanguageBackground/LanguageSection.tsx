@@ -1,5 +1,6 @@
 'use client';
 
+import { useEasedLoopPause } from '@hooks/useEasedLoopPause';
 import { cn } from '@utils/cn';
 import { getHTMLTextDir, getLocaleName, type Locale } from 'intlayer';
 import {
@@ -56,22 +57,27 @@ const LocalCard: FC<{ locale: string }> = ({ locale, ...props }) => (
 export const LocalCardList: FC<{
   localeList: string[];
   className?: string;
-}> = ({ localeList, className, ...props }) => (
-  <div className="relative flex w-full overflow-hidden" {...props}>
-    <div
-      className={cn('inline-flex shrink-0 will-change-transform', className)}
-    >
-      {/* First set of cards */}
-      {localeList.map((locale) => (
-        <LocalCard key={`${locale}-first`} locale={locale} />
-      ))}
-      {/* Duplicate set for seamless loop */}
-      {localeList.map((locale) => (
-        <LocalCard key={`${locale}-second`} locale={locale} />
-      ))}
+}> = ({ localeList, className, ...props }) => {
+  const loopRef = useEasedLoopPause<HTMLDivElement>();
+
+  return (
+    <div className="relative flex w-full overflow-hidden" {...props}>
+      <div
+        ref={loopRef}
+        className={cn('inline-flex shrink-0 will-change-transform', className)}
+      >
+        {/* First set of cards */}
+        {localeList.map((locale) => (
+          <LocalCard key={`${locale}-first`} locale={locale} />
+        ))}
+        {/* Duplicate set for seamless loop */}
+        {localeList.map((locale) => (
+          <LocalCard key={`${locale}-second`} locale={locale} />
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const NUM_OF_LOCALES = 15;
 

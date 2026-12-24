@@ -78,11 +78,13 @@
   animation-timing-function: linear;
 }
 
-/* A moving link is hard to aim at, with a pointer or with the keyboard. */
-:is(.horizontal-loop-1, .horizontal-loop-2, .horizontal-loop-4):is(
-  :hover,
-  :focus-within
-) {
+/*
+ * A moving link is hard to aim at, with a pointer or with the keyboard.
+ * Once hydrated, `useEasedLoopPause` takes over with a progressive stop.
+ */
+:is(.horizontal-loop-1, .horizontal-loop-2, .horizontal-loop-4):not(
+    [data-eased-loop]
+  ):is(:hover, :focus-within) {
   animation-play-state: paused;
 }
 
