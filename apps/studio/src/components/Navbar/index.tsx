@@ -81,7 +81,12 @@ export const Navbar: FC<NavbarProps> = ({ mobileRollable = true }) => {
             {brand}
           </a>
         ) : (
-          <Link to={logo.url.value} label={logo.label.value} color="text">
+          <Link
+            to={logo.url.value}
+            label={logo.label.value}
+            color="text"
+            className="hover:no-underline"
+          >
             {brand}
           </Link>
         )

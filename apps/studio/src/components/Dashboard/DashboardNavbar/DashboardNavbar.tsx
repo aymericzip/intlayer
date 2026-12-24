@@ -121,7 +121,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
             to={App_Home_Path}
             label={content.dashboard.value}
             color="text"
-            className="shrink-0"
+            className="shrink-0 hover:no-underline"
           >
             <AppBrand
               name={isCollapsed ? undefined : content.studioTitle.value}
