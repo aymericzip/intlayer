@@ -52,6 +52,14 @@ const renderForm = () => {
 const getCheckbox = (name: string) =>
   screen.getByRole<HTMLInputElement>('checkbox', { name });
 
+/** Cells of the summary of the rights given by the hidden categories. */
+const getGrantCells = (container: HTMLElement) =>
+  [
+    ...container.querySelectorAll(
+      'button[aria-expanded] ~ table th, button[aria-expanded] ~ table td'
+    ),
+  ].map((cell) => cell.textContent);
+
 it('keeps the categories hidden from the sidebar behind a button', () => {
   isFlagsVisible = false;
   const container = renderForm();
@@ -60,14 +68,14 @@ it('keeps the categories hidden from the sidebar behind a button', () => {
   expect(getCheckbox('dictionary: Read').checked).toBe(true);
   expect(screen.queryByText('Development')).toBeNull();
   // The right it already gives stays visible
-  expect(container.querySelector('li')?.textContent).toBe('flag: Read');
+  expect(getGrantCells(container)).toEqual(['flag', 'Read', '', '']);
 
   flushSync(() => fireEvent.click(toggle));
   flushSync(() => fireEvent.click(getCheckbox('flag: Write')));
   expect(getCheckbox('flag: Read').checked).toBe(true);
 
   flushSync(() => fireEvent.click(toggle));
-  expect(container.querySelector('li')?.textContent).toBe('flag: Read, Write');
+  expect(getGrantCells(container)).toEqual(['flag', 'Read', 'Write', '']);
 });
 
 it('shows every category enabled in the sidebar', () => {

@@ -146,10 +146,7 @@ const AccessKeyItem: FC<{
             )}
           </SettingsDetail>
           <SettingsDetail label={rights.title}>
-            <AccessKeyGrants
-              grants={accessKey.grants}
-              className="flex flex-col gap-1"
-            />
+            <AccessKeyGrants grants={accessKey.grants} />
           </SettingsDetail>
           <SettingsDetail label={labels.addedOn}>
             {formatDate(accessKey.createdAt)}
