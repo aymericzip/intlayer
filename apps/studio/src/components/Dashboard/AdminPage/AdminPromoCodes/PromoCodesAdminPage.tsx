@@ -169,7 +169,7 @@ export const PromoCodesAdminPage: FC = () => {
             onChange={(event) =>
               setParams({ search: event.target.value, page: 1 })
             }
-            className="max-w-md ps-10"
+            className="max-w-md"
           />
           <Button
             label={content.createButtonLabel.value}

@@ -4,7 +4,7 @@ import {
   ShowingResultsNumberItems,
 } from '@intlayer/design-system/pagination';
 import { cn } from '@intlayer/design-system/utils';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 
 type ListPaginationProps = {
   page: number;
@@ -18,6 +18,31 @@ type ListPaginationProps = {
   firstPageExtraItems?: number;
   className?: string;
 };
+
+type ListPaginationLayoutProps = {
+  /** Results shown, on the left. */
+  results: ReactNode;
+  /** Page size and page links, on the right. */
+  children: ReactNode;
+  className?: string;
+};
+
+/** Layout of every list footer, also used by the lists paginated by cursor. */
+export const ListPaginationLayout: FC<ListPaginationLayoutProps> = ({
+  results,
+  children,
+  className,
+}) => (
+  <div
+    className={cn(
+      'flex w-full shrink-0 flex-wrap items-center justify-between gap-4 border-t border-neutral/20 pt-4',
+      className
+    )}
+  >
+    {results}
+    <div className="flex items-center gap-4">{children}</div>
+  </div>
+);
 
 /**
  * Footer of a paginated list: results shown on the left, page size and page
@@ -37,32 +62,28 @@ export const ListPagination: FC<ListPaginationProps> = ({
   if (totalItems <= 0 && !firstPageExtraItems) return null;
 
   return (
-    <div
-      className={cn(
-        'flex w-full flex-wrap items-center justify-between gap-4 border-t border-neutral/20 pt-4',
-        className
-      )}
-    >
-      <ShowingResultsNumberItems
-        currentPage={page}
-        pageSize={pageSize}
-        totalItems={totalItems}
-        firstPageExtraItems={firstPageExtraItems}
-      />
-      <div className="flex items-center gap-4">
-        {onPageSizeChange && (
-          <NumberItemsSelector
-            value={pageSize.toString()}
-            onValueChange={(value) => onPageSizeChange(Number(value))}
-          />
-        )}
-        <Pagination
+    <ListPaginationLayout
+      className={className}
+      results={
+        <ShowingResultsNumberItems
           currentPage={page}
-          totalPages={totalPages}
-          onPageChange={onPageChange}
-          size="sm"
+          pageSize={pageSize}
+          totalItems={totalItems}
+          firstPageExtraItems={firstPageExtraItems}
         />
-      </div>
-    </div>
+      }
+    >
+      {onPageSizeChange && (
+        <NumberItemsSelector
+          value={pageSize.toString()}
+          onValueChange={(value) => onPageSizeChange(Number(value))}
+        />
+      )}
+      <Pagination
+        currentPage={page}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+      />
+    </ListPaginationLayout>
   );
 };

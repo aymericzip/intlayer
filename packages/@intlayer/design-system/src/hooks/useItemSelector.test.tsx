@@ -100,8 +100,8 @@ describe('useItemSelector', () => {
 
     expect(counters.mutationObservers).toBe(1);
     expect(counters.resizeObservers).toBe(1);
-    // Both observers watch each of the five options.
-    expect(counters.observedTargets).toBe(10);
+    // Both observers watch each of the five options, and one their container.
+    expect(counters.observedTargets).toBe(11);
   });
 
   test('keeps its observers across renders that only change the selector identity', () => {

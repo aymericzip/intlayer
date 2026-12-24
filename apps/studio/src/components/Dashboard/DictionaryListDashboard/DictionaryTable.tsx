@@ -52,7 +52,7 @@ const DataTableComponent = <TData extends RowData>({
 
   return (
     <ScrollFade
-      className="flex w-full max-w-screen flex-1 flex-col"
+      className="flex min-h-0 w-full max-w-screen flex-1 flex-col"
       onScroll={(e) => notifyScroll(e.currentTarget.scrollTop)}
       aria-busy={isPending || undefined}
     >
@@ -88,7 +88,8 @@ const DataTableComponent = <TData extends RowData>({
           ))}
         </ResponsiveCardGrid>
       ) : (
-        <div className="mx-10 overflow-hidden rounded-lg border border-neutral/20 bg-card/20">
+        // `shrink-0`: a clipped flex child would shrink and hide the last rows
+        <div className="mx-10 shrink-0 overflow-hidden rounded-lg border border-neutral/20 bg-card/20">
           <div className="overflow-x-auto">
             <Table
               className={cn(

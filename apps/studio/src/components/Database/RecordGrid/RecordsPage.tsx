@@ -29,6 +29,7 @@ import { type FC, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { FilterMenu } from '#components/Filters/FilterMenu';
+import { ListPaginationLayout } from '#components/ListPagination/ListPagination';
 import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { useSearchParamState } from '#hooks/useSearchParamState';
@@ -528,9 +529,9 @@ const RecordsView: FC<
       <div className="flex flex-1 flex-col">{renderGrid()}</div>
 
       {canReadRecords && (records.length > 0 || params.cursors.length > 0) && (
-        <div className="flex w-full flex-row items-end justify-between gap-4">
-          <div className="flex flex-col gap-4">
-            {where ? (
+        <ListPaginationLayout
+          results={
+            where ? (
               <span className="text-sm text-neutral tabular-nums">
                 {navigation.records}{' '}
                 <span dir="ltr">
@@ -545,22 +546,24 @@ const RecordsView: FC<
                 pageSize={params.pageSize}
                 totalItems={table.recordCount}
               />
-            )}
-            <NumberItemsSelector
-              value={params.pageSize}
-              min={20}
-              max={100}
-              onValueChange={(pageSize) =>
-                updateView({ pageSize: Number(pageSize) })
-              }
-            />
-          </div>
-          <div className="flex gap-2">
+            )
+          }
+        >
+          <NumberItemsSelector
+            value={params.pageSize}
+            min={20}
+            max={100}
+            onValueChange={(pageSize) =>
+              updateView({ pageSize: Number(pageSize) })
+            }
+          />
+          <div className="flex items-center gap-2">
             <Button
               label={pagination.previous.value}
               variant="hoverable"
               color="text"
-              size="icon-lg"
+              size="custom"
+              className="flex size-8 items-center justify-center [&_svg]:size-4"
               Icon={ChevronLeft}
               disabled={params.cursors.length === 0}
               onClick={() =>
@@ -571,7 +574,8 @@ const RecordsView: FC<
               label={pagination.next.value}
               variant="hoverable"
               color="text"
-              size="icon-lg"
+              size="custom"
+              className="flex size-8 items-center justify-center [&_svg]:size-4"
               Icon={ChevronRight}
               disabled={!nextCursor}
               onClick={() =>
@@ -580,7 +584,7 @@ const RecordsView: FC<
               }
             />
           </div>
-        </div>
+        </ListPaginationLayout>
       )}
     </div>
   );

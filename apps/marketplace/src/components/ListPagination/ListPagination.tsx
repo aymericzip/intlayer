@@ -60,7 +60,6 @@ export const ListPagination: FC<ListPaginationProps> = ({
           currentPage={page}
           totalPages={totalPages}
           onPageChange={onPageChange}
-          size="sm"
         />
       </div>
     </div>

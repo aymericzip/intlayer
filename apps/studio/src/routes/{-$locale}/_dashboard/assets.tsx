@@ -258,7 +258,7 @@ function AssetsPage() {
                 onPageSizeChange={(pageSize) =>
                   setParams({ pageSize, page: 1 })
                 }
-                className="mt-6 px-10"
+                className="mt-6"
               />
             </>
           )}

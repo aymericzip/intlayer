@@ -6,17 +6,14 @@ import { ENGLISH } from '@intlayer/types/locales';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { cn } from '@utils/cn';
 import Fuse, { type IFuseOptions } from 'fuse.js';
-import { Check, Globe, GripVertical, MoveVertical } from 'lucide-react';
+import { Check, ChevronsUpDown, Globe, GripVertical } from 'lucide-react';
 import { type FC, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Button, type ButtonColor, type ButtonVariant } from '../Button';
 import { Container, type ContainerProps } from '../Container';
 import { DropDown, type PanelProps } from '../DropDown';
 import { Input } from '../Input';
-import {
-  type LocaleSwitcherSize,
-  sizeClassNames,
-} from '../LocaleSwitcherDropDown/LocaleSwitcher';
+import type { LocaleSwitcherSize } from '../LocaleSwitcherDropDown/LocaleSwitcher';
 import { SwitchSelector } from '../SwitchSelector';
 import { useLocaleSwitcherContent } from './LocaleSwitcherContentContext';
 import {
@@ -30,18 +27,31 @@ export type LocaleSwitcherContentProps = {
   /** Border of the locale list container. */
   border?: ContainerProps['border'];
   borderColor?: ContainerProps['borderColor'];
-  /** Trigger style. When set, the trigger draws its own border. */
+  /** Trigger style. Defaults to a quiet bordered button. */
   variant?: ButtonVariant;
   color?: ButtonColor;
   /** Corner rounding of the locale list container. */
   roundedSize?: ContainerProps['roundedSize'];
-  /** `sm` renders a compact pill, matching the `xs` `SwitchSelector`. */
+  /** `sm` renders a compact trigger, matching the `xs` `SwitchSelector`. */
   size?: LocaleSwitcherSize;
-  /** Classes of the bordered trigger wrapper, e.g. to match sibling buttons. */
+  /** Classes of the trigger, e.g. to match sibling buttons. */
   className?: string;
 };
 
 const DROPDOWN_IDENTIFIER = 'locale-switcher-content';
+
+const MAX_LISTED_LOCALES = 2;
+
+/** Short text of the trigger: `EN`, `EN, FR` or `EN, FR +3`. */
+export const getSelectedLocalesSummary = (locales: LocalesValues[]): string => {
+  const listedLocales = locales
+    .slice(0, MAX_LISTED_LOCALES)
+    .map((selectedLocale) => selectedLocale.toUpperCase())
+    .join(', ');
+  const hiddenCount = locales.length - MAX_LISTED_LOCALES;
+
+  return hiddenCount > 0 ? `${listedLocales} +${hiddenCount}` : listedLocales;
+};
 
 type MultilingualAvailableLocales = {
   locale: LocalesValues;
@@ -58,8 +68,8 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
   border,
   borderColor,
   roundedSize,
-  variant,
-  color,
+  variant = 'hoverable',
+  color = 'text',
 }) => {
   const {
     switchTo,
@@ -168,35 +178,29 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
   };
 
   return (
-    <nav
-      // A trigger variant draws its own border
-      className={cn(variant ? undefined : sizeClassNames[size].nav, className)}
-      aria-label={localeSwitcherLabel.value}
-    >
+    <nav aria-label={localeSwitcherLabel.value}>
       <DropDown identifier={DROPDOWN_IDENTIFIER}>
         <DropDown.Trigger
           identifier={DROPDOWN_IDENTIFIER}
           label={localeSwitcherLabel.value}
-          // Unset, the trigger keeps its transparent `none` variant
-          roundedSize="3xl"
-          variant="outline"
-          color="text"
-          size="md"
+          variant={variant}
+          color={color}
+          size={size}
           className={cn(
-            !variant && !color && 'text-text',
-            !variant && sizeClassNames[size].trigger
+            variant === 'hoverable' &&
+              'rounded-xl border border-solid border-neutral/30 bg-card/50 [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl',
+            size === 'sm' ? 'px-2.5' : 'h-9 px-3',
+            className
           )}
         >
-          <div className="flex items-center justify-between gap-1.5">
+          <div className="flex items-center gap-2">
             <Globe
               className={cn('shrink-0', size === 'sm' ? 'size-3.5' : 'size-4')}
             />
-            <MoveVertical
-              className={cn(
-                'shrink-0 self-center',
-                size === 'sm' ? 'size-3' : 'size-3.5'
-              )}
-            />
+            <bdi dir="ltr" className="whitespace-nowrap">
+              {getSelectedLocalesSummary(selectedLocales)}
+            </bdi>
+            <ChevronsUpDown className="size-3.5 shrink-0 opacity-50" />
           </div>
         </DropDown.Trigger>
 
@@ -212,8 +216,8 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
             separator="y"
             transparency="xs"
             border={border ?? true}
-            roundedSize={roundedSize ?? '3xl'}
-            borderColor={borderColor ?? 'text'}
+            roundedSize={roundedSize ?? '2xl'}
+            borderColor={borderColor ?? 'neutral'}
           >
             {isMultilingual && (
               <div className="m-auto p-2">
@@ -253,7 +257,7 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
             {/* Kept in "see all" mode too, where it only reorders */}
             <ol
               aria-label={languageListLabel.value}
-              className="divide-y divide-dashed divide-text/20 overflow-y-auto p-1"
+              className="overflow-y-auto p-1"
             >
               {results.map(
                 ({ locale: localeItem, currentLocaleName, ownLocaleName }) => (

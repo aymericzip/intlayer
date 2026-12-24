@@ -64,7 +64,6 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
             placeholder={content.searchPlaceholder.value}
             name="search"
             value={params.search}
-            className="h-9! rounded-lg! border-text/10! bg-text/5! py-0! ps-8! text-sm! text-text/60! focus-within:border-text/10! focus-within:ring-0! hover:border-text/10! hover:bg-text/10! hover:ring-0! focus-visible:border-text/10! focus-visible:ring-0!"
             onChange={(event) =>
               setParams({ search: event.target.value, page: 1 })
             }

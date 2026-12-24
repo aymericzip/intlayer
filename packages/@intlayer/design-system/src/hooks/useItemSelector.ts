@@ -196,6 +196,10 @@ export const useItemSelector = (
     const mutationObserver = new MutationObserver(scheduleMeasurement);
     const resizeObserver = new ResizeObserver(measureAfterLayout);
 
+    // An option added at the end moves the others in RTL without resizing them
+    const optionsContainer = options[0]?.parentElement;
+    if (optionsContainer) resizeObserver.observe(optionsContainer);
+
     const handleMouseEnter = (event: Event) => {
       if (hideTimeoutRef.current) {
         clearTimeout(hideTimeoutRef.current);

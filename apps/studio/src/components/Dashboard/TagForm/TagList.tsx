@@ -226,7 +226,7 @@ export const TagList: FC = () => {
         </div>
       </div>
 
-      <div className="flex size-full flex-1 overflow-auto">
+      <div className="flex min-h-0 w-full flex-1">
         <DictionaryTable
           table={table}
           isPending={isPending}
