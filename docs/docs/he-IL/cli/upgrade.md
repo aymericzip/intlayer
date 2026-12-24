@@ -23,7 +23,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "הסרת חבילות Intlayer שהוצאו משימוש. המרת קבצי הצהרת התוכן לתחביר `$`. העברת קבצי תצורה ל-v10"
+    changes: "הסרת חבילות Intlayer שהוצאו משימוש. המרת קבצי הצהרת התוכן לתחביר `$`. העברת קבצי תצורה ל-v10. רענון ה-skills המותקנים של Intlayer"
   - version: 9.8.1
     date: 2026-11-13
     changes: "התקנה ורישום של תוספי lint / Prettier, רענון רשומות שרת ה-MCP"
@@ -58,7 +58,7 @@ bun x intlayer upgrade
 ## ארגומנטים:
 
 - `--project-root [projectRoot]` - אופציונלי. ספריית השורש של הפרויקט. כברירת מחדל, הפקודה מתחילה מה-`package.json` הקרוב ביותר מעל ספריית העבודה הנוכחית.
-- `--dry-run` - אופציונלי. מציג את החבילות עם גרסת היעד שלהן, את מפתחות התצורה ואת קבצי התוכן להעברה, בלי לשנות אף קובץ.
+- `--dry-run` - אופציונלי. מציג את החבילות עם גרסת היעד שלהן, את מפתחות התצורה ואת קבצי התוכן להעברה, ואת ה-skills הלא מעודכנים של Intlayer, בלי לשנות אף קובץ.
 - `--tag <tag>` - אופציונלי. תגית ה-dist-tag של npm לשדרוג אליה (למשל `canary`). ברירת המחדל היא `latest`.
 - `--no-eslint` - אופציונלי. לא מתקין ולא רושם את כללי ה-lint של Intlayer.
 - `--no-prettier` - אופציונלי. לא מתקין ולא רושם את תוסף ה-Prettier של Intlayer.
@@ -85,6 +85,7 @@ bun x intlayer upgrade
 6. **הצהרות תוכן** - ממירה את צומתי התוכן של כל קובץ `.content.json`, `.jsonc`, `.json5`, `.yaml` ו-`.yml` שכללי התוכן שלכם קוראים, מצורת ה-`nodeType` של v9 ל[תחביר `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md#צמתי-התוכן-משתמשים-בתחביר-הדולר): `{ "nodeType": "translation", "translation": { … } }` הופך ל-`{ "$t": { … } }`. ההערות וסדר המפתחות נשמרים. אובייקטים שנכתבו ידנית עם `nodeType` בקובץ `.content.ts` או `.content.js` מוצגים ברשימה עם הקובץ והשורה שלהם, ולא נכתבים מחדש: החליפו אותם בפונקציה המתאימה (`t()`, `enu()`…). קבצים שכבר כתובים בתחביר `$` נשארים ללא שינוי.
 7. **תוספי lint ו-Prettier** - כשהפרויקט משתמש ב-ESLint / oxlint ל-lint או ב-Prettier לעיצוב, מתקינה את `eslint-plugin-intlayer` / `prettier-plugin-intlayer` אם חסרים ורושמת אותם: `...intlayer.configs.recommended` ב-flat config של ESLint, הכללים ב-`.oxlintrc.json` והתוסף בתצורת Prettier (JSON, YAML, JavaScript או TypeScript). עבור תצורה שאת מבנה שלה אי אפשר לערוך בבטחה, מוצג snippet להדבקה.
 8. **שרת MCP** - מפנה את רשומות Intlayer MCP מסוג stdio בפרויקט (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) אל `@intlayer/mcp@<tag>`, כדי ש-`npx` יפעיל את השרת המשודרג ולא עותק שמור במטמון.
+9. **Skills** - מחפש את ה-skills של Intlayer (`intlayer-usage`, `intlayer-react`…) שהותקנו על ידי [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md) בתיקייה של כל כלי AI (`.claude/skills`, `.cursor/skills`, `.agents/skills`…), כולל סביבות עבודה. קבצים ששונים מהגרסה הנוכחית, כולל הפניות התיעוד, נכתבים מחדש, ולכן שינויים שביצעת בהם מוחלפים. לא נוסף אף skill חדש, וה-skills האחרים שלך נשארים ללא שינוי.
 
 ## דוגמאות:
 
@@ -143,4 +144,5 @@ Running bun install...
 - הרץ את הפקודה משורש המאגר שלך כדי לשדרג כל סביבת עבודה. הרץ אותה מתוך סביבת עבודה כדי לשדרג את אותה סביבה בלבד.
 - אם הקוד שלך מייבא ישירות חבילה שהוצאה משימוש, עדכן את ה-import הזה: החבילה מוסרת בלי לבדוק את קבצי המקור שלך.
 - חבילות שלא ניתן לאחזר את גרסתן (מצב לא מקוון, חבילה פרטית או שטרם פורסמה) יירשמו ויישארו ללא שינוי.
+- ה-skills מגיעים מגרסת ה-CLI שאתה מריץ. השתמש ב-`npx intlayer@latest upgrade` כדי לקבל את העדכניים ביותר.
 - אם ההתקנה נכשלת, טווחי הגרסאות המשודרגים נשמרים ב-`package.json`. הרץ את פקודת ההתקנה של מנהל החבילות שלך באופן ידני.

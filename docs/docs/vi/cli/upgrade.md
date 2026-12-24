@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Gỡ bỏ các package Intlayer đã ngừng hỗ trợ. Chuyển các file khai báo nội dung sang cú pháp `$`. Migrate các file cấu hình sang v10"
+    changes: "Gỡ bỏ các package Intlayer đã ngừng hỗ trợ. Chuyển các file khai báo nội dung sang cú pháp `$`. Migrate các file cấu hình sang v10. Làm mới các skill Intlayer đã cài"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Cài và đăng ký plugin lint / Prettier, cập nhật các mục máy chủ MCP"
@@ -54,7 +54,7 @@ Lệnh `upgrade` liệt kê các package Intlayer được khai báo trong mọi
 ## Đối số:
 
 - `--project-root [projectRoot]` - Tùy chọn. Thư mục gốc của dự án. Theo mặc định, lệnh bắt đầu từ `package.json` gần nhất phía trên thư mục làm việc hiện tại.
-- `--dry-run` - Tùy chọn. Liệt kê các package cùng phiên bản đích, các key cấu hình và các file nội dung cần migrate, mà không sửa file nào.
+- `--dry-run` - Tùy chọn. Liệt kê các package cùng phiên bản đích, các key cấu hình và các file nội dung cần migrate, cùng các skill Intlayer đã cũ, mà không sửa file nào.
 - `--tag <tag>` - Tùy chọn. npm dist-tag cần nâng cấp lên (ví dụ `canary`). Mặc định là `latest`.
 - `--no-eslint` - Tùy chọn. Không cài hoặc đăng ký các quy tắc lint của Intlayer.
 - `--no-prettier` - Tùy chọn. Không cài hoặc đăng ký plugin Prettier của Intlayer.
@@ -81,6 +81,7 @@ Các dải phiên bản không trỏ đến registry, chẳng hạn như `worksp
 6. **Khai báo nội dung** - Chuyển các nút nội dung của mọi file `.content.json`, `.jsonc`, `.json5`, `.yaml` và `.yml` mà các content rule của bạn đọc, từ dạng `nodeType` của v9 sang [cú pháp `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v10.md#content-node-dung-cu-phap-dollar): `{ "nodeType": "translation", "translation": { … } }` trở thành `{ "$t": { … } }`. Comment và thứ tự các key được giữ nguyên. Các object viết tay với `nodeType` trong file `.content.ts` hoặc `.content.js` được liệt kê kèm file và dòng, không bị viết lại: hãy thay chúng bằng hàm tương ứng (`t()`, `enu()`…). Các file đã ở cú pháp `$` được giữ nguyên.
 7. **Plugin lint và Prettier** - Khi dự án dùng ESLint / oxlint để lint hoặc Prettier để format, cài `eslint-plugin-intlayer` / `prettier-plugin-intlayer` nếu chưa có và đăng ký chúng: `...intlayer.configs.recommended` trong flat config của ESLint, các rule trong `.oxlintrc.json`, và plugin trong cấu hình Prettier (JSON, YAML, JavaScript hoặc TypeScript). Với cấu hình có dạng không thể chỉnh sửa an toàn, lệnh hiển thị một snippet để dán.
 8. **MCP server** - Trỏ các mục Intlayer MCP dạng stdio của dự án (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) đến `@intlayer/mcp@<tag>`, để `npx` khởi động server đã nâng cấp thay vì bản sao trong cache.
+9. **Skill** - Tìm các skill Intlayer (`intlayer-usage`, `intlayer-react`…) được cài bằng [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) trong thư mục của từng công cụ AI (`.claude/skills`, `.cursor/skills`, `.agents/skills`…), bao gồm cả các workspace. Các file khác với phiên bản hiện tại, kể cả tài liệu tham chiếu, sẽ được ghi lại, nên những thay đổi bạn đã thực hiện trong đó sẽ bị thay thế. Không có skill mới nào được thêm, và các skill khác của bạn được giữ nguyên.
 
 ## Ví dụ:
 
@@ -139,4 +140,5 @@ Running bun install...
 - Chạy lệnh từ thư mục gốc của kho lưu trữ để nâng cấp mọi workspace. Chạy lệnh từ một workspace cụ thể để chỉ nâng cấp riêng workspace đó.
 - Nếu code của bạn import trực tiếp một package đã ngừng hỗ trợ, hãy cập nhật import đó: package bị xóa mà không kiểm tra các file mã nguồn của bạn.
 - Các gói không thể lấy được phiên bản (ngoại tuyến, gói riêng tư hoặc chưa xuất bản) sẽ được liệt kê và giữ nguyên.
+- Các skill đến từ phiên bản CLI mà bạn chạy. Dùng `npx intlayer@latest upgrade` để có các skill mới nhất.
 - Nếu quá trình cài đặt thất bại, các dải phiên bản đã nâng cấp vẫn được giữ lại trong `package.json`. Hãy chạy lệnh cài đặt của trình quản lý gói theo cách thủ công.

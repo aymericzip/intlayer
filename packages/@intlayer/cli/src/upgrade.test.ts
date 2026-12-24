@@ -6,6 +6,11 @@ const engine = vi.hoisted(() => ({
   migrateContentDeclarations: vi.fn(),
   initIntlayer: vi.fn(),
   upgradeMCPConfigs: vi.fn(async () => []),
+  upgradeSkills: vi.fn(async () => ({
+    installedSkillDirectories: [],
+    outdatedSkillDirectories: [],
+    failedReferenceUrls: [],
+  })),
 }));
 
 vi.mock('@intlayer/engine/cli', async (importOriginal) => ({
@@ -57,7 +62,19 @@ describe('upgrade', () => {
     );
     expect(engine.initIntlayer).not.toHaveBeenCalled();
     expect(engine.upgradeMCPConfigs).not.toHaveBeenCalled();
+    expect(engine.upgradeSkills).toHaveBeenCalledWith(projectRoot, {
+      dryRun: true,
+    });
   });
+
+  it('upgrades the installed skills', async () => {
+    await upgrade(projectRoot);
+
+    expect(engine.upgradeSkills).toHaveBeenCalledWith(projectRoot, {
+      dryRun: false,
+    });
+  });
+
   describe('v10 migration guide', () => {
     /** Every line the upgrade logged, colors left in. */
     const runAndCollectLogs = async (dryRun?: boolean): Promise<string> => {

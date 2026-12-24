@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "非推奨の Intlayer パッケージを削除。コンテンツ宣言ファイルを `$` 構文に変換。設定ファイルを v10 に移行"
+    changes: "非推奨の Intlayer パッケージを削除。コンテンツ宣言ファイルを `$` 構文に変換。設定ファイルを v10 に移行。インストール済みの Intlayer スキルを更新"
   - version: 9.8.1
     date: 2026-11-13
     changes: "lint / Prettier プラグインのインストールと登録、MCP サーバーのエントリを更新"
@@ -54,7 +54,7 @@ bun x intlayer upgrade
 ## 引数:
 
 - `--project-root [projectRoot]` - 省略可能。プロジェクトのルートディレクトリ。デフォルトでは、現在の作業ディレクトリの上にある最も近い `package.json` から開始します。
-- `--dry-run` - 任意。ファイルを変更せずに、パッケージと対象バージョン、移行する設定キーとコンテンツファイルを一覧表示します。
+- `--dry-run` - 任意。ファイルを変更せずに、パッケージと対象バージョン、移行する設定キーとコンテンツファイル、古くなった Intlayer スキルを一覧表示します。
 - `--tag <tag>` - 省略可能。アップグレード先のnpm dist-tag（例: `canary`）。デフォルトは `latest` です。
 - `--no-eslint` - 任意。Intlayer の lint ルールをインストール・登録しません。
 - `--no-prettier` - 任意。Intlayer の Prettier プラグインをインストール・登録しません。
@@ -81,6 +81,7 @@ bun x intlayer upgrade
 6. **コンテンツ宣言** - コンテンツルールが読み込むすべての `.content.json`、`.jsonc`、`.json5`、`.yaml`、`.yml` ファイルのコンテンツノードを、v9 の `nodeType` 形式から [`$` 構文](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md#コンテンツノードはドル構文を使う)に変換します：`{ "nodeType": "translation", "translation": { … } }` は `{ "$t": { … } }` になります。コメントとキーの順序は保持されます。`.content.ts` や `.content.js` ファイルに `nodeType` を使って手書きされたオブジェクトは、書き換えずにファイルと行とともに一覧表示されます：対応する関数（`t()`、`enu()`…）に置き換えてください。すでに `$` 構文のファイルは変更されません。
 7. **Lint と Prettier のプラグイン** - プロジェクトが ESLint / oxlint で lint、または Prettier でフォーマットしている場合、`eslint-plugin-intlayer` / `prettier-plugin-intlayer` がなければインストールして登録します：ESLint の flat config に `...intlayer.configs.recommended`、`.oxlintrc.json` にルール、Prettier の設定（JSON、YAML、JavaScript、TypeScript）にプラグイン。安全に編集できない形の設定には、貼り付ける snippet を表示します。
 8. **MCP サーバー** - プロジェクトの stdio の Intlayer MCP エントリ（`.mcp.json`、`.cursor/mcp.json`、`.vscode/mcp.json`…）を `@intlayer/mcp@<tag>` に向け、`npx` がキャッシュされたコピーではなく更新後のサーバーを起動するようにします。
+9. **スキル** - [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) でインストールされた Intlayer スキル（`intlayer-usage`、`intlayer-react`…）を、ワークスペースも含めて各 AI ツールのフォルダー（`.claude/skills`、`.cursor/skills`、`.agents/skills`…）から探します。ドキュメントの参照ファイルを含め、現在のバージョンと異なるファイルは書き直されるため、加えた変更は置き換えられます。新しいスキルは追加されず、その他のスキルは変更されません。
 
 ## 例:
 
@@ -139,4 +140,5 @@ Running bun install...
 - すべてのワークスペースをアップグレードするにはリポジトリのルートからコマンドを実行します。特定のワークスペースのみをアップグレードするにはそのワークスペースから実行します。
 - 自分のコードで非推奨のパッケージを直接 import している場合は、その import を更新してください：パッケージはソースファイルを確認せずに削除されます。
 - バージョンを取得できないパッケージ（オフライン、プライベート、または未公開パッケージ）はリストに表示され、変更されずに残ります。
+- スキルは実行する CLI のバージョンに含まれるものです。最新のスキルを取得するには `npx intlayer@latest upgrade` を使用してください。
 - インストールが失敗した場合でも、更新された範囲は `package.json` に保持されます。パッケージマネージャーのインストールコマンドを手動で実行してください。

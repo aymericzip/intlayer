@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Kullanımdan kaldırılan Intlayer paketlerini kaldırma. İçerik bildirim dosyalarını `$` sözdizimine dönüştürme. Yapılandırma dosyalarını v10'a taşıma"
+    changes: "Kullanımdan kaldırılan Intlayer paketlerini kaldırma. İçerik bildirim dosyalarını `$` sözdizimine dönüştürme. Yapılandırma dosyalarını v10'a taşıma. Yüklü Intlayer skill'lerini yenileme"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Lint / Prettier eklentilerini kurar ve kaydeder, MCP sunucu girdilerini günceller"
@@ -54,7 +54,7 @@ bun x intlayer upgrade
 ## Argümanlar:
 
 - `--project-root [projectRoot]` - İsteğe bağlı. Proje kök dizini. Varsayılan olarak komut, mevcut çalışma dizininin üzerindeki en yakın `package.json` dosyasından başlar.
-- `--dry-run` - İsteğe bağlı. Hiçbir dosyayı değiştirmeden paketleri hedef sürümleriyle birlikte, taşınacak yapılandırma anahtarlarını ve içerik dosyalarını listeler.
+- `--dry-run` - İsteğe bağlı. Hiçbir dosyayı değiştirmeden paketleri hedef sürümleriyle birlikte, taşınacak yapılandırma anahtarlarını ve içerik dosyalarını, ayrıca güncel olmayan Intlayer skill'lerini listeler.
 - `--tag <tag>` - İsteğe bağlı. Yükseltilecek npm dist-tag (örneğin `canary`). Varsayılan olarak `latest` değeridir.
 - `--no-eslint` - İsteğe bağlı. Intlayer lint kurallarını kurmaz ve kaydetmez.
 - `--no-prettier` - İsteğe bağlı. Intlayer Prettier eklentisini kurmaz ve kaydetmez.
@@ -81,6 +81,7 @@ Kilit dosyası yoksa, npm'e geri dönmeden önce `package.json` dosyasının `pa
 6. **İçerik bildirimleri** - İçerik kurallarınızın okuduğu her `.content.json`, `.jsonc`, `.json5`, `.yaml` ve `.yml` dosyasının içerik düğümlerini v9 `nodeType` biçiminden [`$` sözdizimine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v10.md#dolar-sozdizimli-icerik-dugumleri) dönüştürür: `{ "nodeType": "translation", "translation": { … } }`, `{ "$t": { … } }` olur. Yorumlar ve anahtar sırası korunur. Bir `.content.ts` veya `.content.js` dosyasında elle `nodeType` ile yazılmış nesneler yeniden yazılmaz, dosyası ve satırıyla birlikte listelenir: bunları karşılık gelen fonksiyonla (`t()`, `enu()`…) değiştirin. Zaten `$` sözdizimini kullanan dosyalar değiştirilmez.
 7. **Lint ve Prettier eklentileri** - Proje lint için ESLint / oxlint veya biçimlendirme için Prettier kullanıyorsa, eksikse `eslint-plugin-intlayer` / `prettier-plugin-intlayer`'ı kurar ve kaydeder: ESLint flat config'e `...intlayer.configs.recommended`, `.oxlintrc.json`'a kurallar ve Prettier yapılandırmasına (JSON, YAML, JavaScript veya TypeScript) eklenti. Biçimi güvenle düzenlenemeyen bir yapılandırma için yapıştırılacak bir snippet gösterir.
 8. **MCP sunucusu** - Projedeki stdio Intlayer MCP girdilerini (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) `@intlayer/mcp@<tag>`'e yönlendirir, böylece `npx` önbellekteki kopya yerine yükseltilmiş sunucuyu başlatır.
+9. **Skill'ler** - [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) ile yüklenen Intlayer skill'lerini (`intlayer-usage`, `intlayer-react`…), çalışma alanları dahil, her AI aracının klasöründe (`.claude/skills`, `.cursor/skills`, `.agents/skills`…) arar. Dokümantasyon referansları dahil, güncel sürümden farklı olan dosyalar yeniden yazılır; bu nedenle bu dosyalarda yaptığınız değişikliklerin yerini yeni içerik alır. Yeni skill eklenmez ve diğer skill'leriniz değiştirilmez.
 
 ## Örnekler:
 
@@ -139,4 +140,5 @@ Running bun install...
 - Her çalışma alanını yükseltmek için komutu deponuzun kökünden çalıştırın. Yalnızca ilgili çalışma alanını yükseltmek için o çalışma alanından çalıştırın.
 - Kendi kodunuz kullanımdan kaldırılan bir paketi doğrudan import ediyorsa bu import'u güncelleyin: paket, kaynak dosyalarınız kontrol edilmeden kaldırılır.
 - Sürümü alınamayan paketler (çevrimdışı, özel veya yayınlanmamış paket) listelenir ve değiştirilmeden bırakılır.
+- Skill'ler, çalıştırdığınız CLI sürümünden gelir. En yenilerini almak için `npx intlayer@latest upgrade` kullanın.
 - Yükleme başarısız olursa, yükseltilen aralıklar `package.json` dosyasında tutulur. Paket yöneticinizin yükleme komutunu manuel olarak çalıştırın.

@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Remove the deprecated Intlayer packages. Convert the content declaration files to the `$` syntax. Migrate the configuration files to v10"
+    changes: "Remove the deprecated Intlayer packages. Convert the content declaration files to the `$` syntax. Migrate the configuration files to v10. Refresh the installed Intlayer skills"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Install and register the lint / Prettier plugins, refresh the MCP server entries"
@@ -54,7 +54,7 @@ The `upgrade` command lists the Intlayer packages declared in every `package.jso
 ## Arguments:
 
 - `--project-root [projectRoot]` - Optional. The project root directory. By default, the command starts from the nearest `package.json` above the current working directory.
-- `--dry-run` - Optional. Lists the packages with their target version, the configuration keys and the content files to migrate, without modifying any file.
+- `--dry-run` - Optional. Lists the packages with their target version, the configuration keys and the content files to migrate, and the outdated Intlayer skills, without modifying any file.
 - `--tag <tag>` - Optional. The npm dist-tag to upgrade to (for example `canary`). Defaults to `latest`.
 - `--no-eslint` - Optional. Do not install or register the Intlayer lint rules.
 - `--no-prettier` - Optional. Do not install or register the Intlayer Prettier plugin.
@@ -81,6 +81,7 @@ Ranges that do not point to the registry, such as `workspace:*`, `file:`, `link:
 6. **Content declarations** - Converts the content nodes of every `.content.json`, `.jsonc`, `.json5`, `.yaml` and `.yml` file that your content rules read, from the v9 `nodeType` form to the [`$` syntax](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v10.md#content-nodes-use-the-dollar-syntax): `{ "nodeType": "translation", "translation": { … } }` becomes `{ "$t": { … } }`. Comments and key order are kept. Objects written by hand with `nodeType` in a `.content.ts` or `.content.js` file are listed with their file and line, not rewritten: replace them with the matching function (`t()`, `enu()`…). Files already in the `$` syntax are left unchanged.
 7. **Lint and Prettier plugins** - When the project lints with ESLint / oxlint or formats with Prettier, installs `eslint-plugin-intlayer` / `prettier-plugin-intlayer` if missing and registers them: `...intlayer.configs.recommended` in the ESLint flat config, the rules in `.oxlintrc.json`, and the plugin in the Prettier config (JSON, YAML, JavaScript or TypeScript). A config whose shape cannot be edited safely gets the snippet to paste instead.
 8. **MCP server** - Points the stdio Intlayer MCP entries of the project (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) at `@intlayer/mcp@<tag>`, so `npx` starts the upgraded server instead of a cached copy.
+9. **Skills** - Looks for the Intlayer skills (`intlayer-usage`, `intlayer-react`…) installed by [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md) in the folder of each AI tool (`.claude/skills`, `.cursor/skills`, `.agents/skills`…), workspaces included. The files that differ from the current version, documentation references included, are rewritten, so changes you made to them are replaced. No new skill is added, and your other skills are left unchanged.
 
 ## Examples:
 
@@ -139,4 +140,5 @@ Running bun install...
 - Run the command from the root of your repository to upgrade every workspace. Run it from a workspace to upgrade that workspace only.
 - If your own code imports a deprecated package directly, update that import: the package is removed without checking your source files.
 - Packages whose version cannot be fetched (offline, private or unpublished package) are listed and left unchanged.
+- The skills come from the version of the CLI you run. Use `npx intlayer@latest upgrade` to get the latest ones.
 - If the install fails, the upgraded ranges are kept in `package.json`. Run your package manager's install command manually.

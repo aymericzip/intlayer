@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Usunięcie przestarzałych pakietów Intlayer. Konwersja plików deklaracji treści do składni `$`. Migracja plików konfiguracyjnych do v10"
+    changes: "Usunięcie przestarzałych pakietów Intlayer. Konwersja plików deklaracji treści do składni `$`. Migracja plików konfiguracyjnych do v10. Odświeżenie zainstalowanych skilli Intlayer"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Instalacja i rejestracja wtyczek lint / Prettier, odświeżenie wpisów serwera MCP"
@@ -54,7 +54,7 @@ Polecenie `upgrade` wypisuje pakiety Intlayer zadeklarowane w każdym `package.j
 ## Argumenty:
 
 - `--project-root [projectRoot]` - Opcjonalne. Katalog główny projektu. Domyślnie polecenie rozpoczyna wyszukiwanie od najbliższego pliku `package.json` powyżej bieżącego katalogu roboczego.
-- `--dry-run` - Opcjonalne. Wypisuje pakiety z ich wersją docelową, klucze konfiguracji i pliki treści do migracji, bez modyfikowania żadnego pliku.
+- `--dry-run` - Opcjonalne. Wypisuje pakiety z ich wersją docelową, klucze konfiguracji i pliki treści do migracji oraz nieaktualne skille Intlayer, bez modyfikowania żadnego pliku.
 - `--tag <tag>` - Opcjonalne. npm dist-tag, do którego ma nastąpić aktualizacja (np. `canary`). Wartość domyślna to `latest`.
 - `--no-eslint` - Opcjonalne. Nie instaluje ani nie rejestruje reguł lint Intlayer.
 - `--no-prettier` - Opcjonalne. Nie instaluje ani nie rejestruje wtyczki Prettier Intlayer.
@@ -81,6 +81,7 @@ Zakresy, które nie wskazują na rejestr, takie jak `workspace:*`, `file:`, `lin
 6. **Deklaracje treści** - Konwertuje węzły treści każdego pliku `.content.json`, `.jsonc`, `.json5`, `.yaml` i `.yml` odczytywanego przez Twoje reguły treści z formy v9 z `nodeType` do [składni `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v10.md#wezły-tresci-uzywaja-składni-z-dolarem): `{ "nodeType": "translation", "translation": { … } }` staje się `{ "$t": { … } }`. Komentarze i kolejność kluczy są zachowywane. Obiekty z `nodeType` napisane ręcznie w pliku `.content.ts` lub `.content.js` są wypisywane z plikiem i linią, ale nie są przepisywane: zastąp je odpowiednią funkcją (`t()`, `enu()`…). Pliki, które już używają składni `$`, pozostają bez zmian.
 7. **Pluginy lint i Prettier** - Gdy projekt używa ESLint / oxlint do lintowania lub Prettier do formatowania, instaluje brakujące `eslint-plugin-intlayer` / `prettier-plugin-intlayer` i je rejestruje: `...intlayer.configs.recommended` w flat config ESLint, reguły w `.oxlintrc.json` i plugin w konfiguracji Prettier (JSON, YAML, JavaScript lub TypeScript). Dla konfiguracji, której kształtu nie da się bezpiecznie edytować, wyświetla snippet do wklejenia.
 8. **Serwer MCP** - Kieruje wpisy stdio Intlayer MCP w projekcie (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) na `@intlayer/mcp@<tag>`, aby `npx` uruchamiał zaktualizowany serwer zamiast kopii z cache.
+9. **Skille** - Wyszukuje skille Intlayer (`intlayer-usage`, `intlayer-react`…) zainstalowane przez [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md) w folderze każdego narzędzia AI (`.claude/skills`, `.cursor/skills`, `.agents/skills`…), łącznie z obszarami roboczymi. Pliki różniące się od bieżącej wersji, w tym referencje do dokumentacji, są nadpisywane, więc wprowadzone w nich zmiany zostają zastąpione. Żaden nowy skill nie jest dodawany, a pozostałe skille pozostają bez zmian.
 
 ## Przykłady:
 
@@ -139,4 +140,5 @@ Running bun install...
 - Uruchom polecenie z poziomu katalogu głównego repozytorium, aby zaktualizować każdy obszar roboczy. Uruchom je z poziomu danego obszaru roboczego, aby zaktualizować tylko ten obszar roboczy.
 - Jeśli Twój własny kod importuje przestarzały pakiet bezpośrednio, zaktualizuj ten import: pakiet jest usuwany bez sprawdzania Twoich plików źródłowych.
 - Pakiety, których wersji nie można pobrać (tryb offline, pakiet prywatny lub nieopublikowany), są wymieniane na liście i pozostawiane bez zmian.
+- Skille pochodzą z wersji CLI, którą uruchamiasz. Użyj `npx intlayer@latest upgrade`, aby uzyskać najnowsze.
 - Jeśli instalacja się nie powiedzie, zaktualizowane zakresy zostaną zachowane w `package.json`. Uruchom polecenie instalacji menedżera pakietów ręcznie.

@@ -20,7 +20,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "더 이상 사용되지 않는 Intlayer 패키지 제거. 콘텐츠 선언 파일을 `$` 구문으로 변환. 설정 파일을 v10으로 마이그레이션"
+    changes: "더 이상 사용되지 않는 Intlayer 패키지 제거. 콘텐츠 선언 파일을 `$` 구문으로 변환. 설정 파일을 v10으로 마이그레이션. 설치된 Intlayer 스킬 갱신"
   - version: 9.8.1
     date: 2026-11-13
     changes: "lint / Prettier 플러그인 설치 및 등록, MCP 서버 항목 갱신"
@@ -55,7 +55,7 @@ bun x intlayer upgrade
 ## 인수:
 
 - `--project-root [projectRoot]` - 선택 사항. 프로젝트 루트 디렉터리입니다. 기본적으로 현재 작업 디렉터리 상위의 가장 가까운 `package.json`부터 시작합니다.
-- `--dry-run` - 선택 사항. 파일을 수정하지 않고 패키지와 대상 버전, 마이그레이션할 설정 키와 콘텐츠 파일을 나열합니다.
+- `--dry-run` - 선택 사항. 파일을 수정하지 않고 패키지와 대상 버전, 마이그레이션할 설정 키와 콘텐츠 파일, 오래된 Intlayer 스킬을 나열합니다.
 - `--tag <tag>` - 선택 사항. 업그레이드할 npm dist-tag입니다(예: `canary`). 기본값은 `latest`입니다.
 - `--no-eslint` - 선택 사항. Intlayer lint 규칙을 설치하거나 등록하지 않습니다.
 - `--no-prettier` - 선택 사항. Intlayer Prettier 플러그인을 설치하거나 등록하지 않습니다.
@@ -82,6 +82,7 @@ bun x intlayer upgrade
 6. **콘텐츠 선언** - 콘텐츠 규칙이 읽는 모든 `.content.json`, `.jsonc`, `.json5`, `.yaml`, `.yml` 파일의 콘텐츠 노드를 v9의 `nodeType` 형식에서 [`$` 구문](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v10.md#콘텐츠-노드는-달러-문법-사용)으로 변환합니다: `{ "nodeType": "translation", "translation": { … } }`는 `{ "$t": { … } }`가 됩니다. 주석과 키 순서는 유지됩니다. `.content.ts` 또는 `.content.js` 파일에 `nodeType`으로 직접 작성한 객체는 다시 쓰지 않고 파일과 줄 번호와 함께 나열됩니다: 해당하는 함수(`t()`, `enu()`…)로 바꾸세요. 이미 `$` 구문을 사용하는 파일은 변경되지 않습니다.
 7. **Lint 및 Prettier 플러그인** - 프로젝트가 ESLint / oxlint로 lint하거나 Prettier로 포맷하는 경우, `eslint-plugin-intlayer` / `prettier-plugin-intlayer`가 없으면 설치하고 등록합니다: ESLint flat config에 `...intlayer.configs.recommended`, `.oxlintrc.json`에 규칙, Prettier 설정(JSON, YAML, JavaScript, TypeScript)에 플러그인. 안전하게 수정할 수 없는 형태의 설정에는 붙여 넣을 snippet을 대신 보여줍니다.
 8. **MCP 서버** - 프로젝트의 stdio Intlayer MCP 항목(`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…)이 `@intlayer/mcp@<tag>`를 가리키게 해서, `npx`가 캐시된 사본 대신 업그레이드된 서버를 시작하도록 합니다.
+9. **스킬** - [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)로 설치된 Intlayer 스킬(`intlayer-usage`, `intlayer-react`…)을 워크스페이스를 포함해 각 AI 도구의 폴더(`.claude/skills`, `.cursor/skills`, `.agents/skills`…)에서 찾습니다. 문서 참조를 포함해 현재 버전과 다른 파일은 다시 작성되므로, 해당 파일에 직접 적용한 변경 사항은 대체됩니다. 새로운 스킬은 추가되지 않으며, 다른 스킬은 변경되지 않습니다.
 
 ## 예제:
 
@@ -140,4 +141,5 @@ Running bun install...
 - 리포지토리 루트에서 명령어를 실행하면 모든 워크스페이스가 업그레이드됩니다. 특정 워크스페이스에서 실행하면 해당 워크스페이스만 업그레이드됩니다.
 - 직접 작성한 코드에서 더 이상 사용되지 않는 패키지를 import하고 있다면 해당 import를 수정하세요: 패키지는 소스 파일을 확인하지 않고 제거됩니다.
 - 버전을 가져올 수 없는 패키지(오프라인, 비공개 또는 미게시 패키지)는 목록에 표시되지만 변경되지 않습니다.
+- 스킬은 실행하는 CLI 버전에서 제공됩니다. 최신 스킬을 받으려면 `npx intlayer@latest upgrade`를 사용하세요.
 - 설치에 실패하더라도 업그레이드된 범위는 `package.json`에 유지됩니다. 패키지 관리자의 설치 명령어를 수동으로 실행하세요.

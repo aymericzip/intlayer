@@ -1,6 +1,6 @@
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import * as ANSIColors from '@intlayer/config/colors';
-import { colorize, colorizePath, logger, v } from '@intlayer/config/logger';
+import { colorize, colorizePath, logger, v, x } from '@intlayer/config/logger';
 import { pauseConfigurationValidation } from '@intlayer/config/node';
 import {
   initIntlayer,
@@ -12,6 +12,7 @@ import {
   type UpgradeIntlayerPackagesResult,
   upgradeIntlayerPackages,
   upgradeMCPConfigs,
+  upgradeSkills,
 } from '@intlayer/engine/cli';
 import { findProjectRoot, getInitOptionsForSteps, type InitStep } from './init';
 
@@ -54,6 +55,39 @@ const logMigrationGuide = (): void => {
   );
 };
 
+/** Refreshes the installed Intlayer skills, or lists the outdated ones. */
+const upgradeInstalledSkills = async (
+  root: string,
+  dryRun: boolean | undefined
+): Promise<void> => {
+  const {
+    installedSkillDirectories,
+    outdatedSkillDirectories,
+    failedReferenceUrls,
+  } = await upgradeSkills(root, { dryRun });
+
+  if (installedSkillDirectories.length === 0) return;
+
+  for (const skillDirectory of outdatedSkillDirectories) {
+    const skillPath = colorizePath(relative(root, skillDirectory));
+
+    logger(
+      dryRun
+        ? `Intlayer skill to upgrade: ${skillPath}`
+        : `${v} Upgraded the Intlayer skill ${skillPath}`
+    );
+  }
+
+  if (failedReferenceUrls.length > 0) {
+    logger(
+      `${x} Could not download ${failedReferenceUrls.length} documentation pages used by the Intlayer skills. Run the command again to refresh them.`,
+      { level: 'warn' }
+    );
+  } else if (outdatedSkillDirectories.length === 0) {
+    logger(`${v} Intlayer skills are up to date`);
+  }
+};
+
 /**
  * Upgrades every Intlayer package of the project (framework integrations,
  * `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`,
@@ -61,7 +95,7 @@ const logMigrationGuide = (): void => {
  * brings the tooling around them up to date: configuration files migrated to the current keys and
  * content files to the `$` content syntax (every workspace of a monorepo
  * included), lint / Prettier plugins installed and registered when the project lints or formats,
- * and MCP entries pointed at the same dist-tag.
+ * MCP entries pointed at the same dist-tag, and installed Intlayer skills refreshed.
  */
 export const upgrade = async (
   projectRoot?: string,
@@ -93,6 +127,7 @@ export const upgrade = async (
   );
 
   if (options?.dryRun) {
+    await upgradeInstalledSkills(root, true);
     if (shouldReadMigrationGuide) logMigrationGuide();
     return;
   }
@@ -120,6 +155,8 @@ export const upgrade = async (
       `${v} Pointed the Intlayer MCP server of ${colorizePath(configPath)} at ${colorizePath(`@intlayer/mcp@${distTag}`, ANSIColors.MAGENTA)}`
     );
   }
+
+  await upgradeInstalledSkills(root, false);
 
   if (shouldReadMigrationGuide) logMigrationGuide();
 };

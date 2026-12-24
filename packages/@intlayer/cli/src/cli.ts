@@ -707,12 +707,12 @@ export const createProgram = (): Command => {
   program
     .command('upgrade')
     .description(
-      'Upgrade every Intlayer package (plugins, editor, MCP included) to the latest version, migrate the configuration files, then install and register the lint / Prettier plugins and refresh the MCP server entries'
+      'Upgrade every Intlayer package (plugins, editor, MCP included) to the latest version, migrate the configuration files, then install and register the lint / Prettier plugins and refresh the MCP server entries and the installed skills'
     )
     .option('--project-root [projectRoot]', 'Project root directory')
     .option(
       '--dry-run',
-      'List the packages to upgrade and the configuration keys to migrate, without writing any file'
+      'List the packages and skills to upgrade and the configuration keys to migrate, without writing any file'
     )
     .option('--tag <tag>', 'npm dist-tag to upgrade to (e.g. canary)', 'latest')
     .option('--no-eslint', 'Do not install or register the Intlayer lint rules')

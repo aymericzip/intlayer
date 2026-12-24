@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Menghapus paket Intlayer yang deprecated. Mengonversi file deklarasi konten ke sintaks `$`. Migrasikan file konfigurasi ke v10"
+    changes: "Menghapus paket Intlayer yang deprecated. Mengonversi file deklarasi konten ke sintaks `$`. Migrasikan file konfigurasi ke v10. Memperbarui skill Intlayer yang terpasang"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Memasang dan mendaftarkan plugin lint / Prettier, memperbarui entri server MCP"
@@ -54,7 +54,7 @@ Perintah `upgrade` mendaftar paket Intlayer yang dideklarasikan di setiap `packa
 ## Argumen:
 
 - `--project-root [projectRoot]` - Opsional. Direktori root proyek. Secara default, perintah dimulai dari `package.json` terdekat di atas direktori kerja saat ini.
-- `--dry-run` - Opsional. Menampilkan daftar paket beserta versi targetnya, kunci konfigurasi, dan file konten yang akan dimigrasikan, tanpa mengubah file apa pun.
+- `--dry-run` - Opsional. Menampilkan daftar paket beserta versi targetnya, kunci konfigurasi dan file konten yang akan dimigrasikan, serta skill Intlayer yang sudah usang, tanpa mengubah file apa pun.
 - `--tag <tag>` - Opsional. Dist-tag npm untuk peningkatan (misalnya `canary`). Default adalah `latest`.
 - `--no-eslint` - Opsional. Tidak memasang atau mendaftarkan aturan lint Intlayer.
 - `--no-prettier` - Opsional. Tidak memasang atau mendaftarkan plugin Prettier Intlayer.
@@ -81,6 +81,7 @@ Rentang yang tidak mengarah ke registry, seperti `workspace:*`, `file:`, `link:`
 6. **Deklarasi konten** - Mengonversi node konten dari setiap file `.content.json`, `.jsonc`, `.json5`, `.yaml`, dan `.yml` yang dibaca oleh aturan konten Anda, dari bentuk `nodeType` v9 ke [sintaks `$`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md#content-node-memakai-sintaks-dolar): `{ "nodeType": "translation", "translation": { … } }` menjadi `{ "$t": { … } }`. Komentar dan urutan kunci dipertahankan. Objek yang ditulis manual dengan `nodeType` di file `.content.ts` atau `.content.js` dicantumkan beserta file dan barisnya, tanpa ditulis ulang: ganti dengan fungsi yang sesuai (`t()`, `enu()`…). File yang sudah menggunakan sintaks `$` dibiarkan tidak berubah.
 7. **Plugin lint dan Prettier** - Saat proyek menggunakan ESLint / oxlint untuk lint atau Prettier untuk format, menginstal `eslint-plugin-intlayer` / `prettier-plugin-intlayer` jika belum ada dan mendaftarkannya: `...intlayer.configs.recommended` di flat config ESLint, aturan di `.oxlintrc.json`, dan plugin di konfigurasi Prettier (JSON, YAML, JavaScript, atau TypeScript). Untuk konfigurasi yang bentuknya tidak dapat diedit dengan aman, snippet untuk ditempel ditampilkan sebagai gantinya.
 8. **Server MCP** - Mengarahkan entri Intlayer MCP stdio di proyek (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) ke `@intlayer/mcp@<tag>`, sehingga `npx` menjalankan server yang sudah di-upgrade, bukan salinan dari cache.
+9. **Skill** - Mencari skill Intlayer (`intlayer-usage`, `intlayer-react`…) yang dipasang oleh [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) di folder setiap tool AI (`.claude/skills`, `.cursor/skills`, `.agents/skills`…), termasuk workspace. File yang berbeda dari versi saat ini, termasuk referensi dokumentasi, ditulis ulang, sehingga perubahan yang Anda buat di dalamnya akan digantikan. Tidak ada skill baru yang ditambahkan, dan skill Anda yang lain tidak diubah.
 
 ## Contoh:
 
@@ -139,4 +140,5 @@ Running bun install...
 - Jalankan perintah dari root repositori Anda untuk meningkatkan setiap workspace. Jalankan dari workspace tertentu untuk hanya meningkatkan workspace tersebut.
 - Jika kode Anda sendiri meng-import paket yang deprecated secara langsung, perbarui import tersebut: paket dihapus tanpa memeriksa file sumber Anda.
 - Paket yang versinya tidak dapat diambil (offline, paket pribadi atau belum dipublikasikan) dicantumkan dan dibiarkan tidak berubah.
+- Skill berasal dari versi CLI yang Anda jalankan. Gunakan `npx intlayer@latest upgrade` untuk mendapatkan yang terbaru.
 - Jika instalasi gagal, rentang yang telah ditingkatkan tetap dipertahankan di `package.json`. Jalankan perintah instalasi manajer paket Anda secara manual.

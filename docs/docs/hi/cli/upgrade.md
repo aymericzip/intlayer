@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-23
-    changes: "Deprecated Intlayer पैकेज हटाएँ। Content declaration फ़ाइलों को `$` syntax में convert करें। Configuration फ़ाइलों को v10 पर migrate करें"
+    changes: "Deprecated Intlayer पैकेज हटाएँ। Content declaration फ़ाइलों को `$` syntax में convert करें। Configuration फ़ाइलों को v10 पर migrate करें. Installed Intlayer skills को refresh करें"
   - version: 9.8.1
     date: 2026-11-13
     changes: "lint / Prettier प्लगइन इंस्टॉल और रजिस्टर करता है, MCP सर्वर एंट्री अपडेट करता है"
@@ -54,7 +54,7 @@ bun x intlayer upgrade
 ## तर्क:
 
 - `--project-root [projectRoot]` - वैकल्पिक। प्रोजेक्ट रूट डायरेक्टरी। डिफ़ॉल्ट रूप से, कमांड वर्तमान कार्यशील डायरेक्टरी के ऊपर निकटतम `package.json` से शुरू होता है।
-- `--dry-run` - वैकल्पिक। किसी भी फ़ाइल को बदले बिना packages और उनका target version, और migrate होने वाली configuration keys और content फ़ाइलों की सूची दिखाता है।
+- `--dry-run` - वैकल्पिक। किसी भी फ़ाइल को बदले बिना packages और उनका target version, और migrate होने वाली configuration keys और content फ़ाइलों, और पुराने हो चुके Intlayer skills की सूची दिखाता है।
 - `--tag <tag>` - वैकल्पिक। अपग्रेड करने के लिए npm dist-tag (उदाहरण के लिए `canary`)। डिफ़ॉल्ट `latest` है।
 - `--no-eslint` - वैकल्पिक। Intlayer lint नियम न इंस्टॉल करता है, न रजिस्टर करता है।
 - `--no-prettier` - वैकल्पिक। Intlayer Prettier प्लगइन न इंस्टॉल करता है, न रजिस्टर करता है।
@@ -81,6 +81,7 @@ bun x intlayer upgrade
 6. **Content declarations** - आपके content rules द्वारा पढ़ी जाने वाली हर `.content.json`, `.jsonc`, `.json5`, `.yaml` और `.yml` फ़ाइल के content nodes को v9 के `nodeType` रूप से [`$` syntax](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v10.md#content-nodes-dollar-syntax-का-उपयोग-करते-हैं) में convert करता है: `{ "nodeType": "translation", "translation": { … } }` बन जाता है `{ "$t": { … } }`। Comments और keys का क्रम बना रहता है। `.content.ts` या `.content.js` फ़ाइल में `nodeType` के साथ हाथ से लिखे गए objects को उनकी फ़ाइल और line के साथ सूचीबद्ध किया जाता है, फिर से लिखा नहीं जाता: उन्हें matching function (`t()`, `enu()`…) से बदलें। जो फ़ाइलें पहले से `$` syntax में हैं, वे अपरिवर्तित रहती हैं।
 7. **Lint और Prettier plugins** - जब प्रोजेक्ट ESLint / oxlint से lint या Prettier से format करता है, तो `eslint-plugin-intlayer` / `prettier-plugin-intlayer` न होने पर उन्हें इंस्टॉल करके register करता है: ESLint flat config में `...intlayer.configs.recommended`, `.oxlintrc.json` में rules, और Prettier config (JSON, YAML, JavaScript या TypeScript) में plugin। जिस config का आकार सुरक्षित रूप से संपादित नहीं हो सकता, उसके लिए paste करने लायक snippet दिखाता है।
 8. **MCP server** - प्रोजेक्ट की stdio Intlayer MCP entries (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) को `@intlayer/mcp@<tag>` की ओर इंगित करता है, ताकि `npx` cached copy की जगह अपग्रेड किया गया server शुरू करे।
+9. **Skills** - [`intlayer init skills`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) से install किए गए Intlayer skills (`intlayer-usage`, `intlayer-react`…) को हर AI tool के folder (`.claude/skills`, `.cursor/skills`, `.agents/skills`…) में खोजता है, वर्कस्पेस सहित। जो फ़ाइलें वर्तमान version से अलग हैं, documentation references सहित, उन्हें फिर से लिखा जाता है, इसलिए उनमें किए गए आपके बदलाव replace हो जाते हैं। कोई नया skill नहीं जोड़ा जाता, और आपके बाकी skills अपरिवर्तित रहते हैं।
 
 ## उदाहरण:
 
@@ -139,4 +140,5 @@ Running bun install...
 - प्रत्येक वर्कस्पेस को अपग्रेड करने के लिए अपने रिपॉजिटरी के रूट से कमांड चलाएं। केवल उस वर्कस्पेस को अपग्रेड करने के लिए किसी विशिष्ट वर्कस्पेस से इसे चलाएं।
 - अगर आपका अपना कोड किसी deprecated पैकेज को सीधे import करता है, तो उस import को अपडेट करें: पैकेज आपकी source फ़ाइलों की जाँच किए बिना हटा दिया जाता है।
 - जिन पैकेजों का संस्करण प्राप्त नहीं किया जा सकता (ऑफ़लाइन, निजी या अप्रकाशित पैकेज) उन्हें सूचीबद्ध किया जाता है और अपरिवर्तित छोड़ दिया जाता है।
+- Skills उस CLI version से आते हैं जिसे आप चलाते हैं। नवीनतम skills पाने के लिए `npx intlayer@latest upgrade` का उपयोग करें।
 - यदि इंस्टॉलेशन विफल हो जाता है, तो अपग्रेड की गई रेंज `package.json` में रखी जाती हैं। अपने पैकेज मैनेजर के इंस्टॉल कमांड को मैन्युअल रूप से चलाएं।
