@@ -14,19 +14,16 @@ import {
   FormButton,
   FormEditableFieldInput,
   FormEditableFieldTextArea,
-  FormField,
   FormInput,
-  FormItem,
-  FormMessage,
   FormMultiSelect,
   useForm,
   useFormState,
   useWatch,
 } from '@components/Form';
-import { Checkbox, Input } from '@components/Input';
+import { Input } from '@components/Input';
 import { Loader } from '@components/Loader';
 import { PopoverStatic } from '@components/Popover';
-import { MultiSelect, Select } from '@components/Select';
+import { MultiSelect } from '@components/Select';
 import { useDictionariesRecord, useEditedContent } from '@editor/index';
 import { parseItemId } from '@intlayer/core/dictionaryManipulator';
 import type {
@@ -36,7 +33,21 @@ import type {
 } from '@intlayer/types/dictionary';
 import { cn } from '@utils/cn';
 import { AnimatePresence, m } from 'framer-motion';
-import { ChevronDown, WandSparkles } from 'lucide-react';
+import {
+  Book,
+  Boxes,
+  ChevronDown,
+  Cloud,
+  Database,
+  Laptop,
+  Layers,
+  Package,
+  RefreshCw,
+  Settings,
+  Shapes,
+  WandSparkles,
+  Zap,
+} from 'lucide-react';
 import { type FC, useEffect, useId, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { DictionaryMetadataForm } from '../DictionaryMetadata/DictionaryMetadataForm';
@@ -50,7 +61,7 @@ import {
 } from '../SiblingSwitcher/siblingSelection';
 import { LinkedDictionariesTable } from './LinkedDictionariesTable';
 import { type LinkedTag, LinkedTagsTable } from './LinkedTagsTable';
-import { EditableOptionField, OptionFieldLabel } from './OptionField';
+import { OptionField, type OptionFieldOption } from './OptionField';
 import { StructuredVariantFieldsEditor } from './StructuredVariantFieldsEditor';
 import { useDictionaryDetailsSchema } from './useDictionaryDetailsSchema';
 
@@ -99,6 +110,8 @@ const PROJECT_IMPORT_MODE = 'project';
 /** Locations the form toggles between. */
 const FORM_LOCATIONS = ['remote', 'local', 'hybrid', 'plugin'] as const;
 type FormLocation = (typeof FORM_LOCATIONS)[number];
+/** `plugin` is set by the plugins only. */
+type EditableLocation = Exclude<FormLocation, 'plugin'>;
 
 const isFormLocation = (location: string): location is FormLocation =>
   (FORM_LOCATIONS as readonly string[]).includes(location);
@@ -355,10 +368,12 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
   const isProjectsVisible = projects.length > 1;
 
   const advancedSectionId = useId();
-  /** Undefined until toggled: open when the dictionary has a specific type. */
-  const [isAdvancedToggled, setIsAdvancedToggled] = useState<boolean>();
-  const isAdvancedOpen =
-    isAdvancedToggled ?? deriveQualifierTypes(dictionary).length > 0;
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+  /**
+   * The type identifies a saved collection item or variant: shown with the
+   * key. Read from the saved dictionary, so the fields never move while edited.
+   */
+  const isQualified = deriveQualifierTypes(dictionary).length > 0;
 
   const isLocalChecked =
     watchedLocation === 'local' || watchedLocation === 'hybrid';
@@ -388,10 +403,8 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
     [itemSiblings, variantSiblings]
   );
 
-  const handleTypeChange = (nextType: string) => {
-    const nextTypes: QualifierType[] = [
-      ...DICTIONARY_TYPES[nextType as DictionaryType],
-    ];
+  const handleTypeChange = (nextType: DictionaryType) => {
+    const nextTypes: QualifierType[] = [...DICTIONARY_TYPES[nextType]];
     const added = nextTypes.filter((t) => !selectedTypes.includes(t));
     const removed = selectedTypes.filter((t) => !nextTypes.includes(t));
 
@@ -431,28 +444,61 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
     }
   };
 
-  const dictionaryType = toDictionaryType(selectedTypes);
-  const dictionaryTypeLabels: Record<DictionaryType, string> = {
-    standard: typeSwitch.standard.value,
-    collection: typeSwitch.collection.value,
-    variant: typeSwitch.variant.value,
-    'collection-variant': `${typeSwitch.collection.value} + ${typeSwitch.variant.value}`,
-  };
+  const typeOptions: OptionFieldOption<DictionaryType>[] = [
+    { value: 'standard', label: typeSwitch.standard.value, Icon: Book },
+    {
+      value: 'collection',
+      label: typeSwitch.collection.value,
+      Icon: Layers,
+      explanation: typeSwitch.collectionExplanation,
+    },
+    {
+      value: 'variant',
+      label: typeSwitch.variant.value,
+      Icon: Shapes,
+      explanation: typeSwitch.variantExplanation,
+    },
+    {
+      value: 'collection-variant',
+      label: `${typeSwitch.collection.value} + ${typeSwitch.variant.value}`,
+      Icon: Boxes,
+    },
+  ];
 
   const importMode = useWatch({ form, name: 'importMode' });
-  const importModeLabels: Record<
-    ImportMode | typeof PROJECT_IMPORT_MODE,
-    string
-  > = {
-    [PROJECT_IMPORT_MODE]: importModeSelect.definedByProject.value,
-    static: importModeSelect.static.value,
-    dynamic: importModeSelect.dynamic.value,
-    fetch: importModeSelect.fetch.value,
-  };
+  const importModeOptions: OptionFieldOption<
+    ImportMode | typeof PROJECT_IMPORT_MODE
+  >[] = [
+    {
+      value: PROJECT_IMPORT_MODE,
+      label: importModeSelect.definedByProject.value,
+      Icon: Settings,
+    },
+    {
+      value: 'static',
+      label: importModeSelect.static.value,
+      Icon: Package,
+      explanation: importModeSelect.staticExplanation,
+    },
+    {
+      value: 'dynamic',
+      label: importModeSelect.dynamic.value,
+      Icon: Zap,
+      explanation: importModeSelect.dynamicExplanation,
+    },
+    {
+      value: 'fetch',
+      label: importModeSelect.fetch.value,
+      Icon: RefreshCw,
+      explanation: importModeSelect.fetchExplanation,
+    },
+  ];
 
-  const handleImportModeChange = (nextMode: string) => {
+  const handleImportModeChange = (
+    nextMode: ImportMode | typeof PROJECT_IMPORT_MODE
+  ) => {
     const nextImportMode =
-      nextMode === PROJECT_IMPORT_MODE ? undefined : (nextMode as ImportMode);
+      nextMode === PROJECT_IMPORT_MODE ? undefined : nextMode;
 
     form.setValue('importMode', nextImportMode);
     setEditedDictionary({
@@ -462,9 +508,233 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
     });
   };
 
+  const isRemoteUnavailable =
+    !mode.includes('remote') &&
+    dictionary.location !== 'remote' &&
+    dictionary.location !== 'hybrid';
+  // Same icons as the list of dictionaries of the Studio
+  const locationOptions: OptionFieldOption<EditableLocation>[] = [
+    {
+      value: 'remote',
+      label: locationSelect.remote.value,
+      Icon: Cloud,
+      explanation: locationSelect.remoteExplanation,
+      isDisabled: isRemoteUnavailable,
+    },
+    {
+      value: 'local',
+      label: locationSelect.local.value,
+      Icon: Laptop,
+      explanation: locationSelect.localExplanation,
+      // Leaving the CMS means deleting the dictionary from it
+      isDisabled: Boolean(dictionary.id) && dictionary.location !== 'local',
+    },
+    {
+      value: 'hybrid',
+      label: locationSelect.hybrid.value,
+      Icon: Database,
+      explanation: locationSelect.bothExplanation,
+      isDisabled: isRemoteUnavailable,
+    },
+  ];
+
+  const handleLocationChange = (nextLocation: EditableLocation) => {
+    const nextFilePath =
+      nextLocation === 'remote'
+        ? undefined
+        : (form.getValues('filePath') ?? dictionary.filePath);
+
+    form.setValue('location', nextLocation);
+    form.setValue('filePath', nextFilePath);
+    setEditedDictionary({
+      ...dictionary,
+      ...(updatedDictionary ?? {}),
+      location: nextLocation,
+      filePath: nextFilePath,
+    });
+  };
+
+  const typeField = (
+    <OptionField
+      label={typeSwitch.label.value}
+      description={typeSwitch.description}
+      options={typeOptions}
+      note={typeSwitch.moveNote}
+      value={toDictionaryType(selectedTypes)}
+      onValueChange={handleTypeChange}
+      editLabel={editOption.value}
+    />
+  );
+
+  /** Item id and variant of the type, or the siblings to update without one. */
+  const qualifierFields = (
+    <AnimatePresence>
+      {selectedTypes.includes('collection') && (
+        <m.div
+          key="item-input"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <div className="flex max-w-xs flex-col gap-2">
+            <label
+              htmlFor="qualifier-item-value"
+              className="text-sm font-medium"
+            >
+              {typeSwitch.itemValueLabel}
+            </label>
+            <Input
+              id="qualifier-item-value"
+              value={itemValue}
+              placeholder={typeSwitch.itemValuePlaceholder.value}
+              onChange={(e) => {
+                const rawItem = e.target.value;
+                setItemValue(rawItem);
+
+                const trimmedItem = rawItem.trim();
+                if (trimmedItem === '') return;
+
+                setEditedDictionary({
+                  ...dictionary,
+                  ...(updatedDictionary ?? {}),
+                  item: parseItemId(trimmedItem),
+                });
+              }}
+            />
+          </div>
+        </m.div>
+      )}
+
+      {selectedTypes.includes('variant') && (
+        <m.div
+          key="variant-input"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <div
+            className={cn(
+              'flex flex-col gap-2',
+              structuredVariantFields ? 'max-w-xl' : 'max-w-xs'
+            )}
+          >
+            {structuredVariantFields ? (
+              <StructuredVariantFieldsEditor
+                key={dictionary.localId}
+                fields={structuredVariantFields}
+                labels={{
+                  title: typeSwitch.variantFieldsLabel.value,
+                  fieldName: typeSwitch.variantFieldName.value,
+                  fieldValue: typeSwitch.variantFieldValue.value,
+                  addField: typeSwitch.addVariantField.value,
+                  removeField: typeSwitch.removeVariantField.value,
+                }}
+                onChange={(fields) => {
+                  setVariantValue(JSON.stringify(fields));
+                  setEditedDictionary({
+                    ...dictionary,
+                    ...(updatedDictionary ?? {}),
+                    variant: fields,
+                  });
+                }}
+              />
+            ) : (
+              <>
+                <label
+                  htmlFor="qualifier-variant-value"
+                  className="text-sm font-medium"
+                >
+                  {typeSwitch.variantValueLabel}
+                </label>
+                <Input
+                  id="qualifier-variant-value"
+                  type="text"
+                  value={variantValue}
+                  placeholder={typeSwitch.variantValuePlaceholder.value}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setVariantValue(value);
+                    const { variant, error } = parseDictionaryVariant(value);
+                    setVariantJsonError(error);
+                    if (!error) {
+                      setEditedDictionary({
+                        ...dictionary,
+                        ...(updatedDictionary ?? {}),
+                        variant,
+                      });
+                    }
+                  }}
+                />
+              </>
+            )}
+            {variantJsonError && (
+              <p className="text-destructive text-xs">
+                {typeSwitch.variantJsonError}
+              </p>
+            )}
+          </div>
+        </m.div>
+      )}
+
+      {selectedTypes.length === 0 && showSiblingPicker && (
+        <m.div
+          key="sibling-picker"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Container
+            background="none"
+            border
+            borderColor="neutral"
+            roundedSize="xl"
+            padding="md"
+            className="gap-3"
+          >
+            <p className="text-sm font-medium">
+              {typeSwitch.disablePickerTitle}
+            </p>
+            <p className="text-xs text-muted">
+              {typeSwitch.disablePickerDescription}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {allQualifiedSiblings.map((sibling) => (
+                <button
+                  key={sibling.localId}
+                  type="button"
+                  onClick={() => {
+                    onSelectSibling?.(sibling);
+                    setShowSiblingPicker(false);
+                  }}
+                  className="cursor-pointer rounded-lg border border-border px-3 py-1 text-xs transition-colors hover:bg-text/10"
+                >
+                  {sibling.variant !== undefined && (
+                    <span>
+                      {qualifierSection.variant}:{' '}
+                      {formatDictionaryVariant(sibling.variant)}
+                    </span>
+                  )}
+                  {sibling.item !== undefined && (
+                    <span>
+                      {qualifierSection.item}: {sibling.item}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </Container>
+        </m.div>
+      )}
+    </AnimatePresence>
+  );
+
   return (
     <Form className="relative flex w-full flex-col gap-8" form={form}>
-      <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
+      {/* The end padding leaves room for the AI button */}
+      <div className="grid grid-cols-2 gap-8 pe-12 max-md:grid-cols-1">
         <FormEditableFieldInput
           name="key"
           label={keyInput.label}
@@ -495,6 +765,12 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
           }}
         />
       </div>
+      {isQualified && (
+        <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
+          {typeField}
+          <div className="flex flex-col gap-4">{qualifierFields}</div>
+        </div>
+      )}
       <FormEditableFieldTextArea
         name="description"
         label={descriptionInput.label}
@@ -571,7 +847,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
           className="self-start"
           aria-expanded={isAdvancedOpen}
           aria-controls={advancedSectionId}
-          onClick={() => setIsAdvancedToggled(!isAdvancedOpen)}
+          onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
         >
           {advancedOptions}
         </Button>
@@ -579,345 +855,31 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
         {isAdvancedOpen && (
           <div id={advancedSectionId} className="flex flex-col gap-8">
             <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
-              <EditableOptionField
-                key={`type-${dictionary.localId}`}
-                label={typeSwitch.label.value}
-                description={typeSwitch.description}
-                options={[
-                  {
-                    name: typeSwitch.collection.value,
-                    explanation: typeSwitch.collectionExplanation,
-                  },
-                  {
-                    name: typeSwitch.variant.value,
-                    explanation: typeSwitch.variantExplanation,
-                  },
-                ]}
-                note={typeSwitch.moveNote}
-                value={dictionaryTypeLabels[dictionaryType]}
-                editLabel={editOption.value}
-              >
-                <Select value={dictionaryType} onValueChange={handleTypeChange}>
-                  <Select.Trigger aria-label={typeSwitch.label.value}>
-                    <Select.Value />
-                  </Select.Trigger>
-                  <Select.Content>
-                    {Object.entries(dictionaryTypeLabels).map(
-                      ([type, typeLabel]) => (
-                        <Select.Item key={type} value={type}>
-                          {typeLabel}
-                        </Select.Item>
-                      )
-                    )}
-                  </Select.Content>
-                </Select>
-              </EditableOptionField>
-              <EditableOptionField
-                key={`import-mode-${dictionary.localId}`}
+              {!isQualified && typeField}
+              <OptionField
                 label={importModeSelect.label.value}
                 description={importModeSelect.description}
-                options={[
-                  {
-                    name: importModeSelect.static.value,
-                    explanation: importModeSelect.staticExplanation,
-                  },
-                  {
-                    name: importModeSelect.dynamic.value,
-                    explanation: importModeSelect.dynamicExplanation,
-                  },
-                  {
-                    name: importModeSelect.fetch.value,
-                    explanation: importModeSelect.fetchExplanation,
-                  },
-                ]}
-                value={importModeLabels[importMode ?? PROJECT_IMPORT_MODE]}
+                options={importModeOptions}
+                value={importMode ?? PROJECT_IMPORT_MODE}
+                onValueChange={handleImportModeChange}
                 editLabel={editOption.value}
-              >
-                <Select
-                  value={importMode ?? PROJECT_IMPORT_MODE}
-                  onValueChange={handleImportModeChange}
-                >
-                  <Select.Trigger aria-label={importModeSelect.label.value}>
-                    <Select.Value />
-                  </Select.Trigger>
-                  <Select.Content>
-                    {Object.entries(importModeLabels).map(
-                      ([mode, modeLabel]) => (
-                        <Select.Item key={mode} value={mode}>
-                          {modeLabel}
-                        </Select.Item>
-                      )
-                    )}
-                  </Select.Content>
-                </Select>
-              </EditableOptionField>
-            </div>
-            <div className="flex flex-col gap-4 empty:hidden">
-              <AnimatePresence>
-                {selectedTypes.includes('collection') && (
-                  <m.div
-                    key="item-input"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="flex flex-col gap-2">
-                      <label
-                        htmlFor="qualifier-item-value"
-                        className="text-sm font-medium"
-                      >
-                        {typeSwitch.itemValueLabel}
-                      </label>
-                      <Input
-                        id="qualifier-item-value"
-                        value={itemValue}
-                        placeholder={typeSwitch.itemValuePlaceholder.value}
-                        onChange={(e) => {
-                          const rawItem = e.target.value;
-                          setItemValue(rawItem);
-
-                          const trimmedItem = rawItem.trim();
-                          if (trimmedItem === '') return;
-
-                          setEditedDictionary({
-                            ...dictionary,
-                            ...(updatedDictionary ?? {}),
-                            item: parseItemId(trimmedItem),
-                          });
-                        }}
-                      />
-                    </div>
-                  </m.div>
-                )}
-
-                {selectedTypes.includes('variant') && (
-                  <m.div
-                    key="variant-input"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="flex flex-col gap-2">
-                      {structuredVariantFields ? (
-                        <StructuredVariantFieldsEditor
-                          key={dictionary.localId}
-                          fields={structuredVariantFields}
-                          labels={{
-                            title: typeSwitch.variantFieldsLabel.value,
-                            fieldName: typeSwitch.variantFieldName.value,
-                            fieldValue: typeSwitch.variantFieldValue.value,
-                            addField: typeSwitch.addVariantField.value,
-                            removeField: typeSwitch.removeVariantField.value,
-                          }}
-                          onChange={(fields) => {
-                            setVariantValue(JSON.stringify(fields));
-                            setEditedDictionary({
-                              ...dictionary,
-                              ...(updatedDictionary ?? {}),
-                              variant: fields,
-                            });
-                          }}
-                        />
-                      ) : (
-                        <>
-                          <label
-                            htmlFor="qualifier-variant-value"
-                            className="text-sm font-medium"
-                          >
-                            {typeSwitch.variantValueLabel}
-                          </label>
-                          <Input
-                            id="qualifier-variant-value"
-                            type="text"
-                            value={variantValue}
-                            placeholder={
-                              typeSwitch.variantValuePlaceholder.value
-                            }
-                            onChange={(e) => {
-                              const value = e.target.value;
-                              setVariantValue(value);
-                              const { variant, error } =
-                                parseDictionaryVariant(value);
-                              setVariantJsonError(error);
-                              if (!error) {
-                                setEditedDictionary({
-                                  ...dictionary,
-                                  ...(updatedDictionary ?? {}),
-                                  variant,
-                                });
-                              }
-                            }}
-                          />
-                        </>
-                      )}
-                      {variantJsonError && (
-                        <p className="text-destructive text-xs">
-                          {typeSwitch.variantJsonError}
-                        </p>
-                      )}
-                    </div>
-                  </m.div>
-                )}
-
-                {selectedTypes.length === 0 && showSiblingPicker && (
-                  <m.div
-                    key="sibling-picker"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <Container
-                      background="none"
-                      border
-                      borderColor="neutral"
-                      roundedSize="xl"
-                      padding="md"
-                      className="gap-3"
-                    >
-                      <p className="text-sm font-medium">
-                        {typeSwitch.disablePickerTitle}
-                      </p>
-                      <p className="text-xs text-muted">
-                        {typeSwitch.disablePickerDescription}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {allQualifiedSiblings.map((sibling) => (
-                          <button
-                            key={sibling.localId}
-                            type="button"
-                            onClick={() => {
-                              onSelectSibling?.(sibling);
-                              setShowSiblingPicker(false);
-                            }}
-                            className="cursor-pointer rounded-lg border border-border px-3 py-1 text-xs transition-colors hover:bg-text/10"
-                          >
-                            {sibling.variant !== undefined && (
-                              <span>
-                                {qualifierSection.variant}:{' '}
-                                {formatDictionaryVariant(sibling.variant)}
-                              </span>
-                            )}
-                            {sibling.item !== undefined && (
-                              <span>
-                                {qualifierSection.item}: {sibling.item}
-                              </span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    </Container>
-                  </m.div>
-                )}
-              </AnimatePresence>
-            </div>
-            <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
-              <FormField
-                name="location"
-                render={({ field }) => {
-                  const value = field.value;
-                  const isLocal = value === 'local' || value === 'hybrid';
-                  const isRemote = value === 'remote' || value === 'hybrid';
-
-                  const handleLocalToggle = (isChecked: boolean) => {
-                    if (!isChecked && !isRemote) return;
-
-                    const newValue: Dictionary['location'] = isChecked
-                      ? isRemote
-                        ? 'hybrid'
-                        : 'local'
-                      : 'remote';
-
-                    field.onChange(newValue);
-
-                    const newFilePath = isChecked
-                      ? (form.getValues('filePath') ?? dictionary.filePath)
-                      : undefined;
-
-                    if (!isChecked) {
-                      form.setValue('filePath', undefined);
-                    }
-
-                    setEditedDictionary({
-                      ...dictionary,
-                      ...(updatedDictionary ?? {}),
-                      location: newValue,
-                      filePath: newFilePath,
-                    });
-                  };
-
-                  const handleRemoteToggle = (isChecked: boolean) => {
-                    if (!isChecked && !isLocal) return;
-
-                    const newValue: Dictionary['location'] = isChecked
-                      ? isLocal
-                        ? 'hybrid'
-                        : 'remote'
-                      : 'local';
-
-                    field.onChange(newValue);
-
-                    setEditedDictionary({
-                      ...dictionary,
-                      ...(updatedDictionary ?? {}),
-                      location: newValue,
-                    });
-                  };
-
-                  return (
-                    <FormItem className="flex flex-col gap-2">
-                      <OptionFieldLabel
-                        label={locationSelect.label.value}
-                        description={locationSelect.testDescription}
-                        options={[
-                          {
-                            name: locationSelect.remote.value,
-                            explanation: locationSelect.remoteExplanation,
-                          },
-                          {
-                            name: locationSelect.local.value,
-                            explanation: locationSelect.localExplanation,
-                          },
-                          {
-                            name: `${locationSelect.local.value} + ${locationSelect.remote.value}`,
-                            explanation: locationSelect.bothExplanation,
-                          },
-                        ]}
-                      />
-                      <div className="flex items-center gap-4 py-2">
-                        <Checkbox
-                          id="location-local"
-                          name="location-local"
-                          label={locationSelect.local.value}
-                          color="text"
-                          checked={isLocal}
-                          disabled={
-                            !mode.includes('local') && !mode.includes('remote')
-                          }
-                          onChange={(e) => handleLocalToggle(e.target.checked)}
-                        />
-                        <Checkbox
-                          id="location-remote"
-                          name="location-remote"
-                          label={locationSelect.remote.value}
-                          color="text"
-                          checked={isRemote}
-                          // Leaving the CMS means deleting the dictionary from it
-                          disabled={
-                            (isRemote && Boolean(dictionary.id)) ||
-                            (!mode.includes('remote') &&
-                              dictionary.location !== 'remote' &&
-                              dictionary.location !== 'hybrid')
-                          }
-                          onChange={(e) => handleRemoteToggle(e.target.checked)}
-                        />
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  );
-                }}
+              />
+              {!isQualified && (
+                <div className="col-span-full flex flex-col gap-4 empty:hidden">
+                  {qualifierFields}
+                </div>
+              )}
+              <OptionField
+                label={locationSelect.label.value}
+                description={locationSelect.testDescription}
+                options={locationOptions}
+                value={
+                  watchedLocation === 'local' || watchedLocation === 'hybrid'
+                    ? watchedLocation
+                    : 'remote'
+                }
+                onValueChange={handleLocationChange}
+                editLabel={editOption.value}
               />
 
               <AnimatePresence mode="wait">
@@ -1060,11 +1022,12 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
 
       <PopoverStatic
         identifier="audit-dictionary-details"
-        className="absolute top-0 right-0"
+        className="absolute inset-e-0 top-0"
       >
         <FormButton
           type="button"
-          size="icon-md"
+          size="icon-lg"
+          className="p-2"
           label={auditButton.label.value}
           Icon={WandSparkles}
           variant="outline"

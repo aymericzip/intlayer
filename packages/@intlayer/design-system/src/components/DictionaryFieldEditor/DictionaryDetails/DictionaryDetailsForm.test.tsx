@@ -58,6 +58,12 @@ const renderForm = (dictionary: Dictionary) =>
 const getAdvancedButton = (): HTMLElement =>
   screen.getByRole('button', { name: 'advancedOptions' });
 
+/** Opens the menu of the edit button of a field. */
+const openOptions = (label: string) =>
+  fireEvent.click(
+    screen.getByRole('combobox', { name: `editOption - ${label}` })
+  );
+
 afterEach(cleanup);
 
 describe('DictionaryDetailsForm', () => {
@@ -82,11 +88,15 @@ describe('DictionaryDetailsForm', () => {
     );
   });
 
-  it('opens the advanced fields of a variant', () => {
+  it('shows the type of a variant out of the advanced fields', () => {
     renderForm(createDictionary({ variant: 'black-friday' }));
 
-    expect(getAdvancedButton().getAttribute('aria-expanded')).toBe('true');
+    expect(getAdvancedButton().getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByText('typeSwitch.label')).toBeTruthy();
     expect(screen.getByDisplayValue('black-friday')).toBeTruthy();
+
+    fireEvent.click(getAdvancedButton());
+    expect(screen.getAllByText('typeSwitch.label')).toHaveLength(1);
   });
 
   it('shows the projects only when there are several', () => {
@@ -123,30 +133,32 @@ describe('DictionaryDetailsForm', () => {
     );
   });
 
-  it('shows the type and import mode as text until edited', () => {
+  it('changes the import mode from the menu of the edit button', () => {
     renderForm(createDictionary());
     fireEvent.click(getAdvancedButton());
 
     expect(screen.getByText('typeSwitch.standard')).toBeTruthy();
     expect(screen.getByText('importModeSelect.definedByProject')).toBeTruthy();
-    expect(screen.queryByRole('combobox')).toBeNull();
 
+    openOptions('importModeSelect.label');
     fireEvent.click(
-      screen.getByRole('button', { name: 'editOption - typeSwitch.label' })
+      screen.getByRole('option', { name: 'importModeSelect.dynamic' })
     );
-    expect(
-      screen.getByRole('combobox', { name: 'typeSwitch.label' })
-    ).toBeTruthy();
+
+    expect(setEditedDictionary).toHaveBeenLastCalledWith(
+      expect.objectContaining({ importMode: 'dynamic' })
+    );
   });
 
-  it('never unchecks the remote location of a CMS dictionary', () => {
+  it('never makes a dictionary of the CMS local only', () => {
     renderForm(createDictionary({ id: 'remote-id', location: 'hybrid' }));
     fireEvent.click(getAdvancedButton());
+    openOptions('locationSelect.label');
 
-    const getCheckbox = (name: string) =>
-      screen.getByRole<HTMLInputElement>('checkbox', { name });
+    const isDisabled = (name: string) =>
+      screen.getByRole('option', { name }).getAttribute('aria-disabled');
 
-    expect(getCheckbox('locationSelect.remote').disabled).toBe(true);
-    expect(getCheckbox('locationSelect.local').disabled).toBe(false);
+    expect(isDisabled('locationSelect.local')).toBe('true');
+    expect(isDisabled('locationSelect.remote')).toBeNull();
   });
 });
