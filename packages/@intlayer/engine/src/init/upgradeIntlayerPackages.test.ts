@@ -166,6 +166,29 @@ describe('upgradeIntlayerPackages', () => {
     expect(runPackageInstallMock).not.toHaveBeenCalled();
   });
 
+  it('writes nothing when no version can be fetched', async () => {
+    const { upgrades, removals, failure } = await upgradeIntlayerPackages(
+      rootDir,
+      { distTag: 'unknown' }
+    );
+
+    expect(failure).toBe('versions-not-found');
+    expect([...upgrades, ...removals]).toEqual([]);
+    expect((await readPackageJson('.')).dependencies.intlayer).toBe('^9.0.0');
+    expect(runPackageInstallMock).not.toHaveBeenCalled();
+  });
+
+  it('reports an install that failed', async () => {
+    runPackageInstallMock.mockImplementationOnce(() => {
+      throw new Error('install failed');
+    });
+
+    const { upgrades, failure } = await upgradeIntlayerPackages(rootDir);
+
+    expect(failure).toBe('install-failed');
+    expect(upgrades).toHaveLength(1);
+  });
+
   it('does nothing when the project has no Intlayer package', async () => {
     await rm(join(rootDir, 'apps'), { recursive: true, force: true });
     await writePackageJson('.', { name: 'root' });

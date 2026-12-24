@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 
 const engine = vi.hoisted(() => ({
   upgradeIntlayerPackages: vi.fn(),
@@ -72,6 +72,52 @@ describe('upgrade', () => {
 
     expect(engine.upgradeSkills).toHaveBeenCalledWith(projectRoot, {
       dryRun: false,
+    });
+  });
+
+  describe('failed package upgrade', () => {
+    afterEach(() => {
+      // `undefined` does not reset it in Bun
+      process.exitCode = 0;
+    });
+
+    it('migrates nothing when the versions could not be fetched', async () => {
+      engine.upgradeIntlayerPackages.mockResolvedValueOnce({
+        packageJsonDependencies: [],
+        upgrades: [],
+        removals: [],
+        failure: 'versions-not-found',
+      });
+
+      await upgrade(projectRoot);
+
+      expect(process.exitCode).toBe(1);
+      expect(engine.migrateConfigFiles).not.toHaveBeenCalled();
+      expect(engine.migrateContentDeclarations).not.toHaveBeenCalled();
+      expect(engine.initIntlayer).not.toHaveBeenCalled();
+    });
+
+    it('does not announce a success when the install failed', async () => {
+      engine.upgradeIntlayerPackages.mockResolvedValueOnce({
+        packageJsonDependencies: [],
+        upgrades: [{ currentRange: '^9.5.6', nextRange: '^10.0.0' }],
+        removals: [],
+        failure: 'install-failed',
+      });
+      const logSpies = (['info', 'warn', 'log'] as const).map((method) =>
+        vi.spyOn(console, method).mockImplementation(() => {})
+      );
+
+      await upgrade(projectRoot);
+
+      const logs = logSpies.flatMap((spy) => spy.mock.calls.flat()).join('\n');
+      for (const spy of logSpies) spy.mockRestore();
+
+      expect(process.exitCode).toBe(1);
+      // The package.json files hold the v10 ranges: the files follow them
+      expect(engine.migrateConfigFiles).toHaveBeenCalled();
+      expect(logs).not.toContain('Upgraded to Intlayer v10');
+      expect(logs).toContain('the packages are not installed');
     });
   });
 

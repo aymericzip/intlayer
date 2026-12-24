@@ -49,10 +49,18 @@ const isV10Migration = (
   (contentResult?.scriptNodes.length ?? 0) > 0;
 
 /** Points to the changes of the v10 migration left to the user. */
-const logMigrationGuide = (): void => {
-  logger(
-    `Upgraded to Intlayer v10. Read ${colorize(V10_MANUAL_CHANGES_DOC_URL, ANSIColors.BLUE)} for the changes to make by hand`
-  );
+const logMigrationGuide = (hasInstallFailed: boolean): void => {
+  const guide = `Read ${colorize(V10_MANUAL_CHANGES_DOC_URL, ANSIColors.BLUE)} for the changes to make by hand`;
+
+  if (hasInstallFailed) {
+    logger(
+      `${x} The project files are in the Intlayer v10 format, but the packages are not installed: install them before starting the project. ${guide}`,
+      { level: 'warn' }
+    );
+    return;
+  }
+
+  logger(`Upgraded to Intlayer v10. ${guide}`);
 };
 
 /** Refreshes the installed Intlayer skills, or lists the outdated ones. */
@@ -96,6 +104,9 @@ const upgradeInstalledSkills = async (
  * content files to the `$` content syntax (every workspace of a monorepo
  * included), lint / Prettier plugins installed and registered when the project lints or formats,
  * MCP entries pointed at the same dist-tag, and installed Intlayer skills refreshed.
+ *
+ * Stops before writing any file when the target versions cannot be fetched.
+ * Exits with code 1 when the packages could not be upgraded.
  */
 export const upgrade = async (
   projectRoot?: string,
@@ -107,6 +118,12 @@ export const upgrade = async (
   const distTag = options?.distTag ?? 'latest';
 
   const packagesResult = await upgradeIntlayerPackages(root, options);
+  const hasInstallFailed = packagesResult?.failure === 'install-failed';
+
+  if (packagesResult?.failure) process.exitCode = 1;
+
+  // Files in the new format would break a project left on the old packages
+  if (packagesResult?.failure === 'versions-not-found') return;
 
   const configResults = await migrateConfigFiles(root, {
     dryRun: options?.dryRun,
@@ -128,7 +145,7 @@ export const upgrade = async (
 
   if (options?.dryRun) {
     await upgradeInstalledSkills(root, true);
-    if (shouldReadMigrationGuide) logMigrationGuide();
+    if (shouldReadMigrationGuide) logMigrationGuide(hasInstallFailed);
     return;
   }
 
@@ -158,5 +175,5 @@ export const upgrade = async (
 
   await upgradeInstalledSkills(root, false);
 
-  if (shouldReadMigrationGuide) logMigrationGuide();
+  if (shouldReadMigrationGuide) logMigrationGuide(hasInstallFailed);
 };

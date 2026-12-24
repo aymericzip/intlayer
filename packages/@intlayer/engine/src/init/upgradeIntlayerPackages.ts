@@ -25,6 +25,17 @@ export type UpgradeIntlayerPackagesOptions = {
   distTag?: string;
 };
 
+/**
+ * Why the packages were not upgraded:
+ * - `versions-not-found`: no target version could be read from npm (offline,
+ *   proxy, unknown dist-tag). Nothing was written.
+ * - `install-failed`: the `package.json` files hold the new ranges, but the
+ *   install did not complete.
+ */
+export type UpgradeIntlayerPackagesFailure =
+  | 'versions-not-found'
+  | 'install-failed';
+
 export type UpgradeIntlayerPackagesResult = {
   /** Intlayer dependencies found in every `package.json` of the project. */
   packageJsonDependencies: PackageJsonIntlayerDependencies[];
@@ -32,6 +43,8 @@ export type UpgradeIntlayerPackagesResult = {
   upgrades: IntlayerDependencyUpgrade[];
   /** Deprecated packages removed (or that would be, in dry-run mode). */
   removals: IntlayerDependencyRemoval[];
+  /** Set when the packages could not be upgraded. */
+  failure?: UpgradeIntlayerPackagesFailure;
 };
 
 /**
@@ -75,6 +88,23 @@ export const upgradeIntlayerPackages = async (
       )
     )
   );
+
+  if (
+    packageNames.length > 0 &&
+    packageNames.every((packageName) => !targetVersions.get(packageName))
+  ) {
+    logger(
+      `${x} Could not fetch the ${colorize(distTag, ANSIColors.MAGENTA)} version of the Intlayer packages from npm. Check your connection, your proxy and the dist-tag, then run the command again.`,
+      { level: 'error' }
+    );
+
+    return {
+      packageJsonDependencies,
+      upgrades: [],
+      removals: [],
+      failure: 'versions-not-found',
+    };
+  }
 
   const upgrades = getIntlayerDependencyUpgrades(
     packageJsonDependencies,
@@ -161,6 +191,13 @@ export const upgradeIntlayerPackages = async (
         `${x} Failed to upgrade the Intlayer packages. Run ${colorize(`${packageManager} install`, ANSIColors.MAGENTA)} manually.`,
         { level: 'warn' }
       );
+
+      return {
+        packageJsonDependencies,
+        upgrades,
+        removals,
+        failure: 'install-failed',
+      };
     }
   }
 
