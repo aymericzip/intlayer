@@ -15,6 +15,13 @@ const getChildProps = (
 });
 
 /**
+ * Whether a value is a DOM node, e.g. an element inserted in an `insert()`
+ * content. Its enumerable properties lead to the whole document, in cycles.
+ */
+const isDOMNode = (node: object): boolean =>
+  typeof Node !== 'undefined' && node instanceof Node;
+
+/**
  * Recursively traverses a node (object/array/primitive).
  * Applies the *first* plugin that can transform a node, then stops descending further.
  * If no plugin transforms it, it recurses into its children.
@@ -37,7 +44,8 @@ export const deepTransformNode = (node: any, props: NodeProps): any => {
     node.$$typeof !== undefined ||
     node.__v_isVNode !== undefined ||
     node._isVNode !== undefined ||
-    node.isJSX !== undefined
+    node.isJSX !== undefined ||
+    isDOMNode(node)
   ) {
     return node;
   }

@@ -25,6 +25,32 @@ describe('deepTransformNode', () => {
     expect(result).toEqual({ $$price: { $t: { en: '10 €' } } });
   });
 
+  it('returns DOM nodes as they are instead of walking the document', () => {
+    /** Stands for the DOM class, missing outside a browser. */
+    class FakeNode {}
+    const originalNode = globalThis.Node;
+    globalThis.Node = FakeNode as unknown as typeof Node;
+
+    try {
+      const element = new FakeNode();
+      Object.defineProperty(element, 'parentNode', {
+        enumerable: true,
+        get: () => {
+          throw new Error('The document must not be walked');
+        },
+      });
+
+      const result = deepTransformNode(['Hello ', element], {
+        ...nodeProps,
+        eager: true,
+      });
+
+      expect(result[1]).toBe(element);
+    } finally {
+      globalThis.Node = originalNode;
+    }
+  });
+
   it('keeps the escaped key in the key path', () => {
     const keyPaths: KeyPath[][] = [];
     const recorderPlugin: Plugins = {
