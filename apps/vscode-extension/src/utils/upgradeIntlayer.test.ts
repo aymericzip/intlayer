@@ -6,14 +6,35 @@ import {
   getUpgradeCliOptions,
   getUpgradeDirectories,
   getUpgradeWarning,
+  upgradeIntlayer,
 } from './upgradeIntlayer';
+
+let taskListener: ((event: unknown) => void) | undefined;
+
+/** Tasks the upgrade ran: their command and working directory. */
+const executedTasks: { command: string; cwd: string }[] = [];
 
 vi.mock('vscode', () => ({
   env: {},
-  ShellExecution: class {},
-  Task: class {},
+  ShellExecution: class {
+    constructor(command: string, { cwd }: { cwd: string }) {
+      executedTasks.push({ command, cwd });
+    }
+  },
+  Task: class {
+    constructor(readonly definition: { directory: string }) {}
+  },
   TaskScope: {},
-  tasks: {},
+  tasks: {
+    onDidEndTaskProcess: (listener: (event: unknown) => void) => {
+      taskListener = listener;
+
+      return { dispose: () => {} };
+    },
+    // The user closes the terminal: no exit code
+    executeTask: async (task: unknown) =>
+      taskListener?.({ execution: { task } }),
+  },
   Uri: {},
   window: {},
 }));
@@ -73,6 +94,16 @@ describe('getUpgradeDirectories', () => {
     expect(
       getUpgradeDirectories(['/monorepo/apps/a', '/monorepo/apps/b', '/app'])
     ).toEqual(['/monorepo', '/app']);
+  });
+});
+
+describe('upgradeIntlayer', () => {
+  it('upgrades every workspace of the monorepo holding the project', async () => {
+    await upgradeIntlayer('/monorepo/apps/a', '10.0.0');
+
+    expect(executedTasks).toEqual([
+      { command: 'npx intlayer@latest upgrade', cwd: '/monorepo' },
+    ]);
   });
 });
 

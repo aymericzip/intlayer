@@ -190,15 +190,17 @@ export const getUpgradeWarning = ({
  * Runs `intlayer upgrade` in a terminal, then points to the migration guides
  * when the project could not be fully migrated.
  *
- * @param directory - Directory to upgrade, workspaces included.
+ * Runs from the workspace root of the project: a monorepo upgraded package by
+ * package would mix two major versions.
+ *
+ * @param projectDir - Project to upgrade, whose installed version is checked.
  * @param targetVersion - Version to align with; its dist-tag is installed.
- * @param projectDir - Project whose installed version is checked.
  */
 export const upgradeIntlayer = async (
-  directory: string,
-  targetVersion: string,
-  projectDir: string = directory
+  projectDir: string,
+  targetVersion: string
 ): Promise<void> => {
+  const [directory = projectDir] = getUpgradeDirectories([projectDir]);
   const previousVersion = getInstalledIntlayerVersion(projectDir);
   const exitCode = await runTask(
     `Intlayer upgrade (${basename(directory)})`,

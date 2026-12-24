@@ -147,7 +147,7 @@ export const promptIntlayerUpgrade = async (
           )
         );
 
-        return upgradeIntlayer(directory, extensionVersion, projectDir);
+        return upgradeIntlayer(projectDir, extensionVersion);
       })
     );
   } else if (selectedAction === MIGRATION_GUIDE_ACTION) {
