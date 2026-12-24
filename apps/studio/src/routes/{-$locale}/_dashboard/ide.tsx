@@ -17,14 +17,14 @@ import {
 } from 'intlayer';
 import { FolderOpen, GitBranch } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
+import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
-import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/ide')({
+  staticData: { accessRule: 'project-required' },
   component: IDEPage,
   loader: async ({ params }) => {
     const { locale } = params;
@@ -97,7 +97,6 @@ function IDEPage() {
     connectRepositoryLink,
     iframeTitle,
   } = useIntlayer('ide-dashboard-page');
-  const { locale } = useLocale();
   const { resolvedTheme } = useTheme();
   const { session } = useSession();
   const { project } = session ?? {};
@@ -130,46 +129,44 @@ function IDEPage() {
   }, [token]);
 
   return (
-    <AuthenticationBarrier accessRule="authenticated" locale={locale}>
-      <DashboardContentLayout title={title}>
-        <div className="flex w-full flex-1 flex-col items-center p-2">
-          {!project ? (
-            <EmptyState Icon={FolderOpen} title={noProject} />
-          ) : !isGithub || !connectedRepository ? (
-            <EmptyState
-              Icon={GitBranch}
-              title={noGithubRepo}
-              description={noGithubRepoDescription}
+    <DashboardContentLayout title={title}>
+      <div className="flex w-full flex-1 flex-col items-center p-2">
+        {!project ? (
+          <EmptyState Icon={FolderOpen} title={noProject} />
+        ) : !isGithub || !connectedRepository ? (
+          <EmptyState
+            Icon={GitBranch}
+            title={noGithubRepo}
+            description={noGithubRepoDescription}
+          >
+            <Link
+              to={`${App_Dashboard_Projects_Path}#repository`}
+              label={connectRepositoryLink.label.value}
+              variant="button"
+              color="text"
             >
-              <Link
-                to={`${App_Dashboard_Projects_Path}#repository`}
-                label={connectRepositoryLink.label.value}
-                variant="button"
-                color="text"
-              >
-                {connectRepositoryLink.text}
-              </Link>
-            </EmptyState>
-          ) : (
-            <Container
-              roundedSize="2xl"
-              border
-              borderColor="neutral"
-              className="relative z-0 size-full min-h-0 flex-1 flex-col overflow-hidden rounded-t-xl bg-background"
-            >
-              <iframe
-                ref={iframeRef}
-                src={`${import.meta.env.VITE_IDE_URL}/${connectedRepository.owner}/${connectedRepository.repository}?file=${connectedRepository.configFilePath || 'intlayer.config.ts'}&theme=${resolvedTheme}`}
-                title={`${iframeTitle} ${connectedRepository.owner}/${connectedRepository.repository}`}
-                className="size-full"
-                onLoad={sendTokenToIDE}
-                sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-                loading="lazy"
-              />
-            </Container>
-          )}
-        </div>
-      </DashboardContentLayout>
-    </AuthenticationBarrier>
+              {connectRepositoryLink.text}
+            </Link>
+          </EmptyState>
+        ) : (
+          <Container
+            roundedSize="2xl"
+            border
+            borderColor="neutral"
+            className="relative z-0 size-full min-h-0 flex-1 flex-col overflow-hidden rounded-t-xl bg-background"
+          >
+            <iframe
+              ref={iframeRef}
+              src={`${import.meta.env.VITE_IDE_URL}/${connectedRepository.owner}/${connectedRepository.repository}?file=${connectedRepository.configFilePath || 'intlayer.config.ts'}&theme=${resolvedTheme}`}
+              title={`${iframeTitle} ${connectedRepository.owner}/${connectedRepository.repository}`}
+              className="size-full"
+              onLoad={sendTokenToIDE}
+              sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
+              loading="lazy"
+            />
+          </Container>
+        )}
+      </div>
+    </DashboardContentLayout>
   );
 }

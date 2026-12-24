@@ -1,28 +1,22 @@
 import type { SessionAPI } from '@intlayer/backend-contract/session';
 import { getAuthAPI } from '@intlayer/design-system/libs';
-import {
-  App_Auth_SignIn_Path,
-  App_Home_Path,
-} from '@intlayer/design-system/routes';
 import type { QueryClient } from '@tanstack/react-query';
 import { redirect } from '@tanstack/react-router';
 import { createIsomorphicFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
+import type { LocalesValues } from 'intlayer';
 import {
-  getLocalizedUrl,
-  getPathWithoutLocale,
-  type LocalesValues,
-} from 'intlayer';
-import { accessValidation } from '#components/Auth/AuthenticationBarrier/accessValidation';
+  type AccessRule,
+  getAccessFailure,
+  getAccessRedirectionUrl,
+} from '#components/Auth/AuthenticationBarrier/accessValidation';
 import { IS_PRERENDERING } from '#utils/selfHosted';
 
 interface ValidateAuthProps {
   queryClient: QueryClient;
   pathname: string;
-  search: Record<string, unknown>;
   locale?: LocalesValues;
-  accessRule: Parameters<typeof accessValidation>[0];
-  redirectionRoute?: string;
+  accessRules: readonly AccessRule[];
 }
 
 /**
@@ -94,7 +88,7 @@ export const sessionQueryOptions = {
   queryFn: () => safeGetSession(),
   // Match the design-system `useSession` hook so both subscribers on the
   // ['session'] key agree about freshness. Otherwise beforeLoad and
-  // AuthenticationBarrierClient can disagree about whether to refetch and
+  // AuthenticationBarrier can disagree about whether to refetch and
   // redirect each other in circles.
   staleTime: 5 * 60 * 1000,
   gcTime: 30 * 60 * 1000,
@@ -138,75 +132,26 @@ export const refetchFreshSession = async (
   return fresh;
 };
 
-const wouldRedirect = (
-  accessRule: Parameters<typeof accessValidation>[0],
-  session: SessionAPI | null
-): boolean => {
-  let triggered = false;
-  accessValidation(
-    accessRule,
-    session,
-    () => {
-      triggered = true;
-    },
-    '',
-    true
-  );
-  return triggered;
-};
-
+/** Redirects from a `beforeLoad` when the session breaks an access rule. */
 export const validateAuth = async ({
   queryClient,
   pathname,
-  search,
   locale,
-  accessRule,
-  redirectionRoute,
-}: ValidateAuthProps) => {
-  let session = await queryClient.query(sessionQueryOptions);
+  accessRules,
+}: ValidateAuthProps): Promise<void> => {
+  if (accessRules.length === 0) return;
+
+  const session = await queryClient.query(sessionQueryOptions);
+
+  if (!getAccessFailure(accessRules, session)) return;
 
   // Before redirecting, double-check against backend truth: the local
   // cache (or better-auth's cookie cache) may be lagging behind a recent
   // org/project switch.
-  if (wouldRedirect(accessRule, session)) {
-    session = await refetchFreshSession(queryClient);
+  const freshSession = await refetchFreshSession(queryClient);
+  const failure = getAccessFailure(accessRules, freshSession);
+
+  if (failure) {
+    throw redirect({ to: getAccessRedirectionUrl(failure, pathname, locale) });
   }
-
-  const redirectUrlSearch =
-    typeof search.redirect_url === 'string' ? search.redirect_url : null;
-
-  const pathnameWithoutLocale = locale
-    ? getPathWithoutLocale(pathname, [locale])
-    : pathname;
-
-  const effectivePathname =
-    pathnameWithoutLocale === App_Auth_SignIn_Path
-      ? App_Home_Path
-      : pathnameWithoutLocale;
-
-  const redirectURL =
-    redirectionRoute ??
-    redirectUrlSearch ??
-    `${App_Auth_SignIn_Path}?redirect_url=${encodeURIComponent(effectivePathname)}`;
-
-  const isAlreadyLocalized = (url: string, loc: string) => {
-    return url === `/${loc}` || url.startsWith(`/${loc}/`);
-  };
-
-  const localizedRedirectionURL =
-    locale && !isAlreadyLocalized(redirectURL, locale)
-      ? getLocalizedUrl(redirectURL, locale)
-      : redirectURL;
-
-  accessValidation(
-    accessRule,
-    session,
-    (url) => {
-      throw redirect({ to: url });
-    },
-    localizedRedirectionURL,
-    true
-  );
-
-  return session;
 };

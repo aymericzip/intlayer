@@ -1,113 +1,109 @@
 import type { SessionAPI } from '@intlayer/backend-contract/session';
-import type { ReactNode } from 'react';
+import {
+  App_Auth_SignIn_Path,
+  App_Dashboard_Organization_Path,
+  App_Dashboard_Projects_Path,
+  App_Home_Path,
+} from '@intlayer/design-system/routes';
+import {
+  getLocalizedUrl,
+  getPathWithoutLocale,
+  type LocalesValues,
+} from 'intlayer';
 
-type AccessRule =
-  | 'public'
+/**
+ * What a page needs from the session. Every rule but `authenticated` implies a
+ * signed-in user, and `project-required` implies an organization.
+ */
+export type AccessRule =
   | 'authenticated'
   | 'admin'
-  | 'not-authenticated'
   | 'organization-required'
   | 'project-required';
 
-/**
- * Reason why a session failed the access rules. Lets callers pick a
- * different redirect target per failure (e.g. an unauthenticated user
- * belongs on the login page, while a user without a selected project
- * belongs on the project-selection page).
- */
+declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption {
+    /**
+     * Access required by the route and its children, enforced by the
+     * `_dashboard` layout on top of `authenticated`.
+     */
+    accessRule?: AccessRule;
+  }
+}
+
+/** Reason why a session failed the access rules. */
 export type AccessRuleFailure =
   | 'unauthenticated'
-  | 'already-authenticated'
   | 'not-admin'
   | 'organization-missing'
   | 'project-missing';
 
 /**
- * Validates the session against the access rules and, on the first failing
- * rule, calls `redirectionFunction` exactly once with the failure reason.
+ * Returns the first rule the session breaks, or `null` when access is granted.
  *
- * Rules are evaluated in priority order (authentication first): a signed-out
- * user visiting a page that also requires an organization/project must be
- * treated as "unauthenticated", not "organization-missing", otherwise the
- * caller would redirect them to another protected page and create a
- * redirect loop between barriers.
+ * Authentication is checked first: sending a signed-out user to the
+ * organization page would only trigger another redirection.
  */
-export const accessValidation = (
-  accessRule: AccessRule | AccessRule[],
-  session: SessionAPI | null,
-  redirectionFunction: (
-    redirectionRoute: string,
-    failureReason: AccessRuleFailure
-  ) => void,
-  redirectionRoute: string,
-  isEnabled?: boolean
-) => {
-  const accessRuleArray: AccessRule[] = Array.isArray(accessRule)
-    ? accessRule
-    : [accessRule];
+export const getAccessFailure = (
+  accessRules: readonly AccessRule[],
+  session: SessionAPI | null
+): AccessRuleFailure | null => {
+  if (accessRules.length === 0) return null;
 
-  if (isEnabled === false) {
-    return;
-  }
+  if (!session?.user) return 'unauthenticated';
 
   if (
-    !session?.user &&
-    (accessRuleArray?.includes('authenticated') ||
-      accessRuleArray?.includes('admin'))
+    accessRules.includes('admin') &&
+    (session.user.role !== 'admin' || !session.roles?.includes('admin'))
   ) {
-    redirectionFunction(redirectionRoute, 'unauthenticated');
-    return;
+    return 'not-admin';
   }
 
-  if (session?.user && accessRuleArray?.includes('not-authenticated')) {
-    // Allow users with an unverified email to stay on not-authenticated routes
-    // so they can complete the email verification flow.
-    if (!session.user.emailVerified) return;
-
-    redirectionFunction(redirectionRoute, 'already-authenticated');
-    return;
-  }
+  const isProjectRequired = accessRules.includes('project-required');
 
   if (
-    session?.user &&
-    accessRuleArray?.includes('admin') &&
-    (session.user?.role !== 'admin' || !session?.roles?.includes('admin'))
+    !session.organization &&
+    (isProjectRequired || accessRules.includes('organization-required'))
   ) {
-    redirectionFunction(redirectionRoute, 'not-admin');
-    return;
+    return 'organization-missing';
   }
 
-  if (
-    !session?.organization &&
-    accessRuleArray?.includes('organization-required')
-  ) {
-    redirectionFunction(redirectionRoute, 'organization-missing');
-    return;
-  }
+  if (!session.project && isProjectRequired) return 'project-missing';
 
-  if (!session?.project && accessRuleArray?.includes('project-required')) {
-    redirectionFunction(redirectionRoute, 'project-missing');
-  }
+  return null;
 };
 
-export type AuthenticationBarrierProps = {
-  children?: ReactNode;
-  accessRule: AccessRule | AccessRule[];
-  redirectionRoute?: string;
-  session?: SessionAPI | null;
-  sessionToken?: string;
-  /**
-   * Function to replace for a nextjs redirection
-   *
-   * Example:
-   * ```js
-   * import { useNavigate } from '@tanstack/react-router';
-   * ...
-   * const navigate = useNavigate();
-   * ...
-   * redirectionMethod={(url) => navigate({ to: url })}
-   * ```
-   */
-  redirectionFunction: (redirectionRoute: string) => void;
-  isEnabled?: boolean;
+/** Page where a signed-in user can fix (or leave) the failure. */
+const FAILURE_PATHS: Record<
+  Exclude<AccessRuleFailure, 'unauthenticated'>,
+  string
+> = {
+  'not-admin': App_Home_Path,
+  'organization-missing': App_Dashboard_Organization_Path,
+  'project-missing': App_Dashboard_Projects_Path,
 };
+
+/**
+ * Localized page to open after an access failure. Signed-out users go to the
+ * login page, which brings them back to `pathname`.
+ */
+export const getAccessRedirectionUrl = (
+  failure: AccessRuleFailure,
+  pathname: string,
+  locale?: LocalesValues
+): string => {
+  const path =
+    failure === 'unauthenticated'
+      ? `${App_Auth_SignIn_Path}?redirect_url=${encodeURIComponent(getPathWithoutLocale(pathname))}`
+      : FAILURE_PATHS[failure];
+
+  return locale ? getLocalizedUrl(path, locale) : path;
+};
+
+type RouteMatchAccess = { staticData?: { accessRule?: AccessRule } };
+
+/** Access rules declared by the matched routes, from the layout to the page. */
+export const getRouteAccessRules = (
+  matches: readonly RouteMatchAccess[]
+): AccessRule[] =>
+  matches.flatMap(({ staticData }) => staticData?.accessRule ?? []);

@@ -13,12 +13,12 @@ import {
   localeMap,
 } from 'intlayer';
 import { Suspense } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
+import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardLocalizationScanner } from '#components/ScannerPage';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/scanner')({
+  staticData: { accessRule: 'project-required' },
   component: ScannerPage,
   loader: async ({ params }) => {
     const { locale } = params;
@@ -86,15 +86,12 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/scanner')({
 
 function ScannerPage() {
   const { title } = useIntlayer('scanner-dashboard-page');
-  const { locale } = useLocale();
 
   return (
-    <AuthenticationBarrier accessRule="authenticated" locale={locale}>
-      <DashboardContentLayout title={title}>
-        <Suspense>
-          <DashboardLocalizationScanner />
-        </Suspense>
-      </DashboardContentLayout>
-    </AuthenticationBarrier>
+    <DashboardContentLayout title={title}>
+      <Suspense>
+        <DashboardLocalizationScanner />
+      </Suspense>
+    </DashboardContentLayout>
   );
 }

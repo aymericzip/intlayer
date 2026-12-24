@@ -1,34 +1,17 @@
-import {
-  App_Admin_Users_Path,
-  App_Home_Path,
-} from '@intlayer/design-system/routes';
+import { App_Admin_Users_Path } from '@intlayer/design-system/routes';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
 import { getIntlayer } from 'intlayer';
 import { useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AdminTabBar } from '#components/AdminTabBar';
-import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
-import { validateAuth } from '#utils/auth.tsx';
 import { redirectIfSelfHosted } from '#utils/selfHosted';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/_admin')({
-  beforeLoad: async ({ context, location, params }) => {
-    const { locale } = params;
-
-    // The global admin panel is cloud-only
-    redirectIfSelfHosted(locale);
-
-    await validateAuth({
-      queryClient: context.queryClient,
-      pathname: location.pathname,
-
-      search: location.search,
-      locale,
-      accessRule: 'admin',
-    });
-  },
+  staticData: { accessRule: 'admin' },
+  // The global admin panel is cloud-only
+  beforeLoad: ({ params }) => redirectIfSelfHosted(params.locale),
   loader: async ({ params }) => {
     const { locale } = params;
 
@@ -58,7 +41,6 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/_admin')({
 });
 
 function AdminLayout() {
-  const { locale } = Route.useParams();
   const { navigation } = useIntlayer('admin-sidebar');
 
   const navigate = useLocalizedNavigate();
@@ -71,15 +53,9 @@ function AdminLayout() {
   }, [pathname, navigate]);
 
   return (
-    <AuthenticationBarrier
-      accessRule="admin"
-      locale={locale}
-      redirectionRoute={App_Home_Path}
-    >
-      <DashboardContentLayout title={navigation.management.title}>
-        <AdminTabBar />
-        <Outlet />
-      </DashboardContentLayout>
-    </AuthenticationBarrier>
+    <DashboardContentLayout title={navigation.management.title}>
+      <AdminTabBar />
+      <Outlet />
+    </DashboardContentLayout>
   );
 }

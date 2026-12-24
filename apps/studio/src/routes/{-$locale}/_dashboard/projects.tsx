@@ -1,6 +1,5 @@
 import {
   App_Dashboard,
-  App_Dashboard_Organization_Path,
   App_Dashboard_Projects,
   Website_Domain,
 } from '@intlayer/design-system/routes';
@@ -12,13 +11,13 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
+import { useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '#components/BackgroundLayout';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { ProjectForm } from '#components/Dashboard/ProjectForm';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/projects')({
+  staticData: { accessRule: 'organization-required' },
   component: ProjectsPage,
   loader: async ({ params }) => {
     const { locale } = params;
@@ -82,20 +81,13 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/projects')({
 
 function ProjectsPage() {
   const { title } = useIntlayer('projects-dashboard-page');
-  const { locale } = useLocale();
 
   return (
-    <AuthenticationBarrier
-      accessRule={['authenticated', 'organization-required']}
-      locale={locale}
-      redirectionRoute={App_Dashboard_Organization_Path}
-    >
-      <DashboardContentLayout title={title}>
-        <BackgroundLayout />
-        <div className="flex w-full flex-1 flex-col items-center p-10 pb-20">
-          <ProjectForm />
-        </div>
-      </DashboardContentLayout>
-    </AuthenticationBarrier>
+    <DashboardContentLayout title={title}>
+      <BackgroundLayout />
+      <div className="flex w-full flex-1 flex-col items-center p-10 pb-20">
+        <ProjectForm />
+      </div>
+    </DashboardContentLayout>
   );
 }

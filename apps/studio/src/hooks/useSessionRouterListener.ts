@@ -33,7 +33,7 @@ export const useSessionRouterListener = () => {
     const isSignIn = !prev?.user && !!curr?.user;
 
     // Skip invalidation when the user just signed OUT (prev had a user, curr has none).
-    // AuthenticationBarrierClient already calls navigate({ replace: true }) to /login
+    // AuthenticationBarrier already calls navigate({ replace: true }) to /login
     // when it sees sessionClient === null. Firing router.invalidate() concurrently
     // races with that navigate() call: the invalidation re-runs all loaders for the
     // current dashboard URL, potentially resurrecting a stale session via

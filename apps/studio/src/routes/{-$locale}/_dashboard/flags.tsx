@@ -1,8 +1,5 @@
 import { useGetFlags } from '@intlayer/design-system/api';
-import {
-  App_Dashboard,
-  App_Dashboard_Flags_Path,
-} from '@intlayer/design-system/routes';
+import { App_Dashboard_Flags_Path } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
@@ -10,8 +7,7 @@ import {
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
+import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DataListSkeleton } from '#components/Dashboard/DictionaryListDashboard/DataTableSkeleton';
 import { EmptyFlags } from '#components/Flags/EmptyFlags';
@@ -19,6 +15,7 @@ import { FlagList } from '#components/Flags/FlagList';
 import { PageError } from '#components/PageStates/PageStates';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/flags')({
+  staticData: { accessRule: 'project-required' },
   component: FlagsPage,
   loader: async ({ params }) => {
     const { locale } = params;
@@ -71,7 +68,6 @@ const FLAG_COLUMN_IDS = [
 
 function FlagsPage() {
   const { title } = useIntlayer('flags-dashboard-page');
-  const { locale } = useLocale();
   const flagsQuery = useGetFlags();
   const flags = flagsQuery.data?.data ?? [];
 
@@ -99,16 +95,10 @@ function FlagsPage() {
   };
 
   return (
-    <AuthenticationBarrier
-      accessRule={['authenticated', 'project-required']}
-      locale={locale}
-      redirectionRoute={App_Dashboard}
-    >
-      <DashboardContentLayout title={title}>
-        <div className="flex w-full flex-1 flex-col py-6 md:py-10">
-          {renderFlags()}
-        </div>
-      </DashboardContentLayout>
-    </AuthenticationBarrier>
+    <DashboardContentLayout title={title}>
+      <div className="flex w-full flex-1 flex-col py-6 md:py-10">
+        {renderFlags()}
+      </div>
+    </DashboardContentLayout>
   );
 }

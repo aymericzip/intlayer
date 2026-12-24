@@ -27,6 +27,8 @@ import { Route as Char123LocaleChar125DashboardAdminRouteRouteImport } from './r
 import { Route as Char123LocaleChar125DashboardAiUsageRouteImport } from './routes/{-$locale}/_dashboard/ai-usage'
 import { Route as Char123LocaleChar125DashboardAnalyticsRouteImport } from './routes/{-$locale}/_dashboard/analytics'
 import { Route as Char123LocaleChar125DashboardAssetsRouteImport } from './routes/{-$locale}/_dashboard/assets'
+import { Route as Char123LocaleChar125DashboardDatabaseRouteRouteImport } from './routes/{-$locale}/_dashboard/database/route'
+import { Route as Char123LocaleChar125DashboardExperimentsRouteRouteImport } from './routes/{-$locale}/_dashboard/experiments/route'
 import { Route as Char123LocaleChar125DashboardFlagsRouteImport } from './routes/{-$locale}/_dashboard/flags'
 import { Route as Char123LocaleChar125DashboardIdeRouteImport } from './routes/{-$locale}/_dashboard/ide'
 import { Route as Char123LocaleChar125DashboardOrganizationRouteImport } from './routes/{-$locale}/_dashboard/organization'
@@ -188,6 +190,18 @@ const Char123LocaleChar125DashboardAssetsRoute =
     path: '/assets',
     getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
   } as any)
+const Char123LocaleChar125DashboardDatabaseRouteRoute =
+  Char123LocaleChar125DashboardDatabaseRouteRouteImport.update({
+    id: '/database',
+    path: '/database',
+    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+  } as any)
+const Char123LocaleChar125DashboardExperimentsRouteRoute =
+  Char123LocaleChar125DashboardExperimentsRouteRouteImport.update({
+    id: '/experiments',
+    path: '/experiments',
+    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+  } as any)
 const Char123LocaleChar125DashboardFlagsRoute =
   Char123LocaleChar125DashboardFlagsRouteImport.update({
     id: '/flags',
@@ -237,21 +251,21 @@ const Char123LocaleChar125DashboardEditorContentRouteRoute =
   } as any)
 const Char123LocaleChar125DashboardDatabaseIndexRoute =
   Char123LocaleChar125DashboardDatabaseIndexRouteImport.update({
-    id: '/database/',
-    path: '/database/',
-    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+    id: '/',
+    path: '/',
+    getParentRoute: () => Char123LocaleChar125DashboardDatabaseRouteRoute,
   } as any)
 const Char123LocaleChar125DashboardExperimentsIndexRoute =
   Char123LocaleChar125DashboardExperimentsIndexRouteImport.update({
-    id: '/experiments/',
-    path: '/experiments/',
-    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+    id: '/',
+    path: '/',
+    getParentRoute: () => Char123LocaleChar125DashboardExperimentsRouteRoute,
   } as any)
 const Char123LocaleChar125DashboardExperimentsNewRoute =
   Char123LocaleChar125DashboardExperimentsNewRouteImport.update({
-    id: '/experiments/new',
-    path: '/experiments/new',
-    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => Char123LocaleChar125DashboardExperimentsRouteRoute,
   } as any)
 const Char123LocaleChar125OtherAffiliationIndexRoute =
   Char123LocaleChar125OtherAffiliationIndexRouteImport.update({
@@ -363,55 +377,55 @@ const Char123LocaleChar125DashboardEditorContentTranslateRoute =
   } as any)
 const Char123LocaleChar125DashboardDatabaseTableIndexRoute =
   Char123LocaleChar125DashboardDatabaseTableIndexRouteImport.update({
-    id: '/database/$table/',
-    path: '/database/$table/',
-    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+    id: '/$table/',
+    path: '/$table/',
+    getParentRoute: () => Char123LocaleChar125DashboardDatabaseRouteRoute,
   } as any)
 const Char123LocaleChar125DashboardDatabaseTableRecordIdRoute =
   Char123LocaleChar125DashboardDatabaseTableRecordIdRouteImport.update({
-    id: '/database/$table/$recordId',
-    path: '/database/$table/$recordId',
-    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+    id: '/$table/$recordId',
+    path: '/$table/$recordId',
+    getParentRoute: () => Char123LocaleChar125DashboardDatabaseRouteRoute,
   } as any)
 const Char123LocaleChar125DashboardDatabaseTableSchemaRoute =
   Char123LocaleChar125DashboardDatabaseTableSchemaRouteImport.update({
-    id: '/database/$table/schema',
-    path: '/database/$table/schema',
-    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+    id: '/$table/schema',
+    path: '/$table/schema',
+    getParentRoute: () => Char123LocaleChar125DashboardDatabaseRouteRoute,
   } as any)
 const Char123LocaleChar125DashboardDatabaseTableSettingsRoute =
   Char123LocaleChar125DashboardDatabaseTableSettingsRouteImport.update({
-    id: '/database/$table/settings',
-    path: '/database/$table/settings',
-    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+    id: '/$table/settings',
+    path: '/$table/settings',
+    getParentRoute: () => Char123LocaleChar125DashboardDatabaseRouteRoute,
   } as any)
 const Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRoute =
   Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRouteImport.update({
-    id: '/experiments/$experimentKey/',
-    path: '/experiments/$experimentKey/',
-    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+    id: '/$experimentKey/',
+    path: '/$experimentKey/',
+    getParentRoute: () => Char123LocaleChar125DashboardExperimentsRouteRoute,
   } as any)
 const Char123LocaleChar125DashboardExperimentsExperimentKeyContentRoute =
   Char123LocaleChar125DashboardExperimentsExperimentKeyContentRouteImport.update(
     {
-      id: '/experiments/$experimentKey/content',
-      path: '/experiments/$experimentKey/content',
-      getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+      id: '/$experimentKey/content',
+      path: '/$experimentKey/content',
+      getParentRoute: () => Char123LocaleChar125DashboardExperimentsRouteRoute,
     } as any,
   )
 const Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRoute =
   Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRouteImport.update(
     {
-      id: '/experiments/$experimentKey/history',
-      path: '/experiments/$experimentKey/history',
-      getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+      id: '/$experimentKey/history',
+      path: '/$experimentKey/history',
+      getParentRoute: () => Char123LocaleChar125DashboardExperimentsRouteRoute,
     } as any,
   )
 const Char123LocaleChar125DashboardExperimentsExperimentKeySetupRoute =
   Char123LocaleChar125DashboardExperimentsExperimentKeySetupRouteImport.update({
-    id: '/experiments/$experimentKey/setup',
-    path: '/experiments/$experimentKey/setup',
-    getParentRoute: () => Char123LocaleChar125DashboardRouteRoute,
+    id: '/$experimentKey/setup',
+    path: '/$experimentKey/setup',
+    getParentRoute: () => Char123LocaleChar125DashboardExperimentsRouteRoute,
   } as any)
 const Char123LocaleChar125OtherAuthAuthentication2faRoute =
   Char123LocaleChar125OtherAuthAuthentication2faRouteImport.update({
@@ -592,6 +606,8 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/404': typeof Char123LocaleChar125404Route
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
   '/{-$locale}/init': typeof Char123LocaleChar125InitRoute
+  '/{-$locale}/database': typeof Char123LocaleChar125DashboardDatabaseRouteRouteWithChildren
+  '/{-$locale}/experiments': typeof Char123LocaleChar125DashboardExperimentsRouteRouteWithChildren
   '/{-$locale}/ai-usage': typeof Char123LocaleChar125DashboardAiUsageRoute
   '/{-$locale}/analytics': typeof Char123LocaleChar125DashboardAnalyticsRoute
   '/{-$locale}/assets': typeof Char123LocaleChar125DashboardAssetsRoute
@@ -742,6 +758,8 @@ export interface FileRoutesById {
   '/{-$locale}/demo': typeof Char123LocaleChar125DemoRoute
   '/{-$locale}/init': typeof Char123LocaleChar125InitRoute
   '/{-$locale}/_dashboard/_admin': typeof Char123LocaleChar125DashboardAdminRouteRouteWithChildren
+  '/{-$locale}/_dashboard/database': typeof Char123LocaleChar125DashboardDatabaseRouteRouteWithChildren
+  '/{-$locale}/_dashboard/experiments': typeof Char123LocaleChar125DashboardExperimentsRouteRouteWithChildren
   '/{-$locale}/_dashboard/ai-usage': typeof Char123LocaleChar125DashboardAiUsageRoute
   '/{-$locale}/_dashboard/analytics': typeof Char123LocaleChar125DashboardAnalyticsRoute
   '/{-$locale}/_dashboard/assets': typeof Char123LocaleChar125DashboardAssetsRoute
@@ -822,6 +840,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/404'
     | '/{-$locale}/demo'
     | '/{-$locale}/init'
+    | '/{-$locale}/database'
+    | '/{-$locale}/experiments'
     | '/{-$locale}/ai-usage'
     | '/{-$locale}/analytics'
     | '/{-$locale}/assets'
@@ -971,6 +991,8 @@ export interface FileRouteTypes {
     | '/{-$locale}/demo'
     | '/{-$locale}/init'
     | '/{-$locale}/_dashboard/_admin'
+    | '/{-$locale}/_dashboard/database'
+    | '/{-$locale}/_dashboard/experiments'
     | '/{-$locale}/_dashboard/ai-usage'
     | '/{-$locale}/_dashboard/analytics'
     | '/{-$locale}/_dashboard/assets'
@@ -1176,6 +1198,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125DashboardAssetsRouteImport
       parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
     }
+    '/{-$locale}/_dashboard/database': {
+      id: '/{-$locale}/_dashboard/database'
+      path: '/database'
+      fullPath: '/{-$locale}/database'
+      preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseRouteRouteImport
+      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+    }
+    '/{-$locale}/_dashboard/experiments': {
+      id: '/{-$locale}/_dashboard/experiments'
+      path: '/experiments'
+      fullPath: '/{-$locale}/experiments'
+      preLoaderRoute: typeof Char123LocaleChar125DashboardExperimentsRouteRouteImport
+      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+    }
     '/{-$locale}/_dashboard/flags': {
       id: '/{-$locale}/_dashboard/flags'
       path: '/flags'
@@ -1234,24 +1270,24 @@ declare module '@tanstack/react-router' {
     }
     '/{-$locale}/_dashboard/database/': {
       id: '/{-$locale}/_dashboard/database/'
-      path: '/database'
+      path: '/'
       fullPath: '/{-$locale}/database/'
       preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseIndexRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardDatabaseRouteRoute
     }
     '/{-$locale}/_dashboard/experiments/': {
       id: '/{-$locale}/_dashboard/experiments/'
-      path: '/experiments'
+      path: '/'
       fullPath: '/{-$locale}/experiments/'
       preLoaderRoute: typeof Char123LocaleChar125DashboardExperimentsIndexRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardExperimentsRouteRoute
     }
     '/{-$locale}/_dashboard/experiments/new': {
       id: '/{-$locale}/_dashboard/experiments/new'
-      path: '/experiments/new'
+      path: '/new'
       fullPath: '/{-$locale}/experiments/new'
       preLoaderRoute: typeof Char123LocaleChar125DashboardExperimentsNewRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardExperimentsRouteRoute
     }
     '/{-$locale}/_other/affiliation/': {
       id: '/{-$locale}/_other/affiliation/'
@@ -1381,59 +1417,59 @@ declare module '@tanstack/react-router' {
     }
     '/{-$locale}/_dashboard/database/$table/': {
       id: '/{-$locale}/_dashboard/database/$table/'
-      path: '/database/$table'
+      path: '/$table'
       fullPath: '/{-$locale}/database/$table/'
       preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseTableIndexRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardDatabaseRouteRoute
     }
     '/{-$locale}/_dashboard/database/$table/$recordId': {
       id: '/{-$locale}/_dashboard/database/$table/$recordId'
-      path: '/database/$table/$recordId'
+      path: '/$table/$recordId'
       fullPath: '/{-$locale}/database/$table/$recordId'
       preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseTableRecordIdRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardDatabaseRouteRoute
     }
     '/{-$locale}/_dashboard/database/$table/schema': {
       id: '/{-$locale}/_dashboard/database/$table/schema'
-      path: '/database/$table/schema'
+      path: '/$table/schema'
       fullPath: '/{-$locale}/database/$table/schema'
       preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseTableSchemaRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardDatabaseRouteRoute
     }
     '/{-$locale}/_dashboard/database/$table/settings': {
       id: '/{-$locale}/_dashboard/database/$table/settings'
-      path: '/database/$table/settings'
+      path: '/$table/settings'
       fullPath: '/{-$locale}/database/$table/settings'
       preLoaderRoute: typeof Char123LocaleChar125DashboardDatabaseTableSettingsRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardDatabaseRouteRoute
     }
     '/{-$locale}/_dashboard/experiments/$experimentKey/': {
       id: '/{-$locale}/_dashboard/experiments/$experimentKey/'
-      path: '/experiments/$experimentKey'
+      path: '/$experimentKey'
       fullPath: '/{-$locale}/experiments/$experimentKey/'
       preLoaderRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardExperimentsRouteRoute
     }
     '/{-$locale}/_dashboard/experiments/$experimentKey/content': {
       id: '/{-$locale}/_dashboard/experiments/$experimentKey/content'
-      path: '/experiments/$experimentKey/content'
+      path: '/$experimentKey/content'
       fullPath: '/{-$locale}/experiments/$experimentKey/content'
       preLoaderRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeyContentRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardExperimentsRouteRoute
     }
     '/{-$locale}/_dashboard/experiments/$experimentKey/history': {
       id: '/{-$locale}/_dashboard/experiments/$experimentKey/history'
-      path: '/experiments/$experimentKey/history'
+      path: '/$experimentKey/history'
       fullPath: '/{-$locale}/experiments/$experimentKey/history'
       preLoaderRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardExperimentsRouteRoute
     }
     '/{-$locale}/_dashboard/experiments/$experimentKey/setup': {
       id: '/{-$locale}/_dashboard/experiments/$experimentKey/setup'
-      path: '/experiments/$experimentKey/setup'
+      path: '/$experimentKey/setup'
       fullPath: '/{-$locale}/experiments/$experimentKey/setup'
       preLoaderRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeySetupRouteImport
-      parentRoute: typeof Char123LocaleChar125DashboardRouteRoute
+      parentRoute: typeof Char123LocaleChar125DashboardExperimentsRouteRoute
     }
     '/{-$locale}/_other/auth/_authentication/2fa': {
       id: '/{-$locale}/_other/auth/_authentication/2fa'
@@ -1732,6 +1768,63 @@ const Char123LocaleChar125DashboardAdminRouteRouteWithChildren =
     Char123LocaleChar125DashboardAdminRouteRouteChildren,
   )
 
+interface Char123LocaleChar125DashboardDatabaseRouteRouteChildren {
+  Char123LocaleChar125DashboardDatabaseIndexRoute: typeof Char123LocaleChar125DashboardDatabaseIndexRoute
+  Char123LocaleChar125DashboardDatabaseTableRecordIdRoute: typeof Char123LocaleChar125DashboardDatabaseTableRecordIdRoute
+  Char123LocaleChar125DashboardDatabaseTableSchemaRoute: typeof Char123LocaleChar125DashboardDatabaseTableSchemaRoute
+  Char123LocaleChar125DashboardDatabaseTableSettingsRoute: typeof Char123LocaleChar125DashboardDatabaseTableSettingsRoute
+  Char123LocaleChar125DashboardDatabaseTableIndexRoute: typeof Char123LocaleChar125DashboardDatabaseTableIndexRoute
+}
+
+const Char123LocaleChar125DashboardDatabaseRouteRouteChildren: Char123LocaleChar125DashboardDatabaseRouteRouteChildren =
+  {
+    Char123LocaleChar125DashboardDatabaseIndexRoute:
+      Char123LocaleChar125DashboardDatabaseIndexRoute,
+    Char123LocaleChar125DashboardDatabaseTableRecordIdRoute:
+      Char123LocaleChar125DashboardDatabaseTableRecordIdRoute,
+    Char123LocaleChar125DashboardDatabaseTableSchemaRoute:
+      Char123LocaleChar125DashboardDatabaseTableSchemaRoute,
+    Char123LocaleChar125DashboardDatabaseTableSettingsRoute:
+      Char123LocaleChar125DashboardDatabaseTableSettingsRoute,
+    Char123LocaleChar125DashboardDatabaseTableIndexRoute:
+      Char123LocaleChar125DashboardDatabaseTableIndexRoute,
+  }
+
+const Char123LocaleChar125DashboardDatabaseRouteRouteWithChildren =
+  Char123LocaleChar125DashboardDatabaseRouteRoute._addFileChildren(
+    Char123LocaleChar125DashboardDatabaseRouteRouteChildren,
+  )
+
+interface Char123LocaleChar125DashboardExperimentsRouteRouteChildren {
+  Char123LocaleChar125DashboardExperimentsNewRoute: typeof Char123LocaleChar125DashboardExperimentsNewRoute
+  Char123LocaleChar125DashboardExperimentsIndexRoute: typeof Char123LocaleChar125DashboardExperimentsIndexRoute
+  Char123LocaleChar125DashboardExperimentsExperimentKeyContentRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeyContentRoute
+  Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRoute
+  Char123LocaleChar125DashboardExperimentsExperimentKeySetupRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeySetupRoute
+  Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRoute
+}
+
+const Char123LocaleChar125DashboardExperimentsRouteRouteChildren: Char123LocaleChar125DashboardExperimentsRouteRouteChildren =
+  {
+    Char123LocaleChar125DashboardExperimentsNewRoute:
+      Char123LocaleChar125DashboardExperimentsNewRoute,
+    Char123LocaleChar125DashboardExperimentsIndexRoute:
+      Char123LocaleChar125DashboardExperimentsIndexRoute,
+    Char123LocaleChar125DashboardExperimentsExperimentKeyContentRoute:
+      Char123LocaleChar125DashboardExperimentsExperimentKeyContentRoute,
+    Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRoute:
+      Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRoute,
+    Char123LocaleChar125DashboardExperimentsExperimentKeySetupRoute:
+      Char123LocaleChar125DashboardExperimentsExperimentKeySetupRoute,
+    Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRoute:
+      Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRoute,
+  }
+
+const Char123LocaleChar125DashboardExperimentsRouteRouteWithChildren =
+  Char123LocaleChar125DashboardExperimentsRouteRoute._addFileChildren(
+    Char123LocaleChar125DashboardExperimentsRouteRouteChildren,
+  )
+
 interface Char123LocaleChar125DashboardEditorContentRouteRouteChildren {
   Char123LocaleChar125DashboardEditorContentEditorRoute: typeof Char123LocaleChar125DashboardEditorContentEditorRoute
   Char123LocaleChar125DashboardEditorContentTranslateRoute: typeof Char123LocaleChar125DashboardEditorContentTranslateRoute
@@ -1776,6 +1869,8 @@ const Char123LocaleChar125DashboardEditorContentRouteRouteWithChildren =
 
 interface Char123LocaleChar125DashboardRouteRouteChildren {
   Char123LocaleChar125DashboardAdminRouteRoute: typeof Char123LocaleChar125DashboardAdminRouteRouteWithChildren
+  Char123LocaleChar125DashboardDatabaseRouteRoute: typeof Char123LocaleChar125DashboardDatabaseRouteRouteWithChildren
+  Char123LocaleChar125DashboardExperimentsRouteRoute: typeof Char123LocaleChar125DashboardExperimentsRouteRouteWithChildren
   Char123LocaleChar125DashboardAiUsageRoute: typeof Char123LocaleChar125DashboardAiUsageRoute
   Char123LocaleChar125DashboardAnalyticsRoute: typeof Char123LocaleChar125DashboardAnalyticsRoute
   Char123LocaleChar125DashboardAssetsRoute: typeof Char123LocaleChar125DashboardAssetsRoute
@@ -1787,23 +1882,16 @@ interface Char123LocaleChar125DashboardRouteRouteChildren {
   Char123LocaleChar125DashboardScannerRoute: typeof Char123LocaleChar125DashboardScannerRoute
   Char123LocaleChar125DashboardIndexRoute: typeof Char123LocaleChar125DashboardIndexRoute
   Char123LocaleChar125DashboardEditorContentRouteRoute: typeof Char123LocaleChar125DashboardEditorContentRouteRouteWithChildren
-  Char123LocaleChar125DashboardExperimentsNewRoute: typeof Char123LocaleChar125DashboardExperimentsNewRoute
-  Char123LocaleChar125DashboardDatabaseIndexRoute: typeof Char123LocaleChar125DashboardDatabaseIndexRoute
-  Char123LocaleChar125DashboardExperimentsIndexRoute: typeof Char123LocaleChar125DashboardExperimentsIndexRoute
-  Char123LocaleChar125DashboardDatabaseTableRecordIdRoute: typeof Char123LocaleChar125DashboardDatabaseTableRecordIdRoute
-  Char123LocaleChar125DashboardDatabaseTableSchemaRoute: typeof Char123LocaleChar125DashboardDatabaseTableSchemaRoute
-  Char123LocaleChar125DashboardDatabaseTableSettingsRoute: typeof Char123LocaleChar125DashboardDatabaseTableSettingsRoute
-  Char123LocaleChar125DashboardExperimentsExperimentKeyContentRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeyContentRoute
-  Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRoute
-  Char123LocaleChar125DashboardExperimentsExperimentKeySetupRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeySetupRoute
-  Char123LocaleChar125DashboardDatabaseTableIndexRoute: typeof Char123LocaleChar125DashboardDatabaseTableIndexRoute
-  Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRoute: typeof Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRoute
 }
 
 const Char123LocaleChar125DashboardRouteRouteChildren: Char123LocaleChar125DashboardRouteRouteChildren =
   {
     Char123LocaleChar125DashboardAdminRouteRoute:
       Char123LocaleChar125DashboardAdminRouteRouteWithChildren,
+    Char123LocaleChar125DashboardDatabaseRouteRoute:
+      Char123LocaleChar125DashboardDatabaseRouteRouteWithChildren,
+    Char123LocaleChar125DashboardExperimentsRouteRoute:
+      Char123LocaleChar125DashboardExperimentsRouteRouteWithChildren,
     Char123LocaleChar125DashboardAiUsageRoute:
       Char123LocaleChar125DashboardAiUsageRoute,
     Char123LocaleChar125DashboardAnalyticsRoute:
@@ -1826,28 +1914,6 @@ const Char123LocaleChar125DashboardRouteRouteChildren: Char123LocaleChar125Dashb
       Char123LocaleChar125DashboardIndexRoute,
     Char123LocaleChar125DashboardEditorContentRouteRoute:
       Char123LocaleChar125DashboardEditorContentRouteRouteWithChildren,
-    Char123LocaleChar125DashboardExperimentsNewRoute:
-      Char123LocaleChar125DashboardExperimentsNewRoute,
-    Char123LocaleChar125DashboardDatabaseIndexRoute:
-      Char123LocaleChar125DashboardDatabaseIndexRoute,
-    Char123LocaleChar125DashboardExperimentsIndexRoute:
-      Char123LocaleChar125DashboardExperimentsIndexRoute,
-    Char123LocaleChar125DashboardDatabaseTableRecordIdRoute:
-      Char123LocaleChar125DashboardDatabaseTableRecordIdRoute,
-    Char123LocaleChar125DashboardDatabaseTableSchemaRoute:
-      Char123LocaleChar125DashboardDatabaseTableSchemaRoute,
-    Char123LocaleChar125DashboardDatabaseTableSettingsRoute:
-      Char123LocaleChar125DashboardDatabaseTableSettingsRoute,
-    Char123LocaleChar125DashboardExperimentsExperimentKeyContentRoute:
-      Char123LocaleChar125DashboardExperimentsExperimentKeyContentRoute,
-    Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRoute:
-      Char123LocaleChar125DashboardExperimentsExperimentKeyHistoryRoute,
-    Char123LocaleChar125DashboardExperimentsExperimentKeySetupRoute:
-      Char123LocaleChar125DashboardExperimentsExperimentKeySetupRoute,
-    Char123LocaleChar125DashboardDatabaseTableIndexRoute:
-      Char123LocaleChar125DashboardDatabaseTableIndexRoute,
-    Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRoute:
-      Char123LocaleChar125DashboardExperimentsExperimentKeyIndexRoute,
   }
 
 const Char123LocaleChar125DashboardRouteRouteWithChildren =

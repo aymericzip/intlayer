@@ -4,7 +4,6 @@ import {
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor,
   App_Dashboard_Editor_Path,
-  App_Dashboard_Projects_Path,
   App_Dashboard_Tags_Path,
   App_Dashboard_Translate_Path,
   App_Dashboard_Variants_Path,
@@ -16,32 +15,16 @@ import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
 import { getIntlayer, getLocalizedUrl, getPathWithoutLocale } from 'intlayer';
 import { useEffect, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { EditorConfigurationProvider } from '#components/Dashboard/ContentDashboard/ConfigurationProvider.tsx';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { Editor } from '#components/Dashboard/Editor';
 import { DictionaryLoaderDashboard } from '#components/Dashboard/Editor/DictionaryLoaderDashboard';
 import { DictionaryLoaderRoute } from '#components/Dashboard/Editor/DictionaryLoaderRoute';
-import { validateAuth } from '#utils/auth';
 
 // Fix: Updated the route ID to match the new file location
 export const Route = createFileRoute('/{-$locale}/_dashboard/_editor/_content')(
   {
-    beforeLoad: async ({ context, location, params }) => {
-      const { locale } = params;
-      await validateAuth({
-        queryClient: context.queryClient,
-        pathname: location.pathname,
-        search: location.search,
-        locale,
-        accessRule: [
-          'authenticated',
-          'organization-required',
-          'project-required',
-        ],
-        redirectionRoute: App_Dashboard_Projects_Path,
-      });
-    },
+    staticData: { accessRule: 'project-required' },
     component: EditorLayout,
     loader: async ({ params }) => {
       const { locale } = params;
@@ -88,7 +71,6 @@ function EditorLayout() {
   const { title, tabItems: tabLabels } = useIntlayer('content-dashboard-page');
   const { title: tagTitle } = useIntlayer('tag-dashboard-page');
   const { pathname } = useLocation();
-  const { locale } = Route.useParams();
 
   const pathWithoutLocale = getPathWithoutLocale(pathname);
 
@@ -128,41 +110,31 @@ function EditorLayout() {
     : (activeSection?.label ?? title);
 
   return (
-    <AuthenticationBarrier
-      accessRule={[
-        'authenticated',
-        'organization-required',
-        'project-required',
-      ]}
-      redirectionRoute={App_Dashboard_Projects_Path}
-      locale={locale}
-    >
-      <DashboardContentLayout title={dynamicTitle}>
-        <EditorConfigurationProvider>
-          <DictionaryLoaderRoute />
-          {isEditorInitialized && (
-            <div
-              className={cn(
-                'flex size-full flex-1 flex-col items-center justify-center p-2',
-                isEditorActive ? 'flex' : 'hidden'
-              )}
-            >
-              <Editor
-                DictionariesLoader={DictionaryLoaderDashboard}
-                suppressEditionDrawer={!isEditorActive}
-              />
-            </div>
-          )}
+    <DashboardContentLayout title={dynamicTitle}>
+      <EditorConfigurationProvider>
+        <DictionaryLoaderRoute />
+        {isEditorInitialized && (
           <div
             className={cn(
-              'relative size-auto flex-1 flex-col overflow-auto',
-              !isEditorActive ? 'flex' : 'hidden'
+              'flex size-full flex-1 flex-col items-center justify-center p-2',
+              isEditorActive ? 'flex' : 'hidden'
             )}
           >
-            <Outlet />
+            <Editor
+              DictionariesLoader={DictionaryLoaderDashboard}
+              suppressEditionDrawer={!isEditorActive}
+            />
           </div>
-        </EditorConfigurationProvider>
-      </DashboardContentLayout>
-    </AuthenticationBarrier>
+        )}
+        <div
+          className={cn(
+            'relative size-auto flex-1 flex-col overflow-auto',
+            !isEditorActive ? 'flex' : 'hidden'
+          )}
+        >
+          <Outlet />
+        </div>
+      </EditorConfigurationProvider>
+    </DashboardContentLayout>
   );
 }

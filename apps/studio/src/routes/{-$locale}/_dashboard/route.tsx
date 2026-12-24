@@ -22,11 +22,17 @@ import {
 } from '@intlayer/design-system/routes';
 import { cn, formatFieldLabel } from '@intlayer/design-system/utils';
 import { WithResizer } from '@intlayer/design-system/with-resizer';
-import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  Outlet,
+  useLocation,
+  useMatches,
+} from '@tanstack/react-router';
 import { getIntlayer, getPathWithoutLocale } from 'intlayer';
 import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { getRouteAccessRules } from '#components/Auth/AuthenticationBarrier/accessValidation';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardFooter } from '#components/Dashboard/DashboardFooter';
 import { DashboardNavbar } from '#components/Dashboard/DashboardNavbar/DashboardNavbar';
@@ -56,6 +62,7 @@ import { useSidebarItemLabels } from '#hooks/useSidebarItemLabels';
 import { useSidebarRootOrder } from '#hooks/useSidebarRootOrder';
 import { useSidebarSections } from '#hooks/useSidebarSections';
 import { useTagSidebar } from '#hooks/useTagSidebar';
+import { validateAuth } from '#utils/auth';
 import { getOgImageUrl } from '#utils/ogImage';
 import {
   applyItemLabels,
@@ -65,6 +72,18 @@ import {
 } from '#utils/sidebarLayout';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard')({
+  /**
+   * Single guard of the dashboard: a page declares what it needs in
+   * `staticData.accessRule`. Pages without a rule only need a signed-in user,
+   * which the barrier below checks (`/` opens the demo to visitors).
+   */
+  beforeLoad: ({ context, location, matches, params }): Promise<void> =>
+    validateAuth({
+      queryClient: context.queryClient,
+      pathname: location.pathname,
+      locale: params.locale,
+      accessRules: getRouteAccessRules(matches),
+    }),
   pendingComponent: DashboardSkeleton,
   component: DashboardLayout,
   loader: async ({ params }) => {
@@ -110,6 +129,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard')({
 
 function DashboardLayout() {
   const { locale } = useLocale();
+  const matches = useMatches();
   const { session, revalidateSession } = useSession();
   const databaseSidebar = useDatabaseSidebar();
   const { sidebarKeys, pinnedKeys, pin, unpin, removeRecent } =
@@ -475,7 +495,10 @@ function DashboardLayout() {
   }));
 
   return (
-    <AuthenticationBarrier accessRule="authenticated" locale={locale}>
+    <AuthenticationBarrier
+      accessRule={['authenticated', ...getRouteAccessRules(matches)]}
+      locale={locale}
+    >
       <div className="flex h-screen max-h-screen flex-col bg-background md:overflow-hidden">
         <NavigationProgressBar />
         <DemoBanner />

@@ -1,6 +1,5 @@
 import { useGetDatabaseTables } from '@intlayer/design-system/api';
 import {
-  App_Dashboard,
   App_Dashboard_Database_Path,
   getAppDatabaseTableRoute,
   getAppDatabaseTableSchemaRoute,
@@ -9,8 +8,7 @@ import {
 import { formatFieldLabel } from '@intlayer/design-system/utils';
 import { LayoutGrid, Table2, Settings2, Network, Rows3 } from 'lucide-react';
 import { type FC, type ReactNode, useEffect } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
+import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { Link } from '#components/Link/Link';
 import { useDatabaseSidebar } from '#hooks/useDatabaseSidebar';
@@ -148,7 +146,6 @@ export const DatabaseLayout: FC<DatabaseLayoutProps> = ({
   layout = 'page',
   children,
 }) => {
-  const { locale } = useLocale();
   const { title } = useIntlayer('database-tables-page');
   const { can, isSessionLoading } = useDatabaseSession();
 
@@ -190,14 +187,8 @@ export const DatabaseLayout: FC<DatabaseLayoutProps> = ({
   };
 
   return (
-    <AuthenticationBarrier
-      accessRule={['authenticated', 'project-required']}
-      locale={locale}
-      redirectionRoute={App_Dashboard}
-    >
-      <DashboardContentLayout title={title}>
-        {renderContent()}
-      </DashboardContentLayout>
-    </AuthenticationBarrier>
+    <DashboardContentLayout title={title}>
+      {renderContent()}
+    </DashboardContentLayout>
   );
 };

@@ -17,8 +17,7 @@ import {
   localeMap,
 } from 'intlayer';
 import { Target, Users } from 'lucide-react';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
+import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardAudience } from '#components/Dashboard/DashboardOverview/DashboardAudience';
 import {
@@ -36,6 +35,7 @@ const AnalyticsError = (props: ErrorComponentProps) => {
 };
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/analytics')({
+  staticData: { accessRule: 'project-required' },
   component: AnalyticsPage,
   errorComponent: AnalyticsError,
   loader: async ({ params }) => {
@@ -102,7 +102,6 @@ const ANALYTICS_SECTIONS: AnalyticsSection[] = ['audience', 'signals'];
 function AnalyticsPage() {
   const { title, audienceTab } = useIntlayer('analytics-dashboard-page');
   const { title: signalsTab } = useIntlayer('tracked-goals');
-  const { locale } = useLocale();
   const [section = 'audience', setSection] = useHashSection(ANALYTICS_SECTIONS);
 
   const tabs: DashboardTab<AnalyticsSection>[] = [
@@ -111,18 +110,16 @@ function AnalyticsPage() {
   ];
 
   return (
-    <AuthenticationBarrier accessRule="authenticated" locale={locale}>
-      <DashboardContentLayout title={title}>
-        <DashboardTabs tabs={tabs} selected={section} onSelect={setSection} />
-        <div
-          className={cn(
-            INSIGHTS_PAGE_CLASS_NAME,
-            'shrink-0 grow px-4 pt-4 pb-10 sm:px-10'
-          )}
-        >
-          {section === 'audience' ? <DashboardAudience /> : <TrackedGoals />}
-        </div>
-      </DashboardContentLayout>
-    </AuthenticationBarrier>
+    <DashboardContentLayout title={title}>
+      <DashboardTabs tabs={tabs} selected={section} onSelect={setSection} />
+      <div
+        className={cn(
+          INSIGHTS_PAGE_CLASS_NAME,
+          'shrink-0 grow px-4 pt-4 pb-10 sm:px-10'
+        )}
+      >
+        {section === 'audience' ? <DashboardAudience /> : <TrackedGoals />}
+      </div>
+    </DashboardContentLayout>
   );
 }

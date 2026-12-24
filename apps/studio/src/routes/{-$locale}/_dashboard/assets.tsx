@@ -11,10 +11,7 @@ import { Container } from '@intlayer/design-system/container';
 import { CopyButton } from '@intlayer/design-system/copy-button';
 import { Input } from '@intlayer/design-system/input';
 import { PopoverStatic } from '@intlayer/design-system/popover';
-import {
-  App_Dashboard,
-  App_Dashboard_Assets_Path,
-} from '@intlayer/design-system/routes';
+import { App_Dashboard_Assets_Path } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
@@ -24,8 +21,7 @@ import {
 } from 'intlayer';
 import { Images, Pencil, Trash2, Upload } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
+import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { ListPagination } from '#components/ListPagination/ListPagination';
@@ -42,6 +38,7 @@ const ASSET_GRID_CLASS_NAME =
   'mt-10 grid grid-cols-2 gap-4 px-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/assets')({
+  staticData: { accessRule: 'project-required' },
   component: AssetsPage,
   loader: async ({ params }) => {
     const { locale } = params;
@@ -93,7 +90,6 @@ function AssetsPage() {
     emptyStateDescription,
     uploading,
   } = useIntlayer('assets-dashboard-page');
-  const { locale } = useLocale();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -147,124 +143,114 @@ function AssetsPage() {
   );
 
   return (
-    <AuthenticationBarrier
-      accessRule={['authenticated', 'project-required']}
-      locale={locale}
-      redirectionRoute={App_Dashboard}
-    >
-      <DashboardContentLayout title={title}>
-        <div className="flex w-full flex-1 flex-col gap-6 p-6 md:p-10">
-          {/* Upload bar */}
-          <div className="flex items-center justify-between">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={ACCEPTED_TYPES}
-              className="hidden"
-              onChange={handleFileChange}
-            />
-            <Button
-              variant="default"
-              size="md"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploadMutation.isPending}
-              label={
-                uploadMutation.isPending
-                  ? String(uploading)
-                  : String(uploadButton)
-              }
-              Icon={Upload}
-            >
-              {uploadMutation.isPending
+    <DashboardContentLayout title={title}>
+      <div className="flex w-full flex-1 flex-col gap-6 p-6 md:p-10">
+        {/* Upload bar */}
+        <div className="flex items-center justify-between">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={ACCEPTED_TYPES}
+            className="hidden"
+            onChange={handleFileChange}
+          />
+          <Button
+            variant="default"
+            size="md"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploadMutation.isPending}
+            label={
+              uploadMutation.isPending
                 ? String(uploading)
-                : String(uploadButton)}
-            </Button>
-          </div>
-
-          <ConfirmModal
-            isOpen={pendingDeleteId !== null}
-            onClose={() => setPendingDeleteId(null)}
-            onConfirm={handleDeleteConfirm}
-            title={deleteConfirm}
-            confirmLabel={deleteLabel.value}
-            isDestructive
-            isLoading={deleteMutation.isPending}
+                : String(uploadButton)
+            }
+            Icon={Upload}
           >
-            {pendingDeleteName && (
-              <p className="truncate text-sm text-neutral">
-                {pendingDeleteName}
-              </p>
-            )}
-          </ConfirmModal>
-
-          {/* Asset grid */}
-          {isLoading ? (
-            <SkeletonGroup className={ASSET_GRID_CLASS_NAME}>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((assetIndex) => (
-                <Container
-                  key={assetIndex}
-                  border
-                  borderColor="neutral"
-                  roundedSize="2xl"
-                  className="w-full overflow-hidden p-0.5"
-                >
-                  <Skeleton className="h-36 rounded-xl" />
-                  <div className="flex flex-col gap-2 p-2">
-                    <Skeleton className="h-3 w-3/4" />
-                    <Skeleton className="h-3 w-1/3" />
-                  </div>
-                </Container>
-              ))}
-            </SkeletonGroup>
-          ) : isError ? (
-            <PageError onRetry={() => refetch()} />
-          ) : assets.length === 0 ? (
-            <EmptyState
-              Icon={Images}
-              title={emptyStateTitle}
-              description={emptyStateDescription}
-              className="flex-1"
-            />
-          ) : (
-            <>
-              <div className={ASSET_GRID_CLASS_NAME}>
-                {assets.map((asset) => {
-                  const assetId = String(asset.id);
-                  return (
-                    <AssetCard
-                      key={assetId}
-                      asset={asset}
-                      isDeleting={
-                        deleteMutation.isPending &&
-                        deleteMutation.variables === assetId
-                      }
-                      isRenaming={
-                        updateMutation.isPending &&
-                        updateMutation.variables?.assetId === assetId
-                      }
-                      onDelete={handleDeleteRequest}
-                      onRename={handleRename}
-                    />
-                  );
-                })}
-              </div>
-
-              <ListPagination
-                page={params.page}
-                pageSize={params.pageSize}
-                totalItems={assetsResponse?.total_items ?? 0}
-                totalPages={assetsResponse?.total_pages ?? 1}
-                onPageChange={(page) => setParam('page', page)}
-                onPageSizeChange={(pageSize) =>
-                  setParams({ pageSize, page: 1 })
-                }
-                className="mt-6"
-              />
-            </>
-          )}
+            {uploadMutation.isPending
+              ? String(uploading)
+              : String(uploadButton)}
+          </Button>
         </div>
-      </DashboardContentLayout>
-    </AuthenticationBarrier>
+
+        <ConfirmModal
+          isOpen={pendingDeleteId !== null}
+          onClose={() => setPendingDeleteId(null)}
+          onConfirm={handleDeleteConfirm}
+          title={deleteConfirm}
+          confirmLabel={deleteLabel.value}
+          isDestructive
+          isLoading={deleteMutation.isPending}
+        >
+          {pendingDeleteName && (
+            <p className="truncate text-sm text-neutral">{pendingDeleteName}</p>
+          )}
+        </ConfirmModal>
+
+        {/* Asset grid */}
+        {isLoading ? (
+          <SkeletonGroup className={ASSET_GRID_CLASS_NAME}>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((assetIndex) => (
+              <Container
+                key={assetIndex}
+                border
+                borderColor="neutral"
+                roundedSize="2xl"
+                className="w-full overflow-hidden p-0.5"
+              >
+                <Skeleton className="h-36 rounded-xl" />
+                <div className="flex flex-col gap-2 p-2">
+                  <Skeleton className="h-3 w-3/4" />
+                  <Skeleton className="h-3 w-1/3" />
+                </div>
+              </Container>
+            ))}
+          </SkeletonGroup>
+        ) : isError ? (
+          <PageError onRetry={() => refetch()} />
+        ) : assets.length === 0 ? (
+          <EmptyState
+            Icon={Images}
+            title={emptyStateTitle}
+            description={emptyStateDescription}
+            className="flex-1"
+          />
+        ) : (
+          <>
+            <div className={ASSET_GRID_CLASS_NAME}>
+              {assets.map((asset) => {
+                const assetId = String(asset.id);
+                return (
+                  <AssetCard
+                    key={assetId}
+                    asset={asset}
+                    isDeleting={
+                      deleteMutation.isPending &&
+                      deleteMutation.variables === assetId
+                    }
+                    isRenaming={
+                      updateMutation.isPending &&
+                      updateMutation.variables?.assetId === assetId
+                    }
+                    onDelete={handleDeleteRequest}
+                    onRename={handleRename}
+                  />
+                );
+              })}
+            </div>
+
+            <ListPagination
+              page={params.page}
+              pageSize={params.pageSize}
+              totalItems={assetsResponse?.total_items ?? 0}
+              totalPages={assetsResponse?.total_pages ?? 1}
+              onPageChange={(page) => setParam('page', page)}
+              onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
+              className="mt-6"
+            />
+          </>
+        )}
+      </div>
+    </DashboardContentLayout>
   );
 }
 

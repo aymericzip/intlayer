@@ -77,9 +77,11 @@ Use `useIntlayer('key')` (client) or `getIntlayer('key', locale)` (server/SSR).
 
 ## Auth & access control
 
-- Protected routes: `<AuthenticationBarrier accessRule={...}>`.
-- `src/utils/auth.tsx` exports `sessionQueryOptions` + `validateAuth()` — used in route `beforeLoad()`.
-- `validateAuth` calls `accessValidation()` from `#components/Auth/AuthenticationBarrier/accessValidation`.
+- The `_dashboard` layout is the only guard of the dashboard: it requires a signed-in user on every page. Don't add an `AuthenticationBarrier` or a `validateAuth()` to a page.
+- A page (or a `route.tsx` for its children) that needs more declares it: `staticData: { accessRule: 'organization-required' | 'project-required' | 'admin' }`. The layout checks it in `beforeLoad` and when the client session changes.
+- Redirections depend on the failure only: signed out → login, no organization → `/organization`, no project → `/projects`, not admin → `/` (`#components/Auth/AuthenticationBarrier/accessValidation`).
+- Outside of `_dashboard`: `<AuthenticationBarrier accessRule="authenticated">`.
+- `src/utils/auth.tsx` exports `sessionQueryOptions` + `validateAuth()`.
 
 ## Documentation
 

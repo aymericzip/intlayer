@@ -8,8 +8,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { getIntlayer } from 'intlayer';
-import { useIntlayer, useLocale } from 'react-intlayer';
-import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
+import { useIntlayer } from 'react-intlayer';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardOverview } from '#components/Dashboard/DashboardOverview';
 import { refetchFreshSession, sessionQueryOptions } from '#utils/auth.tsx';
@@ -95,14 +94,11 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/')({
 });
 
 function DashboardIndexPage() {
-  const { locale } = useLocale();
   const { title } = useIntlayer('dashboard-overview');
 
   return (
-    <AuthenticationBarrier accessRule="authenticated" locale={locale}>
-      <DashboardContentLayout title={title}>
-        <DashboardOverview />
-      </DashboardContentLayout>
-    </AuthenticationBarrier>
+    <DashboardContentLayout title={title}>
+      <DashboardOverview />
+    </DashboardContentLayout>
   );
 }
