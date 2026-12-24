@@ -12,7 +12,7 @@ import { AICreditGauge } from '#components/AICredits/AICreditGauge';
 import { StorageGauge } from '#components/Database/TableList/StorageGauge';
 import { EntityLogo } from '#components/EntityLogo/EntityLogo';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
-import { MemberAvatars } from '../Members/MemberAvatars';
+import { OrganizationMemberProfiles } from '../Members/MemberProfiles';
 import { SettingsBanner } from '../SettingsSectionLayout/SettingsBanner';
 
 type OrganizationBannerProps = { organization: OrganizationAPI };
@@ -75,7 +75,7 @@ export const OrganizationBanner: FC<OrganizationBannerProps> = ({
           ))}
         </dl>
       }
-      aside={<MemberAvatars membersIds={organization.membersIds} />}
+      aside={<OrganizationMemberProfiles />}
     >
       {(hasCreditAllowance || storage) && (
         <div className="grid items-start gap-x-12 gap-y-6 py-2 md:grid-cols-2">

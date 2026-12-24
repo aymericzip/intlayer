@@ -2,7 +2,7 @@ import type { ProjectAPI } from '@intlayer/backend-contract/project';
 import { FileCode, GitBranch } from 'lucide-react';
 import type { FC } from 'react';
 import { Link } from '#components/Link/Link';
-import { MemberAvatars } from '../Members/MemberAvatars';
+import { ProjectMemberProfiles } from '../Members/MemberProfiles';
 import { SettingsBanner } from '../SettingsSectionLayout';
 import { ProjectLogo } from './ProjectLogo';
 import { ProjectScreenshot } from './ProjectScreenshot';
@@ -20,7 +20,7 @@ export const ProjectBanner: FC<ProjectBannerProps> = ({
   project,
   canRegenerateScreenshot,
 }) => {
-  const { name, imageUrl, repository, membersIds } = project;
+  const { name, imageUrl, repository } = project;
   const applicationURL = project.configuration?.editor?.applicationURL;
 
   return (
@@ -54,7 +54,7 @@ export const ProjectBanner: FC<ProjectBannerProps> = ({
           </Link>
         )
       }
-      aside={<MemberAvatars membersIds={membersIds} />}
+      aside={<ProjectMemberProfiles />}
     >
       {repository && (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-neutral">

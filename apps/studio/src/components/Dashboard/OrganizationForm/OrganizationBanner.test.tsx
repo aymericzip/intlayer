@@ -72,7 +72,9 @@ vi.mock('#utils/selfHosted', () => ({
     return deployment.isSelfHosted;
   },
 }));
-vi.mock('../Members/MemberAvatars', () => ({ MemberAvatars: () => null }));
+vi.mock('../Members/MemberProfiles', () => ({
+  OrganizationMemberProfiles: () => null,
+}));
 
 const organization = {
   name: 'Acme',

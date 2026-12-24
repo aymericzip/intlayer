@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-24
 priority: 6
 title: "Members and Roles: Invite Your Team to Intlayer Studio"
 description: "Invite members to your Intlayer Studio organization, add them to a project, choose their role and limit their access to some environments or locales."
@@ -76,6 +76,8 @@ Select the project, open [Projects > Members](https://studio.intlayer.org/projec
 
 Open the members list of the organization or the project and pick another role in the **Role** column. The change is saved right away.
 
+You can also click the avatar of a member in the header of the organization or project page. Their profile opens, and admins can change the role or remove the member from there.
+
 An organization and a project always keep at least one admin. To step down as the last admin, promote someone else first.
 
 <StudioView page="projects#members" highlight="role" />
@@ -93,6 +95,7 @@ This suits a person who only works on the French version of your records, or a c
 
 - **From a project**: click **Remove member** in [Projects > Members](https://studio.intlayer.org/projects#members). They stay in the organization.
 - **From the organization**: click **Remove member** in [Organization > Members](https://studio.intlayer.org/organization#members), then hold the button to confirm.
+- **From a profile**: click the avatar of the member in the header of the page, then hold **Remove member**. This removes them from the project or the organization you are viewing.
 
 Access keys belong to the project, not to the person. If the member knew a client secret, [refresh the key](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/studio/access_keys.md#refresh-a-key).
 

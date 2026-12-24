@@ -1,13 +1,7 @@
-import type {
-  OrganizationMemberRole,
-  UpdateOrganizationMembersBody,
-} from '@intlayer/backend-contract/organization';
-import type { UserAPI } from '@intlayer/backend-contract/user';
+import type { OrganizationMemberRole } from '@intlayer/backend-contract/organization';
 import {
   useAddOrganizationMember,
-  useGetUsers,
   useSession,
-  useUpdateOrganizationMembers,
 } from '@intlayer/design-system/api';
 import {
   Form,
@@ -16,15 +10,14 @@ import {
   useForm,
 } from '@intlayer/design-system/form';
 import { UserPlus } from 'lucide-react';
-import { type FC, useMemo, useState } from 'react';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
-  type MemberRow,
   MembersTable,
-  type RoleOption,
   RoleSelect,
 } from '#components/Dashboard/Members/MembersTable';
 import { RolesOverview } from '#components/Dashboard/Members/RolesOverview';
+import { useOrganizationMembers } from '#components/Dashboard/Members/useOrganizationMembers';
 import { SettingsHeader } from '../../SettingsSectionLayout';
 import { RemoveMemberModal } from './RemoveMemberModal';
 import { useOrganizationNewMembersSchema } from './useNewMembersFormSchema';
@@ -35,17 +28,24 @@ import { useOrganizationNewMembersSchema } from './useNewMembersFormSchema';
  */
 export const MembersForm: FC = () => {
   const { session } = useSession();
-  const { organization, user: currentUser } = session ?? {};
+  const { organization } = session ?? {};
+  const {
+    members,
+    roleOptions,
+    canManage,
+    currentUserId,
+    isLoading,
+    changeRole,
+    getRoleLockReason,
+  } = useOrganizationMembers();
   const { title } = useIntlayer('organization-members-form');
   const {
-    organizationRoles,
     inviteTitle,
     inviteDescription,
     emailLabel,
     emailPlaceholder,
     inviteButton,
     roleColumn,
-    lastAdmin,
   } = useIntlayer('member-roles');
 
   const newMemberForm = useForm(useOrganizationNewMembersSchema());
@@ -55,85 +55,6 @@ export const MembersForm: FC = () => {
 
   const { mutate: addOrganizationMember, isPending: isInviting } =
     useAddOrganizationMember();
-  const { mutate: updateOrganizationMembers } = useUpdateOrganizationMembers();
-
-  const membersIds = useMemo(
-    () => (organization?.membersIds ?? []).map(String),
-    [organization?.membersIds]
-  );
-  const adminsIds = useMemo(
-    () => (organization?.adminsIds ?? []).map(String),
-    [organization?.adminsIds]
-  );
-
-  const { data: usersResponse, isPending: isLoadingUsers } = useGetUsers(
-    { ids: membersIds },
-    { enabled: membersIds.length > 0 }
-  );
-
-  const isOrganizationAdmin = Boolean(
-    session?.roles.includes('org_admin') || session?.roles.includes('admin')
-  );
-
-  const roleOptions: RoleOption<OrganizationMemberRole>[] = [
-    {
-      value: 'admin',
-      name: organizationRoles.admin.name.value,
-      description: organizationRoles.admin.description.value,
-    },
-    {
-      value: 'member',
-      name: organizationRoles.member.name.value,
-      description: organizationRoles.member.description.value,
-    },
-  ];
-
-  const members: MemberRow<OrganizationMemberRole>[] = useMemo(() => {
-    const usersById = new Map<string, UserAPI>(
-      (usersResponse?.data ?? []).map((user: UserAPI) => [
-        String(user.id),
-        user,
-      ])
-    );
-
-    return (
-      membersIds
-        // Once users are loaded, hide ids that no longer resolve to a user
-        .filter((memberId) => !usersResponse || usersById.has(memberId))
-        .map((memberId): MemberRow<OrganizationMemberRole> => ({
-          id: memberId,
-          user: usersById.get(memberId),
-          role: adminsIds.includes(memberId) ? 'admin' : 'member',
-        }))
-        // Admins first, then by name
-        .sort(
-          (memberA, memberB) =>
-            Number(memberB.role === 'admin') -
-              Number(memberA.role === 'admin') ||
-            (memberA.user?.name ?? '').localeCompare(memberB.user?.name ?? '')
-        )
-    );
-  }, [membersIds, adminsIds, usersResponse]);
-
-  const getRoleLockReason = (member: MemberRow<OrganizationMemberRole>) =>
-    member.role === 'admin' && adminsIds.length <= 1
-      ? lastAdmin.value
-      : undefined;
-
-  const handleRoleChange = (
-    member: MemberRow<OrganizationMemberRole>,
-    role: OrganizationMemberRole
-  ) => {
-    if (role === member.role) return;
-
-    updateOrganizationMembers({
-      membersIds,
-      adminsIds:
-        role === 'admin'
-          ? [...adminsIds, member.id]
-          : adminsIds.filter((adminId) => adminId !== member.id),
-    } satisfies UpdateOrganizationMembersBody);
-  };
 
   const handleInvite = () =>
     addOrganizationMember(
@@ -167,7 +88,7 @@ export const MembersForm: FC = () => {
       <SettingsHeader title={title} count={members.length} className="mb-6" />
 
       <div className="flex flex-col gap-8">
-        {isOrganizationAdmin && (
+        {canManage && (
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
               <h4 className="text-sm font-medium">{inviteTitle}</h4>
@@ -215,11 +136,11 @@ export const MembersForm: FC = () => {
         <MembersTable
           members={members}
           roleOptions={roleOptions}
-          canManage={isOrganizationAdmin}
-          currentUserId={currentUser?.id ? String(currentUser.id) : undefined}
-          isLoading={membersIds.length > 0 && isLoadingUsers}
+          canManage={canManage}
+          currentUserId={currentUserId}
+          isLoading={isLoading}
           getRoleLockReason={getRoleLockReason}
-          onRoleChange={handleRoleChange}
+          onRoleChange={changeRole}
           onRemove={(member) => setMemberIdToRemove(member.id)}
         />
 

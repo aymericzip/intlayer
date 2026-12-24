@@ -368,6 +368,28 @@ const memberRolesContent = {
       zh: '移除成员',
     }),
 
+    showAllMembers: t({
+      en: 'Show all members',
+      ar: 'عرض جميع الأعضاء',
+      de: 'Alle Mitglieder anzeigen',
+      'en-GB': 'Show all members',
+      es: 'Mostrar todos los miembros',
+      fr: 'Afficher tous les membres',
+      'he-IL': 'הצגת כל החברים',
+      hi: 'सभी सदस्य दिखाएँ',
+      id: 'Tampilkan semua anggota',
+      it: 'Mostra tutti i membri',
+      ja: 'すべてのメンバーを表示',
+      ko: '모든 구성원 보기',
+      pl: 'Pokaż wszystkich członków',
+      pt: 'Mostrar todos os membros',
+      ru: 'Показать всех участников',
+      tr: 'Tüm üyeleri göster',
+      uk: 'Показати всіх учасників',
+      vi: 'Hiển thị tất cả thành viên',
+      zh: '显示所有成员',
+    }),
+
     noMembers: t({
       en: 'No members yet.',
       ar: 'لا يوجد أعضاء بعد.',

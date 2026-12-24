@@ -1,15 +1,9 @@
 import type {
   ProjectMemberGranularAccessAPI,
   ProjectMemberRole,
-  UpdateProjectMembersBody,
 } from '@intlayer/backend-contract/project';
 import type { UserAPI } from '@intlayer/backend-contract/user';
-import {
-  useGetUsers,
-  useSession,
-  useUpdateMemberAccess,
-  useUpdateProjectMembers,
-} from '@intlayer/design-system/api';
+import { useSession, useUpdateMemberAccess } from '@intlayer/design-system/api';
 import { Badge } from '@intlayer/design-system/badge';
 import { Button } from '@intlayer/design-system/button';
 import { FormButton } from '@intlayer/design-system/form';
@@ -19,15 +13,14 @@ import { Modal, ModalActions } from '@intlayer/design-system/modal';
 import { Select } from '@intlayer/design-system/select';
 import type { Locale } from '@intlayer/types/allLocales';
 import { SlidersHorizontal, UserPlus } from 'lucide-react';
-import { type FC, useMemo, useState } from 'react';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
-  type MemberRow,
   MembersTable,
-  type RoleOption,
   RoleSelect,
 } from '#components/Dashboard/Members/MembersTable';
 import { RolesOverview } from '#components/Dashboard/Members/RolesOverview';
+import { useProjectMembers } from '#components/Dashboard/Members/useProjectMembers';
 import { LocaleCheckboxList } from '#components/LocalePicker/LocaleCheckboxList';
 import { SettingsHeader } from '../../SettingsSectionLayout';
 
@@ -239,43 +232,36 @@ const AccessRestrictionBadges: FC<AccessRestrictionBadgesProps> = ({
  */
 export const MembersForm: FC = () => {
   const { session } = useSession();
-  const { organization, project, user: currentUser } = session ?? {};
+  const { project } = session ?? {};
+  const {
+    members,
+    roleOptions,
+    canManage,
+    currentUserId,
+    isLoading,
+    organizationMemberIds,
+    usersById,
+    addMember,
+    changeRole,
+    removeMember,
+    getRoleLockReason,
+  } = useProjectMembers();
   const { title, accessControlUsername, configureAccess } = useIntlayer(
     'project-members-form'
   );
   const {
-    projectRoles,
     addMemberTitle,
     addMemberDescription,
     selectMemberPlaceholder,
     addButton,
     noAvailableMembers,
     roleColumn,
-    lastAdmin,
   } = useIntlayer('member-roles');
-  const { mutate: updateProjectMembers } = useUpdateProjectMembers();
 
   const [newMemberId, setNewMemberId] = useState<string>();
   const [newMemberRole, setNewMemberRole] =
     useState<ProjectMemberRole>('member');
   const [accessUserId, setAccessUserId] = useState<string | null>(null);
-
-  const organizationMemberIds = useMemo(
-    () => (organization?.membersIds ?? []).map(String),
-    [organization?.membersIds]
-  );
-
-  // Organization members cover every project member listed here
-  const { data: usersResponse, isPending: isLoadingUsers } = useGetUsers(
-    { ids: organizationMemberIds },
-    { enabled: organizationMemberIds.length > 0 }
-  );
-
-  const isProjectAdmin = Boolean(
-    session?.roles.includes('project_admin') ||
-    session?.roles.includes('org_admin') ||
-    session?.roles.includes('admin')
-  );
 
   const environments = project?.environments ?? [];
   const locales = (project?.configuration?.internationalization?.locales ??
@@ -283,121 +269,23 @@ export const MembersForm: FC = () => {
   const memberAccess = (project?.memberAccess ??
     []) as ProjectMemberGranularAccessAPI[];
 
-  const roleOptions: RoleOption<ProjectMemberRole>[] = [
-    {
-      value: 'admin',
-      name: projectRoles.admin.name.value,
-      description: projectRoles.admin.description.value,
-    },
-    {
-      value: 'member',
-      name: projectRoles.member.name.value,
-      description: projectRoles.member.description.value,
-    },
-    {
-      value: 'reviewer',
-      name: projectRoles.reviewer.name.value,
-      description: projectRoles.reviewer.description.value,
-    },
-  ];
-
-  const usersById = useMemo(
-    () =>
-      new Map<string, UserAPI>(
-        (usersResponse?.data ?? []).map((user: UserAPI) => [
-          String(user.id),
-          user,
-        ])
-      ),
-    [usersResponse]
-  );
-
-  const members: MemberRow<ProjectMemberRole>[] = useMemo(() => {
-    const adminIds = (project?.adminsIds ?? []).map(String);
-    const memberIds = (project?.membersIds ?? []).map(String);
-    // Reviewers outside the organization (demo accounts) are not managed here
-    const reviewerIds = (project?.viewersIds ?? [])
-      .map(String)
-      .filter(
-        (reviewerId) =>
-          organizationMemberIds.includes(reviewerId) &&
-          !memberIds.includes(reviewerId)
-      );
-    const rolePriority: Record<ProjectMemberRole, number> = {
-      admin: 0,
-      member: 1,
-      reviewer: 2,
-    };
-
-    return [
-      ...memberIds.map((memberId): MemberRow<ProjectMemberRole> => ({
-        id: memberId,
-        user: usersById.get(memberId),
-        role: adminIds.includes(memberId) ? 'admin' : 'member',
-      })),
-      ...reviewerIds.map((reviewerId): MemberRow<ProjectMemberRole> => ({
-        id: reviewerId,
-        user: usersById.get(reviewerId),
-        role: 'reviewer',
-      })),
-    ]
-      .filter((member) => !usersResponse || member.user)
-      .sort(
-        (memberA, memberB) =>
-          rolePriority[memberA.role] - rolePriority[memberB.role] ||
-          (memberA.user?.name ?? '').localeCompare(memberB.user?.name ?? '')
-      );
-  }, [project, organizationMemberIds, usersById, usersResponse]);
-
   const availableUsers = organizationMemberIds
     .filter((userId) => !members.some((member) => member.id === userId))
     .map((userId) => usersById.get(userId))
     .filter((user): user is UserAPI => Boolean(user));
 
-  const adminCount = members.filter((member) => member.role === 'admin').length;
-
-  /** Saves the whole member list, every entry with its role. */
-  const saveMembers = (
-    nextMembers: { id: string; role: ProjectMemberRole }[]
-  ) =>
-    updateProjectMembers({
-      membersIds: nextMembers.map((member) => ({
-        userId: member.id,
-        role: member.role,
-      })),
-    } satisfies UpdateProjectMembersBody);
-
-  const handleRoleChange = (
-    changedMember: MemberRow<ProjectMemberRole>,
-    role: ProjectMemberRole
-  ) => {
-    if (role === changedMember.role) return;
-
-    saveMembers(
-      members.map((member) =>
-        member.id === changedMember.id ? { ...member, role } : member
-      )
-    );
-  };
-
-  const handleRemove = (removedMember: MemberRow<ProjectMemberRole>) =>
-    saveMembers(members.filter((member) => member.id !== removedMember.id));
-
   const handleAdd = () => {
     if (!newMemberId) return;
 
-    saveMembers([...members, { id: newMemberId, role: newMemberRole }]);
+    addMember(newMemberId, newMemberRole);
     setNewMemberId(undefined);
     setNewMemberRole('member');
   };
 
-  const getRoleLockReason = (member: MemberRow<ProjectMemberRole>) =>
-    member.role === 'admin' && adminCount <= 1 ? lastAdmin.value : undefined;
-
   const accessUser = accessUserId ? usersById.get(accessUserId) : undefined;
 
   const memberCountByRole: Record<ProjectMemberRole, number> = {
-    admin: adminCount,
+    admin: members.filter((member) => member.role === 'admin').length,
     member: members.filter((member) => member.role === 'member').length,
     reviewer: members.filter((member) => member.role === 'reviewer').length,
   };
@@ -405,7 +293,7 @@ export const MembersForm: FC = () => {
   return (
     <>
       <Modal
-        isOpen={isProjectAdmin && accessUserId !== null}
+        isOpen={canManage && accessUserId !== null}
         onClose={() => setAccessUserId(null)}
         isScrollable="y"
         title={accessControlUsername({
@@ -429,13 +317,13 @@ export const MembersForm: FC = () => {
       <SettingsHeader title={title} count={members.length} className="mb-6" />
 
       <div className="flex flex-col gap-8">
-        {isProjectAdmin && (
+        {canManage && (
           <section className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
               <h4 className="text-sm font-medium">{addMemberTitle}</h4>
               <p className="text-sm text-neutral">{addMemberDescription}</p>
             </div>
-            {availableUsers.length === 0 && !isLoadingUsers ? (
+            {availableUsers.length === 0 && !isLoading ? (
               <p className="text-sm text-neutral">{noAvailableMembers}</p>
             ) : (
               <div className="flex flex-row flex-wrap items-center gap-2">
@@ -484,12 +372,12 @@ export const MembersForm: FC = () => {
         <MembersTable
           members={members}
           roleOptions={roleOptions}
-          canManage={isProjectAdmin}
-          currentUserId={currentUser?.id ? String(currentUser.id) : undefined}
-          isLoading={organizationMemberIds.length > 0 && isLoadingUsers}
+          canManage={canManage}
+          currentUserId={currentUserId}
+          isLoading={isLoading}
           getRoleLockReason={getRoleLockReason}
-          onRoleChange={handleRoleChange}
-          onRemove={handleRemove}
+          onRoleChange={changeRole}
+          onRemove={removeMember}
           renderDetails={(member) => (
             <AccessRestrictionBadges
               access={memberAccess.find(
@@ -499,7 +387,7 @@ export const MembersForm: FC = () => {
             />
           )}
           renderActions={(member) =>
-            isProjectAdmin &&
+            canManage &&
             member.role !== 'admin' && (
               <Button
                 variant="hoverable"
