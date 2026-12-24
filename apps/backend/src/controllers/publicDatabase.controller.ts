@@ -57,6 +57,7 @@ import {
   readEndUserToken,
 } from '@utils/auth/endUserToken';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
+import { verifyPublicBrowserTokenScope } from '@utils/crypto/publicBrowserToken';
 import {
   getDateFields,
   handleDatabaseRequest,
@@ -64,6 +65,7 @@ import {
 } from '@utils/database/databaseRequest';
 import { formatResponse } from '@utils/responseData';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { Types } from 'mongoose';
 import type { DatabaseScope } from '@/types/database.types';
 
 /** Prefix of the public tokens (`rotatePublicToken`). */
@@ -79,6 +81,41 @@ type PublicRequestContext = {
 /** Raises `UNAUTHORIZED`: missing or refused token. */
 const unauthorized = (reason: string): never => {
   throw new DatabaseError('UNAUTHORIZED', { reason }, reason);
+};
+
+/** Project and environment (`null` for production) a public token opens. */
+type PublicTokenTarget = {
+  projectId: Types.ObjectId | string;
+  environmentId: Types.ObjectId | null;
+};
+
+/**
+ * Resolves the token of a public request: the `ildb_` token of an environment,
+ * or the browser token `createDB()` gets for the `clientId` of the project,
+ * which only opens the production environment.
+ *
+ * @param token - Bearer token of the request.
+ * @throws DatabaseError `UNAUTHORIZED` for a missing, unknown or refused token.
+ */
+const resolvePublicToken = async (
+  token: string | undefined
+): Promise<PublicTokenTarget> => {
+  if (token?.startsWith(PUBLIC_TOKEN_PREFIX)) {
+    const publicToken = await DatabasePublicTokenModel.findOne({
+      token,
+    }).lean();
+
+    return publicToken ?? unauthorized('Unknown public token.');
+  }
+
+  const browserToken = verifyPublicBrowserTokenScope(
+    token,
+    'databaseRecord:read'
+  );
+
+  return browserToken
+    ? { projectId: browserToken.projectId, environmentId: null }
+    : unauthorized('A public token is required.');
 };
 
 /**
@@ -97,18 +134,8 @@ const getPublicRequestContext = async (
     ? authorization.slice('Bearer '.length).trim()
     : undefined;
 
-  if (!token?.startsWith(PUBLIC_TOKEN_PREFIX)) {
-    return unauthorized('A public token is required.');
-  }
-
-  const publicToken = await DatabasePublicTokenModel.findOne({ token }).lean();
-
-  if (!publicToken) return unauthorized('Unknown public token.');
-
-  const scopeContext = await loadScopeContext(
-    publicToken.projectId,
-    publicToken.environmentId
-  );
+  const { projectId, environmentId } = await resolvePublicToken(token);
+  const scopeContext = await loadScopeContext(projectId, environmentId);
   const { scope } = scopeContext;
   const endUserToken = readEndUserToken(request.headers);
   let caller: PublicCaller = { kind: 'anonymous' };

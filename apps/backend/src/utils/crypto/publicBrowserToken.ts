@@ -11,8 +11,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
  *
  * What keeps that safe is the scope, not the token: a public token may only do
  * things whose data is already public on the page that obtained it, or which
- * are append-only. It can read published dictionary content and submit
- * analytics events. It can never write content, read a project, an
+ * are append-only. It can read published dictionary content and the
+ * `publicRead` database tables, and submit analytics events. It can never write content, read a project, an
  * organization, a user, or spend AI credits — those need a real credential
  * (server-side `clientSecret`) or a signed-in user.
  *
@@ -40,6 +40,11 @@ export const PUBLIC_BROWSER_SCOPES = [
   'analytics:ingest',
   /** Read the project's published dictionary content (already public). */
   'dictionary:read',
+  /**
+   * Reach the public database routes: `publicRead` tables only. Writes also
+   * need an end-user token, within the `owner` rule.
+   */
+  'databaseRecord:read',
 ] as const;
 
 export type PublicBrowserScope = (typeof PUBLIC_BROWSER_SCOPES)[number];

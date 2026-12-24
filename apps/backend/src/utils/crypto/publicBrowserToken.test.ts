@@ -96,7 +96,11 @@ describe('public browser token', () => {
   it('grants the full public set by default', () => {
     const { token, scopes } = signPublicBrowserToken(PROJECT_ID);
 
-    expect(scopes).toEqual(['analytics:ingest', 'dictionary:read']);
+    expect(scopes).toEqual([
+      'analytics:ingest',
+      'dictionary:read',
+      'databaseRecord:read',
+    ]);
     expect(
       verifyPublicBrowserTokenScope(token, 'dictionary:read')
     ).not.toBeNull();

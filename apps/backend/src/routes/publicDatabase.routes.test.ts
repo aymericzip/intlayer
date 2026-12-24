@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { getTestTableContext } from '@services/database/databaseTestFixtures';
 import type { TableContext } from '@services/database/tableContext';
+import { signPublicBrowserToken } from '@utils/crypto/publicBrowserToken';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { Types } from 'mongoose';
 import { publicDatabaseRoute, publicDatabaseRouter } from './database.routes';
@@ -157,6 +158,46 @@ describe('public database routes', () => {
   it('answers 401 without a known public token', async () => {
     expect((await list(undefined, '')).statusCode).toBe(401);
     expect((await list(undefined, 'ildb_unknown')).statusCode).toBe(401);
+  });
+
+  describe('with the browser token of the clientId', () => {
+    const initialSecret = process.env.BETTER_AUTH_SECRET;
+
+    beforeEach(() => {
+      process.env.BETTER_AUTH_SECRET = 'test-secret';
+    });
+
+    afterEach(() => {
+      if (initialSecret === undefined) delete process.env.BETTER_AUTH_SECRET;
+      else process.env.BETTER_AUTH_SECRET = initialSecret;
+    });
+
+    it('reads the public tables, within the same rules', async () => {
+      const { token } = signPublicBrowserToken(String(projectId));
+      const response = await list(undefined, token);
+
+      expect(response.statusCode).toBe(200);
+      expect(response.json().data.records[0].data).toEqual({
+        title: 'Hello',
+        slug: 'hello',
+      });
+
+      state.publicRead = false;
+
+      expect((await list(undefined, token)).statusCode).toBe(403);
+    });
+
+    it('answers 401 without the database scope or with a forged token', async () => {
+      const { token } = signPublicBrowserToken(String(projectId), [
+        'dictionary:read',
+      ]);
+      const valid = signPublicBrowserToken(String(projectId)).token;
+
+      expect((await list(undefined, token)).statusCode).toBe(401);
+      expect(
+        (await list(undefined, `${valid.slice(0, -6)}AAAAAA`)).statusCode
+      ).toBe(401);
+    });
   });
 
   it('returns the public fields only, without authors', async () => {

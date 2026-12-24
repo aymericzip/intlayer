@@ -13,6 +13,8 @@ export const publicBrowserScopeSchema = z.enum([
   'analytics:ingest',
   /** Read the project's published dictionary content (already public). */
   'dictionary:read',
+  /** Reach the public database routes (`publicRead` tables only). */
+  'databaseRecord:read',
 ]);
 
 const publicBrowserTokenSchema = z.object({
