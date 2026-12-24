@@ -13,6 +13,9 @@ const MAX_PAGES = 10;
 
 let isProcessing = false;
 
+/** Page audit being run by this process, stopped when its job is cancelled. */
+let runningAudit: { jobId: string; controller: AbortController } | undefined;
+
 /** Keep the public URLs, resolving each origin only once. */
 const filterPublicUrls = async (urls: string[]): Promise<string[]> => {
   const publicOrigins = new Map<string, boolean>();
@@ -35,16 +38,19 @@ const filterPublicUrls = async (urls: string[]): Promise<string[]> => {
 /**
  * Lists the page URLs of a site from its sitemaps (robots.txt `Sitemap:`
  * directives or default locations, sitemap indexes included), keeping only
- * public URLs. Falls back to `[targetUrl]` when no sitemap is found.
+ * public URLs. Falls back to `[targetUrl]` when no sitemap is found, or once
+ * `signal` is aborted.
  */
 export const discoverUrlsFromSitemap = async (
-  targetUrl: string
+  targetUrl: string,
+  signal?: AbortSignal
 ): Promise<string[]> => {
   try {
     const urls = await discoverSitemapUrls(targetUrl, {
       userAgent: 'Mozilla/5.0 (compatible; SEO-Audit-Bot/1.0)',
       timeoutMs: 10_000,
       shouldFetchUrl: isPublicHttpUrl,
+      signal,
     });
     const publicUrls = await filterPublicUrls(urls);
     return publicUrls.length > 0 ? publicUrls : [targetUrl];
@@ -99,6 +105,7 @@ export const cancelAuditJob = async (jobId: string): Promise<boolean> => {
   const result = await AuditJobModel.findByIdAndUpdate(jobId, {
     status: AuditJobStatus.CANCELLED,
   });
+  if (runningAudit?.jobId === jobId) runningAudit.controller.abort();
   return !!result;
 };
 
@@ -171,13 +178,19 @@ export const processAuditJobs = async (): Promise<void> => {
       await pendingPage.save();
 
       let isPageFromCache = false;
+      const controller = new AbortController();
+      runningAudit = { jobId: String(job._id), controller };
 
       try {
         // Reuse a page audited less than an hour ago (single scan or job).
         const cachedAudit = await getCachedAudit(pendingPage.url);
         const events =
           cachedAudit?.events ??
-          (await runSingleAudit(pendingPage.url, () => {})).events;
+          (
+            await runSingleAudit(pendingPage.url, () => {}, {
+              signal: controller.signal,
+            })
+          ).events;
         if (!cachedAudit) await setCachedAudit(pendingPage.url, events);
         isPageFromCache = Boolean(cachedAudit);
 
@@ -208,10 +221,19 @@ export const processAuditJobs = async (): Promise<void> => {
         job.progress = Math.round((completedPages / totalPages) * 100);
         await job.save();
       } catch (err) {
+        if (controller.signal.aborted) {
+          logger.info(`Job ${job._id} cancelled while auditing a page`);
+          pendingPage.status = AuditPageStatus.PENDING;
+          await pendingPage.save();
+          continue;
+        }
+
         logger.error(`Failed to audit page ${pendingPage.url}:`, err);
         pendingPage.status = AuditPageStatus.FAILED;
         pendingPage.error = String(err);
         await pendingPage.save();
+      } finally {
+        runningAudit = undefined;
       }
 
       // Throttle real audits only: cached pages cost no browser run.

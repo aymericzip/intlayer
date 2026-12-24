@@ -19,7 +19,12 @@ const FETCH_TIMEOUT_MS = 15_000;
 /** Resource types never needed by the audit. */
 const SKIPPED_RESOURCE_TYPES = new Set(['image', 'media', 'font', 'websocket']);
 
-const gotoWithRetries = async (page: Page, url: string, attempts = 3) => {
+const gotoWithRetries = async (
+  page: Page,
+  url: string,
+  signal?: AbortSignal,
+  attempts = 3
+) => {
   let lastError: unknown;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
@@ -46,6 +51,8 @@ const gotoWithRetries = async (page: Page, url: string, attempts = 3) => {
 
       return response;
     } catch (error) {
+      // The browser is closed on abort: retrying would only fail again.
+      signal?.throwIfAborted();
       lastError = error;
       if (attempt < attempts) {
         await new Promise((resolve) => setTimeout(resolve, 500 * attempt));
@@ -113,6 +120,8 @@ export type SingleAuditOptions = {
    * Loads the page's images and fonts, which the audit skips otherwise.
    */
   onScreenshot?: (screenshot: Buffer) => void;
+  /** Closes the browser and rejects the audit once aborted. */
+  signal?: AbortSignal;
 };
 
 /**
@@ -123,10 +132,22 @@ export type SingleAuditOptions = {
 export const runSingleAudit = async (
   targetUrl: string,
   onEvent: (event: AuditEvent) => void,
-  { onScreenshot }: SingleAuditOptions = {}
+  { onScreenshot, signal }: SingleAuditOptions = {}
 ): Promise<{ events: AuditEvent[] }> => {
   let browser: Browser | undefined;
   const events: AuditEvent[] = [];
+
+  const closeBrowser = async () => {
+    const openedBrowser = browser;
+    browser = undefined;
+    await openedBrowser?.close();
+  };
+  const handleAbort = () => {
+    closeBrowser().catch((error: unknown) =>
+      logger.warn(`[runSingleAudit] Browser close failed: ${error}`)
+    );
+  };
+  signal?.addEventListener('abort', handleAbort, { once: true });
 
   const handleEvent = (event: AuditEvent) => {
     events.push(event);
@@ -134,6 +155,7 @@ export const runSingleAudit = async (
   };
 
   try {
+    signal?.throwIfAborted();
     const origin = new URL(targetUrl).origin;
 
     handleEvent({
@@ -142,6 +164,7 @@ export const runSingleAudit = async (
     });
 
     browser = await launchBrowser();
+    signal?.throwIfAborted();
     const page = await browser.newPage();
 
     await page.setUserAgent({
@@ -202,7 +225,7 @@ export const runSingleAudit = async (
     );
     page.on('pageerror', (error) => logger.error(`[pageerror] ${error}`));
 
-    await gotoWithRetries(page, targetUrl);
+    await gotoWithRetries(page, targetUrl, signal);
     await Promise.allSettled(pendingResponses);
 
     const html = await page.content();
@@ -234,8 +257,7 @@ export const runSingleAudit = async (
     }
 
     // The page is fully captured: free the browser before the network checks.
-    await browser.close();
-    browser = undefined;
+    await closeBrowser();
 
     await runScanChecks(
       {
@@ -255,6 +277,7 @@ export const runSingleAudit = async (
         userAgent: USER_AGENT,
         timeoutMs: FETCH_TIMEOUT_MS,
         shouldFetchUrl: isPublicHttpUrl,
+        signal,
         onProgress: (progress, message) => handleEvent({ progress, message }),
         onPageInfo: ({ metadata, locales, routing, technologies }) =>
           handleEvent({
@@ -272,9 +295,11 @@ export const runSingleAudit = async (
 
     return { events };
   } catch (error: unknown) {
+    signal?.throwIfAborted();
     handleEvent({ globalError: (error as Error).message });
     throw error;
   } finally {
-    if (browser) await browser.close();
+    signal?.removeEventListener('abort', handleAbort);
+    await closeBrowser();
   }
 };

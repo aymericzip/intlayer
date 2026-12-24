@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'bun:test';
+import { EventEmitter } from 'node:events';
 import type { FastifyReply } from 'fastify';
-import { beginServerSentEventStream } from './serverSentEvents';
+import {
+  beginServerSentEventStream,
+  createDisconnectSignal,
+} from './serverSentEvents';
 
 const createReplyMock = (
   stagedHeaders: Record<string, string | string[] | number | undefined>
@@ -79,5 +83,29 @@ describe('beginServerSentEventStream', () => {
     expect(rawSetHeader).toHaveBeenCalledWith('X-Accel-Buffering', 'no');
     expect(rawWrite).toHaveBeenCalledWith(':\n\n');
     expect(rawFlushHeaders).toHaveBeenCalledOnce();
+  });
+});
+
+describe('createDisconnectSignal', () => {
+  const createReply = (writableEnded: boolean) => {
+    const raw = Object.assign(new EventEmitter(), { writableEnded });
+    return { raw, reply: { raw } as unknown as FastifyReply };
+  };
+
+  it('aborts when the client leaves before the end', () => {
+    const { raw, reply } = createReply(false);
+    const signal = createDisconnectSignal(reply);
+
+    expect(signal.aborted).toBe(false);
+    raw.emit('close');
+    expect(signal.aborted).toBe(true);
+  });
+
+  it('does not abort once the response is complete', () => {
+    const { raw, reply } = createReply(true);
+    const signal = createDisconnectSignal(reply);
+
+    raw.emit('close');
+    expect(signal.aborted).toBe(false);
   });
 });

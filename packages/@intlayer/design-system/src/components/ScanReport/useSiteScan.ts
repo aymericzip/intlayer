@@ -2,7 +2,7 @@
 
 import { usePersistedStore } from '@hooks/usePersistedStore';
 import { extractErrorMessage } from '@intlayer/config/client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuditAPI } from '../../api/useIntlayerAPI';
 import { applyScanEvent, isScanResult } from './scanResult';
 import type { ScanProgress, ScanResult } from './types';
@@ -25,7 +25,8 @@ const INITIAL_PROGRESS: ScanProgress = { percent: 0 };
 
 /**
  * Scans one page at a time. Only complete results are stored: a scan cancelled
- * or cut by a reload brings the previous one back.
+ * or cut by a reload brings the previous one back. Leaving the page cancels the
+ * running scan.
  *
  * @param storageKey - Where the last result is kept, one per scanned project.
  */
@@ -39,6 +40,9 @@ export const useSiteScan = (storageKey = 'site-scan-result') => {
   const [progress, setProgress] = useState<ScanProgress | null>(null);
   const [error, setError] = useState<ScanError | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
+
+  // Nobody reads the result once the page is left: free the backend.
+  useEffect(() => () => controllerRef.current?.abort(), []);
 
   const stop = () => {
     controllerRef.current?.abort();

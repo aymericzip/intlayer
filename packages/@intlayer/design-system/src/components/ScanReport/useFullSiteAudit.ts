@@ -21,6 +21,11 @@ export const useFullSiteAudit = () => {
   const auditAPI = useAuditAPI();
   const [jobId, setJobId] = useState<string | null>(null);
   const activeJobIdRef = useRef<string | null>(null);
+  const isPageLeftRef = useRef(false);
+
+  const cancelJob = (leftJobId: string) => {
+    auditAPI.cancelRecursiveAudit({ jobId: leftJobId }).catch(() => undefined);
+  };
 
   const { data: audit, refetch } = useQuery({
     queryKey: ['audit-recursive-status', jobId],
@@ -35,7 +40,11 @@ export const useFullSiteAudit = () => {
     mutationKey: ['audit-recursive-start'],
     mutationFn: (body: { url: string; urls: string[] }) =>
       auditAPI.startRecursiveAudit(body),
-    onSuccess: ({ jobId: startedJobId }) => setJobId(startedJobId),
+    onSuccess: ({ jobId: startedJobId }) => {
+      // The page was left while the job was being created.
+      if (isPageLeftRef.current) cancelJob(startedJobId);
+      else setJobId(startedJobId);
+    },
   });
 
   const { mutate: control, isPending: isControlling } = useMutation({
@@ -58,16 +67,15 @@ export const useFullSiteAudit = () => {
   }, [isActive, jobId]);
 
   // Nobody reads the results once the page is left: free the backend.
-  useEffect(
-    () => () => {
-      if (!activeJobIdRef.current) return;
-      auditAPI
-        .cancelRecursiveAudit({ jobId: activeJobIdRef.current })
-        .catch(() => undefined);
-    },
+  useEffect(() => {
+    isPageLeftRef.current = false;
+
+    return () => {
+      isPageLeftRef.current = true;
+      if (activeJobIdRef.current) cancelJob(activeJobIdRef.current);
+    };
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- on unmount only
-    []
-  );
+  }, []);
 
   return {
     audit: jobId === null ? undefined : audit,

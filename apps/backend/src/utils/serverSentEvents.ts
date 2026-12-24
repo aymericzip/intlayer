@@ -35,3 +35,22 @@ export const beginServerSentEventStream = (reply: FastifyReply): void => {
   reply.raw.write(':\n\n');
   reply.raw.flushHeaders?.();
 };
+
+/**
+ * Signal aborted once the client leaves before the end of the response.
+ *
+ * Listens to the response: depending on the runtime, the request closes as
+ * soon as it is read. Call it before any `await`, so no disconnection is
+ * missed.
+ *
+ * @param reply - The Fastify reply streaming the response.
+ */
+export const createDisconnectSignal = (reply: FastifyReply): AbortSignal => {
+  const controller = new AbortController();
+
+  reply.raw.once('close', () => {
+    if (!reply.raw.writableEnded) controller.abort();
+  });
+
+  return controller.signal;
+};

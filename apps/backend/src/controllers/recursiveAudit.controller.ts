@@ -7,6 +7,7 @@ import {
   startRecursiveAuditJob,
 } from '@services/audit/recursiveAudit.service';
 import { isPublicHttpUrl } from '@utils/isPublicUrl';
+import { createDisconnectSignal } from '@utils/serverSentEvents';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 export type StartRecursiveAuditResult = {
@@ -54,6 +55,7 @@ export const discoverUrls = async (
   reply: FastifyReply
 ) => {
   const { url } = request.query;
+  const disconnectSignal = createDisconnectSignal(reply);
 
   if (!url || typeof url !== 'string') {
     return reply.status(400).send({ error: 'URL is required' });
@@ -66,7 +68,7 @@ export const discoverUrls = async (
   }
 
   try {
-    const urls = await discoverUrlsFromSitemap(url);
+    const urls = await discoverUrlsFromSitemap(url, disconnectSignal);
     return reply.send({ urls });
   } catch (err) {
     return reply.status(500).send({ error: String(err) });

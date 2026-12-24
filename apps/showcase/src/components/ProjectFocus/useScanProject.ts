@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ScanStep, ShowcaseProject } from '#/utils/projectActions/types';
 
 export const useScanProject = () => {
@@ -8,6 +8,9 @@ export const useScanProject = () => {
     null
   );
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  // A rescan nobody waits for anymore leaves the listed project as it was.
+  useEffect(() => () => abortControllerRef.current?.abort(), []);
 
   const scanProject = async (projectId: string) => {
     setScanStep('SCANNING_START');

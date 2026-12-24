@@ -34,6 +34,9 @@ type ScanEvent =
  * the repository is read from GitHub here. A submission whose first scan fails is removed;
  * an already listed project is left as it was.
  *
+ * When the visitor leaves, a submission is still scanned to be listed, while a
+ * rescan is stopped.
+ *
  * @param request - The visitor's request, whose session the backend scan uses.
  * @param project - The project, already checked to belong to `user`.
  * @param user - The signed-in owner.
@@ -44,7 +47,8 @@ export const streamProjectScan = (
   user: SessionUser
 ): Response => {
   const encoder = new TextEncoder();
-  /** Set when the visitor leaves: the scan goes on, with nobody to tell. */
+  const auditController = new AbortController();
+  /** Set when the visitor leaves: nobody to tell anymore. */
   let isClosed = false;
 
   const stream = new ReadableStream<Uint8Array>({
@@ -71,7 +75,7 @@ export const streamProjectScan = (
         send({ step: 'SCANNING_START' });
 
         const [audit, repository] = await Promise.all([
-          auditWebsite(request, project.websiteUrl),
+          auditWebsite(request, project.websiteUrl, auditController.signal),
           project.githubUrl
             ? scanRepository(project.githubUrl)
             : Promise.resolve(null),
@@ -153,6 +157,7 @@ export const streamProjectScan = (
     },
     cancel: () => {
       isClosed = true;
+      if (project.status !== 'pending_scan') auditController.abort();
     },
   });
 

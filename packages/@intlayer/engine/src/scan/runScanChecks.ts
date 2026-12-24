@@ -95,6 +95,7 @@ const extractPageMetadata = (html: string, targetUrl: string): PageMetadata => {
  * @param input - The loaded page (HTML, chunks, size, runtime signals).
  * @param emit - Receives every check result as soon as it is produced.
  * @param options - Network options and progress callbacks.
+ * @throws The abort reason, when `options.signal` is aborted before the end.
  */
 export const runScanChecks = async (
   {
@@ -109,7 +110,9 @@ export const runScanChecks = async (
   { onProgress, onPageInfo, ...fetchOptions }: RunScanChecksOptions
 ): Promise<ScanChecksResult> => {
   const origin = new URL(targetUrl).origin;
+  const { signal } = fetchOptions;
 
+  signal?.throwIfAborted();
   onProgress?.(20, 'Analyzing html attributes and hreflang tags...');
 
   const langTag = extractHtmlLang(html);
@@ -166,6 +169,8 @@ export const runScanChecks = async (
 
   onProgress?.(35, 'Checking hreflang alternates...');
   await checkHreflangReciprocity(signals, fetchOptions, emit);
+  // An aborted request reads as a missing page: stop before reporting it.
+  signal?.throwIfAborted();
 
   onProgress?.(50, 'Analysing bundle content & leakage...');
   const bundle = checkBundleContent(
@@ -190,9 +195,11 @@ export const runScanChecks = async (
     fetchOptions,
     emit
   );
+  signal?.throwIfAborted();
 
   onProgress?.(85, 'Checking sitemaps...');
   await checkSitemap(origin, declaredSitemapUrls, routing, fetchOptions, emit);
+  signal?.throwIfAborted();
 
   return { ...pageInfo, bundle };
 };

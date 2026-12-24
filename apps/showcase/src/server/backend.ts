@@ -132,11 +132,13 @@ export type WebsiteAudit = {
  * Runs the backend's i18n scanner (the one of intlayer.org/scanner) on a
  * page as the visitor, with a screenshot.
  *
+ * @param signal - Stops the scan, on the backend too.
  * @throws With the backend's message when the scan is refused or fails.
  */
 export const auditWebsite = async (
   request: Request,
-  websiteUrl: string
+  websiteUrl: string,
+  signal?: AbortSignal
 ): Promise<WebsiteAudit> => {
   const audit: WebsiteAudit = { score: 0, results: {}, technologies: [] };
   let globalError: string | undefined;
@@ -153,25 +155,31 @@ export const auditWebsite = async (
     { studio: { backendURL: getBackendUrl() } }
   );
 
-  await auditAPI.scanUrl({
-    url: websiteUrl,
-    screenshot: true,
-    onMessage: (event) => {
-      if (event.globalError) globalError = event.globalError;
-      if (typeof event.score === 'number') audit.score = event.score;
-      if (event.type) {
-        audit.results[event.type] = { status: event.status, data: event.data };
-      }
-      if (event.domainData?.technologies) {
-        audit.technologies = event.domainData.technologies;
-      }
-      if (event.domainData?.title) audit.title = event.domainData.title;
-      if (event.domainData?.description) {
-        audit.description = event.domainData.description;
-      }
-      if (event.screenshot) audit.screenshot = event.screenshot;
+  await auditAPI.scanUrl(
+    {
+      url: websiteUrl,
+      screenshot: true,
+      onMessage: (event) => {
+        if (event.globalError) globalError = event.globalError;
+        if (typeof event.score === 'number') audit.score = event.score;
+        if (event.type) {
+          audit.results[event.type] = {
+            status: event.status,
+            data: event.data,
+          };
+        }
+        if (event.domainData?.technologies) {
+          audit.technologies = event.domainData.technologies;
+        }
+        if (event.domainData?.title) audit.title = event.domainData.title;
+        if (event.domainData?.description) {
+          audit.description = event.domainData.description;
+        }
+        if (event.screenshot) audit.screenshot = event.screenshot;
+      },
     },
-  });
+    { signal }
+  );
 
   if (globalError) throw new Error(globalError);
 

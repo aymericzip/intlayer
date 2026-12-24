@@ -9,6 +9,7 @@ import { saveAuditHostScan } from '@services/audit/scannedHost.service';
 import { runSingleAudit } from '@services/audit/seoAudit.service';
 import type { AuditEvent } from '@services/audit/types';
 import { isPublicHttpUrl } from '@utils/isPublicUrl';
+import { createDisconnectSignal } from '@utils/serverSentEvents';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 
 const sendSSE = (res: FastifyReply, data: AuditEvent) => {
@@ -43,12 +44,15 @@ const createScoreTracker = () => {
  *
  * A URL audited less than an hour ago is replayed from cache, preceded by a
  * `{ cachedAt }` event. `refresh=true` forces a new audit and updates the cache.
+ *
+ * The audit stops, and nothing is stored, once the client disconnects.
  */
 export const auditGetHandler = async (
   req: FastifyRequest,
   res: FastifyReply
 ) => {
   res.hijack();
+  const disconnectSignal = createDisconnectSignal(res);
 
   const headers = res.getHeaders();
   for (const [key, value] of Object.entries(headers)) {
@@ -140,24 +144,18 @@ export const auditGetHandler = async (
     }
   }
 
-  let aborted = false;
-
-  req.raw.on('close', () => {
-    logger.info('Client connection closed');
-    aborted = true;
-  });
-
   try {
     const { events } = await runSingleAudit(
       targetUrl,
       (event) => {
         const trackedEvent = scoreTracker.track(event);
-        if (!aborted) sendSSE(res, trackedEvent);
+        if (!disconnectSignal.aborted) sendSSE(res, trackedEvent);
       },
       {
+        signal: disconnectSignal,
         onScreenshot: isScreenshotRequested
           ? (screenshotBuffer) => {
-              if (!aborted) {
+              if (!disconnectSignal.aborted) {
                 sendSSE(res, {
                   screenshot: screenshotBuffer.toString('base64'),
                 });
@@ -190,13 +188,16 @@ export const auditGetHandler = async (
 
     res.raw.end();
   } catch (error) {
-    logger.error('Audit GET error:', error);
-    if (!aborted) {
-      sendSSE(res, {
-        globalError:
-          error instanceof Error ? error.message : 'Internal server error',
-      });
-      res.raw.end();
+    if (disconnectSignal.aborted) {
+      logger.info(`Audit of ${parsedUrl.href} stopped: client disconnected`);
+      return;
     }
+
+    logger.error('Audit GET error:', error);
+    sendSSE(res, {
+      globalError:
+        error instanceof Error ? error.message : 'Internal server error',
+    });
+    res.raw.end();
   }
 };

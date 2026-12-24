@@ -8,6 +8,8 @@ export type ScanFetchOptions = {
    * block private / reserved addresses (SSRF). Defaults to allowing all.
    */
   shouldFetchUrl?: (url: string) => boolean | Promise<boolean>;
+  /** Stops the scan and its pending requests once aborted. */
+  signal?: AbortSignal;
 };
 
 /** Response of {@link fetchText}. */
@@ -45,13 +47,17 @@ const readBodyAsText = async (response: Response): Promise<string> => {
  */
 export const fetchText = async (
   url: string,
-  { userAgent, timeoutMs, shouldFetchUrl }: ScanFetchOptions
+  { userAgent, timeoutMs, shouldFetchUrl, signal }: ScanFetchOptions
 ): Promise<FetchTextResult | undefined> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const requestSignal = signal
+    ? AbortSignal.any([controller.signal, signal])
+    : controller.signal;
   try {
     let currentUrl = url;
     for (let redirectCount = 0; ; redirectCount++) {
+      requestSignal.throwIfAborted();
       if (shouldFetchUrl && !(await shouldFetchUrl(currentUrl))) {
         return undefined;
       }
@@ -61,7 +67,7 @@ export const fetchText = async (
           'Accept-Language': 'en-US,en;q=0.9',
         },
         redirect: 'manual',
-        signal: controller.signal,
+        signal: requestSignal,
       });
       const location = response.headers.get('location');
       if (

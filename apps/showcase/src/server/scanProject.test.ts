@@ -37,10 +37,13 @@ const audit: WebsiteAudit = {
   ] as WebsiteAudit['technologies'],
 };
 
-const startScan = (): Response =>
-  streamProjectScan(new Request('http://localhost'), project, {
+const startScan = (scannedProject = project): Response =>
+  streamProjectScan(new Request('http://localhost'), scannedProject, {
     id: 'user-1',
   });
+
+/** Signal given to the last website audit. */
+const getAuditSignal = (): AbortSignal => mocks.auditWebsite.mock.calls[0]?.[2];
 
 describe('streamProjectScan', () => {
   beforeEach(() => {
@@ -69,10 +72,20 @@ describe('streamProjectScan', () => {
     mocks.auditWebsite.mockReturnValue(promise);
 
     await startScan().body?.cancel();
+    expect(getAuditSignal().aborted).toBe(false);
     resolve(audit);
     await new Promise((resolveTimeout) => setTimeout(resolveTimeout, 10));
 
     expect(mocks.updateProject).toHaveBeenCalledTimes(1);
+    expect(mocks.deleteProject).not.toHaveBeenCalled();
+  });
+
+  it('stops a rescan when the visitor leaves', async () => {
+    mocks.auditWebsite.mockReturnValue(new Promise(() => {}));
+
+    await startScan({ ...project, status: 'active' }).body?.cancel();
+
+    expect(getAuditSignal().aborted).toBe(true);
     expect(mocks.deleteProject).not.toHaveBeenCalled();
   });
 });
