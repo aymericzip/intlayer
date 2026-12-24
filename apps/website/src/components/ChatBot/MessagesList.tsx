@@ -2,6 +2,7 @@ import { Button } from '@intlayer/design-system/button';
 import { useStickToBottom } from '@intlayer/design-system/hooks';
 import { Loader } from '@intlayer/design-system/loader';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
+import { cn } from '@intlayer/design-system/utils';
 import { type FC, memo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ChatBumble, ChatBumbleType } from './ChatBumble';
@@ -48,6 +49,8 @@ Message.displayName = 'Message';
 export type MessagesListProps = {
   storedPrompt: ChatCompletionRequestMessage[];
   isLoading: boolean;
+  /** Keeps lines short in a wide panel. */
+  isLarge?: boolean;
   /** Summarized reasoning of the answer being generated, shown while it streams. */
   reasoning?: string;
 };
@@ -64,6 +67,7 @@ export type MessagesListProps = {
 export const MessagesList: FC<MessagesListProps> = ({
   storedPrompt,
   isLoading,
+  isLarge = false,
   reasoning,
 }) => {
   const { showEarlierMessagesButton, thinkingLabel } = useIntlayer('chat');
@@ -94,7 +98,10 @@ export const MessagesList: FC<MessagesListProps> = ({
 
   return (
     <ScrollFade ref={scrollRef} className="size-full overflow-x-hidden">
-      <div ref={contentRef} className="flex flex-col">
+      <div
+        ref={contentRef}
+        className={cn('flex flex-col', isLarge && 'mx-auto max-w-3xl')}
+      >
         {hiddenCount > 0 && (
           <Button
             label={showEarlierMessagesButton.label.value}
@@ -117,7 +124,7 @@ export const MessagesList: FC<MessagesListProps> = ({
         ))}
 
         {reasoning && (
-          <details open className="mb-4 text-xs text-neutral">
+          <details open className="mb-4 px-4 text-xs text-muted-foreground">
             <summary className="cursor-pointer select-none">
               {thinkingLabel}
             </summary>
@@ -129,7 +136,7 @@ export const MessagesList: FC<MessagesListProps> = ({
 
         <Loader
           isLoading={isLoading}
-          className="sticky inset-s-0 bottom-0 m-auto h-14 w-auto rounded-full p-2"
+          className="h-10 w-fit flex-none justify-start px-4 pb-4"
         />
       </div>
     </ScrollFade>

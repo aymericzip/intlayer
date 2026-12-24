@@ -1,8 +1,10 @@
 import { useAskDocQuestion } from '@intlayer/design-system/api';
+import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { App_Auth_SignIn } from '@intlayer/design-system/routes';
+import { cn } from '@intlayer/design-system/utils';
 import { InfoIcon } from 'lucide-react';
 import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -84,6 +86,7 @@ export const ChatBot: FC<ChatBotProps> = ({
     rateLimitExceededMessage,
     signInButton,
     disclaimerNote,
+    disclaimerButton,
   } = useIntlayer('chat');
   const [currentResponse, setCurrentResponse] = useState('');
   const [currentReasoning, setCurrentReasoning] = useState('');
@@ -98,6 +101,7 @@ export const ChatBot: FC<ChatBotProps> = ({
   >('chat-bot-discussion-store');
 
   const handleAskNewQuestion = (newQuestion: string) => {
+    setHasReachedRateLimit(false);
     setCurrentResponse('');
     setCurrentReasoning('');
 
@@ -176,22 +180,18 @@ export const ChatBot: FC<ChatBotProps> = ({
         },
       },
       {
-        onSuccess: () => {
-          setHasReachedRateLimit(false);
-        },
         onError: (error) => {
           setCurrentResponse('');
           setCurrentReasoning('');
 
-          if (isUnauthenticatedRateLimitError(error)) {
-            setHasReachedRateLimit(true);
-          }
+          setHasReachedRateLimit(isUnauthenticatedRateLimitError(error));
         },
       }
     );
   };
 
   const handleClear = () => {
+    setHasReachedRateLimit(false);
     setDiscussion((discussion) => ({
       ...discussion,
       discussionId: uuid(),
@@ -214,20 +214,26 @@ export const ChatBot: FC<ChatBotProps> = ({
                 ? [{ role: 'assistant' as const, content: currentResponse }]
                 : []),
             ]}
+            isLarge={isLarge}
             isLoading={isPending}
             // Thoughts give way to the answer once it starts streaming
             reasoning={currentResponse ? undefined : currentReasoning}
           />
         </div>
       </div>
-      <div className="w-full flex-1">
+      <div
+        className={cn(
+          'flex w-full shrink-0 flex-col gap-3 pt-2',
+          isLarge && 'mx-auto max-w-3xl'
+        )}
+      >
         {isLarge && (
           <FileReference relatedFiles={discussion?.relatedFiles ?? []} />
         )}
 
         {hasReachedRateLimit && (
           <Container
-            className="mx-auto my-3 flex max-w-md flex-col gap-4 text-center text-sm"
+            className="mx-auto flex max-w-md flex-col gap-4 text-center text-sm"
             borderColor="neutral"
             border
             roundedSize="2xl"
@@ -256,13 +262,16 @@ export const ChatBot: FC<ChatBotProps> = ({
           additionalButtons={
             <>
               <PopoverStatic identifier="chat-info">
-                <InfoIcon
-                  size={18}
-                  className="z-50 me-3 text-muted-foreground"
+                <Button
+                  label={disclaimerButton.label.value}
+                  Icon={InfoIcon}
+                  variant="hoverable"
+                  color="text"
+                  size="icon-md"
                 />
                 <PopoverStatic.Detail
                   identifier="chat-info"
-                  xAlign={isLarge ? 'end' : 'center'}
+                  xAlign="start"
                   yAlign="above"
                 >
                   <p className="max-w-60 min-w-60 p-4 text-xs text-muted-foreground">
@@ -274,6 +283,7 @@ export const ChatBot: FC<ChatBotProps> = ({
             </>
           }
           isActive={isActive}
+          isLarge={isLarge}
           isLoading={isPending}
         />
       </div>

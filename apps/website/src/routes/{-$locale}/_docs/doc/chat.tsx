@@ -67,13 +67,14 @@ function DocumentationChatPage() {
       locale={locale}
       displayAsideNavigation={false}
     >
-      <div className="flex size-full flex-1 flex-col gap-20 p-10">
+      <div className="flex size-full flex-1 flex-col gap-8 py-6 md:px-10">
         <H1>{title}</H1>
         <Container
           roundedSize="2xl"
           border
-          padding="lg"
-          className="relative m-auto h-[calc(100vh-100px)] w-full max-w-2xl overflow-hidden"
+          padding="sm"
+          // Leaves room for the navbar, the breadcrumb and the title
+          className="relative mx-auto h-[calc(100dvh-22rem)] min-h-96 w-full max-w-3xl overflow-hidden"
         >
           <ChatBot />
         </Container>

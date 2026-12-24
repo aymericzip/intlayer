@@ -30,9 +30,8 @@ export const ChatBumble: FC<ChatBumbleProps> = ({
     <div
       className={cn(
         type === ChatBumbleType.QUESTION &&
-          'ms-auto me-4 w-auto max-w-[90%] rounded-lg rounded-se-none bg-card px-8 py-2 whitespace-pre-wrap text-foreground',
-        type === ChatBumbleType.ANSWER &&
-          'w-full px-4 text-text/65 dark:text-text/50'
+          'ms-auto me-4 w-fit max-w-[85%] rounded-2xl rounded-se-none bg-text px-4 py-2 wrap-anywhere whitespace-pre-wrap text-text-opposite',
+        type === ChatBumbleType.ANSWER && 'w-full px-4 text-text/80'
       )}
       {...props}
     >

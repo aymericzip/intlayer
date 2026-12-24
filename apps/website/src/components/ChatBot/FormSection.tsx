@@ -1,3 +1,4 @@
+import { Container } from '@intlayer/design-system/container';
 import {
   Form,
   FormAutoSizedTextArea,
@@ -5,7 +6,6 @@ import {
   useForm,
   useFormState,
 } from '@intlayer/design-system/form';
-import { cn } from '@intlayer/design-system/utils';
 import { ArrowUp, Eraser } from 'lucide-react';
 import {
   type FC,
@@ -27,6 +27,8 @@ type FormSectionProps = {
   clear: () => void;
   additionalButtons?: ReactNode;
   isActive?: boolean;
+  /** Leaves more room to write in a wide panel. */
+  isLarge?: boolean;
   isLoading?: boolean;
 };
 
@@ -37,6 +39,7 @@ export const FormSection: FC<FormSectionProps> = ({
   clear,
   additionalButtons,
   isActive,
+  isLarge = false,
   isLoading,
 }) => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -49,7 +52,7 @@ export const FormSection: FC<FormSectionProps> = ({
   const draftRef = useRef<string>('');
 
   const handleSubmit = (data: FormSectionSchemaData) => {
-    if (!data.question) return;
+    if (!data.question?.trim() || isLoading) return;
 
     askNewQuestion(data.question);
     form.reset({ question: '' });
@@ -140,48 +143,60 @@ export const FormSection: FC<FormSectionProps> = ({
 
   return (
     <Form
-      className="item-end flex h-auto flex-col items-end justify-center gap-3 px-4 py-3"
+      className="w-full px-3 pb-3"
       onSubmitSuccess={handleSubmit}
       toolName="submitAssistantQuestion"
       toolDescription="Ask the Intlayer documentation assistant a question about Intlayer, internationalization or Studio; the answer is displayed in the chat."
       toolAutoSubmit
       form={form}
     >
-      <FormAutoSizedTextArea
-        name="question"
-        toolParamDescription="The question to ask, in any language."
-        rows={2}
-        ref={inputRef}
-        maxRows={10}
-        placeholder={textArea.placeholder.value}
-        aria-label={textArea.label.value}
-        onKeyDown={handleKeyDown}
-        disabled={isLoading}
-      />
-      <div className="ms-auto flex items-center justify-end gap-2 max-md:w-full">
-        {additionalButtons}
-
-        <FormButton
-          label={clearButton.label.value}
-          type="button"
-          color="text"
-          variant="outline"
-          size="icon-md"
-          disabled={isSubmitting || isLoading || !hasClearButton}
-          Icon={Eraser}
-          onClick={handleClear}
-          className={cn(!hasClearButton && 'opacity-0')}
+      <Container
+        roundedSize="2xl"
+        border
+        borderColor="neutral"
+        padding="sm"
+        gap="sm"
+        className="w-full border-text/15 ring-text/20 transition-shadow duration-300 focus-within:border-text/40 focus-within:ring-4"
+      >
+        <FormAutoSizedTextArea
+          name="question"
+          toolParamDescription="The question to ask, in any language."
+          variant="invisible"
+          rows={isLarge ? 2 : 1}
+          ref={inputRef}
+          maxRows={isLarge ? 10 : 4}
+          placeholder={textArea.placeholder.value}
+          aria-label={textArea.label.value}
+          onKeyDown={handleKeyDown}
+          showErrorMessage={false}
         />
+        <div className="flex items-center gap-1">
+          {additionalButtons}
 
-        <FormButton
-          label={sendQuestionButton.label.value}
-          type="submit"
-          color="text"
-          isLoading={isLoading}
-          Icon={ArrowUp}
-          size="icon-md"
-        />
-      </div>
+          {hasClearButton && (
+            <FormButton
+              label={clearButton.label.value}
+              type="button"
+              color="text"
+              variant="hoverable"
+              size="icon-md"
+              disabled={isSubmitting || isLoading}
+              Icon={Eraser}
+              onClick={handleClear}
+            />
+          )}
+
+          <FormButton
+            label={sendQuestionButton.label.value}
+            type="submit"
+            color="text"
+            isLoading={isLoading}
+            Icon={ArrowUp}
+            size="icon-md"
+            className="ms-auto"
+          />
+        </div>
+      </Container>
     </Form>
   );
 };

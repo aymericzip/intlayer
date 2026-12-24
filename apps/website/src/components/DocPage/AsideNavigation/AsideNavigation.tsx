@@ -149,7 +149,6 @@ export const AsideNavigation: FC = () => {
                           additionalButtons={
                             <EnlargeButton
                               color="text"
-                              variant="outline"
                               label={button.label.value}
                               isHidden={isExpanded}
                               onClick={expand}

@@ -43,7 +43,7 @@ export const FileReference: FC<{
   if (relatedFiles.length === 0) return <></>;
 
   return (
-    <div className="ps-4">
+    <div className="flex flex-col gap-2 px-4">
       <span className="text-sm text-muted-foreground">{relatedFilesLabel}</span>
       <div className="flex min-w-full flex-row gap-2 overflow-x-auto pb-1">
         {uniqFiles.map((fileKey) => {
