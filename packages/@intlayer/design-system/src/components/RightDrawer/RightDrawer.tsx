@@ -2,6 +2,7 @@
 
 import { useGetElementOrWindow } from '@hooks/index';
 import { useDevice } from '@hooks/useDevice';
+import { usePersistedStore } from '@hooks/usePersistedStore';
 import { useScrollBlockage } from '@hooks/useScrollBlockage';
 import { ChevronLeft, X } from 'lucide-react';
 import {
@@ -20,8 +21,16 @@ import { Container } from '../Container';
 import { KeyboardShortcut } from '../KeyboardShortcut';
 import { MaxWidthSmoother } from '../MaxWidthSmoother/index';
 import { Popover } from '../Popover';
+import { WithResizer } from '../WithResizer';
 import { isElementAtTopAndNotCovered } from './isElementAtTopAndNotCovered';
 import { useIsRightDrawerOpen, useRightDrawerActions } from './useRightDrawer';
+
+/** Shared by every drawer, so switching between them keeps the same width. */
+const WIDTH_STORAGE_KEY = 'intlayer-right-drawer-width';
+const DEFAULT_WIDTH_PX = 400;
+const MIN_WIDTH_PX = 320;
+/** Share of the viewport a drawer can cover, keeping the page reachable. */
+const MAX_WIDTH_RATIO = 0.9;
 
 /**
  * Configuration for the back button functionality in the RightDrawer
@@ -109,6 +118,10 @@ export const RightDrawer: FC<RightDrawerProps> = ({
   const panelRef = useRef<HTMLDivElement>(null);
   const childrenContainerRef = useRef<HTMLDivElement>(null);
   const containerElement = useGetElementOrWindow(container);
+  const [width, setWidth] = usePersistedStore(
+    WIDTH_STORAGE_KEY,
+    DEFAULT_WIDTH_PX
+  );
 
   const { open: openDrawer, close: closeDrawer } = useRightDrawerActions();
   const storeIsOpen = useIsRightDrawerOpen(identifier);
@@ -222,87 +235,105 @@ export const RightDrawer: FC<RightDrawerProps> = ({
   return createPortal(
     <div className="fixed inset-e-0 top-0 z-50 flex h-full justify-end">
       <MaxWidthSmoother isHidden={!isVisuallyOpen} align="right">
-        <Container
-          className="relative flex h-screen w-screen flex-col border-s text-foreground md:w-100"
-          ref={panelRef}
-          roundedSize="none"
-          borderColor="neutral"
-        >
-          {/* Header */}
-          <div className="flex shrink-0 flex-col gap-3 px-6 pt-6">
-            <div className="flex justify-between gap-3">
-              <div>
-                {backButton && (
-                  <Button
-                    variant="hoverable"
-                    color="text"
-                    label={backButton.text ?? content.goBack.value}
-                    onClick={backButton.onBack}
-                    Icon={ChevronLeft}
-                  >
-                    {backButton?.text}
-                  </Button>
-                )}
-              </div>
-              <div>
-                <Popover identifier="close-drawer">
-                  <Button
-                    variant="hoverable"
-                    color="text"
-                    label="Close"
-                    className="ms-auto"
-                    onClick={() => {
-                      closeDrawer(identifier);
-                      onClose?.();
-                    }}
-                    Icon={X}
-                    size="icon-md"
-                  />
-
-                  <Popover.Detail identifier="close-drawer">
-                    <div className="flex items-center gap-2 p-2">
-                      <span className="text-xs whitespace-nowrap text-muted-foreground">
-                        {content.closeDrawer}
-                      </span>
-                      <KeyboardShortcut
-                        shortcut="Escape"
-                        size="sm"
-                        onTriggered={() => {
+        {/* The resize handle must count as inside for outside clicks */}
+        <div ref={panelRef} className="h-screen">
+          <WithResizer
+            initialWidth={DEFAULT_WIDTH_PX}
+            width={width}
+            onWidthChange={setWidth}
+            minWidth={MIN_WIDTH_PX}
+            maxWidth={
+              typeof window === 'undefined'
+                ? undefined
+                : Math.round(window.innerWidth * MAX_WIDTH_RATIO)
+            }
+            handlePosition="left"
+            style={false}
+            aria-label={content.resizeDrawer.value}
+            className="max-w-[90vw] max-md:w-screen! max-md:[&>[role=slider]]:hidden"
+          >
+            <Container
+              className="relative flex h-screen w-full flex-col border-s text-foreground"
+              roundedSize="none"
+              borderColor="neutral"
+            >
+              {/* Header */}
+              <div className="flex shrink-0 flex-col gap-3 px-6 pt-6">
+                <div className="flex justify-between gap-3">
+                  <div>
+                    {backButton && (
+                      <Button
+                        variant="hoverable"
+                        color="text"
+                        label={backButton.text ?? content.goBack.value}
+                        onClick={backButton.onBack}
+                        Icon={ChevronLeft}
+                      >
+                        {backButton?.text}
+                      </Button>
+                    )}
+                  </div>
+                  <div>
+                    <Popover identifier="close-drawer">
+                      <Button
+                        variant="hoverable"
+                        color="text"
+                        label="Close"
+                        className="ms-auto"
+                        onClick={() => {
                           closeDrawer(identifier);
                           onClose?.();
                         }}
+                        Icon={X}
+                        size="icon-md"
                       />
-                    </div>
-                  </Popover.Detail>
-                </Popover>
+
+                      <Popover.Detail identifier="close-drawer">
+                        <div className="flex items-center gap-2 p-2">
+                          <span className="text-xs whitespace-nowrap text-muted-foreground">
+                            {content.closeDrawer}
+                          </span>
+                          <KeyboardShortcut
+                            shortcut="Escape"
+                            size="sm"
+                            onTriggered={() => {
+                              closeDrawer(identifier);
+                              onClose?.();
+                            }}
+                          />
+                        </div>
+                      </Popover.Detail>
+                    </Popover>
+                  </div>
+                </div>
+                {title && (
+                  <h2 className="flex items-center justify-center text-lg font-bold">
+                    {title}
+                  </h2>
+                )}
+                {header}
               </div>
-            </div>
-            {title && (
-              <h2 className="flex items-center justify-center text-lg font-bold">
-                {title}
-              </h2>
-            )}
-            {header}
-          </div>
 
-          {/* Body */}
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-2">
-            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This div is used to handle the spare space click and keydown events */}
-            <div
-              className="flex flex-1 flex-col outline-none"
-              onClick={handleSpareSpaceClick}
-              onKeyDown={handleSpareSpaceKeyDown}
-              ref={childrenContainerRef}
-              role="button" // Semantically acts as a button area
-              tabIndex={0} // Makes it focusable to receive key events
-            >
-              {children}
-            </div>
-          </div>
+              {/* Body */}
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-2">
+                {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This div is used to handle the spare space click and keydown events */}
+                <div
+                  className="flex flex-1 flex-col outline-none"
+                  onClick={handleSpareSpaceClick}
+                  onKeyDown={handleSpareSpaceKeyDown}
+                  ref={childrenContainerRef}
+                  role="button" // Semantically acts as a button area
+                  tabIndex={0} // Makes it focusable to receive key events
+                >
+                  {children}
+                </div>
+              </div>
 
-          {/* Footer */}
-          {footer && <div className="shrink-0">{footer}</div>}
-        </Container>
+              {/* Footer */}
+              {footer && <div className="shrink-0">{footer}</div>}
+            </Container>
+          </WithResizer>
+        </div>
       </MaxWidthSmoother>
     </div>,
     containerElement

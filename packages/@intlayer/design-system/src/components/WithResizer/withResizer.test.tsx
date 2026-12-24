@@ -79,4 +79,26 @@ describe('WithResizer', () => {
     expect(handle.getAttribute('aria-valuenow')).toBe('100');
     expect(handleResizeStart).toHaveBeenCalledTimes(2);
   });
+
+  it('follows a controlled width and reports user resizes only', () => {
+    const handleWidthChange = mock();
+    const renderResizer = (width: number) => (
+      <WithResizer
+        initialWidth={300}
+        width={width}
+        onWidthChange={handleWidthChange}
+        maxWidth={600}
+      >
+        <div>panel</div>
+      </WithResizer>
+    );
+    const { container, rerender } = render(renderResizer(300));
+
+    rerender(renderResizer(450));
+    expect(getHandle(container).getAttribute('aria-valuenow')).toBe('450');
+    expect(handleWidthChange).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(getHandle(container), { key: 'End' });
+    expect(handleWidthChange).toHaveBeenCalledWith(600);
+  });
 });

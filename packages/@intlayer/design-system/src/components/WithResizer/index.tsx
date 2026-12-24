@@ -50,6 +50,10 @@ const KEYBOARD_STEP_PX = 24;
 type WithResizerProps = {
   /** Initial width of the resizable container in pixels */
   initialWidth: number;
+  /** Controlled width in pixels, replacing the internal one when provided */
+  width?: number;
+  /** Called with the new width each time the user resizes */
+  onWidthChange?: (width: number) => void;
   /** Maximum allowed width in pixels (optional, no limit if not specified) */
   maxWidth?: number;
   /** Minimum allowed width in pixels */
@@ -196,6 +200,8 @@ type WithResizerProps = {
  */
 export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
   initialWidth,
+  width: controlledWidth,
+  onWidthChange,
   maxWidth,
   minWidth = 0,
   handlePosition = 'right',
@@ -210,7 +216,19 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
   onResizeStart,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(initialWidth);
+  const [internalWidth, setInternalWidth] = useState(initialWidth);
+  const width = controlledWidth ?? internalWidth;
+  const onWidthChangeRef = useRef(onWidthChange);
+
+  useEffect(() => {
+    onWidthChangeRef.current = onWidthChange;
+  }, [onWidthChange]);
+
+  /** Stable, so the window listeners added on drag start can be removed. */
+  const setWidth = useCallback((nextWidth: number) => {
+    setInternalWidth(nextWidth);
+    onWidthChangeRef.current?.(nextWidth);
+  }, []);
   const [isResizing, setIsResizing] = useState(false);
   const lastExpandedWidthRef = useRef(initialWidth);
 
@@ -263,7 +281,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
 
       setWidth(constrainedWidth);
     },
-    [maxWidth, minWidth]
+    [maxWidth, minWidth, setWidth]
   );
 
   // Handler to stop resizing
@@ -310,7 +328,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       };
 
       // A CSS limit may keep the panel narrower than its state: start from there
-      setWidth(offsetWidth);
+      setInternalWidth(offsetWidth);
       setIsResizing(true);
       onResizeStart?.();
       document.body.style.cursor = 'ew-resize';
@@ -351,13 +369,13 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
   useEffect(() => {
     if (isOpen === undefined) return;
     if (!isOpen) {
-      setWidth(0);
+      setInternalWidth(0);
     } else {
       const target =
         lastExpandedWidthRef.current > 0
           ? lastExpandedWidthRef.current
           : (defaultOpenWidth ?? initialWidth);
-      setWidth(Math.max(target, minWidth));
+      setInternalWidth(Math.max(target, minWidth));
     }
   }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
