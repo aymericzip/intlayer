@@ -26,6 +26,8 @@ export const useLogin = () => {
 
   return useMutation({
     mutationKey: ['login'],
+    // The sign-in page opens its verification view instead
+    meta: { handledErrorCodes: ['EMAIL_NOT_VERIFIED'] },
     mutationFn: (args: Parameters<AuthAPI['signInEmail']>[0]) =>
       intlayerAuth.signInEmail(args),
     onSuccess: (data) => {
@@ -42,6 +44,16 @@ export const useLogin = () => {
       queryClient.invalidateQueries({ queryKey: ['session'] });
       queryClient.invalidateQueries({ queryKey: ['deviceSessions'] });
     },
+  });
+};
+
+export const useSignInSocial = (): AuthMutationResult<'signInSocial'> => {
+  const intlayerAuth = useIntlayerAuth();
+
+  return useMutation({
+    mutationKey: ['signInSocial'],
+    mutationFn: (args: Parameters<AuthAPI['signInSocial']>[0]) =>
+      intlayerAuth.signInSocial(args),
   });
 };
 
@@ -167,6 +179,17 @@ export const useVerifyEmail = () => {
       intlayerAuth.verifyEmailSession(args),
   });
 };
+
+export const useSendVerificationEmail =
+  (): AuthMutationResult<'sendVerificationEmail'> => {
+    const intlayerAuth = useIntlayerAuth();
+
+    return useMutation({
+      mutationKey: ['sendVerificationEmail'],
+      mutationFn: (args: Parameters<AuthAPI['sendVerificationEmail']>[0]) =>
+        intlayerAuth.sendVerificationEmail(args),
+    });
+  };
 
 export const useGetUserByAccount = () => {
   const intlayerAuth = useIntlayerAuth();

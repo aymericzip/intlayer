@@ -104,6 +104,8 @@ declare module '@tanstack/react-query' {
       onError?: UseMutationOptions['onError'];
       invalidateQueries?: QueryKey[];
       resetQueries?: QueryKey[];
+      /** Error codes the interface explains itself: no toast for them. */
+      handledErrorCodes?: string[];
     };
   }
 }
@@ -285,6 +287,14 @@ const wireMutationCache = (
 
   cache.config.onSuccess = (...callbackArguments) => {
     previousOnSuccess?.(...callbackArguments);
+
+    const [data, , , mutation] = callbackArguments;
+    const errorCode = (data as { error?: { code?: string } } | undefined)?.error
+      ?.code;
+    if (errorCode && mutation.meta?.handledErrorCodes?.includes(errorCode)) {
+      return;
+    }
+
     handlersRef.current.onSuccess?.(...callbackArguments);
   };
 

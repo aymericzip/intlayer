@@ -163,6 +163,11 @@ type FormProps<TValues> = Omit<
     /** Receives what `onSubmitSuccess` threw. */
     onSubmitError?: (error: Error) => unknown;
     autoComplete?: boolean;
+    /**
+     * Submits from any field with Enter, which otherwise moves to the next
+     * field. For short forms that users expect to submit this way (sign-in).
+     */
+    isSubmittedOnEnter?: boolean;
   };
 
 /**
@@ -210,6 +215,7 @@ export const Form = <TValues,>({
   onSubmitError,
   className,
   autoComplete,
+  isSubmittedOnEnter = false,
   toolName,
   toolDescription,
   toolAutoSubmit,
@@ -234,7 +240,7 @@ export const Form = <TValues,>({
         onKeyDown={(event) =>
           focusNextFieldOnEnter(
             event,
-            () => isInModal && form.getState().isValid,
+            () => isSubmittedOnEnter || (isInModal && form.getState().isValid),
             isInModal
           )
         }

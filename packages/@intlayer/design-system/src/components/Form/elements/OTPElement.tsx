@@ -70,7 +70,7 @@ const OTPFieldContent = ({
     >
       <InputOTP
         onChange={field.onChange}
-        defaultValue={field.value as string | undefined}
+        value={(field.value as string | undefined) ?? ''}
         maxLength={maxLength}
         pattern="^[0-9]+$"
         onActiveSlotChange={scheduleMeasurement}

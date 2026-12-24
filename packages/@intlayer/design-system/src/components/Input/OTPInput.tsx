@@ -43,26 +43,25 @@ const safeInsertRule = (sheet: CSSStyleSheet, rule: string) => {
   }
 };
 
-// Decided to go with <noscript>
-// instead of `scripting` CSS media query
-// because it's a fallback for initial page load
-// and the <script> tag won't be loaded
-// unless the user has JS disabled.
+// The `scripting` query is needed on top of <noscript>: React can mount the
+// <style> as a live element, which would then apply with JS enabled.
 const NOSCRIPT_CSS_FALLBACK = `
-[data-input-otp] {
-  --nojs-bg: white !important;
-  --nojs-fg: black !important;
+@media (scripting: none) {
+  [data-input-otp] {
+    --nojs-bg: white !important;
+    --nojs-fg: black !important;
 
-  background-color: var(--nojs-bg) !important;
-  color: var(--nojs-fg) !important;
-  caret-color: var(--nojs-fg) !important;
-  letter-spacing: .25em !important;
-  text-align: center !important;
-  border: 1px solid var(--nojs-fg) !important;
-  border-radius: 4px !important;
-  width: 100% !important;
+    background-color: var(--nojs-bg) !important;
+    color: var(--nojs-fg) !important;
+    caret-color: var(--nojs-fg) !important;
+    letter-spacing: .25em !important;
+    text-align: center !important;
+    border: 1px solid var(--nojs-fg) !important;
+    border-radius: 4px !important;
+    width: 100% !important;
+  }
 }
-@media (prefers-color-scheme: dark) {
+@media (scripting: none) and (prefers-color-scheme: dark) {
   [data-input-otp] {
     --nojs-bg: black !important;
     --nojs-fg: white !important;
@@ -813,11 +812,15 @@ export const inputSlotVariants = cva('block text-center', {
 
 export const InputOTP: FC<InputOTPProps> = ({
   className,
+  containerClassName,
   render,
   ...props
 }) => (
   <OTPInput
-    containerClassName="relative flex items-center gap-2 has-disabled:opacity-50"
+    containerClassName={cn(
+      'relative flex items-center gap-2 has-disabled:opacity-50',
+      containerClassName
+    )}
     className={cn('disabled:cursor-not-allowed', className)}
     render={render!}
     {...props}
@@ -869,14 +872,18 @@ export const InputOTPSlot: FC<InputOTPSlotProps> = ({
       variant="input"
       color="custom"
       tabIndex={-1}
-      className={cn('relative z-10 px-2!', isActive && 'ring-4!', className)}
+      className={cn(
+        'relative z-10 border border-text/15 px-2!',
+        isActive && 'border-text/40 ring-4!',
+        className
+      )}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       label={null}
       {...props}
     >
       {/* value */}
-      <span className="relative z-10 flex h-6 w-4 items-center justify-center">
+      <span className="relative z-10 flex h-8 w-5 items-center justify-center">
         {char}
       </span>
     </Button>

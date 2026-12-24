@@ -17,15 +17,20 @@ const schema = z.object({
   acceptTerms: z.optional(z.boolean()),
 });
 
-const TestForm: FC<{ onSubmitSuccess: (data: unknown) => void }> = ({
-  onSubmitSuccess,
-}) => {
+const TestForm: FC<{
+  onSubmitSuccess: (data: unknown) => void;
+  isSubmittedOnEnter?: boolean;
+}> = ({ onSubmitSuccess, isSubmittedOnEnter }) => {
   const form = useForm(schema, { defaultValues: { email: '' } });
   const { isValid } = useFormState(form);
   const email = useWatch({ form, name: 'email' });
 
   return (
-    <Form form={form} onSubmitSuccess={onSubmitSuccess}>
+    <Form
+      form={form}
+      onSubmitSuccess={onSubmitSuccess}
+      isSubmittedOnEnter={isSubmittedOnEnter}
+    >
       <FormInput name="email" label="Email" />
       <FormCheckbox name="acceptTerms" inputLabel="Accept" />
       <output data-testid="mirror">{email}</output>
@@ -44,6 +49,24 @@ const submit = async () => {
 };
 
 describe('Form', () => {
+  it.each([false, true])(
+    'leaves Enter to the browser only with isSubmittedOnEnter (%s)',
+    (isSubmittedOnEnter) => {
+      const { container } = render(
+        <TestForm
+          onSubmitSuccess={vi.fn()}
+          isSubmittedOnEnter={isSubmittedOnEnter}
+        />
+      );
+      const emailInput = container.querySelector('input[name="email"]')!;
+
+      // `fireEvent` returns false once the default action is prevented
+      expect(fireEvent.keyDown(emailInput, { key: 'Enter' })).toBe(
+        isSubmittedOnEnter
+      );
+    }
+  );
+
   it('shows schema errors on submit and blocks onSubmitSuccess', async () => {
     const onSubmitSuccess = vi.fn();
     render(<TestForm onSubmitSuccess={onSubmitSuccess} />);
