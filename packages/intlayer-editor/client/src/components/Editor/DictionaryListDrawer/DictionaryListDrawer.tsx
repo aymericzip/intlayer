@@ -11,8 +11,8 @@ import {
   useRightDrawerActions,
 } from '@intlayer/design-system/right-drawer';
 import { Tag } from '@intlayer/design-system/tag';
+import { searchItems } from '@intlayer/design-system/utils';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import Fuse from 'fuse.js';
 import { ChevronRight, Pencil } from 'lucide-react';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
@@ -35,27 +35,21 @@ export const DictionaryListDrawer: FunctionComponent = () => {
     [localeDictionaries]
   );
 
-  // Indexing is O(n) over every dictionary, so it must not run on each render
-  const fuse = useMemo(
+  const filteredDictionaries = useMemo(
     () =>
-      new Fuse(dictionariesArray, {
-        keys: ['key', 'title', 'filePath', 'description', 'tags'],
-        threshold: 0.3,
-        includeScore: true,
-      }),
-    [dictionariesArray]
+      searchItems(
+        dictionariesArray,
+        search ?? '',
+        ({ key, title, filePath, description, tags }) => [
+          key,
+          title,
+          filePath,
+          description,
+          ...(tags ?? []),
+        ]
+      ),
+    [search, dictionariesArray]
   );
-
-  // Filter dictionaries based on search
-  const filteredDictionaries = useMemo(() => {
-    const trimmedSearch = search?.trim() ?? '';
-
-    if (trimmedSearch === '') {
-      return dictionariesArray;
-    }
-
-    return fuse.search(trimmedSearch).map((result) => result.item);
-  }, [search, fuse, dictionariesArray]);
 
   const handleClickDictionary = (dictionary: Dictionary) => {
     setFocusedContent({

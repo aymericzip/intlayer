@@ -101,6 +101,8 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
     useDeleteShowcaseProject();
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
+  /** Remounts the modal on each opening, to start from the saved project. */
+  const [editCount, setEditCount] = useState(0);
   const [editedProject, setEditedProject] = useState<ShowcaseProject | null>(
     null
   );
@@ -135,80 +137,76 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
   return (
     <div className="space-y-6">
       {/* Scan Progress Modal */}
-      {scanStep !== null && (
-        <Modal
-          isOpen
-          onClose={isScanRunning ? cancelScan : resetScan}
-          title={
-            scanError
-              ? submitFormContent.modal.errorTitle
-              : scanStep === 'SUCCESS'
-                ? submitFormContent.modal.successTitle
-                : submitFormContent.modal.title
-          }
-          description={
-            scanError ??
-            (scanStep === 'SUCCESS'
-              ? submitFormContent.modal.successMessage
-              : undefined)
-          }
-          padding="md"
-        >
-          {scanError || scanStep === 'SUCCESS' ? (
-            <>
-              <StatusIcon status={scanError ? 'error' : 'success'} />
-              <ModalActions hasCancelButton={false}>
-                <FormButton
-                  type="submit"
-                  color="text"
-                  onClick={resetScan}
-                  label={submitFormContent.modal.closeButton.value}
-                >
-                  {submitFormContent.modal.closeButton}
-                </FormButton>
-              </ModalActions>
-            </>
-          ) : (
-            <>
-              <Loader isLoading={true} />
+      <Modal
+        isOpen={scanStep !== null}
+        onClose={isScanRunning ? cancelScan : resetScan}
+        title={
+          scanError
+            ? submitFormContent.modal.errorTitle
+            : scanStep === 'SUCCESS'
+              ? submitFormContent.modal.successTitle
+              : submitFormContent.modal.title
+        }
+        description={
+          scanError ??
+          (scanStep === 'SUCCESS'
+            ? submitFormContent.modal.successMessage
+            : undefined)
+        }
+        padding="md"
+      >
+        {scanError || scanStep === 'SUCCESS' ? (
+          <>
+            <StatusIcon status={scanError ? 'error' : 'success'} />
+            <ModalActions hasCancelButton={false}>
+              <FormButton
+                type="submit"
+                color="text"
+                onClick={resetScan}
+                label={submitFormContent.modal.closeButton.value}
+              >
+                {submitFormContent.modal.closeButton}
+              </FormButton>
+            </ModalActions>
+          </>
+        ) : (
+          <>
+            <Loader isLoading={true} />
 
-              <div className="my-4 flex w-full max-w-md flex-col gap-4 border-s border-s-neutral/30 ps-4">
-                <ul className="space-y-3 text-sm text-neutral">
+            <div className="my-4 flex w-full max-w-md flex-col gap-4 border-s border-s-neutral/30 ps-4">
+              <ul className="space-y-3 text-sm text-neutral">
+                <ScanStepItem
+                  label={submitFormContent.modal.steps.verifyBundle.value}
+                  isCurrent={scanStep === 'SCANNING_START'}
+                  isDone={[
+                    'SCANNING_SUCCESS',
+                    'VERIFY_GITHUB_START',
+                    'VERIFY_GITHUB_SUCCESS',
+                    'SCREENSHOT_START',
+                    'SCREENSHOT_SUCCESS',
+                  ].includes(scanStep as string)}
+                />
+                {initialProject.githubUrl && (
                   <ScanStepItem
-                    label={submitFormContent.modal.steps.verifyBundle.value}
-                    isCurrent={scanStep === 'SCANNING_START'}
+                    label={submitFormContent.modal.steps.verifyGithub.value}
+                    isCurrent={scanStep === 'VERIFY_GITHUB_START'}
                     isDone={[
-                      'SCANNING_SUCCESS',
-                      'VERIFY_GITHUB_START',
                       'VERIFY_GITHUB_SUCCESS',
                       'SCREENSHOT_START',
                       'SCREENSHOT_SUCCESS',
                     ].includes(scanStep as string)}
                   />
-                  {initialProject.githubUrl && (
-                    <ScanStepItem
-                      label={submitFormContent.modal.steps.verifyGithub.value}
-                      isCurrent={scanStep === 'VERIFY_GITHUB_START'}
-                      isDone={[
-                        'VERIFY_GITHUB_SUCCESS',
-                        'SCREENSHOT_START',
-                        'SCREENSHOT_SUCCESS',
-                      ].includes(scanStep as string)}
-                    />
-                  )}
-                  <ScanStepItem
-                    label={
-                      submitFormContent.modal.steps.screenshotAndSave.value
-                    }
-                    isCurrent={scanStep === 'SCREENSHOT_START'}
-                    isDone={scanStep === 'SCREENSHOT_SUCCESS'}
-                  />
-                </ul>
-              </div>
-            </>
-          )}
-        </Modal>
-      )}
+                )}
+                <ScanStepItem
+                  label={submitFormContent.modal.steps.screenshotAndSave.value}
+                  isCurrent={scanStep === 'SCREENSHOT_START'}
+                  isDone={scanStep === 'SCREENSHOT_SUCCESS'}
+                />
+              </ul>
+            </div>
+          </>
+        )}
+      </Modal>
 
       <Container
         border
@@ -309,7 +307,10 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
             label="Edit project"
             Icon={Pencil}
             disabled={isScanRunning}
-            onClick={() => setEditModalOpen(true)}
+            onClick={() => {
+              setEditCount((count) => count + 1);
+              setEditModalOpen(true);
+            }}
             className="w-full"
           >
             Edit Project
@@ -328,20 +329,20 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
           </Button>
 
           {/* Edit modal */}
-          {editModalOpen && (
-            <EditProjectModal
-              project={project}
-              onClose={() => setEditModalOpen(false)}
-              onUpdated={(updated) => {
-                // The API returns `id` (not `_id`), so normalise before storing.
-                setEditedProject({
-                  ...updated,
-                  id: updated.id,
-                });
-                setEditModalOpen(false);
-              }}
-            />
-          )}
+          <EditProjectModal
+            key={editCount}
+            isOpen={editModalOpen}
+            project={project}
+            onClose={() => setEditModalOpen(false)}
+            onUpdated={(updated) => {
+              // The API returns `id` (not `_id`), so normalise before storing.
+              setEditedProject({
+                ...updated,
+                id: updated.id,
+              });
+              setEditModalOpen(false);
+            }}
+          />
 
           {/* Delete confirmation modal */}
           <ConfirmModal

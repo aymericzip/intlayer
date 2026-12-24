@@ -11,7 +11,7 @@ type Listener = () => void;
  * both roots can read and write — no shared React context needed. This is what
  * `useSyncExternalStore` store removes the dependency with identical behaviour.
  */
-const createExternalStore = <T>(initialValue: T) => {
+export const createExternalStore = <T>(initialValue: T) => {
   let value = initialValue;
   const listeners = new Set<Listener>();
 

@@ -1,4 +1,4 @@
-import Fuse, { type IFuseOptions } from 'fuse.js';
+import { searchItems } from '@utils/searchItems';
 import {
   defaultLocale,
   getLocaleName,
@@ -37,27 +37,15 @@ export const useLocaleSearch = (
 
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Create a new Fuse instance with the options and documentation data
-  const fuse = useMemo(() => {
-    const fuseOptions: IFuseOptions<MultilingualAvailableLocales> = {
-      keys: [
-        { name: 'ownLocaleName', weight: 0.4 },
-        { name: 'englishName', weight: 0.2 },
-        { name: 'currentLocaleName', weight: 0.2 },
-        { name: 'locale', weight: 0.2 },
-      ],
-      threshold: 0.02, // Defines how fuzzy the matching should be (lower is more strict)
-    };
-
-    return new Fuse(multilingualAvailableLocales, fuseOptions);
-  }, [multilingualAvailableLocales]);
-
   const searchResults = useMemo(
     () =>
-      searchQuery
-        ? fuse.search(searchQuery).map((result) => result.item)
-        : multilingualAvailableLocales,
-    [fuse, multilingualAvailableLocales, searchQuery]
+      searchItems(multilingualAvailableLocales, searchQuery, (localeItem) => [
+        localeItem.ownLocaleName,
+        localeItem.englishName,
+        localeItem.currentLocaleName,
+        localeItem.locale,
+      ]),
+    [multilingualAvailableLocales, searchQuery]
   );
 
   // Arrow keys move the highlight while the search input keeps the focus, so

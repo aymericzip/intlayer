@@ -5,7 +5,7 @@ import {
   getDocMetadataBySlug,
 } from '@intlayer/docs';
 import { createFileRoute } from '@tanstack/react-router';
-import RSS from 'rss';
+import { buildRssFeed } from '~/utils/buildRssFeed';
 
 /**
  * Entries without frontmatter (e.g. the repository readme) carry neither a
@@ -39,42 +39,34 @@ export const Route = createFileRoute('/feed.xml')({
 
         const siteUrl = import.meta.env.VITE_WEBSITE_URL ?? '';
 
-        const feed = new RSS({
+        const feed = buildRssFeed({
           title: 'Intlayer',
           description:
             'Intlayer is a suite of tools designed to help you manage your internationalization.',
-          site_url: siteUrl,
-          feed_url: new URL('/feed.xml', siteUrl).toString(),
+          siteUrl,
+          feedUrl: new URL('/feed.xml', siteUrl).toString(),
           copyright: `${new Date().getFullYear()} Intlayer`,
           language: 'en',
-          pubDate: new Date(),
-          custom_namespaces: {
-            atom: 'http://www.w3.org/2005/Atom',
-          },
+          publishedDate: new Date(),
+          items: allPosts.map((post) => {
+            const publishedDate = getPublishedDate(post) ?? new Date();
+
+            return {
+              title: post.title,
+              url: post.url,
+              description: post.description,
+              author: post.author
+                ? (getAuthor(post.author)?.name ?? post.author)
+                : undefined,
+              publishedDate,
+              updatedDate: post.updatedAt
+                ? new Date(post.updatedAt)
+                : publishedDate,
+            };
+          }),
         });
 
-        for (const post of allPosts) {
-          const publishedDate = getPublishedDate(post);
-          const updatedDate = post.updatedAt
-            ? new Date(post.updatedAt)
-            : publishedDate;
-
-          feed.item({
-            title: post.title,
-            guid: post.url,
-            url: post.url,
-            date: publishedDate ?? new Date(),
-            description: post.description,
-            author: post.author
-              ? (getAuthor(post.author)?.name ?? post.author)
-              : undefined,
-            custom_elements: updatedDate
-              ? [{ 'atom:updated': updatedDate.toISOString() }]
-              : undefined,
-          });
-        }
-
-        return new Response(feed.xml({ indent: true }), {
+        return new Response(feed, {
           headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' },
         });
       },

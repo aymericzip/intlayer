@@ -23,6 +23,7 @@ import {
 import { Input } from '@components/Input';
 import { Loader } from '@components/Loader';
 import { PopoverStatic } from '@components/Popover';
+import { PresenceCollapse } from '@components/PresenceCollapse';
 import { MultiSelect } from '@components/Select';
 import { useDictionariesRecord, useEditedContent } from '@editor/index';
 import { parseItemId } from '@intlayer/core/dictionaryManipulator';
@@ -32,7 +33,6 @@ import type {
   LocalDictionaryId,
 } from '@intlayer/types/dictionary';
 import { cn } from '@utils/cn';
-import { AnimatePresence, m } from 'framer-motion';
 import {
   Book,
   Boxes,
@@ -568,167 +568,140 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
 
   /** Item id and variant of the type, or the siblings to update without one. */
   const qualifierFields = (
-    <AnimatePresence>
-      {selectedTypes.includes('collection') && (
-        <m.div
-          key="item-input"
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.2 }}
+    <>
+      <PresenceCollapse isOpen={selectedTypes.includes('collection')}>
+        <div className="flex max-w-xs flex-col gap-2">
+          <label htmlFor="qualifier-item-value" className="text-sm font-medium">
+            {typeSwitch.itemValueLabel}
+          </label>
+          <Input
+            id="qualifier-item-value"
+            value={itemValue}
+            placeholder={typeSwitch.itemValuePlaceholder.value}
+            onChange={(e) => {
+              const rawItem = e.target.value;
+              setItemValue(rawItem);
+
+              const trimmedItem = rawItem.trim();
+              if (trimmedItem === '') return;
+
+              setEditedDictionary({
+                ...dictionary,
+                ...(updatedDictionary ?? {}),
+                item: parseItemId(trimmedItem),
+              });
+            }}
+          />
+        </div>
+      </PresenceCollapse>
+
+      <PresenceCollapse isOpen={selectedTypes.includes('variant')}>
+        <div
+          className={cn(
+            'flex flex-col gap-2',
+            structuredVariantFields ? 'max-w-xl' : 'max-w-xs'
+          )}
         >
-          <div className="flex max-w-xs flex-col gap-2">
-            <label
-              htmlFor="qualifier-item-value"
-              className="text-sm font-medium"
-            >
-              {typeSwitch.itemValueLabel}
-            </label>
-            <Input
-              id="qualifier-item-value"
-              value={itemValue}
-              placeholder={typeSwitch.itemValuePlaceholder.value}
-              onChange={(e) => {
-                const rawItem = e.target.value;
-                setItemValue(rawItem);
-
-                const trimmedItem = rawItem.trim();
-                if (trimmedItem === '') return;
-
+          {structuredVariantFields ? (
+            <StructuredVariantFieldsEditor
+              key={dictionary.localId}
+              fields={structuredVariantFields}
+              labels={{
+                title: typeSwitch.variantFieldsLabel.value,
+                fieldName: typeSwitch.variantFieldName.value,
+                fieldValue: typeSwitch.variantFieldValue.value,
+                addField: typeSwitch.addVariantField.value,
+                removeField: typeSwitch.removeVariantField.value,
+              }}
+              onChange={(fields) => {
+                setVariantValue(JSON.stringify(fields));
                 setEditedDictionary({
                   ...dictionary,
                   ...(updatedDictionary ?? {}),
-                  item: parseItemId(trimmedItem),
+                  variant: fields,
                 });
               }}
             />
-          </div>
-        </m.div>
-      )}
-
-      {selectedTypes.includes('variant') && (
-        <m.div
-          key="variant-input"
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          <div
-            className={cn(
-              'flex flex-col gap-2',
-              structuredVariantFields ? 'max-w-xl' : 'max-w-xs'
-            )}
-          >
-            {structuredVariantFields ? (
-              <StructuredVariantFieldsEditor
-                key={dictionary.localId}
-                fields={structuredVariantFields}
-                labels={{
-                  title: typeSwitch.variantFieldsLabel.value,
-                  fieldName: typeSwitch.variantFieldName.value,
-                  fieldValue: typeSwitch.variantFieldValue.value,
-                  addField: typeSwitch.addVariantField.value,
-                  removeField: typeSwitch.removeVariantField.value,
-                }}
-                onChange={(fields) => {
-                  setVariantValue(JSON.stringify(fields));
-                  setEditedDictionary({
-                    ...dictionary,
-                    ...(updatedDictionary ?? {}),
-                    variant: fields,
-                  });
+          ) : (
+            <>
+              <label
+                htmlFor="qualifier-variant-value"
+                className="text-sm font-medium"
+              >
+                {typeSwitch.variantValueLabel}
+              </label>
+              <Input
+                id="qualifier-variant-value"
+                type="text"
+                value={variantValue}
+                placeholder={typeSwitch.variantValuePlaceholder.value}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setVariantValue(value);
+                  const { variant, error } = parseDictionaryVariant(value);
+                  setVariantJsonError(error);
+                  if (!error) {
+                    setEditedDictionary({
+                      ...dictionary,
+                      ...(updatedDictionary ?? {}),
+                      variant,
+                    });
+                  }
                 }}
               />
-            ) : (
-              <>
-                <label
-                  htmlFor="qualifier-variant-value"
-                  className="text-sm font-medium"
-                >
-                  {typeSwitch.variantValueLabel}
-                </label>
-                <Input
-                  id="qualifier-variant-value"
-                  type="text"
-                  value={variantValue}
-                  placeholder={typeSwitch.variantValuePlaceholder.value}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setVariantValue(value);
-                    const { variant, error } = parseDictionaryVariant(value);
-                    setVariantJsonError(error);
-                    if (!error) {
-                      setEditedDictionary({
-                        ...dictionary,
-                        ...(updatedDictionary ?? {}),
-                        variant,
-                      });
-                    }
-                  }}
-                />
-              </>
-            )}
-            {variantJsonError && (
-              <p className="text-destructive text-xs">
-                {typeSwitch.variantJsonError}
-              </p>
-            )}
-          </div>
-        </m.div>
-      )}
+            </>
+          )}
+          {variantJsonError && (
+            <p className="text-destructive text-xs">
+              {typeSwitch.variantJsonError}
+            </p>
+          )}
+        </div>
+      </PresenceCollapse>
 
-      {selectedTypes.length === 0 && showSiblingPicker && (
-        <m.div
-          key="sibling-picker"
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.2 }}
+      <PresenceCollapse
+        isOpen={selectedTypes.length === 0 && showSiblingPicker}
+      >
+        <Container
+          background="none"
+          border
+          borderColor="neutral"
+          roundedSize="xl"
+          padding="md"
+          className="gap-3"
         >
-          <Container
-            background="none"
-            border
-            borderColor="neutral"
-            roundedSize="xl"
-            padding="md"
-            className="gap-3"
-          >
-            <p className="text-sm font-medium">
-              {typeSwitch.disablePickerTitle}
-            </p>
-            <p className="text-xs text-muted">
-              {typeSwitch.disablePickerDescription}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {allQualifiedSiblings.map((sibling) => (
-                <button
-                  key={sibling.localId}
-                  type="button"
-                  onClick={() => {
-                    onSelectSibling?.(sibling);
-                    setShowSiblingPicker(false);
-                  }}
-                  className="cursor-pointer rounded-lg border border-border px-3 py-1 text-xs transition-colors hover:bg-text/10"
-                >
-                  {sibling.variant !== undefined && (
-                    <span>
-                      {qualifierSection.variant}:{' '}
-                      {formatDictionaryVariant(sibling.variant)}
-                    </span>
-                  )}
-                  {sibling.item !== undefined && (
-                    <span>
-                      {qualifierSection.item}: {sibling.item}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </Container>
-        </m.div>
-      )}
-    </AnimatePresence>
+          <p className="text-sm font-medium">{typeSwitch.disablePickerTitle}</p>
+          <p className="text-xs text-muted">
+            {typeSwitch.disablePickerDescription}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {allQualifiedSiblings.map((sibling) => (
+              <button
+                key={sibling.localId}
+                type="button"
+                onClick={() => {
+                  onSelectSibling?.(sibling);
+                  setShowSiblingPicker(false);
+                }}
+                className="cursor-pointer rounded-lg border border-border px-3 py-1 text-xs transition-colors hover:bg-text/10"
+              >
+                {sibling.variant !== undefined && (
+                  <span>
+                    {qualifierSection.variant}:{' '}
+                    {formatDictionaryVariant(sibling.variant)}
+                  </span>
+                )}
+                {sibling.item !== undefined && (
+                  <span>
+                    {qualifierSection.item}: {sibling.item}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </Container>
+      </PresenceCollapse>
+    </>
   );
 
   return (
@@ -882,33 +855,23 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
                 editLabel={editOption.value}
               />
 
-              <AnimatePresence mode="wait">
-                {isLocalChecked && (
-                  <m.div
-                    key="filePath-input"
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <FormInput
-                      name="filePath"
-                      label={filePathInput.label.value}
-                      placeholder={filePathInput.placeholder.value}
-                      description={filePathInput.description.value}
-                      disabled={isSubmitting || !isLocalChecked}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        setEditedDictionary({
-                          ...dictionary,
-                          ...(updatedDictionary ?? {}),
-                          filePath: value,
-                        });
-                      }}
-                    />
-                  </m.div>
-                )}
-              </AnimatePresence>
+              <PresenceCollapse isOpen={isLocalChecked}>
+                <FormInput
+                  name="filePath"
+                  label={filePathInput.label.value}
+                  placeholder={filePathInput.placeholder.value}
+                  description={filePathInput.description.value}
+                  disabled={isSubmitting || !isLocalChecked}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setEditedDictionary({
+                      ...dictionary,
+                      ...(updatedDictionary ?? {}),
+                      filePath: value,
+                    });
+                  }}
+                />
+              </PresenceCollapse>
 
               {dictionary.componentFilePath && (
                 <div className="flex flex-col gap-2">

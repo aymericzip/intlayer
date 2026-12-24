@@ -30,13 +30,6 @@ import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
-import {
-  AnimatePresence,
-  domMax,
-  LazyMotion,
-  m,
-  useReducedMotion,
-} from 'framer-motion';
 import { getPathWithoutLocale } from 'intlayer';
 import {
   BarChart3,
@@ -91,6 +84,10 @@ import {
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
 import { useDashboardSidebar } from '#hooks/useDashboardSidebar';
+import {
+  REORDER_ATTRIBUTE,
+  useReorderAnimation,
+} from '#hooks/useReorderAnimation';
 import type { UseScopedSidebarEntriesReturn } from '#hooks/useScopedSidebarEntries';
 import { setUrlHash, useUrlHash } from '#hooks/useUrlHash';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
@@ -447,7 +444,6 @@ type SidebarTabItemProps = {
   renameLabel: string;
   moreActionsLabel: string;
   onRenameItem?: (itemKey: string, label: string) => void;
-  shouldReduceMotion?: boolean;
   isDragging: boolean;
   gapSide?: 'above' | 'below';
   /** Placement indicator shown while a valid drop hovers this row. */
@@ -484,7 +480,6 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
       renameLabel,
       moreActionsLabel,
       onRenameItem,
-      shouldReduceMotion,
       isDragging,
       gapSide,
       dropPlacement,
@@ -592,16 +587,13 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
             dropPlacement === 'before' ? '-top-1' : '-bottom-1'
           )}
         />
-        <m.div
+        <div
+          {...{ [REORDER_ATTRIBUTE]: '' }}
           className={cn(
             'relative w-full motion-safe:transition-[translate] motion-safe:duration-150',
             gapSide === 'above' && '-translate-y-1',
             gapSide === 'below' && 'translate-y-1'
           )}
-          layout={shouldReduceMotion ? false : 'position'}
-          transition={{
-            layout: { type: 'spring', stiffness: 480, damping: 40 },
-          }}
         >
           <Link
             to={item.href ? hrefPath : '#'}
@@ -669,37 +661,23 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
               )}
             </div>
 
-            <AnimatePresence initial={false}>
-              {!isCollapsed && (
-                <m.span
-                  initial={
-                    shouldReduceMotion ? false : { opacity: 0, width: 0 }
-                  }
-                  animate={
-                    shouldReduceMotion ? false : { opacity: 1, width: 'auto' }
-                  }
-                  exit={
-                    shouldReduceMotion ? undefined : { opacity: 0, width: 0 }
-                  }
-                  transition={
-                    shouldReduceMotion
-                      ? undefined
-                      : { duration: 0.2, ease: 'easeInOut' }
-                  }
-                  className="min-w-0 grow overflow-hidden"
-                >
-                  <span
-                    className={cn(
-                      'block max-w-full truncate',
-                      isPinnableItem &&
-                        'group-focus-within/sidebar-item:max-w-[calc(100%-2rem)] group-hover/sidebar-item:max-w-[calc(100%-2rem)] motion-safe:transition-[max-width] motion-safe:duration-150'
-                    )}
-                  >
-                    {item.title}
-                  </span>
-                </m.span>
+            <span
+              aria-hidden={isCollapsed}
+              className={cn(
+                'min-w-0 basis-0 overflow-hidden motion-safe:transition-[flex-grow,opacity] motion-safe:duration-200 motion-safe:ease-in-out',
+                isCollapsed ? 'grow-0 opacity-0' : 'grow opacity-100'
               )}
-            </AnimatePresence>
+            >
+              <span
+                className={cn(
+                  'block max-w-full truncate',
+                  isPinnableItem &&
+                    'group-focus-within/sidebar-item:max-w-[calc(100%-2rem)] group-hover/sidebar-item:max-w-[calc(100%-2rem)] motion-safe:transition-[max-width] motion-safe:duration-150'
+                )}
+              >
+                {item.title}
+              </span>
+            </span>
           </Link>
 
           {isRenaming && (
@@ -817,7 +795,7 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
               </DropDown>
             </div>
           )}
-        </m.div>
+        </div>
       </div>
     );
   }
@@ -854,7 +832,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
     renamePinnedItem: renameLabel,
     moreActions: moreActionsLabel,
   } = useIntlayer('dashboard-sidebar');
-  const shouldReduceMotion = Boolean(useReducedMotion());
+  const listRef = useReorderAnimation<HTMLElement>();
   const { isCollapsed, toggle: toggleCollapsed } = useDashboardSidebar();
   const [draggedKey, setDraggedKey] = useState<string | null>(null);
   const [dropIndicator, setDropIndicator] = useState<{
@@ -1043,95 +1021,93 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
           {project && <SidebarSettings />}
         </div>
         <nav
+          ref={listRef}
           id="dashboard-sidebar-nav"
           aria-label={sidebarNavigation.value}
           className="flex min-h-0 flex-1 flex-col"
         >
           <ScrollFade className={cn('flex-1', !isCollapsed && 'pe-5')}>
-            <LazyMotion features={domMax}>
-              <TabSelector
-                selectedChoice={activeKey}
-                key={flatNavItems.length}
-                tabs={sectionGroups.flatMap((group, groupIndex) => {
-                  const headingId = `dashboard-sidebar-section-${group.id}`;
-                  const heading = group.headingKey
-                    ? sectionHeadings[group.headingKey]
-                    : undefined;
+            <TabSelector
+              selectedChoice={activeKey}
+              key={flatNavItems.length}
+              tabs={sectionGroups.flatMap((group, groupIndex) => {
+                const headingId = `dashboard-sidebar-section-${group.id}`;
+                const heading = group.headingKey
+                  ? sectionHeadings[group.headingKey]
+                  : undefined;
 
-                  const sectionHeader =
-                    groupIndex > 0 ? (
-                      <div
-                        key={`section-${group.id}`}
-                        data-tab-skip
-                        className="mx-3 mt-4 w-[calc(100%-1.5rem)] self-stretch"
-                      >
-                        {heading && !isCollapsed && (
-                          <h2
-                            id={headingId}
-                            className="mb-1 px-1 text-start text-xs font-medium tracking-wider text-text/50 uppercase"
-                          >
-                            {heading}
-                          </h2>
-                        )}
-                      </div>
-                    ) : null;
+                const sectionHeader =
+                  groupIndex > 0 ? (
+                    <div
+                      key={`section-${group.id}`}
+                      data-tab-skip
+                      className="mx-3 mt-4 w-[calc(100%-1.5rem)] self-stretch"
+                    >
+                      {heading && !isCollapsed && (
+                        <h2
+                          id={headingId}
+                          className="mb-1 px-1 text-start text-xs font-medium tracking-wider text-text/50 uppercase"
+                        >
+                          {heading}
+                        </h2>
+                      )}
+                    </div>
+                  ) : null;
 
-                  return [
-                    ...(sectionHeader ? [sectionHeader] : []),
-                    ...group.entries.map(({ item, index }) => (
-                      <SidebarTabItem
-                        key={item.key}
-                        item={item}
-                        activeKey={activeKey}
-                        isCollapsed={isCollapsed}
-                        databaseSidebar={databaseSidebar}
-                        pinnedDictionaryKeys={pinnedDictionaryKeys}
-                        pinnedTagKeys={pinnedTagKeys}
-                        pinnedEditorPageKeys={pinnedEditorPageKeys}
-                        onPinDictionary={onPinDictionary}
-                        onUnpinDictionary={onUnpinDictionary}
-                        onRemoveDictionary={onRemoveDictionary}
-                        onPinTag={onPinTag}
-                        onUnpinTag={onUnpinTag}
-                        onRemoveTag={onRemoveTag}
-                        onPinEditorPage={onPinEditorPage}
-                        onUnpinEditorPage={onUnpinEditorPage}
-                        onRemoveEditorPage={onRemoveEditorPage}
-                        pinDictionaryLabel={String(pinDictionaryLabel)}
-                        unpinDictionaryLabel={String(unpinDictionaryLabel)}
-                        removeFromSidebarLabel={String(removeFromSidebarLabel)}
-                        renameLabel={String(renameLabel)}
-                        moreActionsLabel={String(moreActionsLabel)}
-                        onRenameItem={onRenameItem}
-                        shouldReduceMotion={shouldReduceMotion}
-                        dropPlacement={
-                          dropIndicator && index === indicatorIndex
-                            ? dropIndicator.placement
-                            : null
-                        }
-                        isDragging={draggedKey === item.key}
-                        gapSide={
-                          index === gapIndex
-                            ? 'below'
-                            : index + 1 === gapIndex
-                              ? 'above'
-                              : undefined
-                        }
-                        onItemDragStart={setDraggedKey}
-                        onItemDragOver={handleItemDragOver}
-                        onItemDrop={handleItemDrop}
-                        onItemDragEnd={resetDrag}
-                        onItemDragLeave={() => setDropIndicator(null)}
-                      />
-                    )),
-                  ];
-                })}
-                hoverable
-                color="text"
-                orientation="vertical"
-                className="mt-6 mb-10 h-auto! flex-col gap-1"
-              />
-            </LazyMotion>
+                return [
+                  ...(sectionHeader ? [sectionHeader] : []),
+                  ...group.entries.map(({ item, index }) => (
+                    <SidebarTabItem
+                      key={item.key}
+                      item={item}
+                      activeKey={activeKey}
+                      isCollapsed={isCollapsed}
+                      databaseSidebar={databaseSidebar}
+                      pinnedDictionaryKeys={pinnedDictionaryKeys}
+                      pinnedTagKeys={pinnedTagKeys}
+                      pinnedEditorPageKeys={pinnedEditorPageKeys}
+                      onPinDictionary={onPinDictionary}
+                      onUnpinDictionary={onUnpinDictionary}
+                      onRemoveDictionary={onRemoveDictionary}
+                      onPinTag={onPinTag}
+                      onUnpinTag={onUnpinTag}
+                      onRemoveTag={onRemoveTag}
+                      onPinEditorPage={onPinEditorPage}
+                      onUnpinEditorPage={onUnpinEditorPage}
+                      onRemoveEditorPage={onRemoveEditorPage}
+                      pinDictionaryLabel={String(pinDictionaryLabel)}
+                      unpinDictionaryLabel={String(unpinDictionaryLabel)}
+                      removeFromSidebarLabel={String(removeFromSidebarLabel)}
+                      renameLabel={String(renameLabel)}
+                      moreActionsLabel={String(moreActionsLabel)}
+                      onRenameItem={onRenameItem}
+                      dropPlacement={
+                        dropIndicator && index === indicatorIndex
+                          ? dropIndicator.placement
+                          : null
+                      }
+                      isDragging={draggedKey === item.key}
+                      gapSide={
+                        index === gapIndex
+                          ? 'below'
+                          : index + 1 === gapIndex
+                            ? 'above'
+                            : undefined
+                      }
+                      onItemDragStart={setDraggedKey}
+                      onItemDragOver={handleItemDragOver}
+                      onItemDrop={handleItemDrop}
+                      onItemDragEnd={resetDrag}
+                      onItemDragLeave={() => setDropIndicator(null)}
+                    />
+                  )),
+                ];
+              })}
+              hoverable
+              color="text"
+              orientation="vertical"
+              className="mt-6 mb-10 h-auto! flex-col gap-1"
+            />
           </ScrollFade>
         </nav>
 

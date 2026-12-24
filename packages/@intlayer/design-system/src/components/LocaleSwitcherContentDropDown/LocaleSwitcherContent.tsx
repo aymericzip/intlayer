@@ -5,7 +5,7 @@ import { getHTMLTextDir, getLocaleName } from '@intlayer/core/localization';
 import { ENGLISH } from '@intlayer/types/locales';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { cn } from '@utils/cn';
-import Fuse, { type IFuseOptions } from 'fuse.js';
+import { searchItems } from '@utils/searchItems';
 import { Check, ChevronsUpDown, Globe, GripVertical } from 'lucide-react';
 import { type FC, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
@@ -112,25 +112,20 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
     false
   );
 
-  // 3. Memoize Fuse instance
-  const fuse = useMemo(() => {
-    const fuseOptions: IFuseOptions<MultilingualAvailableLocales> = {
-      keys: [
-        { name: 'ownLocaleName', weight: 0.4 },
-        { name: 'englishName', weight: 0.2 },
-        { name: 'currentLocaleName', weight: 0.2 },
-        { name: 'locale', weight: 0.2 },
-      ],
-      threshold: 0.02,
-    };
-    return new Fuse(multilingualAvailableLocales, fuseOptions);
-  }, [multilingualAvailableLocales]);
-
-  // 4. Derive results from Search Query; without one, selected locales come
+  // 3. Derive results from Search Query; without one, selected locales come
   // first in their display order (the order they are reordered in)
   const results = useMemo(() => {
     if (searchQuery) {
-      return fuse.search(searchQuery).map((result) => result.item);
+      return searchItems(
+        multilingualAvailableLocales,
+        searchQuery,
+        (localeItem) => [
+          localeItem.ownLocaleName,
+          localeItem.englishName,
+          localeItem.currentLocaleName,
+          localeItem.locale,
+        ]
+      );
     }
 
     const selectedItems = selectedLocales.flatMap((selectedLocale) =>
@@ -143,7 +138,7 @@ export const LocaleSwitcherContent: FC<LocaleSwitcherContentProps> = ({
     );
 
     return [...selectedItems, ...unselectedItems];
-  }, [searchQuery, multilingualAvailableLocales, fuse, selectedLocales]);
+  }, [searchQuery, multilingualAvailableLocales, selectedLocales]);
 
   /** Selected locales are reordered by drag; disabled while searching. */
   const getIsReorderable = (localeItem: LocalesValues) =>

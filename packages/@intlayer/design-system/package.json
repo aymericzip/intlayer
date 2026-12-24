@@ -581,12 +581,9 @@
     "cnfast": "0.2.0",
     "defu": "6.1.7",
     "dompurify": "3.5.2",
-    "isomorphic-dompurify": "4.10.0",
     "react-intlayer": "workspace:*",
-    "rollup-preserve-directives": "2.0.0",
     "tiptap-extension-global-drag-handle": "0.1.18",
     "tiptap-markdown": "0.9.0",
-    "tunnel-rat": "0.1.2",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -629,8 +626,6 @@
     "@resvg/resvg-wasm": "2.6.2",
     "@shikijs/core": "4.8.2",
     "@tanstack/react-query": "5.108.9",
-    "framer-motion": "15.0.3",
-    "fuse.js": "7.5.0",
     "intlayer": "workspace:*",
     "lucide-react": "^1.96.0",
     "react": ">=19.0.0",

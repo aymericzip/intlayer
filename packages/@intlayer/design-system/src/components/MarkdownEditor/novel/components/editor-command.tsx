@@ -6,12 +6,10 @@ import {
 import type { Range } from '@tiptap/core';
 import type { ComponentPropsWithoutRef, FC, Ref } from 'react';
 import { createContext, useEffect } from 'react';
-import type tunnel from 'tunnel-rat';
 import { queryStore, rangeStore, useQuery } from '../utils/atoms';
+import type { Tunnel } from '../utils/createTunnel';
 
-export const EditorCommandTunnelContext = createContext(
-  {} as ReturnType<typeof tunnel>
-);
+export const EditorCommandTunnelContext = createContext({} as Tunnel);
 
 interface EditorCommandOutProps {
   readonly query: string;

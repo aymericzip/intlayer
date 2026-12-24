@@ -12,10 +12,10 @@ import {
   useWatch,
 } from '@components/Form';
 import { ModalActions } from '@components/Modal';
+import { PresenceCollapse } from '@components/PresenceCollapse';
 import { Select } from '@components/Select';
 import { parseItemId } from '@intlayer/core/dictionaryManipulator';
 import { replaceSpacesOnInput } from '@utils/replaceSpaces';
-import { AnimatePresence, m } from 'framer-motion';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -92,48 +92,28 @@ const DictionaryCreationFormFields: FC<{
         </FormSelect>
       )}
 
-      <AnimatePresence mode="wait">
-        {qualifierType === 'item' && (
-          <m.div
-            key="item-input"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            <FormInput
-              name="item"
-              toolParamDescription="Index of the item in its collection."
-              label={itemInput.label.value}
-              placeholder={itemInput.placeholder.value}
-              description={itemInput.description.value}
-              isRequired
-            />
-          </m.div>
-        )}
+      <PresenceCollapse isOpen={qualifierType === 'item'}>
+        <FormInput
+          name="item"
+          toolParamDescription="Index of the item in its collection."
+          label={itemInput.label.value}
+          placeholder={itemInput.placeholder.value}
+          description={itemInput.description.value}
+          isRequired
+        />
+      </PresenceCollapse>
 
-        {qualifierType === 'variant' && (
-          <m.div
-            key="variant-input"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            <FormInput
-              name="variant"
-              toolParamDescription="Name of the variant this dictionary holds."
-              label={variantInput.label.value}
-              placeholder={variantInput.placeholder.value}
-              description={variantInput.description.value}
-              onInput={replaceSpacesOnInput}
-              isRequired
-            />
-          </m.div>
-        )}
-      </AnimatePresence>
+      <PresenceCollapse isOpen={qualifierType === 'variant'}>
+        <FormInput
+          name="variant"
+          toolParamDescription="Name of the variant this dictionary holds."
+          label={variantInput.label.value}
+          placeholder={variantInput.placeholder.value}
+          description={variantInput.description.value}
+          onInput={replaceSpacesOnInput}
+          isRequired
+        />
+      </PresenceCollapse>
 
       <ModalActions hasCancelButton={false}>
         <FormCreateButton

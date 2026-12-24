@@ -12,12 +12,14 @@ import { StatusIcon } from '#components/StatusIcon';
 
 interface EditProjectModalProps {
   project: ShowcaseProject;
+  isOpen: boolean;
   onClose: () => void;
   onUpdated: (project: ShowcaseProject) => void;
 }
 
 export const EditProjectModal = ({
   project,
+  isOpen,
   onClose,
   onUpdated,
 }: EditProjectModalProps) => {
@@ -60,7 +62,7 @@ export const EditProjectModal = ({
 
   return (
     <Modal
-      isOpen
+      isOpen={isOpen}
       onClose={onClose}
       size="lg"
       title={success ? content.projectUpdated : content.editProject}

@@ -1,12 +1,14 @@
 'use client';
 
 import { useGetElementOrWindow, useScrollBlockage } from '@hooks/index';
+import { usePresence } from '@hooks/usePresence';
 import { cn } from '@utils/cn';
 import { cva } from 'class-variance-authority';
-import { motion as m, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import {
   type FC,
+  memo,
+  type PropsWithChildren,
   type ReactNode,
   useEffect,
   useId,
@@ -108,17 +110,29 @@ const contentPaddingVariants: Record<string, string> = {
     '[--modal-padding-block-end:--spacing(12)] [--modal-padding-inline:--spacing(12)] px-12 pt-8 pb-12',
 };
 
-const MotionModal = m.create(Container);
+type FrozenContentProps = PropsWithChildren<{ isFrozen: boolean }>;
+
+/**
+ * Keeps its last content while frozen. Callers often clear the content in the
+ * update that closes the modal, which would empty it during the exit animation.
+ */
+const FrozenContent = memo<FrozenContentProps>(
+  ({ children }) => children,
+  (_previousProps, { isFrozen }) => isFrozen
+);
+
+FrozenContent.displayName = 'FrozenContent';
 
 /**
  * Modal Component
  *
- * A highly customizable modal dialog component with portal rendering, Framer Motion animations,
+ * A highly customizable modal dialog component with portal rendering, CSS animations,
  * and comprehensive accessibility features. Supports multiple size variants and scroll management.
  *
  * Features:
  * - Portal rendering to any container element (defaults to document.body)
- * - Smooth animations with Framer Motion
+ * - Enter and exit animations in CSS. Toggle `isOpen` to play the exit: a modal
+ *   removed from the tree disappears at once
  * - Size variants: SM, MD, LG, XL, UNSET with responsive sizing
  * - Optional title and close button
  * - Background scroll prevention
@@ -203,8 +217,9 @@ export const Modal: FC<ModalProps> = ({
   ...props
 }) => {
   const { close } = useIntlayer('modal');
-  const isMotionReduced = useReducedMotion();
   const containerElement = useGetElementOrWindow(container);
+  const { isMounted: isShown, ref: overlayRef } =
+    usePresence<HTMLDivElement>(isOpen);
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -262,33 +277,37 @@ export const Modal: FC<ModalProps> = ({
   );
 
   return createPortal(
-    <m.div
-      className="invisible fixed inset-s-0 top-0 z-50 flex size-full cursor-pointer items-center justify-center overflow-hidden bg-background/40 backdrop-blur"
-      animate={isOpen ? 'visible' : 'invisible'}
-      variants={{
-        visible: {
-          opacity: 1,
-          visibility: 'visible',
-          transition: { duration: 0.1, when: 'beforeChildren' },
-        },
-        invisible: {
-          opacity: 0,
-          visibility: 'hidden',
-          transition: { duration: 0.1, when: 'afterChildren' },
-        },
-      }}
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Escape closes the modal with the keyboard
+    <div
+      ref={overlayRef}
+      className={cn(
+        'fixed inset-s-0 top-0 z-50 flex size-full cursor-pointer items-center justify-center overflow-hidden bg-background/40 backdrop-blur',
+        // The visibility only transitions on exit: it is set at once on enter,
+        // so the dialog can receive the focus
+        isOpen
+          ? 'visible opacity-100 transition-opacity duration-200 ease-out starting:opacity-0'
+          : 'pointer-events-none invisible opacity-0 transition-[opacity,visibility] duration-200 ease-in'
+      )}
       onClick={(e) => {
         e.stopPropagation();
         onClose?.();
       }}
       aria-hidden={!isOpen}
+      inert={!isOpen}
     >
-      <MotionModal
+      <Container
         onClick={(e) => e.stopPropagation()}
-        initial={{ scale: isOpen && !isMotionReduced ? 0.96 : 1 }}
-        animate={{ scale: isOpen || isMotionReduced ? 1 : 0.96 }}
-        transition={{ duration: 0.2, ease: 'easeOut' }}
-        className={modalVariants({ size, className })}
+        className={modalVariants({
+          size,
+          className: cn(
+            'transition-[scale,translate] motion-reduce:transition-none',
+            // `none`, as any other value would contain the fixed descendants
+            isOpen
+              ? 'translate-none scale-none duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:starting:translate-y-6 motion-safe:starting:scale-92'
+              : 'duration-200 ease-in motion-safe:translate-y-6 motion-safe:scale-92',
+            className
+          ),
+        })}
         ref={dialogRef}
         role="dialog"
         aria-modal
@@ -303,69 +322,71 @@ export const Modal: FC<ModalProps> = ({
         padding="none"
         {...props}
       >
-        {/* HEADER SECTION */}
-        {hasHeader && (
-          <div
-            className={cn(
-              'flex flex-none items-start gap-4',
-              headerPaddingVariants[paddingSize] ?? 'px-6 pt-5'
-            )}
-          >
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              {hasTitle && (
-                <h2
-                  id={titleId}
-                  className="text-xl font-medium text-balance wrap-break-word text-text"
-                >
-                  {title}
-                </h2>
+        <FrozenContent isFrozen={isShown && !isOpen}>
+          {/* HEADER SECTION */}
+          {hasHeader && (
+            <div
+              className={cn(
+                'flex flex-none items-start gap-4',
+                headerPaddingVariants[paddingSize] ?? 'px-6 pt-5'
               )}
-              {hasDescription && (
-                <div id={descriptionId} className="text-sm text-neutral">
-                  {description}
-                </div>
+            >
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                {hasTitle && (
+                  <h2
+                    id={titleId}
+                    className="text-xl font-medium text-balance wrap-break-word text-text"
+                  >
+                    {title}
+                  </h2>
+                )}
+                {hasDescription && (
+                  <div id={descriptionId} className="text-sm text-neutral">
+                    {description}
+                  </div>
+                )}
+              </div>
+              {hasCloseButton && (
+                <Button
+                  variant="hoverable"
+                  color={closeButtonColor}
+                  label={close.value}
+                  className="-me-1.5 shrink-0"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onClose?.();
+                  }}
+                  Icon={X}
+                  size="icon-md"
+                />
               )}
             </div>
-            {hasCloseButton && (
-              <Button
-                variant="hoverable"
-                color={closeButtonColor}
-                label={close.value}
-                className="-me-1.5 shrink-0"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onClose?.();
-                }}
-                Icon={X}
-                size="icon-md"
-              />
-            )}
-          </div>
-        )}
+          )}
 
-        {/* CONTENT SECTION - Full width, so scrollbars hit the modal edge */}
-        {isScrollable ? (
-          <ScrollFade
-            orientation={isScrollable === 'x' ? 'horizontal' : 'vertical'}
-            className={cn(
-              'flex min-h-0 w-full flex-1 flex-col',
-              // The actions stay in view: they fade the content themselves,
-              // and a focused field is scrolled above them
-              'has-data-modal-actions:scroll-pb-28 has-data-modal-actions:[--scroll-fade-end:0px]!',
-              isScrollable === true && 'overflow-auto',
-              isScrollable === 'y' && 'overflow-x-hidden',
-              isScrollable === 'x' && 'overflow-y-hidden'
-            )}
-          >
-            {paddedContent}
-          </ScrollFade>
-        ) : (
-          <div className="flex min-h-0 w-full flex-1 flex-col overflow-visible">
-            {paddedContent}
-          </div>
-        )}
-      </MotionModal>
-    </m.div>,
+          {/* CONTENT SECTION - Full width, so scrollbars hit the modal edge */}
+          {isScrollable ? (
+            <ScrollFade
+              orientation={isScrollable === 'x' ? 'horizontal' : 'vertical'}
+              className={cn(
+                'flex min-h-0 w-full flex-1 flex-col',
+                // The actions stay in view: they fade the content themselves,
+                // and a focused field is scrolled above them
+                'has-data-modal-actions:scroll-pb-28 has-data-modal-actions:[--scroll-fade-end:0px]!',
+                isScrollable === true && 'overflow-auto',
+                isScrollable === 'y' && 'overflow-x-hidden',
+                isScrollable === 'x' && 'overflow-y-hidden'
+              )}
+            >
+              {paddedContent}
+            </ScrollFade>
+          ) : (
+            <div className="flex min-h-0 w-full flex-1 flex-col overflow-visible">
+              {paddedContent}
+            </div>
+          )}
+        </FrozenContent>
+      </Container>
+    </div>,
     containerElement
   );
 };

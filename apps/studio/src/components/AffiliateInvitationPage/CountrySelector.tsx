@@ -1,7 +1,7 @@
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { Input } from '@intlayer/design-system/input';
-import Fuse, { type IFuseOptions } from 'fuse.js';
+import { searchItems } from '@intlayer/design-system/utils';
 import { ChevronDown } from 'lucide-react';
 import { type FC, useCallback, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
@@ -137,14 +137,6 @@ const toFlag = (code: string) =>
     .map((c) => String.fromCodePoint(c.charCodeAt(0) + 127397))
     .join('');
 
-const FUSE_OPTIONS: IFuseOptions<Country> = {
-  keys: [
-    { name: 'name', weight: 0.7 },
-    { name: 'code', weight: 0.3 },
-  ],
-  threshold: 0.3,
-};
-
 const DROPDOWN_ID = 'country-selector';
 
 type CountrySelectorProps = {
@@ -174,12 +166,9 @@ export const CountrySelector: FC<CountrySelectorProps> = ({
   }, [locale]);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const fuse = useMemo(() => new Fuse(countries, FUSE_OPTIONS), [countries]);
-
   const results = useMemo<Country[]>(
-    () =>
-      query.trim() ? fuse.search(query.trim()).map((r) => r.item) : countries,
-    [fuse, query, countries]
+    () => searchItems(countries, query, ({ name, code }) => [name, code]),
+    [query, countries]
   );
 
   const selected = countries.find((country) => country.code === value) ?? null;

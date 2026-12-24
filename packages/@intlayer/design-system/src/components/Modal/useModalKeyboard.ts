@@ -199,8 +199,6 @@ export const useModalKeyboard = ({
 
     previousElementRef.current = document.activeElement;
 
-    // Hidden elements refuse focus, and the opening animation has not started
-    if (dialog.parentElement) dialog.parentElement.style.visibility = 'visible';
     const cancelInitialFocus = focusInitialElement(dialog);
 
     const handleKeyDown = (event: KeyboardEvent) => {

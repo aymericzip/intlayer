@@ -1,8 +1,8 @@
 import type { EditorProviderProps, JSONContent } from '@tiptap/react';
 import { EditorProvider } from '@tiptap/react';
 import type { FC, ReactNode, Ref } from 'react';
-import { useRef } from 'react';
-import tunnel from 'tunnel-rat';
+import { useState } from 'react';
+import { createTunnel } from '../utils/createTunnel';
 import { EditorCommandTunnelContext } from './editor-command';
 
 export interface EditorProps {
@@ -15,7 +15,7 @@ interface EditorRootProps {
 }
 
 export const EditorRoot: FC<EditorRootProps> = ({ children }) => {
-  const tunnelInstance = useRef(tunnel()).current;
+  const [tunnelInstance] = useState(createTunnel);
 
   return (
     <EditorCommandTunnelContext.Provider value={tunnelInstance}>

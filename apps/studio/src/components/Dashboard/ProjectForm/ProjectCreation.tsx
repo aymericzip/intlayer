@@ -62,8 +62,6 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
     setIsBackFromProvider(true);
   }, []);
 
-  if (!inline && !isOpen && !provider) return null;
-
   const creationForm = (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
       <Suspense>
@@ -97,7 +95,7 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
           className="max-w-2xl"
           padding="md"
         >
-          {creationForm}
+          {isOpen && creationForm}
         </Modal>
       )}
       {provider && (

@@ -404,16 +404,16 @@ export const MembersForm: FC = () => {
 
   return (
     <>
-      {isProjectAdmin && accessUserId && (
-        <Modal
-          isOpen
-          onClose={() => setAccessUserId(null)}
-          isScrollable="y"
-          title={accessControlUsername({
-            userName: accessUser?.name ?? accessUser?.email ?? accessUserId,
-          })}
-          padding="md"
-        >
+      <Modal
+        isOpen={isProjectAdmin && accessUserId !== null}
+        onClose={() => setAccessUserId(null)}
+        isScrollable="y"
+        title={accessControlUsername({
+          userName: accessUser?.name ?? accessUser?.email ?? accessUserId ?? '',
+        })}
+        padding="md"
+      >
+        {accessUserId && (
           <MemberDetailView
             userId={accessUserId}
             existingAccess={memberAccess.find(
@@ -423,8 +423,8 @@ export const MembersForm: FC = () => {
             locales={locales}
             onSaved={() => setAccessUserId(null)}
           />
-        </Modal>
-      )}
+        )}
+      </Modal>
 
       <SettingsHeader title={title} count={members.length} className="mb-6" />
 

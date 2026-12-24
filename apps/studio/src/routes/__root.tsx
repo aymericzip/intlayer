@@ -14,7 +14,6 @@ import {
 import { defaultLocale, getHTMLTextDir, validatePrefix } from 'intlayer';
 import { Suspense } from 'react';
 import { IntlayerProvider } from 'react-intlayer';
-import { AnimatePresenceProvider } from '#/providers/AnimatePresenceProvider';
 import { IntlayerMarkdownProvider } from '#/providers/IntlayerMarkdownProvider';
 import { PostHogProvider } from '#/providers/PostHogProvider';
 import { ThemeProvider, ThemeScript } from '#/providers/ThemeProvider';
@@ -166,18 +165,16 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body className="relative flex size-full min-h-screen flex-col overflow-auto overflow-x-clip scroll-smooth leading-6 text-text transition md:flex">
         <IntlayerProvider defaultLocale={locale}>
           <PostHogProvider>
-            <AnimatePresenceProvider>
-              <ThemeProvider>
-                <IntlayerMarkdownProvider>
-                  <ReactQueryProvider client={queryClient}>
-                    <Toaster />
-                    <ServiceWorkerSubscriber />
-                    <WebMCPTools />
-                    <Suspense fallback={<Loader />}>{children}</Suspense>
-                  </ReactQueryProvider>
-                </IntlayerMarkdownProvider>
-              </ThemeProvider>
-            </AnimatePresenceProvider>
+            <ThemeProvider>
+              <IntlayerMarkdownProvider>
+                <ReactQueryProvider client={queryClient}>
+                  <Toaster />
+                  <ServiceWorkerSubscriber />
+                  <WebMCPTools />
+                  <Suspense fallback={<Loader />}>{children}</Suspense>
+                </ReactQueryProvider>
+              </IntlayerMarkdownProvider>
+            </ThemeProvider>
           </PostHogProvider>
         </IntlayerProvider>
         <Scripts />

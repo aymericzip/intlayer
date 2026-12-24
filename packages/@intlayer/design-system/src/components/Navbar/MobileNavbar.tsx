@@ -3,7 +3,6 @@
 import { useScrollBlockage } from '@hooks/useScrollBlockage';
 import { useScrollDetection } from '@hooks/useScrollDetection';
 import { cn } from '@utils/cn';
-import { m, type Variants } from 'framer-motion';
 import {
   type ReactElement,
   type ReactNode,
@@ -44,19 +43,6 @@ type MobileNavbarProps<T extends TabSelectorItemProps> = {
 };
 
 /**
- * Framer Motion animation variants for staggered menu item reveals
- * Creates a smooth cascading effect when menu opens/closes
- */
-const navVariants: Variants = {
-  open: {
-    transition: { staggerChildren: 0.07, delayChildren: 0.2 },
-  },
-  closed: {
-    transition: { staggerChildren: 0.05, staggerDirection: -1 },
-  },
-};
-
-/**
  * Shared background styling for mobile navbar components
  * Provides glass-morphism effect with blur and transparency
  */
@@ -74,7 +60,6 @@ const bgStyle =
  * - rollable hamburger menu with full-screen overlay
  * - Auto-hide on scroll down, show on scroll up for screen space optimization
  * - Background scroll prevention when menu is open
- * - Staggered animations for smooth menu item reveals
  * - Flexible content areas (top/bottom children and sections)
  * - Responsive layout with viewport-aware sizing
  * - Backdrop blur effects for modern glass-morphism design
@@ -99,9 +84,6 @@ const bgStyle =
  * - Intelligent burger button visibility (only shown if sections exist)
  *
  * Animation Details:
- * - Menu items animate in with staggered timing (70ms delay between items)
- * - Exit animations are reversed with 50ms stagger
- * - Initial delay of 200ms before items start animating in
  * - Full viewport height menu with dynamic height calculation
  *
  * @example
@@ -254,11 +236,10 @@ export const MobileNavbar = <T extends TabSelectorItemProps>({
         )}
       >
         <MaxHeightSmoother isHidden={!isUnrolled}>
-          <m.div
+          {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Catches the clicks of the links it holds */}
+          <div
             className="flex w-full flex-col pt-10 pb-[20%] text-lg tracking-wide text-foreground"
             onClick={() => setIsUnrolled(false)}
-            animate={isUnrolled ? 'open' : 'closed'}
-            variants={navVariants}
             style={{
               height: `calc(100vh - ${backDivHeight}px)`,
             }}
@@ -272,7 +253,7 @@ export const MobileNavbar = <T extends TabSelectorItemProps>({
             <div className="m-auto flex w-full max-w-100 items-center justify-center gap-1 px-5 py-3">
               {bottomChildren}
             </div>
-          </m.div>
+          </div>
         </MaxHeightSmoother>
       </div>
     </nav>

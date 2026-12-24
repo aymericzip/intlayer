@@ -4,7 +4,7 @@ import { getHTMLTextDir, getLocaleName } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
 import { ENGLISH } from '@intlayer/types/locales';
 import { cn } from '@utils/cn';
-import Fuse, { type IFuseOptions } from 'fuse.js';
+import { searchItems } from '@utils/searchItems';
 import { MoveVertical } from 'lucide-react';
 import { type FC, useCallback, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -102,34 +102,17 @@ export const LocaleSwitcher: FC<LocaleSwitcherProps> = ({
     multilingualAvailableLocales
   );
 
-  // Create a new Fuse instance with the options and documentation data
-  const fuse = useMemo(() => {
-    const fuseOptions: IFuseOptions<MultilingualAvailableLocales> = {
-      keys: [
-        { name: 'ownLocaleName', weight: 0.4 },
-        { name: 'englishName', weight: 0.2 },
-        { name: 'currentLocaleName', weight: 0.2 },
-        { name: 'locale', weight: 0.2 },
-      ],
-      threshold: 0.02, // Defines how fuzzy the matching should be (lower is more strict)
-    };
-
-    return new Fuse(multilingualAvailableLocales, fuseOptions);
-  }, [multilingualAvailableLocales]);
-
   const handleSearch = useCallback(
-    (searchQuery: string) => {
-      if (searchQuery) {
-        // Perform search on every input change
-        const searchResults = fuse
-          .search(searchQuery)
-          .map((result) => result.item);
-        setResults(searchResults);
-      } else {
-        setResults(multilingualAvailableLocales);
-      }
-    },
-    [fuse, multilingualAvailableLocales]
+    (searchQuery: string) =>
+      setResults(
+        searchItems(multilingualAvailableLocales, searchQuery, (localeItem) => [
+          localeItem.ownLocaleName,
+          localeItem.englishName,
+          localeItem.currentLocaleName,
+          localeItem.locale,
+        ])
+      ),
+    [multilingualAvailableLocales]
   );
 
   if (locale) {

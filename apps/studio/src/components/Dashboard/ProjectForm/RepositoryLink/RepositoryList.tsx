@@ -1,7 +1,7 @@
 import { useSearch } from '@intlayer/design-system/hooks';
 import { SearchInput } from '@intlayer/design-system/input';
+import { searchItems } from '@intlayer/design-system/utils';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import Fuse from 'fuse.js';
 import { type FC, useMemo, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { EmptyState } from '#components/EmptyState/EmptyState';
@@ -41,21 +41,16 @@ export const RepositoryList: FC<RepositoryListProps> = ({
     defaultValue: initialSearch,
   });
 
-  // Memoize the Fuse instance so it only rebuilds when 'repos' changes
-  const fuse = useMemo(
+  const filteredRepos = useMemo(
     () =>
-      new Fuse(repos, {
-        keys: ['name', 'fullName', 'owner.login', 'workspace.slug'],
-        threshold: 0.3,
-      }),
-    [repos]
+      searchItems(repos, search, ({ name, fullName, owner, workspace }) => [
+        name,
+        fullName,
+        owner?.login,
+        workspace?.slug,
+      ]),
+    [search, repos]
   );
-
-  // Memoize the filtered results so it only runs when 'search' or 'repos' changes
-  const filteredRepos = useMemo(() => {
-    if (search === '') return repos;
-    return fuse.search(search).map((result) => result.item);
-  }, [search, repos, fuse]);
 
   const isAnyProcessing = processingRepoId !== null;
 

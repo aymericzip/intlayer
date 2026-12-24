@@ -68,4 +68,42 @@ describe('Modal', () => {
       ''
     );
   });
+
+  test('keeps its content until the exit animation ends', async () => {
+    const { rerender } = render(
+      <Modal isOpen title="First title">
+        <p>content</p>
+      </Modal>
+    );
+
+    rerender(
+      <Modal isOpen={false} title="Next title">
+        {null}
+      </Modal>
+    );
+
+    expect(screen.queryByText('content')).not.toBeNull();
+    expect(screen.queryByText('First title')).not.toBeNull();
+
+    await waitFor(() => expect(screen.queryByText('content')).toBeNull());
+    expect(screen.queryByText('Next title')).not.toBeNull();
+  });
+
+  test('is inert once closed', () => {
+    const { rerender } = render(
+      <Modal isOpen aria-label="dialog">
+        <p>content</p>
+      </Modal>
+    );
+    const overlay = screen.getByRole('dialog').parentElement;
+
+    expect(overlay?.hasAttribute('inert')).toBe(false);
+
+    rerender(
+      <Modal isOpen={false} aria-label="dialog">
+        <p>content</p>
+      </Modal>
+    );
+    expect(overlay?.hasAttribute('inert')).toBe(true);
+  });
 });

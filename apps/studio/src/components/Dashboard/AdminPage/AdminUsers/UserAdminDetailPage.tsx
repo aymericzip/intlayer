@@ -25,23 +25,20 @@ import { UserDeleteAction } from '../../UserForm/UserDeleteAction';
 import { UserEditForm } from '../../UserForm/UserEditForm';
 import { UserEditSkeleton } from '../../UserForm/UserEditSkeleton';
 
-type ProjectAccessModalProps = {
-  projectName: string;
+type ProjectAccessFormProps = {
   userId: string;
   existingAccess: ProjectMemberGranularAccessAPI | undefined;
   environments: { id: string; name: string; isDefault?: boolean }[];
   locales: Locale[];
-  isOpen: boolean;
   onClose: () => void;
 };
 
-const ProjectAccessModal: FC<ProjectAccessModalProps> = ({
-  projectName,
+/** Mounted with the opened modal, so each opening starts from the saved access. */
+const ProjectAccessForm: FC<ProjectAccessFormProps> = ({
   userId,
   existingAccess,
   environments,
   locales,
-  isOpen,
   onClose,
 }) => {
   const content = useIntlayer('user-admin-detail-page');
@@ -88,108 +85,97 @@ const ProjectAccessModal: FC<ProjectAccessModalProps> = ({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      isScrollable="y"
-      title={content.accessControlProjectname({ projectName })}
-      size="lg"
-      padding="md"
-    >
-      <div className="flex flex-col gap-6">
-        {/* Environment access */}
-        <div className="flex flex-col gap-3">
-          <Label className="text-sm font-semibold">
-            {content.environmentAccess}
-          </Label>
-          <Radio
-            id={`env-admin-all-${userId}`}
-            name={`envRestrict-admin-${userId}`}
-            checked={!restrictEnvironments}
-            onChange={() => setRestrictEnvironments(false)}
-            label={content.allEnvironments}
-            color="text"
-            size="sm"
-          />
-          <Radio
-            id={`env-admin-specific-${userId}`}
-            name={`envRestrict-admin-${userId}`}
-            checked={restrictEnvironments}
-            onChange={() => setRestrictEnvironments(true)}
-            label={content.restrictToSpecificEnvironments}
-            color="text"
-            size="sm"
-          />
-          {restrictEnvironments && (
-            <div className="ms-6 flex flex-col gap-2">
-              {environments.map((env) => {
-                const envId = env.id === 'production' ? null : env.id;
-                const isChecked = selectedEnvIds.some((id) =>
-                  id === null ? envId === null : id === envId
-                );
-                return (
-                  <Checkbox
-                    name={`env-scope-admin-${envId ?? 'null'}`}
-                    key={String(env.id)}
-                    checked={isChecked}
-                    onChange={() => toggleEnvId(envId)}
-                    label={`${env.name}${env.isDefault ? ' ★' : ''}`}
-                    color="text"
-                    size="sm"
-                  />
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Locale access */}
-        <div className="flex flex-col gap-3">
-          <Label className="text-sm font-semibold">
-            {content.localeAccess}
-          </Label>
-          <Radio
-            id={`locale-admin-all-${userId}`}
-            name={`localeRestrict-admin-${userId}`}
-            checked={!restrictLocales}
-            onChange={() => setRestrictLocales(false)}
-            label={content.allLocales}
-            color="text"
-            size="sm"
-          />
-          <Radio
-            id={`locale-admin-specific-${userId}`}
-            name={`localeRestrict-admin-${userId}`}
-            checked={restrictLocales}
-            onChange={() => setRestrictLocales(true)}
-            label={content.restrictToSpecificLocales}
-            color="text"
-            size="sm"
-          />
-          {restrictLocales && (
-            <div className="ms-6">
-              <LocaleCheckboxList
-                locales={locales}
-                selectedLocales={selectedLocales}
-                onChange={toggleLocale}
-              />
-            </div>
-          )}
-        </div>
-
-        <ModalActions className="mt-0">
-          <FormButton
-            type="submit"
-            color="text"
-            label={content.saveAccessConstraints.value}
-            isLoading={isPending}
-            onClick={handleSave}
-          >
-            {content.save}
-          </FormButton>
-        </ModalActions>
+    <div className="flex flex-col gap-6">
+      {/* Environment access */}
+      <div className="flex flex-col gap-3">
+        <Label className="text-sm font-semibold">
+          {content.environmentAccess}
+        </Label>
+        <Radio
+          id={`env-admin-all-${userId}`}
+          name={`envRestrict-admin-${userId}`}
+          checked={!restrictEnvironments}
+          onChange={() => setRestrictEnvironments(false)}
+          label={content.allEnvironments}
+          color="text"
+          size="sm"
+        />
+        <Radio
+          id={`env-admin-specific-${userId}`}
+          name={`envRestrict-admin-${userId}`}
+          checked={restrictEnvironments}
+          onChange={() => setRestrictEnvironments(true)}
+          label={content.restrictToSpecificEnvironments}
+          color="text"
+          size="sm"
+        />
+        {restrictEnvironments && (
+          <div className="ms-6 flex flex-col gap-2">
+            {environments.map((env) => {
+              const envId = env.id === 'production' ? null : env.id;
+              const isChecked = selectedEnvIds.some((id) =>
+                id === null ? envId === null : id === envId
+              );
+              return (
+                <Checkbox
+                  name={`env-scope-admin-${envId ?? 'null'}`}
+                  key={String(env.id)}
+                  checked={isChecked}
+                  onChange={() => toggleEnvId(envId)}
+                  label={`${env.name}${env.isDefault ? ' ★' : ''}`}
+                  color="text"
+                  size="sm"
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
-    </Modal>
+
+      {/* Locale access */}
+      <div className="flex flex-col gap-3">
+        <Label className="text-sm font-semibold">{content.localeAccess}</Label>
+        <Radio
+          id={`locale-admin-all-${userId}`}
+          name={`localeRestrict-admin-${userId}`}
+          checked={!restrictLocales}
+          onChange={() => setRestrictLocales(false)}
+          label={content.allLocales}
+          color="text"
+          size="sm"
+        />
+        <Radio
+          id={`locale-admin-specific-${userId}`}
+          name={`localeRestrict-admin-${userId}`}
+          checked={restrictLocales}
+          onChange={() => setRestrictLocales(true)}
+          label={content.restrictToSpecificLocales}
+          color="text"
+          size="sm"
+        />
+        {restrictLocales && (
+          <div className="ms-6">
+            <LocaleCheckboxList
+              locales={locales}
+              selectedLocales={selectedLocales}
+              onChange={toggleLocale}
+            />
+          </div>
+        )}
+      </div>
+
+      <ModalActions className="mt-0">
+        <FormButton
+          type="submit"
+          color="text"
+          label={content.saveAccessConstraints.value}
+          isLoading={isPending}
+          onClick={handleSave}
+        >
+          {content.save}
+        </FormButton>
+      </ModalActions>
+    </div>
   );
 };
 
@@ -268,17 +254,26 @@ const ProjectAccessSection: FC<{ userId: string }> = ({ userId }) => {
             key={projectIdStr}
             className="flex items-center justify-between rounded-lg border border-text/10 px-4 py-3"
           >
-            {activeProjectId === projectIdStr && (
-              <ProjectAccessModal
-                projectName={project.name}
-                userId={userId}
-                existingAccess={accessEntry}
-                environments={environments}
-                locales={locales}
-                isOpen
-                onClose={() => setActiveProjectId(null)}
-              />
-            )}
+            <Modal
+              isOpen={activeProjectId === projectIdStr}
+              onClose={() => setActiveProjectId(null)}
+              isScrollable="y"
+              title={content.accessControlProjectname({
+                projectName: project.name,
+              })}
+              size="lg"
+              padding="md"
+            >
+              {activeProjectId === projectIdStr && (
+                <ProjectAccessForm
+                  userId={userId}
+                  existingAccess={accessEntry}
+                  environments={environments}
+                  locales={locales}
+                  onClose={() => setActiveProjectId(null)}
+                />
+              )}
+            </Modal>
             <div className="flex flex-col gap-1.5">
               <span className="text-sm font-medium">{project.name}</span>
               <div className="flex flex-wrap gap-1.5">

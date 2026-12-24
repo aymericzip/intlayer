@@ -70,8 +70,6 @@ export const ModalStatus: FC<ModalStatusProps> = ({
   const content = useIntlayer('submit-project-form');
   const isError = !!submitError || submitStep === 'ERROR';
 
-  if (!submitStep && !submitError) return null;
-
   const visualSteps: {
     label: string;
     start: AllStep;
@@ -108,7 +106,7 @@ export const ModalStatus: FC<ModalStatusProps> = ({
 
   return (
     <Modal
-      isOpen
+      isOpen={Boolean(submitStep || submitError)}
       onClose={onClose}
       title={title}
       description={isSuccess ? content.modal.successMessage : submitError}

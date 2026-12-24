@@ -35,7 +35,6 @@ import {
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { useRightDrawer } from '@intlayer/design-system/right-drawer';
 import { App_Dashboard_Dictionaries_Path } from '@intlayer/design-system/routes';
-import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { cn } from '@intlayer/design-system/utils';
 import type {
   ContentNode,
@@ -48,13 +47,11 @@ import * as NodeTypes from '@intlayer/types/nodeType';
 import { ArrowRight, ArrowUp, Plus, WandSparkles } from 'lucide-react';
 import { type FC, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
-import { type Components, Virtuoso, type VirtuosoHandle } from 'react-virtuoso';
 import { EmptyState } from '#components/EmptyState/EmptyState';
 import { NoResults } from '#components/EmptyState/NoResults';
 import { FilterButton } from '#components/Filters/FilterButton';
 import { Link } from '#components/Link/Link';
 import { PageError } from '#components/PageStates/PageStates';
-import { Skeleton } from '#components/Skeleton';
 import {
   DashboardRightPanelId,
   useDashboardRightPanel,
@@ -78,6 +75,10 @@ import {
 } from './flattenDictionary';
 import { getParentPathStartIndices } from './getParentPathStartIndices';
 import { SaveAllButton } from './SaveAllButton';
+import {
+  TranslateRowList,
+  type TranslateRowListHandle,
+} from './TranslateRowList';
 import { TranslateSkeleton } from './TranslateSkeleton';
 
 type TranslateRowLabelProps = {
@@ -351,41 +352,6 @@ const collectLoadedDictionaries = (
   return result;
 };
 
-type ListFooterContext = { isFetchingNextPage: boolean };
-
-/**
- * Virtuoso renders `components` entries as element types, so they live at
- * module level; an inline component would remount on every list render.
- */
-const ListFooter: FC<{ context?: ListFooterContext }> = ({ context }) =>
-  context?.isFetchingNextPage ? (
-    <div className="flex flex-col gap-4 overflow-hidden px-10 py-6">
-      {[...Array(2)].map((_, i) => (
-        <div
-          // oxlint-disable-next-line react/no-array-index-key -- Skeletons are static and don't change order
-          key={i}
-          className="flex flex-col gap-4 border-b border-card/50 py-6"
-        >
-          <Skeleton className="h-4 w-64" />
-          <div className="flex w-full gap-2">
-            <Skeleton className="h-32 flex-1 rounded-lg" />
-            <Skeleton className="h-32 flex-1 rounded-lg" />
-          </div>
-        </div>
-      ))}
-    </div>
-  ) : (
-    <div className="h-4" />
-  );
-
-/** Virtuoso scroller that fades the edges where rows continue. */
-const FadeScroller: Components['Scroller'] = ({
-  context: _context,
-  ...props
-}) => <ScrollFade {...props} />;
-
-const virtuosoComponents = { Footer: ListFooter, Scroller: FadeScroller };
-
 const mergeFlattenedNodes = (nodes: FlattenedDictionaryNode[]) => {
   const groupedMap = new Map<string, FlattenedDictionaryNode[]>();
   const result: FlattenedDictionaryNode[][] = [];
@@ -458,9 +424,9 @@ const TranslateDashboardList: FC = () => {
     0
   );
 
-  // Isolate mount-time Virtuoso index from reactive updates
+  // Isolate the mount-time index of the list from reactive updates
   const [initialTopIndex] = useState(persistedTopIndex);
-  // Track scroll position for breadcrumbs without interrupting Virtuoso
+  // Track scroll position for breadcrumbs without interrupting the list
   const [currentTopIndex, setCurrentTopIndex] = useState(persistedTopIndex);
 
   // Debounce the persisted store write to prevent high-frequency I/O loops during scroll
@@ -478,7 +444,7 @@ const TranslateDashboardList: FC = () => {
   }, [notifyScroll]);
 
   // Refs for syncing scroll
-  const virtuosoRef = useRef<VirtuosoHandle>(null);
+  const rowListRef = useRef<TranslateRowListHandle>(null);
   const headerRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -599,7 +565,7 @@ const TranslateDashboardList: FC = () => {
     (pages?.some((page: any) => (page.data as Dictionary[]).length > 0) ??
       false);
 
-  // though rangeChanged usually handles this once the list mounts.
+  // though the list usually handles this once it mounts.
   useEffect(() => {
     if (mergedNodes.length > 0 && currentTopIndex < mergedNodes.length) {
       setCurrentDictionaryKey(mergedNodes[currentTopIndex][0]?.dictionary.key);
@@ -670,11 +636,7 @@ const TranslateDashboardList: FC = () => {
               onClick={() => {
                 setCurrentTopIndex(0);
 
-                virtuosoRef.current?.scrollToIndex({
-                  index: 0,
-                  align: 'start',
-                  behavior: 'smooth',
-                });
+                rowListRef.current?.scrollToTop('smooth');
               }}
             />
             <PopoverStatic.Detail identifier="scroll-to-top">
@@ -685,10 +647,7 @@ const TranslateDashboardList: FC = () => {
                   onTriggered={() => {
                     setCurrentTopIndex(0);
 
-                    virtuosoRef.current?.scrollToIndex({
-                      index: 0,
-                      align: 'start',
-                    });
+                    rowListRef.current?.scrollToTop();
                   }}
                   size="sm"
                 />
@@ -759,23 +718,16 @@ const TranslateDashboardList: FC = () => {
         ) : isPending ? (
           <TranslateSkeleton showToolBar={false} />
         ) : mergedNodes.length > 0 ? (
-          <Virtuoso
-            ref={virtuosoRef}
-            totalCount={mergedNodes.length}
-            initialTopMostItemIndex={initialTopIndex}
-            onScroll={(e) => {
-              const target = e.target as HTMLElement;
-              if (headerRef.current) {
-                headerRef.current.scrollLeft = target.scrollLeft;
-              }
-              notifyScroll(target.scrollTop);
+          <TranslateRowList
+            ref={rowListRef}
+            rowCount={mergedNodes.length}
+            initialIndex={initialTopIndex}
+            onScroll={({ scrollLeft, scrollTop }) => {
+              if (headerRef.current) headerRef.current.scrollLeft = scrollLeft;
+              notifyScroll(scrollTop);
             }}
-            rangeChanged={({ startIndex }) => {
-              if (startIndex !== currentTopIndex) {
-                setCurrentTopIndex(startIndex);
-              }
-            }}
-            itemContent={(index) => (
+            onStartIndexChange={setCurrentTopIndex}
+            renderRow={(index) => (
               <>
                 {groupStartIndices.has(index) && index > 0 && (
                   <div className="border-t border-card" />
@@ -797,14 +749,10 @@ const TranslateDashboardList: FC = () => {
                 />
               </>
             )}
-            overscan={500}
-            endReached={() => {
-              if (hasNextPage && !isFetchingNextPage) {
-                fetchNextPage();
-              }
+            onEndReached={() => {
+              if (hasNextPage) fetchNextPage();
             }}
-            context={{ isFetchingNextPage }}
-            components={virtuosoComponents}
+            isFetchingNextPage={isFetchingNextPage}
           />
         ) : hasLoadedDictionaries ? (
           <EmptyState
