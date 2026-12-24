@@ -5,6 +5,7 @@ import { createServerFn } from '@tanstack/react-start';
 import type { Plugin } from 'esbuild';
 import { z } from 'zod/mini';
 import { safeParseJS } from '#utils/safeParseJS';
+import { repositoryConfigModules } from './repositoryConfigModules';
 import { toProjectConfiguration } from './toProjectConfiguration';
 
 // Reject configs larger than 256 KB — a real intlayer.config.ts is never this big.
@@ -70,7 +71,7 @@ export const parseConfigContent = createServerFn({ method: 'POST' })
     // (process.cwd()), preventing any path-traversal through a crafted name.
     const cjsCode = await transpileTSToCJS(content, 'intlayer.config.ts', {
       packages: 'bundle',
-      plugins: [safeIntlayerBuiltPlugin],
+      plugins: [repositoryConfigModules, safeIntlayerBuiltPlugin],
     });
     if (!cjsCode) throw new Error('Failed to transpile configuration file');
 
