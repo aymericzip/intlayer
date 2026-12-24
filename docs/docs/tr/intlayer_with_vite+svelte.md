@@ -80,22 +80,24 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Tam Svelte kapsamı">
 
-Intlayer, **bileşen düzeyinde içerik kapsamı**, **reaktif çeviriler** ve uluslararasılaştırmayı (i18n) ölçeklendirmek için gereken tüm özellikleri sunarak Svelte ile mükemmel çalışacak şekilde optimize edilmiştir.
+Svelte'da uluslararasılaştırmayı (i18n) ölçeklendirmek için **bileşen düzeyinde içerik**, **reaktif çeviriler** ve gereken her şey.
 
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
+Bir sayfa, koca bir JSON dosyasını değil, yalnızca bileşenlerinin kullandığı içeriği yükler. Svelte üzerinde ölçülen kütüphane boyutu, gzip ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md)): `svelte-intlayer` 3,8 KiB, `svelte-i18n` 16,6 KiB, `paraglide-js` 1,8 KiB.
+
+![Svelte üzerinde ölçülen kütüphane boyutu, gzip: svelte-intlayer 3,8 KiB, svelte-i18n 16,6 KiB, paraglide-js 1,8 KiB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamalar için **bakımı kolaylaştırır**. İçerik kod tabanınızın tamamını gözden geçirmenin zihinsel yükü olmadan, tek bir özellik klasörünü çoğaltabilir veya silebilirsiniz. Ayrıca Intlayer, içeriğinizin doğruluğunu sağlamak için **tamamen tiplendirilmiş (fully typed)tır**.
+Her özellik içeriğini kendi klasöründe tutar. Klasörü çoğaltın veya silin, çeviriler de onunla gider. İçerik tiplidir: yanlış bir anahtar tip hatası olarak görünür.
 
 </Accordion>
 <Accordion header="Yapay Zeka Temsilcisi">
 
-İçeriğin bir arada konumlandırılması **Büyük Dil Modellerinin (LLM'ler) ihtiyaç duyduğu bağlamı azaltır**. Intlayer ayrıca eksik çevirileri test etmek için **CLI** gibi bir araç paketiyle birlikte gelir**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)** ve **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**, geliştirici deneyimini (DX) yapay zeka için daha da sorunsuz hale getirmek için ajanlar.
+Ajanınız bileşeni ve metnini yan yana bulur, bu yüzden daha az bağlama ihtiyaç duyar. CLI eksik çevirileri denetler, şu araçlar da ajana dokümanları ve komutları verir:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)
@@ -104,19 +106,19 @@ Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamal
 </Accordion>
 <Accordion header="Otomasyon">
 
-Maliyeti AI sağlayıcınıza ait olmak üzere seçtiğiniz LLM'yi kullanarak CI/CD işlem hattınızda çeviri yapmak için otomasyonu kullanın. Intlayer ayrıca içerik çıkarmayı otomatikleştirmek için bir **derleyici** ve **arka planda çeviri yapmaya** yardımcı olacak bir [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sunar.
+`intlayer fill`, eksik içeriği CI/CD'niz dahil seçtiğiniz LLM ile çevirir: yalnızca yapay zeka sağlayıcınıza ödeme yaparsınız. Derleyici bileşenlerinizin metnini çıkarır, Intlayer Studio ise arka planda çevirir:
 
 - [web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performans">
 
-Büyük JSON dosyalarını bileşenlere bağlamak performans ve tepkime sorunlarına yol açabilir. Intlayer, içerik yüklemenizi derleme sırasında optimize eder.
+Bileşenlere bağlanan büyük JSON dosyaları yüklemeyi ve yeniden render'ları yavaşlatabilir. Intlayer içeriği build sırasında hazırlar.
 
 </Accordion>
 <Accordion header="Non-dev ile ölçeklendirme">
 
-Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barındırılan bir [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** çok dilli içeriğinizi **gerçek zamanlı** olarak yönetmenize yardımcı olarak çevirmenler, metin yazarları ve diğer ekip üyeleriyle işbirliğini kusursuz hale getirir. İçerik yerel olarak ve/veya uzaktan depolanabilir.
+Çevirmenler ve metin yazarları metni, kendiniz barındırabileceğiniz görsel editörde veya Intlayer Studio'da düzenler. İçerik deponuzda, uzakta veya her ikisinde saklanabilir.
 
 - [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
@@ -277,7 +279,7 @@ export default defineConfig({
 
 Çevirileri depolamak için içerik beyanlarınızı oluşturun ve yönetin:
 
-```tsx fileName="src/app.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```typescript fileName="src/app.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const appContent = {
@@ -380,13 +382,14 @@ const changeLocale = (event: Event) => {
 
 Intlayer, Svelte'de Markdown ve HTML içeriğini render etmeyi destekler.
 
-Varsayılan olarak Intlayer, Markdown ve HTML'i etkileşimli bileşenler veya string'ler olarak ele alır. Bunları Svelte'de render etmek için node'u bir `$derived` değişkenine atayıp `<Component />` olarak render edin ya da düz string'ler için `{@html ...}` kullanın.
+Intlayer varsayılan olarak Markdown ve HTML'i etkileşimli bileşenler veya string'ler olarak işler. Svelte'te düğümü bir `$derived` değişkenine atayıp `<Component />` olarak render edin ya da düz string'ler için `{@html ...}` kullanın.
 
 ```svelte fileName="src/App.svelte"
 <script>
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+  // app.content.ts: myMarkdownContent: md("..."), myHtmlContent: html("...")
 
   const MyMarkdownContent = $derived($content.myMarkdownContent);
   const MyStyledMarkdownContent = $derived(
@@ -417,7 +420,7 @@ Varsayılan olarak Intlayer, Markdown ve HTML'i etkileşimli bileşenler veya st
 ```
 
 > [!TIP]
-> Markdown front-matter verilerinize `$content.markdownContent.metadata.xxx` özelliğini kullanarak da erişebilirsiniz.
+> Markdown front-matter verilerinize `$content.myMarkdownContent.metadata.xxx` özelliğini kullanarak da erişebilirsiniz.
 
 </Step>
 <Step number={9} title="Görsel editör ve Intlayer Studio kurulumu" isOptional={true}>
@@ -454,6 +457,7 @@ yarn intlayer init
 
 ```bash packageManager="bun"
 bun add svelte-spa-router
+bun x intlayer init
 ```
 
 Sonra, rotalarınızı tanımlamak için bir `Router.svelte` dosyası oluşturun:
@@ -521,11 +525,11 @@ const content = $derived(useIntlayer('app', locale));
 
 #### Sunucu Tarafı Yönlendirmeyi Yapılandırma (Opsiyonel)
 
-Paralel olarak, uygulamanıza sunucu tarafı yönlendirme eklemek için `intlayerProxy`'yi de kullanabilirsiniz. Bu eklenti, URL'ye göre mevcut locale'i otomatik olarak algılar ve uygun locale çerezini ayarlar. Eğer herhangi bir locale belirtilmemişse, eklenti kullanıcının tarayıcı dil tercihlerini baz alarak en uygun locale'i belirler. Hiçbir locale algılanamazsa, varsayılan locale'e yönlendirme yapar.
+Sunucu tarafı yönlendirme eklemek için `intlayerProxy` de kullanabilirsiniz. Yereli URL'den algılar ve yerel cookie'sini ayarlar. URL'de yerel yoksa tarayıcının dil tercihlerine göre birini seçer; hiçbiri algılanmazsa varsayılan yerele yönlendirir.
 
 > Üretimde `intlayerProxy` kullanmak için, `vite-intlayer` paketini `devDependencies`'den `dependencies`'e geçirmeniz gerektiğini unutmayın.
 
-> Intlayer v9 sürümünden itibaren, `intlayerProxy()` doğrudan `intlayer()` eklentisine entegre edilmiştir ve `routing.enableProxy` seçeneği (`varsayılan olarak true`) aracılığıyla varsayılan olarak etkinleştirilmiştir. Aşağıda gösterildiği gibi ayrı olarak kaydetmek artık isteğe bağlıdır, geriye dönük uyumluluk ve eklenti sırasını kontrol etmesi gereken kurulumlar için tutulur. Devre dışı bırakmak için `routing.enableProxy: false` değerini ayarlayın. [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md) bakın.
+> Intlayer v9'dan itibaren `intlayerProxy()`, `intlayer()` eklentisine dahildir ve varsayılan olarak etkindir (`routing.enableProxy: true`). Aşağıdaki gibi ayrıca kaydetmek artık isteğe bağlıdır: geriye dönük uyumluluk ve eklenti sırasını kontrol etmek için korunur. Devre dışı bırakmak için `routing.enableProxy: false` ayarlayın. [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md) bakın.
 
 - [v9 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v9.md)
 
@@ -561,14 +565,16 @@ import { push } from "svelte-spa-router";
 let { currentLocale }: { currentLocale?: string } = $props();
 
 // Dil bilgilerini al
-const { locale, availableLocales } = useLocale();
+const { locale, availableLocales, setLocale } = useLocale();
 
 // Dil değişikliğini yönet
 const changeLocale = (event: Event) => {
   const target = event.target as HTMLSelectElement;
   const newLocale = target.value;
-  const currentUrl = window.location.pathname;
-  const url = getLocalizedUrl( currentUrl, newLocale);
+  // svelte-spa-router keeps the route in the URL hash
+  const currentUrl = window.location.hash.slice(1) || "/";
+  const url = getLocalizedUrl(currentUrl, newLocale);
+  setLocale(newLocale);
   push(url);
 };
 </script>
@@ -645,9 +651,9 @@ export const localizedPush = localize(push);
 </Step>
 <Step number={13} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
 
-Mevcut bir kod tabanınız varsa, binlerce dosyayı dönüştürmek zaman alıcı olabilir.
+Mevcut binlerce dosyayı elle dönüştürmek zaman alır.
 
-Bu süreci kolaylaştırmak için Intlayer, bileşenlerinizi dönüştürmek ve içeriği çıkarmak için bir [derleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) / [çıkarıcı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md) sunar.
+Intlayer'ın [derleyicisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) / [çıkarıcısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md) bileşenlerinizi dönüştürür ve içeriklerini çıkarır.
 
 - [derleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 - [çıkarıcı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
@@ -750,13 +756,13 @@ bun run build # Or bun run dev
 
 ### (İsteğe bağlı) Sitemap ve robots.txt (build zamanı üretimi)
 
-Intlayer, `generateSitemap` ve `getMultilingualUrls` ile tarayıcılar için çok dilli `sitemap.xml` ve `robots.txt` üretip bunları `public/` klasörüne otomatik yazmanıza yardımcı olur. Genelde Vite’tan **önce** küçük bir Node betiği çalıştırılır (ör. npm `predev` / `prebuild` kancaları).
+Intlayer'ın `generateSitemap` ve `getMultilingualUrls` yardımcıları, `public/` klasörünüz için çok dilli ve crawler'lara hazır `sitemap.xml` ile `robots.txt` üretir. Uygulamayı build ederken veya sunarken dosyaların hazır olması için Vite'tan **önce** küçük bir Node betiği çalıştırın (örneğin `predev` / `prebuild` npm hook'larıyla).
 
 #### Sitemap
 
 Intlayer sitemap oluşturucusu yerel ayarlarınıza uyar ve tarayıcılar için metadata ekler.
 
-> Üretilen sitemap `xhtml:link` (hreflang) ad alanını destekler. Düz URL listesi yerine, her sayfanın tüm dil sürümleri çift yönlü bağlanır (ör. `/about`, `/fr/about` veya `/about?lang=fr` - yönlendirme moduna bağlı).
+> Üretilen sitemap `xhtml:link` (hreflang) ad alanını destekler. Düz URL listesi yerine, her sayfanın tüm dil sürümleri çift yönlü bağlanır (ör. `/about`, `/fr/about` veya `/about?locale=fr` - yönlendirme moduna bağlı).
 
 #### Robots.txt
 
@@ -783,7 +789,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -797,7 +803,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -850,11 +856,15 @@ Bu eklenti şunları sağlar:
 
 Eklentinin nasıl kullanılacağı hakkında daha fazla bilgi için [Intlayer VS Code Eklentisi dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bakabilirsiniz.
 
+![Home.tsx içindeki useIntlayer üzerinde F12, home.content.ts içerik dosyasını açar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 - [Intlayer VS Code Eklentisi dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
 
 ### Daha İleri Gitmek
 
 Daha ileri gitmek için, [görsel editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) uygulayabilir veya içeriğinizi [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) kullanarak dışa aktarabilirsiniz.
+
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [görsel editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
@@ -867,10 +877,11 @@ Daha ileri gitmek için, [görsel editörü](https://github.com/aymericzip/intla
 
 Vite'ın i18n konusunda özel bir tercihi yoktur, bu nedenle seçenekler Svelte ekosistemindekilerdir:
 
-- **`svelte-i18n`** veya **`typesafe-i18n`**: Svelte store'larına dayalı çözümler.
-- **`Intlayer`**: bileşen yanında bildirim, derleme zamanı derlemesi, Svelte reaktivitesi ile tam entegrasyon ve AI çeviri sunan modern çözüm.
+- **`svelte-i18n`** ve **`typesafe-i18n`**: global olarak kaydedilen, store tabanlı mesaj katalogları.
+- **`Paraglide`**: derlenmiş mesajlar, yalnızca mesaj katmanına odaklanır.
+- **`Intlayer`**: en gelişmiş çözüm. İçerik codebase'inizin herhangi bir yerinde tanımlanır ([her bileşenin yanında veya merkezi olarak](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)) ve build sırasında Vite eklentisi tarafından derlenir; tam tipli olup AI çevirisi, görsel editör ve Intlayer Studio sunar.
 
-Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
+Vite'a özgü kazanç, çevirilerin çalışma zamanında JSON olarak çekilmek yerine derleme zamanında çözülüp tree shake edilmesidir; böylece bir sayfa yalnızca render ettiği girdileri gönderir. [Neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md) ve [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md) sayfalarına bakın.
 
 - [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md)
 - [i18n kütüphaneleri benchmark'ı: bundle ve performans](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md)
@@ -878,7 +889,7 @@ Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 </Question>
 <Question title="i18n Svelte paket boyutuma ne kadar ekler?">
 
-Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayfa render etmediği bir kataloğu asla indirmez. Derleme zamanı derleyicisi `useIntlayer` çağrılarını bileşenin kullandığı kesin sözlük girişleriyle değiştirir ve [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını yerel başına böler. Intlayer paket boyutunu %50'ye kadar azaltır. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
+Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayfa render etmediği bir kataloğu asla indirmez. Derleme zamanı derleyicisi `useIntlayer` çağrılarını bileşenin kullandığı kesin sözlük girişleriyle değiştirir ve [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını yerel başına böler. Svelte üzerinde ölçülen kütüphane boyutu, gzip: `svelte-intlayer` 3,8 KiB, `svelte-i18n` 16,6 KiB, `paraglide-js` 1,8 KiB. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md).
 
 - [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
@@ -887,7 +898,7 @@ Ad alanı tabanlı bir yapılandırmaya kıyasla çok daha az, çünkü bir sayf
 </Question>
 <Question title="svelte-i18n veya typesafe-i18n'den bileşenlerimi yeniden yazmadan geçiş yapabilir miyim?">
 
-Büyük ölçüde evet. [Svelte I18n geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/svelte-i18n.md) izleyin.
+Büyük ölçüde evet. İçeriği taşımak için [Svelte I18n geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/svelte-i18n.md) izleyin. Kademeli olarak da geçebilirsiniz: [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) mevcut JSON kataloglarınızı doğruluk kaynağı olarak tutar ve onlardan Intlayer sözlükleri üretir; bileşenleri tek tek taşırken iki katman senkron kalır.
 
 - [Svelte I18n geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/svelte-i18n.md)
 - [Sync JSON eklentisi: i18n JSON dosyalarınızı koruyun](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
@@ -904,7 +915,7 @@ Evet. [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="İçeriğimi anahtar anahtar taşımak zorunda mıyım?">
 
-Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer bileşenlerinizi okur, kullanıcıya dönük dizeleri çıkarır ve her birinin yanına bir `.content` dosyası yazar, böylece dizeleri tek tek kopyalamak yerine bir diff incelersiniz.
+Hayır. `npx intlayer extract` çalıştırın: Intlayer bileşenlerinizi okur, kullanıcıya görünen string'leri çıkarır ve her birinin yanına bir `.content` dosyası yazar; böylece string'leri tek tek kataloğa kopyalamak yerine bir diff incelersiniz. Bu kılavuzun 13. adımı bunu anlatır.
 
 Tam otomatik bir süreç için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar: her değişiklikte kaynak kodunu tarar, sözlükleri üretir ve HMR ile senkronize tutar.
 
@@ -919,21 +930,21 @@ Derleyiciyi açmadan önce bilmeye değer iki sınır vardır. Statik analiz ile
 
 Beş araç, hepsi isteğe bağlı:
 
-- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bileşenden içerik çıkarın ve komut paletinden build, fill, test, push ve pull komutlarını çalıştırın.
-- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen tüm editörlerde tanıma gitme, tüm referansları bulma, çevrilmiş değerlerin fareyle üzerine gelindiğinde önizlemesi ve otomatik tamamlama. `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözer.
-- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar.
-- **[Ajan becerileri (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklanmış beceriler.
-- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` kuralı doğrudan kodlanmış metinleri işaretler.
+- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bir bileşenden içerik çıkarın ve build, fill, test, push ve pull komutlarını komut paletinden veya Intlayer sekmesinden çalıştırın.
+- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen her editörde aynı yetenekler: tanıma gitme, tüm referansları bulma, çevrilmiş değerin hover önizlemesi, anahtar ve alan otomatik tamamlama ve hiçbir yerde tanımlanmamış anahtar için uyarı. Ayrıca `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözümler; bu, geçiş sırasında işe yarar.
+- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'yi Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar; asistan tahmin yürütmek yerine güncel dokümanlardan yanıt verir ve `intlayer fill` gibi komutları kendisi çalıştırabilir.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklı skill'ler ve her framework için bir tane; ajana yönlendirme kurulumunuzu ve içerik düğümü tiplerini öğretir.
+- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` sabit yazılmış string'leri işaretler; statik sözlük anahtarları ve kullanılmayan içerik için başka kurallar da vardır.
 
 </Question>
 <Question title="Svelte bileşeninde çevrilmiş içeriği nasıl kullanırım?">
 
-Bileşeninizde `useIntlayer` çağırın ve dönen içeriği okuyun. Değer reaktiftir, bu nedenle yereli değiştirmek onu kullanan bileşenleri sayfa yenilenmeden yeniden render eder.
+Bileşeninizde `useIntlayer` çağırın ve dönen içeriği okuyun. Değer reaktiftir; yerel değişince onu kullanan bileşenler sayfa yenilenmeden yeniden render edilir. 6. adım bileşeni gösterir, 8. adım Markdown ve HTML içeriğinin render edilmesini anlatır.
 
 </Question>
 <Question title="Intlayer, Vite geliştirme sunucusu ve HMR ile çalışır mı?">
 
-Evet. Vite eklentisi `.content.ts` dosyalarınızı izler ve kaydettiğinizde sözlükleri yeniden derler, böylece değişiklikler geliştirme sunucusunu yeniden başlatmadan görünür.
+Evet. `intlayer()` Vite eklentisi `.content.ts` dosyalarınızı izler ve kaydettiğinizde etkilenen sözlükleri yeniden oluşturur; değişiklikler dev server yeniden başlatılmadan görünür ve otomatik tamamlamanın senkron kalması için tipler de aynı anda yeniden üretilir.
 
 </Question>
 <Question title="Yerelleştirilmiş yönlendirmeyi nasıl kurarım?">

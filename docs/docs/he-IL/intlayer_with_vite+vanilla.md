@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "בינאום Vite + Vanilla JS (i18n): מדריך תרגום מלא"
 description: "הגדירו את Intlayer באפליקציית Vite ללא framework: תרגמו את ה-DOM, החליפו שפות ושמרו על תוכן בעל טיפוסיות בקובצי .content."
@@ -68,27 +68,27 @@ author: aymericzip
 
 ## למה לבחור ב-Intlayer על פני חלופות?
 
-בהשוואה לפתרונות מובילים כמו `i18next` או `i18n.js`,‏ Intlayer הוא פתרון המגיע עם אופטימיזציות מובנות כגון:
+מה Intlayer עושה אחרת מ-`i18next` או `i18n.js`:
 
 <AccordionGroup>
 <Accordion header="כיסוי מלא עבור Vite">
 
-Intlayer מותאם לפעול בצורה מושלמת עם Vite על ידי הצעת **ניהול תוכן בלתי תלוי ב-framework**, **תמיכה ב-TypeScript**, וכל התכונות הנדרשות להרחבת הבינאום (i18n).
+**ניהול תוכן שאינו תלוי ב-framework**, **תמיכה ב-TypeScript** וכל מה שצריך כדי להרחיב את הבינאום (i18n) באפליקציית Vite.
 
 </Accordion>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלכם, טענו רק את התוכן הנדרש. Intlayer מסייע **להפחית את גודל החבילה והדפים שלכם בעד 50%**.
+דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם.
 
 </Accordion>
 <Accordion header="תחזוקתיות (Maintainability)">
 
-תיחום התוכן של האפליקציה שלכם **מקל על התחזוקה** באפליקציות רחבות היקף. תוכלו לשכפל או למחוק תיקיית פיצ'ר בודדת ללא הנטל המחשבתי של סקירת כל קוד התוכן שלכם. בנוסף, Intlayer בעל **טיפוסיות מלאה (fully typed)** כדי להבטיח את דיוק התוכן שלכם.
+כל פיצ'ר שומר את התוכן שלו בתיקייה שלו. שכפלו או מחקו את התיקייה, והתרגומים הולכים איתה. לתוכן יש טיפוסים: מפתח שגוי מופיע כשגיאת טיפוס.
 
 </Accordion>
 <Accordion header="סוכני בינה מלאכותית (AI Agents)">
 
-הצבת תוכן בסמיכות לקוד (co-locating) **מפחיתה את ההקשר (context) הנדרש** על ידי מודלי שפה גדולים (LLMs).‏ Intlayer מגיע גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה אף יותר עבור סוכני AI.
+הסוכן מוצא את הרכיב ואת הטקסט שלו זה לצד זה, ולכן צריך פחות הקשר. ה-CLI בודק אילו תרגומים חסרים, והכלים האלה נותנים לסוכן את התיעוד ואת הפקודות:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -97,19 +97,19 @@ Intlayer מותאם לפעול בצורה מושלמת עם Vite על ידי ה�
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמשו באוטומציה לתרגום ב-CI/CD pipeline שלכם באמצעות ה-LLM לבחירתכם בעלות של ספק ה-AI שלכם. Intlayer מציע גם **קומפיילר** לאוטומציה של חילוץ תוכן, וכן [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המסייעת **לתרגם ברקע**.
+`intlayer fill` מתרגם את התוכן החסר, גם ב-CI/CD, עם ה-LLM שתבחרו: משלמים רק לספק ה-AI שלכם. המהדר מחלץ את הטקסט מהרכיבים, ו-Intlayer Studio מתרגם ברקע:
 
 - [פלטפורמת ווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
 
-חיבור קובצי JSON ענקיים לרכיבים עלול להוביל לבעיות ביצועים וריאקטיביות. Intlayer מבצע אופטימיזציה לטעינת התוכן שלכם בזמן הבנייה (build time).
+קובצי JSON גדולים שמחוברים לרכיבים עלולים להאט את הטעינה ואת הרינדור מחדש. Intlayer מכינה את התוכן בזמן ה-build.
 
 </Accordion>
 <Accordion header="סקלביליות עם אנשי צוות שאינם מפתחים">
 
-יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי (self-hosted)** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לאחסן תוכן מקומית ו/או מרחוק.
+מתרגמים וקופירייטרים עורכים את הטקסט בעורך החזותי, שאפשר לארח בעצמכם, או ב-Intlayer Studio. אפשר לשמור את התוכן במאגר, מרחוק או בשניהם.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -203,10 +203,14 @@ bun add vite-intlayer --dev
 .
 ├── src
 │   ├── app.content.ts
+│   ├── app.ts
 │   ├── counter.ts
+│   ├── localized-links.ts
 │   ├── locale-switcher.ts
 │   ├── main.ts                       # סקריפט ראשי המשתמש ב-vanilla-intlayer
+│   ├── navigate.ts
 │   └── style.css
+├── generate-seo.mjs
 ├── index.html
 ├── intlayer.config.ts
 ├── package.json
@@ -275,7 +279,7 @@ import { installIntlayer } from "vanilla-intlayer";
 installIntlayer();
 
 // ייבוא והרצת מודולי האפליקציה שלכם.
-import "./app.js";
+await import("./app.js");
 ```
 
 אם אתם משתמשים גם בהצהרות תוכן עם `md()` (Markdown), התקינו בנוסף את מרנדר ה-markdown:
@@ -287,7 +291,7 @@ import { installIntlayerMarkdown } from "vanilla-intlayer/markdown";
 installIntlayer();
 installIntlayerMarkdown();
 
-import "./app.js";
+await import("./app.js");
 ```
 
 </Step>
@@ -508,7 +512,7 @@ document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
 > } from "vanilla-intlayer/markdown";
 >
 > await installIntlayerMarkdownDynamic(async () => {
->   const DOMPurify = await import("dompurify");
+>   const { default: DOMPurify } = await import("dompurify");
 >   return (markdown) => DOMPurify.sanitize(compileMarkdown(markdown));
 > });
 > ```
@@ -518,11 +522,11 @@ document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
 
 כדי ליצור נתיבים ייחודיים לכל שפה (שימושי ל-SEO), תוכלו להשתמש ב-`intlayerProxy` בהגדרות Vite שלכם עבור זיהוי שפה בצד השרת.
 
-תחילה, הוסיפו את `intlayerProxy` להגדרות ה-Vite שלכם:
+הגדירו אותו בקונפיגורציית Vite:
 
 > שימו לב שכדי להשתמש ב-`intlayerProxy` בייצור, עליכם להעביר את `vite-intlayer` מ-`devDependencies` ל-`dependencies`.
 
-> החל מ-Intlayer גרסה 9, `intlayerProxy()` ארוז ישירות בתוך התוסף `intlayer()` ומופעל כברירת מחדל באמצעות האפשרות `routing.enableProxy` (`true` כברירת מחדל). רישומו בנפרד כפי שמוצג להלן הוא כעת אופציונלי. הוא נשמר עבור תאימות לאחור ולהגדרות הדורשות שליטה בסדר התוספים. הגדירו `routing.enableProxy: false` כדי לבטל זאת. ראו את [הערות השחרור של גרסה 9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
+> החל מ-Intlayer v9, `intlayerProxy()` כלול בתוסף `intlayer()` ומופעל כברירת מחדל. כאשר `routing.enableProxy` לא מוגדר (מצב auto), שרתי dev ו-preview לא מבצעים הפניה לפי ה-locale השמור. רישום ה-proxy בנפרד הוא אופציונלי: הוא נשאר לתאימות לאחור ולשליטה בסדר התוספים. הגדירו `routing.enableProxy: false` כדי לכבות אותו. ראו את [הערות הגרסה של v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md).
 
 - [הערות השחרור של גרסה 9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md)
 
@@ -544,7 +548,7 @@ export default defineConfig({
 </Step>
 <Step number={11} title="שינוי כתובת ה-URL כאשר השפה משתנה" isOptional={true}>
 
-כדי לעדכן את כתובת ה-URL של הדפדפן כאשר השפה משתנה, קראו ל-`useRewriteURL()` לאחר התקנת Intlayer:
+כדי לעדכן את כתובת ה-URL של הדפדפן כאשר השפה משתנה, קראו ל-`useRewriteURL()` לאחר התקנת Intlayer. הפונקציה מחילה את כללי `routing.rewrite` שלכם, ולכן בלעדיהם היא לא עושה דבר.
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
 import { installIntlayer, useRewriteURL } from "vanilla-intlayer";
@@ -562,23 +566,26 @@ const stopRewriteURL = useRewriteURL();
 עדכנו את המאפיינים `lang` ו-`dir` של תגית `<html>` כדי שיתאימו לשפה הנוכחית לצורכי נגישות ו-SEO.
 
 ```typescript fileName="src/main.ts" codeFormat="typescript"
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, type LocalesValues } from "intlayer";
 import { installIntlayer, useLocale } from "vanilla-intlayer";
 
 installIntlayer();
 
-useLocale({
-  onLocaleChange: (locale) => {
-    document.documentElement.lang = locale;
-    document.documentElement.dir = getHTMLTextDir(locale);
-  },
-});
+const { locale, subscribe } = useLocale();
+
+const setHTMLAttributes = (currentLocale: LocalesValues) => {
+  document.documentElement.lang = currentLocale;
+  document.documentElement.dir = getHTMLTextDir(currentLocale);
+};
+
+setHTMLAttributes(locale);
+subscribe(setHTMLAttributes);
 ```
 
 </Step>
 <Step number={13} title="טעינה עצלה (Lazy-load) של מילונים לפי שפה" isOptional={true}>
 
-עבור אפליקציות גדולות, ייתכן שתרצו לפצל את המילון של כל שפה ל-chunk משלו. השתמשו ב-`useDictionaryDynamic` לצד ה-`import()` הדינמי של Vite:
+עבור אפליקציות גדולות, ייתכן שתרצו לפצל את המילון של כל שפה ל-chunk משלו. השתמשו ב-`useDictionaryDynamic` לצד ה-`import()` הדינמי של Vite. הקבצים האלה נוצרים עבור מילונים עם `importMode: "dynamic"` (הגדירו `dictionary.importMode` ב-`intlayer.config.ts`).
 
 ```typescript fileName="src/app.ts" codeFormat="typescript"
 import { installIntlayer, useDictionaryDynamic } from "vanilla-intlayer";
@@ -587,9 +594,18 @@ installIntlayer();
 
 const unsubscribe = useDictionaryDynamic(
   {
-    en: () => import("../.intlayer/dictionaries/en/app.mjs"),
-    fr: () => import("../.intlayer/dictionaries/fr/app.mjs"),
-    es: () => import("../.intlayer/dictionaries/es/app.mjs"),
+    en: () =>
+      import("../.intlayer/dynamic_dictionary/json/app/en.json").then(
+        (module) => module.default
+      ),
+    fr: () =>
+      import("../.intlayer/dynamic_dictionary/json/app/fr.json").then(
+        (module) => module.default
+      ),
+    es: () =>
+      import("../.intlayer/dynamic_dictionary/json/app/es.json").then(
+        (module) => module.default
+      ),
   },
   "app"
 ).onChange((content) => {
@@ -602,9 +618,9 @@ const unsubscribe = useDictionaryDynamic(
 </Step>
 <Step number={14} title="חילוץ התוכן של הרכיבים שלכם" isOptional={true}>
 
-אם יש לכם בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
+המרה ידנית של אלפי קבצים קיימים אורכת זמן.
 
-כדי להקל על תהליך זה, Intlayer מציעה [קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) / [מחלץ (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) כדי לשנות את הרכיבים שלכם ולחלץ את התוכן.
+ה[קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) / [המחלץ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) של Intlayer ממיר את הרכיבים ומחלץ מהם את התוכן.
 
 - [קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [מחלץ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
@@ -778,7 +794,7 @@ Intlayer כולל מעצבים כגון `generateSitemap` ו-`getMultilingualUrl
 
 מחולל מפת האתר של Intlayer מכבד את הגדרות השפה שלכם וכולל את המטא-נתונים המקובלים עבור סורקים.
 
-> מפת האתר שנוצרת תומכת ב-namespace של `xhtml:link` (הרחבות XML של hreflang). בניגוד למחוללים בסיסיים שפולטים רק כתובות URL שטוחות, Intlayer מחבר קישורים דו-כיווניים בין כל גרסה מותאמת שפה של כל דף (לדוגמה `/about`, `/fr/about` או `/about?lang=fr`, בהתאם למצב הניתוב שלכם), מה שעוזר למנועי חיפוש לקשר בין כתובות URL מותאמות לשפה.
+> מפת האתר שנוצרת תומכת ב-namespace של `xhtml:link` (הרחבות XML של hreflang). בניגוד למחוללים בסיסיים שפולטים רק כתובות URL שטוחות, Intlayer מחבר קישורים דו-כיווניים בין כל גרסה מותאמת שפה של כל דף (לדוגמה `/about`, `/fr/about` או `/about?locale=fr`, בהתאם למצב הניתוב שלכם), מה שעוזר למנועי חיפוש לקשר בין כתובות URL מותאמות לשפה.
 
 #### Robots.txt
 
@@ -805,7 +821,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -819,7 +835,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -848,7 +864,7 @@ console.log("SEO files generated successfully.");
 
 ### הגדרת TypeScript
 
-וודאו שהגדרות ה-TypeScript שלכם כוללות את הטיפוסים שנוצרו אוטומטית.
+כללו את הטיפוסים שנוצרו כדי לקבל השלמה אוטומטית ושגיאות טיפוס על התוכן. `intlayer init` עושה זאת בשבילכם:
 
 ```json5 fileName="tsconfig.json"
 {
@@ -861,9 +877,7 @@ console.log("SEO files generated successfully.");
 
 ### הגדרת Git
 
-מומלץ להתעלם מהקבצים שנוצרו על ידי Intlayer. הדבר מאפשר לכם להימנע מביצוע commit שלהם למאגר ה-Git שלכם.
-
-לשם כך, תוכלו להוסיף את ההוראות הבאות לקובץ ה-`.gitignore` שלכם:
+התיקייה `.intlayer` נוצרת מקובצי התוכן, לכן השאירו אותה מחוץ ל-Git. `intlayer init` עושה זאת בשבילכם:
 
 ```bash
 # התעלמות מקבצים שנוצרו על ידי Intlayer
@@ -883,6 +897,8 @@ console.log("SEO files generated successfully.");
 - **תצוגה מקדימה מוטמעת (Inline previews)** של תוכן מתורגם.
 - **פעולות מהירות (Quick actions)** ליצירה ועדכון פשוטים של תרגומים.
 
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 לפרטים נוספים על אופן השימוש בתוסף, עיינו ב-[תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
 
 - [תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
@@ -890,6 +906,8 @@ console.log("SEO files generated successfully.");
 ### להעמיק עוד
 
 כדי להעמיק עוד, תוכלו להטמיע את [העורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלכם לניהול חיצוני באמצעות [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -914,7 +932,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="כמה משקל מוסיף i18n לגודל החבילה (bundle size) של Vite שלי?">
 
-הרבה פחות מהגדרה המבוססת על namespaces, מכיוון שדף לעולם אינו מוריד קטלוג שהוא אינו מרנדר. הקומפיילר בזמן הבנייה מחליף קריאות `useIntlayer` ברשומות המילון המדויקות שהרכיב משתמש בהן, כך שמפתחות שאינם בשימוש ושפות שאינן בשימוש מושמטים, ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות הרגילות, Intlayer מפחית את גודל החבילה והדף בעד 50%. ראו [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
+הרבה פחות מהגדרה המבוססת על namespaces, מכיוון שדף לעולם אינו מוריד קטלוג שהוא אינו מרנדר. הקומפיילר בזמן הבנייה מחליף קריאות `useIntlayer` ברשומות המילון המדויקות שהרכיב משתמש בהן, כך שמפתחות שאינם בשימוש ושפות שאינן בשימוש מושמטים, ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. ראו [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת [מבחן הביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית חבילה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)

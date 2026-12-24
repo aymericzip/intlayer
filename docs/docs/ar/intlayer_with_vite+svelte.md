@@ -80,22 +80,24 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="تغطية كاملة لرشاقة">
 
-تم تحسين Intlayer للعمل بشكل مثالي مع Svelte من خلال تقديم **نطاق المحتوى على مستوى المكونات** و**الترجمات التفاعلية** وجميع الميزات اللازمة لتوسيع نطاق التدويل (i18n).
+**محتوى على مستوى المكوّن** و**ترجمات تفاعلية** وكل ما يلزم لتوسيع التدويل (i18n) في Svelte.
 
 </Accordion>
 <Accordion header="حجم الحزمة">
 
-بدلاً من تحميل ملفات JSON ضخمة إلى صفحاتك، قم بتحميل المحتوى الضروري فقط. يساعد Intlayer في **تقليل حجم حزمة JavaScript (bundle size) وصفحاتك بنسبة تصل إلى 50%**.
+تحمّل الصفحة المحتوى الذي تستخدمه مكوّناتها فقط، لا ملف JSON كاملاً. حجم المكتبة المقاس على Svelte بصيغة gzip ([قياس الأداء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/svelte.md)): ‏3.8 KiB لـ `svelte-intlayer`، و16.6 KiB لـ `svelte-i18n`، و1.8 KiB لـ `paraglide-js`.
+
+![حجم المكتبة المقاس على Svelte بصيغة gzip: ‏3.8 KiB لـ svelte-intlayer، و16.6 KiB لـ svelte-i18n، و1.8 KiB لـ paraglide-js](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-svelte.svg?raw=true)
 
 </Accordion>
 <Accordion header="سهولة الصيانة (Maintainability)">
 
-تحديد نطاق المحتوى لكل مكوّن على حدة **يُسهّل صيانة التطبيقات الكبيرة**. يمكنك نسخ مجلد ميزة بالكامل أو حذفه دون القلق بشأن مراجعة قاعدة بيانات المحتوى بأكملها. بالإضافة إلى ذلك، فإن Intlayer **مكتوب بنظام أنواع قوي (Fully Typed)** لضمان الدقة الكاملة لمحتواك.
+تحتفظ كل ميزة بمحتواها في مجلدها. انسخ المجلد أو احذفه، وتتبعه الترجمات. والمحتوى له أنواع، فيظهر المفتاح الخاطئ كخطأ في النوع.
 
 </Accordion>
 <Accordion header="وكلاء الذكاء الاصطناعي (AI Agents)">
 
-يؤدي وضع المحتوى إلى جانب المكونات (Co-location) إلى **تقليل السياق المطلوب** بواسطة نماذج اللغات الكبيرة (LLMs). كما يوفر Intlayer مجموعة أدوات متكاملة مثل **واجهة سطر الأوامر (CLI)** لفحص الترجمات المفقودة، و**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**، و**[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**، و**[مهارات الوكلاء (Agent Skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**، لتوفير أفضل تجربة تطوير لوكلاء الذكاء الاصطناعي.
+يجد وكيلك المكوّن ونصه جنبًا إلى جنب، فيحتاج إلى سياق أقل. ويفحص CLI الترجمات الناقصة، وتمنح هذه الأدوات الوكيل الوثائق والأوامر:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)
@@ -104,19 +106,19 @@ author: aymericzip
 </Accordion>
 <Accordion header="الأتمتة وتكامل CI/CD">
 
-استخدم الأتمتة لترجمة المحتوى مباشرةً في مسار CI/CD الخاص بك باستخدام نموذج اللغة الكبير (LLM) الذي تختاره ووفق تكلفة مزود الذكاء الاصطناعي لديك. يقدم Intlayer أيضًا **مترجمًا** لأتمتة استخراج المحتوى، بالإضافة إلى [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) للمساعدة في **الترجمة في الخلفية**.
+يترجم `intlayer fill` المحتوى الناقص، حتى في CI/CD، بنموذج LLM الذي تختاره: لا تدفع إلا لمزوّد الذكاء الاصطناعي لديك. ويستخرج المصرّف (compiler) نص مكوّناتك، ويترجم Intlayer Studio في الخلفية:
 
 - [منصة ويب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="الأداء الفائق">
 
-قد يؤدي تحميل ملفات JSON ضخمة في المكونات إلى مشكلات في الأداء وسرعة الاستجابة. يعمل Intlayer على تحسين تحميل المحتوى بدقة عند وقت البناء (Build Time).
+قد تُبطئ ملفات JSON الكبيرة المرتبطة بالمكوّنات التحميل وإعادة العرض. يجهّز Intlayer المحتوى وقت البناء.
 
 </Accordion>
 <Accordion header="تمكين الفرق غير التقنية (Non-Developers)">
 
-أكثر من مجرد حل i18n، يوفر Intlayer **[محررًا مرئيًا مستضافًا ذاتيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)** و**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)** لإدارة المحتوى متعدد اللغات في **الوقت الفعلي**، مما يجعل التعاون مع المترجمين وكتاب المحتوى وأعضاء الفريق الآخرين سلسًا للغاية. يمكن تخزين المحتوى محليًا و/أو عن بعد.
+يعدّل المترجمون وكتّاب المحتوى النص في المحرر المرئي، الذي يمكنك استضافته بنفسك، أو في Intlayer Studio. ويمكن تخزين المحتوى في مستودعك أو عن بُعد أو في كليهما.
 
 - [المحرّر المرئي في Intlayer: عدّل المحتوى في سياقه](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
@@ -277,7 +279,7 @@ export default defineConfig({
 
 قم بإنشاء وإدارة إعلانات المحتوى الخاصة بك لتخزين الترجمات:
 
-```tsx fileName="src/app.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```typescript fileName="src/app.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const appContent = {
@@ -378,13 +380,14 @@ const changeLocale = (event: Event) => {
 
 يدعم Intlayer عرض محتوى Markdown و HTML في Svelte.
 
-بشكل افتراضي، يتعامل Intlayer مع Markdown و HTML كمكونات تفاعلية أو كسلاسل نصية. لعرضها في Svelte، أسند العقدة إلى متغير `$derived` واعرضها كـ `<Component />`، أو استخدم `{@html ...}` للسلاسل النصية البسيطة.
+افتراضيًا، يعامل Intlayer محتوى Markdown وHTML كمكونات تفاعلية أو سلاسل نصية. في Svelte، أسند العقدة إلى متغير `$derived` واعرضها بصيغة `<Component />`، أو استخدم `{@html ...}` للسلاسل النصية البسيطة.
 
 ```svelte fileName="src/App.svelte"
 <script>
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+  // app.content.ts: myMarkdownContent: md("..."), myHtmlContent: html("...")
 
   const MyMarkdownContent = $derived($content.myMarkdownContent);
   const MyStyledMarkdownContent = $derived(
@@ -415,7 +418,7 @@ const changeLocale = (event: Event) => {
 ```
 
 > [!TIP]
-> يمكنك أيضًا الوصول إلى بيانات الـ front-matter الخاصة بالماركداون باستخدام الخاصية `$content.markdownContent.metadata.xxx`.
+> يمكنك أيضًا الوصول إلى بيانات الـ front-matter الخاصة بالماركداون باستخدام الخاصية `$content.myMarkdownContent.metadata.xxx`.
 
 </Step>
 <Step number={9} title="إعداد المحرر المرئي وIntlayer Studio" isOptional={true}>
@@ -452,6 +455,7 @@ yarn intlayer init
 
 ```bash packageManager="bun"
 bun add svelte-spa-router
+bun x intlayer init
 ```
 
 ثم، أنشئ ملف `Router.svelte` لتعريف المسارات الخاصة بك:
@@ -519,11 +523,11 @@ const content = $derived(useIntlayer('app', locale));
 
 #### تكوين التوجيه على جانب الخادم (اختياري)
 
-بالتوازي، يمكنك أيضًا استخدام `intlayerProxy` لإضافة التوجيه من جانب الخادم إلى تطبيقك. سيقوم هذا الإضافة تلقائيًا باكتشاف اللغة الحالية بناءً على عنوان URL وتعيين ملف تعريف الارتباط الخاص باللغة المناسبة. إذا لم يتم تحديد لغة، فسيحدد الإضافة اللغة الأنسب بناءً على تفضيلات لغة متصفح المستخدم. إذا لم يتم اكتشاف أي لغة، فسيتم إعادة التوجيه إلى اللغة الافتراضية.
+يمكنك أيضًا استخدام `intlayerProxy` لإضافة توجيه من جهة الخادم. فهو يكتشف اللغة من عنوان URL ويضبط cookie اللغة. وإذا لم يتضمن العنوان لغة، يختارها من تفضيلات اللغة في المتصفح؛ وإن لم تُكتشف أي لغة، يعيد التوجيه إلى اللغة الافتراضية.
 
 > ملاحظة: لاستخدام `intlayerProxy` في بيئة الإنتاج، تحتاج إلى نقل حزمة `vite-intlayer` من `devDependencies` إلى `dependencies`.
 
-> منذ Intlayer v9، يتم توضيب `intlayerProxy()` مباشرة في plugin `intlayer()` وتفعيله بشكل افتراضي من خلال خيار `routing.enableProxy` (`true` افتراضياً). تسجيله بشكل منفصل كما هو موضح أدناه أصبح اختيارياً الآن، يتم الاحتفاظ به لأغراض التوافقية العكسية وللإعدادات التي تحتاج إلى التحكم في ترتيب plugins. اضبط `routing.enableProxy: false` للعزوف عن ذلك. انظر إلى [ملاحظات الإصدار v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v9.md).
+> منذ Intlayer v9، أصبح `intlayerProxy()` مضمّنًا في الإضافة `intlayer()` ومفعّلًا افتراضيًا (`routing.enableProxy: true`). تسجيله بشكل منفصل، كما هو موضح أدناه، صار اختياريًا: وقد أُبقي عليه للتوافق مع الإصدارات السابقة وللتحكم في ترتيب الإضافات. اضبط `routing.enableProxy: false` لتعطيله. راجع [ملاحظات إصدار v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v9.md).
 
 - [ملاحظات الإصدار v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v9.md)
 
@@ -559,14 +563,16 @@ import { push } from "svelte-spa-router";
 let { currentLocale }: { currentLocale?: string } = $props();
 
 // الحصول على معلومات اللغة
-const { locale, availableLocales } = useLocale();
+const { locale, availableLocales, setLocale } = useLocale();
 
 // التعامل مع تغيير اللغة
 const changeLocale = (event: Event) => {
   const target = event.target as HTMLSelectElement;
   const newLocale = target.value;
-  const currentUrl = window.location.pathname;
-  const url = getLocalizedUrl( currentUrl, newLocale);
+  // svelte-spa-router keeps the route in the URL hash
+  const currentUrl = window.location.hash.slice(1) || "/";
+  const url = getLocalizedUrl(currentUrl, newLocale);
+  setLocale(newLocale);
   push(url);
 };
 </script>
@@ -643,9 +649,9 @@ export const localizedPush = localize(push);
 </Step>
 <Step number={13} title="استخراج محتوى مكوناتك" isOptional={true}>
 
-إذا كان لديك قاعدة بيانات كود موجودة، فقد يكون تحويل آلاف الملفات مستهلكًا للوقت.
+تحويل آلاف الملفات الموجودة يدويًا يستغرق وقتًا.
 
-لتسهيل هذه العملية، يقترح Intlayer [مترجمًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) / [مستخرجًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md) لتحويل مكوناتك واستخراج المحتوى.
+يحوّل [المترجم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) / [المستخرج](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md) في Intlayer مكوّناتك ويستخرج محتواها.
 
 - [مترجمًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)
 - [مستخرجًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md)
@@ -748,13 +754,13 @@ bun run build # أو bun run dev
 
 ### (اختياري) خريطة الموقع و robots.txt (توليد وقت البناء)
 
-يوفّر Intlayer الدالتين `generateSitemap` و`getMultilingualUrls` لتنسيق مخرجات جاهزة للزحّافات (`sitemap.xml` متعدد اللغات و`robots.txt`) وكتابتها تلقائياً إلى `public/`. عادةً تشغّل سكربت Node صغير **قبل** Vite (مثلاً خطافات npm `predev` / `prebuild`).
+تُنتج الدالتان `generateSitemap` و`getMultilingualUrls` في Intlayer ملفي `sitemap.xml` و`robots.txt` متعددي اللغات وجاهزين لبرامج الزحف، لوضعهما في مجلد `public/`. شغّل سكربت Node صغيرًا **قبل** Vite (مثلًا عبر خطافات npm `predev` / `prebuild`) حتى يكون الملفان موجودين عند البناء أو عند تشغيل التطبيق.
 
 #### خريطة الموقع
 
 يولّد مولّد خرائط المواقع إعدادات اللغات ويضيف البيانات الوصفية المناسبة.
 
-> تدعم الخريطة مساحة الاسم `xhtml:link` (hreflang). بدلاً من قائمة عناوين مسطحة، يربط Intlayer بين جميع النسخ اللغوية لكل صفحة في الاتجاهين (مثل `/about` و`/fr/about` أو `/about?lang=fr` وفقًا لوضع التوجيه).
+> تدعم الخريطة مساحة الاسم `xhtml:link` (hreflang). بدلاً من قائمة عناوين مسطحة، يربط Intlayer بين جميع النسخ اللغوية لكل صفحة في الاتجاهين (مثل `/about` و`/fr/about` أو `/about?locale=fr` وفقًا لوضع التوجيه).
 
 #### Robots.txt
 
@@ -781,7 +787,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -795,7 +801,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -848,11 +854,15 @@ console.log("SEO files generated successfully.");
 
 لمزيد من التفاصيل حول كيفية استخدام الامتداد، راجع [توثيق امتداد Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md).
 
+![الضغط على F12 فوق useIntlayer في Home.tsx يفتح ملف المحتوى home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 - [توثيق امتداد Intlayer لـ VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
 
 ### التعمق أكثر
 
 للمضي قدمًا، يمكنك تنفيذ [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) أو إخراج محتواك باستخدام [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md).
+
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
@@ -865,10 +875,11 @@ console.log("SEO files generated successfully.");
 
 لا يفرض Vite أي رأي بشأن تدويل التطبيقات (i18n)، لذا يعود الخيار لمنظومة Svelte:
 
-- **`svelte-i18n`** أو **`typesafe-i18n`**: حلول تعتمد على متاجر Svelte.
-- **`Intlayer`**: إعلان بجانب المكون، ترجمة وقت البناء، استجابة Svelte كاملة، وترجمة بالذكاء الاصطناعي.
+- **`svelte-i18n`** و**`typesafe-i18n`**: كتالوجات رسائل قائمة على stores ومسجلة بشكل عام.
+- **`Paraglide`**: رسائل مترجمة وقت البناء، تركز على طبقة الرسائل فقط.
+- **`Intlayer`**: الحل الأكثر تقدمًا. محتوى يُعلن في أي مكان من قاعدة الشيفرة ([بجانب كل مكوّن أو بشكل مركزي](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/per-component_vs_centralized_i18n.md)) وتترجمه إضافة Vite وقت البناء، بأنواع كاملة، مع ترجمة بالذكاء الاصطناعي ومحرر مرئي وIntlayer Studio.
 
-انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
+الميزة الخاصة بـ Vite أن الترجمات تُحلّ ويُزال غير المستخدم منها (tree shaking) وقت البناء بدلاً من جلبها كملفات JSON وقت التشغيل، فلا تحمل الصفحة إلا المدخلات التي تعرضها. انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md) و[قياس الأداء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
 
 - [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md)
 - [اختبار أداء مكتبات i18n: الحزمة والأداء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md)
@@ -876,7 +887,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="كم يضيف i18n إلى حجم حزمة Svelte لدي؟">
 
-أقل بكثير من الحلول القائمة على فضاءات الأسماء، لأن الصفحة لا تُحمل أبدًا كتالوجًا لا تعرضه. يستبدل مترجم وقت البناء استدعاءات `useIntlayer` بإدخالات القاموس الدقيقة التي يستخدمها المكون، وتفصل [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md) الباقي حسب اللغة، مما يقلل الحزمة بنسبة تصل إلى 50%. انظر [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و [المقارنة المعيارية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
+أقل بكثير من الحلول القائمة على فضاءات الأسماء، لأن الصفحة لا تُحمل أبدًا كتالوجًا لا تعرضه. حجم المكتبة المقاس على Svelte بصيغة gzip: ‏3.8 KiB لـ `svelte-intlayer`، و16.6 KiB لـ `svelte-i18n`، و1.8 KiB لـ `paraglide-js`. انظر [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و [المقارنة المعيارية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/svelte.md).
 
 - [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md)
 - [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
@@ -885,7 +896,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="هل يمكنني الترحيل من svelte-i18n أو typesafe-i18n دون إعادة كتابة المكونات؟">
 
-إلى حد كبير نعم. اتبع [دليل ترحيل Svelte I18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/svelte-i18n.md).
+إلى حد كبير نعم. اتبع [دليل ترحيل Svelte I18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/svelte-i18n.md) لنقل المحتوى. يمكنك أيضًا الترحيل تدريجيًا: تُبقي [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) كتالوجات JSON الحالية مصدرًا للحقيقة وتولّد منها قواميس Intlayer، فتبقى الطبقتان متزامنتين بينما تنقل المكونات واحدًا تلو الآخر.
 
 - [دليل ترحيل Svelte I18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/svelte-i18n.md)
 - [إضافة Sync JSON: احتفظ بملفات JSON للترجمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
@@ -902,7 +913,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="هل يجب أن أنقل المحتوى الخاص بي مفتاحًا تلو الآخر؟">
 
-لا. قم بتشغيل `npx intlayer extract` وسيقرأ Intlayer ملفاتك، ويسحب السلاسل النصية الموجهة للمستخدم، ويكتب ملف `.content` بجانب كل منها، حتى تراجع diff بدلاً من نسخ السلاسل إلى كتالوج يدويًا.
+لا. شغّل `npx intlayer extract` وسيقرأ Intlayer مكوناتك، ويستخرج السلاسل النصية الموجهة للمستخدم، ويكتب ملف `.content` بجانب كل منها، فتراجع diff بدلاً من نسخ السلاسل إلى كتالوج واحدة تلو الأخرى. تشرح الخطوة 13 من هذا الدليل ذلك.
 
 لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح الكود عند كل تغيير، وينشئ القواميس ويزامنها مع HMR.
 
@@ -917,21 +928,21 @@ console.log("SEO files generated successfully.");
 
 خمس أدوات، كلها اختيارية:
 
-- **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى المصرح به، استخراج المحتوى من المكون، وتشغيل build و fill و test و push و pull من لوحة الأوامر أو علامة تبويب Intlayer.
-- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: نفس التجربة في أي محرر يدعم LSP، مع الانتقال إلى التعريف وعروض القيمة المترجمة عند التمرير والإكمال التلقائي للمفاتيح. يدعم أيضًا استدعاءات `i18next` و `react-i18next` و `next-intl` و `use-intl`.
-- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يكشف وثائق Intlayer و CLI إلى Cursor و VS Code و Claude Desktop و Claude Code و ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و `intlayer-cli` و `intlayer-content`.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة بدون تدويل.
+- **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى الذي يعلنه، واستخراج المحتوى من مكوّن، وتشغيل build وfill وtest وpush وpull من لوحة الأوامر أو من علامة تبويب Intlayer المخصصة.
+- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: الإمكانات نفسها في أي محرر يدعم LSP، مع الانتقال إلى التعريف، والبحث عن كل المراجع، ومعاينة القيمة المترجمة عند التمرير، والإكمال التلقائي للمفاتيح والحقول، وتحذير عند عدم إعلان مفتاح في أي مكان. كما يتعرّف على استدعاءات `i18next` و`react-i18next` و`next-intl` و`use-intl`، ما يساعد أثناء الترحيل.
+- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يتيح وثائق Intlayer وCLI لـ Cursor وVS Code وClaude Desktop وClaude Code وChatGPT، فيجيب المساعد من الوثائق الحالية بدلاً من التخمين، ويمكنه تشغيل أوامر مثل `intlayer fill` بنفسه.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و`intlayer-cli` و`intlayer-content`، إضافة إلى واحدة لكل إطار عمل، تعلّم الوكيل إعداد التوجيه وأنواع عقد المحتوى.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة، مع قواعد أخرى لمفاتيح القواميس الثابتة والمحتوى غير المستخدم.
 
 </Question>
 <Question title="كيف أستخدم المحتوى المترجم داخل مكون Svelte؟">
 
-استدعِ `useIntlayer` في مكونك. القيمة تفاعلية، لذا فإن تغيير اللغة يحدث المكون على الفور دون إعادة تحميل الصفحة.
+استدعِ `useIntlayer` في مكوّنك واقرأ المحتوى المُعاد. القيمة تفاعلية، فتغيير اللغة يعيد عرض المكونات التي تستخدمها دون إعادة تحميل الصفحة. تعرض الخطوة 6 المكوّن، وتغطي الخطوة 8 عرض محتوى Markdown وHTML.
 
 </Question>
 <Question title="هل يعمل Intlayer مع خادم تطوير Vite و HMR؟">
 
-نعم. يراقب مكون Vite الإضافي ملفات `.content.ts` الخاصة بك ويعيد ترجمة القواميس فور حفظها، بحيث تظهر التغييرات دون إعادة تشغيل خادم التطوير.
+نعم. تراقب إضافة Vite `intlayer()` ملفات `.content.ts` وتعيد بناء القواميس المتأثرة عند الحفظ، فتظهر التعديلات دون إعادة تشغيل خادم التطوير، ويُعاد توليد الأنواع في الوقت نفسه ليبقى الإكمال التلقائي متزامنًا.
 
 </Question>
 <Question title="كيف أقوم بإعداد التوجيه المترجم؟">
@@ -961,7 +972,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="هل يدعم Intlayer صيغ الجمع والجنس والنصوص المنسقة؟">
 
-نعم: [صيغ الجمع (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)، [المحتوى القائم على النوع الاجتماعي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)، الشروط، [الإدراجات (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)، [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md)، والمنسقات للأرقام والتواريخ والعملات.
+نعم: [صيغ الجمع (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)، [المحتوى القائم على النوع الاجتماعي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)، الشروط، [الإدراجات (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/insertion.md)، [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/markdown.md)، و[المنسقات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/formatters.md) للأرقام والتواريخ والعملات.
 
 - [صيغ الجمع (plurals)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)
 - [المحتوى القائم على النوع الاجتماعي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/gender.md)

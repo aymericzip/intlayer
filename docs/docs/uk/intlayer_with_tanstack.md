@@ -66,7 +66,7 @@ author: aymericzip
 
 <TOC/>
 
-Додайте Intlayer у застосунок на TanStack Start: окремий URL для кожної мови (`/about`, `/fr/about`), перекладені сторінки та метадані, перемикач мови й локалізований sitemap.
+Додайте Intlayer у застосунок на TanStack Start: окремий URL для кожної мови (`/about`, `/fr/about`), перекладені сторінки та метадані, перемикач мови й локалізований sitemap. Контент типізований за допомогою TypeScript.
 
 ## Чому варто обрати Intlayer, а не альтернативи?
 
@@ -75,22 +75,22 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Повна підтримка TanStack Start">
 
-Локалізований роутинг, cookie локалі, перекладені метадані, sitemap і завантаження контенту за мовами працюють із TanStack Start, включно із серверним рендерингом і пре-рендерингом.
+Intlayer повністю оптимізовано для TanStack Start, забезпечуючи **багатомовну маршрутизацію**, **керування файлами cookie**, **генерацію карти сайту**, **динамічне завантаження вмісту** та всі функції, необхідні для масштабування ваших зусиль з інтернаціоналізації (i18n).
 
 </Accordion>
 <Accordion header="Розмір бандлу">
 
-Сторінка завантажує лише контент, який використовують її компоненти, а не цілий файл JSON.
+Сторінка завантажує лише контент, який використовують її компоненти, а не цілий файл JSON. Це зменшує розмір бандла та сторінок.
 
 </Accordion>
 <Accordion header="Підтримуваність">
 
-Кожна функція зберігає контент у власній папці. Скопіюйте або видаліть папку, і переклади підуть за нею. Контент типізований: неправильний ключ видно як помилку типу.
+Організація вмісту за окремими областями (scoping) **полегшує технічне обслуговування** великомасштабних програм. Ви можете скопіювати або видалити окрему папку функцій без розумового навантаження перегляду всієї кодової бази вмісту. Крім того, Intlayer **повністю типізований (fully typed)**, щоб забезпечити точність вашого вмісту.
 
 </Accordion>
 <Accordion header="Агент AI">
 
-Агент знаходить компонент і його текст поруч, тому йому потрібно менше контексту. CLI перевіряє, яких перекладів бракує, а ці інструменти дають агенту документацію та команди:
+Спільне розміщення вмісту **зменшує контекст, необхідний** для великих мовних моделей (LLM). Intlayer також постачається з набором інструментів, наприклад **CLI** для перевірки відсутніх перекладів,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md)** і **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/agent_skills.md)**, щоб зробити роботу розробника (DX) ще зручнішою для агентів ШІ.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md)
@@ -106,12 +106,12 @@ author: aymericzip
 </Accordion>
 <Accordion header="Продуктивність">
 
-Великі файли JSON, підключені до компонентів, можуть сповільнювати завантаження й повторні рендери. Intlayer готує контент під час збірки.
+Підключення великих файлів JSON до компонентів може призвести до проблем з продуктивністю та реакцією. Intlayer оптимізує завантаження вмісту під час збірки (build time).
 
 </Accordion>
 <Accordion header="Співпраця з не-розробниками">
 
-Перекладачі й копірайтери редагують текст у візуальному редакторі, який можна розмістити в себе, або в Intlayer Studio. Контент може зберігатися в репозиторії, віддалено або і там, і там.
+Більше ніж просто рішення i18n, Intlayer пропонує **власний [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)** і **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)**, щоб допомогти вам керувати своїм багатомовним вмістом у **реальному часі**, спрощуючи співпрацю з перекладачами, копірайтерами та іншими членами команди. Контент можна зберігати локально та/або віддалено.
 
 - [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
@@ -226,20 +226,20 @@ bun add vite-intlayer --dev
 
 - **intlayer**
 
-  Конфігурація, [файли контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md), переклад і [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md).
+  Основний пакет, який надає інструменти інтернаціоналізації для керування конфігурацією, перекладу, [оголошення контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md), транспіляції та [команд CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md).
 
 - **react-intlayer**
-  Provider і хуки для React.
+  Пакет, який інтегрує Intlayer із React-застосунком. Надає провайдери контексту та хуки для інтернаціоналізації в React.
 
 - **vite-intlayer**
-  Плагін Vite, який також визначає мову відвідувача й перенаправляє його.
+  Містить плагін Vite для інтеграції Intlayer з [бандлером Vite](https://vite.dev/guide/why.html#why-bundle-for-production), а також middleware для визначення пріоритетної локалі користувача, керування cookie та обробки перенаправлень URL.
 
 </Step>
 <Step number={3} title="Конфігурація вашого проєкту">
 
 ### Архітектура
 
-Локалізовані маршрути лежать під сегментом `{-$locale}`, тож кожна мова має власний URL:
+У цій архітектурі всі локалізовані маршрути вкладені в сегмент маршруту `{-$locale}`. Цей підхід гарантує, що кожна мова має власну URL-адресу, забезпечуючи автоматичне додавання префікса локалі, валідацію та SEO-оптимізацію.
 
 ```bash
 .
@@ -289,7 +289,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> У цьому ж файлі задаються режим маршрутизації, перекладені URL, назва cookie та інші параметри:
+> За допомогою цього файлу конфігурації ви можете налаштувати локалізовані URL-адреси, перенаправлення через middleware, імена cookie, розташування та розширення декларацій контенту, вимкнути логування Intlayer у консолі та інше. Для повного переліку доступних параметрів див. [документацію з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
 
 - [документацію з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
@@ -326,7 +326,7 @@ const config = defineConfig({
 export default config;
 ```
 
-> Він компілює файли контенту й стежить за ними під час розробки.
+> Плагін Vite `intlayer()` використовується для інтеграції Intlayer з Vite. Він забезпечує побудову файлів декларацій контенту та відстежує їх у режимі розробки. Він визначає змінні середовища Intlayer у Vite-застосунку. Додатково він надає аліаси для оптимізації продуктивності.
 
 </Step>
 <Step number={5} title="Створіть кореневий Layout">
@@ -746,11 +746,11 @@ function RootDocument({ children }: { children: ReactNode }) {
 </Step>
 <Step number={12} title="Додавання middleware">
 
-Починаючи з v9, плагін `intlayer()` містить проксі. Для URL без локалі він читає cookie локалі, потім мови браузера й перенаправляє на потрібну мову. Використовуйте `ignore`, щоб не зачіпати маршрути API.
+Починаючи з v9, плагін `intlayer()` містить проксі. Для URL без локалі він читає cookie локалі, потім мови браузера й перенаправляє на потрібну мову. Використовуйте `ignore`, щоб не зачіпати маршрути API. Проксі зчитує локаль з URL і встановлює cookie локалі. Якщо локаль не визначено, відбувається перенаправлення на локаль за замовчуванням.
 
 > Зауважте, що для використання `intlayerProxy` в production, вам потрібно переместити пакет `vite-intlayer` з `devDependencies` на `dependencies`.
 
-> Щоб вимкнути його, встановіть `routing.enableProxy` у `false` в `intlayer.config.ts`.
+> Щоб вимкнути його, встановіть `routing.enableProxy` у `false` в `intlayer.config.ts`. Реєструвати `intlayerProxy()` окремо необов'язково: цю можливість збережено для зворотної сумісності та для конфігурацій, де потрібно керувати порядком плагінів.
 
 - [примітки до версії v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/releases/v9.md)
 
@@ -841,9 +841,9 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 <Tab label="Динамічне розв'язання" value="dynamic">
 
-З `await` функція `getIntlayer` (**v9.11+**) завантажує лише чанк потрібної локалі, якщо в словника `importMode` дорівнює `dynamic` або `fetch`.
+З `await` функція `getIntlayer` (доступна починаючи з **v9.11**) завантажує чанк словника для конкретної локалі замість обʼєднаного словника, якщо його `importMode` дорівнює `dynamic` або `fetch`. Тож сторінка віддає лише ту локаль, яку рендерить.
 
-Отримайте словник у `loader` маршруту та прочитайте його з `loaderData` в `head`. Зі `staleTime: Infinity` роутер отримує його один раз і далі віддає зі свого кешу.
+Розв'яжіть словник у маршруті `loader` і прочитайте його назад із `loaderData` у `head`. Завантажувачі відповідних маршрутів запускаються паралельно, а `staleTime: Infinity` повідомляє TanStack Router, що результат ніколи не стає застарілим, тому шматок для кожної локалі розв'язується один раз і служить з кешу маршрутизатора після цього, залишаючи `head` синхронним.
 
 ```tsx fileName="src/routes/{-$locale}/index.tsx"
 import { createFileRoute } from "@tanstack/react-router";
@@ -902,9 +902,9 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 > `head` може бути викликаний до того, як завантажувач розв'яжеться, тому `loaderData` набирає тип як можливо `undefined`. Зберігайте необов'язковий ланцюг, або повертайте резервний заголовок.
 
-Ціна цього підходу в зручності розробки: контент передається з loader у `head` через `loaderData`.
+Ви зберігаєте шматок для кожної локалі без сплати його вартості на критичному шляху head. Ціна - досвід розробника: вміст має бути явно потокований із завантажувача до `head` через `loaderData`.
 
-> Чому не викликати `await getIntlayer` прямо в `head`? `head` виконується при кожному збігу маршруту: це спричинило б зайві запити й затримало рендеринг документа, що погіршує **LCP**.
+> Чому не викликати `await getIntlayer` безпосередньо в `head`? `head` виконується знову під час кожного збігу маршруту, що створює додаткові запити, і завантажує чанк на критичному шляху рендерування документа, що погіршує **LCP**.
 
 </Tab>
 
@@ -958,7 +958,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 </Step>
 <Step number={15} title="Керування сторінками «Не знайдено»">
 
-Префікс локалі змінює те, як TanStack Router викликає сторінку «не знайдено».
+Коли користувач переходить на неіснуючу сторінку, ви можете відобразити власну сторінку «не знайдено», і префікс локалі може впливати на те, як ця сторінка викликається.
 
 #### Розуміння обробки 404 у TanStack Router з префіксами локалі
 
@@ -1026,7 +1026,7 @@ export const Route = createFileRoute("/{-$locale}/$")({
 </Step>
 <Step number={16} title="Витягніть вміст ваших компонентів" isOptional={true}> isOptional={true}>
 
-В наявному застосунку не потрібно переносити текст вручну.
+Якщо у вас є існуюча кодова база, перетворення тисяч файлів може зайняти багато часу.
 
 `intlayer extract` витягує його з компонентів і створює файл `.content` поруч із кожним. Компілятор робить те саме під час кожної збірки.
 
@@ -1083,7 +1083,7 @@ bun x intlayer extract
  <Tabs>
  <Tab value='intlayer >= 9'>
 
-> Компілятор входить до плагіна `intlayer()`: додавати нічого не потрібно.
+> Починаючи з версії 9, `intlayerCompiler` включено до плагіна `intlayer`. Тому вам не потрібно додавати його вручну.
 
  </Tab>
  <Tab value='intlayer < 9'>
@@ -1105,7 +1105,7 @@ export default defineConfig({
  </Tab>
  </Tabs>
 
-Потім зберіть застосунок або запустіть його в режимі розробки:
+Зберіть застосунок, щоб перетворити ваші компоненти та витягти вміст
 
 ```bash packageManager="npm"
 npm run build # Або npm run dev
@@ -1129,9 +1129,9 @@ bun run build # Or bun run dev
 </Step>
 <Step number={17} title="Pre-render & Generate Sitemap">
 
-Функція `generateSitemap` від Intlayer будує sitemap, що охоплює ваші локалізовані маршрути.
+Intlayer має вбудований генератор sitemap, який допомагає легко створити sitemap для вашої програми. Він обробляє локалізовані маршрути та додає необхідні метадані для пошукових систем.
 
-> Вона додає записи `xhtml:link` (hreflang), які пов'язують усі мовні версії сторінки (`/about`, `/fr/about`, `/es/about`), щоб пошуковики показували потрібну.
+> Карта сайту, згенерована Intlayer, підтримує простір імен `xhtml:link` (Hreflang XML Extensions). На відміну від генераторів карт сайту за замовчуванням, які лише перелічують необроблені URL-адреси, Intlayer автоматично створює необхідні двосторонні посилання між усіма мовними версіями сторінки (наприклад, `/about`, `/fr/about` та `/es/about`). Це забезпечує правильне індексування пошуковими системами та подачу правильної мовної версії відповідній аудиторії.
 
 Щоб використовувати це, спочатку потрібно налаштувати ваш `vite.config.ts` для увімкнення попередньої обробки локалізованих маршрутів і вимкнення генерування карти сайту TanStack Start за замовчуванням.
 
@@ -1199,7 +1199,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 </Step>
 <Step number={18} title="Налаштувати TypeScript">
 
-Підключіть згенеровані типи, щоб отримати автодоповнення й помилки типів для контенту.
+Intlayer використовує module augmentation для отримання переваг TypeScript та зміцнення вашого codebase. Підключіть згенеровані типи, щоб отримати автодоповнення й помилки типів для контенту.
 
 `intlayer init` робить це за вас:
 
@@ -1230,7 +1230,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 
 ## Розширення VS Code
 
-Установіть розширення Intlayer для VS Code:
+Щоб покращити ваш досвід розробки за допомогою Intlayer, ви можете встановити офіційне **розширення Intlayer VS Code Extension**.
 
 - [Встановити з VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -1276,7 +1276,7 @@ TanStack Start не має власного шару i18n:
 - **`i18next` / `react-i18next`** та **`react-intl`**: бібліотеки з завантаженням JSON під час виконання.
 - **`Intlayer`**: контент поруч із кожним компонентом або [централізовано](https://github.com/aymericzip/intlayer/blob/main/docs/blog/uk/per-component_vs_centralized_i18n.md), компіляція під час збірки, типізовані ключі, локалізований роутинг, sitemap, AI-переклад, візуальний редактор та Intlayer Studio.
 
-У TanStack Start різниця в роутингу та серверному рендерингу: Intlayer вбудовується у файловий роутер, `head` і пре-рендеринг. Див. [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md) та [бенчмарк i18n для TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/tanstack.md).
+У TanStack Start різниця в роутингу та серверному рендерингу: Intlayer вбудовується у файловий роутер, `head` і пре-рендеринг. Див. [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md) та [бенчмарк i18n для TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/tanstack.md). Не потрібно вручну збирати провайдер, визначник локалі та карту сайту.
 
 - [чому Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/interest_of_intlayer.md)
 - [Найкраще i18n-рішення для TanStack Start: бенчмарк 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/tanstack.md)
@@ -1284,7 +1284,7 @@ TanStack Start не має власного шару i18n:
 </Question>
 <Question title="Скільки i18n додає до розміру бандла TanStack Start?">
 
-Сторінка не завантажує текст, який не показує: компілятор замінює виклики `useIntlayer` на записи, які використовує компонент, а [динамічні словники](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md) розділяють їх за мовами. Intlayer зменшує розмір бандла та сторінок до 50%. Див. [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) та [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/tanstack.md).
+Сторінка не завантажує текст, який не показує: компілятор замінює виклики `useIntlayer` на записи, які використовує компонент, а [динамічні словники](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md) розділяють їх за мовами. У TanStack Start бібліотека важить 4,8 КБ (gzip) проти 13,0 КБ у `use-intl` і 20,0 КБ у `react-i18next` ([бенчмарк TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/tanstack.md)). Це набагато менше, ніж у конфігурації на основі просторів імен: розмітка серверного рендерингу отримує контент на сервері, а невикористані ключі та мови відкидаються. Див. [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) та [бенчмарк](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/benchmark/tanstack.md).
 
 - [динамічні словники](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md)
 - [оптимізацію бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md)
@@ -1293,7 +1293,7 @@ TanStack Start не має власного шару i18n:
 </Question>
 <Question title="Чи можу я мігрувати з react-i18next або react-intl без переписування компонентів?">
 
-Так. [Compat-адаптери](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/index.md) надають той самий API, що й `i18next`, `react-i18next`, `next-i18next`, `next-intl`, `use-intl`, `react-intl`, `vue-i18n` і `Lingui`, але читають словники Intlayer. Ваші компоненти залишаються без змін. Щоб поступово перейти на `useIntlayer`, скористайтеся [посібниками з міграції](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration.md).
+Так. [Compat-адаптери](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/index.md) надають той самий API, що й `i18next`, `react-i18next`, `next-i18next`, `next-intl`, `use-intl`, `react-intl`, `vue-i18n` і `Lingui`, але читають словники Intlayer. Ваші компоненти залишаються без змін. Щоб поступово перейти на `useIntlayer`, скористайтеся [посібниками з міграції](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration.md). Змінюються лише імпорти.
 
 - [посібник з міграції з react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration_from_react-i18next_to_intlayer.md)
 - [посібник з міграції з i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration_from_i18next_to_intlayer.md)
@@ -1302,7 +1302,7 @@ TanStack Start не має власного шару i18n:
 </Question>
 <Question title="Чи можу я зберігати мої існуючі JSON файли перекладів?">
 
-Так. Вкажіть свої файли JSON або gettext PO у [правилі контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md), і Intlayer читатиме та записуватиме їх на місці. У v9 використовуйте плагіни [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md) і [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-po.md). Файли `.content` теж можна розділити [за мовами](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/per_locale_file.md).
+Так. Вкажіть свої файли JSON або gettext PO у [правилі контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md), і Intlayer читатиме та записуватиме їх на місці. У v9 використовуйте плагіни [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md) і [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-po.md). Файли `.content` теж можна розділити [за мовами](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/per_locale_file.md). З плагіном sync JSON ваші файли `/messages/{locale}/{namespace}.json` залишаються джерелом істини в обох напрямках.
 
 - [sync JSON плагін](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
 - [sync PO плагін](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-po.md)
@@ -1311,9 +1311,9 @@ TanStack Start не має власного шару i18n:
 </Question>
 <Question title="Чи потрібно переносити вміст ключ за ключем?">
 
-Ні. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/extract.md) витягує текст із ваших компонентів і створює файл `.content` поруч із кожним.
+Ні. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/extract.md) витягує текст із ваших компонентів і створює файл `.content` поруч із кожним. Ви переглядаєте diff, а не копіюєте рядки в каталог по одному. Це описано в кроці 16 цього посібника.
 
-[Компілятор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md) робить те саме під час кожної збірки.
+[Компілятор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md) робить те саме під час кожної збірки. Він сканує вихідні файли JSX, TSX, Vue та Svelte за кожної зміни, генерує словники та синхронізує їх через hot module replacement, тож ключі не потрібно підтримувати вручну.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md)
 
@@ -1326,33 +1326,33 @@ TanStack Start не має власного шару i18n:
 
 П'ять інструментів, усі опціональні:
 
-- **[Розширення VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md)**: відкриває файл контенту за ключем `useIntlayer`, витягує текст компонента й запускає `build`, `fill` і `test`.
-- **[LSP сервер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/lsp.md)**: та сама навігація в інших редакторах, із попереднім переглядом та автодоповненням ключів.
-- **[MCP сервер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md)**: дає змогу ШІ-асистенту читати актуальну документацію й запускати команди на кшталт `intlayer fill`.
-- **[Навички агента (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/agent_skills.md)**: пояснюють ШІ-агенту ваше налаштування маршрутизації та типи контенту.
-- **[Плагін ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/eslint.md)**: правило `no-raw-text` позначає жорстко вписаний текст.
+- **[Розширення VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/vs_code_extension.md)**: перехід від ключа `useIntlayer` до файлу контенту, вилучення рядків із компонента та запуск build, fill, test, push і pull із палітри команд або вкладки Intlayer.
+- **[LSP сервер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/lsp.md)**: та сама функціональність у будь-якому редакторі з підтримкою LSP, включно з переходом до визначення, переглядом перекладеного значення під час наведення та автодоповненням ключів. Також підтримує виклики `i18next`, `react-i18next`, `next-intl` та `use-intl`. Він також уміє знаходити всі посилання та попереджає, коли ключ ніде не оголошено, що допомагає під час міграції.
+- **[MCP сервер](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md)**: надає документацію та CLI Intlayer для Cursor, VS Code, Claude Desktop, Claude Code та ChatGPT. Тож асистент відповідає за актуальною документацією, а не вгадує, і може сам запускати команди на кшталт `intlayer fill`.
+- **[Навички агента (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/agent_skills.md)**: спеціалізовані навички `intlayer-config`, `intlayer-cli` та `intlayer-content`. Є також окрема навичка для кожного фреймворку; вони пояснюють агенту ваше налаштування маршрутизації та типи вузлів контенту.
+- **[Плагін ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/eslint.md)**: правило `no-raw-text` відстежує жорстко закодовані рядки. Інші правила перевіряють статичні ключі словників і невикористаний контент.
 
 </Question>
 <Question title="Чи підтримує Intlayer серверний рендеринг та попередній рендеринг у TanStack Start?">
 
-Так. Контент підставляється під час SSR, а крок 17 пре-рендерить по статичному документу на кожен локалізований маршрут разом із локалізованим sitemap.
+Так. Контент підставляється під час SSR, а крок 17 пре-рендерить по статичному документу на кожен локалізований маршрут разом із локалізованим sitemap. Опція `prerender` задається у `vite.config.ts`, а карта сайту будується з тієї самої таблиці маршрутів.
 
 </Question>
 <Question title="Як додати теги hreflang та локалізовану карту сайту?">
 
-Функція `generateSitemap` у маршруті `src/routes/sitemap[.]xml.ts` додає записи `xhtml:link`, що пов'язують мовні версії кожної сторінки (крок 17). Про метадані `head` див. крок 13.
+Функція `generateSitemap` у маршруті `src/routes/sitemap[.]xml.ts` додає записи `xhtml:link`, що пов'язують мовні версії кожної сторінки (крок 17). Про метадані `head` див. крок 13. Простий список URL цього не робить, а саме за цими посиланнями пошуковики індексують потрібну версію для кожної аудиторії.
 
 </Question>
 <Question title="Чи обов'язково додавати локаль до URL?">
 
-Ні. `routing.mode` приймає `"prefix-no-default"` (за замовчуванням: `/about` і `/fr/about`), `"prefix-all"`, `"no-prefix"` і `"search-params"`. Кожна мова також може мати [власний домен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/custom_domains.md). У будь-якому разі `getMultilingualUrls` будує посилання `hreflang`. Див. [конфігурацію](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
+Ні. `routing.mode` приймає `"prefix-no-default"` (за замовчуванням: `/about` і `/fr/about`), `"prefix-all"`, `"no-prefix"` і `"search-params"`. Кожна мова також може мати [власний домен](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/custom_domains.md). У будь-якому разі `getMultilingualUrls` будує посилання `hreflang`. Див. [конфігурацію](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md). `prefix-all` дає `/en/about`, `search-params` дає `/about?locale=fr`, а `no-prefix` визначає мову з cookie, заголовка або домену. `routing.domains` зіставляє мові її домен. У всіх режимах локаль зберігається в cookie.
 
 - [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
 </Question>
 <Question title="Як створити перемикач мов, який зберігає поточний маршрут?">
 
-`useLocale` повертає поточну локаль, доступні локалі та `setLocale`, який зберігає вибір. `LocalizedLink` з пропом `locale` веде на поточну сторінку цією мовою (крок 10).
+`useLocale` повертає поточну локаль, доступні локалі та `setLocale`, який зберігає вибір. `LocalizedLink` з пропом `locale` веде на поточну сторінку цією мовою (крок 10). Користувач залишається на тій самій сторінці, а не потрапляє на головну.
 
 </Question>
 <Question title="Як обробляти сторінки 404 у локалізованих маршрутах?">
@@ -1362,7 +1362,7 @@ TanStack Start не має власного шару i18n:
 </Question>
 <Question title="Як автоматично перекласти додаток TanStack Start за допомогою AI?">
 
-Запустіть [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/fill.md). Команда перекладає відсутній контент через вашого ШІ-провайдера та ваш API-ключ. У [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/CI_CD.md) додайте `--git-diff`, щоб перекладати лише те, що змінилося в гілці.
+Запустіть [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/fill.md). Команда перекладає відсутній контент через вашого ШІ-провайдера та ваш API-ключ. У [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/CI_CD.md) додайте `--git-diff`, щоб перекладати лише те, що змінилося в гілці. Так запуски в CI коштують дешево.
 
 - [команду fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/fill.md)
 - [Інтеграція Intlayer з CI/CD для перекладів](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/CI_CD.md)
@@ -1381,7 +1381,7 @@ TanStack Start не має власного шару i18n:
 </Question>
 <Question title="Як перекладачі можуть редагувати вміст без втручання в код?">
 
-У [візуальному редакторі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) вони клікають на текст у запущеному додатку, і зміна записується у ваші файли контенту. В [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) контентом керують поза кодом, а [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) оновлює додаток без деплою.
+У [візуальному редакторі](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) вони клікають на текст у запущеному додатку, і зміна записується у ваші файли контенту. В [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) контентом керують поза кодом, а [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) оновлює додаток без деплою. Візуальний редактор можна розмістити на власній інфраструктурі.
 
 - [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
@@ -1389,11 +1389,11 @@ TanStack Start не має власного шару i18n:
 </Question>
 <Question title="Яка вартість візуального редактора? Чи не є він надлишковим, якщо він мені не потрібен?">
 
-Нічого, якщо ви не вмикаєте [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md).
+[Візуальний редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) має **нульову вартість** для вашого застосунку, якщо він не налаштований. Додаткова логіка завантажується лише тоді, коли вона явно увімкнена та необхідна.
 
 - [Візуальний редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 
-Після ввімкнення він додає близько 5 КБ, які завантажуються, лише коли редактор активний. Сам інтерфейс працює в окремому застосунку.
+Навіть якщо він увімкнений, вплив є надзвичайно малим (+5 кБ, завантажується динамічно лише під час активації), оскільки основна логіка обробляється серверним редактором на [studio.intlayer.org](https://studio.intlayer.org) або через пакет `intlayer-editor`. Якщо вам потрібне просте рішення для перекладу без візуального редагування, Intlayer не створює жодних накладних витрат для вашого застосунку.
 
 </Question>
 <Question title="Чи є Intlayer безкоштовним та відкритим кодом?">

@@ -52,11 +52,11 @@ author: aymericzip
 
 <TOC/>
 
-Hướng dẫn này trình bày cách tích hợp **Intlayer** để đa ngôn ngữ hóa một cách liền mạch trong các dự án Tanstack Start với Solid.js, điều hướng theo ngôn ngữ (locale-aware routing), hỗ trợ TypeScript và các phương pháp phát triển hiện đại.
+Thêm Intlayer vào ứng dụng TanStack Start + Solid.js: mỗi ngôn ngữ một URL (`/about`, `/fr/about`), trang và metadata được dịch, bộ chuyển ngôn ngữ và sitemap đã bản địa hóa. Nội dung được định kiểu bằng TypeScript.
 
 ## Tại sao Intlayer thay thế các lựa chọn thay thế?
 
-So với các giải pháp chính như `react-i18next` hay `i18next`, Intlayer là giải pháp đi kèm với các tính năng tối ưu hóa tích hợp như:
+Intlayer khác `react-i18next` và `i18next` ở điểm nào:
 
 <AccordionGroup>
 <Accordion header="Phạm vi bảo hiểm đầy đủ của TanStack Start">
@@ -66,7 +66,7 @@ Intlayer được tối ưu hóa để hoạt động hoàn hảo với TanStack
 </Accordion>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các tệp JSON lớn vào trang của bạn, hãy chỉ tải nội dung cần thiết. Intlayer giúp **giảm tới 50% kích thước bundle và kích thước trang**.
+Một trang chỉ tải nội dung mà các component của nó dùng, không tải cả tệp JSON. Nhờ đó kích thước bundle và trang của bạn giảm xuống. Trong [benchmark Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md), `solid-i18next` nặng hơn `solid-intlayer` khoảng 3,5×, còn `@tolgee/web` nặng hơn khoảng 3,0×.
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
@@ -85,7 +85,7 @@ Nội dung cùng định vị **giảm ngữ cảnh cần thiết** của Mô h�
 </Accordion>
 <Accordion header="Tự động hóa">
 
-Sử dụng tính năng tự động hóa để dịch trong quy trình CI/CD của bạn bằng cách sử dụng LLM mà bạn chọn với chi phí do nhà cung cấp AI của bạn chi trả. Intlayer cũng cung cấp **trình biên dịch** để tự động trích xuất nội dung cũng như [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để giúp **dịch ở chế độ nền**.
+`intlayer fill` dịch nội dung còn thiếu, kể cả trong CI/CD, bằng LLM bạn chọn: bạn chỉ trả tiền cho nhà cung cấp AI của mình. Trình biên dịch trích xuất văn bản của các component, và Intlayer Studio dịch ở chế độ nền:
 
 - [nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
@@ -233,8 +233,13 @@ Trong kiến trúc này, tất cả các tuyến đường được bản địa
 │   │   ├── LocaleSwitcher.content.ts
 │   │   ├── LocaleSwitcher.tsx
 │   │   └── LocalizedLink.tsx
+│   ├── contents
+│   │   └── page.content.ts
+│   ├── hooks
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── {-$locale}
+│   │   │   ├── $.tsx                 # Catch-all: 404 for unknown paths
 │   │   │   ├── 404.content.ts
 │   │   │   ├── 404.tsx
 │   │   │   ├── about.content.ts
@@ -254,7 +259,7 @@ Trong kiến trúc này, tất cả các tuyến đường được bản địa
 
 ### Cấu hình
 
-Tạo tệp cấu hình để thiết lập các ngôn ngữ trong ứng dụng của bạn:
+Khai báo các ngôn ngữ của ứng dụng:
 
 ```typescript fileName="intlayer.config.ts"
 import type { IntlayerConfig } from "intlayer";
@@ -311,7 +316,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="Tạo Root Layout">
 
-Cấu hình layout gốc của bạn để hỗ trợ đa ngôn ngữ bằng cách sử dụng `useParams` để phát hiện ngôn ngữ hiện tại và thiết lập các thuộc tính `lang` và `dir` trên thẻ `html`.
+`useParams` đọc locale từ URL, giá trị này đặt `lang` và `dir` trên `<html>` và được truyền cho `IntlayerProvider`:
 
 <Tabs group="solid-version">
 <Tab label="Solid 2" value="solid-2">
@@ -631,15 +636,15 @@ export const Route = createFileRoute("/{-$locale}/")({
 });
 
 function RouteComponent() {
-  const content = useIntlayer("index-page");
+  const content = useIntlayer("app");
 
   return (
     <main>
-      <h1>{content.heroTitle}</h1>
-      <p>{content.heroDesc}</p>
+      <h1>{content.meta.title}</h1>
+      <p>{content.meta.description}</p>
       <div>
-        <LocalizedLink to="/">{content.navHome}</LocalizedLink>
-        <LocalizedLink to="/about">{content.navAbout}</LocalizedLink>
+        <LocalizedLink to="/">{content.links.home}</LocalizedLink>
+        <LocalizedLink to="/about">{content.links.about}</LocalizedLink>
       </div>
     </main>
   );
@@ -667,11 +672,10 @@ Tạo một component để cho phép người dùng thay đổi ngôn ngữ:
 import { useLocation } from "@tanstack/solid-router";
 import { getLocaleName, getPathWithoutLocale } from "intlayer";
 import { For } from "solid-js";
-import { useIntlayer, useLocale } from "solid-intlayer";
+import { useLocale } from "solid-intlayer";
 import { LocalizedLink } from "./LocalizedLink";
 
 export const LocaleSwitcher = () => {
-  const content = useIntlayer("locale-switcher");
   const location = useLocation();
 
   const { availableLocales, locale, setLocale } = useLocale();
@@ -708,7 +712,7 @@ export default LocaleSwitcher;
 </Step>
 <Step number={11} title="Quản lý các thuộc tính HTML">
 
-Như đã thấy ở Bước 5, bạn có thể quản lý các thuộc tính `lang` và `dir` của thẻ `html` bằng cách sử dụng `useParams` trong component gốc của mình. Điều này đảm bảo rằng các thuộc tính chính xác được thiết lập trên cả server và client.
+Như ở bước 5, component gốc đọc locale từ URL và đặt `lang`, `dir` trên `<html>`, cả ở server lẫn client:
 
 ```tsx fileName="src/routes/__root.tsx"
 const RootComponent: ParentComponent = (props) => {
@@ -727,11 +731,11 @@ const RootComponent: ParentComponent = (props) => {
 </Step>
 <Step number={12} title="Thêm Middleware">
 
-Bạn cũng có thể sử dụng `intlayerProxy` để thêm điều hướng phía server cho ứng dụng của mình. Plugin này sẽ tự động phát hiện ngôn ngữ hiện tại dựa trên URL và thiết lập cookie ngôn ngữ phù hợp. Nếu không có ngôn ngữ nào được chỉ định, plugin sẽ xác định ngôn ngữ phù hợp nhất dựa trên tùy chọn ngôn ngữ trình duyệt của người dùng. Nếu không phát hiện được ngôn ngữ nào, nó sẽ chuyển hướng về ngôn ngữ mặc định.
+Từ v9, plugin `intlayer()` đã bao gồm một proxy. Với URL không có locale, proxy đọc cookie locale, rồi đến ngôn ngữ của trình duyệt, và chuyển hướng tới đúng ngôn ngữ. Dùng `ignore` để không đụng tới các route API. Proxy đọc locale từ URL và đặt cookie locale. Nếu không phát hiện được locale nào, nó chuyển hướng về locale mặc định.
 
 > Lưu ý rằng để sử dụng `intlayerProxy` trong môi trường production, bạn cần chuyển gói `vite-intlayer` từ `devDependencies` sang `dependencies`.
 
-> Kể từ Intlayer v9, `intlayerProxy()` được đóng gói trực tiếp vào plugin `intlayer()` và được bật theo mặc định thông qua tùy chọn `routing.enableProxy` (`true` theo mặc định). Đăng ký riêng như hình dưới đây giờ đây là tùy chọn; nó được giữ lại để tương thích ngược và cho các thiết lập cần kiểm soát thứ tự plugin. Đặt `routing.enableProxy: false` để từ chối. Xem [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md).
+> Để tắt proxy, đặt `routing.enableProxy` thành `false` trong `intlayer.config.ts`. Đăng ký `intlayerProxy()` riêng là tùy chọn: cách này được giữ lại để tương thích ngược và cho các cấu hình cần kiểm soát thứ tự plugin.
 
 - [ghi chú phát hành v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v9.md)
 
@@ -756,7 +760,7 @@ export default defineConfig({
           ".content.(ts|tsx|js|mjs|cjs|jsx|json|jsonc|json5|md|mdx|yaml|yml)$",
       },
     }),
-    solid(),
+    solid({ ssr: true }),
   ],
 });
 ```
@@ -808,7 +812,7 @@ export const Route = createFileRoute("/{-$locale}/")({
         },
       ],
       meta: [
-        { title: metaContent.title },
+        { title: metaContent.meta.title },
         { name: "description", content: metaContent.meta.description },
       ],
     };
@@ -824,7 +828,7 @@ Phù hợp nhất với từ điển metadata nhỏ, ít locale, hoặc khi đan
 
 Khi dùng với `await`, `getIntlayer` (có sẵn từ **v9.11**) nạp chunk theo từng locale của từ điển thay vì từ điển đã gộp, khi `importMode` của nó là `dynamic` hoặc `fetch`. Nhờ vậy một trang chỉ gửi đúng locale mà nó render.
 
-Hãy phân giải từ điển trong `loader` của route rồi đọc lại từ `loaderData` trong `head`. Loader của các route khớp chạy song song, và `staleTime: Infinity` cho TanStack Router biết kết quả không bao giờ cũ, nhờ đó chunk theo locale chỉ được phân giải một lần rồi phục vụ từ cache của router, giữ cho `head` đồng bộ.
+Giải quyết từ điển trong `loader` tuyến đường và đọc lại từ `loaderData` trong `head`. Loaders của các tuyến đường khớp chạy song song, và `staleTime: Infinity` cho TanStack Router biết rằng kết quả không bao giờ cũ, vì vậy phần theo ngôn ngữ được giải quyết một lần và được phục vụ từ bộ nhớ cache của router sau đó, để `head` đồng bộ.
 
 ```tsx fileName="src/routes/{-$locale}/index.tsx"
 import { createFileRoute } from "@tanstack/solid-router";
@@ -870,7 +874,7 @@ export const Route = createFileRoute("/{-$locale}/")({
         },
       ],
       meta: [
-        { title: loaderData?.metaContent.title },
+        { title: loaderData?.metaContent.meta.title },
         {
           name: "description",
           content: loaderData?.metaContent.meta.description,
@@ -883,7 +887,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 > `head` có thể được gọi trước khi loader hoàn tất, nên `loaderData` được định kiểu là có thể `undefined`. Hãy giữ optional chaining, hoặc trả về một tiêu đề dự phòng.
 
-Bạn giữ được chunk theo locale mà không phải trả giá trên đường găng của `head`. Cái giá là trải nghiệm phát triển: nội dung phải được truyền tường minh từ loader sang `head` qua `loaderData`.
+Bạn giữ phần theo ngôn ngữ mà không phải trả giá của nó trên đường dẫn quan trọng của head. Giá là trải nghiệm nhà phát triển: nội dung phải được luồng rõ ràng từ loader đến `head` thông qua `loaderData`.
 
 > Tại sao không `await getIntlayer` trực tiếp trong `head`? `head` chạy lại mỗi lần khớp route nên phát sinh thêm yêu cầu, và nó nạp chunk trên critical path của quá trình render tài liệu, làm giảm **LCP**.
 
@@ -904,17 +908,13 @@ Bạn giữ được chunk theo locale mà không phải trả giá trên đư�
 </Step>
 <Step number={14} title="Lấy ngôn ngữ trong các server action của bạn">
 
-Bạn có thể muốn truy cập ngôn ngữ hiện tại từ bên trong các server action hoặc API endpoint của mình.
-Bạn có thể làm điều này bằng cách sử dụng helper `getLocale` từ `intlayer`.
+Trong server function và API endpoint, `getLocale` của `intlayer` đọc locale của request.
 
 Dưới đây là một ví dụ sử dụng các hàm server của TanStack Start:
 
 ```tsx fileName="src/routes/{-$locale}/index.tsx"
 import { createServerFn } from "@tanstack/solid-start";
-import {
-  getRequestHeader,
-  getRequestHeaders,
-} from "@tanstack/solid-start/server";
+import { getRequestHeader } from "@tanstack/solid-start/server";
 import { getCookie, getIntlayer, getLocale } from "intlayer";
 
 export const getLocaleServer = createServerFn().handler(async () => {
@@ -944,7 +944,7 @@ Khi một người dùng truy cập vào một trang không tồn tại, bạn c
 
 #### Hiểu về cách xử lý 404 của TanStack Router với tiền tố ngôn ngữ
 
-Trong TanStack Router, việc xử lý các trang 404 với các route đa ngôn ngữ yêu cầu một cách tiếp cận nhiều lớp:
+Route bản địa hóa cần ba thành phần:
 
 1. **Route 404 chuyên dụng**: Một route cụ thể để hiển thị giao diện 404
 2. **Kiểm tra cấp độ route**: Xác thực các tiền tố locale và trả về 404 cho các tiền tố không xác định
@@ -1008,14 +1008,14 @@ export const Route = createFileRoute("/{-$locale}/$")({
 </Step>
 <Step number={16} title="Trích xuất nội dung từ các component của bạn" isOptional={true}>
 
-Nếu bạn có một codebase hiện tại, việc chuyển đổi hàng nghìn tệp có thể tốn nhiều thời gian.
+Nếu bạn có một cơ sở mã hiện có, việc chuyển đổi hàng nghìn tệp có thể tốn nhiều thời gian.
 
-Để giảm bớt quá trình này, Intlayer đề xuất một [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) để chuyển đổi các component và trích xuất nội dung.
+`intlayer extract` lấy văn bản ra khỏi các component và ghi một tệp `.content` bên cạnh mỗi component. Trình biên dịch làm điều tương tự ở mỗi lần build.
 
 - [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 - [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
 
-Để thiết lập, bạn có thể thêm phần `compiler` trong tệp `intlayer.config.ts` của mình:
+Các tùy chọn nằm trong mục `compiler` của `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type IntlayerConfig } from "intlayer";
@@ -1128,12 +1128,12 @@ bun run build # Hoặc bun run dev
 
 Intlayer đi kèm với một trình tạo sitemap tích hợp để giúp bạn tạo sitemap cho ứng dụng của mình một cách dễ dàng. Nó xử lý các tuyến đường được bản địa hóa và thêm siêu dữ liệu cần thiết cho các công cụ tìm kiếm.
 
-> Bản đồ trang web được tạo bởi Intlayer hỗ trợ không gian tên `xhtml:link` (Hreflang XML Extensions). Khác với các trình tạo bản đồ trang web mặc định chỉ liệt kê các URL thô, Intlayer tự động tạo các liên kết lưỡng chiều cần thiết giữa tất cả các phiên bản ngôn ngữ của một trang (ví dụ: `/about`, `/about?lang=fr` và `/about?lang=es`). Điều này đảm bảo các công cụ tìm kiếm lập chỉ mục chính xác và cung cấp phiên bản ngôn ngữ phù hợp cho đúng đối tượng.
+> Bản đồ trang web được tạo bởi Intlayer hỗ trợ không gian tên `xhtml:link` (Hreflang XML Extensions). Khác với các trình tạo bản đồ trang web mặc định chỉ liệt kê các URL thô, Intlayer tự động tạo các liên kết lưỡng chiều cần thiết giữa tất cả các phiên bản ngôn ngữ của một trang (ví dụ: `/about`, `/fr/about` và `/es/about`). Điều này đảm bảo các công cụ tìm kiếm lập chỉ mục chính xác và cung cấp phiên bản ngôn ngữ phù hợp cho đúng đối tượng.
 
 Để sử dụng nó, trước tiên bạn cần cấu hình `vite.config.ts` của mình để kích hoạt pre-rendering cho các route được địa phương hóa của bạn và vô hiệu hóa việc tạo sitemap mặc định của TanStack Start.
 
 ```typescript fileName="vite.config.ts"
-import { localeMap, localeFlatMap } from "intlayer";
+import { localeFlatMap } from "intlayer";
 // ... các import khác
 
 export const pathList = ["", "/about", "/404"];
@@ -1171,8 +1171,6 @@ Sau đó, tạo một route `src/routes/sitemap[.]xml.ts` sử dụng hàm `gene
 ```typescript fileName="src/routes/sitemap[.]xml.ts"
 import { createFileRoute } from "@tanstack/solid-router";
 import { generateSitemap } from "intlayer";
-
-const SITE_URL = "http://localhost:3000";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -1222,9 +1220,9 @@ Intlayer sử dụng module augmentation để tận dụng các lợi ích củ
 
 ### Cấu hình Git
 
-Khuyên bạn nên bỏ qua các tệp do Intlayer tạo ra. Điều này cho phép bạn tránh việc commit chúng vào kho lưu trữ Git của mình.
+Thư mục `.intlayer` được tạo từ các tệp nội dung, vì vậy hãy để nó ngoài Git.
 
-Để thực hiện việc này, bạn có thể thêm các hướng dẫn sau vào tệp `.gitignore` của mình:
+`intlayer init` làm việc này cho bạn:
 
 ```plaintext fileName=".gitignore"
 # Bỏ qua các tệp được tạo bởi Intlayer
@@ -1236,6 +1234,8 @@ Khuyên bạn nên bỏ qua các tệp do Intlayer tạo ra. Điều này cho ph
 Để cải thiện trải nghiệm phát triển của bạn với Intlayer, bạn có thể cài đặt **Tiện ích mở rộng Intlayer VS Code** chính thức.
 
 - [Cài đặt từ VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![Nhấn F12 trên useIntlayer trong Home.tsx để mở tệp nội dung home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Tiện ích mở rộng này cung cấp:
 
@@ -1250,7 +1250,9 @@ Tiện ích mở rộng này cung cấp:
 
 ## Đi xa hơn
 
-Để tìm hiểu sâu hơn, bạn có thể triển khai [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc bên ngoài hóa nội dung của bạn bằng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
+Người dịch có thể sửa văn bản ngay trong ứng dụng đang chạy, hoặc bên ngoài mã nguồn trong Intlayer Studio:
+
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
@@ -1277,12 +1279,14 @@ Có. `solid-intlayer` hoạt động với Solid 1.9 và Solid 2 từ cùng mộ
 </Question>
 <Question title="Những giải pháp khác nhau nào có sẵn để quốc tế hóa ứng dụng TanStack Start và Solid?">
 
-TanStack Start không có lớp i18n riêng:
+TanStack Start không đi kèm lớp i18n nào, và các lựa chọn trong hệ sinh thái Solid khá ít:
 
-- **`@solid-primitives/i18n`**: từ điển đơn giản với hỗ trợ SSR hạn chế.
-- **`Intlayer`**: hỗ trợ SSR và SSG, signal của Solid, tối ưu hóa build time, dịch thuật AI và visual editor.
+- **`@solid-primitives/i18n`**: một từ điển phẳng mà bạn tự ghép và tự nối vào router.
+- **`i18next`** với wrapper cho Solid: catalog trưởng thành, nhưng không tích hợp với router của TanStack, hàm `head` hay bước pre-render.
+- **`Paraglide`**: message được biên dịch, chỉ tập trung vào lớp message.
+- **`Intlayer`**: nội dung đặt cạnh từng component hoặc [tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md), biên dịch lúc build, có key được định kiểu, routing bản địa hóa, sitemap, dịch bằng AI, trình chỉnh sửa trực quan và Intlayer Studio.
 
-Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
+Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md) và [benchmark i18n cho TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md).
 
 - [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md)
 - [Giải pháp i18n tốt nhất cho TanStack Start: benchmark 2027](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md)
@@ -1290,7 +1294,7 @@ Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="i18n làm tăng kích thước bundle TanStack Start của tôi bao nhiêu?">
 
-Ít hơn đáng kể so với các giải pháp dựa trên namespace, vì trang không bao giờ tải catalog mà nó không hiển thị. Compiler tại thời điểm build thay thế các lệnh gọi `useIntlayer` bằng chính xác các mục từ điển mà component sử dụng, và [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) chia phần còn lại theo từng locale, giảm kích thước bundle tới 50%. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
+Trang không tải về phần text mà nó không hiển thị: compiler thay các lời gọi `useIntlayer` bằng đúng các mục mà component dùng, và [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) tách chúng theo ngôn ngữ. Con số đó nhỏ hơn nhiều so với cấu hình dựa trên namespace: markup render phía máy chủ lấy nội dung ngay trên máy chủ, còn key và ngôn ngữ không dùng bị loại bỏ. Trong các cấu hình tĩnh của [benchmark Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md), bundle của một trang trung bình ~35,4 KB với Intlayer, so với ~91,8 KB với Tolgee. Xem [tối ưu bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/tanstack.md).
 
 - [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)
 - [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
@@ -1299,7 +1303,7 @@ Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="Tôi có thể di chuyển từ @solid-primitives/i18n hoặc i18next mà không cần viết lại component không?">
 
-Phần lớn là có. Làm theo [hướng dẫn di chuyển từ i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_i18next_to_intlayer.md).
+Phần lớn là được. Làm theo [hướng dẫn di chuyển từ i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_i18next_to_intlayer.md) để chuyển nội dung. Bạn cũng có thể di chuyển dần: [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) giữ các catalog JSON hiện có làm nguồn dữ liệu gốc và tạo từ điển Intlayer từ chúng, nên hai lớp luôn đồng bộ trong khi bạn chuyển từng component.
 
 - [hướng dẫn di chuyển từ i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_i18next_to_intlayer.md)
 - [Plugin Sync JSON: giữ nguyên file JSON i18n của bạn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
@@ -1316,13 +1320,13 @@ Có. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/do
 </Question>
 <Question title="Tôi có phải di chuyển nội dung từng khóa một không?">
 
-Không. Chạy `npx intlayer extract` và Intlayer sẽ đọc các tệp nguồn của bạn, trích xuất các chuỗi dành cho người dùng và tạo tệp `.content` bên cạnh mỗi tệp, nhờ đó bạn xem lại diff thay vì sao chép chuỗi vào catalog thủ công.
+Không. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) lấy văn bản ra khỏi component và ghi một tệp `.content` bên cạnh mỗi component. Bạn xem lại một diff thay vì chép từng chuỗi vào catalog. Bước 16 của hướng dẫn này trình bày chi tiết.
 
-Để tự động hóa hoàn toàn, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) thực hiện việc tương tự trong quá trình build: quét mã nguồn trên mỗi thay đổi, tạo từ điển và đồng bộ hóa với HMR.
+[Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) làm điều tương tự ở mỗi lần build. Nó quét mã nguồn JSX, TSX, Vue và Svelte sau mỗi thay đổi, tạo từ điển và đồng bộ qua hot module replacement, nên không có key nào phải duy trì thủ công.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 
-Hai giới hạn đáng lưu ý trước khi bạn bật compiler. Nó hoạt động bằng phân tích tĩnh, do đó các chuỗi chỉ tồn tại khi runtime, chẳng hạn như mã lỗi API hoặc các trường CMS, nằm ngoài phạm vi tiếp cận. Và nó phải phân biệt văn bản hiển thị cho người dùng với logic ứng dụng như `className="active"` hoặc mã trạng thái, điều này cần một vài chú thích trong một codebase lớn. [Lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) tránh cả hai điều này bằng cách giữ bạn luôn kiểm soát.
+Cả hai đều dựa trên phân tích tĩnh: text chỉ tồn tại lúc runtime, như mã lỗi API hay trường CMS, vẫn phải được khai báo. Trong codebase lớn, compiler cũng cần vài chú thích để phân biệt text hiển thị với logic như `className="active"`. Với [lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md), bạn tự rà soát kết quả.
 
 - [Lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
 
@@ -1332,15 +1336,15 @@ Hai giới hạn đáng lưu ý trước khi bạn bật compiler. Nó hoạt đ
 Năm công cụ, tất cả đều là tùy chọn:
 
 - **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)**: nhảy từ khóa `useIntlayer` đến tệp nội dung khai báo nó, trích xuất nội dung từ component, và chạy build, fill, test, push và pull từ command palette hoặc tab Intlayer.
-- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**: trải nghiệm tương tự trong bất kỳ trình soạn thảo nào hỗ trợ LSP, với go to definition, xem trước giá trị bản dịch khi hover, tự động hoàn thành khóa, và cảnh báo khi khóa chưa được khai báo. Hỗ trợ cả các lệnh gọi `i18next`, `react-i18next`, `next-intl` và `use-intl`.
-- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)**: cung cấp tài liệu và CLI Intlayer cho Cursor, VS Code, Claude Desktop, Claude Code và ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**: các kỹ năng chuyên biệt như `intlayer-config`, `intlayer-cli` và `intlayer-content`.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/eslint.md)**: quy tắc `no-raw-text` phát hiện các chuỗi chưa được bản địa hóa.
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**: trải nghiệm tương tự trong bất kỳ trình soạn thảo nào hỗ trợ LSP, với go to definition, xem trước giá trị bản dịch khi hover, tự động hoàn thành khóa, và cảnh báo khi khóa chưa được khai báo. Hỗ trợ cả các lệnh gọi `i18next`, `react-i18next`, `next-intl` và `use-intl`. Nó còn hỗ trợ tìm mọi tham chiếu, rất hữu ích trong lúc chuyển đổi.
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)**: cung cấp tài liệu và CLI Intlayer cho Cursor, VS Code, Claude Desktop, Claude Code và ChatGPT. Nhờ đó trợ lý trả lời dựa trên tài liệu hiện hành thay vì đoán, và có thể tự chạy các lệnh như `intlayer fill`.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**: các kỹ năng chuyên biệt như `intlayer-config`, `intlayer-cli` và `intlayer-content`. Ngoài ra còn có một skill cho mỗi framework, giúp agent hiểu cấu hình routing của bạn và các loại content node.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/eslint.md)**: quy tắc `no-raw-text` phát hiện các chuỗi chưa được bản địa hóa. Các quy tắc khác kiểm tra key từ điển tĩnh và nội dung không dùng đến.
 
 </Question>
 <Question title="Intlayer có cung cấp hỗ trợ server side rendering và SSG không?">
 
-Có. Nội dung được giải quyết trong quá trình SSR, và bước 17 bao gồm việc tạo các tài liệu tĩnh cho mỗi ngôn ngữ.
+Có. Nội dung được xử lý trong quá trình SSR, và bước 17 trình bày cấu hình pre-render tạo một tài liệu tĩnh cho mỗi route đã bản địa hóa, cùng sitemap bản địa hóa được tạo từ chính bảng route đó.
 
 </Question>
 <Question title="Việc chuyển đổi ngôn ngữ có làm re-render toàn bộ ứng dụng không?">
@@ -1350,12 +1354,12 @@ Không. Signal của Solid chỉ cập nhật các DOM node văn bản thay đ�
 </Question>
 <Question title="Làm cách nào để thêm thẻ hreflang và sitemap được bản địa hóa?">
 
-Sử dụng hàm `generateSitemap` trong tuyến đường `src/routes/sitemap[.]xml.ts`, tạo namespace `xhtml:link` cho mỗi ngôn ngữ.
+Dùng hàm `generateSitemap` có sẵn trong route `src/routes/sitemap[.]xml.ts`. Hàm này xuất namespace `xhtml:link`, nên mọi phiên bản ngôn ngữ của một trang đều liên kết hai chiều với nhau. Metadata `head` bản địa hóa được trình bày ở bước 13.
 
 </Question>
 <Question title="Làm cách nào để xử lý các trang 404 trên các tuyến đường được bản địa hóa?">
 
-Bước 15 giải thích điều này. `validatePrefix` xác thực locale trong URL, trả về 404 cho các ngôn ngữ không xác định.
+Bước 15 trình bày điều này. `validatePrefix` cho biết đoạn locale trong URL có phải locale đã khai báo hay không, nên `/xx/about` trả về 404 thật thay vì bị lập chỉ mục như trang trùng lặp.
 
 </Question>
 <Question title="Tôi có bắt buộc phải đưa locale vào URL không?">
@@ -1367,7 +1371,7 @@ Không. `routing.mode` chấp nhận `"prefix-no-default"` (mặc định), `"pr
 </Question>
 <Question title="Làm cách nào để tạo bộ chuyển đổi ngôn ngữ giữ nguyên tuyến đường hiện tại?">
 
-Bước 10 minh họa component. `useLocale` cung cấp ngôn ngữ đang hoạt động và hàm setter để duy trì đường dẫn khi chuyển đổi.
+Bước 10 giới thiệu component. `useLocale` cung cấp locale đang dùng, các locale khả dụng và hàm setter lưu lựa chọn, còn `LocalizedLink` với prop `locale` liên kết tới đường dẫn hiện tại bằng ngôn ngữ đích, nên người dùng vẫn ở cùng trang.
 
 </Question>
 <Question title="Làm cách nào tôi có thể dịch ứng dụng tự động bằng AI?">
@@ -1391,7 +1395,7 @@ Có: [dạng số nhiều (plurals)](https://github.com/aymericzip/intlayer/blob
 </Question>
 <Question title="Làm thế nào người dịch có thể chỉnh sửa nội dung mà không cần chạm vào mã nguồn?">
 
-Thông qua [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md), cho phép bất kỳ ai chỉnh sửa văn bản trực tiếp trên ứng dụng đang chạy, hoặc qu[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md), giúp tách biệt nội dung để cập nhật mà không cần triển khai lại mã nguồn.
+Thông qua [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md), chạy trên hạ tầng của chính bạn và cho phép bất kỳ ai sửa văn bản ngay trên ứng dụng đang chạy, hoặc qua [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md), đưa nội dung ra ngoài mã nguồn để có thể thay đổi mà không cần triển khai lại.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)

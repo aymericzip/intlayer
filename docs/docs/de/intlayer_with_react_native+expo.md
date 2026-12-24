@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Expo + React Native i18n: vollständiger Übersetzungsleitfaden"
 description: "Intlayer in Expo und React Native einrichten: typisierte Inhalte pro Komponente, Erkennung der Gerätesprache, Sprachumschalter und Metro-Bundling."
@@ -69,22 +69,22 @@ author: aymericzip
 
 ## Warum Intlayer gegenüber Alternativen?
 
-Im Vergleich zu Hauptlösungen wie „react-native-localize" oder „i18next" ist Intlayer eine Lösung, die über integrierte Optimierungen verfügt wie:
+Was Intlayer anders macht als `react-native-localize` und `i18next`:
 
 <AccordionGroup>
 <Accordion header="Vollständige React Native-Abdeckung">
 
-Intlayer ist für die perfekte Zusammenarbeit mit React Native und Expo optimiert, indem es **Content-Scoping auf Komponentenebene**, **TypeScript-Unterstützung** und alle Funktionen bietet, die für die Skalierung der Internationalisierung (i18n) in mobilen Apps erforderlich sind.
+**Inhalte pro Komponente**, **TypeScript-Unterstützung** und alles, was nötig ist, um die Internationalisierung (i18n) in React-Native- und Expo-Apps zu skalieren.
 
 </Accordion>
 <Accordion header="Wartbarkeit">
 
-Durch die Festlegung des Inhaltsbereichs Ihrer Anwendung wird die Wartung für umfangreiche Anwendungen erleichtert. Sie können einen einzelnen Feature-Ordner duplizieren oder löschen, ohne die mentale Belastung durch die Überprüfung Ihrer gesamten Inhaltscodebasis auf sich nehmen zu müssen. Darüber hinaus ist Intlayer **vollständig typisiert (fully typed)**, um die Genauigkeit Ihrer Inhalte sicherzustellen.
+Jedes Feature hat seinen Inhalt im eigenen Ordner. Duplizieren oder löschen Sie den Ordner, und die Übersetzungen gehen mit. Der Inhalt ist typisiert: Ein falscher Schlüssel erscheint als Typfehler.
 
 </Accordion>
 <Accordion header="KI-Agent">
 
-Durch die gemeinsame Platzierung von Inhalten **reduziert sich der von Large Language Models (LLMs) benötigte Kontext**. Intlayer verfügt außerdem über eine Reihe von Tools, wie zum Beispiel eine **CLI** zum Testen auf fehlende Übersetzungen,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md)** und **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/agent_skills.md)**, um die Entwicklererfahrung (DX) für KI-Agenten noch reibungsloser zu gestalten.
+Ihr Agent findet eine Komponente und ihren Text nebeneinander und braucht daher weniger Kontext. Die CLI prüft auf fehlende Übersetzungen, und diese Tools geben dem Agenten die Doku und die Befehle:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/mcp_server.md)
@@ -93,19 +93,19 @@ Durch die gemeinsame Platzierung von Inhalten **reduziert sich der von Large Lan
 </Accordion>
 <Accordion header="Automatisierung">
 
-Nutzen Sie die Automatisierung, um Ihre CI/CD-Pipeline mit dem LLM Ihrer Wahl auf Kosten Ihres KI-Anbieters zu übersetzen. Intlayer bietet außerdem einen **Compiler** zur Automatisierung der Inhaltsextraktion sowie [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) zur Unterstützung der **Übersetzung im Hintergrund**.
+`intlayer fill` übersetzt fehlende Inhalte, auch in Ihrer CI/CD, mit dem LLM Ihrer Wahl: Sie bezahlen nur Ihren KI-Anbieter. Der Compiler extrahiert den Text Ihrer Komponenten, und Intlayer Studio übersetzt im Hintergrund:
 
 - [Webplattform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Leistung">
 
-Das Verbinden großer JSON-Dateien mit Komponenten kann zu Leistungs- und Reaktivitätsproblemen führen. Intlayer optimiert das Laden Ihrer Inhalte zur Erstellungszeit.
+Große JSON-Dateien, die an Komponenten hängen, können das Laden und die Re-Renders verlangsamen. Intlayer bereitet den Inhalt zur Build-Zeit vor.
 
 </Accordion>
 <Accordion header="Skalierung mit Nicht-Entwickler">
 
-Intlayer ist mehr als nur eine i18n-Lösung. Es bietet einen **selbstgehosteten [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)**, um Ihnen zu helfen, Ihre mehrsprachigen Inhalte in **Echtzeit** zu verwalten und die Zusammenarbeit mit Übersetzern, Textern und anderen Teammitgliedern reibungslos zu gestalten. Inhalte können lokal und/oder remote gespeichert werden.
+Übersetzer und Texter bearbeiten den Text im visuellen Editor, den Sie selbst hosten können, oder in Intlayer Studio. Der Inhalt kann in Ihrem Repository, remote oder an beiden Orten liegen. So arbeiten sie in Echtzeit mit den anderen Teammitgliedern zusammen.
 
 - [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
@@ -207,7 +207,7 @@ In dieser Architektur stellt `react-native-intlayer` den Root-`IntlayerProvider`
 
 ### Konfiguration
 
-In Ihrem Projektstammverzeichnis (oder an einem beliebigen anderen Ort) erstellen Sie eine **Intlayer-Konfigurationsdatei**. Sie könnte wie folgt aussehen:
+Erstellen Sie im Stammverzeichnis Ihres Projekts (oder an einem anderen passenden Ort) eine **Intlayer-Konfigurationsdatei**:
 
 ```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 /**
@@ -260,7 +260,7 @@ module.exports = (async () => {
 </Step>
 <Step number={5} title="Fügen Sie den Intlayer-Provider hinzu">
 
-Um die Benutzersprache in Ihrer gesamten Anwendung synchron zu halten, müssen Sie Ihre Root-Komponente mit der `IntlayerProvider`-Komponente aus `react-native-intlayer` umschließen.
+Umschließen Sie Ihre Root-Komponente mit dem `IntlayerProvider` aus `react-native-intlayer`, damit die ganze App die Sprache des Nutzers teilt.
 
 > Importieren Sie immer aus `react-native-intlayer`. Dessen `IntlayerProvider` enthält Polyfills für die von Intlayer verwendete Web-API, und das Paket exportiert alle Hooks und Utilities aus `react-intlayer` erneut.
 
@@ -690,7 +690,7 @@ Dies ermöglicht Funktionen wie:
 
 ## Git-Konfiguration
 
-Um zu vermeiden, dass automatisch generierte Dateien von Intlayer committet werden, fügen Sie Folgendes zu Ihrer `.gitignore` hinzu:
+Der Ordner `.intlayer` wird von Intlayer generiert und gehört nicht in Git. Fügen Sie ihn zu Ihrer `.gitignore` hinzu:
 
 ```bash
 # Ignoriere die von Intlayer generierten Dateien
@@ -699,7 +699,7 @@ Um zu vermeiden, dass automatisch generierte Dateien von Intlayer committet werd
 
 ## VS Code Erweiterung
 
-Um Ihre Entwicklungserfahrung mit Intlayer zu verbessern, können Sie die offizielle **Intlayer VS Code Erweiterung** installieren.
+Installieren Sie die Intlayer-Erweiterung für VS Code:
 
 - [Installation aus dem VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -709,6 +709,8 @@ Diese Erweiterung bietet:
 - **Echtzeit-Fehlererkennung** für fehlende Übersetzungen.
 - **Inline-Vorschauen** des übersetzten Inhalts.
 - **Schnellaktionen**, um Übersetzungen einfach zu erstellen und zu aktualisieren.
+
+![F12 auf useIntlayer in Home.tsx öffnet die Inhaltsdatei home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Für weitere Details zur Verwendung der Erweiterung siehe die [Intlayer VS Code Extension Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/vs_code_extension.md).
 
@@ -748,7 +750,7 @@ import "@formatjs/intl-listformat/locale-data/es";
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md)
 
-Viel Spaß beim Erstellen Ihrer **React Native**-Apps mit voll ausgestatteter i18n durch **Intlayer**!
+Ihre **React Native**-App hat jetzt übersetzte, typisierte Inhalte, die neben jeder Komponente deklariert sind.
 
 ## Häufig gestellte Fragen
 
@@ -774,9 +776,9 @@ Ihr Inhalt steckt im Binary der App, wie bei jedem Katalog: jedes Wörterbuch, i
 </Question>
 <Question title="Kann ich von `i18n-js` oder `react-i18next` migrieren, ohne meine Komponenten neu zu schreiben?">
 
-Ja, und es gibt zwei Wege. Sie können die Inhalte schrittweise migrieren mit dem [i18n-js-Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/i18n-js.md) oder dem [react-i18next-Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_react-i18next_to_intlayer.md). Oder Sie behalten Ihre aktuelle API vollständig bei: Die [Kompatibilitätsadapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/index.md) stellen genau dieselbe API wie `react-i18next` und `react-intl` bereit, aber aus Intlayer-Wörterbüchern bedient, sodass sich Importe ändern und der Komponentencode nicht.
+Ja, und es gibt zwei Wege. Sie können die Inhalte schrittweise migrieren mit dem [allgemeiner Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration.md) oder dem [react-i18next-Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_react-i18next_to_intlayer.md). Oder Sie behalten Ihre aktuelle API vollständig bei: Die [Kompatibilitätsadapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/index.md) stellen genau dieselbe API wie `react-i18next` und `react-intl` bereit, aber aus Intlayer-Wörterbüchern bedient, sodass sich Importe ändern und der Komponentencode nicht.
 
-- [i18n-js-Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/i18n-js.md)
+- [allgemeiner Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration.md)
 - [react-i18next-Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_react-i18next_to_intlayer.md)
 - [Kompatibilitätsadapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/index.md)
 
@@ -854,6 +856,8 @@ Ja: [Pluralformen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de
 <Question title="Wie können Übersetzer die Inhalte bearbeiten, ohne den Code anzufassen?">
 
 Über den [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md), der auf Ihrer eigenen Infrastruktur läuft und es jedem ermöglicht, Text direkt in der laufenden App zu bearbeiten, oder [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md), das Inhalte auslagert, sodass sie sich ohne Deployment ändern können.
+
+![Visueller Editor: ein in der App ausgewählter Text mit seinen Werten auf Englisch, Französisch und Spanisch in einem Seitenpanel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)

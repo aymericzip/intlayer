@@ -48,7 +48,7 @@ author: aymericzip
 
 # תרגום אתר React Router v7 באמצעות Intlayer
 
-הוסיפו את Intlayer לאפליקציית React Router v7: כתובת URL לכל שפה (`/about`, `/fr/about`), דפים ומטא-דאטה מתורגמים ובורר שפות.
+הוסיפו את Intlayer לאפליקציית React Router v7: כתובת URL לכל שפה (`/about`, `/fr/about`), דפים ומטא-דאטה מתורגמים ובורר שפות. התוכן מוקלד באמצעות TypeScript.
 
 כל שלב מכסה ניתוב מבוסס הגדרות (`routes.ts`) וניתוב מבוסס מערכת קבצים (`@react-router/fs-routes`).
 
@@ -63,22 +63,22 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="כיסוי מלא עבור React Router">
 
-React Router מטפל בכתובות ה-URL, לא בטקסט: בשביל זה מוסיפים ספריית i18n. עם Intlayer השפה היא מקטע `/:locale?` רגיל, ואותן פונקציות מתאימות לשפה את הקישורים, את ה-`meta` ואת ה-sitemap. הטקסט של נתיב נמצא בקובץ שלידו, כך שמעבירים או מוחקים את שניהם יחד.
+Intlayer מותאמת לעבודה מושלמת עם React Router על ידי מתן **ניתוב מודע לשפה**, **middleware לזיהוי שפה** וכל התכונות הנדרשות להרחבת בינאום (i18n) בקנה מידה רחב.
 
 </Accordion>
 <Accordion header="גודל ה-Bundle">
 
-דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם.
+דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם. כך קטנים ה-bundle והעמודים שלכם.
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-כל פיצ'ר שומר את התוכן שלו בתיקייה שלו. שכפלו או מחקו את התיקייה, והתרגומים הולכים איתה. לתוכן יש טיפוסים: מפתח שגוי מופיע כשגיאת טיפוס.
+הגדרת תחום התוכן ברמת הרכיב **מפשטת את התחזוקה** באפליקציות גדולות. ניתן לשכפל או למחוק תיקיית פיצ'ר בודדת מבלי לשאת בעומס המנטלי של סקירת כל בסיס קוד התוכן שלכם. בנוסף, Intlayer מספקת **טיפוסיות מלאה (fully typed)** כדי להבטיח את תקינות התוכן.
 
 </Accordion>
 <Accordion header="סוכני AI">
 
-הסוכן מוצא את הרכיב ואת הטקסט שלו זה לצד זה, ולכן צריך פחות הקשר. ה-CLI בודק אילו תרגומים חסרים, והכלים האלה נותנים לסוכן את התיעוד ואת הפקודות:
+מיקום התוכן לצד הרכיבים **מצמצם את ההקשר הנדרש** עבור מודלי שפה גדולים (LLMs). Intlayer מספקת גם חבילת כלים כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו-**[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית הפיתוח לחלקה עוד יותר עבור סוכני AI.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -94,12 +94,12 @@ React Router מטפל בכתובות ה-URL, לא בטקסט: בשביל זה מ
 </Accordion>
 <Accordion header="ביצועים">
 
-קובצי JSON גדולים שמחוברים לרכיבים עלולים להאט את הטעינה ואת הרינדור מחדש. Intlayer מכינה את התוכן בזמן ה-build.
+חיבור קובצי JSON גדולים לרכיבים עלול לגרום לבעיות ביצועים ותגובתיות. Intlayer מבצעת אופטימיזציה של טעינת התוכן בזמן הבנייה.
 
 </Accordion>
 <Accordion header="התרחבות בשיתוף צוותים ללא רקע בפיתוח">
 
-מתרגמים וקופירייטרים עורכים את הטקסט בעורך החזותי, שאפשר לארח בעצמכם, או ב-Intlayer Studio. אפשר לשמור את התוכן במאגר, מרחוק או בשניהם.
+מעבר להיותה פתרון i18n,‏ Intlayer מספקת **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** המסייעים לנהל תוכן רב-לשוני ב**זמן אמת**, ומאפשרים שיתוף פעולה חלק עם מתרגמים, כותבי תוכן וחברי צוות נוספים. ניתן לאחסן תוכן באופן מקומי ו/או מרוחק.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -222,15 +222,15 @@ bun add vite-intlayer --dev
 
 - **intlayer**
 
-  תצורה, [קובצי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md), תרגום ו-[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
+  חבילת הליבה המספקת כלי בינאום לניהול תצורה, תרגום, [הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md), טרנספילציה ו-[פקודות CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
 
 - **react-intlayer**
 
-  ה-provider וה-hooks עבור React.
+  החבילה המשלבת את Intlayer באפליקציית React. היא מספקת ספקי הקשר (context providers) ו-hooks עבור בינאום ב-React.
 
 - **vite-intlayer**
 
-  תוסף Vite, שגם מזהה את שפת המבקר ומפנה אותו.
+  כוללת את תוסף Vite לשילוב Intlayer עם [הבאנדלר Vite](https://vite.dev/guide/why.html#why-bundle-for-production), וכן middleware לזיהוי השפה המועדפת על המשתמש, ניהול עוגיות וטיפול בהפניות URL.
 
 </Step>
 <Step number={3} title="הגדרת הפרויקט שלכם">
@@ -240,7 +240,7 @@ bun add vite-intlayer --dev
 
 ### ארכיטקטורה
 
-הנתיבים מוצהרים ב-`app/routes.ts`, עם מקטע אופציונלי `/:locale?`:
+בארכיטקטורה זו, הנתיבים מוגדרים תכנותית ב-`app/routes.ts` עם מקטעים דינמיים אופציונליים של `/:locale?`. דפים מתורגמים, פריסות (layouts) והצהרות תוכן מאורגנים בתוך ספריית `app/`:
 
 ```bash
 .
@@ -339,7 +339,7 @@ export default config;
 </Tab>
 </Tabs>
 
-> באותו קובץ מגדירים את מצב הניתוב, כתובות URL מתורגמות, שם ה-cookie ושאר האפשרויות:
+> באמצעות קובץ תצורה זה, תוכלו להגדיר כתובות URL מקומיות, הפניות middleware, שמות עוגיות, מיקום וסיומות של קובצי הצהרת התוכן, ביטול לוגים של Intlayer במסוף ועוד. לרשימה המלאה של הפרמטרים הזמינים, עיינו ב[תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
@@ -358,7 +358,7 @@ export default defineConfig({
 });
 ```
 
-> הוא מהדר את קובצי התוכן ועוקב אחריהם בזמן הפיתוח.
+> תוסף ה-Vite בשם `intlayer()` משמש לשילוב Intlayer עם Vite. הוא דואג לבניית קובצי הצהרת התוכן ועוקב אחריהם במצב פיתוח. הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Vite. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים.
 
 </Step>
 <Step number={5} title="הגדרת נתיבי React Router v7">
@@ -394,7 +394,7 @@ const routes: RouteConfig = flatRoutes({
 export default routes;
 ```
 
-> `ignoredRouteFiles` מונע מקובצי התוכן להפוך לנתיבים.
+> הפונקציה `flatRoutes` מ-`@react-router/fs-routes` מאפשרת ניתוב מבוסס מערכת קבצים, שבו מבנה הקבצים בספריית `routes/` קובע את נתיבי האפליקציה. האפשרות `ignoredRouteFiles` מבטיחה שקובצי הצהרת התוכן של Intlayer (`.content.ts` וכד') לא יטופלו כקובצי נתיב.
 
 </Tab>
 </Tabs>
@@ -496,7 +496,7 @@ const pageContent = {
 export default pageContent;
 ```
 
-> קובצי תוכן יכולים להיות בכל מקום בפרויקט: [כללי התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) קובעים היכן Intlayer מחפשת אותם.
+> ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
 > בניתוב מבוסס מערכת קבצים, קראו לקובץ הזה `app/routes/($locale)._index.content.ts`.
 
@@ -693,7 +693,7 @@ export default function Page() {
 
 - [תיעוד ה-Hook useIntlayer | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useIntlayer.md)
 
-> אם האפליקציה כבר קיימת, המהדר והפקודה `extract` מחלצים את הטקסט מהרכיבים (שלב 13):
+> אם האפליקציה שלכם כבר קיימת, תוכלו להשתמש ב-[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) וכן ב-[פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) כדי להמיר אלפי רכיבים בשניות.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
@@ -863,19 +863,20 @@ export default function App() {
 </Step>
 <Step number={12} title="הוספת Middleware">
 
-מאז v9, התוסף `intlayer()` כולל proxy. בכתובת URL ללא שפה הוא קורא את cookie השפה, אחר כך את שפות הדפדפן, ומפנה לשפה המתאימה. השתמשו ב-`ignore` כדי לא לגעת בנתיבי ה-API.
+מאז v9, התוסף `intlayer()` כולל proxy. בכתובת URL ללא שפה הוא קורא את cookie השפה, אחר כך את שפות הדפדפן, ומפנה לשפה המתאימה. השתמשו ב-`ignore` כדי לא לגעת בנתיבי ה-API. ה-proxy קורא את השפה מה-URL ומגדיר את cookie השפה. אם לא זוהתה שפה, הוא מפנה לשפת ברירת המחדל.
 
 > `react-router-serve` לא מריץ את ה-proxy: כתובות URL מותאמות שפה ממשיכות לעבוד, אבל המבקרים לא מופנים. כדי להפנות מבקרים גם ב-production, השתמשו ב-build של Nitro, שכולל את ה-proxy. בשרת Node.js משלכם, חברו את [`createIntlayerProxyHandler()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerProxy.md) מתוך `vite-intlayer` כ-middleware, והעבירו את החבילה ל-`dependencies`.
 
-> כדי לכבות אותו, הגדירו את `routing.enableProxy` ל-`false` ב-`intlayer.config.ts`.
+> כדי לכבות אותו, הגדירו את `routing.enableProxy` ל-`false` ב-`intlayer.config.ts`. רישום `intlayerProxy()` בנפרד הוא אופציונלי: הוא נשמר לצורך תאימות לאחור ולהגדרות שצריכות לשלוט בסדר התוספים.
 
 - [הערות הגרסה של v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v9.md)
 
-```typescript {9,10,11} fileName="vite.config.ts"
+```typescript {10,11,12} fileName="vite.config.ts"
 import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
+// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     reactRouter(),
@@ -891,7 +892,7 @@ export default defineConfig({
 </Step>
 <Step number={13} title="חילוץ תוכן הרכיבים שלכם" isOptional={true}>
 
-באפליקציה קיימת אין צורך להעביר את הטקסט ידנית.
+אם יש לכם בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
 
 `intlayer extract` מחלץ אותו מהרכיבים וכותב קובץ `.content` ליד כל אחד מהם. המהדר עושה את אותו הדבר בכל build.
 
@@ -952,7 +953,7 @@ bun x intlayer extract
  <Tabs>
  <Tab value="intlayer >= 9">
 
-> המהדר הוא חלק מהתוסף `intlayer()`: אין מה להוסיף.
+> החל מגרסה v9, ה-`intlayerCompiler` כלול ישירות בתוסף `intlayer`. לכן אין צורך להוסיפו ידנית.
 
  </Tab>
  <Tab value="intlayer < 9">
@@ -974,7 +975,7 @@ export default defineConfig({
  </Tab>
  </Tabs>
 
-לאחר מכן בנו את האפליקציה, או הפעילו אותה במצב פיתוח:
+בנו את האפליקציה שלכם כדי להמיר את הרכיבים ולחלץ את התוכן:
 
 ```bash packageManager="npm"
 npm run build # או npm run dev
@@ -1001,7 +1002,7 @@ bun run build # או bun run dev
 
 ## הגדרת TypeScript
 
-כללו את הטיפוסים שנוצרו כדי לקבל השלמה אוטומטית ושגיאות טיפוס על התוכן.
+Intlayer משתמשת בהרחבת מודולים (module augmentation) כדי ליהנות מיתרונות TypeScript ולהפוך את בסיס הקוד שלכם לחזק יותר. כללו את הטיפוסים שנוצרו כדי לקבל השלמה אוטומטית ושגיאות טיפוס על התוכן.
 
 `intlayer init` עושה זאת בשבילכם:
 
@@ -1028,7 +1029,7 @@ bun run build # או bun run dev
 
 ## הרחבת VS Code
 
-התקינו את התוסף של Intlayer ל-VS Code:
+כדי לשפר את חוויית הפיתוח שלכם עם Intlayer, תוכלו להתקין את **הרחבת Intlayer הרשמית ל-VS Code**.
 
 - [התקנה מ-VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -1073,9 +1074,9 @@ bun run build # או bun run dev
 
 React Router v7 אינה כוללת שכבת הודעות מובנית, ולכן משלבים אותה עם ספריית i18n:
 
-- **`react-i18next` / `i18next`**: בשלות, אבל ללא טיפוסים כברירת מחדל ונטענות ב-namespace שלם.
-- **`react-intl`** ו-**`Lingui`**: bundles קלים יותר ומעט טיפוסים, אבל הקטלוגים נשארים מרכזיים.
-- **`Intlayer`**: הטיפוסים, ה-tree shaking וכלי העריכה משתמשים באותם קובצי תוכן.
+- **`react-i18next` / `i18next`**: בשלות, אבל ללא טיפוסים כברירת מחדל ונטענות ב-namespace שלם. מרחבי שמות בפורמט JSON נטענים בזמן ריצה, עם מזהה שפה נפרד שצריך לחבר ל-router.
+- **`react-intl`** ו-**`Lingui`**: bundles קלים יותר ומעט טיפוסים, אבל הקטלוגים נשארים מרכזיים. הן משתמשות בהודעות ICU עם שלב חילוץ.
+- **`Intlayer`**: תוכן ליד כל קומפוננטה או [מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md), מקומפל בזמן build, עם מפתחות מוקלדים, ניתוב מותאם לשפות, sitemap, תרגום AI, עורך ויזואלי ו-Intlayer Studio.
 
 ראו [מדוע Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) ואת [מבחן הביצועים (benchmark)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/index.md).
 
@@ -1085,7 +1086,7 @@ React Router v7 אינה כוללת שכבת הודעות מובנית, ולכן
 </Question>
 <Question title="בכמה מוסיף ה-i18n לגודל ה-Bundle שלי ב-React Router?">
 
-ב-TanStack Start הספרייה שוקלת 4.8 KB ב-gzip, לעומת 13.0 KB של `use-intl` ו-20.0 KB של `react-i18next` ‏([בנצ'מרק TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)). השאר הוא הטקסט שלכם: טענו שפה אחת בכל פעם עם [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md), והסירו שדות שלא בשימוש עם האפשרות `purge` ‏([אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)).
+ב-TanStack Start הספרייה שוקלת 4.8 KB ב-gzip, לעומת 13.0 KB של `use-intl` ו-20.0 KB של `react-i18next` ‏([בנצ'מרק TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md)). זה הרבה פחות מהגדרה מבוססת namespaces: ה-markup שמרונדר בשרת מקבל את התוכן בשרת, ומפתחות ושפות שאינם בשימוש מושמטים. השאר הוא הטקסט שלכם: טענו שפה אחת בכל פעם עם [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md), והסירו שדות שלא בשימוש עם האפשרות `purge` ‏([אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
@@ -1094,7 +1095,7 @@ React Router v7 אינה כוללת שכבת הודעות מובנית, ולכן
 </Question>
 <Question title="האם ניתן להגר מ-react-i18next או מ-react-intl מבלי לכתוב מחדש את הרכיבים שלי?">
 
-כן. [מתאמי ה-compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) חושפים את אותו API כמו `i18next`,‏ `react-i18next`,‏ `next-i18next`,‏ `next-intl`,‏ `use-intl`,‏ `react-intl`,‏ `vue-i18n` ו-`Lingui`, אבל קוראים מילונים של Intlayer. הרכיבים שלכם נשארים כמו שהם. כדי לעבור ל-`useIntlayer` בהדרגה, עקבו אחרי [מדריכי ההגירה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md).
+כן. [מתאמי ה-compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) חושפים את אותו API כמו `i18next`,‏ `react-i18next`,‏ `next-i18next`,‏ `next-intl`,‏ `use-intl`,‏ `react-intl`,‏ `vue-i18n` ו-`Lingui`, אבל קוראים מילונים של Intlayer. הרכיבים שלכם נשארים כמו שהם. כדי לעבור ל-`useIntlayer` בהדרגה, עקבו אחרי [מדריכי ההגירה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md). רק ה-imports משתנים.
 
 - [מדריך הגירה מ-react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_react-i18next_to_intlayer.md)
 - [מדריך הגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md)
@@ -1103,7 +1104,7 @@ React Router v7 אינה כוללת שכבת הודעות מובנית, ולכן
 </Question>
 <Question title="האם ניתן לשמור על קובצי תרגום ה-JSON הקיימים שלי?">
 
-כן. הפנו [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) אל קובצי ה-JSON או ה-gettext PO שלכם, ו-Intlayer תקרא ותכתוב אותם במקומם. ב-v9 השתמשו בתוספים [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) ו-[sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md). אפשר לפצל גם קובצי `.content` [לפי שפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md).
+כן. הפנו [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) אל קובצי ה-JSON או ה-gettext PO שלכם, ו-Intlayer תקרא ותכתוב אותם במקומם. ב-v9 השתמשו בתוספים [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) ו-[sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md). אפשר לפצל גם קובצי `.content` [לפי שפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md). עם תוסף sync JSON, קובצי `/messages/{locale}/{namespace}.json` שלכם נשארים מקור האמת, בשני הכיוונים.
 
 - [תוסף סנכרון ה-JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
 - [תוסף סנכרון ה-PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md)
@@ -1112,13 +1113,13 @@ React Router v7 אינה כוללת שכבת הודעות מובנית, ולכן
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) מחלצת את הטקסט מהרכיבים שלכם וכותבת קובץ `.content` לצד כל אחד מהם.
+לא. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) מחלצת את הטקסט מהרכיבים שלכם וכותבת קובץ `.content` לצד כל אחד מהם. אתם בודקים diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 13 במדריך זה מסביר זאת.
 
-ה[קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) עושה אותו דבר בכל build.
+ה[קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) עושה אותו דבר בכל build. הוא סורק את קוד ה-JSX, TSX, Vue ו-Svelte בכל שינוי, יוצר את המילונים ושומר עליהם מסונכרנים באמצעות hot module replacement, כך שאין מפתחות לתחזק ידנית.
 
 - [המהדר של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 
-על טקסט שקיים רק בזמן ריצה, כמו הודעות מ-API, עדיין צריך להצהיר.
+על טקסט שקיים רק בזמן ריצה, כמו הודעות מ-API, עדיין צריך להצהיר. ה-compiler צריך גם להבדיל בין טקסט שהמשתמש רואה לבין לוגיקה כמו `className="active"` או קוד סטטוס, ולכן בבסיס קוד גדול נדרשות כמה הערות. [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) נמנעת מכך כי אתם בודקים את התוצאה.
 
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
@@ -1127,28 +1128,28 @@ React Router v7 אינה כוללת שכבת הודעות מובנית, ולכן
 
 חמישה כלים, כולם אופציונליים:
 
-- **[הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)**: פותח את קובץ התוכן של מפתח `useIntlayer`, מחלץ את הטקסט של רכיב ומריץ `build`, `fill` ו-`test`.
-- **[שרת LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**: אותו ניווט בעורכים אחרים, עם תצוגה מקדימה והשלמה אוטומטית של מפתחות.
-- **[שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)**: מאפשר לעוזר ה-AI לקרוא את התיעוד העדכני ולהריץ פקודות כמו `intlayer fill`.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**: מלמדים את סוכן ה-AI את הגדרות הניתוב ואת סוגי התוכן.
-- **[תוסף ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/eslint.md)**: הכלל `no-raw-text` מסמן טקסט שכתוב ישירות בקוד.
+- **[הרחבת VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)**: קפיצה ממפתח `useIntlayer` אל קובץ התוכן שמצהיר עליו, חילוץ תוכן מרכיב, והרצת build, fill, test, push ו-pull מלוח הפקודות או מלשונית Intlayer ייעודית.
+- **[שרת LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**: אותה מודעות בכל עורך התומך ב-LSP, עם מעבר להגדרה (go to definition), חיפוש כל ההפניות, תצוגה מקדימה בריחוף (hover) של ערך מתורגם, השלמה אוטומטית של מפתחות ושדות, והתראה כאשר מפתח אינו מוצהר בשום מקום. הוא גם מפענח קריאות `i18next`, `react-i18next`, `next-intl` ו-`use-intl`, מה שמסייע בזמן ההגירה.
+- **[שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)**: חושף את התיעוד וה-CLI של Intlayer ל-Cursor, VS Code, Claude Desktop, Claude Code ו-ChatGPT, כך שעוזר יענה מתוך תיעוד עדכני במקום לנחש, ויוכל להריץ פקודות כמו `intlayer fill` בעצמו.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**: מיומנויות ממוקדות כגון `intlayer-config`, `intlayer-cli` ו-`intlayer-content`, בתוספת מיומנות ייעודית לכל framework, המלמדות סוכן על מערך הניתוב וטיפוסי צמתי התוכן שלכם.
+- **[תוסף ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/eslint.md)**: הכלל `no-raw-text` מתריע על מחרוזות מובנות בקוד (hardcoded), עם כללים נוספים עבור מפתחות מילון סטטיים ותוכן שאינו בשימוש.
 
 </Question>
 <Question title="כיצד מוסיפים מקטע שפה לנתיבים שלי?">
 
-התחילו את הנתיב ב-`/:locale?`, או קראו לקובץ `($locale).about.tsx` בניתוב מבוסס מערכת קבצים (שלב 5). ב-loader, ‏`validatePrefix` מאפשר להחזיר 404 לשפה שאינכם תומכים בה (שלב 9).
+התחילו את הנתיב ב-`/:locale?`, או קראו לקובץ `($locale).about.tsx` בניתוב מבוסס מערכת קבצים (שלב 5). ב-loader, ‏`validatePrefix` מאפשר להחזיר 404 לשפה שאינכם תומכים בה (שלב 9). `getLocalizedUrl` משכתב כל נתיב לשפת היעד, וה-404 מונע רינדור של עמוד כפול.
 
 </Question>
 <Question title="האם עליי להכניס את השפה לתוך ה-URL?">
 
-לא. `routing.mode` מקבל `"prefix-no-default"` (ברירת המחדל: `/about` ו-`/fr/about`), `"prefix-all"`,‏ `"no-prefix"` ו-`"search-params"`. לכל שפה יכול להיות גם [דומיין משלה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/custom_domains.md). בכל המקרים, `getMultilingualUrls` בונה את קישורי ה-`hreflang`. ראו את ה[תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+לא. `routing.mode` מקבל `"prefix-no-default"` (ברירת המחדל: `/about` ו-`/fr/about`), `"prefix-all"`,‏ `"no-prefix"` ו-`"search-params"`. לכל שפה יכול להיות גם [דומיין משלה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/custom_domains.md). בכל המקרים, `getMultilingualUrls` בונה את קישורי ה-`hreflang`. ראו את ה[תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md). `prefix-all` מפיק `/en/about`, `search-params` מפיק `/about?locale=fr`, ו-`no-prefix` קובע את השפה לפי cookie, header או דומיין. `routing.domains` משייך שפה לדומיין שלה. בכל המצבים השפה נשמרת ב-cookie.
 
 - [הפניית התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="האם זה עובד עם React Router במצב framework, עם SSR ו-loaders?">
 
-כן. התוכן נמצא ב-HTML שהשרת שולח. ב-loader או ב-action, העבירו את `params.locale` ל-`getIntlayer`, כמו ש-`meta` עושה בשלב 9. בניווט בצד הלקוח, `LocalizedLink` שומר על השפה.
+כן. התוכן נמצא ב-HTML שהשרת שולח. ב-loader או ב-action, העבירו את `params.locale` ל-`getIntlayer`, כמו ש-`meta` עושה בשלב 9. בניווט בצד הלקוח, `LocalizedLink` שומר על השפה. השפה הפעילה זמינה ב-loaders וב-actions, כך שנתוני השרת מתורגמים באותו מעבר כמו העמוד, והניווט בצד הלקוח שומר על השפה ללא טעינה מחדש מלאה.
 
 </Question>
 <Question title="כיצד מוסיפים תגיות hreflang עבור SEO?">
@@ -1158,7 +1159,7 @@ React Router v7 אינה כוללת שכבת הודעות מובנית, ולכן
 </Question>
 <Question title="כיצד בונים בורר שפות שנשאר בעמוד הנוכחי?">
 
-הסירו את השפה מהנתיב הנוכחי עם `getPathWithoutLocale`, ואז העבירו את הנתיב ל-`getLocalizedUrl` (שלב 10). כדי לשמור על פרמטרי ה-query, הוסיפו לנתיב את `search` מתוך `useLocation`. כדי לשמור על מיקום הגלילה, הוסיפו `preventScrollReset` ל-`Link`.
+הסירו את השפה מהנתיב הנוכחי עם `getPathWithoutLocale`, ואז העבירו את הנתיב ל-`getLocalizedUrl` (שלב 10). כדי לשמור על פרמטרי ה-query, הוסיפו לנתיב את `search` מתוך `useLocation`. כדי לשמור על מיקום הגלילה, הוסיפו `preventScrollReset` ל-`Link`. המשתמש נשאר באותו עמוד במקום להגיע לדף הבית. `useLocale` מספק את השפה הנוכחית ואת השפות הזמינות.
 
 </Question>
 <Question title="כיצד מתרגמים את האפליקציה באופן אוטומטי באמצעות AI?">
@@ -1182,7 +1183,7 @@ React Router v7 אינה כוללת שכבת הודעות מובנית, ולכן
 </Question>
 <Question title="כיצד מתרגמים יכולים לערוך תוכן מבלי לגעת בקוד?">
 
-ב[עורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) הם לוחצים על טקסט באפליקציה הפועלת, והשינוי נכתב לקובצי התוכן שלכם. ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) התוכן מנוהל מחוץ לקוד, ו-[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) מעדכן את האפליקציה בלי פריסה.
+ב[עורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) הם לוחצים על טקסט באפליקציה הפועלת, והשינוי נכתב לקובצי התוכן שלכם. ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) התוכן מנוהל מחוץ לקוד, ו-[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) מעדכן את האפליקציה בלי פריסה. אפשר לארח את העורך החזותי בתשתית שלכם.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -1190,11 +1191,11 @@ React Router v7 אינה כוללת שכבת הודעות מובנית, ולכן
 </Question>
 <Question title="מהי העלות של העורך החזותי? האם זה מיותר אם אינני זקוק לו?">
 
-אין עלות אם לא מפעילים את [העורך החזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md).
+ל[עורך החזותי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) יש **אפס השפעה (zero cost)** על האפליקציה שלכם אם הוא אינו מוגדר. הלוגיקה הנוספת נטענת רק אם היא מופעלת ונדרשת במפורש.
 
 - [העורך החזותי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 
-כשהוא מופעל, הוא מוסיף כ-5 KB, שנטענים רק כשהעורך פעיל. הממשק עצמו רץ באפליקציה נפרדת.
+אם הוא מופעל, התקורה קלה ביותר (+5 KB הנטענים דינמית רק בעת הפעלה) מכיוון שהלוגיקה הראשית מנוהלת על ידי עורך השרת ב-[studio.intlayer.org](https://studio.intlayer.org) או דרך חבילת `intlayer-editor`. אם אתם זקוקים רק למערך תרגום פשוט ללא עריכה חזותית, Intlayer אינה מוסיפה כל תקורה לאפליקציה שלכם.
 
 </Question>
 <Question title="האם Intlayer היא חינמית ובקוד פתוח?">

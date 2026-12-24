@@ -45,27 +45,29 @@ author: aymericzip
 
 ## Tại sao Intlayer thay thế các lựa chọn thay thế?
 
-So với các giải pháp chính như `@nuxtjs/i18n` hay `i18next`, Intlayer là giải pháp đi kèm với các tính năng tối ưu hóa tích hợp như:
+Intlayer khác `@nuxtjs/i18n` và `i18next` ở điểm nào:
 
 <AccordionGroup>
 <Accordion header="Bảo hiểm đầy đủ của Nuxt">
 
-Intlayer được tối ưu hóa để hoạt động hoàn hảo với Nuxt bằng cách cung cấp **định tuyến đa ngôn ngữ**, **phần mềm trung gian để phát hiện ngôn ngữ**, **sơ đồ trang web** và tất cả các tính năng cần thiết để mở rộng quy mô quốc tế hóa (i18n).
+Intlayer đáp ứng những gì một ứng dụng Nuxt đa ngôn ngữ cần để mở rộng: **định tuyến đa ngôn ngữ**, **middleware phát hiện locale** và **sitemap**.
 
 </Accordion>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các tệp JSON lớn vào trang của bạn, hãy chỉ tải nội dung cần thiết. Intlayer giúp **giảm tới 50% kích thước bundle và kích thước trang**.
+Một trang chỉ tải nội dung mà các component của nó dùng, không tải cả tệp JSON. Kích thước thư viện (gzip): 5,3 KiB cho `vue-intlayer`, 27,3 KiB cho `vue-i18n`. Đo trên bản build tĩnh Vite + Vue ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)).
+
+![Kích thước thư viện (gzip): 5,3 KiB cho vue-intlayer, 27,3 KiB cho vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Xác định phạm vi nội dung ứng dụng của bạn **tạo điều kiện bảo trì** cho các ứng dụng quy mô lớn. Bạn có thể sao chép hoặc xóa một thư mục tính năng mà không phải lo lắng về việc xem lại toàn bộ cơ sở mã nội dung của mình. Ngoài ra, Intlayer **được nhập đầy đủ** để đảm bảo tính chính xác cho nội dung của bạn.
+Mỗi tính năng giữ nội dung trong thư mục riêng. Nhân bản hoặc xóa thư mục, bản dịch cũng đi theo. Nội dung có kiểu: khóa sai sẽ hiện thành lỗi kiểu.
 
 </Accordion>
 <Accordion header="Đại lý AI">
 
-Nội dung cùng định vị **giảm ngữ cảnh cần thiết** của Mô hình ngôn ngữ lớn (LLM). Intlayer cũng đi kèm một bộ công cụ, chẳng hạn như **CLI** để kiểm tra các bản dịch bị thiếu,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)** và **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**, để giúp trải nghiệm của nhà phát triển (DX) trở nên mượt mà hơn nữa đối với các tác nhân AI.
+Agent tìm thấy component và văn bản của nó cạnh nhau, nên cần ít ngữ cảnh hơn. CLI kiểm tra các bản dịch còn thiếu, và các công cụ này cung cấp cho agent tài liệu cùng các lệnh:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)
@@ -74,19 +76,19 @@ Nội dung cùng định vị **giảm ngữ cảnh cần thiết** của Mô h�
 </Accordion>
 <Accordion header="Tự động hóa">
 
-Sử dụng tính năng tự động hóa để dịch trong quy trình CI/CD của bạn bằng cách sử dụng LLM mà bạn chọn với chi phí do nhà cung cấp AI của bạn chi trả. Intlayer cũng cung cấp **trình biên dịch** để tự động trích xuất nội dung cũng như [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để giúp **dịch ở chế độ nền**.
+`intlayer fill` dịch nội dung còn thiếu, kể cả trong CI/CD, bằng LLM bạn chọn: bạn chỉ trả tiền cho nhà cung cấp AI của mình. Trình biên dịch trích xuất văn bản của các component, và Intlayer Studio dịch ở chế độ nền:
 
 - [nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Hiệu suất">
 
-Việc kết nối các tệp JSON lớn với các thành phần có thể dẫn đến các vấn đề về hiệu suất và khả năng phản hồi. Intlayer tối ưu hóa việc tải nội dung của bạn tại thời điểm build.
+Các tệp JSON lớn gắn với component có thể làm chậm việc tải và re-render. Intlayer chuẩn bị nội dung lúc build.
 
 </Accordion>
-<Accordion header="Mở rộng quy mô không có nhà phát triển">
+<Accordion header="Cộng tác với người không phải lập trình viên">
 
-Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)** và **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để giúp bạn quản lý nội dung đa ngôn ngữ của mình trong **thời gian thực**, giúp việc cộng tác với người dịch, người viết quảng cáo và các thành viên khác trong nhóm trở nên liền mạch. Nội dung có thể được lưu trữ cục bộ và/hoặc từ xa.
+Dịch giả, người viết nội dung và các thành viên khác trong nhóm chỉnh sửa nội dung đa ngôn ngữ theo **thời gian thực**, trong **visual editor tự lưu trữ** hoặc trong **Intlayer Studio**. Nội dung có thể lưu cục bộ, từ xa hoặc cả hai.
 
 - [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
@@ -216,7 +218,7 @@ Trong kiến trúc này, các tuyến đường trang trong `pages/` được m�
 │   ├── LocaleSwitcher.vue
 │   └── LocalizedLink.ts
 ├── composables
-│   └── useI18nHTMLAttributes.ts
+│   └── useLocalizedNavigate.ts
 ├── content
 │   ├── about-page.content.ts
 │   └── home-page.content.ts
@@ -384,7 +386,7 @@ Intlayer cung cấp các API khác nhau để truy cập nội dung của bạn:
 </Step>
 <Step number={7} title="Thay đổi ngôn ngữ của nội dung" isOptional={true}>
 
-Để thay đổi ngôn ngữ của nội dung, bạn có thể sử dụng hàm `setLocale` được cung cấp bởi composable `useLocale`. Hàm này cho phép bạn thiết lập locale của ứng dụng và cập nhật nội dung tương ứng.
+Hàm `setLocale` của composable `useLocale` đổi ngôn ngữ của ứng dụng và cập nhật nội dung.
 
 Tạo một component để chuyển đổi giữa các ngôn ngữ sử dụng `NuxtLink`. **Sử dụng các liên kết thay vì nút bấm để chuyển đổi locale là một thực hành tốt cho SEO và khả năng khám phá trang**, vì nó cho phép các công cụ tìm kiếm thu thập dữ liệu và lập chỉ mục tất cả các phiên bản địa phương hóa của trang của bạn:
 
@@ -414,7 +416,7 @@ const { locale, availableLocales, setLocale } = useLocale();
 </template>
 ```
 
-> Việc sử dụng `NuxtLink` với các thuộc tính `href` đúng cách (thông qua `getLocalizedUrl`) đảm bảo rằng các công cụ tìm kiếm có thể khám phá tất cả các biến thể ngôn ngữ của trang của bạn. Điều này ưu việt hơn so với việc chuyển đổi ngôn ngữ chỉ bằng JavaScript, mà các trình thu thập dữ liệu của công cụ tìm kiếm có thể không theo dõi được.
+> `getLocalizedUrl` cho mỗi `NuxtLink` một `href` thật, nhờ đó công cụ tìm kiếm tìm thấy mọi phiên bản ngôn ngữ của trang. Crawler có thể không theo được việc chuyển ngôn ngữ chỉ bằng JavaScript.
 
 Sau đó, thiết lập `app.vue` của bạn để sử dụng layouts:
 
@@ -429,7 +431,7 @@ Sau đó, thiết lập `app.vue` của bạn để sử dụng layouts:
 </Step>
 <Step number={8} title="Thêm định tuyến địa phương hóa vào ứng dụng của bạn" isOptional={true}>
 
-Nuxt tự động xử lý định tuyến địa phương hóa khi sử dụng module `nuxt-intlayer`. Điều này tạo các tuyến đường cho mỗi ngôn ngữ tự động dựa trên cấu trúc thư mục trang của bạn.
+Module `nuxt-intlayer` tạo các route đã bản địa hóa cho mọi ngôn ngữ từ thư mục `pages/` của bạn.
 
 Ví dụ:
 
@@ -635,7 +637,7 @@ useHead({
 
 Tạo khai báo nội dung tương ứng:
 
-```ts fileName="pages/about-page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```ts fileName="content/about-page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const aboutPageContent = {
@@ -662,7 +664,7 @@ const aboutPageContent = {
 export default aboutPageContent;
 ```
 
-```json fileName="pages/about-page.content.json" contentDeclarationFormat="json"
+```json fileName="content/about-page.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "about-page",
@@ -718,7 +720,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </template>
 ```
 
-Thành phần `LocalizedLink` (được hiển thị dưới đây) đảm bảo rằng các liên kết điều hướng nội bộ được tự động bản địa hóa.
+Component `LocalizedLink` (đã trình bày ở trên) bản địa hóa các liên kết điều hướng nội bộ.
 
 </Step>
 
@@ -748,6 +750,8 @@ Tiện ích mở rộng này cung cấp:
 - **Xem trước nội dung dịch ngay trong dòng**.
 - **Hành động nhanh** để dễ dàng tạo và cập nhật các bản dịch.
 
+![Nhấn F12 trên useIntlayer trong Home.tsx để mở tệp nội dung home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Để biết thêm chi tiết về cách sử dụng tiện ích mở rộng, hãy tham khảo [tài liệu Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md).
 
 - [tài liệu Tiện ích mở rộng Intlayer cho VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
@@ -762,6 +766,8 @@ Khi đã thiết lập [trình chỉnh sửa trực quan](https://github.com/aym
 
 Để đi xa hơn, bạn có thể triển khai [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc tách nội dung của bạn ra bên ngoài bằng cách sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
 
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
@@ -773,10 +779,10 @@ Khi đã thiết lập [trình chỉnh sửa trực quan](https://github.com/aym
 
 Hai lựa chọn thực tế:
 
-- **`@nuxtjs/i18n`**: module tiêu chuẩn dựa trên `vue-i18n`.
-- **`Intlayer`**: tree-shaking tự động, kiểu dữ liệu TypeScript đầy đủ, AI dịch thuật, visual editor và Intlayer Studio.
+- **`@nuxtjs/i18n`**: module lâu đời xây trên `vue-i18n`, tệp locale được tải theo từng trang và có rất nhiều cấu hình. `vue-i18n` không có cách chia message theo namespace, nên mỗi trang đóng gói message của mọi trang khác, và bundle đó cứ lớn dần khi ứng dụng thêm trang.
+- **`Intlayer`**: giải pháp tiên tiến nhất. Nội dung được khai báo ở bất kỳ đâu trong codebase ([cạnh từng component hoặc tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/per-component_vs_centralized_i18n.md)) và biên dịch lúc build, có kiểu đầy đủ, với định tuyến theo locale, dịch bằng AI, visual editor và Intlayer Studio.
 
-Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
+Khác biệt nằm ở nơi đặt nội dung. `@nuxtjs/i18n` gom vào các tệp `locales/*.json`, còn Intlayer đặt nội dung cạnh component hiển thị nó, nên trang chỉ gửi những mục nó dùng và một thư mục tính năng có thể được di chuyển hoặc xóa trọn vẹn. Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md) và [benchmark Vue i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md).
 
 - [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md)
 - [Giải pháp i18n tốt nhất cho Vue năm 2027 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md)
@@ -784,7 +790,7 @@ Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="i18n làm tăng kích thước bundle Nuxt của tôi bao nhiêu?">
 
-Ít hơn đáng kể so với các giải pháp dựa trên namespace, vì trang không bao giờ tải catalog mà nó không hiển thị. Compiler tại thời điểm build thay thế các lệnh gọi `useIntlayer` bằng chính xác các mục từ điển mà component sử dụng, và [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) chia phần còn lại theo từng locale, giảm kích thước bundle tới 50%. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
+Ít hơn nhiều so với cách thiết lập theo namespace, vì trang không bao giờ tải catalog mà nó không hiển thị. Markup render trên server lấy nội dung ngay trên server, và compiler lúc build thay các lệnh gọi `useIntlayer` bằng đúng các mục từ điển mà component dùng, nên khóa và ngôn ngữ không dùng bị loại bỏ, còn [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) chia phần còn lại theo locale. Kích thước thư viện (gzip): 5,3 KiB cho `vue-intlayer`, 27,3 KiB cho `vue-i18n`. Đo trên bản build tĩnh Vite + Vue. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/vue.md).
 
 - [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)
 - [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
@@ -814,7 +820,7 @@ Không. Chạy `npx intlayer extract` và Intlayer sẽ đọc các tệp của 
 
 - [lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
 
-Để tự động hóa hoàn toàn, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) thực hiện việc tương tự trong quá trình build và tạo từ điển trên mỗi thay đổi.
+Để tự động hóa hoàn toàn, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) làm việc tương tự lúc build trên mã JSX, TSX, Vue và Svelte, tạo từ điển sau mỗi thay đổi nên không phải quản lý khóa thủ công. Nó hoạt động bằng phân tích tĩnh, nên các chuỗi chỉ tồn tại lúc runtime nằm ngoài tầm với, và cần vài chú thích để phân biệt văn bản người dùng nhìn thấy với logic ứng dụng.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 
@@ -823,16 +829,16 @@ Không. Chạy `npx intlayer extract` và Intlayer sẽ đọc các tệp của 
 
 Năm công cụ, tất cả đều là tùy chọn:
 
-- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)**: nhảy từ khóa `useIntlayer` đến tệp nội dung khai báo nó, trích xuất nội dung từ component, và chạy build, fill, test, push và pull từ command palette hoặc tab Intlayer.
-- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**: trải nghiệm tương tự trong bất kỳ trình soạn thảo nào hỗ trợ LSP, với go to definition, xem trước giá trị bản dịch khi hover, tự động hoàn thành khóa, và cảnh báo khi khóa chưa được khai báo. Hỗ trợ cả các lệnh gọi `i18next`, `react-i18next`, `next-intl` và `use-intl`.
-- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)**: cung cấp tài liệu và CLI Intlayer cho Cursor, VS Code, Claude Desktop, Claude Code và ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**: các kỹ năng chuyên biệt như `intlayer-config`, `intlayer-cli` và `intlayer-content`.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/eslint.md)**: quy tắc `no-raw-text` phát hiện các chuỗi chưa được bản địa hóa.
+- **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)**: nhảy từ khóa `useIntlayer` đến tệp nội dung khai báo nó, trích xuất nội dung từ component, và chạy build, fill, test, push, pull từ command palette hoặc tab Intlayer riêng.
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**: khả năng tương tự trong mọi trình soạn thảo hỗ trợ LSP, gồm go to definition, find all references, xem trước giá trị bản dịch khi hover, tự động hoàn thành khóa và trường, và cảnh báo khi một khóa chưa được khai báo ở đâu. Nó cũng nhận ra các lệnh gọi `i18next`, `react-i18next`, `next-intl` và `use-intl`, hữu ích khi bạn đang chuyển đổi.
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)**: cung cấp tài liệu và CLI của Intlayer cho Cursor, VS Code, Claude Desktop, Claude Code và ChatGPT, để trợ lý trả lời theo tài liệu hiện hành thay vì đoán, và có thể tự chạy các lệnh như `intlayer fill`.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**: các skill chuyên biệt như `intlayer-config`, `intlayer-cli` và `intlayer-content`, cùng một skill cho mỗi framework, dạy agent cách thiết lập định tuyến của bạn và các loại node nội dung.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/eslint.md)**: `no-raw-text` đánh dấu chuỗi viết cứng, kèm các quy tắc khác cho khóa từ điển tĩnh và nội dung không dùng.
 
 </Question>
 <Question title="Intlayer có hoạt động với server side rendering và tạo tĩnh trong Nuxt không?">
 
-Có. Nội dung được phân giải tại thời điểm SSR và trong quá trình `nuxt generate`, do đó các trang được tạo ra chứa mã HTML đã dịch hoàn chỉnh.
+Có. Nội dung được phân giải trong SSR và trong `nuxt generate`, nên các trang prerender chứa sẵn markup đã dịch thay vì tải catalog ở client. Module `nuxt-intlayer` tự nối provider và việc phát hiện locale cho bạn.
 
 </Question>
 <Question title="Tôi có bắt buộc phải đưa locale vào URL không?">
@@ -844,17 +850,17 @@ Không. `routing.mode` chấp nhận `"prefix-no-default"` (mặc định, `/abo
 </Question>
 <Question title="Làm cách nào để quản lý metadata SEO và thẻ hreflang trong Nuxt?">
 
-Bước 10 giải thích điều này. Metadata `useHead` được trích xuất từ từ điển và `getMultilingualUrls` tạo các thẻ `hreflang` cho các công cụ tìm kiếm.
+Bước 10 của hướng dẫn này nói về metadata: các giá trị `useHead` đã bản địa hóa lấy từ từ điển của bạn. `getMultilingualUrls` tạo URL `hreflang` cho mọi locale đã khai báo, còn `generateSitemap` ghi sitemap đa ngôn ngữ, gồm cả `x-default`.
 
 </Question>
 <Question title="Làm cách nào để tạo bộ chuyển đổi ngôn ngữ giữ nguyên trang hiện tại?">
 
-Sử dụng `useLocale` cho ngôn ngữ hoạt động và component liên kết được bản địa hóa từ bước 9.
+Dùng `useLocale` để lấy locale đang dùng và các locale có sẵn, cùng component liên kết bản địa hóa ở bước 9 để điều hướng giữ nguyên ngôn ngữ hiện tại. `getLocalizedUrl` viết lại đường dẫn hiện tại sang locale đích, nên khi đổi ngôn ngữ người đọc vẫn ở cùng route.
 
 </Question>
 <Question title="Làm cách nào để tự động dịch ứng dụng Nuxt bằng AI?">
 
-Chạy `npx intlayer fill`. Công cụ này phát hiện các chuỗi còn thiếu và điền chúng bằng LLM bạn chọn. Xem [lệnh fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md).
+Chạy `npx intlayer fill`. Các bản dịch còn thiếu được điền bằng LLM bạn chọn với nhà cung cấp và API key của bạn, và `--git-diff` giới hạn lần chạy ở nội dung thay đổi trên nhánh. Xem [lệnh fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md) và [tích hợp CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/CI_CD.md).
 
 - [lệnh fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/fill.md)
 - [Tích hợp CI/CD của Intlayer cho bản dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/CI_CD.md)
@@ -862,7 +868,7 @@ Chạy `npx intlayer fill`. Công cụ này phát hiện các chuỗi còn thi�
 </Question>
 <Question title="Intlayer có hỗ trợ dạng số nhiều, giới tính và rich text trong template Vue không?">
 
-Có: [dạng số nhiều](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md), [nội dung theo giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md), điều kiện, [chèn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md), và [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md).
+Có: [dạng số nhiều](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md), [nội dung theo giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md), điều kiện, [chèn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/markdown.md) và [bộ định dạng](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/formatters.md) cho số, ngày tháng và tiền tệ.
 
 - [dạng số nhiều](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md)
 - [nội dung theo giới tính](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/gender.md)

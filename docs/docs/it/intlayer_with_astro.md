@@ -88,7 +88,7 @@ Le pagine caricano solo i contenuti che usano, non interi file JSON. Intlayer ai
 </Accordion>
 <Accordion header="Manutenibilità">
 
-I contenuti legati al proprio componente sono **più facili da mantenere**: duplica o elimina la cartella di una funzionalità senza rivedere l'intera codebase dei contenuti. Sono inoltre **completamente tipizzati**.
+I contenuti legati al proprio componente sono **più facili da mantenere**: duplica o elimina la cartella di una funzionalità senza rivedere l'intera codebase dei contenuti. Sono inoltre **completamente tipizzati**. Conta soprattutto nelle applicazioni di grandi dimensioni.
 
 </Accordion>
 <Accordion header="Agente IA">
@@ -853,7 +853,7 @@ Molto meno di una configurazione basata su namespace, perché una pagina non sca
 </Question>
 <Question title="Posso migrare da `i18next` o da un dizionario scritto a mano senza riscrivere i miei componenti?">
 
-In gran parte. Sposta i contenuti con la [guida alla migrazione da i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration_from_i18next_to_intlayer.md). Per procedere gradualmente, il [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md) mantiene i tuoi cataloghi JSON come fonte di verità e genera i dizionari a partire da essi mentre migri i componenti uno alla volta.
+In gran parte. Sposta i contenuti con la [guida alla migrazione da i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration_from_i18next_to_intlayer.md). Per procedere gradualmente, il [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md) mantiene i tuoi cataloghi JSON come fonte di verità e genera i dizionari a partire da essi mentre migri i componenti uno alla volta. I due livelli restano sincronizzati durante la migrazione.
 
 - [guida alla migrazione da i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/migration_from_i18next_to_intlayer.md)
 - [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md)
@@ -870,7 +870,7 @@ Sì. Il [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer
 </Question>
 <Question title="Devo spostare il mio contenuto chiave per chiave?">
 
-No. `npx intlayer extract` estrae le stringhe rivolte agli utenti dai tuoi componenti in un file `.content` accanto a ciascuno, e tu rivedi un diff. Vedi il passaggio 11 di questa guida.
+No. `npx intlayer extract` estrae le stringhe rivolte agli utenti dai tuoi componenti in un file `.content` accanto a ciascuno, e tu rivedi un diff. Vedi il passaggio 11 di questa guida. Non copi le stringhe una alla volta in un catalogo.
 
 Per una pipeline completamente automatizzata, il [Compilatore Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compiler.md) fa lo stesso in fase di build: analizza il tuo codice sorgente JSX, TSX, Vue e Svelte ad ogni modifica, genera i dizionari e li mantiene sincronizzati attraverso l'hot module replacement, così non ci sono affatto chiavi da mantenere a mano.
 
@@ -913,7 +913,7 @@ Lo coprono il passo 7 e il passo 8 di questa guida. `routing.mode` controlla se 
 </Question>
 <Question title="Come genero una sitemap localizzata e i tag hreflang?">
 
-Il passaggio 9 copre `sitemap.xml` e `robots.txt`. `getMultilingualUrls` costruisce l'URL alternativo di ogni locale dichiarata. Aggiungi `x-default` con `getLocalizedUrl` e `defaultLocale`, come nel passaggio 6.
+Il passaggio 9 copre `sitemap.xml` e `robots.txt`. `getMultilingualUrls` costruisce l'URL alternativo di ogni locale dichiarata. Aggiungi `x-default` con `getLocalizedUrl` e `defaultLocale`, come nel passaggio 6. I motori di ricerca usano questi link, `x-default` compreso, per servire la versione linguistica corretta di una pagina.
 
 </Question>
 <Question title="Come traduco un sito Astro automaticamente con l'AI?">

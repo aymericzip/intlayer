@@ -88,7 +88,7 @@ Intlayer оптимізовано для ідеальної роботи з Astr
 </Accordion>
 <Accordion header="Підтримуваність">
 
-Контент, прив'язаний до свого компонента, **легше підтримувати**: можна скопіювати або видалити папку функції, не переглядаючи всю кодову базу контенту. До того ж він **повністю типізований**.
+Контент, прив'язаний до свого компонента, **легше підтримувати**: можна скопіювати або видалити папку функції, не переглядаючи всю кодову базу контенту. До того ж він **повністю типізований**. Це особливо важливо у великих застосунках.
 
 </Accordion>
 <Accordion header="Агент AI">
@@ -853,7 +853,7 @@ Astro надає маршрутизацію `i18n` для префіксів URL
 </Question>
 <Question title="Чи можу я мігрувати з i18next або власного словника без переписування компонентів?">
 
-Здебільшого. Перенесіть контент за [посібником з міграції з i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration_from_i18next_to_intlayer.md). Щоб переходити поступово, [плагін синхронізації JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md) зберігає ваші JSON-каталоги як джерело істини та генерує з них словники, поки ви переносите компоненти по одному.
+Здебільшого. Перенесіть контент за [посібником з міграції з i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration_from_i18next_to_intlayer.md). Щоб переходити поступово, [плагін синхронізації JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md) зберігає ваші JSON-каталоги як джерело істини та генерує з них словники, поки ви переносите компоненти по одному. Обидва шари залишаються синхронізованими під час міграції.
 
 - [посібника з міграції з i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/migration_from_i18next_to_intlayer.md)
 - [sync JSON плагін](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
@@ -870,7 +870,7 @@ Astro надає маршрутизацію `i18n` для префіксів URL
 </Question>
 <Question title="Чи потрібно переносити вміст ключ за ключем?">
 
-Ні. `npx intlayer extract` виносить користувацькі рядки з компонентів у файл `.content` поруч із кожним, а ви переглядаєте diff. Див. крок 11 цього посібника.
+Ні. `npx intlayer extract` виносить користувацькі рядки з компонентів у файл `.content` поруч із кожним, а ви переглядаєте diff. Див. крок 11 цього посібника. Вам не потрібно копіювати рядки в каталог по одному.
 
 Для повної автоматизації [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md) робить те саме під час збирання: сканує код під час кожної зміни, генерує словники та синхронізує їх із HMR.
 
@@ -913,7 +913,7 @@ Astro надає маршрутизацію `i18n` для префіксів URL
 </Question>
 <Question title="Як створити локалізовану карту сайту та теги hreflang?">
 
-Крок 9 описує `sitemap.xml` і `robots.txt`. `getMultilingualUrls` будує альтернативний URL для кожної оголошеної локалі. Додайте `x-default` за допомогою `getLocalizedUrl` і `defaultLocale`, як у кроці 6.
+Крок 9 описує `sitemap.xml` і `robots.txt`. `getMultilingualUrls` будує альтернативний URL для кожної оголошеної локалі. Додайте `x-default` за допомогою `getLocalizedUrl` і `defaultLocale`, як у кроці 6. Пошуковики використовують ці посилання, зокрема `x-default`, щоб показувати потрібну мовну версію сторінки.
 
 </Question>
 <Question title="Як автоматично перекласти сайт Astro за допомогою AI?">

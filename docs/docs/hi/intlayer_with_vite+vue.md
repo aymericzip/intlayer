@@ -50,22 +50,24 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="Vue को पूर्ण कवरेज">
 
-Intlayer को **घटक-स्तरीय सामग्री स्कोपिंग**, **प्रतिक्रियाशील अनुवाद**, और स्केलिंग अंतर्राष्ट्रीयकरण (i18n) के लिए आवश्यक सभी सुविधाओं की पेशकश करके Vue के साथ पूरी तरह से काम करने के लिए अनुकूलित किया गया है।
+**Component-level content**, **reactive translations** और Vue में internationalization (i18n) को scale करने के लिए ज़रूरी सब कुछ।
 
 </Accordion>
 <Accordion header="Bundle size">
 
-अपने पृष्ठों में विशाल JSON फ़ाइलें लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें। इंटलेयर आपके बंडल और पृष्ठ आकार को 50% तक कम करने में मदद करता है।
+पेज सिर्फ़ वही content लोड करता है जो उसके components इस्तेमाल करते हैं, पूरी JSON फ़ाइल नहीं। Library का आकार (gzip): `vue-intlayer` 5.3 KiB, `vue-i18n` 27.3 KiB।
+
+![Library का आकार (gzip): vue-intlayer 5.3 KiB, vue-i18n 27.3 KiB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="रखरखाव">
 
-आपके एप्लिकेशन की सामग्री का दायरा बड़े पैमाने के अनुप्रयोगों के लिए **रखरखाव की सुविधा प्रदान करता है**। आप अपने संपूर्ण सामग्री कोडबेस की समीक्षा करने के मानसिक बोझ के बिना किसी एक फीचर फ़ोल्डर की नकल कर सकते हैं या उसे हटा सकते हैं। इसके अतिरिक्त, आपकी सामग्री की सटीकता सुनिश्चित करने के लिए Intlayer **पूरी तरह से टाइप किया गया** है।
+हर फ़ीचर अपना content अपने ही फ़ोल्डर में रखता है। फ़ोल्डर को duplicate या delete करें, अनुवाद भी साथ जाते हैं। Content typed है: गलत key type error के रूप में दिखती है।
 
 </Accordion>
 <Accordion header="AI Agent">
 
-सामग्री का सह-स्थानीकरण **बड़े भाषा मॉडल (एलएलएम) द्वारा आवश्यक संदर्भ को कम करता है**। इंटलेयर टूल के एक सूट के साथ भी आता है, जैसे **CLI** ताकि लापता अनुवादों का परीक्षण किया जा सके,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**, और **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**, AI एजेंटों के लिए डेवलपर अनुभव (DX) को और भी आसान बनाने के लिए।
+आपके agent को component और उसका टेक्स्ट साथ-साथ मिलते हैं, इसलिए उसे कम context चाहिए। CLI छूटे हुए अनुवाद जाँचता है, और ये टूल agent को docs और commands देते हैं:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)
@@ -74,19 +76,19 @@ Intlayer को **घटक-स्तरीय सामग्री स्क�
 </Accordion>
 <Accordion header="ऑटोमेशन">
 
-अपने एआई प्रदाता की कीमत पर अपनी पसंद के एलएलएम का उपयोग करके अपने सीआई/सीडी पाइपलाइन में अनुवाद करने के लिए स्वचालन का उपयोग करें। इंटलेयर सामग्री निष्कर्षण को स्वचालित करने के लिए एक **कंपाइलर** के साथ-साथ **पृष्ठभूमि में अनुवाद** में मदद करने के लिए एक [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) भी प्रदान करता है।
+`intlayer fill` छूटे हुए content का अनुवाद आपके चुने हुए LLM से करता है, आपके CI/CD में भी: आप सिर्फ़ अपने AI provider को भुगतान करते हैं। Compiler आपके components का टेक्स्ट निकालता है, और Intlayer Studio background में अनुवाद करता है:
 
 - [वेब प्लेटफ़ॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performance">
 
-बड़े पैमाने पर JSON फ़ाइलों को घटकों से जोड़ने से प्रदर्शन और प्रतिक्रियाशीलता संबंधी समस्याएं हो सकती हैं। इंटलेयर बिल्ड समय पर आपकी सामग्री लोडिंग को अनुकूलित करता है।
+Components से जुड़ी बड़ी JSON फ़ाइलें loading और re-render को धीमा कर सकती हैं। Intlayer content को build के समय तैयार करता है।
 
 </Accordion>
 <Accordion header="किसी भी देव के साथ स्केलिंग">
 
-सिर्फ एक i18n समाधान से अधिक, Intlayer एक **स्व-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और एक **[पूर्ण] प्रदान करता है सीएमएस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** आपकी बहुभाषी सामग्री को **वास्तविक समय** में प्रबंधित करने में मदद करता है, जिससे अनुवादकों, कॉपीराइटरों और टीम के अन्य सदस्यों के साथ सहयोग सहज हो जाता है। सामग्री को स्थानीय और/या दूरस्थ रूप से संग्रहीत किया जा सकता है।
+अनुवादक और copywriters टेक्स्ट को विज़ुअल एडिटर में बदलते हैं, जिसे आप खुद host कर सकते हैं, या Intlayer Studio में। Content आपके repository में, remote, या दोनों जगह रखा जा सकता है।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -277,7 +279,7 @@ export default defineConfig({
 
 अनुवाद संग्रहीत करने के लिए अपनी सामग्री घोषणाएँ बनाएं और प्रबंधित करें:
 
-```tsx fileName="src/helloWorld.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/components/helloWorld/helloWorld.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -291,9 +293,9 @@ const helloWorldContent = {
     }),
     checkOut: t({ en: "जांचें ", fr: "Vérifiez ", es: "Compruebe " }),
     officialStarter: t({
-      en: ", आधिकारिक Vue + Vite स्टार्टर",
-      fr: ", le starter officiel Vue + Vite",
-      es: ", el starter oficial Vue + Vite",
+      en: "आधिकारिक Vue + Vite स्टार्टर",
+      fr: "le starter officiel Vue + Vite",
+      es: "el starter oficial Vue + Vite",
     }),
     learnMore: t({
       en: "Vue के लिए IDE समर्थन के बारे में अधिक जानें ",
@@ -316,7 +318,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```json fileName="src/helloWorld.content.json" contentDeclarationFormat="json"
+```json fileName="src/components/helloWorld/helloWorld.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "helloworld",
@@ -325,58 +327,49 @@ export default helloWorldContent;
       "$t": {
         "en": "count is ",
         "fr": "le compte est ",
-        "es": "el recuento es ",
-        "hi": "गिनती है "
+        "es": "el recuento es "
       }
     },
     "edit": {
       "$t": {
         "en": "Edit <code>components/HelloWorld.vue</code> and save to test HMR",
         "fr": "Éditez <code>components/HelloWorld.vue</code> et enregistrez pour tester HMR",
-        "hi": "परीक्षण के लिए <code>components/HelloWorld.vue</code> को संपादित करें और HMR को सहेजें"
-      }
-    },
         "es": "Edita <code>components/HelloWorld.vue</code> y guarda para probar HMR"
       }
     },
     "checkOut": {
       "$t": {
-        "en": "Check out ",
+        "en": "जांचें ",
         "fr": "Vérifiez ",
-        "es": "Compruebe ",
-        "hi": "देखें "
+        "es": "Compruebe "
       }
     },
     "officialStarter": {
       "$t": {
-        "en": "the official Vue + Vite starter",
+        "en": "आधिकारिक Vue + Vite स्टार्टर",
         "fr": "le starter officiel Vue + Vite",
-        "es": "el starter oficial Vue + Vite",
-        "hi": "आधिकारिक Vue + Vite स्टार्टर"
+        "es": "el starter oficial Vue + Vite"
       }
     },
     "learnMore": {
       "$t": {
-        "en": "Learn more about IDE Support for Vue in the ",
+        "en": "Vue के लिए IDE समर्थन के बारे में अधिक जानें ",
         "fr": "En savoir plus sur le support IDE pour Vue dans le ",
-        "es": "Aprenda más sobre el soporte IDE para Vue en el ",
-        "hi": "Vue के लिए IDE समर्थन के बारे में अधिक जानें "
+        "es": "Aprenda más sobre el soporte IDE para Vue en el "
       }
     },
     "vueDocs": {
       "$t": {
-        "en": "Vue Docs Scaling up Guide",
+        "en": "Vue दस्तावेज़ स्केलिंग अप गाइड",
         "fr": "Vue Docs Scaling up Guide",
-        "es": "Vue Docs Scaling up Guide",
-        "hi": "Vue डॉक्स स्केलिंग अप गाइड"
+        "es": "Vue Docs Scaling up Guide"
       }
     },
     "readTheDocs": {
       "$t": {
-        "en": "Click on the Vite and Vue logos to learn more",
+        "en": "Vite और Vue लोगो पर क्लिक करके अधिक जानें",
         "fr": "Cliquez sur les logos Vite et Vue pour en savoir plus",
-        "es": "Haga clic en los logotipos de Vite y Vue para obtener más información",
-        "hi": "अधिक जानने के लिए Vite और Vue लोगो पर क्लिक करें"
+        "es": "Haga clic en los logotipos de Vite y Vue para obtener más información"
       }
     }
   }
@@ -392,7 +385,7 @@ export default helloWorldContent;
 </Step>
 <Step number={6} title="अपने कोड में Intlayer का उपयोग करें">
 
-अपने Vue एप्लिकेशन में Intlayer के अंतरराष्ट्रीयकरण फीचर्स का उपयोग करने के लिए, आपको सबसे पहले अपने मुख्य फ़ाइल में Intlayer सिंगलटन इंस्टेंस को रजिस्टर करना होगा। यह चरण महत्वपूर्ण है क्योंकि यह आपके एप्लिकेशन के सभी कंपोनेंट्स को अंतरराष्ट्रीयकरण संदर्भ प्रदान करता है, जिससे अनुवाद आपके कंपोनेंट ट्री में कहीं भी सुलभ हो जाते हैं।
+सबसे पहले अपनी main file में Intlayer रजिस्टर करें: इससे ऐप के हर component में translations उपलब्ध हो जाते हैं।
 
 ```javascript fileName=main.js
 import { createApp } from "vue";
@@ -409,11 +402,16 @@ app.use(intlayer);
 app.mount("#app");
 ```
 
-अपने एप्लिकेशन में कंटेंट डिक्शनरीज़ तक पहुंचने के लिए एक मुख्य Vue कंपोनेंट बनाएं और `useIntlayer` कॉम्पोज़ेबल्स का उपयोग करें:
+> चाहें तो `installIntlayer(app)` को सीधे function की तरह भी कॉल कर सकते हैं:
+>
+> ```javascript
+> import { installIntlayer } from "vue-intlayer";
+> installIntlayer(app);
+> ```
 
 अपने एप्लिकेशन भर में अपने कंटेंट डिक्शनरीज़ को एक्सेस करें एक मुख्य Vue कंपोनेंट बनाकर और `useIntlayer` composables का उपयोग करके:
 
-```vue fileName="src/HelloWord.vue"
+```vue fileName="src/components/helloWorld/HelloWorld.vue"
 <script setup lang="ts">
 import { ref } from "vue";
 import { useIntlayer } from "vue-intlayer";
@@ -473,12 +471,12 @@ const countRef = ref(0);
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import HelloWord from "./HelloWord.vue";
+import HelloWorld from "./components/helloWorld/HelloWorld.vue";
 </script>
 
 <template>
   <Suspense>
-    <HelloWord msg="Vite + Vue" />
+    <HelloWorld msg="Vite + Vue" />
   </Suspense>
 </template>
 ```
@@ -550,9 +548,8 @@ watch(
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
-import HelloWorld from "@components/HelloWorld.vue";
-import LocaleSwitcher from "@components/LocaleSwitcher.vue";
-import { ref, watch } from "vue";
+import HelloWorld from "./components/helloWorld/HelloWorld.vue";
+import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 
 const content = useIntlayer("app"); // संबंधित intlayer घोषणा फ़ाइल बनाएं
 </script>
@@ -574,7 +571,7 @@ const content = useIntlayer("app"); // संबंधित intlayer घोष�
 </Step>
 <Step number={8} title="अपने एप्लिकेशन में स्थानीयकृत राउटिंग जोड़ें" isOptional={true}>
 
-Vue एप्लिकेशन में स्थानीयकृत राउटिंग जोड़ना आमतौर पर Vue Router का उपयोग करके लोकल प्रीफिक्स के साथ किया जाता है। यह प्रत्येक भाषा के लिए अद्वितीय रूट बनाता है, जो SEO और SEO-अनुकूल URL के लिए उपयोगी है।
+Vue में localized routing आम तौर पर locale prefix वाले Vue Router से होती है: हर भाषा का अपना URL, जिससे SEO को मदद मिलती है।
 
 उदाहरण:
 
@@ -609,8 +606,8 @@ import {
 } from 'intlayer';
 import { createIntlayerClient } from "vue-intlayer";
 import { createRouter, createWebHistory } from 'vue-router';
-import HomeView from './views/home/HomeView.vue';
-import RootView from './views/root/Root.vue';
+import HomeView from '../views/home/HomeView.vue';
+import RootView from '../views/root/Root.vue';
 
 /**
  * स्थानीय-विशिष्ट पथ और मेटाडेटा के साथ रूट्स घोषित करें।
@@ -658,6 +655,7 @@ router.beforeEach((to, _from, next) => {
 
 ```js fileName="src/main.ts"
 import { createApp } from "vue";
+import { intlayer } from "vue-intlayer";
 import App from "./App.vue";
 import { router } from "./router";
 import "./style.css";
@@ -666,6 +664,7 @@ const app = createApp(App);
 
 // ऐप में राउटर जोड़ें
 app.use(router);
+app.use(intlayer);
 
 // ऐप को माउंट करें
 app.mount("#app");
@@ -675,7 +674,7 @@ app.mount("#app");
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import LocaleSwitcher from "@components/LocaleSwitcher.vue";
+import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 </script>
 
 <template>
@@ -731,7 +730,7 @@ export default defineConfig({
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { Locales, getLocaleName, getLocalizedUrl } from "intlayer";
+import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { useLocale } from "vue-intlayer";
 
 // Vue Router प्राप्त करें
@@ -852,7 +851,7 @@ export const useI18nHTMLAttributes = () => {
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import { useI18nHTMLAttributes } from "@composables/useI18nHTMLAttributes";
+import { useI18nHTMLAttributes } from "./composables/useI18nHTMLAttributes";
 
 // वर्तमान लोकल के आधार पर HTML विशेषताओं को लागू करें
 useI18nHTMLAttributes();
@@ -961,9 +960,9 @@ plugin के साथ लिंक वर्तमान लोकेल क�
 </Step>
 <Step number={12} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
 
-यदि आपके पास मौजूदा कोडबेस है, तो हजारों फ़ाइलों को बदलना समय लेने वाला हो सकता है।
+हज़ारों मौजूदा files को हाथ से बदलने में समय लगता है।
 
-इस प्रक्रिया को आसान बनाने के लिए, Intlayer आपके घटकों को बदलने और सामग्री निकालने के लिए एक [कंपाइलर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) / [एक्सट्रैक्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md) का प्रस्ताव करता है।
+Intlayer का [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md) आपके components को बदलकर उनका content निकालता है।
 
 - [कंपाइलर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 - [एक्सट्रैक्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md)
@@ -1072,7 +1071,7 @@ bun run build # या bun run dev
 
 Intlayer का साइटमैप जनरेटर आपकी लोकेल सेटिंग का सम्मान करता है और क्रॉलर के लिए मेटाडेटा जोड़ता है।
 
-> जनरेट साइटमैप `xhtml:link` (hreflang) नेमस्पेस को सपोर्ट करता है। सपाट URL सूची के बजाय Intlayer हर पृष्ठ के सभी भाषा संस्करणों को दोतरफा जोड़ता है (जैसे `/about`, `/fr/about`, या `/about?lang=fr` - रूटिंग मोड पर निर्भर)।
+> जनरेट साइटमैप `xhtml:link` (hreflang) नेमस्पेस को सपोर्ट करता है। सपाट URL सूची के बजाय Intlayer हर पृष्ठ के सभी भाषा संस्करणों को दोतरफा जोड़ता है (जैसे `/about`, `/fr/about`, या `/about?locale=fr` - रूटिंग मोड पर निर्भर)।
 
 #### Robots.txt
 
@@ -1099,7 +1098,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -1113,7 +1112,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1193,6 +1192,8 @@ Intlayer के साथ अपने development experience को improve क
 - **Inline previews** translated content के।
 - **Quick actions** translations को easily create और update करने के लिए।
 
+![Home.tsx में useIntlayer पर F12 दबाने से content फ़ाइल home.content.ts खुलती है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Extension के उपयोग के बारे में अधिक विवरण के लिए, [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) को देखें।
 
 - [Intlayer VS Code Extension documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
@@ -1206,6 +1207,8 @@ Extension के उपयोग के बारे में अधिक व�
 ### आगे बढ़ें
 
 आगे बढ़ने के लिए, आप [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) को लागू कर सकते हैं या अपनी सामग्री को [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) का उपयोग करके बाहरी रूप से प्रबंधित कर सकते हैं।
+
+![विज़ुअल एडिटर: ऐप में चुना गया टेक्स्ट और साइड पैनल में उसके अंग्रेज़ी, फ़्रेंच और स्पेनिश मान](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -1227,7 +1230,7 @@ Extension के उपयोग के बारे में अधिक व�
 </Question>
 <Question title="i18n मेरे Vue बंडल आकार को कितना बढ़ाता है?">
 
-नेमस्पेस-आधारित समाधानों की तुलना में बहुत कम, क्योंकि एक पृष्ठ कभी भी उस कैटलॉग को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। बिल्ड-टाइम कंपाइलर `useIntlayer` कॉल को घटक द्वारा उपयोग की जाने वाली सटीक प्रविष्टियों से बदल देता है, और [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) शेष को प्रति लोकेल विभाजित करते हैं, जिससे बंडल 50% तक कम हो जाता है। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
+नेमस्पेस-आधारित समाधानों की तुलना में बहुत कम, क्योंकि एक पृष्ठ कभी भी उस कैटलॉग को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। Library का आकार (gzip): `vue-intlayer` 5.3 KiB, `vue-i18n` 27.3 KiB। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
 
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "TanStack Start + Solid (1 & 2) i18n：完整翻译指南"
 description: "在使用 Solid 的 TanStack Start 中配置 Intlayer：路由中的语言参数、响应式翻译内容、本地化 head 元数据和 hreflang。"
@@ -53,11 +53,11 @@ author: aymericzip
 
 <TOC/>
 
-本指南演示了如何集成 **Intlayer**，以便在包含 Solid.js 的 Tanstack Start 项目中实现无缝国际化、本地化感知路由、TypeScript 支持以及现代开发实践。
+将 Intlayer 添加到 TanStack Start + Solid.js 应用：每种语言一个 URL（`/about`、`/fr/about`）、翻译好的页面和元数据、语言切换器以及本地化 sitemap。内容由 TypeScript 提供类型。
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
-与 `react-i18next` 或 `i18next` 等主要解决方案相比，Intlayer 是一个附带集成优化的解决方案，例如：
+Intlayer 与 `react-i18next` 和 `i18next` 的不同之处：
 
 <AccordionGroup>
 <Accordion header="完整的 TanStack Start 覆盖">
@@ -67,7 +67,7 @@ Intlayer 经过优化，可与 TanStack Start 和 Solid 完美配合，提供**�
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。Intlayer 可以帮助 **将您的打包产物和页面体积减少多达 50%**。
+页面只加载其组件用到的内容，而不是整个 JSON 文件。这样可以减小打包体积和页面大小。在 [Solid 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)中，`solid-i18next` 的体积约为 `solid-intlayer` 的 3.5 倍，`@tolgee/web` 约为 3.0 倍。
 
 </Accordion>
 <Accordion header="可维护性">
@@ -86,7 +86,7 @@ Intlayer 经过优化，可与 TanStack Start 和 Solid 完美配合，提供**�
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中，使用您自选的 LLM（直接基于您自有的 AI 提供商 API 计费）实现自动化翻译。Intlayer 还提供了可自动提取内容的 **编译器**，并配备了 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 以便在后台管理系统中执行翻译。
+`intlayer fill` 使用您选择的 LLM 翻译缺失的内容，也可在 CI/CD 中运行：您只需向 AI 服务商付费。编译器会提取组件中的文本，Intlayer Studio 则在后台翻译：
 
 - [Web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
@@ -234,8 +234,13 @@ bun add vite-intlayer --dev
 │   │   ├── LocaleSwitcher.content.ts
 │   │   ├── LocaleSwitcher.tsx
 │   │   └── LocalizedLink.tsx
+│   ├── contents
+│   │   └── page.content.ts
+│   ├── hooks
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── {-$locale}
+│   │   │   ├── $.tsx                 # Catch-all: 404 for unknown paths
 │   │   │   ├── 404.content.ts
 │   │   │   ├── 404.tsx
 │   │   │   ├── about.content.ts
@@ -255,7 +260,7 @@ bun add vite-intlayer --dev
 
 ### 配置
 
-创建一个配置文件来配置应用程序的语言：
+声明应用支持的语言：
 
 ```typescript fileName="intlayer.config.ts"
 import type { IntlayerConfig } from "intlayer";
@@ -312,7 +317,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="创建根布局">
 
-通过使用 `useParams` 检测当前语言环境并在 `html` 标签上设置 `lang` 和 `dir` 属性来配置您的根布局以支持国际化。
+`useParams` 读取 URL 中的语言，用它设置 `<html>` 上的 `lang` 和 `dir`，并传给 `IntlayerProvider`：
 
 <Tabs group="solid-version">
 <Tab label="Solid 2" value="solid-2">
@@ -636,15 +641,15 @@ export const Route = createFileRoute("/{-$locale}/")({
 });
 
 function RouteComponent() {
-  const content = useIntlayer("index-page");
+  const content = useIntlayer("app");
 
   return (
     <main>
-      <h1>{content.heroTitle}</h1>
-      <p>{content.heroDesc}</p>
+      <h1>{content.meta.title}</h1>
+      <p>{content.meta.description}</p>
       <div>
-        <LocalizedLink to="/">{content.navHome}</LocalizedLink>
-        <LocalizedLink to="/about">{content.navAbout}</LocalizedLink>
+        <LocalizedLink to="/">{content.links.home}</LocalizedLink>
+        <LocalizedLink to="/about">{content.links.about}</LocalizedLink>
       </div>
     </main>
   );
@@ -674,11 +679,10 @@ function RouteComponent() {
 import { useLocation } from "@tanstack/solid-router";
 import { getLocaleName, getPathWithoutLocale } from "intlayer";
 import { For } from "solid-js";
-import { useIntlayer, useLocale } from "solid-intlayer";
+import { useLocale } from "solid-intlayer";
 import { LocalizedLink } from "./LocalizedLink";
 
 export const LocaleSwitcher = () => {
-  const content = useIntlayer("locale-switcher");
   const location = useLocation();
 
   const { availableLocales, locale, setLocale } = useLocale();
@@ -715,7 +719,7 @@ export default LocaleSwitcher;
 </Step>
 <Step number={11} title="HTML 属性管理">
 
-如步骤 5 所示，您可以在根组件中使用 `useParams` 管理 `html` 标签的 `lang` 和 `dir` 属性。这确保在服务器和客户端上正确设置属性。
+与第 5 步相同，根组件从 URL 读取语言，并在服务端和客户端设置 `<html>` 上的 `lang` 和 `dir`：
 
 ```tsx fileName="src/routes/__root.tsx"
 const RootComponent: ParentComponent = (props) => {
@@ -734,11 +738,11 @@ const RootComponent: ParentComponent = (props) => {
 </Step>
 <Step number={12} title="添加中间件">
 
-您也可以使用 `intlayerProxy` 为您的应用程序添加服务器端路由。该插件将自动根据 URL 检测当前语言环境并设置适当的语言环境 cookie。如果未指定语言环境，该插件将根据用户的浏览器语言首选项确定最合适的语言环境。如果未检测到语言环境，它将重定向到默认语言环境。
+从 v9 开始，`intlayer()` 插件内置了代理。对于不带语言环境的 URL，它会先读取语言环境 cookie，再读取浏览器语言，然后重定向到正确的语言。使用 `ignore` 可以排除您的 API 路由。代理从 URL 读取语言区域并设置语言 cookie。如果未检测到任何语言，则重定向到默认语言。
 
 > 注意，要在生产环境中使用 `intlayerProxy`，您需要将 `vite-intlayer` 包从 `devDependencies` 切换到 `dependencies`。
 
-> 从 Intlayer v9 开始，`intlayerProxy()` 直接内置集成到 `intlayer()` 插件中，并通过 `routing.enableProxy` 选项（默认为 `true`）默认启用。如下所示单独注册现在是可选的，为了向后兼容性以及需要控制插件顺序的设置而保留。设置 `routing.enableProxy: false` 以选择退出。参考 [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)。
+> 如需关闭，请在 `intlayer.config.ts` 中将 `routing.enableProxy` 设为 `false`。单独注册 `intlayerProxy()` 是可选的：保留它是为了向后兼容，以及满足需要控制插件顺序的配置。
 
 - [v9 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)
 
@@ -763,7 +767,7 @@ export default defineConfig({
           ".content.(ts|tsx|js|mjs|cjs|jsx|json|jsonc|json5|md|mdx|yaml|yml)$",
       },
     }),
-    solid(),
+    solid({ ssr: true }),
   ],
 });
 ```
@@ -815,7 +819,7 @@ export const Route = createFileRoute("/{-$locale}/")({
         },
       ],
       meta: [
-        { title: metaContent.title },
+        { title: metaContent.meta.title },
         { name: "description", content: metaContent.meta.description },
       ],
     };
@@ -831,7 +835,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 使用 `await` 时，`getIntlayer`（自 **v9.11** 起可用）会为 `importMode` 为 `dynamic` 或 `fetch` 的字典加载按语言环境拆分的分块，而不是合并字典。因此页面只会发送它所渲染的那一种语言环境。
 
-改为在路由的 `loader` 中解析字典，再于 `head` 中通过 `loaderData` 读回。已匹配路由的 loader 会并行运行，而 `staleTime: Infinity` 告诉 TanStack Router 该结果永不过期，于是按语言环境的分块只解析一次，之后由路由缓存提供，`head` 得以保持同步。
+在路由 `loader` 中解析字典，然后在 `head` 中从 `loaderData` 读取。匹配路由的加载程序并行运行，`staleTime: Infinity` 告诉 TanStack Router 结果永不过期，因此按区域设置块被解析一次，随后从路由器缓存提供，使 `head` 保持同步。
 
 ```tsx fileName="src/routes/{-$locale}/index.tsx"
 import { createFileRoute } from "@tanstack/solid-router";
@@ -877,7 +881,7 @@ export const Route = createFileRoute("/{-$locale}/")({
         },
       ],
       meta: [
-        { title: loaderData?.metaContent.title },
+        { title: loaderData?.metaContent.meta.title },
         {
           name: "description",
           content: loaderData?.metaContent.meta.description,
@@ -890,7 +894,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 > `head` 可能在 loader 完成之前被调用，因此 `loaderData` 的类型可能为 `undefined`。请保留可选链，或返回一个兜底标题。
 
-你保留了按语言环境拆分的分块，却无需在 `head` 的关键路径上付出代价。代价在于开发体验：内容必须通过 `loaderData` 从 loader 显式传递到 `head`。
+您保持按区域设置块而不在 head 关键路径上支付其成本。代价是开发者体验：内容必须通过 `loaderData` 从加载程序显式线程化到 `head`。
 
 > 为什么不直接在 `head` 中 `await getIntlayer`？`head` 在每次路由匹配时都会重新执行，从而产生额外的请求，并且会在文档渲染的关键路径上加载分块，从而降低 **LCP**。
 
@@ -911,17 +915,13 @@ export const Route = createFileRoute("/{-$locale}/")({
 </Step>
 <Step number={14} title="在服务器操作中检索语言环境">
 
-您可能希望从服务器操作或 API 端点内部访问当前语言环境。
-您可以使用 `intlayer` 中的 `getLocale` helper。
+在服务器函数和 API 端点中，用 `intlayer` 的 `getLocale` 读取请求的语言。
 
 以下是使用 TanStack Start 的服务器函数的示例：
 
 ```tsx fileName="src/routes/{-$locale}/index.tsx"
 import { createServerFn } from "@tanstack/solid-start";
-import {
-  getRequestHeader,
-  getRequestHeaders,
-} from "@tanstack/solid-start/server";
+import { getRequestHeader } from "@tanstack/solid-start/server";
 import { getCookie, getIntlayer, getLocale } from "intlayer";
 
 export const getLocaleServer = createServerFn().handler(async () => {
@@ -951,7 +951,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 
 #### 理解 TanStack Router 的 404 处理与区域设置前缀
 
-在 TanStack Router 中，处理带有本地化路由的 404 页面需要多层次的方法：
+本地化路由需要三个部分：
 
 1. **专用 404 路由**：用于显示 404 UI 的特定路由
 2. **路由级验证**：验证语言前缀，并对未知前缀返回 404
@@ -1015,14 +1015,14 @@ export const Route = createFileRoute("/{-$locale}/$")({
 </Step>
 <Step number={16} title="提取你的组件内容" isOptional={true}>
 
-如果你有现有的代码库，转换数千个文件可能很耗时。
+如果你有现有的 codebase，转换数千个文件可能会很耗时。
 
-为了简化这个过程，Intlayer 提供了一个 [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 来转换你的组件和提取内容。
+`intlayer extract` 会从组件中提取文本，并在每个组件旁边写入一个 `.content` 文件。编译器会在每次构建时执行同样的操作。
 
 - [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 - [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 
-要设置它，你可以在你的 `intlayer.config.ts` 文件中添加一个 `compiler` 部分：
+相关选项位于 `intlayer.config.ts` 的 `compiler` 部分：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type IntlayerConfig } from "intlayer";
@@ -1135,12 +1135,12 @@ bun run build # 或 bun run dev
 
 Intlayer 配备了内置的 sitemap 生成器，可以帮助你轻松为应用创建 sitemap。它处理本地化路由并为搜索引擎添加必要的元数据。
 
-> Intlayer 生成的 sitemap 支持 `xhtml:link` 命名空间（Hreflang XML 扩展）。与仅列出原始 URL 的默认 sitemap 生成器不同，Intlayer 会自动创建页面所有语言版本之间所需的双向链接（例如 `/about`、`/about?lang=fr` 和 `/about?lang=es`）。这确保搜索引擎正确索引并为正确的受众提供正确的语言版本。
+> Intlayer 生成的 sitemap 支持 `xhtml:link` 命名空间（Hreflang XML 扩展）。与仅列出原始 URL 的默认 sitemap 生成器不同，Intlayer 会自动创建页面所有语言版本之间所需的双向链接（例如 `/about`、`/fr/about` 和 `/es/about`）。这确保搜索引擎正确索引并为正确的受众提供正确的语言版本。
 
 要使用它，你首先需要配置你的 `vite.config.ts` 以启用本地化路由的预渲染并禁用默认的 TanStack Start sitemap 生成。
 
 ```typescript fileName="vite.config.ts"
-import { localeMap, localeFlatMap } from "intlayer";
+import { localeFlatMap } from "intlayer";
 // ... 其他导入
 
 export const pathList = ["", "/about", "/404"];
@@ -1178,8 +1178,6 @@ export default defineConfig({
 ```typescript fileName="src/routes/sitemap[.]xml.ts"
 import { createFileRoute } from "@tanstack/solid-router";
 import { generateSitemap } from "intlayer";
-
-const SITE_URL = "http://localhost:3000";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -1229,9 +1227,9 @@ Intlayer 使用模块扩展来获得 TypeScript 的好处并使你的代码库�
 
 ### Git 配置
 
-建议忽略 Intlayer 生成的文件。这可以避免将它们提交到您的 Git 仓库。
+`.intlayer` 文件夹由您的内容文件生成，因此不要将其纳入 Git。
 
-为此，您可以在 `.gitignore` 文件中添加以下指令：
+`intlayer init` 会自动完成此设置：
 
 ```plaintext fileName=".gitignore"
 # 忽略由 Intlayer 生成的文件
@@ -1243,6 +1241,8 @@ Intlayer 使用模块扩展来获得 TypeScript 的好处并使你的代码库�
 为了提升 Intlayer 的开发体验，您可以安装官方的 **Intlayer VS Code 扩展**。
 
 - [从 VS Code 市场安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 此扩展提供：
 
@@ -1257,7 +1257,9 @@ Intlayer 使用模块扩展来获得 TypeScript 的好处并使你的代码库�
 
 ## 深入探索
 
-如需深入了解，您可以实现[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)或使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 外置您的内容。
+翻译人员可以直接在运行中的应用里编辑文本，也可以在代码之外的 Intlayer Studio 中编辑：
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -1289,7 +1291,7 @@ TanStack Start 本身不包含 i18n 层，而在 Solid 生态中可用的选择�
 - **`@solid-primitives/i18n`**：扁平化字典，需要您自行组装并手动接入路由器。
 - **带有 Solid 封装的 `i18next`**：成熟的目录体系，但未与 TanStack 路由器、`head` 函数或预渲染流程深度集成。
 - **`Paraglide`**：编译型消息，仅专注于消息层。
-- **`Intlayer`**：最先进的解决方案。内容可以在代码库中的任何位置声明（[靠近每个组件或集中管理](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/per-component_vs_centralized_i18n.md)），在构建时编译，提供支持语言环境的路由、站点地图生成、AI 翻译、可视化编辑器和 Intlayer Studio。
+- **`Intlayer`**：内容可放在每个组件旁或[集中管理](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/per-component_vs_centralized_i18n.md)，在构建时编译，提供类型化的 key、本地化路由、sitemap、AI 翻译、可视化编辑器和 Intlayer Studio。
 
 请参阅 [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md) 和 [TanStack Start i18n 性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)。
 
@@ -1299,7 +1301,7 @@ TanStack Start 本身不包含 i18n 层，而在 Solid 生态中可用的选择�
 </Question>
 <Question title="i18n 会给我的 TanStack Start bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。服务端渲染的标记在服务端直接解析内容，构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)。
+页面不会下载它不渲染的文本：编译器将 `useIntlayer` 调用替换为组件实际使用的条目，[动态词典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)再按语言拆分。这远小于基于 namespace 的方案：服务端渲染的标记在服务器上解析内容，未使用的键和语言会被剔除。在 [Solid 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)的静态配置中，页面包平均大小使用 Intlayer 时约为 35.4 KB，使用 Tolgee 时约为 91.8 KB。请参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)和[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
@@ -1325,13 +1327,13 @@ TanStack Start 本身不包含 i18n 层，而在 Solid 生态中可用的选择�
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 16 步详细介绍了此过程。
+不需要。[`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 会从组件中提取文本，并在每个组件旁边写入一个 `.content` 文件。您只需审查一份 diff，而不必逐条把字符串复制到目录中。本指南第 16 步有详细说明。
 
-如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
+[编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)在每次构建时做同样的事。每次改动时，它都会扫描 JSX、TSX、Vue 和 Svelte 源码、生成字典，并通过热模块替换保持同步，因此无需手动维护任何键。
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 
-开启编译器前有两个限制值得了解：它通过静态分析工作，因此仅在运行时存在的字符串（如 API 错误代码或 CMS 字段）无法被捕获；此外它需要区分用户文本和应用程序逻辑（如 `className="active"` 或状态代码），在大型代码库中需要少量注解。而 [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 则通过让您参与审查避免了这两个问题。
+两者都依赖静态分析：只在运行时存在的文本（如 API 错误码或 CMS 字段）仍需手动声明。在大型代码库中，编译器还需要一些注解，才能区分可见文本和 `className="active"` 之类的逻辑。使用 [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)，你可以自己检查结果。
 
 - [extract 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
 

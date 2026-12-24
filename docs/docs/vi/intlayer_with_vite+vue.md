@@ -50,22 +50,24 @@ So với các giải pháp chính như `vue-i18n` hay `i18next`, Intlayer là gi
 <AccordionGroup>
 <Accordion header="Bảo hiểm đầy đủ Vue">
 
-Intlayer được tối ưu hóa để hoạt động hoàn hảo với Vue bằng cách cung cấp **phạm vi nội dung cấp thành phần**, **bản dịch phản ứng** và tất cả các tính năng cần thiết để mở rộng quy mô quốc tế hóa (i18n).
+**Nội dung theo từng component**, **bản dịch reactive** và mọi thứ cần để mở rộng quốc tế hóa (i18n) trong Vue.
 
 </Accordion>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các tệp JSON lớn vào trang của bạn, hãy chỉ tải nội dung cần thiết. Intlayer giúp **giảm tới 50% kích thước bundle và kích thước trang**.
+Một trang chỉ tải nội dung mà các component của nó dùng, không tải cả tệp JSON. Kích thước thư viện (gzip): 5,3 KiB cho `vue-intlayer`, 27,3 KiB cho `vue-i18n`.
+
+![Kích thước thư viện (gzip): 5,3 KiB cho vue-intlayer, 27,3 KiB cho vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Xác định phạm vi nội dung ứng dụng của bạn **tạo điều kiện bảo trì** cho các ứng dụng quy mô lớn. Bạn có thể sao chép hoặc xóa một thư mục tính năng mà không phải lo lắng về việc xem lại toàn bộ cơ sở mã nội dung của mình. Ngoài ra, Intlayer **được nhập đầy đủ** để đảm bảo tính chính xác cho nội dung của bạn.
+Mỗi tính năng giữ nội dung trong thư mục riêng. Nhân bản hoặc xóa thư mục, bản dịch cũng đi theo. Nội dung có kiểu: khóa sai sẽ hiện thành lỗi kiểu.
 
 </Accordion>
 <Accordion header="Đại lý AI">
 
-Nội dung cùng định vị **giảm ngữ cảnh cần thiết** của Mô hình ngôn ngữ lớn (LLM). Intlayer cũng đi kèm một bộ công cụ, chẳng hạn như **CLI** để kiểm tra các bản dịch bị thiếu,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)** và **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**, để giúp trải nghiệm của nhà phát triển (DX) trở nên mượt mà hơn nữa đối với các tác nhân AI.
+Agent tìm thấy component và văn bản của nó cạnh nhau, nên cần ít ngữ cảnh hơn. CLI kiểm tra các bản dịch còn thiếu, và các công cụ này cung cấp cho agent tài liệu cùng các lệnh:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)
@@ -74,19 +76,19 @@ Nội dung cùng định vị **giảm ngữ cảnh cần thiết** của Mô h�
 </Accordion>
 <Accordion header="Tự động hóa">
 
-Sử dụng tính năng tự động hóa để dịch trong quy trình CI/CD của bạn bằng cách sử dụng LLM mà bạn chọn với chi phí do nhà cung cấp AI của bạn chi trả. Intlayer cũng cung cấp **trình biên dịch** để tự động trích xuất nội dung cũng như [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để giúp **dịch ở chế độ nền**.
+`intlayer fill` dịch nội dung còn thiếu, kể cả trong CI/CD, bằng LLM bạn chọn: bạn chỉ trả tiền cho nhà cung cấp AI của mình. Trình biên dịch trích xuất văn bản của các component, và Intlayer Studio dịch ở chế độ nền:
 
 - [nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Hiệu suất">
 
-Việc kết nối các tệp JSON lớn với các thành phần có thể dẫn đến các vấn đề về hiệu suất và khả năng phản hồi. Intlayer tối ưu hóa việc tải nội dung của bạn tại thời điểm build.
+Các tệp JSON lớn gắn với component có thể làm chậm việc tải và re-render. Intlayer chuẩn bị nội dung lúc build.
 
 </Accordion>
 <Accordion header="Mở rộng quy mô không có nhà phát triển">
 
-Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)** và **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để giúp bạn quản lý nội dung đa ngôn ngữ của mình trong **thời gian thực**, giúp việc cộng tác với người dịch, người viết quảng cáo và các thành viên khác trong nhóm trở nên liền mạch. Nội dung có thể được lưu trữ cục bộ và/hoặc từ xa.
+Người dịch và người viết nội dung sửa văn bản trong trình soạn thảo trực quan mà bạn có thể tự lưu trữ, hoặc trong Intlayer Studio. Nội dung có thể nằm trong repository, ở xa, hoặc cả hai.
 
 - [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
@@ -277,7 +279,7 @@ export default defineConfig({
 
 Tạo và quản lý các khai báo nội dung để lưu trữ các bản dịch:
 
-```tsx fileName="src/helloWorld.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/components/helloWorld/helloWorld.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -291,9 +293,9 @@ const helloWorldContent = {
     }),
     checkOut: t({ en: "Check out ", fr: "Vérifiez ", es: "Compruebe " }),
     officialStarter: t({
-      en: ", the official Vue + Vite starter",
-      fr: ", le starter officiel Vue + Vite",
-      es: ", el starter oficial Vue + Vite",
+      en: "the official Vue + Vite starter",
+      fr: "le starter officiel Vue + Vite",
+      es: "el starter oficial Vue + Vite",
     }),
     learnMore: t({
       en: "Learn more about IDE Support for Vue in the ",
@@ -317,7 +319,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```json fileName="src/helloWorld.content.json" contentDeclarationFormat="json"
+```json fileName="src/components/helloWorld/helloWorld.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "helloworld",
@@ -326,18 +328,13 @@ export default helloWorldContent;
       "$t": {
         "en": "count is ",
         "fr": "le compte est ",
-        "es": "el recuento es ",
-        "vi": "số đếm là "
+        "es": "el recuento es "
       }
     },
     "edit": {
       "$t": {
         "en": "Edit <code>components/HelloWorld.vue</code> and save to test HMR",
         "fr": "Éditez <code>components/HelloWorld.vue</code> et enregistrez pour tester HMR",
-        "es": "Edita <code>components/HelloWorld.vue</code> y guarda para probar HMR",
-        "vi": "Chỉnh sửa <code>components/HelloWorld.vue</code> và lưu để thử nghiệm HMR"
-      }
-    },
         "es": "Edita <code>components/HelloWorld.vue</code> y guarda para probar HMR"
       }
     },
@@ -345,32 +342,28 @@ export default helloWorldContent;
       "$t": {
         "en": "Check out ",
         "fr": "Vérifiez ",
-        "es": "Compruebe ",
-        "vi": "Xem thử "
+        "es": "Compruebe "
       }
     },
     "officialStarter": {
       "$t": {
         "en": "the official Vue + Vite starter",
         "fr": "le starter officiel Vue + Vite",
-        "es": "el starter oficial Vue + Vite",
-        "vi": "bộ khởi đầu chính thức Vue + Vite"
+        "es": "el starter oficial Vue + Vite"
       }
     },
     "learnMore": {
       "$t": {
         "en": "Learn more about IDE Support for Vue in the ",
         "fr": "En savoir plus sur le support IDE pour Vue dans le ",
-        "es": "Aprenda más sobre el soporte IDE para Vue en el ",
-        "vi": "Tìm hiểu thêm về Hỗ trợ IDE cho Vue trong "
+        "es": "Aprenda más sobre el soporte IDE para Vue en el "
       }
     },
     "vueDocs": {
       "$t": {
         "en": "Vue Docs Scaling up Guide",
         "fr": "Vue Docs Scaling up Guide",
-        "es": "Vue Docs Scaling up Guide",
-        "vi": "Hướng dẫn mở rộng Vue Docs"
+        "es": "Vue Docs Scaling up Guide"
       }
     },
     "readTheDocs": {
@@ -394,7 +387,7 @@ export default helloWorldContent;
 </Step>
 <Step number={6} title="Sử dụng Intlayer trong Mã của Bạn">
 
-Để sử dụng các tính năng quốc tế hóa của Intlayer trong toàn bộ ứng dụng Vue của bạn, trước tiên bạn cần đăng ký thể hiện singleton của Intlayer trong tệp chính của bạn. Bước này rất quan trọng vì nó cung cấp ngữ cảnh quốc tế hóa cho tất cả các thành phần trong ứng dụng của bạn, giúp các bản dịch có thể truy cập được ở bất kỳ đâu trong cây thành phần của bạn.
+Trước tiên, đăng ký Intlayer trong tệp chính: mọi component của ứng dụng sẽ dùng được bản dịch.
 
 ```javascript fileName=main.js
 import { createApp } from "vue";
@@ -414,13 +407,13 @@ app.mount("#app");
 > Bạn cũng có thể gọi `installIntlayer(app)` trực tiếp dưới dạng một hàm nếu bạn muốn:
 >
 > ```javascript
-> import { intlayer } from "vue-intlayer";
-> app.use(intlayer);
+> import { installIntlayer } from "vue-intlayer";
+> installIntlayer(app);
 > ```
 
 Truy cập các từ điển nội dung của bạn trong toàn bộ ứng dụng bằng cách tạo một thành phần Vue chính và sử dụng các composable `useIntlayer`:
 
-```vue fileName="src/HelloWord.vue"
+```vue fileName="src/components/helloWorld/HelloWorld.vue"
 <script setup lang="ts">
 import { ref } from "vue";
 import { useIntlayer } from "vue-intlayer";
@@ -480,12 +473,12 @@ Với [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import HelloWord from "./HelloWord.vue";
+import HelloWorld from "./components/helloWorld/HelloWorld.vue";
 </script>
 
 <template>
   <Suspense>
-    <HelloWord msg="Vite + Vue" />
+    <HelloWorld msg="Vite + Vue" />
   </Suspense>
 </template>
 ```
@@ -557,9 +550,8 @@ Sau đó, sử dụng component này trong App.vue của bạn:
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
-import HelloWorld from "@components/HelloWorld.vue";
-import LocaleSwitcher from "@components/LocaleSwitcher.vue";
-import { ref, watch } from "vue";
+import HelloWorld from "./components/helloWorld/HelloWorld.vue";
+import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 
 const content = useIntlayer("app"); // Tạo file khai báo intlayer liên quan
 </script>
@@ -581,7 +573,7 @@ const content = useIntlayer("app"); // Tạo file khai báo intlayer liên quan
 </Step>
 <Step number={8} title="Thêm định tuyến có địa phương hóa vào ứng dụng của bạn" isOptional={true}>
 
-Thêm định tuyến có địa phương hóa trong ứng dụng Vue thường liên quan đến việc sử dụng Vue Router với tiền tố locale. Điều này tạo ra các tuyến đường riêng biệt cho mỗi ngôn ngữ, rất hữu ích cho SEO và URL thân thiện với SEO.
+Trong Vue, định tuyến đa ngôn ngữ thường dùng Vue Router với tiền tố locale: mỗi ngôn ngữ một URL, có lợi cho SEO.
 
 Ví dụ:
 
@@ -616,8 +608,8 @@ import {
 } from 'intlayer';
 import { createIntlayerClient } from "vue-intlayer";
 import { createRouter, createWebHistory } from 'vue-router';
-import HomeView from './views/home/HomeView.vue';
-import RootView from './views/root/Root.vue';
+import HomeView from '../views/home/HomeView.vue';
+import RootView from '../views/root/Root.vue';
 
 /**
  * Khai báo các route với đường dẫn và metadata theo từng ngôn ngữ.
@@ -665,6 +657,7 @@ Sau đó, đăng ký router trong file main.js của bạn:
 
 ```js fileName="src/main.ts"
 import { createApp } from "vue";
+import { intlayer } from "vue-intlayer";
 import App from "./App.vue";
 import { router } from "./router";
 import "./style.css";
@@ -673,6 +666,7 @@ const app = createApp(App);
 
 // Thêm router vào ứng dụng
 app.use(router);
+app.use(intlayer);
 
 // Gắn ứng dụng lên DOM
 app.mount("#app");
@@ -682,7 +676,7 @@ Sau đó cập nhật file `App.vue` của bạn để render component RouterVi
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import LocaleSwitcher from "@components/LocaleSwitcher.vue";
+import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 </script>
 
 <template>
@@ -738,7 +732,7 @@ export default defineConfig({
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { Locales, getLocaleName, getLocalizedUrl } from "intlayer";
+import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { useLocale } from "vue-intlayer";
 
 // Lấy Vue Router
@@ -860,7 +854,7 @@ Sử dụng composable này trong `App.vue` hoặc một component toàn cục c
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import { useI18nHTMLAttributes } from "@composables/useI18nHTMLAttributes";
+import { useI18nHTMLAttributes } from "./composables/useI18nHTMLAttributes";
 
 // Áp dụng các thuộc tính HTML dựa trên locale hiện tại
 useI18nHTMLAttributes();
@@ -969,9 +963,9 @@ Với plugin, link sẽ theo ngôn ngữ hiện tại. Với link sang ngôn ng�
 </Step>
 <Step number={12} title="Trích xuất nội dung các thành phần của bạn" isOptional={true}>
 
-Nếu bạn có một cơ sở mã hiện có, việc chuyển đổi hàng nghìn tệp có thể tốn nhiều thời gian.
+Chuyển đổi thủ công hàng nghìn tệp có sẵn rất tốn thời gian.
 
-Để đơn giản hóa quy trình này, Intlayer đề xuất một [trình biên dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) / [trình trích xuất](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) để chuyển đổi các thành phần của bạn và trích xuất nội dung.
+[Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) của Intlayer biến đổi các component và trích xuất nội dung của chúng.
 
 - [trình biên dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 - [trình trích xuất](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
@@ -1080,7 +1074,7 @@ Intlayer cung cấp `generateSitemap` và `getMultilingualUrls` để định d�
 
 Trình tạo sitemap của Intlayer tôn trọng cấu hình locale và thêm metadata cho crawler.
 
-> Sitemap hỗ trợ không gian tên `xhtml:link` (hreflang). Thay vì chỉ liệt kê URL phẳng, Intlayer nối hai chiều mọi bản địa phương của từng trang (ví dụ `/about`, `/fr/about` hoặc `/about?lang=fr` tùy chế độ routing).
+> Sitemap hỗ trợ không gian tên `xhtml:link` (hreflang). Thay vì chỉ liệt kê URL phẳng, Intlayer nối hai chiều mọi bản địa phương của từng trang (ví dụ `/about`, `/fr/about` hoặc `/about?locale=fr` tùy chế độ routing).
 
 #### Robots.txt
 
@@ -1107,7 +1101,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -1121,7 +1115,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1201,6 +1195,8 @@ Tiện ích mở rộng này cung cấp:
 - **Inline previews** cho nội dung đã dịch.
 - **Quick actions** để dễ dàng tạo và cập nhật các bản dịch.
 
+![Nhấn F12 trên useIntlayer trong Home.tsx để mở tệp nội dung home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Để biết thêm chi tiết về cách sử dụng tiện ích mở rộng, hãy tham khảo [tài liệu Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md).
 
 - [tài liệu Intlayer VS Code Extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)
@@ -1214,6 +1210,8 @@ Khi đã thiết lập [trình chỉnh sửa trực quan](https://github.com/aym
 ### Tiến xa hơn
 
 Để tiến xa hơn, bạn có thể triển khai [trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc tách nội dung của bạn ra ngoài bằng cách sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
+
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
@@ -1235,7 +1233,7 @@ Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="i18n làm tăng kích thước bundle Vue của tôi bao nhiêu?">
 
-Ít hơn đáng kể so với các giải pháp dựa trên namespace, vì trang không bao giờ tải catalog mà nó không hiển thị. Compiler tại thời điểm build thay thế các lệnh gọi `useIntlayer` bằng chính xác các mục từ điển mà component sử dụng, và [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) chia phần còn lại theo từng locale, giảm kích thước bundle tới 50%. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
+Ít hơn đáng kể so với các giải pháp dựa trên namespace, vì trang không bao giờ tải catalog mà nó không hiển thị. Kích thước thư viện (gzip): 5,3 KiB cho `vue-intlayer`, 27,3 KiB cho `vue-i18n`. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
 
 - [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)
 - [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)

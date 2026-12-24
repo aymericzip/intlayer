@@ -88,7 +88,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="रखरखाव">
 
-अपने component से जुड़ी सामग्री **को बनाए रखना आसान है**: पूरे content codebase की समीक्षा किए बिना किसी feature फ़ोल्डर को duplicate या delete करें। यह **पूरी तरह typed** भी है।
+अपने component से जुड़ी सामग्री **को बनाए रखना आसान है**: पूरे content codebase की समीक्षा किए बिना किसी feature फ़ोल्डर को duplicate या delete करें। यह **पूरी तरह typed** भी है। यह बड़े applications में सबसे ज़्यादा मायने रखता है।
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -853,7 +853,7 @@ Namespace आधारित setup से बहुत कम, क्यों�
 </Question>
 <Question title="क्या मैं अपने घटकों को फिर से लिखे बिना i18next या मैन्युअल शब्दकोशों से माइग्रेट कर सकता हूँ?">
 
-काफ़ी हद तक। [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md) से सामग्री ले आएँ। धीरे-धीरे करने के लिए, [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) आपके JSON catalogs को source of truth बनाए रखता है और उनसे dictionaries बनाता है, जबकि आप components एक-एक करके migrate करते हैं।
+काफ़ी हद तक। [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md) से सामग्री ले आएँ। धीरे-धीरे करने के लिए, [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) आपके JSON catalogs को source of truth बनाए रखता है और उनसे dictionaries बनाता है, जबकि आप components एक-एक करके migrate करते हैं। migration के दौरान दोनों layers sync में रहती हैं।
 
 - [i18next माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md)
 - [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
@@ -870,7 +870,7 @@ Namespace आधारित setup से बहुत कम, क्यों�
 </Question>
 <Question title="क्या मुझे अपनी content को key by key move करना होगा?">
 
-नहीं। `npx intlayer extract` आपके components से user को दिखने वाली strings निकालकर हर एक के पास एक `.content` फ़ाइल में लिखता है, और आप बस diff की समीक्षा करते हैं। इस guide का चरण 11 देखें।
+नहीं। `npx intlayer extract` आपके components से user को दिखने वाली strings निकालकर हर एक के पास एक `.content` फ़ाइल में लिखता है, और आप बस diff की समीक्षा करते हैं। इस guide का चरण 11 देखें। आप strings को एक-एक करके catalog में कॉपी नहीं करते।
 
 पूर्ण स्वचालन के लिए, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) बिल्ड समय पर यही काम करता है: प्रत्येक परिवर्तन पर कोड स्कैन करता है, शब्दकोश उत्पन्न करता है और HMR के साथ सिंक करता है।
 
@@ -913,7 +913,7 @@ Compiler की दो सीमाएँ हैं। यह static analysis �
 </Question>
 <Question title="स्थानीयकृत साइटमैप और hreflang टैग कैसे बनाएं?">
 
-चरण 9 में `sitemap.xml` और `robots.txt` शामिल हैं। `getMultilingualUrls` हर declared locale का वैकल्पिक URL बनाता है। चरण 6 की तरह `getLocalizedUrl` और `defaultLocale` से `x-default` जोड़ें।
+चरण 9 में `sitemap.xml` और `robots.txt` शामिल हैं। `getMultilingualUrls` हर declared locale का वैकल्पिक URL बनाता है। चरण 6 की तरह `getLocalizedUrl` और `defaultLocale` से `x-default` जोड़ें। search engines किसी पेज का सही भाषा संस्करण दिखाने के लिए इन links का उपयोग करते हैं, `x-default` सहित।
 
 </Question>
 <Question title="AI के साथ Astro साइट का स्वचालित अनुवाद कैसे करें?">

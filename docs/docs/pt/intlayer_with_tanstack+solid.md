@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "i18n no TanStack Start + Solid (1 & 2): guia completo de tradução"
 description: "Configure o Intlayer no TanStack Start com Solid: parâmetro de locale nas rotas, conteúdo traduzido reativo, metadados head localizados e hreflang."
@@ -53,11 +53,11 @@ author: aymericzip
 
 <TOC/>
 
-Este guia demonstra como integrar o **Intlayer** para uma internacionalização perfeita em projetos Tanstack Start com Solid.js, roteamento ciente de localidade, suporte a TypeScript e práticas de desenvolvimento modernas.
+Adicione o Intlayer a uma aplicação TanStack Start + Solid.js: uma URL por idioma (`/about`, `/fr/about`), páginas e metadados traduzidos, um seletor de idioma e um sitemap localizado. O conteúdo é tipado com TypeScript.
 
 ## Por que Intlayer em vez de alternativas?
 
-Comparado com soluções principais como `react-i18next` ou `i18next`, Intlayer é uma solução que vem com otimizações integradas como:
+O que o Intlayer faz de diferente de `react-i18next` e `i18next`:
 
 <AccordionGroup>
 <Accordion header="Cobertura total do TanStack Start">
@@ -67,7 +67,7 @@ O Intlayer é otimizado para funcionar perfeitamente com TanStack Start e Solid,
 </Accordion>
 <Accordion header="Tamanho do bundle">
 
-Em vez de carregar arquivos JSON enormes em suas páginas, carregue apenas o conteúdo necessário. O Intlayer ajuda a **reduzir o tamanho do bundle e das páginas em até 50%**.
+Uma página carrega apenas o conteúdo usado pelos seus componentes, e não um arquivo JSON inteiro. Isso reduz o tamanho do seu bundle e das suas páginas. No [benchmark de Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/benchmark/solid.md), o `solid-i18next` é cerca de 3,5× mais pesado que o `solid-intlayer`, e o `@tolgee/web` cerca de 3,0× mais pesado.
 
 </Accordion>
 <Accordion header="Manutenção">
@@ -86,7 +86,7 @@ A co-localização de conteúdo **reduz o contexto necessário** pelos Large Lan
 </Accordion>
 <Accordion header="Automação">
 
-Use a automação para traduzir seu pipeline de CI/CD usando o LLM de sua escolha às custas de seu provedor de IA. O Intlayer também oferece um **compilador** para automatizar a extração de conteúdo, bem como um[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) para ajudar a **traduzir em segundo plano**.
+`intlayer fill` traduz o conteúdo ausente, inclusive no seu CI/CD, com o LLM que você escolher: você paga apenas o seu provedor de IA. O compilador extrai o texto dos seus componentes, e o Intlayer Studio traduz em segundo plano:
 
 - [plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
 
@@ -234,8 +234,13 @@ Nesta arquitetura, todas as rotas localizadas são aninhadas sob o segmento de r
 │   │   ├── LocaleSwitcher.content.ts
 │   │   ├── LocaleSwitcher.tsx
 │   │   └── LocalizedLink.tsx
+│   ├── contents
+│   │   └── page.content.ts
+│   ├── hooks
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── {-$locale}
+│   │   │   ├── $.tsx                 # Catch-all: 404 for unknown paths
 │   │   │   ├── 404.content.ts
 │   │   │   ├── 404.tsx
 │   │   │   ├── about.content.ts
@@ -255,7 +260,7 @@ Nesta arquitetura, todas as rotas localizadas são aninhadas sob o segmento de r
 
 ### Configuração
 
-Crie um arquivo de configuração para configurar as línguas da sua aplicação:
+Declare os idiomas da sua aplicação:
 
 ```typescript fileName="intlayer.config.ts"
 import type { IntlayerConfig } from "intlayer";
@@ -312,7 +317,7 @@ export default defineConfig({
 </Step>
 <Step number={5} title="Criar o Layout Raiz">
 
-Configure o seu layout raiz para suportar internacionalização usando `useParams` para detectar a localidade atual e definindo os atributos `lang` e `dir` na tag `html`.
+`useParams` lê o locale da URL, que define `lang` e `dir` em `<html>` e alimenta o `IntlayerProvider`:
 
 <Tabs group="solid-version">
 <Tab label="Solid 2" value="solid-2">
@@ -632,15 +637,15 @@ export const Route = createFileRoute("/{-$locale}/")({
 });
 
 function RouteComponent() {
-  const content = useIntlayer("index-page");
+  const content = useIntlayer("app");
 
   return (
     <main>
-      <h1>{content.heroTitle}</h1>
-      <p>{content.heroDesc}</p>
+      <h1>{content.meta.title}</h1>
+      <p>{content.meta.description}</p>
       <div>
-        <LocalizedLink to="/">{content.navHome}</LocalizedLink>
-        <LocalizedLink to="/about">{content.navAbout}</LocalizedLink>
+        <LocalizedLink to="/">{content.links.home}</LocalizedLink>
+        <LocalizedLink to="/about">{content.links.about}</LocalizedLink>
       </div>
     </main>
   );
@@ -668,11 +673,10 @@ Crie um componente para permitir que os usuários mudem de língua:
 import { useLocation } from "@tanstack/solid-router";
 import { getLocaleName, getPathWithoutLocale } from "intlayer";
 import { For } from "solid-js";
-import { useIntlayer, useLocale } from "solid-intlayer";
+import { useLocale } from "solid-intlayer";
 import { LocalizedLink } from "./LocalizedLink";
 
 export const LocaleSwitcher = () => {
-  const content = useIntlayer("locale-switcher");
   const location = useLocation();
 
   const { availableLocales, locale, setLocale } = useLocale();
@@ -709,7 +713,7 @@ export default LocaleSwitcher;
 </Step>
 <Step number={11} title="Gerenciamento de Atributos HTML">
 
-Como visto no Passo 5, você pode gerenciar os atributos `lang` e `dir` da tag `html` usando `useParams` no seu componente raiz. Isso garante que os atributos corretos sejam definidos no servidor e no cliente.
+Como no passo 5, o componente raiz lê o locale da URL e define `lang` e `dir` em `<html>`, no servidor e no cliente:
 
 ```tsx fileName="src/routes/__root.tsx"
 const RootComponent: ParentComponent = (props) => {
@@ -728,11 +732,11 @@ const RootComponent: ParentComponent = (props) => {
 </Step>
 <Step number={12} title="Adicionar Middleware">
 
-Você também pode usar o `intlayerProxy` para adicionar roteamento do lado do servidor à sua aplicação. Este plugin detectará automaticamente a localidade atual baseada na URL e definirá o cookie de localidade apropriado. Se nenhuma localidade for especificada, o plugin determinará a localidade mais apropriada baseada nas preferências de língua do navegador do usuário. Se nenhuma localidade for detectada, ele redirecionará para a localidade padrão.
+Desde a v9, o plugin `intlayer()` inclui um proxy. Em uma URL sem locale, ele lê o cookie de locale, depois os idiomas do navegador, e redireciona para o idioma certo. Use `ignore` para não mexer nas suas rotas de API. O proxy lê o locale da URL e define o cookie de locale. Se nenhum locale for detectado, ele redireciona para o locale padrão.
 
 > Note que para usar o `intlayerProxy` em produção, você precisa trocar o pacote `vite-intlayer` de `devDependencies` para `dependencies`.
 
-> Desde Intlayer v9, `intlayerProxy()` é agrupado diretamente no plugin `intlayer()` e ativado por padrão através da opção `routing.enableProxy` (`true` por padrão). Registrá-lo separadamente conforme mostrado abaixo agora é opcional: é mantido para compatibilidade com versões anteriores e para configurações que precisam controlar a ordem dos plugins. Defina `routing.enableProxy: false` para recusar. Consulte as [notas de lançamento da v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/releases/v9.md).
+> Para desativá-lo, defina `routing.enableProxy` como `false` em `intlayer.config.ts`. Registrar `intlayerProxy()` separadamente é opcional: isso é mantido por retrocompatibilidade e para configurações que precisam controlar a ordem dos plugins.
 
 - [notas de lançamento da v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/releases/v9.md)
 
@@ -757,7 +761,7 @@ export default defineConfig({
           ".content.(ts|tsx|js|mjs|cjs|jsx|json|jsonc|json5|md|mdx|yaml|yml)$",
       },
     }),
-    solid(),
+    solid({ ssr: true }),
   ],
 });
 ```
@@ -809,7 +813,7 @@ export const Route = createFileRoute("/{-$locale}/")({
         },
       ],
       meta: [
-        { title: metaContent.title },
+        { title: metaContent.meta.title },
         { name: "description", content: metaContent.meta.description },
       ],
     };
@@ -825,7 +829,7 @@ Ideal para dicionários de metadados pequenos, poucas localidades ou durante a p
 
 Com `await`, `getIntlayer` (disponível a partir da **v9.11**) carrega o chunk por localidade do dicionário em vez do dicionário mesclado, quando seu `importMode` é `dynamic` ou `fetch`. Assim, uma página envia apenas a localidade que renderiza.
 
-Resolva o dicionário no `loader` da rota e leia-o de volta a partir de `loaderData` no `head`. Os loaders das rotas correspondentes rodam em paralelo, e `staleTime: Infinity` informa ao TanStack Router que o resultado nunca expira, então o chunk por localidade é resolvido uma única vez e depois servido do cache do router, mantendo o `head` síncrono.
+Resolva o dicionário no `loader` da rota e leia-o de volta de `loaderData` em `head`. Os loaders das rotas correspondidas são executados em paralelo e `staleTime: Infinity` diz ao TanStack Router que o resultado nunca fica obsoleto, então o chunk por localidade é resolvido uma vez e servido do cache do roteador depois, deixando `head` síncrono.
 
 ```tsx fileName="src/routes/{-$locale}/index.tsx"
 import { createFileRoute } from "@tanstack/solid-router";
@@ -871,7 +875,7 @@ export const Route = createFileRoute("/{-$locale}/")({
         },
       ],
       meta: [
-        { title: loaderData?.metaContent.title },
+        { title: loaderData?.metaContent.meta.title },
         {
           name: "description",
           content: loaderData?.metaContent.meta.description,
@@ -884,9 +888,9 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 > O `head` pode ser chamado antes de o loader resolver, então `loaderData` é tipado como possivelmente `undefined`. Mantenha o encadeamento opcional ou retorne um título de fallback.
 
-Você mantém o chunk por localidade sem pagar seu custo no caminho crítico do `head`. O preço é a experiência de desenvolvimento: o conteúdo precisa ser repassado explicitamente do loader para o `head` via `loaderData`.
+Você mantém o chunk por localidade sem pagar seu custo no caminho crítico do head. O preço é a experiência do desenvolvedor: o conteúdo deve ser conectado explicitamente do loader ao `head` através de `loaderData`.
 
-> Por que não fazer `await getIntlayer` diretamente no `head`? O `head` é reexecutado a cada correspondência de rota, o que gera requisições extras, e carrega o chunk no caminho crítico da renderização do documento, o que degrada o **LCP**.
+> Por que não fazer `await getIntlayer` diretamente no `head`? O `head` é reexecutado a cada correspondência de rota, o que gera solicitações extras, e carrega o chunk no caminho crítico da renderização do documento, o que degrada o **LCP**.
 
 </Tab>
 
@@ -905,17 +909,13 @@ Você mantém o chunk por localidade sem pagar seu custo no caminho crítico do 
 </Step>
 <Step number={14} title="Recuperar a localidade nas suas server actions">
 
-Você pode querer acessar a localidade atual de dentro das suas server actions ou endpoints de API.
-Você pode fazer isso usando o helper `getLocale` do `intlayer`.
+Em server functions e endpoints de API, `getLocale` de `intlayer` lê o locale da requisição.
 
 Aqui está um exemplo usando as server functions do TanStack Start:
 
 ```tsx fileName="src/routes/{-$locale}/index.tsx"
 import { createServerFn } from "@tanstack/solid-start";
-import {
-  getRequestHeader,
-  getRequestHeaders,
-} from "@tanstack/solid-start/server";
+import { getRequestHeader } from "@tanstack/solid-start/server";
 import { getCookie, getIntlayer, getLocale } from "intlayer";
 
 export const getLocaleServer = createServerFn().handler(async () => {
@@ -945,7 +945,7 @@ Quando um usuário visita uma página inexistente, você pode exibir uma página
 
 #### Entendendo o Processamento de 404 do TanStack Router com Prefixos de Localidade
 
-No TanStack Router, processar páginas 404 com rotas localizadas requer uma abordagem multicamada:
+Rotas localizadas precisam de três peças:
 
 1. **Rota de 404 dedicada**: Uma rota específica para exibir a UI do 404
 2. **Validação ao nível da rota**: Valida os prefixos de locale e responde 404 para os desconhecidos
@@ -1009,14 +1009,14 @@ export const Route = createFileRoute("/{-$locale}/$")({
 </Step>
 <Step number={16} title="Extrair o conteúdo dos seus componentes" isOptional={true}>
 
-Se você tem uma base de código existente, transformar milhares de arquivos pode ser demorado.
+Se você tiver uma base de código existente, transformar milhares de arquivos pode ser demorado.
 
-Para facilitar este processo, o Intlayer propõe um [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/compiler.md) / [extrator](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/extract.md) para transformar os seus componentes e extrair o conteúdo.
+`intlayer extract` o extrai dos seus componentes e escreve um arquivo `.content` ao lado de cada um. O compilador faz o mesmo a cada build.
 
 - [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/compiler.md)
 - [extrator](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/extract.md)
 
-Para configurá-lo, você pode adicionar uma seção `compiler` no seu arquivo `intlayer.config.ts`:
+As opções ficam na seção `compiler` de `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { type IntlayerConfig } from "intlayer";
@@ -1129,12 +1129,12 @@ bun run build # Ou bun run dev
 
 O Intlayer vem com um gerador de sitemap integrado para ajudá-lo a criar facilmente um sitemap para sua aplicação. Ele cuida das rotas localizadas e adiciona os metadados necessários para os mecanismos de busca.
 
-> O sitemap gerado pelo Intlayer suporta o namespace `xhtml:link` (Hreflang XML Extensions). Ao contrário dos geradores de sitemap padrão que apenas listam URLs brutos, o Intlayer cria automaticamente os links bidirecionais necessários entre todas as versões de idioma de uma página (por exemplo, `/about`, `/about?lang=fr` e `/about?lang=es`). Isso garante que os mecanismos de busca indexem e sirvam corretamente a versão de idioma certa para o público certo.
+> O sitemap gerado pelo Intlayer suporta o namespace `xhtml:link` (Hreflang XML Extensions). Ao contrário dos geradores de sitemap padrão que apenas listam URLs brutos, o Intlayer cria automaticamente os links bidirecionais necessários entre todas as versões de idioma de uma página (por exemplo, `/about`, `/fr/about` e `/es/about`). Isso garante que os mecanismos de busca indexem e sirvam corretamente a versão de idioma certa para o público certo.
 
 Para usá-lo, você primeiro precisa configurar o seu `vite.config.ts` para habilitar a pré-renderização de suas rotas localizadas e desabilitar a geração de sitemap padrão do TanStack Start.
 
 ```typescript fileName="vite.config.ts"
-import { localeMap, localeFlatMap } from "intlayer";
+import { localeFlatMap } from "intlayer";
 // ... outras importações
 
 export const pathList = ["", "/about", "/404"];
@@ -1172,8 +1172,6 @@ Em seguida, crie uma rota `src/routes/sitemap[.]xml.ts` que use a função `gene
 ```typescript fileName="src/routes/sitemap[.]xml.ts"
 import { createFileRoute } from "@tanstack/solid-router";
 import { generateSitemap } from "intlayer";
-
-const SITE_URL = "http://localhost:3000";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -1223,9 +1221,9 @@ Certifique-se de que a sua configuração do TypeScript inclua os tipos autogera
 
 ### Configuração Git
 
-É recomendado ignorar os arquivos gerados pelo Intlayer. Isso permite que você evite committá-los no seu repositório Git.
+A pasta `.intlayer` é gerada a partir dos seus arquivos de conteúdo, então mantenha-a fora do Git.
 
-Para fazer isso, você pode adicionar as seguintes instruções ao seu arquivo `.gitignore`:
+`intlayer init` faz isso por você:
 
 ```plaintext fileName=".gitignore"
 # Ignorar os arquivos gerados pelo Intlayer
@@ -1237,6 +1235,8 @@ Para fazer isso, você pode adicionar as seguintes instruções ao seu arquivo `
 Para melhorar a sua experiência de desenvolvimento com o Intlayer, você pode instalar a **Extensão oficial do Intlayer VS Code**.
 
 - [Instalar a partir do VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![F12 em useIntlayer no Home.tsx abre o arquivo de conteúdo home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Esta extensão oferece:
 
@@ -1251,7 +1251,9 @@ Para mais detalhes sobre como usar a extensão, consulte a [documentação da Ex
 
 ## Ir Além
 
-Para ir mais além, você pode implementar o [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md) ou externalizar o seu conteúdo usando o [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md).
+Os tradutores podem editar o texto na própria aplicação, ou fora do código no Intlayer Studio:
+
+![Editor visual: um texto selecionado na aplicação, com seus valores em inglês, francês e espanhol em um painel lateral](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
@@ -1283,7 +1285,7 @@ O TanStack Start não traz uma camada nativa de i18n, e as opções no ecossiste
 - **`@solid-primitives/i18n`**: um dicionário plano que você monta e conecta manualmente ao roteador.
 - **`i18next`** com um wrapper para Solid: catálogos maduros, mas sem integração com o roteador do TanStack, com a função `head` ou com a etapa de pré-renderização.
 - **`Paraglide`**: mensagens compiladas, focado exclusivamente na camada de mensagens.
-- **`Intlayer`**: a solução mais avançada. O conteúdo pode ser declarado em qualquer lugar da sua base de código ([ao lado de cada componente ou centralizado](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/per-component_vs_centralized_i18n.md)) e compilado em tempo de build, com roteamento com reconhecimento de idioma, geração de sitemap, tradução por IA, editor visual e Intlayer Studio.
+- **`Intlayer`**: conteúdo ao lado de cada componente ou [centralizado](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/per-component_vs_centralized_i18n.md), compilado no build, com chaves tipadas, roteamento localizado, sitemap, tradução por IA, editor visual e Intlayer Studio.
 
 Consulte [por que Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/interest_of_intlayer.md) e o [benchmark TanStack Start i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/benchmark/tanstack.md).
 
@@ -1293,7 +1295,7 @@ Consulte [por que Intlayer](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Quanto a i18n adiciona ao tamanho do bundle do meu app TanStack Start?">
 
-Muito menos do que uma configuração baseada em namespaces, porque uma página nunca baixa um catálogo que não renderiza. O markup renderizado no servidor (SSR) resolve suas mensagens diretamente no servidor, e o compilador em tempo de build substitui as chamadas `useIntlayer` pelas entradas exatas que o componente utiliza. Assim, chaves e idiomas não utilizados são descartados, e os [dicionários dinâmicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/index.md) dividem o restante por locale. Comparado às soluções tradicionais, o Intlayer reduz o tamanho do bundle e da página em até 50%. Consulte [otimização de bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/bundle_optimization.md) e o [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/benchmark/tanstack.md).
+Uma página não baixa o texto que não exibe: o compilador substitui as chamadas a `useIntlayer` pelas entradas que o componente usa, e os [dicionários dinâmicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/index.md) dividem-nas por idioma. Isso é muito menos do que uma configuração baseada em namespaces: o markup renderizado no servidor resolve o conteúdo lá, e chaves e idiomas não usados são descartados. Nas configurações estáticas do [benchmark de Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/benchmark/solid.md), o bundle de uma página tem em média ~35,4 KB com o Intlayer, contra ~91,8 KB com o Tolgee. Veja [otimização do bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/bundle_optimization.md) e o [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/benchmark/tanstack.md).
 
 - [dicionários dinâmicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/index.md)
 - [otimização de bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/bundle_optimization.md)
@@ -1319,13 +1321,13 @@ Sim. O [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/
 </Question>
 <Question title="Preciso mover meu conteúdo chave por chave?">
 
-Não. Execute `npx intlayer extract` e o Intlayer lê seus componentes, extrai as strings voltadas para o usuário e escreve um arquivo `.content` ao lado de cada um, para que você revise um diff em vez de copiar strings para um catálogo uma a uma. O passo 16 deste guia detalha esse processo.
+Não. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/extract.md) extrai o texto dos seus componentes e escreve um arquivo `.content` ao lado de cada um. Você revisa um diff em vez de copiar as strings uma a uma para um catálogo. O passo 16 deste guia mostra como.
 
-Para um fluxo de trabalho totalmente automatizado, o [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/compiler.md) faz o mesmo em tempo de build: ele analisa seu código JSX, TSX, Vue e Svelte a cada alteração, gera os dicionários e os mantém sincronizados via hot module replacement, dispensando completamente a manutenção manual de chaves.
+O [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/compiler.md) faz o mesmo a cada build. Ele analisa seus fontes JSX, TSX, Vue e Svelte a cada alteração, gera os dicionários e os mantém sincronizados via hot module replacement, sem chaves para manter à mão.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/compiler.md)
 
-Dois limites são importantes considerar: o compilador opera por análise estática, de modo que strings criadas apenas em tempo de execução (como códigos de erro de API ou campos dinâmicos de CMS) ficam fora de alcance. Além disso, ele precisa distinguir texto visível de lógicas de aplicação como `className="active"` ou status codes, exigindo algumas anotações em bases de código extensas. O [comando extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/extract.md) evita ambos mantendo você no controle.
+Ambos dependem de análise estática: o texto que só existe em tempo de execução, como códigos de erro de API ou campos de um CMS, ainda precisa ser declarado. Numa codebase grande, o compilador também precisa de algumas anotações para distinguir o texto visível de uma lógica como `className="active"`. Com o [comando extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/extract.md), você revisa o resultado.
 
 - [comando extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/extract.md)
 

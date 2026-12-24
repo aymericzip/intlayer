@@ -75,11 +75,11 @@ author: aymericzip
 
 <TOC/>
 
-यह गाइड एक **सर्वर-रेंडर्ड** SolidStart एप्लिकेशन को कवर करती है: अनुरोध पर लोकेल का पता लगाया जाता है, पेज सही भाषा में सर्वर पर रेंडर होते हैं, और खोज इंजनों के लिए आवश्यक `<html lang>`, `hreflang` और sitemap सिग्नल सर्वर-साइड से जारी किए जाते हैं।
+यह गाइड एक **server-rendered** SolidStart ऐप सेट अप करती है: locale को request से पहचाना जाता है, server उसी भाषा में पेज render करता है और `<html lang>`, `hreflang` तथा sitemap के वे signals भेजता है जिनकी search engines को ज़रूरत होती है।
 
 ## अन्य विकल्पों की तुलना में Intlayer क्यों?
 
-`@solid-primitives/i18n` या `i18next` जैसे प्रमुख समाधानों की तुलना में, Intlayer एकीकृत अनुकूलन प्रदान करने वाला समाधान है जैसे:
+Intlayer `@solid-primitives/i18n` और `i18next` से क्या अलग करता है:
 
 <AccordionGroup>
 <Accordion header="पूर्ण Solid कवरेज">
@@ -89,7 +89,7 @@ Intlayer को Solid के साथ पूरी तरह से काम �
 </Accordion>
 <Accordion header="बंडल साइज़">
 
-अपनी पृष्ठों में विशाल JSON फ़ाइलों को लोड करने के बजाय, केवल आवश्यक सामग्री लोड करें। Intlayer आपके **बंडल और पेज के आकार को 50% तक कम करने में मदद करता है**।
+पेज सिर्फ़ वही content लोड करता है जो उसके components इस्तेमाल करते हैं, पूरी JSON फ़ाइल नहीं। इससे आपका bundle और पेज छोटे होते हैं। [Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/solid.md) में `solid-i18next`, `solid-intlayer` से लगभग 3.5× भारी है, और `@tolgee/web` लगभग 3.0× भारी।
 
 </Accordion>
 <Accordion header="रखरखाव (Maintainability)">
@@ -108,7 +108,7 @@ Intlayer को Solid के साथ पूरी तरह से काम �
 </Accordion>
 <Accordion header="स्वचालन (Automation)">
 
-अपने AI प्रदाता की लागत पर अपनी पसंद के LLM का उपयोग करके अपनी CI/CD पाइपलाइन में अनुवाद करने के लिए स्वचालन का उपयोग करें। Intlayer सामग्री निष्कर्षण को स्वचालित करने के लिए एक **कंपाइलर**, साथ ही **पृष्ठभूमि में अनुवाद** करने में मदद करने के लिए एक [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) भी प्रदान करता है।
+`intlayer fill` छूटे हुए content का अनुवाद आपके चुने हुए LLM से करता है, आपके CI/CD में भी: आप सिर्फ़ अपने AI provider को भुगतान करते हैं। Compiler आपके components का टेक्स्ट निकालता है, और Intlayer Studio background में अनुवाद करता है:
 
 - [वेब प्लेटफॉर्म](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
@@ -264,7 +264,7 @@ export default defineConfig({
 
 ### लोकेल रूटिंग प्लगइन के साथ आती है
 
-SolidStart [Nitro](https://nitro.build) पर चलता है, और `intlayer()` अपने लोकेल-रूटिंग हैंडलर को सीधे Nitro के सर्वर पाइपलाइन में पंजीकृत करता है (`routing.enableProxy` विकल्प के माध्यम से, जो डिफ़ॉल्ट रूप से `true` है)। कुछ भी जोड़ने की आवश्यकता नहीं है: निर्मित सर्वर पर, प्रत्येक अनुरोध को राउटर तक पहुंचने से पहले जांचा जाता है, और
+SolidStart [Nitro](https://nitro.build) पर चलता है, और `intlayer()` अपने लोकेल-रूटिंग हैंडलर को सीधे Nitro के सर्वर पाइपलाइन में पंजीकृत करता है (`routing.enableProxy` विकल्प के माध्यम से, जो `false` सेट न होने तक चालू रहता है)। कुछ भी जोड़ने की आवश्यकता नहीं है: निर्मित सर्वर पर, प्रत्येक अनुरोध को राउटर तक पहुंचने से पहले जांचा जाता है, और
 
 - लोकेल को URL उपसर्ग से, फिर `INTLAYER_LOCALE` कुकी से, फिर `Accept-Language` हेडर से पढ़ा जाता है;
 - एक गैर-उपसर्ग वाला URL इसके स्थानीयकृत समकक्ष पर पुनर्निर्देशित किया जाता है जब हल की गई लोकेल डिफ़ॉल्ट नहीं होती है (`/` → `/fr`);
@@ -674,14 +674,14 @@ export const Nav: Component = () => {
 };
 ```
 
-एक बार `href="/about"` लिखने पर अब सक्रिय लोकेल के आधार पर `/about`, `/fr/about` या `/es/about` उत्पन्न होता है, आपके पेजों में कहीं भी मैन्युअल उपसर्ग की आवश्यकता नहीं है।
+`Nav`, `home` और `about` fields वाली `nav` content file पढ़ता है। एक बार `href="/about"` लिखने पर अब सक्रिय लोकेल के आधार पर `/about`, `/fr/about` या `/es/about` उत्पन्न होता है, आपके पेजों में कहीं भी मैन्युअल उपसर्ग की आवश्यकता नहीं है।
 
 </Step>
 <Step number={11} title="एक लोकेल स्विचर कंपोनेंट बनाएं">
 
 स्विचर को `<select>` के बजाय **वास्तविक एंकर** के रूप में रेंडर करें: वर्तमान पेज की प्रत्येक भाषा एक क्रॉल करने योग्य लिंक बन जाती है जिसे एक नए टैब में खोला जा सकता है, जो केवल JavaScript वाला नियंत्रण प्रदान नहीं कर सकता है।
 
-`getPathWithoutLocale` वर्तमान मार्ग से लोकेल सेगमेंट को हटाता है, और `getLocalizedUrl` इसे लक्षित लोकेल के लिए फिर से बनाता है, इसलिए लिंक बिना कुछ हार्ड-कोड किए आपके रूटिंग मोड का पालन करते हैं। नेविगेशन वह है जो रेंडर की गई लोकेल को बदलता है, `[[locale]]` रूट इसे URL से प्राप्त करता है, जबकि `setLocale` विकल्प को `INTLAYER_LOCALE` कुकी में बनाए रखता है ताकि लोकेल-मुक्त URL पर बाद में की गई यात्रा समान भाषा में हल हो।
+`getPathWithoutLocale` वर्तमान मार्ग से लोकेल सेगमेंट को हटाता है, और `getLocalizedUrl` इसे लक्षित लोकेल के लिए फिर से बनाता है, इसलिए लिंक बिना कुछ हार्ड-कोड किए आपके रूटिंग मोड का पालन करते हैं। नेविगेशन वह है जो रेंडर की गई लोकेल को बदलता है, `[[locale]]` रूट इसे URL से प्राप्त करता है, जबकि `setLocale` विकल्प को `INTLAYER_LOCALE` कुकी में बनाए रखता है ताकि लोकेल-मुक्त URL पर बाद में की गई यात्रा समान भाषा में हल हो। यह component `locale-switcher` content file पढ़ता है, जिसमें केवल एक field `label` है।
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import { A, useLocation } from "@solidjs/router";
@@ -820,7 +820,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 </Step>
 <Step number={13} title="पेज न मिलने (404) को प्रबंधित करें" isOptional={true}>
 
-`src/routes` के रूट पर एक स्प्लैट मार्ग (splat route) हर उस रास्ते को पकड़ता है जिससे लोकेल सेगमेंट मेल नहीं खाता, जिसमें `matchFilters` द्वारा अस्वीकार किए गए अमान्य लोकेल उपसर्ग शामिल हैं। चूँकि लोकेल अभी भी रूट लेआउट के माध्यम से URL से आता है, इसलिए 404 पेज आगंतुक की भाषा में प्रदर्शित होता है:
+`src/routes` के रूट पर एक स्प्लैट मार्ग (splat route) हर उस रास्ते को पकड़ता है जिससे लोकेल सेगमेंट मेल नहीं खाता, जिसमें `matchFilters` द्वारा अस्वीकार किए गए अमान्य लोकेल उपसर्ग शामिल हैं। यह पेज `metaTitle`, `title` और `backHome` fields वाली `not-found-page` content file पढ़ता है। चूँकि लोकेल अभी भी रूट लेआउट के माध्यम से URL से आता है, इसलिए 404 पेज आगंतुक की भाषा में प्रदर्शित होता है:
 
 ```tsx fileName="src/routes/[...404].tsx" codeFormat="typescript"
 import { Title } from "@solidjs/meta";
@@ -851,7 +851,7 @@ export default function NotFound() {
 </Step>
 <Step number={14} title="एक बहुभाषी साइटमैप (sitemap) उत्पन्न करें" isOptional={true}>
 
-Intlayer का साइटमैप जनरेटर प्रत्येक पाथ को प्रति लोकेल एक प्रविष्टि में विस्तारित करता है और उनके बीच `xhtml:link` विकल्पों को जोड़ता है, इसलिए मार्ग को केवल विहित (canonical), लोकेल-मुक्त रास्तों को सूचीबद्ध करना पड़ता है।
+Intlayer का `generateSitemap` हर path में सभी locales के `xhtml:link` alternates जोड़ता है, इसलिए route में केवल बिना locale वाले canonical paths लिखने होते हैं।
 
 > केवल फ्लैट URL उत्सर्जित करने वाले बुनियादी जनरेटरों के विपरीत, Intlayer प्रत्येक पृष्ठ के प्रत्येक स्थानीयकृत रूप के बीच द्विदिश (bidirectional) लिंक जोड़ता है, जो खोज इंजनों को स्थानीयकृत URL को जोड़ने और सही दर्शकों को सही परोसने में मदद करता है।
 
@@ -882,6 +882,15 @@ export const GET = (_event: APIEvent) => {
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
+  <url>
+    <loc>https://example.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://example.com/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+  </url>
   <url>
     <loc>https://example.com/about</loc>
     <changefreq>monthly</changefreq>
@@ -964,9 +973,9 @@ export default function Page() {
 </Step>
 <Step number={16} title="अपने कंपोनेंट्स की सामग्री निकालें" isOptional={true}>
 
-यदि आपके पास मौजूदा कोडबेस है, तो हज़ारों फ़ाइलों को परिवर्तित करने में समय लग सकता है।
+मौजूदा ऐप में आपको टेक्स्ट हाथ से नहीं ले जाना पड़ता।
 
-इस प्रक्रिया को आसान बनाने के लिए, Intlayer आपके कंपोनेंट्स को बदलने और सामग्री निकालने के लिए एक [कंपाइलर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) / [एक्सट्रैक्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md) का प्रस्ताव करता है।
+`intlayer extract` उसे आपके components से निकालता है और हर एक के पास एक `.content` फ़ाइल लिखता है। Compiler यही काम हर build पर करता है।
 
 - [कंपाइलर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 - [एक्सट्रैक्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/extract.md)
@@ -1042,7 +1051,7 @@ import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
-    solidStart({ middleware: "src/middleware.ts" }),
+    solidStart(),
     nitro(),
     intlayer(),
     intlayerCompiler(), // कंपाइलर प्लगइन जोड़ता है
@@ -1077,7 +1086,7 @@ bun run build # या bun run dev
 </Step>
 <Step number={17} title="TypeScript को कॉन्फ़िगर करें">
 
-Intlayer TypeScript के लाभ प्राप्त करने और आपके कोडबेस को मजबूत बनाने के लिए मॉड्यूल संवर्धन (module augmentation) का उपयोग करता है।
+Intlayer आपकी content को type देने के लिए module augmentation का उपयोग करता है।
 
 सुनिश्चित करें कि आपके TypeScript कॉन्फ़िगरेशन में स्वचालित रूप से जनरेट किए गए प्रकार शामिल हैं:
 
@@ -1126,15 +1135,15 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                  | `404` फ्रेंच में                         |
 | `GET /sitemap.xml`                     | `200`, बहुभाषी XML साइटमैप            |
 
-पेज को रेंडर करने वाली पंक्तियाँ `vite dev` के तहत समान रूप से व्यवहार करती हैं। तीन रीडायरेक्ट पंक्तियाँ केवल एक निर्मित सर्वर पर लागू होती हैं जब तक कि आप स्वयं हैंडलर को मिडलवेयर के रूप में पंजीकृत न करें, चरण 4 देखें।
+`vite dev` में यही requests उसी तरह काम करती हैं, सिवाय cookie redirect के: `routing.enableProxy` `true` न हो तो dev server सहेजे गए locale को अनदेखा करता है।
 
 > डेवलपर सर्वर को Bun (`bun --bun vite dev`) के बजाय Node (`vite dev`) पर चलाएं: SolidStart का SSR वर्तमान में Bun रनटाइम के तहत `Expected a Response object, but received 'NodeResponse'` के साथ विफल रहता है। यह Intlayer से असंबंधित है, यह सादे टेम्पलेट पर भी पुनः प्रस्तुत होता है, और केवल देव सर्वर को प्रभावित करता है, `vite build` को नहीं।
 
 ## Git कॉन्फ़िगरेशन
 
-Intlayer द्वारा जनरेट की गई फ़ाइलों को अनदेखा करने की सिफारिश की जाती है। यह आपको उन्हें अपने Git रिपॉजिटरी में प्रतिबद्ध (commit) करने से बचने की अनुमति देता है।
+`.intlayer` फ़ोल्डर आपकी content फ़ाइलों से generate होता है, इसलिए इसे Git से बाहर रखें।
 
-ऐसा करने के लिए, आप अपनी `.gitignore` फ़ाइल में निम्नलिखित निर्देश जोड़ सकते हैं:
+`intlayer init` यह आपके लिए कर देता है:
 
 ```plaintext fileName=".gitignore"
 # Intlayer द्वारा जनरेट की गई फ़ाइलों को अनदेखा करें
@@ -1146,6 +1155,8 @@ Intlayer द्वारा जनरेट की गई फ़ाइलों 
 Intlayer के साथ अपने विकास अनुभव को बेहतर बनाने के लिए, आप आधिकारिक **Intlayer VS Code एक्सटेंशन** स्थापित कर सकते हैं।
 
 - [VS Code मार्केटप्लेस से इंस्टॉल करें](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![Home.tsx में useIntlayer पर F12 दबाने से content फ़ाइल home.content.ts खुलती है](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 यह extension निम्नलिखित प्रदान करता है:
 
@@ -1160,7 +1171,9 @@ Extension का उपयोग कैसे करें, इस पर अध
 
 ## आगे बढ़ें
 
-आगे बढ़ने के लिए, आप [विजुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) को लागू कर सकते हैं या [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) का उपयोग करके अपनी सामग्री को बाहरी रूप से प्रबंधित कर सकते हैं।
+अनुवादक चलती हुई ऐप में ही टेक्स्ट बदल सकते हैं, या कोड से बाहर Intlayer Studio में:
+
+![विज़ुअल एडिटर: ऐप में चुना गया टेक्स्ट और साइड पैनल में उसके अंग्रेज़ी, फ़्रेंच और स्पेनिश मान](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [विजुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
@@ -1187,10 +1200,11 @@ Extension का उपयोग कैसे करें, इस पर अध
 </Question>
 <Question title="Solid Start अनुप्रयोगों के अंतर्राष्ट्रीयकरण के लिए कौन से विभिन्न समाधान उपलब्ध हैं?">
 
-- **`@solid-primitives/i18n`**: सीमित SSR समर्थन वाला सरल सिग्नल-आधारित शब्दकोश।
-- **`Intlayer`**: SSR और प्रीरेंडर समर्थन, रूट सेगमेंट, Solid सिग्नल, AI अनुवाद और विज़ुअल एडिटर।
+- **`@solid-primitives/i18n`**: community primitive, एक flat dictionary जिसे आप खुद जोड़ते, load करते और type देते हैं।
+- **`i18next`** Solid wrapper के साथ: परिपक्व catalogs, लेकिन Solid Start में locale-aware routing या server rendering के लिए कुछ नहीं।
+- **`Intlayer`**: सबसे उन्नत समाधान। content को codebase में कहीं भी घोषित किया जाता है ([हर component के पास या एक जगह](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) और build समय पर compile किया जाता है, साथ में localized routes, server पर locale निर्धारण, canonical और hreflang links, बहुभाषी sitemap, AI अनुवाद, visual editor और Intlayer Studio।
 
-[Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
+Solid Start पर अंतर server वाले हिस्सों में दिखता है, जिन्हें यह गाइड आप पर छोड़ने के बजाय अलग चरणों में समझाती है। [Intlayer क्यों](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) और [Solid i18n benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/solid.md) देखें।
 
 - [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md)
 - [2027 में Solid के लिए सर्वश्रेष्ठ i18n समाधान - बेंचमार्क रिपोर्ट](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/solid.md)
@@ -1198,7 +1212,7 @@ Extension का उपयोग कैसे करें, इस पर अध
 </Question>
 <Question title="i18n मेरे Solid Start बंडल आकार को कितना बढ़ाता है?">
 
-नेमस्पेस-आधारित समाधानों की तुलना में बहुत कम, क्योंकि एक पृष्ठ कभी भी उस कैटलॉग को डाउनलोड नहीं करता है जिसे वह रेंडर नहीं करता है। बिल्ड-टाइम कंपाइलर `useIntlayer` कॉल को घटक द्वारा उपयोग की जाने वाली सटीक प्रविष्टियों से बदल देता है, और [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) शेष को प्रति लोकेल विभाजित करते हैं, जिससे बंडल 50% तक कम हो जाता है। [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
+पेज वह text डाउनलोड नहीं करता जिसे वह दिखाता नहीं: compiler `useIntlayer` calls को component द्वारा इस्तेमाल की जाने वाली entries से बदल देता है, और [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md) उन्हें भाषा के अनुसार बाँटती हैं। यह namespace आधारित setup से बहुत कम है: server पर render हुआ markup अपना कंटेंट server पर ही लेता है, और अप्रयुक्त keys और भाषाएँ हटा दी जाती हैं। [Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/solid.md) के static setups में एक page bundle औसतन Intlayer के साथ ~35.4 KB होता है, जबकि Tolgee के साथ ~91.8 KB। [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) और [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/solid.md) देखें।
 
 - [गतिशील शब्दकोश](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dynamic_dictionaries/index.md)
 - [बंडल अनुकूलन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
@@ -1207,7 +1221,7 @@ Extension का उपयोग कैसे करें, इस पर अध
 </Question>
 <Question title="क्या मैं अपने घटकों को फिर से लिखे बिना @solid-primitives/i18n या i18next से माइग्रेट कर सकता हूँ?">
 
-काफी हद तक हाँ। [i18next माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md) का पालन करें।
+काफी हद तक। कंटेंट स्थानांतरित करने के लिए [i18next माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md) का पालन करें। आप धीरे-धीरे भी माइग्रेट कर सकते हैं: [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) आपके मौजूदा JSON catalogs को source of truth रखता है और उनसे Intlayer dictionaries बनाता है, ताकि components को एक-एक करके ले जाते समय दोनों परतें sync में रहें।
 
 - [i18next माइग्रेशन गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/migration_from_i18next_to_intlayer.md)
 - [Sync JSON प्लगइन: अपनी i18n JSON फ़ाइलें रखें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
@@ -1226,7 +1240,7 @@ Extension का उपयोग कैसे करें, इस पर अध
 
 नहीं। `npx intlayer extract` चलाएं और Intlayer आपकी फ़ाइलों को पढ़ता है, उपयोगकर्ता के अनुकूल स्ट्रिंग्स निकालता है, और प्रत्येक के बगल में एक `.content` फ़ाइल लिखता है, जिससे आप कैटलॉग में मैन्युअल रूप से कॉपी करने के बजाय एक diff की समीक्षा करते हैं।
 
-पूर्ण स्वचालन के लिए, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) बिल्ड समय पर यही काम करता है: प्रत्येक परिवर्तन पर कोड स्कैन करता है, शब्दकोश उत्पन्न करता है और HMR के साथ सिंक करता है।
+[Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md) हर build पर यही करता है। यह हर बदलाव पर आपके JSX, TSX, Vue और Svelte source को scan करता है, dictionaries बनाता है और hot module replacement से उन्हें sync रखता है, इसलिए कोई key हाथ से संभालनी नहीं पड़ती।
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 
@@ -1240,10 +1254,10 @@ Extension का उपयोग कैसे करें, इस पर अध
 पाँच उपकरण, सभी वैकल्पिक:
 
 - **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)**: `useIntlayer` कुंजी से उसे घोषित करने वाली सामग्री फ़ाइल पर जाएं, घटकों से सामग्री निकालें, और कमांड पैलेट या Intlayer टैब से build, fill, test, push और pull चलाएं।
-- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**: LSP का समर्थन करने वाले किसी भी संपादक में समान सुविधा, परिभाषा पर जाएं, अनुवादित मान का पूर्वावलोकन देखें, और कुंजी पूर्णता प्राप्त करें। `i18next`, `react-i18next`, `next-intl` और `use-intl` कॉल का भी समर्थन करता है।
-- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT के लिए Intlayer दस्तावेज़ और CLI प्रदान करता है।
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: केंद्रित कौशल जैसे `intlayer-config`, `intlayer-cli` और `intlayer-content`।
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` नियम हार्डकोडेड स्ट्रिंग्स को चिह्नित करता है।
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)**: LSP का समर्थन करने वाले किसी भी संपादक में समान सुविधा, परिभाषा पर जाएं, अनुवादित मान का पूर्वावलोकन देखें, और कुंजी पूर्णता प्राप्त करें। `i18next`, `react-i18next`, `next-intl` और `use-intl` कॉल का भी समर्थन करता है। यह सभी references खोजने की सुविधा भी देता है और कोई key कहीं घोषित न होने पर चेतावनी देता है, जो migration के दौरान मदद करता है।
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md)**: Cursor, VS Code, Claude Desktop, Claude Code और ChatGPT के लिए Intlayer दस्तावेज़ और CLI प्रदान करता है। इससे assistant अनुमान लगाने के बजाय मौजूदा docs से जवाब देता है, और `intlayer fill` जैसे commands खुद चला सकता है।
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md)**: केंद्रित कौशल जैसे `intlayer-config`, `intlayer-cli` और `intlayer-content`। हर framework के लिए भी एक skill है, और ये agent को आपका routing setup और content node types सिखाती हैं।
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/eslint.md)**: `no-raw-text` नियम हार्डकोडेड स्ट्रिंग्स को चिह्नित करता है। अन्य rules static dictionary keys और अप्रयुक्त content की जाँच करते हैं।
 
 </Question>
 <Question title="क्या Intlayer Solid Start में सर्वर-साइड रेंडरिंग (SSR) के साथ काम करता है?">
@@ -1258,12 +1272,12 @@ Extension का उपयोग कैसे करें, इस पर अध
 </Question>
 <Question title="कैनोनिकल लिंक और hreflang टैग कैसे जोड़ें?">
 
-`generateSitemap` या `getMultilingualUrls` का उपयोग करके साइटमैप में, जो सर्च इंजनों के लिए `xhtml:link` विकल्प बनाते हैं।
+चरण 12 इसे समझाता है। `getMultilingualUrls` हर घोषित locale के alternates बनाता है, `x-default` सहित, और चरण 14 यही data बहुभाषी sitemap में देता है ताकि पेज का हर भाषा संस्करण बाकी से जुड़ा रहे।
 
 </Question>
 <Question title="स्थानीयकृत मार्गों पर 404 पृष्ठों को कैसे संभालें?">
 
-चरण 13 इसे समझाता है। `validatePrefix` जाँचता है कि क्या URL में भाषा खंड मान्य है, अज्ञात मार्गों के लिए 404 स्थिति लौटाता है।
+चरण 13 इसे समझाता है। `matchFilters` (चरण 6) locale segment में केवल घोषित locales स्वीकार करता है, इसलिए `/xx/about` catch-all route पर जाता है और duplicate पेज के रूप में index होने के बजाय असली 404 लौटाता है।
 
 </Question>
 <Question title="क्या मुझे URL में लोकेल शामिल करना अनिवार्य है?">
@@ -1275,7 +1289,7 @@ Extension का उपयोग कैसे करें, इस पर अध
 </Question>
 <Question title="सर्वर फ़ंक्शन में लोकेल कैसे प्राप्त करें?">
 
-Solid Start सर्वर फ़ंक्शंस में, `getIntlayer` फ़ंक्शन अनुरोध संदर्भ से स्वचालित रूप से लोकेल का समाधान करता है।
+चरण 15 इसे समझाता है। request के लिए तय किया गया locale server functions के अंदर उपलब्ध होता है, इसलिए वहाँ लाया गया data उसी बार में localize हो सकता है, client पर दोबारा अनुवाद करने की ज़रूरत नहीं।
 
 </Question>
 <Question title="मैं ऐप को AI के साथ स्वचालित रूप से कैसे अनुवाद करूँ?">

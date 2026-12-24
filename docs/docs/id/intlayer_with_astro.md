@@ -88,7 +88,7 @@ Halaman hanya memuat konten yang dipakai, bukan seluruh file JSON. Intlayer memb
 </Accordion>
 <Accordion header="Kemudahan Pemeliharaan">
 
-Konten yang terikat pada komponennya **lebih mudah dirawat**: duplikasi atau hapus folder fitur tanpa meninjau seluruh codebase konten. Konten juga **sepenuhnya bertipe**.
+Konten yang terikat pada komponennya **lebih mudah dirawat**: duplikasi atau hapus folder fitur tanpa meninjau seluruh codebase konten. Konten juga **sepenuhnya bertipe**. Ini paling terasa di aplikasi besar.
 
 </Accordion>
 <Accordion header="Agen AI">
@@ -853,7 +853,7 @@ Jauh lebih sedikit daripada setup berbasis namespace, karena halaman tidak perna
 </Question>
 <Question title="Bisakah saya bermigrasi dari i18next atau kamus manual tanpa menulis ulang komponen?">
 
-Sebagian besar bisa. Pindahkan konten dengan [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md). Untuk bertahap, [plugin sinkronisasi JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) mempertahankan katalog JSON Anda sebagai sumber kebenaran dan membuat kamus darinya sementara Anda memigrasikan komponen satu per satu.
+Sebagian besar bisa. Pindahkan konten dengan [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md). Untuk bertahap, [plugin sinkronisasi JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) mempertahankan katalog JSON Anda sebagai sumber kebenaran dan membuat kamus darinya sementara Anda memigrasikan komponen satu per satu. Kedua lapisan tetap sinkron selama migrasi.
 
 - [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md)
 - [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
@@ -870,7 +870,7 @@ Ya. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 </Question>
 <Question title="Apakah saya harus memindahkan konten saya key by key?">
 
-Tidak. `npx intlayer extract` menarik string yang dilihat pengguna dari komponen Anda ke file `.content` di samping masing-masing, lalu Anda meninjau diff-nya. Lihat langkah 11 panduan ini.
+Tidak. `npx intlayer extract` menarik string yang dilihat pengguna dari komponen Anda ke file `.content` di samping masing-masing, lalu Anda meninjau diff-nya. Lihat langkah 11 panduan ini. Anda tidak menyalin string satu per satu ke katalog.
 
 Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build time: memindai kode pada setiap perubahan, menghasilkan kamus, dan menyinkronkannya dengan HMR.
 
@@ -913,7 +913,7 @@ Langkah 7 dan 8 dari panduan ini membahas hal ini. `routing.mode` menentukan apa
 </Question>
 <Question title="Bagaimana cara membuat sitemap terlokalisasi dan tag hreflang?">
 
-Langkah 9 mencakup `sitemap.xml` dan `robots.txt`. `getMultilingualUrls` membuat URL alternatif untuk setiap locale yang dideklarasikan. Tambahkan `x-default` dengan `getLocalizedUrl` dan `defaultLocale`, seperti pada langkah 6.
+Langkah 9 mencakup `sitemap.xml` dan `robots.txt`. `getMultilingualUrls` membuat URL alternatif untuk setiap locale yang dideklarasikan. Tambahkan `x-default` dengan `getLocalizedUrl` dan `defaultLocale`, seperti pada langkah 6. Mesin pencari memakai tautan ini, termasuk `x-default`, untuk menyajikan versi bahasa yang tepat dari sebuah halaman.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan situs Astro secara otomatis dengan AI?">

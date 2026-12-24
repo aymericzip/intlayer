@@ -88,7 +88,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="قابلية الصيانة">
 
-المحتوى المرتبط بمكوّنه **أسهل صيانة**: انسخ مجلد ميزة أو احذفه دون مراجعة قاعدة المحتوى كلها. كما أنه **مكتوب الأنواع بالكامل**.
+المحتوى المرتبط بمكوّنه **أسهل صيانة**: انسخ مجلد ميزة أو احذفه دون مراجعة قاعدة المحتوى كلها. كما أنه **مكتوب الأنواع بالكامل**. ويظهر ذلك خصوصًا في التطبيقات الكبيرة.
 
 </Accordion>
 <Accordion header="وكلاء الذكاء الاصطناعي (AI Agents)">
@@ -856,7 +856,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="هل يمكنني الترحيل من i18next أو القواميس اليدوية دون إعادة كتابة المكونات؟">
 
-إلى حد كبير. انقل المحتوى باتباع [دليل الترحيل من i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_i18next_to_intlayer.md). وللترحيل تدريجيًا، يُبقي [plugin مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) ملفات JSON لديك مصدر الحقيقة ويولّد منها القواميس بينما تنقل المكونات واحدًا تلو الآخر.
+إلى حد كبير. انقل المحتوى باتباع [دليل الترحيل من i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_i18next_to_intlayer.md). وللترحيل تدريجيًا، يُبقي [plugin مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) ملفات JSON لديك مصدر الحقيقة ويولّد منها القواميس بينما تنقل المكونات واحدًا تلو الآخر. تبقى الطبقتان متزامنتين أثناء الترحيل.
 
 - [دليل ترحيل i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_i18next_to_intlayer.md)
 - [مكونة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
@@ -873,7 +873,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="هل يجب أن أنقل المحتوى الخاص بي مفتاحًا تلو الآخر؟">
 
-لا. يستخرج `npx intlayer extract` النصوص الموجهة للمستخدم من مكوناتك إلى ملف `.content` بجوار كل منها، فتراجع diff فقط. راجع الخطوة 11 من هذا الدليل.
+لا. يستخرج `npx intlayer extract` النصوص الموجهة للمستخدم من مكوناتك إلى ملف `.content` بجوار كل منها، فتراجع diff فقط. راجع الخطوة 11 من هذا الدليل. لا تنسخ النصوص إلى فهرس واحدًا تلو الآخر.
 
 لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح الكود عند كل تغيير، وينشئ القواميس ويزامنها مع HMR.
 
@@ -916,7 +916,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="كيف أنشئ خريطة موقع مترجمة ووسوم hreflang؟">
 
-تتناول الخطوة 9 ملفي `sitemap.xml` و`robots.txt`. يبني `getMultilingualUrls` الرابط البديل لكل لغة مصرح بها. أضف `x-default` باستخدام `getLocalizedUrl` و`defaultLocale`، كما في الخطوة 6.
+تتناول الخطوة 9 ملفي `sitemap.xml` و`robots.txt`. يبني `getMultilingualUrls` الرابط البديل لكل لغة مصرح بها. أضف `x-default` باستخدام `getLocalizedUrl` و`defaultLocale`، كما في الخطوة 6. تستخدم محركات البحث هذه الروابط، بما فيها `x-default`، لتقديم النسخة اللغوية الصحيحة من الصفحة.
 
 </Question>
 <Question title="كيف أترجم موقع Astro تلقائياً باستخدام الذكاء الاصطناعي؟">

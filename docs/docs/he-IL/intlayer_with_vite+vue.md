@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vite + Vue i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-Vue: תוכן מוקלד לפי רכיב עם composables, בורר שפות וניתוב מותאם לשפות."
@@ -53,22 +53,24 @@ author: aymericzip
 <AccordionGroup>
 <Accordion header="כיסוי מלא ל-Vue">
 
-Intlayer מותאם לפעול בצורה מושלמת עם Vue על ידי מתן **תחימת תוכן ברמת הרכיב (component-level content scoping)**, **תרגומים ריאקטיביים**, וכל התכונות הדרושות להרחבת בינאום (i18n).
+**תוכן ברמת הרכיב**, **תרגומים ריאקטיביים** וכל מה שנדרש להרחבת הבינאום (i18n) ב-Vue.
 
 </Accordion>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלך, טען רק את התוכן הדרוש. Intlayer מסייע **להפחית את גודל ה-bundle והדפים שלך בעד 50%**.
+דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם. גודל הספרייה (gzip): ‏5.3 KiB עבור `vue-intlayer` ו-27.3 KiB עבור `vue-i18n`.
+
+![גודל הספרייה (gzip): ‏5.3 KiB עבור vue-intlayer ו-27.3 KiB עבור vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-תיחום התוכן של האפליקציה שלך **מקל על התחזוקה** של אפליקציות בקנה מידה גדול. באפשרותך לשכפל או למחוק תיקיית פיצ'ר בודדת ללא הנטל המנטלי של סקירת כל קוד התוכן שלך. בנוסף, Intlayer הוא **בעל טיפוסיות מלאה (fully typed)** כדי להבטיח את דיוק התוכן שלך.
+כל פיצ'ר שומר את התוכן שלו בתיקייה שלו. שכפלו או מחקו את התיקייה, והתרגומים הולכים איתה. לתוכן יש טיפוסים: מפתח שגוי מופיע כשגיאת טיפוס.
 
 </Accordion>
 <Accordion header="סוכני AI (AI Agents)">
 
-מיקום משותף של תוכן (Co-locating) **מפחית את ההקשר הדרוש** למודלי שפה גדולים (LLMs). Intlayer מגיע גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו**[כישורי סוכן (agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה אף יותר עבור סוכני AI.
+הסוכן מוצא את הרכיב ואת הטקסט שלו זה לצד זה, ולכן צריך פחות הקשר. ה-CLI בודק אילו תרגומים חסרים, והכלים האלה נותנים לסוכן את התיעוד ואת הפקודות:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -77,19 +79,19 @@ Intlayer מותאם לפעול בצורה מושלמת עם Vue על ידי מת
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמש באוטומציה כדי לתרגם בצינור ה-CI/CD שלך בעזרת ה-LLM לבחירתך בעלות ספק ה-AI שלך. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, כמו גם [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) כדי לסייע **בתרגום ברקע**.
+`intlayer fill` מתרגם את התוכן החסר, גם ב-CI/CD, עם ה-LLM שתבחרו: משלמים רק לספק ה-AI שלכם. המהדר מחלץ את הטקסט מהרכיבים, ו-Intlayer Studio מתרגם ברקע:
 
 - [פלטפורמת אינטרנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
 
-חיבור קובצי JSON ענקיים לרכיבים עלול לגרום לבעיות ביצועים וריאקטיביות. Intlayer מבצע אופטימיזציה לטעינת התוכן בזמן הבנייה.
+קובצי JSON גדולים שמחוברים לרכיבים עלולים להאט את הטעינה ואת הרינדור מחדש. Intlayer מכינה את התוכן בזמן ה-build.
 
 </Accordion>
 <Accordion header="הרחבה עם אנשי צוות שאינם מפתחים">
 
-יותר מסתם פתרון i18n, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+מתרגמים וקופירייטרים עורכים את הטקסט בעורך החזותי, שאפשר לארח בעצמכם, או ב-Intlayer Studio. אפשר לשמור את התוכן במאגר, מרחוק או בשניהם.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -280,7 +282,7 @@ export default defineConfig({
 
 צור ונהל את הצהרות התוכן שלך כדי לאחסן תרגומים:
 
-```tsx fileName="src/helloWorld.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/components/helloWorld/helloWorld.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -305,10 +307,10 @@ const helloWorldContent = {
       es: "Compruebe ",
     }),
     officialStarter: t({
-      he: ", תבנית ההתחלה הרשמית של Vue + Vite",
-      en: ", the official Vue + Vite starter",
-      fr: ", le starter officiel Vue + Vite",
-      es: ", el starter oficial Vue + Vite",
+      he: "תבנית ההתחלה הרשמית של Vue + Vite",
+      en: "the official Vue + Vite starter",
+      fr: "le starter officiel Vue + Vite",
+      es: "el starter oficial Vue + Vite",
     }),
     learnMore: t({
       he: "למד עוד על תמיכת IDE עבור Vue ב-",
@@ -334,7 +336,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```json fileName="src/helloWorld.content.json" contentDeclarationFormat="json"
+```json fileName="src/components/helloWorld/helloWorld.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "helloworld",
@@ -408,7 +410,7 @@ export default helloWorldContent;
 </Step>
 <Step number={6} title="שימוש ב-Intlayer בקוד שלך">
 
-כדי להשתמש בתכונות הבינאום של Intlayer ברחבי אפליקציית ה-Vue שלך, תחילה עליך לרשום את מופע ה-singleton של Intlayer בקובץ הראשי שלך. שלב זה חיוני מכיוון שהוא מספק את הקשר הבינאום לכל הרכיבים באפליקציה שלך, ומאפשר גישה לתרגומים בכל מקום בעץ הרכיבים.
+תחילה רשמו את Intlayer בקובץ הראשי: כך התרגומים זמינים לכל רכיבי האפליקציה.
 
 ```javascript fileName=main.js
 import { createApp } from "vue";
@@ -428,13 +430,13 @@ app.mount("#app");
 > באפשרותך גם לקרוא ישירות לפונקציה `installIntlayer(app)` אם תעדיף:
 >
 > ```javascript
-> import { intlayer } from "vue-intlayer";
-> app.use(intlayer);
+> import { installIntlayer } from "vue-intlayer";
+> installIntlayer(app);
 > ```
 
 גש למילוני התוכן שלך ברחבי האפליקציה על ידי יצירת רכיב Vue ראשי ושימוש ב-composables של `useIntlayer`:
 
-```vue fileName="src/HelloWord.vue"
+```vue fileName="src/components/helloWorld/HelloWorld.vue"
 <script setup lang="ts">
 import { ref } from "vue";
 import { useIntlayer } from "vue-intlayer";
@@ -494,12 +496,12 @@ const countRef = ref(0);
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import HelloWord from "./HelloWord.vue";
+import HelloWorld from "./components/helloWorld/HelloWorld.vue";
 </script>
 
 <template>
   <Suspense>
-    <HelloWord msg="Vite + Vue" />
+    <HelloWorld msg="Vite + Vue" />
   </Suspense>
 </template>
 ```
@@ -571,9 +573,8 @@ watch(
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
-import HelloWorld from "@components/HelloWorld.vue";
-import LocaleSwitcher from "@components/LocaleSwitcher.vue";
-import { ref, watch } from "vue";
+import HelloWorld from "./components/helloWorld/HelloWorld.vue";
+import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 
 const content = useIntlayer("app"); // יצירת קובץ הצהרת intlayer מתאים
 </script>
@@ -595,7 +596,7 @@ const content = useIntlayer("app"); // יצירת קובץ הצהרת intlayer �
 </Step>
 <Step number={8} title="הוספת ניתוב מותאם לשפות (localized routing) לאפליקציה שלך" isOptional={true}>
 
-הוספת ניתוב מותאם לשפות באפליקציית Vue כוללת בדרך כלל שימוש ב-Vue Router עם קידומות שפה (locale prefixes). הדבר יוצר נתיבים ייחודיים לכל שפה, דבר המועיל ל-SEO ולכתובות URL ידידותיות לקידום אתרים.
+ניתוב מותאם-שפה ב-Vue מבוסס בדרך כלל על Vue Router עם קידומות שפה: כתובת URL לכל שפה, מה שעוזר ל-SEO.
 
 דוגמה:
 
@@ -630,8 +631,8 @@ import {
 } from 'intlayer';
 import { createIntlayerClient } from "vue-intlayer";
 import { createRouter, createWebHistory } from 'vue-router';
-import HomeView from './views/home/HomeView.vue';
-import RootView from './views/root/Root.vue';
+import HomeView from '../views/home/HomeView.vue';
+import RootView from '../views/root/Root.vue';
 
 /**
  * הצהרת הנתיבים עם נתיבים ספציפיים לשפה ומטא-נתונים.
@@ -679,6 +680,7 @@ router.beforeEach((to, _from, next) => {
 
 ```js fileName="src/main.ts"
 import { createApp } from "vue";
+import { intlayer } from "vue-intlayer";
 import App from "./App.vue";
 import { router } from "./router";
 import "./style.css";
@@ -687,6 +689,7 @@ const app = createApp(App);
 
 // הוספת הנתב לאפליקציה
 app.use(router);
+app.use(intlayer);
 
 // הרכבת האפליקציה
 app.mount("#app");
@@ -696,7 +699,7 @@ app.mount("#app");
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import LocaleSwitcher from "@components/LocaleSwitcher.vue";
+import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 </script>
 
 <template>
@@ -740,7 +743,7 @@ export default defineConfig({
 
 ```vue fileName="src/components/LocaleSwitcher.vue"
 <script setup lang="ts">
-import { Locales, getLocaleName, getLocalizedUrl } from "intlayer";
+import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { ref, watch } from "vue";
 import { useLocale } from "vue-intlayer";
 import { useRouter } from "vue-router";
@@ -874,7 +877,7 @@ export const useI18nHTMLAttributes = () => {
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import { useI18nHTMLAttributes } from "@composables/useI18nHTMLAttributes";
+import { useI18nHTMLAttributes } from "./composables/useI18nHTMLAttributes";
 
 // החלת מאפייני ה-HTML בהתבסס על השפה הנוכחית
 useI18nHTMLAttributes();
@@ -983,9 +986,9 @@ export default defineConfig({
 </Step>
 <Step number={12} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
 
-אם יש לך בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
+המרה ידנית של אלפי קבצים קיימים אורכת זמן.
 
-כדי להקל על תהליך זה, Intlayer מציע [מהדר (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) / [מחלץ (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) כדי להמיר את הרכיבים שלך ולחלץ את התוכן.
+ה[קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) / [המחלץ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) של Intlayer ממיר את הרכיבים ומחלץ מהם את התוכן.
 
 - [מהדר (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [מחלץ (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
@@ -1098,7 +1101,7 @@ Intlayer כולל מעצבים כגון `generateSitemap` ו-`getMultilingualUrl
 
 מחולל מפת האתר של Intlayer מכבד את הגדרות השפה שלך וכולל את המטא-נתונים הרגילים עבור סורקים.
 
-> מפת האתר שנוצרת תומכת במרחב השמות `xhtml:link` (הרחבות XML של hreflang). בניגוד למחוללים בסיסיים הפולטים רק כתובות URL שטוחות, Intlayer מחבר קישורים דו-כיווניים בין כל וריאנט מקומי של כל דף (למשל `/about`, `/fr/about`, או `/about?lang=fr`, בהתאם למצב הניתוב שלך), מה שעוזר למנועי חיפוש לקשר בין כתובות URL מתורגמות.
+> מפת האתר שנוצרת תומכת במרחב השמות `xhtml:link` (הרחבות XML של hreflang). בניגוד למחוללים בסיסיים הפולטים רק כתובות URL שטוחות, Intlayer מחבר קישורים דו-כיווניים בין כל וריאנט מקומי של כל דף (למשל `/about`, `/fr/about`, או `/about?locale=fr`, בהתאם למצב הניתוב שלך), מה שעוזר למנועי חיפוש לקשר בין כתובות URL מתורגמות.
 
 #### Robots.txt
 
@@ -1125,7 +1128,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -1139,7 +1142,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1219,6 +1222,8 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 - **תצוגה מקדימה מוטבעת (Inline previews)** של תוכן מתורגם.
 - **פעולות מהירות (Quick actions)** ליצירה ועדכון קלים של תרגומים.
 
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 לפרטים נוספים על אופן השימוש בהרחבה, עיין ב[תיעוד הרחבת VS Code של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
 
 - [תיעוד הרחבת VS Code של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
@@ -1233,6 +1238,8 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 
 כדי להתקדם הלאה, תוכל להטמיע את ה[עורך החזותי (visual editor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלך החוצה באמצעות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
@@ -1243,7 +1250,7 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 <Question title="מהם הפתרונות השונים הזמינים לבינאום אפליקציית Vue?">
 
 - **`vue-i18n`**: ספריית הייחוס, עם קטלוגי הודעות הרשומים גלובלית ועיצוב בסגנון ICU. אין לה דרך לבודד מרחבי שמות (namespace) להודעות, כך שכל דף טוען את כל הקטלוגים וגודל ה-bundle ממשיך לגדול ככל שמתווספים דפים לאפליקציה.
-- **`Intlayer`**: הפתרון המתקדם ביותר. התוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומעובד על ידי תוסף ה-Vite בזמן הבנייה, עם טיפוסיות מלאה, תרגום באמצעות AI, עורך חזותי ו-Intlayer Studio.
+- **`Intlayer`**: הפתרון המתקדם ביותר. התוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md)) ומעובד על ידי תוסף ה-Vite בזמן הבנייה, עם טיפוסיות מלאה, תרגום באמצעות AI, עורך חזותי ו-Intlayer Studio.
 
 ההבדל המעשי הוא תחום והגדרת טיפוסים (scope and typing). `vue-i18n` פותר מפתחות כמחרוזות בזמן ריצה, כך שמפתח ששמו שונה נכשל בשקט, בעוד ש-Intlayer יוצר טיפוסים מההצהרות שלך ומשמיט תוכן שאף רכיב אינו משתמש בו. עיין ב[למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) וב[השוואת ביצועים עבור Vue i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md).
 
@@ -1253,7 +1260,7 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="כמה תוספת בינאום מוסיפה לגודל ה-bundle שלי ב-Vue?">
 
-הרבה פחות מהגדרה מבוססת מרחב שמות (namespaces), מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. המהדר בזמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שבהן הרכיב משתמש, כך שמפתחות שאינם בשימוש ושפות שאינן נדרשות מושמטים, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות הרגילות, Intlayer מפחית את גודל ה-bundle והדפים בעד 50%. עיין ב[אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) וב[השוואת ביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md).
+הרבה פחות מהגדרה מבוססת מרחב שמות (namespaces), מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. המהדר בזמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שבהן הרכיב משתמש, כך שמפתחות שאינם בשימוש ושפות שאינן נדרשות מושמטים, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. גודל הספרייה (gzip): ‏5.3 KiB עבור `vue-intlayer` ו-27.3 KiB עבור `vue-i18n`. עיין ב[אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) וב[השוואת ביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)

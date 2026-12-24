@@ -75,11 +75,11 @@ author: aymericzip
 
 <TOC/>
 
-Panduan ini mencakup aplikasi SolidStart yang **dirender di server**: deteksi lokal terjadi pada permintaan, halaman dirender di server dalam bahasa yang tepat, dan sinyal `<html lang>`, `hreflang`, serta peta situs yang dibutuhkan mesin pencari dipancarkan di sisi server.
+Panduan ini menyiapkan aplikasi SolidStart yang **dirender di server**: locale dideteksi dari permintaan, server merender halaman dalam bahasa tersebut dan mengirim sinyal `<html lang>`, `hreflang`, dan sitemap yang dibutuhkan mesin pencari.
 
 ## Mengapa Intlayer dibandingkan alternatif lain?
 
-Dibandingkan dengan solusi utama seperti `@solid-primitives/i18n` atau `i18next`, Intlayer adalah solusi yang dilengkapi dengan optimasi terintegrasi seperti:
+Yang dilakukan Intlayer secara berbeda dari `@solid-primitives/i18n` dan `i18next`:
 
 <AccordionGroup>
 <Accordion header="Cakupan Solid penuh">
@@ -89,7 +89,7 @@ Intlayer dioptimalkan untuk bekerja secara sempurna dengan Solid dengan menawark
 </Accordion>
 <Accordion header="Ukuran bundel">
 
-Alih-alih memuat file JSON yang sangat besar ke dalam halaman Anda, muat hanya konten yang diperlukan. Intlayer membantu **mengurangi ukuran bundel dan halaman Anda hingga 50%**.
+Sebuah halaman hanya memuat konten yang dipakai komponennya, bukan seluruh file JSON. Ini memperkecil ukuran bundle dan halaman Anda. Di [benchmark Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/solid.md), `solid-i18next` sekitar 3,5× lebih berat daripada `solid-intlayer`, dan `@tolgee/web` sekitar 3,0× lebih berat.
 
 </Accordion>
 <Accordion header="Kemudahan pemeliharaan">
@@ -108,7 +108,7 @@ Menempatkan konten bersama **mengurangi konteks yang dibutuhkan** oleh Model Bah
 </Accordion>
 <Accordion header="Otomatisasi">
 
-Gunakan otomatisasi untuk menerjemahkan dalam alur CI/CD Anda menggunakan LLM pilihan Anda dengan biaya penyedia AI Anda. Intlayer juga menawarkan **kompilator** untuk mengotomatiskan ekstraksi konten, sert[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) untuk membantu **menerjemahkan di latar belakang**.
+`intlayer fill` menerjemahkan konten yang belum ada, termasuk di CI/CD, dengan LLM pilihan Anda: Anda hanya membayar penyedia AI Anda. Compiler mengekstrak teks komponen, dan Intlayer Studio menerjemahkan di latar belakang:
 
 - [platform web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
@@ -264,7 +264,7 @@ export default defineConfig({
 
 ### Pengarahan lokal hadir bersama plugin
 
-SolidStart berjalan di [Nitro](https://nitro.build), dan `intlayer()` mendaftarkan penangan pengarahan lokalnya secara langsung ke dalam alur server Nitro (melalui opsi `routing.enableProxy`, `true` secara default). Tidak ada hal lain yang perlu dihubungkan: pada server yang dibangun, setiap permintaan diperiksa sebelum mencapai router, dan
+SolidStart berjalan di [Nitro](https://nitro.build), dan `intlayer()` mendaftarkan penangan pengarahan lokalnya secara langsung ke dalam alur server Nitro (melalui opsi `routing.enableProxy`, aktif kecuali diatur ke `false`). Tidak ada hal lain yang perlu dihubungkan: pada server yang dibangun, setiap permintaan diperiksa sebelum mencapai router, dan
 
 - lokal dibaca dari awalan URL, kemudian cookie `INTLAYER_LOCALE`, kemudian header `Accept-Language`;
 - URL tanpa awalan dialihkan ke rekanannya yang terlokalisasi jika lokal yang diselesaikan bukan lokal default (`/` → `/fr`);
@@ -674,14 +674,14 @@ export const Nav: Component = () => {
 };
 ```
 
-Menulis `href="/about"` sekali sekarang menghasilkan `/about`, `/fr/about` atau `/es/about` tergantung pada lokal aktif, tanpa pengawalan manual di mana pun di halaman Anda.
+`Nav` membaca file konten `nav` dengan field `home` dan `about`. Menulis `href="/about"` sekali sekarang menghasilkan `/about`, `/fr/about` atau `/es/about` tergantung pada lokal aktif, tanpa pengawalan manual di mana pun di halaman Anda.
 
 </Step>
 <Step number={11} title="Buat Komponen Pengalih Lokal">
 
 Render pengalih sebagai **jangkar (anchor) nyata** daripada `<select>`: setiap bahasa dari halaman saat ini menjadi tautan yang dapat merayap yang dapat dibuka di tab baru, yang tidak dapat ditawarkan oleh kontrol khusus JavaScript.
 
-`getPathWithoutLocale` menghapus segmen lokal dari jalur saat ini, dan `getLocalizedUrl` membangunnya kembali untuk lokal target, sehingga tautan mengikuti mode pengarahan Anda tanpa hard-coding apa pun. Navigasi adalah apa yang mengubah lokal yang dirender, rute `[[locale]]` menurunkannya dari URL, sementara `setLocale` mempertahankan pilihan dalam cookie `INTLAYER_LOCALE` sehingga kunjungan berikutnya ke URL bebas lokal menyelesaikan ke bahasa yang sama.
+`getPathWithoutLocale` menghapus segmen lokal dari jalur saat ini, dan `getLocalizedUrl` membangunnya kembali untuk lokal target, sehingga tautan mengikuti mode pengarahan Anda tanpa hard-coding apa pun. Navigasi adalah apa yang mengubah lokal yang dirender, rute `[[locale]]` menurunkannya dari URL, sementara `setLocale` mempertahankan pilihan dalam cookie `INTLAYER_LOCALE` sehingga kunjungan berikutnya ke URL bebas lokal menyelesaikan ke bahasa yang sama. Komponen ini membaca file konten `locale-switcher` dengan satu field, `label`.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import { A, useLocation } from "@solidjs/router";
@@ -821,7 +821,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 </Step>
 <Step number={13} title="Kelola halaman tidak ditemukan" isOptional={true}>
 
-Rute splat di akar `src/routes` menangkap setiap jalur yang tidak cocok dengan segmen lokal, termasuk awalan lokal tidak valid yang ditolak oleh `matchFilters`. Karena lokal masih berasal dari URL melalui tata letak root, halaman 404 ditampilkan dalam bahasa pengunjung:
+Rute splat di akar `src/routes` menangkap setiap jalur yang tidak cocok dengan segmen lokal, termasuk awalan lokal tidak valid yang ditolak oleh `matchFilters`. Halaman ini membaca file konten `not-found-page` dengan field `metaTitle`, `title`, dan `backHome`. Karena lokal masih berasal dari URL melalui tata letak root, halaman 404 ditampilkan dalam bahasa pengunjung:
 
 ```tsx fileName="src/routes/[...404].tsx" codeFormat="typescript"
 import { Title } from "@solidjs/meta";
@@ -852,7 +852,7 @@ export default function NotFound() {
 </Step>
 <Step number={14} title="Hasilkan peta situs multibahasa" isOptional={true}>
 
-Generator peta situs Intlayer memperluas setiap jalur menjadi satu entri per lokal dan menghubungkan alternatif `xhtml:link` di antara mereka, sehingga rute hanya perlu mencantumkan jalur kanonis bebas lokal.
+`generateSitemap` dari Intlayer menambahkan alternatif `xhtml:link` semua locale ke setiap path, sehingga route hanya mencantumkan path kanonis tanpa locale.
 
 > Tidak seperti generator dasar yang hanya memancarkan URL datar, Intlayer menghubungkan tautan dua arah antara setiap varian terlokalisasi dari setiap halaman, yang membantu mesin pencari menghubungkan URL terlokalisasi dan melayani yang tepat kepada audiens yang tepat.
 
@@ -883,6 +883,15 @@ export const GET = (_event: APIEvent) => {
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
+  <url>
+    <loc>https://example.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://example.com/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+  </url>
   <url>
     <loc>https://example.com/about</loc>
     <changefreq>monthly</changefreq>
@@ -965,9 +974,9 @@ export default function Page() {
 </Step>
 <Step number={16} title="Ekstrak konten komponen Anda" isOptional={true}>
 
-Jika Anda memiliki basis kode yang ada, mengubah ribuan file dapat memakan waktu.
+Di aplikasi yang sudah ada, Anda tidak perlu memindahkan teks secara manual.
 
-Untuk mempermudah proses ini, Intlayer mengusulkan [kompilator](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) / [ekstraktor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md) untuk mengubah komponen Anda dan mengekstrak konten.
+`intlayer extract` mengeluarkannya dari komponen Anda dan menulis file `.content` di sebelah masing-masing. Compiler melakukan hal yang sama di setiap build.
 
 - [kompilator](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 - [ekstraktor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
@@ -1043,7 +1052,7 @@ import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
-    solidStart({ middleware: "src/middleware.ts" }),
+    solidStart(),
     nitro(),
     intlayer(),
     intlayerCompiler(), // Menambahkan plugin kompilator
@@ -1078,7 +1087,7 @@ bun run build # Atau bun run dev
 </Step>
 <Step number={17} title="Konfigurasi TypeScript">
 
-Intlayer menggunakan augmentasi modul untuk mendapatkan manfaat TypeScript dan membuat basis kode Anda lebih kuat.
+Intlayer menggunakan module augmentation untuk memberi tipe pada konten Anda.
 
 Pastikan konfigurasi TypeScript Anda mencakup tipe yang dihasilkan secara otomatis:
 
@@ -1127,15 +1136,15 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                      | `404` dalam bahasa Prancis                |
 | `GET /sitemap.xml`                         | `200`, peta situs XML multibahasa         |
 
-Baris yang merender halaman berperilaku secara identik di bawah `vite dev`. Tiga baris pengalihan hanya berlaku untuk server yang dibangun kecuali Anda mendaftarkan penangan sebagai middleware sendiri, lihat langkah 4.
+Pada `vite dev`, permintaan yang sama berperilaku sama, kecuali pengalihan berdasarkan cookie: server dev mengabaikan locale tersimpan kecuali `routing.enableProxy` bernilai `true`.
 
 > Jalankan server pengembangan di Node (`vite dev`) daripada di Bun (`bun --bun vite dev`): SSR SolidStart saat ini gagal di bawah runtime Bun dengan `Expected a Response object, but received 'NodeResponse'`. Ini tidak terkait dengan Intlayer, ini mereproduksi pada templat biasa, dan hanya memengaruhi server pengembangan, bukan `vite build`.
 
 ## Konfigurasi Git
 
-Disarankan untuk mengabaikan file yang dihasilkan oleh Intlayer. Ini memungkinkan Anda untuk menghindari melakukan commit file tersebut ke repositori Git Anda.
+Folder `.intlayer` dihasilkan dari file konten Anda, jadi jangan masukkan ke Git.
 
-Untuk melakukan ini, Anda dapat menambahkan instruksi berikut ke file `.gitignore` Anda:
+`intlayer init` melakukannya untuk Anda:
 
 ```plaintext fileName=".gitignore"
 # Abaikan file yang dihasilkan oleh Intlayer
@@ -1147,6 +1156,8 @@ Untuk melakukan ini, Anda dapat menambahkan instruksi berikut ke file `.gitignor
 Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Ekstensi VS Code Intlayer** resmi.
 
 - [Instal dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![F12 pada useIntlayer di Home.tsx membuka file konten home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Ekstensi ini menyediakan:
 
@@ -1161,7 +1172,9 @@ Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, silakan merujuk
 
 ## Melangkah Lebih Jauh
 
-Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau mengeksternalisasi konten Anda menggunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
+Penerjemah dapat mengedit teks langsung di aplikasi yang berjalan, atau di luar kode di Intlayer Studio:
+
+![Editor visual: teks yang dipilih di aplikasi, dengan nilainya dalam bahasa Inggris, Prancis, dan Spanyol di panel samping](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -1188,10 +1201,11 @@ Ya. `solid-intlayer` bekerja dengan Solid 1.9 dan Solid 2 dari package yang sama
 </Question>
 <Question title="Apa saja solusi berbeda yang tersedia untuk menginternasionalkan aplikasi Solid Start?">
 
-- **`@solid-primitives/i18n`**: kamus sederhana berbasis signal dengan dukungan SSR terbatas.
-- **`Intlayer`**: dukungan SSR dan prerender, segmen rute, signal Solid, terjemahan AI, dan visual editor.
+- **`@solid-primitives/i18n`**: primitive dari komunitas, kamus datar yang Anda susun, muat, dan beri tipe sendiri.
+- **`i18next`** dengan wrapper Solid: katalog yang matang, tetapi tidak ada apa pun untuk routing berbasis locale atau server rendering di Solid Start.
+- **`Intlayer`**: solusi paling canggih. Konten dideklarasikan di mana saja dalam codebase ([di samping setiap komponen atau terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) dan dikompilasi saat build, dengan route terlokalisasi, resolusi locale di server, link canonical dan hreflang, sitemap multibahasa, terjemahan AI, editor visual, dan Intlayer Studio.
 
-Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
+Di Solid Start, perbedaannya terlihat pada bagian server, yang dibahas panduan ini sebagai langkah tersendiri alih-alih diserahkan kepada Anda. Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md) dan [benchmark i18n Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/solid.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
 - [Solusi i18n Terbaik untuk Solid di Tahun 2027 - Laporan Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/solid.md)
@@ -1199,7 +1213,7 @@ Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 </Question>
 <Question title="Berapa banyak i18n menambah ukuran bundle Solid Start saya?">
 
-Jauh lebih sedikit daripada solusi berbasis namespace, karena halaman tidak pernah mengunduh katalog yang tidak di-render. Kompilator build time mengganti panggilan `useIntlayer` dengan entri kamus persis yang digunakan komponen, dan [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md) membagi sisanya per locale, mengurangi bundle hingga 50%. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
+Halaman tidak mengunduh teks yang tidak ditampilkannya: compiler mengganti pemanggilan `useIntlayer` dengan entri yang dipakai komponen, dan [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md) memecahnya per bahasa. Itu jauh lebih kecil daripada setup berbasis namespace: markup yang dirender di server menyelesaikan kontennya di server, serta key dan bahasa yang tidak terpakai dibuang. Pada setup statis di [benchmark Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/solid.md), bundle halaman rata-rata ~35,4 KB dengan Intlayer, dibandingkan ~91,8 KB dengan Tolgee. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/solid.md).
 
 - [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
 - [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
@@ -1208,7 +1222,7 @@ Jauh lebih sedikit daripada solusi berbasis namespace, karena halaman tidak pern
 </Question>
 <Question title="Bisakah saya bermigrasi dari @solid-primitives/i18n atau i18next tanpa menulis ulang komponen?">
 
-Sebagian besar ya. Ikuti [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md).
+Sebagian besar ya. Ikuti [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md) untuk memindahkan konten. Anda juga bisa bermigrasi bertahap: [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) mempertahankan katalog JSON Anda sebagai sumber kebenaran dan membuat kamus Intlayer darinya, sehingga kedua lapisan tetap sinkron selagi Anda memindahkan komponen satu per satu.
 
 - [panduan migrasi i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md)
 - [Plugin Sync JSON: pertahankan file JSON i18n Anda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
@@ -1227,7 +1241,7 @@ Ya. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 Tidak. Jalankan `npx intlayer extract` dan Intlayer membaca file Anda, mengeluarkan string yang dihadapi pengguna, dan menulis file `.content` di sebelah masing-masing, sehingga Anda meninjau diff alih-alih menyalin string ke dalam katalog satu per satu.
 
-Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build time: memindai kode pada setiap perubahan, menghasilkan kamus, dan menyinkronkannya dengan HMR.
+[Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama di setiap build. Ia memindai sumber JSX, TSX, Vue, dan Svelte pada setiap perubahan, membuat kamus, dan menjaganya tetap sinkron lewat hot module replacement, sehingga tidak ada key yang dikelola manual.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 
@@ -1241,10 +1255,10 @@ Dua batasan perlu diketahui sebelum Anda mengaktifkan compiler. Ini bekerja deng
 Lima bagian, semuanya opsional:
 
 - **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: lompat dari kunci `useIntlayer` ke file konten yang mendeklarasikannya, ekstrak konten dari komponen, dan jalankan build, fill, test, push dan pull dari command palette atau tab Intlayer.
-- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: pengalaman yang sama di editor mana pun yang mendukung LSP, dengan go to definition, hover preview dari nilai terjemahan, autocompletion kunci, dan peringatan ketika kunci tidak dideklarasikan. Ini juga menyelesaikan panggilan `i18next`, `react-i18next`, `next-intl` dan `use-intl`.
-- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: mengekspos dokumentasi Intlayer dan CLI ke Cursor, VS Code, Claude Desktop, Claude Code dan ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: keahlian terfokus seperti `intlayer-config`, `intlayer-cli` dan `intlayer-content`.
-- **[Plugin ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: aturan `no-raw-text` menandai string hardcoded.
+- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: pengalaman yang sama di editor mana pun yang mendukung LSP, dengan go to definition, hover preview dari nilai terjemahan, autocompletion kunci, dan peringatan ketika kunci tidak dideklarasikan. Ini juga menyelesaikan panggilan `i18next`, `react-i18next`, `next-intl` dan `use-intl`. Tersedia juga find all references dan peringatan saat sebuah key tidak dideklarasikan di mana pun, yang membantu selama migrasi.
+- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: mengekspos dokumentasi Intlayer dan CLI ke Cursor, VS Code, Claude Desktop, Claude Code dan ChatGPT. Dengan begitu asisten menjawab dari dokumentasi terbaru alih-alih menebak, dan bisa menjalankan sendiri perintah seperti `intlayer fill`.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: keahlian terfokus seperti `intlayer-config`, `intlayer-cli` dan `intlayer-content`. Ada juga satu skill per framework, dan skill ini mengajarkan agen setup routing Anda serta tipe node konten.
+- **[Plugin ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: aturan `no-raw-text` menandai string hardcoded. Aturan lain memeriksa key kamus statis dan konten yang tidak terpakai.
 
 </Question>
 <Question title="Apakah Intlayer bekerja dengan server side rendering (SSR) di Solid Start?">
@@ -1259,12 +1273,12 @@ Tidak. Konten didukung oleh signal Solid, jadi mengubah bahasa hanya memperbarui
 </Question>
 <Question title="Bagaimana cara menambahkan tautan kanonik dan tag hreflang?">
 
-Di sitemap menggunakan `generateSitemap` atau `getMultilingualUrls`, yang membuat alternatif `xhtml:link` untuk mesin pencari.
+Dibahas di langkah 12. `getMultilingualUrls` membuat alternatif untuk setiap locale yang dideklarasikan, termasuk `x-default`, dan langkah 14 memasukkan data yang sama ke sitemap multibahasa sehingga setiap versi bahasa sebuah halaman saling tertaut.
 
 </Question>
 <Question title="Bagaimana cara menangani halaman 404 pada rute terlokalisasi?">
 
-Langkah 13 membahas hal ini. `validatePrefix` memeriksa apakah segmen bahasa di URL valid, mengembalikan status 404 untuk rute yang tidak dikenal.
+Dibahas di langkah 13. `matchFilters` (langkah 6) hanya menerima locale yang dideklarasikan pada segmen locale, sehingga `/xx/about` jatuh ke route catch-all dan mengembalikan 404 yang sebenarnya, bukan diindeks sebagai halaman duplikat.
 
 </Question>
 <Question title="Apakah saya harus mencantumkan locale di URL?">
@@ -1276,7 +1290,7 @@ Tidak. `routing.mode` menerima `"prefix-no-default"` (default), `"prefix-all"`, 
 </Question>
 <Question title="Bagaimana cara mendapatkan locale dalam fungsi server?">
 
-Dalam fungsi server Solid Start, fungsi `getIntlayer` secara otomatis menyelesaikan locale dari request context.
+Dibahas di langkah 15. Locale yang ditentukan untuk request tersedia di dalam server function, sehingga data yang diambil di sana bisa dilokalkan sekaligus, tanpa diterjemahkan lagi di client.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan aplikasi secara otomatis dengan AI?">

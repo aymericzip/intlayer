@@ -88,7 +88,7 @@ Intlayer は、**多言語ルーティング**、**サイトマップ**、およ
 </Accordion>
 <Accordion header="保守性">
 
-コンポーネント単位でまとめたコンテンツは**保守しやすく**、コンテンツの codebase 全体を見直さずに機能フォルダを複製・削除できます。さらに**完全に型付け**されています。
+コンポーネント単位でまとめたコンテンツは**保守しやすく**、コンテンツの codebase 全体を見直さずに機能フォルダを複製・削除できます。さらに**完全に型付け**されています。特に大規模なアプリケーションで効果があります。
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -856,7 +856,7 @@ Astro特有の利点は、islandランタイムごとにi18nライブラリを�
 </Question>
 <Question title="コンポーネントを書き直さずに`i18next`や手書きの辞書から移行できますか？">
 
-ほぼ可能です。[i18next からの移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_i18next_to_intlayer.md)でコンテンツを移します。段階的に進める場合は、[JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)が JSON カタログを信頼できる唯一の情報源として保ち、そこから辞書を生成するので、コンポーネントを一つずつ移行できます。
+ほぼ可能です。[i18next からの移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_i18next_to_intlayer.md)でコンテンツを移します。段階的に進める場合は、[JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)が JSON カタログを信頼できる唯一の情報源として保ち、そこから辞書を生成するので、コンポーネントを一つずつ移行できます。移行中も2つの層は同期されたままです。
 
 - [i18next移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_i18next_to_intlayer.md)
 - [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
@@ -873,7 +873,7 @@ Astro特有の利点は、islandランタイムごとにi18nライブラリを�
 </Question>
 <Question title="コンテンツをキーごとに移動する必要がありますか？">
 
-いいえ。`npx intlayer extract` がコンポーネントからユーザー向けの文字列を抜き出し、各コンポーネントの隣の `.content` ファイルに書き出すので、diff を確認するだけです。このガイドのステップ 11 を参照してください。
+いいえ。`npx intlayer extract` がコンポーネントからユーザー向けの文字列を抜き出し、各コンポーネントの隣の `.content` ファイルに書き出すので、diff を確認するだけです。このガイドのステップ 11 を参照してください。文字列を1つずつカタログにコピーすることはありません。
 
 完全に自動化されたパイプラインの場合、[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)がビルド時に同様の処理を行います。変更があるたびにJSX、TSX、Vue、Svelteのソースをスキャンし、辞書を生成し、ホットモジュールリプレイスメントを通じて同期を保つため、手動でキーを管理する必要は一切ありません。
 
@@ -916,7 +916,7 @@ Astro特有の利点は、islandランタイムごとにi18nライブラリを�
 </Question>
 <Question title="ローカライズされたsitemapとhreflangタグはどのように生成しますか？">
 
-ステップ 9 で `sitemap.xml` と `robots.txt` を扱います。`getMultilingualUrls` は宣言された各 locale の代替 URL を生成します。ステップ 6 と同じように、`getLocalizedUrl` と `defaultLocale` で `x-default` を追加してください。
+ステップ 9 で `sitemap.xml` と `robots.txt` を扱います。`getMultilingualUrls` は宣言された各 locale の代替 URL を生成します。ステップ 6 と同じように、`getLocalizedUrl` と `defaultLocale` で `x-default` を追加してください。検索エンジンは `x-default` を含むこれらのリンクを使って、ページの正しい言語版を表示します。
 
 </Question>
 <Question title="AIを使ってAstroサイトを自動的に翻訳するにはどうすればよいですか？">

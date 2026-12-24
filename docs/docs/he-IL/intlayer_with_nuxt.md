@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Nuxt i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Nuxt: תוכן מוקלד לפי רכיב, ניתוב וזיהוי שפות, מטא SEO מותאם אישית ומפת אתר רב-לשונית."
@@ -51,27 +51,29 @@ author: aymericzip
 
 ## למה לבחור ב-Intlayer על פני חלופות?
 
-בהשוואה לפתרונות עיקריים כמו `@nuxtjs/i18n` או `i18next`, Intlayer הוא פתרון המגיע עם אופטימיזציות מובנות כגון:
+מה Intlayer עושה אחרת מ-`@nuxtjs/i18n` ומ-`i18next`:
 
 <AccordionGroup>
 <Accordion header="כיסוי מלא ל-Nuxt">
 
-Intlayer מותאם לפעול בצורה מושלמת עם Nuxt על ידי אספקת **ניתוב רב-לשוני**, **middleware לזיהוי שפה**, **מפת אתר (sitemap)**, וכל התכונות הדרושות להרחבת בינאום (i18n).
+Intlayer מכסה את מה שאפליקציית Nuxt רב-לשונית צריכה כדי לגדול: **ניתוב רב-לשוני**, **middleware לזיהוי שפה** ו-**sitemap**.
 
 </Accordion>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלך, טען רק את התוכן הדרוש. Intlayer מסייע **להפחית את גודל ה-bundle והדפים שלך בעד 50%**.
+דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם. גודל הספרייה (gzip): ‏5.3 KiB עבור `vue-intlayer` ו-27.3 KiB עבור `vue-i18n`. נמדד ב-build סטטי של Vite + Vue ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md)).
+
+![גודל הספרייה (gzip): ‏5.3 KiB עבור vue-intlayer ו-27.3 KiB עבור vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-תיחום התוכן של האפליקציה שלך **מקל על התחזוקה** של אפליקציות בקנה מידה גדול. באפשרותך לשכפל או למחוק תיקיית פיצ'ר בודדת ללא הנטל המנטלי של סקירת כל קוד התוכן שלך. בנוסף, Intlayer הוא **בעל טיפוסיות מלאה (fully typed)** כדי להבטיח את דיוק התוכן שלך.
+כל פיצ'ר שומר את התוכן שלו בתיקייה שלו. שכפלו או מחקו את התיקייה, והתרגומים הולכים איתה. לתוכן יש טיפוסים: מפתח שגוי מופיע כשגיאת טיפוס.
 
 </Accordion>
 <Accordion header="סוכני AI (AI Agents)">
 
-מיקום משותף של תוכן (Co-locating) **מפחית את ההקשר הדרוש** למודלי שפה גדולים (LLMs). Intlayer מגיע גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)** ו**[כישורי סוכן (agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה אף יותר עבור סוכני AI.
+הסוכן מוצא את הרכיב ואת הטקסט שלו זה לצד זה, ולכן צריך פחות הקשר. ה-CLI בודק אילו תרגומים חסרים, והכלים האלה נותנים לסוכן את התיעוד ואת הפקודות:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -80,19 +82,19 @@ Intlayer מותאם לפעול בצורה מושלמת עם Nuxt על ידי א�
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמש באוטומציה כדי לתרגם בצינור ה-CI/CD שלך בעזרת ה-LLM לבחירתך בעלות ספק ה-AI שלך. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, כמו גם [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) כדי לסייע **בתרגום ברקע**.
+`intlayer fill` מתרגם את התוכן החסר, גם ב-CI/CD, עם ה-LLM שתבחרו: משלמים רק לספק ה-AI שלכם. המהדר מחלץ את הטקסט מהרכיבים, ו-Intlayer Studio מתרגם ברקע:
 
 - [פלטפורמת אינטרנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
 
-חיבור קובצי JSON ענקיים לרכיבים עלול לגרום לבעיות ביצועים וריאקטיביות. Intlayer מבצע אופטימיזציה לטעינת התוכן בזמן הבנייה.
+קובצי JSON גדולים שמחוברים לרכיבים עלולים להאט את הטעינה ואת הרינדור מחדש. Intlayer מכינה את התוכן בזמן ה-build.
 
 </Accordion>
-<Accordion header="הרחבה עם אנשי צוות שאינם מפתחים">
+<Accordion header="עבודה משותפת עם מי שאינם מפתחים">
 
-יותר מסתם פתרון i18n, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+מתרגמים, קופירייטרים וחברי צוות אחרים עורכים את התוכן הרב-לשוני ב**זמן אמת**, ב**עורך החזותי באירוח עצמי** או ב-**Intlayer Studio**. אפשר לאחסן את התוכן מקומית, מרחוק או בשניהם.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -222,7 +224,7 @@ bun add --dev nuxt-intlayer
 │   ├── LocaleSwitcher.vue
 │   └── LocalizedLink.ts
 ├── composables
-│   └── useI18nHTMLAttributes.ts
+│   └── useLocalizedNavigate.ts
 ├── content
 │   ├── about-page.content.ts
 │   └── home-page.content.ts
@@ -393,7 +395,7 @@ Intlayer מציע ממשקי API שונים לגישה לתוכן שלך:
 </Step>
 <Step number={7} title="שינוי שפת התוכן שלך" isOptional={true}>
 
-כדי לשנות את שפת התוכן שלך, תוכל להשתמש בפונקציה `setLocale` המסופקת על ידי ה-composable `useLocale`. פונקציה זו מאפשרת לך להגדיר את שפת האפליקציה ולעדכן את התוכן בהתאם.
+הפונקציה `setLocale` של ה-composable `useLocale` מחליפה את שפת האפליקציה ומעדכנת את התוכן.
 
 צור רכיב להחלפה בין שפות באמצעות `NuxtLink`. **שימוש בקישורים במקום כפתורים עבור החלפת שפה הוא שיטה מומלצת עבור SEO וגילוי דפים**, מכיוון שהוא מאפשר למנועי חיפוש לסרוק ולאנדקס את כל הגרסאות המותאמות לשפה של הדפים שלך:
 
@@ -423,7 +425,7 @@ const { locale, availableLocales, setLocale } = useLocale();
 </template>
 ```
 
-> שימוש ב-`NuxtLink` עם מאפייני `href` תקינים (באמצעות `getLocalizedUrl`) מבטיח שמנועי חיפוש יוכלו לגלות את כל גרסאות השפה של הדפים שלך. זה עדיף על החלפת שפה מבוססת JavaScript בלבד, שמנועי חיפוש עשויים שלא לעקוב אחריה.
+> `getLocalizedUrl` נותנת לכל `NuxtLink` ערך `href` אמיתי, כך שמנועי החיפוש מוצאים את כל גרסאות השפה של הדפים. ייתכן שסורקים לא יעקבו אחר החלפת שפה שנעשית ב-JavaScript בלבד.
 
 לאחר מכן, הגדר את `app.vue` שלך לשימוש בפריסות (layouts):
 
@@ -438,7 +440,7 @@ const { locale, availableLocales, setLocale } = useLocale();
 </Step>
 <Step number={8} title="הוספת ניתוב מותאם לשפות (localized routing) לאפליקציה שלך" isOptional={true}>
 
-Nuxt מטפל אוטומטית בניתוב מותאם לשפות בעת שימוש במודול `nuxt-intlayer`. הדבר יוצר נתיבים עבור כל שפה באופן אוטומטי בהתבסס על מבנה ספריית ה-pages שלך.
+המודול `nuxt-intlayer` יוצר נתיבים מותאמי-שפה לכל שפה מתוך התיקייה `pages/`.
 
 דוגמה:
 
@@ -644,7 +646,7 @@ useHead({
 
 צור את הצהרת התוכן המתאימה:
 
-```ts fileName="pages/about-page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```ts fileName="content/about-page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const aboutPageContent = {
@@ -674,7 +676,7 @@ const aboutPageContent = {
 export default aboutPageContent;
 ```
 
-```json fileName="pages/about-page.content.json" contentDeclarationFormat="json"
+```json fileName="content/about-page.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "about-page",
@@ -733,7 +735,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </template>
 ```
 
-רכיב ה-`LocalizedLink` (המוצג למטה) מבטיח שקישורי הניווט הפנימיים יותאמו אוטומטית לשפה הנבחרת.
+הרכיב `LocalizedLink` (מוצג למעלה) מתאים לשפה את קישורי הניווט הפנימיים.
 
 </Step>
 
@@ -763,6 +765,8 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 - **תצוגה מקדימה מוטבעת (Inline previews)** של תוכן מתורגם.
 - **פעולות מהירות (Quick actions)** ליצירה ועדכון קלים של תרגומים.
 
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 לפרטים נוספים על אופן השימוש בהרחבה, עיין ב[תיעוד הרחבת VS Code של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
 
 - [תיעוד הרחבת VS Code של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md)
@@ -777,6 +781,8 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 
 כדי להתקדם הלאה, תוכל להטמיע את ה[עורך החזותי (visual editor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלך החוצה באמצעות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
@@ -789,7 +795,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 שתי אפשרויות מעשיות:
 
 - **`@nuxtjs/i18n`**: המודול המבוסס הוותיק, הבנוי על `vue-i18n`, עם קובצי שפה הנטענים לכל דף ומשטח תצורה רחב. ל-`vue-i18n` אין דרך לבודד מרחבי שמות להודעות, כך שכל דף מאגד את ההודעות של כל דף אחר, וחבילה זו ממשיכה לגדול ככל שמתווספים דפים לאפליקציה.
-- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומעובד בזמן הבנייה, בעל טיפוסיות מלאה, עם ניתוב מודע לשפה, תרגום AI, עורך חזותי ו-Intlayer Studio.
+- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/per-component_vs_centralized_i18n.md)) ומעובד בזמן הבנייה, בעל טיפוסיות מלאה, עם ניתוב מודע לשפה, תרגום AI, עורך חזותי ו-Intlayer Studio.
 
 ההבדל הוא היכן התוכן חי. `@nuxtjs/i18n` מרכז אותו בקובצי `locales/*.json`, בעוד ש-Intlayer ממקם אותו לצד הרכיב שמרנדר אותו, כך שדף שולח רק את הרשומות שבהן הוא משתמש, וניתן להעביר או למחוק תיקיית פיצ'ר כיחידה אחת. עיין ב[למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) וב[השוואת ביצועים עבור Vue i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md).
 
@@ -799,7 +805,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </Question>
 <Question title="כמה תוספת בינאום מוסיפה לגודל ה-bundle שלי ב-Nuxt?">
 
-הרבה פחות מהגדרה מבוססת מרחב שמות, מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. תוכן המרונדר בשרת (SSR) נפתר בשרת, והמהדר בזמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שבהן הרכיב משתמש, כך שמפתחות ושפות שאינם בשימוש מושמטים, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות הרגילות, Intlayer מפחית את גודל ה-bundle והדפים בעד 50%. עיין ב[אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) וב[השוואת ביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md).
+הרבה פחות מהגדרה מבוססת מרחב שמות, מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. תוכן המרונדר בשרת (SSR) נפתר בשרת, והמהדר בזמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שבהן הרכיב משתמש, כך שמפתחות ושפות שאינם בשימוש מושמטים, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. גודל הספרייה (gzip): ‏5.3 KiB עבור `vue-intlayer` ו-27.3 KiB עבור `vue-i18n`. נמדד ב-build סטטי של Vite + Vue. עיין ב[אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) וב[השוואת ביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
@@ -859,7 +865,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </Question>
 <Question title="כיצד אני מטפל במטא-נתונים של SEO ובתגיות hreflang ב-Nuxt?">
 
-שלב 10 במדריך זה מכסה זאת. מטא-נתונים מותאמים אישית של `useHead` מגיעים מהמילונים שלך, ו-`getMultilingualUrls` בונה את החלופות של `hreflang` עבור כל שפה מוצהרת, כולל `x-default`, שזהו גם מה שמזין מפת אתר מותאמת לשפות.
+שלב 10 במדריך זה עוסק במטא-דאטה: ערכי `useHead` המותאמים לשפה מגיעים מהמילונים שלכם. `getMultilingualUrls` בונה את כתובת ה-`hreflang` לכל שפה מוצהרת, ו-`generateSitemap` כותבת את ה-sitemap הרב-לשוני, כולל `x-default`.
 
 </Question>
 <Question title="כיצד אני בונה בורר שפות ששומר על הדף הנוכחי?">

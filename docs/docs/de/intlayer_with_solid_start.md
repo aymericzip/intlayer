@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Solid Start i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in SolidStart einrichten: serverseitig gerendertes Locale-Routing, reaktive übersetzte Inhalte, hreflang und mehrsprachige Sitemap."
@@ -75,11 +75,11 @@ author: aymericzip
 
 <TOC/>
 
-Dieser Leitfaden behandelt eine **server-gerenderte** SolidStart-Anwendung: Die Locale-Erkennung erfolgt bei der Anfrage, Seiten werden auf dem Server in der richtigen Sprache gerendert und die von Suchmaschinen benötigten Signale `<html lang>`, `hreflang` und Sitemap werden serverseitig ausgegeben.
+Diese Anleitung richtet eine **serverseitig gerenderte** SolidStart-App ein: Die Sprache wird anhand der Anfrage erkannt, der Server rendert die Seite in dieser Sprache und gibt die Signale `<html lang>`, `hreflang` und Sitemap aus, die Suchmaschinen benötigen.
 
 ## Warum Intlayer gegenüber Alternativen?
 
-Im Vergleich zu Hauptlösungen wie `@solid-primitives/i18n` oder `i18next` ist Intlayer eine Lösung, die mit integrierten Optimierungen geliefert wird, wie:
+Was Intlayer anders macht als `@solid-primitives/i18n` und `i18next`:
 
 <AccordionGroup>
 <Accordion header="Vollständige Solid-Abdeckung">
@@ -89,7 +89,7 @@ Intlayer ist optimiert, um perfekt mit Solid zu funktionieren, indem es **Scopin
 </Accordion>
 <Accordion header="Bundle-Größe">
 
-Anstatt riesige JSON-Dateien in Ihre Seiten zu laden, laden Sie nur die notwendigen Inhalte. Intlayer hilft dabei, **Ihre Bundle- und Seitengrößen um bis zu 50 % zu reduzieren**.
+Eine Seite lädt nur den Inhalt, den ihre Komponenten verwenden, und keine ganze JSON-Datei. Dadurch werden Ihr Bundle und Ihre Seiten kleiner. Im [Solid-Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/solid.md) ist `solid-i18next` etwa 3,5× so schwer wie `solid-intlayer` und `@tolgee/web` etwa 3,0× so schwer.
 
 </Accordion>
 <Accordion header="Wartbarkeit">
@@ -108,7 +108,7 @@ Das Co-Locating von Inhalten **reduziert den erforderlichen Kontext** für groß
 </Accordion>
 <Accordion header="Automatisierung">
 
-Nutzen Sie die Automatisierung zur Übersetzung in Ihrer CI/CD-Pipeline mit dem LLM Ihrer Wahl zu den Kosten Ihres KI-Anbieters. Intlayer bietet auch einen **Compiler** zur Automatisierung der Inhaltsextraktion sowie [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md), die bei der **Übersetzung im Hintergrund** hilft.
+`intlayer fill` übersetzt fehlende Inhalte, auch in Ihrer CI/CD, mit dem LLM Ihrer Wahl: Sie bezahlen nur Ihren KI-Anbieter. Der Compiler extrahiert den Text Ihrer Komponenten, und Intlayer Studio übersetzt im Hintergrund:
 
 - [Web-Plattform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
@@ -264,7 +264,7 @@ export default defineConfig({
 
 ### Locale-Routing kommt mit dem Plugin
 
-SolidStart läuft auf [Nitro](https://nitro.build), und `intlayer()` registriert seinen Locale-Routing-Handler direkt in der Server-Pipeline von Nitro (über die Option `routing.enableProxy`, standardmäßig `true`). Nichts weiter zu verdrahten: Auf einem erstellten Server wird jede Anfrage überprüft, bevor sie den Router erreicht, und
+SolidStart läuft auf [Nitro](https://nitro.build), und `intlayer()` registriert seinen Locale-Routing-Handler direkt in der Server-Pipeline von Nitro (über die Option `routing.enableProxy`, aktiv, solange sie nicht auf `false` steht). Nichts weiter zu verdrahten: Auf einem erstellten Server wird jede Anfrage überprüft, bevor sie den Router erreicht, und
 
 - die Locale wird aus dem URL-Präfix, dann aus dem Cookie `INTLAYER_LOCALE` und dann aus dem Header `Accept-Language` gelesen;
 - eine URL ohne Präfix wird auf ihr lokalisiertes Gegenstück weitergeleitet, wenn die aufgelöste Locale nicht die Standard-Locale ist (`/` → `/fr`);
@@ -674,14 +674,14 @@ export const Nav: Component = () => {
 };
 ```
 
-Das einmalige Schreiben von `href="/about"` erzeugt nun `/about`, `/fr/about` oder `/es/about` in Abhängigkeit von der aktiven Locale, kein manuelles Hinzufügen von Präfixen auf Ihren Seiten mehr.
+`Nav` liest eine Inhaltsdatei `nav` mit den Feldern `home` und `about`. Das einmalige Schreiben von `href="/about"` erzeugt nun `/about`, `/fr/about` oder `/es/about` in Abhängigkeit von der aktiven Locale, kein manuelles Hinzufügen von Präfixen auf Ihren Seiten mehr.
 
 </Step>
 <Step number={11} title="Erstellen Sie eine Locale-Switcher-Komponente">
 
 Rendern Sie den Switcher als **echte Anker** anstelle eines `<select>`: Jede Sprache der aktuellen Seite wird zu einem crawlbaren Link, der in einem neuen Tab geöffnet werden kann, was ein reines JavaScript-Steuerelement nicht bieten kann.
 
-`getPathWithoutLocale` entfernt das Locale-Segment aus dem aktuellen Pfad und `getLocalizedUrl` baut ihn für die Ziel-Locale neu auf, sodass die Links Ihrem Routing-Modus folgen, ohne dass etwas hartkodiert werden muss. Die Navigation ändert die gerenderte Locale, die Route `[[locale]]` leitet sie aus der URL ab, während `setLocale` die Auswahl im Cookie `INTLAYER_LOCALE` speichert, sodass ein späeterer Besuch einer locale-freien URL auf dieselbe Sprache aufgelöst wird.
+`getPathWithoutLocale` entfernt das Locale-Segment aus dem aktuellen Pfad und `getLocalizedUrl` baut ihn für die Ziel-Locale neu auf, sodass die Links Ihrem Routing-Modus folgen, ohne dass etwas hartkodiert werden muss. Die Navigation ändert die gerenderte Locale, die Route `[[locale]]` leitet sie aus der URL ab, während `setLocale` die Auswahl im Cookie `INTLAYER_LOCALE` speichert, sodass ein späeterer Besuch einer locale-freien URL auf dieselbe Sprache aufgelöst wird. Die Komponente liest eine Inhaltsdatei `locale-switcher` mit einem einzigen Feld, `label`.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import { A, useLocation } from "@solidjs/router";
@@ -821,7 +821,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 </Step>
 <Step number={13} title="Nicht gefundene Seiten verwalten" isOptional={true}>
 
-Eine Splat-Route im Stammverzeichnis von `src/routes` erfasst jeden Pfad, den das Locale-Segment nicht abgeglichen hat, einschließlich ungültiger Locale-Präfixe, die von `matchFilters` abgelehnt wurden. Da die Locale über das Stamm-Layout weiterhin aus der URL stammt, wird die 404-Seite in der Sprache des Besuchers angezeigt:
+Eine Splat-Route im Stammverzeichnis von `src/routes` erfasst jeden Pfad, den das Locale-Segment nicht abgeglichen hat, einschließlich ungültiger Locale-Präfixe, die von `matchFilters` abgelehnt wurden. Die Seite liest eine Inhaltsdatei `not-found-page` mit den Feldern `metaTitle`, `title` und `backHome`. Da die Locale über das Stamm-Layout weiterhin aus der URL stammt, wird die 404-Seite in der Sprache des Besuchers angezeigt:
 
 ```tsx fileName="src/routes/[...404].tsx" codeFormat="typescript"
 import { Title } from "@solidjs/meta";
@@ -852,7 +852,7 @@ export default function NotFound() {
 </Step>
 <Step number={14} title="Generieren Sie eine mehrsprachige Sitemap" isOptional={true}>
 
-Der Sitemap-Generator von Intlayer erweitert jeden Pfad in einen Eintrag pro Locale und verdrahtet die `xhtml:link`-Alternativen untereinander, sodass die Route nur die kanonischen, locale-freien Pfade auflisten muss.
+`generateSitemap` von Intlayer ergänzt jeden Pfad um die `xhtml:link`-Alternativen aller Sprachen, sodass die Route nur die kanonischen Pfade ohne Sprache auflistet.
 
 > Im Gegensatz zu einfachen Generatoren, die nur flache URLs ausgeben, verdrahtet Intlayer bidirektionale Links zwischen allen lokalisierten Varianten jeder Seite, was Suchmaschinen hilft, lokalisierte URLs zuzuordnen und die richtige an das richtige Publikum zu liefern.
 
@@ -883,6 +883,15 @@ export const GET = (_event: APIEvent) => {
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
+  <url>
+    <loc>https://example.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://example.com/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+  </url>
   <url>
     <loc>https://example.com/about</loc>
     <changefreq>monthly</changefreq>
@@ -965,9 +974,9 @@ export default function Page() {
 </Step>
 <Step number={16} title="Extrahieren Sie den Inhalt Ihrer Komponenten" isOptional={true}>
 
-Wenn Sie eine bestehende Codebasis haben, kann die Transformation von Tausenden von Dateien zeitaufwendig sein.
+In einer bestehenden App müssen Sie den Text nicht von Hand verschieben.
 
-Um diesen Prozess zu erleichtern, schlägt Intlayer einen [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md) / [Extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md) vor, um Ihre Komponenten zu transformieren und den Inhalt zu extrahieren.
+`intlayer extract` holt ihn aus Ihren Komponenten und schreibt neben jede eine `.content`-Datei. Der Compiler macht dasselbe bei jedem Build.
 
 - [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md)
 - [Extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/extract.md)
@@ -1043,7 +1052,7 @@ import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
-    solidStart({ middleware: "src/middleware.ts" }),
+    solidStart(),
     nitro(),
     intlayer(),
     intlayerCompiler(), // Fügt das Compiler-Plugin hinzu
@@ -1078,7 +1087,7 @@ bun run build # Oder bun run dev
 </Step>
 <Step number={17} title="TypeScript konfigurieren">
 
-Intlayer verwendet Modul-Augmentation, um die Vorteile von TypeScript zu nutzen und Ihre Codebasis robuster zu machen.
+Intlayer nutzt Module Augmentation, um Ihre Inhalte zu typisieren.
 
 Stellen Sie sicher, dass Ihre TypeScript-Konfiguration die automatisch generierten Typen enthält:
 
@@ -1127,15 +1136,15 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                   | `404` auf Französisch                       |
 | `GET /sitemap.xml`                      | `200`, Mehrsprachige XML-Sitemap            |
 
-Die Zeilen, die eine Seite rendern, verhalten sich unter `vite dev` identisch. Die drei Weiterleitungszeilen gelten nur für einen erstellten Server, es sei denn, Sie registrieren den Handler selbst als Middleware, siehe Schritt 4.
+Unter `vite dev` verhalten sich dieselben Anfragen genauso, mit Ausnahme der Cookie-Weiterleitung: Der Dev-Server ignoriert die gespeicherte Sprache, es sei denn, `routing.enableProxy` ist `true`.
 
 > Führen Sie den Dev-Server auf Node (`vite dev`) anstelle von Bun (`bun --bun vite dev`) aus: SolidStarts SSR schlägt derzeit unter der Bun-Laufzeitumgebung mit `Expected a Response object, but received 'NodeResponse'` fehl. Dies steht in keinem Zusammenhang mit Intlayer (es lässt sich auf der einfachen Vorlage reproduzieren) und betrifft nur den Dev-Server, nicht `vite build`.
 
 ## Git-Konfiguration
 
-Es wird empfohlen, die von Intlayer generierten Dateien zu ignorieren. Dadurch vermeiden Sie, diese in Ihr Git-Repository zu committen.
+Der Ordner `.intlayer` wird aus Ihren Inhaltsdateien generiert und gehört nicht in Git.
 
-Fügen Sie dazu die folgenden Anweisungen zu Ihrer `.gitignore`-Datei hinzu:
+`intlayer init` erledigt das für Sie:
 
 ```plaintext fileName=".gitignore"
 # Ignorieren Sie die von Intlayer generierten Dateien
@@ -1147,6 +1156,8 @@ Fügen Sie dazu die folgenden Anweisungen zu Ihrer `.gitignore`-Datei hinzu:
 Um Ihre Entwicklererfahrung mit Intlayer zu verbessern, können Sie die offizielle **Intlayer VS Code-Erweiterung** installieren.
 
 - [Aus dem VS Code Marketplace installieren](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![F12 auf useIntlayer in Home.tsx öffnet die Inhaltsdatei home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Diese Extension bietet:
 
@@ -1161,7 +1172,9 @@ Weitere Details zur Verwendung der Extension finden Sie in der [Intlayer VS Code
 
 ## Weitergehen
 
-Um noch weiter zu gehen, können Sie den [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) implementieren oder Ihre Inhalte über [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) auslagern.
+Übersetzer können den Text direkt in der laufenden App bearbeiten, oder außerhalb des Codes in Intlayer Studio:
+
+![Visueller Editor: ein in der App ausgewählter Text mit seinen Werten auf Englisch, Französisch und Spanisch in einem Seitenpanel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
@@ -1200,7 +1213,7 @@ Bei Solid Start zeigt sich der Unterschied in den Serverteilen, die dieser Leitf
 </Question>
 <Question title="Wie viel trägt i18n zu meiner Solid-Start-Bundle-Größe bei?">
 
-Viel weniger als bei einem Namespace-basierten Setup, denn eine Seite lädt niemals einen Katalog herunter, den sie nicht rendert. Serverseitig gerendertes Markup löst seinen Inhalt auf dem Server auf, und der Build-Zeit-Compiler ersetzt `useIntlayer`-Aufrufe durch genau die Wörterbucheinträge, die eine Komponente verwendet, sodass ungenutzte Schlüssel und ungenutzte Sprachen entfernt werden, und [dynamische Wörterbücher](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/index.md) teilen den Rest pro Locale auf. Gemessen an den üblichen Alternativen reduziert Intlayer die Bundle- und Seitengröße um bis zu 50 %. Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) und den [Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/solid.md).
+Eine Seite lädt keinen Text herunter, den sie nicht anzeigt: Der Compiler ersetzt die `useIntlayer`-Aufrufe durch die Einträge, die die Komponente nutzt, und [dynamische Dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/index.md) teilen sie pro Sprache auf. Das ist viel weniger als bei einem Namespace-basierten Setup: Serverseitig gerendertes Markup löst seine Inhalte auf dem Server auf, und ungenutzte Keys und Sprachen entfallen. In den statischen Setups des [Solid-Benchmarks](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/solid.md) ist ein Seiten-Bundle mit Intlayer im Schnitt ~35,4 KB groß, mit Tolgee ~91,8 KB. Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) und den [Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/benchmark/solid.md).
 
 - [dynamische Wörterbücher](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/index.md)
 - [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md)
@@ -1265,7 +1278,7 @@ Schritt 12 behandelt das. `getMultilingualUrls` erstellt die Alternativen für j
 </Question>
 <Question title="Wie handhabe ich 404-Seiten bei lokalisierten Routen?">
 
-Schritt 13 behandelt das. `validatePrefix` sagt Ihnen, ob das Locale-Segment der URL eine deklarierte Locale ist, sodass `/xx/about` einen echten 404 zurückgibt, statt als Pfad behandelt und als doppelte Seite indexiert zu werden.
+Siehe Schritt 13. `matchFilters` (Schritt 6) akzeptiert im Sprachsegment nur deklarierte Sprachen, sodass `/xx/about` in der Catch-all-Route landet und einen echten 404 liefert, statt als doppelte Seite indexiert zu werden.
 
 </Question>
 <Question title="Muss ich die Locale in die URL aufnehmen?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Vite + Vue i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en una app Vite y Vue: contenido tipado por componente con composables, selector de idioma y rutas localizadas."
@@ -50,22 +50,24 @@ En comparación con soluciones principales como `vue-i18n` o `i18next`, Intlayer
 <AccordionGroup>
 <Accordion header="Soporte completo de Vue">
 
-Intlayer está optimizado para funcionar perfectamente con Vue al ofrecer **alcance del contenido a nivel de componente**, **traducciones reactivas** y todas las funciones necesarias para escalar la internacionalización (i18n).
+**Contenido por componente**, **traducciones reactivas** y todo lo necesario para escalar la internacionalización (i18n) en Vue.
 
 </Accordion>
 <Accordion header="Tamaño del bundle">
 
-En lugar de cargar archivos JSON masivos en sus páginas, cargue solo el contenido necesario. Intlayer ayuda a **reducir el tamaño de su bundle y de sus páginas hasta en un 50%**.
+Una página carga solo el contenido que usan sus componentes, no un archivo JSON entero. Tamaño de la biblioteca (gzip): 5,3 KiB para `vue-intlayer`, 27,3 KiB para `vue-i18n`.
+
+![Tamaño de la biblioteca (gzip): 5,3 KiB para vue-intlayer, 27,3 KiB para vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="Mantenibilidad">
 
-Determinar el alcance del contenido de su aplicación **facilita el mantenimiento** para aplicaciones a gran escala. Puede duplicar o eliminar una sola carpeta de funciones sin la carga mental de revisar todo el código base de contenido. Además, Intlayer está **completamente escrito** para garantizar la precisión de su contenido.
+Cada funcionalidad guarda su contenido en su propia carpeta. Duplica o elimina la carpeta, y las traducciones van con ella. El contenido está tipado: una clave incorrecta aparece como error de tipo.
 
 </Accordion>
 <Accordion header="Agente de IA">
 
-La ubicación conjunta de contenido **reduce el contexto necesario** para los modelos de lenguajes grandes (LLM). Intlayer también viene con un conjunto de herramientas, como una **CLI** para comprobar si faltan traducciones,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md)** y **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/agent_skills.md)**, para que la experiencia del desarrollador (DX) sea aún más fluida para los agentes de IA.
+Tu agente encuentra un componente y su texto uno al lado del otro, así que necesita menos contexto. La CLI detecta las traducciones que faltan, y estas herramientas dan al agente la documentación y los comandos:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md)
@@ -74,19 +76,19 @@ La ubicación conjunta de contenido **reduce el contexto necesario** para los mo
 </Accordion>
 <Accordion header="Automatización">
 
-Utilice la automatización para traducir su canal de CI/CD utilizando el LLM de su elección al costo de su proveedor de IA. Intlayer también ofrece un **compilador** para automatizar la extracción de contenido, así como un[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) para ayudar a **traducir en segundo plano**.
+`intlayer fill` traduce el contenido que falta, también en tu CI/CD, con el LLM que elijas: solo pagas a tu proveedor de IA. El compilador extrae el texto de tus componentes, e Intlayer Studio traduce en segundo plano:
 
 - [plataforma web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Actuación">
 
-La conexión de archivos JSON masivos a componentes puede provocar problemas de rendimiento y reactividad. Intlayer optimiza la carga de su contenido en el momento de la compilación.
+Los archivos JSON grandes conectados a los componentes pueden ralentizar la carga y los re-renders. Intlayer prepara el contenido en el build.
 
 </Accordion>
 <Accordion header="Escalando sin ningún desarrollador">
 
-Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
+Los traductores y redactores editan el texto en el editor visual, que puedes alojar tú mismo, o en Intlayer Studio. El contenido puede guardarse en tu repositorio, en remoto o en ambos.
 
 - [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
@@ -277,7 +279,7 @@ export default defineConfig({
 
 Crea y gestiona tus declaraciones de contenido para almacenar traducciones:
 
-```tsx fileName="src/helloWorld.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```tsx fileName="src/components/helloWorld/helloWorld.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
@@ -291,9 +293,9 @@ const helloWorldContent = {
     }),
     checkOut: t({ en: "Check out ", fr: "Vérifiez ", es: "Compruebe " }),
     officialStarter: t({
-      en: ", the official Vue + Vite starter",
-      fr: ", le starter officiel Vue + Vite",
-      es: ", el starter oficial Vue + Vite",
+      en: "the official Vue + Vite starter",
+      fr: "le starter officiel Vue + Vite",
+      es: "el starter oficial Vue + Vite",
     }),
     learnMore: t({
       en: "Learn more about IDE Support for Vue in the ",
@@ -316,7 +318,7 @@ const helloWorldContent = {
 export default helloWorldContent;
 ```
 
-```json fileName="src/helloWorld.content.json" contentDeclarationFormat="json"
+```json fileName="src/components/helloWorld/helloWorld.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "helloworld",
@@ -332,46 +334,6 @@ export default helloWorldContent;
       "$t": {
         "en": "Edit <code>components/HelloWorld.vue</code> and save to test HMR",
         "fr": "Éditez <code>components/HelloWorld.vue</code> et enregistrez pour tester HMR",
-        "es": "Edita <code>components/HelloWorld.vue</code> y guarda para probar HMR"
-      }
-    },
-    "checkOut": {
-      "$t": {
-        "en": "Check out ",
-        "fr": "Vérifiez ",
-        "es": "Consulta "
-      }
-    },
-    "officialStarter": {
-      "$t": {
-        "en": "the official Vue + Vite starter",
-        "fr": "le starter officiel Vue + Vite",
-        "es": "el starter oficial Vue + Vite"
-      }
-    },
-    "learnMore": {
-      "$t": {
-        "en": "Learn more about IDE Support for Vue in the ",
-        "fr": "En savoir plus sur le support IDE pour Vue dans le ",
-        "es": "Aprende más sobre el soporte IDE para Vue en el "
-      }
-    },
-    "vueDocs": {
-      "$t": {
-        "en": "Vue Docs Scaling up Guide",
-        "fr": "Vue Docs Scaling up Guide",
-        "es": "Guía de escalado de la documentación de Vue"
-      }
-    },
-    "readTheDocs": {
-      "$t": {
-        "en": "Click on the Vite y Vue logos to learn more",
-        "fr": "Cliquez sur les logos Vite et Vue pour en savoir plus",
-        "es": "Haga clic en los logotipos de Vite y Vue para obtener más información"
-      }
-    }
-  }
-}
         "es": "Edita <code>components/HelloWorld.vue</code> y guarda para probar HMR"
       }
     },
@@ -400,7 +362,7 @@ export default helloWorldContent;
       "$t": {
         "en": "Vue Docs Scaling up Guide",
         "fr": "Vue Docs Scaling up Guide",
-        "es": "Guía de escalado de la documentación de Vue"
+        "es": "Vue Docs Scaling up Guide"
       }
     },
     "readTheDocs": {
@@ -423,7 +385,7 @@ export default helloWorldContent;
 </Step>
 <Step number={6} title="Utilice Intlayer en su Código">
 
-Para utilizar las funciones de internacionalización de Intlayer en toda tu aplicación Vue, primero necesitas registrar la instancia singleton de Intlayer en tu archivo principal. Este paso es crucial ya que proporciona el contexto de internacionalización a todos los componentes de tu aplicación, haciendo que las traducciones sean accesibles en cualquier parte de tu árbol de componentes.
+Primero registra Intlayer en tu archivo principal: así las traducciones quedan disponibles en todos los componentes de la aplicación.
 
 ```javascript fileName=main.js
 import { createApp } from "vue";
@@ -443,13 +405,13 @@ app.mount("#app");
 > También puedes llamar a `installIntlayer(app)` directamente como una función si lo prefieres:
 >
 > ```javascript
-> import { intlayer } from "vue-intlayer";
-> app.use(intlayer);
+> import { installIntlayer } from "vue-intlayer";
+> installIntlayer(app);
 > ```
 
 Accede a tus diccionarios de contenido en toda tu aplicación creando un componente principal de Vue y usando los composables `useIntlayer`:
 
-```vue fileName="src/HelloWord.vue"
+```vue fileName="src/components/helloWorld/HelloWorld.vue"
 <script setup lang="ts">
 import { ref } from "vue";
 import { useIntlayer } from "vue-intlayer";
@@ -509,12 +471,12 @@ Con [`importMode: 'dynamic'`](https://github.com/aymericzip/intlayer/blob/main/d
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import HelloWord from "./HelloWord.vue";
+import HelloWorld from "./components/helloWorld/HelloWorld.vue";
 </script>
 
 <template>
   <Suspense>
-    <HelloWord msg="Vite + Vue" />
+    <HelloWorld msg="Vite + Vue" />
   </Suspense>
 </template>
 ```
@@ -586,9 +548,8 @@ Luego, usa este componente en tu App.vue:
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
-import HelloWorld from "@components/HelloWorld.vue";
-import LocaleSwitcher from "@components/LocaleSwitcher.vue";
-import { ref, watch } from "vue";
+import HelloWorld from "./components/helloWorld/HelloWorld.vue";
+import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 
 const content = useIntlayer("app"); // Crear archivo de declaración intlayer relacionado
 </script>
@@ -610,7 +571,7 @@ const content = useIntlayer("app"); // Crear archivo de declaración intlayer re
 </Step>
 <Step number={8} title="Añadir enrutamiento por localeizado a tu aplicación" isOptional={true}>
 
-Agregar enrutamiento por localeizado en una aplicación Vue generalmente implica usar Vue Router con prefijos de locales. Esto crea rutas únicas para cada idioma, lo cual es útil para SEO y URLs amigables para SEO.
+En Vue, el enrutamiento localizado suele usar Vue Router con un prefijo de idioma: una URL por idioma, lo que ayuda al SEO.
 
 Ejemplo:
 
@@ -645,8 +606,8 @@ import {
 } from 'intlayer';
 import { createIntlayerClient } from "vue-intlayer";
 import { createRouter, createWebHistory } from 'vue-router';
-import HomeView from './views/home/HomeView.vue';
-import RootView from './views/root/Root.vue';
+import HomeView from '../views/home/HomeView.vue';
+import RootView from '../views/root/Root.vue';
 
 /**
  * Declarar las rutas con rutas específicas por localidad y metadatos.
@@ -694,6 +655,7 @@ Luego, registra el router en tu archivo main.js:
 
 ```js fileName="src/main.ts"
 import { createApp } from "vue";
+import { intlayer } from "vue-intlayer";
 import App from "./App.vue";
 import { router } from "./router";
 import "./style.css";
@@ -702,6 +664,7 @@ const app = createApp(App);
 
 // Añade el router a la aplicación
 app.use(router);
+app.use(intlayer);
 
 // Monta la aplicación
 app.mount("#app");
@@ -711,7 +674,7 @@ Luego actualice su archivo `App.vue` para renderizar el componente RouterView. E
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import LocaleSwitcher from "@components/LocaleSwitcher.vue";
+import LocaleSwitcher from "./components/LocaleSwitcher.vue";
 </script>
 
 <template>
@@ -770,7 +733,7 @@ import { ref, watch } from "vue";
 // Importa useRouter desde vue-router
 import { useRouter } from "vue-router";
 // Importa Locales, getLocaleName y getLocalizedUrl desde intlayer
-import { Locales, getLocaleName, getLocalizedUrl } from "intlayer";
+import { getLocaleName, getLocalizedUrl } from "intlayer";
 // Importa useLocale desde vue-intlayer
 import { useLocale } from "vue-intlayer";
 
@@ -893,7 +856,7 @@ Usa este composable en tu `App.vue` o en un componente global:
 
 ```vue fileName="src/App.vue"
 <script setup lang="ts">
-import { useI18nHTMLAttributes } from "@composables/useI18nHTMLAttributes";
+import { useI18nHTMLAttributes } from "./composables/useI18nHTMLAttributes";
 
 // Aplica los atributos HTML basados en la configuración regional actual
 useI18nHTMLAttributes();
@@ -1002,9 +965,9 @@ Con el plugin, los enlaces siguen el idioma actual. Para un enlace a otro idioma
 </Step>
 <Step number={12} title="Extraer el contenido de tus componentes" isOptional={true}>
 
-Si tienes una base de código existente, transformar miles de archivos puede llevar mucho tiempo.
+Transformar a mano miles de archivos existentes lleva tiempo.
 
-Para facilitar este proceso, Intlayer propone un [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md) para transformar tus componentes y extraer el contenido.
+El [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md) de Intlayer transforma tus componentes y extrae su contenido.
 
 - [compilador](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md)
 - [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md)
@@ -1113,7 +1076,7 @@ Intlayer ofrece utilidades - `generateSitemap` y `getMultilingualUrls` - para fo
 
 El generador de sitemaps de Intlayer respeta tu configuración de idiomas y añade los metadatos habituales.
 
-> El sitemap admite el espacio de nombres `xhtml:link` (hreflang). En lugar de listar solo URLs sueltas, Intlayer enlaza de forma bidireccional todas las versiones localizadas de cada página (p. ej. `/about`, `/fr/about` o `/about?lang=fr` según el modo de rutas).
+> El sitemap admite el espacio de nombres `xhtml:link` (hreflang). En lugar de listar solo URLs sueltas, Intlayer enlaza de forma bidireccional todas las versiones localizadas de cada página (p. ej. `/about`, `/fr/about` o `/about?locale=fr` según el modo de rutas).
 
 #### Robots.txt
 
@@ -1140,7 +1103,7 @@ const pathList = [
 ];
 
 const sitemapXml = generateSitemap(pathList, {
-  siteUrl: "https://example.com",
+  siteUrl: SITE_URL,
 });
 fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), sitemapXml);
 
@@ -1154,7 +1117,7 @@ const robotsTxt = [
   "Allow: /",
   ...disallowedPaths.map((path) => `Disallow: ${path}`),
   "",
-  `Sitemap: https://example.com/sitemap.xml`,
+  `Sitemap: ${SITE_URL}/sitemap.xml`,
 ].join("\n");
 
 fs.writeFileSync(path.join(__dirname, "public", "robots.txt"), robotsTxt);
@@ -1234,6 +1197,8 @@ Esta extensión ofrece:
 - **Vistas previas en línea** del contenido traducido.
 - **Acciones rápidas** para crear y actualizar traducciones fácilmente.
 
+![F12 sobre useIntlayer en Home.tsx abre el archivo de contenido home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Para más detalles sobre cómo usar la extensión, consulta la [documentación de la extensión Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md).
 
 - [documentación de la extensión Intlayer para VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/vs_code_extension.md)
@@ -1247,6 +1212,8 @@ Cuando el [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/
 ### Ir más allá
 
 Para ir más allá, puedes implementar el [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) o externalizar tu contenido usando [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md).
+
+![Editor visual: un texto seleccionado en la aplicación, con sus valores en inglés, francés y español en un panel lateral](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
@@ -1268,7 +1235,7 @@ La diferencia práctica es el alcance y el tipado. `vue-i18n` resuelve las clave
 </Question>
 <Question title="¿Cuánto añade la i18n al tamaño del bundle de mi aplicación Vue?">
 
-Mucho menos que una configuración basada en espacios de nombres, porque una página nunca descarga un catálogo que no renderiza. El compilador de tiempo de compilación reemplaza las llamadas a `useIntlayer` por las entradas de diccionario exactas que usa un componente, de modo que se descartan las claves sin usar y los idiomas sin usar, y los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md) reparten el resto por idioma. Frente a las alternativas habituales, Intlayer reduce el tamaño del bundle y de la página hasta en un 50%. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/vue.md).
+Mucho menos que una configuración basada en espacios de nombres, porque una página nunca descarga un catálogo que no renderiza. El compilador de tiempo de compilación reemplaza las llamadas a `useIntlayer` por las entradas de diccionario exactas que usa un componente, de modo que se descartan las claves sin usar y los idiomas sin usar, y los [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md) reparten el resto por idioma. Tamaño de la biblioteca (gzip): 5,3 KiB para `vue-intlayer`, 27,3 KiB para `vue-i18n`. Consulta la [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md) y el [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/vue.md).
 
 - [diccionarios dinámicos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dynamic_dictionaries/index.md)
 - [optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md)

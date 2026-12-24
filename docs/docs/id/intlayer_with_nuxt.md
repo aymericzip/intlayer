@@ -45,27 +45,29 @@ author: aymericzip
 
 ## Mengapa Intlayer dibandingkan alternatif?
 
-Dibandingkan dengan solusi utama seperti `@nuxtjs/i18n` atau `i18next`, Intlayer adalah solusi yang hadir dengan pengoptimalan terintegrasi seperti:
+Yang dilakukan Intlayer secara berbeda dari `@nuxtjs/i18n` dan `i18next`:
 
 <AccordionGroup>
 <Accordion header="Cakupan Nuxt penuh">
 
-Intlayer dioptimalkan untuk bekerja sempurna dengan Nuxt dengan menawarkan **perutean multibahasa**, **middleware untuk deteksi lokal**, **peta situs**, dan semua fitur yang diperlukan untuk penskalaan internasionalisasi (i18n).
+Intlayer mencakup kebutuhan aplikasi Nuxt multibahasa untuk berkembang: **routing multibahasa**, **middleware deteksi locale**, dan **sitemap**.
 
 </Accordion>
 <Accordion header="Ukuran bundle">
 
-Daripada memuat file JSON berukuran besar ke halaman Anda, muat saja konten yang diperlukan. Intlayer membantu **mengurangi ukuran bundle dan halaman Anda hingga 50%**.
+Sebuah halaman hanya memuat konten yang dipakai komponennya, bukan seluruh file JSON. Ukuran pustaka (gzip): 5,3 KiB untuk `vue-intlayer`, 27,3 KiB untuk `vue-i18n`. Diukur pada build statis Vite + Vue ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md)).
+
+![Ukuran pustaka (gzip): 5,3 KiB untuk vue-intlayer, 27,3 KiB untuk vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="Kemudahan Pemeliharaan">
 
-Mencakup konten aplikasi Anda **memfasilitasi pemeliharaan** untuk aplikasi berskala besar. Anda dapat menduplikasi atau menghapus satu folder fitur tanpa beban mental untuk meninjau seluruh basis kode konten Anda. Selain itu, Intlayer **fully typed** (memiliki type safety penuh) untuk memastikan keakuratan konten Anda.
+Setiap fitur menyimpan kontennya di foldernya sendiri. Duplikat atau hapus folder itu, dan terjemahannya ikut. Konten memiliki tipe: kunci yang salah muncul sebagai error tipe.
 
 </Accordion>
 <Accordion header="Agen AI">
 
-Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model Bahasa Besar (LLM). Intlayer juga dilengkapi dengan serangkaian alat, seperti **CLI** untuk menguji terjemahan yang hilang,**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**, dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**, untuk menjadikan pengalaman pengembang (DX) lebih lancar bagi agen AI.
+Agen Anda menemukan komponen dan teksnya berdampingan, sehingga butuh lebih sedikit konteks. CLI memeriksa terjemahan yang belum ada, dan alat berikut memberi agen dokumentasi serta perintahnya:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
@@ -74,19 +76,19 @@ Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model B
 </Accordion>
 <Accordion header="Otomatisasi">
 
-Gunakan otomatisasi untuk menerjemahkan dalam pipeline CI/CD Anda menggunakan LLM pilihan Anda dengan biaya penyedia AI Anda. Intlayer juga menawarkan **compiler** untuk mengotomatiskan ekstraksi konten, sert[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) untuk membantu **menerjemahkan di latar belakang**.
+`intlayer fill` menerjemahkan konten yang belum ada, termasuk di CI/CD, dengan LLM pilihan Anda: Anda hanya membayar penyedia AI Anda. Compiler mengekstrak teks komponen, dan Intlayer Studio menerjemahkan di latar belakang:
 
 - [platform web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performa">
 
-Menghubungkan file JSON berukuran besar ke komponen dapat menyebabkan masalah kinerja dan reaktivitas. Intlayer mengoptimalkan pemuatan konten Anda pada saat build.
+File JSON besar yang terhubung ke komponen dapat memperlambat pemuatan dan re-render. Intlayer menyiapkan konten saat build.
 
 </Accordion>
-<Accordion header="Menskalakan tanpa pengembang">
+<Accordion header="Kolaborasi dengan non-developer">
 
-Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** yang dihosting sendiri dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk membantu Anda mengelola konten multibahasa secara **real-time**, membuat kolaborasi dengan penerjemah, copywriter, dan anggota tim lainnya menjadi lancar. Konten dapat disimpan secara lokal dan/atau jarak jauh.
+Penerjemah, copywriter, dan anggota tim lainnya mengedit konten multibahasa Anda secara **real-time**, di **visual editor yang di-host sendiri** atau di **Intlayer Studio**. Konten bisa disimpan secara lokal, remote, atau keduanya.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -216,7 +218,7 @@ Dalam arsitektur ini, rute halaman di `pages/` secara otomatis dilokalkan oleh m
 │   ├── LocaleSwitcher.vue
 │   └── LocalizedLink.ts
 ├── composables
-│   └── useI18nHTMLAttributes.ts
+│   └── useLocalizedNavigate.ts
 ├── content
 │   ├── about-page.content.ts
 │   └── home-page.content.ts
@@ -384,7 +386,7 @@ Intlayer menawarkan berbagai API untuk mengakses konten Anda:
 </Step>
 <Step number={7} title="Ubah bahasa konten Anda" isOptional={true}>
 
-Untuk mengubah bahasa konten Anda, Anda dapat menggunakan fungsi `setLocale` yang disediakan oleh composable `useLocale`. Fungsi ini memungkinkan Anda untuk mengatur locale aplikasi dan memperbarui konten sesuai dengan itu.
+Fungsi `setLocale` dari composable `useLocale` mengubah bahasa aplikasi dan memperbarui konten.
 
 Buat komponen untuk beralih antar bahasa menggunakan `NuxtLink`. **Menggunakan tautan daripada tombol untuk pergantian locale adalah praktik terbaik untuk SEO dan keterlihatan halaman**, karena memungkinkan mesin pencari untuk merayapi dan mengindeks semua versi terlokalisasi dari halaman Anda:
 
@@ -414,7 +416,7 @@ const { locale, availableLocales, setLocale } = useLocale();
 </template>
 ```
 
-> Menggunakan `NuxtLink` dengan atribut `href` yang tepat (melalui `getLocalizedUrl`) memastikan bahwa mesin pencari dapat menemukan semua varian bahasa dari halaman Anda. Ini lebih disukai dibandingkan dengan pengalihan locale hanya menggunakan JavaScript, yang mungkin tidak diikuti oleh perayap mesin pencari.
+> `getLocalizedUrl` memberi setiap `NuxtLink` `href` yang nyata, sehingga mesin pencari menemukan semua versi bahasa halaman Anda. Crawler mungkin tidak mengikuti pergantian bahasa yang hanya dilakukan dengan JavaScript.
 
 Kemudian, atur `app.vue` Anda untuk menggunakan layout:
 
@@ -429,7 +431,7 @@ Kemudian, atur `app.vue` Anda untuk menggunakan layout:
 </Step>
 <Step number={8} title="Tambahkan Routing yang Dilokalkan ke aplikasi Anda" isOptional={true}>
 
-Nuxt secara otomatis menangani routing yang dilokalkan saat menggunakan modul `nuxt-intlayer`. Ini membuat rute untuk setiap bahasa secara otomatis berdasarkan struktur direktori halaman Anda.
+Modul `nuxt-intlayer` membuat rute terlokalisasi untuk setiap bahasa dari direktori `pages/` Anda.
 
 Contoh:
 
@@ -635,7 +637,7 @@ useHead({
 
 Buat deklarasi konten yang sesuai:
 
-```ts fileName="pages/about-page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```ts fileName="content/about-page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const aboutPageContent = {
@@ -662,7 +664,7 @@ const aboutPageContent = {
 export default aboutPageContent;
 ```
 
-```json fileName="pages/about-page.content.json" contentDeclarationFormat="json"
+```json fileName="content/about-page.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "about-page",
@@ -720,7 +722,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </template>
 ```
 
-Komponen `LocalizedLink` (ditunjukkan di bawah) memastikan bahwa tautan navigasi internal secara otomatis dilokalkan.
+Komponen `LocalizedLink` (ditampilkan di atas) melokalkan tautan navigasi internal.
 
 </Step>
 
@@ -750,6 +752,8 @@ Ekstensi ini menyediakan:
 - **Pratinjau inline** dari konten yang diterjemahkan.
 - **Aksi cepat** untuk dengan mudah membuat dan memperbarui terjemahan.
 
+![F12 pada useIntlayer di Home.tsx membuka file konten home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, lihat [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md).
 
 - [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
@@ -764,6 +768,8 @@ Saat [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau mengeksternalisasi konten Anda menggunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
 
+![Editor visual: teks yang dipilih di aplikasi, dengan nilainya dalam bahasa Inggris, Prancis, dan Spanyol di panel samping](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
@@ -775,10 +781,10 @@ Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [editor visual](https
 
 Dua opsi realistis:
 
-- **`@nuxtjs/i18n`**: modul standar berbasis `vue-i18n`.
-- **`Intlayer`**: tree-shaking otomatis, typing TypeScript lengkap, AI terjemahan, visual editor, dan Intlayer Studio.
+- **`@nuxtjs/i18n`**: module mapan yang dibangun di atas `vue-i18n`, dengan file locale yang dimuat per halaman dan permukaan konfigurasi yang luas. `vue-i18n` tidak punya cara memberi namespace pada pesan, sehingga setiap halaman membundel pesan semua halaman lain, dan bundle itu terus membesar seiring bertambahnya halaman.
+- **`Intlayer`**: solusi paling canggih. Konten dideklarasikan di mana saja dalam codebase ([di sebelah setiap komponen atau terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md)) dan dikompilasi saat build, sepenuhnya bertipe, dengan routing sadar locale, terjemahan AI, visual editor, dan Intlayer Studio.
 
-Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
+Perbedaannya ada pada lokasi konten. `@nuxtjs/i18n` memusatkannya di file `locales/*.json`, sedangkan Intlayer menempatkannya di samping komponen yang merendernya, sehingga halaman hanya mengirim entri yang dipakai dan folder fitur bisa dipindah atau dihapus sekaligus. Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md) dan [benchmark Vue i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
 - [Solusi i18n Terbaik untuk Vue di Tahun 2027 - Laporan Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md)
@@ -786,7 +792,7 @@ Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 </Question>
 <Question title="Berapa banyak i18n menambah ukuran bundle Nuxt saya?">
 
-Jauh lebih sedikit daripada solusi berbasis namespace, karena halaman tidak pernah mengunduh katalog yang tidak di-render. Kompilator build time mengganti panggilan `useIntlayer` dengan entri kamus persis yang digunakan komponen, dan [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md) membagi sisanya per locale, mengurangi bundle hingga 50%. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
+Jauh lebih kecil daripada setup berbasis namespace, karena halaman tidak pernah mengunduh katalog yang tidak direndernya. Markup yang dirender di server me-resolve kontennya di server, dan compiler saat build mengganti pemanggilan `useIntlayer` dengan entri kamus persis yang dipakai komponen, sehingga kunci dan bahasa yang tidak terpakai dibuang, dan [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md) membagi sisanya per locale. Ukuran pustaka (gzip): 5,3 KiB untuk `vue-intlayer`, 27,3 KiB untuk `vue-i18n`. Diukur pada build statis Vite + Vue. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/vue.md).
 
 - [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
 - [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
@@ -816,7 +822,7 @@ Tidak. Jalankan `npx intlayer extract` dan Intlayer membaca file Anda, mengeluar
 
 - [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
 
-Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build time dan menghasilkan kamus pada setiap perubahan.
+Untuk pipeline yang sepenuhnya otomatis, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build pada source JSX, TSX, Vue, dan Svelte, membuat kamus di setiap perubahan sehingga tidak ada kunci yang perlu dikelola manual. Ia bekerja dengan analisis statis, jadi string yang hanya ada saat runtime tidak terjangkau, dan perlu beberapa anotasi untuk membedakan teks yang dilihat pengguna dari logika aplikasi.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 
@@ -825,16 +831,16 @@ Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/i
 
 Lima bagian, semuanya opsional:
 
-- **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: lompat dari kunci `useIntlayer` ke file konten yang mendeklarasikannya, ekstrak konten dari komponen, dan jalankan build, fill, test, push dan pull dari command palette atau tab Intlayer.
-- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: pengalaman yang sama di editor mana pun yang mendukung LSP, dengan go to definition, hover preview dari nilai terjemahan, autocompletion kunci, dan peringatan ketika kunci tidak dideklarasikan. Ini juga menyelesaikan panggilan `i18next`, `react-i18next`, `next-intl` dan `use-intl`.
-- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: mengekspos dokumentasi Intlayer dan CLI ke Cursor, VS Code, Claude Desktop, Claude Code dan ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: keahlian terfokus seperti `intlayer-config`, `intlayer-cli` dan `intlayer-content`.
-- **[Plugin ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: aturan `no-raw-text` menandai string hardcoded.
+- **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: lompat dari kunci `useIntlayer` ke file konten yang mendeklarasikannya, ekstrak konten dari komponen, dan jalankan build, fill, test, push, dan pull dari command palette atau tab Intlayer khusus.
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: kemampuan yang sama di editor apa pun yang mendukung LSP, dengan go to definition, find all references, pratinjau hover nilai terjemahan, autocompletion kunci dan field, serta peringatan saat sebuah kunci tidak dideklarasikan di mana pun. Ia juga mengenali pemanggilan `i18next`, `react-i18next`, `next-intl`, dan `use-intl`, yang membantu selama migrasi.
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: menyediakan dokumentasi dan CLI Intlayer untuk Cursor, VS Code, Claude Desktop, Claude Code, dan ChatGPT, sehingga asisten menjawab dari dokumentasi terbaru alih-alih menebak, dan dapat menjalankan perintah seperti `intlayer fill` sendiri.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: skill terfokus seperti `intlayer-config`, `intlayer-cli`, dan `intlayer-content`, ditambah satu per framework, yang mengajari agent setup routing Anda dan tipe node konten.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: `no-raw-text` menandai string yang di-hardcode, dengan aturan tambahan untuk kunci kamus statis dan konten tak terpakai.
 
 </Question>
 <Question title="Apakah Intlayer bekerja dengan server side rendering dan generasi statis di Nuxt?">
 
-Ya. Konten diselesaikan saat SSR dan selama `nuxt generate`, sehingga halaman yang dihasilkan berisi markup terjemahan lengkap.
+Ya. Konten di-resolve saat SSR dan selama `nuxt generate`, sehingga halaman prerender berisi markup terjemahan, bukan mengambil katalog di client. Module `nuxt-intlayer` memasang provider dan deteksi locale untuk Anda.
 
 </Question>
 <Question title="Apakah saya harus mencantumkan locale di URL?">
@@ -846,17 +852,17 @@ Tidak. `routing.mode` menerima `"prefix-no-default"` (default, `/about` dan `/fr
 </Question>
 <Question title="Bagaimana cara mengelola metadata SEO dan tag hreflang di Nuxt?">
 
-Langkah 10 membahas hal ini. Metadata `useHead` diambil dari kamus dan `getMultilingualUrls` membuat tag `hreflang` untuk mesin pencari.
+Langkah 10 panduan ini membahas metadata: nilai `useHead` terlokalisasi berasal dari kamus Anda. `getMultilingualUrls` membangun URL `hreflang` untuk setiap locale yang dideklarasikan, dan `generateSitemap` menulis sitemap terlokalisasi, termasuk `x-default`.
 
 </Question>
 <Question title="Bagaimana cara membuat pengalih bahasa yang mempertahankan halaman saat ini?">
 
-Gunakan `useLocale` untuk bahasa aktif dan komponen link terlokalisasi dari langkah 9.
+Gunakan `useLocale` untuk locale aktif dan yang tersedia, serta komponen tautan terlokalisasi dari langkah 9 agar navigasi tetap dalam bahasa saat ini. `getLocalizedUrl` menulis ulang path saat ini ke locale tujuan, sehingga pergantian bahasa membuat pembaca tetap di rute yang sama.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan aplikasi Nuxt secara otomatis dengan AI?">
 
-Jalankan `npx intlayer fill`. Alat ini mendeteksi string yang hilang dan mengisinya menggunakan LLM pilihan Anda. Lihat [perintah fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md).
+Jalankan `npx intlayer fill`. Terjemahan yang hilang diisi dengan LLM pilihan Anda memakai provider dan API key Anda sendiri, dan `--git-diff` membatasi proses pada konten yang berubah di branch. Lihat [perintah fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md) dan [integrasi CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/CI_CD.md).
 
 - [perintah fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md)
 - [Integrasi CI/CD Intlayer untuk terjemahan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/CI_CD.md)
@@ -864,7 +870,7 @@ Jalankan `npx intlayer fill`. Alat ini mendeteksi string yang hilang dan mengisi
 </Question>
 <Question title="Apakah Intlayer mendukung bentuk jamak, gender dan rich text di template Vue?">
 
-Ya: [bentuk jamak](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md), [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md), kondisi, [penyisipan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md), dan [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md).
+Ya: [bentuk jamak](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md), [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md), kondisi, [insertion](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/markdown.md), dan [formatter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/formatters.md) untuk angka, tanggal, dan mata uang.
 
 - [bentuk jamak](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md)
 - [konten berbasis gender](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/gender.md)

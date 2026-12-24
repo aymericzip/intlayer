@@ -45,27 +45,29 @@ author: aymericzip
 
 ## Neden alternatifler yerine Intlayer?
 
-'@nuxtjs/i18n' veya 'i18next' gibi ana çözümlerle karşılaştırıldığında Intlayer, aşağıdaki gibi entegre optimizasyonlarla gelen bir çözümdür:
+Intlayer'ın `@nuxtjs/i18n` ve `i18next`'ten farkı:
 
 <AccordionGroup>
 <Accordion header="Tam Nuxt kapsamı">
 
-Intlayer, **çok dilli yönlendirme**, **yerel algılama için ara yazılım**, **site haritası** ve uluslararasılaştırmayı ölçeklendirmek için gereken tüm özellikleri (i18n) sunarak Nuxt ile mükemmel çalışacak şekilde optimize edilmiştir.
+Intlayer, çok dilli bir Nuxt uygulamasının büyümesi için gerekenleri sağlar: **çok dilli yönlendirme**, **dil algılama middleware'i** ve **sitemap**.
 
 </Accordion>
 <Accordion header="Bundle boyutu">
 
-Sayfalarınıza çok büyük JSON dosyaları yüklemek yerine yalnızca gerekli içeriği yükleyin. Intlayer **bundle ve sayfa boyutlarınızı %50'ye kadar azaltmanıza** yardımcı olur.
+Bir sayfa, koca bir JSON dosyasını değil, yalnızca bileşenlerinin kullandığı içeriği yükler. Kütüphane boyutu (gzip): `vue-intlayer` için 5,3 KiB, `vue-i18n` için 27,3 KiB. Vite + Vue statik build üzerinde ölçüldü ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)).
+
+![Kütüphane boyutu (gzip): vue-intlayer için 5,3 KiB, vue-i18n için 27,3 KiB](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamalar için **bakımı kolaylaştırır**. İçerik kod tabanınızın tamamını gözden geçirmenin zihinsel yükü olmadan, tek bir özellik klasörünü çoğaltabilir veya silebilirsiniz. Ayrıca Intlayer, içeriğinizin doğruluğunu sağlamak için **tamamen tiplendirilmiş (fully typed)tır**.
+Her özellik içeriğini kendi klasöründe tutar. Klasörü çoğaltın veya silin, çeviriler de onunla gider. İçerik tiplidir: yanlış bir anahtar tip hatası olarak görünür.
 
 </Accordion>
 <Accordion header="Yapay Zeka Temsilcisi">
 
-İçeriğin bir arada konumlandırılması **Büyük Dil Modellerinin (LLM'ler) ihtiyaç duyduğu bağlamı azaltır**. Intlayer ayrıca eksik çevirileri test etmek için **CLI** gibi bir araç paketiyle birlikte gelir**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)** ve **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**, geliştirici deneyimini (DX) yapay zeka için daha da sorunsuz hale getirmek için ajanlar.
+Ajanınız bileşeni ve metnini yan yana bulur, bu yüzden daha az bağlama ihtiyaç duyar. CLI eksik çevirileri denetler, şu araçlar da ajana dokümanları ve komutları verir:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)
@@ -74,19 +76,19 @@ Uygulamanızın içeriğinin kapsamını belirlemek, büyük ölçekli uygulamal
 </Accordion>
 <Accordion header="Otomasyon">
 
-Maliyeti AI sağlayıcınıza ait olmak üzere seçtiğiniz LLM'yi kullanarak CI/CD işlem hattınızda çeviri yapmak için otomasyonu kullanın. Intlayer ayrıca içerik çıkarmayı otomatikleştirmek için bir **derleyici** ve **arka planda çeviri yapmaya** yardımcı olacak bir [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sunar.
+`intlayer fill`, eksik içeriği CI/CD'niz dahil seçtiğiniz LLM ile çevirir: yalnızca yapay zeka sağlayıcınıza ödeme yaparsınız. Derleyici bileşenlerinizin metnini çıkarır, Intlayer Studio ise arka planda çevirir:
 
 - [web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Performans">
 
-Büyük JSON dosyalarını bileşenlere bağlamak performans ve tepkime sorunlarına yol açabilir. Intlayer, içerik yüklemenizi derleme sırasında optimize eder.
+Bileşenlere bağlanan büyük JSON dosyaları yüklemeyi ve yeniden render'ları yavaşlatabilir. Intlayer içeriği build sırasında hazırlar.
 
 </Accordion>
-<Accordion header="Non-dev ile ölçeklendirme">
+<Accordion header="Geliştirici olmayanlarla iş birliği">
 
-Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barındırılan bir [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** çok dilli içeriğinizi **gerçek zamanlı** olarak yönetmenize yardımcı olarak çevirmenler, metin yazarları ve diğer ekip üyeleriyle işbirliğini kusursuz hale getirir. İçerik yerel olarak ve/veya uzaktan depolanabilir.
+Çevirmenler, metin yazarları ve diğer ekip üyeleri çok dilli içeriğinizi **gerçek zamanlı** olarak, **kendi sunucunuzda barındırılan görsel düzenleyicide** veya **Intlayer Studio**'da düzenler. İçerik yerelde, uzakta veya her ikisinde saklanabilir.
 
 - [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
@@ -216,7 +218,7 @@ Bu mimaride, `pages/` altındaki sayfa rotaları `nuxt-intlayer` modülü taraf�
 │   ├── LocaleSwitcher.vue
 │   └── LocalizedLink.ts
 ├── composables
-│   └── useI18nHTMLAttributes.ts
+│   └── useLocalizedNavigate.ts
 ├── content
 │   ├── about-page.content.ts
 │   └── home-page.content.ts
@@ -384,7 +386,7 @@ Intlayer, içeriğinize erişmek için farklı API'ler sunar:
 </Step>
 <Step number={7} title="İçeriğinizin dilini değiştirin" isOptional={true}>
 
-İçeriğinizin dilini değiştirmek için `useLocale` composable tarafından sağlanan `setLocale` fonksiyonunu kullanabilirsiniz. Bu fonksiyon, uygulamanın yerel ayarını belirlemenize ve içeriği buna göre güncellemenize olanak tanır.
+`useLocale` composable'ının `setLocale` fonksiyonu uygulamanın dilini değiştirir ve içeriği günceller.
 
 `NuxtLink` kullanarak diller arasında geçiş yapmak için bir bileşen oluşturun. **Dil değiştirme için butonlar yerine link kullanmak, SEO ve sayfa keşfedilebilirliği açısından en iyi uygulamadır**, çünkü bu sayede arama motorları sayfalarınızın tüm yerelleştirilmiş versiyonlarını tarayabilir ve indeksleyebilir.
 
@@ -414,7 +416,7 @@ const { locale, availableLocales, setLocale } = useLocale();
 </template>
 ```
 
-> `NuxtLink`'i uygun `href` öznitelikleriyle ( `getLocalizedUrl` aracılığıyla) kullanmak, arama motorlarının sayfalarınızın tüm dil varyantlarını keşfetmesini sağlar. Bu, arama motoru tarayıcılarının takip etmeyebileceği yalnızca JavaScript ile yapılan dil değiştirmeye tercih edilir.
+> `getLocalizedUrl` her `NuxtLink`'e gerçek bir `href` verir, böylece arama motorları sayfalarınızın tüm dil sürümlerini bulur. Tarayıcı botlar yalnızca JavaScript ile yapılan dil değişimini izlemeyebilir.
 
 Sonra, `app.vue` dosyanızı layout kullanacak şekilde ayarlayın:
 
@@ -429,7 +431,7 @@ Sonra, `app.vue` dosyanızı layout kullanacak şekilde ayarlayın:
 </Step>
 <Step number={8} title="Uygulamanıza yerelleştirilmiş Yönlendirme ekleyin" isOptional={true}>
 
-Nuxt, `nuxt-intlayer` modülünü kullandığınızda yerelleştirilmiş yönlendirmeyi otomatik olarak yönetir. Bu, sayfalar dizin yapınıza dayanarak her dil için otomatik olarak rotalar oluşturur.
+`nuxt-intlayer` modülü, `pages/` dizininizden her dil için yerelleştirilmiş rotalar oluşturur.
 
 Örnek:
 
@@ -635,7 +637,7 @@ useHead({
 
 İlgili içerik bildirimi oluşturun:
 
-```ts fileName="pages/about-page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```ts fileName="content/about-page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const aboutPageContent = {
@@ -662,7 +664,7 @@ const aboutPageContent = {
 export default aboutPageContent;
 ```
 
-```json fileName="pages/about-page.content.json" contentDeclarationFormat="json"
+```json fileName="content/about-page.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "about-page",
@@ -720,7 +722,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </template>
 ```
 
-`LocalizedLink` bileşeni (aşağıda gösterilmiştir), dahili navigasyon bağlantılarının otomatik olarak yerelleştirilmesini sağlar.
+`LocalizedLink` bileşeni (yukarıda gösterildi) dahili gezinme bağlantılarını yerelleştirir.
 
 </Step>
 
@@ -750,6 +752,8 @@ Bu uzantı şunları sağlar:
 - Çevrilmiş içeriğin **Satır içi önizlemeleri**.
 - Çevirileri kolayca oluşturup güncellemek için **Hızlı işlemler**.
 
+![Home.tsx içindeki useIntlayer üzerinde F12, home.content.ts içerik dosyasını açar](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Uzantının nasıl kullanılacağı hakkında daha fazla bilgi için [Intlayer VS Code Uzantısı dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bakabilirsiniz.
 
 - [Intlayer VS Code Uzantısı dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
@@ -764,6 +768,8 @@ Uzantının nasıl kullanılacağı hakkında daha fazla bilgi için [Intlayer V
 
 Daha ileri gitmek için, [görsel editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) uygulayabilir veya içeriğinizi [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) kullanarak dışa aktarabilirsiniz.
 
+![Görsel editör: uygulamada seçilmiş bir metin ve yan panelde İngilizce, Fransızca ve İspanyolca değerleri](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [görsel editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
@@ -775,10 +781,10 @@ Daha ileri gitmek için, [görsel editörü](https://github.com/aymericzip/intla
 
 İki gerçekçi seçenek:
 
-- **`@nuxtjs/i18n`**: `vue-i18n` tabanlı standart Nuxt modülü.
-- **`Intlayer`**: tree-shaking, tam TypeScript tipleri, AI çeviri, görsel düzenleyici ve Intlayer Studio sunan en gelişmiş çözüm.
+- **`@nuxtjs/i18n`**: `vue-i18n` üzerine kurulu yerleşik modül; dil dosyaları sayfa başına yüklenir ve yapılandırma yüzeyi geniştir. `vue-i18n` mesajları ad alanlarına ayıramaz, bu yüzden her sayfa diğer tüm sayfaların mesajlarını paketler ve uygulamaya sayfa eklendikçe bu paket büyür.
+- **`Intlayer`**: en gelişmiş çözüm. İçerik kod tabanınızın herhangi bir yerinde ([her bileşenin yanında veya merkezi olarak](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)) bildirilir ve derleme zamanında derlenir; tamamen tiplidir, dile duyarlı yönlendirme, AI çeviri, görsel düzenleyici ve Intlayer Studio sunar.
 
-Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
+Fark, içeriğin nerede durduğudur. `@nuxtjs/i18n` onu `locales/*.json` dosyalarında toplar, Intlayer ise onu render eden bileşenin yanına koyar; böylece sayfa yalnızca kullandığı kayıtları gönderir ve bir özellik klasörü tek parça halinde taşınabilir veya silinebilir. Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md) ve [Vue i18n kıyaslaması](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md).
 
 - [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md)
 - [2027'de Vue için En İyi i18n Çözümü - Benchmark Raporu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
@@ -786,7 +792,7 @@ Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 </Question>
 <Question title="i18n Nuxt paket boyutuma ne kadar ekler?">
 
-Ad alanı tabanlı bir kuruluma kıyasla çok daha az, çünkü bir sayfa render etmediği bir sözlüğü asla indirmez. Derleme zamanı derleyicisi `useIntlayer` çağrılarını bileşenin kullandığı kesin kayıtlarla değiştirir ve [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) geri kalanını diller arasında böler. Intlayer paket boyutunu %50'ye kadar azaltır. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/index.md).
+Ad alanı tabanlı bir kuruluma kıyasla çok daha az, çünkü bir sayfa render etmediği bir kataloğu asla indirmez. Sunucuda render edilen işaretleme içeriğini sunucuda çözer ve derleme zamanı derleyicisi `useIntlayer` çağrılarını bileşenin kullandığı sözlük kayıtlarıyla değiştirir; böylece kullanılmayan anahtarlar ve diller atılır, [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md) de kalanını dillere böler. Kütüphane boyutu (gzip): `vue-intlayer` için 5,3 KiB, `vue-i18n` için 27,3 KiB. Vite + Vue statik build üzerinde ölçüldü. Bkz. [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md) ve [kıyaslama](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md).
 
 - [dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 - [paket optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
@@ -816,7 +822,7 @@ Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer kaynak dosyala
 
 - [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
 
-Tam otomatik bir akış için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar ve sözlükleri her değişiklikte otomatik üretir.
+Tam otomatik bir akış için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) aynı işi derleme sırasında JSX, TSX, Vue ve Svelte kaynaklarında yapar ve sözlükleri her değişiklikte üretir; elle yönetilecek anahtar kalmaz. Statik analizle çalıştığı için yalnızca çalışma zamanında var olan dizelere erişemez ve kullanıcıya görünen metni uygulama mantığından ayırmak için birkaç notasyona ihtiyaç duyar.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 
@@ -825,16 +831,16 @@ Tam otomatik bir akış için [Intlayer Compiler](https://github.com/aymericzip/
 
 Beş araç, hepsi isteğe bağlı:
 
-- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu tanımlayan içerik dosyasına atlayın, bileşenden içerik çıkarın ve komut paletinden build, fill, test, push ve pull komutlarını çalıştırın.
-- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP destekleyen tüm editörlerde tanıma gitme, tüm referansları bulma, çevrilmiş değerlerin fareyle üzerine gelindiğinde önizlemesi ve otomatik tamamlama. `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözer.
-- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar.
-- **[Ajan becerileri (Agent skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklanmış beceriler.
-- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` kuralı doğrudan kodlanmış metinleri işaretler.
+- **[VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)**: bir `useIntlayer` anahtarından onu bildiren içerik dosyasına atlayın, bir bileşenden içerik çıkarın ve build, fill, test, push ve pull komutlarını komut paletinden veya özel Intlayer sekmesinden çalıştırın.
+- **[LSP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)**: LSP konuşan her editörde aynı yetenekler: tanıma gitme, tüm referansları bulma, çevrilmiş değerin hover önizlemesi, anahtar ve alan otomatik tamamlama ve bir anahtar hiçbir yerde bildirilmediğinde uyarı. `i18next`, `react-i18next`, `next-intl` ve `use-intl` çağrılarını da çözer; bu geçiş sırasında yardımcı olur.
+- **[MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)**: Intlayer dokümantasyonunu ve CLI'sini Cursor, VS Code, Claude Desktop, Claude Code ve ChatGPT'ye sunar; böylece asistan tahmin etmek yerine güncel dokümanlardan yanıt verir ve `intlayer fill` gibi komutları kendisi çalıştırabilir.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)**: `intlayer-config`, `intlayer-cli` ve `intlayer-content` gibi odaklı beceriler ve her framework için birer tane; ajana yönlendirme kurulumunuzu ve içerik düğüm türlerini öğretir.
+- **[ESLint eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/eslint.md)**: `no-raw-text` sabit kodlanmış dizeleri işaretler; statik sözlük anahtarları ve kullanılmayan içerik için ek kurallar da vardır.
 
 </Question>
 <Question title="Intlayer Nuxt sunucu tarafı render ve statik üretim ile çalışır mı?">
 
-Evet. İçerik SSR ve `nuxt generate` sırasında çözümlenir, böylece üretilen sayfalar hazır çevrilmiş HTML içerir.
+Evet. İçerik SSR sırasında ve `nuxt generate` sırasında çözümlenir, böylece önceden render edilen sayfalar istemcide katalog çekmek yerine çevrilmiş işaretlemeyi içerir. `nuxt-intlayer` modülü provider'ı ve dil algılamayı sizin için bağlar.
 
 </Question>
 <Question title="URL'ye yerel koymak zorunda mıyım?">
@@ -846,17 +852,17 @@ Hayır. `routing.mode` ayarı `"prefix-no-default"` (varsayılan, `/about` ve `/
 </Question>
 <Question title="Nuxt'ta SEO meta verilerini ve hreflang etiketlerini nasıl yönetirim?">
 
-Adım 10 bunu kapsar. `useHead` meta verileri sözlüklerden gelir ve `getMultilingualUrls` arama motorları için `hreflang` etiketlerini üretir.
+Bu kılavuzun 10. adımı meta verileri anlatır: yerelleştirilmiş `useHead` değerleri sözlüklerinizden gelir. `getMultilingualUrls` bildirilen her dil için `hreflang` URL'sini oluşturur, `generateSitemap` ise `x-default` dahil yerelleştirilmiş sitemap'i yazar.
 
 </Question>
 <Question title="Mevcut sayfayı koruyan bir dil değiştirici nasıl oluşturulur?">
 
-Aktif ve mevcut diller için `useLocale` ve adım 9'deki yerelleştirilmiş link bileşenini kullanarak.
+Aktif ve mevcut diller için `useLocale` kullanın, gezinmenin geçerli dilde kalması için de 9. adımdaki yerelleştirilmiş bağlantı bileşenini kullanın. `getLocalizedUrl` geçerli yolu hedef dile göre yeniden yazar, böylece dil değiştiren okuyucu aynı rotada kalır.
 
 </Question>
 <Question title="Nuxt uygulamasını AI ile otomatik olarak nasıl çevirebilirim?">
 
-`npx intlayer fill` komutunu çalıştırın. Eksik çevirileri seçtiğiniz LLM ile tamamlar ve `--git-diff` işlemi daldaki değişikliklerle sınırlar. Bkz. [fill komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/fill.md).
+`npx intlayer fill` komutunu çalıştırın. Eksik çeviriler, kendi sağlayıcınız ve API anahtarınızla seçtiğiniz LLM tarafından doldurulur; `--git-diff` ise işlemi dalda değişen içerikle sınırlar. Bkz. [fill komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/fill.md) ve [CI/CD entegrasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/CI_CD.md).
 
 - [fill komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/fill.md)
 - [Çeviriler için Intlayer CI/CD entegrasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/CI_CD.md)
@@ -864,7 +870,7 @@ Aktif ve mevcut diller için `useLocale` ve adım 9'deki yerelleştirilmiş link
 </Question>
 <Question title="Intlayer Vue şablonlarında çoğulları, cinsiyeti ve zengin metni destekliyor mu?">
 
-Evet: [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md), [cinsiyete dayalı içerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md), koşullar, [eklemeler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md) ve [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/markdown.md).
+Evet: [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md), [cinsiyete dayalı içerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md), koşullar, [eklemeler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/markdown.md) ve sayılar, tarihler ve para birimleri için [biçimlendiriciler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/formatters.md).
 
 - [çoğul biçimleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md)
 - [cinsiyete dayalı içerik](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/gender.md)

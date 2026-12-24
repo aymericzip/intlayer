@@ -88,7 +88,7 @@ Intlayer는 **다국어 라우팅**, **사이트맵** 및 국제화(i18n) 확장
 </Accordion>
 <Accordion header="유지보수성">
 
-컴포넌트별로 묶인 콘텐츠는 **유지보수가 쉽습니다**. 전체 콘텐츠 codebase를 검토하지 않고도 기능 폴더를 복제하거나 삭제할 수 있습니다. 또한 **완전히 타입이 지정**됩니다.
+컴포넌트별로 묶인 콘텐츠는 **유지보수가 쉽습니다**. 전체 콘텐츠 codebase를 검토하지 않고도 기능 폴더를 복제하거나 삭제할 수 있습니다. 또한 **완전히 타입이 지정**됩니다. 특히 대규모 애플리케이션에서 중요합니다.
 
 </Accordion>
 <Accordion header="AI 에이전트">
@@ -856,7 +856,7 @@ Astro에서의 가장 큰 장점은 아일랜드 런타임마다 별도의 i18n 
 </Question>
 <Question title="컴포넌트를 다시 작성하지 않고 i18next나 직접 작성한 사전에서 마이그레이션할 수 있나요?">
 
-대부분 가능합니다. [i18next 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_i18next_to_intlayer.md)로 콘텐츠를 옮기세요. 점진적으로 진행하려면 [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)이 JSON 카탈로그를 신뢰할 수 있는 원본으로 유지하면서 사전을 생성하므로, 컴포넌트를 하나씩 옮길 수 있습니다.
+대부분 가능합니다. [i18next 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_i18next_to_intlayer.md)로 콘텐츠를 옮기세요. 점진적으로 진행하려면 [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)이 JSON 카탈로그를 신뢰할 수 있는 원본으로 유지하면서 사전을 생성하므로, 컴포넌트를 하나씩 옮길 수 있습니다. 마이그레이션하는 동안 두 계층은 동기화 상태를 유지합니다.
 
 - [i18next 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_i18next_to_intlayer.md)
 - [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
@@ -873,7 +873,7 @@ Astro에서의 가장 큰 장점은 아일랜드 런타임마다 별도의 i18n 
 </Question>
 <Question title="콘텐츠를 키 단위로 하나씩 옮겨야 하나요?">
 
-아니요. `npx intlayer extract`가 컴포넌트에서 사용자에게 보이는 문자열을 뽑아 각 컴포넌트 옆의 `.content` 파일에 작성하므로, diff만 검토하면 됩니다. 이 가이드의 11단계를 참고하세요.
+아니요. `npx intlayer extract`가 컴포넌트에서 사용자에게 보이는 문자열을 뽑아 각 컴포넌트 옆의 `.content` 파일에 작성하므로, diff만 검토하면 됩니다. 이 가이드의 11단계를 참고하세요. 문자열을 카탈로그에 하나씩 복사하지 않습니다.
 
 완전 자동화된 파이프라인을 위해 [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)는 빌드 타임에 JSX, TSX, Vue 및 Svelte 소스에서 동일한 작업을 수행하여 변경될 때마다 사전을 생성하고 HMR을 통해 동기화하므로 수동으로 키를 관리할 필요가 없습니다.
 
@@ -916,7 +916,7 @@ Astro에서의 가장 큰 장점은 아일랜드 런타임마다 별도의 i18n 
 </Question>
 <Question title="지역화된 사이트맵과 hreflang 태그는 어떻게 생성하나요?">
 
-9단계에서 `sitemap.xml`과 `robots.txt`를 다룹니다. `getMultilingualUrls`는 선언된 각 locale의 대체 URL을 생성합니다. 6단계처럼 `getLocalizedUrl`과 `defaultLocale`로 `x-default`를 추가하세요.
+9단계에서 `sitemap.xml`과 `robots.txt`를 다룹니다. `getMultilingualUrls`는 선언된 각 locale의 대체 URL을 생성합니다. 6단계처럼 `getLocalizedUrl`과 `defaultLocale`로 `x-default`를 추가하세요. 검색 엔진은 `x-default`를 포함한 이 링크를 사용해 페이지의 올바른 언어 버전을 제공합니다.
 
 </Question>
 <Question title="AI를 사용하여 Astro 사이트를 자동으로 번역하려면 어떻게 하나요?">

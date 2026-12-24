@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Solid Start i18n - Complete guide to translate your app"
 description: "Set up Intlayer in SolidStart: server-rendered locale routing, reactive translated content, hreflang and a multilingual sitemap."
@@ -75,11 +75,11 @@ author: aymericzip
 
 <TOC/>
 
-This guide covers a **server-rendered** SolidStart application: locale detection happens on the request, pages are rendered on the server in the right language, and the `<html lang>`, `hreflang` and sitemap signals search engines need are emitted server-side.
+This guide sets up a **server-rendered** SolidStart app: the locale is detected on the request, the server renders the page in that language and emits the `<html lang>`, `hreflang` and sitemap signals search engines need.
 
 ## Why Intlayer over alternatives?
 
-Compared to main solutions like `@solid-primitives/i18n` or `i18next`, Intlayer is a solution that comes with integrated optimisations such as:
+What Intlayer does differently from `@solid-primitives/i18n` and `i18next`:
 
 <AccordionGroup>
 <Accordion header="Full Solid coverage">
@@ -89,7 +89,7 @@ Intlayer is optimised to work perfectly with Solid by offering **component-level
 </Accordion>
 <Accordion header="Bundle size">
 
-Instead of loading massive JSON files into your pages, load only the necessary content. Intlayer helps **reduce your bundle and page sizes by up to 50%**.
+A page loads only the content its components use, not a whole JSON file. This reduces the size of your bundle and pages. In the [Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/solid.md), `solid-i18next` is about 3.5× heavier than `solid-intlayer`, and `@tolgee/web` about 3.0× heavier.
 
 </Accordion>
 <Accordion header="Maintainability">
@@ -108,7 +108,7 @@ Co-locating content **reduces the context needed** by Large Language Models (LLM
 </Accordion>
 <Accordion header="Automation">
 
-Use automation to translate in your CI/CD pipeline using the LLM of your choice at the cost of your AI provider. Intlayer also offers a **compiler** to automate content extraction, as well as [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) to help **translate in the background**.
+`intlayer fill` translates the missing content, in your CI/CD too, with the LLM of your choice: you only pay your AI provider. The compiler extracts the text of your components, and Intlayer Studio translates in the background:
 
 - [web platform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
@@ -264,7 +264,7 @@ export default defineConfig({
 
 ### Locale routing comes with the plugin
 
-SolidStart runs on [Nitro](https://nitro.build), and `intlayer()` registers its locale-routing handler directly into Nitro's server pipeline (through the `routing.enableProxy` option, `true` by default). Nothing else to wire: on a built server, every request is inspected before it reaches the router, and
+SolidStart runs on [Nitro](https://nitro.build), and `intlayer()` registers its locale-routing handler directly into Nitro's server pipeline (through the `routing.enableProxy` option, on unless set to `false`). Nothing else to wire: on a built server, every request is inspected before it reaches the router, and
 
 - the locale is read from the URL prefix, then the `INTLAYER_LOCALE` cookie, then the `Accept-Language` header;
 - a non-prefixed URL is redirected to its localised counterpart when the resolved locale is not the default one (`/` → `/fr`);
@@ -674,14 +674,14 @@ export const Nav: Component = () => {
 };
 ```
 
-Writing `href="/about"` once now produces `/about`, `/fr/about` or `/es/about` depending on the active locale, no manual prefixing anywhere in your pages.
+`Nav` reads a `nav` content file with the fields `home` and `about`. Writing `href="/about"` once now produces `/about`, `/fr/about` or `/es/about` depending on the active locale, no manual prefixing anywhere in your pages.
 
 </Step>
 <Step number={11} title="Create a Locale Switcher Component">
 
 Render the switcher as **real anchors** rather than a `<select>`: each language of the current page becomes a crawlable link that can be opened in a new tab, which a JavaScript-only control cannot offer.
 
-`getPathWithoutLocale` strips the locale segment from the current path, and `getLocalizedUrl` rebuilds it for the target locale, so the links follow your routing mode without hard-coding anything. Navigation is what changes the rendered locale, the `[[locale]]` route derives it from the URL, while `setLocale` persists the choice in the `INTLAYER_LOCALE` cookie so a later visit to a locale-free URL resolves to the same language.
+`getPathWithoutLocale` strips the locale segment from the current path, and `getLocalizedUrl` rebuilds it for the target locale, so the links follow your routing mode without hard-coding anything. Navigation is what changes the rendered locale, the `[[locale]]` route derives it from the URL, while `setLocale` persists the choice in the `INTLAYER_LOCALE` cookie so a later visit to a locale-free URL resolves to the same language. The component reads a `locale-switcher` content file with a single `label` field.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import { A, useLocation } from "@solidjs/router";
@@ -821,7 +821,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 </Step>
 <Step number={13} title="Manage not found pages" isOptional={true}>
 
-A splat route at the root of `src/routes` catches every path the locale segment did not match, including invalid locale prefixes rejected by `matchFilters`. Because the locale still comes from the URL through the root layout, the 404 page is displayed in the visitor's language:
+A splat route at the root of `src/routes` catches every path the locale segment did not match, including invalid locale prefixes rejected by `matchFilters`. The page reads a `not-found-page` content file with the fields `metaTitle`, `title` and `backHome`. Because the locale still comes from the URL through the root layout, the 404 page is displayed in the visitor's language:
 
 ```tsx fileName="src/routes/[...404].tsx" codeFormat="typescript"
 import { Title } from "@solidjs/meta";
@@ -852,7 +852,7 @@ export default function NotFound() {
 </Step>
 <Step number={14} title="Generate a multilingual sitemap" isOptional={true}>
 
-Intlayer's sitemap generator expands every path into one entry per locale and wires the `xhtml:link` alternates between them, so the route only has to list the canonical, locale-free paths.
+Intlayer's `generateSitemap` adds the `xhtml:link` alternates of every locale to each path, so the route only lists the canonical, locale-free paths.
 
 > Unlike basic generators that only emit flat URLs, Intlayer wires bidirectional links between every localised variant of each page, which helps search engines relate localised URLs and serve the right one to the right audience.
 
@@ -883,6 +883,15 @@ export const GET = (_event: APIEvent) => {
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
+  <url>
+    <loc>https://example.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://example.com/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+  </url>
   <url>
     <loc>https://example.com/about</loc>
     <changefreq>monthly</changefreq>
@@ -965,9 +974,9 @@ export default function Page() {
 </Step>
 <Step number={16} title="Extract the content of your components" isOptional={true}>
 
-If you have an existing codebase, transforming thousands of files can be time-consuming.
+In an existing app, you do not have to move the text by hand.
 
-To ease this process, Intlayer proposes a [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compiler.md) / [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/extract.md) to transform your components and extract the content.
+`intlayer extract` pulls it out of your components and writes a `.content` file next to each one. The compiler does the same at every build.
 
 - [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compiler.md)
 - [extractor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/extract.md)
@@ -1043,7 +1052,7 @@ import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
-    solidStart({ middleware: "src/middleware.ts" }),
+    solidStart(),
     nitro(),
     intlayer(),
     intlayerCompiler(), // Adds the compiler plugin
@@ -1078,7 +1087,7 @@ bun run build # Or bun run dev
 </Step>
 <Step number={17} title="Configure TypeScript">
 
-Intlayer uses module augmentation to get the benefits of TypeScript and make your codebase stronger.
+Intlayer uses module augmentation to type your content.
 
 Ensure your TypeScript configuration includes the autogenerated types:
 
@@ -1127,15 +1136,15 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                    | `404` in French                       |
 | `GET /sitemap.xml`                       | `200`, multilingual XML sitemap       |
 
-The rows that render a page behave identically under `vite dev`. The three redirect rows only apply to a built server unless you register the handler as a middleware yourself. See step 4.
+Under `vite dev`, the same requests behave the same way, except the cookie redirect: the dev server ignores the stored locale unless `routing.enableProxy` is `true`.
 
 > Run the dev server on Node (`vite dev`) rather than on Bun (`bun --bun vite dev`): SolidStart's SSR currently fails under the Bun runtime with `Expected a Response object, but received 'NodeResponse'`. This is unrelated to Intlayer, it reproduces on the plain template, and only affects the dev server, not `vite build`.
 
 ## Git Configuration
 
-It is recommended to ignore the files generated by Intlayer. This allows you to avoid committing them to your Git repository.
+The `.intlayer` folder is generated from your content files, so keep it out of Git.
 
-To do this, you can add the following instructions to your `.gitignore` file:
+`intlayer init` does it for you:
 
 ```plaintext fileName=".gitignore"
 # Ignore the files generated by Intlayer
@@ -1147,6 +1156,8 @@ To do this, you can add the following instructions to your `.gitignore` file:
 To improve your development experience with Intlayer, you can install the official **Intlayer VS Code Extension**.
 
 - [Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![F12 on useIntlayer in Home.tsx opens the content file home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 This extension provides:
 
@@ -1161,7 +1172,9 @@ For more details on how to use the extension, refer to the [Intlayer VS Code Ext
 
 ## Go Further
 
-To go further, you can implement the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md) or externalize your content using [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md).
+Translators can edit the text in the running app, or outside the code in Intlayer Studio:
+
+![Visual editor: a text selected in the app, with its English, French and Spanish values in a side panel](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
@@ -1200,7 +1213,7 @@ On Solid Start the difference shows in the server pieces, which this guide cover
 </Question>
 <Question title="How much does i18n add to my Solid Start bundle size?">
 
-Much less than a namespace based setup, because a page never downloads a catalogue it does not render. Server rendered markup resolves its content on the server, and the build time compiler replaces `useIntlayer` calls with the exact dictionary entries a component uses, so unused keys and unused languages are dropped, and [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/index.md) split the rest per locale. Measured against the usual alternatives, Intlayer reduces bundle and page size by up to 50%. See [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/bundle_optimization.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/solid.md).
+A page does not download text it does not render: the compiler replaces `useIntlayer` calls with the entries the component uses, and [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/index.md) split them per language. That is much less than a namespace-based setup: server-rendered markup resolves its content on the server, and unused keys and unused languages are dropped. In the static setups of the [Solid benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/solid.md), a page bundle averages ~35.4 KB with Intlayer, against ~91.8 KB with Tolgee. See [bundle optimisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/bundle_optimization.md) and the [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/benchmark/solid.md).
 
 - [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dynamic_dictionaries/index.md)
 - [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/bundle_optimization.md)
@@ -1265,7 +1278,7 @@ Step 12 covers it. `getMultilingualUrls` builds the alternates for every declare
 </Question>
 <Question title="How do I handle 404 pages on localized routes?">
 
-Step 13 covers it. `validatePrefix` tells you whether the locale segment of the URL is a declared locale, so `/xx/about` returns a real 404 instead of being treated as a path and indexed as a duplicate page.
+Step 13 covers it. `matchFilters` (step 6) only accepts declared locales in the locale segment, so `/xx/about` falls through to the catch-all and returns a real 404 instead of being indexed as a duplicate page.
 
 </Question>
 <Question title="Do I have to put the locale in the URL?">

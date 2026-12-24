@@ -88,7 +88,7 @@ Intlayer 经过深度优化，可与 Astro 完美配合，提供**语言环境�
 </Accordion>
 <Accordion header="可维护性">
 
-按组件划分的内容**更易维护**：复制或删除某个功能文件夹时，无需检查整个内容代码库。内容还是**完全类型化**的。
+按组件划分的内容**更易维护**：复制或删除某个功能文件夹时，无需检查整个内容代码库。内容还是**完全类型化**的。这在大型应用中尤为重要。
 
 </Accordion>
 <Accordion header="AI Agent 支持">
@@ -852,7 +852,7 @@ Astro 提供了路由层面的 `i18n` 选项来处理语言前缀和重定向，
 </Question>
 <Question title="我可以从 i18next 或手写字典迁移而无需重写组件吗？">
 
-大部分可以。按照 [i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_i18next_to_intlayer.md)迁移内容。如需逐步迁移，[JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)会保留您的 JSON 目录作为单一事实来源，并据此生成字典，您可以逐个迁移组件。
+大部分可以。按照 [i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_i18next_to_intlayer.md)迁移内容。如需逐步迁移，[JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)会保留您的 JSON 目录作为单一事实来源，并据此生成字典，您可以逐个迁移组件。迁移期间两层保持同步。
 
 - [i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_i18next_to_intlayer.md)
 - [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
@@ -869,7 +869,7 @@ Astro 提供了路由层面的 `i18n` 选项来处理语言前缀和重定向，
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。`npx intlayer extract` 会把组件中面向用户的字符串提取到各组件旁的 `.content` 文件中，您只需审查 diff。参见本指南第 11 步。
+不需要。`npx intlayer extract` 会把组件中面向用户的字符串提取到各组件旁的 `.content` 文件中，您只需审查 diff。参见本指南第 11 步。您无需逐条把字符串复制到目录中。
 
 如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
 
@@ -912,7 +912,7 @@ Astro 提供了路由层面的 `i18n` 选项来处理语言前缀和重定向，
 </Question>
 <Question title="如何生成本地化的站点地图 (sitemap) 和 hreflang 标签？">
 
-第 9 步介绍 `sitemap.xml` 和 `robots.txt`。`getMultilingualUrls` 为每个已声明的 locale 生成备用 URL。请像第 6 步那样，用 `getLocalizedUrl` 和 `defaultLocale` 添加 `x-default`。
+第 9 步介绍 `sitemap.xml` 和 `robots.txt`。`getMultilingualUrls` 为每个已声明的 locale 生成备用 URL。请像第 6 步那样，用 `getLocalizedUrl` 和 `defaultLocale` 添加 `x-default`。搜索引擎利用这些链接（包括 `x-default`）提供页面的正确语言版本。
 
 </Question>
 <Question title="如何使用 AI 自动翻译 Astro 站点？">

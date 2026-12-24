@@ -75,11 +75,11 @@ author: aymericzip
 
 <TOC/>
 
-Hướng dẫn này bao gồm một ứng dụng SolidStart **được render trên server (SSR)**: việc phát hiện locale diễn ra theo từng yêu cầu, các trang được render trên server theo đúng ngôn ngữ, và các tín hiệu `<html lang>`, `hreflang` cũng như sitemap mà các công cụ tìm kiếm cần sẽ được phát ra từ phía server.
+Hướng dẫn này thiết lập ứng dụng SolidStart **render phía server**: locale được phát hiện từ request, server render trang bằng ngôn ngữ đó và phát ra các tín hiệu `<html lang>`, `hreflang` và sitemap mà công cụ tìm kiếm cần.
 
 ## Tại sao chọn Intlayer thay vì các giải pháp khác?
 
-So với các giải pháp chính như `@solid-primitives/i18n` hoặc `i18next`, Intlayer là một giải pháp đi kèm với các tối ưu hóa tích hợp sẵn như:
+Intlayer khác `@solid-primitives/i18n` và `i18next` ở điểm nào:
 
 <AccordionGroup>
 <Accordion header="Hỗ trợ Solid toàn diện">
@@ -89,7 +89,7 @@ Intlayer được tối ưu hóa để hoạt động hoàn hảo với Solid b�
 </Accordion>
 <Accordion header="Kích thước bundle">
 
-Thay vì tải các tệp JSON khổng lồ vào trang của bạn, chỉ tải nội dung cần thiết. Intlayer giúp **giảm kích thước bundle và trang của bạn lên tới 50%**.
+Một trang chỉ tải nội dung mà các component của nó dùng, không tải cả tệp JSON. Nhờ đó kích thước bundle và trang của bạn giảm xuống. Trong [benchmark Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md), `solid-i18next` nặng hơn `solid-intlayer` khoảng 3,5×, còn `@tolgee/web` nặng hơn khoảng 3,0×.
 
 </Accordion>
 <Accordion header="Khả năng bảo trì">
@@ -108,7 +108,7 @@ Giới hạn phạm vi nội dung của ứng dụng **giúp dễ dàng bảo tr
 </Accordion>
 <Accordion header="Tự động hóa">
 
-Sử dụng tự động hóa để dịch trong quy trình CI/CD của bạn bằng cách sử dụng LLM mà bạn chọn với chi phí từ nhà cung cấp AI của bạn. Intlayer cũng cung cấp một **bộ biên dịch (compiler)** để tự động hóa việc trích xuất nội dung, cũng như một [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để giúp **dịch trong nền**.
+`intlayer fill` dịch nội dung còn thiếu, kể cả trong CI/CD, bằng LLM bạn chọn: bạn chỉ trả tiền cho nhà cung cấp AI của mình. Trình biên dịch trích xuất văn bản của các component, và Intlayer Studio dịch ở chế độ nền:
 
 - [nền tảng web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
@@ -264,7 +264,7 @@ export default defineConfig({
 
 ### Định tuyến locale đi kèm với plugin
 
-SolidStart chạy trên [Nitro](https://nitro.build), và `intlayer()` đăng ký trình xử lý định tuyến locale của nó trực tiếp vào đường ống server của Nitro (bằng tùy chọn `routing.enableProxy`, mặc định là `true`). Không cần kết nối thêm điều gì: trên server đã build, mọi yêu cầu đều được kiểm tra trước khi đến được router, và
+SolidStart chạy trên [Nitro](https://nitro.build), và `intlayer()` đăng ký trình xử lý định tuyến locale của nó trực tiếp vào đường ống server của Nitro (thông qua tùy chọn `routing.enableProxy`, luôn bật trừ khi đặt là `false`). Không cần kết nối thêm điều gì: trên server đã build, mọi yêu cầu đều được kiểm tra trước khi đến được router, và
 
 - locale được đọc từ tiền tố URL, sau đó đến cookie `INTLAYER_LOCALE`, rồi đến header `Accept-Language`;
 - URL không có tiền tố sẽ được chuyển hướng đến bản tương ứng được địa phương hóa khi locale được xác định không phải là locale mặc định (`/` → `/fr`);
@@ -674,14 +674,14 @@ export const Nav: Component = () => {
 };
 ```
 
-Việc viết `href="/about"` một lần giờ đây sẽ tạo ra `/about`, `/fr/about` hoặc `/es/about` tùy thuộc vào locale đang hoạt động, không cần thêm tiền tố thủ công ở bất kỳ đâu trên các trang của bạn.
+`Nav` đọc file nội dung `nav` với các trường `home` và `about`. Việc viết `href="/about"` một lần giờ đây sẽ tạo ra `/about`, `/fr/about` hoặc `/es/about` tùy thuộc vào locale đang hoạt động, không cần thêm tiền tố thủ công ở bất kỳ đâu trên các trang của bạn.
 
 </Step>
 <Step number={11} title="Tạo Thành phần Chuyển đổi Locale">
 
 Render bộ chuyển đổi dưới dạng **thẻ anchor thực sự** thay vì `<select>`: mỗi ngôn ngữ của trang hiện tại trở thành một liên kết có thể thu thập thông tin và có thể mở trong thẻ mới, điều mà trình điều khiển chỉ bằng JavaScript không thể cung cấp.
 
-`getPathWithoutLocale` loại bỏ segment locale khỏi đường dẫn hiện tại, và `getLocalizedUrl` xây dựng lại nó cho locale đích, để các liên kết tuân theo chế độ định tuyến của bạn mà không cần hard-code bất kỳ điều gì. Việc điều hướng là thứ thay đổi locale được render, route `[[locale]]` suy ra locale từ URL, trong khi `setLocale` lưu lựa chọn vào cookie `INTLAYER_LOCALE` để lần truy cập sau vào URL không có locale sẽ giải quyết về cùng một ngôn ngữ.
+`getPathWithoutLocale` loại bỏ segment locale khỏi đường dẫn hiện tại, và `getLocalizedUrl` xây dựng lại nó cho locale đích, để các liên kết tuân theo chế độ định tuyến của bạn mà không cần hard-code bất kỳ điều gì. Việc điều hướng là thứ thay đổi locale được render, route `[[locale]]` suy ra locale từ URL, trong khi `setLocale` lưu lựa chọn vào cookie `INTLAYER_LOCALE` để lần truy cập sau vào URL không có locale sẽ giải quyết về cùng một ngôn ngữ. Component này đọc file nội dung `locale-switcher` với một trường duy nhất, `label`.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import { A, useLocation } from "@solidjs/router";
@@ -821,7 +821,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 </Step>
 <Step number={13} title="Quản lý trang không tìm thấy (404)" isOptional={true}>
 
-Một splat route ở thư mục gốc của `src/routes` sẽ bắt mọi đường dẫn mà segment locale không khớp, bao gồm các tiền tố locale không hợp lệ bị từ chối bởi `matchFilters`. Vì locale vẫn đến từ URL thông qua root layout, trang 404 sẽ hiển thị bằng ngôn ngữ của người truy cập:
+Một splat route ở thư mục gốc của `src/routes` sẽ bắt mọi đường dẫn mà segment locale không khớp, bao gồm các tiền tố locale không hợp lệ bị từ chối bởi `matchFilters`. Trang này đọc file nội dung `not-found-page` với các trường `metaTitle`, `title` và `backHome`. Vì locale vẫn đến từ URL thông qua root layout, trang 404 sẽ hiển thị bằng ngôn ngữ của người truy cập:
 
 ```tsx fileName="src/routes/[...404].tsx" codeFormat="typescript"
 import { Title } from "@solidjs/meta";
@@ -852,7 +852,7 @@ export default function NotFound() {
 </Step>
 <Step number={14} title="Tạo sitemap đa ngôn ngữ" isOptional={true}>
 
-Trình tạo sitemap của Intlayer mở rộng mỗi đường dẫn thành một mục nhập cho mỗi locale và kết nối các liên kết luân phiên `xhtml:link` giữa chúng, do đó route chỉ cần liệt kê các đường dẫn chuẩn không có locale.
+`generateSitemap` của Intlayer thêm các liên kết thay thế `xhtml:link` của mọi locale vào từng path, nên route chỉ cần liệt kê các path chuẩn không có locale.
 
 > Không giống như các trình tạo cơ bản chỉ phát ra các URL phẳng, Intlayer kết nối các liên kết hai chiều giữa mọi biến thể địa phương hóa của mỗi trang, giúp các công cụ tìm kiếm liên kết các URL địa phương hóa và phục vụ đúng URL cho đúng đối tượng.
 
@@ -883,6 +883,15 @@ export const GET = (_event: APIEvent) => {
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
+  <url>
+    <loc>https://example.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://example.com/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+  </url>
   <url>
     <loc>https://example.com/about</loc>
     <changefreq>monthly</changefreq>
@@ -965,9 +974,9 @@ export default function Page() {
 </Step>
 <Step number={16} title="Trích xuất nội dung của các thành phần" isOptional={true}>
 
-Nếu bạn có một codebase hiện có, việc chuyển đổi hàng nghìn tệp có thể tốn thời gian.
+Trong ứng dụng có sẵn, bạn không phải tự tay chuyển văn bản.
 
-Để dễ dàng hóa quá trình này, Intlayer đề xuất một [bộ biên dịch (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) / [bộ trích xuất (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md) để chuyển đổi các thành phần của bạn và trích xuất nội dung.
+`intlayer extract` lấy văn bản ra khỏi các component và ghi một tệp `.content` bên cạnh mỗi component. Trình biên dịch làm điều tương tự ở mỗi lần build.
 
 - [bộ biên dịch (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 - [bộ trích xuất (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
@@ -1043,7 +1052,7 @@ import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
-    solidStart({ middleware: "src/middleware.ts" }),
+    solidStart(),
     nitro(),
     intlayer(),
     intlayerCompiler(), // Thêm plugin bộ biên dịch
@@ -1078,7 +1087,7 @@ bun run build # Hoặc bun run dev
 </Step>
 <Step number={17} title="Cấu hình TypeScript">
 
-Intlayer sử dụng module augmentation để tận dụng lợi ích của TypeScript và giúp codebase của bạn mạnh mẽ hơn.
+Intlayer dùng module augmentation để định kiểu cho nội dung của bạn.
 
 Đảm bảo cấu hình TypeScript của bạn bao gồm các kiểu được tạo tự động:
 
@@ -1127,15 +1136,15 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                   | `404` bằng tiếng Pháp                 |
 | `GET /sitemap.xml`                      | `200`, sitemap XML đa ngôn ngữ        |
 
-Các hàng render một trang hoạt động tương tự dưới `vite dev`. Ba hàng chuyển hướng chỉ áp dụng cho server đã build trừ khi bạn tự đăng ký trình xử lý dưới dạng một middleware, xem bước 4.
+Với `vite dev`, các request này hoạt động giống hệt, trừ chuyển hướng theo cookie: server dev bỏ qua locale đã lưu trừ khi `routing.enableProxy` là `true`.
 
 > Chạy dev server trên Node (`vite dev`) thay vì trên Bun (`bun --bun vite dev`): SSR của SolidStart hiện tại thất bại dưới Bun runtime với `Expected a Response object, but received 'NodeResponse'`. Điều này không liên quan đến Intlayer, nó lặp lại trên template thông thường, và chỉ ảnh hưởng đến dev server, không ảnh hưởng đến `vite build`.
 
 ## Cấu hình Git
 
-Khuyến nghị bỏ qua các tệp được tạo bởi Intlayer. Điều này cho phép bạn tránh commit chúng vào kho lưu trữ Git của mình.
+Thư mục `.intlayer` được tạo từ các tệp nội dung, vì vậy hãy để nó ngoài Git.
 
-Để làm điều này, bạn có thể thêm các hướng dẫn sau vào tệp `.gitignore` của mình:
+`intlayer init` làm việc này cho bạn:
 
 ```plaintext fileName=".gitignore"
 # Bỏ qua các tệp được tạo bởi Intlayer
@@ -1147,6 +1156,8 @@ Khuyến nghị bỏ qua các tệp được tạo bởi Intlayer. Điều này 
 Để cải thiện trải nghiệm phát triển của bạn với Intlayer, bạn có thể cài đặt **Intlayer VS Code Extension** chính thức.
 
 - [Cài đặt từ VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![Nhấn F12 trên useIntlayer trong Home.tsx để mở tệp nội dung home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 Tiện ích mở rộng này cung cấp:
 
@@ -1161,7 +1172,9 @@ Tiện ích mở rộng này cung cấp:
 
 ## Đi xa hơn
 
-Để đi xa hơn, bạn có thể triển khai [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) hoặc xuất nội dung của bạn ra bên ngoài bằng cách sử dụng [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
+Người dịch có thể sửa văn bản ngay trong ứng dụng đang chạy, hoặc bên ngoài mã nguồn trong Intlayer Studio:
+
+![Trình soạn thảo trực quan: một văn bản được chọn trong ứng dụng, với giá trị tiếng Anh, tiếng Pháp và tiếng Tây Ban Nha ở bảng bên cạnh](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
@@ -1188,10 +1201,11 @@ Có. `solid-intlayer` hoạt động với Solid 1.9 và Solid 2 từ cùng mộ
 </Question>
 <Question title="Những giải pháp khác nhau nào có sẵn để quốc tế hóa ứng dụng Solid Start?">
 
-- **`@solid-primitives/i18n`**: từ điển đơn giản dựa trên signal với hỗ trợ SSR hạn chế.
-- **`Intlayer`**: hỗ trợ SSR và prerender, phân đoạn tuyến đường, signal của Solid, dịch thuật AI và visual editor.
+- **`@solid-primitives/i18n`**: primitive của cộng đồng, một từ điển phẳng mà bạn tự ghép, tải và định kiểu.
+- **`i18next`** với wrapper cho Solid: các catalog trưởng thành, nhưng không có gì cho routing theo locale hay server rendering trong Solid Start.
+- **`Intlayer`**: giải pháp tiên tiến nhất. Nội dung được khai báo ở bất kỳ đâu trong codebase ([cạnh từng component hoặc tập trung](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) và được biên dịch lúc build, kèm route bản địa hóa, xác định locale phía server, liên kết canonical và hreflang, sitemap đa ngôn ngữ, dịch bằng AI, trình chỉnh sửa trực quan và Intlayer Studio.
 
-Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
+Trên Solid Start, khác biệt nằm ở các phần phía server, được hướng dẫn này trình bày thành từng bước riêng thay vì để bạn tự làm. Xem [vì sao chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md) và [benchmark i18n cho Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md).
 
 - [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md)
 - [Giải pháp i18n tốt nhất cho Solid năm 2027 - Báo cáo Benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md)
@@ -1199,7 +1213,7 @@ Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="i18n làm tăng kích thước bundle Solid Start của tôi bao nhiêu?">
 
-Ít hơn đáng kể so với các giải pháp dựa trên namespace, vì trang không bao giờ tải catalog mà nó không hiển thị. Compiler tại thời điểm build thay thế các lệnh gọi `useIntlayer` bằng chính xác các mục từ điển mà component sử dụng, và [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) chia phần còn lại theo từng locale, giảm kích thước bundle tới 50%. Xem [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/index.md).
+Trang không tải về phần text mà nó không hiển thị: compiler thay các lời gọi `useIntlayer` bằng đúng các mục mà component dùng, và [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md) tách chúng theo ngôn ngữ. Con số đó nhỏ hơn nhiều so với cấu hình dựa trên namespace: markup render phía máy chủ lấy nội dung ngay trên máy chủ, còn key và ngôn ngữ không dùng bị loại bỏ. Trong các cấu hình tĩnh của [benchmark Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md), bundle của một trang trung bình ~35,4 KB với Intlayer, so với ~91,8 KB với Tolgee. Xem [tối ưu bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) và [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/benchmark/solid.md).
 
 - [từ điển động](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)
 - [tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
@@ -1208,7 +1222,7 @@ Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="Tôi có thể di chuyển từ @solid-primitives/i18n hoặc i18next mà không cần viết lại component không?">
 
-Phần lớn là có. Làm theo [hướng dẫn di chuyển từ i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_i18next_to_intlayer.md).
+Phần lớn là được. Làm theo [hướng dẫn di chuyển từ i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_i18next_to_intlayer.md) để chuyển nội dung. Bạn cũng có thể di chuyển dần: [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) giữ các catalog JSON hiện có làm nguồn dữ liệu gốc và tạo từ điển Intlayer từ chúng, nên hai lớp luôn đồng bộ trong khi bạn chuyển từng component.
 
 - [hướng dẫn di chuyển từ i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_i18next_to_intlayer.md)
 - [Plugin Sync JSON: giữ nguyên file JSON i18n của bạn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
@@ -1227,7 +1241,7 @@ Có. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/do
 
 Không. Chạy `npx intlayer extract` và Intlayer sẽ đọc các tệp nguồn của bạn, trích xuất các chuỗi dành cho người dùng và tạo tệp `.content` bên cạnh mỗi tệp, nhờ đó bạn xem lại diff thay vì sao chép chuỗi vào catalog thủ công.
 
-Để tự động hóa hoàn toàn, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) thực hiện việc tương tự trong quá trình build: quét mã nguồn trên mỗi thay đổi, tạo từ điển và đồng bộ hóa với HMR.
+[Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) làm điều tương tự ở mỗi lần build. Nó quét mã nguồn JSX, TSX, Vue và Svelte sau mỗi thay đổi, tạo từ điển và đồng bộ qua hot module replacement, nên không có key nào phải duy trì thủ công.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 
@@ -1241,10 +1255,10 @@ Hai giới hạn đáng lưu ý trước khi bạn bật compiler. Nó hoạt đ
 Năm công cụ, tất cả đều là tùy chọn:
 
 - **[VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/vs_code_extension.md)**: nhảy từ khóa `useIntlayer` đến tệp nội dung khai báo nó, trích xuất nội dung từ component, và chạy build, fill, test, push và pull từ command palette hoặc tab Intlayer.
-- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**: trải nghiệm tương tự trong bất kỳ trình soạn thảo nào hỗ trợ LSP, với go to definition, xem trước giá trị bản dịch khi hover, tự động hoàn thành khóa, và cảnh báo khi khóa chưa được khai báo. Hỗ trợ cả các lệnh gọi `i18next`, `react-i18next`, `next-intl` và `use-intl`.
-- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)**: cung cấp tài liệu và CLI Intlayer cho Cursor, VS Code, Claude Desktop, Claude Code và ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**: các kỹ năng chuyên biệt như `intlayer-config`, `intlayer-cli` và `intlayer-content`.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/eslint.md)**: quy tắc `no-raw-text` phát hiện các chuỗi chưa được bản địa hóa.
+- **[LSP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/lsp.md)**: trải nghiệm tương tự trong bất kỳ trình soạn thảo nào hỗ trợ LSP, với go to definition, xem trước giá trị bản dịch khi hover, tự động hoàn thành khóa, và cảnh báo khi khóa chưa được khai báo. Hỗ trợ cả các lệnh gọi `i18next`, `react-i18next`, `next-intl` và `use-intl`. Nó còn hỗ trợ tìm mọi tham chiếu, rất hữu ích trong lúc chuyển đổi.
+- **[MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md)**: cung cấp tài liệu và CLI Intlayer cho Cursor, VS Code, Claude Desktop, Claude Code và ChatGPT. Nhờ đó trợ lý trả lời dựa trên tài liệu hiện hành thay vì đoán, và có thể tự chạy các lệnh như `intlayer fill`.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md)**: các kỹ năng chuyên biệt như `intlayer-config`, `intlayer-cli` và `intlayer-content`. Ngoài ra còn có một skill cho mỗi framework, giúp agent hiểu cấu hình routing của bạn và các loại content node.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/eslint.md)**: quy tắc `no-raw-text` phát hiện các chuỗi chưa được bản địa hóa. Các quy tắc khác kiểm tra key từ điển tĩnh và nội dung không dùng đến.
 
 </Question>
 <Question title="Intlayer có hoạt động với server side rendering (SSR) trong Solid Start không?">
@@ -1259,12 +1273,12 @@ Không. Nội dung được hỗ trợ bởi các signal của Solid, do đó vi
 </Question>
 <Question title="Làm cách nào để thêm liên kết canonical và thẻ hreflang?">
 
-Trong sitemap sử dụng `generateSitemap` hoặc `getMultilingualUrls`, tạo các liên kết thay thế `xhtml:link` cho các công cụ tìm kiếm.
+Xem bước 12. `getMultilingualUrls` tạo các liên kết thay thế cho mọi locale đã khai báo, kể cả `x-default`, và bước 14 đưa cùng dữ liệu đó vào sitemap đa ngôn ngữ để mọi phiên bản ngôn ngữ của một trang liên kết với nhau.
 
 </Question>
 <Question title="Làm cách nào để xử lý các trang 404 trên các tuyến đường được bản địa hóa?">
 
-Bước 13 giải thích điều này. `validatePrefix` kiểm tra xem phân đoạn ngôn ngữ trong URL có hợp lệ hay không, trả về trạng thái 404 cho các tuyến không xác định.
+Xem bước 13. `matchFilters` (bước 6) chỉ chấp nhận các locale đã khai báo ở đoạn locale, nên `/xx/about` rơi vào route catch-all và trả về 404 thực sự thay vì bị index như một trang trùng lặp.
 
 </Question>
 <Question title="Tôi có bắt buộc phải đưa locale vào URL không?">
@@ -1276,7 +1290,7 @@ Không. `routing.mode` chấp nhận `"prefix-no-default"` (mặc định), `"pr
 </Question>
 <Question title="Làm cách nào để lấy locale trong hàm server?">
 
-Trong các hàm server của Solid Start, hàm `getIntlayer` tự động phân giải locale từ request context.
+Xem bước 15. Locale đã xác định cho request có sẵn bên trong server function, nên dữ liệu lấy ở đó được bản địa hóa ngay trong cùng lượt thay vì phải dịch lại ở client.
 
 </Question>
 <Question title="Làm cách nào tôi có thể dịch ứng dụng tự động bằng AI?">

@@ -48,7 +48,7 @@ author: aymericzip
 
 # Terjemahkan situs web React Router v7 Anda menggunakan Intlayer
 
-Tambahkan Intlayer ke aplikasi React Router v7: satu URL per bahasa (`/about`, `/fr/about`), halaman dan metadata terjemahan, serta pengalih bahasa.
+Tambahkan Intlayer ke aplikasi React Router v7: satu URL per bahasa (`/about`, `/fr/about`), halaman dan metadata terjemahan, serta pengalih bahasa. Konten memiliki tipe TypeScript.
 
 Setiap langkah mencakup routing berbasis konfigurasi (`routes.ts`) dan routing berbasis sistem file (`@react-router/fs-routes`).
 
@@ -63,22 +63,22 @@ Yang dilakukan Intlayer secara berbeda dari `react-i18next` dan `i18next`:
 <AccordionGroup>
 <Accordion header="Cakupan React Router Penuh">
 
-React Router menangani URL, bukan teks: untuk itu Anda menambahkan library i18n. Dengan Intlayer, locale hanyalah segmen `/:locale?` biasa, dan fungsi yang sama melokalkan tautan, `meta`, dan sitemap Anda. Teks sebuah rute ada di file di sebelahnya, jadi Anda memindahkan atau menghapus keduanya sekaligus.
+Intlayer dioptimalkan untuk bekerja sempurna dengan React Router dengan menawarkan **perutean sadar lokal**, **middleware untuk deteksi lokal**, dan semua fitur yang diperlukan untuk penskalaan internasionalisasi (i18n).
 
 </Accordion>
 <Accordion header="Ukuran bundle">
 
-Sebuah halaman hanya memuat konten yang dipakai komponennya, bukan seluruh file JSON.
+Sebuah halaman hanya memuat konten yang dipakai komponennya, bukan seluruh file JSON. Ini memperkecil ukuran bundle dan halaman Anda.
 
 </Accordion>
 <Accordion header="Kemudahan Pemeliharaan">
 
-Setiap fitur menyimpan kontennya di foldernya sendiri. Duplikat atau hapus folder itu, dan terjemahannya ikut. Konten memiliki tipe: kunci yang salah muncul sebagai error tipe.
+Mencakup konten aplikasi Anda **memfasilitasi pemeliharaan** untuk aplikasi berskala besar. Anda dapat menduplikasi atau menghapus satu folder fitur tanpa beban mental untuk meninjau seluruh basis kode konten Anda. Selain itu, Intlayer **fully typed** (memiliki type safety penuh) untuk memastikan keakuratan konten Anda.
 
 </Accordion>
 <Accordion header="Agen AI">
 
-Agen Anda menemukan komponen dan teksnya berdampingan, sehingga butuh lebih sedikit konteks. CLI memeriksa terjemahan yang belum ada, dan alat berikut memberi agen dokumentasi serta perintahnya:
+Menempatkan konten bersama **mengurangi konteks yang diperlukan** dengan Model Bahasa Besar (LLM). Intlayer juga dilengkapi dengan serangkaian alat, seperti **CLI** untuk menguji terjemahan yang hilang, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**, dan **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**, untuk menjadikan pengalaman pengembang (DX) lebih lancar bagi agen AI.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)
@@ -94,12 +94,12 @@ Agen Anda menemukan komponen dan teksnya berdampingan, sehingga butuh lebih sedi
 </Accordion>
 <Accordion header="Performa">
 
-File JSON besar yang terhubung ke komponen dapat memperlambat pemuatan dan re-render. Intlayer menyiapkan konten saat build.
+Menghubungkan file JSON berukuran besar ke komponen dapat menyebabkan masalah performa dan reaktivitas. Intlayer mengoptimalkan pemuatan konten Anda pada saat build.
 
 </Accordion>
 <Accordion header="Menskalakan tanpa pengembang">
 
-Penerjemah dan copywriter mengedit teks di editor visual, yang bisa Anda host sendiri, atau di Intlayer Studio. Konten bisa disimpan di repository, secara remote, atau keduanya.
+Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** yang dihosting sendiri dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk membantu Anda mengelola konten multibahasa secara **real-time**, membuat kolaborasi dengan penerjemah, copywriter, dan anggota tim lainnya menjadi lancar. Konten dapat disimpan secara lokal dan/atau jarak jauh.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -222,13 +222,13 @@ bun add vite-intlayer --dev
 
 - **intlayer**
 
-  Konfigurasi, [file konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md), terjemahan, dan [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md).
+  Paket inti yang menyediakan alat internasionalisasi untuk manajemen konfigurasi, terjemahan, [deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md), transpile, dan [perintah CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md).
 
 - **react-intlayer**
-  Provider dan hook untuk React.
+  Paket yang mengintegrasikan Intlayer dengan aplikasi React. Ini menyediakan context providers dan hooks untuk internasionalisasi React.
 
 - **vite-intlayer**
-  Plugin Vite, yang juga mendeteksi bahasa pengunjung dan mengalihkannya.
+  Menyertakan plugin Vite untuk mengintegrasikan Intlayer dengan [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), serta middleware untuk mendeteksi locale yang dipilih pengguna, mengelola cookie, dan menangani pengalihan URL.
 
 </Step>
 <Step number={3} title="Konfigurasi proyek Anda">
@@ -238,7 +238,7 @@ bun add vite-intlayer --dev
 
 ### Arsitektur
 
-Rute dideklarasikan di `app/routes.ts`, dengan segmen opsional `/:locale?`:
+Dalam arsitektur ini, rute didefinisikan secara terprogram di `app/routes.ts` dengan segmen dinamis opsional `/:locale?`. Halaman yang dilokalkan, tata letak, dan deklarasi konten diatur di dalam direktori `app/`:
 
 ```bash
 .
@@ -337,7 +337,7 @@ export default config;
 </Tab>
 </Tabs>
 
-> File yang sama mengatur mode routing, URL terjemahan, nama cookie, dan opsi lainnya:
+> Melalui file konfigurasi ini, Anda dapat mengatur URL yang dilokalkan, pengalihan middleware, nama cookie, lokasi dan ekstensi deklarasi konten Anda, menonaktifkan log Intlayer di konsol, dan lainnya. Untuk daftar lengkap parameter yang tersedia, lihat [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
@@ -356,7 +356,7 @@ export default defineConfig({
 });
 ```
 
-> Plugin ini mengompilasi file konten Anda dan memantaunya selama pengembangan.
+> Plugin Vite `intlayer()` digunakan untuk mengintegrasikan Intlayer dengan Vite. Plugin ini memastikan pembuatan file deklarasi konten dan memantau file tersebut dalam mode pengembangan. Plugin ini juga mendefinisikan variabel lingkungan Intlayer di dalam aplikasi Vite. Selain itu, plugin ini menyediakan alias untuk mengoptimalkan performa.
 
 </Step>
 <Step number={5} title="Konfigurasikan Rute React Router v7">
@@ -392,7 +392,7 @@ const routes: RouteConfig = flatRoutes({
 export default routes;
 ```
 
-> `ignoredRouteFiles` mencegah file konten menjadi rute.
+> The `flatRoutes` function from `@react-router/fs-routes` enables file-system based routing, where the file structure in the `routes/` directory determines your application's routes. The `ignoredRouteFiles` option ensures that Intlayer content declaration files (`.content.ts`, etc.) are not treated as route files.
 
 </Tab>
 </Tabs>
@@ -490,7 +490,7 @@ const pageContent = {
 export default pageContent;
 ```
 
-> File konten bisa berada di mana saja di proyek: [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) menentukan di mana Intlayer mencarinya.
+> Deklarasi konten Anda dapat didefinisikan di mana saja dalam aplikasi: semua file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` proyek dibaca. Untuk membatasi di mana file tersebut dicari, gunakan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 
 > Dengan routing berbasis sistem file, beri nama file ini `app/routes/($locale)._index.content.ts`.
 
@@ -687,7 +687,7 @@ export default function Page() {
 
 - [Dokumentasi Hook useIntlayer | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/react-intlayer/useIntlayer.md)
 
-> Jika aplikasi Anda sudah ada, compiler dan perintah `extract` mengeluarkan teks dari komponen Anda (langkah 13):
+> Jika aplikasi Anda sudah ada, Anda dapat menggunakan [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) secara kombinasi dengan [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md) untuk mengonversi ribuan komponen dalam satu detik.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 - [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
@@ -857,19 +857,20 @@ export default function App() {
 </Step>
 <Step number={12} title="Tambahkan middleware">
 
-Sejak v9, plugin `intlayer()` sudah menyertakan proxy. Pada URL tanpa locale, proxy membaca cookie locale, lalu bahasa browser, dan mengalihkan ke bahasa yang tepat. Gunakan `ignore` agar rute API Anda tidak tersentuh.
+Sejak v9, plugin `intlayer()` sudah menyertakan proxy. Pada URL tanpa locale, proxy membaca cookie locale, lalu bahasa browser, dan mengalihkan ke bahasa yang tepat. Gunakan `ignore` agar rute API Anda tidak tersentuh. Proxy membaca locale dari URL dan menyetel cookie locale. Jika tidak ada locale yang terdeteksi, pengguna diarahkan ke locale default.
 
 > `react-router-serve` tidak menjalankan proxy: URL yang dilokalkan tetap berfungsi, tetapi pengunjung tidak dialihkan. Untuk mengalihkan pengunjung di production juga, gunakan build Nitro, yang sudah menyertakan proxy. Di server Node.js Anda sendiri, pasang [`createIntlayerProxyHandler()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayerProxy.md) dari `vite-intlayer` sebagai middleware, dan pindahkan paketnya ke `dependencies`.
 
-> Untuk mematikannya, atur `routing.enableProxy` ke `false` di `intlayer.config.ts`.
+> Untuk mematikannya, atur `routing.enableProxy` ke `false` di `intlayer.config.ts`. Mendaftarkan `intlayerProxy()` secara terpisah bersifat opsional: ini dipertahankan untuk kompatibilitas mundur dan untuk setup yang perlu mengatur urutan plugin.
 
 - [catatan rilis v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v9.md)
 
-```typescript {9,10,11} fileName="vite.config.ts"
+```typescript {10,11,12} fileName="vite.config.ts"
 import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
+// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     reactRouter(),
@@ -885,7 +886,7 @@ export default defineConfig({
 </Step>
 <Step number={13} title="Ekstrak konten komponen Anda" isOptional={true}>
 
-Di aplikasi yang sudah ada, Anda tidak perlu memindahkan teks secara manual.
+Jika Anda memiliki basis kode yang ada, mengubah ribuan file bisa memakan waktu lama.
 
 `intlayer extract` mengeluarkannya dari komponen Anda dan menulis file `.content` di sebelah masing-masing. Compiler melakukan hal yang sama di setiap build.
 
@@ -942,7 +943,7 @@ bun x intlayer extract
  <Tabs>
  <Tab value='intlayer >= 9'>
 
-> Compiler adalah bagian dari plugin `intlayer()`: tidak ada yang perlu ditambahkan.
+> Since v9, the `intlayerCompiler` is included in the `intlayer` plugin. So you don't need to add it manually.
 
  </Tab>
  <Tab value='intlayer < 9'>
@@ -964,7 +965,7 @@ export default defineConfig({
  </Tab>
  </Tabs>
 
-Lalu build aplikasi, atau jalankan dalam mode pengembangan:
+Build aplikasi Anda untuk mentransformasi komponen Anda dan mengekstrak konten
 
 ```bash packageManager="npm"
 npm run build # Atau npm run dev
@@ -991,7 +992,7 @@ bun run build # Or bun run dev
 
 ## Konfigurasi TypeScript
 
-Sertakan tipe yang dihasilkan untuk mendapatkan autocompletion dan error tipe pada konten Anda.
+Intlayer menggunakan augmentasi modul (module augmentation) untuk memanfaatkan keunggulan TypeScript dan membuat codebase Anda lebih kuat. Sertakan tipe yang dihasilkan untuk mendapatkan autocompletion dan error tipe pada konten Anda.
 
 `intlayer init` melakukannya untuk Anda:
 
@@ -1018,7 +1019,7 @@ Folder `.intlayer` dihasilkan dari file konten Anda, jadi jangan masukkan ke Git
 
 ## Ekstensi VS Code
 
-Instal ekstensi Intlayer untuk VS Code:
+Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Ekstensi VS Code Intlayer** resmi.
 
 - [Instal dari VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -1063,9 +1064,9 @@ Aplikasi React Router v7 Anda kini memiliki satu URL per bahasa, konten bertipe,
 
 React Router v7 tidak menyertakan lapisan pesan, jadi Anda memasangkannya dengan library i18n:
 
-- **`react-i18next`**: Matang, tetapi secara default tanpa tipe dan dimuat per namespace utuh.
-- **`react-intl`**: Bundle lebih ringan dan sebagian bertipe, tetapi katalog tetap terpusat.
-- **`Intlayer`**: Tipe, tree shaking, dan alat edit memakai file konten yang sama.
+- **`react-i18next`**: Matang, tetapi secara default tanpa tipe dan dimuat per namespace utuh. Namespace JSON dimuat saat runtime, dengan pendeteksi locale terpisah yang harus dihubungkan ke router.
+- **`react-intl`**: Bundle lebih ringan dan sebagian bertipe, tetapi katalog tetap terpusat. Keduanya memakai pesan ICU dengan langkah ekstraksi.
+- **`Intlayer`**: konten di samping setiap komponen atau [terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md), dikompilasi saat build, dengan key bertipe, routing terlokalisasi, sitemap, terjemahan AI, editor visual, dan Intlayer Studio.
 
 Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
 
@@ -1075,7 +1076,7 @@ Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/d
 </Question>
 <Question title="Berapa banyak i18n menambah ukuran bundle React Router saya?">
 
-Di TanStack Start, library ini berukuran 4,8 KB (gzip), dibanding 13,0 KB untuk `use-intl` dan 20,0 KB untuk `react-i18next` ([benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/tanstack.md)). Sisanya adalah teks Anda: muat satu bahasa saja dengan [dictionary dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md), dan hapus field yang tidak dipakai dengan opsi `purge` ([optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)).
+Di TanStack Start, library ini berukuran 4,8 KB (gzip), dibanding 13,0 KB untuk `use-intl` dan 20,0 KB untuk `react-i18next` ([benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/tanstack.md)). Itu jauh lebih kecil daripada setup berbasis namespace: markup yang dirender di server menyelesaikan kontennya di server, serta key dan bahasa yang tidak terpakai dibuang. Sisanya adalah teks Anda: muat satu bahasa saja dengan [dictionary dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md), dan hapus field yang tidak dipakai dengan opsi `purge` ([optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)).
 
 - [Kamus dinamis: koleksi dan varian](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
 - [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
@@ -1084,7 +1085,7 @@ Di TanStack Start, library ini berukuran 4,8 KB (gzip), dibanding 13,0 KB untuk 
 </Question>
 <Question title="Bisakah saya bermigrasi dari react-i18next atau react-intl tanpa menulis ulang komponen saya?">
 
-Ya. [Adapter compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md) menyediakan API yang sama dengan `i18next`, `react-i18next`, `next-i18next`, `next-intl`, `use-intl`, `react-intl`, `vue-i18n`, dan `Lingui`, tetapi membaca dictionary Intlayer. Komponen Anda tetap seperti semula. Untuk beralih ke `useIntlayer` secara bertahap, ikuti [panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration.md).
+Ya. [Adapter compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md) menyediakan API yang sama dengan `i18next`, `react-i18next`, `next-i18next`, `next-intl`, `use-intl`, `react-intl`, `vue-i18n`, dan `Lingui`, tetapi membaca dictionary Intlayer. Komponen Anda tetap seperti semula. Untuk beralih ke `useIntlayer` secara bertahap, ikuti [panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration.md). Hanya import yang berubah.
 
 - [panduan migrasi react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_react-i18next_to_intlayer.md)
 - [Migrasi dari i18next ke Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_i18next_to_intlayer.md)
@@ -1093,7 +1094,7 @@ Ya. [Adapter compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 </Question>
 <Question title="Bisakah saya menyimpan file terjemahan JSON yang sudah ada?">
 
-Ya. Arahkan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) ke file JSON atau gettext PO Anda, dan Intlayer membaca serta menulisnya di tempat. Di v9, gunakan plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) dan [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md). File `.content` juga bisa dipisah [per bahasa](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md).
+Ya. Arahkan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) ke file JSON atau gettext PO Anda, dan Intlayer membaca serta menulisnya di tempat. Di v9, gunakan plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) dan [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md). File `.content` juga bisa dipisah [per bahasa](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md). Dengan plugin sync JSON, file `/messages/{locale}/{namespace}.json` Anda tetap menjadi sumber kebenaran, dua arah.
 
 - [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
 - [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md)
@@ -1102,13 +1103,13 @@ Ya. Arahkan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Apakah saya harus memindahkan konten saya key by key?">
 
-Tidak. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md) mengambil teks dari komponen Anda dan menulis file `.content` di sebelah masing-masing.
+Tidak. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md) mengambil teks dari komponen Anda dan menulis file `.content` di sebelah masing-masing. Anda meninjau diff, bukan menyalin string satu per satu ke katalog. Langkah 13 panduan ini menjelaskannya.
 
-[Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama di setiap build.
+[Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama di setiap build. Ia memindai sumber JSX, TSX, Vue, dan Svelte pada setiap perubahan, membuat kamus, dan menjaganya tetap sinkron lewat hot module replacement, sehingga tidak ada key yang dikelola manual.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 
-Teks yang hanya ada saat runtime, seperti pesan dari API, tetap harus dideklarasikan.
+Teks yang hanya ada saat runtime, seperti pesan dari API, tetap harus dideklarasikan. Compiler juga harus membedakan teks yang dilihat pengguna dari logika seperti `className="active"` atau kode status, yang memerlukan beberapa anotasi pada codebase besar. [Perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md) menghindarinya karena Anda tetap memeriksa hasilnya.
 
 - [Perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
 
@@ -1117,28 +1118,28 @@ Teks yang hanya ada saat runtime, seperti pesan dari API, tetap harus dideklaras
 
 Lima bagian, semuanya opsional:
 
-- **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: membuka file konten dari kunci `useIntlayer`, mengekstrak teks komponen, dan menjalankan `build`, `fill`, dan `test`.
-- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: navigasi yang sama di editor lain, dengan pratinjau dan autocompletion kunci.
-- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: memungkinkan asisten AI Anda membaca dokumentasi terkini dan menjalankan perintah seperti `intlayer fill`.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: mengajarkan pengaturan routing dan jenis konten kepada agen AI Anda.
-- **[Plugin ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: aturan `no-raw-text` menandai teks yang di-hardcode.
+- **[Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)**: lompat dari kunci `useIntlayer` ke file konten yang mendeklarasikannya, ekstrak konten dari komponen, dan jalankan build, fill, test, push dan pull dari command palette atau tab Intlayer.
+- **[Server LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)**: pengalaman yang sama di editor mana pun yang mendukung LSP, dengan go to definition, hover preview dari nilai terjemahan, autocompletion kunci, dan peringatan ketika kunci tidak dideklarasikan. Ini juga menyelesaikan panggilan `i18next`, `react-i18next`, `next-intl` dan `use-intl`. Tersedia juga find all references dan peringatan saat sebuah key tidak dideklarasikan di mana pun, yang membantu selama migrasi.
+- **[Server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md)**: mengekspos dokumentasi Intlayer dan CLI ke Cursor, VS Code, Claude Desktop, Claude Code dan ChatGPT. Dengan begitu asisten menjawab dari dokumentasi terbaru alih-alih menebak, dan bisa menjalankan sendiri perintah seperti `intlayer fill`.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md)**: keahlian terfokus seperti `intlayer-config`, `intlayer-cli` dan `intlayer-content`. Ada juga satu skill per framework, dan skill ini mengajarkan agen setup routing Anda serta tipe node konten.
+- **[Plugin ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/eslint.md)**: aturan `no-raw-text` menandai string hardcoded. Aturan lain memeriksa key kamus statis dan konten yang tidak terpakai.
 
 </Question>
 <Question title="Bagaimana cara menambahkan segmen locale ke rute saya?">
 
-Awali rute dengan `/:locale?`, atau beri nama file `($locale).about.tsx` dengan routing berbasis sistem file (langkah 5). Di loader, `validatePrefix` memungkinkan Anda mengembalikan 404 untuk bahasa yang tidak Anda dukung (langkah 9).
+Awali rute dengan `/:locale?`, atau beri nama file `($locale).about.tsx` dengan routing berbasis sistem file (langkah 5). Di loader, `validatePrefix` memungkinkan Anda mengembalikan 404 untuk bahasa yang tidak Anda dukung (langkah 9). `getLocalizedUrl` menulis ulang path apa pun ke bahasa tujuan, dan 404 mencegah halaman duplikat dirender.
 
 </Question>
 <Question title="Apakah saya harus mencantumkan locale di URL?">
 
-Tidak. `routing.mode` menerima `"prefix-no-default"` (default: `/about` dan `/fr/about`), `"prefix-all"`, `"no-prefix"`, dan `"search-params"`. Setiap bahasa juga bisa memiliki [domainnya sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/custom_domains.md). Apa pun pilihannya, `getMultilingualUrls` membuat tautan `hreflang`. Lihat [konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+Tidak. `routing.mode` menerima `"prefix-no-default"` (default: `/about` dan `/fr/about`), `"prefix-all"`, `"no-prefix"`, dan `"search-params"`. Setiap bahasa juga bisa memiliki [domainnya sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/custom_domains.md). Apa pun pilihannya, `getMultilingualUrls` membuat tautan `hreflang`. Lihat [konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md). `prefix-all` menghasilkan `/en/about`, `search-params` menghasilkan `/about?locale=fr`, dan `no-prefix` menentukan bahasa dari cookie, header, atau domain. `routing.domains` memetakan bahasa ke domainnya. Di semua mode, locale disimpan dalam cookie.
 
 - [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 </Question>
 <Question title="Apakah ini bekerja dalam mode framework di React Router dengan SSR dan loaders?">
 
-Ya. Konten ada di HTML yang dikirim server. Di loader atau action, teruskan `params.locale` ke `getIntlayer`, seperti yang dilakukan `meta` di langkah 9. Pada navigasi sisi klien, `LocalizedLink` mempertahankan bahasa.
+Ya. Konten ada di HTML yang dikirim server. Di loader atau action, teruskan `params.locale` ke `getIntlayer`, seperti yang dilakukan `meta` di langkah 9. Pada navigasi sisi klien, `LocalizedLink` mempertahankan bahasa. Locale aktif tersedia di loader dan action, sehingga data server dilokalkan dalam proses yang sama dengan halaman, dan navigasi client mempertahankan locale tanpa memuat ulang penuh.
 
 </Question>
 <Question title="Bagaimana cara menambahkan tag hreflang untuk SEO?">
@@ -1148,7 +1149,7 @@ Buat URL dengan `getMultilingualUrls`, lalu kembalikan dari fungsi `meta` rute b
 </Question>
 <Question title="Bagaimana cara membuat pengalih bahasa yang tetap berada di halaman saat ini?">
 
-Hapus locale dari path saat ini dengan `getPathWithoutLocale`, lalu teruskan path itu ke `getLocalizedUrl` (langkah 10). Untuk mempertahankan query string, tambahkan `search` dari `useLocation` ke path. Untuk mempertahankan posisi scroll, tambahkan `preventScrollReset` ke `Link`.
+Hapus locale dari path saat ini dengan `getPathWithoutLocale`, lalu teruskan path itu ke `getLocalizedUrl` (langkah 10). Untuk mempertahankan query string, tambahkan `search` dari `useLocation` ke path. Untuk mempertahankan posisi scroll, tambahkan `preventScrollReset` ke `Link`. Pengguna tetap di halaman yang sama, bukan diarahkan ke beranda. `useLocale` memberikan locale saat ini dan yang tersedia.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan aplikasi secara otomatis dengan AI?">
@@ -1172,7 +1173,7 @@ Ya: [bentuk jamak (plurals)](https://github.com/aymericzip/intlayer/blob/main/do
 </Question>
 <Question title="Bagaimana penerjemah dapat mengedit konten tanpa menyentuh kode?">
 
-Di [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md), mereka mengklik teks di aplikasi yang sedang berjalan, dan perubahannya ditulis ke file konten Anda. Di [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md), konten dikelola di luar kode, dan [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) memperbarui aplikasi tanpa deployment.
+Di [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md), mereka mengklik teks di aplikasi yang sedang berjalan, dan perubahannya ditulis ke file konten Anda. Di [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md), konten dikelola di luar kode, dan [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) memperbarui aplikasi tanpa deployment. Anda dapat meng-host editor visual di infrastruktur Anda sendiri.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
@@ -1180,11 +1181,11 @@ Di [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id
 </Question>
 <Question title="Berapa biaya dari visual editor? Apakah berlebihan jika saya tidak membutuhkannya?">
 
-Tidak ada jika Anda tidak mengaktifkan [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md).
+[Visual editor Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) memiliki **biaya nol** pada aplikasi Anda jika tidak disiapkan. Logika tambahan hanya dimuat jika diaktifkan secara eksplisit dan dibutuhkan.
 
 - [Visual editor Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 
-Setelah diaktifkan, editor menambah sekitar 5 KB, yang hanya dimuat saat editor aktif. Antarmukanya sendiri berjalan di aplikasi terpisah.
+Bahkan jika diaktifkan, bebannya sangat ringan (+5 KB, dimuat secara dinamis hanya saat diaktifkan) karena sebagian besar logika ditangani oleh server editor di [studio.intlayer.org](https://studio.intlayer.org) atau melalui paket `intlayer-editor`. Jika Anda hanya memerlukan solusi terjemahan sederhana tanpa pengeditan visual, Intlayer tidak menambahkan overhead apa pun ke aplikasi Anda.
 
 </Question>
 <Question title="Apakah Intlayer gratis dan open source?">

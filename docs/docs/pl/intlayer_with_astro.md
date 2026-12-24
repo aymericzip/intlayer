@@ -88,7 +88,7 @@ Strony ładują tylko tę treść, której używają, a nie całe pliki JSON. In
 </Accordion>
 <Accordion header="Łatwość konserwacji">
 
-Treść przypisaną do komponentu **łatwiej utrzymać**: możesz zduplikować lub usunąć folder funkcji bez przeglądania całej codebase z treścią. Jest też **w pełni typowana**.
+Treść przypisaną do komponentu **łatwiej utrzymać**: możesz zduplikować lub usunąć folder funkcji bez przeglądania całej codebase z treścią. Jest też **w pełni typowana**. Ma to największe znaczenie w dużych aplikacjach.
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -857,7 +857,7 @@ Znacznie mniej niż konfiguracja oparta na przestrzeniach nazw, ponieważ strona
 </Question>
 <Question title="Czy mogę zmigrować z i18next lub ręcznie pisanego słownika bez przepisywania moich komponentów?">
 
-W dużej mierze tak. Przenieś treść, korzystając z [przewodnika migracji z i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_i18next_to_intlayer.md). Jeśli wolisz robić to stopniowo, [plugin synchronizacji JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) zachowuje Twoje katalogi JSON jako źródło prawdy i generuje z nich słowniki, gdy migrujesz komponenty jeden po drugim.
+W dużej mierze tak. Przenieś treść, korzystając z [przewodnika migracji z i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_i18next_to_intlayer.md). Jeśli wolisz robić to stopniowo, [plugin synchronizacji JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) zachowuje Twoje katalogi JSON jako źródło prawdy i generuje z nich słowniki, gdy migrujesz komponenty jeden po drugim. Obie warstwy pozostają zsynchronizowane w trakcie migracji.
 
 - [przewodnikiem migracji z i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_i18next_to_intlayer.md)
 - [wtyczka synchronizacji JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md)
@@ -874,7 +874,7 @@ Tak. [Wtyczka synchronizacji JSON](https://github.com/aymericzip/intlayer/blob/m
 </Question>
 <Question title="Czy muszę przenosić moją zawartość klucz po kluczu?">
 
-Nie. `npx intlayer extract` wyciąga stringi widoczne dla użytkownika z komponentów do pliku `.content` obok każdego z nich, a Ty przeglądasz diff. Zobacz krok 11 tego przewodnika.
+Nie. `npx intlayer extract` wyciąga stringi widoczne dla użytkownika z komponentów do pliku `.content` obok każdego z nich, a Ty przeglądasz diff. Zobacz krok 11 tego przewodnika. Nie kopiujesz tekstów do katalogu jeden po drugim.
 
 W przypadku w pełni zautomatyzowanego procesu [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md) robi to samo w czasie budowania: skanuje kod źródłowy JSX, TSX, Vue i Svelte przy każdej zmianie, generuje słowniki i utrzymuje je zsynchronizowane przez HMR, dzięki czemu nie trzeba ręcznie zarządzać kluczami.
 
@@ -917,7 +917,7 @@ Krok 7 i krok 8 tego przewodnika to opisują. `routing.mode` kontroluje, czy dom
 </Question>
 <Question title="Jak wygenerować zlokalizowaną mapę witryny (sitemap) i tagi hreflang?">
 
-Krok 9 opisuje `sitemap.xml` i `robots.txt`. `getMultilingualUrls` tworzy alternatywny URL dla każdego zadeklarowanego locale. Dodaj `x-default` za pomocą `getLocalizedUrl` i `defaultLocale`, jak w kroku 6.
+Krok 9 opisuje `sitemap.xml` i `robots.txt`. `getMultilingualUrls` tworzy alternatywny URL dla każdego zadeklarowanego locale. Dodaj `x-default` za pomocą `getLocalizedUrl` i `defaultLocale`, jak w kroku 6. Wyszukiwarki korzystają z tych linków, w tym `x-default`, aby podać właściwą wersję językową strony.
 
 </Question>
 <Question title="Jak automatycznie przetłumaczyć witrynę Astro za pomocą AI?">

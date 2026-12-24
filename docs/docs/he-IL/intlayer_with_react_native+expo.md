@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Expo + React Native i18n: מדריך תרגום מלא"
 description: "הגדירו את Intlayer ב-Expo ו-React Native: תוכן בעל טיפוסיות מלאה לכל רכיב, זיהוי שפת המכשיר, בורר שפות ואריזת Metro."
@@ -69,22 +69,22 @@ author: aymericzip
 
 ## מדוע לבחור ב-Intlayer על פני חלופות?
 
-בהשוואה לפתרונות מובילים כמו `react-native-localize` או `i18next`, ‏Intlayer הוא פתרון המגיע עם אופטימיזציות מובנות כגון:
+מה Intlayer עושה אחרת מ-`react-native-localize` ומ-`i18next`:
 
 <AccordionGroup>
 <Accordion header="כיסוי מלא עבור React Native">
 
-Intlayer מותאם לפעולה מושלמת עם React Native ו-Expo על ידי מתן **תיחום תוכן ברמת הרכיב**, **תמיכה ב-TypeScript**, וכל התכונות הנדרשות להרחבת הבינאום (i18n) באפליקציות מובייל.
+**היקף תוכן ברמת הרכיב**, **תמיכה ב-TypeScript** וכל מה שנדרש כדי להרחיב את הבינאום (i18n) באפליקציות React Native ו-Expo.
 
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-תיחום התוכן של האפליקציה שלכם **מקל על התחזוקה** באפליקציות בקנה מידה גדול. תוכלו לשכפל או למחוק תיקיית תכונה (feature) בודדת מבלי הנטל המחשבתי של סקירת כל קוד התוכן שלכם. בנוסף, Intlayer **בעל טיפוסיות מלאה** כדי להבטיח את דיוק התוכן שלכם.
+כל פיצ'ר שומר את התוכן שלו בתיקייה שלו. שכפלו או מחקו את התיקייה, והתרגומים הולכים איתה. לתוכן יש טיפוסים: מפתח שגוי מופיע כשגיאת טיפוס.
 
 </Accordion>
 <Accordion header="סוכני AI">
 
-מיקום התוכן לצד הקוד (co-location) **מפחית את ההקשר (context) הנדרש** עבור מודלי שפה גדולים (LLMs). ‏Intlayer מגיע גם עם חבילת כלים, כגון **CLI** לבדיקת תרגומים חסרים, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)**, ו**[כישורי סוכנים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md)**, כדי להפוך את חוויית המפתח (DX) לחלקה אף יותר עבור סוכני AI.
+הסוכן מוצא את הרכיב ואת הטקסט שלו זה לצד זה, ולכן צריך פחות הקשר. ה-CLI בודק אילו תרגומים חסרים, והכלים האלה נותנים לסוכן את התיעוד ואת הפקודות:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
@@ -93,19 +93,19 @@ Intlayer מותאם לפעולה מושלמת עם React Native ו-Expo על י�
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמשו באוטומציה כדי לתרגם בצינור ה-CI/CD שלכם באמצעות מודל ה-LLM לבחירתכם בעלות ספק ה-AI שלכם. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, וכן [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המסייעת **לתרגם ברקע**.
+`intlayer fill` מתרגם את התוכן החסר, גם ב-CI/CD, עם ה-LLM שתבחרו: משלמים רק לספק ה-AI שלכם. המהדר מחלץ את הטקסט מהרכיבים, ו-Intlayer Studio מתרגם ברקע:
 
 - [פלטפורמת ווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
 
-חיבור קובצי JSON ענקיים לרכיבים עלול לגרום לבעיות ביצועים ותגובתיות. Intlayer מבצע אופטימיזציה לטעינת התוכן שלכם בזמן הבנייה.
+קובצי JSON גדולים שמחוברים לרכיבים עלולים להאט את הטעינה ואת הרינדור מחדש. Intlayer מכינה את התוכן בזמן ה-build.
 
 </Accordion>
 <Accordion header="צמיחה ועבודה עם אנשי צוות שאינם מפתחים">
 
-יותר מסתם פתרון i18n, ‏Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי** ו**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** כדי לעזור לכם לנהל את התוכן הרב-לשוני שלכם **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לפשוט וזורם. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+מתרגמים וקופירייטרים עורכים את הטקסט בעורך החזותי, שאפשר לארח בעצמכם, או ב-Intlayer Studio. אפשר לשמור את התוכן במאגר, מרחוק או בשניהם. הם יכולים לשתף פעולה בזמן אמת עם שאר חברי הצוות.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -207,7 +207,7 @@ bun add intlayer react-native-intlayer
 
 ### הגדרת תצורה
 
-בתיקיית השורש של הפרויקט (או בכל מיקום נוח), צרו קובץ **הגדרת תצורה של Intlayer**. הוא עשוי להיראות כך:
+צרו קובץ **תצורת Intlayer** בשורש הפרויקט (או בכל מקום נוח):
 
 ```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 /**
@@ -260,7 +260,7 @@ module.exports = (async () => {
 </Step>
 <Step number={5} title="הוספת ה-Provider של Intlayer">
 
-כדי לשמור על שפת המשתמש מסונכרנת ברחבי האפליקציה שלכם, עליכם לעטוף את רכיב השורש שלכם עם הרכיב `IntlayerProvider` מתוך `react-native-intlayer`.
+עטפו את רכיב השורש ב-`IntlayerProvider` מתוך `react-native-intlayer`, כך שכל האפליקציה חולקת את שפת המשתמש.
 
 > ייבאו תמיד מ-`react-native-intlayer`. ה-`IntlayerProvider` שלו כולל polyfills עבור ה-Web API המשמש את Intlayer, והחבילה מייצאת מחדש את כל ה-hooks וכלי העזר מ-`react-intlayer`.
 
@@ -690,7 +690,7 @@ Intlayer מייצר הגדרות טיפוסים בתיקייה מוסתרת (כ�
 
 ## הגדרת Git
 
-כדי להימנע מהעלאת קבצים שנוצרו אוטומטית על ידי Intlayer למאגר ה-Git שלכם, הוסיפו את השורה הבאה לקובץ ה-`.gitignore`:
+התיקייה `.intlayer` נוצרת על ידי Intlayer, לכן השאירו אותה מחוץ ל-Git. הוסיפו אותה ל-`.gitignore`:
 
 ```bash
 # התעלמות מקבצים שנוצרו על ידי Intlayer
@@ -699,7 +699,7 @@ Intlayer מייצר הגדרות טיפוסים בתיקייה מוסתרת (כ�
 
 ## תוסף ל-VS Code
 
-כדי לשפר את חוויית הפיתוח שלכם עם Intlayer, תוכלו להתקין את **התוסף הרשמי של Intlayer ל-VS Code**.
+התקינו את התוסף של Intlayer ל-VS Code:
 
 - [התקנה מ-VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -709,6 +709,8 @@ Intlayer מייצר הגדרות טיפוסים בתיקייה מוסתרת (כ�
 - **זיהוי שגיאות בזמן אמת** עבור תרגומים חסרים.
 - **תצוגה מקדימה מוטבעת (Inline previews)** של תוכן מתורגם.
 - **פעולות מהירות (Quick actions)** ליצירה ועדכון קלים של תרגומים.
+
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 לפרטים נוספים על אופן השימוש בתוסף, עיינו ב[תיעוד התוסף של Intlayer ל-VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md).
 
@@ -748,7 +750,7 @@ import "@formatjs/intl-listformat/locale-data/es";
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)
 
-תהנו מבניית אפליקציות **React Native** עם בינאום מלא ועוצמתי באמצעות **Intlayer**!
+באפליקציית **React Native** שלכם יש כעת תוכן מתורגם, מוקלד ומוצהר לצד כל רכיב.
 
 ## שאלות נפוצות
 
@@ -774,9 +776,9 @@ import "@formatjs/intl-listformat/locale-data/es";
 </Question>
 <Question title="האם ניתן להגר מ-i18n-js או מ-react-i18next מבלי לשכתב את הרכיבים שלי?">
 
-כן, ויש שני נתיבים אפשריים. תוכלו להגר את התוכן בהדרגה בעזרת [מדריך ההגירה מ-i18n-js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/i18n-js.md) או [מדריך ההגירה מ-react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_react-i18next_to_intlayer.md). לחלופין, תוכלו לשמור על ה-API הנוכחי שלכם לחלוטין: [מתאמי התאימות (compat adapters)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) חושפים בדיוק את אותו ה-API כמו `react-i18next` ו-`react-intl`, אך מוגשים על ידי מילוני Intlayer, כך שרק הייבואים משתנים וקוד הרכיב נשאר ללא שינוי.
+כן, ויש שני נתיבים אפשריים. תוכלו להגר את התוכן בהדרגה בעזרת [מדריך ההגירה הכללי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md) או [מדריך ההגירה מ-react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_react-i18next_to_intlayer.md). לחלופין, תוכלו לשמור על ה-API הנוכחי שלכם לחלוטין: [מתאמי התאימות (compat adapters)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) חושפים בדיוק את אותו ה-API כמו `react-i18next` ו-`react-intl`, אך מוגשים על ידי מילוני Intlayer, כך שרק הייבואים משתנים וקוד הרכיב נשאר ללא שינוי.
 
-- [מדריך הגירה מ-i18n-js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/i18n-js.md)
+- [מדריך ההגירה הכללי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration.md)
 - [מדריך הגירה מ-react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_react-i18next_to_intlayer.md)
 - [מתאמי תאימות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md)
 
@@ -854,6 +856,8 @@ import "@formatjs/intl-listformat/locale-data/es";
 <Question title="כיצד מתרגמים יכולים לערוך תוכן מבלי לגעת בקוד?">
 
 באמצעות ה-[עורך הויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md), הפועל על גבי התשתית שלכם ומאפשר לכל אחד לערוך טקסט במקום באפליקציה הפועלת, או באמצעות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md), אשר מוציא את התוכן החוצה כך שיוכל להשתנות ללא צורך בפריסה מחודשת (deployment).
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)

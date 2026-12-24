@@ -88,7 +88,7 @@ Pages load only the content they use, not whole JSON files. Intlayer helps **red
 </Accordion>
 <Accordion header="Maintainability">
 
-Content scoped by component **is easier to maintain**: duplicate or delete a feature folder without reviewing the whole content codebase. It is also **fully typed**.
+Content scoped by component **is easier to maintain**: duplicate or delete a feature folder without reviewing the whole content codebase. It is also **fully typed**. This matters most in large applications.
 
 </Accordion>
 <Accordion header="AI Agent">
@@ -857,7 +857,7 @@ Much less than a namespace based setup, because a page never downloads a catalog
 </Question>
 <Question title="Can I migrate from `i18next` or a hand written dictionary without rewriting my components?">
 
-Largely. Move the content with the [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/migration_from_i18next_to_intlayer.md). To go gradually, the [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md) keeps your JSON catalogs as the source of truth and generates dictionaries from them while you migrate components one by one.
+Largely. Move the content with the [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/migration_from_i18next_to_intlayer.md). To go gradually, the [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md) keeps your JSON catalogs as the source of truth and generates dictionaries from them while you migrate components one by one. Both layers stay in sync during the migration.
 
 - [i18next migration guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/migration_from_i18next_to_intlayer.md)
 - [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md)
@@ -874,7 +874,7 @@ Yes. The [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Do I have to move my content key by key?">
 
-No. `npx intlayer extract` pulls the user facing strings out of your components into a `.content` file next to each one, so you review a diff. See step 11 of this guide.
+No. `npx intlayer extract` pulls the user facing strings out of your components into a `.content` file next to each one, so you review a diff. See step 11 of this guide. You do not copy strings into a catalog one at a time.
 
 For a fully automated pipeline, the [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compiler.md) does the same at build time: it scans your JSX, TSX, Vue and Svelte source on every change, generates the dictionaries and keeps them in sync through hot module replacement, so there are no keys to maintain by hand at all.
 
@@ -917,7 +917,7 @@ Step 7 and step 8 of this guide cover it. `routing.mode` controls whether the de
 </Question>
 <Question title="How do I generate a localized sitemap and hreflang tags?">
 
-Step 9 covers `sitemap.xml` and `robots.txt`. `getMultilingualUrls` builds the alternate URL of every declared locale. Add `x-default` with `getLocalizedUrl` and `defaultLocale`, as in step 6.
+Step 9 covers `sitemap.xml` and `robots.txt`. `getMultilingualUrls` builds the alternate URL of every declared locale. Add `x-default` with `getLocalizedUrl` and `defaultLocale`, as in step 6. Search engines use these links, `x-default` included, to serve the right language version of a page.
 
 </Question>
 <Question title="How do I translate an Astro site automatically with AI?">

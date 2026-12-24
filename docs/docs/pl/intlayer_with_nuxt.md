@@ -45,27 +45,29 @@ author: aymericzip
 
 ## Dlaczego Interlayer zamiast alternatyw?
 
-W porównaniu do głównych rozwiązań, takich jak `@nuxtjs/i18n` lub `i18next`, Intlayer jest rozwiązaniem wyposażonym w zintegrowane optymalizacje, takie jak:
+Co Intlayer robi inaczej niż `@nuxtjs/i18n` i `i18next`:
 
 <AccordionGroup>
 <Accordion header="Full Nuxt coverage">
 
-Intlayer jest zoptymalizowany do doskonałej współpracy z Nuxt, oferując **routing wielojęzyczny**, **oprogramowanie pośredniczące do wykrywania ustawień regionalnych**, **mapę witryny** i wszystkie funkcje potrzebne do skalowania internacjonalizacji (i18n).
+Intlayer obejmuje to, czego wielojęzyczna aplikacja Nuxt potrzebuje, aby rosnąć: **wielojęzyczny routing**, **middleware wykrywające język** i **sitemap**.
 
 </Accordion>
 <Accordion header="Rozmiar bundle'a">
 
-Zamiast ładować ogromne pliki JSON na swoje strony, ładuj tylko niezbędną treść. Intlayer pomaga **zmniejszyć rozmiary bundle'a i stron nawet o 50%**.
+Strona ładuje tylko treść używaną przez jej komponenty, a nie cały plik JSON. Rozmiar biblioteki (gzip): 5,3 KiB dla `vue-intlayer`, 27,3 KiB dla `vue-i18n`. Zmierzone na statycznym buildzie Vite + Vue ([benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/vue.md)).
+
+![Rozmiar biblioteki (gzip): 5,3 KiB dla vue-intlayer, 27,3 KiB dla vue-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/bundle-vue.svg?raw=true)
 
 </Accordion>
 <Accordion header="Łatwość konserwacji">
 
-Określanie zakresu zawartości aplikacji **ułatwia konserwację** aplikacji na dużą skalę. Możesz powielić lub usunąć pojedynczy folder funkcji bez obciążania psychicznego koniecznością przeglądania całej bazy kodu zawartości. Dodatkowo Inlayer jest **w pełni napisany**, aby zapewnić dokładność treści.
+Każda funkcja trzyma swoją treść we własnym folderze. Zduplikuj lub usuń folder, a tłumaczenia pójdą za nim. Treść jest typowana: błędny klucz pojawia się jako błąd typu.
 
 </Accordion>
 <Accordion header="Agent AI">
 
-Wspólna lokalizacja treści **zmniejsza potrzebny kontekst** dzięki modelom dużego języka (LLM). Intlayer zawiera także zestaw narzędzi, taki jak **CLI** do sprawdzania brakujących tłumaczeń**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md)** i **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/agent_skills.md)**, aby praca programisty (DX) była jeszcze płynniejsza dla agentów AI.
+Agent znajduje komponent i jego tekst obok siebie, więc potrzebuje mniej kontekstu. CLI wykrywa brakujące tłumaczenia, a te narzędzia dają agentowi dokumentację i polecenia:
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md)
@@ -74,19 +76,19 @@ Wspólna lokalizacja treści **zmniejsza potrzebny kontekst** dzięki modelom du
 </Accordion>
 <Accordion header="Automatyzacja">
 
-Korzystaj z automatyzacji, aby tłumaczyć w swoim potoku CI/CD przy użyciu wybranego LLM na koszt dostawcy sztucznej inteligencji. Intlayer oferuje także **kompilator** do automatyzacji ekstrakcji treści, a także [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md), która pomaga **tłumaczyć w tle**.
+`intlayer fill` tłumaczy brakującą treść, także w CI/CD, za pomocą wybranego LLM: płacisz tylko swojemu dostawcy AI. Kompilator wyciąga tekst z komponentów, a Intlayer Studio tłumaczy w tle:
 
 - [platformę internetową](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Wydajność">
 
-Łączenie ogromnych plików JSON z komponentami może prowadzić do problemów z wydajnością i reaktywnością. Inlayer optymalizuje ładowanie treści w czasie kompilacji.
+Duże pliki JSON podłączone do komponentów mogą spowalniać ładowanie i ponowne renderowanie. Intlayer przygotowuje treść podczas buildu.
 
 </Accordion>
-<Accordion header="Skalowanie bez użycia dewelopera">
+<Accordion header="Współpraca z osobami spoza zespołu programistów">
 
-Więcej niż tylko rozwiązanie i18n, Intlayer zapewnia **samodzielny [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)** i **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)**, który pomoże Ci zarządzać wielojęzyczną treścią w **w czasie rzeczywistym**, dzięki czemu współpraca z tłumaczami, copywriterami i innymi członkami zespołu będzie płynna. Treść może być przechowywana lokalnie i/lub zdalnie.
+Tłumacze, copywriterzy i inni członkowie zespołu edytują wielojęzyczne treści w **czasie rzeczywistym**, w **samodzielnie hostowanym edytorze wizualnym** lub w **Intlayer Studio**. Treści można przechowywać lokalnie, zdalnie lub w obu miejscach.
 
 - [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
@@ -216,7 +218,7 @@ W tej architekturze trasy stron w `pages/` są automatycznie lokalizowane przez 
 │   ├── LocaleSwitcher.vue
 │   └── LocalizedLink.ts
 ├── composables
-│   └── useI18nHTMLAttributes.ts
+│   └── useLocalizedNavigate.ts
 ├── content
 │   ├── about-page.content.ts
 │   └── home-page.content.ts
@@ -384,7 +386,7 @@ Intlayer oferuje różne API do dostępu do Twojej zawartości:
 </Step>
 <Step number={7} title="Zmień język swojej zawartości" isOptional={true}>
 
-Aby zmienić język swojej zawartości, możesz użyć funkcji `setLocale` dostarczonej przez kompozycję `useLocale`. Funkcja ta pozwala ustawić lokalizację aplikacji i odpowiednio zaktualizować zawartość.
+Funkcja `setLocale` z composable `useLocale` zmienia język aplikacji i aktualizuje treść.
 
 Utwórz komponent do przełączania między językami, używając `NuxtLink`. **Używanie linków zamiast przycisków do zmiany lokalizacji to najlepsza praktyka dla SEO i odkrywalności stron**, ponieważ pozwala wyszukiwarkom indeksować wszystkie zlokalizowane wersje Twoich stron:
 
@@ -414,7 +416,7 @@ const { locale, availableLocales, setLocale } = useLocale();
 </template>
 ```
 
-> Używanie `NuxtLink` z odpowiednimi atrybutami `href` (za pomocą `getLocalizedUrl`) zapewnia, że wyszukiwarki mogą odkryć wszystkie warianty językowe Twoich stron. Jest to lepsze niż przełączanie lokalizacji wyłącznie za pomocą JavaScript, którego roboty wyszukiwarek mogą nie śledzić.
+> `getLocalizedUrl` nadaje każdemu `NuxtLink` prawdziwy `href`, dzięki czemu wyszukiwarki znajdują wszystkie wersje językowe stron. Roboty mogą nie podążyć za zmianą języka wykonaną wyłącznie w JavaScript.
 
 Następnie skonfiguruj swój plik `app.vue`, aby używać layoutów:
 
@@ -429,7 +431,7 @@ Następnie skonfiguruj swój plik `app.vue`, aby używać layoutów:
 </Step>
 <Step number={8} title="Dodaj lokalizowane routingi do swojej aplikacji" isOptional={true}>
 
-Nuxt automatycznie obsługuje lokalizowane routingi podczas korzystania z modułu `nuxt-intlayer`. Tworzy to trasy dla każdego języka automatycznie na podstawie struktury katalogu stron.
+Moduł `nuxt-intlayer` tworzy zlokalizowane trasy dla każdego języka na podstawie katalogu `pages/`.
 
 Przykład:
 
@@ -635,7 +637,7 @@ useHead({
 
 Utwórz odpowiednią deklarację zawartości:
 
-```ts fileName="pages/about-page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
+```ts fileName="content/about-page.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const aboutPageContent = {
@@ -664,7 +666,7 @@ const aboutPageContent = {
 export default aboutPageContent;
 ```
 
-```json fileName="pages/about-page.content.json" contentDeclarationFormat="json"
+```json fileName="content/about-page.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
   "key": "about-page",
@@ -722,7 +724,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </template>
 ```
 
-Komponent `LocalizedLink` (pokazany poniżej) zapewnia, że wewnętrzne linki nawigacyjne są automatycznie lokalizowane.
+Komponent `LocalizedLink` (pokazany powyżej) lokalizuje wewnętrzne linki nawigacyjne.
 
 </Step>
 
@@ -752,6 +754,8 @@ To rozszerzenie oferuje:
 - **Podglądy w linii** przetłumaczonej zawartości.
 - **Szybkie akcje** umożliwiające łatwe tworzenie i aktualizowanie tłumaczeń.
 
+![F12 na useIntlayer w Home.tsx otwiera plik treści home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
+
 Aby uzyskać więcej informacji na temat korzystania z rozszerzenia, zapoznaj się z [dokumentacją rozszerzenia Intlayer dla VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md).
 
 - [dokumentacją rozszerzenia Intlayer dla VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md)
@@ -766,6 +770,8 @@ Gdy [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 
 Aby pójść dalej, możesz zaimplementować [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) lub wyeksportować swoją zawartość, korzystając z [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md).
 
+![Edytor wizualny: tekst zaznaczony w aplikacji i jego wartości po angielsku, francusku i hiszpańsku w panelu bocznym](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
+
 - [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
@@ -777,10 +783,10 @@ Aby pójść dalej, możesz zaimplementować [edytor wizualny](https://github.co
 
 Dwie realistyczne opcje:
 
-- **`@nuxtjs/i18n`**: uznany moduł oparty na `vue-i18n`, z plikami lokalizacyjnymi ładowanymi per język.
+- **`@nuxtjs/i18n`**: ugruntowany moduł zbudowany na `vue-i18n`, z plikami językowymi ładowanymi dla każdej strony i rozbudowaną konfiguracją. `vue-i18n` nie pozwala dzielić komunikatów na przestrzenie nazw, więc każda strona pakuje komunikaty wszystkich pozostałych, a ten pakiet rośnie wraz z liczbą stron.
 - **`Intlayer`**: najbardziej zaawansowane rozwiązanie. Treści deklarowane w dowolnym miejscu bazy kodu ([obok każdego komponentu lub centralnie](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/per-component_vs_centralized_i18n.md)) i kompilowane w czasie budowy, w pełni typowane, z tłumaczeniem AI, edytorem wizualnym i Intlayer Studio.
 
-Główną różnicą jest tree-shaking i typowanie: Intlayer usuwa nieużywaną treść i generuje precyzyjne typy TypeScript dla każdego komponentu Nuxt. Zobacz [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/interest_of_intlayer.md).
+Różnica polega na tym, gdzie znajduje się treść. `@nuxtjs/i18n` centralizuje ją w plikach `locales/*.json`, a Intlayer umieszcza ją obok komponentu, który ją renderuje, więc strona wysyła tylko używane wpisy, a folder funkcji można przenieść lub usunąć w całości. Zobacz [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/interest_of_intlayer.md) i [benchmark Vue i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/vue.md).
 
 - [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/interest_of_intlayer.md)
 - [Najlepsze rozwiązanie i18n dla Vue w 2027 r. - raport z benchmarku](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/vue.md)
@@ -788,7 +794,7 @@ Główną różnicą jest tree-shaking i typowanie: Intlayer usuwa nieużywaną 
 </Question>
 <Question title="O ile i18n zwiększa rozmiar mojego bundle'a w Nuxt?">
 
-Znacznie mniej niż rozwiązania oparte na przestrzeniach nazw, ponieważ strona nigdy nie pobiera katalogu, którego nie renderuje. Kompilator czasu budowy zastępuje odwołania do treści dokładnymi wpisami, których używa komponent, a [słowniki dynamiczne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md) dzielą resztę na poszczególne języki. W porównaniu z typowymi alternatywami, Intlayer zmniejsza rozmiar bundle'a i strony nawet o 50%. Zobacz [optymalizację bundle'a](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md) oraz [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/index.md).
+Znacznie mniej niż rozwiązania oparte na przestrzeniach nazw, ponieważ strona nigdy nie pobiera katalogu, którego nie renderuje. Kompilator czasu budowy zastępuje odwołania do treści dokładnymi wpisami, których używa komponent, a [słowniki dynamiczne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md) dzielą resztę na poszczególne języki. Rozmiar biblioteki (gzip): 5,3 KiB dla `vue-intlayer`, 27,3 KiB dla `vue-i18n`. Zmierzone na statycznym buildzie Vite + Vue. Zobacz [optymalizację bundle'a](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md) oraz [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/index.md).
 
 - [słowniki dynamiczne](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md)
 - [optymalizację bundle'a](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md)
@@ -818,7 +824,7 @@ Nie. Uruchom `npx intlayer extract`, a Intlayer odczyta Twoje pliki źródłowe,
 
 - [polecenie extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md)
 
-W przypadku w pełni zautomatyzowanego procesu [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md) robi to samo w czasie budowania: generuje słowniki przy każdej zmianie, eliminując konieczność ręcznego utrzymywania kluczy.
+W przypadku w pełni zautomatyzowanego procesu [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md) robi to samo w czasie budowy dla kodu JSX, TSX, Vue i Svelte, generując słowniki przy każdej zmianie, więc nie trzeba ręcznie utrzymywać kluczy. Działa na zasadzie analizy statycznej, więc ciągi istniejące tylko w czasie działania są poza jego zasięgiem, a do odróżnienia tekstu widocznego dla użytkownika od logiki aplikacji potrzebuje kilku adnotacji.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md)
 
@@ -841,19 +847,19 @@ Tak. Treść jest rozwiązywana podczas SSR oraz podczas `nuxt generate`, dzięk
 </Question>
 <Question title="Czy muszę umieszczać lokalizację w adresie URL?">
 
-Nie. Opcja `routing.mode` akceptuje `"prefix-no-default"` (domyślnie), `"prefix-all"`, `"no-prefix"` oraz `"search-params"`. Zobacz [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+Nie. `routing.mode` przyjmuje `"prefix-no-default"` (domyślnie, `/about` i `/fr/about`), `"prefix-all"`, `"no-prefix"` i `"search-params"`, a `routing.domains` przypisuje każdemu językowi własną domenę. Zobacz [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
 
 - [dokumentację konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
 </Question>
 <Question title="Jak zarządzać metadanymi SEO i tagami hreflang w Nuxt?">
 
-Krok 10 to opisuje. Zlokalizowane metadane `useHead` pobierane są ze słowników, a `getMultilingualUrls` tworzy mapę linków alternatywnych `hreflang` dla wyszukiwarek.
+Krok 10 tego przewodnika opisuje metadane: zlokalizowane wartości `useHead` pochodzą ze słowników. `getMultilingualUrls` buduje adres `hreflang` dla każdej zadeklarowanej lokalizacji, a `generateSitemap` tworzy zlokalizowany sitemap, łącznie z `x-default`.
 
 </Question>
 <Question title="Jak zbudować przełącznik języka, który pozostaje na bieżącej stronie?">
 
-Użyj hooka `useLocale` dla aktywnego i dostępnych języków, a także zlokalizowanego komponentu linku z kroku 9, aby nawigacja pozostała na bieżącej trasie.
+Użyj `useLocale`, aby pobrać aktywny i dostępne języki, oraz zlokalizowanego komponentu linku z kroku 9, aby nawigacja pozostawała w bieżącym języku. `getLocalizedUrl` przepisuje bieżącą ścieżkę na język docelowy, więc po zmianie języka czytelnik zostaje na tej samej trasie.
 
 </Question>
 <Question title="Jak automatycznie przetłumaczyć aplikację Nuxt za pomocą AI?">
@@ -866,7 +872,7 @@ Uruchom `npx intlayer fill`. Narzędzie CLI wykrywa brakujące tłumaczenia i uz
 </Question>
 <Question title="Czy Intlayer obsługuje formy mnogie, płeć i sformatowany tekst w szablonach Vue?">
 
-Tak: [formy mnogie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/plurial.md), [treści zależne od płci](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/gender.md), warunki, [wstawki (insertions)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/insertion.md) oraz [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/markdown.md).
+Tak: [formy liczby mnogiej](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/plurial.md), [treści zależne od płci](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/gender.md), warunki, [wstawienia](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/insertion.md), [Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/markdown.md) i [formattery](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/formatters.md) dla liczb, dat i walut.
 
 - [formy mnogie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/plurial.md)
 - [treści zależne od płci](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/gender.md)

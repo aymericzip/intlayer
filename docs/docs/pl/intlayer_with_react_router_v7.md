@@ -48,7 +48,7 @@ author: aymericzip
 
 # Przetłumacz swoją stronę React Router v7 za pomocą Intlayer
 
-Dodaj Intlayer do aplikacji React Router v7: jeden adres URL na język (`/about`, `/fr/about`), przetłumaczone strony i metadane oraz przełącznik języka.
+Dodaj Intlayer do aplikacji React Router v7: jeden adres URL na język (`/about`, `/fr/about`), przetłumaczone strony i metadane oraz przełącznik języka. Treści są typowane w TypeScript.
 
 Każdy krok obejmuje routing oparty na konfiguracji (`routes.ts`) i routing oparty na systemie plików (`@react-router/fs-routes`).
 
@@ -63,22 +63,22 @@ Co Intlayer robi inaczej niż `react-i18next` i `i18next`:
 <AccordionGroup>
 <Accordion header="Pełny zasięg routera React">
 
-React Router obsługuje adresy URL, a nie tekst: do tego dodajesz bibliotekę i18n. W Intlayer locale to zwykły segment `/:locale?`, a te same funkcje lokalizują linki, `meta` i sitemapę. Tekst trasy leży w pliku obok niej, więc przenosisz lub usuwasz jedno i drugie razem.
+Intlayer jest zoptymalizowany do doskonałej współpracy z React Router, oferując **routing uwzględniający ustawienia lokalne**, **oprogramowanie pośredniczące do wykrywania ustawień regionalnych** i wszystkie funkcje potrzebne do skalowania internacjonalizacji (i18n).
 
 </Accordion>
 <Accordion header="Rozmiar bundle'a">
 
-Strona ładuje tylko treść używaną przez jej komponenty, a nie cały plik JSON.
+Strona ładuje tylko treść używaną przez jej komponenty, a nie cały plik JSON. Dzięki temu zmniejsza się rozmiar bundle'a i stron.
 
 </Accordion>
 <Accordion header="Łatwość konserwacji">
 
-Każda funkcja trzyma swoją treść we własnym folderze. Zduplikuj lub usuń folder, a tłumaczenia pójdą za nim. Treść jest typowana: błędny klucz pojawia się jako błąd typu.
+Określanie zakresu zawartości aplikacji **ułatwia konserwację** aplikacji na dużą skalę. Możesz powielić lub usunąć pojedynczy folder funkcji bez obciążania psychicznego koniecznością przeglądania całej bazy kodu zawartości. Dodatkowo Inlayer jest **w pełni napisany**, aby zapewnić dokładność treści.
 
 </Accordion>
 <Accordion header="AI Agent">
 
-Agent znajduje komponent i jego tekst obok siebie, więc potrzebuje mniej kontekstu. CLI wykrywa brakujące tłumaczenia, a te narzędzia dają agentowi dokumentację i polecenia:
+Wspólna lokalizacja treści **zmniejsza potrzebny kontekst** dzięki modelom dużego języka (LLM). Intlayer zawiera także zestaw narzędzi, taki jak **CLI** do sprawdzania brakujących tłumaczeń**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md)** i **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/agent_skills.md)**, aby praca programisty (DX) była jeszcze płynniejsza dla agentów AI.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md)
@@ -94,12 +94,12 @@ Agent znajduje komponent i jego tekst obok siebie, więc potrzebuje mniej kontek
 </Accordion>
 <Accordion header="Wydajność">
 
-Duże pliki JSON podłączone do komponentów mogą spowalniać ładowanie i ponowne renderowanie. Intlayer przygotowuje treść podczas buildu.
+Łączenie ogromnych plików JSON z komponentami może prowadzić do problemów z wydajnością i reaktywnością. Inlayer optymalizuje ładowanie treści w czasie kompilacji.
 
 </Accordion>
 <Accordion header="Skalowanie bez użycia dewelopera">
 
-Tłumacze i copywriterzy edytują tekst w edytorze wizualnym, który możesz hostować samodzielnie, albo w Intlayer Studio. Treść może być przechowywana w repozytorium, zdalnie lub w obu miejscach.
+Więcej niż tylko rozwiązanie i18n, Intlayer zapewnia **samodzielny [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)** i **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)**, który pomoże Ci zarządzać wielojęzyczną treścią w **w czasie rzeczywistym**, dzięki czemu współpraca z tłumaczami, copywriterami i innymi członkami zespołu będzie płynna. Treść może być przechowywana lokalnie i/lub zdalnie.
 
 - [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
@@ -222,13 +222,13 @@ bun add vite-intlayer --dev
 
 - **intlayer**
 
-  Konfiguracja, [pliki treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md), tłumaczenie i [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md).
+  Główny pakiet, który dostarcza narzędzia do internacjonalizacji, zarządzania konfiguracją, tłumaczeń, [deklaracji treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md), transpilecji oraz [poleceń CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md).
 
 - **react-intlayer**
-  Provider i hooki dla Reacta.
+  Pakiet integrujący Intlayer z aplikacją React. Zapewnia dostawców kontekstu oraz hooki do internacjonalizacji w React.
 
 - **vite-intlayer**
-  Wtyczka Vite, która wykrywa też język odwiedzającego i go przekierowuje.
+  Zawiera wtyczkę Vite do integracji Intlayer z [bundlerem Vite](https://vite.dev/guide/why.html#why-bundle-for-production), a także middleware do wykrywania preferowanego języka użytkownika, zarządzania ciasteczkami oraz obsługi przekierowań URL.
 
 </Step>
 <Step number={3} title="Konfiguracja Twojego projektu">
@@ -238,7 +238,7 @@ bun add vite-intlayer --dev
 
 ### Architektura
 
-Trasy są deklarowane w `app/routes.ts`, z opcjonalnym segmentem `/:locale?`:
+W tej architekturze trasy są definiowane programowo w `app/routes.ts` z opcjonalnymi dynamicznymi segmentami `/:locale?`. Zlokalizowane strony, układy i deklaracje zawartości są zorganizowane w katalogu `app/`:
 
 ```bash
 .
@@ -337,7 +337,7 @@ export default config;
 </Tab>
 </Tabs>
 
-> W tym samym pliku ustawisz tryb routingu, przetłumaczone adresy URL, nazwę ciasteczka i pozostałe opcje:
+> Za pomocą tego pliku konfiguracyjnego możesz ustawić lokalizowane adresy URL, przekierowania w middleware, nazwy ciasteczek, lokalizację i rozszerzenie deklaracji zawartości, wyłączyć logi Intlayer w konsoli i wiele więcej. Pełną listę dostępnych parametrów znajdziesz w [dokumentacji konfiguracyjnej](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
 
 - [dokumentacji konfiguracyjnej](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
@@ -356,7 +356,7 @@ export default defineConfig({
 });
 ```
 
-> Kompiluje ona pliki treści i obserwuje je podczas developmentu.
+> Wtyczka Vite `intlayer()` służy do integracji Intlayer z Vite. Zapewnia budowanie plików deklaracji zawartości i monitoruje je w trybie deweloperskim. Definiuje zmienne środowiskowe Intlayer w aplikacji Vite. Dodatkowo dostarcza aliasy w celu optymalizacji wydajności.
 
 </Step>
 <Step number={5} title="Konfiguracja tras React Router v7">
@@ -392,7 +392,7 @@ const routes: RouteConfig = flatRoutes({
 export default routes;
 ```
 
-> `ignoredRouteFiles` sprawia, że pliki treści nie stają się trasami.
+> Funkcja `flatRoutes` z pakietu `@react-router/fs-routes` włącza routing oparty na systemie plików, w którym struktura plików w katalogu `routes/` określa trasy aplikacji. Opcja `ignoredRouteFiles` zapewnia, że pliki deklaracji treści Intlayer (`.content.ts` itp.) nie są traktowane jako pliki tras.
 
 </Tab>
 </Tabs>
@@ -493,7 +493,7 @@ const pageContent = {
 export default pageContent;
 ```
 
-> Pliki treści mogą leżeć w dowolnym miejscu projektu: [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) określają, gdzie Intlayer ich szuka.
+> Deklaracje treści można definiować w dowolnym miejscu aplikacji: odczytywane są wszystkie pliki `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` projektu. Aby ograniczyć miejsca wyszukiwania, użyj [reguł treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
 
 > Przy routingu opartym na systemie plików nazwij ten plik `app/routes/($locale)._index.content.ts`.
 
@@ -690,7 +690,7 @@ export default function Page() {
 
 - [Dokumentacja hooka useIntlayer | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/react-intlayer/useIntlayer.md)
 
-> Jeśli Twoja aplikacja już istnieje, kompilator i polecenie `extract` wyciągną tekst z komponentów (krok 13):
+> Jeśli Twoja aplikacja już istnieje, możesz użyć [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md) w połączeniu z [poleceniem extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md), aby przekonwertować tysiące komponentów w jedną sekundę.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md)
 - [poleceniem extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md)
@@ -860,19 +860,20 @@ export default function App() {
 </Step>
 <Step number={12} title="Dodaj middleware">
 
-Od v9 wtyczka `intlayer()` zawiera proxy. Dla adresu URL bez locale czyta ono ciasteczko locale, potem języki przeglądarki, i przekierowuje do właściwego języka. Użyj `ignore`, aby pominąć trasy API.
+Od v9 wtyczka `intlayer()` zawiera proxy. Dla adresu URL bez locale czyta ono ciasteczko locale, potem języki przeglądarki, i przekierowuje do właściwego języka. Użyj `ignore`, aby pominąć trasy API. Proxy odczytuje locale z adresu URL i ustawia ciasteczko locale. Jeśli nie wykryje żadnego, przekierowuje na domyślne locale.
 
 > `react-router-serve` nie uruchamia proxy: zlokalizowane adresy URL nadal działają, ale odwiedzający nie są przekierowywani. Aby przekierowywać odwiedzających także na produkcji, użyj buildu Nitro, który zawiera proxy. Na własnym serwerze Node.js podłącz [`createIntlayerProxyHandler()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/vite-intlayer/intlayerProxy.md) z `vite-intlayer` jako middleware i przenieś pakiet do `dependencies`.
 
-> Aby je wyłączyć, ustaw `routing.enableProxy` na `false` w `intlayer.config.ts`.
+> Aby je wyłączyć, ustaw `routing.enableProxy` na `false` w `intlayer.config.ts`. Osobne rejestrowanie `intlayerProxy()` jest opcjonalne: pozostawiono je dla zgodności wstecznej i dla konfiguracji, które muszą kontrolować kolejność pluginów.
 
 - [notatki wydania v9](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v9.md)
 
-```typescript {9,10,11} fileName="vite.config.ts"
+```typescript {10,11,12} fileName="vite.config.ts"
 import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
+// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     reactRouter(),
@@ -888,7 +889,7 @@ export default defineConfig({
 </Step>
 <Step number={13} title="Wyodrębnij zawartość swoich komponentów" isOptional={true}>
 
-W istniejącej aplikacji nie musisz przenosić tekstu ręcznie.
+Jeśli posiadasz istniejącą bazę kodu, przekształcanie tysięcy plików może być bardzo czasochłonne.
 
 `intlayer extract` wyciąga go z komponentów i zapisuje plik `.content` obok każdego z nich. Kompilator robi to samo przy każdym buildzie.
 
@@ -945,7 +946,7 @@ bun x intlayer extract
  <Tabs>
  <Tab value='intlayer >= 9'>
 
-> Kompilator jest częścią wtyczki `intlayer()`: nie trzeba nic dodawać.
+> Od wersji v9 kompilator `intlayerCompiler` jest zawarty w pluginie `intlayer`. Nie musisz więc dodawać go ręcznie.
 
  </Tab>
  <Tab value='intlayer < 9'>
@@ -967,7 +968,7 @@ export default defineConfig({
  </Tab>
  </Tabs>
 
-Następnie zbuduj aplikację lub uruchom ją w trybie deweloperskim:
+Zbuduj aplikację, aby przekształcić komponenty i wyodrębnić treść
 
 ```bash packageManager="npm"
 npm run build # Lub npm run dev
@@ -994,7 +995,7 @@ bun run build # Or bun run dev
 
 ## Konfiguracja TypeScript
 
-Dołącz wygenerowane typy, aby mieć autouzupełnianie i błędy typów dla swoich treści.
+Intlayer używa augmentacji modułów (module augmentation), aby czerpać korzyści z TypeScript i uczynić Twoją bazę kodu bardziej solidną. Dołącz wygenerowane typy, aby mieć autouzupełnianie i błędy typów dla swoich treści.
 
 `intlayer init` robi to za Ciebie:
 
@@ -1021,7 +1022,7 @@ Folder `.intlayer` jest generowany z plików treści, więc trzymaj go poza Gite
 
 ## Rozszerzenie VS Code
 
-Zainstaluj rozszerzenie Intlayer dla VS Code:
+Aby ułatwić i przyspieszyć pracę z Intlayer, możesz zainstalować oficjalne **rozszerzenie Intlayer dla VS Code**.
 
 - [Zainstaluj z VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -1066,9 +1067,9 @@ Twoja aplikacja React Router v7 ma teraz jeden adres URL na język, typowaną tr
 
 React Router v7 nie dostarcza warstwy komunikatów, więc łączy się go z biblioteką i18n:
 
-- **`react-i18next` / `i18next`**: Dojrzałe, ale domyślnie bez typów i ładowane całymi namespace'ami.
-- **`react-intl`** i **`Lingui`**: Lżejsze bundle i częściowe typowanie, ale katalogi pozostają scentralizowane.
-- **`Intlayer`**: Typowanie, tree shaking i narzędzia do edycji korzystają z tych samych plików treści.
+- **`react-i18next` / `i18next`**: Dojrzałe, ale domyślnie bez typów i ładowane całymi namespace'ami. Namespace'y JSON są ładowane w czasie działania, z osobnym detektorem locale do podłączenia do routera.
+- **`react-intl`** i **`Lingui`**: Lżejsze bundle i częściowe typowanie, ale katalogi pozostają scentralizowane. Używają komunikatów ICU z etapem ekstrakcji.
+- **`Intlayer`**: treści obok każdego komponentu lub [scentralizowane](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/per-component_vs_centralized_i18n.md), kompilowane podczas builda, z typowanymi kluczami, zlokalizowanym routingiem, sitemapą, tłumaczeniem AI, edytorem wizualnym i Intlayer Studio.
 
 Zobacz [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/interest_of_intlayer.md) oraz [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/index.md).
 
@@ -1078,7 +1079,7 @@ Zobacz [dlaczego Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs
 </Question>
 <Question title="Ile i18n dodaje do rozmiaru bundle React Router?">
 
-W TanStack Start biblioteka waży 4,8 KB (gzip), wobec 13,0 KB dla `use-intl` i 20,0 KB dla `react-i18next` ([benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/tanstack.md)). Reszta to Twój tekst: ładuj jeden język naraz dzięki [dynamicznym słownikom](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md) i usuń nieużywane pola opcją `purge` ([optymalizacja bundle'a](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md)).
+W TanStack Start biblioteka waży 4,8 KB (gzip), wobec 13,0 KB dla `use-intl` i 20,0 KB dla `react-i18next` ([benchmark TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/benchmark/tanstack.md)). To znacznie mniej niż przy konfiguracji opartej na namespace'ach: kod renderowany na serwerze rozwiązuje treść po stronie serwera, a nieużywane klucze i języki są usuwane. Reszta to Twój tekst: ładuj jeden język naraz dzięki [dynamicznym słownikom](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md) i usuń nieużywane pola opcją `purge` ([optymalizacja bundle'a](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md)).
 
 - [dynamiczne słowniki](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dynamic_dictionaries/index.md)
 - [optymalizację bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md)
@@ -1087,7 +1088,7 @@ W TanStack Start biblioteka waży 4,8 KB (gzip), wobec 13,0 KB dla `use-intl` i 
 </Question>
 <Question title="Czy mogę migrować z `react-i18next` lub `react-intl` bez przepisywania komponentów?">
 
-Tak. [Adaptery compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/index.md) udostępniają to samo API co `i18next`, `react-i18next`, `next-i18next`, `next-intl`, `use-intl`, `react-intl`, `vue-i18n` i `Lingui`, ale czytają słowniki Intlayer. Twoje komponenty pozostają bez zmian. Aby stopniowo przejść na `useIntlayer`, skorzystaj z [przewodników migracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration.md).
+Tak. [Adaptery compat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/index.md) udostępniają to samo API co `i18next`, `react-i18next`, `next-i18next`, `next-intl`, `use-intl`, `react-intl`, `vue-i18n` i `Lingui`, ale czytają słowniki Intlayer. Twoje komponenty pozostają bez zmian. Aby stopniowo przejść na `useIntlayer`, skorzystaj z [przewodników migracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration.md). Zmieniają się tylko importy.
 
 - [przewodnika migracji z react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_react-i18next_to_intlayer.md)
 - [przewodnika migracji z i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/migration_from_i18next_to_intlayer.md)
@@ -1096,7 +1097,7 @@ Tak. [Adaptery compat](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 </Question>
 <Question title="Czy mogę zachować istniejące pliki tłumaczeń JSON?">
 
-Tak. Wskaż swoje pliki JSON lub gettext PO w [regule treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md), a Intlayer będzie je czytać i zapisywać w tym samym miejscu. W v9 użyj wtyczek [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) i [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-po.md). Pliki `.content` też można podzielić [według języka](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/per_locale_file.md).
+Tak. Wskaż swoje pliki JSON lub gettext PO w [regule treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md), a Intlayer będzie je czytać i zapisywać w tym samym miejscu. W v9 użyj wtyczek [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) i [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-po.md). Pliki `.content` też można podzielić [według języka](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/per_locale_file.md). Z pluginem sync JSON pliki `/messages/{locale}/{namespace}.json` pozostają źródłem prawdy, w obu kierunkach.
 
 - [Wtyczka sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md)
 - [Wtyczka sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-po.md)
@@ -1105,13 +1106,13 @@ Tak. Wskaż swoje pliki JSON lub gettext PO w [regule treści](https://github.co
 </Question>
 <Question title="Czy muszę przenosić zawartość klucz po kluczu?">
 
-Nie. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md) wyciąga tekst z komponentów i zapisuje plik `.content` obok każdego z nich.
+Nie. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md) wyciąga tekst z komponentów i zapisuje plik `.content` obok każdego z nich. Przeglądasz diff zamiast kopiować teksty do katalogu jeden po drugim. Opisuje to krok 13 tego przewodnika.
 
-[Kompilator](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md) robi to samo przy każdym buildzie.
+[Kompilator](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md) robi to samo przy każdym buildzie. Przy każdej zmianie skanuje źródła JSX, TSX, Vue i Svelte, generuje słowniki i synchronizuje je przez hot module replacement, więc nie ma kluczy do ręcznego utrzymywania.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md)
 
-Tekst, który istnieje tylko w runtime, np. komunikaty z API, nadal trzeba zadeklarować.
+Tekst, który istnieje tylko w runtime, np. komunikaty z API, nadal trzeba zadeklarować. Kompilator musi też odróżniać tekst widoczny dla użytkownika od logiki, takiej jak `className="active"` czy kod statusu, co w dużej bazie kodu wymaga kilku adnotacji. [Polecenie extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md) pozwala tego uniknąć, bo to Ty sprawdzasz wynik.
 
 - [Polecenie extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/extract.md)
 
@@ -1120,28 +1121,28 @@ Tekst, który istnieje tylko w runtime, np. komunikaty z API, nadal trzeba zadek
 
 Pięć narzędzi, wszystkie opcjonalne:
 
-- **[Rozszerzenie VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md)**: otwiera plik treści klucza `useIntlayer`, wyciąga tekst z komponentu i uruchamia `build`, `fill` i `test`.
-- **[Serwer LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/lsp.md)**: ta sama nawigacja w innych edytorach, z podglądem i autouzupełnianiem kluczy.
-- **[Serwer MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md)**: pozwala asystentowi AI czytać aktualną dokumentację i uruchamiać polecenia takie jak `intlayer fill`.
-- **[Umiejętności agentów](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/agent_skills.md)**: uczą agenta AI Twojej konfiguracji routingu i typów treści.
-- **[Wtyczka ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/eslint.md)**: reguła `no-raw-text` oznacza tekst wpisany na stałe.
+- **[Rozszerzenie VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md)**: przejdź od klucza `useIntlayer` do pliku zawartości, który go deklaruje, wyodrębnij zawartość z komponentu i uruchamiaj build, fill, test, push i pull z palety poleceń lub dedykowanej karty Intlayer.
+- **[Serwer LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/lsp.md)**: te same możliwości w dowolnym edytorze obsługującym LSP: przejście do definicji, znajdowanie referencji, podgląd po najechaniu kursorem, autouzupełnianie kluczy i pól oraz ostrzeżenia, gdy klucz nie jest zadeklarowany. Rozpoznaje również wywołania `i18next`, `react-i18next`, `next-intl` i `use-intl`.
+- **[Serwer MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md)**: udostępnia dokumentację i CLI Intlayer dla Cursor, VS Code, Claude Desktop, Claude Code i ChatGPT. Dzięki temu asystent odpowiada na podstawie aktualnej dokumentacji zamiast zgadywać i może sam uruchamiać polecenia takie jak `intlayer fill`.
+- **[Umiejętności agentów](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/agent_skills.md)**: ukierunkowane umiejętności, takie jak `intlayer-config`, `intlayer-cli` i `intlayer-content`, plus jedna na framework. Uczą one agenta Twojej konfiguracji routingu i typów węzłów treści.
+- **[Wtyczka ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/eslint.md)**: `no-raw-text` oznacza zakodowane na stałe ciągi znaków. Pozostałe reguły sprawdzają statyczne klucze słowników i nieużywane treści.
 
 </Question>
 <Question title="Jak dodać segment lokalizacji do moich tras?">
 
-Zacznij trasę od `/:locale?` albo, przy routingu opartym na systemie plików, nazwij plik `($locale).about.tsx` (krok 5). W loaderze `validatePrefix` pozwala zwrócić 404 dla języka, którego nie obsługujesz (krok 9).
+Zacznij trasę od `/:locale?` albo, przy routingu opartym na systemie plików, nazwij plik `($locale).about.tsx` (krok 5). W loaderze `validatePrefix` pozwala zwrócić 404 dla języka, którego nie obsługujesz (krok 9). `getLocalizedUrl` przepisuje dowolną ścieżkę na język docelowy, a 404 zapobiega renderowaniu zduplikowanej strony.
 
 </Question>
 <Question title="Czy muszę umieszczać lokalizację w adresie URL?">
 
-Nie. `routing.mode` przyjmuje `"prefix-no-default"` (domyślnie: `/about` i `/fr/about`), `"prefix-all"`, `"no-prefix"` i `"search-params"`. Każdy język może też mieć [własną domenę](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/custom_domains.md). W każdym przypadku `getMultilingualUrls` generuje linki `hreflang`. Zobacz [konfigurację](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+Nie. `routing.mode` przyjmuje `"prefix-no-default"` (domyślnie: `/about` i `/fr/about`), `"prefix-all"`, `"no-prefix"` i `"search-params"`. Każdy język może też mieć [własną domenę](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/custom_domains.md). W każdym przypadku `getMultilingualUrls` generuje linki `hreflang`. Zobacz [konfigurację](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md). `prefix-all` daje `/en/about`, `search-params` daje `/about?locale=fr`, a `no-prefix` ustala język na podstawie ciasteczka, nagłówka lub domeny. `routing.domains` przypisuje językowi jego domenę. W każdym trybie locale jest zapisywane w ciasteczku.
 
 - [referencję konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
 </Question>
 <Question title="Czy działa z React Router w trybie frameworka, z SSR i loaderami?">
 
-Tak. Treść jest w HTML wysyłanym przez serwer. W loaderze lub akcji przekaż `params.locale` do `getIntlayer`, tak jak robi to `meta` w kroku 9. Przy nawigacji po stronie klienta `LocalizedLink` zachowuje język.
+Tak. Treść jest w HTML wysyłanym przez serwer. W loaderze lub akcji przekaż `params.locale` do `getIntlayer`, tak jak robi to `meta` w kroku 9. Przy nawigacji po stronie klienta `LocalizedLink` zachowuje język. Aktywne locale jest dostępne w loaderach i akcjach, więc dane z serwera są lokalizowane w tym samym przebiegu co strona, a nawigacja po stronie klienta zachowuje locale bez pełnego przeładowania.
 
 </Question>
 <Question title="Jak dodać tagi hreflang dla SEO?">
@@ -1151,7 +1152,7 @@ Zbuduj adresy URL za pomocą `getMultilingualUrls` i zwróć je z funkcji `meta`
 </Question>
 <Question title="Jak zbudować przełącznik języków, który pozostaje na bieżącej stronie?">
 
-Usuń locale z bieżącej ścieżki za pomocą `getPathWithoutLocale`, a następnie przekaż ścieżkę do `getLocalizedUrl` (krok 10). Aby zachować parametry zapytania, dodaj do ścieżki `search` z `useLocation`. Aby zachować pozycję przewijania, dodaj `preventScrollReset` do komponentu `Link`.
+Usuń locale z bieżącej ścieżki za pomocą `getPathWithoutLocale`, a następnie przekaż ścieżkę do `getLocalizedUrl` (krok 10). Aby zachować parametry zapytania, dodaj do ścieżki `search` z `useLocation`. Aby zachować pozycję przewijania, dodaj `preventScrollReset` do komponentu `Link`. Użytkownik zostaje na tej samej stronie, zamiast trafić na stronę główną. `useLocale` zwraca bieżące i dostępne locale.
 
 </Question>
 <Question title="Jak automatycznie przetłumaczyć aplikację za pomocą AI?">
@@ -1175,7 +1176,7 @@ Tak: [formy liczby mnogiej](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Jak tłumacze mogą edytować treść bez dotykania kodu?">
 
-W [edytorze wizualnym](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) klikają tekst w działającej aplikacji, a zmiana trafia do Twoich plików treści. W [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) treścią zarządza się poza kodem, a [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) aktualizuje aplikację bez deploymentu.
+W [edytorze wizualnym](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) klikają tekst w działającej aplikacji, a zmiana trafia do Twoich plików treści. W [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) treścią zarządza się poza kodem, a [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) aktualizuje aplikację bez deploymentu. Edytor wizualny możesz hostować na własnej infrastrukturze.
 
 - [edytora wizualnego](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
@@ -1183,11 +1184,11 @@ W [edytorze wizualnym](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 </Question>
 <Question title="Jaki jest koszt edytora wizualnego? Czy to przesada, jeśli go nie potrzebuję?">
 
-Żaden, jeśli nie włączysz [edytora wizualnego](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md).
+[Edytor wizualny Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) generuje **zerowy koszt** dla Twojej aplikacji, jeśli nie jest skonfigurowany. Dodatkowa logika jest ładowana tylko wtedy, gdy jest jawnie włączona i potrzebna.
 
 - [Edytor wizualny Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 
-Po włączeniu dodaje około 5 KB, ładowane tylko wtedy, gdy edytor jest aktywny. Sam interfejs działa w osobnej aplikacji.
+Nawet po włączeniu narzut jest niezwykle mały (+5 KB, ładowane dynamicznie tylko po aktywacji), ponieważ większość logiki jest obsługiwana przez edytor serwerowy na [studio.intlayer.org](https://studio.intlayer.org) lub za pośrednictwem pakietu `intlayer-editor`. Jeśli potrzebujesz jedynie prostego rozwiązania do tłumaczenia bez edycji wizualnej, Intlayer nie dodaje żadnego narzutu do Twojej aplikacji.
 
 </Question>
 <Question title="Czy Intlayer jest darmowy i open source?">

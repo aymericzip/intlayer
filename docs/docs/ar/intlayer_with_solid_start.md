@@ -75,11 +75,11 @@ author: aymericzip
 
 <TOC/>
 
-يغطي هذا الدليل تطبيق SolidStart **المقدم عبر الخادم (server-rendered)**: يتم اكتشاف اللغة عند الطلب، وتتم ترجمة الصفحات وعرضها على الخادم باللغة الصحيحة، وتصريحات `<html lang>` و `hreflang` وإشارات sitemap التي تحتاجها محركات البحث يتم إصدارها من جانب الخادم.
+يُعدّ هذا الدليل تطبيق SolidStart **يُصيَّر على الخادم**: تُكتشف اللغة من الطلب، ويصيّر الخادم الصفحة بتلك اللغة ويرسل إشارات `<html lang>` و`hreflang` وخريطة الموقع التي تحتاجها محركات البحث.
 
 ## لماذا Intlayer بدلاً من الحلول الأخرى؟
 
-بالمقارنة مع الحلول الرئيسية مثل `@solid-primitives/i18n` أو `i18next`، فإن Intlayer هو حل يأتي مجهّزًا بتحسينات مدمجة مثل:
+ما يفعله Intlayer بشكل مختلف عن `@solid-primitives/i18n` و`i18next`:
 
 <AccordionGroup>
 <Accordion header="تغطية كاملة لـ Solid">
@@ -89,7 +89,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="حجم الحزمة (Bundle size)">
 
-بدلاً من تحميل ملفات JSON ضخمة في صفحاتك، قم بتشغيل المحتوى الضروري فقط. يساعد Intlayer على **تقليل حجم الحزمة والصفحة بنسبة تصل إلى 50%**.
+تحمّل الصفحة المحتوى الذي تستخدمه مكوّناتها فقط، لا ملف JSON كاملاً. وبذلك يصغر حجم الـ bundle وصفحاتك. في [اختبار أداء Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/solid.md)، حجم `solid-i18next` أكبر من `solid-intlayer` بنحو 3.5×، وحجم `@tolgee/web` أكبر بنحو 3.0×.
 
 </Accordion>
 <Accordion header="إمكانية الصيانة">
@@ -108,7 +108,7 @@ author: aymericzip
 </Accordion>
 <Accordion header="الأتمتة وتكامل CI/CD">
 
-استخدم الأتمتة للترجمة في خط أنابيب CI/CD الخاص بك باستخدام نموذج اللغة الكبير الذي تختاره بتكلفة مزود الذكاء الاصطناعي الخاص بك. يقدم Intlayer أيضًا **مترجمًا (compiler)** لأتمتة استخراج المحتوى، بالإضافة إلى [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) للمساعدة في **الترجمة في الخلفية**.
+يترجم `intlayer fill` المحتوى الناقص، حتى في CI/CD، بنموذج LLM الذي تختاره: لا تدفع إلا لمزوّد الذكاء الاصطناعي لديك. ويستخرج المصرّف (compiler) نص مكوّناتك، ويترجم Intlayer Studio في الخلفية:
 
 - [منصة ويب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
@@ -264,7 +264,7 @@ export default defineConfig({
 
 ### توجيه اللغة يأتي مع الملحق
 
-يعمل SolidStart على [Nitro](https://nitro.build)، ويسجل `intlayer()` معالج توجيه اللغة الخاص به مباشرةً في خط أنبوب خادم Nitro (عبر خيار `routing.enableProxy`، وهو `true` افتراضيًا). لا داعي لتوصيل أي شيء آخر: في الخادم المجمّع، يتم فحص كل طلب قبل وصوله إلى الموجّه (router)، و
+يعمل SolidStart على [Nitro](https://nitro.build)، ويسجل `intlayer()` معالج توجيه اللغة الخاص به مباشرةً في خط أنبوب خادم Nitro (عبر خيار `routing.enableProxy`، وهو مفعّل ما لم يُضبط على `false`). لا داعي لتوصيل أي شيء آخر: في الخادم المجمّع، يتم فحص كل طلب قبل وصوله إلى الموجّه (router)، و
 
 - تُقرأ اللغة من بادئة URL، ثم من ملف تعريف الارتباط `INTLAYER_LOCALE`، ثم تترويسة `Accept-Language`؛
 - يتم إعادة توجيه URL غير المزود ببادئة إلى نظيره المترجم عندما لا تكون اللغة المحللة هي اللغة الافتراضية (`/` → `/fr`)؛
@@ -674,14 +674,14 @@ export const Nav: Component = () => {
 };
 ```
 
-كتابة `href="/about"` مرة واحدة ينتج الآن `/about` أو `/fr/about` أو `/es/about` اعتمادًا على اللغة النشطة، دون الحاجة لإضافة بادئة يدويًا في أي مكان في صفحاتك.
+يقرأ `Nav` ملف محتوى `nav` يضم الحقلين `home` و`about`. كتابة `href="/about"` مرة واحدة ينتج الآن `/about` أو `/fr/about` أو `/es/about` اعتمادًا على اللغة النشطة، دون الحاجة لإضافة بادئة يدويًا في أي مكان في صفحاتك.
 
 </Step>
 <Step number={11} title="إنشاء مكون مبدل اللغة">
 
 عرض المبدل كـ **روابط حقيقية (anchors)** بدلاً من `<select>`: تصبح كل لغة في الصفحة الحالية رابطًا قابلاً للزحف يمكن فتحه في تبويب جديد، وهو ما لا يستطيع التحكم المقتصر على JavaScript تقديمه.
 
-يقوم `getPathWithoutLocale` بإزالة شريحة اللغة من المسار الحالي، ويقوم `getLocalizedUrl` بإعادة بنائها للغة المستهدفة، بحيث تتبع الروابط وضع التوجيه الخاص بك دون إدخال كود ثابت. التنقل هو ما يغير اللغة المعروضة، يشتق مسار `[[locale]]` اللغة من عنوان URL، بينما يحفظ `setLocale` الخيار في ملف تعريف الارتباط `INTLAYER_LOCALE` بحيث تؤدي الزيارة اللاحقة لعنوان URL الخالي من اللغة إلى نفس اللغة.
+يقوم `getPathWithoutLocale` بإزالة شريحة اللغة من المسار الحالي، ويقوم `getLocalizedUrl` بإعادة بنائها للغة المستهدفة، بحيث تتبع الروابط وضع التوجيه الخاص بك دون إدخال كود ثابت. التنقل هو ما يغير اللغة المعروضة، يشتق مسار `[[locale]]` اللغة من عنوان URL، بينما يحفظ `setLocale` الخيار في ملف تعريف الارتباط `INTLAYER_LOCALE` بحيث تؤدي الزيارة اللاحقة لعنوان URL الخالي من اللغة إلى نفس اللغة. يقرأ المكون ملف محتوى `locale-switcher` بحقل واحد هو `label`.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import { A, useLocation } from "@solidjs/router";
@@ -821,7 +821,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 </Step>
 <Step number={13} title="إدارة صفحات غير الموجودة (404)" isOptional={true}>
 
-يلتقط مسار splat في جذر `src/routes` كل مسار لم تطابقه شريحة اللغة، بما في ذلك بادئات اللغة غير الصالحة التي يرفضها `matchFilters`. نظرًا لأن اللغة ما زالت تأتي من URL عبر التخطيط الرئيسي، يتم عرض صفحة 404 بلغة الزائر:
+يلتقط مسار splat في جذر `src/routes` كل مسار لم تطابقه شريحة اللغة، بما في ذلك بادئات اللغة غير الصالحة التي يرفضها `matchFilters`. تقرأ الصفحة ملف محتوى `not-found-page` يضم الحقول `metaTitle` و`title` و`backHome`. نظرًا لأن اللغة ما زالت تأتي من URL عبر التخطيط الرئيسي، يتم عرض صفحة 404 بلغة الزائر:
 
 ```tsx fileName="src/routes/[...404].tsx" codeFormat="typescript"
 import { Title } from "@solidjs/meta";
@@ -852,7 +852,7 @@ export default function NotFound() {
 </Step>
 <Step number={14} title="إنشاء خريطة موقع (sitemap) متعددة اللغات" isOptional={true}>
 
-منشئ sitemap الخاص بـ Intlayer يوسع كل مسار إلى إدخال واحد لكل لغة ويربط بدائل `xhtml:link` بينها، لذلك يتعين على المسار فقط إدراج المسارات المعيارية الخالية من اللغة.
+تضيف الدالة `generateSitemap` من Intlayer إلى كل مسار بدائل `xhtml:link` لجميع اللغات، لذا لا يسرد المسار سوى المسارات الأساسية الخالية من اللغة.
 
 > على عكس المنشئات الأساسية التي تصدر فقط عناوين URL مسطحة، يربط Intlayer روابط ثنائية الاتجاه بين كل متغير مترجم لكل صفحة، مما يساعد محركات البحث على ربط عناوين URL المترجمة وتقديم العنوان الصحيح للجمهور المناسب.
 
@@ -883,6 +883,15 @@ export const GET = (_event: APIEvent) => {
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
+  <url>
+    <loc>https://example.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://example.com/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+  </url>
   <url>
     <loc>https://example.com/about</loc>
     <changefreq>monthly</changefreq>
@@ -965,9 +974,9 @@ export default function Page() {
 </Step>
 <Step number={16} title="استخراج محتوى مكوناتك" isOptional={true}>
 
-إذا كان لديك قاعدة كود حالية، فقد يكون تحويل آلاف الملفات مستهلكًا للوقت.
+في تطبيق قائم، لا تحتاج إلى نقل النص يدويًا.
 
-لتسهيل هذه العملية، يقدم Intlayer [مترجمًا (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) / [أداة استخراج (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md) لتحويل مكوناتك واستخراج المحتوى.
+يستخرجه `intlayer extract` من مكوّناتك ويكتب ملف `.content` بجوار كل منها. ويفعل المصرّف (compiler) الأمر نفسه عند كل build.
 
 - [مترجمًا (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)
 - [أداة استخراج (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/extract.md)
@@ -1043,7 +1052,7 @@ import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
-    solidStart({ middleware: "src/middleware.ts" }),
+    solidStart(),
     nitro(),
     intlayer(),
     intlayerCompiler(), // يضيف ملحق المترجم
@@ -1078,7 +1087,7 @@ bun run build # أو bun run dev
 </Step>
 <Step number={17} title="تكوين TypeScript">
 
-يستخدم Intlayer زيادة النماذج (module augmentation) للاستفادة من مزايا TypeScript وجعل قاعدة الكود الخاصة بك أكثر قوة.
+يستخدم Intlayer توسيع الوحدات (module augmentation) لإضافة الأنواع إلى محتواك.
 
 تأكد من أن تكوين TypeScript الخاص بك يتضمن الأنواع التلقائية المنشأة:
 
@@ -1127,15 +1136,15 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                             | `404` بالفرنسية                        |
 | `GET /sitemap.xml`                                | `200`، خريطة موقع XML متعددة اللغات    |
 
-تعمل الصفوف التي تعرض صفحة بشكل مماثل تحت `vite dev`. تنطبق صفوف إعادة التوجيه الثلاثة فقط على خادم مجمّع ما لم تقم بتسجيل المعالج كوسيط بنفسك، انظر الخطوة 4.
+مع `vite dev` تتصرف الطلبات نفسها بالطريقة ذاتها، باستثناء إعادة التوجيه عبر ملف تعريف الارتباط: يتجاهل خادم التطوير اللغة المحفوظة ما لم تكن قيمة `routing.enableProxy` هي `true`.
 
 > قم بتشغيل خادم التطوير على Node (`vite dev`) بدلاً من Bun (`bun --bun vite dev`): يفشل SSR الخاص بـ SolidStart حاليًا تحت بيئة تشغيل Bun مع الخطأ `Expected a Response object, but received 'NodeResponse'`. هذا غير مرتبط بـ Intlayer، يتم تكراره في القالب العادي، ويؤثر فقط على خادم التطوير، وليس على `vite build`.
 
 ## تكوين Git
 
-يُوصى بتجاهل الملفات التي تم إنشاؤها بواسطة Intlayer. يتيح لك ذلك تجنب إرسالها إلى مستودع Git الخاص بك.
+يُولَّد مجلد `.intlayer` من ملفات المحتوى لديك، فأبقه خارج Git.
 
-لقيام بذلك، يمكنك إضافة التعليمات التالية إلى ملف `.gitignore` الخاص بك:
+يقوم `intlayer init` بذلك نيابة عنك:
 
 ```plaintext fileName=".gitignore"
 # تجاهل الملفات المنشأة بواسطة Intlayer
@@ -1147,6 +1156,8 @@ node .output/server/index.mjs
 لتحسين تجربة التطوير الخاصة بك مع Intlayer، يمكنك تثبيت **إضافة Intlayer الرسمية لـ VS Code**.
 
 - [التثبيت من سوق VS Code](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![الضغط على F12 فوق useIntlayer في Home.tsx يفتح ملف المحتوى home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 تقدم هذه الإضافة:
 
@@ -1161,7 +1172,9 @@ node .output/server/index.mjs
 
 ## التعمق أكثر
 
-للتعمق أكثر، يمكنك تطبيق [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) أو إخراج محتواك إلى الخارج باستخدام [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md).
+يمكن للمترجمين تعديل النص داخل التطبيق أثناء تشغيله، أو خارج الكود في Intlayer Studio:
+
+![المحرر المرئي: نص محدد داخل التطبيق، مع قيمه بالإنجليزية والفرنسية والإسبانية في لوحة جانبية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
@@ -1188,10 +1201,11 @@ node .output/server/index.mjs
 </Question>
 <Question title="ما هي الحلول المختلفة المتاحة لتدويل تطبيقات Solid Start؟">
 
-- **`@solid-primitives/i18n`**: قاموس بسيط قائم على الإشارات مع دعم محدود لـ SSR.
-- **`Intlayer`**: دعم SSR والعرض المسبق (prerender)، مقاطع المسارات، إشارات Solid، ترجمة بالذكاء الاصطناعي، ومحرر مرئي.
+- **`@solid-primitives/i18n`**: أداة المجتمع، قاموس مسطّح تجمّعه وتحمّله وتضيف أنواعه بنفسك.
+- **`i18next`** مع غلاف لـ Solid: فهارس ناضجة، لكن دون أي شيء للتوجيه المراعي للغة أو للتصيير على الخادم في Solid Start.
+- **`Intlayer`**: الحل الأكثر تقدماً. محتوى يُصرَّح به في أي مكان من الكود ([بجانب كل مكون أو بشكل مركزي](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) ويُجمَّع وقت البناء، مع مسارات مترجمة، وتحديد اللغة على الخادم، وروابط canonical وhreflang، وخريطة موقع متعددة اللغات، وترجمة بالذكاء الاصطناعي، ومحرر مرئي، وIntlayer Studio.
 
-انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
+في Solid Start يظهر الفرق في أجزاء الخادم، التي يغطيها هذا الدليل في خطوات مخصصة بدلاً من تركها لك. انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md) و[اختبار أداء i18n في Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/solid.md).
 
 - [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md)
 - [أفضل حل i18n لـ Solid في عام 2027 - تقرير قياسي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/solid.md)
@@ -1199,7 +1213,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="كم يضيف i18n إلى حجم حزمة Solid Start لدي؟">
 
-أقل بكثير من الحلول القائمة على فضاءات الأسماء، لأن الصفحة لا تُحمل أبدًا كتالوجًا لا تعرضه. يستبدل مترجم وقت البناء استدعاءات `useIntlayer` بإدخالات القاموس الدقيقة التي يستخدمها المكون، وتفصل [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md) الباقي حسب اللغة، مما يقلل الحزمة بنسبة تصل إلى 50%. انظر [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و [المقارنة المعيارية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/index.md).
+لا تنزّل الصفحة نصاً لا تعرضه: يستبدل المترجم استدعاءات `useIntlayer` بالمدخلات التي يستخدمها المكوّن، وتقسمها [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md) حسب اللغة. هذا أقل بكثير من إعداد قائم على الـ namespaces: الصفحات المعروضة على الخادم تحل محتواها هناك، وتُستبعد المفاتيح واللغات غير المستخدمة. في الإعدادات الثابتة (static) ضمن [اختبار أداء Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/solid.md)، يبلغ متوسط حزمة الصفحة نحو 35.4 KB مع Intlayer مقابل نحو 91.8 KB مع Tolgee. راجع [تحسين الحزمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) و[المعيار](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/solid.md).
 
 - [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md)
 - [تحسين الحزم](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
@@ -1208,7 +1222,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="هل يمكنني الترحيل من @solid-primitives/i18n أو i18next دون إعادة كتابة المكونات؟">
 
-إلى حد كبير نعم. اتبع [دليل ترحيل i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_i18next_to_intlayer.md).
+إلى حد كبير. اتبع [دليل الترحيل من i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_i18next_to_intlayer.md) لنقل المحتوى. ويمكنك أيضاً الترحيل تدريجياً: تُبقي [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) فهارس JSON الحالية مصدرَ الحقيقة وتولّد منها قواميس Intlayer، فتظل الطبقتان متزامنتين بينما تنقل المكونات واحداً تلو الآخر.
 
 - [دليل ترحيل i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_i18next_to_intlayer.md)
 - [إضافة Sync JSON: احتفظ بملفات JSON للترجمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
@@ -1227,7 +1241,7 @@ node .output/server/index.mjs
 
 لا. قم بتشغيل `npx intlayer extract` وسيقرأ Intlayer ملفاتك، ويسحب السلاسل النصية الموجهة للمستخدم، ويكتب ملف `.content` بجانب كل منها، حتى تراجع diff بدلاً من نسخ السلاسل إلى كتالوج يدويًا.
 
-لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح الكود عند كل تغيير، وينشئ القواميس ويزامنها مع HMR.
+ويفعل [المترجم البرمجي (Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) الشيء نفسه عند كل بناء. يفحص ملفات JSX وTSX وVue وSvelte عند كل تغيير، ويولّد القواميس ويبقيها متزامنة عبر hot module replacement، فلا توجد مفاتيح تُصان يدويًا.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)
 
@@ -1241,10 +1255,10 @@ node .output/server/index.mjs
 خمس أدوات، كلها اختيارية:
 
 - **[امتداد VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)**: الانتقال من مفتاح `useIntlayer` إلى ملف المحتوى المصرح به، استخراج المحتوى من المكون، وتشغيل build و fill و test و push و pull من لوحة الأوامر أو علامة تبويب Intlayer.
-- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: نفس التجربة في أي محرر يدعم LSP، مع الانتقال إلى التعريف وعروض القيمة المترجمة عند التمرير والإكمال التلقائي للمفاتيح. يدعم أيضًا استدعاءات `i18next` و `react-i18next` و `next-intl` و `use-intl`.
-- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يكشف وثائق Intlayer و CLI إلى Cursor و VS Code و Claude Desktop و Claude Code و ChatGPT.
-- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و `intlayer-cli` و `intlayer-content`.
-- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة بدون تدويل.
+- **[خادم LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)**: نفس التجربة في أي محرر يدعم LSP، مع الانتقال إلى التعريف وعروض القيمة المترجمة عند التمرير والإكمال التلقائي للمفاتيح. يدعم أيضًا استدعاءات `i18next` و `react-i18next` و `next-intl` و `use-intl`. ويوفّر كذلك البحث عن كل المراجع وتحذيرًا عند عدم التصريح بمفتاح في أي مكان، ما يساعدك أثناء الترحيل.
+- **[خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)**: يكشف وثائق Intlayer و CLI إلى Cursor و VS Code و Claude Desktop و Claude Code و ChatGPT. فيجيب المساعد اعتمادًا على الوثائق الحالية بدل التخمين، ويمكنه تشغيل أوامر مثل `intlayer fill` بنفسه.
+- **[Agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md)**: مهارات مخصصة مثل `intlayer-config` و `intlayer-cli` و `intlayer-content`. وتوجد أيضًا مهارة لكل إطار عمل، وهي تعلّم الوكيل إعداد التوجيه لديك وأنواع عقد المحتوى.
+- **[ESLint plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md)**: قاعدة `no-raw-text` ترصد النصوص المكتوبة مباشرة بدون تدويل. وتتحقق قواعد أخرى من مفاتيح القواميس الثابتة والمحتوى غير المستخدم.
 
 </Question>
 <Question title="هل يعمل Intlayer مع العرض من جانب الخادم (SSR) في Solid Start؟">
@@ -1259,12 +1273,12 @@ node .output/server/index.mjs
 </Question>
 <Question title="كيف أضيف روابط أساسية (canonical) ووسوم hreflang؟">
 
-في خريطة الموقع باستخدام `generateSitemap` أو `getMultilingualUrls`، والتي تنشئ بدائل `xhtml:link` لمحركات البحث.
+تغطيها الخطوة 12. تنشئ `getMultilingualUrls` البدائل لكل لغة مصرّح بها، بما فيها `x-default`، وتمرر الخطوة 14 البيانات نفسها إلى خريطة موقع متعددة اللغات، فترتبط كل نسخة لغوية من الصفحة بالأخرى.
 
 </Question>
 <Question title="كيف أتعامل مع صفحات 404 على المسارات المترجمة؟">
 
-توضح الخطوة 13 ذلك. يتحقق `validatePrefix` مما إذا كان مقطع اللغة في URL صالحًا، مع إرجاع حالة 404 للمسارات غير المعروفة.
+تشرحها الخطوة 13. لا يقبل `matchFilters` (الخطوة 6) في مقطع اللغة سوى اللغات المصرّح بها، فيقع `/xx/about` على المسار الشامل ويُرجع خطأ 404 حقيقياً بدلاً من فهرسته كصفحة مكررة.
 
 </Question>
 <Question title="هل يجب تضمين اللغة في عنوان URL؟">
@@ -1276,7 +1290,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="كيف أحصل على اللغة داخل دالة الخادم؟">
 
-في دوال خادم Solid Start، تحل دالة `getIntlayer` اللغة تلقائيًا من سياق الطلب.
+تغطيها الخطوة 15. اللغة المحددة للطلب متاحة داخل دوال الخادم، فيمكن ترجمة البيانات المجلوبة هناك في المرحلة نفسها بدلاً من ترجمتها مرة أخرى على العميل.
 
 </Question>
 <Question title="كيف أترجم التطبيق تلقائياً باستخدام الذكاء الاصطناعي؟">

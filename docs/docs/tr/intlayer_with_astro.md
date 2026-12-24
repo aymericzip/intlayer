@@ -88,7 +88,7 @@ Sayfalar tüm JSON dosyalarını değil, yalnızca kullandıkları içeriği yü
 </Accordion>
 <Accordion header="Sürdürülebilirlik">
 
-Bileşenine bağlı içeriğin **bakımı daha kolaydır**: tüm içerik codebase'ini incelemeden bir özellik klasörünü kopyalayabilir veya silebilirsiniz. Ayrıca **tamamen tiplidir**.
+Bileşenine bağlı içeriğin **bakımı daha kolaydır**: tüm içerik codebase'ini incelemeden bir özellik klasörünü kopyalayabilir veya silebilirsiniz. Ayrıca **tamamen tiplidir**. Bu en çok büyük uygulamalarda önemlidir.
 
 </Accordion>
 <Accordion header="Yapay Zeka Temsilcisi">
@@ -857,7 +857,7 @@ Namespace tabanlı bir kurulumdan çok daha az, çünkü bir sayfa render etmedi
 </Question>
 <Question title="i18next'ten veya elle yazılmış bir sözlükten bileşenlerimi yeniden yazmadan geçiş yapabilir miyim?">
 
-Büyük ölçüde evet. İçeriği [i18next geçiş rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md) ile taşıyın. Kademeli ilerlemek için [JSON senkronizasyon plugin'i](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) JSON kataloglarınızı doğruluk kaynağı olarak korur ve siz bileşenleri tek tek taşırken onlardan sözlükler üretir.
+Büyük ölçüde evet. İçeriği [i18next geçiş rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md) ile taşıyın. Kademeli ilerlemek için [JSON senkronizasyon plugin'i](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) JSON kataloglarınızı doğruluk kaynağı olarak korur ve siz bileşenleri tek tek taşırken onlardan sözlükler üretir. Geçiş boyunca iki katman da senkron kalır.
 
 - [i18next geçiş kılavuzunu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_i18next_to_intlayer.md)
 - [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
@@ -874,7 +874,7 @@ Evet. [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="İçeriğimi anahtar anahtar taşımak zorunda mıyım?">
 
-Hayır. `npx intlayer extract`, kullanıcıya görünen string'leri bileşenlerinizden çıkarıp her birinin yanındaki bir `.content` dosyasına yazar; siz de bir diff incelersiniz. Bu rehberin 11. adımına bakın.
+Hayır. `npx intlayer extract`, kullanıcıya görünen string'leri bileşenlerinizden çıkarıp her birinin yanındaki bir `.content` dosyasına yazar; siz de bir diff incelersiniz. Bu rehberin 11. adımına bakın. Metinleri tek tek bir kataloğa kopyalamazsınız.
 
 Tam otomatik bir süreç için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar: her değişiklikte JSX, TSX, Vue ve Svelte kodunu tarar, sözlükleri üretir ve HMR ile senkronize tutar.
 
@@ -917,7 +917,7 @@ Bu kılavuzun 7. ve 8. adımları bunu kapsar. `routing.mode`, varsayılan dilin
 </Question>
 <Question title="Yerelleştirilmiş site haritasını ve hreflang etiketlerini nasıl oluştururum?">
 
-9. adım `sitemap.xml` ve `robots.txt` konusunu kapsar. `getMultilingualUrls`, tanımlanan her locale'in alternatif URL'sini oluşturur. `x-default` değerini, 6. adımdaki gibi `getLocalizedUrl` ve `defaultLocale` ile ekleyin.
+9. adım `sitemap.xml` ve `robots.txt` konusunu kapsar. `getMultilingualUrls`, tanımlanan her locale'in alternatif URL'sini oluşturur. `x-default` değerini, 6. adımdaki gibi `getLocalizedUrl` ve `defaultLocale` ile ekleyin. Arama motorları, `x-default` dahil bu bağlantıları bir sayfanın doğru dil sürümünü sunmak için kullanır.
 
 </Question>
 <Question title="Astro sitesini AI ile otomatik olarak nasıl çeviririm?">

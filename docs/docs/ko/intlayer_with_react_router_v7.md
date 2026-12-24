@@ -48,7 +48,7 @@ author: aymericzip
 
 # Intlayer로 React Router v7 번역하기
 
-React Router v7 앱에 Intlayer를 추가합니다. 언어별 URL(`/about`, `/fr/about`), 번역된 페이지와 메타데이터, 언어 전환기를 갖추게 됩니다.
+React Router v7 앱에 Intlayer를 추가합니다. 언어별 URL(`/about`, `/fr/about`), 번역된 페이지와 메타데이터, 언어 전환기를 갖추게 됩니다. 콘텐츠는 TypeScript로 타입이 지정됩니다.
 
 각 단계에서 설정 기반 라우팅(`routes.ts`)과 파일 시스템 기반 라우팅(`@react-router/fs-routes`)을 모두 다룹니다.
 
@@ -63,22 +63,22 @@ Intlayer가 `react-i18next`, `i18next`와 다른 점:
 <AccordionGroup>
 <Accordion header="React Router v7 완벽 지원">
 
-React Router는 텍스트가 아니라 URL을 처리합니다. 텍스트에는 i18n 라이브러리를 추가합니다. Intlayer에서 로케일은 평범한 `/:locale?` 세그먼트이고, 같은 함수들이 링크, `meta`, 사이트맵을 현지화합니다. 라우트의 텍스트는 바로 옆 파일에 있으므로 둘을 함께 옮기거나 삭제할 수 있습니다.
+Intlayer는 **로케일 인식 라우팅**, **로케일 감지 미들웨어** 및 국제화(i18n) 확장에 필요한 모든 기능을 제공하여 React Router와 완벽하게 작동하도록 최적화되었습니다.
 
 </Accordion>
 <Accordion header="번들 크기">
 
-페이지는 JSON 파일 전체가 아니라 컴포넌트가 사용하는 콘텐츠만 로드합니다.
+페이지는 JSON 파일 전체가 아니라 컴포넌트가 사용하는 콘텐츠만 로드합니다. 그만큼 번들과 페이지 크기가 줄어듭니다.
 
 </Accordion>
 <Accordion header="유지보수성">
 
-기능마다 콘텐츠를 자체 폴더에 둡니다. 폴더를 복제하거나 삭제하면 번역도 함께 따라갑니다. 콘텐츠에 타입이 있어 잘못된 키는 타입 오류로 나타납니다.
+애플리케이션 콘텐츠의 범위를 컴포넌트 단위로 분할하여 **대규모 애플리케이션의 유지보수를 원활하게** 합니다. 전체 콘텐츠 코드베이스를 전부 검토해야 하는 인지적 부담 없이 단일 기능 폴더를 간편하게 복제하거나 삭제할 수 있습니다. 또한, Intlayer는 **완전한 TypeScript 타입 지원**을 통해 콘텐츠 선언의 정확성을 보장합니다.
 
 </Accordion>
 <Accordion header="AI 에이전트">
 
-에이전트가 컴포넌트와 텍스트를 나란히 찾을 수 있어 필요한 컨텍스트가 줄어듭니다. CLI는 누락된 번역을 검사하고, 다음 도구는 에이전트에게 문서와 명령어를 제공합니다:
+콘텐츠 선언을 컴포넌트와 동일한 위치에 두는 것(Co-location)은 대형 언어 모델(LLM)에 필요한 **컨텍스트 크기를 크게 줄여줍니다**. Intlayer는 누락된 번역을 테스트하기 위한 **CLI**, **[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)**, **[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)** 및 **[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/agent_skills.md)** 등 일련의 도구를 지원하여 AI 에이전트를 위한 개발자 경험(DX)을 더욱 매끄럽게 만듭니다.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)
@@ -94,12 +94,12 @@ React Router는 텍스트가 아니라 URL을 처리합니다. 텍스트에는 i
 </Accordion>
 <Accordion header="성능">
 
-컴포넌트에 연결된 큰 JSON 파일은 로딩과 리렌더링을 느리게 할 수 있습니다. Intlayer는 콘텐츠를 빌드 시점에 준비합니다.
+대규모 JSON 파일을 컴포넌트에 직접 연결하면 렌더링 성능 저하와 반응성 문제가 발생할 수 있습니다. Intlayer는 빌드 시점에 콘텐츠 로딩을 최적화하여 이를 해결합니다.
 
 </Accordion>
 <Accordion header="비개발자와의 협업 및 확장 (Scaling with non-dev)">
 
-번역가와 카피라이터는 직접 호스팅할 수 있는 비주얼 에디터나 Intlayer Studio에서 텍스트를 수정합니다. 콘텐츠는 저장소, 원격 또는 양쪽 모두에 저장할 수 있습니다.
+단순한 i18n 솔루션 이상의 가치를 제공하기 위해, Intlayer는 **자체 호스팅 가능한 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)**를 지원합니다. 이를 통해 번역가, 카피라이터 및 팀원들과 **실시간**으로 다국어 콘텐츠를 매끄럽게 관리할 수 있습니다. 콘텐츠는 로컬 및/또는 원격에 안전하게 보관할 수 있습니다.
 
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
@@ -222,13 +222,13 @@ bun add vite-intlayer --dev
 
 - **intlayer**
 
-- 구성, [콘텐츠 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md), 번역 및 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md).
+  구성 관리, 번역, [콘텐츠 선언](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md), 트랜스파일링 및 [CLI 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)를 위한 국제화 도구를 제공하는 핵심 패키지입니다.
 
 - **react-intlayer**
-  React용 프로바이더와 훅.
+  Intlayer를 React 애플리케이션과 통합하는 패키지로, React 국제화를 위한 컨텍스트 제공자와 훅을 제공합니다.
 
 - **vite-intlayer**
-  Vite 플러그인. 방문자의 언어를 감지해 리디렉션도 처리합니다.
+  Intlayer를 [Vite 번들러](https://vite.dev/guide/why.html#why-bundle-for-production)와 통합하기 위한 Vite 플러그인과, 사용자의 선호 로케일 감지, 쿠키 관리, URL 리디렉션 처리를 위한 미들웨어를 포함합니다.
 
 </Step>
 <Step number={3} title="프로젝트 구성">
@@ -238,7 +238,7 @@ bun add vite-intlayer --dev
 
 ### 아키텍처
 
-라우트는 선택적 `/:locale?` 세그먼트와 함께 `app/routes.ts`에 선언합니다:
+이 아키텍처에서는 라우트가 선택적 `/:locale?` 동적 세그먼트와 함께 `app/routes.ts`에서 프로그래밍 방식으로 정의됩니다. 지역화된 페이지, 레이아웃 및 콘텐츠 선언은 `app/` 디렉터리 내에 구성됩니다:
 
 ```bash
 .
@@ -337,7 +337,7 @@ export default config;
 </Tab>
 </Tabs>
 
-> 라우팅 모드, 번역된 URL, 쿠키 이름 등 다른 옵션도 같은 파일에서 설정합니다:
+> 이 구성 파일을 통해 지역화된 URL, 미들웨어 리디렉션, 쿠키 이름, 콘텐츠 선언의 위치 및 확장자 설정, 콘솔에서 Intlayer 로그 비활성화 등 다양한 설정을 할 수 있습니다. 사용 가능한 모든 매개변수 목록은 [구성 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
 
 - [구성 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
@@ -356,7 +356,7 @@ export default defineConfig({
 });
 ```
 
-> 콘텐츠 파일을 컴파일하고 개발 중에는 변경을 감시합니다.
+> `intlayer()` Vite 플러그인은 Intlayer를 Vite와 통합하는 데 사용됩니다. 이 플러그인은 콘텐츠 선언 파일의 빌드를 보장하고 개발 모드에서 이를 모니터링합니다. 또한 Vite 애플리케이션 내에서 Intlayer 환경 변수를 정의하며, 성능 최적화를 위한 별칭(alias)도 제공합니다.
 
 </Step>
 <Step number={5} title="React Router v7 라우트 구성">
@@ -392,7 +392,7 @@ const routes: RouteConfig = flatRoutes({
 export default routes;
 ```
 
-> `ignoredRouteFiles`는 콘텐츠 파일이 라우트가 되지 않게 합니다.
+> `@react-router/fs-routes`의 `flatRoutes` 함수는 파일 시스템 기반 라우팅을 활성화하여 `routes/` 디렉토리의 파일 구조가 애플리케이션의 라우트를 결정하도록 합니다. `ignoredRouteFiles` 옵션은 Intlayer 콘텐츠 선언 파일(`.content.ts` 등)이 라우트 파일로 잘못 처리되지 않도록 보장합니다.
 
 </Tab>
 </Tabs>
@@ -490,7 +490,7 @@ const pageContent = {
 export default pageContent;
 ```
 
-> 콘텐츠 파일은 프로젝트 어디에나 둘 수 있으며, Intlayer가 찾을 위치는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 정합니다.
+> 콘텐츠 선언은 애플리케이션 어디에서나 정의할 수 있습니다: 프로젝트의 모든 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 파일을 읽습니다. 검색 위치를 제한하려면 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 사용하세요.
 
 > 파일 시스템 기반 라우팅에서는 이 파일의 이름을 `app/routes/($locale)._index.content.ts`로 지정하세요.
 
@@ -687,7 +687,7 @@ export default function Page() {
 
 - [useIntlayer 훅 문서 | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/react-intlayer/useIntlayer.md)
 
-> 앱이 이미 있다면 컴파일러와 `extract` 명령어가 컴포넌트에서 텍스트를 추출합니다(13단계):
+> 기존 앱이 있다면, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)와 [extract 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)를 사용하여 수천 개의 컴포넌트를 몇 초 안에 변환할 수 있습니다.
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)
 - [extract 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)
@@ -857,19 +857,20 @@ export default function App() {
 </Step>
 <Step number={12} title="미들웨어 추가">
 
-v9부터 `intlayer()` 플러그인에는 프록시가 포함되어 있습니다. 로케일이 없는 URL에서 로케일 쿠키, 그다음 브라우저 언어를 읽어 알맞은 언어로 리디렉션합니다. API 라우트를 제외하려면 `ignore`를 사용하세요.
+v9부터 `intlayer()` 플러그인에는 프록시가 포함되어 있습니다. 로케일이 없는 URL에서 로케일 쿠키, 그다음 브라우저 언어를 읽어 알맞은 언어로 리디렉션합니다. API 라우트를 제외하려면 `ignore`를 사용하세요. 프록시는 URL에서 로케일을 읽고 로케일 cookie를 설정합니다. 로케일이 감지되지 않으면 기본 로케일로 리디렉션합니다.
 
 > `react-router-serve`는 프록시를 실행하지 않습니다. 현지화된 URL은 계속 작동하지만 방문자는 리디렉션되지 않습니다. 프로덕션에서도 방문자를 리디렉션하려면 프록시가 포함된 Nitro 빌드를 사용하세요. 직접 운영하는 Node.js 서버에서는 `vite-intlayer`의 [`createIntlayerProxyHandler()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vite-intlayer/intlayerProxy.md)를 미들웨어로 연결하고 패키지를 `dependencies`로 옮기세요.
 
-> 끄려면 `intlayer.config.ts`에서 `routing.enableProxy`를 `false`로 설정하세요.
+> 끄려면 `intlayer.config.ts`에서 `routing.enableProxy`를 `false`로 설정하세요. `intlayerProxy()`를 별도로 등록하는 것은 선택 사항입니다. 하위 호환성과 플러그인 순서를 제어해야 하는 구성을 위해 유지됩니다.
 
 - [v9 릴리스 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v9.md)
 
-```typescript {9,10,11} fileName="vite.config.ts"
+```typescript {10,11,12} fileName="vite.config.ts"
 import { reactRouter } from "@react-router/dev/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
+// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     reactRouter(),
@@ -885,7 +886,7 @@ export default defineConfig({
 </Step>
 <Step number={13} title="컴포넌트에서 콘텐츠 추출" isOptional={true}>
 
-기존 앱에서도 텍스트를 직접 옮길 필요가 없습니다.
+기존 codebase가 있는 경우, 수천 개의 파일을 변환하는 것은 시간이 많이 걸릴 수 있습니다.
 
 `intlayer extract`가 컴포넌트에서 텍스트를 추출해 각 컴포넌트 옆에 `.content` 파일을 작성합니다. 컴파일러는 빌드할 때마다 같은 작업을 합니다.
 
@@ -946,7 +947,7 @@ bun x intlayer extract
  <Tabs>
  <Tab value='intlayer >= 9'>
 
-> 컴파일러는 `intlayer()` 플러그인에 포함되어 있으므로 추가할 것이 없습니다.
+> v9부터 `intlayerCompiler`는 `intlayer` 플러그인에 포함되어 있습니다. 따라서 수동으로 추가할 필요가 없습니다.
 
  </Tab>
  <Tab value='intlayer < 9'>
@@ -968,7 +969,7 @@ export default defineConfig({
  </Tab>
  </Tabs>
 
-그런 다음 앱을 빌드하거나 개발 모드로 실행하세요:
+애플리케이션을 빌드하여 컴포넌트를 변환하고 콘텐츠를 추출합니다.
 
 ```bash packageManager="npm"
 npm run build # 또는 npm run dev
@@ -995,7 +996,7 @@ bun run build # 또는 bun run dev
 
 ## TypeScript 설정
 
-생성된 타입을 포함하면 콘텐츠에 자동 완성과 타입 오류가 적용됩니다.
+Intlayer는 모듈 증강(module augmentation)을 사용하여 TypeScript의 이점을 활용하고 코드베이스를 더욱 견고하게 만듭니다. 생성된 타입을 포함하면 콘텐츠에 자동 완성과 타입 오류가 적용됩니다.
 
 `intlayer init`이 대신 처리해 줍니다:
 
@@ -1022,7 +1023,7 @@ bun run build # 또는 bun run dev
 
 ## VS Code 확장 프로그램
 
-VS Code용 Intlayer 확장 프로그램을 설치하세요:
+Intlayer를 사용한 개발 경험을 개선하기 위해 공식 **Intlayer VS Code 확장 프로그램**을 설치할 수 있습니다.
 
 - [VS Code 마켓플레이스에서 설치](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -1067,9 +1068,9 @@ VS Code용 Intlayer 확장 프로그램을 설치하세요:
 
 React Router v7은 자체 메시지 레이어를 제공하지 않으므로 i18n 라이브러리와 조합해야 합니다:
 
-- **`react-i18next` / `i18next`**: 성숙했지만 기본적으로 타입이 없고 네임스페이스 전체를 로드함.
-- **`react-intl`** 및 **`Lingui`**: 번들이 더 가볍고 일부 타입을 지원하지만 카탈로그는 여전히 중앙에 모여 있음.
-- **`Intlayer`**: 타입, 트리 셰이킹, 편집 도구가 같은 콘텐츠 파일을 사용함.
+- **`react-i18next` / `i18next`**: 성숙했지만 기본적으로 타입이 없고 네임스페이스 전체를 로드함. JSON namespace는 런타임에 로드되며, 별도의 로케일 감지기를 라우터에 연결해야 합니다.
+- **`react-intl`** 및 **`Lingui`**: 번들이 더 가볍고 일부 타입을 지원하지만 카탈로그는 여전히 중앙에 모여 있음. 추출 단계가 있는 ICU 메시지를 사용합니다.
+- **`Intlayer`**: 컴포넌트 옆에 두거나 [중앙에서 관리](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/per-component_vs_centralized_i18n.md)하는 콘텐츠를 빌드 시 컴파일하며, 타입이 지정된 키, 현지화 라우팅, sitemap, AI 번역, 비주얼 에디터, Intlayer Studio를 제공합니다.
 
 [왜 Intlayer인가](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/interest_of_intlayer.md)와 [벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/index.md)를 참조하세요.
 
@@ -1079,7 +1080,7 @@ React Router v7은 자체 메시지 레이어를 제공하지 않으므로 i18n 
 </Question>
 <Question title="i18n이 React Router 번들 크기에 얼마나 영향을 미치나요?">
 
-TanStack Start에서 라이브러리 크기는 gzip 기준 4.8 KB이며, `use-intl`은 13.0 KB, `react-i18next`는 20.0 KB입니다([TanStack Start 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/tanstack.md)). 나머지는 여러분의 텍스트입니다. [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)으로 한 번에 한 언어만 로드하고, `purge` 옵션으로 사용하지 않는 필드를 제거하세요([번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)).
+TanStack Start에서 라이브러리 크기는 gzip 기준 4.8 KB이며, `use-intl`은 13.0 KB, `react-i18next`는 20.0 KB입니다([TanStack Start 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/tanstack.md)). 이는 namespace 기반 구성보다 훨씬 작습니다. 서버에서 렌더링된 마크업은 서버에서 콘텐츠를 해석하며, 사용하지 않는 키와 언어는 제거됩니다. 나머지는 여러분의 텍스트입니다. [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)으로 한 번에 한 언어만 로드하고, `purge` 옵션으로 사용하지 않는 필드를 제거하세요([번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)).
 
 - [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)
 - [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
@@ -1088,7 +1089,7 @@ TanStack Start에서 라이브러리 크기는 gzip 기준 4.8 KB이며, `use-in
 </Question>
 <Question title="컴포넌트를 다시 작성하지 않고 react-i18next나 react-intl에서 마이그레이션할 수 있나요?">
 
-네. [compat 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/index.md)는 `i18next`, `react-i18next`, `next-i18next`, `next-intl`, `use-intl`, `react-intl`, `vue-i18n`, `Lingui`와 동일한 API를 제공하면서 Intlayer 사전을 읽습니다. 컴포넌트는 그대로 둡니다. `useIntlayer`로 점진적으로 전환하려면 [마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration.md)를 따르세요.
+네. [compat 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/index.md)는 `i18next`, `react-i18next`, `next-i18next`, `next-intl`, `use-intl`, `react-intl`, `vue-i18n`, `Lingui`와 동일한 API를 제공하면서 Intlayer 사전을 읽습니다. 컴포넌트는 그대로 둡니다. `useIntlayer`로 점진적으로 전환하려면 [마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration.md)를 따르세요. import만 바뀝니다.
 
 - [react-i18next 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_react-i18next_to_intlayer.md)
 - [i18next 마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_i18next_to_intlayer.md)
@@ -1097,7 +1098,7 @@ TanStack Start에서 라이브러리 크기는 gzip 기준 4.8 KB이며, `use-in
 </Question>
 <Question title="기존 JSON 번역 파일을 유지할 수 있나요?">
 
-네. [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)에 JSON이나 gettext PO 파일을 지정하면 Intlayer가 그 자리에서 읽고 씁니다. v9에서는 [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md) 및 [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md) 플러그인을 사용하세요. `.content` 파일도 [언어별로](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md) 나눌 수 있습니다.
+네. [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)에 JSON이나 gettext PO 파일을 지정하면 Intlayer가 그 자리에서 읽고 씁니다. v9에서는 [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md) 및 [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md) 플러그인을 사용하세요. `.content` 파일도 [언어별로](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md) 나눌 수 있습니다. sync JSON 플러그인을 사용하면 `/messages/{locale}/{namespace}.json` 파일이 양방향으로 원본(source of truth)으로 유지됩니다.
 
 - [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
 - [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)
@@ -1106,13 +1107,13 @@ TanStack Start에서 라이브러리 크기는 gzip 기준 4.8 KB이며, `use-in
 </Question>
 <Question title="콘텐츠를 키 단위로 하나씩 옮겨야 하나요?">
 
-아니요. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)가 컴포넌트에서 텍스트를 추출해 각 컴포넌트 옆에 `.content` 파일을 작성합니다.
+아니요. [`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)가 컴포넌트에서 텍스트를 추출해 각 컴포넌트 옆에 `.content` 파일을 작성합니다. 문자열을 카탈로그에 하나씩 복사하는 대신 diff를 검토합니다. 이 가이드의 13단계에서 설명합니다.
 
-[컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)는 빌드할 때마다 같은 작업을 합니다.
+[컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)는 빌드할 때마다 같은 작업을 합니다. 변경할 때마다 JSX, TSX, Vue, Svelte 소스를 스캔해 딕셔너리를 생성하고 hot module replacement로 동기화하므로 직접 관리할 키가 없습니다.
 
 - [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)
 
-API 메시지처럼 런타임에만 존재하는 텍스트는 여전히 선언해야 합니다.
+API 메시지처럼 런타임에만 존재하는 텍스트는 여전히 선언해야 합니다. 컴파일러는 사용자에게 보이는 텍스트를 `className="active"`나 상태 코드 같은 로직과 구분해야 하므로, 큰 코드베이스에서는 몇 가지 주석이 필요합니다. [extract 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)는 사용자가 직접 검토하므로 이를 피할 수 있습니다.
 
 - [extract 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)
 
@@ -1121,28 +1122,28 @@ API 메시지처럼 런타임에만 존재하는 텍스트는 여전히 선언�
 
 5가지 도구가 모두 선택 사항으로 제공됩니다:
 
-- **[VS Code 확장 프로그램](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)**: `useIntlayer` 키의 콘텐츠 파일을 열고, 컴포넌트의 텍스트를 추출하며, `build`, `fill`, `test`를 실행합니다.
-- **[LSP 서버](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)**: 다른 에디터에서도 같은 탐색 기능과 키 미리보기, 자동 완성을 제공합니다.
-- **[MCP 서버](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)**: AI 어시스턴트가 최신 문서를 읽고 `intlayer fill` 같은 명령어를 실행하게 합니다.
-- **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/agent_skills.md)**: AI 에이전트에게 라우팅 설정과 콘텐츠 유형을 알려 줍니다.
-- **[ESLint 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/eslint.md)**: `no-raw-text` 규칙이 하드코딩된 텍스트를 표시합니다.
+- **[VS Code 확장 프로그램](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)**: `useIntlayer` 키에서 이를 선언한 콘텐츠 파일로 바로 이동하고, 컴포넌트에서 콘텐츠를 추출하며, 명령 팔레트나 전용 Intlayer 탭에서 build, fill, test, push, pull을 실행할 수 있습니다.
+- **[LSP 서버](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)**: LSP를 지원하는 모든 에디터에서 정의로 이동, 모든 참조 찾기, 번역 값 마우스 오버 미리보기, 키 및 필드 자동 완성, 선언되지 않은 키에 대한 경고 등 동일한 기능을 제공합니다. 또한 `i18next`, `react-i18next`, `next-intl`, `use-intl` 호출도 해석하므로 마이그레이션 시 유용합니다.
+- **[MCP 서버](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/mcp_server.md)**: Cursor, VS Code, Claude Desktop, Claude Code, ChatGPT에 Intlayer 문서와 CLI를 노출하여 AI 어시스턴트가 최신 문서를 기반으로 정확히 답변하고 `intlayer fill` 등의 명령을 직접 실행할 수 있게 합니다.
+- **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/agent_skills.md)**: `intlayer-config`, `intlayer-cli`, `intlayer-content` 및 각 프레임워크 전용 스킬을 통해 AI 에이전트에게 라우팅 설정과 콘텐츠 노드 타입을 학습시킵니다.
+- **[ESLint 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/eslint.md)**: `no-raw-text` 규칙으로 하드코딩된 문자열을 표시하고, 정적 사전 키 및 사용되지 않는 콘텐츠에 대한 추가 규칙을 제공합니다.
 
 </Question>
 <Question title="라우트에 로케일 세그먼트를 어떻게 추가하나요?">
 
-라우트를 `/:locale?`로 시작하거나, 파일 시스템 기반 라우팅에서는 파일 이름을 `($locale).about.tsx`로 지정하세요(5단계). loader에서 `validatePrefix`를 사용하면 지원하지 않는 언어에 404를 반환할 수 있습니다(9단계).
+라우트를 `/:locale?`로 시작하거나, 파일 시스템 기반 라우팅에서는 파일 이름을 `($locale).about.tsx`로 지정하세요(5단계). loader에서 `validatePrefix`를 사용하면 지원하지 않는 언어에 404를 반환할 수 있습니다(9단계). `getLocalizedUrl`은 모든 경로를 대상 언어로 다시 작성하며, 404는 중복 페이지 렌더링을 막습니다.
 
 </Question>
 <Question title="URL에 로케일을 반드시 포함해야 하나요?">
 
-아니요. `routing.mode`에는 `"prefix-no-default"`(기본값: `/about` 및 `/fr/about`), `"prefix-all"`, `"no-prefix"`, `"search-params"`를 사용할 수 있습니다. 언어마다 [자체 도메인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/custom_domains.md)을 둘 수도 있습니다. 어떤 경우든 `getMultilingualUrls`가 `hreflang` 링크를 만듭니다. [구성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)을 참고하세요.
+아니요. `routing.mode`에는 `"prefix-no-default"`(기본값: `/about` 및 `/fr/about`), `"prefix-all"`, `"no-prefix"`, `"search-params"`를 사용할 수 있습니다. 언어마다 [자체 도메인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/custom_domains.md)을 둘 수도 있습니다. 어떤 경우든 `getMultilingualUrls`가 `hreflang` 링크를 만듭니다. [구성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)을 참고하세요. `prefix-all`은 `/en/about`, `search-params`는 `/about?locale=fr`이 되며, `no-prefix`는 cookie, header 또는 도메인에서 언어를 결정합니다. `routing.domains`는 언어를 해당 도메인에 연결합니다. 모든 모드에서 로케일은 cookie에 저장됩니다.
 
 - [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Question>
 <Question title="SSR과 로더(loader)가 포함된 React Router 프레임워크 모드에서도 작동하나요?">
 
-네. 콘텐츠는 서버가 보내는 HTML에 들어 있습니다. loader나 action에서는 9단계의 `meta`처럼 `params.locale`을 `getIntlayer`에 전달하세요. 클라이언트 내비게이션에서는 `LocalizedLink`가 언어를 유지합니다.
+네. 콘텐츠는 서버가 보내는 HTML에 들어 있습니다. loader나 action에서는 9단계의 `meta`처럼 `params.locale`을 `getIntlayer`에 전달하세요. 클라이언트 내비게이션에서는 `LocalizedLink`가 언어를 유지합니다. 현재 로케일은 loader와 action에서 사용할 수 있으므로 서버 데이터가 페이지와 같은 단계에서 현지화되고, 클라이언트 내비게이션은 전체 새로고침 없이 로케일을 유지합니다.
 
 </Question>
 <Question title="SEO를 위한 hreflang 태그는 어떻게 추가하나요?">
@@ -1152,7 +1153,7 @@ API 메시지처럼 런타임에만 존재하는 텍스트는 여전히 선언�
 </Question>
 <Question title="현재 페이지에 머무르는 언어 전환기는 어떻게 만드나요?">
 
-`getPathWithoutLocale`로 현재 경로에서 로케일을 제거한 다음 그 경로를 `getLocalizedUrl`에 전달하세요(10단계). 쿼리 문자열을 유지하려면 `useLocation`의 `search`를 경로에 추가하세요. 스크롤 위치를 유지하려면 `Link`에 `preventScrollReset`을 추가하세요.
+`getPathWithoutLocale`로 현재 경로에서 로케일을 제거한 다음 그 경로를 `getLocalizedUrl`에 전달하세요(10단계). 쿼리 문자열을 유지하려면 `useLocation`의 `search`를 경로에 추가하세요. 스크롤 위치를 유지하려면 `Link`에 `preventScrollReset`을 추가하세요. 사용자는 홈페이지로 이동하지 않고 같은 페이지에 머뭅니다. `useLocale`은 현재 로케일과 사용 가능한 로케일을 제공합니다.
 
 </Question>
 <Question title="AI를 사용하여 앱을 자동으로 번역하려면 어떻게 하나요?">
@@ -1176,7 +1177,7 @@ API 메시지처럼 런타임에만 존재하는 텍스트는 여전히 선언�
 </Question>
 <Question title="번역가가 코드를 건드리지 않고 콘텐츠를 수정할 수 있나요?">
 
-[비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)에서는 실행 중인 앱의 텍스트를 클릭해 수정하면 변경 사항이 콘텐츠 파일에 기록됩니다. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서는 콘텐츠를 코드 밖에서 관리하고, [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)가 배포 없이 앱을 업데이트합니다.
+[비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)에서는 실행 중인 앱의 텍스트를 클릭해 수정하면 변경 사항이 콘텐츠 파일에 기록됩니다. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서는 콘텐츠를 코드 밖에서 관리하고, [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)가 배포 없이 앱을 업데이트합니다. 비주얼 에디터는 자체 인프라에서 호스팅할 수 있습니다.
 
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
@@ -1184,11 +1185,11 @@ API 메시지처럼 런타임에만 존재하는 텍스트는 여전히 선언�
 </Question>
 <Question title="비주얼 에디터의 비용은 얼마인가요? 필요하지 않은 경우 과도한가요?">
 
-[비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)를 활성화하지 않으면 비용이 없습니다.
+Intlayer [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)는 설정되지 않은 경우 애플리케이션에 **비용이 전혀 들지 않습니다**. 추가 로직은 명시적으로 활성화되고 필요할 때만 로드됩니다.
 
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 
-활성화하면 약 5 KB가 추가되며, 에디터가 켜져 있을 때만 로드됩니다. 인터페이스 자체는 별도의 앱에서 실행됩니다.
+활성화하더라도 대부분의 로직은 [studio.intlayer.org](https://studio.intlayer.org)의 서버 에디터나 `intlayer-editor` 패키지를 통해 처리되므로 영향은 극히 미미합니다(활성화 시 동적으로 로드되는 +5 kB에 불과함). 비주얼 편집 없이 간단한 번역 솔루션만 필요한 경우 Intlayer는 앱에 어떠한 오버헤드도 추가하지 않습니다.
 
 </Question>
 <Question title="Intlayer는 무료이며 오픈 소스인가요?">

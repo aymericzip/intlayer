@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Solid Start i18n - アプリを翻訳する完全ガイド"
 description: "SolidStart に Intlayer を導入：サーバーレンダリングされたロケールルーティング、リアクティブな翻訳コンテンツ、hreflang、多言語サイトマップ。"
@@ -75,11 +75,11 @@ author: aymericzip
 
 <TOC/>
 
-このガイドでは、**サーバーレンダリング**された SolidStart アプリケーションを扱います。ロケール検出はリクエスト時に行われ、ページは正しい言語でサーバー上にレンダリングされ、検索エンジンが必要とする `<html lang>`、`hreflang`、サイトマップのシグナルはサーバー側で出力されます。
+このガイドでは、**サーバーレンダリング**の SolidStart アプリを構築します。ロケールはリクエストから検出され、サーバーはその言語でページをレンダリングし、検索エンジンが必要とする `<html lang>`、`hreflang`、サイトマップのシグナルを出力します。
 
 ## 代替手段ではなく Intlayer を選ぶ理由
 
-`@solid-primitives/i18n` や `i18next` などの主要なソリューションと比較して、Intlayer は次のような統合された最適化を備えたソリューションです。
+Intlayer が `@solid-primitives/i18n` や `i18next` と異なる点：
 
 <AccordionGroup>
 <Accordion header="Solid の完全なサポート">
@@ -89,7 +89,7 @@ Intlayer は、**コンポーネントレベルのコンテンツスコープ**�
 </Accordion>
 <Accordion header="バンドルサイズ">
 
-巨大な JSON ファイルをページ全体に読み込む代わりに、必要なコンテンツのみをロードします。Intlayer は、**バンドルとページのサイズを最大 50% 削減**するのに役立ちます。
+ページが読み込むのは、コンポーネントが使うコンテンツだけです。JSON ファイル全体は読み込みません。これによりバンドルとページのサイズが小さくなります。[Solid ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/solid.md)では、`solid-i18next` は `solid-intlayer` の約 3.5 倍、`@tolgee/web` は約 3.0 倍の重さです。
 
 </Accordion>
 <Accordion header="保守性">
@@ -108,7 +108,7 @@ Intlayer は、**コンポーネントレベルのコンテンツスコープ**�
 </Accordion>
 <Accordion header="自動化">
 
-自前の AI プロバイダーの API 利用料で、選択した LLM を使用して CI/CD パイプラインで翻訳を自動化します。Intlayer は、コンテンツ抽出を自動化する**コンパイラ**や、**バックグラウンド翻訳**を支援する [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) も提供します。
+`intlayer fill` は、選んだ LLM で不足しているコンテンツを翻訳します。CI/CD でも使え、支払いは AI プロバイダーに対してのみです。コンパイラはコンポーネントのテキストを抽出し、Intlayer Studio はバックグラウンドで翻訳します：
 
 - [Web プラットフォーム](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
@@ -264,7 +264,7 @@ export default defineConfig({
 
 ### ロケールルーティングはプラグインに付属しています
 
-SolidStart は [Nitro](https://nitro.build) 上で動作し、`intlayer()` はロケールルーティングハンドラーを Nitro のサーバーパイプラインに直接登録します（デフォルトで `true` になっている `routing.enableProxy` オプションを介して）。他に接続するものは何もありません。構築されたサーバー上では、すべてのリクエストがルーターに到達する前に検査されます。
+SolidStart は [Nitro](https://nitro.build) 上で動作し、`intlayer()` はロケールルーティングハンドラーを Nitro のサーバーパイプラインに直接登録します（`routing.enableProxy` オプションを介して。`false` にしない限り有効です）。他に接続するものは何もありません。構築されたサーバー上では、すべてのリクエストがルーターに到達する前に検査されます。
 
 - ロケールは URL プレフィックス、次に `INTLAYER_LOCALE` Cookie、次に `Accept-Language` ヘッダーから読み取られます。
 - 解決されたロケールがデフォルトのものではない場合、プレフィックスのない URL は対応するローカライズされた URL にリダイレクトされます (`/` → `/fr`)。
@@ -674,14 +674,14 @@ export const Nav: Component = () => {
 };
 ```
 
-一度 `href="/about"` と記述するだけで、アクティブなロケールに応じて `/about`、`/fr/about`、または `/es/about` が生成されるようになります。ページ内のどこでも手動でプレフィックスを付ける必要はありません。
+`Nav` は `home` と `about` フィールドを持つ `nav` コンテンツファイルを読み込みます。一度 `href="/about"` と記述するだけで、アクティブなロケールに応じて `/about`、`/fr/about`、または `/es/about` が生成されるようになります。ページ内のどこでも手動でプレフィックスを付ける必要はありません。
 
 </Step>
 <Step number={11} title="ロケールスイッチャーコンポーネントの作成">
 
 スイッチャーを `<select>` ではなく**実際のアンカー**としてレンダリングします。現在のページの各言語が新しいタブで開くことができるクロール可能なリンクになり、JavaScript のみのコントロールでは提供できない利点が得られます。
 
-`getPathWithoutLocale` は現在のパスからロケールセグメントを取り除き、`getLocalizedUrl` はターゲットロケール用にそれを再構築するため、何もハードコーディングすることなくリンクがルーティングモードに従います。レンダリングされたロケールを変更するのはナビゲーションであり（`[[locale]]` ルートは URL からそれを導出します）、`setLocale` は選択を `INTLAYER_LOCALE` Cookie に保持するため、後でロケールなしの URL を訪問したときに同じ言語に解決されます。
+`getPathWithoutLocale` は現在のパスからロケールセグメントを取り除き、`getLocalizedUrl` はターゲットロケール用にそれを再構築するため、何もハードコーディングすることなくリンクがルーティングモードに従います。レンダリングされたロケールを変更するのはナビゲーションであり（`[[locale]]` ルートは URL からそれを導出します）、`setLocale` は選択を `INTLAYER_LOCALE` Cookie に保持するため、後でロケールなしの URL を訪問したときに同じ言語に解決されます。このコンポーネントは、`label` フィールドだけを持つ `locale-switcher` コンテンツファイルを読み込みます。
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import { A, useLocation } from "@solidjs/router";
@@ -821,7 +821,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 </Step>
 <Step number={13} title="404 ページの管理" isOptional={true}>
 
-`src/routes` のルートにあるスプラットルートは、ロケールセグメントに一致しなかったすべてのパスをキャッチします（`matchFilters` によって拒否された無効なロケールプレフィックスを含む）。ロケールはルートレイアウトを通じて URL から取得されるため、404 ページは訪問者の言語で表示されます:
+`src/routes` のルートにあるスプラットルートは、ロケールセグメントに一致しなかったすべてのパスをキャッチします（`matchFilters` によって拒否された無効なロケールプレフィックスを含む）。このページは、`metaTitle`、`title`、`backHome` フィールドを持つ `not-found-page` コンテンツファイルを読み込みます。ロケールはルートレイアウトを通じて URL から取得されるため、404 ページは訪問者の言語で表示されます:
 
 ```tsx fileName="src/routes/[...404].tsx" codeFormat="typescript"
 import { Title } from "@solidjs/meta";
@@ -852,7 +852,7 @@ export default function NotFound() {
 </Step>
 <Step number={14} title="多言語サイトマップの生成" isOptional={true}>
 
-Intlayer のサイトマップジェネレーターは、各パスをロケールごとに 1 つのエントリに拡張し、それらの間に `xhtml:link` の代替を接続するため、ルートは正規のロケールなしパスをリストするだけで済みます。
+Intlayer の `generateSitemap` は各パスに全ロケールの `xhtml:link` 代替リンクを追加するため、ルートにはロケールを含まない正規パスだけを列挙します。
 
 > フラットな URL のみを出力する基本的なジェネレーターとは異なり、Intlayer は各ページのローカライズされたバリアント間に双方向リンクを接続します。これにより、検索エンジンがローカライズされた URL を関連付け、適切なユーザーに適切な URL を提供するのに役立ちます。
 
@@ -883,6 +883,15 @@ export const GET = (_event: APIEvent) => {
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
+  <url>
+    <loc>https://example.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://example.com/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+  </url>
   <url>
     <loc>https://example.com/about</loc>
     <changefreq>monthly</changefreq>
@@ -965,9 +974,9 @@ export default function Page() {
 </Step>
 <Step number={16} title="コンポーネントのコンテンツの抽出" isOptional={true}>
 
-既存のコードベースがある場合、何千ものファイルを変換するには時間がかかることがあります。
+既存のアプリでも、テキストを手作業で移す必要はありません。
 
-このプロセスを簡素化するために、Intlayer はコンポーネントを変換してコンテンツを抽出するための [コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md) / [エクストラクター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md) を提案しています。
+`intlayer extract` がコンポーネントからテキストを取り出し、それぞれの隣に `.content` ファイルを書き出します。コンパイラはビルドのたびに同じことを行います。
 
 - [コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
 - [エクストラクター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)
@@ -1043,7 +1052,7 @@ import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
-    solidStart({ middleware: "src/middleware.ts" }),
+    solidStart(),
     nitro(),
     intlayer(),
     intlayerCompiler(), // コンパイラプラグインを追加
@@ -1078,7 +1087,7 @@ bun run build # または bun run dev
 </Step>
 <Step number={17} title="TypeScript の設定">
 
-Intlayer はモジュール拡張機能を使用して TypeScript のメリットを活かし、コードベースをより堅牢にします。
+Intlayer はモジュール拡張 (module augmentation) を使ってコンテンツに型を付けます。
 
 TypeScript の設定に自動生成された型が含まれていることを確認します:
 
@@ -1127,15 +1136,15 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                      | `404` (フランス語)                    |
 | `GET /sitemap.xml`                         | `200`、多言語 XML サイトマップ        |
 
-ページをレンダリングする行は `vite dev` 下でもまったく同じように動作します。3 つのリダイレクト行は、自分でハンドラーをミドルウェアとして登録しない限り、構築されたサーバーにのみ適用されます（ステップ 4 を参照）。
+`vite dev` でも同じリクエストは同じように動作しますが、Cookie によるリダイレクトは例外です。`routing.enableProxy` が `true` でない限り、開発サーバーは保存されたロケールを無視します。
 
 > デブサーバーは Bun (`bun --bun vite dev`) ではなく Node (`vite dev`) で実行してください。SolidStart の SSR は現在、Bun ランタイム下で `Expected a Response object, but received 'NodeResponse'` で失敗します。これは Intlayer とは無関係で（プレーンなテンプレートでも再現します）、`vite build` ではなく開発サーバーにのみ影響します。
 
 ## Git の設定
 
-Intlayer によって生成されたファイルを無視することをお勧めします。これにより、それらを Git リポジトリにコミットすることを回避できます。
+`.intlayer` フォルダーはコンテンツファイルから生成されるため、Git には含めないでください。
 
-これを行うには、`.gitignore` ファイルに次の手順を追加します:
+`intlayer init` が自動で設定します：
 
 ```plaintext fileName=".gitignore"
 # Intlayer によって生成されたファイルを無視
@@ -1147,6 +1156,8 @@ Intlayer によって生成されたファイルを無視することをお勧�
 Intlayer での開発体験を向上させるために、公式の **Intlayer VS Code 拡張機能** をインストールできます。
 
 - [VS Code Marketplace からインストール](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![Home.tsx の useIntlayer で F12 を押すと、コンテンツファイル home.content.ts が開く](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 この拡張機能は以下の機能を提供します：
 
@@ -1161,7 +1172,9 @@ Intlayer での開発体験を向上させるために、公式の **Intlayer VS
 
 ## さらに進む
 
-さらに進むには、[ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)を実装するか、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を使用してコンテンツを外部化できます。
+翻訳者は、動作中のアプリ上で、またはコードの外にある Intlayer Studio でテキストを編集できます：
+
+![ビジュアルエディタ：アプリ上で選択したテキストと、サイドパネルに表示された英語、フランス語、スペイン語の値](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
@@ -1200,7 +1213,7 @@ Solid Start ではサーバー部分の違いが顕著で、このガイドで�
 </Question>
 <Question title="i18n は Solid Start のバンドルサイズにどの程度の影響を与えますか？">
 
-名前空間ベースのセットアップよりもはるかに少ないです。ページはレンダリングしないカタログをダウンロードしないためです。サーバーレンダリングされたマークアップはサーバー上でコンテンツを解決し、ビルド時コンパイラは `useIntlayer` 呼び出しをコンポーネントが使用する正確な辞書エントリに置き換えるため、未使用のキーと未使用の言語は削除され、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)は残りをロケールごとに分割します。通常の代替案と比較すると、Intlayer はバンドルとページサイズを最大 50% 削減します。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/solid.md)を参照してください。
+ページは表示しないテキストをダウンロードしません。コンパイラが `useIntlayer` の呼び出しをコンポーネントが使うエントリに置き換え、[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)が言語ごとに分割します。これは namespace ベースの構成よりずっと小さい値です。サーバーレンダリングされたマークアップはサーバー上でコンテンツを解決し、使われないキーと言語は除外されます。[Solid ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/solid.md)の静的構成では、ページバンドルは平均で Intlayer が約 35.4 KB、Tolgee が約 91.8 KB です。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)と[ベンチマーク](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/benchmark/solid.md)をご覧ください。
 
 - [動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
 - [バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
@@ -1265,7 +1278,7 @@ Solid Start ではサーバー部分の違いが顕著で、このガイドで�
 </Question>
 <Question title="ローカライズされたルートで 404 ページを処理するにはどうしますか？">
 
-ステップ 13 でカバーしています。`validatePrefix` は URL のロケールセグメントが宣言されたロケールであるかどうかを判断するため、`/xx/about` はパスとして扱われて重複ページとしてインデックスされる代わりに、実際の 404 を返します。
+ステップ 13 で解説しています。`matchFilters`（ステップ 6）はロケールセグメントに宣言済みのロケールしか受け付けないため、`/xx/about` はキャッチオールルートに渡り、重複ページとしてインデックスされる代わりに本物の 404 を返します。
 
 </Question>
 <Question title="URL にロケールを入れる必要がありますか？">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Solid Start i18n - 翻译你的应用的完整指南"
 description: "在 SolidStart 中配置 Intlayer：服务端渲染的语言路由、响应式翻译内容、hreflang 和多语言站点地图。"
@@ -75,11 +75,11 @@ author: aymericzip
 
 <TOC/>
 
-本指南涵盖了一个**服务端渲染**的 SolidStart 应用程序：语言检测在请求时发生，页面在服务端以正确的语言渲染，并且搜索引擎所需的 `<html lang>`、`hreflang` 和 sitemap 信号都是在服务端生成的。
+本指南将搭建一个**服务端渲染**的 SolidStart 应用：根据请求检测语言，服务器用该语言渲染页面，并输出搜索引擎所需的 `<html lang>`、`hreflang` 和 sitemap 信号。
 
 ## 为什么选择 Intlayer 而不是其他替代方案？
 
-与 `@solid-primitives/i18n` 或 `i18next` 等主流解决方案相比，Intlayer 是一个带有集成优化的解决方案，例如：
+Intlayer 与 `@solid-primitives/i18n` 和 `i18next` 的不同之处：
 
 <AccordionGroup>
 <Accordion header="全面支持 Solid">
@@ -89,7 +89,7 @@ Intlayer 经过优化，可与 Solid 完美配合，提供**组件级内容划�
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-您无需在页面中加载庞大的 JSON 文件，而是只加载所需的内容。Intlayer 可以帮助 **将您的打包产物和页面体积减少多达 50%**。
+页面只加载其组件用到的内容，而不是整个 JSON 文件。这样可以减小打包体积和页面大小。在 [Solid 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)中，`solid-i18next` 的体积约为 `solid-intlayer` 的 3.5 倍，`@tolgee/web` 约为 3.0 倍。
 
 </Accordion>
 <Accordion header="可维护性">
@@ -108,7 +108,7 @@ Intlayer 经过优化，可与 Solid 完美配合，提供**组件级内容划�
 </Accordion>
 <Accordion header="自动化">
 
-在 CI/CD 流水线中，使用您自选的 LLM（直接基于您自有的 AI 提供商 API 计费）实现自动化翻译。Intlayer 还提供了可自动提取内容的 **编译器**，并配备了 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 以便在后台管理系统中执行翻译。
+`intlayer fill` 使用您选择的 LLM 翻译缺失的内容，也可在 CI/CD 中运行：您只需向 AI 服务商付费。编译器会提取组件中的文本，Intlayer Studio 则在后台翻译：
 
 - [Web 平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
@@ -264,7 +264,7 @@ export default defineConfig({
 
 ### 语言路由随插件一起提供
 
-SolidStart 运行在 [Nitro](https://nitro.build) 上，并且 `intlayer()` 将其语言路由句柄直接注册到 Nitro 的服务端处理链路中（通过 `routing.enableProxy` 选项，默认为 `true`）。无需配置其他内容：在构建好的服务器上，每个请求在到达路由器之前都会经过检查，并且
+SolidStart 运行在 [Nitro](https://nitro.build) 上，并且 `intlayer()` 将其语言路由句柄直接注册到 Nitro 的服务端处理链路中（通过 `routing.enableProxy` 选项，只要未设为 `false` 即启用）。无需配置其他内容：在构建好的服务器上，每个请求在到达路由器之前都会经过检查，并且
 
 - 语言从 URL 前缀读取，其次是 `INTLAYER_LOCALE` cookie，然后是 `Accept-Language` 请求头；
 - 当解析出的语言不是默认语言时，无前缀的 URL 会重定向到对应的本地化页面（`/` → `/fr`）；
@@ -674,14 +674,14 @@ export const Nav: Component = () => {
 };
 ```
 
-现在只需编写一次 `href="/about"`，即可根据活动语言生成 `/about`、`/fr/about` 或 `/es/about`，页面中的任何位置都无需手动添加前缀。
+`Nav` 读取包含 `home` 和 `about` 字段的 `nav` 内容文件。现在只需编写一次 `href="/about"`，即可根据活动语言生成 `/about`、`/fr/about` 或 `/es/about`，页面中的任何位置都无需手动添加前缀。
 
 </Step>
 <Step number={11} title="创建语言切换器组件">
 
 将切换器渲染为**真实的 `<a>` 锚点**而非 `<select>`：当前页面的每种语言都会变为可爬取的链接，并且可以在新标签页中打开，这是仅依靠 JavaScript 的控件无法提供的。
 
-`getPathWithoutLocale` 会从当前路径中剥离语言段，而 `getLocalizedUrl` 会为目标语言重新构建它，因此这些链接会遵循你的路由模式，无需硬编码任何内容。导航是改变渲染语言的原因，`[[locale]]` 路由从 URL 中推导语言，而 `setLocale` 会将选择保存在 `INTLAYER_LOCALE` cookie 中，以便以后访问无语言前缀的 URL 时能解析为相同的语言。
+`getPathWithoutLocale` 会从当前路径中剥离语言段，而 `getLocalizedUrl` 会为目标语言重新构建它，因此这些链接会遵循你的路由模式，无需硬编码任何内容。导航是改变渲染语言的原因，`[[locale]]` 路由从 URL 中推导语言，而 `setLocale` 会将选择保存在 `INTLAYER_LOCALE` cookie 中，以便以后访问无语言前缀的 URL 时能解析为相同的语言。该组件读取 `locale-switcher` 内容文件，其中只有一个字段 `label`。
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import { A, useLocation } from "@solidjs/router";
@@ -820,7 +820,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 </Step>
 <Step number={13} title="处理未找到 (404) 页面" isOptional={true}>
 
-处于 `src/routes` 根目录的通配符路由（splat route）可以捕获语言段未匹配到的所有路径，包括被 `matchFilters` 拒绝的无效语言前缀。由于语言仍通过根布局来自 URL，因此 404 页面将以访问者的语言显示：
+处于 `src/routes` 根目录的通配符路由（splat route）可以捕获语言段未匹配到的所有路径，包括被 `matchFilters` 拒绝的无效语言前缀。该页面读取包含 `metaTitle`、`title` 和 `backHome` 字段的 `not-found-page` 内容文件。由于语言仍通过根布局来自 URL，因此 404 页面将以访问者的语言显示：
 
 ```tsx fileName="src/routes/[...404].tsx" codeFormat="typescript"
 import { Title } from "@solidjs/meta";
@@ -851,7 +851,7 @@ export default function NotFound() {
 </Step>
 <Step number={14} title="生成多语言 sitemap 站点地图" isOptional={true}>
 
-Intlayer 的 sitemap 生成器将每个路径扩展为每个语言对应一个条目，并在它们之间连接 `xhtml:link` 备用链接，因此路由只需列出规范的、无语言前缀的路径。
+Intlayer 的 `generateSitemap` 会为每个路径添加所有语言的 `xhtml:link` 替代链接，因此路由只需列出不带语言的规范路径。
 
 > 与仅生成平铺 URL 的基础生成器不同，Intlayer 在每个页面的每个本地化变体之间建立双向链接，这有助于搜索引擎关联本地化 URL 并将正确的页面提供给正确的受众。
 
@@ -882,6 +882,15 @@ export const GET = (_event: APIEvent) => {
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
+  <url>
+    <loc>https://example.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://example.com/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+  </url>
   <url>
     <loc>https://example.com/about</loc>
     <changefreq>monthly</changefreq>
@@ -964,9 +973,9 @@ export default function Page() {
 </Step>
 <Step number={16} title="提取组件的内容" isOptional={true}>
 
-如果你有一个现有的代码库，转换数千个文件可能会非常耗时。
+在现有应用中，您无需手动迁移文本。
 
-为了简化此过程，Intlayer 提议使用 [编译器 (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) / [提取器 (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 来转换组件并提取内容。
+`intlayer extract` 会从组件中提取文本，并在每个组件旁边写入一个 `.content` 文件。编译器会在每次构建时执行同样的操作。
 
 - [编译器 (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 - [提取器 (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md)
@@ -1042,7 +1051,7 @@ import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
-    solidStart({ middleware: "src/middleware.ts" }),
+    solidStart(),
     nitro(),
     intlayer(),
     intlayerCompiler(), // 添加编译器插件
@@ -1077,7 +1086,7 @@ bun run build # 或 bun run dev
 </Step>
 <Step number={17} title="配置 TypeScript">
 
-Intlayer 使用模块增强 (module augmentation) 来获得 TypeScript 的优势并增强你的代码库。
+Intlayer 使用模块增强 (module augmentation) 为你的内容提供类型。
 
 确保你的 TypeScript 配置包含自动生成的类型：
 
@@ -1126,15 +1135,15 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                    | `404` 法语                      |
 | `GET /sitemap.xml`                       | `200`，多语言 XML sitemap       |
 
-在 `vite dev` 下渲染页面的行行为相同。除非你自己将句柄注册为中间件，否则三个重定向行仅适用于构建后的服务器，参见步骤 4。
+在 `vite dev` 下，这些请求的行为相同，但 cookie 重定向除外：除非 `routing.enableProxy` 为 `true`，否则开发服务器会忽略已存储的语言。
 
 > 请在 Node (`vite dev`) 上运行开发服务器，而不是在 Bun (`bun --bun vite dev`) 上：SolidStart 的 SSR 目前在 Bun 运行时下会失败并显示 `Expected a Response object, but received 'NodeResponse'`。这与 Intlayer 无关，它在纯模板上也会复现，并且只影响开发服务器，不影响 `vite build`。
 
 ## Git 配置
 
-建议忽略由 Intlayer 生成的文件。这可以让你避免将它们提交到 Git 仓库。
+`.intlayer` 文件夹由您的内容文件生成，因此不要将其纳入 Git。
 
-为此，你可以将以下指令添加到你的 `.gitignore` 文件中：
+`intlayer init` 会自动完成此设置：
 
 ```plaintext fileName=".gitignore"
 # 忽略 Intlayer 生成的文件
@@ -1146,6 +1155,8 @@ node .output/server/index.mjs
 为了提升你使用 Intlayer 的开发体验，你可以安装官方的 **Intlayer VS Code 插件**。
 
 - [从 VS Code 插件市场安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![在 Home.tsx 中的 useIntlayer 上按 F12，会打开内容文件 home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 该扩展提供：
 
@@ -1160,7 +1171,9 @@ node .output/server/index.mjs
 
 ## 深入了解
 
-要进一步了解，你可以实现[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)或使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 外包你的内容。
+翻译人员可以直接在运行中的应用里编辑文本，也可以在代码之外的 Intlayer Studio 中编辑：
+
+![可视化编辑器：在应用中选中的文本，侧边面板显示其英语、法语和西班牙语的值](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -1199,7 +1212,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="i18n 会给我的 Solid Start bundle 体积增加多少？">
 
-远少于基于命名空间的方案，因为页面永远不会下载它不渲染的语言目录。服务端渲染的标记在服务端直接解析内容，构建时编译器将 `useIntlayer` 调用替换为组件使用的确切字典条目，因此未使用的键和未使用的语言都会被自动丢弃，并且 [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md) 会按语言环境拆分剩余内容。与常规替代方案相比，Intlayer 可将 bundle 和页面体积减少高达 50%。请参阅 [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md) 和 [性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)。
+页面不会下载它不渲染的文本：编译器将 `useIntlayer` 调用替换为组件实际使用的条目，[动态词典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)再按语言拆分。这远小于基于 namespace 的方案：服务端渲染的标记在服务器上解析内容，未使用的键和语言会被剔除。在 [Solid 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)的静态配置中，页面包平均大小使用 Intlayer 时约为 35.4 KB，使用 Tolgee 时约为 91.8 KB。请参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)和[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/solid.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
@@ -1264,7 +1277,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="如何在本地化路由上处理 404 页面？">
 
-第 13 步对此进行了介绍。`validatePrefix` 可以指示 URL 中的语言环境段是否为已声明的语言环境，从而让 `/xx/about` 返回真正的 404，而不是被当作路径处理并被搜索引擎索引为重复页面。
+见第 13 步。`matchFilters`（第 6 步）在语言段中只接受已声明的语言，因此 `/xx/about` 会落入兜底路由并返回真正的 404，而不会作为重复页面被索引。
 
 </Question>
 <Question title="我必须在 URL 中包含语言环境吗？">

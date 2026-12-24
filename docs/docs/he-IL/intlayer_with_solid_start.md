@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 priority: 9
 title: "Solid Start i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-SolidStart: ניתוב שפות ברינדור שרת, תוכן מתורגם ריאקטיבי, hreflang ומפת אתר רב-לשונית."
@@ -76,11 +76,11 @@ author: aymericzip
 
 <TOC/>
 
-מדריך זה מכסה אפליקציית SolidStart **המרונדרת בצד השרת (server-rendered)**: זיהוי השפה מתרחש בבקשה, דפים מרונדרים בשרת בשפה הנכונה, והאותות של `<html lang>`, `hreflang` ומפת האתר הנדרשים למנועי חיפוש נפלטים בצד השרת.
+המדריך הזה מגדיר אפליקציית SolidStart **המרונדרת בצד השרת**: השפה מזוהה מתוך הבקשה, השרת מרנדר את הדף בשפה זו ומפיק את אותות `<html lang>`, `hreflang` ומפת האתר שמנועי החיפוש צריכים.
 
 ## למה לבחור ב-Intlayer על פני חלופות?
 
-בהשוואה לפתרונות עיקריים כמו `@solid-primitives/i18n` או `i18next`, Intlayer הוא פתרון המגיע עם אופטימיזציות מובנות כגון:
+מה Intlayer עושה אחרת מ-`@solid-primitives/i18n` ומ-`i18next`:
 
 <AccordionGroup>
 <Accordion header="כיסוי מלא ל-Solid">
@@ -90,7 +90,7 @@ Intlayer מותאם לפעול בצורה מושלמת עם Solid על ידי מ
 </Accordion>
 <Accordion header="גודל החבילה (Bundle size)">
 
-במקום לטעון קובצי JSON עצומים לתוך הדפים שלך, טען רק את התוכן הדרוש. Intlayer מסייע **להפחית את גודל ה-bundle והדפים שלך בעד 50%**.
+דף טוען רק את התוכן שהרכיבים שלו משתמשים בו, ולא קובץ JSON שלם. כך קטנים ה-bundle והעמודים שלכם. ב-[benchmark של Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/solid.md), `solid-i18next` כבד בערך פי 3.5 מ-`solid-intlayer`, ו-`@tolgee/web` כבד בערך פי 3.0.
 
 </Accordion>
 <Accordion header="תחזוקתיות">
@@ -109,7 +109,7 @@ Intlayer מותאם לפעול בצורה מושלמת עם Solid על ידי מ
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמש באוטומציה כדי לתרגם בצינור ה-CI/CD שלך בעזרת ה-LLM לבחירתך בעלות ספק ה-AI שלך. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, כמו גם [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) כדי לסייע **בתרגום ברקע**.
+`intlayer fill` מתרגם את התוכן החסר, גם ב-CI/CD, עם ה-LLM שתבחרו: משלמים רק לספק ה-AI שלכם. המהדר מחלץ את הטקסט מהרכיבים, ו-Intlayer Studio מתרגם ברקע:
 
 - [פלטפורמת אינטרנט](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
@@ -265,7 +265,7 @@ export default defineConfig({
 
 ### ניתוב שפות מגיע יחד עם התוסף
 
-SolidStart פועל על גבי [Nitro](https://nitro.build), ו-`intlayer()` רושם את מטפל ניתוב השפות שלו ישירות לתוך צינור השרת של Nitro (דרך האפשרות `routing.enableProxy`, שהיא `true` כברירת מחדל). אין צורך להגדיר שום דבר נוסף: בשרת בנוי, כל בקשה נבדקת לפני שהיא מגיעה לנתב, ו:
+SolidStart פועל על גבי [Nitro](https://nitro.build), ו-`intlayer()` רושם את מטפל ניתוב השפות שלו ישירות לתוך צינור השרת של Nitro (דרך האפשרות `routing.enableProxy`, שפעילה כל עוד לא הוגדרה כ-`false`). אין צורך להגדיר שום דבר נוסף: בשרת בנוי, כל בקשה נבדקת לפני שהיא מגיעה לנתב, ו:
 
 - השפה נקראת מקידומת ה-URL, לאחר מכן מעוגיית `INTLAYER_LOCALE`, ולאחר מכן מכותרת ה-`Accept-Language`;
 - כתובת URL ללא קידומת מופנית לחלופה המותאמת שלה כאשר השפה שנפתרה אינה שפת ברירת המחדל (`/` ← `/fr`);
@@ -683,14 +683,14 @@ export const Nav: Component = () => {
 };
 ```
 
-כתיבת `href="/about"` פעם אחת מפיקה כעת `/about`, `/fr/about` או `/es/about` בהתאם לשפה הפעילה, ללא קידומת ידנית בשום מקום בדפים שלך.
+`Nav` קורא קובץ תוכן `nav` עם השדות `home` ו-`about`. כתיבת `href="/about"` פעם אחת מפיקה כעת `/about`, `/fr/about` או `/es/about` בהתאם לשפה הפעילה, ללא קידומת ידנית בשום מקום בדפים שלך.
 
 </Step>
 <Step number={11} title="יצירת רכיב בורר שפות (Locale Switcher)">
 
 רנדר את הבורר כ**קישורי עוגן אמיתיים (real anchors)** ולא כ-`<select>`: כל שפה בדף הנוכחי הופכת לקישור הניתן לסריקה ופתיחה בלשונית חדשה, דבר שבקרת JavaScript בלבד אינה יכולה להציע.
 
-`getPathWithoutLocale` מסיר את מקטע השפה מהנתיב הנוכחי, ו-`getLocalizedUrl` בונה אותו מחדש עבור שפת היעד, כך שהקישורים תואמים למצב הניתוב שלך מבלי לקודד שום דבר ידנית. הניווט הוא מה שמשנה את השפה המרונדרת, נתיב ה-`[[locale]]` גוזר אותה מכתובת ה-URL, בעוד ש-`setLocale` שומר את הבחירה בעוגיית `INTLAYER_LOCALE` כך שביקור עתידי בכתובת URL ללא קידומת ייפתר לאותה שפה.
+`getPathWithoutLocale` מסיר את מקטע השפה מהנתיב הנוכחי, ו-`getLocalizedUrl` בונה אותו מחדש עבור שפת היעד, כך שהקישורים תואמים למצב הניתוב שלך מבלי לקודד שום דבר ידנית. הניווט הוא מה שמשנה את השפה המרונדרת, נתיב ה-`[[locale]]` גוזר אותה מכתובת ה-URL, בעוד ש-`setLocale` שומר את הבחירה בעוגיית `INTLAYER_LOCALE` כך שביקור עתידי בכתובת URL ללא קידומת ייפתר לאותה שפה. הרכיב קורא קובץ תוכן `locale-switcher` עם שדה יחיד, `label`.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx" codeFormat={["typescript", "esm"]}
 import { A, useLocation } from "@solidjs/router";
@@ -829,7 +829,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 </Step>
 <Step number={13} title="ניהול דפי 404 שלא נמצאו" isOptional={true}>
 
-נתיב splat בשורש של `src/routes` תופס כל נתיב שמקטע השפה לא התאים לו, כולל קידומות שפה לא חוקיות שנדחו על ידי `matchFilters`. מכיוון שהשפה עדיין מגיעה מכתובת ה-URL דרך פריסת השורש, דף ה-404 מוצג בשפת המבקר:
+נתיב splat בשורש של `src/routes` תופס כל נתיב שמקטע השפה לא התאים לו, כולל קידומות שפה לא חוקיות שנדחו על ידי `matchFilters`. הדף קורא קובץ תוכן `not-found-page` עם השדות `metaTitle`, `title` ו-`backHome`. מכיוון שהשפה עדיין מגיעה מכתובת ה-URL דרך פריסת השורש, דף ה-404 מוצג בשפת המבקר:
 
 ```tsx fileName="src/routes/[...404].tsx" codeFormat="typescript"
 import { Title } from "@solidjs/meta";
@@ -860,7 +860,7 @@ export default function NotFound() {
 </Step>
 <Step number={14} title="יצירת מפת אתר רב-לשונית (Sitemap)" isOptional={true}>
 
-מחולל מפת האתר של Intlayer מרחיב כל נתיב לרשומה אחת לכל שפה ומחבר את החלופות של `xhtml:link` ביניהן, כך שהנתיב צריך לרשום רק את הנתיבים הקנוניים ללא שפה.
+`generateSitemap` של Intlayer מוסיף לכל נתיב את חלופות ה-`xhtml:link` של כל השפות, כך שהנתיב מפרט רק את הנתיבים הקנוניים ללא שפה.
 
 > בניגוד למחוללים בסיסיים הפולטים רק כתובות URL שטוחות, Intlayer מחבר קישורים דו-כיווניים בין כל וריאנט מקומי של כל דף, מה שעוזר למנועי חיפוש לקשר בין כתובות URL מתורגמות ולהגיש את הכתובת הנכונה לקהל הנכון.
 
@@ -891,6 +891,15 @@ export const GET = (_event: APIEvent) => {
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
+  <url>
+    <loc>https://example.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://example.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://example.com/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/"/>
+  </url>
   <url>
     <loc>https://example.com/about</loc>
     <changefreq>monthly</changefreq>
@@ -974,9 +983,9 @@ export default function Page() {
 </Step>
 <Step number={16} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
 
-אם יש לך בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
+באפליקציה קיימת אין צורך להעביר את הטקסט ידנית.
 
-כדי להקל על תהליך זה, Intlayer מציע [מהדר (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) / [מחלץ (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md) כדי להמיר את הרכיבים שלך ולחלץ את התוכן.
+`intlayer extract` מחלץ אותו מהרכיבים וכותב קובץ `.content` ליד כל אחד מהם. המהדר עושה את אותו הדבר בכל build.
 
 - [מהדר (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [מחלץ (extractor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
@@ -1052,7 +1061,7 @@ import { intlayer, intlayerCompiler } from "vite-intlayer";
 
 export default defineConfig({
   plugins: [
-    solidStart({ middleware: "src/middleware.ts" }),
+    solidStart(),
     nitro(),
     intlayer(),
     intlayerCompiler(), // הוספת תוסף המהדר
@@ -1087,7 +1096,7 @@ bun run build # או bun run dev
 </Step>
 <Step number={17} title="הגדרת TypeScript">
 
-Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ליהנות מהיתרונות של TypeScript ולהפוך את בסיס הקוד שלך לחזק יותר.
+Intlayer משתמש בהרחבת מודולים (module augmentation) כדי להוסיף טיפוסים לתוכן שלך.
 
 ודא שתצורת ה-TypeScript שלך כוללת את הטיפוסים שנוצרו אוטומטית:
 
@@ -1136,15 +1145,15 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                  | `404` בצרפתית                     |
 | `GET /sitemap.xml`                     | `200`, מפת אתר XML רב-לשונית      |
 
-השורות המרנדרות דף מתנהגות באופן זהה תחת `vite dev`. שלוש שורות ההפניה חלות רק על שרת בנוי אלא אם כן תרשום את המטפל כ-middleware בעצמך. ראה שלב 4.
+תחת `vite dev` אותן בקשות מתנהגות באותו אופן, פרט להפניה לפי עוגייה: שרת הפיתוח מתעלם מהשפה השמורה אלא אם `routing.enableProxy` הוא `true`.
 
 > הפעל את שרת הפיתוח על גבי Node (`vite dev`) ולא על גבי Bun (`bun --bun vite dev`): ה-SSR של SolidStart נכשל כרגע תחת סביבת ההרצה של Bun עם `Expected a Response object, but received 'NodeResponse'`. הדבר אינו קשור ל-Intlayer, הוא משתחזר גם בתבנית נקייה, ומשפיע רק על שרת הפיתוח, לא על `vite build`.
 
 ## הגדרת Git
 
-מומלץ להתעלם מהקבצים שנוצרו על ידי Intlayer. זה מאפשר לך להימנע מביצוע commit שלהם למאגר ה-Git שלך.
+התיקייה `.intlayer` נוצרת מקובצי התוכן, לכן השאירו אותה מחוץ ל-Git.
 
-כדי לעשות זאת, תוכל להוסיף את ההוראה הבאה לקובץ ה-`.gitignore` שלך:
+`intlayer init` עושה זאת בשבילכם:
 
 ```plaintext fileName=".gitignore"
 # Ignore the files generated by Intlayer
@@ -1156,6 +1165,8 @@ node .output/server/index.mjs
 כדי לשפר את חוויית הפיתוח שלך עם Intlayer, תוכל להתקין את **הרחבת Intlayer הרשמית ל-VS Code**.
 
 - [התקנה מ-VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
+
+![לחיצה על F12 על useIntlayer ב-Home.tsx פותחת את קובץ התוכן home.content.ts](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/vscode.svg?raw=true)
 
 הרחבה זו מספקת:
 
@@ -1170,7 +1181,9 @@ node .output/server/index.mjs
 
 ## להתקדם הלאה
 
-כדי להתקדם הלאה, תוכל להטמיע את ה[עורך החזותי (visual editor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או להעביר את התוכן שלך החוצה באמצעות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
+מתרגמים יכולים לערוך את הטקסט באפליקציה עצמה, או מחוץ לקוד ב-Intlayer Studio:
+
+![עורך חזותי: טקסט שנבחר באפליקציה, עם הערכים שלו באנגלית, בצרפתית ובספרדית בפאנל צדדי](https://github.com/aymericzip/intlayer/blob/main/docs/assets/readme/editor.svg?raw=true)
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
@@ -1199,7 +1212,7 @@ node .output/server/index.mjs
 
 - **`@solid-primitives/i18n`**: הפרימיטיב הקהילתי, מילון שטוח שאתה מרכיב, טוען ומגדיר טיפוסים עבורו בעצמך.
 - **`i18next`** עם עטיפת Solid: קטלוגים בוגרים, אך ללא מענה לניתוב מודע לשפה או רינדור שרת ב-Solid Start.
-- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומעובד בזמן הבנייה, עם נתיבים מותאמים אישית, פתרון שפה בצד השרת, קישורי canonical ו-hreflang, מפת אתר רב-לשונית, תרגום AI, עורך חזותי ו-Intlayer Studio.
+- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) ומעובד בזמן הבנייה, עם נתיבים מותאמים אישית, פתרון שפה בצד השרת, קישורי canonical ו-hreflang, מפת אתר רב-לשונית, תרגום AI, עורך חזותי ו-Intlayer Studio.
 
 ב-Solid Start ההבדל ניכר בחלקי השרת, שמדריך זה מכסה כשלבים ייעודיים במקום להשאיר אותם לטיפולך. עיין ב[למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) וב[השוואת ביצועים עבור Solid i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/solid.md).
 
@@ -1209,7 +1222,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="כמה תוספת בינאום מוסיפה לגודל ה-bundle שלי ב-Solid Start?">
 
-הרבה פחות מהגדרה מבוססת מרחב שמות, מכיוון שדף לעולם אינו מוריד קטלוג שאינו מרנדר. תוכן המרונדר בשרת נפתר בשרת, והמהדר בזמן הבנייה מחליף קריאות ל-`useIntlayer` ברשומות המילון המדויקות שבהן הרכיב משתמש, כך שמפתחות ושפות שאינם בשימוש מושמטים, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים את השאר לפי שפה. בהשוואה לחלופות הרגילות, Intlayer מפחית את גודל ה-bundle והדפים בעד 50%. עיין ב[אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) וב[השוואת ביצועים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/solid.md).
+דף לא מוריד טקסט שהוא לא מציג: הקומפיילר מחליף את קריאות `useIntlayer` ברשומות שהקומפוננטה משתמשת בהן, ו[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md) מפצלים אותן לפי שפה. זה הרבה פחות מהגדרה מבוססת namespaces: ה-markup שמרונדר בשרת מקבל את התוכן בשרת, ומפתחות ושפות שאינם בשימוש מושמטים. בתצורות הסטטיות של [ה-benchmark של Solid](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/solid.md), ה-bundle של דף שוקל בממוצע ~35.4 KB עם Intlayer, לעומת ~91.8 KB עם Tolgee. ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ואת ה-[benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/solid.md).
 
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 - [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
@@ -1274,7 +1287,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="כיצד אני מטפל בדפי 404 בנתיבים מותאמים לשפה?">
 
-שלב 13 מכסה זאת. `matchFilters` מאמת את מקטע השפה של ה-URL, כך ש-`/xx/about` מחזיר 404 אמיתי במקום להיחשב כנתיב ולהיות מאונדקס כדף כפול.
+שלב 13 מכסה זאת. `matchFilters` (שלב 6) מקבל במקטע השפה רק שפות מוצהרות, ולכן `/xx/about` נופל לנתיב ה-catch-all ומחזיר 404 אמיתי במקום להיכנס לאינדקס כדף כפול.
 
 </Question>
 <Question title="האם חובה לשים את השפה בכתובת ה-URL?">

@@ -89,7 +89,7 @@ Intlayer מותאם לעבוד בצורה מושלמת עם Astro ומציע **�
 </Accordion>
 <Accordion header="תחזוקתיות">
 
-תוכן שמשויך לקומפוננטה שלו **קל יותר לתחזוקה**: אפשר לשכפל או למחוק תיקיית פיצ'ר בלי לעבור על כל ה-codebase של התוכן. הוא גם **מוקלד (typed) במלואו**.
+תוכן שמשויך לקומפוננטה שלו **קל יותר לתחזוקה**: אפשר לשכפל או למחוק תיקיית פיצ'ר בלי לעבור על כל ה-codebase של התוכן. הוא גם **מוקלד (typed) במלואו**. זה חשוב בעיקר ביישומים גדולים.
 
 </Accordion>
 <Accordion header="סוכני AI">
@@ -857,7 +857,7 @@ Astro מספקת אפשרות `i18n` ברמת הניתוב המטפלת בקיד
 </Question>
 <Question title="האם ניתן להגר מ-`i18next` או ממילון ידני מבלי לשכתב את הרכיבים שלי?">
 
-במידה רבה. העבירו את התוכן בעזרת [מדריך ההגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md). להגירה הדרגתית, [תוסף סנכרון ה-JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) משאיר את קטלוגי ה-JSON שלכם כמקור האמת ומייצר מהם מילונים בזמן שאתם מעבירים קומפוננטות אחת אחת.
+במידה רבה. העבירו את התוכן בעזרת [מדריך ההגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md). להגירה הדרגתית, [תוסף סנכרון ה-JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) משאיר את קטלוגי ה-JSON שלכם כמקור האמת ומייצר מהם מילונים בזמן שאתם מעבירים קומפוננטות אחת אחת. שתי השכבות נשארות מסונכרנות לאורך ההגירה.
 
 - [מדריך הגירה מ-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_i18next_to_intlayer.md)
 - [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
@@ -874,7 +874,7 @@ Astro מספקת אפשרות `i18n` ברמת הניתוב המטפלת בקיד
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. `npx intlayer extract` שולף את הסטרינגים שמוצגים למשתמש מהקומפוננטות אל קובץ `.content` ליד כל אחת, ואתם עוברים על diff. ראו את שלב 11 במדריך זה.
+לא. `npx intlayer extract` שולף את הסטרינגים שמוצגים למשתמש מהקומפוננטות אל קובץ `.content` ליד כל אחת, ואתם עוברים על diff. ראו את שלב 11 במדריך זה. אינכם מעתיקים מחרוזות לקטלוג אחת אחת.
 
 עבור צינור עבודה (pipeline) אוטומטי לחלוטין, [המהדר של Intlayer (Intlayer Compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותה פעולה בזמן הבנייה: הוא סורק את קוד המקור של ה-JSX, TSX, Vue ו-Svelte שלכם בכל שינוי, מייצר את המילונים ושומר אותם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין שום מפתחות לתחזק ידנית.
 
@@ -917,7 +917,7 @@ Astro מספקת אפשרות `i18n` ברמת הניתוב המטפלת בקיד
 </Question>
 <Question title="כיצד ליצור מפת אתר מותאמת שפה ותגיות hreflang?">
 
-שלב 9 מכסה את `sitemap.xml` ואת `robots.txt`. `getMultilingualUrls` בונה את ה-URL החלופי לכל locale מוצהר. הוסיפו `x-default` בעזרת `getLocalizedUrl` ו-`defaultLocale`, כמו בשלב 6.
+שלב 9 מכסה את `sitemap.xml` ואת `robots.txt`. `getMultilingualUrls` בונה את ה-URL החלופי לכל locale מוצהר. הוסיפו `x-default` בעזרת `getLocalizedUrl` ו-`defaultLocale`, כמו בשלב 6. מנועי חיפוש משתמשים בקישורים האלה, כולל `x-default`, כדי להגיש את גרסת השפה הנכונה של עמוד.
 
 </Question>
 <Question title="כיצד לתרגם אתר Astro באופן אוטומטי באמצעות AI?">

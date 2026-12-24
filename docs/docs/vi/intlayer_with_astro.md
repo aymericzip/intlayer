@@ -88,7 +88,7 @@ Trang chỉ tải nội dung mà nó dùng, không tải cả file JSON. Intlaye
 </Accordion>
 <Accordion header="Khả năng bảo trì">
 
-Nội dung gắn với component của nó **dễ bảo trì hơn**: nhân bản hoặc xóa thư mục tính năng mà không cần rà soát toàn bộ codebase nội dung. Nội dung cũng được **định kiểu đầy đủ**.
+Nội dung gắn với component của nó **dễ bảo trì hơn**: nhân bản hoặc xóa thư mục tính năng mà không cần rà soát toàn bộ codebase nội dung. Nội dung cũng được **định kiểu đầy đủ**. Điều này đặc biệt quan trọng với ứng dụng lớn.
 
 </Accordion>
 <Accordion header="Đại lý AI">
@@ -853,7 +853,7 @@ Lợi thế then chốt là cùng một từ điển phục vụ cả trang `.as
 </Question>
 <Question title="Tôi có thể di chuyển từ i18next hoặc các từ điển thủ công mà không cần viết lại component không?">
 
-Phần lớn là được. Chuyển nội dung theo [hướng dẫn migrate từ i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_i18next_to_intlayer.md). Nếu muốn làm dần, [plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) giữ các catalog JSON của bạn làm nguồn chuẩn và sinh từ điển từ đó trong khi bạn chuyển từng component.
+Phần lớn là được. Chuyển nội dung theo [hướng dẫn migrate từ i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_i18next_to_intlayer.md). Nếu muốn làm dần, [plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) giữ các catalog JSON của bạn làm nguồn chuẩn và sinh từ điển từ đó trong khi bạn chuyển từng component. Hai lớp vẫn đồng bộ trong suốt quá trình chuyển đổi.
 
 - [hướng dẫn di chuyển từ i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_i18next_to_intlayer.md)
 - [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
@@ -870,7 +870,7 @@ Có. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/do
 </Question>
 <Question title="Tôi có phải di chuyển nội dung từng khóa một không?">
 
-Không. `npx intlayer extract` rút các chuỗi hiển thị cho người dùng khỏi component vào file `.content` cạnh mỗi component, và bạn chỉ cần review diff. Xem bước 11 của hướng dẫn này.
+Không. `npx intlayer extract` rút các chuỗi hiển thị cho người dùng khỏi component vào file `.content` cạnh mỗi component, và bạn chỉ cần review diff. Xem bước 11 của hướng dẫn này. Bạn không phải chép từng chuỗi vào catalog.
 
 Để tự động hóa hoàn toàn, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md) thực hiện việc tương tự trong quá trình build: quét mã nguồn trên mỗi thay đổi, tạo từ điển và đồng bộ hóa với HMR.
 
@@ -913,7 +913,7 @@ Các bước 7 và 8 của hướng dẫn này giải thích điều đó. `rout
 </Question>
 <Question title="Làm cách nào để tạo sitemap được bản địa hóa và thẻ hreflang?">
 
-Bước 9 nói về `sitemap.xml` và `robots.txt`. `getMultilingualUrls` tạo URL thay thế cho mỗi locale đã khai báo. Thêm `x-default` bằng `getLocalizedUrl` và `defaultLocale`, như ở bước 6.
+Bước 9 nói về `sitemap.xml` và `robots.txt`. `getMultilingualUrls` tạo URL thay thế cho mỗi locale đã khai báo. Thêm `x-default` bằng `getLocalizedUrl` và `defaultLocale`, như ở bước 6. Công cụ tìm kiếm dùng các liên kết này, gồm cả `x-default`, để phục vụ đúng phiên bản ngôn ngữ của trang.
 
 </Question>
 <Question title="Làm cách nào để tự động dịch trang Astro bằng AI?">

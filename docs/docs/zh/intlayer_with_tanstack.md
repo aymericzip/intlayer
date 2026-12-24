@@ -67,7 +67,7 @@ author: aymericzip
 
 <TOC/>
 
-将 Intlayer 添加到 TanStack Start 应用：每种语言一个 URL（`/about`、`/fr/about`）、翻译好的页面和元数据、语言切换器以及本地化 sitemap。
+将 Intlayer 添加到 TanStack Start 应用：每种语言一个 URL（`/about`、`/fr/about`）、翻译好的页面和元数据、语言切换器以及本地化 sitemap。内容由 TypeScript 提供类型。
 
 ## 为什么选择 Intlayer 而不是其他方案？
 
@@ -76,22 +76,22 @@ Intlayer 与 `react-i18next`、`use-intl` 和 `paraglide` 的不同之处：
 <AccordionGroup>
 <Accordion header="完整的 TanStack Start 覆盖">
 
-本地化路由、语言 cookie、翻译后的元数据、sitemap 以及按语言加载内容，都可在 TanStack Start 中使用，包括服务端渲染和预渲染。
+Intlayer 针对 TanStack Start 进行了全面优化，提供**语言环境路由**、**Cookie 管理**、**站点地图生成**、**动态内容加载**以及扩展国际化 (i18n) 工作所需的全部功能。
 
 </Accordion>
 <Accordion header="打包体积 (Bundle Size)">
 
-页面只加载其组件用到的内容，而不是整个 JSON 文件。
+页面只加载其组件用到的内容，而不是整个 JSON 文件。这样可以减小打包体积和页面大小。
 
 </Accordion>
 <Accordion header="可维护性">
 
-每个功能的内容都放在自己的文件夹中。复制或删除该文件夹，翻译也会随之变动。内容带有类型：错误的键会显示为类型错误。
+将应用程序内容与组件就近维护在相应作用域内，**极大提升了大体量应用的可维护性**。您可以直接复制或删除单个功能目录，而无需承担检查整个全局内容代码库的认知负担。此外，Intlayer 提供 **完整的 TypeScript 类型支持**，确保内容的准确性与安全性。
 
 </Accordion>
 <Accordion header="AI Agent 支持">
 
-Agent 可以在同一处找到组件及其文本，因此需要的上下文更少。CLI 会检查缺失的翻译，以下工具则为 Agent 提供文档和命令：
+内容就近组织 (Co-location) **显著减少了大型语言模型 (LLM) 所需的上下文**。Intlayer 还配备了一套完整工具链，例如用于检测缺失翻译的 **CLI**、**[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**、**[MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)** 以及 **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**，让 AI 智能体的开发体验 (DX) 更加流畅丝滑。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)
 - [MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)
@@ -107,12 +107,12 @@ Agent 可以在同一处找到组件及其文本，因此需要的上下文更�
 </Accordion>
 <Accordion header="性能表现 (Performance)">
 
-将大型 JSON 文件连接到组件可能会拖慢加载和重新渲染。Intlayer 在构建时就准备好内容。
+将大型 JSON 文件全局挂载到各个组件容易导致渲染性能下降与响应迟滞。Intlayer 会在构建阶段自动优化内容加载。
 
 </Accordion>
 <Accordion header="赋能非技术人员协同扩展 (Scaling with non-dev)">
 
-翻译人员和文案人员可以在可自行托管的可视化编辑器或 Intlayer Studio 中编辑文本。内容可以存储在您的仓库中、远程，或两者兼有。
+Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支持自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 以及 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**。借此，您可以 **实时** 管理多语言内容，让译者、文案及团队其他成员实现无缝协作。内容可存储在本地和/或远程服务器上。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -227,20 +227,20 @@ bun add vite-intlayer --dev
 
 - **intlayer**
 
-  配置、[内容文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)、翻译和 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
+  核心包，为配置管理、翻译、[内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)、转译和 [CLI 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md) 提供国际化工具。
 
 - **react-intlayer**
-  用于 React 的 provider 和 hook。
+  将 Intlayer 与 React 应用程序集成的包。为 React 国际化提供上下文 Provider和 hooks。
 
 - **vite-intlayer**
-  Vite 插件，同时会检测访问者的语言并进行重定向。
+  包含用于将 Intlayer 与 [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production) 集成的 Vite 插件，以及用于检测用户首选语言、管理 cookies 和处理 URL 重定向的 middleware。
 
 </Step>
 <Step number={3} title="配置您的项目">
 
 ### 架构
 
-本地化路由位于 `{-$locale}` 段之下，因此每种语言都有自己的 URL：
+在此架构中，所有本地化路由都嵌套在 `{-$locale}` 路由段下。这种方法确保每种语言都拥有专用的 URL，同时支持自动区域前缀、验证和 SEO 优化。
 
 ```bash
 .
@@ -290,7 +290,7 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-> 路由模式、翻译后的 URL、cookie 名称等其他选项也在同一个文件中设置：
+> 通过此配置文件，您可以设置本地化 URL、middleware 重定向、cookie 名称、内容声明的位置和扩展名、禁用控制台中的 Intlayer 日志等。有关可用参数的完整列表，请参考 [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
@@ -327,7 +327,7 @@ const config = defineConfig({
 export default config;
 ```
 
-> 它会编译您的内容文件，并在开发过程中监听其变化。
+> `intlayer()` Vite 插件用于将 Intlayer 与 Vite 集成。它确保构建内容声明文件并在开发模式下监视它们。它在 Vite 应用程序中定义 Intlayer 环境变量。此外，它提供别名来优化性能。
 
 </Step>
 <Step number={5} title="创建根布局">
@@ -751,11 +751,11 @@ function RootDocument({ children }: { children: ReactNode }) {
 </Step>
 <Step number={12} title="添加中间件">
 
-从 v9 开始，`intlayer()` 插件内置了代理。对于不带语言环境的 URL，它会先读取语言环境 cookie，再读取浏览器语言，然后重定向到正确的语言。使用 `ignore` 可以排除您的 API 路由。
+从 v9 开始，`intlayer()` 插件内置了代理。对于不带语言环境的 URL，它会先读取语言环境 cookie，再读取浏览器语言，然后重定向到正确的语言。使用 `ignore` 可以排除您的 API 路由。代理从 URL 读取语言区域并设置语言 cookie。如果未检测到任何语言，则重定向到默认语言。
 
 > 注意，要在生产环境中使用 `intlayerProxy`，您需要将 `vite-intlayer` 软件包从 `devDependencies` 切换到 `dependencies`。
 
-> 如需关闭，请在 `intlayer.config.ts` 中将 `routing.enableProxy` 设为 `false`。
+> 如需关闭，请在 `intlayer.config.ts` 中将 `routing.enableProxy` 设为 `false`。单独注册 `intlayerProxy()` 是可选的：保留它是为了向后兼容，以及满足需要控制插件顺序的配置。
 
 - [v9 发行说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v9.md)
 
@@ -846,9 +846,9 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 <Tab label="动态解析" value="dynamic">
 
-当词典的 `importMode` 为 `dynamic` 或 `fetch` 时，带 `await` 的 `getIntlayer`（**v9.11+**）只加载所请求语言的 chunk。
+使用 `await` 时，`getIntlayer`（自 **v9.11** 起可用）会为 `importMode` 为 `dynamic` 或 `fetch` 的字典加载按语言环境拆分的分块，而不是合并字典。因此页面只会发送它所渲染的那一种语言环境。
 
-在路由的 `loader` 中解析词典，再在 `head` 中从 `loaderData` 读取。设置 `staleTime: Infinity` 后，路由器只解析一次，之后从缓存提供。
+在路由 `loader` 中解析字典，然后在 `head` 中从 `loaderData` 读取。匹配路由的加载程序并行运行，`staleTime: Infinity` 告诉 TanStack Router 结果永不过期，因此按区域设置块被解析一次，随后从路由器缓存提供，使 `head` 保持同步。
 
 ```tsx fileName="src/routes/{-$locale}/index.tsx"
 import { createFileRoute } from "@tanstack/react-router";
@@ -907,9 +907,9 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 > `head` 可能在加载程序解决之前被调用，因此 `loaderData` 的类型可能为 `undefined`。保持可选链接，或返回回退标题。
 
-代价是开发体验：内容需要经由 `loaderData` 从 loader 传给 `head`。
+您保持按区域设置块而不在 head 关键路径上支付其成本。代价是开发者体验：内容必须通过 `loaderData` 从加载程序显式线程化到 `head`。
 
-> 为什么不在 `head` 里直接 `await getIntlayer`？`head` 会在每次路由匹配时执行：这会触发额外请求并延迟文档渲染，从而拖慢 **LCP**。
+> 为什么不直接在 `head` 中 `await getIntlayer`？`head` 在每次路由匹配时都会重新执行，从而产生额外的请求，并且会在文档渲染的关键路径上加载分块，从而降低 **LCP**。
 
 </Tab>
 
@@ -963,7 +963,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 </Step>
 <Step number={15} title="管理未找到页面">
 
-语言前缀会改变 TanStack Router 触发 not found 页面的方式。
+当用户访问不存在的页面时，你可以显示自定义的未找到页面，语言区域前缀可能会影响未找到页面的触发方式。
 
 #### 理解 TanStack Router 的 404 处理与 Locale 前缀
 
@@ -1031,7 +1031,7 @@ export const Route = createFileRoute("/{-$locale}/$")({
 </Step>
 <Step number={16} title="提取组件内容" isOptional={true}> isOptional={true}>
 
-在现有应用中，您无需手动迁移文本。
+如果你有现有的 codebase，转换数千个文件可能会很耗时。
 
 `intlayer extract` 会从组件中提取文本，并在每个组件旁边写入一个 `.content` 文件。编译器会在每次构建时执行同样的操作。
 
@@ -1092,7 +1092,7 @@ bun x intlayer extract
  <Tabs>
  <Tab value='intlayer >= 9'>
 
-> 编译器已包含在 `intlayer()` 插件中，无需添加任何内容。
+> 从 v9 起，`intlayerCompiler` 包含在 `intlayer` 插件中。所以你不需要手动添加它。
 
  </Tab>
  <Tab value='intlayer < 9'>
@@ -1114,7 +1114,7 @@ export default defineConfig({
  </Tab>
  </Tabs>
 
-然后构建应用，或在开发模式下启动：
+构建你的应用程序来转换你的组件并提取内容
 
 ```bash packageManager="npm"
 npm run build # 或 npm run dev
@@ -1138,9 +1138,9 @@ bun run build # 或 bun run dev
 </Step>
 <Step number={17} title="预渲染 & 生成 Sitemap">
 
-Intlayer 的 `generateSitemap` 会生成覆盖本地化路由的 sitemap。
+Intlayer 配备了内置的 sitemap 生成器，可以帮助你轻松为应用程序创建 sitemap。它处理本地化路由并为搜索引擎添加必要的元数据。
 
-> 它添加 `xhtml:link`（hreflang）条目，将页面的所有语言版本（`/about`、`/fr/about`、`/es/about`）相互关联，让搜索引擎展示正确的版本。
+> Intlayer 生成的 sitemap 支持 `xhtml:link` 命名空间（Hreflang XML 扩展）。与仅列出原始 URL 的默认 sitemap 生成器不同，Intlayer 自动在页面的所有语言版本之间创建所需的双向链接（例如，`/about`、`/fr/about` 和 `/es/about`）。这确保搜索引擎正确索引并向正确的受众提供正确的语言版本。
 
 要使用它，你首先需要配置你的 `vite.config.ts` 以为本地化路由启用预渲染并禁用默认的 TanStack Start sitemap 生成。
 
@@ -1208,7 +1208,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 </Step>
 <Step number={18} title="配置 TypeScript">
 
-引入生成的类型，即可为您的内容获得自动补全和类型错误提示。
+Intlayer 使用模块扩展以获得 TypeScript 的好处并使你的 codebase 更强大。引入生成的类型，即可为您的内容获得自动补全和类型错误提示。
 
 `intlayer init` 会自动完成此设置：
 
@@ -1239,7 +1239,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 
 ## VS Code 扩展
 
-安装适用于 VS Code 的 Intlayer 扩展：
+为了改进你使用 Intlayer 的开发体验，你可以安装官方的 **Intlayer VS Code 扩展**。
 
 - [从 VS Code 应用市场安装](https://marketplace.visualstudio.com/items?itemName=intlayer.intlayer-vs-code-extension)
 
@@ -1287,7 +1287,7 @@ TanStack Start 本身没有自带的 i18n 层，因此需要选择第三方库�
 - **`Paraglide`**：编译型消息方案，仅专注于消息层。
 - **`Intlayer`**：内容可放在每个组件旁或[集中管理](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/per-component_vs_centralized_i18n.md)，在构建时编译，提供类型化的 key、本地化路由、sitemap、AI 翻译、可视化编辑器和 Intlayer Studio。
 
-在 TanStack Start 上，区别在于路由和服务端渲染：Intlayer 接入基于文件的路由器、`head` 和预渲染。请参阅[为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md) 和 [TanStack Start i18n 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)。
+在 TanStack Start 上，区别在于路由和服务端渲染：Intlayer 接入基于文件的路由器、`head` 和预渲染。请参阅[为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md) 和 [TanStack Start i18n 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)。您无需手动拼装 provider、语言检测器和站点地图。
 
 - [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)
 - [TanStack Start i18n 性能基准](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)
@@ -1295,7 +1295,7 @@ TanStack Start 本身没有自带的 i18n 层，因此需要选择第三方库�
 </Question>
 <Question title="i18n 会给我的 TanStack Start bundle 体积增加多少？">
 
-页面不会下载它不渲染的文本：编译器将 `useIntlayer` 调用替换为组件实际使用的条目，[动态词典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)再按语言拆分。Intlayer 最多可将 bundle 和页面体积减少 50%。请参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)和[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)。
+页面不会下载它不渲染的文本：编译器将 `useIntlayer` 调用替换为组件实际使用的条目，[动态词典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)再按语言拆分。在 TanStack Start 上，该库 gzip 后为 4.8 KB，而 `use-intl` 为 13.0 KB，`react-i18next` 为 20.0 KB（[TanStack Start 基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)）。这远小于基于 namespace 的方案：服务端渲染的标记在服务器上解析内容，未使用的键和语言会被剔除。请参阅 [bundle 优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)和[基准测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/benchmark/tanstack.md)。
 
 - [动态字典](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dynamic_dictionaries/index.md)
 - [Bundle 体积优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/bundle_optimization.md)
@@ -1304,7 +1304,7 @@ TanStack Start 本身没有自带的 i18n 层，因此需要选择第三方库�
 </Question>
 <Question title="我可以从 react-i18next 或 react-intl 迁移而无需重写组件吗？">
 
-可以。[兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)提供与 `i18next`、`react-i18next`、`next-i18next`、`next-intl`、`use-intl`、`react-intl`、`vue-i18n` 和 `Lingui` 相同的 API，但读取的是 Intlayer 字典。您的组件保持不变。如需逐步切换到 `useIntlayer`，请参阅[迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration.md)。
+可以。[兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)提供与 `i18next`、`react-i18next`、`next-i18next`、`next-intl`、`use-intl`、`react-intl`、`vue-i18n` 和 `Lingui` 相同的 API，但读取的是 Intlayer 字典。您的组件保持不变。如需逐步切换到 `useIntlayer`，请参阅[迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration.md)。只有 import 需要改动。
 
 - [react-i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_react-i18next_to_intlayer.md)
 - [i18next 迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_i18next_to_intlayer.md)
@@ -1313,7 +1313,7 @@ TanStack Start 本身没有自带的 i18n 层，因此需要选择第三方库�
 </Question>
 <Question title="我可以保留现有的 JSON 翻译文件吗？">
 
-可以。让[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)指向您的 JSON 或 gettext PO 文件，Intlayer 就会在原处读写它们。在 v9 中，请使用 [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 和 [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md) 插件。`.content` 文件也可以[按语言](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)拆分。
+可以。让[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)指向您的 JSON 或 gettext PO 文件，Intlayer 就会在原处读写它们。在 v9 中，请使用 [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 和 [sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md) 插件。`.content` 文件也可以[按语言](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md)拆分。使用 sync JSON 插件时，您的 `/messages/{locale}/{namespace}.json` 文件在两个方向上都仍是唯一数据源。
 
 - [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
 - [PO 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)
@@ -1322,9 +1322,9 @@ TanStack Start 本身没有自带的 i18n 层，因此需要选择第三方库�
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。[`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 会从组件中提取文本，并在每个组件旁边写入一个 `.content` 文件。
+不需要。[`npx intlayer extract`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/extract.md) 会从组件中提取文本，并在每个组件旁边写入一个 `.content` 文件。您只需审查一份 diff，而不必逐条把字符串复制到目录中。本指南第 16 步有详细说明。
 
-[编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)在每次构建时做同样的事。
+[编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)在每次构建时做同样的事。每次改动时，它都会扫描 JSX、TSX、Vue 和 Svelte 源码、生成字典，并通过热模块替换保持同步，因此无需手动维护任何键。
 
 - [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md)
 
@@ -1337,33 +1337,33 @@ TanStack Start 本身没有自带的 i18n 层，因此需要选择第三方库�
 
 共有 5 个工具，均为可选：
 
-- **[VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)**：打开 `useIntlayer` 键对应的内容文件，提取组件中的文本，并运行 `build`、`fill` 和 `test`。
-- **[LSP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**：在其他编辑器中提供同样的导航，以及键的预览和自动补全。
-- **[MCP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)**：让 AI 助手读取最新文档，并运行 `intlayer fill` 等命令。
-- **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**：让 AI Agent 了解您的路由设置和内容类型。
-- **[ESLint 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/eslint.md)**：`no-raw-text` 规则会标记硬编码的文本。
+- **[VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)**：从 `useIntlayer` 键跳转到声明它的内容文件，从组件中提取内容，并从命令面板或专属的 Intlayer 选项卡运行 build、fill、test、push 和 pull。
+- **[LSP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)**：在任何支持 LSP 的编辑器中提供相同的感知能力，支持跳转到定义、查找所有引用、悬停预览翻译值、键和字段的自动补全，以及在键未声明时发出警告。它还可以解析 `i18next`、`react-i18next`、`next-intl` 和 `use-intl` 调用，助力平滑迁移。
+- **[MCP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)**：向 Cursor、VS Code、Claude Desktop、Claude Code 和 ChatGPT 公开 Intlayer 文档与 CLI，使 AI 助手能够基于最新文档进行准确回答，并能自行运行 `intlayer fill` 等命令。
+- **[Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)**：针对特定领域的技能（如 `intlayer-config`、`intlayer-cli` 和 `intlayer-content`，以及每个框架对应的专属技能），教导 AI 代理您的路由配置和内容节点类型。
+- **[ESLint 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/eslint.md)**：`no-raw-text` 规则标记硬编码字符串，并提供针对静态字典键和未使用内容的额外规则。
 
 </Question>
 <Question title="Intlayer 是否支持 TanStack Start 中的服务端渲染 (SSR) 和预渲染？">
 
-支持。内容在 SSR 阶段解析，第 17 步会为每个本地化路由预渲染一个静态文档，并生成本地化 sitemap。
+支持。内容在 SSR 阶段解析，第 17 步会为每个本地化路由预渲染一个静态文档，并生成本地化 sitemap。`prerender` 选项在 `vite.config.ts` 中设置，站点地图由同一张路由表生成。
 
 </Question>
 <Question title="如何添加 hreflang 标签和本地化站点地图？">
 
-在 `src/routes/sitemap[.]xml.ts` 路由中使用 `generateSitemap`，它会添加关联每个页面各语言版本的 `xhtml:link` 条目（第 17 步）。`head` 元数据见第 13 步。
+在 `src/routes/sitemap[.]xml.ts` 路由中使用 `generateSitemap`，它会添加关联每个页面各语言版本的 `xhtml:link` 条目（第 17 步）。`head` 元数据见第 13 步。普通的 URL 列表做不到这一点，搜索引擎正是借助这些链接为不同受众索引正确的版本。
 
 </Question>
 <Question title="我必须在 URL 中包含语言环境吗？">
 
-不需要。`routing.mode` 接受 `"prefix-no-default"`（默认值：`/about` 和 `/fr/about`）、`"prefix-all"`、`"no-prefix"` 和 `"search-params"`。每种语言也可以有[自己的域名](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/custom_domains.md)。无论哪种情况，`getMultilingualUrls` 都会生成 `hreflang` 链接。请参阅[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+不需要。`routing.mode` 接受 `"prefix-no-default"`（默认值：`/about` 和 `/fr/about`）、`"prefix-all"`、`"no-prefix"` 和 `"search-params"`。每种语言也可以有[自己的域名](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/custom_domains.md)。无论哪种情况，`getMultilingualUrls` 都会生成 `hreflang` 链接。请参阅[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。`prefix-all` 生成 `/en/about`，`search-params` 生成 `/about?locale=fr`，`no-prefix` 则根据 cookie、请求头或域名确定语言。`routing.domains` 将语言映射到对应域名。所有模式下语言区域都会保存在 cookie 中。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Question>
 <Question title="如何构建保留当前路由的语言切换器？">
 
-`useLocale` 提供当前语言、可用语言和保存用户选择的 `setLocale`。带 `locale` 属性的 `LocalizedLink` 指向当前页面的对应语言版本（第 10 步）。
+`useLocale` 提供当前语言、可用语言和保存用户选择的 `setLocale`。带 `locale` 属性的 `LocalizedLink` 指向当前页面的对应语言版本（第 10 步）。用户停留在同一页面，而不是跳回首页。
 
 </Question>
 <Question title="如何处理本地化路由上的 404 页面？">
@@ -1373,7 +1373,7 @@ TanStack Start 本身没有自带的 i18n 层，因此需要选择第三方库�
 </Question>
 <Question title="如何使用 AI 自动翻译 TanStack Start 应用？">
 
-运行 [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md)。它使用您自己的 AI 提供商和 API 密钥翻译缺失的内容。在 [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/CI_CD.md) 中，添加 `--git-diff` 可以只翻译分支上有改动的内容。
+运行 [`npx intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md)。它使用您自己的 AI 提供商和 API 密钥翻译缺失的内容。在 [CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/CI_CD.md) 中，添加 `--git-diff` 可以只翻译分支上有改动的内容。这样 CI 运行成本更低。
 
 - [fill 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md)
 - [CI/CD 集成](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/CI_CD.md)
@@ -1392,7 +1392,7 @@ TanStack Start 本身没有自带的 i18n 层，因此需要选择第三方库�
 </Question>
 <Question title="翻译人员如何无需接触代码即可编辑内容？">
 
-在[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)中，他们点击运行中应用里的文本进行修改，改动会写入您的内容文件。在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中，内容在代码之外管理，[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 无需部署即可更新应用。
+在[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)中，他们点击运行中应用里的文本进行修改，改动会写入您的内容文件。在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中，内容在代码之外管理，[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 无需部署即可更新应用。可视化编辑器可以部署在您自己的基础设施上。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
@@ -1400,11 +1400,11 @@ TanStack Start 本身没有自带的 i18n 层，因此需要选择第三方库�
 </Question>
 <Question title="可视化编辑器的成本是多少？如果我不需要它，会不会显得多余？">
 
-如果不启用[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)，则没有任何成本。
+如果未进行配置，Intlayer [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)对您的应用程序是 **零成本** 的。额外的逻辑仅在显式启用并在需要时才会加载。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 
-启用后会增加约 5 KB，且仅在编辑器处于活动状态时加载。界面本身运行在一个独立的应用中。
+即使启用，其开销也极其轻量（仅在激活时动态加载 +5 kB），因为主要逻辑由 [studio.intlayer.org](https://studio.intlayer.org) 上的服务端编辑器或通过 `intlayer-editor` 软件包进行处理。如果您只需要一个无需可视化编辑的简单翻译方案，Intlayer 不会给您的应用带来任何额外负担。
 
 </Question>
 <Question title="Intlayer 是免费且开源的吗？">
