@@ -1,3 +1,4 @@
+import { V9_NODE_TYPE_KEY } from '@intlayer/core/messageFormat';
 import {
   isContentNode,
   isEscapedFieldKey,
@@ -184,6 +185,10 @@ const getStringValue = (node: OxcNode): string | null => {
 const isContentSyntaxKey = (key: string): boolean =>
   key.startsWith(NODE_KEY_PREFIX) && !isEscapedFieldKey(key);
 
+/** Whether a value is a content node, in the v10 or the v9 syntax. */
+const isNode = (value: Record<string, unknown>): boolean =>
+  isContentNode(value) || typeof value[V9_NODE_TYPE_KEY] === 'string';
+
 type FieldResult = {
   dictionaryKey: string;
   fieldName: string;
@@ -233,7 +238,7 @@ export const collectJsonContentFields = (text: string): JsonContentField[] => {
         ...span,
       });
 
-      if (isPlainObject(fieldValue) && !isContentNode(fieldValue)) {
+      if (isPlainObject(fieldValue) && !isNode(fieldValue)) {
         walk(fieldValue, fieldPath);
       }
     }

@@ -580,6 +580,19 @@ describe('findContentFieldAtOffset — TS leaf helpers', () => {
 });
 
 describe('collectJsonContentFields', () => {
+  it('lists the v9 nodes as leaves', () => {
+    const text = JSON.stringify({
+      key: 'home',
+      content: {
+        title: { nodeType: 'translation', translation: { en: 'Title' } },
+      },
+    });
+
+    expect(
+      collectJsonContentFields(text).map(({ dottedKey }) => dottedKey)
+    ).toEqual(['title']);
+  });
+
   it('lists content fields with the span of their key, typed nodes as leaves', () => {
     const text = JSON.stringify(
       {

@@ -129,3 +129,4 @@ export {
   matchCallNamespace,
   type NamespaceReference,
 } from './usageAnalyzer';
+export { parseBuiltDictionaries } from './parseBuiltDictionaries';

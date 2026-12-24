@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { parseBuiltDictionaries } from './parseBuiltDictionaries';
 
 /** A built dictionary file as last read, and the version of the file. */
 type DictionaryFile = {
@@ -58,7 +59,7 @@ export const createDictionaryReader = (): DictionaryReader => {
         return {
           modifiedTime,
           size,
-          dictionaries: JSON.parse(readFileSync(filePath, 'utf-8')),
+          dictionaries: parseBuiltDictionaries(readFileSync(filePath, 'utf-8')),
         };
       } catch {
         return previousFile ?? null;

@@ -5,6 +5,7 @@ import {
   searchConfigurationFile,
 } from '@intlayer/config/node';
 import { clearAllCache, hasDeclarationExtension } from '@intlayer/config/utils';
+import { parseBuiltDictionaries } from '@intlayer/lsp/utils';
 import type { Dictionary, IntlayerConfig } from '@intlayer/types';
 import { getSelectedEnvironment } from './envStore';
 import { getConfigurationOptions } from './getConfiguration';
@@ -155,9 +156,9 @@ export const getCachedDictionary = async (
       return cached.dictionaries;
     }
 
-    const dictionaries = JSON.parse(
+    const dictionaries = parseBuiltDictionaries(
       await readFile(filePath, 'utf8')
-    ) as Dictionary[];
+    );
 
     dictionaryCache.set(filePath, { version, dictionaries });
 
