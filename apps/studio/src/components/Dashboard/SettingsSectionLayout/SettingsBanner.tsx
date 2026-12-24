@@ -8,7 +8,7 @@ export const SETTINGS_WIDTH_CLASS_NAME = 'mx-auto w-full max-w-3xl min-w-0';
 
 /** Identity row of the banner, on top of the squares. */
 export const SETTINGS_BANNER_HEADER_CLASS_NAME =
-  'relative flex w-full flex-wrap items-end gap-x-5 gap-y-4 p-6 pt-14';
+  'relative flex w-full flex-wrap items-start gap-x-5 gap-y-4 p-6 pt-14';
 
 /** Row of details under the identity. */
 export const SETTINGS_BANNER_FOOTER_CLASS_NAME =
@@ -52,14 +52,14 @@ export const SettingsBanner: FC<SettingsBannerProps> = ({
       <div className="relative shrink-0">{media}</div>
       <div className="relative flex min-w-0 flex-1 basis-56 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 className="text-2xl leading-tight font-medium tracking-tight wrap-anywhere text-text">
+          <h2 className="text-3xl leading-tight font-medium tracking-tight wrap-anywhere text-text">
             {name}
           </h2>
           {tag}
         </div>
         {description}
       </div>
-      {aside && <div className="relative shrink-0">{aside}</div>}
+      {aside && <div className="relative shrink-0 self-end">{aside}</div>}
     </div>
     {children && (
       <div className={SETTINGS_BANNER_FOOTER_CLASS_NAME}>{children}</div>

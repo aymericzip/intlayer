@@ -60,10 +60,10 @@ export const SettingsPageSkeleton: FC<SettingsPageSkeletonProps> = ({
         <div className={SETTINGS_BANNER_HEADER_CLASS_NAME}>
           <Skeleton className="size-16 shrink-0 rounded-2xl" />
           <div className="flex min-w-0 flex-1 basis-56 flex-col gap-2">
-            <Skeleton className="h-7 w-48 max-w-full" />
+            <Skeleton className="h-9 w-48 max-w-full" />
             <Skeleton className="h-4 w-32" />
           </div>
-          {aside}
+          {aside && <div className="shrink-0 self-end">{aside}</div>}
         </div>
         <div className={SETTINGS_BANNER_FOOTER_CLASS_NAME}>{children}</div>
       </SkeletonGroup>
