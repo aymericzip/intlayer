@@ -1,6 +1,6 @@
 import { useHasBecomeVisible } from '@hooks/useHasBecomeVisible';
 import { useTheme } from '@providers/ThemeProvider';
-import cn from 'cnfast';
+import { cn } from '@utils/cn';
 import type { FC } from 'react';
 
 /**

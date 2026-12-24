@@ -1,7 +1,6 @@
 'use client';
 
-import { cn } from '@utils/cn';
-import type { VariantProps } from 'class-variance-authority';
+import { cn, type VariantProps } from '@utils/cn';
 import {
   type ClipboardEvent,
   type DragEvent,

@@ -1,4 +1,4 @@
-import cn from 'cnfast';
+import { cn } from '@utils/cn';
 import { type ComponentProps, type FC, type ReactNode, useMemo } from 'react';
 import { MarkdownRenderer as MarkdownRendererIntlayer } from 'react-intlayer/markdown';
 import { Code } from './Code';

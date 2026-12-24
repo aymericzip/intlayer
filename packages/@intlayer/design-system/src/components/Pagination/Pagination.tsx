@@ -1,7 +1,6 @@
 'use client';
 
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import type { FC, HTMLAttributes } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -26,6 +25,7 @@ export const paginationVariants = cva(
         ghost: 'bg-transparent',
       },
     },
+    order: ['size', 'color', 'variant'],
     defaultVariants: {
       size: 'md',
       variant: 'default',

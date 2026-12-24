@@ -2,8 +2,7 @@
 
 import { useGetElementOrWindow, useScrollBlockage } from '@hooks/index';
 import { usePresence } from '@hooks/usePresence';
-import { cn } from '@utils/cn';
-import { cva } from 'class-variance-authority';
+import { cn, cva } from '@utils/cn';
 import { X } from 'lucide-react';
 import {
   type FC,

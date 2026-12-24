@@ -1,5 +1,4 @@
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import type {
   DetailedHTMLProps,
   FC,
@@ -63,6 +62,7 @@ export const checkboxVariants = cva(
         enabled: 'valid:border-success invalid:border-error',
       },
     },
+    order: ['variant', 'size', 'color', 'validationStyleEnabled'],
     defaultVariants: {
       variant: 'default',
       color: 'text',

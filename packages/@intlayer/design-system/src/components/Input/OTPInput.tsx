@@ -4,8 +4,7 @@
  * This component is a fork of https://github.com/guilhermerodz/input-otp
  */
 
-import { cn } from '@utils/cn';
-import { cva } from 'class-variance-authority';
+import { cn, cva } from '@utils/cn';
 import { MinusIcon } from 'lucide-react';
 import {
   type ChangeEvent,

@@ -4,6 +4,8 @@
 
 @source "./**/*.{ts,tsx}";
 @source "../../../@intlayer/design-system/src/**/*.{ts,tsx}";
+/* `cn` lists every Tailwind class: names, not usages */
+@source not "../../../@intlayer/design-system/src/utils/cn";
 
 html {
   font-family: 'Inter', sans-serif;

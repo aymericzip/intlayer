@@ -5,6 +5,8 @@
 
 @plugin "@tailwindcss/aspect-ratio";
 @source "../src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}";
+/* `cn` lists every Tailwind class: names, not usages */
+@source not "../src/utils/cn";
 
 @theme {
   --font-sans: 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif;

@@ -1,7 +1,6 @@
 import { getLocalizedUrl } from '@intlayer/core/localization';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import { ExternalLink, MoveRight } from 'lucide-react';
 import {
   type AnchorHTMLAttributes,
@@ -94,6 +93,7 @@ export const linkVariants = cva(
         false: 'no-underline',
       },
     },
+    order: ['variant', 'roundedSize', 'color', 'size', 'underlined'],
     // Compound variants handle height and padding
     compoundVariants: [
       // ---------------------------------------------------------

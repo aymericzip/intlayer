@@ -1,8 +1,7 @@
 'use client';
 
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import { ChevronRightIcon } from 'lucide-react';
 import { type FC, Fragment, type HTMLAttributes, type ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -65,7 +64,7 @@ const getColorClass = (color?: LinkColor | `${LinkColor}`): string => {
 };
 
 /**
- * Breadcrumb variant styles using class-variance-authority
+ * Classes of the breadcrumb, by variant
  */
 const breadcrumbVariants = cva('flex flex-row flex-wrap items-center', {
   variants: {
@@ -82,6 +81,7 @@ const breadcrumbVariants = cva('flex flex-row flex-wrap items-center', {
       loose: 'gap-4',
     },
   },
+  order: ['size', 'spacing'],
   defaultVariants: {
     size: 'md',
     spacing: 'normal',

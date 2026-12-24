@@ -1,7 +1,6 @@
 'use client';
 
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { useSwitchSelector } from './useSwitchSelector';
 
@@ -60,6 +59,7 @@ export const switchSelectorVariant = cva(
         false: '',
       },
     },
+    order: ['color', 'disabled'],
     defaultVariants: {
       color: 'text',
       disabled: false,

@@ -1,8 +1,7 @@
 'use client';
 
 import { useHorizontalSwipe } from '@hooks/useHorizontalSwipe';
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import {
   Children,
   createContext,
@@ -73,6 +72,7 @@ const tabContainerVariant = cva('relative w-full rounded-lg', {
       ghost: 'border-0 bg-transparent shadow-none',
     },
   },
+  order: ['background', 'variant'],
   defaultVariants: {
     variant: 'default',
   },

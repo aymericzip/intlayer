@@ -1,5 +1,4 @@
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import type { HTMLAttributes } from 'react';
 
 /**
@@ -28,7 +27,7 @@ export type BadgeVariant = 'default' | 'none' | 'outline' | 'hoverable';
 export type BadgeSize = 'sm' | 'md' | 'lg';
 
 /**
- * Badge component variants using class-variance-authority
+ * Classes of the badge, by variant
  * @description Defines the styling variants for different badge combinations
  */
 export const badgeVariants = cva(
@@ -58,6 +57,7 @@ export const badgeVariants = cva(
         lg: 'px-3 py-1 text-sm',
       },
     },
+    order: ['color', 'variant', 'size'],
     defaultVariants: {
       variant: 'default',
       color: 'text',

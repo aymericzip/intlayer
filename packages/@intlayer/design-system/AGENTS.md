@@ -68,6 +68,13 @@ src/
 
 Tailwind CSS v4. Use `cn()` from `@intlayer/design-system/utils`. Shared config: `src/tailwind.config.ts`.
 
+`cn` (class merging) and `cva` (variants) are in-house, in `src/utils/cn`; never add `clsx`, `tailwind-merge`, `cnfast` or `class-variance-authority`.
+
+- `classTable.ts` is the only list of Tailwind classes, read by the runtime and by the types. Add new Tailwind utilities there.
+- `cn` with literal arguments is typed with its exact result, `string` as soon as an argument is unknown.
+- `cva` needs `order: [...]` (every variant) as soon as it has two variants, otherwise its result is typed `string`.
+- Classes of a component: `VariantClassName<typeof buttonVariants, { variant: 'outline'; size: 'sm' }>`.
+
 ## RTL support
 
 Components render in RTL locales (e.g. `ar`), where `<html dir="rtl">` is set.

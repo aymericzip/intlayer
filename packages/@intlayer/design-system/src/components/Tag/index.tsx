@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cva, type VariantProps } from '@utils/cn';
 import type { FC, HTMLAttributes, PropsWithChildren } from 'react';
 
 /**
@@ -211,6 +211,7 @@ const containerVariants = cva('w-fit backdrop-blur', {
       with: '',
     },
   },
+  order: ['roundedSize', 'color', 'size', 'border', 'background'],
 
   defaultVariants: {
     roundedSize: 'full',

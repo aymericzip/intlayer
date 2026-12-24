@@ -1,7 +1,6 @@
 'use client';
 
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import { ChevronRight } from 'lucide-react';
 import { type FC, type HTMLAttributes, type ReactNode, useState } from 'react';
 import { MaxHeightSmoother } from '../MaxHeightSmoother';
@@ -32,6 +31,7 @@ const collapsibleTableVariants = cva(
         auto: 'm-auto',
       },
     },
+    order: ['size', 'variant', 'spacing'],
     defaultVariants: {
       size: 'md',
       variant: 'default',
@@ -57,6 +57,7 @@ const headerVariants = cva(
         solid: 'border-b border-solid',
       },
     },
+    order: ['variant', 'borderStyle'],
     defaultVariants: {
       variant: 'default',
       borderStyle: 'dashed',
@@ -78,6 +79,7 @@ const tableVariants = cva('w-full border-collapse', {
       fixed: 'table-fixed',
     },
   },
+  order: ['spacing', 'layout'],
   defaultVariants: {
     spacing: 'md',
     layout: 'auto',

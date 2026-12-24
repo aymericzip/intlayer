@@ -1,5 +1,4 @@
-import { cn } from '@utils/cn';
-import type { VariantProps } from 'class-variance-authority';
+import { cn, type VariantProps } from '@utils/cn';
 import type { DetailedHTMLProps, FC, TextareaHTMLAttributes } from 'react';
 import { type InputVariant, inputVariants } from '../Input';
 

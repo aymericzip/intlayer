@@ -1,7 +1,6 @@
 'use client';
 
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import {
   defaultChoices,
   type SwitchSelectorBaseProps,
@@ -25,6 +24,7 @@ const verticalSwitchSelectorVariant = cva(
         false: '',
       },
     },
+    order: ['color', 'disabled'],
     defaultVariants: {
       color: `${'text'}`,
       disabled: false,

@@ -1,5 +1,4 @@
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import type {
   DetailedHTMLProps,
   FC,
@@ -8,7 +7,7 @@ import type {
 } from 'react';
 
 /**
- * Container component variants using class-variance-authority
+ * Classes of the container, by variant
  * Provides flexible styling options for background, padding, borders, and layout
  */
 export const containerVariants = cva(
@@ -79,6 +78,16 @@ export const containerVariants = cva(
         '2xl': 'gap-10',
       },
     },
+    order: [
+      'roundedSize',
+      'transparency',
+      'padding',
+      'separator',
+      'border',
+      'borderColor',
+      'background',
+      'gap',
+    ],
     defaultVariants: {
       roundedSize: 'lg',
       border: 'none',

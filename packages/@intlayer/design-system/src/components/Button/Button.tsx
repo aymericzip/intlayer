@@ -1,5 +1,4 @@
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import type { LucideIcon } from 'lucide-react';
 import type { ButtonHTMLAttributes, DetailedHTMLProps, FC } from 'react';
 import { Loader } from '../Loader';
@@ -187,6 +186,14 @@ export const buttonVariants = cva(
         false: '',
       },
     },
+    order: [
+      'size',
+      'color',
+      'roundedSize',
+      'variant',
+      'textAlign',
+      'isFullWidth',
+    ],
     defaultVariants: {
       variant: 'default',
       size: 'md',

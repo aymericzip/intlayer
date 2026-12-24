@@ -1,4 +1,4 @@
-import { cx } from 'class-variance-authority';
+import { cn } from '@utils/cn';
 import {
   AIHighlight,
   CharacterCount,
@@ -26,8 +26,8 @@ const aiHighlight = AIHighlight;
 
 const tiptapLink = TiptapLink.configure({
   HTMLAttributes: {
-    class: cx(
-      'text-muted-foreground underline underline-offset-[3px] hover:text-primary transition-colors cursor-pointer'
+    class: cn(
+      'cursor-pointer text-muted-foreground underline underline-offset-[3px] transition-colors hover:text-primary'
     ),
   },
 });
@@ -36,20 +36,20 @@ const tiptapImage = TiptapImage.extend({
   addProseMirrorPlugins() {
     return [
       UploadImagesPlugin({
-        imageClass: cx('opacity-40 rounded-lg border border-stone-200'),
+        imageClass: cn('rounded-lg border border-stone-200 opacity-40'),
       }),
     ];
   },
 }).configure({
   allowBase64: true,
   HTMLAttributes: {
-    class: cx('rounded-lg border border-muted'),
+    class: cn('rounded-lg border border-muted'),
   },
 });
 
 const updatedImage = UpdatedImage.configure({
   HTMLAttributes: {
-    class: cx('rounded-lg border border-muted'),
+    class: cn('rounded-lg border border-muted'),
   },
 });
 
@@ -59,7 +59,7 @@ const taskItem = TaskItem.configure({
 
 const horizontalRule = HorizontalRule.configure({
   HTMLAttributes: {
-    class: cx('mt-4 mb-6 border-t border-muted-foreground'),
+    class: cn('mt-4 mb-6 border-t border-muted-foreground'),
   },
 });
 
@@ -69,7 +69,7 @@ const starterKit = StarterKit.configure({
   codeBlock: false,
   code: {
     HTMLAttributes: {
-      class: cx('rounded-md bg-muted px-1.5 py-1 font-mono font-medium'),
+      class: cn('rounded-md bg-muted px-1.5 py-1 font-mono font-medium'),
       spellcheck: 'false',
     },
   },
@@ -96,15 +96,15 @@ const codeBlock = CodeBlockShiki.configure({
     dark: 'github-dark',
   },
   HTMLAttributes: {
-    class: cx(
-      'rounded-md bg-muted text-muted-foreground border p-5 font-mono font-medium'
+    class: cn(
+      'rounded-md border bg-muted p-5 font-mono font-medium text-muted-foreground'
     ),
   },
 });
 
 const youtube = Youtube.configure({
   HTMLAttributes: {
-    class: cx('rounded-lg border border-muted'),
+    class: cn('rounded-lg border border-muted'),
   },
   inline: false,
 });

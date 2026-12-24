@@ -3,9 +3,8 @@
 import { buttonVariants } from '@components/Button';
 import { useControllableState } from '@hooks/useControllableState';
 import { usePresence } from '@hooks/usePresence';
-import { cn } from '@utils/cn';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import { composeRefs } from '@utils/composeRefs';
-import { cva, type VariantProps } from 'class-variance-authority';
 import { X } from 'lucide-react';
 import {
   type ComponentProps,

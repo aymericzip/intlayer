@@ -1,4 +1,4 @@
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cva, type VariantProps } from '@utils/cn';
 import type { DetailedHTMLProps, FC, InputHTMLAttributes } from 'react';
 
 // Optional: your own cn helper to merge class names
@@ -49,6 +49,7 @@ export const inputVariants = cva(
         enabled: 'valid:border-success invalid:border-error',
       },
     },
+    order: ['variant', 'size', 'validationStyleEnabled'],
     defaultVariants: {
       variant: 'default',
       size: 'md',

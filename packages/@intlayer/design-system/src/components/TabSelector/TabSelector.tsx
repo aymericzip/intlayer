@@ -4,8 +4,7 @@ import {
   type ItemSelectorOrientation,
   useItemSelector,
 } from '@hooks/useItemSelector';
-import { cn } from '@utils/cn';
-import { cva, type VariantProps } from 'class-variance-authority';
+import { cn, cva, type VariantProps } from '@utils/cn';
 import {
   cloneElement,
   type HTMLAttributes,
@@ -56,6 +55,7 @@ const indicatorVariant = cva(
         underline: '',
       },
     },
+    order: ['color', 'orientation', 'indicator'],
     compoundVariants: [
       {
         indicator: 'underline',
