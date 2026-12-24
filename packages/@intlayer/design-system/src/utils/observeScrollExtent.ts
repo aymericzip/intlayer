@@ -9,7 +9,8 @@
  *
  * @param container - The scrolling element.
  * @param onResize - Called when the container or its content is resized, and
- * when children are added to or removed from the container.
+ * when children are added to or removed from the container. Always runs after
+ * layout, never before it.
  * @returns A function disconnecting the observers.
  *
  * @example
@@ -32,9 +33,11 @@ export const observeScrollExtent = (
   observeContent();
 
   // Children come and go as the page renders, so the observer follows them.
+  // Mutations are reported before layout: observing the container anew reports
+  // the change after it, where measuring does not force a reflow.
   const mutationObserver = new MutationObserver(() => {
+    resizeObserver.unobserve(container);
     observeContent();
-    onResize();
   });
   mutationObserver.observe(container, { childList: true });
 

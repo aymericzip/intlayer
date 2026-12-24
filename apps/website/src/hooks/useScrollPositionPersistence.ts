@@ -1,3 +1,4 @@
+import { scheduleLayoutRead } from '@intlayer/design-system/utils';
 import { useEffect, useRef } from 'react';
 
 /**
@@ -10,8 +11,8 @@ export const useScrollPositionPersistence = <T extends HTMLElement>(
 ) => {
   const elementRef = useRef<T>(null);
 
-  // Restore scroll position on mount, deferred to an animation frame
-  // to avoid forced reflow during initial mount/hydration commit.
+  // Restore scroll position on mount, deferred to after layout: setting
+  // `scrollTop` flushes it.
   useEffect(() => {
     const savedScrollPosition = sessionStorage.getItem(storageKey);
     if (!savedScrollPosition) return;
@@ -19,13 +20,11 @@ export const useScrollPositionPersistence = <T extends HTMLElement>(
     const parsedPosition = parseInt(savedScrollPosition, 10);
     if (Number.isNaN(parsedPosition)) return;
 
-    const rafId = requestAnimationFrame(() => {
+    return scheduleLayoutRead(() => {
       if (elementRef.current) {
         elementRef.current.scrollTop = parsedPosition;
       }
     });
-
-    return () => cancelAnimationFrame(rafId);
   }, [storageKey]);
 
   // Save scroll position on scroll

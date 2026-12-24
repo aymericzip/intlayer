@@ -8,6 +8,25 @@
 /* `cn` lists every Tailwind class: names, not usages */
 @source not "../src/utils/cn";
 
+/*
+ * Written while scrolling by `ScrollFade`. Not inherited, so a change restyles
+ * the scroll container alone instead of everything it contains.
+ */
+@property --scroll-fade-start {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --scroll-fade-end {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --scroll-fade-direction {
+  syntax: '*';
+  inherits: false;
+}
+
 @theme {
   --font-sans: 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif;
 

@@ -1,5 +1,5 @@
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
-import { scheduleFrameTask } from '@intlayer/design-system/utils';
+import { scheduleLayoutRead } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
 import { type FC, useEffect, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -87,10 +87,10 @@ export const NavTitles: FC<NavTitlesProps> = ({ onActiveLinkChange }) => {
 
     let scrollRafId: number | null = null;
 
-    // Measured on the shared frame rather than straight from the effect: the
+    // Measured after the next layout rather than straight from the effect: the
     // active link has just been re-styled by this very commit, so reading its
     // box here would force the browser to lay the nav out again.
-    const cancelScrollIntoView = scheduleFrameTask(() => {
+    const cancelScrollIntoView = scheduleLayoutRead(() => {
       const navigationElement = navRef.current;
       if (!navigationElement) return;
 

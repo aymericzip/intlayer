@@ -1,6 +1,7 @@
 'use client';
 
 import { observeScrollExtent } from '@utils/observeScrollExtent';
+import { scheduleLayoutRead } from '@utils/scheduleLayoutRead';
 import { useCallback, useEffect, useState } from 'react';
 import { useGetElementOrWindow } from './useGetElementOrWindow';
 import { useScrollBlockage } from './useScrollBlockage';
@@ -91,12 +92,12 @@ export const useScrollDetection = (props?: useScrollDetectionProps) => {
     if (typeof window === 'undefined') return;
 
     /**
-     * Measured from the observer callback rather than from mount. Observer
-     * callbacks run after layout, so `scrollHeight` is free there, while the
-     * same read in a mount effect flushes the layout of the whole document
-     * inside the hydration commit — the navbar mounts on a page that React has
-     * just rewritten, so nothing is measured yet. The observer also keeps the
-     * answer true as the content grows, which a single measurement never did.
+     * Measured once the page is laid out rather than from mount, where the
+     * read would flush the layout of the whole document inside the hydration
+     * commit. The observer also keeps the answer true as the content grows.
+     *
+     * The read waits for the next frame: other observers of the same delivery
+     * may commit React updates before this one, which dirties the layout.
      */
     const detectIsScrollable = () => {
       const nextIsScrollable =
@@ -109,10 +110,19 @@ export const useScrollDetection = (props?: useScrollDetectionProps) => {
       );
     };
 
-    return observeScrollExtent(
+    let cancelDetection: (() => void) | null = null;
+
+    const stopObserving = observeScrollExtent(
       window.document.documentElement,
-      detectIsScrollable
+      () => {
+        cancelDetection = scheduleLayoutRead(detectIsScrollable);
+      }
     );
+
+    return () => {
+      cancelDetection?.();
+      stopObserving();
+    };
   }, []);
 
   return { isScrolled, isScrollable };

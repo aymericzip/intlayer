@@ -10,6 +10,10 @@ beforeAll(() => {
   };
 });
 
+/** Fades are written on the frame following their measurement. */
+const waitForFrame = () =>
+  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
 const setScrollMetrics = (
   element: HTMLElement,
   metrics: { scrollTop: number; scrollHeight: number; clientHeight: number }
@@ -20,7 +24,7 @@ const setScrollMetrics = (
 };
 
 describe('ScrollFade', () => {
-  test('fades only the end while the scroll sits at the start', () => {
+  test('fades only the end while the scroll sits at the start', async () => {
     const { container } = render(<ScrollFade>content</ScrollFade>);
     const element = container.firstElementChild as HTMLElement;
 
@@ -30,12 +34,13 @@ describe('ScrollFade', () => {
       clientHeight: 100,
     });
     element.dispatchEvent(new Event('scroll'));
+    await waitForFrame();
 
     expect(element.style.getPropertyValue('--scroll-fade-start')).toBe('0px');
     expect(element.style.getPropertyValue('--scroll-fade-end')).toBe('32px');
   });
 
-  test('fades both edges in the middle and caps at fadeSize', () => {
+  test('fades both edges in the middle and caps at fadeSize', async () => {
     const { container } = render(
       <ScrollFade fadeSize={16}>content</ScrollFade>
     );
@@ -47,12 +52,13 @@ describe('ScrollFade', () => {
       clientHeight: 100,
     });
     element.dispatchEvent(new Event('scroll'));
+    await waitForFrame();
 
     expect(element.style.getPropertyValue('--scroll-fade-start')).toBe('16px');
     expect(element.style.getPropertyValue('--scroll-fade-end')).toBe('16px');
   });
 
-  test('removes the end fade once scrolled to the bottom', () => {
+  test('removes the end fade once scrolled to the bottom', async () => {
     const { container } = render(<ScrollFade>content</ScrollFade>);
     const element = container.firstElementChild as HTMLElement;
 
@@ -62,8 +68,27 @@ describe('ScrollFade', () => {
       clientHeight: 100,
     });
     element.dispatchEvent(new Event('scroll'));
+    await waitForFrame();
 
     expect(element.style.getPropertyValue('--scroll-fade-end')).toBe('0px');
+  });
+
+  test('writes nothing while measuring', async () => {
+    const { container } = render(<ScrollFade>content</ScrollFade>);
+    const element = container.firstElementChild as HTMLElement;
+
+    setScrollMetrics(element, {
+      scrollTop: 0,
+      scrollHeight: 500,
+      clientHeight: 100,
+    });
+    element.dispatchEvent(new Event('scroll'));
+
+    expect(element.style.getPropertyValue('--scroll-fade-end')).toBe('');
+
+    await waitForFrame();
+
+    expect(element.style.getPropertyValue('--scroll-fade-end')).toBe('32px');
   });
 
   test('keeps the consumer style and class', () => {

@@ -1,3 +1,4 @@
+import { scheduleLayoutRead } from '@intlayer/design-system/utils';
 import { type RefObject, useEffect, useRef } from 'react';
 
 /** Attribute carried by the navigation link of the displayed page. */
@@ -47,7 +48,7 @@ const waitForAccordions = async (container: HTMLElement): Promise<void> => {
  * Scrolls a navigation to the link of the displayed page, on load and each
  * time the page changes. Only the navigation scrolls, never the page.
  *
- * Call it after `useScrollPositionPersistence`: frame callbacks run in order,
+ * Call it after `useScrollPositionPersistence`: layout reads run in order,
  * so the position is restored first and kept when the link is already visible.
  *
  * @param containerRef - Scrollable navigation element.
@@ -88,11 +89,11 @@ export const useRevealActiveNavItem = (
       container.scrollBy({ top, behavior: isInstant ? 'instant' : 'smooth' });
     };
 
-    const frameId = requestAnimationFrame(() => void revealActiveItem());
+    const cancelReveal = scheduleLayoutRead(() => void revealActiveItem());
 
     return () => {
       isCancelled = true;
-      cancelAnimationFrame(frameId);
+      cancelReveal();
     };
   }, [containerRef, activePath]);
 };

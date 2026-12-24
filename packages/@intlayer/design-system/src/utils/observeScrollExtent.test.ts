@@ -3,13 +3,17 @@ import { observeScrollExtent } from './observeScrollExtent';
 
 /** Targets handed to the ResizeObserver, in the order they were observed. */
 let observedTargets: Element[] = [];
+/** Targets the ResizeObserver stopped watching. */
+let unobservedTargets: Element[] = [];
 let isResizeObserverDisconnected = false;
 
 class ResizeObserverMock {
   observe(target: Element) {
     observedTargets.push(target);
   }
-  unobserve() {}
+  unobserve(target: Element) {
+    unobservedTargets.push(target);
+  }
   disconnect() {
     isResizeObserverDisconnected = true;
   }
@@ -33,6 +37,7 @@ const buildContainer = (childCount: number) => {
 
 beforeEach(() => {
   observedTargets = [];
+  unobservedTargets = [];
   isResizeObserverDisconnected = false;
   vi.stubGlobal('ResizeObserver', ResizeObserverMock);
 });
@@ -55,7 +60,7 @@ describe('observeScrollExtent', () => {
     ]);
   });
 
-  test('observes a child added after the fact, and reports the change', async () => {
+  test('observes a child added after the fact, and measures the container anew', async () => {
     const container = buildContainer(1);
     const onResize = vi.fn();
 
@@ -67,8 +72,11 @@ describe('observeScrollExtent', () => {
 
     await flushMutations();
 
+    expect(unobservedTargets).toEqual([container]);
+    expect(observedTargets).toContain(container);
     expect(observedTargets).toContain(addedChild);
-    expect(onResize).toHaveBeenCalledTimes(1);
+    // Reported by the ResizeObserver, once the page is laid out
+    expect(onResize).not.toHaveBeenCalled();
   });
 
   test('stops observing once disconnected', async () => {

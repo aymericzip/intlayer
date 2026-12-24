@@ -5,4 +5,5 @@ export * from './googleAnalytics';
 export * from './observeScrollExtent';
 export * from './replaceSpaces';
 export * from './scheduleFrameTask';
+export * from './scheduleLayoutRead';
 export * from './searchItems';

@@ -33,6 +33,9 @@ describe('Modal', () => {
     const scrollArea = getScrollArea();
 
     expect(scrollArea.className).toContain('overflow-auto');
+    // jsdom never reports a layout, so the measurement comes from a scroll
+    getScrollArea().dispatchEvent(new Event('scroll'));
+
     await waitFor(() =>
       expect(scrollArea.style.getPropertyValue('--scroll-fade-direction')).toBe(
         'to bottom'
@@ -46,6 +49,9 @@ describe('Modal', () => {
         <p>content</p>
       </Modal>
     );
+
+    // jsdom never reports a layout, so the measurement comes from a scroll
+    getScrollArea().dispatchEvent(new Event('scroll'));
 
     await waitFor(() =>
       expect(

@@ -1,6 +1,6 @@
 'use client';
 
-import { scheduleFrameTask } from '@utils/scheduleFrameTask';
+import { scheduleLayoutRead } from '@utils/scheduleLayoutRead';
 import {
   type RefObject,
   useCallback,
@@ -155,19 +155,19 @@ export const useItemSelector = (
   }, [optionsRefs]);
 
   /**
-   * Defers the measurement to the next frame, and to a single one however many
+   * Defers the measurement to after the next layout, and to a single one however many
    * observers fire.
    *
    * Reading `offsetLeft` straight from a mutation, resize or scroll callback
    * forces a synchronous reflow, and a documentation page mounts one selector
-   * per tab group and one per code block. The frame is shared with every other
+   * per tab group and one per code block. The read is shared with every other
    * selector on the page, so React commits their positions in one pass instead
    * of invalidating layout between two measurements.
    */
   const scheduleMeasurement = useCallback(() => {
     if (cancelMeasurementRef.current !== null) return;
 
-    cancelMeasurementRef.current = scheduleFrameTask(() => {
+    cancelMeasurementRef.current = scheduleLayoutRead(() => {
       cancelMeasurementRef.current = null;
       calculatePosition();
     });

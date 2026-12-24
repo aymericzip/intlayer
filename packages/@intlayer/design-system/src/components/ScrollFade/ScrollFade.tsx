@@ -35,7 +35,9 @@ const MASK_GRADIENT = `linear-gradient(var(${DIRECTION_VARIABLE},to bottom),tran
  * A fade grows with the distance already scrolled (up to `fadeSize`) and
  * vanishes once the edge is reached, so nothing is masked when the content
  * fits or the scroll sits at an extremity. Values are written straight to
- * CSS variables, without re-rendering.
+ * CSS variables, without re-rendering, and on the frame following their
+ * measurement: a page mounts dozens of them, and writing right away would force
+ * a reflow in the next one measured.
  *
  * @example
  * <ScrollFade className="max-h-64">{items}</ScrollFade>
@@ -54,13 +56,16 @@ export const ScrollFade: FC<ScrollFadeProps> = ({
 }) => {
   const elementRef = useRef<HTMLDivElement>(null);
 
+  const cancelWriteRef = useRef<(() => void) | null>(null);
+  const writtenFadeRef = useRef<string | null>(null);
+
   const updateFade = useCallback(() => {
     const element = elementRef.current;
 
     if (!element) return;
 
     const isVertical = orientation === 'vertical';
-    const isRtl = getComputedStyle(element).direction === 'rtl';
+    const isRtl = !isVertical && getComputedStyle(element).direction === 'rtl';
 
     const scrollStart = Math.abs(
       isVertical ? element.scrollTop : element.scrollLeft
@@ -74,15 +79,22 @@ export const ScrollFade: FC<ScrollFadeProps> = ({
 
     if (!isVertical) direction = isRtl ? 'to left' : 'to right';
 
-    element.style.setProperty(DIRECTION_VARIABLE, direction);
-    element.style.setProperty(
-      START_VARIABLE,
-      `${Math.min(scrollStart, fadeSize)}px`
-    );
-    element.style.setProperty(
-      END_VARIABLE,
-      `${Math.min(scrollEnd, fadeSize)}px`
-    );
+    const startFade = `${Math.min(scrollStart, fadeSize)}px`;
+    const endFade = `${Math.min(scrollEnd, fadeSize)}px`;
+    const fade = `${direction} ${startFade} ${endFade}`;
+
+    cancelWriteRef.current?.();
+    cancelWriteRef.current = null;
+
+    if (fade === writtenFadeRef.current) return;
+
+    cancelWriteRef.current = scheduleFrameTask(() => {
+      cancelWriteRef.current = null;
+      writtenFadeRef.current = fade;
+      element.style.setProperty(DIRECTION_VARIABLE, direction);
+      element.style.setProperty(START_VARIABLE, startFade);
+      element.style.setProperty(END_VARIABLE, endFade);
+    });
   }, [orientation, fadeSize]);
 
   useEffect(() => {
@@ -90,13 +102,13 @@ export const ScrollFade: FC<ScrollFadeProps> = ({
 
     if (!element) return;
 
-    // Measuring here would force a layout of the page being committed
-    const cancelMeasurement = scheduleFrameTask(updateFade);
     element.addEventListener('scroll', updateFade, { passive: true });
+    // Also delivers the initial measurement
     const stopObserving = observeScrollExtent(element, updateFade);
 
     return () => {
-      cancelMeasurement();
+      cancelWriteRef.current?.();
+      cancelWriteRef.current = null;
       element.removeEventListener('scroll', updateFade);
       stopObserving();
     };

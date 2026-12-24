@@ -31,6 +31,13 @@ const emitResize = () => {
   }
 };
 
+/** Reports a resize, then the layout of the next frame, where it is measured. */
+const emitResizeAndLayout = async () => {
+  emitResize();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  emitResize();
+};
+
 describe('useScrollDetection', () => {
   beforeEach(() => {
     resizeCallbacks = [];
@@ -65,7 +72,7 @@ describe('useScrollDetection', () => {
 
     expect(getByTestId('probe').textContent).toBe('false');
 
-    emitResize();
+    await emitResizeAndLayout();
 
     expect(scrollHeightReadCount).toBeGreaterThan(0);
     await waitFor(() => expect(getByTestId('probe').textContent).toBe('true'));
@@ -74,12 +81,12 @@ describe('useScrollDetection', () => {
   test('measures again on every resize, and stays on the same state', async () => {
     const { getByTestId } = render(<ScrollDetectionProbe />);
 
-    emitResize();
+    await emitResizeAndLayout();
     await waitFor(() => expect(getByTestId('probe').textContent).toBe('true'));
 
     const readCountAfterFirstResize = scrollHeightReadCount;
 
-    emitResize();
+    await emitResizeAndLayout();
 
     expect(scrollHeightReadCount).toBeGreaterThan(readCountAfterFirstResize);
     expect(getByTestId('probe').textContent).toBe('true');

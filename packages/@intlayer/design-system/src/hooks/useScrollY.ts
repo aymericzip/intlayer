@@ -1,7 +1,7 @@
 'use client';
 
 import { observeScrollExtent } from '@utils/observeScrollExtent';
-import { scheduleFrameTask } from '@utils/scheduleFrameTask';
+import { scheduleLayoutRead } from '@utils/scheduleLayoutRead';
 import { useEffect, useState } from 'react';
 import { useGetElementOrWindow } from './useGetElementOrWindow';
 
@@ -87,7 +87,7 @@ export const useScrollY = (props?: UseScrollYProps): UseScrollYResult => {
     const scheduleScrollRead = () => {
       if (cancelScheduledRead) return;
 
-      cancelScheduledRead = scheduleFrameTask(() => {
+      cancelScheduledRead = scheduleLayoutRead(() => {
         cancelScheduledRead = null;
         updateScrollState();
       });
@@ -98,17 +98,14 @@ export const useScrollY = (props?: UseScrollYProps): UseScrollYResult => {
     const scheduleRangeRead = () => {
       if (cancelScheduledRangeRead) return;
 
-      cancelScheduledRangeRead = scheduleFrameTask(() => {
+      cancelScheduledRangeRead = scheduleLayoutRead(() => {
         cancelScheduledRangeRead = null;
         measureScrollRange();
         updateScrollState();
       });
     };
 
-    // Initial measurement, deferred so that it shares the frame of every other
-    // measurement the page schedules while mounting.
-    scheduleRangeRead();
-
+    // Also reports once on mount, for the initial measurement
     const stopObservingScrollExtent = observeScrollExtent(
       isElementScroll ? containerElement : document.documentElement,
       scheduleRangeRead

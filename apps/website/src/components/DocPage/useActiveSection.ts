@@ -1,7 +1,7 @@
 import { useGetElementOrWindow } from '@intlayer/design-system/hooks';
 import {
   observeScrollExtent,
-  scheduleFrameTask,
+  scheduleLayoutRead,
 } from '@intlayer/design-system/utils';
 import { type RefObject, useEffect, useState } from 'react';
 
@@ -136,48 +136,53 @@ export const useActiveSection = ({
     };
 
     let cancelScheduledRead: (() => void) | null = null;
-    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let cancelScheduledRefresh: (() => void) | null = null;
 
     const scheduleActiveSectionRead = () => {
       if (cancelScheduledRead) return;
 
-      cancelScheduledRead = scheduleFrameTask(() => {
+      cancelScheduledRead = scheduleLayoutRead(() => {
         cancelScheduledRead = null;
         getActiveSection();
       });
     };
 
-    const invalidateOffsets = () => {
+    /** Must run right after layout: it measures every heading. */
+    const refreshOffsets = () => {
       areOffsetsStale = true;
-      if (debounceTimer) clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        debounceTimer = null;
-        scheduleActiveSectionRead();
-      }, 150);
+      getActiveSection();
     };
 
-    // Initial detection, deferred so that it shares the frame of every other
-    // measurement the page schedules while mounting.
-    scheduleActiveSectionRead();
+    const scheduleOffsetsRefresh = () => {
+      cancelScheduledRefresh ??= scheduleLayoutRead(() => {
+        cancelScheduledRefresh = null;
+        refreshOffsets();
+      });
+    };
+
+    // Initial detection
+    scheduleOffsetsRefresh();
 
     const navigationElement = navRef?.current;
 
     // Anything reflowing the content — a font swapping in, an image loading, a
-    // code block collapsing — moves the headings, so the offsets are dropped
-    // rather than refreshed on a timer.
+    // code block collapsing — moves the headings. The refresh is shared by
+    // every resize reported in the meantime.
     const stopObservingContent = contentElement
-      ? observeScrollExtent(contentElement, invalidateOffsets)
+      ? observeScrollExtent(contentElement, scheduleOffsetsRefresh)
       : null;
 
     navigationElement?.addEventListener('click', scheduleActiveSectionRead);
     containerElement?.addEventListener('scroll', scheduleActiveSectionRead, {
       passive: true,
     });
-    window.addEventListener('resize', invalidateOffsets, { passive: true });
-    window.addEventListener('orientationchange', invalidateOffsets);
+    window.addEventListener('resize', scheduleOffsetsRefresh, {
+      passive: true,
+    });
+    window.addEventListener('orientationchange', scheduleOffsetsRefresh);
 
     return () => {
-      if (debounceTimer) clearTimeout(debounceTimer);
+      cancelScheduledRefresh?.();
       cancelScheduledRead?.();
       stopObservingContent?.();
 
@@ -189,8 +194,8 @@ export const useActiveSection = ({
         'scroll',
         scheduleActiveSectionRead
       );
-      window.removeEventListener('resize', invalidateOffsets);
-      window.removeEventListener('orientationchange', invalidateOffsets);
+      window.removeEventListener('resize', scheduleOffsetsRefresh);
+      window.removeEventListener('orientationchange', scheduleOffsetsRefresh);
     };
   }, [
     contentElement,
